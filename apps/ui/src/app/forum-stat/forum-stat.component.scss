@@ -1,0 +1,13 @@
+div.form-group {
+  label {
+    font-weight: bold;
+  }
+}
+input[type=range] {
+  width: 100%;
+}
+
+.stat-selector {
+  display: flex;
+  align-items: center;
+}

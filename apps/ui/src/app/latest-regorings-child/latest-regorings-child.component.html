@@ -1,0 +1,5 @@
+<h5 class="text-primary" *ngIf="latestRegorings && latestRegorings.length == 0 && !isBusy">Nincs mentett komment.</h5>
+<regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="latestRegorings" [isBusy]="isBusy"
+                                [hasMoreResults]="hasMoreResults"
+                                [highlights]="regorHighlights"
+                                (nextPage)="incrementOffset(); getRegorings()"></regor-comments-with-pagination>

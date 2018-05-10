@@ -1,0 +1,39 @@
+
+.paste-container {
+  margin-left: 3rem;
+  overflow: hidden;
+  .card {
+  }
+}
+
+.card-link-active {
+  cursor: pointer
+}
+
+img {
+  &.avatar {
+    height: 2rem;
+    width: 2rem;
+    margin-right: 0.2rem;
+  }
+}
+
+.btn-sm {
+  padding: 0.2rem;
+}
+.main-info {
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .comment-toolbar {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 767px) {
+  .comment-toolbar {
+    padding-top: 0.2rem;
+  }
+}
+

@@ -1,0 +1,12 @@
+<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+<div class="row search-results" *ngIf="!isBusy && userData">
+  <div class="col-12">
+    <regor-user-info *ngIf="userData?.result != null" [userInfo]="userData.result" [displayTasks]="true"
+                     (getOwnCommentsClick)="resetUserComments(); getUserComments()"></regor-user-info>
+    <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
+  </div>
+</div>
+<regor-cache-display [time]="userData?.cacheTime" *ngIf="!isBusy && userData"></regor-cache-display>
+<regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments" [isBusy]="isCommentLoadingBusy"
+                                [hasMoreResults]="hasMoreResults"
+                                (nextPage)="incrementOffset(); getUserComments()"></regor-comments-with-pagination>

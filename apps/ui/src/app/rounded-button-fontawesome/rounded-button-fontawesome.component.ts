@@ -1,0 +1,24 @@
+import {Component, EventEmitter, Input, Output} from '@angular/core';
+
+declare const window;
+
+@Component({
+  selector: 'regor-rounded-button-fontawesome',
+  templateUrl: './rounded-button-fontawesome.component.html',
+  styleUrls: ['./rounded-button-fontawesome.component.scss']
+})
+export class RoundedButtonFontawesomeComponent {
+  @Output()
+  public action = new EventEmitter();
+  @Input()
+  public faIcon = 'comment';
+  @Input()
+  public tooltip: string;
+  @Input()
+  public href: string;
+
+  public openHref() {
+    window.open(this.href, '_blank');
+  }
+
+}

@@ -1,0 +1,44 @@
+<regor-accordion [expanded]="true" footer="fixed">
+  <regor-accordion-title>
+    <span *ngIf="forumHasGlyph(comment.forumId); else fallbackForumData"><i
+      class="forums-{{comment.forumId}}"></i></span>
+    <ng-template #fallbackForumData>
+      <span class="badge badge-pill badge-primary" [innerHtml]="comment.forumId"></span>
+    </ng-template>
+    <a [href]="comment.threadBody.link" (click)="$event.stopPropagation()" target="_blank"
+       [innerHtml]="comment.threadBody.name | commentHeader"></a>
+  </regor-accordion-title>
+  <regor-accordion-content>
+    <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
+  </regor-accordion-content>
+  <regor-accordion-footer-fixed>
+    <div class="row">
+      <div class="col-8 main-info">
+        <div class="commenter-data" [class.watched]="watchedEntity">
+          <img class="img-fluid rounded-circle avatar"
+               src="https://disqus.com/api/users/avatars/{{comment.commentBody.author.userName}}.jpg"
+               [alt]="comment.commentBody.author.userName">
+          <div class="meta">
+            <div class="meta-row">
+              <fa name="user"></fa>
+              {{comment.commentBody.author.displayName |textLimit:20}}
+            </div>
+            <div class="meta-row">
+              <fa name="calendar"></fa>
+              {{comment.commentBody.time | date:'MM-dd HH:mm'}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-4 comment-toolbar">
+        <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome faIcon="comment"
+                                          [href]="comment.threadBody.link + '#comment-' + comment.commentBody.disqusId"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome *ngIf="!weIsBusy && watchedEntity" faIcon="eye-slash"
+                                          (action)="removeUserFromWatchList()"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome *ngIf="!weIsBusy && !watchedEntity" faIcon="eye"
+                                          (action)="addUserToWatchList()"></regor-rounded-button-fontawesome>
+      </div>
+    </div>
+  </regor-accordion-footer-fixed>
+</regor-accordion>

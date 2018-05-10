@@ -1,0 +1,39 @@
+@import '../../styling/main';
+
+.regor-entry {
+  background-color: #f9f9f9;
+  border: 1px solid #919191;
+  border-radius: 3px;
+  margin-bottom: 1px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+div.comment {
+  font-size: 110%;
+  font-style: italic;
+  margin-bottom: 3px;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #3f3f3f;
+}
+.card-body, .card-footer {
+  padding: 0.6rem;
+}
+.user-title {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+.watch-rule-container {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  background-color: darken($body-bg,10%);
+  padding: $padding-topbottom $padding-leftright;
+  border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) calc(0.25rem - 1px) calc(0.25rem - 1px);
+  h5 {
+    font-size: 110%;
+    .action {
+      cursor: pointer;
+    }
+  }
+}

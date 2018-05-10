@@ -1,0 +1,25 @@
+<h2 class="text-primary">Felhasználó keresése</h2>
+<div class="form-row" style="margin-bottom: 1rem;">
+  <div class="col-12">
+    <div class="input-group">
+      <input type="text" class="form-control form-control-lg" placeholder="Keresés felhasználóra"
+             [(ngModel)]="searchString" (keydown)="onKeyDown($event); searchStringSubject.next(searchString)"> <span
+      class="input-group-append" *ngIf="searchString">
+       <span class="input-group-text text-lg-center search" (click)="clear()" *ngIf="searchString">
+          <fa name="trash"></fa>
+        </span>
+      </span>
+    </div>
+  </div>
+</div>
+<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+<regor-user-result [result]="result" *ngFor="let result of results?.result" (click)="openUser(result)"
+                   [allowRefresh]="true">
+</regor-user-result>
+<regor-cache-display [time]="results?.cacheTime" *ngIf="!isBusy && results"></regor-cache-display>
+<div *ngIf="lastChecked && lastChecked.length > 0">
+  <h5 class="text-primary">Legutolsó megtekintések</h5>
+  <regor-user-result [result]="result" *ngFor="let result of lastChecked" (click)="openUser(result)"
+                     [allowRefresh]="true">
+  </regor-user-result>
+</div>

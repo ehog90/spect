@@ -1,0 +1,14 @@
+<h2 class="text-primary">Legutóbbi említések</h2>
+<regor-accordion footer="none">
+  <regor-accordion-title>
+    <fa name="star"></fa>
+    Szűkítés fórumra
+  </regor-accordion-title>
+  <regor-accordion-content>
+    <a class="badge badge-pill badge-secondary forum" routerLinkActive="selected" [routerLink]="['all']">Összes </a> <a
+    class="badge forum badge-pill badge-secondary forum" *ngFor="let forum of forums" routerLinkActive="selected"
+    [routerLink]="[forum.entityId]"> <span *ngIf="forumHasGlyph(forum.entityId)"><i
+    class="forums-{{forum.entityId}}"></i></span> <span>{{forum.name}}</span> </a>
+  </regor-accordion-content>
+</regor-accordion>
+<router-outlet></router-outlet>

@@ -1,0 +1,105 @@
+@import "../styling/main";
+
+.main-logo {
+  height: 40px;
+}
+
+main.container {
+  padding-top: 5rem;
+}
+
+.card-link-active {
+  cursor: pointer;
+}
+
+div {
+  &.container {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: left !important;
+    & > .header-main {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      width: 100%;
+    }
+    & > .collapse {
+    }
+  }
+}
+
+.navbar {
+  padding: 0.1rem 0.5rem;
+  .navbar-brand {
+    outline: none;
+    img {
+      height: 2rem;
+    }
+  }
+  .nav-item {
+    .nav-link {
+      padding: 0.3rem 0.5rem;
+      font-weight: bold;
+      color: $body-bg;
+      &.active {
+        border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) calc(0.25rem - 1px) calc(0.25rem - 1px);
+        background-color: darken($color-primary, 10%);
+        color: $body-bg;
+
+      }
+    }
+  }
+}
+
+.navbar-toggler {
+  //display: block !important;
+  border: none;
+  &:focus {
+    outline: 0 !important;
+  }
+}
+
+
+
+
+a {
+ &.hamburger-menu {
+   display: flex;
+   align-items: center;
+   cursor: pointer;
+ }
+  &.menu-button {
+    width: 100%;
+    font-weight: normal;
+    font-size: 1.1rem;
+    display: block;
+    color: $body-bg;
+    padding: 0.2rem 0.5rem;
+    cursor: pointer;
+    &.active {
+      background-color: $body-bg;
+      color: $color-primary;
+      border-radius: 0.5rem;
+    }
+    &:hover {
+      text-decoration: none;
+    }
+  }
+}
+svg {
+  &.hamburger {
+    width: 2rem;
+    height: 2rem;
+    rect {
+      fill: $body-bg;
+    }
+  }
+}
+
+@media (max-width: 575px) {
+  a {
+    &.menu-button {
+      font-size: 1rem;
+    }
+  }
+}

@@ -1,0 +1,96 @@
+<regor-accordion>
+  <regor-accordion-title>
+    <fa name="user"></fa>
+    Figyelt felhasználók
+  </regor-accordion-title>
+  <regor-accordion-content>
+    <div>
+      <span *ngIf="allUsers.length == 0">Nincs figyelt felhasználó.</span> <span class="badge badge-pill badge-primary"
+                                                                                 *ngFor="let user of allUsers">
+      <span>{{user.name}} ({{user.entityId}})</span>   <span
+      (click)="removeUser(user.entityId)"><fa name="trash"></fa></span>
+      </span>
+    </div>
+  </regor-accordion-content>
+  <regor-accordion-footer>
+    <form class="form-inline">
+      <div class="form-group mx-sm-3">
+        <input [(ngModel)]="userNameToAdd" type="text" class="form-control" name="nameToAdd" id="nameToAdd"
+               placeholder="Elnevezés">
+      </div>
+      <div class="form-group mx-sm-3">
+        <input [(ngModel)]="userIdToAdd" type="text" class="form-control" name="idToAdd" id="idToAdd"
+               placeholder="Disqus ID">
+      </div>
+      <button type="submit" class="btn btn-primary mx-sm-3" (click)="addNewUser()"
+              [disabled]="!userIdToAdd || !userNameToAdd">Hozzáad
+      </button>
+    </form>
+  </regor-accordion-footer>
+</regor-accordion>
+
+<regor-accordion>
+  <regor-accordion-title>
+    <fa name="star"></fa>
+    Figyelt kommentszekciók
+  </regor-accordion-title>
+  <regor-accordion-content>
+    <div>
+      <span *ngIf="allForums.length == 0">Nincs figyelt fórum.</span> <span class="badge badge-pill badge-primary"
+                                                                            *ngFor="let forum of allForums">
+      <span>{{forum.name}} ({{forum.entityId}})</span>   <span (click)="removeForum(forum.entityId)"><fa
+      name="trash"></fa></span>
+    </span>
+    </div>
+  </regor-accordion-content>
+  <regor-accordion-footer>
+    <form class="form-inline">
+      <div class="form-group mx-sm-3">
+        <input [(ngModel)]="forumNameToAdd" type="text" class="form-control" name="nameToAdd" id="forumNameToAdd"
+               placeholder="Elnevezés">
+      </div>
+      <div class="form-group mx-sm-3">
+        <input [(ngModel)]="forumIdToAdd" type="text" class="form-control" name="idToAdd" id="forumIdToAdd"
+               placeholder="Disqus ID">
+      </div>
+      <button type="submit" class="btn btn-primary mx-sm-3" (click)="addNewForum()"
+              [disabled]="!forumIdToAdd || !forumNameToAdd">Hozzáad
+      </button>
+    </form>
+  </regor-accordion-footer>
+</regor-accordion>
+
+<regor-accordion>
+  <regor-accordion-title>
+    <fa name="keyboard-o"></fa>
+    Kulcsszavas figyelés
+  </regor-accordion-title>
+  <regor-accordion-content>
+    <div>
+      <span *ngIf="watchRules.length == 0">Nincs mentett figyelési szabály.</span>
+    </div>
+    <div *ngFor="let watchRule of watchRules" class="watch-rule-container">
+      <h5 class="text-primary">
+        <span class="action" (click)="editWatchRule(watchRule)"><fa name="edit"></fa></span> <span class="action"
+                                                                                                   (click)="deleteWatchRule(watchRule)"><fa
+        name="trash"></fa></span> {{watchRule.name}}
+      </h5>
+      <div>
+        Tartalmazott kulcsszavak: <span class="badge badge-secondary"
+                                        *ngFor="let keyword of watchRule.matchRules">{{keyword}}</span><i
+        *ngIf="watchRule.matchRules.length == 0">nincsenek.</i>
+      </div>
+      <div>
+        Ignorált kulcsszavak: <span class="badge badge-secondary"
+                                    *ngFor="let keyword of watchRule.ignoreRules">{{keyword}}</span><i
+        *ngIf="watchRule.ignoreRules.length == 0">nincsenek.</i>
+      </div>
+      <div>
+        Kommentek mentése: <i>{{watchRule.saveComments ? 'igen' : "nem"}}</i>
+      </div>
+    </div>
+  </regor-accordion-content>
+  <regor-accordion-footer>
+    <button class="btn btn-primary mx-sm-3" (click)="addWatchRule()">Új szabály</button>
+  </regor-accordion-footer>
+</regor-accordion>

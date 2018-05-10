@@ -1,0 +1,56 @@
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {EntityType, IUserSearch} from '../../interfaces';
+import {BackendService} from '../../services/backend.service';
+
+@Component({
+  selector: 'regor-user-result',
+  templateUrl: './user-result.component.html',
+  styleUrls: ['./user-result.component.scss']
+})
+export class UserResultComponent implements OnInit {
+
+  @Input()
+  public result: IUserSearch | null;
+  @Output()
+  public click = new EventEmitter();
+  @Input()
+  public allowRefresh = false;
+  public isWatched = false;
+  public isPermanentlySaved = false;
+  public isBusyWithUserInfo = false;
+  public isBusyWithLastData = false;
+
+  constructor(private backndService: BackendService) {
+  }
+
+  ngOnInit() {
+    if (this.allowRefresh && this.result) {
+      this.isBusyWithUserInfo = true;
+      this.backndService.getUserInfo(this.result.userId).subscribe(x => {
+        if (x.result != null) {
+          this.result.userId = x.result.userId;
+          this.result.lastDisplayName = x.result.knownAs[0].displayName;
+          this.result.lastUserName = x.result.knownAs[0].userName;
+          this.result.lastSeen = x.result.lastSeen;
+          this.isPermanentlySaved = true;
+          this.isBusyWithUserInfo = false;
+        } else {
+          this.isPermanentlySaved = false;
+          this.isBusyWithUserInfo = false;
+        }
+      });
+    }
+    if (this.result) {
+      this.isBusyWithLastData = true;
+      this.backndService.getWatchedEntity(this.result.userId, EntityType.USER).subscribe(x => {
+        this.isWatched = true;
+        this.isBusyWithLastData = false;
+      }, (error) => {
+        this.isWatched = false;
+        this.isBusyWithLastData = false;
+      });
+    }
+
+  }
+
+}

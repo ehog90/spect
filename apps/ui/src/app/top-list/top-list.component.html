@@ -1,0 +1,24 @@
+<h2 class="text-primary">Legtöbbet regorozók</h2>
+<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+
+<div class="card text-white bg-dark mb-3"
+     *ngFor="let statEntry of statEntries">
+  <div class="card-header">
+            <span>
+        <img class="rounded-circle avatar"
+             src="https://disqus.com/api/users/avatars/{{statEntry.lastNameIdPair.userName}}.jpg"
+             [alt]="statEntry.lastNameIdPair.displayName">
+    </span>
+    <div class="details">
+      <h6 class="text-primary">
+        {{statEntry.lastNameIdPair.displayName}} ({{statEntry.lastNameIdPair.userName}})
+        <span class="badge badge-pill badge-primary">{{statEntry.allRegorings}} db</span>
+      </h6>
+      <div class="desc-text" *ngIf="statEntry.nameIdPairs.length == 0">Nincs más ismert neve</div>
+      <div class="desc-text" *ngIf="statEntry.nameIdPairs.length >= 1">Ismert még: <span class="badge badge-pill badge-secondary" *ngFor="let oldNameIdPair of statEntry.nameIdPairs">{{oldNameIdPair.displayName}} ({{oldNameIdPair.userName}})</span></div>
+      <div class="desc-text">Kommentszekciók: <span class="badge badge-pill badge-secondary" *ngFor="let forum of statEntry.forumIds">{{forum}}</span></div>
+    </div>
+  </div>
+  <div>
+  </div>
+</div>

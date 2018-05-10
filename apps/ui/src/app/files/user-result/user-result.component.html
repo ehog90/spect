@@ -1,0 +1,22 @@
+<div class="row" style="margin-bottom: 0.4rem">
+  <div class="col-12">
+    <div class="card bg-dark text-primary">
+      <div class="card-header last-checked-header">
+        <div class="data">
+          <img class="img-fluid rounded-circle avatar"
+               src="https://disqus.com/api/users/avatars/{{result.lastUserName}}.jpg" [alt]="result.lastDisplayName">
+          <h5 (click)="click.emit(true)">{{result.lastDisplayName}}</h5>
+        </div>
+        <div class="data">
+          <div *ngIf="!isBusyWithLastData && !isBusyWithUserInfo">
+            <span class="badge badge-pill badge-secondary" *ngIf="!isPermanentlySaved">MENTETLEN</span> <span
+            class="badge badge-pill badge-primary" *ngIf="isWatched">FIGYELVE</span> <span
+            class="date">{{result.lastSeen | date:'MM-dd HH:mm:ss'}}</span>
+          </div>
+          <regor-loading-decorator [isBusy]="isBusyWithLastData || isBusyWithUserInfo" [fullWidth]="false"
+                                   [size]="2"></regor-loading-decorator>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
