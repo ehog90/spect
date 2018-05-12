@@ -8,7 +8,7 @@ import {BackendService} from '../services/backend.service';
 @Component({
   selector: 'regor-watch-rule',
   templateUrl: './watch-rule.component.html',
-  styleUrls: ['./watch-rule.component.css']
+  styleUrls: ['./watch-rule.component.scss']
 })
 export class WatchRuleComponent {
   public isInEditMode = false;

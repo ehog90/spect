@@ -10,6 +10,14 @@
   </regor-accordion-title>
   <regor-accordion-content>
     <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
+    <div class="media" *ngIf="comment.media.length > 0">
+      <div class="media-item" *ngFor="let media of comment.media">
+        <a [href]="media.resolvedUrl" target="_blank"
+           *ngIf="media.disqusMediaType == '2' || media.disqusMediaType == '1'"> <img class="rounded-circle"
+                                                                                      [alt]="media.title || 'media'"
+                                                                                      [src]="media.thumbnailUrl"/></a>
+      </div>
+    </div>
   </regor-accordion-content>
   <regor-accordion-footer-fixed>
     <div class="row">

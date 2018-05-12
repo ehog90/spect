@@ -1,4 +1,4 @@
-export enum EntityType  {
+export enum EntityType {
   USER = 'USER',
   FORUM = 'FORUM',
 }
@@ -11,7 +11,17 @@ export interface ISavedComment {
     link: string,
     created: Date
   };
+  media: IMedia[];
   commentBody: ICommentBody;
+}
+
+export interface IMedia {
+  disqusMediaType: string;
+  id: string;
+  providerName: string;
+  resolvedUrl: string;
+  thumbnailUrl: string;
+  title: string;
 }
 
 export interface ISavedCommentWithSimilarity extends ISavedComment {
@@ -127,12 +137,14 @@ export interface IUserInfoForum {
   lastSeen: Date | string;
   commentsSaved: number;
 }
+
 export interface IUserSearch {
   userId: string;
   lastSeen: Date | string;
   lastDisplayName: string;
   lastUserName: string;
 }
+
 export interface IUserWatchInfo {
   watchedEntity: IWatchedEntity | null;
   userId: string;

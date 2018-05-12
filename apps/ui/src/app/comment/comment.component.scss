@@ -77,6 +77,27 @@ img {
   }
 }
 
+div.media {
+  align-items: center;
+  border-radius: $toolbar-height*1.75 / 2;
+  background-color: darken($body-bg, 10%);
+  display: inline-flex;
+  & > .media-item {
+    & > a {
+      &:not(:first-of-type) {
+        margin-left: 0.2rem;
+        text-decoration: none
+      }
+
+      & > img {
+        height: $toolbar-height*1.75;
+        width: $toolbar-height*1.75;
+        border: 0.2rem solid $color-primary;
+      }
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .commenter-data {
     height: $toolbar-height-mobile;
@@ -92,6 +113,18 @@ img {
     div.meta {
       & > .meta-row {
         font-size: $toolbar-height-mobile * 0.307;
+      }
+    }
+  }
+  div.media {
+    border-radius: $toolbar-height-mobile*1.75 / 2;
+    & > .media-item {
+      & > a {
+        & > img {
+          height: $toolbar-height-mobile*1.75;
+          width: $toolbar-height-mobile*1.75;
+          border: 0.15rem solid $color-primary;
+        }
       }
     }
   }
