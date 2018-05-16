@@ -10,42 +10,69 @@
   </regor-accordion-title>
   <regor-accordion-content>
     <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
-    <div class="media" *ngIf="comment.media.length > 0">
-      <div class="media-item" *ngFor="let media of comment.media">
-        <a [href]="media.resolvedUrl" target="_blank"
-           *ngIf="media.disqusMediaType == '2' || media.disqusMediaType == '1'"> <img class="rounded-circle"
-                                                                                      [alt]="media.title || 'media'"
-                                                                                      [src]="media.thumbnailUrl"/></a>
+    <div class="media d-inline-flex align-items-center" *ngIf="comment.media && comment.media.length > 0">
+      <div class="media-item d-flex align-items-center" *ngFor="let media of comment.media">
+        <a class="d-inline-flex align-items-center justify-content-center" [href]="media.resolvedUrl" target="_blank"
+           *ngIf="media.disqusMediaType == '1' || media.disqusMediaType == '2'"
+           [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"></a> <a class="youtube"
+                                                                                       [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"
+                                                                                       [href]="media.resolvedUrl"
+                                                                                       target="_blank"
+                                                                                       *ngIf="media.disqusMediaType == '3'">
+        <fa name="youtube-play"></fa>
+      </a>
       </div>
     </div>
   </regor-accordion-content>
   <regor-accordion-footer-fixed>
     <div class="row">
-      <div class="col-8 main-info">
-        <div class="commenter-data" [class.watched]="watchedEntity">
+      <div class="col-12 col-sm-8 d-flex align-items-center">
+        <div *ngIf="pasteMaster">
+          <div class="badge badge-pill badge-primary">
+            <fa name="calendar"></fa>
+            {{comment.commentBody.time | date:'MM-dd HH:mm'}}
+          </div>
+          <div class="badge badge-pill badge-secondary">
+            <fa name="bars"></fa>
+            {{pasteCount}} paszta,
+            <fa name="comments"></fa>
+            NL: {{similarity | number}}
+          </div>
+        </div>
+        <div class="commenter-data d-flex flex-row align-items-center" [class.watched]="watchedEntity"
+             *ngIf="!pasteMaster">
           <img class="img-fluid rounded-circle avatar"
                src="https://disqus.com/api/users/avatars/{{comment.commentBody.author.userName}}.jpg"
                [alt]="comment.commentBody.author.userName">
-          <div class="meta">
+          <div class="meta d-inline-flex flex-column align-items-stretch">
             <div class="meta-row">
               <fa name="user"></fa>
               {{comment.commentBody.author.displayName |textLimit:20}}
             </div>
             <div class="meta-row">
               <fa name="calendar"></fa>
-              {{comment.commentBody.time | date:'MM-dd HH:mm'}}
+              {{comment.commentBody.time | date:'MM-dd HH:mm'}} <span *ngIf="pasteMatch"><fa name="comments"></fa>NL:
+                                                                                                         {{similarity |
+                                                                                                number}}</span>
             </div>
           </div>
         </div>
       </div>
-      <div class="col-4 comment-toolbar">
-        <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
+      <div class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
+           *ngIf="showActions">
+        <regor-rounded-button-fontawesome faIcon="file"
+                                          (action)="openFiles()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="comment"
                                           [href]="comment.threadBody.link + '#comment-' + comment.commentBody.disqusId"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome *ngIf="!weIsBusy && watchedEntity" faIcon="eye-slash"
                                           (action)="removeUserFromWatchList()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome *ngIf="!weIsBusy && !watchedEntity" faIcon="eye"
                                           (action)="addUserToWatchList()"></regor-rounded-button-fontawesome>
+      </div>
+      <div class="comment-toolbar col-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
+           *ngIf="pasteMaster">
+        <regor-rounded-button-fontawesome faIcon="star"
+                                          (action)="chevronAction.emit()"></regor-rounded-button-fontawesome>
       </div>
     </div>
   </regor-accordion-footer-fixed>

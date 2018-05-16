@@ -13,7 +13,7 @@ import {ISavedComment} from '../interfaces';
 export class CommentSearchComponent implements OnInit {
   public whereToSearch: '24hr' | 'all' | null;
   public searchString: string | null;
-  public searchStringSubject = new Subject<string>();
+//  public searchStringSubject = new Subject<string>();
   public isBusy = false;
   public results: ISavedComment[] | null;
 
@@ -33,9 +33,9 @@ export class CommentSearchComponent implements OnInit {
   }
 
   constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService, private router: Router) {
-    this.searchStringSubject.debounceTime(500).subscribe(() => {
+    /*this.searchStringSubject.debounceTime(500).subscribe(() => {
       this.search();
-    });
+    });*/
     this.activatedRoute.params.subscribe(params => {
       this.results = null;
       if (params['where']) {

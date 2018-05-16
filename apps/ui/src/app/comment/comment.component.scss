@@ -23,23 +23,13 @@ img {
   padding: 0.2rem;
 }
 
-.main-info {
-  display: flex;
-  align-items: center;
-}
-
-.comment-toolbar {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .commenter-data {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   height: $toolbar-height;
   border-radius: $toolbar-height / 2;
   background-color: darken($body-bg, 10%);
+  fa {
+    margin-right: 0.2rem;
+  }
 
   padding-right: $toolbar-height / 2;
   img {
@@ -50,9 +40,6 @@ img {
     }
   }
   div.meta {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: stretch;
     color: white;
     & > .meta-row {
       font-size: $toolbar-height * 0.307;
@@ -77,24 +64,34 @@ img {
   }
 }
 
-div.media {
-  align-items: center;
-  border-radius: $toolbar-height*1.75 / 2;
-  background-color: darken($body-bg, 10%);
-  display: inline-flex;
-  & > .media-item {
-    & > a {
-      &:not(:first-of-type) {
-        margin-left: 0.2rem;
-        text-decoration: none
-      }
 
-      & > img {
-        height: $toolbar-height*1.75;
-        width: $toolbar-height*1.75;
-        border: 0.2rem solid $color-primary;
+
+div.media {
+  padding: 0.2rem;
+  border-radius: $toolbar-height*1.75 + 0.1rem $toolbar-height*1.75 + 0.1rem;
+  background-color: darken($body-bg, 10%);
+  & > .media-item {
+    &:not(:first-of-type) {
+      margin-left: 0.3rem;
+    }
+    & > a {
+      height: $toolbar-height*1.75;
+      width: $toolbar-height*1.75;
+      border: 0.2rem solid $color-primary;
+      border-radius: 50% 50%;
+      background-size: cover;
+      &.youtube {
+        & > fa {
+          font-size: $toolbar-height;
+        }
       }
     }
+  }
+}
+
+regor-rounded-button-fontawesome {
+  &:not(:last-of-type) {
+    margin-right: 0.2rem;
   }
 }
 
@@ -117,13 +114,18 @@ div.media {
     }
   }
   div.media {
-    border-radius: $toolbar-height-mobile*1.75 / 2;
+    border-radius: $toolbar-height-mobile*1.75 + 0.1rem $toolbar-height-mobile*1.75 + 0.1rem;
     & > .media-item {
+      &:not(:first-of-type) {
+        margin-left: 0.2rem;
+      }
       & > a {
-        & > img {
-          height: $toolbar-height-mobile*1.75;
-          width: $toolbar-height-mobile*1.75;
-          border: 0.15rem solid $color-primary;
+        height: $toolbar-height-mobile*1.75;
+        width: $toolbar-height-mobile*1.75;
+        &.youtube {
+          & > fa {
+            font-size: $toolbar-height-mobile;
+          }
         }
       }
     }

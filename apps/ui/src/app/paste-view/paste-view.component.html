@@ -1,79 +1,8 @@
-
-<div class="card text-white bg-dark mb-3">
-  <div class="card-header">
-    <h5 class="text-primary">
-            <span *ngIf="forumHasGlyph(paste.originalComment.forumId); else fallbackForumData"><i
-              class="forums-{{paste.originalComment.forumId}}"></i></span>
-      <ng-template #fallbackForumData>
-        <span class="badge badge-pill badge-primary" [innerHtml]="paste.originalComment.forumId"></span>
-      </ng-template>
-      <a [href]="paste.originalComment.threadBody.link" target="_blank">{{paste.originalComment.threadBody.name |
-        commentHeader}}</a>
-    </h5>
-  </div>
-  <div class="card-body">
-    <p class="card-text" [innerHtml]="paste.originalComment.commentBody.message.formatted"></p>
-  </div>
-  <div class="card-footer">
-    <div class="row">
-      <div class="col-12 col-sm-12 col-md-6 main-info">
-                      <span class="badge badge-pill badge-primary">
-                        <fa name="bars"></fa>{{paste.similarComments.length}} paszta </span>
-              <span class="badge badge-pill badge-secondary">
-                <fa name="calendar"></fa>{{paste.originalComment.commentBody.time | date:'MM-dd HH:mm'}}</span>
-      </div>
-      <div class="col-12 col-sm-12 col-md-6 comment-toolbar">
-        <button class="btn btn-sm btn-primary" (click)="pastesVisible = !pastesVisible">
-          <fa name="copy"></fa>
-          {{pastesVisible ? 'Paszták elrejtése' : 'Paszták megjelenítése'}}
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="paste-container" [@visibility]="pastesVisible? 'expanded': 'collapsed'">
-  <div class="card text-white bg-dark mb-3" *ngFor="let comment of paste.similarComments">
-    <div class="card-header">
-      <h5 class="text-primary">
-              <span *ngIf="forumHasGlyph(comment.forumId); else fallbackForumData"><i
-                class="forums-{{comment.forumId}}"></i></span>
-        <ng-template #fallbackForumData>
-          <span class="badge badge-pill badge-primary" [innerHtml]="comment.forumId"></span>
-        </ng-template>
-        <a [href]="comment.threadBody.link" target="_blank">{{comment.threadBody.name | commentHeader}}</a>
-      </h5>
-    </div>
-    <div class="card-body">
-      <p class="card-text" [innerHtml]="comment.commentBody.message.formatted"></p>
-    </div>
-    <div class="card-footer">
-      <div class="row">
-        <div class="col-12 col-sm-12 col-md-6 main-info">
-          <img class="img-fluid rounded-circle avatar"
-               src="https://disqus.com/api/users/avatars/{{comment.commentBody.author.userName}}.jpg"
-               [alt]="comment.commentBody.author.userName">
-          <span class="badge badge-pill badge-secondary">
-              <fa name="user"></fa>{{comment.commentBody.author.displayName}}
-      </span>
-          <span class="badge badge-pill badge-secondary">
-              <fa name="calendar"></fa>{{comment.commentBody.time | date:'MM-dd HH:mm'}}
-      </span>
-          <span class="badge badge-pill badge-primary">
-          <fa name="comments"></fa>NL: {{comment.similarity | number}}</span>
-        </div>
-        <div class="col-12 col-sm-12 col-md-6 comment-toolbar">
-          <a class="btn btn-sm btn-primary"
-             [href]="comment.threadBody.link + '#comment-' + comment.commentBody.disqusId"
-             target="_blank">
-            <fa name="comment"></fa>
-            A Kommenthez
-          </a>
-          <button class="btn btn-sm btn-primary" (click)="entityService.addNewUser(comment.commentBody.author)">
-            <fa name="eye"></fa>
-            Figyelés
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+<regor-comment [comment]="paste.originalComment" [showActions]="false" [pasteMaster]="true"
+               [pasteCount]="paste.similarComments.length" (chevronAction)="pastesVisible = !pastesVisible"
+               [similarity]="avgSimilarity"></regor-comment>
+<div class="paste-container ml-3 ml-md-5" [@visibility]="pastesVisible? 'expanded': 'collapsed'">
+  <regor-comment [comment]="comment" [pasteMaster]="false" [pasteMatch]="true"
+                 [pasteCount]="paste.similarComments.length" [similarity]="comment.similarity"
+                 *ngFor="let comment of paste.similarComments"></regor-comment>
 </div>

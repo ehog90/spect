@@ -2,7 +2,6 @@ import {Component, OnInit} from '@angular/core';
 import {BackendService} from '../services/backend.service';
 import {MessagingService} from '../messaging.service';
 import {ServiceWorkerService} from '../service-worker.service';
-import {PlatformLocation} from '@angular/common';
 import {IFirebaseEntity} from '../interfaces';
 
 @Component({

@@ -31,24 +31,23 @@ import {environment} from '../environments/environment';
 import {AngularFireAuthModule} from 'angularfire2/auth';
 import {AngularFireDatabaseModule} from 'angularfire2/database';
 import {AngularFireModule} from 'angularfire2';
-import {ServiceWorkerModule} from '@angular/service-worker';
-import { NotificationSettingsComponent } from './notification-settings/notification-settings.component';
+import {NotificationSettingsComponent} from './notification-settings/notification-settings.component';
 import {ServiceWorkerService} from './service-worker.service';
-import { UserSearchComponent } from './files/user-search/user-search.component';
-import { UserInfoComponent } from './files/user-info/user-info.component';
-import { UserFileComponent } from './files/user-file/user-file.component';
-import {CacheService} from './services/cache.service';
-import { CommentsWithPaginationComponent } from './comments-with-pagination/comments-with-pagination.component';
+import {UserSearchComponent} from './files/user-search/user-search.component';
+import {UserInfoComponent} from './files/user-info/user-info.component';
+import {UserFileComponent} from './files/user-file/user-file.component';
+import {CommentsWithPaginationComponent} from './comments-with-pagination/comments-with-pagination.component';
 import {Ng2Webstorage} from 'ngx-webstorage';
-import { MenuItemDirective } from './menu-item.directive';
-import { CommentSearchComponent } from './comment-search/comment-search.component';
-import { SafeHtmlPipe } from './safe-html.pipe';
-import { UserResultComponent } from './files/user-result/user-result.component';
-import { CacheDisplayComponent } from './files/cache-display/cache-display.component';
-import { TextLimitPipe } from './text-limit.pipe';
-import { RoundedButtonFontawesomeComponent } from './rounded-button-fontawesome/rounded-button-fontawesome.component';
+import {MenuItemDirective} from './menu-item.directive';
+import {CommentSearchComponent} from './comment-search/comment-search.component';
+import {SafeHtmlPipe} from './safe-html.pipe';
+import {UserResultComponent} from './files/user-result/user-result.component';
+import {CacheDisplayComponent} from './files/cache-display/cache-display.component';
+import {TextLimitPipe} from './text-limit.pipe';
+import {RoundedButtonFontawesomeComponent} from './rounded-button-fontawesome/rounded-button-fontawesome.component';
 import {CommentHelperService} from './services/comment-helper.service';
 import {ThemingService} from './services/theming.service';
+import {LocalPersistenceService} from './services/local-persistence.service';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -128,9 +127,9 @@ export const routes: Routes = [
     MessagingService,
     EntityService,
     ServiceWorkerService,
-    CacheService,
     CommentHelperService,
     ThemingService,
+    LocalPersistenceService
   ],
   entryComponents: [
     WatchRuleComponent,

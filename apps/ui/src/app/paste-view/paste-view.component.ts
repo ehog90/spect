@@ -1,5 +1,5 @@
-import {Component, Input} from '@angular/core';
-import {ICommentWithPastes} from '../interfaces';
+import {Component, Input, OnInit} from '@angular/core';
+import {ICommentWithPastes, ISavedComment, ISavedCommentWithSimilarity} from '../interfaces';
 import {accordionAnimations} from '../constants/animations';
 import {EntityService} from '../entity.service';
 import {forumHasGlyph} from '../constants/glyph-helper';
@@ -10,11 +10,21 @@ import {forumHasGlyph} from '../constants/glyph-helper';
   styleUrls: ['./paste-view.component.scss'],
   animations: accordionAnimations(500),
 })
-export class PasteViewComponent {
+export class PasteViewComponent implements OnInit {
   @Input()
   public paste: ICommentWithPastes;
   public pastesVisible = false;
   public forumHasGlyph = forumHasGlyph;
-  constructor(public entityService: EntityService) {}
+  public avgSimilarity = 0;
+
+  constructor(public entityService: EntityService) {
+  }
+  ngOnInit(): void {
+    if (this.paste) {
+      this.avgSimilarity = this.paste.similarComments.reduce((p: number, c) => p += c.similarity, 0) / this.paste.similarComments.length;
+    }
+
+  }
+
 
 }

@@ -1,13 +1,9 @@
-import {Component, Input, OnDestroy, OnInit, ReflectiveInjector} from '@angular/core';
-import {ISavedComment, IWatchedEntity} from '../interfaces';
-import {EntityService} from '../entity.service';
+import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
+import {IMedia, ISavedComment, IWatchedEntity} from '../interfaces';
 import {forumHasGlyph} from '../constants/glyph-helper';
 import {Router} from '@angular/router';
-import {Subject} from 'rxjs/Subject';
-import {StaticInjector} from '@angular/core/src/di/injector';
 import {CommentHelperService} from '../services/comment-helper.service';
 import {Subscription} from 'rxjs/Subscription';
-import {HttpErrorResponse} from '@angular/common/http';
 import {BackendService} from '../services/backend.service';
 
 @Component({
@@ -20,11 +16,21 @@ export class CommentComponent implements OnInit, OnDestroy {
   @Input() comment: ISavedComment;
   public forumHasGlyph = forumHasGlyph;
   @Input() public highlights: string[] | null;
+  @Input() public showActions = true;
+  @Input() public pasteMaster = false;
+  @Input() public pasteMatch = false;
+  @Input() public similarity = 0;
+  @Input() public pasteCount = 0;
+  @Output() public chevronAction = new EventEmitter();
   public commentMessage: string | null;
   public watchedEntity: IWatchedEntity | null;
   public weIsBusy = true;
 
   constructor(public backendService: BackendService, private router: Router, private commentHelperService: CommentHelperService) {
+  }
+
+  public isMediaSupported(media: IMedia): boolean {
+    return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
   }
 
   public ngOnInit(): void {
@@ -34,6 +40,16 @@ export class CommentComponent implements OnInit, OnDestroy {
         for (const highlight of this.highlights) {
           const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
           highlightedMessage = highlightedMessage.replace(regexToReplace, '<span class="highlight">$&</span>');
+        }
+        if (this.comment.media) {
+          for (const media of this.comment.media) {
+            if (this.isMediaSupported(media)) {
+              const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
+              highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+            }
+          }
+          const youtubeRegex = new RegExp('<a(.*)http(s?):\\/\\/(.*)youtube\.com(.*)</a>', 'gi');
+          highlightedMessage = highlightedMessage.replace(youtubeRegex, '');
         }
         this.commentMessage = highlightedMessage;
       } else {

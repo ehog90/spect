@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {BackendService} from '../services/backend.service';
-import {ISavedComment, IWatchedEntity, IWatchRule} from '../interfaces';
+import {IWatchedEntity, IWatchRule} from '../interfaces';
 import {HttpErrorResponse} from '@angular/common/http';
 import {BsModalService} from 'ngx-bootstrap';
 import {WatchRuleComponent} from '../watch-rule/watch-rule.component';

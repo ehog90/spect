@@ -2,6 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {BackendService} from '../../services/backend.service';
 import {ActivatedRoute} from '@angular/router';
 import {ICachedResult, ISavedComment, IUserInfo} from '../../interfaces';
+import {LocalPersistenceService} from '../../services/local-persistence.service';
 
 @Component({
   selector: 'regor-user-file',
@@ -17,12 +18,23 @@ export class UserFileComponent {
   public limit = 0;
   public hasMoreResults = false;
 
-  constructor(private backendService: BackendService, private activatedRoute: ActivatedRoute) {
+  constructor(
+    private backendService: BackendService,
+    private activatedRoute: ActivatedRoute,
+    private localPersistenceService: LocalPersistenceService) {
     this.activatedRoute.params.subscribe(params => {
       if (params['userId']) {
         this.isBusy = true;
         this.backendService.getUserInfo(params['userId']).subscribe(x => {
           this.userData = x;
+          if (x.result) {
+            this.localPersistenceService.addNewLastCheckedUser({
+              userId: x.result.userId,
+              lastSeen: x.result.lastSeen,
+              lastUserName: x.result.knownAs[0].userName,
+              lastDisplayName: x.result.knownAs[0].displayName
+            });
+          }
           this.isBusy = false;
 
           this.hasMoreResults = true;

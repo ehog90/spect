@@ -9,8 +9,6 @@ span {
   cursor: pointer;
   font-size: $toolbar-height * .6;
   color: darken($body-bg, 10%);
-  margin-left: $toolbar-height*0.05;
-  margin-right: $toolbar-height*0.05;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -28,7 +26,5 @@ span {
     width: $toolbar-height-mobile;
     height: $toolbar-height-mobile;
     font-size: $toolbar-height-mobile * .6;
-    margin-left: $toolbar-height-mobile*0.05;
-    margin-right: $toolbar-height-mobile*0.05;
   }
 }

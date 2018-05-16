@@ -17,9 +17,9 @@
                    [allowRefresh]="true">
 </regor-user-result>
 <regor-cache-display [time]="results?.cacheTime" *ngIf="!isBusy && results"></regor-cache-display>
-<div *ngIf="lastChecked && lastChecked.length > 0">
+<div *ngIf="localPersistenceService.lastCheckedUser && localPersistenceService.lastCheckedUser.length > 0">
   <h5 class="text-primary">Legutolsó megtekintések</h5>
-  <regor-user-result [result]="result" *ngFor="let result of lastChecked" (click)="openUser(result)"
+  <regor-user-result [result]="result" *ngFor="let result of localPersistenceService.lastCheckedUser" (click)="openUser(result)"
                      [allowRefresh]="true">
   </regor-user-result>
 </div>
