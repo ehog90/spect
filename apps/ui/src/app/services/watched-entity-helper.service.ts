@@ -2,22 +2,22 @@ import {Injectable} from '@angular/core';
 import {Subject} from 'rxjs/Subject';
 import {ISavedComment, IUserWatchInfo} from '../interfaces';
 import 'rxjs/add/operator/bufferTime';
-import {uniqBy} from 'lodash';
+import {uniq} from 'lodash';
 import {BackendService} from './backend.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class CommentHelperService {
-  private static readonly _commentsLoadedSubject = new Subject<ISavedComment>();
+export class WatchedEntityHelperService {
+  private static readonly _userIdsQueried = new Subject<string>();
   private static readonly _resolvedUserDataComment = new Subject<IUserWatchInfo>();
 
-  public get commentsLoadedSubject(): Subject<ISavedComment> {
-    return CommentHelperService._commentsLoadedSubject;
+  public get userIdsQueried(): Subject<string> {
+    return WatchedEntityHelperService._userIdsQueried;
   }
 
   public get resolvedUserDataComment(): Subject<IUserWatchInfo> {
-    return CommentHelperService._resolvedUserDataComment;
+    return WatchedEntityHelperService._resolvedUserDataComment;
   }
 
   public async getBulkUserInfo(userIds: string[]) {
@@ -27,10 +27,11 @@ export class CommentHelperService {
     } catch (e) {
     }
   }
+
   constructor(private backendService: BackendService) {
-    this.commentsLoadedSubject.bufferTime(80).subscribe((comments: ISavedComment[]) => {
-      if (comments.length > 0) {
-        const dedupedUserIds = uniqBy(comments, x => x.commentBody.author.userId).map(x => x.commentBody.author.userId);
+    this.userIdsQueried.bufferTime(80).subscribe((userIds: string[]) => {
+      if (userIds.length > 0) {
+        const dedupedUserIds = uniq(userIds);
         this.getBulkUserInfo(dedupedUserIds);
       }
     });

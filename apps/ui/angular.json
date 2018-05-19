@@ -19,7 +19,8 @@
             "assets": [
               "src/assets",
               "src/public",
-              "src/firebase-messaging-sw.js"
+              "src/firebase-messaging-sw.js",
+              "src/manifest.json"
             ],
             "styles": [
               "src/assets/webfont/stylesheet.css",
@@ -42,8 +43,8 @@
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true,
-              "serviceWorker": false,
-              "ngswConfigPath": "/src/ngsw-config.json",
+              "serviceWorker": true,
+              "ngswConfigPath": "./ngsw-config.json",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -89,7 +90,9 @@
             "assets": [
               "src/assets",
               "src/public",
-              "src/firebase-messaging-sw.js"
+              "src/firebase-messaging-sw.js",
+              "src/manifest.json",
+              "src/manifest.json"
             ]
           }
         },

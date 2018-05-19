@@ -2,7 +2,7 @@ import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angula
 import {IMedia, ISavedComment, IWatchedEntity} from '../interfaces';
 import {forumHasGlyph} from '../constants/glyph-helper';
 import {Router} from '@angular/router';
-import {CommentHelperService} from '../services/comment-helper.service';
+import {WatchedEntityHelperService} from '../services/watched-entity-helper.service';
 import {Subscription} from 'rxjs/Subscription';
 import {BackendService} from '../services/backend.service';
 
@@ -26,7 +26,9 @@ export class CommentComponent implements OnInit, OnDestroy {
   public watchedEntity: IWatchedEntity | null;
   public weIsBusy = true;
 
-  constructor(public backendService: BackendService, private router: Router, private commentHelperService: CommentHelperService) {
+  constructor(public backendService: BackendService,
+              private router: Router,
+              private watchedEntityHelperService: WatchedEntityHelperService) {
   }
 
   public isMediaSupported(media: IMedia): boolean {
@@ -56,12 +58,13 @@ export class CommentComponent implements OnInit, OnDestroy {
         this.commentMessage = this.comment.commentBody.message.formatted;
       }
     }
-    this._userDataSubscription = this.commentHelperService.resolvedUserDataComment.filter(x => x.userId === this.comment.commentBody.author.userId).subscribe(x => {
-      this.watchedEntity = x.watchedEntity;
-      this.weIsBusy = false;
-    }, () => {
-      this.weIsBusy = false;
-    });
+    this._userDataSubscription = this.watchedEntityHelperService
+      .resolvedUserDataComment.filter(x => x.userId === this.comment.commentBody.author.userId).subscribe(x => {
+        this.watchedEntity = x.watchedEntity;
+        this.weIsBusy = false;
+      }, () => {
+        this.weIsBusy = false;
+      });
     this.obtainUserWatchInfo();
   }
 
@@ -74,7 +77,7 @@ export class CommentComponent implements OnInit, OnDestroy {
   private obtainUserWatchInfo() {
     this.weIsBusy = true;
     this.watchedEntity = null;
-    this.commentHelperService.commentsLoadedSubject.next(this.comment);
+    this.watchedEntityHelperService.userIdsQueried.next(this.comment.commentBody.author.userId);
   }
 
   public openFiles() {

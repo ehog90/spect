@@ -14,7 +14,8 @@
       <div class="media-item d-flex align-items-center" *ngFor="let media of comment.media">
         <a class="d-inline-flex align-items-center justify-content-center" [href]="media.resolvedUrl" target="_blank"
            *ngIf="media.disqusMediaType == '1' || media.disqusMediaType == '2'"
-           [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"></a> <a class="youtube"
+           [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"></a> <a
+        class="youtube d-flex align-items-center justify-content-center"
                                                                                        [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"
                                                                                        [href]="media.resolvedUrl"
                                                                                        target="_blank"

@@ -45,9 +45,10 @@ import {UserResultComponent} from './files/user-result/user-result.component';
 import {CacheDisplayComponent} from './files/cache-display/cache-display.component';
 import {TextLimitPipe} from './text-limit.pipe';
 import {RoundedButtonFontawesomeComponent} from './rounded-button-fontawesome/rounded-button-fontawesome.component';
-import {CommentHelperService} from './services/comment-helper.service';
+import {WatchedEntityHelperService} from './services/watched-entity-helper.service';
 import {ThemingService} from './services/theming.service';
 import {LocalPersistenceService} from './services/local-persistence.service';
+import { ServiceWorkerModule } from '@angular/service-worker';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -120,14 +121,14 @@ export const routes: Routes = [
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     Ng2Webstorage,
-    // ServiceWorkerModule.register('/ngsw-worker.js', {enabled: environment.production})
+    ServiceWorkerModule.register('/ngsw-worker.js', { enabled: environment.production }),
   ],
   providers: [
     BackendService,
     MessagingService,
     EntityService,
     ServiceWorkerService,
-    CommentHelperService,
+    WatchedEntityHelperService,
     ThemingService,
     LocalPersistenceService
   ],

@@ -1,26 +1,23 @@
 @import "../../../styling/main";
 
-.search-results-header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
 img {
   &.avatar {
     margin-right: 0.5rem;
-    width: 3rem;
-    height: 3rem;
+    width: 3.5rem;
+    height: 3.5rem;
   }
 }
+
 span {
   &.badge {
+    font-size: .9rem;
     &.watched {
       margin-left: 0.3rem;
-      font-size: 1.1rem;
+      font-size: 1rem;
     }
   }
 }
+
 div {
   &.row {
     &.forum-data {
@@ -33,11 +30,20 @@ div {
     }
   }
   .card-header {
+    padding: 0 !important;
+    border-bottom: 0;
+    & > div {
+      padding: 0.6rem 0.6rem;
+      background-color: rgba(0, 0, 0, 0.7);
+      border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) 0 0;
+    }
+    background-size: cover;
     h5 {
-      font-size: 1.9rem;
+      font-size: 1.5rem;
     }
   }
 }
+
 a {
   &.header-link {
     &:hover {
