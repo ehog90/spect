@@ -1,0 +1,11 @@
+@import "../../../styling/main";
+
+.row {
+  &.comment-toolbar {
+    margin-top: 0.5rem;
+  }
+}
+h5 {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}

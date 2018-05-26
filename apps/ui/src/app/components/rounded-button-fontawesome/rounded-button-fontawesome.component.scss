@@ -1,0 +1,30 @@
+@import '../../../styling/main';
+
+span {
+  width: $toolbar-height;
+  height: $toolbar-height;
+  background-color: $color-primary;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: $toolbar-height * .6;
+  color: darken($body-bg, 10%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:focus {
+    outline: 0;
+  }
+  &:hover {
+    background-color: darken($color-primary, 15%);
+  }
+}
+
+@media (max-width: 768px) {
+  span {
+    width: $toolbar-height-mobile;
+    height: $toolbar-height-mobile;
+    font-size: $toolbar-height-mobile * .6;
+  }
+}

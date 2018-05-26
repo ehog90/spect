@@ -1,8 +1,8 @@
 import {Injectable} from '@angular/core';
-import {Subject} from 'rxjs/Subject';
-import {ISavedComment, IUserWatchInfo} from '../interfaces';
-import 'rxjs/add/operator/bufferTime';
 import {uniq} from 'lodash';
+import {Subject} from 'rxjs';
+import {bufferTime} from 'rxjs/operators';
+import {IUserWatchInfo} from '../interfaces';
 import {BackendService} from './backend.service';
 
 @Injectable({
@@ -29,11 +29,12 @@ export class WatchedEntityHelperService {
   }
 
   constructor(private backendService: BackendService) {
-    this.userIdsQueried.bufferTime(80).subscribe((userIds: string[]) => {
-      if (userIds.length > 0) {
-        const dedupedUserIds = uniq(userIds);
-        this.getBulkUserInfo(dedupedUserIds);
-      }
-    });
+    this.userIdsQueried.pipe(bufferTime(80))
+      .subscribe((userIds: string[]) => {
+        if (userIds.length > 0) {
+          const dedupedUserIds = uniq(userIds);
+          this.getBulkUserInfo(dedupedUserIds);
+        }
+      });
   }
 }

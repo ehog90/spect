@@ -1,16 +1,16 @@
-import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {
-  ISavedComment,
-  ITopListEntry,
-  IWatchedEntity,
-  ICommentWithPastes,
-  IWatchRule,
-  IWatchRuleAndStat,
-  IFirebaseCheckingResult, IFirebaseEntity, IUserInfo, ICachedResult, EntityType, IUserSearch, IUserWatchInfo
-} from '../interfaces';
-import {Observable} from 'rxjs/Observable';
+import {Injectable} from '@angular/core';
+import {Observable} from 'rxjs';
 import {environment} from '../../environments/environment';
+import {
+  EntityType,
+  ICachedResult,
+  ICommentWithPastes,
+  IFirebaseCheckingResult,
+  IFirebaseEntity,
+  ISavedComment,
+  ITopListEntry, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
+} from '../interfaces';
 
 @Injectable()
 export class BackendService {
@@ -132,7 +132,7 @@ export class BackendService {
     return this.http.get<IWatchedEntity>(BackendService.getRoute(`/api/watched-entities/${userId}`), {params: {type}});
   }
 
-  searchComments(where: '24hr' | 'all', searchString: string): Observable<ISavedComment[]> {
+  searchComments(where: string, searchString: string): Observable<ISavedComment[]> {
     return this.http.get<ISavedComment[]>(BackendService.getRoute(`/api/comment-search/${where}`), {params: {searchString}});
   }
 }

@@ -1,54 +1,55 @@
-import {BrowserModule} from '@angular/platform-browser';
-import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
-import {AppComponent} from './app.component';
-import {LatestRegoringsComponent} from './latest-regorings/latest-regorings.component';
-import {RouterModule, Routes} from '@angular/router';
-import {BackendService} from './services/backend.service';
+///<reference path="components/latest-regorings/latest-regorings.component.ts"/>
 import {HttpClientModule} from '@angular/common/http';
-import {WatchSettingsComponent} from './watch-settings/watch-settings.component';
+import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {MessagingService} from './messaging.service';
-import {AngularFontAwesomeModule} from 'angular-font-awesome';
-import {CommentComponent} from './comment/comment.component';
-import {TopListComponent} from './top-list/top-list.component';
-import {ChartModule} from 'angular-highcharts';
-import {ForumStatComponent} from './forum-stat/forum-stat.component';
-import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
-import {PastesComponent} from './pastes/pastes.component';
-import {PasteViewComponent} from './paste-view/paste-view.component';
-import {CommentHeaderPipe} from './comment-header.pipe';
+import {BrowserModule} from '@angular/platform-browser';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {WatchRuleComponent} from './watch-rule/watch-rule.component';
-import {StatChartComponent} from './stat-chart/stat-chart.component';
-import {AccordionComponent} from './accordion/accordion.component';
-import {CommentsForWatchRuleComponent} from './comments-for-watch-rule/comments-for-watch-rule.component';
-import {StatForWatchRuleComponent} from './stat-for-watch-rule/stat-for-watch-rule.component';
+import {RouterModule, Routes} from '@angular/router';
+import {ServiceWorkerModule} from '@angular/service-worker';
 import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
-import {EntityService} from './entity.service';
-import {LatestRegoringsChildComponent} from './latest-regorings-child/latest-regorings-child.component';
-import {LoadingDecoratorComponent} from './loading-decorator/loading-decorator.component';
-import {environment} from '../environments/environment';
+import {AngularFontAwesomeModule} from 'angular-font-awesome';
+import {ChartModule} from 'angular-highcharts';
+import {AngularFireModule} from 'angularfire2';
 import {AngularFireAuthModule} from 'angularfire2/auth';
 import {AngularFireDatabaseModule} from 'angularfire2/database';
-import {AngularFireModule} from 'angularfire2';
-import {NotificationSettingsComponent} from './notification-settings/notification-settings.component';
-import {ServiceWorkerService} from './service-worker.service';
-import {UserSearchComponent} from './files/user-search/user-search.component';
-import {UserInfoComponent} from './files/user-info/user-info.component';
-import {UserFileComponent} from './files/user-file/user-file.component';
-import {CommentsWithPaginationComponent} from './comments-with-pagination/comments-with-pagination.component';
+import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
 import {Ng2Webstorage} from 'ngx-webstorage';
-import {MenuItemDirective} from './menu-item.directive';
-import {CommentSearchComponent} from './comment-search/comment-search.component';
-import {SafeHtmlPipe} from './safe-html.pipe';
-import {UserResultComponent} from './files/user-result/user-result.component';
-import {CacheDisplayComponent} from './files/cache-display/cache-display.component';
-import {TextLimitPipe} from './text-limit.pipe';
-import {RoundedButtonFontawesomeComponent} from './rounded-button-fontawesome/rounded-button-fontawesome.component';
-import {WatchedEntityHelperService} from './services/watched-entity-helper.service';
-import {ThemingService} from './services/theming.service';
+import {environment} from '../environments/environment';
+import {AppComponent} from './app.component';
+import {AccordionComponent} from './components/accordion/accordion.component';
+import {CommentComponent} from './components/comment/comment.component';
+import {CommentsForWatchRuleComponent} from './components/comments-for-watch-rule/comments-for-watch-rule.component';
+import {CommentsWithPaginationComponent} from './components/comments-with-pagination/comments-with-pagination.component';
+import {CacheDisplayComponent} from './components/files/cache-display/cache-display.component';
+import {UserFileComponent} from './components/files/user-file/user-file.component';
+import {UserInfoComponent} from './components/files/user-info/user-info.component';
+import {UserResultComponent} from './components/files/user-result/user-result.component';
+import {ForumStatComponent} from './components/forum-stat/forum-stat.component';
+import {LatestRegoringsChildComponent} from './components/latest-regorings-child/latest-regorings-child.component';
+import {LatestRegoringsComponent} from './components/latest-regorings/latest-regorings.component';
+import {LoadingDecoratorComponent} from './components/loading-decorator/loading-decorator.component';
+import {NotificationSettingsComponent} from './components/notification-settings/notification-settings.component';
+import {PasteViewComponent} from './components/paste-view/paste-view.component';
+import {PastesComponent} from './components/pastes/pastes.component';
+import {RoundedButtonFontawesomeComponent} from './components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import {CommentSearchResultsComponent} from './components/search/comment-search-results/comment-search-results.component';
+import {SearchComponent} from './components/search/search/search.component';
+import {UserSearchResultsComponent} from './components/search/user-search-results/user-search-results.component';
+import {StatChartComponent} from './components/stat-chart/stat-chart.component';
+import {StatForWatchRuleComponent} from './components/stat-for-watch-rule/stat-for-watch-rule.component';
+import {TopListComponent} from './components/top-list/top-list.component';
+import {WatchRuleComponent} from './components/watch-rule/watch-rule.component';
+import {WatchSettingsComponent} from './components/watch-settings/watch-settings.component';
+import {MenuItemDirective} from './directives/menu-item.directive';
+import {CommentHeaderPipe} from './pipes/comment-header.pipe';
+import {SafeHtmlPipe} from './pipes/safe-html.pipe';
+import {TextLimitPipe} from './pipes/text-limit.pipe';
+import {BackendService} from './services/backend.service';
+import {EntityService} from './services/entity.service';
 import {LocalPersistenceService} from './services/local-persistence.service';
-import { ServiceWorkerModule } from '@angular/service-worker';
+import {MessagingService} from './services/messaging.service';
+import {ServiceWorkerService} from './services/service-worker.service';
+import {WatchedEntityHelperService} from './services/watched-entity-helper.service';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -66,10 +67,13 @@ export const routes: Routes = [
     ]
   },
   {path: 'pastes', component: PastesComponent},
-  {path: 'comment-search/:where', component: CommentSearchComponent},
-  {path: 'comment-search/:where/:searchString', component: CommentSearchComponent},
-  {path: 'user-search', component: UserSearchComponent},
-  {path: 'user-search/:searchString', component: UserSearchComponent},
+  {
+    path: 'search', component: SearchComponent, children: [
+      {path: 'user-files', component: UserSearchResultsComponent},
+      {path: '24-hr-comments', component: CommentSearchResultsComponent},
+      {path: 'saved-comments', component: CommentSearchResultsComponent},
+    ]
+  },
   {path: 'user-file/:userId', component: UserFileComponent},
 ];
 
@@ -92,17 +96,18 @@ export const routes: Routes = [
     LatestRegoringsChildComponent,
     LoadingDecoratorComponent,
     NotificationSettingsComponent,
-    UserSearchComponent,
     UserInfoComponent,
     UserFileComponent,
     CommentsWithPaginationComponent,
     MenuItemDirective,
-    CommentSearchComponent,
     SafeHtmlPipe,
     UserResultComponent,
     CacheDisplayComponent,
     TextLimitPipe,
     RoundedButtonFontawesomeComponent,
+    SearchComponent,
+    UserSearchResultsComponent,
+    CommentSearchResultsComponent,
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -121,7 +126,7 @@ export const routes: Routes = [
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     Ng2Webstorage,
-    ServiceWorkerModule.register('/ngsw-worker.js', { enabled: environment.production }),
+    ServiceWorkerModule.register('/ngsw-worker.js', {enabled: environment.production}),
   ],
   providers: [
     BackendService,
@@ -129,7 +134,6 @@ export const routes: Routes = [
     EntityService,
     ServiceWorkerService,
     WatchedEntityHelperService,
-    ThemingService,
     LocalPersistenceService
   ],
   entryComponents: [

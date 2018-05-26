@@ -1,12 +1,12 @@
 import {Component, OnInit} from '@angular/core';
-import {MessagingService} from './messaging.service';
-import {ServiceWorkerService} from './service-worker.service';
+import {ServiceWorkerService} from './services/service-worker.service';
 import {BackendService} from './services/backend.service';
+import {MessagingService} from './services/messaging.service';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 
 @Component({
-  selector: 'app-root',
+  selector: 'regor-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
