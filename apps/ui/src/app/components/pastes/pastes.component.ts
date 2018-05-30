@@ -14,7 +14,7 @@ export class PastesComponent implements OnInit {
   constructor(private backendService: BackendService) {
   }
 
-  ngOnInit() {
+  public ngOnInit() {
     this.isBusy = true;
     this.backendService.getPastes().subscribe(pastes => {
       this.pastes = pastes;

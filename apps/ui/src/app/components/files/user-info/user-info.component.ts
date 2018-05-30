@@ -45,6 +45,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     this.obtainUserWatchInfo();
   }
 
+  public downloadSavedComments() {
+    this.backendService.downloadFiles(this.userInfo.userId);
+  }
+
   public async addUserToWatchList() {
     try {
       await this.backendService.addUser(this.userInfo.userId, this.userInfo.knownAs[0].userName).toPromise();

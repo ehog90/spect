@@ -23,7 +23,7 @@ export class UserResultComponent implements OnInit {
   constructor(private backndService: BackendService) {
   }
 
-  ngOnInit() {
+  public ngOnInit() {
     if (this.allowRefresh && this.result) {
       this.isBusyWithUserInfo = true;
       this.backndService.getUserInfo(this.result.userId).subscribe(x => {

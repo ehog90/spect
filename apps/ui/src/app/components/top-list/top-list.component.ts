@@ -12,7 +12,7 @@ export class TopListComponent implements OnInit {
   public isBusy = false;
   constructor(private backendService: BackendService) { }
 
-  ngOnInit() {
+  public ngOnInit() {
     this.isBusy = true;
     this.backendService.getTopRegorers().subscribe(entries => {
       this.statEntries = entries;

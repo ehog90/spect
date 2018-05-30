@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
-import {ServiceWorkerService} from './services/service-worker.service';
 import {BackendService} from './services/backend.service';
 import {MessagingService} from './services/messaging.service';
+import {ServiceWorkerService} from './services/service-worker.service';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 

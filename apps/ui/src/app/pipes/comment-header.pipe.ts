@@ -5,7 +5,7 @@ import {Pipe, PipeTransform} from '@angular/core';
 })
 export class CommentHeaderPipe implements PipeTransform {
 
-  transform(value: string, args?: any): any {
+  public transform(value: string, args?: any): any {
     if (!value || typeof value !== 'string') {
       return value;
     }

@@ -13,7 +13,7 @@ export class PasteViewComponent implements OnInit {
   public paste: ICommentWithPastes;
   public pastesVisible = false;
   public avgSimilarity = 0;
-  ngOnInit(): void {
+  public ngOnInit(): void {
   }
 
 

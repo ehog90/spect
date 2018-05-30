@@ -33,3 +33,15 @@ div.comment {
   text-overflow: ellipsis;
   color: #3f3f3f;
 }
+
+regor-forum-glyph {
+  margin-right: 0.1rem;
+}
+a {
+  &.btn-outline-primary {
+    &.selected {
+      background-color: $color-primary;
+      color: $body-bg
+    }
+  }
+}

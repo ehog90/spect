@@ -181,3 +181,9 @@ div {
     }
   }
 }
+bs-modal-backdrop.modal-backdrop {
+  &.show {
+    opacity: .8;
+  }
+  background-color: black;
+}

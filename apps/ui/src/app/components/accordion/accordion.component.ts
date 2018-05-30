@@ -8,15 +8,15 @@ import {accordionAnimations} from '../../constants/animations';
   animations: accordionAnimations(200),
 })
 export class AccordionComponent implements OnInit {
-  @Input() title: string;
-  @Input() icon: string;
-  @Input() expanded = false;
-  @Input() footer: 'none' | 'fixed' | 'collapsable' = 'collapsable';
+  @Input() public title: string;
+  @Input() public icon: string;
+  @Input() public expanded = false;
+  @Input() public footer: 'none' | 'fixed' | 'collapsable' = 'collapsable';
 
   constructor() {
   }
 
-  ngOnInit() {
+  public ngOnInit() {
   }
 
 }

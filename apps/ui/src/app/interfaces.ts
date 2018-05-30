@@ -1,3 +1,5 @@
+import {s} from '@angular/core/src/render3';
+
 export enum EntityType {
   USER = 'USER',
   FORUM = 'FORUM',
@@ -150,3 +152,19 @@ export interface IUserWatchInfo {
   userId: string;
 }
 
+export interface ISavedMediaByForum {
+  forum: string;
+  savedMediae: ISavedMedia[];
+}
+
+export interface ISavedMedia {
+  mediaInfo: IMedia;
+  isAnimated: boolean;
+  extension: string;
+  name: string;
+  lastTime: Date | string;
+  author: IAuthor;
+  lastForum: string;
+  size: number;
+  comments: ISavedComment[];
+}

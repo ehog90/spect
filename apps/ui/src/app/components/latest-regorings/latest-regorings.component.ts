@@ -1,5 +1,4 @@
 import {Component, OnInit} from '@angular/core';
-import {forumHasGlyph} from '../../constants/glyph-helper';
 import {IWatchedEntity} from '../../interfaces';
 import {BackendService} from '../../services/backend.service';
 
@@ -13,8 +12,6 @@ export class LatestRegoringsComponent implements OnInit {
 
   constructor(private backendService: BackendService) {
   }
-
-  public forumHasGlyph = forumHasGlyph;
 
   public ngOnInit() {
     this.backendService.getWatchedForums().subscribe(forums => this.forums = forums);

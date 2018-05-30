@@ -1,10 +1,11 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
 import {Router} from '@angular/router';
 import {Subscription} from 'rxjs';
-import {forumHasGlyph} from '../../constants/glyph-helper';
+import {filter} from 'rxjs/operators';
 import {IMedia, ISavedComment, IWatchedEntity} from '../../interfaces';
 import {BackendService} from '../../services/backend.service';
 import {WatchedEntityHelperService} from '../../services/watched-entity-helper.service';
+import {GlyphService} from '../../services/glyph.service';
 
 @Component({
   selector: 'regor-comment',
@@ -13,8 +14,7 @@ import {WatchedEntityHelperService} from '../../services/watched-entity-helper.s
 })
 export class CommentComponent implements OnInit, OnDestroy {
   private _userDataSubscription: Subscription | null;
-  @Input() comment: ISavedComment;
-  public forumHasGlyph = forumHasGlyph;
+  @Input() public comment: ISavedComment;
   @Input() public highlights: string[] | null;
   @Input() public showActions = true;
   @Input() public pasteMaster = false;
@@ -28,7 +28,8 @@ export class CommentComponent implements OnInit, OnDestroy {
 
   constructor(public backendService: BackendService,
               private router: Router,
-              private watchedEntityHelperService: WatchedEntityHelperService) {
+              private watchedEntityHelperService: WatchedEntityHelperService
+              ) {
   }
 
   public isMediaSupported(media: IMedia): boolean {
@@ -59,7 +60,7 @@ export class CommentComponent implements OnInit, OnDestroy {
       }
     }
     this._userDataSubscription = this.watchedEntityHelperService
-      .resolvedUserDataComment.filter(x => x.userId === this.comment.commentBody.author.userId).subscribe(x => {
+      .resolvedUserDataComment.pipe(filter(x => x.userId === this.comment.commentBody.author.userId)).subscribe(x => {
         this.watchedEntity = x.watchedEntity;
         this.weIsBusy = false;
       }, () => {

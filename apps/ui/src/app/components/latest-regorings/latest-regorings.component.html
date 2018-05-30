@@ -5,10 +5,11 @@
     Szűkítés fórumra
   </regor-accordion-title>
   <regor-accordion-content>
-    <a class="badge badge-pill badge-secondary forum" routerLinkActive="selected" [routerLink]="['all']">Összes </a> <a
-    class="badge forum badge-pill badge-secondary forum" *ngFor="let forum of forums" routerLinkActive="selected"
-    [routerLink]="[forum.entityId]"> <span *ngIf="forumHasGlyph(forum.entityId)"><i
-    class="forums-{{forum.entityId}}"></i></span> <span>{{forum.name}}</span> </a>
+    <a class="btn btn-sm btn-outline-primary" routerLinkActive="selected" [routerLink]="['all']"> <span>Összes</span>
+    </a> <a class="btn btn-sm btn-outline-primary" *ngFor="let forum of forums" routerLinkActive="selected"
+            [routerLink]="[forum.entityId]">
+    <regor-forum-glyph [forumId]="forum.entityId" [showFallback]="false"></regor-forum-glyph>
+    <span>{{forum.name}}</span> </a>
   </regor-accordion-content>
 </regor-accordion>
 <router-outlet></router-outlet>

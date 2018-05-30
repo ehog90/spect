@@ -21,7 +21,7 @@ export class LatestRegoringsChildComponent implements OnInit {
   constructor(private backendService: BackendService, private activatedRoute: ActivatedRoute) {
   }
 
-  ngOnInit() {
+  public ngOnInit() {
     this.activatedRoute.params.subscribe(params => {
       this.hasMoreResults = true;
       this.limit = 100;

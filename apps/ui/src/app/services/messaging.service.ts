@@ -7,8 +7,8 @@ import {take} from 'rxjs/operators';
 
 @Injectable()
 export class MessagingService {
-  messaging = firebase.messaging();
-  currentMessage = new BehaviorSubject(null);
+  public messaging = firebase.messaging();
+  public currentMessage = new BehaviorSubject(null);
 
   constructor(private db: AngularFireDatabase, private afAuth: AngularFireAuth) {
   }

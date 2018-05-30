@@ -7,7 +7,7 @@ declare const $: any;
 })
 export class MenuItemDirective {
 
-  @HostListener('click') onClick() {
+  @HostListener('click') public onClick() {
     $('#top-bar').collapse('hide');
   }
 

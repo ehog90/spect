@@ -50,6 +50,12 @@ import {LocalPersistenceService} from './services/local-persistence.service';
 import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
 import {WatchedEntityHelperService} from './services/watched-entity-helper.service';
+import { MediaViewComponent } from './components/media/media-view/media-view.component';
+import { MediaModalViewComponent } from './components/media/media-modal-view/media-modal-view.component';
+import {GlyphService} from './services/glyph.service';
+import { ForumGlyphComponent } from './components/forum-glyph/forum-glyph.component';
+import { MediaEntryComponent } from './components/media/media-entry/media-entry.component';
+import { SizePipe } from './pipes/size.pipe';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -60,6 +66,7 @@ export const routes: Routes = [
   },
   {path: 'watch-settings', component: WatchSettingsComponent},
   {path: 'notif-settings', component: NotificationSettingsComponent},
+  {path: 'media-view', component: MediaViewComponent},
   {path: 'toplist', component: TopListComponent},
   {
     path: 'forum-stat', component: ForumStatComponent, children: [
@@ -108,6 +115,11 @@ export const routes: Routes = [
     SearchComponent,
     UserSearchResultsComponent,
     CommentSearchResultsComponent,
+    MediaViewComponent,
+    MediaModalViewComponent,
+    ForumGlyphComponent,
+    MediaEntryComponent,
+    SizePipe,
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -134,11 +146,13 @@ export const routes: Routes = [
     EntityService,
     ServiceWorkerService,
     WatchedEntityHelperService,
-    LocalPersistenceService
+    LocalPersistenceService,
+    GlyphService
   ],
   entryComponents: [
     WatchRuleComponent,
-    CommentsForWatchRuleComponent
+    CommentsForWatchRuleComponent,
+    MediaModalViewComponent
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]

@@ -18,7 +18,7 @@ export class CommentsWithPaginationComponent implements OnInit {
   constructor() {
   }
 
-  ngOnInit() {
+  public ngOnInit() {
   }
 
 }

@@ -59,6 +59,10 @@
           <fa name="comment"></fa>
           Mentett kommentjei
         </button>
+        <button  *ngIf="watchedEntity" class="btn btn-sm btn-primary" (click)="downloadSavedComments()" [disabled]="">
+          <fa name="download"></fa>
+          Mentett kommentek letöltése
+        </button>
       </div>
     </div>
   </div>

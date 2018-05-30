@@ -1,8 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import {IFirebaseEntity} from '../../interfaces';
-import {ServiceWorkerService} from '../../services/service-worker.service';
 import {BackendService} from '../../services/backend.service';
 import {MessagingService} from '../../services/messaging.service';
+import {ServiceWorkerService} from '../../services/service-worker.service';
 
 @Component({
   selector: 'regor-notification-settings',
@@ -19,7 +19,7 @@ export class NotificationSettingsComponent implements OnInit {
               public swService: ServiceWorkerService) {
   }
 
-  async ngOnInit() {
+  public async ngOnInit() {
     this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
     if (this.serviceWorkerRegistered) {
       this.fcmToken = await this.messagingService.getPermissionAndUpdate();

@@ -25,7 +25,7 @@ export class StatForWatchRuleComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
+  public ngOnInit() {
     this.activatedRoute.params.subscribe(params => {
       this.watchRuleSlug = params['slug'];
       this.comments = [];

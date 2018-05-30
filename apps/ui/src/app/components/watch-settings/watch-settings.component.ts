@@ -23,7 +23,7 @@ export class WatchSettingsComponent implements OnInit {
   constructor(private backendService: BackendService, private bsModalService: BsModalService) {
   }
 
-  addNewUser() {
+  public addNewUser() {
     this.backendService.addUser(this.userIdToAdd, this.userNameToAdd).subscribe(x => {
       this.userNameToAdd = null;
       this.userIdToAdd = null;
@@ -36,11 +36,11 @@ export class WatchSettingsComponent implements OnInit {
       alert(errorMessage);
     });
   }
-  addWatchRule() {
+  public addWatchRule() {
     const watchRuleCmp = this.bsModalService.show(WatchRuleComponent, {class: 'modal-lg'}).content;
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
-  editWatchRule(watchRule: IWatchRule) {
+  public editWatchRule(watchRule: IWatchRule) {
     const watchRuleCmp = this.bsModalService.show(WatchRuleComponent, {class: 'modal-lg bg-dark'}).content as WatchRuleComponent;
     watchRuleCmp.isInEditMode = true;
     watchRuleCmp.name = watchRule.name;
@@ -49,13 +49,13 @@ export class WatchSettingsComponent implements OnInit {
     watchRuleCmp.saveComments = watchRule.saveComments;
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
-  deleteWatchRule(watchRule: IWatchRule) {
+  public deleteWatchRule(watchRule: IWatchRule) {
     if (confirm('Biztos?')) {
       this.backendService.deleteWatchRule(watchRule.slug).subscribe(() => this.getWatchRules());
     }
   }
 
-  addNewForum() {
+  public addNewForum() {
     this.backendService.addForum(this.forumIdToAdd, this.forumNameToAdd).subscribe(x => {
       this.forumNameToAdd = null;
       this.forumIdToAdd = null;
@@ -68,28 +68,28 @@ export class WatchSettingsComponent implements OnInit {
       alert(errorMessage);
     });
   }
-  removeUser(id: string) {
+  public removeUser(id: string) {
     this.backendService.deleteUser(id).subscribe(x => {
       this.getAllUsers();
     }, _ => {
     });
   }
-  removeForum(id: string) {
+  public removeForum(id: string) {
     this.backendService.deleteForum(id).subscribe(x => {
       this.getAllForums();
     }, _ => {
     });
   }
-  getAllUsers() {
+  public getAllUsers() {
     this.backendService.getWatchedUsers().subscribe(users => this.allUsers = users);
   }
-  getAllForums() {
+  public getAllForums() {
     this.backendService.getWatchedForums().subscribe(users => this.allForums = users);
   }
-  getWatchRules() {
+  public getWatchRules() {
     this.backendService.getWatchRules().subscribe(wr => this.watchRules = wr);
   }
-  ngOnInit() {
+  public ngOnInit() {
     this.getAllUsers();
     this.getAllForums();
     this.getWatchRules();

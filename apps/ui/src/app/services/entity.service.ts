@@ -9,7 +9,7 @@ export class EntityService {
   constructor(private backendService: BackendService) {
   }
 
-  addNewUser(author: IAuthor) {
+  public addNewUser(author: IAuthor) {
     const userName = prompt('Felhasználó elnevezése', author.userName);
     if (userName == null) {
       alert('A felhasználó nem került a figyelési listára.');

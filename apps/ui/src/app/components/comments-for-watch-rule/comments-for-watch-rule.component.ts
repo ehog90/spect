@@ -14,7 +14,7 @@ export class CommentsForWatchRuleComponent implements OnInit {
   constructor(public modalRef: BsModalRef) {
   }
 
-  ngOnInit() {
+  public ngOnInit() {
   }
 
 }

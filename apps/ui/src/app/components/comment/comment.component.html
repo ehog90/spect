@@ -1,10 +1,6 @@
 <regor-accordion [expanded]="true" footer="fixed">
   <regor-accordion-title>
-    <span *ngIf="forumHasGlyph(comment.forumId); else fallbackForumData"><i
-      class="forums-{{comment.forumId}}"></i></span>
-    <ng-template #fallbackForumData>
-      <span class="badge badge-pill badge-primary" [innerHtml]="comment.forumId"></span>
-    </ng-template>
+    <regor-forum-glyph [forumId]="comment.forumId"></regor-forum-glyph>
     <a [href]="comment.threadBody.link" (click)="$event.stopPropagation()" target="_blank"
        [innerHtml]="comment.threadBody.name | commentHeader"></a>
   </regor-accordion-title>
