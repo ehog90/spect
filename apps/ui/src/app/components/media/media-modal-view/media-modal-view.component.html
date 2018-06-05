@@ -1,0 +1,31 @@
+<div class="d-flex align-items-center justify-content-center mb-3 flex-wrap" (click)="modalRef.hide()">
+  <button class="btn btn-outline-primary m-1" (click)="modalRef.hide()">
+    <fa name="close"></fa>
+    Bezárás
+  </button>
+  
+  <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); downloadImg()">
+    <fa name="download"></fa>
+    Letöltés
+  </button>
+  
+  <button *ngIf="imageView" class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
+    <fa name="comments"></fa>
+    Kommentek
+  </button>
+  <button *ngIf="!imageView" class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
+    <fa name="image"></fa>
+    Teljes kép
+  </button>
+
+</div>
+<div class="d-flex align-items-center justify-content-center" (click)="modalRef.hide();">
+  <img *ngIf="imageView " (click)="$event.stopPropagation();"
+       [src]="backendService.getSavedMediaSrc(media?.name,false)">
+</div>
+<div *ngIf="!imageView">
+  <div class="container">
+    <regor-comment *ngFor="let comment of media?.comments" [comment]="comment"></regor-comment>
+  </div>
+
+</div>

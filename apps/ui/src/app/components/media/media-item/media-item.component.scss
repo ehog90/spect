@@ -1,0 +1,34 @@
+@import "../../../../styling/main";
+
+:host {
+  color: $color-primary;
+}
+div {
+  &.media-inner, &.media-outer {
+    width: 100%;
+    height: 100%;
+  }
+  &.media-outer {
+    background-size: cover;
+    background-repeat:no-repeat;
+    background-position: center;
+
+  }
+  &.media-inner {
+    background-color: rgba(0, 0, 0, 0.55);
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+      backdrop-filter: blur(0.1rem);
+    }
+    & >.gif {
+      font-size: 1.5rem;
+      font-weight: 200;
+    }
+    & >.meta {
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<div class="card-header"
+     [style.background-image]="'url(https://disqus.com/api/users/avatars/' + userInfo?.knownAs[0]?.userName+ '.jpg)'">
+  <div class="d-flex flex-column align-items-center">
+    <img class="img-fluid rounded-circle avatar"
+         src="https://disqus.com/api/users/avatars/{{userInfo?.knownAs[0]?.userName}}.jpg"
+         [alt]="userInfo?.knownAs[0]?.displayName">
+    <h5
+      class="text-primary mt-2 mb-2"><a (click)="headerClick.emit(true)">{{userInfo?.knownAs[0]?.displayName}}</a></h5>
+    <span class="badge badge-pill badge-primary watched" *ngIf="watchedEntity">FIGYELVE</span>
+  </div>
+</div>

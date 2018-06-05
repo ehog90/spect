@@ -1,0 +1,18 @@
+<h2 class="text-primary" *ngIf="!userInfo">Feltöltött képek az elmúlt 24 órában</h2>
+<regor-user-header [userInfo]="userInfo" *ngIf="userInfo"(headerClick)="openFiles()">
+</regor-user-header>
+<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+<div class="pt-2">
+  <div *ngFor="let forumData of savedMediaByForum">
+    <regor-accordion footer="none" [expanded]="collapsedByDefault">
+      <regor-accordion-title>
+        <regor-forum-glyph [forumId]="forumData.forum" [showFallback]="false"></regor-forum-glyph>
+        {{getWatchedForumFor(forumData.forum)?.name}} ({{forumData.savedMediae.length}} kép)
+      </regor-accordion-title>
+      <regor-accordion-content>
+        <regor-media-image-container [mediaEntries]="forumData.savedMediae"></regor-media-image-container>
+      </regor-accordion-content>
+    </regor-accordion>
+  </div>
+  <h5 class="text-primary" *ngIf="isBusy && savedMediaByForum?.length == 0">Nem található kép.</h5>
+</div>

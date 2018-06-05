@@ -1,0 +1,32 @@
+<h2 class="text-primary">Keresés</h2>
+
+<div class="form-row mb-3">
+  <div class="col-12 mb-1">
+    <button class="btn btn-sm" (click)="switchSource('24-hr-comments')"
+            [ngClass]="{'btn-secondary': whereToSearch !== '24-hr-comments', 'btn-primary': whereToSearch === '24-hr-comments'}">24 órás kommentbuffer
+    </button>
+    <button class="btn btn-sm" (click)="switchSource('saved-comments')"
+            [ngClass]="{'btn-secondary': whereToSearch !== 'saved-comments', 'btn-primary': whereToSearch === 'saved-comments'}">Mentettek
+    </button>
+    <button class="btn btn-sm" (click)="switchSource('user-files')"
+            [ngClass]="{'btn-secondary': whereToSearch !== 'user-files', 'btn-primary': whereToSearch === 'user-files'}">Akták
+    </button>
+  </div>
+  <div class="col-12">
+    <div class="input-group">
+      <input type="text" class="form-control form-control-lg empty" [ngClass]="{empty: true}" placeholder="Keresés"
+             [(ngModel)]="searchString" (keydown)="onKeyDown($event);"> <span class="input-group-append"
+                                                                              *ngIf="searchString">
+        <span class="input-group-text text-lg-center search" (click)="search()" *ngIf="searchString">
+          <fa name="search"></fa>
+        </span>
+       <span class="input-group-text text-lg-center search" (click)="clear()" *ngIf="searchString">
+          <fa name="trash"></fa>
+        </span>
+      </span>
+    </div>
+  </div>
+</div>
+<router-outlet></router-outlet>
+
+

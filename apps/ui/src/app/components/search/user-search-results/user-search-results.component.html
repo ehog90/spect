@@ -1,0 +1,12 @@
+<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+<regor-user-result [result]="result" *ngFor="let result of results?.result" (click)="openUser(result)"
+                   [allowRefresh]="true">
+</regor-user-result>
+<h5 class="text-primary" *ngIf="results?.result.length === 0">Nincs találat.</h5>
+<regor-cache-display [time]="results?.cacheTime" *ngIf="!isBusy && results"></regor-cache-display>
+<div *ngIf="localPersistenceService.lastCheckedUser && localPersistenceService.lastCheckedUser.length > 0">
+  <h5 class="text-primary">Legutolsó megtekintések</h5>
+  <regor-user-result [result]="result" *ngFor="let result of localPersistenceService.lastCheckedUser" (click)="openUser(result)"
+                     [allowRefresh]="true">
+  </regor-user-result>
+</div>

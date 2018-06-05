@@ -1,0 +1,39 @@
+@import "../../../../styling/main";
+
+div {
+  &.card-header {
+    padding: 0 !important;
+    border-bottom: 0;
+    cursor: pointer;
+    & > div {
+      -webkit-backdrop-filter: blur(0.5rem);
+      backdrop-filter: blur(0.5rem);
+      padding: 0.6rem 0.6rem;
+      background-color: rgba(0, 0, 0, 0.7);
+      border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) 0 0;
+    }
+    background-size: cover;
+    background-position: center;
+    h5 {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+img {
+  &.avatar {
+    margin-right: 0.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+span {
+  &.badge {
+    font-size: .9rem;
+    &.watched {
+      margin-left: 0.3rem;
+      font-size: 1rem;
+    }
+  }
+}

@@ -1,0 +1,15 @@
+@import "../../../../styling/main";
+
+
+img  {
+  max-width: calc(100% - 1rem);
+  max-height: 45rem;
+  box-shadow: 0 0 2rem black;
+  background-color: $body-bg;
+  border-radius: 0.5rem;
+}
+button {
+  &:not(:first-of-type) {
+    margin-left: 0.5rem;
+  }
+}
