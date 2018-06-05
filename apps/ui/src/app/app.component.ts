@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {Router} from '@angular/router';
 import {BackendService} from './services/backend.service';
 import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
@@ -16,6 +17,7 @@ export class AppComponent implements OnInit {
   constructor(
     private messagingService: MessagingService,
     private swService: ServiceWorkerService,
+    private router: Router,
     private backendService: BackendService) {
   }
 
@@ -41,4 +43,9 @@ export class AppComponent implements OnInit {
       }
     }
   }
+
+  public openStartPage() {
+    this.router.navigate(['latest', 'all']);
+  }
+
 }

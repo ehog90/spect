@@ -2,8 +2,9 @@
 <header>
   <nav class="navbar fixed-top navbar-light bg-primary">
       <div class="container">
-        <div class="header-main">
-          <a class="navbar-brand" [routerLink]="['latest','all']"> <img src="./assets/regospy.svg"
+        <div class="header-main" data-toggle="collapse" data-target="#top-bar"
+             aria-expanded="false" aria-controls="top-bar">
+          <a class="navbar-brand" (click)="$event.stopPropagation(); openStartPage()"> <img src="./assets/regospy.svg"
                                                                         class="d-inline-block align-middle"
                                                                         alt="logo"> </a>
           <a class="hamburger-menu" data-toggle="collapse" data-target="#top-bar"
@@ -39,7 +40,7 @@
                 name="search"></fa> Keresés </a>
             </div>
             <div class="col-12 col-sm-6 col-md-3">
-              <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['media-view']"
+              <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['media-view','all']"
                  class="menu-button"><fa
                 name="image"></fa> Képek </a>
             </div>

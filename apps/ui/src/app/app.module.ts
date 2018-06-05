@@ -4,7 +4,7 @@ import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {BrowserModule} from '@angular/platform-browser';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {RouterModule, Routes} from '@angular/router';
+import {RouterModule, Routes, RouteReuseStrategy} from '@angular/router';
 import {ServiceWorkerModule} from '@angular/service-worker';
 import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
 import {AngularFontAwesomeModule} from 'angular-font-awesome';
@@ -24,10 +24,15 @@ import {CacheDisplayComponent} from './components/files/cache-display/cache-disp
 import {UserFileComponent} from './components/files/user-file/user-file.component';
 import {UserInfoComponent} from './components/files/user-info/user-info.component';
 import {UserResultComponent} from './components/files/user-result/user-result.component';
+import {ForumGlyphComponent} from './components/forum-glyph/forum-glyph.component';
 import {ForumStatComponent} from './components/forum-stat/forum-stat.component';
 import {LatestRegoringsChildComponent} from './components/latest-regorings-child/latest-regorings-child.component';
 import {LatestRegoringsComponent} from './components/latest-regorings/latest-regorings.component';
 import {LoadingDecoratorComponent} from './components/loading-decorator/loading-decorator.component';
+import {MediaImageContainerComponent} from './components/media/media-image-container/media-image-container.component';
+import {MediaItemComponent} from './components/media/media-item/media-item.component';
+import {MediaModalViewComponent} from './components/media/media-modal-view/media-modal-view.component';
+import {MediaViewComponent} from './components/media/media-view/media-view.component';
 import {NotificationSettingsComponent} from './components/notification-settings/notification-settings.component';
 import {PasteViewComponent} from './components/paste-view/paste-view.component';
 import {PastesComponent} from './components/pastes/pastes.component';
@@ -43,19 +48,18 @@ import {WatchSettingsComponent} from './components/watch-settings/watch-settings
 import {MenuItemDirective} from './directives/menu-item.directive';
 import {CommentHeaderPipe} from './pipes/comment-header.pipe';
 import {SafeHtmlPipe} from './pipes/safe-html.pipe';
+import {SizePipe} from './pipes/size.pipe';
 import {TextLimitPipe} from './pipes/text-limit.pipe';
 import {BackendService} from './services/backend.service';
 import {EntityService} from './services/entity.service';
+import {GlyphService} from './services/glyph.service';
 import {LocalPersistenceService} from './services/local-persistence.service';
 import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
+import {StringService} from './services/string.service';
 import {WatchedEntityHelperService} from './services/watched-entity-helper.service';
-import { MediaViewComponent } from './components/media/media-view/media-view.component';
-import { MediaModalViewComponent } from './components/media/media-modal-view/media-modal-view.component';
-import {GlyphService} from './services/glyph.service';
-import { ForumGlyphComponent } from './components/forum-glyph/forum-glyph.component';
-import { MediaEntryComponent } from './components/media/media-entry/media-entry.component';
-import { SizePipe } from './pipes/size.pipe';
+import {CustomRouteReuseStaregy} from './strategies/custom-route-reuse.staregy';
+import { UserHeaderComponent } from './components/files/user-header/user-header.component';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -66,7 +70,7 @@ export const routes: Routes = [
   },
   {path: 'watch-settings', component: WatchSettingsComponent},
   {path: 'notif-settings', component: NotificationSettingsComponent},
-  {path: 'media-view', component: MediaViewComponent},
+  {path: 'media-view/:userId', component: MediaViewComponent},
   {path: 'toplist', component: TopListComponent},
   {
     path: 'forum-stat', component: ForumStatComponent, children: [
@@ -118,8 +122,10 @@ export const routes: Routes = [
     MediaViewComponent,
     MediaModalViewComponent,
     ForumGlyphComponent,
-    MediaEntryComponent,
     SizePipe,
+    MediaImageContainerComponent,
+    MediaItemComponent,
+    UserHeaderComponent,
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -147,7 +153,9 @@ export const routes: Routes = [
     ServiceWorkerService,
     WatchedEntityHelperService,
     LocalPersistenceService,
-    GlyphService
+    GlyphService,
+    StringService,
+   // {provide: RouteReuseStrategy, useClass: CustomRouteReuseStaregy}
   ],
   entryComponents: [
     WatchRuleComponent,

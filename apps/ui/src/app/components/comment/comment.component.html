@@ -59,8 +59,10 @@
            *ngIf="showActions">
         <regor-rounded-button-fontawesome faIcon="file"
                                           (action)="openFiles()"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome faIcon="image"
+                                          (action)="openImages()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="comment"
-                                          [href]="comment.threadBody.link + '#comment-' + comment.commentBody.disqusId"></regor-rounded-button-fontawesome>
+                                          [href]="stringService.getDiscussionUrl(comment)"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome *ngIf="!weIsBusy && watchedEntity" faIcon="eye-slash"
                                           (action)="removeUserFromWatchList()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome *ngIf="!weIsBusy && !watchedEntity" faIcon="eye"

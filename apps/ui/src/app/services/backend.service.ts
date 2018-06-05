@@ -139,7 +139,10 @@ export class BackendService {
   }
 
   public getSavedMediaLastDay(): Observable<ISavedMediaByForum[]> {
-    return this.http.get<ISavedMediaByForum[]>(BackendService.getRoute(`/api/saved-media-last-day`));
+    return this.http.get<ISavedMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`));
+  }
+  public getSavedMedianyUserId(userId: string): Observable<ISavedMediaByForum[]> {
+    return this.http.get<ISavedMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`));
   }
 
   public downloadFiles(userId: string): void {

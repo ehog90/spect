@@ -6,6 +6,7 @@ import {IMedia, ISavedComment, IWatchedEntity} from '../../interfaces';
 import {BackendService} from '../../services/backend.service';
 import {WatchedEntityHelperService} from '../../services/watched-entity-helper.service';
 import {GlyphService} from '../../services/glyph.service';
+import {StringService} from '../../services/string.service';
 
 @Component({
   selector: 'regor-comment',
@@ -28,7 +29,8 @@ export class CommentComponent implements OnInit, OnDestroy {
 
   constructor(public backendService: BackendService,
               private router: Router,
-              private watchedEntityHelperService: WatchedEntityHelperService
+              private watchedEntityHelperService: WatchedEntityHelperService,
+              public stringService: StringService
               ) {
   }
 
@@ -84,7 +86,9 @@ export class CommentComponent implements OnInit, OnDestroy {
   public openFiles() {
     this.router.navigate(['user-file', this.comment.commentBody.author.userId]);
   }
-
+  public openImages() {
+    this.router.navigate(['media-view', this.comment.commentBody.author.userId, {expand: true}]);
+  }
   public async removeUserFromWatchList() {
     await this.backendService.deleteUser(this.comment.commentBody.author.userId).toPromise();
     this.obtainUserWatchInfo();

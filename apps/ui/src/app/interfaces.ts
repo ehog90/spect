@@ -1,5 +1,3 @@
-import {s} from '@angular/core/src/render3';
-
 export enum EntityType {
   USER = 'USER',
   FORUM = 'FORUM',
@@ -7,14 +5,17 @@ export enum EntityType {
 
 export interface ISavedComment {
   forumId: string;
-  threadBody: {
-    threadId: string,
-    name: string,
-    link: string,
-    created: Date
-  };
+  threadBody: ISavedCommentThread;
   media: IMedia[];
   commentBody: ICommentBody;
+}
+
+export interface ISavedCommentThread {
+  threadId: string;
+  name: string;
+  link: string;
+  created: Date;
+  slug: string;
 }
 
 export interface IMedia {

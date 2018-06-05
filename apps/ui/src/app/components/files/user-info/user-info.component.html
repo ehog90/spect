@@ -1,14 +1,5 @@
 <div class="card bg-dark text-primary">
-  <div class="card-header"
-       [style.background-image]="'url(https://disqus.com/api/users/avatars/' + userInfo.knownAs[0].userName+ '.jpg)'">
-  <div class="d-flex flex-column align-items-center">
-      <img class="img-fluid rounded-circle avatar"
-           src="https://disqus.com/api/users/avatars/{{userInfo.knownAs[0].userName}}.jpg"
-           [alt]="userInfo.knownAs[0].displayName">
-      <h5 class="mt-2 mb-2"><a (click)="headerClick.emit(true)">{{userInfo.knownAs[0] .displayName}}</a></h5>
-    <span class="badge badge-pill badge-primary watched" *ngIf="watchedEntity">FIGYELVE</span>
-  </div>
-  </div>
+  <regor-user-header [userInfo]="userInfo" [watchedEntity]="watchedEntity"></regor-user-header>
   <div class="card-body">
     <h5>Általános adatok</h5>
     <div class="row">
@@ -59,10 +50,13 @@
           <fa name="comment"></fa>
           Mentett kommentjei
         </button>
-        <button  *ngIf="watchedEntity" class="btn btn-sm btn-primary" (click)="downloadSavedComments()" [disabled]="">
+        <button *ngIf="watchedEntity" class="btn btn-sm btn-primary" (click)="downloadSavedComments()" [disabled]="">
           <fa name="download"></fa>
           Mentett kommentek letöltése
         </button>
+        <a class="btn btn-sm btn-primary" [routerLink]="['/media-view',userInfo?.userId, {expand: true}]">
+          <fa name="image"></fa>
+          Feltöltött képek </a>
       </div>
     </div>
   </div>
