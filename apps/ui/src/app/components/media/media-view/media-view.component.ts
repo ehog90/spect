@@ -3,7 +3,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {BsModalService} from 'ngx-bootstrap';
 import {forkJoin, of} from 'rxjs';
 import {map} from 'rxjs/operators';
-import {ISavedMedia, ISavedMediaByForum, IUserInfo, IUserWatchInfo, IWatchedEntity} from '../../../interfaces';
+import {ISavedMedia, ISavedMediaByForum, IUserInfo, IWatchedEntity} from '../../../interfaces';
 import {BackendService} from '../../../services/backend.service';
 import {GlyphService} from '../../../services/glyph.service';
 import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
@@ -29,6 +29,10 @@ export class MediaViewComponent implements OnInit {
   }
 
   public ngOnInit() {
+    this.getImages();
+  }
+
+  public getImages() {
     this.activatedRoute.params.subscribe(x => {
       this.collapsedByDefault = x['expand'];
       const mediaSource = x['userId'] === 'all' ? this.backendService.getSavedMediaLastDay() :
@@ -49,7 +53,6 @@ export class MediaViewComponent implements OnInit {
           this.isBusy = false;
         });
     });
-
   }
 
   public openFiles() {

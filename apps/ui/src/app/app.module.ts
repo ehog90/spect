@@ -144,7 +144,7 @@ export const routes: Routes = [
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     Ng2Webstorage,
-    ServiceWorkerModule.register('/ngsw-worker.js', {enabled: environment.production}),
+    ServiceWorkerModule.register('./ngsw-worker.js', {enabled: environment.production}),
   ],
   providers: [
     BackendService,

@@ -33,8 +33,10 @@ div {
   cursor: pointer;
   .navbar-brand {
     outline: none;
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
     img {
-      height: 2rem;
+      height: 2.5rem;
     }
   }
   .nav-item {

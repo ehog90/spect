@@ -1,5 +1,8 @@
 <h2 class="text-primary" *ngIf="!userInfo">Feltöltött képek az elmúlt 24 órában</h2>
-<regor-user-header [userInfo]="userInfo" *ngIf="userInfo"(headerClick)="openFiles()">
+<div class="mt-3 mb-3">
+  <button class="btn btn-sm btn-primary" (click)="getImages()"><fa name="refresh"></fa> Frissítés</button>
+</div>
+<regor-user-header [userInfo]="userInfo" *ngIf="!isBusy && userInfo" (headerClick)="openFiles()">
 </regor-user-header>
 <regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
 <div class="pt-2">
@@ -14,5 +17,5 @@
       </regor-accordion-content>
     </regor-accordion>
   </div>
-  <h5 class="text-primary" *ngIf="isBusy && savedMediaByForum?.length == 0">Nem található kép.</h5>
+  <h5 class="text-primary" *ngIf="!isBusy && savedMediaByForum?.length == 0">Nem található kép.</h5>
 </div>
