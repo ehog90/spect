@@ -8,7 +8,7 @@ import {
   ICommentWithPastes,
   IFirebaseCheckingResult,
   IFirebaseEntity,
-  ISavedComment, ISavedCommentWithSimilarity, ISavedMediaByForum,
+  IComment, ISavedCommentWithSimilarity, IMediaByForum,
   ITopListEntry, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
 } from '../interfaces';
 
@@ -25,8 +25,8 @@ export class BackendService {
     return BackendService.routePrefix + route;
   }
 
-  public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<ISavedComment[]> {
-    return this.http.get<ISavedComment[]>(BackendService.getRoute('/api/last-regorings'),
+  public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
+    return this.http.get<IComment[]>(BackendService.getRoute('/api/last-regorings'),
       forumId !== 'all' ? {
         params: {
           forumId: forumId,
@@ -60,8 +60,8 @@ export class BackendService {
     return this.http.get<IWatchedEntity[]>(BackendService.getRoute(`/api/watched-entities`), {params: {type: 'FORUM'}});
   }
 
-  public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<ISavedComment[]> {
-    return this.http.get<ISavedComment[]>(BackendService.getRoute(`/api/watched-user-comments/${id}`), {
+  public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/watched-user-comments/${id}`), {
       params: {
         limit: limit + '',
         offset: offset + ''
@@ -97,8 +97,8 @@ export class BackendService {
     return this.http.delete<any>(BackendService.getRoute(`/api/watch-rules`), {params: {slug}});
   }
 
-  public getCommentsForWatchRule(slug: string): Observable<ISavedComment[]> {
-    return this.http.get<ISavedComment[]>(BackendService.getRoute(`/api/saved-comments/watch-rule/${slug}`));
+  public getCommentsForWatchRule(slug: string): Observable<IComment[]> {
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/saved-comments/watch-rule/${slug}`));
   }
 
   public touchFirebaseRegistration(regId: string): Observable<IFirebaseCheckingResult> {
@@ -134,15 +134,15 @@ export class BackendService {
     return this.http.get<IWatchedEntity>(BackendService.getRoute(`/api/watched-entities/${userId}`), {params: {type}});
   }
 
-  public searchComments(where: string, searchString: string): Observable<ISavedComment[]> {
-    return this.http.get<ISavedComment[]>(BackendService.getRoute(`/api/comment-search/${where}`), {params: {searchString}});
+  public searchComments(where: string, searchString: string): Observable<IComment[]> {
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comment-search/${where}`), {params: {searchString}});
   }
 
-  public getSavedMediaLastDay(): Observable<ISavedMediaByForum[]> {
-    return this.http.get<ISavedMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`));
+  public getSavedMediaLastDay(): Observable<IMediaByForum[]> {
+    return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`));
   }
-  public getSavedMedianyUserId(userId: string): Observable<ISavedMediaByForum[]> {
-    return this.http.get<ISavedMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`));
+  public getSavedMedianyUserId(userId: string): Observable<IMediaByForum[]> {
+    return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`));
   }
 
   public downloadFiles(userId: string): void {

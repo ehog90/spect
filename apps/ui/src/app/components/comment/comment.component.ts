@@ -2,11 +2,12 @@ import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angula
 import {Router} from '@angular/router';
 import {Subscription} from 'rxjs';
 import {filter} from 'rxjs/operators';
-import {IMedia, ISavedComment, IWatchedEntity} from '../../interfaces';
+import {IComment, ILegacyMedia, IMedia, IWatchedEntity} from '../../interfaces';
 import {BackendService} from '../../services/backend.service';
-import {WatchedEntityHelperService} from '../../services/watched-entity-helper.service';
-import {GlyphService} from '../../services/glyph.service';
 import {StringService} from '../../services/string.service';
+import {WatchedEntityHelperService} from '../../services/watched-entity-helper.service';
+import {BsModalService} from 'ngx-bootstrap';
+import {MediaModalViewComponent} from '../media/media-modal-view/media-modal-view.component';
 
 @Component({
   selector: 'regor-comment',
@@ -15,7 +16,7 @@ import {StringService} from '../../services/string.service';
 })
 export class CommentComponent implements OnInit, OnDestroy {
   private _userDataSubscription: Subscription | null;
-  @Input() public comment: ISavedComment;
+  @Input() public comment: IComment;
   @Input() public highlights: string[] | null;
   @Input() public showActions = true;
   @Input() public pasteMaster = false;
@@ -29,37 +30,42 @@ export class CommentComponent implements OnInit, OnDestroy {
 
   constructor(public backendService: BackendService,
               private router: Router,
+              private bsModalService: BsModalService,
               private watchedEntityHelperService: WatchedEntityHelperService,
               public stringService: StringService
               ) {
   }
 
-  public isMediaSupported(media: IMedia): boolean {
+  public isMediaSupported(media: ILegacyMedia): boolean {
     return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
   }
-
   public ngOnInit(): void {
     if (this.comment) {
+      let highlightedMessage = this.comment.commentBody.message.formatted;
       if (this.highlights) {
-        let highlightedMessage = this.comment.commentBody.message.formatted;
         for (const highlight of this.highlights) {
           const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
           highlightedMessage = highlightedMessage.replace(regexToReplace, '<span class="highlight">$&</span>');
         }
-        if (this.comment.media) {
-          for (const media of this.comment.media) {
-            if (this.isMediaSupported(media)) {
-              const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
-              highlightedMessage = highlightedMessage.replace(regexToReplace, '');
-            }
-          }
-          const youtubeRegex = new RegExp('<a(.*)http(s?):\\/\\/(.*)youtube\.com(.*)</a>', 'gi');
-          highlightedMessage = highlightedMessage.replace(youtubeRegex, '');
-        }
-        this.commentMessage = highlightedMessage;
-      } else {
-        this.commentMessage = this.comment.commentBody.message.formatted;
       }
+      if (this.comment.images) {
+        for (const image of this.comment.images) {
+          const regexToReplace = new RegExp(`<a(.*)${image.mediaInfo.resolvedUrl}(.*)</a>`, 'gi');
+          highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+        }
+      }
+      if (this.comment.unsavedMedia) {
+        for (const media of this.comment.unsavedMedia) {
+          if (this.isMediaSupported(media)) {
+            const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
+            highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+          }
+        }
+        const youtubeRegex = new RegExp('<a(.*)http(s?):\\/\\/(.*)youtube\.com(.*)</a>', 'gi');
+        highlightedMessage = highlightedMessage.replace(youtubeRegex, '');
+      }
+      this.commentMessage = highlightedMessage;
+
     }
     this._userDataSubscription = this.watchedEntityHelperService
       .resolvedUserDataComment.pipe(filter(x => x.userId === this.comment.commentBody.author.userId)).subscribe(x => {
@@ -70,6 +76,12 @@ export class CommentComponent implements OnInit, OnDestroy {
       });
     this.obtainUserWatchInfo();
   }
+
+  public displayMedia(media: IMedia) {
+    const modalRef = this.bsModalService.show(MediaModalViewComponent, {class: 'modal-lg image-dialog'}).content as MediaModalViewComponent;
+    modalRef.setMedia(media, this.comment.images);
+  }
+
 
   public ngOnDestroy() {
     if (this._userDataSubscription) {

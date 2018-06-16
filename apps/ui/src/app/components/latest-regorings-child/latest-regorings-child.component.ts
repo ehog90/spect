@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {ISavedComment} from '../../interfaces';
+import {IComment} from '../../interfaces';
 import {BackendService} from '../../services/backend.service';
 
 @Component({
@@ -9,14 +9,15 @@ import {BackendService} from '../../services/backend.service';
   styleUrls: ['./latest-regorings-child.component.scss']
 })
 export class LatestRegoringsChildComponent implements OnInit {
-  public latestRegorings: ISavedComment[];
+  public latestRegorings: IComment[];
   public isBusy: boolean;
   public offset = 0;
   public limit = 0;
   public hasMoreResults = false;
   public forumId: string = null;
   // TODO: Create a backend service for this.
-  public regorHighlights = ['regor', 'r3gor', 'r3g0r', 'регор', 'reg*r', 'ehog90', 'ujj bence', 'bence ujj', 'búzgor', 'robur', 'regospy', 'regospect'];
+  public regorHighlights = ['regor', 'r3gor', 'r3g0r', 'регор', 'reg*r',
+    'ehog90', 'ujj bence', 'bence ujj', 'búzgor', 'robur', 'regospy', 'regospect'];
 
   constructor(private backendService: BackendService, private activatedRoute: ActivatedRoute) {
   }

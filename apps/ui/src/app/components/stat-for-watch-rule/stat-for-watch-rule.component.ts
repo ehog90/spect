@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {ISavedComment} from '../../interfaces';
+import {IComment} from '../../interfaces';
 import {BackendService} from '../../services/backend.service';
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
 
@@ -14,7 +14,7 @@ export class StatForWatchRuleComponent implements OnInit {
   public watchRuleSlug: string;
   public commentsLoaded: boolean;
   public commentsTitle: string;
-  public comments: ISavedComment[] = [];
+  public comments: IComment[] = [];
   public highlights: string[] | null;
 
   constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService) {

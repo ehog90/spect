@@ -5,7 +5,7 @@
 <regor-user-header [userInfo]="userInfo" *ngIf="!isBusy && userInfo" (headerClick)="openFiles()">
 </regor-user-header>
 <regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
-<div class="pt-2">
+<div class="pt-2" *ngIf="!isBusy">
   <div *ngFor="let forumData of savedMediaByForum">
     <regor-accordion footer="none" [expanded]="collapsedByDefault">
       <regor-accordion-title>

@@ -4,7 +4,7 @@ import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {BrowserModule} from '@angular/platform-browser';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {RouterModule, Routes, RouteReuseStrategy} from '@angular/router';
+import {RouterModule, Routes} from '@angular/router';
 import {ServiceWorkerModule} from '@angular/service-worker';
 import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
 import {AngularFontAwesomeModule} from 'angular-font-awesome';
@@ -22,6 +22,7 @@ import {CommentsForWatchRuleComponent} from './components/comments-for-watch-rul
 import {CommentsWithPaginationComponent} from './components/comments-with-pagination/comments-with-pagination.component';
 import {CacheDisplayComponent} from './components/files/cache-display/cache-display.component';
 import {UserFileComponent} from './components/files/user-file/user-file.component';
+import {UserHeaderComponent} from './components/files/user-header/user-header.component';
 import {UserInfoComponent} from './components/files/user-info/user-info.component';
 import {UserResultComponent} from './components/files/user-result/user-result.component';
 import {ForumGlyphComponent} from './components/forum-glyph/forum-glyph.component';
@@ -36,6 +37,7 @@ import {MediaViewComponent} from './components/media/media-view/media-view.compo
 import {NotificationSettingsComponent} from './components/notification-settings/notification-settings.component';
 import {PasteViewComponent} from './components/paste-view/paste-view.component';
 import {PastesComponent} from './components/pastes/pastes.component';
+import {PlaygroundComponent} from './components/playground/playground.component';
 import {RoundedButtonFontawesomeComponent} from './components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import {CommentSearchResultsComponent} from './components/search/comment-search-results/comment-search-results.component';
 import {SearchComponent} from './components/search/search/search.component';
@@ -58,8 +60,6 @@ import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
 import {StringService} from './services/string.service';
 import {WatchedEntityHelperService} from './services/watched-entity-helper.service';
-import {CustomRouteReuseStaregy} from './strategies/custom-route-reuse.staregy';
-import { UserHeaderComponent } from './components/files/user-header/user-header.component';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -86,6 +86,7 @@ export const routes: Routes = [
     ]
   },
   {path: 'user-file/:userId', component: UserFileComponent},
+  {path: 'playground', component: PlaygroundComponent},
 ];
 
 @NgModule({
@@ -126,6 +127,7 @@ export const routes: Routes = [
     MediaImageContainerComponent,
     MediaItemComponent,
     UserHeaderComponent,
+    PlaygroundComponent,
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -155,7 +157,7 @@ export const routes: Routes = [
     LocalPersistenceService,
     GlyphService,
     StringService,
-   // {provide: RouteReuseStrategy, useClass: CustomRouteReuseStaregy}
+    // {provide: RouteReuseStrategy, useClass: CustomRouteReuseStaregy}
   ],
   entryComponents: [
     WatchRuleComponent,

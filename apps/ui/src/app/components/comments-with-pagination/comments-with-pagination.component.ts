@@ -1,5 +1,5 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {ISavedComment} from '../../interfaces';
+import {IComment} from '../../interfaces';
 
 @Component({
   selector: 'regor-comments-with-pagination',
@@ -9,7 +9,7 @@ import {ISavedComment} from '../../interfaces';
 export class CommentsWithPaginationComponent implements OnInit {
   @Input() public limit = 0;
   @Input() public offset = 0;
-  @Input() public comments: ISavedComment[] = [];
+  @Input() public comments: IComment[] = [];
   @Input() public isBusy = false;
   @Input() public hasMoreResults = false;
   @Output() public nextPage = new EventEmitter();

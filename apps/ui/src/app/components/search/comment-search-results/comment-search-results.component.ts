@@ -2,7 +2,7 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {merge, Subscription} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
-import {ISavedComment} from '../../../interfaces';
+import {IComment} from '../../../interfaces';
 import {BackendService} from '../../../services/backend.service';
 import {LocalPersistenceService} from '../../../services/local-persistence.service';
 import {SearchComponent} from '../search/search.component';
@@ -17,7 +17,7 @@ export class CommentSearchResultsComponent implements OnInit, OnDestroy {
   public searchString = '';
   private searchRequestedSubscription: Subscription | null;
   private routeChangesSubscription: Subscription | null;
-  public results: ISavedComment[] | null;
+  public results: IComment[] | null;
   public whereToSearch: string;
 
   public get keyword() {

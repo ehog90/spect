@@ -3,10 +3,9 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {BsModalService} from 'ngx-bootstrap';
 import {forkJoin, of} from 'rxjs';
 import {map} from 'rxjs/operators';
-import {ISavedMedia, ISavedMediaByForum, IUserInfo, IWatchedEntity} from '../../../interfaces';
+import {IMediaByForum, IUserInfo, IWatchedEntity} from '../../../interfaces';
 import {BackendService} from '../../../services/backend.service';
 import {GlyphService} from '../../../services/glyph.service';
-import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
 
 @Component({
   selector: 'regor-media-view',
@@ -15,7 +14,7 @@ import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.comp
 })
 export class MediaViewComponent implements OnInit {
 
-  public savedMediaByForum: ISavedMediaByForum[] = [];
+  public savedMediaByForum: IMediaByForum[] = [];
   public watchedForums: IWatchedEntity[] = [];
   public isBusy = false;
   public userInfo: IUserInfo | null = null;
@@ -57,11 +56,6 @@ export class MediaViewComponent implements OnInit {
 
   public openFiles() {
     this.router.navigate(['user-file', this.userInfo.userId]);
-  }
-
-  public displayMedia(media: ISavedMedia) {
-    const modalRef = this.bsModalService.show(MediaModalViewComponent, {class: 'modal-lg'}).content as MediaModalViewComponent;
-    modalRef.media = media;
   }
 
   public getWatchedForumFor(forumId: string): IWatchedEntity | null {

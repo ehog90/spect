@@ -2,7 +2,7 @@ import {AfterContentInit, Component, ElementRef, HostListener, Input, OnDestroy,
 import {BsModalService} from 'ngx-bootstrap';
 import {Subject, Subscription} from 'rxjs';
 import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
-import {ISavedMedia} from '../../../interfaces';
+import {ILegacyMedia, IMedia} from '../../../interfaces';
 import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
 
 @Component({
@@ -14,7 +14,7 @@ export class MediaImageContainerComponent implements AfterContentInit, OnDestroy
   private sizeChanged = new Subject<number>();
   private sizeChangedSubscription: Subscription;
   @Input()
-  public mediaEntries: ISavedMedia[] = [];
+  public mediaEntries: IMedia[] = [];
   @ViewChild('mediaEntryHost')
   public mediaEntryHost: ElementRef;
   public size = 0;
@@ -44,9 +44,9 @@ export class MediaImageContainerComponent implements AfterContentInit, OnDestroy
     this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
   }
 
-  public displayMedia(media: ISavedMedia) {
-    const modalRef = this.bsModalService.show(MediaModalViewComponent, {class: 'modal-lg'}).content as MediaModalViewComponent;
-    modalRef.media = media;
+  public displayMedia(media: IMedia) {
+    const modalRef = this.bsModalService.show(MediaModalViewComponent, {class: 'modal-lg image-dialog'}).content as MediaModalViewComponent;
+    modalRef.setMedia(media, this.mediaEntries);
   }
 
   public ngAfterContentInit(): void {

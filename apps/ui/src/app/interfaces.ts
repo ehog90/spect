@@ -3,14 +3,15 @@ export enum EntityType {
   FORUM = 'FORUM',
 }
 
-export interface ISavedComment {
+export interface IComment {
   forumId: string;
-  threadBody: ISavedCommentThread;
-  media: IMedia[];
+  threadBody: ICommentThread;
+  unsavedMedia: ILegacyMedia[];
+  images: IMedia[] | null;
   commentBody: ICommentBody;
 }
 
-export interface ISavedCommentThread {
+export interface ICommentThread {
   threadId: string;
   name: string;
   link: string;
@@ -18,7 +19,7 @@ export interface ISavedCommentThread {
   slug: string;
 }
 
-export interface IMedia {
+export interface ILegacyMedia {
   disqusMediaType: string;
   id: string;
   providerName: string;
@@ -27,7 +28,7 @@ export interface IMedia {
   title: string;
 }
 
-export interface ISavedCommentWithSimilarity extends ISavedComment {
+export interface ISavedCommentWithSimilarity extends IComment {
   similarity: number;
 }
 
@@ -84,7 +85,7 @@ export interface IForumStatEntry {
 }
 
 export interface ICommentWithPastes {
-  originalComment: ISavedComment;
+  originalComment: IComment;
   similarComments: ISavedCommentWithSimilarity[];
 }
 
@@ -153,13 +154,13 @@ export interface IUserWatchInfo {
   userId: string;
 }
 
-export interface ISavedMediaByForum {
+export interface IMediaByForum {
   forum: string;
-  savedMediae: ISavedMedia[];
+  savedMediae: ILegacyMedia[];
 }
 
-export interface ISavedMedia {
-  mediaInfo: IMedia;
+export interface IMedia {
+  mediaInfo: ILegacyMedia;
   isAnimated: boolean;
   extension: string;
   name: string;
@@ -167,5 +168,5 @@ export interface ISavedMedia {
   author: IAuthor;
   lastForum: string;
   size: number;
-  comments: ISavedComment[];
+  comments: IComment[];
 }

@@ -1,15 +1,56 @@
 @import "../../../../styling/main";
 
+$preview-size: 3rem;
 
-img  {
+img {
   max-width: calc(100% - 1rem);
-  max-height: 45rem;
+  max-height: 40rem;
   box-shadow: 0 0 2rem black;
   background-color: $body-bg;
   border-radius: 0.5rem;
 }
+
+
+div.preview {
+  width: $preview-size * 5;
+  regor-media-item {
+    width: $preview-size;
+    height: $preview-size;
+    cursor: pointer;
+  }
+}
+
 button {
   &:not(:first-of-type) {
     margin-left: 0.5rem;
   }
 }
+
+a {
+  &.navigator {
+    font-size: 2.5rem;
+    cursor: pointer;
+    &.disabled {
+      color: $body-bg;
+      &:hover {
+        color: $body-bg;
+      }
+    }
+  }
+}
+
+@media (max-width: 575px) {
+  a {
+    &.navigator {
+      font-size: 2rem;
+    }
+  }
+  div.preview {
+    width: $preview-size * 5 * 0.6;
+    regor-media-item {
+      width: $preview-size * 0.6;
+      height: $preview-size * 0.6;
+    }
+  }
+}
+

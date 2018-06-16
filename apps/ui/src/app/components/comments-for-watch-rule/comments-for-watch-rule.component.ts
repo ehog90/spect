@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {BsModalRef} from 'ngx-bootstrap';
-import {ISavedComment, IWatchRule} from '../../interfaces';
+import {IComment, IWatchRule} from '../../interfaces';
 
 @Component({
   selector: 'regor-comments-for-watch-rule',
@@ -9,7 +9,7 @@ import {ISavedComment, IWatchRule} from '../../interfaces';
 })
 export class CommentsForWatchRuleComponent implements OnInit {
   public rule: IWatchRule;
-  public comments: ISavedComment[] = [];
+  public comments: IComment[] = [];
 
   constructor(public modalRef: BsModalRef) {
   }

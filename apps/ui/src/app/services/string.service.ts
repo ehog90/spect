@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {ISavedComment} from '../interfaces';
+import {IComment} from '../interfaces';
 
 @Injectable({
   providedIn: 'root'
@@ -9,7 +9,7 @@ export class StringService {
   constructor() {
   }
 
-  public getDiscussionUrl(savedComment: ISavedComment): string {
+  public getDiscussionUrl(savedComment: IComment): string {
     if (savedComment.threadBody.slug) {
       return `https://disqus.com/home/discussion/${savedComment.forumId}/` +
         `${savedComment.threadBody.slug}/#comment-${savedComment.commentBody.disqusId}`;

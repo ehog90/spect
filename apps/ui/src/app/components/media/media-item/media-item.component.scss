@@ -1,9 +1,11 @@
 @import "../../../../styling/main";
 
+
 :host {
   color: $color-primary;
 }
 div {
+
   &.media-inner, &.media-outer {
     width: 100%;
     height: 100%;

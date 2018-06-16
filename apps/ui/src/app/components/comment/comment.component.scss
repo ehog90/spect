@@ -1,4 +1,5 @@
 @import "../../../styling/main";
+@import "../../../styling/media-overrides";
 
 :host /deep/ .highlight {
   background-color: $color-primary;
@@ -71,6 +72,7 @@ div.media {
   border-radius: $toolbar-height*1.75 + 0.1rem $toolbar-height*1.75 + 0.1rem;
   background-color: darken($body-bg, 10%);
   & > .media-item {
+    cursor: pointer;
     &:not(:first-of-type) {
       margin-left: 0.3rem;
     }
@@ -80,9 +82,19 @@ div.media {
       border: 0.2rem solid $color-primary;
       border-radius: 50% 50%;
       background-size: cover;
+      text-decoration: none;
       &.youtube {
         & > fa {
           font-size: $toolbar-height;
+        }
+      }
+      &.gif {
+        & > span {
+          font-size: $toolbar-height * 0.6;
+          background-color: rgba(0, 0, 0, 0.67);
+          font-weight: 200;
+          border-radius: 50%;
+          padding: $toolbar-height * 0.25;
         }
       }
     }
@@ -125,6 +137,12 @@ regor-rounded-button-fontawesome {
         &.youtube {
           & > fa {
             font-size: $toolbar-height-mobile;
+          }
+        }
+        &.gif {
+          & > span {
+            font-size: $toolbar-height-mobile * 0.6;
+            padding: $toolbar-height-mobile * 0.25;
           }
         }
       }

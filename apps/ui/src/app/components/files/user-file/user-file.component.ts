@@ -1,6 +1,6 @@
 import {Component} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {ICachedResult, ISavedComment, IUserInfo} from '../../../interfaces';
+import {ICachedResult, IComment, IUserInfo} from '../../../interfaces';
 import {BackendService} from '../../../services/backend.service';
 import {LocalPersistenceService} from '../../../services/local-persistence.service';
 
@@ -11,7 +11,7 @@ import {LocalPersistenceService} from '../../../services/local-persistence.servi
 })
 export class UserFileComponent {
   public userData: ICachedResult<IUserInfo> | null;
-  public comments: ISavedComment[] | null = null;
+  public comments: IComment[] | null = null;
   public isBusy = false;
   public isCommentLoadingBusy = false;
   public offset = 0;

@@ -1,5 +1,5 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {ISavedMedia} from '../../../interfaces';
+import {ILegacyMedia, IMedia} from '../../../interfaces';
 import {BackendService} from '../../../services/backend.service';
 
 @Component({
@@ -9,7 +9,9 @@ import {BackendService} from '../../../services/backend.service';
 })
 export class MediaItemComponent implements OnInit {
   @Input()
-  public savedMedia: ISavedMedia;
+  public savedMedia: IMedia;
+  @Input()
+  public hideMeta = false;
   @Output()
   public click = new EventEmitter();
   constructor(public backendService: BackendService) { }
