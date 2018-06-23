@@ -1,48 +1,32 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
-import {Subscription} from 'rxjs';
-import {filter} from 'rxjs/operators';
-import {IUserInfo, IWatchedEntity} from '../../../interfaces';
+import {ComponentWithUserStatus} from '../../../components-base/component-with-user-status';
+import {IUserInfo} from '../../../interfaces';
 import {BackendService} from '../../../services/backend.service';
-import {WatchedEntityHelperService} from '../../../services/watched-entity-helper.service';
+import {UserStatusService} from '../../../services/user-status.service';
 
 @Component({
   selector: 'regor-user-info',
   templateUrl: './user-info.component.html',
   styleUrls: ['./user-info.component.scss']
 })
-export class UserInfoComponent implements OnInit, OnDestroy {
+export class UserInfoComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
   @Input() public userInfo: IUserInfo;
   @Output() public headerClick = new EventEmitter();
   @Output() public getOwnCommentsClick = new EventEmitter();
-  private _userDataSubscription: Subscription | null;
-  public isWatched = false;
   public isBusy: boolean;
-  public weIsBusy: boolean;
-  public watchedEntity: IWatchedEntity | null;
 
-  constructor(public backendService: BackendService, public watchedEntityHelperService: WatchedEntityHelperService) {
+  constructor(public backendService: BackendService, public userStatusService: UserStatusService) {
+    super(userStatusService);
   }
 
   public ngOnInit(): void {
-    this._userDataSubscription = this.watchedEntityHelperService
-      .resolvedUserDataComment.pipe(filter(x => x.userId === this.userInfo.userId)).subscribe(x => {
-      this.watchedEntity = x.watchedEntity;
-      this.weIsBusy = false;
-    }, () => {
-      this.weIsBusy = false;
-    });
-    this.obtainUserWatchInfo();
-  }
-
-  private obtainUserWatchInfo() {
-    this.weIsBusy = true;
-    this.watchedEntity = null;
-    this.watchedEntityHelperService.userIdsQueried.next(this.userInfo.userId);
+    this.userId = this.userInfo.userId;
+    super.ngOnInit();
   }
 
   public async removeUserFromWatchList() {
     await this.backendService.deleteUser(this.userInfo.userId).toPromise();
-    this.obtainUserWatchInfo();
+    this.queryUserStatus();
   }
 
   public downloadSavedComments() {
@@ -52,7 +36,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   public async addUserToWatchList() {
     try {
       await this.backendService.addUser(this.userInfo.userId, this.userInfo.knownAs[0].userName).toPromise();
-      this.obtainUserWatchInfo();
+      this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
       if (error.status === 500) {
@@ -61,10 +45,24 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       alert(errorMessage);
     }
   }
+  public async blockUser() {
+    try {
+      await this.backendService.addBlockedUser(this.userInfo.userId).toPromise();
+      this.queryUserStatus();
+    } catch (error) {
+      let errorMessage = 'Ismeretlen hiba!';
+      if (error.status === 500) {
+        errorMessage = 'Ez a felhasználó már a blokkoltak között szerepel!';
+      }
+      alert(errorMessage);
+    }
+  }
+  public async unblockUser() {
+    await this.backendService.removeBlockedUser(this.userInfo.userId).toPromise();
+    this.queryUserStatus();
+  }
 
   public ngOnDestroy(): void {
-    if (this._userDataSubscription) {
-      this._userDataSubscription.unsubscribe();
-    }
+    super.ngOnDestroy();
   }
 }

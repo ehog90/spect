@@ -1,12 +1,11 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
 import {Router} from '@angular/router';
-import {Subscription} from 'rxjs';
-import {filter} from 'rxjs/operators';
-import {IComment, ILegacyMedia, IMedia, IWatchedEntity} from '../../interfaces';
+import {BsModalService} from 'ngx-bootstrap';
+import {ComponentWithUserStatus} from '../../components-base/component-with-user-status';
+import {IComment, ILegacyMedia, IMedia} from '../../interfaces';
 import {BackendService} from '../../services/backend.service';
 import {StringService} from '../../services/string.service';
-import {WatchedEntityHelperService} from '../../services/watched-entity-helper.service';
-import {BsModalService} from 'ngx-bootstrap';
+import {UserStatusService} from '../../services/user-status.service';
 import {MediaModalViewComponent} from '../media/media-modal-view/media-modal-view.component';
 
 @Component({
@@ -14,8 +13,7 @@ import {MediaModalViewComponent} from '../media/media-modal-view/media-modal-vie
   templateUrl: './comment.component.html',
   styleUrls: ['./comment.component.scss']
 })
-export class CommentComponent implements OnInit, OnDestroy {
-  private _userDataSubscription: Subscription | null;
+export class CommentComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
   @Input() public comment: IComment;
   @Input() public highlights: string[] | null;
   @Input() public showActions = true;
@@ -25,20 +23,20 @@ export class CommentComponent implements OnInit, OnDestroy {
   @Input() public pasteCount = 0;
   @Output() public chevronAction = new EventEmitter();
   public commentMessage: string | null;
-  public watchedEntity: IWatchedEntity | null;
-  public weIsBusy = true;
 
   constructor(public backendService: BackendService,
               private router: Router,
               private bsModalService: BsModalService,
-              private watchedEntityHelperService: WatchedEntityHelperService,
+              userStatusHelperService: UserStatusService,
               public stringService: StringService
-              ) {
+  ) {
+    super(userStatusHelperService);
   }
 
   public isMediaSupported(media: ILegacyMedia): boolean {
     return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
   }
+
   public ngOnInit(): void {
     if (this.comment) {
       let highlightedMessage = this.comment.commentBody.message.formatted;
@@ -67,14 +65,8 @@ export class CommentComponent implements OnInit, OnDestroy {
       this.commentMessage = highlightedMessage;
 
     }
-    this._userDataSubscription = this.watchedEntityHelperService
-      .resolvedUserDataComment.pipe(filter(x => x.userId === this.comment.commentBody.author.userId)).subscribe(x => {
-        this.watchedEntity = x.watchedEntity;
-        this.weIsBusy = false;
-      }, () => {
-        this.weIsBusy = false;
-      });
-    this.obtainUserWatchInfo();
+    this.userId = this.comment.commentBody.author.userId;
+    super.ngOnInit();
   }
 
   public displayMedia(media: IMedia) {
@@ -84,32 +76,26 @@ export class CommentComponent implements OnInit, OnDestroy {
 
 
   public ngOnDestroy() {
-    if (this._userDataSubscription) {
-      this._userDataSubscription.unsubscribe();
-    }
-  }
-
-  private obtainUserWatchInfo() {
-    this.weIsBusy = true;
-    this.watchedEntity = null;
-    this.watchedEntityHelperService.userIdsQueried.next(this.comment.commentBody.author.userId);
+    super.ngOnDestroy();
   }
 
   public openFiles() {
     this.router.navigate(['user-file', this.comment.commentBody.author.userId]);
   }
+
   public openImages() {
     this.router.navigate(['media-view', this.comment.commentBody.author.userId, {expand: true}]);
   }
+
   public async removeUserFromWatchList() {
     await this.backendService.deleteUser(this.comment.commentBody.author.userId).toPromise();
-    this.obtainUserWatchInfo();
+    this.queryUserStatus();
   }
 
   public async addUserToWatchList() {
     try {
       await this.backendService.addUser(this.comment.commentBody.author.userId, this.comment.commentBody.author.userName).toPromise();
-      this.obtainUserWatchInfo();
+      this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
       if (error.status === 500) {
@@ -117,6 +103,24 @@ export class CommentComponent implements OnInit, OnDestroy {
       }
       alert(errorMessage);
     }
+  }
+
+  public async blockUser() {
+    try {
+      await this.backendService.addBlockedUser(this.userId).toPromise();
+      this.queryUserStatus();
+    } catch (error) {
+      let errorMessage = 'Ismeretlen hiba!';
+      if (error.status === 500) {
+        errorMessage = 'Ez a felhasználó már a blokkoltak között szerepel!';
+      }
+      alert(errorMessage);
+    }
+  }
+
+  public async unblockUser() {
+    await this.backendService.removeBlockedUser(this.userId).toPromise();
+    this.queryUserStatus();
   }
 
 }

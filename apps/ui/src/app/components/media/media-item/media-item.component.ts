@@ -11,7 +11,7 @@ export class MediaItemComponent implements OnInit {
   @Input()
   public savedMedia: IMedia;
   @Input()
-  public hideMeta = false;
+  public hideDetails = false;
   @Output()
   public click = new EventEmitter();
   constructor(public backendService: BackendService) { }

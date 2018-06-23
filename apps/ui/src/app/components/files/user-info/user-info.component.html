@@ -1,5 +1,5 @@
 <div class="card bg-dark text-primary">
-  <regor-user-header [userInfo]="userInfo" [watchedEntity]="watchedEntity"></regor-user-header>
+  <regor-user-header [userInfo]="userInfo" [watchedEntity]="userStatus?.userWatchInfo?.watchedEntity"></regor-user-header>
   <div class="card-body">
     <h5>Általános adatok</h5>
     <div class="row">
@@ -33,13 +33,24 @@
     <h5>Kezelés</h5>
     <div class="row forum-data">
       <div class="col-12">
-        <button *ngIf="watchedEntity" class="btn btn-sm btn-primary" (click)="removeUserFromWatchList()" [disabled]="">
+        <button *ngIf="userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
+                (click)="removeUserFromWatchList()" [disabled]="">
           <fa name="eye"></fa>
           Figyelés kikapcsolása
         </button>
-        <button *ngIf="!watchedEntity" class="btn btn-sm btn-primary" (click)="addUserToWatchList()" [disabled]="">
+        <button *ngIf="!userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary" (click)="addUserToWatchList()"
+                [disabled]="">
           <fa name="eye"></fa>
           Figyelés
+        </button>
+        <button *ngIf="userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="unblockUser()"
+                [disabled]="">
+          <fa name="unlock"></fa>
+          Blokkolás feloldása
+        </button>
+        <button *ngIf="!userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="blockUser()" [disabled]="">
+          <fa name="ban"></fa>
+          Blokkolás
         </button>
       </div>
     </div>
@@ -50,7 +61,8 @@
           <fa name="comment"></fa>
           Mentett kommentjei
         </button>
-        <button *ngIf="watchedEntity" class="btn btn-sm btn-primary" (click)="downloadSavedComments()" [disabled]="">
+        <button *ngIf="userStatus?.userWatchInfo" class="btn btn-sm btn-primary" (click)="downloadSavedComments()"
+                [disabled]="">
           <fa name="download"></fa>
           Mentett kommentek letöltése
         </button>

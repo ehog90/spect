@@ -1,7 +1,10 @@
 <div class="media-outer" [ngStyle]="{'background-image': 'url(' + backendService.getSavedMediaSrc(savedMedia.name) + '.jpg)'}">
-  <div *ngIf="!hideMeta" class="media-inner d-flex align-items-center justify-content-center flex-column">
+  <div *ngIf="!hideDetails" class="media-inner d-flex align-items-center justify-content-center flex-column">
     <div class="gif" *ngIf="savedMedia.isAnimated">GIF</div>
     <div class="meta">{{savedMedia.size | regorSize}}</div>
     <div class="meta" *ngIf="savedMedia.comments.length > 1">{{savedMedia.comments.length}}x</div>
+  </div>
+  <div *ngIf="hideDetails" class="media-inner d-flex align-items-center justify-content-center flex-column">
+    <div *ngIf="savedMedia.isAnimated">GIF</div>
   </div>
 </div>

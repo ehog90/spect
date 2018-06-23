@@ -1,7 +1,7 @@
 <div *ngIf="images.length > 1" class="d-flex align-items-center justify-content-center mb-2">
   <div class="preview d-flex justify-content-end">
     <regor-media-item *ngFor="let media of lowerArray" [savedMedia]="media"
-                      (click)="selectMedia(media)" [hideMeta]="true"></regor-media-item>
+                      (click)="selectMedia(media)" [hideDetails]="true"></regor-media-item>
   </div>
   <div class="d-flex m-1 m-md-4">
     <a class="navigator mr-1 mr-md-2" [class.disabled]="index == 0"
@@ -14,7 +14,7 @@
   </div>
   <div class="preview d-flex justify-content-start">
     <regor-media-item *ngFor="let media of upperArray" [savedMedia]="media"
-                      (click)="selectMedia(media)" [hideMeta]="true"></regor-media-item>
+                      (click)="selectMedia(media)" [hideDetails]="true"></regor-media-item>
   </div>
 </div>
 <div class="d-flex align-items-center justify-content-center mb-3 flex-wrap" (click)="modalRef.hide()">

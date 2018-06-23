@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {IComment} from '../interfaces';
+import {IComment, ICommentThread} from '../interfaces';
 
 @Injectable({
   providedIn: 'root'
@@ -15,5 +15,10 @@ export class StringService {
         `${savedComment.threadBody.slug}/#comment-${savedComment.commentBody.disqusId}`;
     }
     return savedComment.threadBody.link + `#comment-${savedComment.commentBody.disqusId}`;
+  }
+
+  public getThreadUrl(threadBody: ICommentThread, forumId: string): string {
+    return `https://disqus.com/home/discussion/${forumId}/` +
+      `${threadBody.slug}`;
   }
 }

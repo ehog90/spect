@@ -5,30 +5,36 @@
        [innerHtml]="comment.threadBody.name | commentHeader"></a>
   </regor-accordion-title>
   <regor-accordion-content>
-    <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
-    <div class="media d-inline-flex align-items-center"
-         *ngIf="comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0">
-      <div class="media-item d-flex align-items-center" *ngFor="let media of comment?.unsavedMedia">
-        <a class="d-inline-flex align-items-center justify-content-center" [href]="media.resolvedUrl" target="_blank"
-           *ngIf="media.disqusMediaType == '1' || media.disqusMediaType == '2'"
-           [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"></a> <a
-        class="youtube d-flex align-items-center justify-content-center"
-        [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"
-        [href]="media.resolvedUrl"
-        target="_blank"
-        *ngIf="media.disqusMediaType == '3'">
-        <fa name="youtube-play"></fa>
-      </a>
-      </div>
-      <div  class="youtube media-item d-flex align-items-center"
-           *ngFor="let image of comment?.images">
-        <a [class.gif]="image.isAnimated" class="d-inline-flex align-items-center justify-content-center"
-           [ngStyle]="{'background-image': 'url(' + backendService.getSavedMediaSrc(image.name) + '.jpg)'}"
-           (click)="displayMedia(image)">
-         <span *ngIf="image?.isAnimated">GIF</span>
+    <div *ngIf="!userStatus?.blockStatus?.isBlocked; else blockContent">
+      <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
+      <div class="media d-inline-flex align-items-center"
+           *ngIf="comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0">
+        <div class="media-item d-flex align-items-center" *ngFor="let media of comment?.unsavedMedia">
+          <a class="d-inline-flex align-items-center justify-content-center" [href]="media.resolvedUrl" target="_blank"
+             *ngIf="media.disqusMediaType == '1' || media.disqusMediaType == '2'"
+             [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}"></a> <a
+          class="youtube d-flex align-items-center justify-content-center"
+          [ngStyle]="{'background-image': 'url(' + media.thumbnailUrl + ')'}" [href]="media.resolvedUrl" target="_blank"
+          *ngIf="media.disqusMediaType == '3'">
+          <fa name="youtube-play"></fa>
         </a>
+        </div>
+        <div class="youtube media-item d-flex align-items-center" *ngFor="let image of comment?.images">
+          <a [class.gif]="image.isAnimated" class="d-inline-flex align-items-center justify-content-center"
+             [ngStyle]="{'background-image': 'url(' + backendService.getSavedMediaSrc(image.name) + '.jpg)'}"
+             (click)="displayMedia(image)"> <span *ngIf="image?.isAnimated">GIF</span> </a>
+        </div>
       </div>
     </div>
+    <ng-template #blockContent>
+      <div class="blocked-message text-primary d-flex align-items-center justify-content-center">
+        <div class="frown mr-3">
+          <fa name="frown-o"></fa>
+        </div>
+        <h5 class="display-4 m-0">Szomitej</h5>
+      </div>
+    </ng-template>
+  
   </regor-accordion-content>
   <regor-accordion-footer-fixed>
     <div class="row">
@@ -45,8 +51,9 @@
             NL: {{similarity | number}}
           </div>
         </div>
-        <div class="commenter-data d-flex flex-row align-items-center" [class.watched]="watchedEntity"
-             *ngIf="!pasteMaster">
+        <div class="commenter-data d-flex flex-row align-items-center"
+             [class.watched]="userStatus?.userWatchInfo?.watchedEntity"
+             *ngIf="!pasteMaster && !userStatus?.blockStatus.isBlocked">
           <img class="img-fluid rounded-circle avatar"
                src="https://disqus.com/api/users/avatars/{{comment.commentBody.author.userName}}.jpg"
                [alt]="comment.commentBody.author.userName">
@@ -65,17 +72,22 @@
         </div>
       </div>
       <div class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
-           *ngIf="showActions">
-        <regor-rounded-button-fontawesome faIcon="file"
-                                          (action)="openFiles()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome faIcon="image"
-                                          (action)="openImages()"></regor-rounded-button-fontawesome>
+           *ngIf="showActions && !userStatus?.blockStatus?.isBlocked">
+        <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome faIcon="image" (action)="openImages()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="comment"
                                           [href]="stringService.getDiscussionUrl(comment)"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!weIsBusy && watchedEntity" faIcon="eye-slash"
+        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && userStatus?.userWatchInfo?.watchedEntity"
+                                          faIcon="eye-slash"
                                           (action)="removeUserFromWatchList()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!weIsBusy && !watchedEntity" faIcon="eye"
+        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && !userStatus?.userWatchInfo?.watchedEntity"
+                                          faIcon="eye"
                                           (action)="addUserToWatchList()"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome faIcon="ban" (action)="blockUser()"></regor-rounded-button-fontawesome>
+      </div>
+      <div class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
+           *ngIf="showActions && userStatus?.blockStatus?.isBlocked">
+        <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
       </div>
       <div class="comment-toolbar col-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
            *ngIf="pasteMaster">

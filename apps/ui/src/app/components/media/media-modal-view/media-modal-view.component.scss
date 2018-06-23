@@ -1,6 +1,7 @@
 @import "../../../../styling/main";
 
-$preview-size: 3rem;
+$preview-size: 2.8rem;
+$preview-margin: 0.1rem;
 
 img {
   max-width: calc(100% - 1rem);
@@ -12,11 +13,13 @@ img {
 
 
 div.preview {
-  width: $preview-size * 5;
+  width: ($preview-size * 5) + (10 * $preview-margin);
   regor-media-item {
     width: $preview-size;
     height: $preview-size;
     cursor: pointer;
+    margin-left: $preview-margin;
+    margin-right: $preview-margin;
   }
 }
 
@@ -46,10 +49,12 @@ a {
     }
   }
   div.preview {
-    width: $preview-size * 5 * 0.6;
+    width: ($preview-size * 5 * 0.7) + ($preview-margin * 10 * 0.7);
     regor-media-item {
-      width: $preview-size * 0.6;
-      height: $preview-size * 0.6;
+      width: $preview-size * 0.7;
+      height: $preview-size * 0.7;
+      margin-left: $preview-margin * 0.7;
+      margin-right: $preview-margin * 0.7;
     }
   }
 }

@@ -4,12 +4,12 @@ import {Observable} from 'rxjs';
 import {environment} from '../../environments/environment';
 import {
   EntityType,
+  IBlockedUser,
   ICachedResult,
+  IComment,
   ICommentWithPastes,
-  IFirebaseCheckingResult,
-  IFirebaseEntity,
-  IComment, ISavedCommentWithSimilarity, IMediaByForum,
-  ITopListEntry, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
+  IFirebaseCheckingResult, IFirebaseEntity, IMediaByForum,
+  ITopListEntry, ITrendingThread, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
 } from '../interfaces';
 
 declare const window: Window;
@@ -141,8 +141,33 @@ export class BackendService {
   public getSavedMediaLastDay(): Observable<IMediaByForum[]> {
     return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`));
   }
+
   public getSavedMedianyUserId(userId: string): Observable<IMediaByForum[]> {
     return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`));
+  }
+
+  public getAllBlockedUsers(): Observable<IBlockedUser[]> {
+    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-users`));
+  }
+
+  public getBlockedUsers(userIds: string[]): Observable<IBlockedUser[]> {
+    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-users`), {userIds});
+  }
+
+  public getBlockedUser(userId: string): Observable<IBlockedUser[]> {
+    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-user/${userId}`));
+  }
+
+  public addBlockedUser(userId: string): Observable<any> {
+    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-user/${userId}`), {});
+  }
+
+  public removeBlockedUser(userId: string): Observable<any> {
+    return this.http.delete<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-user/${userId}`));
+  }
+
+  public getTrendingThreads(): Observable<ITrendingThread[]> {
+    return this.http.get<ITrendingThread[]>(BackendService.getRoute(`/api/trending-threads`));
   }
 
   public downloadFiles(userId: string): void {
@@ -152,5 +177,6 @@ export class BackendService {
   public getSavedMediaSrc(name: string, isThumb = true): string {
     return BackendService.getRoute(`/media/${isThumb ? 'thumbnails' : 'full-images'}/${name}`);
   }
+
 }
 

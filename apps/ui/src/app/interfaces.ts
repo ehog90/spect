@@ -170,3 +170,24 @@ export interface IMedia {
   size: number;
   comments: IComment[];
 }
+
+export interface IBlockedUser {
+  userId: string | null;
+}
+export interface IBlockedUserStatus {
+  userId: string;
+  isBlocked: boolean;
+}
+
+export interface IUserStatus {
+  blockStatus: IBlockedUserStatus;
+  userWatchInfo: IUserWatchInfo;
+}
+export interface ITrendingThread {
+  commentCount: number;
+  comments: IComment[] | null;
+  threadAndForum: {
+    forumId: string;
+    threadBody: ICommentThread;
+  };
+}

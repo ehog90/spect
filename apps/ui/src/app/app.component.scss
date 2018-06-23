@@ -1,11 +1,20 @@
 @import "../styling/main";
+@import "~bootstrap/scss/mixins";
+
+@media (max-width: 1199.98px) {
+  main.main {
+    padding-top: 5rem;
+  }
+}
+@media (min-width: 1200px) {
+  main.main {
+    padding-top: 1rem;
+  }
+}
+
 
 .main-logo {
   height: 40px;
-}
-
-main.container {
-  padding-top: 5rem;
 }
 
 .card-link-active {
@@ -13,7 +22,14 @@ main.container {
 }
 
 div {
-  &.container {
+  &.wide-menu {
+    h5 {
+      font-size: 2rem;
+
+    }
+  }
+
+  &.main {
     flex-direction: column;
     justify-content: flex-start;
     align-items: left !important;
@@ -26,6 +42,12 @@ div {
     & > .collapse {
     }
   }
+  &#top-bar {
+    h5 {
+      font-size: 1.5rem;
+    }
+  }
+
 }
 
 .navbar {
@@ -71,7 +93,23 @@ a {
    align-items: center;
    cursor: pointer;
  }
+  &.menu-button-wide {
+    font-weight: 200;
+    font-size: 1.3rem;
+    &:hover {
+      text-decoration: none;
+    }
+    & > fa {
+      margin-right: 0.6rem;
+      width: 1.6rem;
+    }
+
+  }
   &.menu-button {
+    & > fa {
+      margin-right: 0.3rem;
+    }
+
     width: 100%;
     font-weight: normal;
     font-size: 1.1rem;

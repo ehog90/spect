@@ -59,7 +59,8 @@ import {LocalPersistenceService} from './services/local-persistence.service';
 import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
 import {StringService} from './services/string.service';
-import {WatchedEntityHelperService} from './services/watched-entity-helper.service';
+import {UserStatusService} from './services/user-status.service';
+import { TrendingThreadsComponent } from './components/trending-threads/trending-threads.component';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -86,6 +87,7 @@ export const routes: Routes = [
     ]
   },
   {path: 'user-file/:userId', component: UserFileComponent},
+  {path: 'trending-threads', component: TrendingThreadsComponent},
   {path: 'playground', component: PlaygroundComponent},
 ];
 
@@ -128,6 +130,7 @@ export const routes: Routes = [
     MediaItemComponent,
     UserHeaderComponent,
     PlaygroundComponent,
+    TrendingThreadsComponent,
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -153,7 +156,7 @@ export const routes: Routes = [
     MessagingService,
     EntityService,
     ServiceWorkerService,
-    WatchedEntityHelperService,
+    UserStatusService,
     LocalPersistenceService,
     GlyphService,
     StringService,
