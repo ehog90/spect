@@ -1,4 +1,5 @@
 ///<reference path="components/latest-regorings/latest-regorings.component.ts"/>
+///<reference path="pipes/comment-header.pipe.ts"/>
 import {HttpClientModule} from '@angular/common/http';
 import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
 import {FormsModule} from '@angular/forms';
@@ -16,51 +17,35 @@ import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx
 import {Ng2Webstorage} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
-import {AccordionComponent} from './components/accordion/accordion.component';
-import {CommentComponent} from './components/comment/comment.component';
-import {CommentsForWatchRuleComponent} from './components/comments-for-watch-rule/comments-for-watch-rule.component';
-import {CommentsWithPaginationComponent} from './components/comments-with-pagination/comments-with-pagination.component';
-import {CacheDisplayComponent} from './components/files/cache-display/cache-display.component';
-import {UserFileComponent} from './components/files/user-file/user-file.component';
-import {UserHeaderComponent} from './components/files/user-header/user-header.component';
-import {UserInfoComponent} from './components/files/user-info/user-info.component';
-import {UserResultComponent} from './components/files/user-result/user-result.component';
-import {ForumGlyphComponent} from './components/forum-glyph/forum-glyph.component';
-import {ForumStatComponent} from './components/forum-stat/forum-stat.component';
-import {LatestRegoringsChildComponent} from './components/latest-regorings-child/latest-regorings-child.component';
-import {LatestRegoringsComponent} from './components/latest-regorings/latest-regorings.component';
-import {LoadingDecoratorComponent} from './components/loading-decorator/loading-decorator.component';
-import {MediaImageContainerComponent} from './components/media/media-image-container/media-image-container.component';
-import {MediaItemComponent} from './components/media/media-item/media-item.component';
-import {MediaModalViewComponent} from './components/media/media-modal-view/media-modal-view.component';
-import {MediaViewComponent} from './components/media/media-view/media-view.component';
-import {NotificationSettingsComponent} from './components/notification-settings/notification-settings.component';
-import {PasteViewComponent} from './components/paste-view/paste-view.component';
-import {PastesComponent} from './components/pastes/pastes.component';
-import {PlaygroundComponent} from './components/playground/playground.component';
-import {RoundedButtonFontawesomeComponent} from './components/rounded-button-fontawesome/rounded-button-fontawesome.component';
-import {CommentSearchResultsComponent} from './components/search/comment-search-results/comment-search-results.component';
-import {SearchComponent} from './components/search/search/search.component';
-import {UserSearchResultsComponent} from './components/search/user-search-results/user-search-results.component';
-import {StatChartComponent} from './components/stat-chart/stat-chart.component';
-import {StatForWatchRuleComponent} from './components/stat-for-watch-rule/stat-for-watch-rule.component';
-import {TopListComponent} from './components/top-list/top-list.component';
-import {WatchRuleComponent} from './components/watch-rule/watch-rule.component';
-import {WatchSettingsComponent} from './components/watch-settings/watch-settings.component';
-import {MenuItemDirective} from './directives/menu-item.directive';
-import {CommentHeaderPipe} from './pipes/comment-header.pipe';
-import {SafeHtmlPipe} from './pipes/safe-html.pipe';
-import {SizePipe} from './pipes/size.pipe';
-import {TextLimitPipe} from './pipes/text-limit.pipe';
-import {BackendService} from './services/backend.service';
-import {EntityService} from './services/entity.service';
-import {GlyphService} from './services/glyph.service';
-import {LocalPersistenceService} from './services/local-persistence.service';
-import {MessagingService} from './services/messaging.service';
-import {ServiceWorkerService} from './services/service-worker.service';
-import {StringService} from './services/string.service';
-import {UserStatusService} from './services/user-status.service';
-import { TrendingThreadsComponent } from './components/trending-threads/trending-threads.component';
+import { HighlightPipe } from './pipes/highlight.pipe';
+import { TestComponent } from './test/test.component';
+import {
+  AccordionComponent, CacheDisplayComponent,
+  CommentComponent,
+  CommentSearchResultsComponent, CommentsForWatchRuleComponent, CommentsWithPaginationComponent, ForumGlyphComponent,
+  ForumStatComponent,
+  LatestRegoringsChildComponent,
+  LatestRegoringsComponent, LoadingDecoratorComponent, MediaImageContainerComponent, MediaItemComponent, MediaModalViewComponent,
+  MediaViewComponent,
+  NotificationSettingsComponent,
+  PastesComponent, PasteViewComponent, PlaygroundComponent, RoundedButtonFontawesomeComponent,
+  SearchComponent, StatChartComponent,
+  StatForWatchRuleComponent,
+  TopListComponent, TrendingThreadsComponent,
+  UserFileComponent, UserHeaderComponent, UserInfoComponent, UserResultComponent,
+  UserSearchResultsComponent, WatchRuleComponent,
+  WatchSettingsComponent
+} from './components';
+import {CommentHeaderPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
+import {MenuItemDirective} from './directives';
+import {
+  BackendService,
+  EntityService, GlyphService,
+  LocalPersistenceService,
+  MessagingService,
+  ServiceWorkerService, StringService,
+  UserStatusService
+} from './services';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -131,6 +116,8 @@ export const routes: Routes = [
     UserHeaderComponent,
     PlaygroundComponent,
     TrendingThreadsComponent,
+    HighlightPipe,
+    TestComponent,
   ],
   imports: [
     LoadingBarHttpClientModule,

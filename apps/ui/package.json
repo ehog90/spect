@@ -9,6 +9,7 @@
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
+    "g": "call scripts/component-generation.bat --",
     "generate-barrels": "barrelsby -D -e spec.ts$ -d ./src/app/components && barrelsby -D -e spec.ts$ -d ./src/app/components-base && barrelsby -D -e spec.ts$ -d ./src/app/constants && barrelsby -D -e spec.ts$ -d ./src/app/directives && barrelsby -D -e spec.ts$ -d ./src/app/pipes && barrelsby -D -e spec.ts$ -d ./src/app/services && barrelsby -D -e spec.ts$ -d ./src/app/strategies"
   },
   "private": true,
@@ -16,7 +17,7 @@
     "@angular/animations": "^6.0.6",
     "@angular/common": "^6.0.6",
     "@angular/compiler": "^6.0.6",
-    "@angular/core": "^6.0.6",
+    "@angular/core": "^6.0.7",
     "@angular/forms": "^6.0.6",
     "@angular/http": "^6.0.6",
     "@angular/platform-browser": "^6.0.6",
