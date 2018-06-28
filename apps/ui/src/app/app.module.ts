@@ -17,12 +17,10 @@ import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx
 import {Ng2Webstorage} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
-import { HighlightPipe } from './pipes/highlight.pipe';
-import { TestComponent } from './test/test.component';
 import {
   AccordionComponent, CacheDisplayComponent,
-  CommentComponent,
-  CommentSearchResultsComponent, CommentsForWatchRuleComponent, CommentsWithPaginationComponent, ForumGlyphComponent,
+  CommentsForWatchRuleComponent,
+  CommentsWithPaginationComponent, CommentComponent, CommentSearchResultsComponent, ForumGlyphComponent,
   ForumStatComponent,
   LatestRegoringsChildComponent,
   LatestRegoringsComponent, LoadingDecoratorComponent, MediaImageContainerComponent, MediaItemComponent, MediaModalViewComponent,
@@ -36,8 +34,8 @@ import {
   UserSearchResultsComponent, WatchRuleComponent,
   WatchSettingsComponent
 } from './components';
-import {CommentHeaderPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {MenuItemDirective} from './directives';
+import {CommentHeaderPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
   BackendService,
   EntityService, GlyphService,
