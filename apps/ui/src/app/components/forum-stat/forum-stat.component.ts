@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {Subject} from 'rxjs';
 import {IWatchRule} from '../../interfaces';
-import {BackendService} from '../../services/backend.service';
+import {BackendService} from '../../services';
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
 
 @Component({

@@ -2,7 +2,7 @@ import {OnDestroy, OnInit} from '@angular/core';
 import {Subscription} from 'rxjs';
 import {filter} from 'rxjs/operators';
 import {IUserStatus} from '../interfaces';
-import {UserStatusService} from '../services/user-status.service';
+import {UserStatusService} from '../services';
 
 export abstract class ComponentWithUserStatus implements OnInit, OnDestroy {
 

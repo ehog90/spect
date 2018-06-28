@@ -3,7 +3,7 @@ import {findIndex} from 'lodash';
 import {slice} from 'lodash';
 import {BsModalRef} from 'ngx-bootstrap';
 import {IMedia} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
+import {BackendService} from '../../../services';
 
 @Component({
   selector: 'regor-media-modal-view',

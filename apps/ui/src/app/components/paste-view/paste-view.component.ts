@@ -1,6 +1,6 @@
 import {Component, Input, OnInit} from '@angular/core';
-import {accordionAnimations} from '../../constants/animations';
 import {ICommentWithPastes} from '../../interfaces';
+import {accordionAnimations} from '../../constants';
 
 @Component({
   selector: 'regor-paste-view',

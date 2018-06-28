@@ -1,8 +1,7 @@
 import {Component} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {ICachedResult, IComment, IUserInfo} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
-import {LocalPersistenceService} from '../../../services/local-persistence.service';
+import {BackendService, LocalPersistenceService} from '../../../services';
 
 @Component({
   selector: 'regor-user-file',

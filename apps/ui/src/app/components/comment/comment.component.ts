@@ -1,11 +1,9 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
 import {Router} from '@angular/router';
 import {BsModalService} from 'ngx-bootstrap';
-import {ComponentWithUserStatus} from '../../components-base/component-with-user-status';
+import {ComponentWithUserStatus} from '../../components-base';
 import {IComment, ILegacyMedia, IMedia} from '../../interfaces';
-import {BackendService} from '../../services/backend.service';
-import {StringService} from '../../services/string.service';
-import {UserStatusService} from '../../services/user-status.service';
+import {BackendService, StringService, UserStatusService} from '../../services';
 import {MediaModalViewComponent} from '../media/media-modal-view/media-modal-view.component';
 
 @Component({

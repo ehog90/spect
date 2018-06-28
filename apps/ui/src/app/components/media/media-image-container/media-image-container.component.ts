@@ -2,8 +2,8 @@ import {AfterContentInit, Component, ElementRef, HostListener, Input, OnDestroy,
 import {BsModalService} from 'ngx-bootstrap';
 import {Subject, Subscription} from 'rxjs';
 import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
-import {ILegacyMedia, IMedia} from '../../../interfaces';
 import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
+import {IMedia} from '../../../interfaces';
 
 @Component({
   selector: 'regor-media-image-container',
@@ -20,7 +20,17 @@ export class MediaImageContainerComponent implements AfterContentInit, OnDestroy
   public size = 0;
 
   public get columns() {
-    if (this.size >= 1089) {
+    if (this.size >= 2000) {
+      return 20;
+    } else if (this.size >= 1800) {
+      return 18;
+    } else if (this.size >= 1600) {
+      return 16;
+    } else if (this.size >= 1400) {
+      return 14;
+    } else if (this.size >= 1200) {
+      return 12;
+    } else if (this.size >= 1089) {
       return 10;
     } else if (this.size >= 909) {
       return 9;

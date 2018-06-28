@@ -2,7 +2,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {BsModalService} from 'ngx-bootstrap';
 import {IWatchedEntity, IWatchRule} from '../../interfaces';
-import {BackendService} from '../../services/backend.service';
+import {BackendService} from '../../services';
 import {WatchRuleComponent} from '../watch-rule/watch-rule.component';
 
 @Component({

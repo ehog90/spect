@@ -1,8 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {IComment} from '../../interfaces';
-import {BackendService} from '../../services/backend.service';
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
+import {IComment} from '../../interfaces';
+import {BackendService} from '../../services';
 
 @Component({
   selector: 'regor-stat-for-watch-rule',

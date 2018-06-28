@@ -1,6 +1,6 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {EntityType, IUserInfo, IWatchedEntity} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
+import {BackendService} from '../../../services';
 
 @Component({
   selector: 'regor-user-header',

@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {find, uniq} from 'lodash';
-import {forkJoin, merge, Subject} from 'rxjs';
+import {forkJoin, Subject} from 'rxjs';
 import {bufferTime, map} from 'rxjs/operators';
 import {IUserStatus} from '../interfaces';
 import {BackendService} from './backend.service';

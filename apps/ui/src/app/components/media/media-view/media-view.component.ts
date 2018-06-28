@@ -4,8 +4,7 @@ import {BsModalService} from 'ngx-bootstrap';
 import {forkJoin, of} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {IMediaByForum, IUserInfo, IWatchedEntity} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
-import {GlyphService} from '../../../services/glyph.service';
+import {BackendService, GlyphService} from '../../../services';
 
 @Component({
   selector: 'regor-media-view',

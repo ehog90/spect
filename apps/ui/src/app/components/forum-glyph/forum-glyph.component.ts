@@ -1,5 +1,5 @@
 import {Component, Input} from '@angular/core';
-import {GlyphService} from '../../services/glyph.service';
+import {GlyphService} from '../../services';
 
 @Component({
   selector: 'regor-forum-glyph',

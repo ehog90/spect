@@ -1,8 +1,7 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
-import {ComponentWithUserStatus} from '../../../components-base/component-with-user-status';
+import {ComponentWithUserStatus} from '../../../components-base';
 import {IUserInfo} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
-import {UserStatusService} from '../../../services/user-status.service';
+import {BackendService, UserStatusService} from '../../../services';
 
 @Component({
   selector: 'regor-user-info',

@@ -3,8 +3,7 @@ import {ActivatedRoute} from '@angular/router';
 import {merge, Subscription} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {IComment} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
-import {LocalPersistenceService} from '../../../services/local-persistence.service';
+import {BackendService, LocalPersistenceService} from '../../../services';
 import {SearchComponent} from '../search/search.component';
 
 @Component({

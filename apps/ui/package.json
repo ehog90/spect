@@ -8,7 +8,8 @@
     "build": "ng build --prod",
     "test": "ng test",
     "lint": "ng lint",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "generate-barrels": "barrelsby -D -e spec.ts$ -d ./src/app/components && barrelsby -D -e spec.ts$ -d ./src/app/components-base && barrelsby -D -e spec.ts$ -d ./src/app/constants && barrelsby -D -e spec.ts$ -d ./src/app/directives && barrelsby -D -e spec.ts$ -d ./src/app/pipes && barrelsby -D -e spec.ts$ -d ./src/app/services && barrelsby -D -e spec.ts$ -d ./src/app/strategies"
   },
   "private": true,
   "dependencies": {
@@ -56,6 +57,7 @@
     "@types/jasmine": "^2.8.8",
     "@types/jasminewd2": "~2.0.2",
     "@types/node": "^10.3.4",
+    "barrelsby": "^1.0.2",
     "codelyzer": "^4.3.0",
     "jasmine-core": "^3.1.0",
     "jasmine-spec-reporter": "^4.2.1",

@@ -5,7 +5,7 @@ import {chunk, head, reduce, sortBy} from 'lodash';
 import {Subject} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {IWatchRule} from '../../interfaces';
-import {BackendService} from '../../services/backend.service';
+import {BackendService} from '../../services';
 
 @Component({
   selector: 'regor-stat-chart',

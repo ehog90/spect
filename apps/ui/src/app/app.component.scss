@@ -17,6 +17,14 @@
   height: 40px;
 }
 
+.main-logo-wide {
+  outline: none;
+  cursor: pointer;
+  img {
+    outline: none;
+  }
+}
+
 .card-link-active {
   cursor: pointer;
 }
@@ -94,6 +102,8 @@ a {
    cursor: pointer;
  }
   &.menu-button-wide {
+    margin-top: 0.2rem;
+    margin-bottom: 0.2rem;
     font-weight: 200;
     font-size: 1.3rem;
     &:hover {
@@ -102,6 +112,10 @@ a {
     & > fa {
       margin-right: 0.6rem;
       width: 1.6rem;
+      font-size: 1.6rem;
+    }
+    &.active {
+      font-weight: bold;
     }
 
   }
@@ -131,7 +145,7 @@ svg {
   &.hamburger {
     width: 2rem;
     height: 2rem;
-    rect {
+    path {
       fill: $body-bg;
     }
   }

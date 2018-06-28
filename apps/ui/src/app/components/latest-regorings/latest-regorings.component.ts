@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {IWatchedEntity} from '../../interfaces';
-import {BackendService} from '../../services/backend.service';
+import {BackendService} from '../../services';
 
 @Component({
   selector: 'regor-latest-regorings',

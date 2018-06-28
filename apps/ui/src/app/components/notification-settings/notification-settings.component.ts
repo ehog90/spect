@@ -1,8 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {IFirebaseEntity} from '../../interfaces';
-import {BackendService} from '../../services/backend.service';
-import {MessagingService} from '../../services/messaging.service';
-import {ServiceWorkerService} from '../../services/service-worker.service';
+import {BackendService, MessagingService, ServiceWorkerService} from '../../services';
 
 @Component({
   selector: 'regor-notification-settings',

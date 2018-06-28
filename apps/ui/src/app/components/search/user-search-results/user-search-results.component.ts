@@ -2,10 +2,9 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {merge, Subscription} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
-import {ICachedResult, IUserSearch} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
-import {LocalPersistenceService} from '../../../services/local-persistence.service';
 import {SearchComponent} from '../search/search.component';
+import {ICachedResult, IUserSearch} from '../../../interfaces';
+import {BackendService, LocalPersistenceService} from '../../../services';
 
 @Component({
   selector: 'regor-user-search-results',

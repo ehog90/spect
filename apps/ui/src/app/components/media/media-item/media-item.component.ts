@@ -1,6 +1,6 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {ILegacyMedia, IMedia} from '../../../interfaces';
-import {BackendService} from '../../../services/backend.service';
+import {IMedia} from '../../../interfaces';
+import {BackendService} from '../../../services';
 
 @Component({
   selector: 'regor-media-item',

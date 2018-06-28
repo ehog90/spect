@@ -8,10 +8,11 @@
           src="./assets/regospect.svg" alt="logo"> </a> <a class="hamburger-menu" data-toggle="collapse"
                                                            data-target="#top-bar" aria-expanded="false"
                                                            aria-controls="top-bar">
-        <svg class="hamburger" version="1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-          <rect y="45" width="64" height="10" rx="5" ry="5"/>
-          <rect y="9" width="64" height="10" rx="5" ry="5"/>
-          <rect y="27" width="64" height="10" rx="5" ry="5"/>
+        <svg class="hamburger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <path d="M3.5 13.5h57v4h-57zM3.5 46.5h57v4h-57z"/>
+          <g>
+            <path d="M3.5 30h57v4h-57z"/>
+          </g>
         </svg>
       </a>
       </div>
@@ -91,49 +92,43 @@
   <div class="row">
     <div class="wide-menu col-xl-3 d-none d-xl-flex">
       <div class="position-fixed d-flex flex-column">
-        <div class="main-logo-wide mb-3">
-          <img
-            src="./assets/regospect-primary.svg"  class="img-fluid" style="width: 17rem" alt="logo" />
-        </div>
+        <a class="main-logo-wide mb-3">
+          <img src="./assets/regospect-primary.svg" [routerLink]="['latest','all']" class="img-fluid" style="width:
+          17rem" alt="logo"/>
+        </a>
         
         <a [routerLinkActive]="['active']" [routerLink]="['latest','all']" class="menu-button-wide">
           <fa name="commenting"></fa>
-          Említések </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['pastes']" class="menu-button-wide">
-          <fa name="copy"></fa>
-          Paszták </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['toplist']" class="menu-button-wide">
-          <fa name="star"></fa>
-          Toplista </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['forum-stat','all']" class="menu-button-wide">
-          <fa name="area-chart"></fa>
-          Statisztikák </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['media-view','all']" class="menu-button-wide">
-          <fa name="image"></fa>
-          Képek </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['trending-threads']" class="menu-button-wide">
-          <fa name="star"></fa>
-          Pörgős thread-ek </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']" class="menu-button-wide">
-          <fa name="eye"></fa>
-          Megfigyelés </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']" class="menu-button-wide">
-          <fa name="bell"></fa>
-          <fa name="check-circle-o" *ngIf="firebaseStatus == 'OK'"></fa>
-          <fa name="exclamation-triangle" *ngIf="firebaseStatus == 'EXPIRED'"></fa>
-          <fa name="exclamation-triangle" *ngIf="firebaseStatus == 'ERROR'"></fa>
-          Értesítések </a>
+          Említések </a> <a [routerLinkActive]="['active']" [routerLink]="['pastes']" class="menu-button-wide">
+        <fa name="copy"></fa>
+        Paszták </a> <a [routerLinkActive]="['active']" [routerLink]="['toplist']" class="menu-button-wide">
+        <fa name="star"></fa>
+        Toplista </a> <a [routerLinkActive]="['active']" [routerLink]="['forum-stat','all']" class="menu-button-wide">
+        <fa name="area-chart"></fa>
+        Statisztikák </a> <a [routerLinkActive]="['active']" [routerLink]="['media-view','all']"
+                             class="menu-button-wide">
+        <fa name="image"></fa>
+        Képek </a> <a [routerLinkActive]="['active']" [routerLink]="['trending-threads']" class="menu-button-wide">
+        <fa name="star"></fa>
+        Pörgős thread-ek </a> <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']"
+                                 class="menu-button-wide">
+        <fa name="eye"></fa>
+        Megfigyelés </a> <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']" class="menu-button-wide">
+        <fa name="bell"></fa>
+        <fa name="check-circle-o" *ngIf="firebaseStatus == 'OK'"></fa>
+        <fa name="exclamation-triangle" *ngIf="firebaseStatus == 'EXPIRED'"></fa>
+        <fa name="exclamation-triangle" *ngIf="firebaseStatus == 'ERROR'"></fa>
+        Értesítések </a>
         <h5 class="ml-2 mb-1 mt-1 text-primary">Keresés</h5>
         <a [routerLinkActive]="['active']" [routerLink]="['search','user-files']" class="menu-button-wide">
-          <fa name="user"></fa> Akták </a>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','24-hr-comments']"
-           class="menu-button-wide">
-          <fa name="comments"></fa>
-          Kommentbuffer</a>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','saved-comments']"
-           class="menu-button-wide">
-          <fa name="comments"></fa>
-          Mentett kommentek</a>
+          <fa name="user"></fa>
+          Akták </a> <a [routerLinkActive]="['active']" [routerLink]="['search','24-hr-comments']"
+                        class="menu-button-wide">
+        <fa name="comments"></fa>
+        Kommentbuffer</a> <a [routerLinkActive]="['active']" [routerLink]="['search','saved-comments']"
+                             class="menu-button-wide">
+        <fa name="comments"></fa>
+        Mentett kommentek</a>
       </div>
     </div>
     <div class="col-12 col-xl-9">
