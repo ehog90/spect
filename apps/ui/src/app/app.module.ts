@@ -114,8 +114,6 @@ export const routes: Routes = [
     UserHeaderComponent,
     PlaygroundComponent,
     TrendingThreadsComponent,
-    HighlightPipe,
-    TestComponent,
   ],
   imports: [
     LoadingBarHttpClientModule,
