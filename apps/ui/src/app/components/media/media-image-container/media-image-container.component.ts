@@ -1,18 +1,18 @@
 import {AfterContentInit, Component, ElementRef, HostListener, Input, OnDestroy, ViewChild} from '@angular/core';
 import {BsModalService} from 'ngx-bootstrap';
-import {Subject, Subscription} from 'rxjs';
+import {Subject} from 'rxjs';
 import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
-import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
+import {ObservableComponent} from '../../../components-base';
 import {IMedia} from '../../../interfaces';
+import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
 
 @Component({
   selector: 'regor-media-image-container',
   templateUrl: './media-image-container.component.html',
   styleUrls: ['./media-image-container.component.scss']
 })
-export class MediaImageContainerComponent implements AfterContentInit, OnDestroy {
+export class MediaImageContainerComponent extends ObservableComponent implements AfterContentInit, OnDestroy {
   private sizeChanged = new Subject<number>();
-  private sizeChangedSubscription: Subscription;
   @Input()
   public mediaEntries: IMedia[] = [];
   @ViewChild('mediaEntryHost')
@@ -47,6 +47,7 @@ export class MediaImageContainerComponent implements AfterContentInit, OnDestroy
   }
 
   constructor(private bsModalService: BsModalService) {
+    super();
   }
 
   @HostListener('window:resize', ['$event'])
@@ -60,17 +61,11 @@ export class MediaImageContainerComponent implements AfterContentInit, OnDestroy
   }
 
   public ngAfterContentInit(): void {
-    this.sizeChangedSubscription = this.sizeChanged
+    this.addSubscription(this.sizeChanged
       .pipe(distinctUntilChanged(), debounceTime(40))
       .subscribe(size => {
         this.size = Math.ceil(size);
-      });
+      }));
     this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
-  }
-
-  public ngOnDestroy() {
-    if (this.sizeChangedSubscription) {
-      this.sizeChangedSubscription.unsubscribe();
-    }
   }
 }

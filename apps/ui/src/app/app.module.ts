@@ -1,5 +1,3 @@
-///<reference path="components/latest-regorings/latest-regorings.component.ts"/>
-///<reference path="pipes/comment-header.pipe.ts"/>
 import {HttpClientModule} from '@angular/common/http';
 import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
 import {FormsModule} from '@angular/forms';

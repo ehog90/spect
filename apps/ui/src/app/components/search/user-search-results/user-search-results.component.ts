@@ -1,22 +1,22 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {merge, Subscription} from 'rxjs';
+import {merge} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
-import {SearchComponent} from '../search/search.component';
+import {ObservableComponent} from '../../../components-base';
 import {ICachedResult, IUserSearch} from '../../../interfaces';
 import {BackendService, LocalPersistenceService} from '../../../services';
+import {SearchComponent} from '../search/search.component';
 
 @Component({
   selector: 'regor-user-search-results',
   templateUrl: './user-search-results.component.html',
   styleUrls: ['./user-search-results.component.scss']
 })
-export class UserSearchResultsComponent implements OnInit, OnDestroy {
+export class UserSearchResultsComponent extends ObservableComponent implements OnInit, OnDestroy {
 
   public isBusy = false;
   public searchString = '';
   public results: ICachedResult<IUserSearch[]> | null;
-  private searchRequestedSubscription: Subscription | null;
 
   constructor(
     private backendService: BackendService,
@@ -24,6 +24,7 @@ export class UserSearchResultsComponent implements OnInit, OnDestroy {
     public localPersistenceService: LocalPersistenceService,
     private router: Router
   ) {
+    super();
   }
 
   private querySearch(searchString: string) {
@@ -42,7 +43,7 @@ export class UserSearchResultsComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit() {
-    merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
+    this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
       .pipe(debounceTime(100))
       .subscribe(searchString => {
         if (searchString == null) {
@@ -50,13 +51,6 @@ export class UserSearchResultsComponent implements OnInit, OnDestroy {
         } else {
           this.querySearch(searchString);
         }
-      });
+      }));
   }
-
-  public ngOnDestroy(): void {
-    if (this.searchRequestedSubscription) {
-      this.searchRequestedSubscription.unsubscribe();
-    }
-  }
-
 }

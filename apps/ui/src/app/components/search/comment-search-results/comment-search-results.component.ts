@@ -1,7 +1,8 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {merge, Subscription} from 'rxjs';
+import {merge} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
+import {ObservableComponent} from '../../../components-base';
 import {IComment} from '../../../interfaces';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {SearchComponent} from '../search/search.component';
@@ -11,11 +12,9 @@ import {SearchComponent} from '../search/search.component';
   templateUrl: './comment-search-results.component.html',
   styleUrls: ['./comment-search-results.component.scss']
 })
-export class CommentSearchResultsComponent implements OnInit, OnDestroy {
+export class CommentSearchResultsComponent extends ObservableComponent implements OnInit {
   public isBusy = false;
   public searchString = '';
-  private searchRequestedSubscription: Subscription | null;
-  private routeChangesSubscription: Subscription | null;
   public results: IComment[] | null;
   public whereToSearch: string;
 
@@ -39,6 +38,7 @@ export class CommentSearchResultsComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     public localPersistenceService: LocalPersistenceService
   ) {
+    super();
   }
 
   private querySearch(searchString: string) {
@@ -51,10 +51,10 @@ export class CommentSearchResultsComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit() {
-    this.routeChangesSubscription = this.activatedRoute.params.subscribe(_ => {
+    this.addSubscription(this.activatedRoute.params.subscribe(_ => {
       this.whereToSearch = this.activatedRoute.snapshot.routeConfig.path;
-    });
-    merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
+    }));
+    this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
       .pipe(debounceTime(100))
       .subscribe(searchString => {
         if (searchString == null) {
@@ -62,16 +62,6 @@ export class CommentSearchResultsComponent implements OnInit, OnDestroy {
         } else {
           this.querySearch(searchString);
         }
-      });
+      }));
   }
-
-  public ngOnDestroy(): void {
-    if (this.searchRequestedSubscription) {
-      this.searchRequestedSubscription.unsubscribe();
-    }
-    if (this.routeChangesSubscription) {
-      this.routeChangesSubscription.unsubscribe();
-    }
-  }
-
 }

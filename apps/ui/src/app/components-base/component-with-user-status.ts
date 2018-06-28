@@ -1,30 +1,25 @@
-import {OnDestroy, OnInit} from '@angular/core';
-import {Subscription} from 'rxjs';
+import {OnInit} from '@angular/core';
 import {filter} from 'rxjs/operators';
 import {IUserStatus} from '../interfaces';
 import {UserStatusService} from '../services';
+import {ObservableComponent} from './observable.component';
 
-export abstract class ComponentWithUserStatus implements OnInit, OnDestroy {
+export abstract class ComponentWithUserStatus extends ObservableComponent implements OnInit {
 
-  private _userStatusSubscription: Subscription | null;
   public userStatus: IUserStatus | null;
   public userStatusBusy = false;
   protected userId: string;
 
-  constructor(private userStatusHelperService: UserStatusService) {
-  }
-
-  public ngOnDestroy(): void {
-    if (this._userStatusSubscription) {
-      this._userStatusSubscription.unsubscribe();
-    }
+  protected constructor(private userStatusHelperService: UserStatusService) {
+    super();
   }
 
   public ngOnInit(): void {
-    this._userStatusSubscription = this.userStatusHelperService.resolvedStatus.pipe(filter(x => x.userWatchInfo.userId === this.userId)).subscribe(result => {
+    this.addSubscription(this.userStatusHelperService.resolvedStatus
+      .pipe(filter(x => x.userWatchInfo.userId === this.userId)).subscribe(result => {
       this.userStatus = result;
       this.userStatusBusy = false;
-    });
+    }));
     this.queryUserStatus();
   }
 
