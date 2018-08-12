@@ -1,3 +1,5 @@
+import {s} from '@angular/core/src/render3';
+
 export enum EntityType {
   USER = 'USER',
   FORUM = 'FORUM',
@@ -51,6 +53,7 @@ export interface ICommentBody {
 
 export interface IWatchedEntity {
   type: 'USER' | 'FORUM';
+  status: 'DELETED' | 'ALIVE';
   name: string;
   entityId: string;
 }
@@ -156,7 +159,7 @@ export interface IUserWatchInfo {
 
 export interface IMediaByForum {
   forum: string;
-  savedMediae: ILegacyMedia[];
+  savedMediae: IMedia[];
 }
 
 export interface IMedia {
@@ -190,4 +193,15 @@ export interface ITrendingThread {
     forumId: string;
     threadBody: ICommentThread;
   };
+}
+export interface IRecentActiveEntry {
+  userId: string;
+  lastComment: Date | string;
+  comments: IComment[] | null;
+  lastKnownAs: IAuthor;
+}
+
+export interface IForumAndRecentActivity {
+  forum: IWatchedEntity;
+  activity: IRecentActiveEntry[];
 }

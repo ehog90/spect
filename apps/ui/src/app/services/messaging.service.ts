@@ -1,16 +1,22 @@
 import {Injectable} from '@angular/core';
+import {firebase} from '@firebase/app';
+import '@firebase/messaging';
 import {AngularFireAuth} from 'angularfire2/auth';
 import {AngularFireDatabase} from 'angularfire2/database';
-import * as firebase from 'firebase';
 import {BehaviorSubject} from 'rxjs';
 import {take} from 'rxjs/operators';
 
 @Injectable()
 export class MessagingService {
-  public messaging = firebase.messaging();
+  public messaging: firebase.messaging.Messaging | null;
   public currentMessage = new BehaviorSubject(null);
 
   constructor(private db: AngularFireDatabase, private afAuth: AngularFireAuth) {
+    try {
+      this.messaging = firebase.messaging();
+    } catch (e) {
+      this.messaging = null;
+    }
   }
 
   public updateToken(token) {
@@ -29,6 +35,7 @@ export class MessagingService {
     await this.messaging.requestPermission();
     return this.messaging.getToken();
   }
+
   public async getPermissionAndUpdate(): Promise<string> {
     for (let i = 0; i < 5; ++i) {
       try {

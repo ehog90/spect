@@ -52,9 +52,12 @@
           </div>
         </div>
         <div class="commenter-data d-flex flex-row align-items-center"
-             [class.watched]="userStatus?.userWatchInfo?.watchedEntity"
+             [class.watched]="isWatched && !isDeleted"
+             [class.deleted]="isDeleted"
+             [class.bg-danger]="isDeleted"
              *ngIf="!pasteMaster && !userStatus?.blockStatus.isBlocked">
           <img class="img-fluid rounded-circle avatar"
+               *ngIf="!isDeleted"
                src="https://disqus.com/api/users/avatars/{{comment.commentBody.author.userName}}.jpg"
                [alt]="comment.commentBody.author.userName">
           <div class="meta d-inline-flex flex-column align-items-stretch">
@@ -77,13 +80,14 @@
         <regor-rounded-button-fontawesome faIcon="image" (action)="openImages()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="comment"
                                           [href]="stringService.getDiscussionUrl(comment)"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && userStatus?.userWatchInfo?.watchedEntity"
+        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && isWatched && !isDeleted"
                                           faIcon="eye-slash"
                                           (action)="removeUserFromWatchList()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && !userStatus?.userWatchInfo?.watchedEntity"
+        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && !isWatched && !isDeleted"
                                           faIcon="eye"
                                           (action)="addUserToWatchList()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome faIcon="ban" (action)="blockUser()"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome faIcon="ban"
+                                          (action)="blockUser()"></regor-rounded-button-fontawesome>
       </div>
       <div class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
            *ngIf="showActions && userStatus?.blockStatus?.isBlocked">

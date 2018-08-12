@@ -61,7 +61,17 @@ img {
         }
       }
     }
-
+  }
+  &.deleted {
+    div.meta {
+      & > .meta-row {
+        margin-left: $toolbar-height * 0.5;
+        color: white;
+        &:not(:first-of-type) {
+          border-top: 1px solid darken(white, 20%);
+        }
+      }
+    }
   }
 }
 
@@ -132,7 +142,18 @@ regor-rounded-button-fontawesome {
         font-size: $toolbar-height-mobile * 0.307;
       }
     }
+
+    &.deleted {
+      div.meta {
+        & > .meta-row {
+          margin-left: $toolbar-height-mobile * 0.5;
+        }
+      }
+    }
+
   }
+
+
   div.media {
     border-radius: $toolbar-height-mobile*1.75 + 0.1rem $toolbar-height-mobile*1.75 + 0.1rem;
     & > .media-item {

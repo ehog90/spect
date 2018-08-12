@@ -22,9 +22,9 @@ export class AppComponent implements OnInit {
   }
 
   public async ngOnInit() {
-    const isRegistered = await this.swService.isFirebaseServiceRegistered();
-    if (isRegistered) {
-      try {
+   try {
+      const isRegistered = await this.swService.isFirebaseServiceRegistered();
+      if (isRegistered) {
         const token = await this.messagingService.getPermissionAndUpdate();
         if (!token) {
           this.firebaseStatus = 'ERROR';
@@ -38,14 +38,13 @@ export class AppComponent implements OnInit {
               this.firebaseStatus = 'ERROR';
             }
           });
-      } catch (e) {
-        this.firebaseStatus = 'ERROR';
       }
+    } catch (e) {
+      this.firebaseStatus = 'ERROR';
     }
   }
 
   public openStartPage() {
     this.router.navigate(['latest', 'all']);
   }
-
 }

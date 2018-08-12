@@ -6,6 +6,8 @@ import {map} from 'rxjs/operators';
 import {IMediaByForum, IUserInfo, IWatchedEntity} from '../../../interfaces';
 import {BackendService, GlyphService} from '../../../services';
 
+type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
+
 @Component({
   selector: 'regor-media-view',
   templateUrl: './media-view.component.html',
@@ -13,11 +15,36 @@ import {BackendService, GlyphService} from '../../../services';
 })
 export class MediaViewComponent implements OnInit {
 
+  private _savedMediaByForum: IMediaByForum[] = [];
+  private _picturesToDisplay: PicturesToDisplay = 'ALL';
   public savedMediaByForum: IMediaByForum[] = [];
   public watchedForums: IWatchedEntity[] = [];
   public isBusy = false;
   public userInfo: IUserInfo | null = null;
   public collapsedByDefault = false;
+
+  public get picturesToDisplay() {
+    return this._picturesToDisplay;
+  }
+
+  public set picturesToDisplay(value: PicturesToDisplay) {
+    this._picturesToDisplay = value;
+    switch (this._picturesToDisplay) {
+      case 'ALL':
+        this.savedMediaByForum = this._savedMediaByForum;
+        break;
+      case 'GIF':
+        this.savedMediaByForum = this._savedMediaByForum.map(x => {
+          return {forum: x.forum, savedMediae: x.savedMediae.filter(y => y.isAnimated)};
+        }).filter(y => y.savedMediae.length > 0);
+        break;
+      case 'STILL':
+      default:
+        this.savedMediaByForum = this._savedMediaByForum.map(x => {
+          return {forum: x.forum, savedMediae: x.savedMediae.filter(y => !y.isAnimated)};
+        }).filter(y => y.savedMediae.length > 0);
+    }
+  }
 
   constructor(public backendService: BackendService,
               private bsModalService: BsModalService,
@@ -28,6 +55,10 @@ export class MediaViewComponent implements OnInit {
 
   public ngOnInit() {
     this.getImages();
+  }
+
+  public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
+    this.picturesToDisplay = picturesToDisplay;
   }
 
   public getImages() {
@@ -44,9 +75,10 @@ export class MediaViewComponent implements OnInit {
         .pipe(map(results => ({savedMedia: results[0], userInfo: results[1], watchedForums: results[2]})))
         .subscribe(results => {
           this.isBusy = false;
-          this.savedMediaByForum = results.savedMedia.filter(y => y.savedMediae.length > 0);
+          this._savedMediaByForum = results.savedMedia.filter(y => y.savedMediae.length > 0);
           this.watchedForums = results.watchedForums;
           this.userInfo = results.userInfo.result;
+          this.picturesToDisplay = "ALL";
         }, error => {
           this.isBusy = false;
         });

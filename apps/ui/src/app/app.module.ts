@@ -16,20 +16,38 @@ import {Ng2Webstorage} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
 import {
-  AccordionComponent, CacheDisplayComponent,
+  AccordionComponent,
+  ActiveUserComponent,
+  CacheDisplayComponent,
   CommentsForWatchRuleComponent,
-  CommentsWithPaginationComponent, CommentComponent, CommentSearchResultsComponent, ForumGlyphComponent,
+  CommentsWithPaginationComponent,
+  CommentComponent,
+  CommentSearchResultsComponent,
+  ForumGlyphComponent,
   ForumStatComponent,
+  LastActiveUsersComponent,
   LatestRegoringsChildComponent,
-  LatestRegoringsComponent, LoadingDecoratorComponent, MediaImageContainerComponent, MediaItemComponent, MediaModalViewComponent,
+  LatestRegoringsComponent,
+  LoadingDecoratorComponent,
+  MediaImageContainerComponent,
+  MediaItemComponent,
+  MediaModalViewComponent,
   MediaViewComponent,
   NotificationSettingsComponent,
-  PastesComponent, PasteViewComponent, PlaygroundComponent, RoundedButtonFontawesomeComponent,
-  SearchComponent, StatChartComponent,
+  PastesComponent,
+  PasteViewComponent,
+  PlaygroundComponent,
+  RoundedButtonFontawesomeComponent,
+  SearchComponent,
+  StatChartComponent,
   StatForWatchRuleComponent,
-  TopListComponent, TrendingThreadsComponent,
-  UserFileComponent, UserHeaderComponent, UserInfoComponent, UserResultComponent,
-  UserSearchResultsComponent, WatchRuleComponent,
+  TopListComponent,
+  UserFileComponent,
+  UserHeaderComponent,
+  UserInfoComponent,
+  UserResultComponent,
+  UserSearchResultsComponent,
+  WatchRuleComponent,
   WatchSettingsComponent
 } from './components';
 import {MenuItemDirective} from './directives';
@@ -51,6 +69,7 @@ export const routes: Routes = [
     ]
   },
   {path: 'watch-settings', component: WatchSettingsComponent},
+  {path: 'recent-active-users', component: LastActiveUsersComponent},
   {path: 'notif-settings', component: NotificationSettingsComponent},
   {path: 'media-view/:userId', component: MediaViewComponent},
   {path: 'toplist', component: TopListComponent},
@@ -68,7 +87,6 @@ export const routes: Routes = [
     ]
   },
   {path: 'user-file/:userId', component: UserFileComponent},
-  {path: 'trending-threads', component: TrendingThreadsComponent},
   {path: 'playground', component: PlaygroundComponent},
 ];
 
@@ -111,7 +129,8 @@ export const routes: Routes = [
     MediaItemComponent,
     UserHeaderComponent,
     PlaygroundComponent,
-    TrendingThreadsComponent,
+    LastActiveUsersComponent,
+    ActiveUserComponent,
   ],
   imports: [
     LoadingBarHttpClientModule,

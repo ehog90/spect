@@ -1,44 +1,22 @@
 div.main {
   background-color: white;
+  height: 50rem;
+}
+img {
+  margin: 10rem;
+  width: 25rem;
+  animation: rotating 1.5s infinite linear;
 }
 
-svg {
-
-  &.prollant {
-    width: 25rem;
-
-    .eye {
-      transform-origin: center center;
-      animation: rotating 2s infinite linear;
-      fill: red;
-    }
-    .st3 {
-      animation: prollant 2s infinite linear;
-    }
-  }
-}
 
 @keyframes rotating {
   0% {
     transform: rotate(0deg)
   }
   50% {
-    transform: rotate(180deg) scale(4);
-    fill: darken(red, 10%);
+    transform: rotate(180deg);
   }
   100% {
     transform: rotate(360deg)
-  }
-}
-
-@keyframes prollant {
-  0% {
-    fill: white;
-  }
-  50% {
-    fill: red;
-  }
-  100% {
-    fill: white;
   }
 }

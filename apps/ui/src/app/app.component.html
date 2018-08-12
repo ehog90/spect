@@ -44,14 +44,14 @@
               Képek </a>
           </div>
           <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-            <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['trending-threads']" class="menu-button">
-              <fa name="star"></fa>
-              Pörgős thread-ek </a>
-          </div>
-          <div class="col-12 col-sm-6 col-md-4 col-lg-3">
             <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['watch-settings']" class="menu-button">
               <fa name="eye"></fa>
               Megfigyelés </a>
+          </div>
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['recent-active-users']" class="menu-button">
+              <fa name="commenting"></fa>
+              Éppen aktív userek </a>
           </div>
           <div class="col-12 col-sm-6 col-md-3">
             <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['notif-settings']" class="menu-button">
@@ -108,12 +108,15 @@
         Statisztikák </a> <a [routerLinkActive]="['active']" [routerLink]="['media-view','all']"
                              class="menu-button-wide">
         <fa name="image"></fa>
-        Képek </a> <a [routerLinkActive]="['active']" [routerLink]="['trending-threads']" class="menu-button-wide">
-        <fa name="star"></fa>
-        Pörgős thread-ek </a> <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']"
+        Képek </a>
+        <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']"
                                  class="menu-button-wide">
         <fa name="eye"></fa>
-        Megfigyelés </a> <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']" class="menu-button-wide">
+        Megfigyelés </a>
+        <a [routerLinkActive]="['active']" [routerLink]="['recent-active-users']" class="menu-button-wide">
+          <fa name="commenting"></fa>
+          Éppen aktív userek </a>
+        <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']" class="menu-button-wide">
         <fa name="bell"></fa>
         <fa name="check-circle-o" *ngIf="firebaseStatus == 'OK'"></fa>
         <fa name="exclamation-triangle" *ngIf="firebaseStatus == 'EXPIRED'"></fa>

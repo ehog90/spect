@@ -79,6 +79,10 @@ input[type=range] {
   }
 }
 
+modal-container {
+  -webkit-overflow-scrolling: touch;
+}
+
 .modal-content {
   background-color: $body-bg;
   color: $color-primary;

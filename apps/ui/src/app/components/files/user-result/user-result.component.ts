@@ -16,6 +16,7 @@ export class UserResultComponent implements OnInit {
   @Input()
   public allowRefresh = false;
   public isWatched = false;
+  public isDeleted = false;
   public isPermanentlySaved = false;
   public isBusyWithUserInfo = false;
   public isBusyWithLastData = false;
@@ -44,9 +45,11 @@ export class UserResultComponent implements OnInit {
       this.isBusyWithLastData = true;
       this.backndService.getWatchedEntity(this.result.userId, EntityType.USER).subscribe(x => {
         this.isWatched = true;
+        this.isDeleted = x.status === 'DELETED';
         this.isBusyWithLastData = false;
       }, (error) => {
         this.isWatched = false;
+        this.isDeleted = false;
         this.isBusyWithLastData = false;
       });
     }

@@ -42,10 +42,11 @@ export class MediaModalViewComponent {
       return value;
     }
   }
+
   private setSubArrays() {
     const count = 5;
     const upper = this.getIndex(this.index + count + 1, true);
-    this.upperArray = slice(this.images, this.getIndex(this.index + 1, true) , upper);
+    this.upperArray = slice(this.images, this.getIndex(this.index + 1, true), upper);
     const lower = this.getIndex(this.index - count, true);
     this.lowerArray = slice(this.images, lower, this.getIndex(this.index, true));
   }
@@ -70,11 +71,13 @@ export class MediaModalViewComponent {
     this.index = findIndex(this.images, x => x.name === currentMedia.name);
     this.setSubArrays();
   }
+
   public selectMedia(media: IMedia) {
     this.index = findIndex(this.images, x => x.name === media.name);
     this.setSubArrays();
     this.imageView = true;
   }
+
   public toggleComments() {
     this.imageView = !this.imageView;
   }

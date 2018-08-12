@@ -4,10 +4,13 @@
     <h5>Általános adatok</h5>
     <div class="row">
       <div class="col-12 col-md-4 title">
-        Publikus azonosító
+        Disqus azonosító
       </div>
-      <div class="col-12 col-md-8">
-        {{userInfo.userId}}
+      <div class="col-12 col-md-8 d-flex align-items-center">
+        <button class="btn btn-primary btn-sm mr-2" (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' :
+                                                                                     'Mutatás'
+                                                                                     }}</button>
+        <span *ngIf="idVisible">{{userInfo.userId}}</span>
       </div>
     </div>
     <div class="row">
@@ -33,12 +36,13 @@
     <h5>Kezelés</h5>
     <div class="row forum-data">
       <div class="col-12">
-        <button *ngIf="userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
+        <button *ngIf="!isDeleted && userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
                 (click)="removeUserFromWatchList()" [disabled]="">
           <fa name="eye"></fa>
           Figyelés kikapcsolása
         </button>
-        <button *ngIf="!userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary" (click)="addUserToWatchList()"
+        <button *ngIf="!isDeleted && !userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
+                (click)="addUserToWatchList()"
                 [disabled]="">
           <fa name="eye"></fa>
           Figyelés

@@ -13,6 +13,7 @@ export class UserInfoComponent extends ComponentWithUserStatus implements OnInit
   @Output() public headerClick = new EventEmitter();
   @Output() public getOwnCommentsClick = new EventEmitter();
   public isBusy: boolean;
+  public idVisible = false;
 
   constructor(public backendService: BackendService, public userStatusService: UserStatusService) {
     super(userStatusService);

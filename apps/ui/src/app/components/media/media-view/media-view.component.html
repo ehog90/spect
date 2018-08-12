@@ -1,13 +1,31 @@
 <h2 class="text-primary" *ngIf="!userInfo">Feltöltött képek az elmúlt 24 órában</h2>
-<div class="mt-3 mb-3">
-  <button class="btn btn-sm btn-primary" (click)="getImages()"><fa name="refresh"></fa> Frissítés</button>
+<regor-user-header [userInfo]="userInfo" *ngIf="!isBusy && userInfo" (headerClick)="openFiles()"></regor-user-header>
+<div class="mb-2 mt-2 text-primary">
+  <div class="row">
+    <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
+      <span class="mr-2">Megjelenítés:</span>
+      <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'ALL'"
+              (click)="setPicturesToDisplay('ALL')">
+        Összeset</button>
+      <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'STILL'"
+              (click)="setPicturesToDisplay('STILL')"><fa name="image"></fa>
+        Állóképek</button>
+      <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'GIF'"
+              (click)="setPicturesToDisplay('GIF')"><fa name="play-circle"></fa>
+        GIF-ek</button>
+    </div>
+    <div class="col-12 col-md-6 mt-2 d-flex justify-content-start justify-content-md-end">
+      <button class="btn btn-sm btn-primary" (click)="getImages()">
+        <fa name="refresh"></fa>
+        Frissítés
+      </button>
+    </div>
+  </div>
 </div>
-<regor-user-header [userInfo]="userInfo" *ngIf="!isBusy && userInfo" (headerClick)="openFiles()">
-</regor-user-header>
 <regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
 <div class="pt-2" *ngIf="!isBusy">
   <div *ngFor="let forumData of savedMediaByForum">
-    <regor-accordion footer="none" [expanded]="collapsedByDefault">
+    <regor-accordion [expanded]="true" footer="none" [expanded]="collapsedByDefault">
       <regor-accordion-title>
         <regor-forum-glyph [forumId]="forumData.forum" [showFallback]="false"></regor-forum-glyph>
         {{getWatchedForumFor(forumData.forum)?.name}} ({{forumData.savedMediae.length}} kép)

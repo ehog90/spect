@@ -8,7 +8,7 @@ import {
   ICachedResult,
   IComment,
   ICommentWithPastes,
-  IFirebaseCheckingResult, IFirebaseEntity, IMediaByForum,
+  IFirebaseCheckingResult, IFirebaseEntity, IMediaByForum, IRecentActiveEntry,
   ITopListEntry, ITrendingThread, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
 } from '../interfaces';
 
@@ -169,6 +169,12 @@ export class BackendService {
   public getTrendingThreads(): Observable<ITrendingThread[]> {
     return this.http.get<ITrendingThread[]>(BackendService.getRoute(`/api/trending-threads`));
   }
+
+
+  public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
+    return this.http.get<IRecentActiveEntry[]>(BackendService.getRoute(`/api/recent-active-users`));
+  }
+
 
   public downloadFiles(userId: string): void {
     window.open(BackendService.getRoute(`/api/download/user-comments/${userId}`));

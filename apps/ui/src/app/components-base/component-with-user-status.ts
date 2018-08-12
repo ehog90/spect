@@ -8,6 +8,18 @@ export abstract class ComponentWithUserStatus extends ObservableComponent implem
 
   public userStatus: IUserStatus | null;
   public userStatusBusy = false;
+
+  public get isDeleted() {
+    if (this.userStatus && this.userStatus.userWatchInfo.watchedEntity) {
+      return this.userStatus.userWatchInfo.watchedEntity.status === 'DELETED';
+    }
+    return false;
+  }
+
+  public get isWatched() {
+    return !!(this.userStatus && this.userStatus.userWatchInfo.watchedEntity);
+  }
+
   protected userId: string;
 
   protected constructor(private userStatusHelperService: UserStatusService) {
@@ -17,9 +29,9 @@ export abstract class ComponentWithUserStatus extends ObservableComponent implem
   public ngOnInit(): void {
     this.addSubscription(this.userStatusHelperService.resolvedStatus
       .pipe(filter(x => x.userWatchInfo.userId === this.userId)).subscribe(result => {
-      this.userStatus = result;
-      this.userStatusBusy = false;
-    }));
+        this.userStatus = result;
+        this.userStatusBusy = false;
+      }));
     this.queryUserStatus();
   }
 

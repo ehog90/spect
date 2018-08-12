@@ -18,6 +18,7 @@ export class MediaImageContainerComponent extends ObservableComponent implements
   @ViewChild('mediaEntryHost')
   public mediaEntryHost: ElementRef;
   public size = 0;
+  public initFinished = false;
 
   public get columns() {
     if (this.size >= 2000) {
@@ -65,6 +66,7 @@ export class MediaImageContainerComponent extends ObservableComponent implements
       .pipe(distinctUntilChanged(), debounceTime(40))
       .subscribe(size => {
         this.size = Math.ceil(size);
+        this.initFinished = true;
       }));
     this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
   }
