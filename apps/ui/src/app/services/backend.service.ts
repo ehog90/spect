@@ -1,6 +1,7 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
+import {shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {
   EntityType,
@@ -9,17 +10,19 @@ import {
   IComment,
   ICommentWithPastes,
   IFirebaseCheckingResult, IFirebaseEntity, IMediaByForum, IRecentActiveEntry,
-  ITopListEntry, ITrendingThread, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
+  ITopListEntry, ITrendingThread, IUserActivity, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
 } from '../interfaces';
 
 declare const window: Window;
 
 @Injectable()
 export class BackendService {
+
   constructor(private http: HttpClient) {
   }
 
   private static routePrefix = environment.production ? '' : 'http://localhost:5003';
+  private _watchedForums: Observable<IWatchedEntity[]> | null;
 
   private static getRoute(route: string) {
     return BackendService.routePrefix + route;
@@ -41,6 +44,7 @@ export class BackendService {
   }
 
   public addForum(id: string, name: string): Observable<any> {
+    this._watchedForums = null;
     return this.http.post<any>(BackendService.getRoute(`/api/watched-entities`), {entityId: id, name: name, type: 'FORUM'});
   }
 
@@ -49,6 +53,7 @@ export class BackendService {
   }
 
   public deleteForum(id: string): Observable<any> {
+    this._watchedForums = null;
     return this.http.delete<any>(BackendService.getRoute(`/api/watched-entities`), {params: {entityId: id}});
   }
 
@@ -57,7 +62,11 @@ export class BackendService {
   }
 
   public getWatchedForums(): Observable<IWatchedEntity[]> {
-    return this.http.get<IWatchedEntity[]>(BackendService.getRoute(`/api/watched-entities`), {params: {type: 'FORUM'}});
+    if (!this._watchedForums) {
+      this._watchedForums = this.http.get<IWatchedEntity[]>(BackendService.getRoute(`/api/watched-entities`), {params: {type: 'FORUM'}})
+        .pipe(shareReplay(1));
+    }
+    return this._watchedForums;
   }
 
   public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
@@ -170,6 +179,11 @@ export class BackendService {
     return this.http.get<ITrendingThread[]>(BackendService.getRoute(`/api/trending-threads`));
   }
 
+  public getUserActivityForHeatmap(userId: string, ianaTimeZoneId?: string): Observable<IUserActivity> {
+    return this.http.get<IUserActivity>(
+      BackendService.getRoute(`/api/user-activity-heatmap/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {});
+  }
+
 
   public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
     return this.http.get<IRecentActiveEntry[]>(BackendService.getRoute(`/api/recent-active-users`));
@@ -177,7 +191,8 @@ export class BackendService {
 
 
   public downloadFiles(userId: string): void {
-    window.open(BackendService.getRoute(`/api/download/user-comments/${userId}`));
+    window.open(
+      BackendService.getRoute((environment.production ? 'https://regospect.ehog.hu' : '') + `/api/download/user-comments/${userId}`));
   }
 
   public getSavedMediaSrc(name: string, isThumb = true): string {

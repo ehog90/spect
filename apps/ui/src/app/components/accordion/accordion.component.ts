@@ -12,6 +12,7 @@ export class AccordionComponent implements OnInit {
   @Input() public icon: string;
   @Input() public expanded = false;
   @Input() public footer: 'none' | 'fixed' | 'collapsable' = 'collapsable';
+  @Input() public isTextPrimary = false;
 
   constructor() {
   }

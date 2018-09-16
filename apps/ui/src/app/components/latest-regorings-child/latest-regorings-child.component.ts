@@ -17,7 +17,7 @@ export class LatestRegoringsChildComponent implements OnInit {
   public forumId: string = null;
   // TODO: Create a backend service for this.
   public regorHighlights = ['regor', 'r3gor', 'r3g0r', 'регор', 'reg*r',
-    'ehog90', 'ujj bence', 'bence ujj', 'búzgor', 'robur', 'regospy', 'regospect'];
+    'ehog90', 'ujj bence', 'bence ujj', 'búzgor', 'robur', 'regospy', 'regospect', 'grepor', 'redzs', 'reddzs', 'redzsi'];
 
   constructor(private backendService: BackendService, private activatedRoute: ActivatedRoute) {
   }

@@ -1,0 +1,16 @@
+<div class="d-flex flex-column holder" *ngIf="!(!isBusy && !userActivity?.allComments)">
+  <regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+  <svg #heatmap [class.hidden]="!userActivity?.allComments"></svg>
+  <div class="text-primary mt-1 mb-1" *ngIf="userActivity?.allComments">
+    <button class="btn btn-primary btn-sm" (click)="drawHeatmap(0)">Mindenhol
+    </button>
+    <button class="btn btn-primary btn-sm" *ngFor="let forum of activeForums" (click)="drawHeatmap(0, forum.entityId)">
+      <regor-forum-glyph [forumId]="forum.entityId" [showFallback]="false"></regor-forum-glyph>
+      {{forum .name}}
+    </button>
+  </div>
+
+</div>
+<div class="holder-empty" *ngIf="!isBusy && !userActivity?.allComments">
+  Nincs megjeleníthető adat.
+</div>

@@ -33,6 +33,13 @@ img {
   }
 
   padding-right: $toolbar-height / 2;
+  ::ng-deep regor-canvas-image {
+    canvas {
+      height: $toolbar-height;
+      width: $toolbar-height;
+    }
+    margin-right: $toolbar-height / 8;
+  }
   img {
     &.avatar {
       height: $toolbar-height;
@@ -130,6 +137,13 @@ regor-rounded-button-fontawesome {
     height: $toolbar-height-mobile;
     border-radius: $toolbar-height-mobile / 2;
     padding-right: $toolbar-height-mobile / 2;
+    ::ng-deep regor-canvas-image {
+      canvas {
+        height: $toolbar-height-mobile;
+        width: $toolbar-height-mobile;
+      }
+      margin-right: $toolbar-height-mobile / 8;
+    }
     img {
       &.avatar {
         height: $toolbar-height-mobile;

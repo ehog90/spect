@@ -1,0 +1,98 @@
+@import "../../../styling/main";
+
+
+
+div {
+  &.holder{
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  &.daily {
+    &.weekend {
+      background-color: lighten($body-bg,10%);
+      & > .date {
+        background-color: lighten($body-bg,3%);
+      }
+      > .hour-entry {
+      }
+    }
+    & > .date {
+      font-size: 0.7rem;
+      height: 2rem;
+      background-color: darken($body-bg,10%);
+      color: $color-primary;
+      cursor: pointer;
+    }
+    margin-bottom: 1rem;
+    & > .hour-entry {
+      width: 1rem;
+      height: 1rem;
+      font-size: 0.7rem;
+
+      &.zero {
+        opacity: 0.5;
+      }
+
+      &.axis {
+        width: 1.5rem;
+        margin-right: 0.1rem;
+        background-color: darken($body-bg,10%);
+        color: $color-primary;
+        &.top {
+          height: 2rem;
+        }
+      }
+    }
+  }
+}
+
+::-webkit-scrollbar {
+  width: 1rem;
+}
+
+::-webkit-scrollbar-track {
+  background: lighten($body-bg,10%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: lighten($body-bg,15%);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: lighten($body-bg,20%);
+}
+
+
+::ng-deep svg {
+  &.hidden {
+    height: 0 !important;
+  }
+  .hour-label {
+    font-size: 0.7rem;
+    fill: darken($body-bg,10%);
+  }
+  .axis {
+    fill: darken($body-bg,10%);
+  }
+  .weekend {
+    fill: lighten($body-bg,10%);
+    opacity: 0.2;
+    z-index: -1;
+  }
+  .weekday {
+    fill: transparent;
+    z-index: -1;
+  }
+  .axis-text {
+    fill: lighten($body-bg,25%);
+    font-size: 0.7rem;
+    text-align: center;
+    &.vertical {
+      fill: red;
+    }
+  }
+  .empty-entry {
+    opacity: 0.5;
+  }
+}

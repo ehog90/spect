@@ -1,9 +1,110 @@
 <regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
-<div class="row search-results" *ngIf="!isBusy && userData">
-  <div class="col-12">
-    <regor-user-info *ngIf="userData?.result != null" [userInfo]="userData.result" [displayTasks]="true"
-                     (getOwnCommentsClick)="resetUserComments(); getUserComments()"></regor-user-info>
-    <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
+<div *ngIf="!isBusy && userData">
+  <div class="mb-3">
+    <regor-user-header *ngIf="!isBusy && userData?.result != null" [userInfo]="userData?.result"
+                       [watchedEntity]="userStatus?.userWatchInfo?.watchedEntity"></regor-user-header>
+  </div>
+  <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none" *ngIf="!isBusy && userData?.result != null">
+    <regor-accordion-title>
+      <h5>Adatok, Ismert nickenevek</h5>
+    </regor-accordion-title>
+    <regor-accordion-content>
+      <div class="row">
+        <div class="col-12 col-md-4 title">
+          Disqus azonosító
+        </div>
+        <div class="col-12 col-md-8 d-flex align-items-center">
+          <button class="btn btn-primary btn-sm mr-2"
+                  (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' : 'Mutatás' }}
+          </button>
+          <span *ngIf="idVisible">{{userData.result.userId}}</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12 col-md-4 title">
+          Utolsó észlelt tevékenység
+        </div>
+        <div class="col-12 col-md-8">
+          {{userData.result.lastSeen | date:'yyyy-MM-dd HH:mm'}}
+        </div>
+      </div>
+      <h5>Ismert nevei</h5>
+      <div class="row mb-2" *ngFor="let knownAs of userData.result.knownAs">
+        <div class="col-12 col-md-4 title">
+          {{knownAs.displayName}} ({{knownAs.userName}})
+        </div>
+        <div class="col-12 col-md-8">
+          <div *ngFor="let forum of knownAs.forums"><span class="badge badge-pill badge-primary"> <regor-forum-glyph
+            [forumId]="forum.forumId" [showFallback]="false"
+            class="mr-1"></regor-forum-glyph>{{forum.forumName}}</span> {{forum.commentsSaved}} komment,
+            <b>utoljára</b>: {{forum.lastSeen | date:'yyyy-MM-dd HH:mm'}}
+          </div>
+        </div>
+      </div>
+    </regor-accordion-content>
+  </regor-accordion>
+  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!isBusy && userData?.result != null">
+    <regor-accordion-title>
+      <h5>Műveletek</h5>
+    </regor-accordion-title>
+    <regor-accordion-content>
+      <div class="row">
+        <div class="col-12">
+          <button *ngIf="!isDeleted && userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
+                  (click)="removeUserFromWatchList()" [disabled]="">
+            <fa name="eye"></fa>
+            Figyelés kikapcsolása
+          </button>
+          <button *ngIf="!isDeleted && !userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
+                  (click)="addUserToWatchList()" [disabled]="">
+            <fa name="eye"></fa>
+            Figyelés
+          </button>
+          <button *ngIf="userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="unblockUser()"
+                  [disabled]="">
+            <fa name="unlock"></fa>
+            Blokkolás feloldása
+          </button>
+          <button *ngIf="!userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="blockUser()"
+                  [disabled]="">
+            <fa name="ban"></fa>
+            Blokkolás
+          </button>
+        </div>
+      </div>
+    </regor-accordion-content>
+  </regor-accordion>
+  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!isBusy && userData?.result != null">
+    <regor-accordion-title>
+      <h5>Egyebek</h5>
+    </regor-accordion-title>
+    <regor-accordion-content>
+      <div class="row">
+        <div class="col-12">
+          <button class="btn btn-sm btn-primary" (click)="resetUserComments(); getUserComments()" [disabled]="">
+            <fa name="comment"></fa>
+            Mentett kommentjei
+          </button>
+          <button *ngIf="userStatus?.userWatchInfo" class="btn btn-sm btn-primary" (click)="downloadSavedComments()"
+                  [disabled]="">
+            <fa name="download"></fa>
+            Mentett kommentek letöltése
+          </button>
+          <a class="btn btn-sm btn-primary" [routerLink]="['/media-view',userData?.result?.userId, {expand: true}]">
+            <fa name="image"></fa>
+            Feltöltött képek </a>
+        </div>
+      </div>
+    </regor-accordion-content>
+  </regor-accordion>
+  <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
+</div>
+<div class="card bg-dark" *ngIf="!isBusy && userData?.result != null">
+  <div class="card-header text-primary">
+    <h5>Kommentelési gyakoriság</h5>
+  </div>
+  <div class="card-body">
+    <regor-heatmap [userId]="userData?.result?.userId"></regor-heatmap>
   </div>
 </div>
 <regor-cache-display [time]="userData?.cacheTime" *ngIf="!isBusy && userData"></regor-cache-display>

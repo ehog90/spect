@@ -11,7 +11,7 @@
                                                                                 class="tetx-primary"></fa></span>
   </div>
   <div [@visibility]="expanded? 'expanded': 'collapsed'" style="overflow: hidden">
-    <div class="card-body">
+    <div class="card-body" [class.text-primary]="isTextPrimary">
       <ng-content select="regor-accordion-content">
       
       </ng-content>

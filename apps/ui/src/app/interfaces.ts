@@ -141,6 +141,7 @@ export interface IUserInfoKnownAs {
 
 export interface IUserInfoForum {
   forumId: string;
+  forumName?: string;
   lastSeen: Date | string;
   commentsSaved: number;
 }
@@ -177,6 +178,7 @@ export interface IMedia {
 export interface IBlockedUser {
   userId: string | null;
 }
+
 export interface IBlockedUserStatus {
   userId: string;
   isBlocked: boolean;
@@ -186,6 +188,7 @@ export interface IUserStatus {
   blockStatus: IBlockedUserStatus;
   userWatchInfo: IUserWatchInfo;
 }
+
 export interface ITrendingThread {
   commentCount: number;
   comments: IComment[] | null;
@@ -194,6 +197,7 @@ export interface ITrendingThread {
     threadBody: ICommentThread;
   };
 }
+
 export interface IRecentActiveEntry {
   userId: string;
   lastComment: Date | string;
@@ -204,4 +208,32 @@ export interface IRecentActiveEntry {
 export interface IForumAndRecentActivity {
   forum: IWatchedEntity;
   activity: IRecentActiveEntry[];
+}
+
+export interface IForumAndRecentActivity {
+  forum: IWatchedEntity;
+  activity: IRecentActiveEntry[];
+}
+
+
+export interface IUserActivity {
+  userId: string;
+  ianaTimeZoneId: string;
+  allComments: number;
+  userDailyActivity: IUserDailyActivity[];
+  maxCommentCount: number;
+  activeForums: [{
+    forumId: string;
+    commentsCount: number;
+  }];
+}
+
+export interface IUserDailyActivity {
+  date: string;
+  dayOfWeek: number;
+  hourlyComments: number[];
+  hourlyCommentsByForum: {
+    [key: string]: number;
+  };
+  allComments: number;
 }

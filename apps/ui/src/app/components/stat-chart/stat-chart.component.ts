@@ -1,9 +1,9 @@
 import {Component, Input, OnChanges} from '@angular/core';
 import {Chart} from 'angular-highcharts';
 import {DataPoint} from 'highcharts';
-import {chunk, head, reduce, sortBy} from 'lodash';
-import {Subject} from 'rxjs';
-import {debounceTime, map} from 'rxjs/operators';
+import {chunk, find, head, reduce, sortBy} from 'lodash';
+import {forkJoin, Subject} from 'rxjs';
+import {debounceTime, first, map} from 'rxjs/operators';
 import {IWatchRule} from '../../interfaces';
 import {BackendService} from '../../services';
 
@@ -24,6 +24,8 @@ export class StatChartComponent implements OnChanges {
   public title: string;
   public statChart: Chart;
   private originalSeries = [];
+
+
   private colorMap = {
     '444hu': '#29AF0A',
     '888hu': '#fd136b',
@@ -47,106 +49,109 @@ export class StatChartComponent implements OnChanges {
   public ngOnChanges() {
     this.originalSeries = [];
     this.isBusy = true;
-    const serviceToCall = this.allStats
+    const statEndpointToCall = this.allStats
       ? this.backendService.getForumOverallStatistics()
       : this.backendService.getForumStatistics(this.slug);
-    serviceToCall.subscribe(statData => {
-      const data = {};
-      StatChartComponent.dataLoaded.next(statData.watchRule);
-      this.watchRule = statData.watchRule;
-      if (this.watchRule) {
-        this.title = this.watchRule.name;
-      }
-      this.statChart = new Chart(
-        <any>{
-          time: {
-            timezoneOffset: new Date().getTimezoneOffset(),
-          },
-          chart: {
-            backgroundColor: '#343a40',
-            animation: false,
-            // type: 'spline',
-          },
-          title: {
-            text: this.allStats ? 'Összes komment tevékenység az elmúlt 24 órában' : `${this.title} az elmúlt 24 órában`,
-            style: {
-              color: '#ffc107',
-              font: 'bold 16px "Trebuchet MS", Verdana, sans-serif'
-            }
-          },
-          yAxis: {
-            title: {
-              text: 'Komment / perc (a mozgóátlag szerint)',
-              style: {
-                color: '#ffc107',
-              }
-            },
-            labels: {
-              style: {
-                color: '#ffc107',
-              }
-            }
-          },
-          xAxis: {
-            type: 'datetime',
-            title: {
-              text: 'Idő',
-              style: {
-                color: '#ffc107',
-              }
-            },
-            labels: {
-              style: {
-                color: '#ffc107',
-              }
-            }
-          },
-          subtitle: {
-            style: {
-              color: '#ffc107',
-              font: 'bold 12px "Trebuchet MS", Verdana, sans-serif'
-            }
-          },
 
-          legend: {
-            itemStyle: {
-              font: '9pt Trebuchet MS, Verdana, sans-serif',
-              color: '#ffc107'
-            },
-            itemHoverStyle: {
-              color: '#ffc107'
-            }
-          },
-          plotOptions: {
-            series: {
-              animation: false
-            }
-          },
-          credits: {
-            enabled: false
-          }
+    forkJoin(statEndpointToCall, this.backendService.getWatchedForums())
+      .subscribe(([statData, forumData]) => {
+        const chartData = {};
+        StatChartComponent.dataLoaded.next(statData.watchRule);
+        this.watchRule = statData.watchRule;
+        if (this.watchRule) {
+          this.title = this.watchRule.name;
         }
-      );
-      statData.statistics.forEach(rawData => {
-        const time = Date.parse(rawData.time);
-        rawData.forumStatEntries.forEach(entry => {
-          if (data[entry.forum]) {
-            data[entry.forum].push([time, entry.commentsCount]);
-          } else {
-            data[entry.forum] = [[time, entry.commentsCount]];
+        this.statChart = new Chart(
+          <any>{
+            time: {
+              timezoneOffset: new Date().getTimezoneOffset(),
+            },
+            chart: {
+              backgroundColor: '#343a40',
+              animation: false,
+              // type: 'spline',
+            },
+            title: {
+              text: this.allStats ? 'Összes komment tevékenység az elmúlt 24 órában' : `${this.title} az elmúlt 24 órában`,
+              style: {
+                color: '#ffc107',
+                font: 'bold 16px "Trebuchet MS", Verdana, sans-serif'
+              }
+            },
+            yAxis: {
+              title: {
+                text: 'Komment / perc (a mozgóátlag szerint)',
+                style: {
+                  color: '#ffc107',
+                }
+              },
+              labels: {
+                style: {
+                  color: '#ffc107',
+                }
+              }
+            },
+            xAxis: {
+              type: 'datetime',
+              title: {
+                text: 'Idő',
+                style: {
+                  color: '#ffc107',
+                }
+              },
+              labels: {
+                style: {
+                  color: '#ffc107',
+                }
+              }
+            },
+            subtitle: {
+              style: {
+                color: '#ffc107',
+                font: 'bold 12px "Trebuchet MS", Verdana, sans-serif'
+              }
+            },
+
+            legend: {
+              itemStyle: {
+                font: '9pt Trebuchet MS, Verdana, sans-serif',
+                color: '#ffc107'
+              },
+              itemHoverStyle: {
+                color: '#ffc107'
+              }
+            },
+            plotOptions: {
+              series: {
+                animation: false
+              }
+            },
+            credits: {
+              enabled: false
+            }
           }
+        );
+        statData.statistics.forEach(rawData => {
+          const time = Date.parse(rawData.time);
+          rawData.forumStatEntries.forEach(entry => {
+            if (chartData[entry.forum]) {
+              chartData[entry.forum].push([time, entry.commentsCount]);
+            } else {
+              chartData[entry.forum] = [[time, entry.commentsCount]];
+            }
+          });
         });
-      });
-      Object.keys(data).forEach(key => {
-        this.originalSeries.push({
-          name: key,
-          color: this.colorMap[key],
-          data: data[key]
+        Object.keys(chartData).forEach(key => {
+          const forumName = find(forumData, x => x.entityId === key);
+          this.originalSeries.push({
+            key,
+            name: forumName ? forumName.name : key,
+            data: chartData[key]
+          });
         });
+        this.isBusy = false;
+        this.displaySeries(true, StatChartComponent.resolution, true);
       });
-      this.isBusy = false;
-      this.displaySeries(true, StatChartComponent.resolution, true);
-    });
   }
 
   public displaySeries(isNormalized = false, chunkSize = 5, firstInitiated = false) {
@@ -159,10 +164,10 @@ export class StatChartComponent implements OnChanges {
     if (!isNormalized) {
       this.originalSeries.forEach(os => this.statChart.addSerie(os));
     } else {
-      this.originalSeries.map(serie => ({
-        name: serie.name,
-        color: this.colorMap[serie.name],
-        data: chunk(serie.data, chunkSize).map(x =>
+      this.originalSeries.map(s => ({
+        name: s.name,
+        color: this.colorMap[s.key],
+        data: chunk(s.data, chunkSize).map(x =>
           [head(x)[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length] as DataPoint)
       })).forEach(os => this.statChart.addSerie(os));
     }

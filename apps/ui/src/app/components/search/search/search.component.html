@@ -14,9 +14,13 @@
   </div>
   <div class="col-12">
     <div class="input-group">
-      <input type="text" class="form-control form-control-lg empty" [ngClass]="{empty: true}" placeholder="Keresés"
-             [(ngModel)]="searchString" (keydown)="onKeyDown($event);"> <span class="input-group-append"
-                                                                              *ngIf="searchString">
+      <textarea rows="3" class="form-control form-control-lg empty" placeholder="Keresés"
+                [(ngModel)]="searchString" *ngIf="whereToSearch !== 'user-files'; else userSearch"></textarea>
+      <ng-template #userSearch>
+        <input type="text" class="form-control form-control-lg empty" [ngClass]="{empty: true}" placeholder="Keresés"
+               [(ngModel)]="searchString" (keydown)="onKeyDown($event);">
+      </ng-template>
+      <span class="input-group-append" *ngIf="searchString">
         <span class="input-group-text text-lg-center search" (click)="search()" *ngIf="searchString">
           <fa name="search"></fa>
         </span>

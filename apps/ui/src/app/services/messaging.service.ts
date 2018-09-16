@@ -44,7 +44,8 @@ export class MessagingService {
         console.log('FCM token: ', token);
         return Promise.resolve(token);
       } catch (exc) {
-        console.log('FCM error');
+        console.error('FCM error');
+        console.error(exc);
       }
     }
     return Promise.reject('Failed to obtain the FCM token!');

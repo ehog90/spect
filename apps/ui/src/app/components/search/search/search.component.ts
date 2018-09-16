@@ -2,6 +2,8 @@ import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Subject} from 'rxjs';
 
+type SearchTypes = '24-hr-comments' | 'saved-comments' | 'user-files';
+
 @Component({
   selector: 'regor-search',
   templateUrl: './search.component.html',
@@ -9,8 +11,8 @@ import {Subject} from 'rxjs';
 })
 export class SearchComponent implements OnInit {
   public static searchRequested = new Subject<string | null>();
-  public whereToSearch: string;
   public searchString = '';
+  public whereToSearch: SearchTypes;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -19,7 +21,7 @@ export class SearchComponent implements OnInit {
     this.activatedRoute.url.subscribe(x => {
     });
     activatedRoute.url.subscribe(_ => {
-      this.whereToSearch = activatedRoute.snapshot.children[0].routeConfig.path;
+      this.whereToSearch = activatedRoute.snapshot.children[0].routeConfig.path as SearchTypes;
       this.searchString = activatedRoute.snapshot.children[0].params['search'];
     });
   }

@@ -29,11 +29,6 @@
               Paszták </a>
           </div>
           <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-            <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['toplist']" class="menu-button">
-              <fa name="star"></fa>
-              Toplista </a>
-          </div>
-          <div class="col-12 col-sm-6 col-md-4 col-lg-3">
             <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['forum-stat','all']" class="menu-button">
               <fa name="area-chart"></fa>
               Statisztikák </a>
@@ -101,9 +96,8 @@
           <fa name="commenting"></fa>
           Említések </a> <a [routerLinkActive]="['active']" [routerLink]="['pastes']" class="menu-button-wide">
         <fa name="copy"></fa>
-        Paszták </a> <a [routerLinkActive]="['active']" [routerLink]="['toplist']" class="menu-button-wide">
-        <fa name="star"></fa>
-        Toplista </a> <a [routerLinkActive]="['active']" [routerLink]="['forum-stat','all']" class="menu-button-wide">
+        Paszták </a>
+        <a [routerLinkActive]="['active']" [routerLink]="['forum-stat','all']" class="menu-button-wide">
         <fa name="area-chart"></fa>
         Statisztikák </a> <a [routerLinkActive]="['active']" [routerLink]="['media-view','all']"
                              class="menu-button-wide">

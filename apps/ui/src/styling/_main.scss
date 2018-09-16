@@ -138,7 +138,7 @@ modal-container {
   }
 }
 
-input {
+input, textarea {
   &.form-control {
     background-color: $color-primary;
     color: $body-bg;

@@ -1,5 +1,8 @@
-<h5 class="text-primary" *ngIf="results && results?.length == 0">Nincs találat.</h5><h5 class="text-primary"
-                                                                                        *ngIf="results && results?.length > 0 && results.length < 100">{{results?.length}} találat</h5>
-<h5 class="text-primary" *ngIf="results && results.length == 100">100+ találat, finomítsd.</h5>
 <regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
-<regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="[keyword]"></regor-comment>
+<div *ngIf="!isBusy">
+  <h5 class="text-primary" *ngIf="results && results?.length == 0">Nincs találat.</h5><h5 class="text-primary"
+                                                                                          *ngIf="results && results?.length > 0 && results.length < 100">{{results?.length}} találat</h5>
+  <h5 class="text-primary" *ngIf="results && results.length == 100">100+ találat, finomítsd.</h5>
+  <regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="[keyword]"></regor-comment>
+</div>
+

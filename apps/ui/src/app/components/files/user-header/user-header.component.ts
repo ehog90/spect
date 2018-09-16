@@ -14,16 +14,17 @@ export class UserHeaderComponent implements OnInit {
   public watchedEntity: IWatchedEntity | null;
   @Output()
   public headerClick = new EventEmitter();
-  public isWatched = false;
   public isDeleted = false;
+  public get isWatched() {
+    return this.watchedEntity != null;
+  }
 
   constructor(public backendService: BackendService) {
   }
   public ngOnInit() {
-    if (this.userInfo) {
+    if (this.userInfo && !this.watchedEntity) {
       this.backendService.getWatchedEntity(this.userInfo.userId, EntityType.USER).subscribe(x => {
         this.isDeleted = x.status === 'DELETED';
-        this.isWatched = true;
         this.watchedEntity = x;
       });
     }

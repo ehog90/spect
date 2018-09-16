@@ -49,7 +49,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
         if (searchString == null) {
           this.results = null;
         } else {
-          this.querySearch(searchString);
+          this.querySearch(searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
         }
       }));
   }
