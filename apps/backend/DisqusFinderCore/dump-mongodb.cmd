@@ -1,0 +1,1 @@
+"C:\Program Files\MongoDB\Server\4.0\bin\mongodump.exe" --db disqus-finder-dotnet --gzip --archive=disqus-finder-dotnet-dump.gz
