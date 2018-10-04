@@ -8,6 +8,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using SixLabors.ImageSharp;

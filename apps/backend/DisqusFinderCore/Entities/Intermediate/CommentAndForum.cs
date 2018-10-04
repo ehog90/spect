@@ -1,6 +1,6 @@
 ﻿using DisqusFinderCore.Entities.Mongo;
 
-namespace DisqusFinderCore.Entities
+namespace DisqusFinderCore.Entities.Intermediate
 {
     public class CommentAndForum
     {

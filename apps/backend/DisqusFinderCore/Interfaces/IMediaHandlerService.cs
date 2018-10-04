@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
 
 namespace DisqusFinderCore.Interfaces
 {
