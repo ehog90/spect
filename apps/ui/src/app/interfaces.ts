@@ -141,7 +141,7 @@ export interface IUserInfoKnownAs {
 
 export interface IUserInfoForum {
   forumId: string;
-  forumName?: string;
+  forumData?: IWatchedForum;
   lastSeen: Date | string;
   commentsSaved: number;
 }
@@ -206,15 +206,9 @@ export interface IRecentActiveEntry {
 }
 
 export interface IForumAndRecentActivity {
-  forum: IWatchedEntity;
+  forum: IWatchedForum;
   activity: IRecentActiveEntry[];
 }
-
-export interface IForumAndRecentActivity {
-  forum: IWatchedEntity;
-  activity: IRecentActiveEntry[];
-}
-
 
 export interface IUserActivity {
   userId: string;
@@ -236,4 +230,19 @@ export interface IUserDailyActivity {
     [key: string]: number;
   };
   allComments: number;
+}
+
+export interface IAssociatedProfiles {
+  userId: string;
+  associatedProfiles: string[];
+}
+
+export interface IWatchedForum {
+  disqusID: string;
+  name: string;
+  visualData: IVisualData;
+}
+export interface IVisualData {
+  backgroundColor: string;
+  foregroundColor: string;
 }

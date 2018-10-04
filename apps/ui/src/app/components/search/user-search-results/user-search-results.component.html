@@ -1,4 +1,4 @@
-<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+<regor-loading-decorator id="main-loader" [isBusy]="isBusy"></regor-loading-decorator>
 <regor-user-result [result]="result" *ngFor="let result of results?.result" (click)="openUser(result)"
                    [allowRefresh]="true">
 </regor-user-result>
@@ -9,10 +9,4 @@
   <regor-user-result [result]="result" *ngFor="let result of localPersistenceService.lastCheckedUser" (click)="openUser(result)"
                      [allowRefresh]="true">
   </regor-user-result>
-  <!--<div class="row">
-    <div class="col-12 col-md-6 col-lg-6 col-xl-3" *ngFor="let result of localPersistenceService.lastCheckedUser">
-      <regor-user-card [user]="result"></regor-user-card>
-    </div>
-  </div>-->
-
 </div>

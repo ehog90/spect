@@ -7,8 +7,7 @@
     <div>
       <span *ngIf="allUsers.length == 0">Nincs figyelt felhasználó.</span> <span class="badge badge-pill badge-primary"
                                                                                  *ngFor="let user of allUsers">
-      <span>{{user.name}} ({{user.entityId}})</span>   <span
-      (click)="removeUser(user.entityId)"><fa name="trash"></fa></span>
+      <span>{{user.name}} ({{user.entityId}})</span>   <span (click)="removeUser(user.entityId)"><fa name="trash"></fa></span>
       </span>
     </div>
   </regor-accordion-content>
@@ -32,31 +31,37 @@
 <regor-accordion>
   <regor-accordion-title>
     <fa name="star"></fa>
-    Figyelt kommentszekciók
+    Figyelt fórumok
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
-      <span *ngIf="allForums.length == 0">Nincs figyelt fórum.</span> <span class="badge badge-pill badge-primary"
-                                                                            *ngFor="let forum of allForums">
-      <span>{{forum.name}} ({{forum.entityId}})</span>   <span (click)="removeForum(forum.entityId)"><fa
-      name="trash"></fa></span>
-    </span>
+      <span class="text-primary" *ngIf="watchedForums.length == 0">Nincs figyelt fórum.</span>
+      <div class="row">
+        <div class="col-12 col-md-6 col-lg-4" *ngFor="let forum of watchedForums">
+          <div class="card mb-1" regorForumColoring [fgColor]="forum.visualData.foregroundColor" [bgColor]="forum.visualData.backgroundColor">
+            <div class="card-header d-flex">
+              <h5 class="mr-2">{{forum.name}}</h5> ({{forum.disqusID}})
+            </div>
+            <div class="card-body">
+              <button (click)="removeForum(forum.disqusID)" class="btn btn-sm mr-2"
+                      [style.background-color]="forum.visualData.foregroundColor"
+                      [style.color]="forum.visualData.backgroundColor">
+                <fa name="trash"></fa> Törlés
+              </button>
+              <button (click)="editForum(forum)" class="btn btn-sm"
+                      [style.background-color]="forum.visualData.foregroundColor"
+                      [style.color]="forum.visualData.backgroundColor">
+                <fa name="edit"></fa> Szerkesztés
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
   </regor-accordion-content>
   <regor-accordion-footer>
-    <form class="form-inline">
-      <div class="form-group mx-sm-3">
-        <input [(ngModel)]="forumNameToAdd" type="text" class="form-control" name="nameToAdd" id="forumNameToAdd"
-               placeholder="Elnevezés">
-      </div>
-      <div class="form-group mx-sm-3">
-        <input [(ngModel)]="forumIdToAdd" type="text" class="form-control" name="idToAdd" id="forumIdToAdd"
-               placeholder="Disqus ID">
-      </div>
-      <button type="submit" class="btn btn-primary mx-sm-3" (click)="addNewForum()"
-              [disabled]="!forumIdToAdd || !forumNameToAdd">Hozzáad
-      </button>
-    </form>
+    <button class="btn btn-primary" (click)="editForum()">Új figyelt fórum...</button>
   </regor-accordion-footer>
 </regor-accordion>
 

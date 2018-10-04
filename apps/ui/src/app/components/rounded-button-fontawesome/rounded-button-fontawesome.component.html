@@ -1,3 +1,5 @@
-<span (click)="href? openHref() : action.emit();">
+<span regorForumColoring [fgColor]="visualData?.backgroundColor" [bgColor]="visualData?.foregroundColor"
+      (click)="href? openHref() : action.emit();"
+      [class.default]="!visualData">
   <fa [name]="faIcon"></fa>
 </span>

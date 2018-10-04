@@ -26,7 +26,7 @@ export class StatChartComponent implements OnChanges {
   private originalSeries = [];
 
 
-  private colorMap = {
+  /*private colorMap = {
     '444hu': '#29AF0A',
     '888hu': '#fd136b',
     'www-holdkomp-hu': '#289DCC',
@@ -35,7 +35,7 @@ export class StatChartComponent implements OnChanges {
     'kuruc': '#ff0800',
     'channel-zahadum': '#057152',
     'nyugati-feny': '#65008c'
-  };
+  };*/
 
   constructor(private backendService: BackendService) {
     StatChartComponent.resolutionChanged
@@ -53,7 +53,7 @@ export class StatChartComponent implements OnChanges {
       ? this.backendService.getForumOverallStatistics()
       : this.backendService.getForumStatistics(this.slug);
 
-    forkJoin(statEndpointToCall, this.backendService.getWatchedForums())
+    forkJoin(statEndpointToCall, this.backendService.getAllWatchedForums())
       .subscribe(([statData, forumData]) => {
         const chartData = {};
         StatChartComponent.dataLoaded.next(statData.watchRule);
@@ -142,10 +142,11 @@ export class StatChartComponent implements OnChanges {
           });
         });
         Object.keys(chartData).forEach(key => {
-          const forumName = find(forumData, x => x.entityId === key);
+          const watchedForumData = find(forumData, x => x.disqusID === key);
           this.originalSeries.push({
             key,
-            name: forumName ? forumName.name : key,
+            name: watchedForumData ? watchedForumData.name : key,
+            color: watchedForumData.visualData.backgroundColor,
             data: chartData[key]
           });
         });
@@ -166,7 +167,7 @@ export class StatChartComponent implements OnChanges {
     } else {
       this.originalSeries.map(s => ({
         name: s.name,
-        color: this.colorMap[s.key],
+        color: s.color,
         data: chunk(s.data, chunkSize).map(x =>
           [head(x)[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length] as DataPoint)
       })).forEach(os => this.statChart.addSerie(os));

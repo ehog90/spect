@@ -11,7 +11,7 @@ import {ChartModule} from 'angular-highcharts';
 import {AngularFireModule} from 'angularfire2';
 import {AngularFireAuthModule} from 'angularfire2/auth';
 import {AngularFireDatabaseModule} from 'angularfire2/database';
-import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
+import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule, TypeaheadModule} from 'ngx-bootstrap';
 import {Ng2Webstorage} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
@@ -27,6 +27,8 @@ import {
   ForumGlyphComponent,
   ForumStatComponent,
   HeatmapComponent,
+  HeatmapDialogComponent,
+  InlineUserEntryComponent,
   LastActiveUsersComponent,
   LatestRegoringsChildComponent,
   LatestRegoringsComponent,
@@ -51,6 +53,7 @@ import {
   WatchRuleComponent,
   WatchSettingsComponent
 } from './components';
+import { ForumEditorDialogComponent } from './components/forum-editor-dialog/forum-editor-dialog.component';
 import {MenuItemDirective} from './directives';
 import {CommentHeaderPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
@@ -61,6 +64,7 @@ import {
   ServiceWorkerService, StringService,
   UserStatusService
 } from './services';
+import { ForumColoringDirective } from './directives/forum-coloring.directive';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -132,6 +136,10 @@ export const routes: Routes = [
     ActiveUserComponent,
     CanvasImageComponent,
     HeatmapComponent,
+    HeatmapDialogComponent,
+    InlineUserEntryComponent,
+    ForumEditorDialogComponent,
+    ForumColoringDirective,
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -140,6 +148,7 @@ export const routes: Routes = [
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
+    TypeaheadModule.forRoot(),
     BrowserAnimationsModule,
     BrowserModule,
     HttpClientModule,
@@ -166,7 +175,9 @@ export const routes: Routes = [
   entryComponents: [
     WatchRuleComponent,
     CommentsForWatchRuleComponent,
-    MediaModalViewComponent
+    MediaModalViewComponent,
+    HeatmapDialogComponent,
+    ForumEditorDialogComponent,
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]

@@ -3,7 +3,7 @@
 span {
   width: $toolbar-height;
   height: $toolbar-height;
-  background-color: $color-primary;
+
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -17,7 +17,11 @@ span {
     outline: 0;
   }
   &:hover {
-    background-color: darken($color-primary, 15%);
+    opacity: 0.7;
+  }
+
+  &.default {
+    background-color: $color-primary;
   }
 }
 

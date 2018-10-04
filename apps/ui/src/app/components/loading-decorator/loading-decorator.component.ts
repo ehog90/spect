@@ -10,6 +10,4 @@ export class LoadingDecoratorComponent {
   public isBusy = false;
   @Input()
   public fullWidth = true;
-  @Input()
-  public size = 5;
 }

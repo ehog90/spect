@@ -1,4 +1,5 @@
 import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {IVisualData} from '../../interfaces';
 
 declare const window;
 
@@ -16,6 +17,7 @@ export class RoundedButtonFontawesomeComponent {
   public tooltip: string;
   @Input()
   public href: string;
+  @Input() public visualData: IVisualData;
 
   public openHref() {
     window.open(this.href, '_blank');

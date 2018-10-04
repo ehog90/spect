@@ -3,7 +3,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {BsModalService} from 'ngx-bootstrap';
 import {forkJoin, of} from 'rxjs';
 import {map} from 'rxjs/operators';
-import {IMediaByForum, IUserInfo, IWatchedEntity} from '../../../interfaces';
+import {IMediaByForum, IUserInfo, IWatchedForum} from '../../../interfaces';
 import {BackendService, GlyphService} from '../../../services';
 
 type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
@@ -18,7 +18,7 @@ export class MediaViewComponent implements OnInit {
   private _savedMediaByForum: IMediaByForum[] = [];
   private _picturesToDisplay: PicturesToDisplay = 'ALL';
   public savedMediaByForum: IMediaByForum[] = [];
-  public watchedForums: IWatchedEntity[] = [];
+  public watchedForums: IWatchedForum[] = [];
   public isBusy = false;
   public userInfo: IUserInfo | null = null;
   public collapsedByDefault = false;
@@ -71,7 +71,7 @@ export class MediaViewComponent implements OnInit {
       this.isBusy = true;
       this.isBusy = true;
 
-      forkJoin(mediaSource, userInfoSource, this.backendService.getWatchedForums())
+      forkJoin(mediaSource, userInfoSource, this.backendService.getAllWatchedForums())
         .pipe(map(results => ({savedMedia: results[0], userInfo: results[1], watchedForums: results[2]})))
         .subscribe(results => {
           this.isBusy = false;
@@ -89,7 +89,7 @@ export class MediaViewComponent implements OnInit {
     this.router.navigate(['user-file', this.userInfo.userId]);
   }
 
-  public getWatchedForumFor(forumId: string): IWatchedEntity | null {
-    return this.watchedForums.find(x => x.entityId === forumId);
+  public getWatchedForumFor(forumId: string): IWatchedForum | null {
+    return this.watchedForums.find(x => x.disqusID === forumId);
   }
 }

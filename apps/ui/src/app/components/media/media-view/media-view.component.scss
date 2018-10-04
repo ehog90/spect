@@ -1,3 +1,7 @@
 @import "../../../../styling/main";
 @import "../../../../styling/media-overrides";
 
+::ng-deep regor-loading-decorator .loader {
+  height: $loading-decorator-base-size;
+  width: $loading-decorator-base-size;
+}

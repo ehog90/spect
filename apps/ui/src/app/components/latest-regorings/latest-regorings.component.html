@@ -7,8 +7,8 @@
   <regor-accordion-content>
     <a class="btn btn-sm btn-outline-primary" routerLinkActive="selected" [routerLink]="['all']"> <span>Összes</span>
     </a> <a class="btn btn-sm btn-outline-primary" *ngFor="let forum of forums" routerLinkActive="selected"
-            [routerLink]="[forum.entityId]">
-    <regor-forum-glyph [forumId]="forum.entityId" [showFallback]="false"></regor-forum-glyph>
+            [routerLink]="[forum.disqusID]">
+    <regor-forum-glyph [forumId]="forum.disqusID" [showFallback]="false"></regor-forum-glyph>
     <span>{{forum.name}}</span> </a>
   </regor-accordion-content>
 </regor-accordion>

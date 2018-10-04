@@ -21,13 +21,13 @@ export class UserResultComponent implements OnInit {
   public isBusyWithUserInfo = false;
   public isBusyWithLastData = false;
 
-  constructor(private backndService: BackendService) {
+  constructor(private backendService: BackendService) {
   }
 
   public ngOnInit() {
     if (this.allowRefresh && this.result) {
       this.isBusyWithUserInfo = true;
-      this.backndService.getUserInfo(this.result.userId).subscribe(x => {
+      this.backendService.getUserInfo(this.result.userId).subscribe(x => {
         if (x.result != null) {
           this.result.userId = x.result.userId;
           this.result.lastDisplayName = x.result.knownAs[0].displayName;
@@ -43,7 +43,7 @@ export class UserResultComponent implements OnInit {
     }
     if (this.result) {
       this.isBusyWithLastData = true;
-      this.backndService.getWatchedEntity(this.result.userId, EntityType.USER).subscribe(x => {
+      this.backendService.getWatchedEntity(this.result.userId, EntityType.USER).subscribe(x => {
         this.isWatched = true;
         this.isDeleted = x.status === 'DELETED';
         this.isBusyWithLastData = false;

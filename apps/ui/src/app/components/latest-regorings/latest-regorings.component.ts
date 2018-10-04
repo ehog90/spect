@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {IWatchedEntity} from '../../interfaces';
+import {IWatchedForum} from '../../interfaces';
 import {BackendService} from '../../services';
 
 @Component({
@@ -8,12 +8,12 @@ import {BackendService} from '../../services';
   styleUrls: ['./latest-regorings.component.scss']
 })
 export class LatestRegoringsComponent implements OnInit {
-  public forums: IWatchedEntity[];
+  public forums: IWatchedForum[];
 
   constructor(private backendService: BackendService) {
   }
 
   public ngOnInit() {
-    this.backendService.getWatchedForums().subscribe(forums => this.forums = forums);
+    this.backendService.getAllWatchedForums().subscribe(forums => this.forums = forums);
   }
 }

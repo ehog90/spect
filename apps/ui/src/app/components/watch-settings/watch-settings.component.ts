@@ -1,8 +1,10 @@
 import {HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {BsModalService} from 'ngx-bootstrap';
-import {IWatchedEntity, IWatchRule} from '../../interfaces';
+import {flatMap, take} from 'rxjs/operators';
+import {IWatchedEntity, IWatchedForum, IWatchRule} from '../../interfaces';
 import {BackendService} from '../../services';
+import {ForumEditorDialogComponent} from '../forum-editor-dialog/forum-editor-dialog.component';
 import {WatchRuleComponent} from '../watch-rule/watch-rule.component';
 
 @Component({
@@ -16,9 +18,11 @@ export class WatchSettingsComponent implements OnInit {
   public userNameToAdd: string;
   public userIdToAdd: string;
   public isBusy = false;
-  public allForums: IWatchedEntity[] = [];
+  public watchedForums: IWatchedForum[] = [];
   public forumNameToAdd: string;
   public forumIdToAdd: string;
+  public backgroundColor = '#333333';
+  public foregroundColor = '#FF9900';
 
   constructor(private backendService: BackendService, private bsModalService: BsModalService) {
   }
@@ -36,10 +40,12 @@ export class WatchSettingsComponent implements OnInit {
       alert(errorMessage);
     });
   }
+
   public addWatchRule() {
     const watchRuleCmp = this.bsModalService.show(WatchRuleComponent, {class: 'modal-lg'}).content;
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
+
   public editWatchRule(watchRule: IWatchRule) {
     const watchRuleCmp = this.bsModalService.show(WatchRuleComponent, {class: 'modal-lg bg-dark'}).content as WatchRuleComponent;
     watchRuleCmp.isInEditMode = true;
@@ -49,46 +55,55 @@ export class WatchSettingsComponent implements OnInit {
     watchRuleCmp.saveComments = watchRule.saveComments;
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
+
   public deleteWatchRule(watchRule: IWatchRule) {
     if (confirm('Biztos?')) {
       this.backendService.deleteWatchRule(watchRule.slug).subscribe(() => this.getWatchRules());
     }
   }
 
-  public addNewForum() {
-    this.backendService.addForum(this.forumIdToAdd, this.forumNameToAdd).subscribe(x => {
-      this.forumNameToAdd = null;
-      this.forumIdToAdd = null;
+  public editForum(watchedForum: IWatchedForum | null = null) {
+    const forumDialog = this.bsModalService.show(ForumEditorDialogComponent, {class: 'modal-lg'}).content as ForumEditorDialogComponent;
+    if (watchedForum) {
+      forumDialog.watchedForum = watchedForum;
+    }
+    forumDialog.save.pipe(
+      take(1),
+      flatMap(x => this.backendService.putWatchedForum(x)),
+    ).subscribe(() => {
       this.getAllForums();
-    }, (error: HttpErrorResponse) => {
-      let errorMessage = 'Ismeretlen hiba!';
-      if (error.status === 500) {
-        errorMessage = 'Ez a fórum már a figyeltek között szerepel!';
-      }
-      alert(errorMessage);
     });
   }
+
   public removeUser(id: string) {
     this.backendService.deleteUser(id).subscribe(x => {
       this.getAllUsers();
     }, _ => {
     });
   }
+
   public removeForum(id: string) {
-    this.backendService.deleteForum(id).subscribe(x => {
+    if (!confirm(`Biztosan törlöd ezt: ${id}?`)) {
+      return;
+    }
+    this.backendService.deleteWatchedForum(id).subscribe(() => {
       this.getAllForums();
     }, _ => {
     });
   }
+
   public getAllUsers() {
     this.backendService.getWatchedUsers().subscribe(users => this.allUsers = users);
   }
+
   public getAllForums() {
-    this.backendService.getWatchedForums().subscribe(users => this.allForums = users);
+    this.backendService.getAllWatchedForums().subscribe(f => this.watchedForums = f);
   }
+
   public getWatchRules() {
     this.backendService.getWatchRules().subscribe(wr => this.watchRules = wr);
   }
+
   public ngOnInit() {
     this.getAllUsers();
     this.getAllForums();

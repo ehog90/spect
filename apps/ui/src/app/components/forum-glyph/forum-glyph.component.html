@@ -1,3 +1,7 @@
-<span *ngIf="glyphService.forumHasGlyph(forumId)"><i class="forums-{{forumId}}"></i></span>
-<span *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)" class="badge badge-pill badge-primary"
+<span *ngIf="glyphService.forumHasGlyph(forumId)" regorForumColoring [visualData]="visualData"><i
+  class="forums-{{forumId}}"></i></span>
+<span *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)" [class.badge-primary]="!visualData"
+      regorForumColoring
+      [bgColor]="visualData?.foregroundColor"
+      [fgColor]="visualData?.backgroundColor" class="badge badge-pill"
       [innerHtml]="forumId"></span>

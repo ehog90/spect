@@ -1,0 +1,27 @@
+@import "../../../styling/main";
+
+$main-size: 3.5rem;
+
+div {
+  &.recent-active-user {
+    width: $main-size;
+    height: $main-size;
+    border-radius: 50% 50%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    border: 0.1rem solid white;
+
+    &.watched {
+      border: 0.2rem solid $color-primary;
+    }
+
+    &>.counter {
+      border-radius: 50% 50%;
+      font-weight: bold;
+      width: $main-size * 0.5;
+      color: $body-bg;
+      height: $main-size * 0.5;
+    }
+  }
+}

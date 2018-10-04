@@ -34,9 +34,13 @@
           {{knownAs.displayName}} ({{knownAs.userName}})
         </div>
         <div class="col-12 col-md-8">
-          <div *ngFor="let forum of knownAs.forums"><span class="badge badge-pill badge-primary"> <regor-forum-glyph
+          <div *ngFor="let forum of knownAs.forums"><span class="badge badge-pill" regorForumColoring
+                                                          [class.badge-primary]="!forum.forumData?.visualData?.foregroundColor"
+                                                          [bgColor]="forum.forumData?.visualData?.backgroundColor"
+          [fgColor]="forum.forumData?.visualData?.foregroundColor" [brColor]="forum.forumData?.visualData?.foregroundColor">
+            <regor-forum-glyph
             [forumId]="forum.forumId" [showFallback]="false"
-            class="mr-1"></regor-forum-glyph>{{forum.forumName}}</span> {{forum.commentsSaved}} komment,
+            class="mr-1"></regor-forum-glyph>{{forum.forumData.name}}</span> {{forum.commentsSaved}} komment,
             <b>utoljára</b>: {{forum.lastSeen | date:'yyyy-MM-dd HH:mm'}}
           </div>
         </div>
@@ -97,6 +101,39 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
+  <div class="card bg-dark mb-2" *ngIf="!isBusy && userData?.result != null">
+    <div class="card-header text-primary">
+      <h5>Társított profilok</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-12">
+          <ng-template #assocProfileTypeaheadTemplate let-model="item" let-index="index">
+            <div class="d-flex align-items-center">
+              <img class="img-fluid rounded-circle assoc-profile-avatar"
+                   src="https://disqus.com/api/users/avatars/{{model.lastUserName}}.jpg">
+              <span class="badge badge-secondary badge-pill">{{model.userId}}</span>
+              <span class="ml-1"> {{model.lastDisplayName}} ({{model.lastUserName}})</span>
+            </div>
+          </ng-template>
+          <input [typeahead]="assocProfileDataSource"
+                 [(ngModel)]="assocProfileTypeaheadSearch"
+                 [typeaheadWaitMs]="300"
+                 (typeaheadLoading)="changeAssocProfileTypeaheadLoading($event)"
+                 (typeaheadOnSelect)="selectAssociatedProfile($event)" [typeaheadOptionsLimit]="10"
+                 [typeaheadItemTemplate]="assocProfileTypeaheadTemplate"
+                 placeholder="Felhasználó keresése" class="form-control">
+          <div class="mt-1">
+            <div class="text-primary" *ngIf="associatedProfiles.length == 0">
+              Nincs egy társított profil sem.
+            </div>
+            <regor-inline-user-entry *ngFor="let userId of associatedProfiles"
+                                     [userId]="userId" (delete)="deleteAssociatedProfile($event)"></regor-inline-user-entry>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
 </div>
 <div class="card bg-dark" *ngIf="!isBusy && userData?.result != null">

@@ -1,1 +1,6 @@
 @import "../../../styling/main";
+
+::ng-deep regor-loading-decorator .loader {
+  height: $loading-decorator-base-size;
+  width: $loading-decorator-base-size;
+}

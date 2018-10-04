@@ -31,3 +31,8 @@ img {
     height: 1.5rem;
   }
 }
+
+::ng-deep regor-loading-decorator .loader {
+  width: 1.4rem;
+  height: 1.4rem;
+}

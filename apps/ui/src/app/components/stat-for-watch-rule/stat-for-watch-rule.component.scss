@@ -9,3 +9,8 @@ h5 {
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
+
+::ng-deep regor-loading-decorator .loader {
+  height: $loading-decorator-base-size;
+  width: $loading-decorator-base-size;
+}

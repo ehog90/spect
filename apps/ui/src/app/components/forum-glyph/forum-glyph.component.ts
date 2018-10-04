@@ -1,4 +1,5 @@
 import {Component, Input} from '@angular/core';
+import {IVisualData} from '../../interfaces';
 import {GlyphService} from '../../services';
 
 @Component({
@@ -9,6 +10,7 @@ import {GlyphService} from '../../services';
 export class ForumGlyphComponent {
   @Input() public forumId: string;
   @Input() public showFallback = true;
+  @Input() public visualData: IVisualData;
 
 
   constructor(public glyphService: GlyphService) {

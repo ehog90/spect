@@ -5,12 +5,25 @@ import {shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {
   EntityType,
+  IAssociatedProfiles,
   IBlockedUser,
   ICachedResult,
   IComment,
   ICommentWithPastes,
-  IFirebaseCheckingResult, IFirebaseEntity, IMediaByForum, IRecentActiveEntry,
-  ITopListEntry, ITrendingThread, IUserActivity, IUserInfo, IUserSearch, IUserWatchInfo, IWatchedEntity, IWatchRule, IWatchRuleAndStat
+  IFirebaseCheckingResult,
+  IFirebaseEntity,
+  IMediaByForum,
+  IRecentActiveEntry,
+  ITopListEntry,
+  ITrendingThread,
+  IUserActivity,
+  IUserInfo,
+  IUserSearch,
+  IUserWatchInfo,
+  IWatchedEntity,
+  IWatchedForum,
+  IWatchRule,
+  IWatchRuleAndStat
 } from '../interfaces';
 
 declare const window: Window;
@@ -22,7 +35,7 @@ export class BackendService {
   }
 
   private static routePrefix = environment.production ? '' : 'http://localhost:5003';
-  private _watchedForums: Observable<IWatchedEntity[]> | null;
+  private _watchedForums: Observable<IWatchedForum[]> | null;
 
   private static getRoute(route: string) {
     return BackendService.routePrefix + route;
@@ -43,30 +56,12 @@ export class BackendService {
     return this.http.post<any>(BackendService.getRoute(`/api/watched-entities`), {entityId: id, name: name, type: 'USER'});
   }
 
-  public addForum(id: string, name: string): Observable<any> {
-    this._watchedForums = null;
-    return this.http.post<any>(BackendService.getRoute(`/api/watched-entities`), {entityId: id, name: name, type: 'FORUM'});
-  }
-
   public deleteUser(id: string): Observable<any> {
-    return this.http.delete<any>(BackendService.getRoute(`/api/watched-entities`), {params: {entityId: id}});
-  }
-
-  public deleteForum(id: string): Observable<any> {
-    this._watchedForums = null;
     return this.http.delete<any>(BackendService.getRoute(`/api/watched-entities`), {params: {entityId: id}});
   }
 
   public getWatchedUsers(): Observable<IWatchedEntity[]> {
     return this.http.get<IWatchedEntity[]>(BackendService.getRoute(`/api/watched-entities`), {params: {type: 'USER'}});
-  }
-
-  public getWatchedForums(): Observable<IWatchedEntity[]> {
-    if (!this._watchedForums) {
-      this._watchedForums = this.http.get<IWatchedEntity[]>(BackendService.getRoute(`/api/watched-entities`), {params: {type: 'FORUM'}})
-        .pipe(shareReplay(1));
-    }
-    return this._watchedForums;
   }
 
   public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
@@ -184,6 +179,20 @@ export class BackendService {
       BackendService.getRoute(`/api/user-activity-heatmap/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {});
   }
 
+  public getAssociatedProfilesFor(userId: string): Observable<IAssociatedProfiles> {
+    return this.http.get<IAssociatedProfiles>(
+      BackendService.getRoute(`/api/associated-profiles/${userId}`));
+  }
+
+  public addAssociatedProfilesFor(targetUserId: string, userId: string): Observable<IAssociatedProfiles> {
+    return this.http.put<IAssociatedProfiles>(
+      BackendService.getRoute(`/api/associated-profiles/${targetUserId}`), {}, {params: {userId}});
+  }
+
+  public removeAssociatedProfilesFor(targetUserId: string, userId: string): Observable<IAssociatedProfiles> {
+    return this.http.delete<IAssociatedProfiles>(
+      BackendService.getRoute(`/api/associated-profiles/${targetUserId}`), {params: {userId}});
+  }
 
   public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
     return this.http.get<IRecentActiveEntry[]>(BackendService.getRoute(`/api/recent-active-users`));
@@ -199,5 +208,31 @@ export class BackendService {
     return BackendService.getRoute(`/media/${isThumb ? 'thumbnails' : 'full-images'}/${name}`);
   }
 
+  public getAllWatchedForums(): Observable<IWatchedForum[]> {
+
+    if (!this._watchedForums) {
+      this._watchedForums = this.http.get<IWatchedForum[]>(
+        BackendService.getRoute(`/api/watched-forums`))
+        .pipe(shareReplay(1));
+    }
+    return this._watchedForums;
+  }
+
+  public getWatchedForum(forumId: string): Observable<IWatchedForum> {
+    return this.http.get<IWatchedForum>(
+      BackendService.getRoute(`/api/watched-forums/${forumId}`));
+  }
+
+  public putWatchedForum(watchedForum: IWatchedForum): Observable<IWatchedForum> {
+    this._watchedForums = null;
+    return this.http.put<IWatchedForum>(
+      BackendService.getRoute(`/api/watched-forums`), watchedForum);
+  }
+
+  public deleteWatchedForum(forumId: string): Observable<any> {
+    this._watchedForums = null;
+    return this.http.delete<any>(
+      BackendService.getRoute(`/api/watched-forums/${forumId}`));
+  }
 }
 

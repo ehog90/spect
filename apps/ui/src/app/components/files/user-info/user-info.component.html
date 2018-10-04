@@ -1,5 +1,6 @@
 <div class="card bg-dark text-primary">
-  <regor-user-header [userInfo]="userInfo" [watchedEntity]="userStatus?.userWatchInfo?.watchedEntity"></regor-user-header>
+  <regor-user-header [userInfo]="userInfo"
+                     [watchedEntity]="userStatus?.userWatchInfo?.watchedEntity"></regor-user-header>
   <div class="card-body">
     <h5>Általános adatok</h5>
     <div class="row">
@@ -7,9 +8,9 @@
         Disqus azonosító
       </div>
       <div class="col-12 col-md-8 d-flex align-items-center">
-        <button class="btn btn-primary btn-sm mr-2" (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' :
-                                                                                     'Mutatás'
-                                                                                     }}</button>
+        <button class="btn btn-primary btn-sm mr-2"
+                (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' : 'Mutatás' }}
+        </button>
         <span *ngIf="idVisible">{{userInfo.userId}}</span>
       </div>
     </div>
@@ -42,8 +43,7 @@
           Figyelés kikapcsolása
         </button>
         <button *ngIf="!isDeleted && !userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
-                (click)="addUserToWatchList()"
-                [disabled]="">
+                (click)="addUserToWatchList()" [disabled]="">
           <fa name="eye"></fa>
           Figyelés
         </button>
@@ -52,7 +52,8 @@
           <fa name="unlock"></fa>
           Blokkolás feloldása
         </button>
-        <button *ngIf="!userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="blockUser()" [disabled]="">
+        <button *ngIf="!userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="blockUser()"
+                [disabled]="">
           <fa name="ban"></fa>
           Blokkolás
         </button>

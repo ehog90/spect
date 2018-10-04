@@ -1,15 +1,20 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
 import {Router} from '@angular/router';
+import {find} from 'lodash';
 import {BsModalService} from 'ngx-bootstrap';
+import {map} from 'rxjs/operators';
 import {ComponentWithUserStatus} from '../../components-base';
-import {IComment, ILegacyMedia, IMedia} from '../../interfaces';
+import {accordionAnimations} from '../../constants';
+import {IComment, ILegacyMedia, IMedia, IWatchedForum} from '../../interfaces';
 import {BackendService, StringService, UserStatusService} from '../../services';
+import {HeatmapDialogComponent} from '../heatmap/heatmap-dialog/heatmap-dialog.component';
 import {MediaModalViewComponent} from '../media/media-modal-view/media-modal-view.component';
 
 @Component({
   selector: 'regor-comment',
   templateUrl: './comment.component.html',
-  styleUrls: ['./comment.component.scss']
+  styleUrls: ['./comment.component.scss'],
+  animations: accordionAnimations(200),
 })
 export class CommentComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
   @Input() public comment: IComment;
@@ -19,8 +24,10 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   @Input() public pasteMatch = false;
   @Input() public similarity = 0;
   @Input() public pasteCount = 0;
+  @Input() public expanded = true;
   @Output() public chevronAction = new EventEmitter();
   public commentMessage: string | null;
+  public watchedForum: IWatchedForum;
 
   constructor(public backendService: BackendService,
               private router: Router,
@@ -61,9 +68,12 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
         highlightedMessage = highlightedMessage.replace(youtubeRegex, '');
       }
       this.commentMessage = highlightedMessage;
-
+      this.backendService.getAllWatchedForums()
+        .pipe(map(x => find(x, f => f.disqusID === this.comment.forumId)))
+        .subscribe(x => this.watchedForum = x);
     }
     this.userId = this.comment.commentBody.author.userId;
+
     super.ngOnInit();
   }
 
@@ -101,6 +111,11 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       }
       alert(errorMessage);
     }
+  }
+
+  public displayHeatmap() {
+    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {class: 'modal-lg'}).content as HeatmapDialogComponent;
+    modalRef.userId = this.userId;
   }
 
   public async blockUser() {

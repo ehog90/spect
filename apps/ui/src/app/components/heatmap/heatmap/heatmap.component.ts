@@ -1,9 +1,9 @@
-import {AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
 import * as d3 from 'd3';
-import {flatten, orderBy, uniq, find, zipObject} from 'lodash';
-import {IUserActivity, IUserDailyActivity, IWatchedEntity} from '../../interfaces';
-import {BackendService} from '../../services';
+import {find, flatten, orderBy, uniq, zipObject} from 'lodash';
 import {forkJoin} from 'rxjs';
+import {IUserActivity, IUserDailyActivity, IWatchedEntity, IWatchedForum} from '../../../interfaces';
+import {BackendService} from '../../../services/index';
 
 @Component({
   selector: 'regor-heatmap',
@@ -19,8 +19,8 @@ export class HeatmapComponent implements OnInit {
   public userId: string;
   @ViewChild('heatmap')
   public heatmap!: ElementRef;
-  public colorMap: any;
-  public activeForums: IWatchedEntity[] = [];
+  public hueMap: any;
+  public activeForums: IWatchedForum[] = [];
 
   constructor(private backendService: BackendService) {
   }
@@ -30,23 +30,25 @@ export class HeatmapComponent implements OnInit {
   }
 
   public colorCalc(commentCount: number): string {
-    const red = 255;
-    // const green = commentCount * Math.floor(255 / this.userActivity.maxCommentCount);
-    const green = this.colorMap[commentCount] ? this.colorMap[commentCount] : 0;
-    const blue = 0;
-    return `rgb(${red},${green},${blue})`;
+    if (commentCount) {
+      const hue = this.hueMap[commentCount];
+      const saturation = 100;
+      const lightness = 50;
+      return `hsl(${hue},${saturation}%,${lightness}%)`;
+    }
+    return '';
   }
 
   public loadHeatmap(userId: string) {
     this.isBusy = true;
     forkJoin(
-      this.backendService.getUserActivityForHeatmap(userId), this.backendService.getWatchedForums()
+      this.backendService.getUserActivityForHeatmap(userId), this.backendService.getAllWatchedForums()
     ).subscribe(([activity, forums]) => {
       this.isBusy = false;
       this.userActivity = activity;
-      this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.entityId === x.forumId)).filter(x => !!x);
+      this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.disqusID === x.forumId)).filter(x => !!x);
       if (this.userActivity.allComments) {
-        this.colorMap = this.generateColourMap(this.userActivity.userDailyActivity);
+        this.hueMap = this.generatHueMap(this.userActivity.userDailyActivity);
         this.drawHeatmap();
       }
     }, () => {
@@ -54,14 +56,14 @@ export class HeatmapComponent implements OnInit {
     });
   }
 
-  private generateColourMap(userDailyActivity: IUserDailyActivity[]): any {
+  private generatHueMap(userDailyActivity: IUserDailyActivity[]): any {
     const uniqValues = orderBy(
       uniq(flatten(flatten(userDailyActivity).map(x => x.hourlyComments))), x => x).map(x => x).splice(1);
     const logarithicValues = uniqValues.map(x => x === 1 ? 0.5 : Math.log2(x));
     const colorValues = logarithicValues.map(x => {
       const range = logarithicValues[logarithicValues.length - 1] - logarithicValues[0];
       const currentValue = x - logarithicValues[0];
-      return Math.round(currentValue / range * 255);
+      return 210 - Math.round(currentValue / range * 210);
     });
     return zipObject(uniqValues, colorValues);
   }
