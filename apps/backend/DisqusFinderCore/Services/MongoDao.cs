@@ -1,0 +1,808 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Threading.Tasks;
+using DisqusFinderCore.Constants;
+using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
+using DisqusFinderCore.Interfaces;
+using Microsoft.EntityFrameworkCore.Internal;
+using MongoDB.Bson;
+using MongoDB.Driver;
+
+namespace DisqusFinderCore.Database
+{
+    public class MongoDao : IMongoDAO
+    {
+        private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
+        private readonly IMongoCollection<ForumStat> _forumStats;
+        private readonly IMongoCollection<Comment> _regorings;
+        private readonly IMongoCollection<CommentWithMatch> _savedComments;
+        private readonly IMongoCollection<Comment> _savedCommentsTtl;
+        private readonly IMongoCollection<Comment> _savedCommentsAll;
+        private readonly IMongoCollection<Media> _savedMediaComments;
+        private readonly IMongoCollection<CommentWithPaste> _similarities;
+        private readonly IMongoCollection<UserInfo> _userData;
+        private readonly IMongoCollection<UserInfo> _userData24Hr;
+        private readonly IMongoCollection<WatchedEntity> _watchedEntities;
+        private readonly IMongoCollection<WatchRule> _watchRules;
+        private readonly IMongoCollection<BlockedUser> _blockedUsers;
+        private readonly IMongoCollection<TrendingThread> _trendingThreads;
+        private readonly IMongoCollection<AssociatedProfile> _associatedProfiles;
+        private readonly IMongoCollection<WatchedForum> _watchedForums;
+
+        public MongoDao()
+        {
+            IMongoClient client = new MongoClient("mongodb://localhost:27017");
+            var database = client.GetDatabase("disqus-finder-dotnet");
+            _watchedEntities = database.GetCollection<WatchedEntity>("watched-entities");
+            _regorings = database.GetCollection<Comment>("regorings");
+            _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
+            _forumStats = database.GetCollection<ForumStat>("forum-stats");
+            _watchRules = database.GetCollection<WatchRule>("watch-rules");
+            _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
+            _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
+            _savedCommentsAll = database.GetCollection<Comment>("comments-all");
+            _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
+            _userData = database.GetCollection<UserInfo>("user-data");
+            _userData24Hr = database.GetCollection<UserInfo>("user-data-24hr");
+            _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
+            _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
+            _blockedUsers = database.GetCollection<BlockedUser>("blocked-users");
+            _trendingThreads = database.GetCollection<TrendingThread>("trending-threads");
+            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
+            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
+            _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
+        }
+
+        public CountByForum GetLastDayCommentCounts()
+        {
+            var aggregationPipeline = new[]
+            {
+                new BsonDocument
+                {
+                    {
+                        "$group", new BsonDocument
+                        {
+                            {"_id", "$forum"},
+                            {"count", new BsonDocument {{"$sum", 1}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$sort", new BsonDocument("count", -1)
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$project",
+                        new BsonDocument
+                        {
+                            {"forum", "$_id"},
+                            {"count", 1}
+                        }
+                    }
+                }
+            };
+            return new CountByForum(_savedCommentsTtl.Aggregate<CountByForumEntry>(aggregationPipeline)
+                .ToEnumerable());
+        }
+
+        public IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType)
+        {
+            return _watchedEntities.Find(x => x.Type == entityType).ToEnumerable();
+        }
+
+        public IEnumerable<WatchedEntity> GetExistingWatchedUsers()
+        {
+            return _watchedEntities.Find(x => x.Type == EntityType.USER && x.Status == EntityStatus.ALIVE)
+                .ToEnumerable();
+        }
+
+        public void SetUserAsDeleted(string userId)
+        {
+            var filterBuilder = Builders<WatchedEntity>.Filter;
+            var filter = filterBuilder.Eq(s => s.EntityId, userId) & filterBuilder.Eq(s => s.Type, EntityType.USER);
+            var update = Builders<WatchedEntity>.Update
+                .Set(x => x.Status, EntityStatus.DELETED);
+            _watchedEntities.UpdateOne(filter, update);
+        }
+
+
+        public IEnumerable<UserWatchInfo> GetBulkUserWatchInfo(IEnumerable<string> userIds)
+        {
+            // TODO: Optimize this ($in operator)
+            return userIds.Select(userId =>
+                new UserWatchInfo
+                {
+                    UserId = userId,
+                    WatchedEntity = _watchedEntities.Find(x => userId == x.EntityId).Limit(1).FirstOrDefault()
+                });
+        }
+
+        public WatchedEntity GetWatchedEntity(EntityType entityType, string entityId)
+        {
+            return _watchedEntities.Find(x => x.Type == entityType && x.EntityId == entityId).Limit(1).FirstOrDefault();
+        }
+
+        public IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
+            int offset = 0)
+        {
+            var dateLimit = DateTime.Now.Subtract(timeSpan);
+            var query = forumId == null
+                ? _regorings.Find(x => x.CommentBody.Time > dateLimit)
+                : _regorings.Find(x => x.ForumId == forumId && x.CommentBody.Time > dateLimit);
+            if (limit != 0) query = query.Limit(limit);
+
+            if (offset != 0) query = query.Skip(offset);
+
+            return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
+        }
+
+        public async Task<IEnumerable<Comment>> SearchComments24Hr(SearchCriteria searchCriteria, int limit = 100,
+            int offset = 0)
+        {
+            var query = searchCriteria.IsSimple
+                ? _savedCommentsTtl.Find(x =>
+                    x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Raw))
+                : _savedCommentsTtl.Find(x =>
+                    (searchCriteria.AllComments ||
+                     x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Keyword)) &&
+                    (x.CommentBody.Author.DisplayName != null &&
+                     x.CommentBody.Author.DisplayName.ToUpperInvariant().Contains(searchCriteria.UserName) ||
+                     x.CommentBody.Author.UserName != null &&
+                     x.CommentBody.Author.UserName.ToUpperInvariant().Contains(searchCriteria.UserName)));
+            if (limit != 0) query = query.Limit(limit);
+
+            if (offset != 0) query = query.Skip(offset);
+
+            return await query.SortByDescending(x => x.CommentBody.Time).ToListAsync();
+        }
+
+        //TODO: Refactor this.
+        public async Task<IEnumerable<Comment>> SearchCommentsInAll(SearchCriteria searchCriteria, int limit = 100,
+            int offset = 0)
+        {
+            var query = searchCriteria.IsSimple
+                ? _savedComments.Find(x =>
+                    x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Raw))
+                : _savedComments.Find(x =>
+                    (searchCriteria.AllComments ||
+                     x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Keyword)) &&
+                    (x.CommentBody.Author.DisplayName != null &&
+                     x.CommentBody.Author.DisplayName.ToUpperInvariant().Contains(searchCriteria.UserName) ||
+                     x.CommentBody.Author.UserName != null &&
+                     x.CommentBody.Author.UserName.ToUpperInvariant().Contains(searchCriteria.UserName)));
+            if (limit != 0) query = query.Limit(limit);
+
+            if (offset != 0) query = query.Skip(offset);
+
+            var result = await query.SortByDescending(x => x.CommentBody.Time).ToListAsync();
+            return result.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First());
+        }
+
+        public IEnumerable<Comment> GetAllCommentsFromLastDay()
+        {
+            return _savedCommentsTtl.Find(x => true).ToEnumerable();
+        }
+
+        public IEnumerable<Comment> GetAllCommentsFromLastDay(TimeSpan timeSpan)
+        {
+            var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
+            return _savedCommentsTtl.Find(filter).ToEnumerable();
+        }
+
+        public async Task<IEnumerable<UserInfo>> GetUserData()
+        {
+            return await _userData.Find(x => true).ToListAsync();
+        }
+
+        public async Task<IEnumerable<UserInfo>> GetUserData24Hr()
+        {
+            return await _userData24Hr.Find(x => true).ToListAsync();
+        }
+
+        public Comment GetCommentsByThreadId(string threadId)
+        {
+            return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault() ??
+                   _regorings.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault() ??
+                   _savedComments.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault();
+        }
+
+        public IEnumerable<Comment> GetCommentsFromWatchedUserCursor(string userId, int limit = 100,
+            int offset = 0)
+        {
+            var filter = Builders<CommentWithMatch>.Filter
+                .And(
+                    Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
+                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, GetAllProfilesFor(userId))
+                );
+
+            var query = _savedComments
+                .Find(filter);
+
+            if (limit != 0) query = query.Limit(limit);
+
+            if (offset != 0) query = query.Skip(offset);
+
+            return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
+        }
+
+        public IAsyncCursor<CommentWithMatch> GetAllCommentsFromWatchedUser(string userId)
+        {
+            var filter = Builders<CommentWithMatch>.Filter
+                .And(
+                    Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
+                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, GetAllProfilesFor(userId))
+                );
+
+            return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
+        }
+
+
+        public IEnumerable<Comment> GetRegoringsByUser(string userId)
+        {
+            return _regorings.Find(x => x.CommentBody.Author.UserId == userId).ToEnumerable()
+                .OrderByDescending(x => x.CommentBody.Time);
+        }
+
+        public IEnumerable<CommentWithPastes> GetPastes(int limit = 100)
+        {
+            var groups = _similarities.Find(x => true).SortByDescending(x => x.CommentBody.Time).Limit(limit)
+                .ToEnumerable().GroupBy(x => x.SimilarTo);
+            return groups.Select(group =>
+            {
+                return new CommentWithPastes
+                {
+                    OriginalComment = _savedComments.Find(c => c.Id == group.Key).First(),
+                    SimilarComments = group.OrderByDescending(x => x.CommentBody.Time)
+                };
+            }).OrderByDescending(group =>
+            {
+                var lastComment = group.SimilarComments.FirstOrDefault();
+                return lastComment?.CommentBody.Time ?? group.OriginalComment.CommentBody.Time;
+            });
+        }
+
+        public IEnumerable<Comment> GetOwnComments()
+        {
+            var aggregationPipeline = new[]
+            {
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"comment.author.userId", OwnIds.REGOR_ID},
+                            {
+                                "$expr", new BsonDocument
+                                {
+                                    {
+                                        "$gte", new BsonArray
+                                        {
+                                            new BsonDocument {{"$strLenCP", "$comment.message.raw"}},
+                                            15
+                                        }
+                                    }
+                                }
+                            },
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$group", new BsonDocument
+                        {
+                            {"_id", "$comment.message.hash"},
+                            {"comment", new BsonDocument {{"$first", "$comment"}}},
+                            {"forum", new BsonDocument {{"$first", "$forum"}}},
+                            {"thread", new BsonDocument {{"$first", "$thread"}}},
+                            {"objectId", new BsonDocument {{"$first", "$_id"}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$sort", new BsonDocument("comment.time", -1)
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$project",
+                        new BsonDocument
+                        {
+                            {"_id", "$objectId"},
+                            {"comment", 1},
+                            {"thread", 1},
+                            {"forum", 1}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$limit", 3000
+                    }
+                }
+            };
+            return _savedComments.Aggregate<Comment>(aggregationPipeline).ToEnumerable();
+        }
+
+//        public IEnumerable<UserStatEntry> GetUserBasedStatistics()
+//        {
+//            var aggregationPipeline = new[]
+//            {
+//                new BsonDocument
+//                {
+//                    {
+//                        "$match", new BsonDocument("comment.author.userId", new BsonDocument {{"$ne", "unknown"}})
+//                    }
+//                },
+//                new BsonDocument
+//                {
+//                    {
+//                        "$group",
+//                        new BsonDocument
+//                        {
+//                            {
+//                                "_id", new BsonDocument
+//                                {
+//                                    {"userId", "$comment.author.userId"},
+//                                    {"displayName", "$comment.author.displayName"},
+//                                    {"userName", "$comment.author.username"}
+//                                }
+//                            },
+//                            {"forums", new BsonDocument {{"$addToSet", "$forum"}}},
+//                            {"lastTime", new BsonDocument {{"$max", "$comment.time"}}},
+//                            {"allRegorings", new BsonDocument {{"$sum", 1}}}
+//                        }
+//                    }
+//                },
+//                new BsonDocument
+//                {
+//                    {
+//                        "$group", new BsonDocument
+//                        {
+//                            {"_id", "$_id.userId"},
+//                            {
+//                                "nameIdPairs", new BsonDocument
+//                                {
+//                                    {
+//                                        "$addToSet", new BsonDocument
+//                                        {
+//                                            {"userName", "$_id.userName"},
+//                                            {"displayName", "$_id.displayName"},
+//                                            {"lastSeen", "$lastTime"}
+//                                        }
+//                                    }
+//                                }
+//                            },
+//                            {"forums", new BsonDocument {{"$addToSet", "$forums"}}},
+//                            {"lastTime", new BsonDocument {{"$max", "$comment.time"}}},
+//                            {"allRegorings", new BsonDocument {{"$sum", "$allRegorings"}}}
+//                        }
+//                    }
+//                },
+//                new BsonDocument
+//                {
+//                    {
+//                        "$project",
+//                        new BsonDocument
+//                        {
+//                            {"userId", "$_id"},
+//                            {"_id", 0},
+//                            {"nameIdPairs", 1},
+//                            {"allRegorings", 1},
+//                            //{"forums", 1}
+//                            {
+//                                "forums", new BsonDocument
+//                                {
+//                                    {
+//                                        "$reduce", new BsonDocument
+//                                        {
+//                                            {"input", "$forums"},
+//                                            {"initialValue", new BsonArray()},
+//                                            {
+//                                                "in", new BsonDocument
+//                                                {
+//                                                    {"$setUnion", new BsonArray {"$$value", "$$this"}}
+//                                                }
+//                                            }
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                },
+//                new BsonDocument
+//                {
+//                    {
+//                        "$sort", new BsonDocument("allRegorings", -1)
+//                    }
+//                }
+//            };
+//            return _regorings.Aggregate<UserStatEntry>(aggregationPipeline).ToEnumerable();
+//        }
+
+        public WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan,
+            ForumStatType forumStatType = ForumStatType.OVERALL, string slug = "")
+        {
+            var oldestPossible = DateTime.Now.Subtract(timeSpan);
+            if (forumStatType == ForumStatType.OVERALL)
+                return new WatchRuleAndStat(null,
+                    _forumStats.Find(x => x.StatType == ForumStatType.OVERALL && x.Time > oldestPossible)
+                        .ToEnumerable().OrderBy(x => x.Time));
+
+            var watchRule = _watchRules.Find(x => x.Slug == slug).Limit(1).FirstOrDefault();
+            if (watchRule == null) throw new Exception("Watch rule not found!");
+
+            return new WatchRuleAndStat(watchRule, _forumStats
+                .Find(x => x.StatType == ForumStatType.WATCH_RULE && x.WatchRuleId == watchRule.Id &&
+                           x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
+        }
+
+        public IEnumerable<SavedMediaByForum> GetSavedMediaByForums(TimeSpan timeSpan)
+        {
+            var earliestDate = DateTime.Now.Subtract(timeSpan);
+            return _savedMediaComments.Find(x => x.LastTime >= earliestDate).ToEnumerable().ByForum();
+        }
+
+        public IEnumerable<SavedMediaByForum> GetSavedMediaByUserId(string userId)
+        {
+            var filter =
+                Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);
+            return _savedMediaComments.Find(filter).ToEnumerable().ByForum();
+        }
+
+        public IEnumerable<WatchRule> GetWatchRules()
+        {
+            return _watchRules.Find(x => true).ToEnumerable().OrderBy(x => x.Name);
+        }
+
+        public IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit)
+        {
+            var oldestPossible = DateTime.Now.Subtract(timeSpan);
+            var watchRule = _watchRules.Find(x => x.Slug == slug).Limit(1).FirstOrDefault();
+            if (watchRule == null) throw new Exception("Watch rule not found!");
+
+            return _savedComments
+                .Find(x => x.MatchInformation.MatchType == MatchType.WATCH_RULE &&
+                           x.MatchInformation.MatchId == watchRule.Id && x.CommentBody.Time > oldestPossible)
+                .SortByDescending(x => x.CommentBody.Time)
+                .Limit(limit).ToEnumerable();
+        }
+
+        public IEnumerable<FirebaseRegistration> GetFirebaseRegistrations()
+        {
+            return _firebaseRegistrations.Find(x => true).SortByDescending(x => x.LastSeen).ToEnumerable();
+        }
+
+        public FirebaseRegistration GetFirebaseRegistration(string regId)
+        {
+            return _firebaseRegistrations.Find(x => x.RegistrationId == regId).Limit(1).FirstOrDefault();
+        }
+
+        public void UpsertFirebaseRegistration(FirebaseRegistration registration)
+        {
+            try
+            {
+                var filter =
+                    Builders<FirebaseRegistration>.Filter.Eq(r => r.RegistrationId, registration.RegistrationId);
+                var options = new UpdateOptions {IsUpsert = true};
+                _firebaseRegistrations.ReplaceOne(filter, options: options, replacement: registration);
+            }
+            catch (Exception exception)
+            {
+                throw new Exception("Firebase Registration not found!");
+            }
+        }
+
+        public FirebaseCheckResponse TouchFirebaseRegistration(string regId)
+        {
+            var registration = GetFirebaseRegistration(regId);
+            if (registration != null)
+            {
+                var oldTime = registration.LastSeen;
+                registration.LastSeen = DateTime.Now;
+                var filter =
+                    Builders<FirebaseRegistration>.Filter.Eq(r => r.RegistrationId, registration.RegistrationId);
+                var options = new UpdateOptions {IsUpsert = true};
+                _firebaseRegistrations.ReplaceOne(filter, options: options, replacement: registration);
+                return new FirebaseCheckResponse {Exists = true, LastTouch = oldTime};
+            }
+
+            return new FirebaseCheckResponse {Exists = false, LastTouch = null};
+        }
+
+        public void RemoveFirebaseRegistration(string regId)
+        {
+            _firebaseRegistrations.DeleteOne(x => x.RegistrationId == regId);
+        }
+
+
+        public void AddOrReplaceWatchRule(WatchRule watchRule)
+        {
+            var filter = Builders<WatchRule>.Filter.Eq(s => s.Name, watchRule.Name);
+            var options = new UpdateOptions {IsUpsert = true};
+            _watchRules.ReplaceOne(filter, options: options, replacement: watchRule);
+        }
+
+
+        public void RemoveWatchRule(string slug)
+        {
+            _watchRules.DeleteOne(x => x.Slug == slug);
+        }
+
+        public void AddNewEntity(WatchedEntity entity)
+        {
+            try
+            {
+                entity.Status = EntityStatus.ALIVE;
+                _watchedEntities.InsertOne(entity);
+            }
+            catch (Exception exception)
+            {
+                throw new Exception("ID must be unique");
+            }
+        }
+
+        public void SaveCommentToRegorings(Comment comment)
+        {
+            try
+            {
+                _regorings.InsertOne(comment);
+            }
+            catch (Exception e)
+            {
+                // ignored
+            }
+        }
+
+
+        public void SaveComment(Comment comment)
+        {
+            try
+            {
+                _savedCommentsTtl.InsertOne(comment);
+                _savedCommentsAll.InsertOne(comment);
+            }
+            catch (Exception e)
+            {
+                // ignored
+            }
+        }
+
+        public void SaveMatchedComment(CommentWithMatch commentWithMatch)
+        {
+            try
+            {
+                _savedComments.InsertOne(commentWithMatch);
+            }
+            catch (Exception e)
+            {
+                // ignored
+            }
+        }
+
+        public void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste)
+        {
+            try
+            {
+                _similarities.InsertOne(commentWithPaste);
+            }
+            catch (Exception e)
+            {
+                // ignored
+            }
+        }
+
+        public void DeleteEntity(string id)
+        {
+            if (string.IsNullOrEmpty(id)) throw new Exception("Entity ID must be set");
+
+            _watchedEntities.DeleteOne(x => x.EntityId == id);
+        }
+
+        public void PushForumStat(ForumStat forumStat)
+        {
+            _forumStats.InsertOne(forumStat);
+        }
+
+        public void AddSavedMedia(Media media, Comment comment)
+        {
+            var newSavedComment = comment.Clone();
+            newSavedComment.Id = ObjectId.Empty;
+            var filter = Builders<Media>.Filter.Eq(s => s.Name, media.Name);
+            var update = Builders<Media>.Update
+                .AddToSet(p => p.Comments, newSavedComment)
+                .Set(x => x.LastTime, media.LastTime)
+                .Set(x => x.IsAnimated, media.IsAnimated)
+                .Set(x => x.Author, media.Author)
+                .Set(x => x.Extension, media.Extension)
+                .Set(x => x.Name, media.Name)
+                .Set(x => x.Extension, media.Extension)
+                .Set(x => x.MediaInfo, media.MediaInfo)
+                .Set(x => x.LastForum, media.LastForum)
+                .Set(x => x.Size, media.Size);
+            ;
+            _savedMediaComments.UpdateOne(filter, update, new UpdateOptions {IsUpsert = true});
+        }
+
+        public void AddBlockedUser(string userId)
+        {
+            _blockedUsers.InsertOne(new BlockedUser {UserId = userId});
+        }
+
+        public void RemoveBlockedUser(string userId)
+        {
+            _blockedUsers.DeleteOne(x => x.UserId == userId);
+        }
+
+        public BlockedUser GetBlockedUser(string userId)
+        {
+            return _blockedUsers.Find(x => x.UserId == userId).Limit(1).FirstOrDefault() ?? new BlockedUser();
+        }
+
+        public IEnumerable<BlockedUser> GetAllBlockedUsers()
+        {
+            return _blockedUsers.Find(x => true).ToEnumerable();
+        }
+
+        public IEnumerable<BlockedUser> GetBlockedUsers(IEnumerable<string> userIds)
+        {
+            var userIdsDistinct = userIds.Distinct();
+            var filter = Builders<BlockedUser>.Filter.In(r => r.UserId, userIdsDistinct);
+            return _blockedUsers.Find(filter).ToEnumerable();
+        }
+
+        public IEnumerable<TrendingThread> GetTrendingThreads()
+        {
+            return _trendingThreads.Find(x => true).ToEnumerable().OrderByDescending(x => x.CommentCount);
+        }
+
+        public IEnumerable<RecentActiveEntry> GetRecentActiveUsers()
+        {
+            var aggregationPipeline = new[]
+            {
+                new BsonDocument
+                {
+                    {
+                        "$sort", new BsonDocument("comment.time", -1)
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$match",
+                        new BsonDocument
+                        {
+                            {
+                                "comment.time",
+                                new BsonDocument {{"$gt", new BsonDateTime(DateTime.Now.AddMinutes(-10))}}
+                            },
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$group", new BsonDocument
+                        {
+                            {"_id", "$comment.author.userId"},
+                            {
+                                "comments", new BsonDocument
+                                {
+                                    {
+                                        "$push", new BsonDocument
+                                        {
+                                            {"forum", "$forum"},
+                                            {"comment", "$comment"},
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "knownAs", new BsonDocument
+                                {
+                                    {"$addToSet", "$comment.author"}
+                                }
+                            },
+                            {"lastComment", new BsonDocument {{"$max", "$comment.time"}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$project",
+                        new BsonDocument
+                        {
+                            {"userId", "$_id"},
+                            {"comments", 1},
+                            {"knownAs", 1},
+                            {"_id", 0},
+                            {"lastComment", 1}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$sort",
+                        new BsonDocument
+                        {
+                            {"lastComment", -1},
+                        }
+                    }
+                },
+            };
+            return _savedCommentsTtl.Aggregate<RecentActiveEntry>(aggregationPipeline).ToEnumerable();
+        }
+
+        public AssociatedProfile GetAssociatedProfilesFor(string userId)
+        {
+            var filter = Builders<AssociatedProfile>.Filter
+                .Eq(x => x.UserId, userId);
+
+            return _associatedProfiles.Find(filter).FirstOrDefault() ?? new AssociatedProfile(userId);
+        }
+
+        public string[] GetAllProfilesFor(string userId)
+        {
+            var associatedProfiles = GetAssociatedProfilesFor(userId);
+            return associatedProfiles.GetAllProfiles();
+        }
+
+
+        public void AddAssociatedProfileFor(string targetUserId, string userId)
+        {
+            var selectMain = Builders<AssociatedProfile>.Filter
+                .Eq(x => x.UserId, targetUserId);
+            var updateMain = Builders<AssociatedProfile>.Update
+                .AddToSet(x => x.AssociatedProfiles, userId);
+            _associatedProfiles.UpdateOne(selectMain, updateMain, new UpdateOptions {IsUpsert = true});
+        }
+
+        public void RemoveAssociatedProfileFor(string targetUserId, string userId)
+        {
+            var selectMain = Builders<AssociatedProfile>.Filter
+                .Eq(x => x.UserId, targetUserId);
+            var updateMain = Builders<AssociatedProfile>.Update
+                .Pull(x => x.AssociatedProfiles, userId);
+            _associatedProfiles.UpdateOne(selectMain, updateMain, new UpdateOptions {IsUpsert = true});
+        }
+
+        public IEnumerable<WatchedForum> GetAllWatchedForums()
+        {
+            return _watchedForums.Find(x => true).ToEnumerable();
+        }
+        
+        public WatchedForum GetWatchedForum(string disqusId)
+        {
+            return _watchedForums.Find(x => x.DisqusID == disqusId).FirstOrDefault();
+        }
+
+        public void AddOrModifyWatchedForum(WatchedForum watchedForum)
+        {
+            var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, watchedForum.DisqusID);
+            _watchedForums.ReplaceOne(filter, watchedForum, new UpdateOptions {IsUpsert = true});
+        }
+
+        public void DeleteWatchedForum(string disqusId)
+        {
+            _watchedForums.DeleteOne(x => x.DisqusID == disqusId);
+        }
+        
+    }
+}

@@ -1,0 +1,136 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using DisqusFinderCore.Extensions;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using Newtonsoft.Json;
+
+namespace DisqusFinderCore.Entities.Mongo
+{
+    [BsonIgnoreExtraElements]
+    public class ThreadBody
+    {
+        [BsonElement("threadId")] public string ThreadId { get; set; }
+
+        [BsonElement("name")] public string Name { get; set; }
+
+        [BsonElement("link")] public string Link { get; set; }
+
+        [BsonElement("created")] public DateTime Created { get; set; }
+
+        [BsonElement("slug")] public string Slug { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class CommentBody
+    {
+        [BsonElement("disqusId")] public string DisqusId { get; set; }
+
+        [BsonElement("time")] public DateTime Time { get; set; }
+
+        [BsonElement("message")] public MessageBody Message { get; set; }
+
+        [BsonElement("author")] public AuthorBody Author { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class AuthorBody
+    {
+        [BsonElement("username")] public string UserName { get; set; }
+
+        [BsonElement("displayName")] public string DisplayName { get; set; }
+
+        [BsonElement("userId")] public string UserId { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class MessageBody
+    {
+        [BsonElement("raw")] public string Raw { get; set; }
+
+        [BsonElement("formatted")] public string Formatted { get; set; }
+
+        [BsonElement("hash")] public string Hash { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class LegacyMedia
+    {
+        [BsonElement("prN")] public string ProviderName { get; set; }
+
+        [BsonElement("rUrl")] public string ResolvedUrl { get; set; }
+
+        [BsonElement("tUrl")] public string ThumbnailUrl { get; set; }
+
+        [BsonElement("dMt")] public string DisqusMediaType { get; set; }
+
+        [BsonElement("id")] public string Id { get; set; }
+
+        [BsonElement("title")] public string Title { get; set; }
+    }
+
+
+    [BsonIgnoreExtraElements]
+    public class Comment
+    {
+        [BsonIgnoreIfDefault]
+        [BsonIgnoreIfNull]
+        [JsonIgnore] public ObjectId Id { get; set; }
+
+        [BsonElement("forum")] public string ForumId { get; set; }
+
+        [BsonElement("comment")] public CommentBody CommentBody { get; set; }
+
+        [BsonElement("thread")] public ThreadBody ThreadBody { get; set; }
+
+        [BsonElement("nsMedia")] public IEnumerable<LegacyMedia> UnsavedMedia { get; set; }
+        
+        [BsonElement("images")] public IEnumerable<Media> Images { get; set; }
+
+        public string ToRawString()
+        {
+            var builder = new StringBuilder();
+            var meta =
+                $"| {CommentBody.Author.DisplayName} ({CommentBody.Author.UserName}) - {ForumId} - {CommentBody.Time} - Disqus ID: {CommentBody.DisqusId} |";
+            for (var i = 0; i < meta.Length; ++i) builder.Append('-');
+            builder.Append("\r\n");
+            builder.Append(meta);
+            builder.Append("\r\n");
+            for (var i = 0; i < meta.Length; ++i) builder.Append('-');
+            builder.Append("\r\n\r\n");
+            builder.Append(CommentBody.Message.Raw);
+            builder.Append("\r\n\r\n");
+            return builder.ToString();
+        }
+
+        public Comment Clone()
+        {
+            return (Comment) MemberwiseClone();
+        }
+        
+        public bool IsRegorable()
+        {
+            return CommentBody.Message.Raw.IsRegorable();
+        }
+
+
+        public bool MatchesRule(WatchRule watchRule)
+        {
+            var lowerCased = CommentBody.Message.Raw.ToLowerInvariant();
+            return !watchRule.IgnoreRules.Any(s => lowerCased.Contains(s)) &&
+                   watchRule.MatchRules.Any(s => lowerCased.Contains(s));
+        }
+
+        public bool IsAuthorOneOfThese(IEnumerable<WatchedEntity> entities)
+        {
+            return entities.Any(entity => entity.Type == EntityType.USER && entity.EntityId == CommentBody.Author.UserId);
+        }
+        
+        public bool IsAuthorOneOfThese(IEnumerable<string> entities)
+        {
+            return entities.Any(entity =>  entity == CommentBody.Author.UserId);
+        }
+    }
+}

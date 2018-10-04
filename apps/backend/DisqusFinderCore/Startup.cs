@@ -1,0 +1,97 @@
+﻿using System;
+using System.IO;
+using DisqusFinderCore.ActionFilters;
+using DisqusFinderCore.Database;
+using DisqusFinderCore.DisqusFinder;
+using DisqusFinderCore.Firebase;
+using DisqusFinderCore.Interfaces;
+using DisqusFinderCore.Services;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Newtonsoft.Json.Converters;
+using Swashbuckle.AspNetCore.Swagger;
+
+namespace DisqusFinderCore
+{
+    public class Startup
+    {
+        public Startup(IConfiguration configuration)
+        {
+            Configuration = configuration;
+        }
+
+        public IServiceProvider RegisteredServices { get; set; }
+
+        private IConfiguration Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddMvc(options => { options.Filters.Add(typeof(ValidateModelStateAttribute)); })
+                .AddJsonOptions(options => { options.SerializerSettings.Converters.Add(new StringEnumConverter()); });
+            services.AddSingleton<IDisqusSchedulerService, DisqusSchedulerService>();
+            services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
+            services.AddSingleton<IMongoDAO, MongoDao>();
+            services.AddSingleton<IPasteInspectorService, PasteInspectorService>();
+            services.AddSingleton<IFirebaseService, FirebaseService>();
+            services.AddSingleton<IUserCacheService, UserCacheService>();
+            services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
+            services.AddSingleton<ILatestCommentCacheService, LatestCommentCacheService>();
+            services.AddSingleton<ICommentManagerService, CommentManagerService>();
+            services.AddSingleton<IUserHandlerService, UserHandlerService>();
+            services.AddSingleton<IEnrichedDataService, EnrichedDataService>();
+            services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new Info {Title = "Disqus Finder API", Version = "v1"});
+            });
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowSpecificOrigin",
+                    builder => builder.WithOrigins("http://localhost:4200")
+                        .AllowAnyMethod()
+                        .AllowAnyHeader()
+                        .AllowCredentials());
+                options.AddPolicy("allowProdSite",
+                    builder => builder.WithOrigins("https://regospy.ehog.hu")
+                        .AllowAnyMethod()
+                        .AllowAnyHeader()
+                        .AllowCredentials());
+            });
+            RegisteredServices = services.BuildServiceProvider();
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+        {
+            if (env.IsDevelopment()) app.UseDeveloperExceptionPage();
+
+            app.UseCors("AllowSpecificOrigin");
+            app.UseCors("allowProdSite");
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(
+                    Path.Combine(Directory.GetCurrentDirectory(), "downloaded-media")),
+                RequestPath = "/media"
+            });
+            app.UseSwagger(
+                options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
+            app.UseMvc();
+            app.UseSwaggerUI(c =>
+            {
+                c.SwaggerEndpoint("/api/sw/v1/sw.json", "Disqus finder API v1");
+                c.RoutePrefix = "docs/sw";
+            });
+            RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
+            RegisteredServices.GetRequiredService<IUserCacheService>();
+            RegisteredServices.GetRequiredService<IMediaHandlerService>();
+            RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
+            RegisteredServices.GetRequiredService<ICommentManagerService>();
+            RegisteredServices.GetRequiredService<IUserHandlerService>();
+        }
+    }
+}

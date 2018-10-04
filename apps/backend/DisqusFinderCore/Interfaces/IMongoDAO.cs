@@ -1,0 +1,83 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.Mongo;
+using MongoDB.Driver;
+
+namespace DisqusFinderCore.Interfaces
+{
+    public interface IMongoDAO
+    {
+        IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType);
+        IEnumerable<WatchedEntity> GetExistingWatchedUsers();
+        void SetUserAsDeleted(string userId);
+
+
+        IEnumerable<UserWatchInfo> GetBulkUserWatchInfo(IEnumerable<string> userIds);
+        WatchedEntity GetWatchedEntity(EntityType entityType, string entityId);
+
+        IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
+            int offset = 0);
+
+        Comment GetCommentsByThreadId(string threadId);
+        IEnumerable<Comment> GetCommentsFromWatchedUserCursor(string userId, int limit = 100, int offset = 0);
+        IAsyncCursor<CommentWithMatch> GetAllCommentsFromWatchedUser(string userId);
+
+        Task<IEnumerable<Comment>> SearchComments24Hr(SearchCriteria searchCriteria, int limit = 100,
+            int offset = 0);
+
+        Task<IEnumerable<Comment>> SearchCommentsInAll(SearchCriteria searchCriteria, int limit = 100,
+            int offset = 0);
+
+        IEnumerable<Comment> GetRegoringsByUser(string userId);
+        IEnumerable<Comment> GetOwnComments();
+        Task<IEnumerable<UserInfo>> GetUserData();
+        Task<IEnumerable<UserInfo>> GetUserData24Hr();
+        IEnumerable<CommentWithPastes> GetPastes(int limit = 100);
+
+        WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan, ForumStatType forumStatType = ForumStatType.OVERALL,
+            string slug = "");
+
+        IEnumerable<WatchRule> GetWatchRules();
+        IEnumerable<FirebaseRegistration> GetFirebaseRegistrations();
+        IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
+        IEnumerable<Comment> GetAllCommentsFromLastDay();
+        IEnumerable<Comment> GetAllCommentsFromLastDay(TimeSpan timeSpan);
+        FirebaseRegistration GetFirebaseRegistration(string regId);
+        CountByForum GetLastDayCommentCounts();
+        FirebaseCheckResponse TouchFirebaseRegistration(string regId);
+        IEnumerable<SavedMediaByForum> GetSavedMediaByForums(TimeSpan timeSpan);
+        IEnumerable<SavedMediaByForum> GetSavedMediaByUserId(string userId);
+
+        void UpsertFirebaseRegistration(FirebaseRegistration registration);
+        void RemoveFirebaseRegistration(string regId);
+        void AddOrReplaceWatchRule(WatchRule watchRule);
+        void RemoveWatchRule(string slug);
+        void AddNewEntity(WatchedEntity entity);
+        void SaveMatchedComment(CommentWithMatch commentWithMatch);
+        void SaveComment(Comment comment);
+        void SaveCommentToRegorings(Comment comment);
+        void DeleteEntity(string id);
+        void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste);
+        void PushForumStat(ForumStat forumStat);
+        void AddSavedMedia(Media media, Comment comment);
+        void AddBlockedUser(string userId);
+        void RemoveBlockedUser(string userId);
+        BlockedUser GetBlockedUser(string userId);
+        IEnumerable<BlockedUser> GetAllBlockedUsers();
+        IEnumerable<BlockedUser> GetBlockedUsers(IEnumerable<string> userIds);
+        IEnumerable<TrendingThread> GetTrendingThreads();
+        IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
+        AssociatedProfile GetAssociatedProfilesFor(string userId);
+        string[] GetAllProfilesFor(string userId);
+        void AddAssociatedProfileFor(string targetUserId, string userId);
+        void RemoveAssociatedProfileFor(string targetUserId, string userId);
+
+        IEnumerable<WatchedForum> GetAllWatchedForums();
+        WatchedForum GetWatchedForum(string disqusId);
+        void AddOrModifyWatchedForum(WatchedForum watchedForum);
+        void DeleteWatchedForum(string disqusId);
+    }
+}

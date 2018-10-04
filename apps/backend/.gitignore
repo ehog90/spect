@@ -1,0 +1,6 @@
+bin
+downloaded-media
+obj
+.idea
+.vs
+**/runtimes
