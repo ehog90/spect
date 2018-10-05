@@ -19,7 +19,6 @@ import {
   AccordionComponent,
   ActiveUserComponent,
   CacheDisplayComponent,
-  CanvasImageComponent,
   CommentsForWatchRuleComponent,
   CommentsWithPaginationComponent,
   CommentComponent,
@@ -55,6 +54,7 @@ import {
 } from './components';
 import { ForumEditorDialogComponent } from './components/forum-editor-dialog/forum-editor-dialog.component';
 import {MenuItemDirective} from './directives';
+import { ForumColoringDirective } from './directives';
 import {CommentHeaderPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
   BackendService,
@@ -64,7 +64,6 @@ import {
   ServiceWorkerService, StringService,
   UserStatusService
 } from './services';
-import { ForumColoringDirective } from './directives/forum-coloring.directive';
 
 export const routes: Routes = [
   {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
@@ -134,7 +133,6 @@ export const routes: Routes = [
     PlaygroundComponent,
     LastActiveUsersComponent,
     ActiveUserComponent,
-    CanvasImageComponent,
     HeatmapComponent,
     HeatmapDialogComponent,
     InlineUserEntryComponent,

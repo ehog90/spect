@@ -1,6 +1,5 @@
 export * from "./accordion/accordion.component";
 export * from "./active-user/active-user.component";
-export * from "./canvas-image/canvas-image.component";
 export * from "./comment/comment.component";
 export * from "./comments-for-watch-rule/comments-for-watch-rule.component";
 export * from "./comments-with-pagination/comments-with-pagination.component";

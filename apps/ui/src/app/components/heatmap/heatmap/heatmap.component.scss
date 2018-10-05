@@ -97,8 +97,3 @@ div {
     fill: hsl(210,100%,50%);
   }
 }
-
-::ng-deep regor-loading-decorator .loader {
-  height: $loading-decorator-base-size;
-  width: $loading-decorator-base-size;
-}

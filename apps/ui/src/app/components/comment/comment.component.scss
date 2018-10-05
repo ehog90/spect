@@ -24,7 +24,7 @@ img {
   padding: 0.2rem;
 }
 
-::ng-deep regor-loading-decorator .loader {
+::ng-deep regor-loading-decorator.small-loader-comment .loader {
   width: $toolbar-height;
   height: $toolbar-height;
 }
@@ -38,13 +38,6 @@ img {
   }
 
   padding-right: $toolbar-height / 2;
-  ::ng-deep regor-canvas-image {
-    canvas {
-      height: $toolbar-height;
-      width: $toolbar-height;
-    }
-    margin-right: $toolbar-height / 8;
-  }
   img {
     &.avatar {
       height: $toolbar-height;
@@ -138,7 +131,7 @@ regor-rounded-button-fontawesome {
 }
 
 @media (max-width: 768px) {
-  ::ng-deep regor-loading-decorator .loader {
+  ::ng-deep regor-loading-decorator.small-loader-comment .loader {
     width: $toolbar-height-mobile;
     height: $toolbar-height-mobile;
   }
@@ -146,13 +139,6 @@ regor-rounded-button-fontawesome {
     height: $toolbar-height-mobile;
     border-radius: $toolbar-height-mobile / 2;
     padding-right: $toolbar-height-mobile / 2;
-    ::ng-deep regor-canvas-image {
-      canvas {
-        height: $toolbar-height-mobile;
-        width: $toolbar-height-mobile;
-      }
-      margin-right: $toolbar-height-mobile / 8;
-    }
     img {
       &.avatar {
         height: $toolbar-height-mobile;
