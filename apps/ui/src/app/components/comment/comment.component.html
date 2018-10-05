@@ -4,7 +4,7 @@
        (click)="expanded = !expanded">
     <div class="mb-0" [class.text-primary]="!watchedForum">
       <h5 class="title d-flex align-items-center">
-        <regor-forum-glyph [visualData]="watchedForum?.visualData" [forumId]="comment.forumId"></regor-forum-glyph>
+        <regor-forum-glyph class="mr-1 mr-md-2" [visualData]="watchedForum?.visualData" [forumId]="comment.forumId"></regor-forum-glyph>
         <a regorForumColoring [visualData]="watchedForum?.visualData" [href]="comment.threadBody.link"
            (click)="$event.stopPropagation()"
            target="_blank"
