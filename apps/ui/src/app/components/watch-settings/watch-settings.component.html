@@ -38,19 +38,15 @@
       <span class="text-primary" *ngIf="watchedForums.length == 0">Nincs figyelt fórum.</span>
       <div class="row">
         <div class="col-12 col-md-6 col-lg-4" *ngFor="let forum of watchedForums">
-          <div class="card mb-1" regorForumColoring [fgColor]="forum.visualData.foregroundColor" [bgColor]="forum.visualData.backgroundColor">
-            <div class="card-header d-flex">
+          <div class="card bg-dark mb-1" regorForumColoring [brColor]="forum.visualData.backgroundColor">
+            <div class="card-header d-flex" regorForumColoring [visualData]="forum.visualData">
               <h5 class="mr-2">{{forum.name}}</h5> ({{forum.disqusID}})
             </div>
             <div class="card-body">
-              <button (click)="removeForum(forum.disqusID)" class="btn btn-sm mr-2"
-                      [style.background-color]="forum.visualData.foregroundColor"
-                      [style.color]="forum.visualData.backgroundColor">
+              <button (click)="removeForum(forum.disqusID)" class="btn btn-primary btn-sm mr-2">
                 <fa name="trash"></fa> Törlés
               </button>
-              <button (click)="editForum(forum)" class="btn btn-sm"
-                      [style.background-color]="forum.visualData.foregroundColor"
-                      [style.color]="forum.visualData.backgroundColor">
+              <button (click)="editForum(forum)" class="btn btn-primary btn-sm">
                 <fa name="edit"></fa> Szerkesztés
               </button>
             </div>
