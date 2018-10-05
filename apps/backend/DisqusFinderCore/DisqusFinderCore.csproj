@@ -4,6 +4,7 @@
     <LangVersion>7.2</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+    <Folder Include="downloaded-media" />
     <Folder Include="wwwroot\" />
   </ItemGroup>
   <ItemGroup>
@@ -30,7 +31,7 @@
       <Version>1.0.0-beta009</Version>
     </PackageReference>
     <PackageReference Include="SixLabors.ImageSharp">
-      <Version>1.0.0-dev001761</Version>
+      <Version>1.0.0-beta0005</Version>
     </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore">
       <Version>3.0.0</Version>
@@ -44,17 +45,5 @@
     <PackageReference Include="TimeZoneNames">
       <Version>3.3.2</Version>
     </PackageReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Remove="downloaded-media\**" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Remove="downloaded-media\**" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Remove="downloaded-media\**" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Remove="downloaded-media\**" />
   </ItemGroup>
 </Project>

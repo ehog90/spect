@@ -4,13 +4,12 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Reactive.Subjects;
-using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
-using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
+using RestSharp;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
@@ -25,12 +24,12 @@ namespace DisqusFinderCore.Services
         private static readonly int THUMBNAIL_SIZE = 200;
         private static readonly JpegEncoder JpegEncoder = new JpegEncoder();
         private readonly IMongoDAO _mongoDao;
+        private static readonly RestClient RestClient = new RestClient();
 
         public MediaHandlerService(IMongoDAO mongoDao)
         {
             _mongoDao = mongoDao;
             JpegEncoder.Quality = 45;
-            new Subject<Comment>();
             Directory.CreateDirectory(FullImagesDir);
             Directory.CreateDirectory(ThumbnailsDir);
         }
@@ -42,16 +41,18 @@ namespace DisqusFinderCore.Services
             {
                 var dataToSave = new List<Tuple<Media, Comment>>();
                 var savedMediae = new List<Media>();
-                var savedCommentMediae = commentDatAndForum.Comment.UnsavedMedia as LegacyMedia[] ?? commentDatAndForum.Comment.UnsavedMedia.ToArray();
+                var savedCommentMediae = commentDatAndForum.Comment.UnsavedMedia as LegacyMedia[] ??
+                                         commentDatAndForum.Comment.UnsavedMedia.ToArray();
                 var imageTypes = savedCommentMediae.Where(x =>
                     x.DisqusMediaType == "1" || x.DisqusMediaType == "2");
                 commentDatAndForum.Comment.UnsavedMedia = savedCommentMediae.Where(x => x.DisqusMediaType == "3");
                 foreach (var savedCommentMedia in imageTypes)
                 {
-                    using (var disqusMediaResult = await HttpClient.GetAsync(savedCommentMedia.ResolvedUrl))
+                    try
                     {
-                        if (disqusMediaResult.IsSuccessStatusCode)
-                            try
+                        using (var disqusMediaResult = await HttpClient.GetAsync(savedCommentMedia.ResolvedUrl))
+                        {
+                            if (disqusMediaResult.IsSuccessStatusCode)
                             {
                                 var binaryResult = await disqusMediaResult.Content.ReadAsByteArrayAsync();
                                 using (var originalImage = Image.Load(binaryResult, out var imageFormat))
@@ -83,8 +84,8 @@ namespace DisqusFinderCore.Services
                                         {
                                             newImage.Mutate(x => x.Resize(width, height));
                                         }
-                                        
-                                        
+
+
                                         var extension = imageFormat.FileExtensions.First();
                                         var newFileName = CalculateMd5(binaryResult);
                                         var savedMediaInfo = new Media
@@ -98,7 +99,7 @@ namespace DisqusFinderCore.Services
                                             Extension = extension,
                                             Size = binaryResult.Length
                                         };
-                                        dataToSave.Add(Tuple.Create(savedMediaInfo,commentDatAndForum.Comment));
+                                        dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum.Comment));
                                         savedMediae.Add(savedMediaInfo);
                                         var outputStream = new FileStream(
                                             $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
@@ -110,18 +111,21 @@ namespace DisqusFinderCore.Services
                                     }
                                 }
                             }
-                            catch (Exception exception)
-                            {
-                                Console.Error.WriteLine(exception);
-                            }
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        Console.Error.WriteLine(exception);
                     }
                 }
+
                 commentDatAndForum.Comment.Images = savedMediae;
                 foreach (var data in dataToSave)
                 {
                     _mongoDao.AddSavedMedia(data.Item1, data.Item2);
                 }
             }
+
             Console.WriteLine($"[MediaHandlerService] processing finished for {commentsData.Count} comments");
             return commentsData;
         }
