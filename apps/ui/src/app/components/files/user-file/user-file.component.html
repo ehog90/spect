@@ -151,7 +151,9 @@
   </div>
   <div class="card-body">
     <regor-loading-decorator [isBusy]="currentCommentBusy"></regor-loading-decorator>
-    <regor-comment [comment]="comment" *ngFor="let comment of currentCommentResult.comments"></regor-comment>
+    <div *ngIf="!currentCommentBusy">
+      <regor-comment [comment]="comment" *ngFor="let comment of currentCommentResult.comments"></regor-comment>
+    </div>
   </div>
 </div>
 <regor-cache-display [time]="userData?.cacheTime" *ngIf="!isBusy && userData"></regor-cache-display>
