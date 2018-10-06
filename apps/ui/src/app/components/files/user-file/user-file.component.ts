@@ -27,6 +27,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   public assocProfileTypeaheadSearch: string;
   public associatedProfiles: string[] = [];
   public currentCommentResult: IHeatMapEntryResult | undefined;
+  public currentCommentBusy = false;
 
   public get assocProfileDataSource(): Observable<IUserSearch[]> {
     if (this.assocProfileTypeaheadSearch) {
@@ -173,7 +174,11 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
     this.assocProfileTypeaheadBusy = e;
   }
 
-  public onHeatmapEntryClick(currentCommentResult: IHeatMapEntryResult) {
-      this.currentCommentResult = currentCommentResult;
+  public onHeatmapEntryClick(value: any) {
+    this.currentCommentBusy = true;
+    this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId).subscribe(comments => {
+      this.currentCommentResult = {time: value.time, comments, forumId: value.forumId};
+      this.currentCommentBusy = false;
+    });
   }
 }

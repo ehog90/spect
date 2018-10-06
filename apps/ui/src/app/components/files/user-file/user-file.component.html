@@ -147,9 +147,10 @@
 <div class="card bg-dark mt-2" *ngIf="currentCommentResult">
   <div class="card-header text-primary d-flex align-items-center">
     <regor-forum-glyph *ngIf="currentCommentResult.forumId" [forumId]="currentCommentResult.forumId" class="mr-1 mr-md-2"></regor-forum-glyph>
-    <h5>Tevékenység ekkor: {{currentCommentResult.time | date:'yyyy:MM:dd HH'}} óra</h5>
+    <h5>Tevékenység ekkor: {{currentCommentResult.time | date:'yyyy.MM.dd HH'}} óra</h5>
   </div>
   <div class="card-body">
+    <regor-loading-decorator [isBusy]="currentCommentBusy"></regor-loading-decorator>
     <regor-comment [comment]="comment" *ngFor="let comment of currentCommentResult.comments"></regor-comment>
   </div>
 </div>

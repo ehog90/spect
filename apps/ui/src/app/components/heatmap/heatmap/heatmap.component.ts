@@ -222,9 +222,7 @@ export class HeatmapComponent implements OnInit {
 
   private getCommentsForHour(value: any) {
     if (this.heatmapEntryClick.observers.length > 0) {
-      this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId).subscribe(comments => {
-        this.heatmapEntryClick.emit({time: value.time, comments, forumId: value.forumId});
-      });
+      this.heatmapEntryClick.emit(value);
     }
   }
 
