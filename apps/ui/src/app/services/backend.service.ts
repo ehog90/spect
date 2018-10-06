@@ -234,5 +234,11 @@ export class BackendService {
     return this.http.delete<any>(
       BackendService.getRoute(`/api/watched-forums/${forumId}`));
   }
+
+  public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<IComment[]> {
+    return this.http.get<IComment[]>(
+      BackendService.getRoute(`/api/user-activity-heatmap/${userId}/comments/${date}`),
+      {params: forumId ? {forumId: forumId} : {}});
+  }
 }
 

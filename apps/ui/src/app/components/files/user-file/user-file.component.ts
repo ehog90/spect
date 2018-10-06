@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {find} from 'lodash';
 import {TypeaheadMatch} from 'ngx-bootstrap';
@@ -7,6 +7,7 @@ import {map} from 'rxjs/operators';
 import {ComponentWithUserStatus} from '../../../components-base';
 import {ICachedResult, IComment, IUserInfo, IUserSearch, IWatchedForum} from '../../../interfaces';
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
+import {IHeatMapEntryResult} from '../..';
 
 @Component({
   selector: 'regor-user-file',
@@ -25,6 +26,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   public assocProfileTypeaheadBusy = false;
   public assocProfileTypeaheadSearch: string;
   public associatedProfiles: string[] = [];
+  public currentCommentResult: IHeatMapEntryResult | undefined;
 
   public get assocProfileDataSource(): Observable<IUserSearch[]> {
     if (this.assocProfileTypeaheadSearch) {
@@ -35,7 +37,6 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
     }
     return of([]);
   }
-
 
   constructor(
     private userStatusService: UserStatusService,
@@ -170,5 +171,9 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
 
   public changeAssocProfileTypeaheadLoading(e: boolean): void {
     this.assocProfileTypeaheadBusy = e;
+  }
+
+  public onHeatmapEntryClick(currentCommentResult: IHeatMapEntryResult) {
+      this.currentCommentResult = currentCommentResult;
   }
 }

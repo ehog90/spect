@@ -71,6 +71,7 @@ div {
   .hour-label {
     font-size: 0.7rem;
     fill: darken($body-bg,10%);
+    cursor: pointer;
   }
   .axis {
     fill: darken($body-bg,10%);
@@ -95,5 +96,8 @@ div {
   .empty-entry {
     opacity: 0.5;
     fill: hsl(210,100%,50%);
+  }
+  .entry {
+    cursor: pointer;
   }
 }

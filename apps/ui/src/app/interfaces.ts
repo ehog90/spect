@@ -228,7 +228,7 @@ export interface IUserDailyActivity {
   hourlyComments: number[];
   hourlyCommentsByForum: {
     [key: string]: number;
-  };
+  }[];
   allComments: number;
 }
 

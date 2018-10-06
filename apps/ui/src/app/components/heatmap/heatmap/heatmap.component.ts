@@ -1,9 +1,15 @@
-import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import * as d3 from 'd3';
 import {find, flatten, orderBy, uniq, zipObject} from 'lodash';
 import {forkJoin} from 'rxjs';
-import {IUserActivity, IUserDailyActivity, IWatchedEntity, IWatchedForum} from '../../../interfaces';
+import {IComment, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
 import {BackendService} from '../../../services/index';
+
+export interface IHeatMapEntryResult {
+  time: number;
+  forumId?: string;
+  comments: IComment[];
+}
 
 @Component({
   selector: 'regor-heatmap',
@@ -17,6 +23,8 @@ export class HeatmapComponent implements OnInit {
   public userActivity?: IUserActivity;
   @Input()
   public userId: string;
+  @Output()
+  public heatmapEntryClick = new EventEmitter<IHeatMapEntryResult>();
   @ViewChild('heatmap')
   public heatmap!: ElementRef;
   public hueMap: any;
@@ -150,20 +158,22 @@ export class HeatmapComponent implements OnInit {
       .attr('x', (value, index) => hourAxisSize + this._gridCellSize * index)
       .attr('width', this._gridCellSize)
       .attr('height', this._gridCellSize * 24 + dateAxisSize)
+      .attr('pointer-events', 'none')
       .attr('class', (value: IUserDailyActivity, index) => value.dayOfWeek === 6 || value.dayOfWeek === 0 ? 'weekend' : 'weekday');
 
     const hourEntries = dailyGroups.selectAll('g')
-      .data((x: IUserDailyActivity) => forumId ? x.hourlyCommentsByForum : x.hourlyComments)
+      .data((x: IUserDailyActivity) => this.mapDataToHeatmap(x, forumId))
       .enter()
       .append('rect')
       .attr('width', this._gridCellSize)
       .attr('height', this._gridCellSize)
       .attr('x', 0)
       .attr('y', (value, index) => animDur === 0 ? (this._gridCellSize * index) : 0)
-      .style('opacity', (value, index) => animDur === 0 ? (!this.mapValue(value, forumId) ? 0.5 : 1) : 0)
-      .attr('fill', (value, index) => this.colorCalc(this.mapValue(value, forumId)))
+      .style('opacity', (value, index) => animDur === 0 ? (!value.entry ? 0.5 : 1) : 0)
+      .attr('fill', (value, index) => this.colorCalc(value.entry))
+      .on('click', (value) => this.getCommentsForHour(value))
       .attr('class', (value, index) =>
-        !this.mapValue(value, forumId) ? 'empty-entry' : 'entry'
+        !value.entry ? 'empty-entry' : 'entry'
       );
 
 
@@ -171,41 +181,51 @@ export class HeatmapComponent implements OnInit {
       hourEntries.transition()
         .ease(d3.easeExp, 5)
         .attr('y', (value, index) => (this._gridCellSize * index))
-        .style('opacity', (value, index) => !this.mapValue(value, forumId) ? 0.5 : 1)
-        .duration((value, index) => 100 + this.mapValue(value, forumId) * animDur);
+        .style('opacity', (value, index) => !value.entry ? 0.5 : 1)
+        .duration((value, index) => 100 + value.entry * animDur);
     }
 
 
     const textHourEntries = dailyGroups.selectAll('g')
-      .data((x: IUserDailyActivity) => forumId ? x.hourlyCommentsByForum : x.hourlyComments)
+      .data((x: IUserDailyActivity) => this.mapDataToHeatmap(x, forumId))
       .enter()
       .append('text')
       .attr('class', 'hour-label')
       .attr('y', (value, index) => animDur === 0 ? (12 + this._gridCellSize * index) : 0)
       .style('opacity', (value, index) => animDur === 0 ? 1 : 0)
       .attr('x', (value) =>
-        this.mapValue(value, forumId) < 10 ? 4 : 2
+        value.entry < 10 ? 4 : 2
       )
+      .attr('pointer-events', 'none')
       .text((value) => {
-        const mappedValue = this.mapValue(value, forumId);
-        return !mappedValue ? '' : mappedValue;
+        return !value.entry ? '' : value.entry;
       });
 
     if (animDur > 0) {
       textHourEntries.transition()
         .ease(d3.easeExp, 5)
         .attr('y', (value, index) => 12 + this._gridCellSize * index)
+        .attr('pointer-events', 'none')
         .style('opacity', 1)
-        .duration((value, index) => 100 + this.mapValue(value, forumId) * animDur);
+        .duration((value, index) => 100 + value * animDur);
     }
 
   }
 
-  private mapValue(value: any, forumId?: string) {
+  private mapDataToHeatmap(data: IUserDailyActivity, forumId) {
+    const date = new Date(data.date);
     if (!forumId) {
-      return value;
+      return data.hourlyComments.map((x, i) => ({entry: x, time: new Date(date).setHours(i)}));
     }
-    return value[forumId] || 0;
+    return data.hourlyCommentsByForum.map(x => x[forumId] || 0).map((x, i) => ({entry: x, time: new Date(date).setHours(i), forumId}));
+  }
+
+  private getCommentsForHour(value: any) {
+    if (this.heatmapEntryClick.observers.length > 0) {
+      this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId).subscribe(comments => {
+        this.heatmapEntryClick.emit({time: value.time, comments, forumId: value.forumId});
+      });
+    }
   }
 
 }

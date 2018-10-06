@@ -141,7 +141,16 @@
     <h5>Kommentelési gyakoriság</h5>
   </div>
   <div class="card-body">
-    <regor-heatmap [userId]="userData?.result?.userId"></regor-heatmap>
+    <regor-heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)" [userId]="userData?.result?.userId"></regor-heatmap>
+  </div>
+</div>
+<div class="card bg-dark mt-2" *ngIf="currentCommentResult">
+  <div class="card-header text-primary d-flex align-items-center">
+    <regor-forum-glyph *ngIf="currentCommentResult.forumId" [forumId]="currentCommentResult.forumId" class="mr-1 mr-md-2"></regor-forum-glyph>
+    <h5>Tevékenység ekkor: {{currentCommentResult.time | date:'yyyy:MM:dd HH'}} óra</h5>
+  </div>
+  <div class="card-body">
+    <regor-comment [comment]="comment" *ngFor="let comment of currentCommentResult.comments"></regor-comment>
   </div>
 </div>
 <regor-cache-display [time]="userData?.cacheTime" *ngIf="!isBusy && userData"></regor-cache-display>
