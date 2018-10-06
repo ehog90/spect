@@ -787,7 +787,7 @@ namespace DisqusFinderCore.Database
         {
             return _watchedForums.Find(x => true).ToEnumerable();
         }
-        
+
         public WatchedForum GetWatchedForum(string disqusId)
         {
             return _watchedForums.Find(x => x.DisqusID == disqusId).FirstOrDefault();
@@ -803,6 +803,28 @@ namespace DisqusFinderCore.Database
         {
             _watchedForums.DeleteOne(x => x.DisqusID == disqusId);
         }
-        
+
+        public IEnumerable<Comment> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null)
+        {
+            var starting = new DateTime(dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, 0, 0);
+            var end = starting.AddHours(1);
+
+            var filters = new List<FilterDefinition<CommentWithMatch>>();
+            filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER));
+            filters.Add(Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId,
+                GetAllProfilesFor(userId)));
+            if (forumId != null)
+            {
+                filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.ForumId, forumId));
+            }
+            filters.Add(Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, starting));
+            filters.Add(Builders<CommentWithMatch>.Filter.Lt(x => x.CommentBody.Time, end));
+
+            var query = Builders<CommentWithMatch>.Filter.And(filters);
+            var sort = Builders<CommentWithMatch>.Sort.Descending(
+                x => x.CommentBody.Time
+            );
+            return _savedComments.Find(query).Sort(sort).ToEnumerable();
+        }
     }
 }

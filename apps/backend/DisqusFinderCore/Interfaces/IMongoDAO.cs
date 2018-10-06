@@ -74,10 +74,10 @@ namespace DisqusFinderCore.Interfaces
         string[] GetAllProfilesFor(string userId);
         void AddAssociatedProfileFor(string targetUserId, string userId);
         void RemoveAssociatedProfileFor(string targetUserId, string userId);
-
         IEnumerable<WatchedForum> GetAllWatchedForums();
         WatchedForum GetWatchedForum(string disqusId);
         void AddOrModifyWatchedForum(WatchedForum watchedForum);
         void DeleteWatchedForum(string disqusId);
+        IEnumerable<Comment> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null);
     }
 }

@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Utils;
 using MongoDB.Driver;
@@ -14,6 +16,13 @@ namespace DisqusFinderCore.Services
         public EnrichedDataService(IMongoDAO dao)
         {
             _dao = dao;
+        }
+
+        public IEnumerable<Comment> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId, string forumId = null)
+        {
+            var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
+            dateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZoneInfo);
+            return _dao.GetUserCommentsForHour(userId, dateTime, forumId);
         }
 
         public UserActivity GetActivityForUser(string userId, string ianaTimeZoneId)
