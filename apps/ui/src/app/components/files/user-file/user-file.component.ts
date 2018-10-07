@@ -176,6 +176,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
 
   public onHeatmapEntryClick(value: any) {
     this.currentCommentBusy = true;
+    this.currentCommentResult = null;
     this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId).subscribe(comments => {
       this.currentCommentResult = {time: value.time, comments, forumId: value.forumId};
       this.currentCommentBusy = false;
