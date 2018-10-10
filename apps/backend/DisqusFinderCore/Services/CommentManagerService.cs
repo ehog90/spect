@@ -16,8 +16,6 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
-
-
         public CommentManagerService(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService,
             IMediaHandlerService mediaHandlerService, IFirebaseService firebaseService)
         {
@@ -59,6 +57,7 @@ namespace DisqusFinderCore.Services
 
                 foreach (var watchRule in watchRules)
                 {
+                    
                     if (disqusComment.MatchesRule(watchRule))
                     {
                         ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
@@ -75,6 +74,7 @@ namespace DisqusFinderCore.Services
 
             foreach (var commentWithMatch in ruleMatchesToSave)
             {
+                
                 if (commentWithMatch.MatchInformation.MatchType == MatchType.WATCH_RULE)
                 {
                     _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.WATCH_RULE,
@@ -98,7 +98,8 @@ namespace DisqusFinderCore.Services
                 _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty, comment));
             }
         }
-
+       
+        
         private void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
             Console.WriteLine(

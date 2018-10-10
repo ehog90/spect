@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using DisqusFinderCore.Extensions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Newtonsoft.Json;
@@ -83,22 +84,16 @@ namespace DisqusFinderCore.Entities.Mongo
             StatType = statType;
             WatchRuleId = watchRuleId;
             Entries = entries;
-            Time = RemoveSecondsAndMilliseconds(time);
+            Time = time.RemoveSecondsAndMilliseconds();
         }
         
         public StatisticsEntry(StatisticsType statType, ObjectId watchRuleId, Comment comment)
         {
             StatType = statType;
             WatchRuleId = watchRuleId;
-            Time = RemoveSecondsAndMilliseconds(comment.CommentBody.Time);
+            Time = comment.CommentBody.Time.RemoveSecondsAndMilliseconds();
             Entries = new Dictionary<string, int>();
             Entries.Add(comment.ForumId, 1);
-        }
-
-        private DateTime RemoveSecondsAndMilliseconds(DateTime dateTime)
-        {
-            return new DateTime(
-                dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, dateTime.Minute, 0, 0, dateTime.Kind);
         }
     }
 }

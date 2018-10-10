@@ -31,6 +31,7 @@ namespace DisqusFinderCore.Services
         private void OnTimerTicked(long obj)
         {
             var watchedForums = _mongoDao.GetAllWatchedForums().ToArray();
+            _mongoDao.EnrichStatsWithEmtyEntries();
             var interval = CheckingInterval * 1000 / watchedForums.Length;
             Observable
                 .Interval(TimeSpan.FromMilliseconds(interval))

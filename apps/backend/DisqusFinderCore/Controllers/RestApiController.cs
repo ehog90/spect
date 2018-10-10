@@ -225,7 +225,7 @@ namespace DisqusFinderCore.Controllers
         public WatchRuleAndStat GetForumStatisticsBySlug([FromRoute] string slug, [FromQuery] int hours = 24)
         {
             var timeSpan = TimeSpan.FromHours(hours);
-            return _mongoDao.GetForumStatistics(timeSpan, ForumStatType.WATCH_RULE, slug);
+            return _mongoDao.GetForumStatistics(timeSpan, StatisticsType.WATCH_RULE, slug);
         }
 
         [HttpGet("daily-count")]

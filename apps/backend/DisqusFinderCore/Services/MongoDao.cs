@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
@@ -10,7 +8,6 @@ using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
-using Microsoft.EntityFrameworkCore.Internal;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -19,7 +16,6 @@ namespace DisqusFinderCore.Database
     public class MongoDao : IMongoDAO
     {
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
-        [Obsolete] private readonly IMongoCollection<ForumStat> _forumStats;
         private readonly IMongoCollection<StatisticsEntry> _statistics;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
@@ -44,7 +40,6 @@ namespace DisqusFinderCore.Database
             _regorings = database.GetCollection<Comment>("regorings");
             _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
-            _forumStats = database.GetCollection<ForumStat>("forum-stats");
             _watchRules = database.GetCollection<WatchRule>("watch-rules");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
@@ -341,19 +336,19 @@ namespace DisqusFinderCore.Database
         }
 
         public WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan,
-            ForumStatType forumStatType = ForumStatType.OVERALL, string slug = "")
+            StatisticsType forumStatType = StatisticsType.OVERALL, string slug = "")
         {
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
-            if (forumStatType == ForumStatType.OVERALL)
+            if (forumStatType == StatisticsType.OVERALL)
                 return new WatchRuleAndStat(null,
-                    _forumStats.Find(x => x.StatType == ForumStatType.OVERALL && x.Time > oldestPossible)
+                    _statistics.Find(x => x.StatType == StatisticsType.OVERALL && x.Time > oldestPossible)
                         .ToEnumerable().OrderBy(x => x.Time));
 
             var watchRule = _watchRules.Find(x => x.Slug == slug).Limit(1).FirstOrDefault();
             if (watchRule == null) throw new Exception("Watch rule not found!");
 
-            return new WatchRuleAndStat(watchRule, _forumStats
-                .Find(x => x.StatType == ForumStatType.WATCH_RULE && x.WatchRuleId == watchRule.Id &&
+            return new WatchRuleAndStat(watchRule, _statistics
+                .Find(x => x.StatType == StatisticsType.WATCH_RULE && x.WatchRuleId == watchRule.Id &&
                            x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
         }
 
@@ -517,6 +512,35 @@ namespace DisqusFinderCore.Database
             if (string.IsNullOrEmpty(id)) throw new Exception("Entity ID must be set");
 
             _watchedEntities.DeleteOne(x => x.EntityId == id);
+        }
+
+        public void EnrichStatsWithEmtyEntries()
+        {
+            var watchRules = GetWatchRules().ToList();
+            watchRules.Add(null);
+            var forums = GetAllWatchedForums().ToList();
+            var time = DateTime.Now.RemoveSecondsAndMilliseconds();
+            foreach (var watchRule in watchRules)
+            {
+                var filterDefinitions = new List<FilterDefinition<StatisticsEntry>>();
+                filterDefinitions.Add(new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.Time, time));
+                filterDefinitions.Add(
+                    new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.WatchRuleId,
+                        watchRule?.Id ?? ObjectId.Empty));
+                filterDefinitions.Add(
+                    new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.StatType,
+                        watchRule == null ? StatisticsType.OVERALL : StatisticsType.WATCH_RULE));
+                var allFilterDefs = new FilterDefinitionBuilder<StatisticsEntry>().And(filterDefinitions);
+                var updateDefinitions = new List<UpdateDefinition<StatisticsEntry>>();
+                foreach (var watchedForum in forums)
+                {
+                    var ud = new UpdateDefinitionBuilder<StatisticsEntry>().Inc($"entries.{watchedForum.DisqusID}", 0);
+                    updateDefinitions.Add(ud);
+                }
+
+                var allUpdateDefs = new UpdateDefinitionBuilder<StatisticsEntry>().Combine(updateDefinitions);
+                _statistics.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
+            }
         }
 
         public void PushForumStat(StatisticsEntry statisticsEntry)

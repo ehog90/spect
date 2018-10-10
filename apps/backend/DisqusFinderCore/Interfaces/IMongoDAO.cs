@@ -37,7 +37,7 @@ namespace DisqusFinderCore.Interfaces
         Task<IEnumerable<UserInfo>> GetUserData24Hr();
         IEnumerable<CommentWithPastes> GetPastes(int limit = 100);
 
-        WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan, ForumStatType forumStatType = ForumStatType.OVERALL,
+        WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan, StatisticsType statisticsType = StatisticsType.OVERALL,
             string slug = "");
 
         IEnumerable<WatchRule> GetWatchRules();
@@ -62,6 +62,7 @@ namespace DisqusFinderCore.Interfaces
         void DeleteEntity(string id);
         void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste);
         void PushForumStat(StatisticsEntry statisticsEntry);
+        void EnrichStatsWithEmtyEntries();
         void AddSavedMedia(Media media, Comment comment);
         void AddBlockedUser(string userId);
         void RemoveBlockedUser(string userId);
