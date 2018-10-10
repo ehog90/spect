@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net;
 using System.Reflection.Metadata.Ecma335;
@@ -18,12 +19,14 @@ namespace DisqusFinderCore.DisqusFinder
         private readonly RestClient _client;
         private readonly IMongoDAO _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
+        private readonly ILoggingService _loggingService;
 
-        public DisqusEnricher(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService)
+        public DisqusEnricher(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService, ILoggingService loggingService)
         {
             _mongoDao = mongoDao;
             _latestCommentCacheService = latestCommentCacheService;
             _client = new RestClient("https://disqus.com") {Encoding = Encoding.UTF8};
+            _loggingService = loggingService;
         }
 
         public async Task<Comment> GetCommentForSave(DisqusComment disqusComment)
@@ -64,30 +67,30 @@ namespace DisqusFinderCore.DisqusFinder
                         request.AddQueryParameter("forum", watchedForum.DisqusID);
                         request.AddQueryParameter("limit", "100");
                         if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-
-                        var response = _client.Execute<DisqusPostResponse>(request)?.Data;
-                        if (response == null)
+                        var response = _client.Execute<DisqusPostResponse>(request);
+                        if (response.IsSuccessful)
                         {
-                            Console.WriteLine(
-                                $"Error when querying comments for forum {watchedForum.DisqusID}, skipping");
-                            break;
+                            var responseData = response.Data;
+                            foreach (var comment in responseData.Comments)
+                            {
+                                lastComment = comment.Created.ToLocalTime();
+                                if (lastComment < oldestPossible) break;
+                                comments.Add(comment);
+                            }
+                            cursor = responseData.Cursor;
                         }
-
-                        foreach (var comment in response.Comments)
+                        else
                         {
-                            lastComment = comment.Created.ToLocalTime();
-                            if (lastComment < oldestPossible) break;
-                            comments.Add(comment);
+                            _loggingService.LogDisqusApiError(response.StatusCode, watchedForum);
+                            cursor = null;
                         }
-
-                        cursor = response.Cursor;
-                    } while (cursor.HasNext && lastComment >= oldestPossible);
+                    } while (cursor != null && cursor.HasNext && lastComment >= oldestPossible);
                 }
                 catch (Exception e)
                 {
+                    
                     Console.WriteLine(e);
                 }
-
                 return new WatchedEntityCommentsResult(watchedForum, comments);
             });
         }
@@ -95,8 +98,16 @@ namespace DisqusFinderCore.DisqusFinder
         public async Task<IEnumerable<WatchedEntityCommentsResult>> GetLastCommentsForWatchedEntities(TimeSpan timeSpan,
             IEnumerable<WatchedForum> watchedForums)
         {
-            return await Task.WhenAll(watchedForums
-                .Select(entity => GetLastCommentsForWatchedEntity(timeSpan, entity)));
+            List<WatchedEntityCommentsResult> processedForumResults = new List<WatchedEntityCommentsResult>();
+            var currentForum = 0;
+            foreach (var forum in watchedForums)
+            {
+                ++currentForum;
+                Console.Write($"\rObtaining comments from {forum.Name} ({currentForum}/{watchedForums.Count()})");
+                var forumResult = await GetLastCommentsForWatchedEntity(timeSpan, forum);
+                processedForumResults.Add(forumResult);
+            }
+            return processedForumResults;
         }
 
         public async Task<DisqusPostDetailsRepsonse> GetPostInfoFromDisqus(string threadId)
@@ -134,17 +145,20 @@ namespace DisqusFinderCore.DisqusFinder
                     var response = _client.Execute<dynamic>(request);
                     if (response.StatusCode == HttpStatusCode.BadRequest && response.Data["code"] == 2)
                     {
-                        if (response.Data["response"] is string responseMessage && responseMessage.Contains("Unable to find user"))
+                        if (response.Data["response"] is string responseMessage &&
+                            responseMessage.Contains("Unable to find user"))
                         {
                             return EntityStatus.DELETED;
                         }
-                    } 
+                    }
+
                     return EntityStatus.ALIVE;
                 }
                 catch (Exception e)
                 {
                     Console.WriteLine(e);
                 }
+
                 return EntityStatus.ALIVE;
             });
         }

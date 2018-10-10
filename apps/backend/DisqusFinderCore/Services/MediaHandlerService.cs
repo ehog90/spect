@@ -24,7 +24,6 @@ namespace DisqusFinderCore.Services
         private static readonly int THUMBNAIL_SIZE = 200;
         private static readonly JpegEncoder JpegEncoder = new JpegEncoder();
         private readonly IMongoDAO _mongoDao;
-        private static readonly RestClient RestClient = new RestClient();
 
         public MediaHandlerService(IMongoDAO mongoDao)
         {

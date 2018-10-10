@@ -43,6 +43,7 @@ namespace DisqusFinderCore
             services.AddSingleton<ICommentManagerService, CommentManagerService>();
             services.AddSingleton<IUserHandlerService, UserHandlerService>();
             services.AddSingleton<IEnrichedDataService, EnrichedDataService>();
+            services.AddSingleton<ILoggingService, LoggingService>();
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new Info {Title = "Disqus Finder API", Version = "v1"});
@@ -92,6 +93,7 @@ namespace DisqusFinderCore
             RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
             RegisteredServices.GetRequiredService<ICommentManagerService>();
             RegisteredServices.GetRequiredService<IUserHandlerService>();
+            RegisteredServices.GetRequiredService<ILoggingService>();
         }
     }
 }
