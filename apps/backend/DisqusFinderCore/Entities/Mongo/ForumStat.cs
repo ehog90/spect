@@ -92,8 +92,7 @@ namespace DisqusFinderCore.Entities.Mongo
             StatType = statType;
             WatchRuleId = watchRuleId;
             Time = comment.CommentBody.Time.RemoveSecondsAndMilliseconds();
-            Entries = new Dictionary<string, int>();
-            Entries.Add(comment.ForumId, 1);
+            Entries = new Dictionary<string, int> {{comment.ForumId, 1}};
         }
     }
 }
