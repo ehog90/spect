@@ -79,7 +79,7 @@ export interface IWatchRuleAndStat {
 
 export interface IForumStat {
   time: string;
-  forumStatEntries: IForumStatEntry[];
+  entries: { [key: string]: number };
 }
 
 export interface IForumStatEntry {
@@ -242,6 +242,7 @@ export interface IWatchedForum {
   name: string;
   visualData: IVisualData;
 }
+
 export interface IVisualData {
   backgroundColor: string;
   foregroundColor: string;

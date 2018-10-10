@@ -25,18 +25,6 @@ export class StatChartComponent implements OnChanges {
   public statChart: Chart;
   private originalSeries = [];
 
-
-  /*private colorMap = {
-    '444hu': '#29AF0A',
-    '888hu': '#fd136b',
-    'www-holdkomp-hu': '#289DCC',
-    'channel-lopotok': '#cbcbcb',
-    'hvg': '#FF6513',
-    'kuruc': '#ff0800',
-    'channel-zahadum': '#057152',
-    'nyugati-feny': '#65008c'
-  };*/
-
   constructor(private backendService: BackendService) {
     StatChartComponent.resolutionChanged
       .pipe(debounceTime(100), map(value => Number(value)))
@@ -56,6 +44,9 @@ export class StatChartComponent implements OnChanges {
     forkJoin(statEndpointToCall, this.backendService.getAllWatchedForums())
       .subscribe(([statData, forumData]) => {
         const chartData = {};
+        forumData.forEach(watchedForum => {
+          chartData[watchedForum.disqusID] = [];
+        });
         StatChartComponent.dataLoaded.next(statData.watchRule);
         this.watchRule = statData.watchRule;
         if (this.watchRule) {
@@ -133,11 +124,11 @@ export class StatChartComponent implements OnChanges {
         );
         statData.statistics.forEach(rawData => {
           const time = Date.parse(rawData.time);
-          rawData.forumStatEntries.forEach(entry => {
-            if (chartData[entry.forum]) {
-              chartData[entry.forum].push([time, entry.commentsCount]);
+          forumData.forEach(watchedForum => {
+            if (!rawData.entries[watchedForum.disqusID]) {
+              chartData[watchedForum.disqusID].push([time, 0]);
             } else {
-              chartData[entry.forum] = [[time, entry.commentsCount]];
+              chartData[watchedForum.disqusID].push([time, rawData.entries[watchedForum.disqusID]]);
             }
           });
         });
