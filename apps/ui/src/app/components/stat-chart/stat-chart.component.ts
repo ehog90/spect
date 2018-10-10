@@ -143,12 +143,15 @@ export class StatChartComponent implements OnChanges {
         });
         Object.keys(chartData).forEach(key => {
           const watchedForumData = find(forumData, x => x.disqusID === key);
-          this.originalSeries.push({
-            key,
-            name: watchedForumData ? watchedForumData.name : key,
-            color: watchedForumData.visualData.backgroundColor,
-            data: chartData[key]
-          });
+          if (watchedForumData) {
+            this.originalSeries.push({
+              key,
+              name: watchedForumData ? watchedForumData.name : key,
+              color: watchedForumData.visualData.backgroundColor,
+              data: chartData[key]
+            });
+          }
+
         });
         this.isBusy = false;
         this.displaySeries(true, StatChartComponent.resolution, true);
