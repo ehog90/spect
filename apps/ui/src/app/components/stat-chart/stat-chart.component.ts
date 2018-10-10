@@ -2,6 +2,7 @@ import {Component, Input, OnChanges} from '@angular/core';
 import {Chart} from 'angular-highcharts';
 import {DataPoint} from 'highcharts';
 import {chunk, find, head, reduce, sortBy} from 'lodash';
+import {LocalStorage} from 'ngx-webstorage';
 import {forkJoin, Subject} from 'rxjs';
 import {debounceTime, first, map} from 'rxjs/operators';
 import {IWatchRule} from '../../interfaces';
@@ -13,7 +14,9 @@ import {BackendService} from '../../services';
   styleUrls: ['./stat-chart.component.scss']
 })
 export class StatChartComponent implements OnChanges {
-  public static resolution = 30;
+
+  @LocalStorage()
+  public static resolution;
   public static resolutionChanged = new Subject<number>();
   public static dataLoaded = new Subject<IWatchRule>();
   public watchRule: IWatchRule | null = null;
@@ -26,6 +29,9 @@ export class StatChartComponent implements OnChanges {
   private originalSeries = [];
 
   constructor(private backendService: BackendService) {
+    if (!StatChartComponent.resolution) {
+      StatChartComponent.resolution = 30;
+    }
     StatChartComponent.resolutionChanged
       .pipe(debounceTime(100), map(value => Number(value)))
       .subscribe(value => {

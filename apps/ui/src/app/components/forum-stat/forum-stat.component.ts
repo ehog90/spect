@@ -10,6 +10,7 @@ import {StatChartComponent} from '../stat-chart/stat-chart.component';
   styleUrls: ['./forum-stat.component.scss']
 })
 export class ForumStatComponent implements OnInit {
+
   public get resolution() {
     return StatChartComponent.resolution;
   }
