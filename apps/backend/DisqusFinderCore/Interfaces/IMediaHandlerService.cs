@@ -7,6 +7,6 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IMediaHandlerService
     {
-        Task<List<CommentAndForum>> ProcessMediaForComments(List<CommentAndForum> commentsData);
+        Task<CommentsAndForum> ProcessMediaForComments(CommentsAndForum commentsAndForum);
     }
 }

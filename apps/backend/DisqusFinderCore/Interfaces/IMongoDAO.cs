@@ -61,6 +61,8 @@ namespace DisqusFinderCore.Interfaces
         void SaveCommentToRegorings(Comment comment);
         void DeleteEntity(string id);
         void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste);
+        [Obsolete]
+        void PushForumStat(ForumStat forumStat);
         void PushForumStat(ForumStat forumStat);
         void AddSavedMedia(Media media, Comment comment);
         void AddBlockedUser(string userId);

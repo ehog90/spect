@@ -8,10 +8,8 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface ILatestCommentCacheService
     {
-        List<Comment> SavedComments { get; }
         List<ThreadBody> LatestThreads { get; }
-        ISubject<List<CommentAndForum>> NewComments { get; }
-        ISubject<List<CommentAndForum>> DupeComments { get; }
-        ISubject<List<CommentAndForum>> IncomingComments { get; }
+        ISubject<CommentsAndForum> NewComments { get; }
+        ISubject<CommentsAndForum> IncomingComments { get; }
     }
 }

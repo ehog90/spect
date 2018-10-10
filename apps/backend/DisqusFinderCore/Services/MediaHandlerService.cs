@@ -33,18 +33,18 @@ namespace DisqusFinderCore.Services
             Directory.CreateDirectory(ThumbnailsDir);
         }
 
-        public async Task<List<CommentAndForum>> ProcessMediaForComments(List<CommentAndForum> commentsData)
+        public async Task<CommentsAndForum> ProcessMediaForComments(CommentsAndForum commentsAndForum)
         {
-            Console.WriteLine($"[MediaHandlerService] processing started for {commentsData.Count} comments");
-            foreach (var commentDatAndForum in commentsData)
+            Console.WriteLine($"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing started for {commentsAndForum.Comments.Count} comments");
+            foreach (var commentDatAndForum in commentsAndForum.Comments)
             {
                 var dataToSave = new List<Tuple<Media, Comment>>();
                 var savedMediae = new List<Media>();
-                var savedCommentMediae = commentDatAndForum.Comment.UnsavedMedia as LegacyMedia[] ??
-                                         commentDatAndForum.Comment.UnsavedMedia.ToArray();
+                var savedCommentMediae = commentDatAndForum.UnsavedMedia as LegacyMedia[] ??
+                                         commentDatAndForum.UnsavedMedia.ToArray();
                 var imageTypes = savedCommentMediae.Where(x =>
                     x.DisqusMediaType == "1" || x.DisqusMediaType == "2");
-                commentDatAndForum.Comment.UnsavedMedia = savedCommentMediae.Where(x => x.DisqusMediaType == "3");
+                commentDatAndForum.UnsavedMedia = savedCommentMediae.Where(x => x.DisqusMediaType == "3");
                 foreach (var savedCommentMedia in imageTypes)
                 {
                     try
@@ -89,16 +89,16 @@ namespace DisqusFinderCore.Services
                                         var newFileName = CalculateMd5(binaryResult);
                                         var savedMediaInfo = new Media
                                         {
-                                            Author = commentDatAndForum.Comment.CommentBody.Author,
+                                            Author = commentDatAndForum.CommentBody.Author,
                                             MediaInfo = savedCommentMedia,
                                             Name = $"{newFileName}.{extension}",
-                                            LastTime = commentDatAndForum.Comment.CommentBody.Time,
-                                            LastForum = commentDatAndForum.Comment.ForumId,
+                                            LastTime = commentDatAndForum.CommentBody.Time,
+                                            LastForum = commentDatAndForum.ForumId,
                                             IsAnimated = originalImage.Frames.Count() > 1,
                                             Extension = extension,
                                             Size = binaryResult.Length
                                         };
-                                        dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum.Comment));
+                                        dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum));
                                         savedMediae.Add(savedMediaInfo);
                                         var outputStream = new FileStream(
                                             $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
@@ -118,15 +118,15 @@ namespace DisqusFinderCore.Services
                     }
                 }
 
-                commentDatAndForum.Comment.Images = savedMediae;
+                commentDatAndForum.Images = savedMediae;
                 foreach (var data in dataToSave)
                 {
                     _mongoDao.AddSavedMedia(data.Item1, data.Item2);
                 }
             }
 
-            Console.WriteLine($"[MediaHandlerService] processing finished for {commentsData.Count} comments");
-            return commentsData;
+            Console.WriteLine($"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing finished for {commentsAndForum.Comments.Count} comments");
+            return commentsAndForum;
         }
 
         private static string CalculateMd5(byte[] bytes)

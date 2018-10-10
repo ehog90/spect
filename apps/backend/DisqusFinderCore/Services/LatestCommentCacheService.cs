@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using DisqusFinderCore.Entities;
@@ -15,17 +16,17 @@ namespace DisqusFinderCore.Services
     {
         private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(10);
         public List<Comment> SavedComments { get; }
+
         public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.ThreadBody.ThreadId)
             .Select(x => x.First().ThreadBody).ToList();
-        public ISubject<List<CommentAndForum>> NewComments { get; }
-        public ISubject<List<CommentAndForum>> DupeComments { get; }
-        public ISubject<List<CommentAndForum>> IncomingComments { get; }
+
+        public ISubject<CommentsAndForum> NewComments { get; }
+        public ISubject<CommentsAndForum> IncomingComments { get; }
 
         public LatestCommentCacheService(IMongoDAO mongoDao)
         {
-            NewComments = new Subject<List<CommentAndForum>>();
-            DupeComments = new Subject<List<CommentAndForum>>();
-            IncomingComments = new Subject<List<CommentAndForum>>();
+            NewComments = new Subject<CommentsAndForum>();
+            IncomingComments = new Subject<CommentsAndForum>();
             SavedComments = new List<Comment>();
             SavedComments.AddRange(mongoDao.GetAllCommentsFromLastDay(Timeout));
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
@@ -46,15 +47,15 @@ namespace DisqusFinderCore.Services
             Console.WriteLine($"[LatestCommentCacheService] Removed {timeouted.Length} comments");
         }
 
-        private void OnCommentsReceived(List<CommentAndForum> commentsData)
+        private void OnCommentsReceived(CommentsAndForum commentsAndForum)
         {
             Console.WriteLine(
-                $"[LatestCommentCacheService] Received {commentsData.Count} comments from Disqus Scheduler");
-            var dupes = new List<CommentAndForum>();
-            var news = new List<CommentAndForum>();
-            foreach (var toCheck in commentsData)
+                $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Received {commentsAndForum.Comments.Count} comments from Disqus Scheduler");
+            var dupes = new List<Comment>();
+            var news = new List<Comment>();
+            foreach (var toCheck in commentsAndForum.Comments)
             {
-                var isNew = SavedComments.FirstOrDefault(y => y.CommentBody.DisqusId == toCheck.Comment.CommentBody.DisqusId) ==
+                var isNew = SavedComments.FirstOrDefault(y => y.CommentBody.DisqusId == toCheck.CommentBody.DisqusId) ==
                             null;
                 if (isNew)
                 {
@@ -66,11 +67,10 @@ namespace DisqusFinderCore.Services
                 }
             }
 
-            SavedComments.AddRange(news.Select(x => x.Comment));
-            DupeComments.OnNext(dupes);
-            NewComments.OnNext(news);
+            SavedComments.AddRange(news);
+            NewComments.OnNext(new CommentsAndForum(news,commentsAndForum.WatchedForum));
             Console.WriteLine(
-                $"[LatestCommentCacheService] Dupe checking completed for {commentsData.Count} comments. Dupes: {dupes.Count}, New: {news.Count}");
+                $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count} comments. Dupes: {dupes.Count}, New: {news.Count}");
         }
     }
 }

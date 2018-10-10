@@ -1,15 +1,16 @@
-﻿using DisqusFinderCore.Entities.Mongo;
+﻿using System.Collections.Generic;
+using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {
-    public class CommentAndForum
+    public class CommentsAndForum
     {
-        public Comment Comment { get; set; }
-        public WatchedForum WatchedForum { get; set; }
+        public List<Comment> Comments { get; }
+        public WatchedForum WatchedForum { get; }
 
-        public CommentAndForum(Comment comment, WatchedForum watchedForum)
+        public CommentsAndForum(List<Comment> comments, WatchedForum watchedForum)
         {
-            Comment = comment;
+            Comments = comments;
             WatchedForum = watchedForum;
         }
     }

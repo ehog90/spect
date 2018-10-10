@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
@@ -28,9 +30,9 @@ namespace DisqusFinderCore.Services
             _firebaseService = firebaseService;
         }
 
-        private async void OnNewCommentsReceived(List<CommentAndForum> commentsData)
+        private async void OnNewCommentsReceived(CommentsAndForum commentsData)
         {
-            Console.WriteLine($"[CommentManagerService] Received {commentsData.Count} comments from comment buffer");
+            Console.WriteLine($"[CommentManagerService] Received {commentsData.Comments.Count} comments from comment buffer");
             var statTime = DateTime.Now;
             await _mediaHandlerService.ProcessMediaForComments(commentsData);
             var regorings = new List<Comment>();
@@ -44,9 +46,9 @@ namespace DisqusFinderCore.Services
             var watchedUsersAllAccounts =
                 watchedUsers.Select(x => _mongoDao.GetAllProfilesFor(x.EntityId)).SelectMany(x => x).Distinct().ToHashSet();
 
-            foreach (var commentData in commentsData)
+            foreach (var commentData in commentsData.Comments)
             {
-                var disqusComment = commentData.Comment;
+                var disqusComment = commentData;
                 _mongoDao.SaveComment(disqusComment);
                 if (disqusComment.IsRegorable())
                 {
@@ -68,7 +70,7 @@ namespace DisqusFinderCore.Services
                                 MatchType = MatchType.WATCH_RULE,
                                 MatchId = watchRule.Id
                             }));
-                        watchRulesToCount.Add(new WatchRuleAndEntity(watchRule, commentData.WatchedForum));
+                        watchRulesToCount.Add(new WatchRuleAndEntity(watchRule, commentsData.WatchedForum));
                     }
                 }
             }
@@ -95,36 +97,36 @@ namespace DisqusFinderCore.Services
                     CommentWithMatch.FromSavedComment(su, new MatchInformation {MatchType = MatchType.USER}));
             _firebaseService.NotifyRegoring(regorings);
             DetectAndSavePastes(commentsData);
-
-
-            Console.WriteLine(
-                $"[CommentManagerService] Processed {commentsData.Count} comments from comment buffer");
         }
 
-        private void PushStatistics(List<CommentAndForum> commentsData, DateTime statTime)
+        private void PushStatistics(CommentsAndForum commentsAndForum, DateTime statTime)
         {
-            var statByForum = commentsData.GroupBy(x => x.Comment.ForumId)
-                .Select(x => new ForumStatEntry {CommentsCount = x.Count(), Forum = x.Key}).ToList();
-            _mongoDao.PushForumStat(new ForumStat(statByForum, statTime));
+            //TODO: refactor stats
+            
+            
+            var stat = new ForumStatEntry{CommentsCount =  commentsAndForum.Comments.Count, Forum = commentsAndForum.WatchedForum.DisqusID};
+            var list = new List<ForumStatEntry>();
+            list.Add(stat);
+            _mongoDao.PushForumStat(new ForumStat(list, statTime));
         }
 
-        private void DetectAndSavePastes(List<CommentAndForum> commentsToCheck)
+        private void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
-            Console.WriteLine($"[CommentManagerService] Checking pastes with normalized Levenshtein");
+            Console.WriteLine($"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
 
             var ownComments = _mongoDao.GetOwnComments().ToList();
             var d = new NormalizedLevenshtein();
             var similarComments = new List<Tuple<Comment, ObjectId, double>>();
             Parallel.ForEach(ownComments, (ownComment, state) =>
             {
-                foreach (var savedComment in commentsToCheck)
+                foreach (var savedComment in commentsAndForum.Comments)
                 {
-                    if (OwnIds.REGOR_ID != savedComment.Comment.CommentBody.Author.UserId)
+                    if (OwnIds.REGOR_ID != savedComment.CommentBody.Author.UserId)
                     {
-                        var distance = d.Similarity(savedComment.Comment.CommentBody.Message.Raw,
+                        var distance = d.Similarity(savedComment.CommentBody.Message.Raw,
                             ownComment.CommentBody.Message.Raw);
                         if (distance > 0.8)
-                            similarComments.Add(Tuple.Create(savedComment.Comment, ownComment.Id, distance));
+                            similarComments.Add(Tuple.Create(savedComment, ownComment.Id, distance));
                     }
                 }
             });
@@ -136,7 +138,7 @@ namespace DisqusFinderCore.Services
 
             _firebaseService.NotifyPastes(similarComments.Select(x => x.Item1).ToList());
             Console.WriteLine(
-                $"[CommentManagerService] string similarity checking finished, similarities found: {similarComments.Count}");
+                $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] string similarity checking finished, similarities found: {similarComments.Count}");
         }
     }
 }

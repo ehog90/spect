@@ -7,6 +7,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using RestSharp;
@@ -49,7 +50,7 @@ namespace DisqusFinderCore.DisqusFinder
             return commentToSave;
         }
 
-        public async Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedEntity(TimeSpan timeSpan,
+        public async Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan,
             WatchedForum watchedForum)
         {
             return await Task.Run(() =>
@@ -77,6 +78,7 @@ namespace DisqusFinderCore.DisqusFinder
                                 if (lastComment < oldestPossible) break;
                                 comments.Add(comment);
                             }
+
                             cursor = responseData.Cursor;
                         }
                         else
@@ -88,26 +90,12 @@ namespace DisqusFinderCore.DisqusFinder
                 }
                 catch (Exception e)
                 {
-                    
+
                     Console.WriteLine(e);
                 }
+
                 return new WatchedEntityCommentsResult(watchedForum, comments);
             });
-        }
-
-        public async Task<IEnumerable<WatchedEntityCommentsResult>> GetLastCommentsForWatchedEntities(TimeSpan timeSpan,
-            IEnumerable<WatchedForum> watchedForums)
-        {
-            List<WatchedEntityCommentsResult> processedForumResults = new List<WatchedEntityCommentsResult>();
-            var currentForum = 0;
-            foreach (var forum in watchedForums)
-            {
-                ++currentForum;
-                Console.Write($"\rObtaining comments from {forum.Name} ({currentForum}/{watchedForums.Count()})");
-                var forumResult = await GetLastCommentsForWatchedEntity(timeSpan, forum);
-                processedForumResults.Add(forumResult);
-            }
-            return processedForumResults;
         }
 
         public async Task<DisqusPostDetailsRepsonse> GetPostInfoFromDisqus(string threadId)
