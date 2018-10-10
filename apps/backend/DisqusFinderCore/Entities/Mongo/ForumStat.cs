@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 
 namespace DisqusFinderCore.Entities.Mongo
 {
+    [Obsolete]
     public enum ForumStatType
     {
         OVERALL,
@@ -14,6 +15,7 @@ namespace DisqusFinderCore.Entities.Mongo
     }
 
     [BsonIgnoreExtraElements]
+    [Obsolete]
     public class ForumStat
     {
         [BsonElement("type")] [BsonRepresentation(BsonType.String)]
@@ -49,6 +51,54 @@ namespace DisqusFinderCore.Entities.Mongo
                     ForumStatEntries.Add(new ForumStatEntry {CommentsCount = 0, Forum = watchedEntity.DisqusID});
 
             return this;
+        }
+    }
+
+    public enum StatisticsType
+    {
+        OVERALL,
+        WATCH_RULE
+    }
+
+    [BsonIgnoreExtraElements]
+    public class StatisticsEntry
+    {
+        [BsonElement("type")]
+        [BsonRepresentation(BsonType.String)]
+        public StatisticsType StatType { get; }
+
+        [JsonIgnore]
+        [BsonElement("ruleId")]
+        [BsonIgnoreIfDefault]
+        public ObjectId WatchRuleId { get; }
+
+        [BsonElement("entries")] public Dictionary<string, int> Entries { get; }
+
+        [BsonElement("time")] public DateTime Time { get; }
+
+
+        public StatisticsEntry(StatisticsType statType, ObjectId watchRuleId, Dictionary<string, int> entries,
+            DateTime time)
+        {
+            StatType = statType;
+            WatchRuleId = watchRuleId;
+            Entries = entries;
+            Time = RemoveSecondsAndMilliseconds(time);
+        }
+        
+        public StatisticsEntry(StatisticsType statType, ObjectId watchRuleId, Comment comment)
+        {
+            StatType = statType;
+            WatchRuleId = watchRuleId;
+            Time = RemoveSecondsAndMilliseconds(comment.CommentBody.Time);
+            Entries = new Dictionary<string, int>();
+            Entries.Add(comment.ForumId, 1);
+        }
+
+        private DateTime RemoveSecondsAndMilliseconds(DateTime dateTime)
+        {
+            return new DateTime(
+                dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, dateTime.Minute, 0, 0, dateTime.Kind);
         }
     }
 }

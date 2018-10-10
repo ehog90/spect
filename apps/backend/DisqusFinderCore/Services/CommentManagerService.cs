@@ -1,13 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
-using System.Net;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
-using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using F23.StringSimilarity;
 using MongoDB.Bson;
@@ -32,7 +29,8 @@ namespace DisqusFinderCore.Services
 
         private async void OnNewCommentsReceived(CommentsAndForum commentsData)
         {
-            Console.WriteLine($"[CommentManagerService] Received {commentsData.Comments.Count} comments from comment buffer");
+            Console.WriteLine(
+                $"[CommentManagerService] Received {commentsData.Comments.Count} comments from comment buffer");
             var statTime = DateTime.Now;
             await _mediaHandlerService.ProcessMediaForComments(commentsData);
             var regorings = new List<Comment>();
@@ -40,11 +38,10 @@ namespace DisqusFinderCore.Services
             var watchedUsers = _mongoDao.GetExistingWatchedUsers().ToArray();
             var watchRules = _mongoDao.GetWatchRules().ToArray();
             var ruleMatchesToSave = new List<CommentWithMatch>();
-            var watchRulesToCount = new List<WatchRuleAndEntity>();
-            var watchedForums = _mongoDao.GetAllWatchedForums().ToList();
 
             var watchedUsersAllAccounts =
-                watchedUsers.Select(x => _mongoDao.GetAllProfilesFor(x.EntityId)).SelectMany(x => x).Distinct().ToHashSet();
+                watchedUsers.Select(x => _mongoDao.GetAllProfilesFor(x.EntityId)).SelectMany(x => x).Distinct()
+                    .ToHashSet();
 
             foreach (var commentData in commentsData.Comments)
             {
@@ -70,26 +67,21 @@ namespace DisqusFinderCore.Services
                                 MatchType = MatchType.WATCH_RULE,
                                 MatchId = watchRule.Id
                             }));
-                        watchRulesToCount.Add(new WatchRuleAndEntity(watchRule, commentsData.WatchedForum));
                     }
                 }
             }
 
             PushStatistics(commentsData, statTime);
 
-            var statsByWatchRule = watchRulesToCount
-                .OrderBy(x => x.WatchRule.Id)
-                .ThenBy(x => x.WatchedForum.DisqusID)
-                .GroupBy(x => x.WatchRule.Id).Select(x =>
+            foreach (var commentWithMatch in ruleMatchesToSave)
+            {
+                if (commentWithMatch.MatchInformation.MatchType == MatchType.WATCH_RULE)
                 {
-                    var entries = x.GroupBy(y => y.WatchedForum.DisqusID)
-                        .Select(y =>
-                            new ForumStatEntry {CommentsCount = y.Count(), Forum = y.Key})
-                        .OrderByDescending(y => y.CommentsCount).ToList();
-                    return new ForumStat(ForumStatType.WATCH_RULE, x.Key, entries, statTime);
-                }).ToList();
-            statsByWatchRule = statsByWatchRule.FillWithWatchRulesWithNoResult(watchedForums, watchRules, statTime);
-            foreach (var forumStat in statsByWatchRule) _mongoDao.PushForumStat(forumStat);
+                    _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.WATCH_RULE,
+                        commentWithMatch.MatchInformation.MatchId, commentWithMatch));
+                }
+            }
+
             foreach (var regoring in regorings) _mongoDao.SaveCommentToRegorings(regoring);
             foreach (var rm in ruleMatchesToSave) _mongoDao.SaveMatchedComment(rm);
             foreach (var su in fromWatchedUsers)
@@ -101,18 +93,16 @@ namespace DisqusFinderCore.Services
 
         private void PushStatistics(CommentsAndForum commentsAndForum, DateTime statTime)
         {
-            //TODO: refactor stats
-            
-            
-            var stat = new ForumStatEntry{CommentsCount =  commentsAndForum.Comments.Count, Forum = commentsAndForum.WatchedForum.DisqusID};
-            var list = new List<ForumStatEntry>();
-            list.Add(stat);
-            _mongoDao.PushForumStat(new ForumStat(list, statTime));
+            foreach (var comment in commentsAndForum.Comments)
+            {
+                _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty, comment));
+            }
         }
 
         private void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
-            Console.WriteLine($"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
+            Console.WriteLine(
+                $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
 
             var ownComments = _mongoDao.GetOwnComments().ToList();
             var d = new NormalizedLevenshtein();

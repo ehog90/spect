@@ -19,7 +19,8 @@ namespace DisqusFinderCore.Database
     public class MongoDao : IMongoDAO
     {
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
-        private readonly IMongoCollection<ForumStat> _forumStats;
+        [Obsolete] private readonly IMongoCollection<ForumStat> _forumStats;
+        private readonly IMongoCollection<StatisticsEntry> _statistics;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
         private readonly IMongoCollection<Comment> _savedCommentsTtl;
@@ -42,6 +43,7 @@ namespace DisqusFinderCore.Database
             _watchedEntities = database.GetCollection<WatchedEntity>("watched-entities");
             _regorings = database.GetCollection<Comment>("regorings");
             _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
+            _statistics = database.GetCollection<StatisticsEntry>("statistics");
             _forumStats = database.GetCollection<ForumStat>("forum-stats");
             _watchRules = database.GetCollection<WatchRule>("watch-rules");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
@@ -338,103 +340,6 @@ namespace DisqusFinderCore.Database
             return _savedComments.Aggregate<Comment>(aggregationPipeline).ToEnumerable();
         }
 
-//        public IEnumerable<UserStatEntry> GetUserBasedStatistics()
-//        {
-//            var aggregationPipeline = new[]
-//            {
-//                new BsonDocument
-//                {
-//                    {
-//                        "$match", new BsonDocument("comment.author.userId", new BsonDocument {{"$ne", "unknown"}})
-//                    }
-//                },
-//                new BsonDocument
-//                {
-//                    {
-//                        "$group",
-//                        new BsonDocument
-//                        {
-//                            {
-//                                "_id", new BsonDocument
-//                                {
-//                                    {"userId", "$comment.author.userId"},
-//                                    {"displayName", "$comment.author.displayName"},
-//                                    {"userName", "$comment.author.username"}
-//                                }
-//                            },
-//                            {"forums", new BsonDocument {{"$addToSet", "$forum"}}},
-//                            {"lastTime", new BsonDocument {{"$max", "$comment.time"}}},
-//                            {"allRegorings", new BsonDocument {{"$sum", 1}}}
-//                        }
-//                    }
-//                },
-//                new BsonDocument
-//                {
-//                    {
-//                        "$group", new BsonDocument
-//                        {
-//                            {"_id", "$_id.userId"},
-//                            {
-//                                "nameIdPairs", new BsonDocument
-//                                {
-//                                    {
-//                                        "$addToSet", new BsonDocument
-//                                        {
-//                                            {"userName", "$_id.userName"},
-//                                            {"displayName", "$_id.displayName"},
-//                                            {"lastSeen", "$lastTime"}
-//                                        }
-//                                    }
-//                                }
-//                            },
-//                            {"forums", new BsonDocument {{"$addToSet", "$forums"}}},
-//                            {"lastTime", new BsonDocument {{"$max", "$comment.time"}}},
-//                            {"allRegorings", new BsonDocument {{"$sum", "$allRegorings"}}}
-//                        }
-//                    }
-//                },
-//                new BsonDocument
-//                {
-//                    {
-//                        "$project",
-//                        new BsonDocument
-//                        {
-//                            {"userId", "$_id"},
-//                            {"_id", 0},
-//                            {"nameIdPairs", 1},
-//                            {"allRegorings", 1},
-//                            //{"forums", 1}
-//                            {
-//                                "forums", new BsonDocument
-//                                {
-//                                    {
-//                                        "$reduce", new BsonDocument
-//                                        {
-//                                            {"input", "$forums"},
-//                                            {"initialValue", new BsonArray()},
-//                                            {
-//                                                "in", new BsonDocument
-//                                                {
-//                                                    {"$setUnion", new BsonArray {"$$value", "$$this"}}
-//                                                }
-//                                            }
-//                                        }
-//                                    }
-//                                }
-//                            }
-//                        }
-//                    }
-//                },
-//                new BsonDocument
-//                {
-//                    {
-//                        "$sort", new BsonDocument("allRegorings", -1)
-//                    }
-//                }
-//            };
-//            return _regorings.Aggregate<UserStatEntry>(aggregationPipeline).ToEnumerable();
-//        }
-
         public WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan,
             ForumStatType forumStatType = ForumStatType.OVERALL, string slug = "")
         {
@@ -614,9 +519,26 @@ namespace DisqusFinderCore.Database
             _watchedEntities.DeleteOne(x => x.EntityId == id);
         }
 
-        public void PushForumStat(ForumStat forumStat)
+        public void PushForumStat(StatisticsEntry statisticsEntry)
         {
-            _forumStats.InsertOne(forumStat);
+            var filterDefinitions = new List<FilterDefinition<StatisticsEntry>>();
+            filterDefinitions.Add(new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.Time, statisticsEntry.Time));
+            filterDefinitions.Add(
+                new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.StatType, statisticsEntry.StatType));
+            filterDefinitions.Add(
+                new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.WatchRuleId, statisticsEntry.WatchRuleId));
+
+            var allFilterDefs = new FilterDefinitionBuilder<StatisticsEntry>().And(filterDefinitions);
+
+            var updateDefinitions = new List<UpdateDefinition<StatisticsEntry>>();
+            foreach (KeyValuePair<string, int> entry in statisticsEntry.Entries)
+            {
+                var ud = new UpdateDefinitionBuilder<StatisticsEntry>().Inc($"entries.{entry.Key}", entry.Value);
+                updateDefinitions.Add(ud);
+            }
+
+            var allUpdateDefs = new UpdateDefinitionBuilder<StatisticsEntry>().Combine(updateDefinitions);
+            _statistics.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
         }
 
         public void AddSavedMedia(Media media, Comment comment)
@@ -817,6 +739,7 @@ namespace DisqusFinderCore.Database
             {
                 filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.ForumId, forumId));
             }
+
             filters.Add(Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, starting));
             filters.Add(Builders<CommentWithMatch>.Filter.Lt(x => x.CommentBody.Time, end));
 
