@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {uniqBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
-import {IUserSearch} from '../interfaces';
+import {IUserSearch, IWatchedForum} from '../interfaces';
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +10,22 @@ export class LocalPersistenceService {
   @LocalStorage()
   public lastCheckedUser: IUserSearch[];
 
+  @LocalStorage()
+  public hiddenForums: IWatchedForum[];
+
   constructor() {
+  }
+
+  public addNewHiddenForum(forum: IWatchedForum) {
+    if (!this.hiddenForums) {
+      this.hiddenForums = [];
+    }
+    this.hiddenForums.push(forum);
+    this.hiddenForums = uniqBy(this.hiddenForums, x => x.disqusID);
+  }
+
+  public removeHiddenforum(forum: IWatchedForum) {
+    this.hiddenForums = this.hiddenForums.filter(x => x.disqusID !== forum.disqusID);
   }
 
   public addNewLastCheckedUser(user: IUserSearch) {

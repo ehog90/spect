@@ -5,8 +5,8 @@ import {chunk, find, head, reduce, sortBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
 import {forkJoin, Subject} from 'rxjs';
 import {debounceTime, first, map} from 'rxjs/operators';
-import {IWatchRule} from '../../interfaces';
-import {BackendService} from '../../services';
+import {IWatchedForum, IWatchRule} from '../../interfaces';
+import {BackendService, LocalPersistenceService} from '../../services';
 
 @Component({
   selector: 'regor-stat-chart',
@@ -28,7 +28,7 @@ export class StatChartComponent implements OnChanges {
   public statChart: Chart;
   private originalSeries = [];
 
-  constructor(private backendService: BackendService) {
+  constructor(private backendService: BackendService, private persistenceService: LocalPersistenceService) {
     if (!StatChartComponent.resolution) {
       StatChartComponent.resolution = 30;
     }
@@ -120,7 +120,17 @@ export class StatChartComponent implements OnChanges {
             },
             plotOptions: {
               series: {
-                animation: false
+                animation: false,
+                events: {
+                  hide: (e) =>  {
+                    const forum = find(forumData, f => f.name === e.target.name) as IWatchedForum;
+                    this.persistenceService.addNewHiddenForum(forum);
+                  },
+                  show: (e) => {
+                    const forum = find(forumData, f => f.name === e.target.name) as IWatchedForum;
+                    this.persistenceService.removeHiddenforum(forum);
+                  }
+                },
               }
             },
             credits: {
@@ -167,6 +177,7 @@ export class StatChartComponent implements OnChanges {
     } else {
       this.originalSeries.map(s => ({
         name: s.name,
+        visible: !find(this.persistenceService.hiddenForums, hf => hf.name === s.name),
         color: s.color,
         data: chunk(s.data, chunkSize).map(x =>
           [head(x)[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length] as DataPoint)
