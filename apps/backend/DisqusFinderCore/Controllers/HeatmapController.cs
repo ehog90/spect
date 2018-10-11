@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DisqusFinderCore.Controllers
 {
-    [Route("/api/user-activity-heatmap")]
+    [Route("/api/heatmap")]
     public class HeatmapController : Controller
     {
         private IEnrichedDataService _enrichedDataService;
@@ -15,7 +15,7 @@ namespace DisqusFinderCore.Controllers
             _enrichedDataService = enrichedDataService;
         }
 
-        [HttpGet("{userId}")]
+        [HttpGet("user/{userId}")]
         public ActionResult<UserActivity> GetUserActivityForHeatmap([FromRoute] string userId,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
         {
@@ -23,7 +23,7 @@ namespace DisqusFinderCore.Controllers
             return new OkObjectResult(data);
         }
 
-        [HttpGet("{userId}/comments/{epoch}")]
+        [HttpGet("user/{userId}/comments/{epoch}")]
         public ActionResult<UserActivity> GetUserCommentsForHour([FromRoute] string userId,
             [FromRoute] long epoch, [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
             [FromQuery] string forumId = null)

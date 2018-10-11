@@ -46,13 +46,13 @@ namespace DisqusFinderCore.Services
                     var onThisDay = groupedByDate.FirstOrDefault(x => x.Key.Date == date.Date);
                     if (onThisDay != null)
                     {
-                        var dailyActivity = new UserDailyActivity(date);
+                        var dailyActivity = new DailyActivity(date);
                         dailyActivity.AddComments(onThisDay);
-                        userActivity.UserDailyActivity.Insert(0, dailyActivity);
+                        userActivity.DailyActivity.Insert(0, dailyActivity);
                     }
                     else
                     {
-                        userActivity.UserDailyActivity.Insert(0, new UserDailyActivity(date));
+                        userActivity.DailyActivity.Insert(0, new DailyActivity(date));
                     }
 
                     date = date.AddDays(1);

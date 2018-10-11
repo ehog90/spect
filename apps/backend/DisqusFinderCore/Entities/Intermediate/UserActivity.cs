@@ -10,19 +10,15 @@ namespace DisqusFinderCore.Entities.Intermediate
     public class UserActivity
     {
         public string UserId { get; }
-        public List<UserDailyActivity> UserDailyActivity { get; }
+        public List<DailyActivity> DailyActivity { get; }
         public string IanaTimeZoneId { get; }
-
-        public int AllComments => UserDailyActivity.Sum(x => x.AllComments);
-
-        public int MaxCommentCount => UserDailyActivity.Max(x => x.HourlyComments.Max());
-
-
+        public int AllComments => DailyActivity.Sum(x => x.AllComments);
+        public int MaxCommentCount => DailyActivity.Max(x => x.HourlyComments.Max());
         public IEnumerable<ForumAndCount> ActiveForums
         {
             get
             {
-                return UserDailyActivity.SelectMany(x => x.HourlyCommentsByForum)
+                return DailyActivity.SelectMany(x => x.HourlyCommentsByForum)
                     .Aggregate(new Dictionary<string, int>(), (aggregated, current) =>
                     {
                         foreach (var entry in current)
@@ -45,13 +41,13 @@ namespace DisqusFinderCore.Entities.Intermediate
         public UserActivity(string userId, string ianaTimeZoneId)
         {
             UserId = userId;
-            UserDailyActivity = new List<UserDailyActivity>();
+            DailyActivity = new List<DailyActivity>();
             IanaTimeZoneId = ianaTimeZoneId;
         }
     }
 }
 
-public class UserDailyActivity
+public class DailyActivity
 {
     private int[] _hourlyComments;
     private Dictionary<string, int>[] _hourlyCommentsByForum;
@@ -61,7 +57,7 @@ public class UserDailyActivity
     public int AllComments => HourlyComments.Sum(x => x);
     public int DayOfWeek { get; }
 
-    public UserDailyActivity(DateTime date)
+    public DailyActivity(DateTime date)
     {
         _hourlyComments = new int[24];
         _hourlyCommentsByForum = new Dictionary<string, int>[24];
