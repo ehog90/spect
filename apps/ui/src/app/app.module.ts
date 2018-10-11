@@ -43,7 +43,6 @@ import {
   RoundedButtonFontawesomeComponent,
   SearchComponent,
   StatChartComponent,
-  StatForWatchRuleComponent,
   UserFileComponent,
   UserHeaderComponent,
   UserInfoComponent,
@@ -52,9 +51,9 @@ import {
   WatchRuleComponent,
   WatchSettingsComponent
 } from './components';
-import { ForumEditorDialogComponent } from './components/forum-editor-dialog/forum-editor-dialog.component';
+import {ForumEditorDialogComponent} from './components/forum-editor-dialog/forum-editor-dialog.component';
 import {MenuItemDirective} from './directives';
-import { ForumColoringDirective } from './directives';
+import {ForumColoringDirective} from './directives';
 import {CommentHeaderPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
   BackendService,
@@ -77,9 +76,7 @@ export const routes: Routes = [
   {path: 'notif-settings', component: NotificationSettingsComponent},
   {path: 'media-view/:userId', component: MediaViewComponent},
   {
-    path: 'forum-stat', component: ForumStatComponent, children: [
-      {path: ':slug', component: StatForWatchRuleComponent},
-    ]
+    path: 'forum-stat/:slug', component: ForumStatComponent
   },
   {path: 'pastes', component: PastesComponent},
   {
@@ -107,7 +104,6 @@ export const routes: Routes = [
     StatChartComponent,
     AccordionComponent,
     CommentsForWatchRuleComponent,
-    StatForWatchRuleComponent,
     LatestRegoringsChildComponent,
     LoadingDecoratorComponent,
     NotificationSettingsComponent,

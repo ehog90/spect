@@ -69,12 +69,15 @@ export class StatChartComponent implements OnChanges {
               // type: 'spline',
             },
             title: {
+              text: ''
+            },
+            /*title: {
               text: this.allStats ? 'Összes komment tevékenység az elmúlt 24 órában' : `${this.title} az elmúlt 24 órában`,
               style: {
                 color: '#ffc107',
                 font: 'bold 16px "Trebuchet MS", Verdana, sans-serif'
               }
-            },
+            },*/
             yAxis: {
               title: {
                 text: 'Komment / perc (a mozgóátlag szerint)',

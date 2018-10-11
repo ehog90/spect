@@ -1,6 +1,8 @@
 import {Component, OnInit} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 import {Subject} from 'rxjs';
-import {IWatchRule} from '../../interfaces';
+import {ObservableComponent} from '../../components-base';
+import {IComment, IWatchRule} from '../../interfaces';
 import {BackendService} from '../../services';
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
 
@@ -9,7 +11,13 @@ import {StatChartComponent} from '../stat-chart/stat-chart.component';
   templateUrl: './forum-stat.component.html',
   styleUrls: ['./forum-stat.component.scss']
 })
-export class ForumStatComponent implements OnInit {
+export class ForumStatComponent extends ObservableComponent implements OnInit {
+  public comments: IComment[] = [];
+  public watchRuleSlug: string;
+  public commentsLoaded: boolean;
+  public highlights: string[] | null;
+  public commentsTitle: string;
+  public isBusy = false;
 
   public get resolution() {
     return StatChartComponent.resolution;
@@ -22,6 +30,7 @@ export class ForumStatComponent implements OnInit {
   public get resolutionChanged(): Subject<number> {
     return StatChartComponent.resolutionChanged;
   }
+
   public get selectedWatchRuleTitle() {
     if (this.selectedWatchRule === undefined) {
       return null;
@@ -35,10 +44,33 @@ export class ForumStatComponent implements OnInit {
   public selectedWatchRule: IWatchRule;
   public watchRules: IWatchRule[] = [];
 
-  constructor(private backendService: BackendService) {
+  constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService) {
+    super();
     this.backendService.getWatchRules().subscribe(wr => this.watchRules = wr);
+    StatChartComponent.dataLoaded.subscribe(x => {
+      if (x != null) {
+        this.highlights = x.matchRules;
+      }
+    });
   }
+
   public ngOnInit() {
     StatChartComponent.dataLoaded.subscribe(watchRule => this.selectedWatchRule = watchRule);
+    this.addSubscription(this.activatedRoute.params.subscribe(params => {
+      this.watchRuleSlug = params['slug'];
+      this.comments = [];
+      this.commentsLoaded = false;
+    }));
+  }
+
+  public loadLastComments() {
+    this.isBusy = true;
+    this.comments = [];
+    this.backendService.getCommentsForWatchRule(this.watchRuleSlug).subscribe(comments => {
+      this.comments = comments;
+      this.commentsLoaded = true;
+      this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
+      this.isBusy = false;
+    });
   }
 }
