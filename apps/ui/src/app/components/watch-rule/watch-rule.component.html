@@ -11,24 +11,29 @@
   </div>
   <div class="form-group">
     <label for="save-comments">Megfelelő kommentek naplózása: </label>
-    <input type="checkbox" class="form-check-inline" id="save-comments" [checked]="saveComments" (change)="saveComments = !saveComments">
+    <input type="checkbox" class="form-check-inline" id="save-comments" [checked]="saveComments"
+           (change)="saveComments = !saveComments">
   </div>
   <div class="form-group">
     <label for="new-match-rule">Tartalmazó kulcsszavak bevitele</label>
-    <input #matchRuleInput type="text" class="form-control form-control-sm" id="new-match-rule"
-           placeholder="Új kulcsszó, majd vessző" (keyup)="matchKeywordsSubject.next(matchRuleInput.value)">
+    <textarea #matchRuleInput class="form-control form-control-sm" id="new-match-rule" rows="5"
+              placeholder="Új kulcsszó, majd vessző"
+              (keyup)="matchKeywordsSubject.next(matchRuleInput.value)"></textarea>
   </div>
   <div></div>
   <div class="form-group">
     <label for="new-ignored-rule">Ignorált kulcsszavak bevitele</label>
-    <input #ignoreRuleInput type="text" class="form-control form-control-sm" id="new-ignored-rule"
-           placeholder="Új kulcsszó, majd vessző" (keyup)="ignoredKeywordsSubject.next(ignoreRuleInput.value)">
+    <textarea #ignoreRuleInput class="form-control form-control-sm" id="new-ignored-rule" rows="5"
+              placeholder="Új kulcsszó, majd vessző"
+              (keyup)="ignoredKeywordsSubject.next(ignoreRuleInput.value)"></textarea>
   </div>
   <div *ngIf="matchKeywords.length > 0">
-    Tartalmazott kulcsszavak: <span class="badge badge-primary" *ngFor="let keyword of matchKeywords">{{keyword}} <span (click)="removeMatchKeyword(keyword)"><fa name="trash"></fa></span></span>
+    Tartalmazott kulcsszavak: <span class="badge badge-primary" *ngFor="let keyword of matchKeywords">{{keyword}} <span
+    (click)="removeMatchKeyword(keyword)"><fa name="trash"></fa></span></span>
   </div>
   <div *ngIf="ignoredKeywords.length > 0">
-    Ignorált kulcsszavak: <span class="badge badge-primary" *ngFor="let keyword of ignoredKeywords">{{keyword}} <span (click)="removeIgnoreKeyword(keyword)"><fa name="trash"></fa></span></span>
+    Ignorált kulcsszavak: <span class="badge badge-primary" *ngFor="let keyword of ignoredKeywords">{{keyword}} <span
+    (click)="removeIgnoreKeyword(keyword)"><fa name="trash"></fa></span></span>
   </div>
 </div>
 <div class="modal-footer bg-dark">
