@@ -56,7 +56,7 @@ export class HeatmapComponent implements OnInit {
       this.userActivity = activity;
       this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.disqusID === x.forumId)).filter(x => !!x);
       if (this.userActivity.allComments) {
-        this.hueMap = this.generatHueMap(this.userActivity.userDailyActivity);
+        this.hueMap = this.generatHueMap(this.userActivity.dailyActivity);
         this.drawHeatmap();
       }
     }, () => {
@@ -80,13 +80,13 @@ export class HeatmapComponent implements OnInit {
     const hourAxisSize = this._gridCellSize * 1.5;
     const dateAxisSize = this._gridCellSize * 1.8;
     const mainCanvas = d3.select(this.heatmap.nativeElement)
-      .attr('width', this._gridCellSize * this.userActivity.userDailyActivity.length + hourAxisSize)
+      .attr('width', this._gridCellSize * this.userActivity.dailyActivity.length + hourAxisSize)
       .attr('height', this._gridCellSize * 24 + dateAxisSize);
 
     mainCanvas.selectAll('*').remove();
 
     const dateAxisHeader = mainCanvas.selectAll('svg')
-      .data(this.userActivity.userDailyActivity)
+      .data(this.userActivity.dailyActivity)
       .enter()
       .append('rect')
       .attr('x', (value, index) => hourAxisSize + (this._gridCellSize * index))
@@ -95,7 +95,7 @@ export class HeatmapComponent implements OnInit {
       .attr('class', 'axis');
 
     const months = mainCanvas.selectAll('svg')
-      .data(this.userActivity.userDailyActivity)
+      .data(this.userActivity.dailyActivity)
       .enter()
       .append('text')
       .attr('x', (value, index) => {
@@ -109,7 +109,7 @@ export class HeatmapComponent implements OnInit {
       .attr('class', 'axis-text');
 
     const days = mainCanvas.selectAll('svg')
-      .data(this.userActivity.userDailyActivity)
+      .data(this.userActivity.dailyActivity)
       .enter()
       .append('text')
       .attr('x', (value, index) => {
@@ -123,7 +123,7 @@ export class HeatmapComponent implements OnInit {
       .attr('class', 'axis-text');
 
     const hourAxisHeader = mainCanvas.selectAll('svg')
-      .data(this.userActivity.userDailyActivity[0].hourlyComments)
+      .data(this.userActivity.dailyActivity[0].hourlyComments)
       .enter()
       .append('rect')
       .attr('y', (value, index) => dateAxisSize + (this._gridCellSize * index))
@@ -135,7 +135,7 @@ export class HeatmapComponent implements OnInit {
       .attr('class', 'axis');
 
     const hourAxisHeaderText = mainCanvas.selectAll('svg')
-      .data(this.userActivity.userDailyActivity[0].hourlyComments)
+      .data(this.userActivity.dailyActivity[0].hourlyComments)
       .enter()
       .append('text')
       .attr('y', (value, index) => 12 + dateAxisSize + (this._gridCellSize * index))
@@ -146,13 +146,13 @@ export class HeatmapComponent implements OnInit {
       .attr('class', 'axis-text');
 
     const dailyGroups = mainCanvas.selectAll('svg')
-      .data(this.userActivity.userDailyActivity)
+      .data(this.userActivity.dailyActivity)
       .enter()
       .append('g')
       .attr('transform', (value, index) => `translate(${hourAxisSize + this._gridCellSize * index},${dateAxisSize})`);
 
     const weekdays = mainCanvas.selectAll('svg')
-      .data(this.userActivity.userDailyActivity)
+      .data(this.userActivity.dailyActivity)
       .enter()
       .append('rect')
       .attr('x', (value, index) => hourAxisSize + this._gridCellSize * index)

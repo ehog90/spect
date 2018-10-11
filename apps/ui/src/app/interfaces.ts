@@ -214,7 +214,7 @@ export interface IUserActivity {
   userId: string;
   ianaTimeZoneId: string;
   allComments: number;
-  userDailyActivity: IUserDailyActivity[];
+  dailyActivity: IUserDailyActivity[];
   maxCommentCount: number;
   activeForums: [{
     forumId: string;

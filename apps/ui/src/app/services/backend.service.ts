@@ -176,7 +176,7 @@ export class BackendService {
 
   public getUserActivityForHeatmap(userId: string, ianaTimeZoneId?: string): Observable<IUserActivity> {
     return this.http.get<IUserActivity>(
-      BackendService.getRoute(`/api/user-activity-heatmap/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {});
+      BackendService.getRoute(`/api/heatmap/user/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {});
   }
 
   public getAssociatedProfilesFor(userId: string): Observable<IAssociatedProfiles> {
@@ -237,7 +237,7 @@ export class BackendService {
 
   public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<IComment[]> {
     return this.http.get<IComment[]>(
-      BackendService.getRoute(`/api/user-activity-heatmap/${userId}/comments/${date}`),
+      BackendService.getRoute(`/api/heatmap/user/${userId}/comments/${date}`),
       {params: forumId ? {forumId: forumId} : {}});
   }
 }
