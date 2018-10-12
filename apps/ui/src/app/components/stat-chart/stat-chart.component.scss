@@ -7,31 +7,33 @@
     }
   }
 }
-@media (min-width: 600px) {
-  div {
-    &.chart-container {
-      height: 600px;
-    }
-  }
-}
 @media (min-width: 900px) {
   div {
     &.chart-container {
-      height: 700px;
+      height: 520px;
     }
   }
 }
 @media (min-width: 1100px) {
   div {
     &.chart-container {
-      height: 750px;
+      height: 580px;
     }
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 2000px) {
   div {
     &.chart-container {
       height: 800px;
     }
+  }
+}
+
+svg {
+  .highcharts-legend-item {
+    text {
+      font-size: 2rem;
+    }
+
   }
 }
