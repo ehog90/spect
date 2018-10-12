@@ -24,6 +24,7 @@ export class StatChartComponent implements OnChanges {
 
   @Input() public allStats = true;
   @Input() public slug = '';
+  @Input() public type: 'spline' | 'area' = 'spline';
   public title: string;
   public statChart: Chart;
   private originalSeries = [];
@@ -66,18 +67,11 @@ export class StatChartComponent implements OnChanges {
             chart: {
               backgroundColor: '#343a40',
               animation: false,
-              // type: 'spline',
+               type: this.type,
             },
             title: {
               text: ''
             },
-            /*title: {
-              text: this.allStats ? 'Összes komment tevékenység az elmúlt 24 órában' : `${this.title} az elmúlt 24 órában`,
-              style: {
-                color: '#ffc107',
-                font: 'bold 16px "Trebuchet MS", Verdana, sans-serif'
-              }
-            },*/
             yAxis: {
               title: {
                 text: 'Komment / perc (a mozgóátlag szerint)',
@@ -121,7 +115,14 @@ export class StatChartComponent implements OnChanges {
                 color: '#ffc107'
               }
             },
+            tooltip: {
+              shared: true,
+            },
             plotOptions: {
+              area: {
+                stacking: 'normal',
+                lineWidth: 0.5,
+              },
               series: {
                 animation: false,
                 events: {

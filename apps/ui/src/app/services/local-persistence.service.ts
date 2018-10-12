@@ -13,12 +13,18 @@ export class LocalPersistenceService {
   @LocalStorage()
   public hiddenForums: IWatchedForum[];
 
+  @LocalStorage()
+  public chartType: 'spline' | 'area';
+
   constructor() {
   }
 
   public addNewHiddenForum(forum: IWatchedForum) {
     if (!this.hiddenForums) {
       this.hiddenForums = [];
+    }
+    if (!this.chartType) {
+      this.chartType = 'spline';
     }
     this.hiddenForums.push(forum);
     this.hiddenForums = uniqBy(this.hiddenForums, x => x.disqusID);

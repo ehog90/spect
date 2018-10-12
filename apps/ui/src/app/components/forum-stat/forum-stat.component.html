@@ -22,6 +22,7 @@
         </div>
       </div>
       <div class="col-12 col-md-6 d-flex justify-content-md-end">
+        <button type="button" class="btn btn-primary mt-1 mt-md-0 mr-1" (click)="changeChartType()">Stilus Modositasa</button>
         <button type="button" class="btn btn-primary mt-1 mt-md-0" *ngIf="!isBusy && watchRuleSlug !== 'all'"
                 (click)="loadLastComments()">
           <fa name="list"></fa>
@@ -53,7 +54,7 @@
     </ng-template>
   </div>
   <div class="card-body">
-    <regor-stat-chart *ngIf="watchRuleSlug != null" [allStats]="watchRuleSlug === 'all'"
+    <regor-stat-chart *ngIf="watchRuleSlug != null" [allStats]="watchRuleSlug === 'all'" [type]="persistenceService.chartType"
                       [slug]="watchRuleSlug"></regor-stat-chart>
   </div>
 </div>

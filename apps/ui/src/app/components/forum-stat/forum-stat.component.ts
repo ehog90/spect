@@ -3,7 +3,7 @@ import {ActivatedRoute} from '@angular/router';
 import {Subject} from 'rxjs';
 import {ObservableComponent} from '../../components-base';
 import {IComment, IWatchRule} from '../../interfaces';
-import {BackendService} from '../../services';
+import {BackendService, LocalPersistenceService} from '../../services';
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
 
 @Component({
@@ -44,7 +44,7 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   public selectedWatchRule: IWatchRule;
   public watchRules: IWatchRule[] = [];
 
-  constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService) {
+  constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService, public persistenceService: LocalPersistenceService) {
     super();
     this.backendService.getWatchRules().subscribe(wr => this.watchRules = wr);
     StatChartComponent.dataLoaded.subscribe(x => {
@@ -72,5 +72,9 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
       this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
       this.isBusy = false;
     });
+  }
+
+  public changeChartType() {
+    this.persistenceService.chartType = this.persistenceService.chartType === 'area' ? 'spline' : 'area';
   }
 }
