@@ -22,12 +22,13 @@
         </div>
       </div>
       <div class="col-12 col-md-6 d-flex justify-content-md-end">
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1"
-                *ngIf="!isBusy" (click)="changeChartHours()">
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy"
+                (click)="changeChartHours()">
           <fa name="calendar mr-1"></fa>
           {{persistenceService.chartHours == 24 ? '1 hetes': '24 órás '}} nézet…
         </button>
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy" (click)="changeChartType()">
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy"
+                (click)="changeChartType()">
           <fa name="pencil mr-1"></fa>
           Stílusváltás
         </button>
@@ -58,7 +59,7 @@
   <div class="card-header">
     <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule"><b>{{selectedWatchRule?.name}}</b> az elmúlt 24 órában</h5>
     <ng-template #hasWatchRule>
-      <h5><b>Összes kommentelés</b> az elmúlt 24 órában</h5>
+      <h5><b>Összes kommentelés</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}</h5>
     </ng-template>
   </div>
   <div class="card-body">
