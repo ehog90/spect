@@ -20,17 +20,17 @@ export class LocalPersistenceService {
   public chartHours: number;
 
   constructor() {
-  }
-
-  public addNewHiddenForum(forum: IWatchedForum) {
-    if (!this.hiddenForums) {
-      this.hiddenForums = [];
-    }
     if (!this.chartType) {
       this.chartType = 'line';
     }
     if (!this.chartHours) {
       this.chartHours = 24;
+    }
+  }
+
+  public addNewHiddenForum(forum: IWatchedForum) {
+    if (!this.hiddenForums) {
+      this.hiddenForums = [];
     }
     this.hiddenForums.push(forum);
     this.hiddenForums = uniqBy(this.hiddenForums, x => x.disqusID);
