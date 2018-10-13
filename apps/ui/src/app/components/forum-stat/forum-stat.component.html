@@ -23,11 +23,11 @@
       </div>
       <div class="col-12 col-md-6 d-flex justify-content-md-end">
         <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1"
-                *ngIf="!isBusy && watchRuleSlug !== 'all'" (click)="changeChartHours()">
+                *ngIf="!isBusy" (click)="changeChartHours()">
           <fa name="calendar mr-1"></fa>
           {{persistenceService.chartHours == 24 ? '1 hetes': '24 órás '}} nézet…
         </button>
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy && watchRuleSlug !== 'all'" (click)="changeChartType()">
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy" (click)="changeChartType()">
           <fa name="pencil mr-1"></fa>
           Stílusváltás
         </button>
