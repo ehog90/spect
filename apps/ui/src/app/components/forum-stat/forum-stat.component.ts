@@ -75,6 +75,10 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   }
 
   public changeChartType() {
-    this.persistenceService.chartType = this.persistenceService.chartType === 'area' ? 'spline' : 'area';
+    this.persistenceService.chartType = this.persistenceService.chartType === 'area' ? 'line' : 'area';
+  }
+
+  public changeChartHours() {
+    this.persistenceService.chartHours = this.persistenceService.chartHours === 24 ? (24 * 7) : 24;
   }
 }

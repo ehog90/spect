@@ -10,7 +10,7 @@
             <fa name="line-chart"></fa>
             Statisztika: <b *ngIf="selectedWatchRuleTitle" [innerHtml]="selectedWatchRuleTitle"></b><span
             class="caret"></span>
-            
+          
           </button>
           <ul *dropdownMenu class="dropdown-menu" role="menu">
             <li role="menuitem"><a class="dropdown-item" [routerLinkActive]="['active']"
@@ -22,8 +22,16 @@
         </div>
       </div>
       <div class="col-12 col-md-6 d-flex justify-content-md-end">
-        <button type="button" class="btn btn-primary mt-1 mt-md-0 mr-1" (click)="changeChartType()">Stilus Modositasa</button>
-        <button type="button" class="btn btn-primary mt-1 mt-md-0" *ngIf="!isBusy && watchRuleSlug !== 'all'"
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1"
+                *ngIf="!isBusy && watchRuleSlug !== 'all'" (click)="changeChartHours()">
+          <fa name="calendar mr-1"></fa>
+          {{persistenceService.chartHours == 24 ? '1 hetes': '24 órás '}} nézet…
+        </button>
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy && watchRuleSlug !== 'all'" (click)="changeChartType()">
+          <fa name="pencil mr-1"></fa>
+          Stílusváltás
+        </button>
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0" *ngIf="!isBusy && watchRuleSlug !== 'all'"
                 (click)="loadLastComments()">
           <fa name="list"></fa>
           {{commentsLoaded ? 'Kommentek újratöltése' : 'Kommentek betöltése'}}
@@ -54,8 +62,9 @@
     </ng-template>
   </div>
   <div class="card-body">
-    <regor-stat-chart *ngIf="watchRuleSlug != null" [allStats]="watchRuleSlug === 'all'" [type]="persistenceService.chartType"
-                      [slug]="watchRuleSlug"></regor-stat-chart>
+    <regor-stat-chart *ngIf="watchRuleSlug != null" [allStats]="watchRuleSlug === 'all'"
+                      [type]="persistenceService.chartType" [slug]="watchRuleSlug"
+                      [hours]="persistenceService.chartHours"></regor-stat-chart>
   </div>
 </div>
 <div *ngIf="commentsLoaded">

@@ -1,4 +1,4 @@
-import {Component, Input, OnChanges} from '@angular/core';
+import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {Chart} from 'angular-highcharts';
 import {DataPoint} from 'highcharts';
 import {chunk, find, head, reduce, sortBy} from 'lodash';
@@ -24,7 +24,8 @@ export class StatChartComponent implements OnChanges {
 
   @Input() public allStats = true;
   @Input() public slug = '';
-  @Input() public type: 'spline' | 'area' = 'spline';
+  @Input() public type: 'line' | 'area' = 'line';
+  @Input() public hours;
   public title: string;
   public statChart: Chart;
   private originalSeries = [];
@@ -41,13 +42,19 @@ export class StatChartComponent implements OnChanges {
       });
   }
 
-  public ngOnChanges() {
+  public ngOnChanges(changes: SimpleChanges) {
+    const statEndpointToCall = this.allStats
+      ? this.backendService.getForumOverallStatistics(this.hours)
+      : this.backendService.getForumStatistics(this.slug, this.hours);
+
+    if (Object.keys(changes).length === 1 && changes['type']) {
+      this.statChart.options.chart.type = changes['type'].currentValue;
+      this.statChart.ref.redraw(false);
+      this.statChart.ref.series.forEach(s => s.update({}, true));
+      return;
+    }
     this.originalSeries = [];
     this.isBusy = true;
-    const statEndpointToCall = this.allStats
-      ? this.backendService.getForumOverallStatistics()
-      : this.backendService.getForumStatistics(this.slug);
-
     forkJoin(statEndpointToCall, this.backendService.getAllWatchedForums())
       .subscribe(([statData, forumData]) => {
         const chartData = {};
@@ -67,7 +74,7 @@ export class StatChartComponent implements OnChanges {
             chart: {
               backgroundColor: '#343a40',
               animation: false,
-               type: this.type,
+              type: this.type,
             },
             title: {
               text: ''
@@ -126,7 +133,7 @@ export class StatChartComponent implements OnChanges {
               series: {
                 animation: false,
                 events: {
-                  hide: (e) =>  {
+                  hide: (e) => {
                     const forum = find(forumData, f => f.name === e.target.name) as IWatchedForum;
                     this.persistenceService.addNewHiddenForum(forum);
                   },

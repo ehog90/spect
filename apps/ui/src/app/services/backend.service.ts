@@ -77,12 +77,12 @@ export class BackendService {
     return this.http.get<ITopListEntry[]>(BackendService.getRoute(`/api/stat-by-user`), {});
   }
 
-  public getForumOverallStatistics(): Observable<IWatchRuleAndStat> {
-    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats-overall`), {});
+  public getForumOverallStatistics(hours: number = 24): Observable<IWatchRuleAndStat> {
+    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats/overall`), {params: {hours: hours.toString()}});
   }
 
-  public getForumStatistics(slug: string): Observable<IWatchRuleAndStat> {
-    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats/${slug}`), {});
+  public getForumStatistics(slug: string, hours: number = 24): Observable<IWatchRuleAndStat> {
+    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats/by-slug/${slug}`), {params: {hours: hours.toString()}});
   }
 
   public getPastes(): Observable<ICommentWithPastes[]> {

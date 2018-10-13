@@ -14,7 +14,10 @@ export class LocalPersistenceService {
   public hiddenForums: IWatchedForum[];
 
   @LocalStorage()
-  public chartType: 'spline' | 'area';
+  public chartType: 'line' | 'area';
+
+  @LocalStorage()
+  public chartHours: number;
 
   constructor() {
   }
@@ -24,7 +27,10 @@ export class LocalPersistenceService {
       this.hiddenForums = [];
     }
     if (!this.chartType) {
-      this.chartType = 'spline';
+      this.chartType = 'line';
+    }
+    if (!this.chartHours) {
+      this.chartHours = 24;
     }
     this.hiddenForums.push(forum);
     this.hiddenForums = uniqBy(this.hiddenForums, x => x.disqusID);
