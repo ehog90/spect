@@ -214,20 +214,6 @@ namespace DisqusFinderCore.Controllers
             _mongoDao.DeleteEntity(entityId);
         }
 
-        [HttpGet("forum-stats-overall")]
-        public WatchRuleAndStat GetForumStatistics([FromQuery] int hours = 24)
-        {
-            var timeSpan = TimeSpan.FromHours(hours);
-            return _mongoDao.GetForumStatistics(timeSpan);
-        }
-
-        [HttpGet("forum-stats/{slug}")]
-        public WatchRuleAndStat GetForumStatisticsBySlug([FromRoute] string slug, [FromQuery] int hours = 24)
-        {
-            var timeSpan = TimeSpan.FromHours(hours);
-            return _mongoDao.GetForumStatistics(timeSpan, StatisticsType.WATCH_RULE, slug);
-        }
-
         [HttpGet("daily-count")]
         public CountByForum GetDailyForumStat()
         {
