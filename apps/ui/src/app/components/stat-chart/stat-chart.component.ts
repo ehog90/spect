@@ -45,7 +45,7 @@ export class StatChartComponent implements OnChanges {
   public ngOnChanges(changes: SimpleChanges) {
     const statEndpointToCall = this.allStats
       ? this.backendService.getForumOverallStatistics(this.hours)
-      : this.backendService.getForumStatistics(this.slug, this.hours);
+      : this.backendService.getForumStatistics(this.slug, this.hours || 24);
 
     if (Object.keys(changes).length === 1 && changes['type']) {
       this.statChart.options.chart.type = changes['type'].currentValue;
