@@ -34,6 +34,9 @@ export class StatChartComponent implements OnChanges {
     if (!StatChartComponent.resolution) {
       StatChartComponent.resolution = 30;
     }
+    if (!persistenceService.chartHours) {
+      persistenceService.chartHours = 24;
+    }
     StatChartComponent.resolutionChanged
       .pipe(debounceTime(100), map(value => Number(value)))
       .subscribe(value => {
@@ -44,8 +47,8 @@ export class StatChartComponent implements OnChanges {
 
   public ngOnChanges(changes: SimpleChanges) {
     const statEndpointToCall = this.allStats
-      ? this.backendService.getForumOverallStatistics(this.hours || 24)
-      : this.backendService.getForumStatistics(this.slug, this.hours || 24);
+      ? this.backendService.getForumOverallStatistics(this.hours)
+      : this.backendService.getForumStatistics(this.slug, this.hours);
 
     if (Object.keys(changes).length === 1 && changes['type']) {
       this.statChart.options.chart.type = changes['type'].currentValue;
