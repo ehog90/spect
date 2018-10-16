@@ -5,6 +5,7 @@ import {ObservableComponent} from '../../components-base';
 import {IComment, IWatchRule} from '../../interfaces';
 import {BackendService, LocalPersistenceService} from '../../services';
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
+import {ChartType} from "../../types";
 
 @Component({
   selector: 'regor-forum-stat',
@@ -75,7 +76,7 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   }
 
   public changeChartType() {
-    this.persistenceService.chartType = this.persistenceService.chartType === 'area' ? 'line' : 'area';
+    this.persistenceService.chartType = this.persistenceService.chartType === ChartType.Area ? ChartType.Line : ChartType.Area;
   }
 
   public changeChartHours() {

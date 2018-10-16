@@ -4,9 +4,10 @@ import {DataPoint} from 'highcharts';
 import {chunk, find, head, reduce, sortBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
 import {forkJoin, Subject} from 'rxjs';
-import {debounceTime, first, map} from 'rxjs/operators';
+import {debounceTime, map} from 'rxjs/operators';
 import {IWatchedForum, IWatchRule} from '../../interfaces';
 import {BackendService, LocalPersistenceService} from '../../services';
+import {ChartType} from "../../types";
 
 @Component({
   selector: 'regor-stat-chart',
@@ -24,7 +25,7 @@ export class StatChartComponent implements OnChanges {
 
   @Input() public allStats = true;
   @Input() public slug = '';
-  @Input() public type: 'line' | 'area' = 'line';
+  @Input() public type: ChartType = ChartType.Line;
   @Input() public hours;
   public title: string;
   public statChart: Chart;
@@ -132,6 +133,9 @@ export class StatChartComponent implements OnChanges {
               area: {
                 stacking: 'normal',
                 lineWidth: 0.5,
+              },
+              line: {
+                lineWidth: 1.2,
               },
               series: {
                 animation: false,

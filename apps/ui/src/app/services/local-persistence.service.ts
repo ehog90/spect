@@ -2,6 +2,7 @@ import {Injectable} from '@angular/core';
 import {uniqBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
 import {IUserSearch, IWatchedForum} from '../interfaces';
+import {ChartType} from "../types";
 
 @Injectable({
   providedIn: 'root'
@@ -14,14 +15,14 @@ export class LocalPersistenceService {
   public hiddenForums: IWatchedForum[];
 
   @LocalStorage()
-  public chartType: 'line' | 'area';
+  public chartType: ChartType;
 
   @LocalStorage()
   public chartHours: number;
 
   constructor() {
     if (!this.chartType) {
-      this.chartType = 'line';
+      this.chartType = ChartType.Line;
     }
     if (!this.chartHours) {
       this.chartHours = 24;
