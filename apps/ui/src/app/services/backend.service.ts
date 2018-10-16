@@ -151,23 +151,23 @@ export class BackendService {
   }
 
   public getAllBlockedUsers(): Observable<IBlockedUser[]> {
-    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-users`));
+    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users`));
   }
 
   public getBlockedUsers(userIds: string[]): Observable<IBlockedUser[]> {
-    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-users`), {userIds});
+    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users`), {userIds});
   }
 
   public getBlockedUser(userId: string): Observable<IBlockedUser[]> {
-    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-user/${userId}`));
+    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users/${userId}`));
   }
 
   public addBlockedUser(userId: string): Observable<any> {
-    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-user/${userId}`), {});
+    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users/${userId}`), {});
   }
 
   public removeBlockedUser(userId: string): Observable<any> {
-    return this.http.delete<IBlockedUser[]>(BackendService.getRoute(`/api/blocked-user/${userId}`));
+    return this.http.delete<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users/${userId}`));
   }
 
   public getTrendingThreads(): Observable<ITrendingThread[]> {
