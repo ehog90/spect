@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rest
 {
-    [Route("/api/blocked-users")]
+    [Route("/api/blocking/users")]
     public class BlockedUsersController : Controller
     {
         private IMongoDAO _mongoDao;
