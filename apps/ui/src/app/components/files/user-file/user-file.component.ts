@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {find} from 'lodash';
 import {TypeaheadMatch} from 'ngx-bootstrap';
@@ -6,8 +6,8 @@ import {forkJoin, of, Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {ComponentWithUserStatus} from '../../../components-base';
 import {ICachedResult, IComment, IUserInfo, IUserSearch, IWatchedForum} from '../../../interfaces';
+import {createMonitor, monitor} from "../../../rx-extensions";
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
-import {IHeatMapEntryResult} from '../..';
 
 @Component({
   selector: 'regor-user-file',
@@ -17,8 +17,8 @@ import {IHeatMapEntryResult} from '../..';
 export class UserFileComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
   public userData: ICachedResult<IUserInfo> | null;
   public comments: IComment[] | null = null;
-  public isBusy = false;
-  public isCommentLoadingBusy = false;
+  public mainStreamMonitor = createMonitor();
+  public commentStreamMonitor = createMonitor();
   public offset = 0;
   public limit = 0;
   public hasMoreResults = false;
@@ -58,11 +58,12 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   }
 
   public init() {
-    this.isBusy = true;
     forkJoin(
       this.backendService.getUserInfo(this.userId),
       this.backendService.getAllWatchedForums(),
       this.backendService.getAssociatedProfilesFor(this.userId)
+    ).pipe(
+      monitor(this.mainStreamMonitor)
     ).subscribe(([userInfo, watchedForums, associatedProfiles]) => {
       this.userData = userInfo;
       this.associatedProfiles = associatedProfiles.associatedProfiles || [];
@@ -85,7 +86,6 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
           lastDisplayName: userInfo.result.knownAs[0].displayName
         });
       }
-      this.isBusy = false;
       this.hasMoreResults = true;
       this.limit = 50;
       this.offset = 0;
@@ -102,11 +102,11 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
     if (this.comments == null) {
       this.comments = [];
     }
-    this.isCommentLoadingBusy = true;
-    this.backendService.getWatchedUserComments(this.userData.result.userId, this.limit, this.offset).subscribe(regorings => {
+    this.backendService.getWatchedUserComments(this.userData.result.userId, this.limit, this.offset)
+      .pipe(monitor(this.commentStreamMonitor))
+      .subscribe(regorings => {
       this.hasMoreResults = regorings.length === this.limit;
       this.comments.push(...regorings);
-      this.isCommentLoadingBusy = false;
     });
   }
 

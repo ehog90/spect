@@ -47,7 +47,7 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!isBusy && userData?.result != null">
+  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <regor-accordion-title>
       <h5>Műveletek</h5>
     </regor-accordion-title>
@@ -78,7 +78,7 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!isBusy && userData?.result != null">
+  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <regor-accordion-title>
       <h5>Egyebek</h5>
     </regor-accordion-title>
@@ -101,7 +101,7 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <div class="card bg-dark mb-2" *ngIf="!isBusy && userData?.result != null">
+  <div class="card bg-dark mb-2" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <div class="card-header text-primary">
       <h5>Társított profilok</h5>
     </div>
@@ -136,7 +136,7 @@
   </div>
   <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
 </div>
-<div class="card bg-dark" *ngIf="!isBusy && userData?.result != null">
+<div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
   <div class="card-header text-primary">
     <h5>Kommentelési gyakoriság</h5>
   </div>
@@ -156,13 +156,13 @@
     </ng-template>
   </div>
   <div class="card-body">
-    <regor-loading-decorator [isBusy]="currentCommentBusy"></regor-loading-decorator>
+    <regor-loading-decorator [streamMonitor]="commentStreamMonitor"></regor-loading-decorator>
     <div *ngIf="!currentCommentBusy">
       <regor-comment [comment]="comment" *ngFor="let comment of commentsFromHeatmap"></regor-comment>
     </div>
   </div>
 </div>
 <regor-cache-display [time]="userData?.cacheTime" *ngIf="!isBusy && userData"></regor-cache-display>
-<regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments" [isBusy]="isCommentLoadingBusy"
+<regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments" [isBusy]="commentStreamMonitor.isActive"
                                 [hasMoreResults]="hasMoreResults"
                                 (nextPage)="incrementOffset(); getUserComments()"></regor-comments-with-pagination>
