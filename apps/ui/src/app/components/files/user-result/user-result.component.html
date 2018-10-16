@@ -9,14 +9,13 @@
           <h5 (click)="click.emit(true)">{{result.lastDisplayName}}</h5>
         </div>
         <div class="data">
-          <div *ngIf="!isBusyWithLastData && !isBusyWithUserInfo">
-            <span class="badge badge-pill badge-secondary" *ngIf="!isPermanentlySaved">MENTETLEN</span>
-            <span class="badge badge-pill badge-primary" *ngIf="isWatched && !isDeleted">FIGYELVE</span>
-            <span class="badge badge-pill badge-danger" *ngIf="isDeleted">TÖRÖLT</span>
-            <span
+          <div *ngIf="!streamMonitor.isActive">
+            <span class="badge badge-pill badge-secondary" *ngIf="!isPermanentlySaved">MENTETLEN</span> <span
+            class="badge badge-pill badge-primary" *ngIf="isWatched && !isDeleted">FIGYELVE</span> <span
+            class="badge badge-pill badge-danger" *ngIf="isDeleted">TÖRÖLT</span> <span
             class="date">{{result.lastSeen | date:'MM-dd HH:mm:ss'}}</span>
           </div>
-          <regor-loading-decorator class="user-result" [isBusy]="isBusyWithLastData || isBusyWithUserInfo"
+          <regor-loading-decorator class="user-result" [streamMonitor]="streamMonitor"
                                    [fullWidth]="false"></regor-loading-decorator>
         </div>
       </div>

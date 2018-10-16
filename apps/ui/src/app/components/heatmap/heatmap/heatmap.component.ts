@@ -3,6 +3,7 @@ import * as d3 from 'd3';
 import {find, flatten, orderBy, uniq, zipObject} from 'lodash';
 import {forkJoin} from 'rxjs';
 import {IComment, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
+import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService} from '../../../services/index';
 
 export interface IHeatMapEntryResult {
@@ -19,7 +20,7 @@ export interface IHeatMapEntryResult {
 export class HeatmapComponent implements OnInit {
   private _gridCellSize = 16;
   private _padding = 10;
-  public isBusy = false;
+  public streamMonitor = createMonitor();
   public userActivity?: IUserActivity;
   @Input()
   public userId: string;
@@ -48,20 +49,18 @@ export class HeatmapComponent implements OnInit {
   }
 
   public loadHeatmap(userId: string) {
-    this.isBusy = true;
     forkJoin(
       this.backendService.getUserActivityForHeatmap(userId), this.backendService.getAllWatchedForums()
-    ).subscribe(([activity, forums]) => {
-      this.isBusy = false;
-      this.userActivity = activity;
-      this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.disqusID === x.forumId)).filter(x => !!x);
-      if (this.userActivity.allComments) {
-        this.hueMap = this.generatHueMap(this.userActivity.dailyActivity);
-        this.drawHeatmap();
-      }
-    }, () => {
-      this.isBusy = false;
-    });
+    )
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(([activity, forums]) => {
+        this.userActivity = activity;
+        this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.disqusID === x.forumId)).filter(x => !!x);
+        if (this.userActivity.allComments) {
+          this.hueMap = this.generatHueMap(this.userActivity.dailyActivity);
+          this.drawHeatmap();
+        }
+      });
   }
 
   private generatHueMap(userDailyActivity: IUserDailyActivity[]): any {

@@ -1,5 +1,6 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {IComment} from '../../interfaces';
+import {createMonitor} from '../../rx-extensions';
 
 @Component({
   selector: 'regor-comments-with-pagination',
@@ -10,7 +11,7 @@ export class CommentsWithPaginationComponent implements OnInit {
   @Input() public limit = 0;
   @Input() public offset = 0;
   @Input() public comments: IComment[] = [];
-  @Input() public isBusy = false;
+  @Input() public streamMonitor = createMonitor();
   @Input() public hasMoreResults = false;
   @Output() public nextPage = new EventEmitter();
   @Input() public highlights: string[] | null;

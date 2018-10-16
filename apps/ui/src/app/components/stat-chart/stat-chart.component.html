@@ -1,3 +1,3 @@
-<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
-<div [chart]="statChart" *ngIf="!isBusy"  class="chart-container"></div>
+<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<div [chart]="statChart" *ngIf="!streamMonitor.isActive"  class="chart-container"></div>
 

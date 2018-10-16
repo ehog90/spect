@@ -6,6 +6,7 @@ import {LocalStorage} from 'ngx-webstorage';
 import {forkJoin, Subject} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {IWatchedForum, IWatchRule} from '../../interfaces';
+import {createMonitor, monitor} from '../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../services';
 import {ChartType} from "../../types";
 
@@ -21,7 +22,7 @@ export class StatChartComponent implements OnChanges {
   public static resolutionChanged = new Subject<number>();
   public static dataLoaded = new Subject<IWatchRule>();
   public watchRule: IWatchRule | null = null;
-  public isBusy = false;
+  public streamMonitor = createMonitor();
 
   @Input() public allStats = true;
   @Input() public slug = '';
@@ -58,8 +59,8 @@ export class StatChartComponent implements OnChanges {
       return;
     }
     this.originalSeries = [];
-    this.isBusy = true;
     forkJoin(statEndpointToCall, this.backendService.getAllWatchedForums())
+      .pipe(monitor(this.streamMonitor))
       .subscribe(([statData, forumData]) => {
         const chartData = {};
         forumData.forEach(watchedForum => {
@@ -178,7 +179,6 @@ export class StatChartComponent implements OnChanges {
           }
 
         });
-        this.isBusy = false;
         this.displaySeries(true, StatChartComponent.resolution, true);
       });
   }

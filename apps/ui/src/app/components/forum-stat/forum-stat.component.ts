@@ -3,9 +3,10 @@ import {ActivatedRoute} from '@angular/router';
 import {Subject} from 'rxjs';
 import {ObservableComponent} from '../../components-base';
 import {IComment, IWatchRule} from '../../interfaces';
+import {createMonitor, monitor} from '../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../services';
-import {StatChartComponent} from '../stat-chart/stat-chart.component';
 import {ChartType} from "../../types";
+import {StatChartComponent} from '../stat-chart/stat-chart.component';
 
 @Component({
   selector: 'regor-forum-stat',
@@ -18,7 +19,7 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   public commentsLoaded: boolean;
   public highlights: string[] | null;
   public commentsTitle: string;
-  public isBusy = false;
+  public streamMonitor = createMonitor();
 
   public get resolution() {
     return StatChartComponent.resolution;
@@ -45,7 +46,9 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   public selectedWatchRule: IWatchRule;
   public watchRules: IWatchRule[] = [];
 
-  constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService, public persistenceService: LocalPersistenceService) {
+  constructor(private activatedRoute: ActivatedRoute,
+              private backendService: BackendService,
+              public persistenceService: LocalPersistenceService) {
     super();
     this.backendService.getWatchRules().subscribe(wr => this.watchRules = wr);
     StatChartComponent.dataLoaded.subscribe(x => {
@@ -65,13 +68,13 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   }
 
   public loadLastComments() {
-    this.isBusy = true;
     this.comments = [];
-    this.backendService.getCommentsForWatchRule(this.watchRuleSlug).subscribe(comments => {
+    this.backendService.getCommentsForWatchRule(this.watchRuleSlug)
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(comments => {
       this.comments = comments;
       this.commentsLoaded = true;
       this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
-      this.isBusy = false;
     });
   }
 

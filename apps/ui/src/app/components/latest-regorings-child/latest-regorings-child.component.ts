@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {IComment} from '../../interfaces';
+import {createMonitor, monitor} from '../../rx-extensions';
 import {BackendService} from '../../services';
 
 @Component({
@@ -10,7 +11,7 @@ import {BackendService} from '../../services';
 })
 export class LatestRegoringsChildComponent implements OnInit {
   public latestRegorings: IComment[];
-  public isBusy: boolean;
+  public streamMonitor = createMonitor();
   public offset = 0;
   public limit = 0;
   public hasMoreResults = false;
@@ -38,12 +39,14 @@ export class LatestRegoringsChildComponent implements OnInit {
   }
 
   public getRegorings() {
-    this.isBusy = true;
-    this.backendService.getLastRegorings(this.forumId, this.limit, this.offset).subscribe(regorings => {
-      this.hasMoreResults = regorings.length === this.limit;
-      this.latestRegorings.push(...regorings);
-      this.isBusy = false;
-    });
+    this.backendService.getLastRegorings(this.forumId, this.limit, this.offset)
+      .pipe(
+        monitor(this.streamMonitor)
+      )
+      .subscribe(regorings => {
+        this.hasMoreResults = regorings.length === this.limit;
+        this.latestRegorings.push(...regorings);
+      });
   }
 
 

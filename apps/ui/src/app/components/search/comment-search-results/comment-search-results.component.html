@@ -1,5 +1,5 @@
-<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
-<div *ngIf="!isBusy">
+<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<div *ngIf="!streamMonitor.isActive">
   <h5 class="text-primary" *ngIf="results && results?.length == 0">Nincs találat.</h5><h5 class="text-primary"
                                                                                           *ngIf="results && results?.length > 0 && results.length < 100">{{results?.length}} találat</h5>
   <h5 class="text-primary" *ngIf="results && results.length == 100">100+ találat, finomítsd.</h5>

@@ -19,6 +19,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   public comments: IComment[] | null = null;
   public mainStreamMonitor = createMonitor();
   public commentStreamMonitor = createMonitor();
+  public currentCommentStreamMonitor = createMonitor();
   public offset = 0;
   public limit = 0;
   public hasMoreResults = false;
@@ -31,7 +32,6 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
     time: null
   };
   public commentsFromHeatmap: IComment[] | null = null;
-  public currentCommentBusy = false;
 
   public get assocProfileDataSource(): Observable<IUserSearch[]> {
     if (this.assocProfileTypeaheadSearch) {
@@ -179,12 +179,12 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   }
 
   public onHeatmapEntryClick(value: any) {
-    this.currentCommentBusy = true;
     this.commentsFromHeatmap = null;
     this.commentsFromHeatmapMeta = {time: value.time, forumId: value.forumId};
-    this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId).subscribe(comments => {
+    this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId)
+      .pipe(monitor(this.currentCommentStreamMonitor))
+      .subscribe(comments => {
       this.commentsFromHeatmap = comments;
-      this.currentCommentBusy = false;
     });
   }
 }
