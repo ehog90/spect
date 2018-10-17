@@ -6,6 +6,7 @@ using DisqusFinderCore.DisqusFinder;
 using DisqusFinderCore.Firebase;
 using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Services;
+using DisqusFinderCore.Swagger;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -46,6 +47,7 @@ namespace DisqusFinderCore
             services.AddSingleton<ILoggingService, LoggingService>();
             services.AddSwaggerGen(c =>
             {
+                c.OperationFilter<SwaggerOperationNameFilter>();
                 c.SwaggerDoc("v1", new Info {Title = "Disqus Finder API", Version = "v1"});
             });
             services.AddCors(options =>

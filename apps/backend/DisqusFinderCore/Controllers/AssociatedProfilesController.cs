@@ -1,5 +1,6 @@
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
+using DisqusFinderCore.Swagger;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DisqusFinderCore.Controllers
@@ -14,6 +15,7 @@ namespace DisqusFinderCore.Controllers
             _mongoDao = mongoDao;
         }
         
+        [SwaggerMeta("getAssociatedProfile")]
         [HttpGet("{userId}")]
         public ActionResult<AssociatedProfile> GetAssociatedProfile([FromRoute] string userId)
         {
@@ -21,6 +23,7 @@ namespace DisqusFinderCore.Controllers
             return new OkObjectResult(data);
         }
 
+        [SwaggerMeta("addAssociatedProfile")]
         [HttpPut("{targetUserId}")]
         public void AddAssociatedProfile([FromRoute] string targetUserId,
             [FromQuery] string userId)
@@ -31,6 +34,7 @@ namespace DisqusFinderCore.Controllers
             }
         }
 
+        [SwaggerMeta("removeAssociatedProfile")]
         [HttpDelete("{targetUserId}")]
         public void RemoveAssociatedProfile([FromRoute] string targetUserId,
             [FromQuery] string userId)
