@@ -10,7 +10,7 @@
             <fa name="line-chart"></fa>
             Statisztika: <b *ngIf="selectedWatchRuleTitle" [innerHtml]="selectedWatchRuleTitle"></b><span
             class="caret"></span>
-          
+
           </button>
           <ul *dropdownMenu class="dropdown-menu" role="menu">
             <li role="menuitem"><a class="dropdown-item" [routerLinkActive]="['active']"
@@ -45,11 +45,17 @@
   <div class="col-12">
     <div class="card bg-dark text-primary">
       <div class="card-header">
-        <h5>Mozgóátlag: <b>{{resolution}} perc</b></h5>
+        <h5>Mozgóátlag:
+          <b *ngIf="statChartComponent?.resolution == statChartComponent?.dirtyResolution; else dirtyResolution">{{statChartComponent?.resolution}} perc</b>
+          <ng-template #dirtyResolution>
+            <b class="text-white-50">{{statChartComponent?.dirtyResolution}} perc</b>
+          </ng-template>
+        </h5>
       </div>
       <div class="card-body">
-        <input type="range" #resolutionRange min="1" max="60" [value]="resolution" step="1" id="res"
-               (change)="resolutionChanged.next(resolutionRange.value)"/>
+        <input type="range" #resolutionRange min="1" max="60" [value]="statChartComponent?.resolution" step="1" id="res"
+               (change)="statChartComponent.resolutionChanged.next(resolutionRange.value)"
+               (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"/>
       </div>
     </div>
   </div>
@@ -57,13 +63,14 @@
 
 <div class="card bg-dark text-primary mt-2">
   <div class="card-header">
-    <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule"><b>{{selectedWatchRule?.name}}</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}</h5>
+    <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule"><b>{{selectedWatchRule?.name}}</b> az elmúlt
+      {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}</h5>
     <ng-template #hasWatchRule>
       <h5><b>Összes kommentelés</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}</h5>
     </ng-template>
   </div>
   <div class="card-body">
-    <regor-stat-chart *ngIf="watchRuleSlug != null" [allStats]="watchRuleSlug === 'all'"
+    <regor-stat-chart #statChartComponent [allStats]="watchRuleSlug === 'all'"
                       [type]="persistenceService.chartType" [slug]="watchRuleSlug"
                       [hours]="persistenceService.chartHours"></regor-stat-chart>
   </div>

@@ -5,6 +5,7 @@ import {chunk, find, head, reduce, sortBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
 import {forkJoin, Subject} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
+import {ObservableComponent} from "../../components-base";
 import {IWatchedForum, IWatchRule} from '../../interfaces';
 import {BackendService, LocalPersistenceService} from '../../services';
 import {ChartType} from "../../types";
@@ -14,12 +15,14 @@ import {ChartType} from "../../types";
   templateUrl: './stat-chart.component.html',
   styleUrls: ['./stat-chart.component.scss']
 })
-export class StatChartComponent implements OnChanges {
+export class StatChartComponent extends ObservableComponent implements OnChanges {
 
   @LocalStorage()
-  public static resolution;
-  public static resolutionChanged = new Subject<number>();
-  public static dataLoaded = new Subject<IWatchRule>();
+  public resolution: number;
+  public resolutionChanged = new Subject<number>();
+  public resolutionInput = new Subject<number>();
+  public dirtyResolution: number;
+  public dataLoaded = new Subject<IWatchRule>();
   public watchRule: IWatchRule | null = null;
   public isBusy = false;
 
@@ -32,21 +35,27 @@ export class StatChartComponent implements OnChanges {
   private originalSeries = [];
 
   constructor(private backendService: BackendService, private persistenceService: LocalPersistenceService) {
-    if (!StatChartComponent.resolution) {
-      StatChartComponent.resolution = 30;
+    super();
+    if (!this.resolution) {
+      this.resolution = 30;
     }
     if (!persistenceService.chartHours) {
       persistenceService.chartHours = 24;
     }
-    StatChartComponent.resolutionChanged
+    this.addSubscription(this.resolutionChanged
       .pipe(debounceTime(100), map(value => Number(value)))
       .subscribe(value => {
         this.displaySeries(value !== 1, value, false);
-        StatChartComponent.resolution = value;
-      });
+        this.resolution = value;
+      }));
+    this.addSubscription(this.resolutionInput.subscribe(input => {
+      this.dirtyResolution = input;
+    }));
   }
 
   public ngOnChanges(changes: SimpleChanges) {
+    this.resolutionChanged.next(this.resolution);
+    this.resolutionInput.next(this.resolution);
     const statEndpointToCall = this.allStats
       ? this.backendService.getForumOverallStatistics(this.hours)
       : this.backendService.getForumStatistics(this.slug, this.hours);
@@ -65,7 +74,7 @@ export class StatChartComponent implements OnChanges {
         forumData.forEach(watchedForum => {
           chartData[watchedForum.disqusID] = [];
         });
-        StatChartComponent.dataLoaded.next(statData.watchRule);
+        this.dataLoaded.next(statData.watchRule);
         this.watchRule = statData.watchRule;
         if (this.watchRule) {
           this.title = this.watchRule.name;
@@ -179,7 +188,7 @@ export class StatChartComponent implements OnChanges {
 
         });
         this.isBusy = false;
-        this.displaySeries(true, StatChartComponent.resolution, true);
+        this.displaySeries(true, this.resolution, true);
       });
   }
 

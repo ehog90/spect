@@ -7,7 +7,6 @@ import {map} from 'rxjs/operators';
 import {ComponentWithUserStatus} from '../../../components-base';
 import {ICachedResult, IComment, IUserInfo, IUserSearch, IWatchedForum} from '../../../interfaces';
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
-import {IHeatMapEntryResult} from '../..';
 
 @Component({
   selector: 'regor-user-file',

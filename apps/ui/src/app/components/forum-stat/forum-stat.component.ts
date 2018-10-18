@@ -1,18 +1,18 @@
-import {Component, OnInit} from '@angular/core';
+import {AfterContentInit, AfterViewInit, Component, ViewChild} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Subject} from 'rxjs';
 import {ObservableComponent} from '../../components-base';
 import {IComment, IWatchRule} from '../../interfaces';
 import {BackendService, LocalPersistenceService} from '../../services';
-import {StatChartComponent} from '../stat-chart/stat-chart.component';
 import {ChartType} from "../../types";
+import {StatChartComponent} from '../stat-chart/stat-chart.component';
 
 @Component({
   selector: 'regor-forum-stat',
   templateUrl: './forum-stat.component.html',
   styleUrls: ['./forum-stat.component.scss']
 })
-export class ForumStatComponent extends ObservableComponent implements OnInit {
+export class ForumStatComponent extends ObservableComponent implements AfterContentInit {
   public comments: IComment[] = [];
   public watchRuleSlug: string;
   public commentsLoaded: boolean;
@@ -20,17 +20,8 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   public commentsTitle: string;
   public isBusy = false;
 
-  public get resolution() {
-    return StatChartComponent.resolution;
-  }
-
-  public set resolution(value: number) {
-    StatChartComponent.resolution = value;
-  }
-
-  public get resolutionChanged(): Subject<number> {
-    return StatChartComponent.resolutionChanged;
-  }
+  @ViewChild('statChartComponent')
+  public statChartComponent: StatChartComponent;
 
   public get selectedWatchRuleTitle() {
     if (this.selectedWatchRule === undefined) {
@@ -45,18 +36,20 @@ export class ForumStatComponent extends ObservableComponent implements OnInit {
   public selectedWatchRule: IWatchRule;
   public watchRules: IWatchRule[] = [];
 
-  constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService, public persistenceService: LocalPersistenceService) {
+  constructor(private activatedRoute: ActivatedRoute,
+              private backendService: BackendService,
+              public persistenceService: LocalPersistenceService) {
     super();
     this.backendService.getWatchRules().subscribe(wr => this.watchRules = wr);
-    StatChartComponent.dataLoaded.subscribe(x => {
+  }
+
+  public ngAfterContentInit() {
+    this.addSubscription(this.statChartComponent.dataLoaded.subscribe(x => {
       if (x != null) {
         this.highlights = x.matchRules;
       }
-    });
-  }
-
-  public ngOnInit() {
-    StatChartComponent.dataLoaded.subscribe(watchRule => this.selectedWatchRule = watchRule);
+    }));
+    this.addSubscription(this.statChartComponent.dataLoaded.subscribe(watchRule => this.selectedWatchRule = watchRule));
     this.addSubscription(this.activatedRoute.params.subscribe(params => {
       this.watchRuleSlug = params['slug'];
       this.comments = [];
