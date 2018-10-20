@@ -1,8 +1,8 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {forkJoin} from 'rxjs';
 import {EntityType, IUserSearch, IWatchedEntity} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService} from '../../../services';
-import {forkJoin} from 'rxjs';
 
 @Component({
   selector: 'regor-user-result',
@@ -61,21 +61,13 @@ export class UserResultComponent implements OnInit {
     }
     if (this.result) {
       this.backendService.getWatchedEntity(this.result.userId, EntityType.USER)
-        .pipe(monitor(this.streamMonitor))
+        .pipe(monitor(this.streamMonitor)).subscribe(x => {
         this.watchedUserInfo = x;
-          this.isWatched = true;
-          this.isDeleted = x.status === 'DELETED';
-        }, (error) => {
-          this.isWatched = false;
-          this.isDeleted = false;
-        });
         this.isWatched = true;
         this.isDeleted = x.status === 'DELETED';
-        this.isBusyWithLastData = false;
       }, (error) => {
         this.isWatched = false;
         this.isDeleted = false;
-        this.isBusyWithLastData = false;
       });
     }
 

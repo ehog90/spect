@@ -52,7 +52,7 @@
           </ng-template>
         </h5>
       </div>
-      <div class="card-body">$ <input type="range" #resolutionRange min="1" max="60" [value]="resolution" step="1"
+      <div class="card-body">
         <input type="range" #resolutionRange min="1" max="60" [value]="statChartComponent?.resolution" step="1" id="res"
                (change)="statChartComponent.resolutionChanged.next(resolutionRange.value)"
                (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"/>
