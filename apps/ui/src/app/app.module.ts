@@ -54,7 +54,7 @@ import {
 import {ForumEditorDialogComponent} from './components/forum-editor-dialog/forum-editor-dialog.component';
 import {MenuItemDirective} from './directives';
 import {ForumColoringDirective} from './directives';
-import {CommentHeaderPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
+import {CommentHeaderPipe, ReputationPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
   BackendService,
   EntityService, GlyphService,
@@ -134,6 +134,7 @@ export const routes: Routes = [
     InlineUserEntryComponent,
     ForumEditorDialogComponent,
     ForumColoringDirective,
+    ReputationPipe,
   ],
   imports: [
     LoadingBarHttpClientModule,

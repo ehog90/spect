@@ -56,6 +56,12 @@ export interface IWatchedEntity {
   status: 'DELETED' | 'ALIVE';
   name: string;
   entityId: string;
+  userMeta: IUserMeta;
+}
+
+export interface IUserMeta {
+  reputation: number;
+  reputationLabel: string;
 }
 
 export interface ITopListEntry {

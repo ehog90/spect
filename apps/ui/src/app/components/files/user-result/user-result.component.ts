@@ -1,5 +1,5 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {EntityType, IUserSearch} from '../../../interfaces';
+import {EntityType, IUserSearch, IWatchedEntity} from '../../../interfaces';
 import {BackendService} from '../../../services';
 
 @Component({
@@ -15,6 +15,7 @@ export class UserResultComponent implements OnInit {
   public click = new EventEmitter();
   @Input()
   public allowRefresh = false;
+  public watchedUserInfo: IWatchedEntity;
   public isWatched = false;
   public isDeleted = false;
   public isPermanentlySaved = false;
@@ -44,6 +45,7 @@ export class UserResultComponent implements OnInit {
     if (this.result) {
       this.isBusyWithLastData = true;
       this.backendService.getWatchedEntity(this.result.userId, EntityType.USER).subscribe(x => {
+        this.watchedUserInfo = x;
         this.isWatched = true;
         this.isDeleted = x.status === 'DELETED';
         this.isBusyWithLastData = false;

@@ -10,10 +10,13 @@
         </div>
         <div class="data">
           <div *ngIf="!isBusyWithLastData && !isBusyWithUserInfo">
-            <span class="badge badge-pill badge-secondary" *ngIf="!isPermanentlySaved">MENTETLEN</span>
-            <span class="badge badge-pill badge-primary" *ngIf="isWatched && !isDeleted">FIGYELVE</span>
-            <span class="badge badge-pill badge-danger" *ngIf="isDeleted">TÖRÖLT</span>
-            <span
+            <span class="badge badge-pill watched" *ngIf="!isDeleted && watchedUserInfo?.userMeta"
+                  [ngClass]="{'badge-danger': watchedUserInfo?.userMeta?.reputationLabel == 'Low', 'badge-info': watchedUserInfo?.userMeta?.reputationLabel == 'Average', 'badge-success': watchedUserInfo?.userMeta?.reputationLabel == 'High'}">
+              {{watchedUserInfo?.userMeta?.reputation | number:'1.3-3'}}
+            </span>
+            <span class="badge badge-pill badge-secondary" *ngIf="!isPermanentlySaved">MENTETLEN</span> <span
+            class="badge badge-pill badge-primary" *ngIf="isWatched && !isDeleted">FIGYELVE</span> <span
+            class="badge badge-pill badge-danger" *ngIf="isDeleted">TÖRÖLT</span> <span
             class="date">{{result.lastSeen | date:'MM-dd HH:mm:ss'}}</span>
           </div>
           <regor-loading-decorator class="user-result" [isBusy]="isBusyWithLastData || isBusyWithUserInfo"

@@ -6,7 +6,15 @@
          [alt]="userInfo?.knownAs[0]?.displayName">
     <h5 class="text-primary mt-2 mb-2"><a (click)="headerClick.emit(true)">{{userInfo?.knownAs[0]?.displayName}}</a>
     </h5>
-    <span class="badge badge-pill badge-primary watched" *ngIf="isWatched && !isDeleted">FIGYELVE</span>
-    <span class="badge badge-pill badge-danger watched" *ngIf="isDeleted">TÖRÖLT</span>
+    <span class="badge badge-pill badge-primary watched" *ngIf="isWatched && !isDeleted">FIGYELVE</span> <span
+    class="badge badge-pill badge-danger watched" *ngIf="isDeleted">TÖRÖLT</span>
+    <div *ngIf="!isDeleted && watchedEntity?.userMeta" class="mt-1 mt-md-1">
+      <span class="badge badge-pill watched"
+            [ngClass]="{'badge-danger': watchedEntity?.userMeta?.reputationLabel == 'Low', 'badge-info': watchedEntity?.userMeta?.reputationLabel == 'Average', 'badge-success': watchedEntity?.userMeta?.reputationLabel == 'High'}">
+        Disqus-hírnév: {{watchedEntity?.userMeta?.reputation | number:'1.3-3'}}
+                            ({{watchedEntity?.userMeta?.reputationLabel |
+                                 reputation}})
+      </span>
+    </div>
   </div>
 </div>
