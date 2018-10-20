@@ -4,6 +4,7 @@ import {merge} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IComment} from '../../../interfaces';
+import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {SearchComponent} from '../search/search.component';
 
@@ -13,7 +14,7 @@ import {SearchComponent} from '../search/search.component';
   styleUrls: ['./comment-search-results.component.scss']
 })
 export class CommentSearchResultsComponent extends ObservableComponent implements OnInit {
-  public isBusy = false;
+  public streamMonitor = createMonitor();
   public searchString = '';
   public results: IComment[] | null;
   public whereToSearch: string;
@@ -43,11 +44,11 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
 
   private querySearch(searchString: string) {
     this.searchString = searchString;
-    this.isBusy = true;
-    this.backendService.searchComments(this.whereToSearch, this.searchString).subscribe(results => {
-      this.results = results;
-      this.isBusy = false;
-    });
+    this.backendService.searchComments(this.whereToSearch, this.searchString)
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(results => {
+        this.results = results;
+      });
   }
 
   public ngOnInit() {

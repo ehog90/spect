@@ -1,4 +1,5 @@
 import {Component, Input} from '@angular/core';
+import {IStreamMonitor} from "../../rx-extensions";
 
 @Component({
   selector: 'regor-loading-decorator',
@@ -7,7 +8,7 @@ import {Component, Input} from '@angular/core';
 })
 export class LoadingDecoratorComponent {
   @Input()
-  public isBusy = false;
+  public streamMonitor: IStreamMonitor;
   @Input()
   public fullWidth = true;
 }

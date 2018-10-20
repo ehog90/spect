@@ -4,9 +4,9 @@
   <div class="card-body">
     <div class="row">
       <div class="col-12 col-md-6">
-        <button *ngIf="isBusy" class="btn btn-secondary">Töltés...</button>
+        <button *ngIf="streamMonitor.isActive" class="btn btn-secondary">Töltés...</button>
         <div class="btn-group" dropdown>
-          <button *ngIf="!isBusy" dropdownToggle type="button" class="btn btn-primary dropdown-toggle">
+          <button *ngIf="!streamMonitor.isActive" dropdownToggle type="button" class="btn btn-primary dropdown-toggle">
             <fa name="line-chart"></fa>
             Statisztika: <b *ngIf="selectedWatchRuleTitle" [innerHtml]="selectedWatchRuleTitle"></b><span
             class="caret"></span>
@@ -22,18 +22,18 @@
         </div>
       </div>
       <div class="col-12 col-md-6 d-flex justify-content-md-end">
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy"
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!streamMonitor.isActive"
                 (click)="changeChartHours()">
           <fa name="calendar mr-1"></fa>
           {{persistenceService.chartHours == 24 ? '1 hetes': '24 órás '}} nézet…
         </button>
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!isBusy"
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!streamMonitor.isActive"
                 (click)="changeChartType()">
           <fa name="pencil mr-1"></fa>
           Stílusváltás
         </button>
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0" *ngIf="!isBusy && watchRuleSlug !== 'all'"
-                (click)="loadLastComments()">
+        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0"
+                *ngIf="!streamMonitor.isActive && watchRuleSlug !== 'all'" (click)="loadLastComments()">
           <fa name="list"></fa>
           {{commentsLoaded ? 'Kommentek újratöltése' : 'Kommentek betöltése'}}
         </button>
@@ -52,7 +52,7 @@
           </ng-template>
         </h5>
       </div>
-      <div class="card-body">
+      <div class="card-body">$ <input type="range" #resolutionRange min="1" max="60" [value]="resolution" step="1"
         <input type="range" #resolutionRange min="1" max="60" [value]="statChartComponent?.resolution" step="1" id="res"
                (change)="statChartComponent.resolutionChanged.next(resolutionRange.value)"
                (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"/>
@@ -63,8 +63,9 @@
 
 <div class="card bg-dark text-primary mt-2">
   <div class="card-header">
-    <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule"><b>{{selectedWatchRule?.name}}</b> az elmúlt
-      {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}</h5>
+    <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule">
+      <b>{{selectedWatchRule?.name}}</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}
+    </h5>
     <ng-template #hasWatchRule>
       <h5><b>Összes kommentelés</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}</h5>
     </ng-template>
@@ -81,4 +82,4 @@
     <regor-comment *ngFor="let comment of comments" [comment]="comment" [highlights]="highlights"></regor-comment>
   </div>
 </div>
-<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
+<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>

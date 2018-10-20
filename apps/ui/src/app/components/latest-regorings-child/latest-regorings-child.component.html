@@ -1,9 +1,11 @@
 <div class="mt-3 mb-3">
-  <button class="btn btn-sm btn-primary" (click)="getRegorings()"><fa name="refresh"></fa> Frissítés</button>
-</div>
-<h5 class="text-primary" *ngIf="latestRegorings && latestRegorings.length == 0 && !isBusy">Nincs mentett komment.</h5>
+  <button class="btn btn-sm btn-primary" (click)="getRegorings()">
+    <fa name="refresh"></fa>
+    Frissítés
+  </button>
+</div><h5 class="text-primary"
+          *ngIf="latestRegorings && latestRegorings.length == 0 && !streamMonitor.isActive">Nincs mentett komment.</h5>
 <regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="latestRegorings"
-                                [isBusy]="isBusy"
-                                [hasMoreResults]="hasMoreResults"
+                                [streamMonitor]="streamMonitor" [hasMoreResults]="hasMoreResults"
                                 [highlights]="regorHighlights"
                                 (nextPage)="incrementOffset(); getRegorings()"></regor-comments-with-pagination>

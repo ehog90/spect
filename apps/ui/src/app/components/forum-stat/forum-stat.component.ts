@@ -3,6 +3,7 @@ import {ActivatedRoute} from '@angular/router';
 import {Subject} from 'rxjs';
 import {ObservableComponent} from '../../components-base';
 import {IComment, IWatchRule} from '../../interfaces';
+import {createMonitor, monitor} from '../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../services';
 import {ChartType} from "../../types";
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
@@ -18,7 +19,7 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
   public commentsLoaded: boolean;
   public highlights: string[] | null;
   public commentsTitle: string;
-  public isBusy = false;
+  public streamMonitor = createMonitor();
 
   @ViewChild('statChartComponent')
   public statChartComponent: StatChartComponent;
@@ -58,13 +59,13 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
   }
 
   public loadLastComments() {
-    this.isBusy = true;
     this.comments = [];
-    this.backendService.getCommentsForWatchRule(this.watchRuleSlug).subscribe(comments => {
+    this.backendService.getCommentsForWatchRule(this.watchRuleSlug)
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(comments => {
       this.comments = comments;
       this.commentsLoaded = true;
       this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
-      this.isBusy = false;
     });
   }
 

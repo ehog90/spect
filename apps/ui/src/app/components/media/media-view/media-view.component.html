@@ -1,18 +1,24 @@
 <h2 class="text-primary" *ngIf="!userInfo">Feltöltött képek az elmúlt 24 órában</h2>
-<regor-user-header [userInfo]="userInfo" *ngIf="!isBusy && userInfo" (headerClick)="openFiles()"></regor-user-header>
+<regor-user-header [userInfo]="userInfo" *ngIf="!streamMonitor.isActive && userInfo"
+                   (headerClick)="openFiles()"></regor-user-header>
 <div class="mb-2 mt-2 text-primary">
   <div class="row">
     <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
       <span class="mr-2">Megjelenítés:</span>
       <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'ALL'"
               (click)="setPicturesToDisplay('ALL')">
-        Összeset</button>
+        Összeset
+      </button>
       <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'STILL'"
-              (click)="setPicturesToDisplay('STILL')"><fa name="image"></fa>
-        Állóképek</button>
+              (click)="setPicturesToDisplay('STILL')">
+        <fa name="image"></fa>
+        Állóképek
+      </button>
       <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'GIF'"
-              (click)="setPicturesToDisplay('GIF')"><fa name="play-circle"></fa>
-        GIF-ek</button>
+              (click)="setPicturesToDisplay('GIF')">
+        <fa name="play-circle"></fa>
+        GIF-ek
+      </button>
     </div>
     <div class="col-12 col-md-6 mt-2 d-flex justify-content-start justify-content-md-end">
       <button class="btn btn-sm btn-primary" (click)="getImages()">
@@ -22,8 +28,8 @@
     </div>
   </div>
 </div>
-<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
-<div class="pt-2" *ngIf="!isBusy">
+<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<div class="pt-2" *ngIf="!streamMonitor.isActive">
   <div *ngFor="let forumData of savedMediaByForum">
     <regor-accordion [expanded]="true" footer="none" [expanded]="collapsedByDefault">
       <regor-accordion-title>
@@ -35,5 +41,5 @@
       </regor-accordion-content>
     </regor-accordion>
   </div>
-  <h5 class="text-primary" *ngIf="!isBusy && savedMediaByForum?.length == 0">Nem található kép.</h5>
+  <h5 class="text-primary" *ngIf="!streamMonitor.isActive && savedMediaByForum?.length == 0">Nem található kép.</h5>
 </div>

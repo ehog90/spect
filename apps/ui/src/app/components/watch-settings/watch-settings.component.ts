@@ -3,6 +3,7 @@ import {Component, OnInit} from '@angular/core';
 import {BsModalService} from 'ngx-bootstrap';
 import {flatMap, take} from 'rxjs/operators';
 import {IWatchedEntity, IWatchedForum, IWatchRule} from '../../interfaces';
+import {createMonitor} from '../../rx-extensions';
 import {BackendService} from '../../services';
 import {ForumEditorDialogComponent} from '../forum-editor-dialog/forum-editor-dialog.component';
 import {WatchRuleComponent} from '../watch-rule/watch-rule.component';
@@ -17,7 +18,7 @@ export class WatchSettingsComponent implements OnInit {
   public allUsers: IWatchedEntity[] = [];
   public userNameToAdd: string;
   public userIdToAdd: string;
-  public isBusy = false;
+  public streamMonitor = createMonitor();
   public watchedForums: IWatchedForum[] = [];
   public forumNameToAdd: string;
   public forumIdToAdd: string;

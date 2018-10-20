@@ -4,6 +4,7 @@ import {BsModalService} from 'ngx-bootstrap';
 import {forkJoin, of} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {IMediaByForum, IUserInfo, IWatchedForum} from '../../../interfaces';
+import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, GlyphService} from '../../../services';
 
 type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
@@ -19,7 +20,7 @@ export class MediaViewComponent implements OnInit {
   private _picturesToDisplay: PicturesToDisplay = 'ALL';
   public savedMediaByForum: IMediaByForum[] = [];
   public watchedForums: IWatchedForum[] = [];
-  public isBusy = false;
+  public streamMonitor = createMonitor();
   public userInfo: IUserInfo | null = null;
   public collapsedByDefault = false;
 
@@ -68,19 +69,16 @@ export class MediaViewComponent implements OnInit {
         this.backendService.getSavedMedianyUserId(x['userId']);
       const userInfoSource = x['userId'] === 'all' ? of({result: null}) :
         this.backendService.getUserInfo(x['userId']);
-      this.isBusy = true;
-      this.isBusy = true;
 
       forkJoin(mediaSource, userInfoSource, this.backendService.getAllWatchedForums())
-        .pipe(map(results => ({savedMedia: results[0], userInfo: results[1], watchedForums: results[2]})))
+        .pipe(
+          map(results => ({savedMedia: results[0], userInfo: results[1], watchedForums: results[2]})),
+          monitor(this.streamMonitor))
         .subscribe(results => {
-          this.isBusy = false;
           this._savedMediaByForum = results.savedMedia.filter(y => y.savedMediae.length > 0);
           this.watchedForums = results.watchedForums;
           this.userInfo = results.userInfo.result;
-          this.picturesToDisplay = "ALL";
-        }, error => {
-          this.isBusy = false;
+          this.picturesToDisplay = 'ALL';
         });
     });
   }

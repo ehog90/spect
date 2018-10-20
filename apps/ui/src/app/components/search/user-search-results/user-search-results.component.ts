@@ -4,6 +4,7 @@ import {merge} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {ICachedResult, IUserSearch} from '../../../interfaces';
+import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {SearchComponent} from '../search/search.component';
 
@@ -14,7 +15,7 @@ import {SearchComponent} from '../search/search.component';
 })
 export class UserSearchResultsComponent extends ObservableComponent implements OnInit, OnDestroy {
 
-  public isBusy = false;
+  public streamMonitor = createMonitor();
   public searchString = '';
   public results: ICachedResult<IUserSearch[]> | null;
 
@@ -29,11 +30,11 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
 
   private querySearch(searchString: string) {
     this.searchString = searchString;
-    this.isBusy = true;
     this.results = null;
-    this.backendService.searchUser(this.searchString).subscribe(x => {
+    this.backendService.searchUser(this.searchString)
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(x => {
       this.results = x;
-      this.isBusy = false;
     });
   }
 

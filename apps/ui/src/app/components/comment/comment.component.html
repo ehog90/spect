@@ -50,7 +50,8 @@
   <div class="card-footer">
     <div class="row">
       <div class="col-12 col-sm-8 d-flex align-items-center">
-        <regor-loading-decorator [isBusy]="userStatusBusy" class="small-loader-comment mr-1" [fullWidth]="false"></regor-loading-decorator>
+        <regor-loading-decorator [streamMonitor]="userStatusStreamMonitor" class="small-loader-comment mr-1"
+                                  [fullWidth]="false"></regor-loading-decorator>
         <div *ngIf="pasteMaster">
           <div class="badge badge-pill badge-primary">
             <fa name="calendar"></fa>
@@ -87,13 +88,13 @@
            *ngIf="showActions && !userStatus?.blockStatus?.isBlocked">
         <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="image" (action)="openImages()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && isWatched" faIcon="bar-chart"
+        <regor-rounded-button-fontawesome *ngIf="!userStatusStreamMonitor.isActive && isWatched" faIcon="bar-chart"
                                           (action)="displayHeatmap()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="comment"
                                           [href]="stringService.getDiscussionUrl(comment)"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && isWatched && !isDeleted" faIcon="eye-slash"
+        <regor-rounded-button-fontawesome *ngIf="!userStatusStreamMonitor.isActive && isWatched && !isDeleted" faIcon="eye-slash"
                                           (action)="removeUserFromWatchList()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusBusy && !isWatched && !isDeleted" faIcon="eye"
+        <regor-rounded-button-fontawesome *ngIf="!userStatusStreamMonitor.isActive && !isWatched && !isDeleted" faIcon="eye"
                                           (action)="addUserToWatchList()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="ban" (action)="blockUser()"></regor-rounded-button-fontawesome>
       </div>

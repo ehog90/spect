@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ICommentWithPastes} from '../../interfaces';
+import {createMonitor, monitor} from '../../rx-extensions';
 import {BackendService} from '../../services';
 
 @Component({
@@ -9,7 +10,7 @@ import {BackendService} from '../../services';
 })
 export class PastesComponent implements OnInit {
   public pastes: ICommentWithPastes[] = [];
-  public isBusy = false;
+  public streamMonitor = createMonitor();
 
   constructor(private backendService: BackendService) {
   }
@@ -17,12 +18,13 @@ export class PastesComponent implements OnInit {
   public ngOnInit() {
     this.getPastes();
   }
+
   public getPastes() {
-    this.isBusy = true;
-    this.backendService.getPastes().subscribe(pastes => {
-      this.pastes = pastes;
-      this.isBusy = false;
-    });
+    this.backendService.getPastes()
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(pastes => {
+        this.pastes = pastes;
+      });
   }
 
 }

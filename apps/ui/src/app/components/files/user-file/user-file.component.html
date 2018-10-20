@@ -1,10 +1,11 @@
-<regor-loading-decorator [isBusy]="isBusy"></regor-loading-decorator>
-<div *ngIf="!isBusy && userData">
+<regor-loading-decorator [streamMonitor]="mainStreamMonitor"></regor-loading-decorator>
+<div *ngIf="!mainStreamMonitor.isActive && userData">
   <div class="mb-3">
-    <regor-user-header *ngIf="!isBusy && userData?.result != null" [userInfo]="userData?.result"
+    <regor-user-header *ngIf="!mainStreamMonitor.isActive && userData?.result != null" [userInfo]="userData?.result"
                        [watchedEntity]="userStatus?.userWatchInfo?.watchedEntity"></regor-user-header>
   </div>
-  <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none" *ngIf="!isBusy && userData?.result != null">
+  <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none"
+                   *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <regor-accordion-title>
       <h5>Adatok, Ismert nickenevek</h5>
     </regor-accordion-title>
@@ -37,17 +38,17 @@
           <div *ngFor="let forum of knownAs.forums"><span class="badge badge-pill" regorForumColoring
                                                           [class.badge-primary]="!forum.forumData?.visualData?.foregroundColor"
                                                           [bgColor]="forum.forumData?.visualData?.backgroundColor"
-          [fgColor]="forum.forumData?.visualData?.foregroundColor" [brColor]="forum.forumData?.visualData?.foregroundColor">
-            <regor-forum-glyph
-            [forumId]="forum.forumId" [showFallback]="false"
-            class="mr-1"></regor-forum-glyph>{{forum.forumData.name}}</span> {{forum.commentsSaved}} komment,
+                                                          [fgColor]="forum.forumData?.visualData?.foregroundColor"
+                                                          [brColor]="forum.forumData?.visualData?.foregroundColor">
+            <regor-forum-glyph [forumId]="forum.forumId" [showFallback]="false" class="mr-1"></regor-forum-glyph>{{forum.forumData.name}}</span> {{forum.commentsSaved}} komment,
             <b>utoljára</b>: {{forum.lastSeen | date:'yyyy-MM-dd HH:mm'}}
           </div>
         </div>
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!isBusy && userData?.result != null">
+  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none"
+                   *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <regor-accordion-title>
       <h5>Műveletek</h5>
     </regor-accordion-title>
@@ -78,7 +79,8 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none" *ngIf="!isBusy && userData?.result != null">
+  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none"
+                   *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <regor-accordion-title>
       <h5>Egyebek</h5>
     </regor-accordion-title>
@@ -101,7 +103,7 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <div class="card bg-dark mb-2" *ngIf="!isBusy && userData?.result != null">
+  <div class="card bg-dark mb-2" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <div class="card-header text-primary">
       <h5>Társított profilok</h5>
     </div>
@@ -111,24 +113,22 @@
           <ng-template #assocProfileTypeaheadTemplate let-model="item" let-index="index">
             <div class="d-flex align-items-center">
               <img class="img-fluid rounded-circle assoc-profile-avatar"
-                   src="https://disqus.com/api/users/avatars/{{model.lastUserName}}.jpg">
-              <span class="badge badge-secondary badge-pill">{{model.userId}}</span>
-              <span class="ml-1"> {{model.lastDisplayName}} ({{model.lastUserName}})</span>
+                   src="https://disqus.com/api/users/avatars/{{model.lastUserName}}.jpg"> <span
+              class="badge badge-secondary badge-pill">{{model.userId}}</span> <span
+              class="ml-1"> {{model.lastDisplayName}} ({{model.lastUserName}})</span>
             </div>
           </ng-template>
-          <input [typeahead]="assocProfileDataSource"
-                 [(ngModel)]="assocProfileTypeaheadSearch"
-                 [typeaheadWaitMs]="300"
+          <input [typeahead]="assocProfileDataSource" [(ngModel)]="assocProfileTypeaheadSearch" [typeaheadWaitMs]="300"
                  (typeaheadLoading)="changeAssocProfileTypeaheadLoading($event)"
                  (typeaheadOnSelect)="selectAssociatedProfile($event)" [typeaheadOptionsLimit]="10"
-                 [typeaheadItemTemplate]="assocProfileTypeaheadTemplate"
-                 placeholder="Felhasználó keresése" class="form-control">
+                 [typeaheadItemTemplate]="assocProfileTypeaheadTemplate" placeholder="Felhasználó keresése"
+                 class="form-control">
           <div class="mt-1">
             <div class="text-primary" *ngIf="associatedProfiles.length == 0">
               Nincs egy társított profil sem.
             </div>
-            <regor-inline-user-entry *ngFor="let userId of associatedProfiles"
-                                     [userId]="userId" (delete)="deleteAssociatedProfile($event)"></regor-inline-user-entry>
+            <regor-inline-user-entry *ngFor="let userId of associatedProfiles" [userId]="userId"
+                                     (delete)="deleteAssociatedProfile($event)"></regor-inline-user-entry>
           </div>
         </div>
       </div>
@@ -136,33 +136,33 @@
   </div>
   <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
 </div>
-<div class="card bg-dark" *ngIf="!isBusy && userData?.result != null">
+<div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
   <div class="card-header text-primary">
     <h5>Kommentelési gyakoriság</h5>
   </div>
   <div class="card-body">
-    <regor-heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)" [userId]="userData?.result?.userId"></regor-heatmap>
+    <regor-heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
+                   [userId]="userData?.result?.userId"></regor-heatmap>
   </div>
 </div>
-<div class="card bg-dark mt-2" *ngIf="commentsFromHeatmap != null || currentCommentBusy">
+<div class="card bg-dark mt-2" *ngIf="commentsFromHeatmap != null || currentCommentStreamMonitor.isActive">
   <div class="card-header text-primary d-flex align-items-center">
     <regor-forum-glyph *ngIf="commentsFromHeatmapMeta?.forumId" [forumId]="commentsFromHeatmapMeta?.forumId"
                        class="mr-1 mr-md-2"></regor-forum-glyph>
-    <h5 *ngIf="commentsFromHeatmap != null; else noResult ">Tevékenység ekkor: {{commentsFromHeatmapMeta?.time |
-                                                     date:'yyyy.MM.dd HH'}}
-                                           óra</h5>
+    <h5
+      *ngIf="commentsFromHeatmap != null; else noResult ">Tevékenység ekkor: {{commentsFromHeatmapMeta?.time | date:'yyyy.MM.dd HH'}} óra</h5>
     <ng-template #noResult>
       <h5>Tevékenység a kiválasztott intervallumban</h5>
     </ng-template>
   </div>
   <div class="card-body">
-    <regor-loading-decorator [isBusy]="currentCommentBusy"></regor-loading-decorator>
-    <div *ngIf="!currentCommentBusy">
+    <regor-loading-decorator [streamMonitor]="commentStreamMonitor"></regor-loading-decorator>
+    <div *ngIf="!currentCommentStreamMonitor.isActive">
       <regor-comment [comment]="comment" *ngFor="let comment of commentsFromHeatmap"></regor-comment>
     </div>
   </div>
 </div>
-<regor-cache-display [time]="userData?.cacheTime" *ngIf="!isBusy && userData"></regor-cache-display>
-<regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments" [isBusy]="isCommentLoadingBusy"
-                                [hasMoreResults]="hasMoreResults"
+<regor-cache-display [time]="userData?.cacheTime" *ngIf="!mainStreamMonitor.isActive && userData"></regor-cache-display>
+<regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments"
+                                [streamMonitor]="commentStreamMonitor" [hasMoreResults]="hasMoreResults"
                                 (nextPage)="incrementOffset(); getUserComments()"></regor-comments-with-pagination>
