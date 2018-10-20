@@ -24,15 +24,13 @@ namespace DisqusFinderCore.Services
         {
             var watchedUsers = _dao.GetExistingWatchedUsers().ToList();
             Console.WriteLine($"[UserHandlerService] Checking deletion of {watchedUsers.Count} users");
-            
+
             foreach (var watchedEntity in watchedUsers)
             {
                 var userStatus = await _disqusEnricher.GetStatusForUser(watchedEntity.EntityId);
-                if (userStatus == EntityStatus.DELETED)
-                {
-                    _dao.SetUserAsDeleted(watchedEntity.EntityId);
-                }
+                _dao.SetUserMeta(watchedEntity.EntityId, userStatus.Item1, userStatus.Item2);
             }
+
             Console.WriteLine($"[UserHandlerService] Checking finished for {watchedUsers.Count} users");
         }
     }

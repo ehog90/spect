@@ -13,6 +13,6 @@ namespace DisqusFinderCore.Interfaces
 
         Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan, WatchedForum watchedForum);
 
-        Task<EntityStatus> GetStatusForUser(string userId);
+        Task<Tuple<EntityStatus, DisqusUser>> GetStatusForUser(string userId);
     }
 }

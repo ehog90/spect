@@ -103,12 +103,13 @@ namespace DisqusFinderCore.Database
                 .ToEnumerable();
         }
 
-        public void SetUserAsDeleted(string userId)
+        public void SetUserMeta(string userId, EntityStatus entityStatus, DisqusUser disqusUser)
         {
             var filterBuilder = Builders<WatchedEntity>.Filter;
             var filter = filterBuilder.Eq(s => s.EntityId, userId) & filterBuilder.Eq(s => s.Type, EntityType.USER);
             var update = Builders<WatchedEntity>.Update
-                .Set(x => x.Status, EntityStatus.DELETED);
+                .Set(x => x.Status, entityStatus)
+                .Set(x => x.UserMeta, disqusUser);
             _watchedEntities.UpdateOne(filter, update);
         }
 

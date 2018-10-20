@@ -12,7 +12,7 @@ namespace DisqusFinderCore.Interfaces
     {
         IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType);
         IEnumerable<WatchedEntity> GetExistingWatchedUsers();
-        void SetUserAsDeleted(string userId);
+        void SetUserMeta(string userId, EntityStatus entityStatus, DisqusUser userData);
 
 
         IEnumerable<UserWatchInfo> GetBulkUserWatchInfo(IEnumerable<string> userIds);

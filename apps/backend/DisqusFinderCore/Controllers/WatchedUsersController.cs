@@ -9,16 +9,21 @@ namespace DisqusFinderCore.Controllers
     public class WatchedUsersController : Controller
     {
         private IMongoDAO _mongoDao;
+        private readonly IDisqusEnricher _disqusEnricher;
 
-        public WatchedUsersController(IMongoDAO mongoDao)
+        public WatchedUsersController(IMongoDAO mongoDao, IDisqusEnricher disqusEnricher)
         {
             _mongoDao = mongoDao;
+            _disqusEnricher = disqusEnricher;
         }
         
         [HttpPost("")]
-        public void AddNewEntity([FromBody] WatchedEntity entity)
+        public async void AddNewEntity([FromBody] WatchedEntity entity)
         {
+            
             _mongoDao.AddNewEntity(entity);
+            var userStatus = await _disqusEnricher.GetStatusForUser(entity.EntityId);
+            _mongoDao.SetUserMeta(entity.EntityId, userStatus.Item1, userStatus.Item2);
         }
         
         [HttpGet("")]

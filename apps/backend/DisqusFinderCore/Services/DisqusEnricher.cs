@@ -22,7 +22,8 @@ namespace DisqusFinderCore.DisqusFinder
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly ILoggingService _loggingService;
 
-        public DisqusEnricher(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService, ILoggingService loggingService)
+        public DisqusEnricher(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService,
+            ILoggingService loggingService)
         {
             _mongoDao = mongoDao;
             _latestCommentCacheService = latestCommentCacheService;
@@ -90,7 +91,6 @@ namespace DisqusFinderCore.DisqusFinder
                 }
                 catch (Exception e)
                 {
-
                     Console.WriteLine(e);
                 }
 
@@ -120,7 +120,7 @@ namespace DisqusFinderCore.DisqusFinder
             });
         }
 
-        public async Task<EntityStatus> GetStatusForUser(string userId)
+        public async Task<Tuple<EntityStatus, DisqusUser>> GetStatusForUser(string userId)
         {
             return await Task.Run(() =>
             {
@@ -136,18 +136,18 @@ namespace DisqusFinderCore.DisqusFinder
                         if (response.Data["response"] is string responseMessage &&
                             responseMessage.Contains("Unable to find user"))
                         {
-                            return EntityStatus.DELETED;
+                            return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.DELETED, null);
                         }
                     }
 
-                    return EntityStatus.ALIVE;
+                    return Tuple.Create(EntityStatus.ALIVE, DisqusUser.FromDynamic(response.Data["response"]));
                 }
                 catch (Exception e)
                 {
                     Console.WriteLine(e);
                 }
 
-                return EntityStatus.ALIVE;
+                return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.ALIVE, null);
             });
         }
     }

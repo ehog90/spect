@@ -19,9 +19,11 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonRepresentation(BsonType.String)]
         [Obsolete]
         public EntityType Type { get; set; }
-        
+
         [BsonElement("status")]
         [BsonRepresentation(BsonType.String)]
         public EntityStatus Status { get; set; }
+
+        [BsonElement("meta")] public DisqusUser UserMeta { get; set; }
     }
 }
