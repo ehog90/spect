@@ -153,7 +153,7 @@ export const routes: Routes = [
     AngularFireModule.initializeApp(environment.firebase),
     AngularFireDatabaseModule,
     AngularFireAuthModule,
-    NgxWebstorageModule,
+    NgxWebstorageModule.forRoot(),
     ServiceWorkerModule.register('./ngsw-worker.js', {enabled: environment.production}),
   ],
   providers: [
