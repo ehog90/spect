@@ -10,6 +10,7 @@ using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using MongoDB.Driver.Linq;
 
 namespace DisqusFinderCore.Database
 {
@@ -242,6 +243,15 @@ namespace DisqusFinderCore.Database
                 );
 
             return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
+        }
+
+        public IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords, bool containsAll = false)
+        {
+            var filterDefinitions = keywords.Select(x =>
+                Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{x}/is"));
+            var filter = containsAll ? Builders<Comment>.Filter.And(filterDefinitions) : Builders<Comment>.Filter.Or(filterDefinitions);
+            return _savedCommentsAll
+                .Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
         }
 
 

@@ -77,7 +77,8 @@ namespace DisqusFinderCore.Entities.Mongo
     {
         [BsonIgnoreIfDefault]
         [BsonIgnoreIfNull]
-        [JsonIgnore] public ObjectId Id { get; set; }
+        [JsonIgnore]
+        public ObjectId Id { get; set; }
 
         [BsonElement("forum")] public string ForumId { get; set; }
 
@@ -86,7 +87,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("thread")] public ThreadBody ThreadBody { get; set; }
 
         [BsonElement("nsMedia")] public IEnumerable<LegacyMedia> UnsavedMedia { get; set; }
-        
+
         [BsonElement("images")] public IEnumerable<Media> Images { get; set; }
 
         public string ToRawString()
@@ -102,6 +103,8 @@ namespace DisqusFinderCore.Entities.Mongo
             builder.Append("\r\n\r\n");
             builder.Append(CommentBody.Message.Raw);
             builder.Append("\r\n\r\n");
+            builder.Append($" - Komment Hardlink: {GetCommentHardLink()}");
+            builder.Append("\r\n\r\n");
             return builder.ToString();
         }
 
@@ -109,7 +112,7 @@ namespace DisqusFinderCore.Entities.Mongo
         {
             return (Comment) MemberwiseClone();
         }
-        
+
         public bool IsRegorable()
         {
             return CommentBody.Message.Raw.IsRegorable();
@@ -125,12 +128,24 @@ namespace DisqusFinderCore.Entities.Mongo
 
         public bool IsAuthorOneOfThese(IEnumerable<WatchedEntity> entities)
         {
-            return entities.Any(entity => entity.Type == EntityType.USER && entity.EntityId == CommentBody.Author.UserId);
+            return entities.Any(
+                entity => entity.Type == EntityType.USER && entity.EntityId == CommentBody.Author.UserId);
         }
-        
+
         public bool IsAuthorOneOfThese(IEnumerable<string> entities)
         {
-            return entities.Any(entity =>  entity == CommentBody.Author.UserId);
+            return entities.Any(entity => entity == CommentBody.Author.UserId);
+        }
+
+        public string GetCommentHardLink()
+        {
+            if (!string.IsNullOrEmpty(ThreadBody.Slug))
+            {
+                return
+                    $"https://disqus.com/home/discussion/{ForumId}/{ThreadBody.Slug}/#comment-{CommentBody.DisqusId}";
+            }
+
+            return ThreadBody.Link + $"#comment-{CommentBody.DisqusId}";
         }
     }
 }
