@@ -1,5 +1,3 @@
-import {s} from '@angular/core/src/render3';
-
 export enum EntityType {
   USER = 'USER',
   FORUM = 'FORUM',
