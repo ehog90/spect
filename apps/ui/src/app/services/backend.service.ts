@@ -201,7 +201,7 @@ export class BackendService {
 
   public downloadFiles(userId: string): void {
     window.open(
-      BackendService.getRoute((environment.production ? 'https://regospect.ehog.hu' : '') + `/api/comment-dump/user/user-comments/${userId}`));
+      BackendService.getRoute((environment.production ? 'https://regospect.ehog.hu' : '') + `/api/comment-dump/user/${userId}`));
   }
 
   public getSavedMediaSrc(name: string, isThumb = true): string {
