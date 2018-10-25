@@ -12,7 +12,7 @@ import {AngularFireModule} from 'angularfire2';
 import {AngularFireAuthModule} from 'angularfire2/auth';
 import {AngularFireDatabaseModule} from 'angularfire2/database';
 import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule, TypeaheadModule} from 'ngx-bootstrap';
-import {Ng2Webstorage} from 'ngx-webstorage';
+import {NgxWebstorageModule} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
 import {
@@ -153,7 +153,7 @@ export const routes: Routes = [
     AngularFireModule.initializeApp(environment.firebase),
     AngularFireDatabaseModule,
     AngularFireAuthModule,
-    Ng2Webstorage,
+    NgxWebstorageModule,
     ServiceWorkerModule.register('./ngsw-worker.js', {enabled: environment.production}),
   ],
   providers: [
