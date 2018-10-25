@@ -90,11 +90,12 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("images")] public IEnumerable<Media> Images { get; set; }
 
-        public string ToRawString()
+        public string ToRawString(int index = 0)
         {
             var builder = new StringBuilder();
+            var formattedIndex = index == 0 ? string.Empty : $"{index}.";
             var meta =
-                $"| {CommentBody.Author.DisplayName} ({CommentBody.Author.UserName}) - {ForumId} - {CommentBody.Time} - Disqus ID: {CommentBody.DisqusId} |";
+                $"| {formattedIndex} {CommentBody.Author.DisplayName} ({CommentBody.Author.UserName}, User ID: {CommentBody.Author.UserId}) - {ForumId} - {CommentBody.Time} - Disqus ID: {CommentBody.DisqusId} |";
             for (var i = 0; i < meta.Length; ++i) builder.Append('-');
             builder.Append("\r\n");
             builder.Append(meta);
