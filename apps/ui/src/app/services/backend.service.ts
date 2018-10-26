@@ -122,15 +122,15 @@ export class BackendService {
   }
 
   public searchUser(searchString: string): Observable<ICachedResult<IUserSearch[]>> {
-    return this.http.get<ICachedResult<IUserSearch[]>>(BackendService.getRoute('/api/user-search-flat'), {params: {searchString}});
+    return this.http.get<ICachedResult<IUserSearch[]>>(BackendService.getRoute('/api/user-info/search-flat'), {params: {searchString}});
   }
 
   public getUserInfo(userId: string): Observable<ICachedResult<IUserInfo>> {
-    return this.http.get<ICachedResult<IUserInfo>>(BackendService.getRoute(`/api/user-info/${userId}`));
+    return this.http.get<ICachedResult<IUserInfo>>(BackendService.getRoute(`/api/user-info/user/${userId}`));
   }
 
   public getBulkUserInfo(userIds: string[]): Observable<IUserWatchInfo[]> {
-    return this.http.post<IUserWatchInfo[]>(BackendService.getRoute(`/api/bulk-user-info`), {userIds});
+    return this.http.post<IUserWatchInfo[]>(BackendService.getRoute(`/api/user-info/bulk`), {userIds});
   }
 
 
