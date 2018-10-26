@@ -18,43 +18,12 @@ namespace DisqusFinderCore.Controllers
     [Obsolete]
     public class RestApiController : ControllerBase
     {
-        private readonly IUserCacheService _userCacheService;
         private readonly IMongoDAO _mongoDao;
 
-        public RestApiController(IMongoDAO mongoDao, IUserCacheService userCacheService)
+        public RestApiController(IMongoDAO mongoDao)
         {
             _mongoDao = mongoDao;
-            _userCacheService = userCacheService;
         }
-
-        [HttpGet("user-info")]
-        public CachedResult<IEnumerable<UserInfo>> SearchUsers()
-        {
-            return _userCacheService.UserInfo;
-        }
-
-        [HttpPost("bulk-user-info")]
-        public IEnumerable<UserWatchInfo> GetBulkUserWatchInfo([FromBody] BulkUserInfoRequest bulkUserInfoRequest)
-        {
-            return _mongoDao.GetBulkUserWatchInfo(bulkUserInfoRequest.UserIds);
-        }
-
-        [HttpGet("user-info/{userId}")]
-        public CachedResult<UserInfo> GetSpecificUserInfo([FromRoute] string userId)
-        {
-            var userInfo = _userCacheService.UserInfo;
-            var user = userInfo.Result.FirstOrDefault(x => x.UserId == userId);
-            return new CachedResult<UserInfo>(userInfo.CacheTime, user);
-        }
-
-        [HttpGet("user-search")]
-        public CachedResult<IEnumerable<UserInfo>> SearchUsers([FromQuery] string searchString, int limit = 100)
-        {
-            var userInfo = _userCacheService.UserInfo;
-            userInfo.Result = userInfo.Result.Search(searchString).Take(limit);
-            return userInfo;
-        }
-
         [HttpGet("comment-search/{where}")]
         public async Task<ActionResult<IEnumerable<Comment>>> SearchComments([FromRoute] string where,
             [FromQuery] string searchString,
@@ -73,24 +42,6 @@ namespace DisqusFinderCore.Controllers
             }
 
             return new BadRequestResult();
-        }
-
-        [HttpGet("user-search-flat")]
-        public CachedResult<IEnumerable<UserSearch>> FlatSearchUsers([FromQuery] string searchString, int limit = 100)
-        {
-            var userInfo = _userCacheService.UserInfo;
-            var userSearch = _userCacheService.Users;
-            var h24results = userSearch.Result.Search(searchString);
-            var allResults = userInfo.Result
-                .Search(searchString)
-                .Select(UserSearch.FromUserInfo)
-                .Concat(h24results)
-                .GroupBy(x => x.UserId)
-                .Select(x => x.OrderByDescending(y => y.LastSeen).First())
-                .OrderBy(x => Math.Abs(x.LastDisplayName.Length - searchString.Length))
-                .Take(limit);
-            userSearch.Result = allResults;
-            return userSearch;
         }
 
         [HttpGet("media/all/last-day")]

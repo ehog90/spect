@@ -8,7 +8,7 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/watched-entities")]
     public class WatchedUsersController : Controller
     {
-        private IMongoDAO _mongoDao;
+        private readonly IMongoDAO _mongoDao;
         private readonly IDisqusEnricher _disqusEnricher;
 
         public WatchedUsersController(IMongoDAO mongoDao, IDisqusEnricher disqusEnricher)
