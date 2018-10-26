@@ -1,13 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
-using DisqusFinderCore.Entities;
-using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
-using DisqusFinderCore.Entities.RestRequests;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -44,18 +40,6 @@ namespace DisqusFinderCore.Controllers
             return new BadRequestResult();
         }
 
-        [HttpGet("media/all/last-day")]
-        public IEnumerable<SavedMediaByForum> GetSavedMediaLastDay()
-        {
-            return _mongoDao.GetSavedMediaByForums(TimeSpan.FromDays(1));
-        }
-
-        [HttpGet("media/by-user/{userId}")]
-        public IEnumerable<SavedMediaByForum> GetSavedMediaByUserId([FromRoute] string userId)
-        {
-            return _mongoDao.GetSavedMediaByUserId(userId);
-        }
-
         [HttpGet("last-regorings")]
         public IEnumerable<Comment> GetLastRegorings([FromQuery] long days = 14, [FromQuery] string forumId = null,
             [FromQuery] int limit = 0, [FromQuery] int offset = 0)
@@ -88,27 +72,6 @@ namespace DisqusFinderCore.Controllers
         {
             return _mongoDao.GetPastes(limit);
         }
-
-        [HttpGet("watch-rules")]
-        public IEnumerable<WatchRule> GetWatchRules([FromQuery] int limit = 100)
-        {
-            return _mongoDao.GetWatchRules();
-        }
-
-
-
-        [HttpPost("watch-rules")]
-        public void AddOrModifyWatchRule([FromBody] WatchRule watchRule)
-        {
-            _mongoDao.AddOrReplaceWatchRule(watchRule);
-        }
-
-        [HttpDelete("watch-rules")]
-        public void RemoveWatchRule([FromQuery] string slug)
-        {
-            _mongoDao.RemoveWatchRule(slug);
-        }
-
         [HttpDelete("watched-entities")]
         public void DeleteEntity([FromQuery] string entityId)
         {

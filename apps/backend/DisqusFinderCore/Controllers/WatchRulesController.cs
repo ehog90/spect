@@ -1,0 +1,39 @@
+using System.Collections.Generic;
+using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DisqusFinderCore.Controllers
+{
+    [Route("/api/watch-rules")]
+    public class WatchRulesController : Controller
+    {
+        private readonly IMongoDAO _mongoDao;
+
+        public WatchRulesController(IMongoDAO mongoDao)
+        {
+            _mongoDao = mongoDao;
+        }
+        
+        
+        [HttpGet("")]
+        public IEnumerable<WatchRule> GetWatchRules([FromQuery] int limit = 100)
+        {
+            return _mongoDao.GetWatchRules();
+        }
+
+
+
+        [HttpPost("")]
+        public void AddOrModifyWatchRule([FromBody] WatchRule watchRule)
+        {
+            _mongoDao.AddOrReplaceWatchRule(watchRule);
+        }
+
+        [HttpDelete("")]
+        public void RemoveWatchRule([FromQuery] string slug)
+        {
+            _mongoDao.RemoveWatchRule(slug);
+        }
+    }
+}
