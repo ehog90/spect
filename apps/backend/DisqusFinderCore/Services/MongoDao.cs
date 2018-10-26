@@ -11,7 +11,6 @@ using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using MongoDB.Driver.Linq;
 
 namespace DisqusFinderCore.Database
 {
@@ -51,10 +50,8 @@ namespace DisqusFinderCore.Database
             _userData = database.GetCollection<UserInfo>("user-data");
             _userData24Hr = database.GetCollection<UserInfo>("user-data-24hr");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
-            _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _blockedUsers = database.GetCollection<BlockedUser>("blocked-users");
-            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
-            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
+            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles"); ;
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
         }
 
@@ -160,7 +157,12 @@ namespace DisqusFinderCore.Database
             var query = sourceCollection.Find(filter);
             if (limit != 0) query = query.Limit(limit);
             if (offset != 0) query = query.Skip(offset);
-            return await query.SortByDescending(x => x.CommentBody.Time).ToListAsync();
+            var result = await query.SortByDescending(x => x.CommentBody.Time).ToListAsync();
+            if (dataSource == CommentsDataSource.SELECTIVE_PERMANENT)
+            {
+                result = result.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First()).ToList();
+            }
+            return result;
         }
 
         public IEnumerable<Comment> GetAllCommentsFromLastDay()
