@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using MongoDB.Driver;
@@ -26,10 +27,7 @@ namespace DisqusFinderCore.Interfaces
         IAsyncCursor<CommentWithMatch> GetAllCommentsFromWatchedUser(string userId);
         IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords,  bool containsAll = false);
 
-        Task<IEnumerable<Comment>> SearchComments24Hr(SearchCriteria searchCriteria, int limit = 100,
-            int offset = 0);
-
-        Task<IEnumerable<Comment>> SearchCommentsInAll(SearchCriteria searchCriteria, int limit = 100,
+        Task<IEnumerable<Comment>> SearchCommentsIn(CommentsDataSource dataSource, SearchCriteria searchCriteria, int limit = 100,
             int offset = 0);
 
         IEnumerable<Comment> GetRegoringsByUser(string userId);

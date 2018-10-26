@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Mongo;
-using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,25 +16,6 @@ namespace DisqusFinderCore.Controllers
         public RestApiController(IMongoDAO mongoDao)
         {
             _mongoDao = mongoDao;
-        }
-        [HttpGet("comment-search/{where}")]
-        public async Task<ActionResult<IEnumerable<Comment>>> SearchComments([FromRoute] string where,
-            [FromQuery] string searchString,
-            int limit = 100)
-        {
-            if (where.ToUpperInvariant() == "24-HR-COMMENTS")
-            {
-                var result = await _mongoDao.SearchComments24Hr(searchString.ToSearchCriteria(), limit);
-                return new OkObjectResult(result);
-            }
-
-            if (where.ToUpperInvariant() == "SAVED-COMMENTS")
-            {
-                var result = await _mongoDao.SearchCommentsInAll(searchString.ToSearchCriteria(), limit);
-                return new OkObjectResult(result);
-            }
-
-            return new BadRequestResult();
         }
 
         [HttpGet("last-regorings")]
@@ -72,6 +50,7 @@ namespace DisqusFinderCore.Controllers
         {
             return _mongoDao.GetPastes(limit);
         }
+
         [HttpDelete("watched-entities")]
         public void DeleteEntity([FromQuery] string entityId)
         {
@@ -90,6 +69,7 @@ namespace DisqusFinderCore.Controllers
             var timeSpan = TimeSpan.FromDays(days);
             return _mongoDao.GetCommentsForWatchRule(slug, timeSpan, limit);
         }
+
         [HttpGet("recent-active-users")]
         public IEnumerable<RecentActiveEntry> RecentActiveUsers()
         {

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
@@ -20,6 +21,7 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<StatisticsEntry> _statistics;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
+        private readonly IMongoCollection<Comment> _savedCommentsBase;
         private readonly IMongoCollection<Comment> _savedCommentsTtl;
         private readonly IMongoCollection<Comment> _savedCommentsAll;
         private readonly IMongoCollection<Media> _savedMediaComments;
@@ -42,6 +44,7 @@ namespace DisqusFinderCore.Database
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
             _watchRules = database.GetCollection<WatchRule>("watch-rules");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
+            _savedCommentsBase = database.GetCollection<Comment>("saved-comments");
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
@@ -54,6 +57,7 @@ namespace DisqusFinderCore.Database
             _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
         }
+
         public IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType)
         {
             return _watchedEntities.Find(x => x.Type == entityType).ToEnumerable();
@@ -106,46 +110,57 @@ namespace DisqusFinderCore.Database
             return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
         }
 
-        public async Task<IEnumerable<Comment>> SearchComments24Hr(SearchCriteria searchCriteria, int limit = 100,
+        public async Task<IEnumerable<Comment>> SearchCommentsIn(CommentsDataSource dataSource,
+            SearchCriteria searchCriteria, int limit = 100,
             int offset = 0)
         {
-            var query = searchCriteria.IsSimple
-                ? _savedCommentsTtl.Find(x =>
-                    x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Raw))
-                : _savedCommentsTtl.Find(x =>
-                    (searchCriteria.AllComments ||
-                     x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Keyword)) &&
-                    (x.CommentBody.Author.DisplayName != null &&
-                     x.CommentBody.Author.DisplayName.ToUpperInvariant().Contains(searchCriteria.UserName) ||
-                     x.CommentBody.Author.UserName != null &&
-                     x.CommentBody.Author.UserName.ToUpperInvariant().Contains(searchCriteria.UserName)));
+            FilterDefinition<Comment> filter;
+            FilterDefinition<Comment> simpleFilter =
+                Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{searchCriteria.Raw}/is");
+            if (searchCriteria.IsSimple)
+            {
+                filter = simpleFilter;
+            }
+            else
+            {
+                var userFilter = Builders<Comment>.Filter.Or(
+                    Builders<Comment>.Filter.Regex(y => y.CommentBody.Author.DisplayName,
+                        $"/{searchCriteria.UserName}/is"),
+                    Builders<Comment>.Filter.Regex(y => y.CommentBody.Author.UserName,
+                        $"/{searchCriteria.UserName}/is")
+                );
+
+                if (searchCriteria.AllComments)
+                {
+                    filter = userFilter;
+                }
+                else
+                {
+                    filter = Builders<Comment>.Filter.And(
+                        Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{searchCriteria.Keyword}/is"),
+                        userFilter
+                    );
+                }
+            }
+
+            IMongoCollection<Comment> sourceCollection;
+            switch (dataSource)
+            {
+                case CommentsDataSource.TTL:
+                    sourceCollection = _savedCommentsTtl;
+                    break;
+                case CommentsDataSource.PERMANENT:
+                    sourceCollection = _savedCommentsAll;
+                    break;
+                default:
+                    sourceCollection = _savedCommentsBase;
+                    break;
+            }
+
+            var query = sourceCollection.Find(filter);
             if (limit != 0) query = query.Limit(limit);
-
             if (offset != 0) query = query.Skip(offset);
-
             return await query.SortByDescending(x => x.CommentBody.Time).ToListAsync();
-        }
-
-        //TODO: Refactor this.
-        public async Task<IEnumerable<Comment>> SearchCommentsInAll(SearchCriteria searchCriteria, int limit = 100,
-            int offset = 0)
-        {
-            var query = searchCriteria.IsSimple
-                ? _savedComments.Find(x =>
-                    x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Raw))
-                : _savedComments.Find(x =>
-                    (searchCriteria.AllComments ||
-                     x.CommentBody.Message.Raw.ToUpperInvariant().Contains(searchCriteria.Keyword)) &&
-                    (x.CommentBody.Author.DisplayName != null &&
-                     x.CommentBody.Author.DisplayName.ToUpperInvariant().Contains(searchCriteria.UserName) ||
-                     x.CommentBody.Author.UserName != null &&
-                     x.CommentBody.Author.UserName.ToUpperInvariant().Contains(searchCriteria.UserName)));
-            if (limit != 0) query = query.Limit(limit);
-
-            if (offset != 0) query = query.Skip(offset);
-
-            var result = await query.SortByDescending(x => x.CommentBody.Time).ToListAsync();
-            return result.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First());
         }
 
         public IEnumerable<Comment> GetAllCommentsFromLastDay()
@@ -210,7 +225,9 @@ namespace DisqusFinderCore.Database
         {
             var filterDefinitions = keywords.Select(x =>
                 Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{x}/is"));
-            var filter = containsAll ? Builders<Comment>.Filter.And(filterDefinitions) : Builders<Comment>.Filter.Or(filterDefinitions);
+            var filter = containsAll
+                ? Builders<Comment>.Filter.And(filterDefinitions)
+                : Builders<Comment>.Filter.Or(filterDefinitions);
             return _savedCommentsAll
                 .Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
         }

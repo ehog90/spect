@@ -1,14 +1,31 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using DisqusFinderCore.Entities.Enums;
+using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
+using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DisqusFinderCore.Controllers
 {
+    [Route("/api/comments")]
     public class CommentsController : Controller
     {
-        // GET
-        public IActionResult Index()
+        private readonly IMongoDAO _mongoDao;
+
+        public CommentsController(IMongoDAO mongoDao)
         {
-            return
-            View();
+            _mongoDao = mongoDao;
+        }
+        
+        [HttpGet("search/{where}")]
+        public async Task<ActionResult<IEnumerable<Comment>>> SearchComments([FromRoute] CommentsDataSource where,
+            [FromQuery] string searchString,
+            int limit = 100)
+        {
+            var result = await _mongoDao.SearchCommentsIn(where,
+                searchString.ToSearchCriteria(), limit);
+            return new OkObjectResult(result);
         }
     }
 }
