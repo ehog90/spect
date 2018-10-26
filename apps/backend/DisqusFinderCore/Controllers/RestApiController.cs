@@ -95,38 +95,12 @@ namespace DisqusFinderCore.Controllers
             return _mongoDao.GetWatchRules();
         }
 
-        [HttpPut("firebase-registration")]
-        public void UpdateFirebaseRegistration([FromBody] FirebaseRegistration registration)
-        {
-            registration.LastSeen = DateTime.Now;
-            _mongoDao.UpsertFirebaseRegistration(registration);
-        }
 
-        [HttpPut("firebase-registration/{regId}")]
-        public ActionResult<FirebaseCheckResponse> TouchFirebaseRegistration([FromRoute] string regId)
-        {
-            var registration = _mongoDao.TouchFirebaseRegistration(regId);
-            if (registration.Exists) return new OkObjectResult(registration);
-
-            return new NotFoundObjectResult(registration);
-        }
-
-        [HttpGet("firebase-registration/{regId}")]
-        public FirebaseRegistration GetFirebaseRegistration([FromRoute] string regId)
-        {
-            return _mongoDao.GetFirebaseRegistration(regId);
-        }
 
         [HttpPost("watch-rules")]
         public void AddOrModifyWatchRule([FromBody] WatchRule watchRule)
         {
             _mongoDao.AddOrReplaceWatchRule(watchRule);
-        }
-
-        [HttpDelete("firebase-registration/{regId}")]
-        public void RemoveFirebaseRegistration([FromRoute] string regId)
-        {
-            _mongoDao.RemoveFirebaseRegistration(regId);
         }
 
         [HttpDelete("watch-rules")]
