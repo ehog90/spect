@@ -47,7 +47,6 @@ namespace DisqusFinderCore.Interfaces
         IEnumerable<Comment> GetAllCommentsFromLastDay();
         IEnumerable<Comment> GetAllCommentsFromLastDay(TimeSpan timeSpan);
         FirebaseRegistration GetFirebaseRegistration(string regId);
-        CountByForum GetLastDayCommentCounts();
         FirebaseCheckResponse TouchFirebaseRegistration(string regId);
         IEnumerable<SavedMediaByForum> GetSavedMediaByForums(TimeSpan timeSpan);
         IEnumerable<SavedMediaByForum> GetSavedMediaByUserId(string userId);
@@ -70,7 +69,6 @@ namespace DisqusFinderCore.Interfaces
         BlockedUser GetBlockedUser(string userId);
         IEnumerable<BlockedUser> GetAllBlockedUsers();
         IEnumerable<BlockedUser> GetBlockedUsers(IEnumerable<string> userIds);
-        IEnumerable<TrendingThread> GetTrendingThreads();
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
         AssociatedProfile GetAssociatedProfilesFor(string userId);
         string[] GetAllProfilesFor(string userId);

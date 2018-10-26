@@ -83,12 +83,6 @@ namespace DisqusFinderCore.Controllers
             _mongoDao.DeleteEntity(entityId);
         }
 
-        [HttpGet("daily-count")]
-        public CountByForum GetDailyForumStat()
-        {
-            return _mongoDao.GetLastDayCommentCounts();
-        }
-
         [HttpGet("saved-comments/watch-rule/{slug}")]
         public IEnumerable<Comment> GetSavedCommentsForWatchRule([FromRoute] string slug,
             [FromQuery] int days = 14, [FromQuery] int limit = 200)
@@ -96,22 +90,6 @@ namespace DisqusFinderCore.Controllers
             var timeSpan = TimeSpan.FromDays(days);
             return _mongoDao.GetCommentsForWatchRule(slug, timeSpan, limit);
         }
-
-        [HttpGet("trending-threads")]
-        public IEnumerable<TrendingThread> GetTrendingThreads([FromQuery] bool includeComments = false)
-        {
-            var results = _mongoDao.GetTrendingThreads().ToList();
-            if (!includeComments)
-            {
-                foreach (var trendingThread in results)
-                {
-                    trendingThread.Comments = null;
-                }
-            }
-
-            return results;
-        }
-
         [HttpGet("recent-active-users")]
         public IEnumerable<RecentActiveEntry> RecentActiveUsers()
         {

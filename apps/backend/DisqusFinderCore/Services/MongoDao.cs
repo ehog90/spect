@@ -29,7 +29,6 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<BlockedUser> _blockedUsers;
-        private readonly IMongoCollection<TrendingThread> _trendingThreads;
         private readonly IMongoCollection<AssociatedProfile> _associatedProfiles;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
 
@@ -51,48 +50,10 @@ namespace DisqusFinderCore.Database
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _blockedUsers = database.GetCollection<BlockedUser>("blocked-users");
-            _trendingThreads = database.GetCollection<TrendingThread>("trending-threads");
             _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
             _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
         }
-
-        public CountByForum GetLastDayCommentCounts()
-        {
-            var aggregationPipeline = new[]
-            {
-                new BsonDocument
-                {
-                    {
-                        "$group", new BsonDocument
-                        {
-                            {"_id", "$forum"},
-                            {"count", new BsonDocument {{"$sum", 1}}}
-                        }
-                    }
-                },
-                new BsonDocument
-                {
-                    {
-                        "$sort", new BsonDocument("count", -1)
-                    }
-                },
-                new BsonDocument
-                {
-                    {
-                        "$project",
-                        new BsonDocument
-                        {
-                            {"forum", "$_id"},
-                            {"count", 1}
-                        }
-                    }
-                }
-            };
-            return new CountByForum(_savedCommentsTtl.Aggregate<CountByForumEntry>(aggregationPipeline)
-                .ToEnumerable());
-        }
-
         public IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType)
         {
             return _watchedEntities.Find(x => x.Type == entityType).ToEnumerable();
@@ -621,11 +582,6 @@ namespace DisqusFinderCore.Database
             var userIdsDistinct = userIds.Distinct();
             var filter = Builders<BlockedUser>.Filter.In(r => r.UserId, userIdsDistinct);
             return _blockedUsers.Find(filter).ToEnumerable();
-        }
-
-        public IEnumerable<TrendingThread> GetTrendingThreads()
-        {
-            return _trendingThreads.Find(x => true).ToEnumerable().OrderByDescending(x => x.CommentCount);
         }
 
         public IEnumerable<RecentActiveEntry> GetRecentActiveUsers()
