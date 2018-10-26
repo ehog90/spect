@@ -25,6 +25,7 @@ import {
   IWatchRule,
   IWatchRuleAndStat
 } from '../interfaces';
+import {CommentsDataSource} from "../types";
 
 declare const window: Window;
 
@@ -138,8 +139,8 @@ export class BackendService {
     return this.http.get<IWatchedEntity>(BackendService.getRoute(`/api/watched-entities/${userId}`), {params: {type}});
   }
 
-  public searchComments(where: string, searchString: string): Observable<IComment[]> {
-    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comment-search/${where}`), {params: {searchString}});
+  public searchComments(where: CommentsDataSource, searchString: string): Observable<IComment[]> {
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comments/search/${where}`), {params: {searchString}});
   }
 
   public getSavedMediaLastDay(): Observable<IMediaByForum[]> {

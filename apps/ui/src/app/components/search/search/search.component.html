@@ -2,11 +2,11 @@
 
 <div class="form-row mb-3">
   <div class="col-12 mb-1">
-    <button class="btn btn-sm" (click)="switchSource('24-hr-comments')"
-            [ngClass]="{'btn-secondary': whereToSearch !== '24-hr-comments', 'btn-primary': whereToSearch === '24-hr-comments'}">20 napos kommentbuffer
+    <button class="btn btn-sm" (click)="switchSource('TTL')"
+            [ngClass]="{'btn-secondary': whereToSearch !== 'TTL', 'btn-primary': whereToSearch === 'TTL'}">20 napos kommentbuffer
     </button>
-    <button class="btn btn-sm" (click)="switchSource('saved-comments')"
-            [ngClass]="{'btn-secondary': whereToSearch !== 'saved-comments', 'btn-primary': whereToSearch === 'saved-comments'}">Mentettek
+    <button class="btn btn-sm" (click)="switchSource('SELECTIVE_PERMANENT')"
+            [ngClass]="{'btn-secondary': whereToSearch !== 'SELECTIVE_PERMANENT', 'btn-primary': whereToSearch === 'SELECTIVE_PERMANENT'}">Mentettek
     </button>
     <button class="btn btn-sm" (click)="switchSource('user-files')"
             [ngClass]="{'btn-secondary': whereToSearch !== 'user-files', 'btn-primary': whereToSearch === 'user-files'}">Akták

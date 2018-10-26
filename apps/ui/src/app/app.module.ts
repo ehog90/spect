@@ -82,8 +82,8 @@ export const routes: Routes = [
   {
     path: 'search', component: SearchComponent, children: [
       {path: 'user-files', component: UserSearchResultsComponent},
-      {path: '24-hr-comments', component: CommentSearchResultsComponent},
-      {path: 'saved-comments', component: CommentSearchResultsComponent},
+      {path: 'TTL', component: CommentSearchResultsComponent},
+      {path: 'SELECTIVE_PERMANENT', component: CommentSearchResultsComponent},
     ]
   },
   {path: 'user-file/:userId', component: UserFileComponent},

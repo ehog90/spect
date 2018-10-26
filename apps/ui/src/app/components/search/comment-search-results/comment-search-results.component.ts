@@ -7,6 +7,7 @@ import {IComment} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {SearchComponent} from '../search/search.component';
+import {CommentsDataSource} from "../../../types";
 
 @Component({
   selector: 'regor-comment-search-results',
@@ -44,7 +45,7 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
 
   private querySearch(searchString: string) {
     this.searchString = searchString;
-    this.backendService.searchComments(this.whereToSearch, this.searchString)
+    this.backendService.searchComments(this.whereToSearch as CommentsDataSource, this.searchString)
       .pipe(monitor(this.streamMonitor))
       .subscribe(results => {
         this.results = results;

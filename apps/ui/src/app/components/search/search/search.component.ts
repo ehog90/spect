@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Subject} from 'rxjs';
 
-type SearchTypes = '24-hr-comments' | 'saved-comments' | 'user-files';
+type SearchTypes = 'TTL' | 'SELECTIVE_PERMANENT' | 'user-files';
 
 @Component({
   selector: 'regor-search',
