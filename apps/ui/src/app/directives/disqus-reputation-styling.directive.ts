@@ -14,7 +14,7 @@ export class DisqusReputationStylingDirective {
       return;
     }
     if (value.indexOf('Low') > -1) {
-      this.renderer.addClass(this.element.nativeElement, 'badge-dander');
+      this.renderer.addClass(this.element.nativeElement, 'badge-danger');
     } else if (value.indexOf('Average') > -1) {
       this.renderer.addClass(this.element.nativeElement, 'badge-info');
     } else {
