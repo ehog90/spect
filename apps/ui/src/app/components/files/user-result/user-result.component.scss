@@ -1,14 +1,7 @@
 @import "../../../../styling/main";
 
 .last-checked-header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
   & > .data {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
   }
   h5 {
     font-size: 1.2rem;
@@ -18,7 +11,7 @@
     }
   }
   .date {
-    color: darken($color-primary,10%);
+    color: darken($color-primary, 10%);
     margin-left: 0.3rem;
   }
 
@@ -26,11 +19,11 @@
 
 img {
   &.avatar {
-    margin-right: 0.5rem;
     width: 1.5rem;
     height: 1.5rem;
   }
 }
+
 ::ng-deep regor-loading-decorator.user-result .loader {
   width: 1.5rem;
   height: 1.5rem;

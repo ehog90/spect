@@ -23,6 +23,7 @@ import {
   CommentsWithPaginationComponent,
   CommentComponent,
   CommentSearchResultsComponent,
+  ForumEditorDialogComponent,
   ForumGlyphComponent,
   ForumStatComponent,
   HeatmapComponent,
@@ -51,8 +52,7 @@ import {
   WatchRuleComponent,
   WatchSettingsComponent
 } from './components';
-import {ForumEditorDialogComponent} from './components/forum-editor-dialog/forum-editor-dialog.component';
-import {MenuItemDirective} from './directives';
+import {DisqusReputationStylingDirective, MenuItemDirective} from './directives';
 import {ForumColoringDirective} from './directives';
 import {CommentHeaderPipe, ReputationPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
@@ -135,6 +135,7 @@ export const routes: Routes = [
     ForumEditorDialogComponent,
     ForumColoringDirective,
     ReputationPipe,
+    DisqusReputationStylingDirective,
   ],
   imports: [
     LoadingBarHttpClientModule,
