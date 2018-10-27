@@ -17,9 +17,10 @@ export class DisqusReputationStylingDirective {
       case 'Low':
         this.renderer.addClass(this.element.nativeElement, 'badge-dander');
         return;
-      case 'Medium':
+      case 'Average':
         this.renderer.addClass(this.element.nativeElement, 'badge-info');
         return;
+      case 'High':
       default: // High
         this.renderer.addClass(this.element.nativeElement, 'badge-success');
         return;
