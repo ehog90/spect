@@ -1,4 +1,4 @@
-<div class="mb-1 mt-2">
+<div class="mb-1 mt-2" *ngIf="localPersistenceService.keywords">
   <h5 class="mb-1 mt-1 text-primary">Korábban keresett kulcsszavak</h5>
   <div class="keyword-holder">
     <span *ngFor="let keyword of localPersistenceService.keywords" (click)="goToTag(keyword)" class="badge badge-pill badge-primary">{{ keyword | textLimit:20 | keywordDisplay}}</span>

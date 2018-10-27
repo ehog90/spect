@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {uniqBy, uniq} from 'lodash';
+import {uniq, uniqBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
 import {IUserSearch, IWatchedForum} from '../interfaces';
 import {ChartType} from "../types";
@@ -61,7 +61,6 @@ export class LocalPersistenceService {
   }
 
   public addKeyword(keyword: string) {
-    keyword = keyword.toLocaleLowerCase();
     if (!this.keywords) {
       this.keywords = [];
     }
