@@ -1,1 +1,12 @@
 @import '../../../../styling/main';
+
+span {
+  &.badge {
+    word-break: break-all;
+  }
+}
+div {
+  &.keyword-holder {
+    word-break: break-all;
+  }
+}

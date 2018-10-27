@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Subject} from 'rxjs';
+import {LocalPersistenceService} from "../../../services";
 
 type SearchTypes = 'TTL' | 'SELECTIVE_PERMANENT' | 'user-files';
 
@@ -16,7 +17,8 @@ export class SearchComponent implements OnInit {
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private localPersistenceService: LocalPersistenceService
   ) {
     this.activatedRoute.url.subscribe(x => {
     });
@@ -46,6 +48,9 @@ export class SearchComponent implements OnInit {
   public search() {
     if (!this.searchString) {
       return;
+    }
+    if (this.whereToSearch !== "user-files") {
+      this.localPersistenceService.addKeyword(this.searchString);
     }
     SearchComponent.searchRequested.next(this.searchString);
     this.router.navigate(['search', this.whereToSearch, {search: this.searchString}]);

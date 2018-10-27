@@ -1,13 +1,13 @@
 import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {merge} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IComment} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
-import {SearchComponent} from '../search/search.component';
 import {CommentsDataSource} from "../../../types";
+import {SearchComponent} from '../search/search.component';
 
 @Component({
   selector: 'regor-comment-search-results',
@@ -38,6 +38,7 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
   constructor(
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,
+    private router: Router,
     public localPersistenceService: LocalPersistenceService
   ) {
     super();
@@ -50,6 +51,10 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
       .subscribe(results => {
         this.results = results;
       });
+  }
+
+  public goToTag(tagName: string) {
+    this.router.navigate(['search', this.whereToSearch, {search: tagName}]);
   }
 
   public ngOnInit() {

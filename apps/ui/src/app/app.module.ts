@@ -54,7 +54,7 @@ import {
 } from './components';
 import {DisqusReputationStylingDirective, MenuItemDirective} from './directives';
 import {ForumColoringDirective} from './directives';
-import {CommentHeaderPipe, ReputationPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
+import {CommentHeaderPipe, KeywordDisplayPipe, ReputationPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
   BackendService,
   EntityService, GlyphService,
@@ -136,6 +136,7 @@ export const routes: Routes = [
     ForumColoringDirective,
     ReputationPipe,
     DisqusReputationStylingDirective,
+    KeywordDisplayPipe,
   ],
   imports: [
     LoadingBarHttpClientModule,

@@ -1,8 +1,14 @@
+<div class="mb-1 mt-2">
+  <h5 class="mb-1 mt-1 text-primary">Korábban keresett kulcsszavak</h5>
+  <div class="keyword-holder">
+    <span *ngFor="let keyword of localPersistenceService.keywords" (click)="goToTag(keyword)" class="badge badge-pill badge-primary">{{ keyword | textLimit:20 | keywordDisplay}}</span>
+  </div>
+</div>
 <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
 <div *ngIf="!streamMonitor.isActive">
   <h5 class="text-primary" *ngIf="results && results?.length == 0">Nincs találat.</h5><h5 class="text-primary"
-                                                                                          *ngIf="results && results?.length > 0 && results.length < 100">{{results?.length}} találat</h5>
+                                                                                          *ngIf="results && results?.length > 0 && results.length < 100">
+  {{results?.length}} találat</h5>
   <h5 class="text-primary" *ngIf="results && results.length == 100">100+ találat, finomítsd.</h5>
   <regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="[keyword]"></regor-comment>
 </div>
-

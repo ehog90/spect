@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {uniqBy} from 'lodash';
+import {uniqBy, uniq} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
 import {IUserSearch, IWatchedForum} from '../interfaces';
 import {ChartType} from "../types";
@@ -8,8 +8,15 @@ import {ChartType} from "../types";
   providedIn: 'root'
 })
 export class LocalPersistenceService {
+
+  private static maxUserList = 10;
+  private static maxKeywords = 15;
+
   @LocalStorage()
   public lastCheckedUser: IUserSearch[];
+
+  @LocalStorage()
+  public keywords: string[];
 
   @LocalStorage()
   public hiddenForums: IWatchedForum[];
@@ -48,8 +55,21 @@ export class LocalPersistenceService {
     this.lastCheckedUser = this.lastCheckedUser.filter(x => x.userId !== user.userId);
     this.lastCheckedUser.unshift(user);
     this.lastCheckedUser = uniqBy(this.lastCheckedUser, 'userId');
-    if (this.lastCheckedUser.length > 10) {
+    if (this.lastCheckedUser.length > LocalPersistenceService.maxUserList) {
       this.lastCheckedUser.pop();
+    }
+  }
+
+  public addKeyword(keyword: string) {
+    keyword = keyword.toLocaleLowerCase();
+    if (!this.keywords) {
+      this.keywords = [];
+    }
+    this.keywords = this.keywords.filter(x => x !== keyword);
+    this.keywords.unshift(keyword);
+    this.keywords = uniq(this.keywords);
+    if (this.keywords.length > LocalPersistenceService.maxKeywords) {
+      this.keywords.pop();
     }
   }
 }
