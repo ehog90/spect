@@ -13,17 +13,12 @@ export class DisqusReputationStylingDirective {
     if (!value) {
       return;
     }
-    switch (value) {
-      case 'Low':
-        this.renderer.addClass(this.element.nativeElement, 'badge-dander');
-        return;
-      case 'Average':
-        this.renderer.addClass(this.element.nativeElement, 'badge-info');
-        return;
-      case 'High':
-      default: // High
-        this.renderer.addClass(this.element.nativeElement, 'badge-success');
-        return;
+    if (value.indexOf('Low') > 0) {
+      this.renderer.addClass(this.element.nativeElement, 'badge-dander');
+    } else if (value.indexOf('Average') > 0) {
+      this.renderer.addClass(this.element.nativeElement, 'badge-info');
+    } else {
+      this.renderer.addClass(this.element.nativeElement, 'badge-success');
     }
   }
 

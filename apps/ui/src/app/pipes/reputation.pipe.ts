@@ -6,13 +6,12 @@ import {Pipe, PipeTransform} from '@angular/core';
 export class ReputationPipe implements PipeTransform {
 
   public transform(value: string, args?: any): any {
-    switch (value) {
-      case 'High':
-        return 'magas';
-      case 'Average':
-        return 'átlagos';
-      case 'Low':
-        return 'alacsony';
+    if (value.indexOf('Low') > 0) {
+      return 'anyacsony - troll';
+    } else if (value.indexOf('Average') > 0) {
+      return 'átlagos';
+    } else {
+      return 'magas';
     }
   }
 
