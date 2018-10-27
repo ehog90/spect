@@ -22,7 +22,7 @@ namespace DisqusFinderCore.Controllers
         public FileContentResult DownloadUserComments([FromRoute] string userId)
         {
             var cursor = _mongoDao.GetAllCommentsFromWatchedUser(userId);
-            var content = cursor.FormatForFile();
+            var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
         }
@@ -31,7 +31,7 @@ namespace DisqusFinderCore.Controllers
         public FileContentResult DownloadContainsAllKeywords([FromQuery] IEnumerable<string> keywords, [FromQuery] bool containsAll = false)
         {
             var cursor = _mongoDao.GetAllCommentsMatches(keywords, containsAll);
-            var content = cursor.FormatForFile();
+            var content = cursor.FormatForFile(true, keywords);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-comment-results_kw-{DateTime.Now}.txt");
         }

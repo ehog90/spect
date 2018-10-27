@@ -43,6 +43,25 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("displayName")] public string DisplayName { get; set; }
 
         [BsonElement("userId")] public string UserId { get; set; }
+
+        private sealed class UserIdEqualityComparer : IEqualityComparer<AuthorBody>
+        {
+            public bool Equals(AuthorBody x, AuthorBody y)
+            {
+                if (ReferenceEquals(x, y)) return true;
+                if (ReferenceEquals(x, null)) return false;
+                if (ReferenceEquals(y, null)) return false;
+                if (x.GetType() != y.GetType()) return false;
+                return string.Equals(x.UserId, y.UserId);
+            }
+
+            public int GetHashCode(AuthorBody obj)
+            {
+                return (obj.UserId != null ? obj.UserId.GetHashCode() : 0);
+            }
+        }
+
+        public static IEqualityComparer<AuthorBody> UserIdComparer { get; } = new UserIdEqualityComparer();
     }
 
     [BsonIgnoreExtraElements]
