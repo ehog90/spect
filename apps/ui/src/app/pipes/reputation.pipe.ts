@@ -7,7 +7,7 @@ export class ReputationPipe implements PipeTransform {
 
   public transform(value: string, args?: any): any {
     if (value.indexOf('Low') > -1) {
-      return 'anyacsony - troll';
+      return 'alacsony - troll';
     } else if (value.indexOf('Average') > -1) {
       return 'átlagos';
     } else {
