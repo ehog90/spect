@@ -53,7 +53,7 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
       });
   }
 
-  public goToTag(tagName: string) {
+  public searchForKeyword(tagName: string) {
     this.localPersistenceService.addKeyword(tagName);
     this.router.navigate(['search', this.whereToSearch, {search: tagName}]);
   }

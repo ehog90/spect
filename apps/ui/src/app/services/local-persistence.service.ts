@@ -10,7 +10,7 @@ import {ChartType} from "../types";
 export class LocalPersistenceService {
 
   private static maxUserList = 10;
-  private static maxKeywords = 15;
+  private static maxKeywords = 50;
 
   @LocalStorage()
   public lastCheckedUser: IUserSearch[];
@@ -58,6 +58,10 @@ export class LocalPersistenceService {
     if (this.lastCheckedUser.length > LocalPersistenceService.maxUserList) {
       this.lastCheckedUser.pop();
     }
+  }
+
+  public removeKeyword(keyword: string) {
+    this.keywords = this.keywords.filter(x => x !== keyword);
   }
 
   public addKeyword(keyword: string) {
