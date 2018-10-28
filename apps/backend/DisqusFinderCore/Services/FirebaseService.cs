@@ -48,7 +48,7 @@ namespace DisqusFinderCore.Firebase
         public void NotifyRegoring(List<Comment> comments)
         {
             if (comments.Count == 0) return;
-
+            var watchedForums = _mongoDao.GetAllWatchedForums();
             var sendTo = _mongoDao.GetFirebaseRegistrations().Where(x => x.Properties.NotifyRegoring);
             var notif = new FirebaseNotification
             {
@@ -56,8 +56,8 @@ namespace DisqusFinderCore.Firebase
                 Pairs = comments.GroupBy(c => c.ForumId).Select(g =>
                     new FirebasePair
                     {
-                        Forum = g.Key,
-                        Users = g.Select(c => c.CommentBody.Author.DisplayName).OrderBy(x => x)
+                        Forum = watchedForums.FirstOrDefault(y => y.DisqusID == g.Key)?.Name ?? g.Key,
+                        Users = g.Select(c => c.CommentBody.Author.DisplayName).OrderBy(x => x).Distinct()
                     }).OrderBy(x => x.Forum)
             };
             var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
