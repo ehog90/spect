@@ -1,6 +1,9 @@
 import {Component, OnInit} from '@angular/core';
 import {IFirebaseEntity} from '../../interfaces';
+import {createMonitor, monitor} from "../../rx-extensions";
 import {BackendService, MessagingService, ServiceWorkerService} from '../../services';
+import {from, of} from "rxjs";
+import {flatMap} from "rxjs/operators";
 
 @Component({
   selector: 'regor-notification-settings',
@@ -11,6 +14,7 @@ export class NotificationSettingsComponent implements OnInit {
   public fcmToken: string;
   public serviceWorkerRegistered = false;
   public fcmSettings: IFirebaseEntity | null;
+  public streamMonitor = createMonitor();
 
   constructor(private backendService: BackendService,
               private messagingService: MessagingService,
@@ -27,17 +31,35 @@ export class NotificationSettingsComponent implements OnInit {
     }
   }
 
-  public async enablePushNotifications() {
-    this.fcmToken = await this.messagingService.getPermissionAndUpdate();
-    if (this.fcmToken) {
-      await this.backendService.putFirebaseRegistration({
-        regId: this.fcmToken,
-        props: {
-          notifRegoring: true,
-          notifPastes: false
-        }
-      }).subscribe(() => location.reload());
+  private async checkRegistrationStatus() {
+    this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
+    if (this.serviceWorkerRegistered) {
+      this.fcmSettings = await this.backendService.getFirebaseRegistration(this.fcmToken).toPromise();
+    } else {
+      this.fcmSettings = null;
     }
+  }
+
+  public async enablePushNotifications() {
+
+    const getFcm = from(this.messagingService.getPermissionAndUpdate());
+
+    getFcm.pipe(
+      flatMap(fcmToken => {
+        this.fcmToken = fcmToken;
+        return fcmToken ? this.backendService.putFirebaseRegistration({
+          regId: fcmToken,
+          props: {
+            notifRegoring: true,
+            notifPastes: false
+          }
+        }) : of(null);
+      }),
+      flatMap(result => from(this.checkRegistrationStatus())),
+      monitor(this.streamMonitor)
+    ).subscribe(
+
+    );
   }
 
   public async disablePushNotifications() {
@@ -45,6 +67,7 @@ export class NotificationSettingsComponent implements OnInit {
     this.fcmToken = null;
     await this.backendService.deleteFirebaseRegistration(token).toPromise();
     await this.swService.unRegisterFirebaseService();
+    await this.checkRegistrationStatus();
     location.reload();
   }
 

@@ -1,62 +1,67 @@
 <h2 class="text-primary">Értesítések</h2>
 
-<div class="text-primary">
-  <div class="row">
-    <div class="col-12 col-md-4">
-      Értesítések elérhetőek
-    </div>
-    <div class="col-12 col-md-8">
-      <span class="btn btn-sm" [class.btn-success]="swService.serviceWorkerAvailable"
-              [class.btn-danger]="!swService.serviceWorkerAvailable">
-        <fa [name]="swService.serviceWorkerAvailable ? 'check-circle': 'times-circle'"></fa>
-        {{swService.serviceWorkerAvailable ? 'Igen': 'Nem (Chrome kell)'}}
-      </span>
-      <span>{{!swService.serviceWorkerAvailable ? 'Apple-eszközökön ez nem elérhető' : ''}}</span>
+<div class="card bg-dark text-primary">
+  <div class="card-header">
+    <h5>Értesítések elérhetőek: <span [ngClass]="{'text-success': swService.serviceWorkerAvailable, 'text-danger': !swService.serviceWorkerAvailable}" class="ml-1"><fa [name]="swService.serviceWorkerAvailable ? 'check-circle': 'times-circle'" class="mr-1"></fa>{{swService.serviceWorkerAvailable ? 'Igen': 'Nem'}}</span></h5>
+  </div>
+  <div class="card-body">
+    <regor-loading-decorator [streamMonitor]="streamMonitor" *ngIf="streamMonitor.isActive">
+
+    </regor-loading-decorator>
+    <div *ngIf="!streamMonitor.isActive">
+      <div class="row" *ngIf="swService.serviceWorkerAvailable">
+        <div class="col-12 col-md-4">
+          Értesítések kezelése
+        </div>
+        <div class="col-12 col-md-8" *ngIf="!serviceWorkerRegistered">
+          <button class="btn btn-sm btn-success" (click)="enablePushNotifications()">
+            <fa name="power-off"></fa>
+            Bekapcsolás
+          </button>
+        </div>
+        <div class="col-12 col-md-8" *ngIf="serviceWorkerRegistered">
+          <button class="btn btn-sm btn-danger " (click)="disablePushNotifications()">
+            <fa name="power-off"></fa>
+            Kikapcsolás
+          </button>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="row" *ngIf="swService.serviceWorkerAvailable">
-    <div class="col-12 col-md-4">
-      Értesítések kezelése
-    </div>
-    <div class="col-12 col-md-8" *ngIf="!serviceWorkerRegistered">
-      <button class="btn btn-sm btn-success" (click)="enablePushNotifications()">
-        <fa name="power-off"></fa>
-        Bekapcsolás
-      </button>
-    </div>
-    <div class="col-12 col-md-8" *ngIf="serviceWorkerRegistered">
-      <button class="btn btn-sm btn-danger " (click)="disablePushNotifications()">
-        <fa name="power-off"></fa>
-        Kikapcsolás
-      </button>
-    </div>
+</div>
+
+<div class="card bg-dark text-primary mt-2" *ngIf="swService.serviceWorkerAvailable && fcmSettings && !streamMonitor.isActive">
+  <div class="card-header">
+    <h5>Értesítések beállításai</h5>
   </div>
-  <div class="row" *ngIf="swService.serviceWorkerAvailable && fcmSettings">
-    <div class="col-12 col-md-4">
-      Értesítés-típusok
+  <div class="card-body">
+    <div class="row">
+      <div class="col-12 col-md-4">
+        Értesítés-típusok
+      </div>
+      <div class="col-12 col-md-8">
+        <button class="btn btn-sm" [class.btn-success]="fcmSettings.props.notifRegoring"
+                (click)="fcmSettings.props.notifRegoring = !fcmSettings.props.notifRegoring"
+                [class.btn-danger]="!fcmSettings.props.notifRegoring">
+          <fa [name]="fcmSettings.props.notifRegoring ? 'check-circle': 'times-circle'"></fa>
+          Említések
+        </button>
+        <button class="btn btn-sm" [class.btn-success]="fcmSettings.props.notifPastes"
+                (click)="fcmSettings.props.notifPastes = !fcmSettings.props.notifPastes"
+                [class.btn-danger]="!fcmSettings.props.notifPastes">
+          <fa [name]="fcmSettings.props.notifPastes ? 'check-circle': 'times-circle'"></fa>
+          Paszták
+        </button>
+      </div>
     </div>
-    <div class="col-12 col-md-8">
-      <button class="btn btn-sm" [class.btn-success]="fcmSettings.props.notifRegoring"
-              (click)="fcmSettings.props.notifRegoring = !fcmSettings.props.notifRegoring"
-              [class.btn-danger]="!fcmSettings.props.notifRegoring">
-        <fa [name]="fcmSettings.props.notifRegoring ? 'check-circle': 'times-circle'"></fa>
-        Említések
-      </button>
-      <button class="btn btn-sm" [class.btn-success]="fcmSettings.props.notifPastes"
-              (click)="fcmSettings.props.notifPastes = !fcmSettings.props.notifPastes"
-              [class.btn-danger]="!fcmSettings.props.notifPastes">
-        <fa [name]="fcmSettings.props.notifPastes ? 'check-circle': 'times-circle'"></fa>
-        Paszták
-      </button>
-    </div>
-  </div>
-  <div class="row" *ngIf="swService.serviceWorkerAvailable && fcmSettings">
-    <div class="col-12 col-md-4"></div>
-    <div class="col-12 col-md-8">
-      <button class="btn btn-sm btn-primary" (click)="saveNotificationSettings()">
-        <fa name="save"></fa>
-        Beállítások mentése
-      </button>
+    <div class="row">
+      <div class="col-12 col-md-4"></div>
+      <div class="col-12 col-md-8">
+        <button class="btn btn-sm btn-primary" (click)="saveNotificationSettings()">
+          <fa name="save"></fa>
+          Beállítások mentése
+        </button>
+      </div>
     </div>
   </div>
 </div>
