@@ -21,6 +21,13 @@ namespace DisqusFinderCore.Entities.Mongo
     }
 
     [BsonIgnoreExtraElements]
+    public class ForumStats
+    {
+        [BsonElement("f")] public string ForumName { get; set; }
+        [BsonElement("c")] public long Count { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
     public class UserActivityByForum : Names
     {
         [BsonElement("c")] public int Count { get; set; }
@@ -33,7 +40,6 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("watched")] public bool Watched { get; set; }
         [BsonElement("blocked")] public bool Blocked { get; set; }
         [BsonElement("names")] public Names LastKnownNames { get; set; }
-
         [BsonElement("status")]
         [BsonRepresentation(BsonType.String)]
         public EntityStatus Status { get; set; }
@@ -48,6 +54,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("abf")]
         public Dictionary<string, Dictionary<string, UserActivityByForum>> ActivityByForum { get; set; }
 
+        [BsonElement("hs")] public Dictionary<long, Dictionary<string, ForumStats>> HourlyStatistics { get; set; }
         [BsonElement("rh")] public IEnumerable<Reputation> ReputationHistory { get; set; }
     }
 }

@@ -780,7 +780,8 @@ namespace DisqusFinderCore.Database
 
         public async Task UpdateUserStatistics(Comment comment)
         {
-            var basePath = $"abf.{comment.ForumId}.{comment.CommentBody.Author.HashAuthor()}";
+            var hour = ((DateTimeOffset) comment.CommentBody.Time.RemoveSecondsAndMilliseconds()).ToUnixTimeSeconds();
+            var basePathForNames = $"abf.{comment.ForumId}.{comment.CommentBody.Author.HashAuthor()}";
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, comment.CommentBody.Author.UserId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.LastKnownNames,
@@ -789,10 +790,12 @@ namespace DisqusFinderCore.Database
                         UserName = comment.CommentBody.Author.UserName,
                         DisplayName = comment.CommentBody.Author.DisplayName
                     })
-                .Set($"{basePath}.d", comment.CommentBody.Author.DisplayName)
-                .Set($"{basePath}.u", comment.CommentBody.Author.UserName)
-                .Set($"{basePath}.la", comment.CommentBody.Time)
-                .Inc($"{basePath}.c", 1);
+                .Set($"{basePathForNames}.d", comment.CommentBody.Author.DisplayName)
+                .Set($"{basePathForNames}.u", comment.CommentBody.Author.UserName)
+                .Set($"{basePathForNames}.la", comment.CommentBody.Time)
+                .Inc($"hs.{hour}.{comment.ForumId}.c", 1)
+                .Inc($"hs.{hour}._all.c", 1)
+                .Inc($"{basePathForNames}.c", 1);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
         }
 
@@ -805,7 +808,8 @@ namespace DisqusFinderCore.Database
                 .Set(x => x.Status, status)
                 .Set(x => x.Updated, DateTime.Now)
                 .Set(x => x.Reputation, reputation)
-                .Set(x => x.LastKnownNames, new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
+                .Set(x => x.LastKnownNames,
+                    new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
                 .Push(x => x.ReputationHistory, reputation);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
         }
@@ -827,7 +831,7 @@ namespace DisqusFinderCore.Database
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
-        
+
         public async Task<UserMongo> BlockUser(string userId)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
@@ -836,7 +840,7 @@ namespace DisqusFinderCore.Database
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
-        
+
         public async Task<UserMongo> UnblockUser(string userId)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
@@ -845,7 +849,7 @@ namespace DisqusFinderCore.Database
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
-        
+
         public UserMongo FindUser(string userId)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
