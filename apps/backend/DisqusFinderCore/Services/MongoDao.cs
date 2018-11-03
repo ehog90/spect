@@ -819,7 +819,7 @@ namespace DisqusFinderCore.Database
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Watched, true);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
 
@@ -828,7 +828,7 @@ namespace DisqusFinderCore.Database
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Watched, false);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
 
@@ -837,7 +837,7 @@ namespace DisqusFinderCore.Database
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Blocked, true);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
 
@@ -846,13 +846,31 @@ namespace DisqusFinderCore.Database
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Blocked, false);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
 
         public UserMongo FindUser(string userId)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+        }
+
+        public async Task<UserMongo> AddLabelToUser(string userId, string label)
+        {
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var query = Builders<UserMongo>.Update
+                .AddToSet(x => x.Labels, label.ToLowerInvariant());
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
+            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+        }
+
+        public async Task<UserMongo> RemoveLabelFromUser(string userId, string label)
+        {
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var query = Builders<UserMongo>.Update
+                .Pull(x => x.Labels, label.ToLowerInvariant());
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
     }

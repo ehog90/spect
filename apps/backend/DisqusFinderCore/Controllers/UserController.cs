@@ -15,7 +15,7 @@ namespace DisqusFinderCore.Controllers
         {
             _mongoDao = mongoDao;
         }
-        
+
         private ActionResult<User> MapToObject(UserMongo result)
         {
             if (result == null)
@@ -46,19 +46,33 @@ namespace DisqusFinderCore.Controllers
             var result = await _mongoDao.UnwatchUser(userId);
             return MapToObject(result);
         }
-        
-        
+
+
         [HttpPut("{userId}/block")]
         public async Task<ActionResult<User>> BlockUser([FromRoute] string userId)
         {
             var result = await _mongoDao.BlockUser(userId);
             return MapToObject(result);
         }
-        
+
         [HttpPut("{userId}/unblock")]
         public async Task<ActionResult<User>> UnblockUser([FromRoute] string userId)
         {
             var result = await _mongoDao.UnblockUser(userId);
+            return MapToObject(result);
+        }
+
+        [HttpPut("{userId}/label")]
+        public async Task<ActionResult<User>> AddLabelToUser([FromRoute] string userId, [FromQuery] string label)
+        {
+            var result = await _mongoDao.AddLabelToUser(userId, label);
+            return MapToObject(result);
+        }
+
+        [HttpDelete("{userId}/label")]
+        public async Task<ActionResult<User>> RemoveLabelFromUser([FromRoute] string userId, [FromQuery] string label)
+        {
+            var result = await _mongoDao.RemoveLabelFromUser(userId, label);
             return MapToObject(result);
         }
     }
