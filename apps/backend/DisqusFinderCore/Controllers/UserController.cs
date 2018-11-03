@@ -1,0 +1,65 @@
+using System.Threading.Tasks;
+using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DisqusFinderCore.Controllers
+{
+    [Route("/api/users")]
+    public class UserController : Controller
+    {
+        private readonly IMongoDAO _mongoDao;
+
+        public UserController(IMongoDAO mongoDao)
+        {
+            _mongoDao = mongoDao;
+        }
+        
+        private ActionResult<User> MapToObject(UserMongo result)
+        {
+            if (result == null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(Entities.Intermediate.User.FromMongoObject(result));
+        }
+
+        [HttpGet("{userId}")]
+        public ActionResult<User> GetForumStatistics([FromRoute] string userId)
+        {
+            var result = _mongoDao.FindUser(userId);
+            return MapToObject(result);
+        }
+
+        [HttpPut("{userId}/watch")]
+        public async Task<ActionResult<User>> WatchUser([FromRoute] string userId)
+        {
+            var result = await _mongoDao.WatchUser(userId);
+            return MapToObject(result);
+        }
+
+        [HttpPut("{userId}/unwatch")]
+        public async Task<ActionResult<User>> UnwatchUser([FromRoute] string userId)
+        {
+            var result = await _mongoDao.UnwatchUser(userId);
+            return MapToObject(result);
+        }
+        
+        
+        [HttpPut("{userId}/block")]
+        public async Task<ActionResult<User>> BlockUser([FromRoute] string userId)
+        {
+            var result = await _mongoDao.BlockUser(userId);
+            return MapToObject(result);
+        }
+        
+        [HttpPut("{userId}/unblock")]
+        public async Task<ActionResult<User>> UnblockUser([FromRoute] string userId)
+        {
+            var result = await _mongoDao.UnblockUser(userId);
+            return MapToObject(result);
+        }
+    }
+}

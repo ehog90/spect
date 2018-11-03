@@ -27,20 +27,27 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("la")] public DateTime LastActivity { get; set; }
     }
 
-    [BsonIgnoreExtraElements]
-    public class User
+    public abstract class UserBase
     {
         [BsonElement("userId")] public string UserID { get; set; }
         [BsonElement("watched")] public bool Watched { get; set; }
-        [BsonElement("names")] public Names Names { get; set; }
+        [BsonElement("blocked")] public bool Blocked { get; set; }
+        [BsonElement("names")] public Names LastKnownNames { get; set; }
 
         [BsonElement("status")]
         [BsonRepresentation(BsonType.String)]
         public EntityStatus Status { get; set; }
 
         [BsonElement("updated")] public DateTime Updated { get; set; }
-        [BsonElement("abf")] public Dictionary<string, UserActivityByForum> ActivityByForum { get; set; }
         [BsonElement("rep")] public Reputation Reputation { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class UserMongo : UserBase
+    {
+        [BsonElement("abf")]
+        public Dictionary<string, Dictionary<string, UserActivityByForum>> ActivityByForum { get; set; }
+
         [BsonElement("rh")] public IEnumerable<Reputation> ReputationHistory { get; set; }
     }
 }

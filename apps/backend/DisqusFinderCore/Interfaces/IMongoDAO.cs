@@ -79,11 +79,14 @@ namespace DisqusFinderCore.Interfaces
         void DeleteWatchedForum(string disqusId);
         IEnumerable<Comment> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null);
 
-        Task<List<User>> GetOutdatedUsers();
+        Task<List<UserMongo>> GetOutdatedUsers();
         Task<bool> IsUserSaved(string userId);
         Task UpdateUserStatistics(Comment comment);
         Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status);
-        Task WatchUser(string userId);
-        Task UnwatchUser(string userId);
+        Task<UserMongo> WatchUser(string userId);
+        Task<UserMongo> UnwatchUser(string userId);
+        Task<UserMongo> BlockUser(string userId);
+        Task<UserMongo> UnblockUser(string userId);
+        UserMongo FindUser(string userId);
     }
 }
