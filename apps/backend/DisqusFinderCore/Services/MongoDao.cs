@@ -25,8 +25,9 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<Comment> _savedCommentsAll;
         private readonly IMongoCollection<Media> _savedMediaComments;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
-        private readonly IMongoCollection<UserInfo> _userData;
-        private readonly IMongoCollection<UserInfo> _userData24Hr;
+        [Obsolete] private readonly IMongoCollection<UserInfo> _userData;
+        [Obsolete] private readonly IMongoCollection<UserInfo> _userData24Hr;
+        private readonly IMongoCollection<User> _users;
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<BlockedUser> _blockedUsers;
@@ -47,11 +48,15 @@ namespace DisqusFinderCore.Database
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
+
             _userData = database.GetCollection<UserInfo>("user-data");
             _userData24Hr = database.GetCollection<UserInfo>("user-data-24hr");
+            _users = database.GetCollection<User>("users");
+
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _blockedUsers = database.GetCollection<BlockedUser>("blocked-users");
-            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles"); ;
+            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
+            ;
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
         }
 
@@ -162,6 +167,7 @@ namespace DisqusFinderCore.Database
             {
                 result = result.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First()).ToList();
             }
+
             return result;
         }
 
@@ -758,6 +764,66 @@ namespace DisqusFinderCore.Database
                 x => x.CommentBody.Time
             );
             return _savedComments.Find(query).Sort(sort).ToEnumerable();
+        }
+
+        public async Task<List<User>> GetOutdatedUsers()
+        {
+            var query = Builders<User>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1));
+            return await _users.Find(query).ToListAsync();
+        }
+
+        public async Task<bool> IsUserSaved(string userId)
+        {
+            var query = Builders<User>.Filter.Eq(x => x.UserID, userId);
+            return await _users.Find(query).AnyAsync();
+        }
+
+        public async Task UpdateUserStatistics(Comment comment)
+        {
+            var basePath = $"abf.{comment.ForumId}.{comment.CommentBody.Author.HashAuthor()}";
+            var filter = Builders<User>.Filter.Eq(x => x.UserID, comment.CommentBody.Author.UserId);
+            var query = Builders<User>.Update
+                .Set(x => x.Names,
+                    new Names
+                    {
+                        UserName = comment.CommentBody.Author.UserName,
+                        DisplayName = comment.CommentBody.Author.DisplayName
+                    })
+                .Set($"{basePath}.dn", comment.CommentBody.Author.DisplayName)
+                .Set($"{basePath}.un", comment.CommentBody.Author.UserName)
+                .Set($"{basePath}.la", comment.CommentBody.Time)
+                .Inc($"{basePath}.c", 1);
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+        }
+
+        public async Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status)
+        {
+            var filter = Builders<User>.Filter.Eq(x => x.UserID, userId);
+            var reputation = new Reputation
+                {Value = disqusUser.Reputation, At = DateTime.Now, Label = disqusUser.ReputationLabel};
+            var query = Builders<User>.Update
+                .Set(x => x.Status, status)
+                .Set(x => x.Updated, DateTime.Now)
+                .Set(x => x.Reputation, reputation)
+                .Set(x => x.Names, new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
+                .Push(x => x.ReputationHistory, reputation);
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+        }
+
+        public async Task WatchUser(string userId)
+        {
+            var filter = Builders<User>.Filter.Eq(x => x.UserID, userId);
+            var query = Builders<User>.Update
+                .Set(x => x.Watched, true);
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+        }
+
+        public async Task UnwatchUser(string userId)
+        {
+            var filter = Builders<User>.Filter.Eq(x => x.UserID, userId);
+            var query = Builders<User>.Update
+                .Set(x => x.Watched, false);
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
         }
     }
 }

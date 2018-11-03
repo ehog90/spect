@@ -4,7 +4,7 @@ using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Interfaces
 {
-    public interface IUserCacheService
+    public interface IUserService
     {
         CachedResult<IEnumerable<UserInfo>> UserInfo { get; }
         CachedResult<IEnumerable<UserInfo>> UserInfo24Hr { get; }

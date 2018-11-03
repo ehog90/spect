@@ -13,25 +13,25 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/user-info")]
     public class UserInfoController : Controller
     {
-        private readonly IUserCacheService _userCacheService;
+        private readonly IUserService _userService;
         private readonly IMongoDAO _mongoDao;
 
-        public UserInfoController(IUserCacheService userCacheService, IMongoDAO mongoDao)
+        public UserInfoController(IUserService userService, IMongoDAO mongoDao)
         {
-            _userCacheService = userCacheService;
+            _userService = userService;
             _mongoDao = mongoDao;
         }
 
         [HttpGet("")]
         public CachedResult<IEnumerable<UserInfo>> GetAllUsers()
         {
-            return _userCacheService.UserInfo;
+            return _userService.UserInfo;
         }
 
         [HttpGet("user/{userId}")]
         public CachedResult<UserInfo> GetSpecificUserInfo([FromRoute] string userId)
         {
-            var userInfo = _userCacheService.UserInfo;
+            var userInfo = _userService.UserInfo;
             var user = userInfo.Result.FirstOrDefault(x => x.UserId == userId);
             return new CachedResult<UserInfo>(userInfo.CacheTime, user);
         }
@@ -45,7 +45,7 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("search")]
         public CachedResult<IEnumerable<UserInfo>> SearchUsers([FromQuery] string searchString, int limit = 100)
         {
-            var userInfo = _userCacheService.UserInfo;
+            var userInfo = _userService.UserInfo;
             userInfo.Result = userInfo.Result.Search(searchString).Take(limit);
             return userInfo;
         }
@@ -53,8 +53,8 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("search-flat")]
         public CachedResult<IEnumerable<UserSearch>> FlatSearchUsers([FromQuery] string searchString, int limit = 100)
         {
-            var userInfo = _userCacheService.UserInfo;
-            var userSearch = _userCacheService.Users;
+            var userInfo = _userService.UserInfo;
+            var userSearch = _userService.Users;
             var h24Results = userSearch.Result.Search(searchString);
             var allResults = userInfo.Result
                 .Search(searchString)

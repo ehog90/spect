@@ -25,9 +25,10 @@ namespace DisqusFinderCore.Interfaces
         Comment GetCommentsByThreadId(string threadId);
         IEnumerable<Comment> GetCommentsFromWatchedUserCursor(string userId, int limit = 100, int offset = 0);
         IAsyncCursor<CommentWithMatch> GetAllCommentsFromWatchedUser(string userId);
-        IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords,  bool containsAll = false);
+        IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords, bool containsAll = false);
 
-        Task<IEnumerable<Comment>> SearchCommentsIn(CommentsDataSource dataSource, SearchCriteria searchCriteria, int limit = 100,
+        Task<IEnumerable<Comment>> SearchCommentsIn(CommentsDataSource dataSource, SearchCriteria searchCriteria,
+            int limit = 100,
             int offset = 0);
 
         IEnumerable<Comment> GetRegoringsByUser(string userId);
@@ -77,5 +78,12 @@ namespace DisqusFinderCore.Interfaces
         void AddOrModifyWatchedForum(WatchedForum watchedForum);
         void DeleteWatchedForum(string disqusId);
         IEnumerable<Comment> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null);
+
+        Task<List<User>> GetOutdatedUsers();
+        Task<bool> IsUserSaved(string userId);
+        Task UpdateUserStatistics(Comment comment);
+        Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status);
+        Task WatchUser(string userId);
+        Task UnwatchUser(string userId);
     }
 }

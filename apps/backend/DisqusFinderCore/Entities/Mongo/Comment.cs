@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using DisqusFinderCore.Extensions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Driver;
 using Newtonsoft.Json;
 
 namespace DisqusFinderCore.Entities.Mongo
@@ -43,6 +45,14 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("displayName")] public string DisplayName { get; set; }
 
         [BsonElement("userId")] public string UserId { get; set; }
+
+        public String HashAuthor()
+        {
+            var md5 = MD5.Create();
+            return BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes($"_{UserName}_{DisplayName}_")))
+                .Replace("-", "")
+                .ToLowerInvariant();
+        }
 
         private sealed class UserIdEqualityComparer : IEqualityComparer<AuthorBody>
         {

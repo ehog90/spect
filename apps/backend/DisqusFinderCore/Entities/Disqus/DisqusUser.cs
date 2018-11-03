@@ -14,6 +14,14 @@ namespace DisqusFinderCore.Entities
         [BsonElement("reputationLabel")]
         public string ReputationLabel { get; set; }
 
+        [DeserializeAs(Name = "name")]
+        [BsonIgnore]
+        public string DisplayName { get; set; }
+
+        [DeserializeAs(Name = "username")]
+        [BsonIgnore]
+        public string UserName { get; set; }
+
         public static DisqusUser FromDynamic(dynamic dynamicData)
         {
             return new DisqusUser

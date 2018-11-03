@@ -38,7 +38,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IMongoDAO, MongoDao>();
             services.AddSingleton<IPasteInspectorService, PasteInspectorService>();
             services.AddSingleton<IFirebaseService, FirebaseService>();
-            services.AddSingleton<IUserCacheService, UserCacheService>();
+            services.AddSingleton<IUserService, UserService>();
             services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
             services.AddSingleton<ILatestCommentCacheService, LatestCommentCacheService>();
             services.AddSingleton<ICommentManagerService, CommentManagerService>();
@@ -90,7 +90,7 @@ namespace DisqusFinderCore
                 c.RoutePrefix = "docs/sw";
             });
             RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
-            RegisteredServices.GetRequiredService<IUserCacheService>();
+            RegisteredServices.GetRequiredService<IUserService>();
             RegisteredServices.GetRequiredService<IMediaHandlerService>();
             RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
             RegisteredServices.GetRequiredService<ICommentManagerService>();
