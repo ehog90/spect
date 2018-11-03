@@ -88,7 +88,7 @@ namespace DisqusFinderCore.Interfaces
         Task<UserMongo> BlockUser(string userId);
         Task<UserMongo> UnblockUser(string userId);
         Task<UserMongo> AddLabelToUser(string userId, string label);
-        Task<UserMongo> RemoveLabelFromUser(string userId, string label);
+        Task<UserMongo> RemoveLabelFromUser(string userId);
         UserMongo FindUser(string userId);
     }
 }

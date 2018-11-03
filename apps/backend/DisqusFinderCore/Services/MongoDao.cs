@@ -865,7 +865,7 @@ namespace DisqusFinderCore.Database
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
 
-        public async Task<UserMongo> RemoveLabelFromUser(string userId, string label)
+        public async Task<UserMongo> RemoveLabelFromUser(string userId)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
             var query = Builders<UserMongo>.Update

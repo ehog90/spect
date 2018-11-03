@@ -70,9 +70,9 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpDelete("{userId}/label")]
-        public async Task<ActionResult<User>> RemoveLabelFromUser([FromRoute] string userId, [FromQuery] string label)
+        public async Task<ActionResult<User>> RemoveLabelFromUser([FromRoute] string userId)
         {
-            var result = await _mongoDao.RemoveLabelFromUser(userId, label);
+            var result = await _mongoDao.RemoveLabelFromUser(userId);
             return MapToObject(result);
         }
     }
