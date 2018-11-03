@@ -40,7 +40,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("watched")] public bool Watched { get; set; }
         [BsonElement("blocked")] public bool Blocked { get; set; }
         [BsonElement("names")] public Names LastKnownNames { get; set; }
-        [BsonElement("labels")] public IEnumerable<string> Labels { get; set; }
+        [BsonElement("label")] public string Label { get; set; }
 
         [BsonElement("status")]
         [BsonRepresentation(BsonType.String)]

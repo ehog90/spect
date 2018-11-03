@@ -860,7 +860,7 @@ namespace DisqusFinderCore.Database
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
             var query = Builders<UserMongo>.Update
-                .AddToSet(x => x.Labels, label.ToLowerInvariant());
+                .Set(x => x.Label, label.ToLowerInvariant());
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
@@ -869,7 +869,7 @@ namespace DisqusFinderCore.Database
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
             var query = Builders<UserMongo>.Update
-                .Pull(x => x.Labels, label.ToLowerInvariant());
+                .Unset(x => x.Label);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
