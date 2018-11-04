@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
@@ -768,7 +769,10 @@ namespace DisqusFinderCore.Database
 
         public async Task<List<UserMongo>> GetOutdatedUsers()
         {
-            var query = Builders<UserMongo>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1));
+            var query = Builders<UserMongo>.Filter.And(
+                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<UserMongo>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
+            );
             return await _users.Find(query).ToListAsync();
         }
 
@@ -793,8 +797,8 @@ namespace DisqusFinderCore.Database
                 .Set($"{basePathForNames}.d", comment.CommentBody.Author.DisplayName)
                 .Set($"{basePathForNames}.u", comment.CommentBody.Author.UserName)
                 .Set($"{basePathForNames}.la", comment.CommentBody.Time)
-                .Inc($"hs.{hour}.{comment.ForumId}.c", 1)
-                .Inc($"hs.{hour}._all.c", 1)
+                .Inc($"hs.{hour}.{comment.ForumId}", 1)
+                .Inc($"hs.{hour}._all", 1)
                 .Inc($"{basePathForNames}.c", 1);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
         }
@@ -808,6 +812,7 @@ namespace DisqusFinderCore.Database
                 .Set(x => x.Status, status)
                 .Set(x => x.Updated, DateTime.Now)
                 .Set(x => x.Reputation, reputation)
+                .Set(x => x.About, disqusUser.About)
                 .Set(x => x.LastKnownNames,
                     new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
                 .Push(x => x.ReputationHistory, reputation);

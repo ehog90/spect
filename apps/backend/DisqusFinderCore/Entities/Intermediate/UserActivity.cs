@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
+using DisqusFinderCore.Utils;
+using Microsoft.AspNetCore.Mvc.TagHelpers.Internal;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace DisqusFinderCore.Entities.Intermediate
@@ -14,6 +17,7 @@ namespace DisqusFinderCore.Entities.Intermediate
         public string IanaTimeZoneId { get; }
         public int AllComments => DailyActivity.Sum(x => x.AllComments);
         public int MaxCommentCount => DailyActivity.Max(x => x.HourlyComments.Max());
+
         public IEnumerable<ForumAndCount> ActiveForums
         {
             get
@@ -34,8 +38,40 @@ namespace DisqusFinderCore.Entities.Intermediate
                         }
 
                         return aggregated;
-                    }).ToList().Select(x => new ForumAndCount {ForumId = x.Key, CommentsCount = x.Value}).OrderByDescending(x => x.CommentsCount);
+                    }).ToList().Select(x => new ForumAndCount {ForumId = x.Key, CommentsCount = x.Value})
+                    .OrderByDescending(x => x.CommentsCount);
             }
+        }
+
+        public static UserActivity GetActivityForUserFromUsersData(
+            Dictionary<long, Dictionary<string, int>> commentStats, string userId,
+            string ianaTimeZoneId)
+        {
+            var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
+            var byDate = commentStats.Keys.Select(key =>
+                    Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.ToDateTime(), timeZoneInfo), commentStats[key]))
+                .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();
+            var oldestDate = byDate.Last().Key;
+            var userActivity = new UserActivity(userId, ianaTimeZoneId);
+            var currentDate = DateTime.Now.Date;
+            do
+            {
+                var onThisDay = byDate.FirstOrDefault(x => x.Key.Date == currentDate.Date);
+                if (onThisDay != null)
+                {
+                    var dailyActivity = new DailyActivity(currentDate);
+                    dailyActivity.AddStatEntries(onThisDay);
+                    userActivity.DailyActivity.Insert(0, dailyActivity);
+                }
+                else
+                {
+                    userActivity.DailyActivity.Insert(0, new DailyActivity(currentDate));
+                }
+
+                currentDate = currentDate.AddDays(1);
+            } while (currentDate <= oldestDate);
+
+            return userActivity;
         }
 
         public UserActivity(string userId, string ianaTimeZoneId)
@@ -80,6 +116,40 @@ public class DailyActivity
             {
                 _hourlyComments[index % 24] = value;
             }
+        }
+    }
+
+    public void AddStatEntry(Tuple<DateTime, Dictionary<string, int>> entry)
+    {
+        var date = entry.Item1;
+        if (date.Date == Date)
+        {
+            entry.Item2.ToList().ForEach(item =>
+            {
+                if ("_all" == item.Key)
+                {
+                    _hourlyComments[date.Hour] += item.Value;
+                }
+                else
+                {
+                    if (!_hourlyCommentsByForum[date.Hour].ContainsKey(item.Key))
+                    {
+                        _hourlyCommentsByForum[date.Hour][item.Key] = item.Value;
+                    }
+                    else
+                    {
+                        _hourlyCommentsByForum[date.Hour][item.Key] += item.Value;
+                    }
+                }
+            });
+        }
+    }
+
+    public void AddStatEntries(IEnumerable<Tuple<DateTime, Dictionary<string, int>>> entries)
+    {
+        foreach (var entry in entries)
+        {
+            AddStatEntry(entry);
         }
     }
 

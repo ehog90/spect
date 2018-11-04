@@ -27,10 +27,18 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("{userId}")]
-        public ActionResult<User> GetForumStatistics([FromRoute] string userId)
+        public ActionResult<User> GetForumStatistics([FromRoute] string userId,
+            [FromQuery] bool includeHourlyStat = false, [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+
         {
             var result = _mongoDao.FindUser(userId);
-            return MapToObject(result);
+            if (result == null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(
+                Entities.Intermediate.User.FromMongoObject(result, includeHourlyStat, ianaTimeZoneId));
         }
 
         [HttpPut("{userId}/watch")]

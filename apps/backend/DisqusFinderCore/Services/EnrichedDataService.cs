@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Utils;
 using MongoDB.Driver;
@@ -11,24 +13,56 @@ namespace DisqusFinderCore.Services
 {
     public class EnrichedDataService : IEnrichedDataService
     {
-        private readonly IMongoDAO _dao;
+        private readonly IMongoDAO _mongoDao;
 
-        public EnrichedDataService(IMongoDAO dao)
+        public EnrichedDataService(IMongoDAO mongoDao)
         {
-            _dao = dao;
+            _mongoDao = mongoDao;
         }
 
-        public IEnumerable<Comment> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId, string forumId = null)
+        public IEnumerable<Comment> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId,
+            string forumId = null)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             dateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZoneInfo);
-            return _dao.GetUserCommentsForHour(userId, dateTime, forumId);
+            return _mongoDao.GetUserCommentsForHour(userId, dateTime, forumId);
         }
+
+        public UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId)
+        {
+            var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
+            var commentStats = _mongoDao.FindUser(userId).HourlyStatistics;
+            var byDate = commentStats.Keys.Select(key =>
+                    Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.ToDateTime(), timeZoneInfo), commentStats[key]))
+                .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();
+            var oldestDate = byDate.Last().Key;
+            var userActivity = new UserActivity(userId, ianaTimeZoneId);
+            var currentDate = DateTime.Now.Date;
+            do
+            {
+                var onThisDay = byDate.FirstOrDefault(x => x.Key.Date == currentDate.Date);
+                if (onThisDay != null)
+                {
+                    var dailyActivity = new DailyActivity(currentDate);
+                    dailyActivity.AddStatEntries(onThisDay);
+                    userActivity.DailyActivity.Insert(0, dailyActivity);
+                }
+                else
+                {
+                    userActivity.DailyActivity.Insert(0, new DailyActivity(currentDate));
+                }
+
+                currentDate = currentDate.AddDays(1);
+            } while (currentDate <= oldestDate);
+
+            return userActivity;
+        }
+
 
         public UserActivity GetActivityForUser(string userId, string ianaTimeZoneId)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
-            var allUserInfoByDate = _dao.GetAllCommentsFromWatchedUser(userId).ToEnumerable().ToList();
+            var allUserInfoByDate = _mongoDao.GetAllCommentsFromWatchedUser(userId).ToEnumerable().ToList();
             foreach (var comment in allUserInfoByDate)
             {
                 comment.CommentBody.Time = TimeZoneInfo.ConvertTimeFromUtc(comment.CommentBody.Time, timeZoneInfo);

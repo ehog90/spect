@@ -11,5 +11,7 @@ namespace DisqusFinderCore.Interfaces
 
         IEnumerable<Comment> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId,
             string forumId = null);
+
+        UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId);
     }
 }
