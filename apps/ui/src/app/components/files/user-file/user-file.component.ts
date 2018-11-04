@@ -1,54 +1,77 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {find} from 'lodash';
-import {TypeaheadMatch} from 'ngx-bootstrap';
-import {forkJoin, of, Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
-import {ComponentWithUserStatus} from '../../../components-base';
-import {ICachedResult, IComment, IUserInfo, IUserSearch, IWatchedForum} from '../../../interfaces';
+import {concat, forkJoin, merge} from 'rxjs';
+import {ICachedResult, IComment, IUser, IUserInfo, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
+import {concatMap} from "rxjs/operators";
 
 @Component({
   selector: 'regor-user-file',
   templateUrl: './user-file.component.html',
   styleUrls: ['./user-file.component.scss']
 })
-export class UserFileComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
+export class UserFileComponent implements OnInit, OnDestroy {
+  public userStatus: IUser | null;
+  public userId: string;
   public userData: ICachedResult<IUserInfo> | null;
   public comments: IComment[] | null = null;
+  public profilesUnderLabel: IUser[] | null = null;
   public mainStreamMonitor = createMonitor();
   public commentStreamMonitor = createMonitor();
   public currentCommentStreamMonitor = createMonitor();
+  public labelStreamMonitor = createMonitor();
   public offset = 0;
   public limit = 0;
   public hasMoreResults = false;
   public idVisible = false;
-  public assocProfileTypeaheadBusy = false;
-  public assocProfileTypeaheadSearch: string;
-  public associatedProfiles: string[] = [];
   public commentsFromHeatmapMeta = {
     forumId: null,
     time: null
   };
   public commentsFromHeatmap: IComment[] | null = null;
 
-  public get assocProfileDataSource(): Observable<IUserSearch[]> {
-    if (this.assocProfileTypeaheadSearch) {
-      return this.backendService.searchUser(this.assocProfileTypeaheadSearch)
-        .pipe(
-          map(x => x.result)
-        );
+  public get label() {
+    if (this.userStatus) {
+      return this.userStatus.label;
     }
-    return of([]);
+    return null;
   }
 
+  public set label(value) {
+    if (this.userStatus) {
+      this.userStatus.label = value;
+    }
+  }
+
+  public saveLabel() {
+    this.backendService.addLabelToUser(this.userStatus.userId, this.label).pipe(
+      concatMap(x => this.backendService.getProdilesUnderLabel(x.label, this.userId)),
+      monitor(this.labelStreamMonitor)
+    ).subscribe((users) => this.profilesUnderLabel = users);
+  }
+
+  public removeLabel() {
+    this.backendService.removeLabelFromUser(this.userStatus.userId).pipe(
+      monitor(this.labelStreamMonitor)
+    ).subscribe(x => {
+      this.label = x.label;
+      this.profilesUnderLabel = [];
+    });
+  }
+
+  public goToFile(userId: string) {
+    this.router.navigate(['user-file', userId]);
+  }
+
+
   constructor(
+    private router: Router,
     private userStatusService: UserStatusService,
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,
     private localPersistenceService: LocalPersistenceService) {
-    super(userStatusService);
     this.activatedRoute.params.subscribe(params => {
       if (params['userId']) {
         this.userId = params['userId'];
@@ -61,12 +84,17 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
     forkJoin(
       this.backendService.getUserInfo(this.userId),
       this.backendService.getAllWatchedForums(),
-      this.backendService.getAssociatedProfilesFor(this.userId)
+      this.backendService.getUserData(this.userId)
     ).pipe(
       monitor(this.mainStreamMonitor)
-    ).subscribe(([userInfo, watchedForums, associatedProfiles]) => {
+    ).subscribe(([userInfo, watchedForums, userStatus]) => {
       this.userData = userInfo;
-      this.associatedProfiles = associatedProfiles.associatedProfiles || [];
+      this.userStatus = userStatus;
+      if (this.userStatus.label) {
+        this.backendService.getProdilesUnderLabel(userStatus.label, this.userId).pipe(
+          monitor(this.labelStreamMonitor)
+        ).subscribe(x => this.profilesUnderLabel = x);
+      }
       if (this.userData.result) {
         this.userData.result.knownAs
           .forEach(ka => ka.forums.forEach(f => {
@@ -92,6 +120,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
       this.comments = null;
     });
   }
+
 
   public resetUserComments() {
     this.offset = 0;
@@ -155,27 +184,11 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   }
 
   public ngOnDestroy(): void {
-    super.ngOnDestroy();
   }
 
-  public async selectAssociatedProfile(profile: TypeaheadMatch) {
-    this.assocProfileTypeaheadSearch = '';
-    if (!this.associatedProfiles.find(x => x === profile.item.userId) && this.userId !== profile.item.userId) {
-      this.associatedProfiles.push(profile.item.userId);
-      await this.backendService.addAssociatedProfilesFor(this.userId, profile.item.userId).toPromise();
-      this.init();
-    }
-  }
-
-  public async deleteAssociatedProfile(userId: string) {
-    await this.backendService.removeAssociatedProfilesFor(this.userId, userId).toPromise();
-    this.associatedProfiles = this.associatedProfiles.filter(x => x !== userId);
-    this.init();
-  }
-
-
-  public changeAssocProfileTypeaheadLoading(e: boolean): void {
-    this.assocProfileTypeaheadBusy = e;
+  protected queryUserStatus(): void {
+    this.userStatus = null;
+    this.backendService.getUserData(this.userId).subscribe(x => this.userStatus = x);
   }
 
   public onHeatmapEntryClick(value: any) {

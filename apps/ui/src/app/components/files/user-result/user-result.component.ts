@@ -16,6 +16,7 @@ export class UserResultComponent implements OnInit {
   public click = new EventEmitter();
   @Input()
   public allowRefresh = false;
+  @Input()
   public userInfo: IUser;
   public streamMonitor = createMonitor();
 

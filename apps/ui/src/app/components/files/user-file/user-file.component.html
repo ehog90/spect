@@ -106,65 +106,77 @@
   </regor-accordion>
   <div class="card bg-dark mb-2" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <div class="card-header text-primary">
-      <h5>Társított profilok</h5>
+      <h5>Címke és társított profilok</h5>
     </div>
     <div class="card-body">
       <div class="row">
         <div class="col-12">
-          <ng-template #assocProfileTypeaheadTemplate let-model="item" let-index="index">
-            <div class="d-flex align-items-center">
-              <img class="img-fluid rounded-circle assoc-profile-avatar"
-                   src="https://disqus.com/api/users/avatars/{{model.lastUserName}}.jpg"> <span
-              class="badge badge-secondary badge-pill">{{model.userId}}</span> <span
-              class="ml-1"> {{model.lastDisplayName}} ({{model.lastUserName}})</span>
+          <regor-loading-decorator [streamMonitor]="labelStreamMonitor">
+            <ng-template let-model="item" let-index="index">
+              <div class="d-flex align-items-center">
+                <img class="img-fluid rounded-circle assoc-profile-avatar"
+                     src="https://disqus.com/api/users/avatars/{{model.lastUserName}}.jpg"> <span
+                class="badge badge-secondary badge-pill">{{model.userId}}</span> <span
+                class="ml-1"> {{model.lastDisplayName}} ({{model.lastUserName}})</span>
+              </div>
+            </ng-template>
+            <div class="input-group">
+              <input [(ngModel)]="label" placeholder="Címke hozzáadása"
+                     class="form-control">
+              <span class="input-group-append">
+              <span class="input-group-text text-md-center" (click)="saveLabel()">
+                  <fa name="save"></fa>
+              </span>
+              <span class="input-group-text text-md-center" (click)="removeLabel()">
+                  <fa name="trash"></fa>
+              </span>
+            </span>
             </div>
-          </ng-template>
-          <input [typeahead]="assocProfileDataSource" [(ngModel)]="assocProfileTypeaheadSearch" [typeaheadWaitMs]="300"
-                 (typeaheadLoading)="changeAssocProfileTypeaheadLoading($event)"
-                 (typeaheadOnSelect)="selectAssociatedProfile($event)" [typeaheadOptionsLimit]="10"
-                 [typeaheadItemTemplate]="assocProfileTypeaheadTemplate" placeholder="Felhasználó keresése"
-                 class="form-control">
-          <div class="mt-1">
-            <div class="text-primary" *ngIf="associatedProfiles.length == 0">
-              Nincs egy társított profil sem.
+            <div class="pb-2 pt-2">
+              <div class="text-primary" *ngIf="label && profilesUnderLabel?.length == 0">
+                Nincs másik társított profil a címke mögött.
+              </div>
+              <div *ngIf="profilesUnderLabel?.length > 0">
+                <regor-user-result *ngFor="let user of profilesUnderLabel" [userInfo]="user"
+                                   (click)="goToFile(user.userId)"></regor-user-result>
+              </div>
             </div>
-            <regor-inline-user-entry *ngFor="let userId of associatedProfiles" [userId]="userId"
-                                     (delete)="deleteAssociatedProfile($event)"></regor-inline-user-entry>
-          </div>
+          </regor-loading-decorator>
         </div>
       </div>
     </div>
+    <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
   </div>
-  <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
-</div>
-<div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
-  <div class="card-header text-primary">
-    <h5>Kommentelési gyakoriság</h5>
-  </div>
-  <div class="card-body">
-    <regor-heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
-                   [userId]="userData?.result?.userId"></regor-heatmap>
-  </div>
-</div>
-<div class="card bg-dark mt-2" *ngIf="commentsFromHeatmap != null || currentCommentStreamMonitor.isActive">
-  <div class="card-header text-primary d-flex align-items-center">
-    <regor-forum-glyph *ngIf="commentsFromHeatmapMeta?.forumId" [forumId]="commentsFromHeatmapMeta?.forumId"
-                       class="mr-1 mr-md-2"></regor-forum-glyph>
-    <h5
-      *ngIf="commentsFromHeatmap != null; else noResult ">Tevékenység ekkor: {{commentsFromHeatmapMeta?.time |
-      date:'yyyy.MM.dd HH'}} óra</h5>
-    <ng-template #noResult>
-      <h5>Tevékenység a kiválasztott intervallumban</h5>
-    </ng-template>
-  </div>
-  <div class="card-body">
-    <regor-loading-decorator [streamMonitor]="commentStreamMonitor"></regor-loading-decorator>
-    <div *ngIf="!currentCommentStreamMonitor.isActive">
-      <regor-comment [comment]="comment" *ngFor="let comment of commentsFromHeatmap"></regor-comment>
+  <div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
+    <div class="card-header text-primary">
+      <h5>Kommentelési gyakoriság</h5>
+    </div>
+    <div class="card-body">
+      <regor-heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
+                     [userId]="userData?.result?.userId"></regor-heatmap>
     </div>
   </div>
-</div>
-<regor-cache-display [time]="userData?.cacheTime" *ngIf="!mainStreamMonitor.isActive && userData"></regor-cache-display>
-<regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments"
-                                [streamMonitor]="commentStreamMonitor" [hasMoreResults]="hasMoreResults"
-                                (nextPage)="incrementOffset(); getUserComments()"></regor-comments-with-pagination>
+  <div class="card bg-dark mt-2" *ngIf="commentsFromHeatmap != null || currentCommentStreamMonitor.isActive">
+    <div class="card-header text-primary d-flex align-items-center">
+      <regor-forum-glyph *ngIf="commentsFromHeatmapMeta?.forumId" [forumId]="commentsFromHeatmapMeta?.forumId"
+                         class="mr-1 mr-md-2"></regor-forum-glyph>
+      <h5
+        *ngIf="commentsFromHeatmap != null; else noResult ">Tevékenység ekkor: {{commentsFromHeatmapMeta?.time |
+        date:'yyyy.MM.dd HH'}} óra</h5>
+      <ng-template #noResult>
+        <h5>Tevékenység a kiválasztott intervallumban</h5>
+      </ng-template>
+    </div>
+    <div class="card-body">
+      <regor-loading-decorator [streamMonitor]="commentStreamMonitor"></regor-loading-decorator>
+      <div *ngIf="!currentCommentStreamMonitor.isActive">
+        <regor-comment [comment]="comment" *ngFor="let comment of commentsFromHeatmap"></regor-comment>
+      </div>
+    </div>
+  </div>
+
+  <regor-cache-display [time]="userData?.cacheTime"
+                       *ngIf="!mainStreamMonitor.isActive && userData"></regor-cache-display>
+  <regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments"
+                                  [streamMonitor]="commentStreamMonitor" [hasMoreResults]="hasMoreResults"
+                                  (nextPage)="incrementOffset(); getUserComments()"></regor-comments-with-pagination>

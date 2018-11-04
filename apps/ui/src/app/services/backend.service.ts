@@ -58,6 +58,18 @@ export class BackendService {
     return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unwatch`));
   }
 
+  public addLabelToUser(userId: string, label: string): Observable<IUser> {
+    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/label`), {}, {params: {label}});
+  }
+
+  public removeLabelFromUser(userId: string): Observable<IUser> {
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/label`));
+  }
+
+  public getProdilesUnderLabel(label: string, excludedUserId: string | null = null): Observable<IUser[]> {
+    return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/labels/${label}/`), {params: {excludedUserId}});
+  }
+
   public blockUser(userId: string): Observable<IUser> {
     return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/block`), {});
   }
