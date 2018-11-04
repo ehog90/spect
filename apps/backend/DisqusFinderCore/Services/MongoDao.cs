@@ -813,6 +813,7 @@ namespace DisqusFinderCore.Database
                 .Set(x => x.Updated, DateTime.Now)
                 .Set(x => x.Reputation, reputation)
                 .Set(x => x.About, disqusUser.About)
+                .Set(x => x.JoinDate, disqusUser.JoinDate)
                 .Set(x => x.LastKnownNames,
                     new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
                 .Push(x => x.ReputationHistory, reputation);

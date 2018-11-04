@@ -35,6 +35,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("names")] public Names LastKnownNames { get; set; }
         [BsonElement("label")] public string Label { get; set; }
         [BsonElement("about")] public string About { get; set; }
+        [BsonElement("joinDate")] public DateTime JoinDate { get; set; }
 
         [BsonElement("status")]
         [BsonRepresentation(BsonType.String)]

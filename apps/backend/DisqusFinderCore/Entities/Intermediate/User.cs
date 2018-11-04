@@ -23,6 +23,7 @@ namespace DisqusFinderCore.Entities.Intermediate
             user.Reputation = userMongo.Reputation;
             user.Label = userMongo.Label;
             user.About = userMongo.About;
+            user.JoinDate = userMongo.JoinDate;
             user.ActivityByForum = userMongo.ActivityByForum.Aggregate(
                 new Dictionary<string, IEnumerable<UserActivityByForum>>(),
                 (dictionary, pair) =>
