@@ -778,7 +778,7 @@ namespace DisqusFinderCore.Database
 
         public async Task<bool> IsUserSaved(string userId)
         {
-            var query = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var query = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             return await _users.Find(query).AnyAsync();
         }
 
@@ -786,7 +786,7 @@ namespace DisqusFinderCore.Database
         {
             var hour = ((DateTimeOffset) comment.CommentBody.Time.RemoveSecondsAndMilliseconds()).ToUnixTimeSeconds();
             var basePathForNames = $"abf.{comment.ForumId}.{comment.CommentBody.Author.HashAuthor()}";
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, comment.CommentBody.Author.UserId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, comment.CommentBody.Author.UserId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.LastKnownNames,
                     new Names
@@ -797,6 +797,7 @@ namespace DisqusFinderCore.Database
                 .Set($"{basePathForNames}.d", comment.CommentBody.Author.DisplayName)
                 .Set($"{basePathForNames}.u", comment.CommentBody.Author.UserName)
                 .Set($"{basePathForNames}.la", comment.CommentBody.Time)
+                .Set(x => x.LastSeen, comment.CommentBody.Time)
                 .Inc($"hs.{hour}.{comment.ForumId}", 1)
                 .Inc($"hs.{hour}._all", 1)
                 .Inc($"{basePathForNames}.c", 1);
@@ -805,7 +806,7 @@ namespace DisqusFinderCore.Database
 
         public async Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var reputation = new Reputation
                 {Value = disqusUser.Reputation, At = DateTime.Now, Label = disqusUser.ReputationLabel};
             var query = Builders<UserMongo>.Update
@@ -822,7 +823,7 @@ namespace DisqusFinderCore.Database
 
         public async Task<UserMongo> WatchUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Watched, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
@@ -831,7 +832,7 @@ namespace DisqusFinderCore.Database
 
         public async Task<UserMongo> UnwatchUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Watched, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
@@ -840,7 +841,7 @@ namespace DisqusFinderCore.Database
 
         public async Task<UserMongo> BlockUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Blocked, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
@@ -849,7 +850,7 @@ namespace DisqusFinderCore.Database
 
         public async Task<UserMongo> UnblockUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Blocked, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
@@ -858,13 +859,13 @@ namespace DisqusFinderCore.Database
 
         public UserMongo FindUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
 
         public async Task<UserMongo> AddLabelToUser(string userId, string label)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Label, label.ToLowerInvariant());
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
@@ -873,11 +874,72 @@ namespace DisqusFinderCore.Database
 
         public async Task<UserMongo> RemoveLabelFromUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserID, userId);
+            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var query = Builders<UserMongo>.Update
                 .Unset(x => x.Label);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+        }
+
+        public async Task<IEnumerable<UserMongo>> GetWatchedUsers()
+        {
+            var query = Builders<UserMongo>.Filter.And(
+                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<UserMongo>.Filter.Eq(x => x.Watched, true)
+            );
+            return await _users.Find(query).ToListAsync();
+        }
+
+        public async Task<IEnumerable<string>> GetWatchedUserIdsIncludeLabelled()
+        {
+            var watchedUsers = (await GetWatchedUsers()).ToList();
+            var allWatchedProfiles = new HashSet<string>();
+
+            foreach (var watchedUser in watchedUsers)
+            {
+                var associatedProfiles = await GetAssociatedUsers(watchedUser.UserId);
+                foreach (var associatedProfile in associatedProfiles)
+                {
+                    if (associatedProfile.Status != EntityStatus.DELETED)
+                    {
+                        allWatchedProfiles.Add(associatedProfile.UserId);
+                    }
+                }
+            }
+
+            return allWatchedProfiles;
+        }
+
+        public async Task<IEnumerable<UserMongo>> GetBlockedUsers()
+        {
+            var query = Builders<UserMongo>.Filter.And(
+                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<UserMongo>.Filter.Eq(x => x.Blocked, true)
+            );
+            return await _users.Find(query).ToListAsync();
+        }
+
+        public async Task<IEnumerable<UserMongo>> GetAssociatedUsers(string userId)
+        {
+            var user = FindUser(userId);
+            if (user == null)
+            {
+                return new List<UserMongo>();
+            }
+
+            if (!string.IsNullOrEmpty(user.Label))
+            {
+                var filter = Builders<UserMongo>.Filter.Eq(x => x.Label, user.Label);
+                return await _users.Find(filter).ToListAsync();
+            }
+
+            return new List<UserMongo> {user};
+        }
+
+        public async Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds)
+        {
+            var query = Builders<UserMongo>.Filter.In(x => x.UserId, userIds);
+            return await _users.Find(query).ToListAsync();
         }
     }
 }

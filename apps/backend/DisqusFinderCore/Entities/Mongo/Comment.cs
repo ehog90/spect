@@ -156,6 +156,7 @@ namespace DisqusFinderCore.Entities.Mongo
                    watchRule.MatchRules.Any(s => lowerCased.Contains(s));
         }
 
+        [Obsolete]
         public bool IsAuthorOneOfThese(IEnumerable<WatchedEntity> entities)
         {
             return entities.Any(

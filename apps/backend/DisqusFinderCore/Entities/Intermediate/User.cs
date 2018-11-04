@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DisqusFinderCore.Entities.Mongo;
@@ -10,11 +11,11 @@ namespace DisqusFinderCore.Entities.Intermediate
         public IEnumerable<Reputation> ReputationHistory { get; set; }
         public UserActivity HourlyStatistics { get; set; }
 
-        public static UserBase FromMongoObject(UserMongo userMongo, bool includeHourlyStat = true,
+        public static User FromMongoObject(UserMongo userMongo, bool includeHourlyStat = false,
             string ianaTimeZoneId = "Europe/Budapest")
         {
             User user = new User();
-            user.UserID = userMongo.UserID;
+            user.UserId = userMongo.UserId;
             user.Watched = userMongo.Watched;
             user.LastKnownNames = userMongo.LastKnownNames;
             user.Status = userMongo.Status;
@@ -24,17 +25,20 @@ namespace DisqusFinderCore.Entities.Intermediate
             user.Label = userMongo.Label;
             user.About = userMongo.About;
             user.JoinDate = userMongo.JoinDate;
-            user.ActivityByForum = userMongo.ActivityByForum.Aggregate(
-                new Dictionary<string, IEnumerable<UserActivityByForum>>(),
-                (dictionary, pair) =>
-                {
-                    dictionary[pair.Key] = pair.Value.Values.OrderByDescending(x => x.LastActivity);
-                    return dictionary;
-                });
+            if (userMongo.ActivityByForum != null)
+            {
+                user.ActivityByForum = userMongo.ActivityByForum.Aggregate(
+                    new Dictionary<string, IEnumerable<UserActivityByForum>>(),
+                    (dictionary, pair) =>
+                    {
+                        dictionary[pair.Key] = pair.Value.Values.OrderByDescending(x => x.LastActivity);
+                        return dictionary;
+                    });
+            }
             if (includeHourlyStat)
             {
                 user.HourlyStatistics =
-                    UserActivity.GetActivityForUserFromUsersData(userMongo.HourlyStatistics, userMongo.UserID,
+                    UserActivity.GetActivityForUserFromUsersData(userMongo.HourlyStatistics, userMongo.UserId,
                         ianaTimeZoneId);
             }
 

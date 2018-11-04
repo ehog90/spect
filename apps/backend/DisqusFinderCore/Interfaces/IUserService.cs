@@ -9,5 +9,6 @@ namespace DisqusFinderCore.Interfaces
         CachedResult<IEnumerable<UserInfo>> UserInfo { get; }
         CachedResult<IEnumerable<UserInfo>> UserInfo24Hr { get; }
         CachedResult<IEnumerable<UserSearch>> Users { get; }
+        
     }
 }

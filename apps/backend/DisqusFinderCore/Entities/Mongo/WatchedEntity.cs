@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 namespace DisqusFinderCore.Entities.Mongo
 {
     [BsonIgnoreExtraElements]
+    [Obsolete]
     public class WatchedEntity
     {
         [JsonIgnore] [BsonIgnoreIfDefault] public ObjectId Id { get; set; }

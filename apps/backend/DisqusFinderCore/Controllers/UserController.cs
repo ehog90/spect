@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Entities.RestRequests;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -48,7 +52,7 @@ namespace DisqusFinderCore.Controllers
             return MapToObject(result);
         }
 
-        [HttpPut("{userId}/unwatch")]
+        [HttpDelete("{userId}/unwatch")]
         public async Task<ActionResult<User>> UnwatchUser([FromRoute] string userId)
         {
             var result = await _mongoDao.UnwatchUser(userId);
@@ -63,7 +67,7 @@ namespace DisqusFinderCore.Controllers
             return MapToObject(result);
         }
 
-        [HttpPut("{userId}/unblock")]
+        [HttpDelete("{userId}/unblock")]
         public async Task<ActionResult<User>> UnblockUser([FromRoute] string userId)
         {
             var result = await _mongoDao.UnblockUser(userId);
@@ -82,6 +86,21 @@ namespace DisqusFinderCore.Controllers
         {
             var result = await _mongoDao.RemoveLabelFromUser(userId);
             return MapToObject(result);
+        }
+
+        [HttpPost("bulk-find-users")]
+        public async Task<ActionResult<IEnumerable<User>>> BulkFindUsers(
+            [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
+        {
+            var result = await _mongoDao.BulkFindUsers(bulkUserInfoRequest.UserIds.ToHashSet());
+            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
+        }
+
+        [HttpGet("all-watched")]
+        public async Task<ActionResult<IEnumerable<User>>> GetWatchedUsers()
+        {
+            var result = await _mongoDao.GetWatchedUsers();
+            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
         }
     }
 }

@@ -29,14 +29,14 @@ namespace DisqusFinderCore.Entities.Mongo
 
     public abstract class UserBase
     {
-        [BsonElement("userId")] public string UserID { get; set; }
+        [BsonElement("userId")] public string UserId { get; set; }
         [BsonElement("watched")] public bool Watched { get; set; }
         [BsonElement("blocked")] public bool Blocked { get; set; }
         [BsonElement("names")] public Names LastKnownNames { get; set; }
         [BsonElement("label")] public string Label { get; set; }
         [BsonElement("about")] public string About { get; set; }
         [BsonElement("joinDate")] public DateTime JoinDate { get; set; }
-
+        [BsonElement("lastSeen")] public DateTime LastSeen { get; set; }
         [BsonElement("status")]
         [BsonRepresentation(BsonType.String)]
         public EntityStatus Status { get; set; }
@@ -53,5 +53,7 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("hs")] public Dictionary<long, Dictionary<string, int>> HourlyStatistics { get; set; }
         [BsonElement("rh")] public IEnumerable<Reputation> ReputationHistory { get; set; }
+        
+        
     }
 }

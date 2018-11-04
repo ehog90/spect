@@ -81,7 +81,7 @@ namespace DisqusFinderCore.Services
             var usersToUpdate = await _mongoDao.GetOutdatedUsers();
             foreach (var user in usersToUpdate)
             {
-                await UpsertUser(user.UserID);
+                await UpsertUser(user.UserId);
             }
 
             Console.WriteLine("[UserService] Cache rebuilt.");

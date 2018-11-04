@@ -11,12 +11,18 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IMongoDAO
     {
+        [Obsolete]
         IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType);
+
+        [Obsolete]
         IEnumerable<WatchedEntity> GetExistingWatchedUsers();
+
         void SetUserMeta(string userId, EntityStatus entityStatus, DisqusUser userData);
 
 
         IEnumerable<UserWatchInfo> GetBulkUserWatchInfo(IEnumerable<string> userIds);
+
+        [Obsolete]
         WatchedEntity GetWatchedEntity(EntityType entityType, string entityId);
 
         IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
@@ -54,7 +60,10 @@ namespace DisqusFinderCore.Interfaces
         void RemoveFirebaseRegistration(string regId);
         void AddOrReplaceWatchRule(WatchRule watchRule);
         void RemoveWatchRule(string slug);
+
+        [Obsolete]
         void AddNewEntity(WatchedEntity entity);
+
         void SaveMatchedComment(CommentWithMatch commentWithMatch);
         void SaveComment(Comment comment);
         void SaveCommentToRegorings(Comment comment);
@@ -65,12 +74,22 @@ namespace DisqusFinderCore.Interfaces
         void AddSavedMedia(Media media, Comment comment);
         void AddBlockedUser(string userId);
         void RemoveBlockedUser(string userId);
+
+        [Obsolete]
         BlockedUser GetBlockedUser(string userId);
+
+        [Obsolete]
         IEnumerable<BlockedUser> GetAllBlockedUsers();
+
+        [Obsolete]
         IEnumerable<BlockedUser> GetBlockedUsers(IEnumerable<string> userIds);
+
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
         AssociatedProfile GetAssociatedProfilesFor(string userId);
+
+        [Obsolete]
         string[] GetAllProfilesFor(string userId);
+
         void AddAssociatedProfileFor(string targetUserId, string userId);
         void RemoveAssociatedProfileFor(string targetUserId, string userId);
         IEnumerable<WatchedForum> GetAllWatchedForums();
@@ -89,6 +108,11 @@ namespace DisqusFinderCore.Interfaces
         Task<UserMongo> UnblockUser(string userId);
         Task<UserMongo> AddLabelToUser(string userId, string label);
         Task<UserMongo> RemoveLabelFromUser(string userId);
+        Task<IEnumerable<UserMongo>> GetWatchedUsers();
+        Task<IEnumerable<string>> GetWatchedUserIdsIncludeLabelled();
+        Task<IEnumerable<UserMongo>> GetBlockedUsers();
+        Task<IEnumerable<UserMongo>> GetAssociatedUsers(string userId);
+        Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds);
         UserMongo FindUser(string userId);
     }
 }

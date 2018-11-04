@@ -8,6 +8,7 @@ using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using F23.StringSimilarity;
 using MongoDB.Bson;
+using Swashbuckle.AspNetCore.Swagger;
 
 namespace DisqusFinderCore.Services
 {
@@ -16,6 +17,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
+
         public CommentManagerService(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService,
             IMediaHandlerService mediaHandlerService, IFirebaseService firebaseService)
         {
@@ -33,14 +35,9 @@ namespace DisqusFinderCore.Services
             await _mediaHandlerService.ProcessMediaForComments(commentsData);
             var regorings = new List<Comment>();
             var fromWatchedUsers = new List<Comment>();
-            var watchedUsers = _mongoDao.GetExistingWatchedUsers().ToArray();
+            var allWatchedProfiles = (await _mongoDao.GetWatchedUserIdsIncludeLabelled()).ToHashSet();
             var watchRules = _mongoDao.GetWatchRules().ToArray();
             var ruleMatchesToSave = new List<CommentWithMatch>();
-
-            var watchedUsersAllAccounts =
-                watchedUsers.Select(x => _mongoDao.GetAllProfilesFor(x.EntityId)).SelectMany(x => x).Distinct()
-                    .ToHashSet();
-
             foreach (var commentData in commentsData.Comments)
             {
                 var disqusComment = commentData;
@@ -50,14 +47,13 @@ namespace DisqusFinderCore.Services
                     regorings.Add(disqusComment);
                 }
 
-                if (disqusComment.IsAuthorOneOfThese(watchedUsersAllAccounts))
+                if (disqusComment.IsAuthorOneOfThese(allWatchedProfiles))
                 {
                     fromWatchedUsers.Add(disqusComment);
                 }
 
                 foreach (var watchRule in watchRules)
                 {
-                    
                     if (disqusComment.MatchesRule(watchRule))
                     {
                         ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
@@ -74,7 +70,6 @@ namespace DisqusFinderCore.Services
 
             foreach (var commentWithMatch in ruleMatchesToSave)
             {
-                
                 if (commentWithMatch.MatchInformation.MatchType == MatchType.WATCH_RULE)
                 {
                     _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.WATCH_RULE,
@@ -98,8 +93,8 @@ namespace DisqusFinderCore.Services
                 _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty, comment));
             }
         }
-       
-        
+
+
         private void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
             Console.WriteLine(

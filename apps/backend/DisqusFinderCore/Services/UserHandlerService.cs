@@ -22,16 +22,16 @@ namespace DisqusFinderCore.Services
 
         private async void CheckDeletedWatchedUsers(long obj)
         {
-            var watchedUsers = _dao.GetExistingWatchedUsers().ToList();
-            Console.WriteLine($"[UserHandlerService] Checking deletion of {watchedUsers.Count} users");
+            var allWatchedUserIds = (await _dao.GetWatchedUserIdsIncludeLabelled()).ToHashSet();
+            Console.WriteLine($"[UserHandlerService] Checking deletion of {allWatchedUserIds.Count} users");
 
-            foreach (var watchedEntity in watchedUsers)
+            foreach (var watchedUserId in allWatchedUserIds)
             {
-                var userStatus = await _disqusEnricher.GetStatusForUser(watchedEntity.EntityId);
-                _dao.SetUserMeta(watchedEntity.EntityId, userStatus.Item1, userStatus.Item2);
+                var userStatus = await _disqusEnricher.GetStatusForUser(watchedUserId);
+                await _dao.UpsertUser(watchedUserId, userStatus.Item2, userStatus.Item1);
             }
 
-            Console.WriteLine($"[UserHandlerService] Checking finished for {watchedUsers.Count} users");
+            Console.WriteLine($"[UserHandlerService] Checking finished for {allWatchedUserIds.Count} users");
         }
     }
 }
