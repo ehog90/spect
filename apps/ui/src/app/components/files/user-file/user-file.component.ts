@@ -2,10 +2,10 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {find} from 'lodash';
 import {concat, forkJoin, merge} from 'rxjs';
+import {concatMap} from "rxjs/operators";
 import {ICachedResult, IComment, IUser, IUserInfo, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
-import {concatMap} from "rxjs/operators";
 
 @Component({
   selector: 'regor-user-file',
@@ -81,6 +81,10 @@ export class UserFileComponent implements OnInit, OnDestroy {
         this.init();
       }
     });
+  }
+
+  public ngOnInit() {
+
   }
 
   public init() {
