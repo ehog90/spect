@@ -1,4 +1,4 @@
-<h2 class="text-primary" *ngIf="!streamMonitor.isActive && userStatus != null">Feltöltött képek az elmúlt 24 órában</h2>
+<h2 class="text-primary" *ngIf="!streamMonitor.isActive && !userStatus">Feltöltött képek az elmúlt 24 órában</h2>
 <regor-user-header [userStatus]="userStatus" *ngIf="!streamMonitor.isActive && userStatus != null"
                    (headerClick)="openFiles()"></regor-user-header>
 <div class="mb-2 mt-2 text-primary" *ngIf="!streamMonitor.isActive">
