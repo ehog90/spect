@@ -1,11 +1,9 @@
-import {DeprecatedCommand} from "@angular/cli/commands/deprecated-impl";
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {
-  EntityType,
   IAssociatedProfiles,
   ICachedResult,
   IComment,
@@ -17,7 +15,6 @@ import {
   IUserActivity,
   IUserInfo,
   IUserSearch,
-  IWatchedEntity,
   IWatchedForum,
   IWatchRule,
   IWatchRuleAndStat
@@ -166,21 +163,6 @@ export class BackendService {
   public getUserActivityForHeatmap(userId: string, ianaTimeZoneId?: string): Observable<IUserActivity> {
     return this.http.get<IUserActivity>(
       BackendService.getRoute(`/api/heatmap/user/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {});
-  }
-
-  public getAssociatedProfilesFor(userId: string): Observable<IAssociatedProfiles> {
-    return this.http.get<IAssociatedProfiles>(
-      BackendService.getRoute(`/api/associated-profiles/${userId}`));
-  }
-
-  public addAssociatedProfilesFor(targetUserId: string, userId: string): Observable<IAssociatedProfiles> {
-    return this.http.put<IAssociatedProfiles>(
-      BackendService.getRoute(`/api/associated-profiles/${targetUserId}`), {}, {params: {userId}});
-  }
-
-  public removeAssociatedProfilesFor(targetUserId: string, userId: string): Observable<IAssociatedProfiles> {
-    return this.http.delete<IAssociatedProfiles>(
-      BackendService.getRoute(`/api/associated-profiles/${targetUserId}`), {params: {userId}});
   }
 
   public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {

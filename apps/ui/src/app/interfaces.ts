@@ -49,18 +49,6 @@ export interface ICommentBody {
   time: Date;
 }
 
-export interface IWatchedEntity {
-  type: 'USER' | 'FORUM';
-  status: 'DELETED' | 'ALIVE';
-  name: string;
-  entityId: string;
-  userMeta: IUserMeta;
-}
-
-export interface IUserMeta {
-  reputation: number;
-  reputationLabel: string;
-}
 
 export interface IWatchRuleAndStat {
   statistics: IForumStat[];
