@@ -4,9 +4,10 @@
     <img class="img-fluid rounded-circle avatar" *ngIf="!isDeleted"
          src="https://disqus.com/api/users/avatars/{{userStatus?.lastKnownNames?.userName}}.jpg"
          [alt]="userStatus?.lastKnownNames?.displayName">
-    <h5 class="text-primary mt-2 mb-2"><a
+    <h5 class="text-primary mt-1 mb-1"><a
       (click)="headerClick.emit(true)">{{userStatus?.lastKnownNames?.displayName}}</a>
     </h5>
+    <p class="text-primary mb-1 mt-1 font-italic font-weight-light" *ngIf="userStatus?.about">{{userStatus?.about}}</p>
     <span class="badge badge-pill badge-primary watched" *ngIf="isWatched && !isDeleted">FIGYELVE</span> <span
     class="badge badge-pill badge-danger watched" *ngIf="isDeleted">TÖRÖLT</span>
     <div *ngIf="!isDeleted" class="mt-1 mt-md-1">
