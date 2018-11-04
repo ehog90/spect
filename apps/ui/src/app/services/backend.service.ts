@@ -66,7 +66,7 @@ export class BackendService {
     return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/label`));
   }
 
-  public getProdilesUnderLabel(label: string, excludedUserId: string | null = null): Observable<IUser[]> {
+  public getProfilesUnderLabel(label: string, excludedUserId: string | null = null): Observable<IUser[]> {
     return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/labels/${label}/`), {params: {excludedUserId}});
   }
 

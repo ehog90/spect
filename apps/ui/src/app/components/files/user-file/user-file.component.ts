@@ -47,7 +47,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public saveLabel() {
     this.backendService.addLabelToUser(this.userStatus.userId, this.label).pipe(
-      concatMap(x => this.backendService.getProdilesUnderLabel(x.label, this.userId)),
+      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId)),
       monitor(this.labelStreamMonitor)
     ).subscribe(() => {
       this.init();
@@ -56,6 +56,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public removeLabel() {
     this.backendService.removeLabelFromUser(this.userStatus.userId).pipe(
+      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId)),
       monitor(this.labelStreamMonitor)
     ).subscribe(() => {
       this.init();
@@ -92,7 +93,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
       this.userData = userInfo;
       this.userStatus = userStatus;
       if (this.userStatus.label) {
-        this.backendService.getProdilesUnderLabel(userStatus.label, this.userId).pipe(
+        this.backendService.getProfilesUnderLabel(userStatus.label, this.userId).pipe(
           monitor(this.labelStreamMonitor)
         ).subscribe(x => this.profilesUnderLabel = x);
       }
