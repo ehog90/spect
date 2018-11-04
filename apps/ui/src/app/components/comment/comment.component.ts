@@ -96,13 +96,13 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public async removeUserFromWatchList() {
-    await this.backendService.deleteUser(this.comment.commentBody.author.userId).toPromise();
+    await this.backendService.unwatchUser(this.comment.commentBody.author.userId).toPromise();
     this.queryUserStatus();
   }
 
   public async addUserToWatchList() {
     try {
-      await this.backendService.addUser(this.comment.commentBody.author.userId, this.comment.commentBody.author.userName).toPromise();
+      await this.backendService.watchUser(this.comment.commentBody.author.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -120,7 +120,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
 
   public async blockUser() {
     try {
-      await this.backendService.addBlockedUser(this.userId).toPromise();
+      await this.backendService.blockUser(this.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -132,7 +132,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public async unblockUser() {
-    await this.backendService.removeBlockedUser(this.userId).toPromise();
+    await this.backendService.unblockUser(this.userId).toPromise();
     this.queryUserStatus();
   }
 

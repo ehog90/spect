@@ -62,20 +62,6 @@ export interface IUserMeta {
   reputationLabel: string;
 }
 
-export interface ITopListEntry {
-  _id: string;
-  nameIdPairs: INameIdPair[];
-  lastNameIdPair: INameIdPair;
-  allRegorings: number;
-  forumIds: string[];
-}
-
-export interface INameIdPair {
-  displayName: string;
-  userName: string;
-  lastSeen: Date;
-}
-
 export interface IWatchRuleAndStat {
   statistics: IForumStat[];
   watchRule: IWatchRule | null;
@@ -86,10 +72,6 @@ export interface IForumStat {
   entries: { [key: string]: number };
 }
 
-export interface IForumStatEntry {
-  commentsCount: number;
-  forum: string;
-}
 
 export interface ICommentWithPastes {
   originalComment: IComment;
@@ -157,11 +139,6 @@ export interface IUserSearch {
   lastUserName: string;
 }
 
-export interface IUserWatchInfo {
-  watchedEntity: IWatchedEntity | null;
-  userId: string;
-}
-
 export interface IMediaByForum {
   forum: string;
   savedMediae: IMedia[];
@@ -179,28 +156,6 @@ export interface IMedia {
   comments: IComment[];
 }
 
-export interface IBlockedUser {
-  userId: string | null;
-}
-
-export interface IBlockedUserStatus {
-  userId: string;
-  isBlocked: boolean;
-}
-
-export interface IUserStatus {
-  blockStatus: IBlockedUserStatus;
-  userWatchInfo: IUserWatchInfo;
-}
-
-export interface ITrendingThread {
-  commentCount: number;
-  comments: IComment[] | null;
-  threadAndForum: {
-    forumId: string;
-    threadBody: ICommentThread;
-  };
-}
 
 export interface IRecentActiveEntry {
   userId: string;
@@ -250,4 +205,33 @@ export interface IWatchedForum {
 export interface IVisualData {
   backgroundColor: string;
   foregroundColor: string;
+}
+
+export interface IReputation {
+  value: number;
+  at: Date | string;
+  label: string;
+}
+
+export interface IDisplayName {
+  displayName: string;
+  userName: string;
+}
+
+// TODO: Extend this.
+export interface IUser {
+  activityByForum: any;
+  reputationHistory: IReputation[];
+  hourlyStatistics: any;
+  userId: string;
+  watched: boolean;
+  blocked: boolean;
+  lastKnownNames: IDisplayName;
+  label: null | string;
+  about: null | string;
+  joinDate: Date | string;
+  lastSeen: Date | string;
+  status: "DELETED" | "ALIVE";
+  updated: Date | string;
+  reputation: IReputation;
 }

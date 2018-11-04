@@ -1,18 +1,19 @@
 <div class="card-header"
-     [style.background-image]="watchedEntity?.status != 'DELETED' ? 'url(https://disqus.com/api/users/avatars/' + userInfo?.knownAs[0]?.userName+ '.jpg)': ''">
+     [style.background-image]="userStatus?.status != 'DELETED' ? 'url(https://disqus.com/api/users/avatars/' + userStatus?.lastKnownNames?.userName+ '.jpg)': ''">
   <div class="d-flex flex-column align-items-center">
     <img class="img-fluid rounded-circle avatar" *ngIf="!isDeleted"
-         src="https://disqus.com/api/users/avatars/{{userInfo?.knownAs[0]?.userName}}.jpg"
-         [alt]="userInfo?.knownAs[0]?.displayName">
-    <h5 class="text-primary mt-2 mb-2"><a (click)="headerClick.emit(true)">{{userInfo?.knownAs[0]?.displayName}}</a>
+         src="https://disqus.com/api/users/avatars/{{userStatus?.lastKnownNames?.userName}}.jpg"
+         [alt]="userStatus?.lastKnownNames?.displayName">
+    <h5 class="text-primary mt-2 mb-2"><a
+      (click)="headerClick.emit(true)">{{userStatus?.lastKnownNames?.displayName}}</a>
     </h5>
     <span class="badge badge-pill badge-primary watched" *ngIf="isWatched && !isDeleted">FIGYELVE</span> <span
     class="badge badge-pill badge-danger watched" *ngIf="isDeleted">TÖRÖLT</span>
     <div *ngIf="!isDeleted && watchedEntity?.userMeta" class="mt-1 mt-md-1">
       <span class="badge badge-pill watched" regorDisqusReputationStyling
-            [reputation]="watchedEntity?.userMeta?.reputationLabel">
-        Disqus-hírnév: {{watchedEntity?.userMeta?.reputation | number:'1.3-3'}}
-                            ({{watchedEntity?.userMeta?.reputationLabel |
+            [reputation]="userStatus?.reputation?.label">
+        Disqus-hírnév: {{userStatus?.reputation?.value | number:'1.3-3'}}
+                            ({{userStatus?.reputation?.label |
                                  reputation}})
       </span>
     </div>

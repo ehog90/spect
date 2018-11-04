@@ -1,8 +1,8 @@
 <regor-loading-decorator [streamMonitor]="mainStreamMonitor"></regor-loading-decorator>
 <div *ngIf="!mainStreamMonitor.isActive && userData">
   <div class="mb-3">
-    <regor-user-header *ngIf="!mainStreamMonitor.isActive && userData?.result != null" [userInfo]="userData?.result"
-                       [watchedEntity]="userStatus?.userWatchInfo?.watchedEntity"></regor-user-header>
+    <regor-user-header *ngIf="!mainStreamMonitor.isActive && userStatus != null"
+                       [userStatus]="userStatus"></regor-user-header>
   </div>
   <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none"
                    *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
@@ -16,7 +16,7 @@
         </div>
         <div class="col-12 col-md-8 d-flex align-items-center">
           <buútton class="btn btn-primary btn-sm mr-2"
-                  (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' : 'Mutatás' }}
+                   (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' : 'Mutatás' }}
           </buútton>
           <span *ngIf="idVisible">{{userData.result.userId}}</span>
         </div>
@@ -40,7 +40,8 @@
                                                           [bgColor]="forum.forumData?.visualData?.backgroundColor"
                                                           [fgColor]="forum.forumData?.visualData?.foregroundColor"
                                                           [brColor]="forum.forumData?.visualData?.foregroundColor">
-            <regor-forum-glyph [forumId]="forum.forumId" [showFallback]="false" class="mr-1"></regor-forum-glyph>{{forum.forumData.name}}</span> {{forum.commentsSaved}} komment,
+            <regor-forum-glyph [forumId]="forum.forumId" [showFallback]="false" class="mr-1"></regor-forum-glyph>{{forum.forumData.name}}</span>
+            {{forum.commentsSaved}} komment,
             <b>utoljára</b>: {{forum.lastSeen | date:'yyyy-MM-dd HH:mm'}}
           </div>
         </div>
@@ -55,22 +56,22 @@
     <regor-accordion-content>
       <div class="row">
         <div class="col-12">
-          <button *ngIf="!isDeleted && userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
+          <button *ngIf="!isDeleted && userStatus?.watched" class="btn btn-sm btn-primary"
                   (click)="removeUserFromWatchList()" [disabled]="">
             <fa name="eye"></fa>
             Figyelés kikapcsolása
           </button>
-          <button *ngIf="!isDeleted && !userStatus?.userWatchInfo?.watchedEntity" class="btn btn-sm btn-primary"
+          <button *ngIf="!isDeleted && !userStatus?.watched" class="btn btn-sm btn-primary"
                   (click)="addUserToWatchList()" [disabled]="">
             <fa name="eye"></fa>
             Figyelés
           </button>
-          <button *ngIf="userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="unblockUser()"
+          <button *ngIf="userStatus?.blocked" class="btn btn-sm btn-primary" (click)="unblockUser()"
                   [disabled]="">
             <fa name="unlock"></fa>
             Blokkolás feloldása
           </button>
-          <button *ngIf="!userStatus?.blockStatus?.isBlocked" class="btn btn-sm btn-primary" (click)="blockUser()"
+          <button *ngIf="!userStatus?.blocked" class="btn btn-sm btn-primary" (click)="blockUser()"
                   [disabled]="">
             <fa name="ban"></fa>
             Blokkolás
@@ -91,7 +92,7 @@
             <fa name="comment"></fa>
             Mentett kommentjei
           </button>
-          <button *ngIf="userStatus?.userWatchInfo" class="btn btn-sm btn-primary" (click)="downloadSavedComments()"
+          <button *ngIf="userStatus?.watched" class="btn btn-sm btn-primary" (click)="downloadSavedComments()"
                   [disabled]="">
             <fa name="download"></fa>
             Mentett kommentek letöltése
@@ -150,7 +151,8 @@
     <regor-forum-glyph *ngIf="commentsFromHeatmapMeta?.forumId" [forumId]="commentsFromHeatmapMeta?.forumId"
                        class="mr-1 mr-md-2"></regor-forum-glyph>
     <h5
-      *ngIf="commentsFromHeatmap != null; else noResult ">Tevékenység ekkor: {{commentsFromHeatmapMeta?.time | date:'yyyy.MM.dd HH'}} óra</h5>
+      *ngIf="commentsFromHeatmap != null; else noResult ">Tevékenység ekkor: {{commentsFromHeatmapMeta?.time |
+      date:'yyyy.MM.dd HH'}} óra</h5>
     <ng-template #noResult>
       <h5>Tevékenység a kiválasztott intervallumban</h5>
     </ng-template>

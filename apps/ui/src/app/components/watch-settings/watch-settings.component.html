@@ -1,4 +1,4 @@
-<regor-accordion>
+<regor-accordion footer="none">
   <regor-accordion-title>
     <fa name="user"></fa>
     Figyelt felhasználók
@@ -7,25 +7,12 @@
     <div>
       <span *ngIf="allUsers.length == 0">Nincs figyelt felhasználó.</span> <span class="badge badge-pill badge-primary"
                                                                                  *ngFor="let user of allUsers">
-      <span>{{user.name}} ({{user.entityId}})</span>   <span (click)="removeUser(user.entityId)"><fa name="trash"></fa></span>
+      <span>{{user.lastKnownNames.displayName}} ({{user.lastKnownNames.userName}}} - {{user.userId}})</span>   <span
+      (click)="removeUser(user.userId)"><fa
+      name="trash"></fa></span>
       </span>
     </div>
   </regor-accordion-content>
-  <regor-accordion-footer>
-    <form class="form-inline">
-      <div class="form-group mx-sm-3">
-        <input [(ngModel)]="userNameToAdd" type="text" class="form-control" name="nameToAdd" id="nameToAdd"
-               placeholder="Elnevezés">
-      </div>
-      <div class="form-group mx-sm-3">
-        <input [(ngModel)]="userIdToAdd" type="text" class="form-control" name="idToAdd" id="idToAdd"
-               placeholder="Disqus ID">
-      </div>
-      <button type="submit" class="btn btn-primary mx-sm-3" (click)="addNewUser()"
-              [disabled]="!userIdToAdd || !userNameToAdd">Hozzáad
-      </button>
-    </form>
-  </regor-accordion-footer>
 </regor-accordion>
 
 <regor-accordion>
@@ -44,10 +31,12 @@
             </div>
             <div class="card-body">
               <button (click)="removeForum(forum.disqusID)" class="btn btn-primary btn-sm mr-2">
-                <fa name="trash"></fa> Törlés
+                <fa name="trash"></fa>
+                Törlés
               </button>
               <button (click)="editForum(forum)" class="btn btn-primary btn-sm">
-                <fa name="edit"></fa> Szerkesztés
+                <fa name="edit"></fa>
+                Szerkesztés
               </button>
             </div>
           </div>

@@ -1,24 +1,27 @@
 import {OnInit} from '@angular/core';
 import {filter} from 'rxjs/operators';
-import {IUserStatus} from '../interfaces';
+import {IUser} from '../interfaces';
 import {createMonitor, monitor} from '../rx-extensions';
 import {UserStatusService} from '../services';
 import {ObservableComponent} from './observable.component';
 
 export abstract class ComponentWithUserStatus extends ObservableComponent implements OnInit {
 
-  public userStatus: IUserStatus | null;
+  public userStatus: IUser | null;
   public userStatusStreamMonitor = createMonitor();
 
   public get isDeleted() {
-    if (this.userStatus && this.userStatus.userWatchInfo.watchedEntity) {
-      return this.userStatus.userWatchInfo.watchedEntity.status === 'DELETED';
+    if (this.userStatus) {
+      return this.userStatus.status === 'DELETED';
     }
     return false;
   }
 
   public get isWatched() {
-    return !!(this.userStatus && this.userStatus.userWatchInfo.watchedEntity);
+    if (this.userStatus) {
+      return this.userStatus.watched;
+    }
+    return false;
   }
 
   protected userId: string;
@@ -29,7 +32,7 @@ export abstract class ComponentWithUserStatus extends ObservableComponent implem
 
   public ngOnInit(): void {
     this.addSubscription(this.userStatusHelperService.resolvedStatus
-      .pipe(filter(x => x.userWatchInfo.userId === this.userId), monitor(this.userStatusStreamMonitor)).subscribe(result => {
+      .pipe(filter(x => x.userId === this.userId), monitor(this.userStatusStreamMonitor)).subscribe(result => {
         this.userStatus = result;
         this.userStatusStreamMonitor.isActive = false;
       }));

@@ -3,7 +3,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {BsModalService} from 'ngx-bootstrap';
 import {forkJoin, of} from 'rxjs';
 import {map} from 'rxjs/operators';
-import {IMediaByForum, IUserInfo, IWatchedForum} from '../../../interfaces';
+import {IMediaByForum, IUser, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, GlyphService} from '../../../services';
 
@@ -21,7 +21,7 @@ export class MediaViewComponent implements OnInit {
   public savedMediaByForum: IMediaByForum[] = [];
   public watchedForums: IWatchedForum[] = [];
   public streamMonitor = createMonitor();
-  public userInfo: IUserInfo | null = null;
+  public userStatus: IUser | null = null;
   public collapsedByDefault = false;
 
   public get picturesToDisplay() {
@@ -67,8 +67,8 @@ export class MediaViewComponent implements OnInit {
       this.collapsedByDefault = x['expand'];
       const mediaSource = x['userId'] === 'all' ? this.backendService.getSavedMediaLastDay() :
         this.backendService.getSavedMedianyUserId(x['userId']);
-      const userInfoSource = x['userId'] === 'all' ? of({result: null}) :
-        this.backendService.getUserInfo(x['userId']);
+      const userInfoSource = x['userId'] === 'all' ? of(null) :
+        this.backendService.getUserData(x['userId']);
 
       forkJoin(mediaSource, userInfoSource, this.backendService.getAllWatchedForums())
         .pipe(
@@ -77,14 +77,14 @@ export class MediaViewComponent implements OnInit {
         .subscribe(results => {
           this._savedMediaByForum = results.savedMedia.filter(y => y.savedMediae.length > 0);
           this.watchedForums = results.watchedForums;
-          this.userInfo = results.userInfo.result;
+          this.userStatus = results.userInfo;
           this.picturesToDisplay = 'ALL';
         });
     });
   }
 
   public openFiles() {
-    this.router.navigate(['user-file', this.userInfo.userId]);
+    this.router.navigate(['user-file', this.userStatus.userId]);
   }
 
   public getWatchedForumFor(forumId: string): IWatchedForum | null {

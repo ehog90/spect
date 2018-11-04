@@ -6,20 +6,16 @@ import {environment} from '../../environments/environment';
 import {
   EntityType,
   IAssociatedProfiles,
-  IBlockedUser,
   ICachedResult,
   IComment,
   ICommentWithPastes,
   IFirebaseCheckingResult,
   IFirebaseEntity,
   IMediaByForum,
-  IRecentActiveEntry,
-  ITopListEntry,
-  ITrendingThread,
+  IRecentActiveEntry, IUser,
   IUserActivity,
   IUserInfo,
   IUserSearch,
-  IUserWatchInfo,
   IWatchedEntity,
   IWatchedForum,
   IWatchRule,
@@ -53,16 +49,28 @@ export class BackendService {
       } : {params: {limit: limit.toString(), offset: offset.toString()}});
   }
 
-  public addUser(id: string, name: string): Observable<any> {
-    return this.http.post<any>(BackendService.getRoute(`/api/watched-entities`), {entityId: id, name: name, type: 'USER'});
+  public watchUser(userId: string): Observable<IUser> {
+    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/watch`), {});
   }
 
-  public deleteUser(id: string): Observable<any> {
-    return this.http.delete<any>(BackendService.getRoute(`/api/watched-entities`), {params: {entityId: id}});
+  public unwatchUser(userId: string): Observable<IUser> {
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unwatch`));
   }
 
-  public getWatchedUsers(): Observable<IWatchedEntity[]> {
-    return this.http.get<IWatchedEntity[]>(BackendService.getRoute(`/api/watched-entities`), {params: {type: 'USER'}});
+  public blockUser(userId: string): Observable<IUser> {
+    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/block`), {});
+  }
+
+  public unblockUser(userId: string): Observable<IUser> {
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unblock`), {});
+  }
+
+  public getWatchedUsers(): Observable<IUser[]> {
+    return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/all-watched`));
+  }
+
+  public getUserData(userId: string): Observable<IUser> {
+    return this.http.get<IUser>(BackendService.getRoute(`/api/users/${userId}`));
   }
 
   public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
@@ -72,10 +80,6 @@ export class BackendService {
         offset: offset + ''
       }
     });
-  }
-
-  public getTopRegorers(): Observable<ITopListEntry[]> {
-    return this.http.get<ITopListEntry[]>(BackendService.getRoute(`/api/stat-by-user`), {});
   }
 
   public getForumOverallStatistics(hours: number = 24): Observable<IWatchRuleAndStat> {
@@ -130,13 +134,8 @@ export class BackendService {
     return this.http.get<ICachedResult<IUserInfo>>(BackendService.getRoute(`/api/user-info/user/${userId}`));
   }
 
-  public getBulkUserInfo(userIds: string[]): Observable<IUserWatchInfo[]> {
-    return this.http.post<IUserWatchInfo[]>(BackendService.getRoute(`/api/user-info/bulk`), {userIds});
-  }
-
-
-  public getWatchedEntity(userId: string, type: EntityType): Observable<IWatchedEntity> {
-    return this.http.get<IWatchedEntity>(BackendService.getRoute(`/api/watched-entities/${userId}`), {params: {type}});
+  public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
+    return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds});
   }
 
   public searchComments(where: CommentsDataSource, searchString: string): Observable<IComment[]> {
@@ -149,30 +148,6 @@ export class BackendService {
 
   public getSavedMedianyUserId(userId: string): Observable<IMediaByForum[]> {
     return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`));
-  }
-
-  public getAllBlockedUsers(): Observable<IBlockedUser[]> {
-    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users`));
-  }
-
-  public getBlockedUsers(userIds: string[]): Observable<IBlockedUser[]> {
-    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users`), {userIds});
-  }
-
-  public getBlockedUser(userId: string): Observable<IBlockedUser[]> {
-    return this.http.get<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users/${userId}`));
-  }
-
-  public addBlockedUser(userId: string): Observable<any> {
-    return this.http.post<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users/${userId}`), {});
-  }
-
-  public removeBlockedUser(userId: string): Observable<any> {
-    return this.http.delete<IBlockedUser[]>(BackendService.getRoute(`/api/blocking/users/${userId}`));
-  }
-
-  public getTrendingThreads(): Observable<ITrendingThread[]> {
-    return this.http.get<ITrendingThread[]>(BackendService.getRoute(`/api/trending-threads`));
   }
 
   public getUserActivityForHeatmap(userId: string, ianaTimeZoneId?: string): Observable<IUserActivity> {
@@ -217,11 +192,6 @@ export class BackendService {
         .pipe(shareReplay(1));
     }
     return this._watchedForums;
-  }
-
-  public getWatchedForum(forumId: string): Observable<IWatchedForum> {
-    return this.http.get<IWatchedForum>(
-      BackendService.getRoute(`/api/watched-forums/${forumId}`));
   }
 
   public putWatchedForum(watchedForum: IWatchedForum): Observable<IWatchedForum> {

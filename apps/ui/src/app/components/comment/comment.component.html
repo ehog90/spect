@@ -16,7 +16,7 @@
   </div>
   <div [@visibility]="expanded? 'expanded': 'collapsed'" style="overflow: hidden">
     <div class="card-body">
-      <div *ngIf="!userStatus?.blockStatus?.isBlocked; else blockContent">
+      <div *ngIf="!userStatus?.blocked; else blockContent">
         <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
         <div class="media d-inline-flex align-items-center"
              *ngIf="comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0">
@@ -66,7 +66,7 @@
         </div>
         <div class="commenter-data d-flex flex-row align-items-center" [class.watched]="isWatched && !isDeleted"
              [class.deleted]="isDeleted" [class.bg-danger]="isDeleted"
-             *ngIf="!pasteMaster && !userStatus?.blockStatus.isBlocked">
+             *ngIf="!pasteMaster && !userStatus?.blocked">
           <img class="img-fluid rounded-circle avatar" *ngIf="!isDeleted"
                src="https://disqus.com/api/users/avatars/{{comment.commentBody.author.userName}}.jpg"
                [alt]="comment.commentBody.author.userName">
@@ -85,7 +85,7 @@
         </div>
       </div>
       <div class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
-           *ngIf="showActions && !userStatus?.blockStatus?.isBlocked">
+           *ngIf="showActions && !userStatus?.blocked">
         <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="image" (action)="openImages()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome *ngIf="!userStatusStreamMonitor.isActive && isWatched" faIcon="bar-chart"
@@ -99,7 +99,7 @@
         <regor-rounded-button-fontawesome faIcon="ban" (action)="blockUser()"></regor-rounded-button-fontawesome>
       </div>
       <div class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
-           *ngIf="showActions && userStatus?.blockStatus?.isBlocked">
+           *ngIf="showActions && userStatus?.blocked">
         <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
       </div>
       <div class="comment-toolbar col-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"

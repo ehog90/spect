@@ -105,9 +105,9 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
     this.backendService.getWatchedUserComments(this.userData.result.userId, this.limit, this.offset)
       .pipe(monitor(this.commentStreamMonitor))
       .subscribe(regorings => {
-      this.hasMoreResults = regorings.length === this.limit;
-      this.comments.push(...regorings);
-    });
+        this.hasMoreResults = regorings.length === this.limit;
+        this.comments.push(...regorings);
+      });
   }
 
   public incrementOffset() {
@@ -115,7 +115,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   }
 
   public async removeUserFromWatchList() {
-    await this.backendService.deleteUser(this.userData.result.userId).toPromise();
+    await this.backendService.unwatchUser(this.userData.result.userId).toPromise();
     this.queryUserStatus();
   }
 
@@ -125,7 +125,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
 
   public async addUserToWatchList() {
     try {
-      await this.backendService.addUser(this.userData.result.userId, this.userData.result.knownAs[0].userName).toPromise();
+      await this.backendService.watchUser(this.userData.result.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -138,7 +138,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
 
   public async blockUser() {
     try {
-      await this.backendService.addBlockedUser(this.userData.result.userId).toPromise();
+      await this.backendService.blockUser(this.userData.result.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -150,7 +150,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
   }
 
   public async unblockUser() {
-    await this.backendService.removeBlockedUser(this.userData.result.userId).toPromise();
+    await this.backendService.unblockUser(this.userData.result.userId).toPromise();
     this.queryUserStatus();
   }
 
@@ -184,7 +184,7 @@ export class UserFileComponent extends ComponentWithUserStatus implements OnInit
     this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId)
       .pipe(monitor(this.currentCommentStreamMonitor))
       .subscribe(comments => {
-      this.commentsFromHeatmap = comments;
-    });
+        this.commentsFromHeatmap = comments;
+      });
   }
 }

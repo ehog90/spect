@@ -1,8 +1,7 @@
-import {HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {BsModalService} from 'ngx-bootstrap';
 import {flatMap, take} from 'rxjs/operators';
-import {IWatchedEntity, IWatchedForum, IWatchRule} from '../../interfaces';
+import {IUser, IWatchedForum, IWatchRule} from '../../interfaces';
 import {createMonitor} from '../../rx-extensions';
 import {BackendService} from '../../services';
 import {ForumEditorDialogComponent} from '../forum-editor-dialog/forum-editor-dialog.component';
@@ -15,31 +14,11 @@ import {WatchRuleComponent} from '../watch-rule/watch-rule.component';
 })
 export class WatchSettingsComponent implements OnInit {
   public watchRules: IWatchRule[] = [];
-  public allUsers: IWatchedEntity[] = [];
-  public userNameToAdd: string;
-  public userIdToAdd: string;
+  public allUsers: IUser[] = [];
   public streamMonitor = createMonitor();
   public watchedForums: IWatchedForum[] = [];
-  public forumNameToAdd: string;
-  public forumIdToAdd: string;
-  public backgroundColor = '#333333';
-  public foregroundColor = '#FF9900';
 
   constructor(private backendService: BackendService, private bsModalService: BsModalService) {
-  }
-
-  public addNewUser() {
-    this.backendService.addUser(this.userIdToAdd, this.userNameToAdd).subscribe(x => {
-      this.userNameToAdd = null;
-      this.userIdToAdd = null;
-      this.getAllUsers();
-    }, (error: HttpErrorResponse) => {
-      let errorMessage = 'Ismeretlen hiba!';
-      if (error.status === 500) {
-        errorMessage = 'Ez a felhasználó már a figyeltek között szerepel!';
-      }
-      alert(errorMessage);
-    });
   }
 
   public addWatchRule() {
@@ -77,7 +56,7 @@ export class WatchSettingsComponent implements OnInit {
   }
 
   public removeUser(id: string) {
-    this.backendService.deleteUser(id).subscribe(x => {
+    this.backendService.unwatchUser(id).subscribe(x => {
       this.getAllUsers();
     }, _ => {
     });

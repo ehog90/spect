@@ -24,7 +24,7 @@ export class UserInfoComponent extends ComponentWithUserStatus implements OnInit
   }
 
   public async removeUserFromWatchList() {
-    await this.backendService.deleteUser(this.userInfo.userId).toPromise();
+    await this.backendService.unwatchUser(this.userInfo.userId).toPromise();
     this.queryUserStatus();
   }
 
@@ -34,7 +34,7 @@ export class UserInfoComponent extends ComponentWithUserStatus implements OnInit
 
   public async addUserToWatchList() {
     try {
-      await this.backendService.addUser(this.userInfo.userId, this.userInfo.knownAs[0].userName).toPromise();
+      await this.backendService.watchUser(this.userInfo.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -44,9 +44,10 @@ export class UserInfoComponent extends ComponentWithUserStatus implements OnInit
       alert(errorMessage);
     }
   }
+
   public async blockUser() {
     try {
-      await this.backendService.addBlockedUser(this.userInfo.userId).toPromise();
+      await this.backendService.blockUser(this.userInfo.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -56,8 +57,9 @@ export class UserInfoComponent extends ComponentWithUserStatus implements OnInit
       alert(errorMessage);
     }
   }
+
   public async unblockUser() {
-    await this.backendService.removeBlockedUser(this.userInfo.userId).toPromise();
+    await this.backendService.unblockUser(this.userInfo.userId).toPromise();
     this.queryUserStatus();
   }
 
