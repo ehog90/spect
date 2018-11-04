@@ -72,21 +72,8 @@ namespace DisqusFinderCore.Interfaces
         void PushForumStat(StatisticsEntry statisticsEntry);
         void EnrichStatsWithEmtyEntries();
         void AddSavedMedia(Media media, Comment comment);
-        void AddBlockedUser(string userId);
-        void RemoveBlockedUser(string userId);
-
-        [Obsolete]
-        BlockedUser GetBlockedUser(string userId);
-
-        [Obsolete]
-        IEnumerable<BlockedUser> GetAllBlockedUsers();
-
-        [Obsolete]
-        IEnumerable<BlockedUser> GetBlockedUsers(IEnumerable<string> userIds);
 
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
-        void AddAssociatedProfileFor(string targetUserId, string userId);
-        void RemoveAssociatedProfileFor(string targetUserId, string userId);
         IEnumerable<WatchedForum> GetAllWatchedForums();
         WatchedForum GetWatchedForum(string disqusId);
         void AddOrModifyWatchedForum(WatchedForum watchedForum);

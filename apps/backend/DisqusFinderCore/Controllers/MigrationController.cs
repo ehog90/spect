@@ -31,20 +31,12 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<object>> MigrateWatchedUsers()
         {
             var watchedUsers = _mongoDao.GetExistingWatchedUsers().ToList();
-            var blockedUsers = _mongoDao.GetAllBlockedUsers().ToList();
 
             foreach (var watchedEntity in watchedUsers)
             {
                 await UpsertUser(watchedEntity.EntityId);
                 await _mongoDao.WatchUser(watchedEntity.EntityId);
             }
-
-            foreach (var blockedUser in blockedUsers)
-            {
-                await UpsertUser(blockedUser.UserId);
-                await _mongoDao.BlockUser(blockedUser.UserId);
-            }
-
             return new OkObjectResult(DateTime.Now);
         }
     }

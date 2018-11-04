@@ -31,8 +31,6 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<UserMongo> _users;
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
-        private readonly IMongoCollection<BlockedUser> _blockedUsers;
-        private readonly IMongoCollection<AssociatedProfile> _associatedProfiles;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
 
         public MongoDao()
@@ -55,9 +53,6 @@ namespace DisqusFinderCore.Database
             _users = database.GetCollection<UserMongo>("users");
 
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
-            _blockedUsers = database.GetCollection<BlockedUser>("blocked-users");
-            _associatedProfiles = database.GetCollection<AssociatedProfile>("associated-profiles");
-            ;
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
         }
 
@@ -581,35 +576,7 @@ namespace DisqusFinderCore.Database
                 .Set(x => x.MediaInfo, media.MediaInfo)
                 .Set(x => x.LastForum, media.LastForum)
                 .Set(x => x.Size, media.Size);
-            ;
             _savedMediaComments.UpdateOne(filter, update, new UpdateOptions {IsUpsert = true});
-        }
-
-        public void AddBlockedUser(string userId)
-        {
-            _blockedUsers.InsertOne(new BlockedUser {UserId = userId});
-        }
-
-        public void RemoveBlockedUser(string userId)
-        {
-            _blockedUsers.DeleteOne(x => x.UserId == userId);
-        }
-
-        public BlockedUser GetBlockedUser(string userId)
-        {
-            return _blockedUsers.Find(x => x.UserId == userId).Limit(1).FirstOrDefault() ?? new BlockedUser();
-        }
-
-        public IEnumerable<BlockedUser> GetAllBlockedUsers()
-        {
-            return _blockedUsers.Find(x => true).ToEnumerable();
-        }
-
-        public IEnumerable<BlockedUser> GetBlockedUsers(IEnumerable<string> userIds)
-        {
-            var userIdsDistinct = userIds.Distinct();
-            var filter = Builders<BlockedUser>.Filter.In(r => r.UserId, userIdsDistinct);
-            return _blockedUsers.Find(filter).ToEnumerable();
         }
 
         public IEnumerable<RecentActiveEntry> GetRecentActiveUsers()
@@ -689,24 +656,6 @@ namespace DisqusFinderCore.Database
                 },
             };
             return _savedCommentsTtl.Aggregate<RecentActiveEntry>(aggregationPipeline).ToEnumerable();
-        }
-
-        public void AddAssociatedProfileFor(string targetUserId, string userId)
-        {
-            var selectMain = Builders<AssociatedProfile>.Filter
-                .Eq(x => x.UserId, targetUserId);
-            var updateMain = Builders<AssociatedProfile>.Update
-                .AddToSet(x => x.AssociatedProfiles, userId);
-            _associatedProfiles.UpdateOne(selectMain, updateMain, new UpdateOptions {IsUpsert = true});
-        }
-
-        public void RemoveAssociatedProfileFor(string targetUserId, string userId)
-        {
-            var selectMain = Builders<AssociatedProfile>.Filter
-                .Eq(x => x.UserId, targetUserId);
-            var updateMain = Builders<AssociatedProfile>.Update
-                .Pull(x => x.AssociatedProfiles, userId);
-            _associatedProfiles.UpdateOne(selectMain, updateMain, new UpdateOptions {IsUpsert = true});
         }
 
         public IEnumerable<WatchedForum> GetAllWatchedForums()
