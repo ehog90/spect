@@ -25,6 +25,7 @@ namespace DisqusFinderCore.Entities.Intermediate
             user.Label = userMongo.Label;
             user.About = userMongo.About;
             user.JoinDate = userMongo.JoinDate;
+            user.LastSeen = userMongo.LastSeen;
             if (userMongo.ActivityByForum != null)
             {
                 user.ActivityByForum = userMongo.ActivityByForum.Aggregate(
