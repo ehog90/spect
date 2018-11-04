@@ -49,15 +49,16 @@ export class UserFileComponent implements OnInit, OnDestroy {
     this.backendService.addLabelToUser(this.userStatus.userId, this.label).pipe(
       concatMap(x => this.backendService.getProdilesUnderLabel(x.label, this.userId)),
       monitor(this.labelStreamMonitor)
-    ).subscribe((users) => this.profilesUnderLabel = users);
+    ).subscribe(() => {
+      this.init();
+    });
   }
 
   public removeLabel() {
     this.backendService.removeLabelFromUser(this.userStatus.userId).pipe(
       monitor(this.labelStreamMonitor)
-    ).subscribe(x => {
-      this.label = x.label;
-      this.profilesUnderLabel = [];
+    ).subscribe(() => {
+      this.init();
     });
   }
 

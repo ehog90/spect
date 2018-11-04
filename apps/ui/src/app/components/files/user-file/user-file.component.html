@@ -152,7 +152,7 @@
       <h5>Kommentelési gyakoriság</h5>
     </div>
     <div class="card-body">
-      <regor-heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
+      <regor-heatmap #heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
                      [userId]="userData?.result?.userId"></regor-heatmap>
     </div>
   </div>
