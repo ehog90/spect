@@ -18,9 +18,9 @@
             </span>
             <span
               class="badge badge-pill badge-primary"
-              *ngIf="userInfo?.watched && userInfo?.status != 'DELETED'">FIGYELVE</span> <span
+              *ngIf="!hideProps && userInfo?.watched && userInfo?.status != 'DELETED'">FIGYELVE</span> <span
             class="badge badge-pill badge-danger" *ngIf="userInfo?.status == 'DELETED'">TÖRÖLT</span>
-            <span class="badge badge-pill badge-primary text-uppercase" *ngIf="userInfo?.label">
+            <span class="badge badge-pill badge-primary text-uppercase" *ngIf="!hideProps && userInfo?.label">
               <fa name="tag" class="mr-1"></fa>{{userInfo?.label}}
             </span>
 

@@ -18,6 +18,8 @@ export class UserResultComponent implements OnInit {
   public allowRefresh = false;
   @Input()
   public userInfo: IUser;
+  @Input()
+  public hideProps = false;
   public streamMonitor = createMonitor();
 
   constructor(private backendService: BackendService) {
