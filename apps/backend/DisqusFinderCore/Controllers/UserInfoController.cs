@@ -22,12 +22,14 @@ namespace DisqusFinderCore.Controllers
             _mongoDao = mongoDao;
         }
 
+        [Obsolete]
         [HttpGet("")]
         public CachedResult<IEnumerable<UserInfo>> GetAllUsers()
         {
             return _userService.UserInfo;
         }
 
+        [Obsolete]
         [HttpGet("user/{userId}")]
         public CachedResult<UserInfo> GetSpecificUserInfo([FromRoute] string userId)
         {
@@ -36,12 +38,14 @@ namespace DisqusFinderCore.Controllers
             return new CachedResult<UserInfo>(userInfo.CacheTime, user);
         }
 
+        [Obsolete]
         [HttpPost("bulk")]
         public IEnumerable<UserWatchInfo> GetBulkUserWatchInfo([FromBody] BulkUserInfoRequest bulkUserInfoRequest)
         {
             return _mongoDao.GetBulkUserWatchInfo(bulkUserInfoRequest.UserIds);
         }
 
+        [Obsolete]
         [HttpGet("search")]
         public CachedResult<IEnumerable<UserInfo>> SearchUsers([FromQuery] string searchString, int limit = 100)
         {
@@ -50,6 +54,7 @@ namespace DisqusFinderCore.Controllers
             return userInfo;
         }
 
+        [Obsolete]
         [HttpGet("search-flat")]
         public CachedResult<IEnumerable<UserSearch>> FlatSearchUsers([FromQuery] string searchString, int limit = 100)
         {
