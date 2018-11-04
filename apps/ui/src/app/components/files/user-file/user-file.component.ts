@@ -60,6 +60,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
       monitor(this.labelStreamMonitor)
     ).subscribe(() => {
       this.init();
+      this.profilesUnderLabel = null;
     });
   }
 
