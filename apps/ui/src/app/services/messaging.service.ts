@@ -19,16 +19,15 @@ export class MessagingService {
     }
   }
 
-  public updateToken(token) {
-    this.afAuth.authState.pipe(take(1)).subscribe(user => {
-      if (!user) {
-        return;
-      }
-      const data = {[user.uid]: token};
-      console.log('data is');
-      console.log(data);
-      this.db.object('fcmTokens/').update(data);
-    });
+  public async updateToken(token) {
+    const user = await this.afAuth.authState.pipe(take(1)).toPromise();
+    if (!user) {
+      return;
+    }
+    const data = {[user.uid]: token};
+    console.log('data is');
+    console.log(data);
+    await this.db.object('fcmTokens/').update(data);
   }
 
   public async getPermission() {
@@ -36,11 +35,11 @@ export class MessagingService {
     return this.messaging.getToken();
   }
 
-  public async getPermissionAndUpdate(): Promise<string> {
+  public async getPermissionAndUpdate(): Promise<string | null> {
     for (let i = 0; i < 5; ++i) {
       try {
         const token = await this.getPermission();
-        this.updateToken(token);
+        await this.updateToken(token);
         console.log('FCM token: ', token);
         return Promise.resolve(token);
       } catch (exc) {
@@ -48,6 +47,6 @@ export class MessagingService {
         console.error(exc);
       }
     }
-    return Promise.reject('Failed to obtain the FCM token!');
+    return Promise.resolve(null);
   }
 }

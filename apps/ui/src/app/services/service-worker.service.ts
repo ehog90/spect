@@ -19,6 +19,7 @@ export class ServiceWorkerService {
     }
     const registrations = await navigator.serviceWorker.getRegistrations();
     for (const registration of registrations) {
+      await registration.unregister();
       if (registration.active.scriptURL.startsWith(this.scope)) {
         await registration.unregister();
       }
