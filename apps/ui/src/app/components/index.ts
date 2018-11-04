@@ -6,7 +6,6 @@ export * from "./comments-with-pagination/comments-with-pagination.component";
 export * from "./files/cache-display/cache-display.component";
 export * from "./files/user-file/user-file.component";
 export * from "./files/user-header/user-header.component";
-export * from "./files/user-info/user-info.component";
 export * from "./files/user-result/user-result.component";
 export * from "./forum-editor-dialog/forum-editor-dialog.component";
 export * from "./forum-glyph/forum-glyph.component";
