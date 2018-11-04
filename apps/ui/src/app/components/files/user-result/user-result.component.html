@@ -19,7 +19,12 @@
             <span
               class="badge badge-pill badge-primary"
               *ngIf="userInfo?.watched && userInfo?.status != 'DELETED'">FIGYELVE</span> <span
-            class="badge badge-pill badge-danger" *ngIf="userInfo?.status == 'DELETED'">TÖRÖLT</span> <span
+            class="badge badge-pill badge-danger" *ngIf="userInfo?.status == 'DELETED'">TÖRÖLT</span>
+            <span class="badge badge-pill badge-primary text-uppercase" *ngIf="userInfo?.label">
+              <fa name="tag" class="mr-1"></fa>{{userInfo?.label}}
+            </span>
+
+            <span
             class="date" *ngIf="userInfo?.lastSeen">{{userInfo?.lastSeen | date:'MM-dd HH:mm:ss'}}</span>
           </div>
           <regor-loading-decorator class="user-result" [streamMonitor]="streamMonitor"
