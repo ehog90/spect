@@ -102,5 +102,18 @@ namespace DisqusFinderCore.Controllers
             var result = await _mongoDao.GetWatchedUsers();
             return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
         }
+
+        [HttpGet("labels/{label}")]
+        public async Task<ActionResult<IEnumerable<User>>> GetProfilesUnderLabel([FromRoute] string label,
+            [FromQuery] string excludedUserId = null)
+        {
+            var result = await _mongoDao.GetUsersUnderLabel(label.ToLowerInvariant());
+            if (excludedUserId != null)
+            {
+                result = result.Where(x => x.UserId != excludedUserId);
+            }
+
+            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
+        }
     }
 }

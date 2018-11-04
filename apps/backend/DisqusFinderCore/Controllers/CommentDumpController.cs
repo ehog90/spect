@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -19,9 +20,9 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("user/{userId}")]
-        public FileContentResult DownloadUserComments([FromRoute] string userId)
+        public async Task<FileContentResult> DownloadUserComments([FromRoute] string userId)
         {
-            var cursor = _mongoDao.GetAllCommentsFromWatchedUser(userId);
+            var cursor = await _mongoDao.GetAllCommentsFromWatchedUser(userId);
             var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");

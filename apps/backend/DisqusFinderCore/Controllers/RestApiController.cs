@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
@@ -33,10 +34,10 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("watched-user-comments/{userId}")]
-        public IEnumerable<Comment> GetLastUserComments([FromRoute] string userId, [FromQuery] int limit = 100,
+        public async Task<IEnumerable<Comment>> GetLastUserComments([FromRoute] string userId, [FromQuery] int limit = 100,
             [FromQuery] int offset = 0)
         {
-            return _mongoDao.GetCommentsFromWatchedUserCursor(userId, limit, offset);
+            return await _mongoDao.GetCommentsFromWatchedUserCursor(userId, limit, offset);
         }
 
         [HttpGet("own-comments")]

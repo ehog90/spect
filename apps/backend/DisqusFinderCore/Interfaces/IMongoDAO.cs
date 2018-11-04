@@ -29,8 +29,8 @@ namespace DisqusFinderCore.Interfaces
             int offset = 0);
 
         Comment GetCommentsByThreadId(string threadId);
-        IEnumerable<Comment> GetCommentsFromWatchedUserCursor(string userId, int limit = 100, int offset = 0);
-        IAsyncCursor<CommentWithMatch> GetAllCommentsFromWatchedUser(string userId);
+        Task<IEnumerable<Comment>> GetCommentsFromWatchedUserCursor(string userId, int limit = 100, int offset = 0);
+        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUser(string userId);
         IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords, bool containsAll = false);
 
         Task<IEnumerable<Comment>> SearchCommentsIn(CommentsDataSource dataSource, SearchCriteria searchCriteria,
@@ -85,18 +85,13 @@ namespace DisqusFinderCore.Interfaces
         IEnumerable<BlockedUser> GetBlockedUsers(IEnumerable<string> userIds);
 
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
-        AssociatedProfile GetAssociatedProfilesFor(string userId);
-
-        [Obsolete]
-        string[] GetAllProfilesFor(string userId);
-
         void AddAssociatedProfileFor(string targetUserId, string userId);
         void RemoveAssociatedProfileFor(string targetUserId, string userId);
         IEnumerable<WatchedForum> GetAllWatchedForums();
         WatchedForum GetWatchedForum(string disqusId);
         void AddOrModifyWatchedForum(WatchedForum watchedForum);
         void DeleteWatchedForum(string disqusId);
-        IEnumerable<Comment> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null);
+        Task<IEnumerable<Comment>> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null);
 
         Task<List<UserMongo>> GetOutdatedUsers();
         Task<bool> IsUserSaved(string userId);
@@ -111,8 +106,9 @@ namespace DisqusFinderCore.Interfaces
         Task<IEnumerable<UserMongo>> GetWatchedUsers();
         Task<IEnumerable<string>> GetWatchedUserIdsIncludeLabelled();
         Task<IEnumerable<UserMongo>> GetBlockedUsers();
-        Task<IEnumerable<UserMongo>> GetAssociatedUsers(string userId);
+        Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId);
         Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds);
         UserMongo FindUser(string userId);
+        Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label);
     }
 }

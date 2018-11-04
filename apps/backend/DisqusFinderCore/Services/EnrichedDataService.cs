@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
@@ -20,12 +21,12 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
         }
 
-        public IEnumerable<Comment> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId,
+        public async Task<IEnumerable<Comment>> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId,
             string forumId = null)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             dateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZoneInfo);
-            return _mongoDao.GetUserCommentsForHour(userId, dateTime, forumId);
+            return await _mongoDao.GetUserCommentsForHour(userId, dateTime, forumId);
         }
 
         public UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId)
@@ -59,10 +60,10 @@ namespace DisqusFinderCore.Services
         }
 
 
-        public UserActivity GetActivityForUser(string userId, string ianaTimeZoneId)
+        public async Task<UserActivity> GetActivityForUser(string userId, string ianaTimeZoneId)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
-            var allUserInfoByDate = _mongoDao.GetAllCommentsFromWatchedUser(userId).ToEnumerable().ToList();
+            var allUserInfoByDate = (await _mongoDao.GetAllCommentsFromWatchedUser(userId)).ToList();
             foreach (var comment in allUserInfoByDate)
             {
                 comment.CommentBody.Time = TimeZoneInfo.ConvertTimeFromUtc(comment.CommentBody.Time, timeZoneInfo);

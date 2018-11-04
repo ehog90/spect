@@ -200,13 +200,14 @@ namespace DisqusFinderCore.Database
                    _savedComments.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault();
         }
 
-        public IEnumerable<Comment> GetCommentsFromWatchedUserCursor(string userId, int limit = 100,
+        public async Task<IEnumerable<Comment>> GetCommentsFromWatchedUserCursor(string userId, int limit = 100,
             int offset = 0)
         {
+            var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
             var filter = Builders<CommentWithMatch>.Filter
                 .And(
                     Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
-                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, GetAllProfilesFor(userId))
+                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds)
                 );
 
             var query = _savedComments
@@ -219,12 +220,13 @@ namespace DisqusFinderCore.Database
             return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
         }
 
-        public IAsyncCursor<CommentWithMatch> GetAllCommentsFromWatchedUser(string userId)
+        public async Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUser(string userId)
         {
+            var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
             var filter = Builders<CommentWithMatch>.Filter
                 .And(
                     Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
-                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, GetAllProfilesFor(userId))
+                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds)
                 );
 
             return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
@@ -689,21 +691,6 @@ namespace DisqusFinderCore.Database
             return _savedCommentsTtl.Aggregate<RecentActiveEntry>(aggregationPipeline).ToEnumerable();
         }
 
-        public AssociatedProfile GetAssociatedProfilesFor(string userId)
-        {
-            var filter = Builders<AssociatedProfile>.Filter
-                .Eq(x => x.UserId, userId);
-
-            return _associatedProfiles.Find(filter).FirstOrDefault() ?? new AssociatedProfile(userId);
-        }
-
-        public string[] GetAllProfilesFor(string userId)
-        {
-            var associatedProfiles = GetAssociatedProfilesFor(userId);
-            return associatedProfiles.GetAllProfiles();
-        }
-
-
         public void AddAssociatedProfileFor(string targetUserId, string userId)
         {
             var selectMain = Builders<AssociatedProfile>.Filter
@@ -743,15 +730,16 @@ namespace DisqusFinderCore.Database
             _watchedForums.DeleteOne(x => x.DisqusID == disqusId);
         }
 
-        public IEnumerable<Comment> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null)
+        public async Task<IEnumerable<Comment>> GetUserCommentsForHour(string userId, DateTime dateTime,
+            string forumId = null)
         {
             var starting = new DateTime(dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, 0, 0);
             var end = starting.AddHours(1);
+            var associatedProfiles = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
 
             var filters = new List<FilterDefinition<CommentWithMatch>>();
             filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER));
-            filters.Add(Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId,
-                GetAllProfilesFor(userId)));
+            filters.Add(Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, associatedProfiles));
             if (forumId != null)
             {
                 filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.ForumId, forumId));
@@ -897,7 +885,7 @@ namespace DisqusFinderCore.Database
 
             foreach (var watchedUser in watchedUsers)
             {
-                var associatedProfiles = await GetAssociatedUsers(watchedUser.UserId);
+                var associatedProfiles = await GetAllUsersRelatedTo(watchedUser.UserId);
                 foreach (var associatedProfile in associatedProfiles)
                 {
                     if (associatedProfile.Status != EntityStatus.DELETED)
@@ -919,7 +907,7 @@ namespace DisqusFinderCore.Database
             return await _users.Find(query).ToListAsync();
         }
 
-        public async Task<IEnumerable<UserMongo>> GetAssociatedUsers(string userId)
+        public async Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId)
         {
             var user = FindUser(userId);
             if (user == null)
@@ -939,6 +927,12 @@ namespace DisqusFinderCore.Database
         public async Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds)
         {
             var query = Builders<UserMongo>.Filter.In(x => x.UserId, userIds);
+            return await _users.Find(query).ToListAsync();
+        }
+
+        public async Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label)
+        {
+            var query = Builders<UserMongo>.Filter.Eq(x => x.Label, label);
             return await _users.Find(query).ToListAsync();
         }
     }
