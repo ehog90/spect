@@ -746,17 +746,23 @@ namespace DisqusFinderCore.Database
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             if (disqusUser != null)
             {
-                var reputation = new Reputation
-                    {Value = disqusUser.Reputation, At = DateTime.Now, Label = disqusUser.ReputationLabel};
+                var userBenchmark = new UserBenchmark
+                {
+                    Value = disqusUser.Reputation,
+                    At = DateTime.Now,
+                    Label = disqusUser.ReputationLabel,
+                    Likes = disqusUser.LikesNumber,
+                    Posts = disqusUser.PostNumber
+                };
                 var query = Builders<UserMongo>.Update
                     .Set(x => x.Status, status)
                     .Set(x => x.Updated, DateTime.Now)
-                    .Set(x => x.Reputation, reputation)
+                    .Set(x => x.Benchmark, userBenchmark)
                     .Set(x => x.About, disqusUser.About)
                     .Set(x => x.JoinDate, disqusUser.JoinDate)
                     .Set(x => x.LastKnownNames,
                         new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
-                    .Push(x => x.ReputationHistory, reputation);
+                    .Push(x => x.BenchmarkHistory, userBenchmark);
                 await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             }
             else
@@ -765,8 +771,6 @@ namespace DisqusFinderCore.Database
                     .Set(x => x.Status, status);
                 await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             }
-
-
         }
 
         public async Task<UserMongo> WatchUser(string userId)

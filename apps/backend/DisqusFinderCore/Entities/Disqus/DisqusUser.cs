@@ -11,6 +11,10 @@ namespace DisqusFinderCore.Entities
 
         [BsonElement("reputationLabel")] public string ReputationLabel { get; set; }
 
+        [BsonIgnore] public long PostNumber { get; set; }
+
+        [BsonIgnore] public long LikesNumber { get; set; }
+
         [BsonIgnore] public string DisplayName { get; set; }
 
         [BsonIgnore] public string UserName { get; set; }
@@ -19,13 +23,15 @@ namespace DisqusFinderCore.Entities
 
         [BsonIgnore] public DateTime JoinDate { get; set; }
 
+
         public static DisqusUser FromDynamic(dynamic dynamicData)
         {
             return new DisqusUser
             {
                 Reputation = dynamicData["reputation"], ReputationLabel = dynamicData["reputationLabel"],
                 UserName = dynamicData["username"], DisplayName = dynamicData["name"], About = dynamicData["about"],
-                JoinDate = DateTime.Parse(dynamicData["joinedAt"])
+                JoinDate = DateTime.Parse(dynamicData["joinedAt"]), PostNumber = dynamicData["numPosts"],
+                LikesNumber =  dynamicData["numLikesReceived"]
             };
         }
     }

@@ -6,11 +6,13 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace DisqusFinderCore.Entities.Mongo
 {
     [BsonIgnoreExtraElements]
-    public class Reputation
+    public class UserBenchmark
     {
-        [BsonElement("r")] public double Value { get; set; }
         [BsonElement("d")] public DateTime At { get; set; }
+        [BsonElement("r")] public double? Value { get; set; }
         [BsonElement("l")] public string Label { get; set; }
+        [BsonElement("lc")] public double? Likes { get; set; }
+        [BsonElement("pc")] public double? Posts { get; set; }
     }
 
     [BsonIgnoreExtraElements]
@@ -42,7 +44,7 @@ namespace DisqusFinderCore.Entities.Mongo
         public EntityStatus Status { get; set; }
 
         [BsonElement("updated")] public DateTime Updated { get; set; }
-        [BsonElement("rep")] public Reputation Reputation { get; set; }
+        [BsonElement("bm")] public UserBenchmark Benchmark { get; set; }
     }
 
     [BsonIgnoreExtraElements]
@@ -52,7 +54,7 @@ namespace DisqusFinderCore.Entities.Mongo
         public Dictionary<string, Dictionary<string, UserActivityByForum>> ActivityByForum { get; set; }
 
         [BsonElement("hs")] public Dictionary<long, Dictionary<string, int>> HourlyStatistics { get; set; }
-        [BsonElement("rh")] public IEnumerable<Reputation> ReputationHistory { get; set; }
+        [BsonElement("bh")] public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
         
         
     }

@@ -8,7 +8,7 @@ namespace DisqusFinderCore.Entities.Intermediate
     public class User : UserBase
     {
         public Dictionary<string, IEnumerable<UserActivityByForum>> ActivityByForum { get; set; }
-        public IEnumerable<Reputation> ReputationHistory { get; set; }
+        public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
         public UserActivity HourlyStatistics { get; set; }
 
         public static User FromMongoObject(UserMongo userMongo, bool includeHourlyStat = false,
@@ -21,7 +21,7 @@ namespace DisqusFinderCore.Entities.Intermediate
             user.Status = userMongo.Status;
             user.Updated = userMongo.Updated;
             user.Blocked = userMongo.Blocked;
-            user.Reputation = userMongo.Reputation;
+            user.Benchmark = userMongo.Benchmark;
             user.Label = userMongo.Label;
             user.About = userMongo.About;
             user.JoinDate = userMongo.JoinDate;
@@ -43,7 +43,7 @@ namespace DisqusFinderCore.Entities.Intermediate
                         ianaTimeZoneId);
             }
 
-            user.ReputationHistory = userMongo.ReputationHistory.OrderByDescending(x => x.At);
+            user.BenchmarkHistory = userMongo.BenchmarkHistory.OrderByDescending(x => x.At);
             return user;
         }
     }
