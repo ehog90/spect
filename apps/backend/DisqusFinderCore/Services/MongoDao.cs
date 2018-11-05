@@ -748,7 +748,7 @@ namespace DisqusFinderCore.Database
             {
                 var userBenchmark = new UserBenchmark
                 {
-                    Value = disqusUser.Reputation,
+                    Reputation = disqusUser.Reputation,
                     At = DateTime.Now,
                     Label = disqusUser.ReputationLabel,
                     Likes = disqusUser.LikesNumber,

@@ -9,7 +9,7 @@ namespace DisqusFinderCore.Entities.Mongo
     public class UserBenchmark
     {
         [BsonElement("d")] public DateTime At { get; set; }
-        [BsonElement("r")] public double? Value { get; set; }
+        [BsonElement("r")] public double? Reputation { get; set; }
         [BsonElement("l")] public string Label { get; set; }
         [BsonElement("lc")] public double? Likes { get; set; }
         [BsonElement("pc")] public double? Posts { get; set; }
