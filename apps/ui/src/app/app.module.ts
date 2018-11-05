@@ -41,6 +41,7 @@ import {
   PastesComponent,
   PasteViewComponent,
   PlaygroundComponent,
+  ReputationHistoryChartComponent,
   RoundedButtonFontawesomeComponent,
   SearchComponent,
   StatChartComponent,
@@ -135,6 +136,7 @@ export const routes: Routes = [
     ReputationPipe,
     DisqusReputationStylingDirective,
     KeywordDisplayPipe,
+    ReputationHistoryChartComponent
   ],
   imports: [
     LoadingBarHttpClientModule,

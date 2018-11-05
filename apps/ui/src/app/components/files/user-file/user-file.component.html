@@ -5,6 +5,15 @@
                        [userStatus]="userStatus"></regor-user-header>
   </div>
   <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none"
+                   *ngIf="!mainStreamMonitor.isActive && userStatus != null && userStatus?.reputationHistory?.length > 1">
+    <regor-accordion-title>
+      <h5>Elfogadottság változása</h5>
+    </regor-accordion-title>
+    <regor-accordion-content>
+      <regor-reputation-history-chart *ngIf="userStatus" [reputationHistory]="userStatus?.reputationHistory"></regor-reputation-history-chart>
+    </regor-accordion-content>
+  </regor-accordion>
+  <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none"
                    *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
     <regor-accordion-title>
       <h5>Adatok, Ismert nickenevek</h5>
@@ -15,9 +24,9 @@
           Disqus azonosító
         </div>
         <div class="col-12 col-md-8 d-flex align-items-center">
-          <buútton class="btn btn-primary btn-sm mr-2"
+          <button class="btn btn-primary btn-sm mr-2"
                    (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' : 'Mutatás' }}
-          </buútton>
+          </button>
           <span *ngIf="idVisible">{{userData.result.userId}}</span>
         </div>
       </div>
