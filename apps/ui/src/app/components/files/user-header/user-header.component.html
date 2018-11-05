@@ -10,13 +10,5 @@
     <p class="text-primary mb-1 mt-1 font-italic font-weight-light" *ngIf="userStatus?.about">{{userStatus?.about}}</p>
     <span class="badge badge-pill badge-primary watched" *ngIf="isWatched && !isDeleted">FIGYELVE</span> <span
     class="badge badge-pill badge-danger watched" *ngIf="isDeleted">TÖRÖLT</span>
-    <div *ngIf="!isDeleted" class="mt-1 mt-md-1">
-      <span class="badge badge-pill watched" regorDisqusReputationStyling
-            [reputation]="userStatus?.reputation?.label">
-        Disqus-hírnév: {{userStatus?.reputation?.value | number:'1.3-3'}}
-                            ({{userStatus?.reputation?.label |
-                                 reputation}})
-      </span>
-    </div>
   </div>
 </div>

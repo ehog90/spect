@@ -1,7 +1,7 @@
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {Chart} from "angular-highcharts";
-import {IReputation} from "../../interfaces";
 import {DataPoint} from "highcharts";
+import {IUserBenchmark} from "../../interfaces";
 
 @Component({
   selector: 'regor-reputation-history-chart',
@@ -11,9 +11,11 @@ import {DataPoint} from "highcharts";
 export class ReputationHistoryChartComponent implements OnChanges {
 
   @Input()
-  public reputationHistory: IReputation[];
+  public reputationHistory: IUserBenchmark[];
 
   public chart: Chart;
+
+
 
   public ngOnChanges(changes: SimpleChanges): void {
     this.chart = new Chart(
@@ -30,7 +32,12 @@ export class ReputationHistoryChartComponent implements OnChanges {
           text: ''
         },
         yAxis: {
-          minRange: 1,
+          lineWidth: 1,
+          gridLineColor: 'rgba(255,255,255,.3)',
+          minorGridLineColor: 'rgba(255,255,255,.3)',
+          minRange: .8,
+          tickColor: '#ffc107',
+          lineColor: '#ffc107',
           title: {
             text: 'Elfogadottság',
             style: {
@@ -44,9 +51,9 @@ export class ReputationHistoryChartComponent implements OnChanges {
           },
           plotBands: [
             {
-              from: 2,
+              from: 3,
               to: 9999,
-              color: '#033801',
+              color: '#28a745',
               label: {
                 text: 'Magas',
                 style: {
@@ -55,9 +62,9 @@ export class ReputationHistoryChartComponent implements OnChanges {
               }
             },
             {
-              from: 1,
-              to: 2,
-              color: '#00494c',
+              from: 0.5,
+              to: 3,
+              color: '#007bff',
               label: {
                 text: 'Atlagos',
                 style: {
@@ -67,8 +74,8 @@ export class ReputationHistoryChartComponent implements OnChanges {
             },
             {
               from: -999,
-              to: 1,
-              color: '#4c0003',
+              to: 0.5,
+              color: '#dc3545',
               label: {
                 text: 'Troll',
                 style: {
@@ -79,6 +86,10 @@ export class ReputationHistoryChartComponent implements OnChanges {
           ],
         },
         xAxis: {
+          tickColor: '#ffc107',
+          lineColor: '#ffc107',
+          minPadding: 0,
+          maxPadding: 0,
           type: 'datetime',
           title: {
             text: 'Idő',
@@ -104,7 +115,7 @@ export class ReputationHistoryChartComponent implements OnChanges {
         },
         plotOptions: {
           line: {
-            lineWidth: 1.2,
+            lineWidth: 1.5,
           },
           series: {
             animation: false,
@@ -115,10 +126,10 @@ export class ReputationHistoryChartComponent implements OnChanges {
         }
       }
     );
-    const serieData = this.reputationHistory.map(x => [Date.parse(x.at as string), x.value] as DataPoint);
+    const serieData = this.reputationHistory.map(x => [Date.parse(x.at as string), x.reputation] as DataPoint);
     this.chart.addSerie({
       name: "Elfogadottság",
-      color: '#FF9900',
+      color: '#f3f3f3',
       data: serieData
     });
   }

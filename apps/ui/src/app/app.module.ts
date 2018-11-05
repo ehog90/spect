@@ -1,5 +1,8 @@
 import {HttpClientModule} from '@angular/common/http';
 import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
+import {AngularFireModule} from "@angular/fire";
+import {AngularFireAuthModule} from "@angular/fire/auth";
+import {AngularFireDatabaseModule} from "@angular/fire/database";
 import {FormsModule} from '@angular/forms';
 import {BrowserModule} from '@angular/platform-browser';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
@@ -8,10 +11,7 @@ import {ServiceWorkerModule} from '@angular/service-worker';
 import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
 import {AngularFontAwesomeModule} from 'angular-font-awesome';
 import {ChartModule} from 'angular-highcharts';
-import {AngularFireModule} from 'angularfire2';
-import {AngularFireAuthModule} from 'angularfire2/auth';
-import {AngularFireDatabaseModule} from 'angularfire2/database';
-import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule, TypeaheadModule} from 'ngx-bootstrap';
+import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
 import {NgxWebstorageModule} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
@@ -145,7 +145,6 @@ export const routes: Routes = [
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
-    TypeaheadModule.forRoot(),
     BrowserAnimationsModule,
     BrowserModule,
     HttpClientModule,

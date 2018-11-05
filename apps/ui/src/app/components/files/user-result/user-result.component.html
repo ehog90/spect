@@ -13,8 +13,8 @@
         <div class="data d-flex flex-row mt-1 mt-md-0 justify-content-end">
           <div *ngIf="!streamMonitor.isActive">
             <span class="badge badge-pill watched" *ngIf="userInfo?.status != 'DELETED' && userInfo"
-                  regorDisqusReputationStyling [reputation]="userInfo?.reputation?.label">
-              {{userInfo?.reputation?.value | number:'1.3-3'}}
+                  regorDisqusReputationStyling [reputation]="userInfo?.benchmark?.label">
+              {{userInfo?.benchmark?.reputation | number:'1.3-3'}}
             </span>
             <span
               class="badge badge-pill badge-primary"

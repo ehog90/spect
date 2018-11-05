@@ -40,7 +40,7 @@ export class WatchRuleComponent {
         const toInsert = value.substr(0, value.length - 1).toLowerCase();
         this.matchKeywords.push(toInsert);
         this.matchKeywords = uniq(this.matchKeywords).sort();
-        this.matchRuleInput.nativeElement.value = '';
+        this.matchRuleInput.nativeElement.reputation = '';
         this.ignoredKeywords = remove(this.ignoredKeywords, x => x !== toInsert);
       }
     }
@@ -52,7 +52,7 @@ export class WatchRuleComponent {
         const toInsert = value.substr(0, value.length - 1).toLowerCase();
         this.ignoredKeywords.push(toInsert);
         this.ignoredKeywords = uniq(this.ignoredKeywords).sort();
-        this.ignoreRuleInput.nativeElement.value = '';
+        this.ignoreRuleInput.nativeElement.reputation = '';
         this.matchKeywords = remove(this.matchKeywords, x => x !== toInsert);
       }
     }

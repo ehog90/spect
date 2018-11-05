@@ -1,8 +1,8 @@
 import {Injectable} from '@angular/core';
+import {AngularFireAuth} from "@angular/fire/auth";
+import {AngularFireDatabase} from "@angular/fire/database";
 import {firebase} from '@firebase/app';
 import '@firebase/messaging';
-import {AngularFireAuth} from 'angularfire2/auth';
-import {AngularFireDatabase} from 'angularfire2/database';
 import {BehaviorSubject} from 'rxjs';
 import {take} from 'rxjs/operators';
 

@@ -195,10 +195,12 @@ export interface IVisualData {
   foregroundColor: string;
 }
 
-export interface IReputation {
-  value: number;
+export interface IUserBenchmark {
   at: Date | string;
-  label: string;
+  reputation?: number;
+  label?: string;
+  likes?: number;
+  posts?: number;
 }
 
 export interface IDisplayName {
@@ -209,7 +211,7 @@ export interface IDisplayName {
 // TODO: Extend this.
 export interface IUser {
   activityByForum: any;
-  reputationHistory: IReputation[];
+  benchmarkHistory: IUserBenchmark[];
   hourlyStatistics: IUserActivity;
   userId: string;
   watched: boolean;
@@ -221,5 +223,5 @@ export interface IUser {
   lastSeen: Date | string;
   status: "DELETED" | "ALIVE";
   updated: Date | string;
-  reputation: IReputation;
+  benchmark: IUserBenchmark;
 }
