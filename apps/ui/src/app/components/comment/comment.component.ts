@@ -115,7 +115,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
 
   public displayHeatmap() {
     const modalRef = this.bsModalService.show(HeatmapDialogComponent, {class: 'modal-lg'}).content as HeatmapDialogComponent;
-    modalRef.userId = this.userId;
+    modalRef.userData = this.userStatus;
   }
 
   public async blockUser() {

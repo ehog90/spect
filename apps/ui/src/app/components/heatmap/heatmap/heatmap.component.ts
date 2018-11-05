@@ -2,9 +2,10 @@ import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild} f
 import * as d3 from 'd3';
 import {find, flatten, orderBy, uniq, zipObject} from 'lodash';
 import {forkJoin} from 'rxjs';
-import {IComment, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
+import {IComment, IUser, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService} from '../../../services/index';
+import {map} from "rxjs/operators";
 
 export interface IHeatMapEntryResult {
   time: number;
@@ -23,7 +24,7 @@ export class HeatmapComponent implements OnInit {
   public streamMonitor = createMonitor();
   public userActivity?: IUserActivity;
   @Input()
-  public userId: string;
+  public userData: IUser;
   @Output()
   public heatmapEntryClick = new EventEmitter<IHeatMapEntryResult>();
   @ViewChild('heatmap')
@@ -35,7 +36,9 @@ export class HeatmapComponent implements OnInit {
   }
 
   public ngOnInit() {
-    this.loadHeatmap(this.userId);
+    if (this.userData) {
+      this.loadHeatmap(this.userData.userId);
+    }
   }
 
   public colorCalc(commentCount: number): string {
@@ -49,8 +52,13 @@ export class HeatmapComponent implements OnInit {
   }
 
   public loadHeatmap(userId: string) {
+    let heatmapSource = this.backendService.getUserActivityForHeatmap(userId);
+    if (!this.userData.watched) {
+      heatmapSource = this.backendService.getUserData(userId, true).pipe(map(x => x.hourlyStatistics));
+    }
     forkJoin(
-      this.backendService.getUserActivityForHeatmap(userId), this.backendService.getAllWatchedForums()
+      heatmapSource,
+      this.backendService.getAllWatchedForums()
     )
       .pipe(monitor(this.streamMonitor))
       .subscribe(([activity, forums]) => {

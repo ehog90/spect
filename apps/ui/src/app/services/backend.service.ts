@@ -79,8 +79,9 @@ export class BackendService {
     return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/all-watched`));
   }
 
-  public getUserData(userId: string): Observable<IUser> {
-    return this.http.get<IUser>(BackendService.getRoute(`/api/users/${userId}`));
+  public getUserData(userId: string, includeHourlyStat: boolean = false): Observable<IUser> {
+    return this.http.get<IUser>(BackendService.getRoute(`/api/users/${userId}`),
+      {params: {includeHourlyStat: includeHourlyStat ? 'true' : 'false'}});
   }
 
   public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {

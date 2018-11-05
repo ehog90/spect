@@ -210,7 +210,7 @@ export interface IDisplayName {
 export interface IUser {
   activityByForum: any;
   reputationHistory: IReputation[];
-  hourlyStatistics: any;
+  hourlyStatistics: IUserActivity;
   userId: string;
   watched: boolean;
   blocked: boolean;

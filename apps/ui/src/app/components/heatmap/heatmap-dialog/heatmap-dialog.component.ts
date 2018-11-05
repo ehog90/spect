@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {BsModalRef} from 'ngx-bootstrap';
+import {IUser} from "../../../interfaces";
 
 @Component({
   selector: 'regor-heatmap-dialog',
@@ -8,7 +9,7 @@ import {BsModalRef} from 'ngx-bootstrap';
 })
 export class HeatmapDialogComponent implements OnInit {
 
-  public userId: string;
+  public userData: IUser;
 
   constructor(public bsModalRef: BsModalRef) {
   }
