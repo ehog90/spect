@@ -744,18 +744,29 @@ namespace DisqusFinderCore.Database
         public async Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var reputation = new Reputation
-                {Value = disqusUser.Reputation, At = DateTime.Now, Label = disqusUser.ReputationLabel};
-            var query = Builders<UserMongo>.Update
-                .Set(x => x.Status, status)
-                .Set(x => x.Updated, DateTime.Now)
-                .Set(x => x.Reputation, reputation)
-                .Set(x => x.About, disqusUser.About)
-                .Set(x => x.JoinDate, disqusUser.JoinDate)
-                .Set(x => x.LastKnownNames,
-                    new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
-                .Push(x => x.ReputationHistory, reputation);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+            if (disqusUser != null)
+            {
+                var reputation = new Reputation
+                    {Value = disqusUser.Reputation, At = DateTime.Now, Label = disqusUser.ReputationLabel};
+                var query = Builders<UserMongo>.Update
+                    .Set(x => x.Status, status)
+                    .Set(x => x.Updated, DateTime.Now)
+                    .Set(x => x.Reputation, reputation)
+                    .Set(x => x.About, disqusUser.About)
+                    .Set(x => x.JoinDate, disqusUser.JoinDate)
+                    .Set(x => x.LastKnownNames,
+                        new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
+                    .Push(x => x.ReputationHistory, reputation);
+                await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+            }
+            else
+            {
+                var query = Builders<UserMongo>.Update
+                    .Set(x => x.Status, status);
+                await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
+            }
+
+
         }
 
         public async Task<UserMongo> WatchUser(string userId)
