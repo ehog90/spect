@@ -1,6 +1,7 @@
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {Chart} from "angular-highcharts";
 import {IReputation} from "../../interfaces";
+import {DataPoint} from "highcharts";
 
 @Component({
   selector: 'regor-reputation-history-chart',
@@ -114,7 +115,7 @@ export class ReputationHistoryChartComponent implements OnChanges {
         }
       }
     );
-    const serieData = this.reputationHistory.map(x => [Date.parse(x.at as string), x.value]);
+    const serieData = this.reputationHistory.map(x => [Date.parse(x.at as string), x.value] as DataPoint);
     this.chart.addSerie({
       name: "Elfogadottság",
       color: '#FF9900',
