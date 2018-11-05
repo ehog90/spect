@@ -1,7 +1,7 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {find} from 'lodash';
-import {concat, forkJoin, merge} from 'rxjs';
+import {forkJoin} from 'rxjs';
 import {concatMap} from "rxjs/operators";
 import {ICachedResult, IComment, IUser, IUserInfo, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
