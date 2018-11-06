@@ -25,7 +25,7 @@ export * from "./notification-settings/notification-settings.component";
 export * from "./paste-view/paste-view.component";
 export * from "./pastes/pastes.component";
 export * from "./playground/playground.component";
-export * from "./reputation-history-chart/reputation-history-chart.component";
+export * from "./benchmark-chart/benchmark-chart.component";
 export * from "./rounded-button-fontawesome/rounded-button-fontawesome.component";
 export * from "./search/comment-search-results/comment-search-results.component";
 export * from "./search/search/search.component";

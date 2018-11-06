@@ -18,6 +18,7 @@ import {AppComponent} from './app.component';
 import {
   AccordionComponent,
   ActiveUserComponent,
+  BenchmarkChartComponent,
   CacheDisplayComponent,
   CommentsForWatchRuleComponent,
   CommentsWithPaginationComponent,
@@ -41,7 +42,6 @@ import {
   PastesComponent,
   PasteViewComponent,
   PlaygroundComponent,
-  ReputationHistoryChartComponent,
   RoundedButtonFontawesomeComponent,
   SearchComponent,
   StatChartComponent,
@@ -136,7 +136,7 @@ export const routes: Routes = [
     ReputationPipe,
     DisqusReputationStylingDirective,
     KeywordDisplayPipe,
-    ReputationHistoryChartComponent
+    BenchmarkChartComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
