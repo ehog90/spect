@@ -57,16 +57,16 @@ namespace DisqusFinderCore.Entities.Intermediate
             var todayDate = DateTime.Now.Date;
             do
             {
-                var onThisDay = byDate.FirstOrDefault(x => x.Key.Date == todayDate.Date);
+                var onThisDay = byDate.FirstOrDefault(x => x.Key.Date == currentDate.Date);
                 if (onThisDay != null)
                 {
-                    var dailyActivity = new DailyActivity(todayDate);
+                    var dailyActivity = new DailyActivity(currentDate);
                     dailyActivity.AddStatEntries(onThisDay);
                     userActivity.DailyActivity.Insert(0, dailyActivity);
                 }
                 else
                 {
-                    userActivity.DailyActivity.Insert(0, new DailyActivity(todayDate));
+                    userActivity.DailyActivity.Insert(0, new DailyActivity(currentDate));
                 }
                 currentDate = currentDate.AddDays(1);
             } while (currentDate <= todayDate);
