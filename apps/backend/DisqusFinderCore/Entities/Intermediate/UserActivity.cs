@@ -53,23 +53,23 @@ namespace DisqusFinderCore.Entities.Intermediate
                 .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();
             var oldestDate = byDate.Last().Key;
             var userActivity = new UserActivity(userId, ianaTimeZoneId);
-            var currentDate = DateTime.Now.Date;
+            var currentDate = oldestDate;
+            var todayDate = DateTime.Now.Date;
             do
             {
-                var onThisDay = byDate.FirstOrDefault(x => x.Key.Date == currentDate.Date);
+                var onThisDay = byDate.FirstOrDefault(x => x.Key.Date == todayDate.Date);
                 if (onThisDay != null)
                 {
-                    var dailyActivity = new DailyActivity(currentDate);
+                    var dailyActivity = new DailyActivity(todayDate);
                     dailyActivity.AddStatEntries(onThisDay);
                     userActivity.DailyActivity.Insert(0, dailyActivity);
                 }
                 else
                 {
-                    userActivity.DailyActivity.Insert(0, new DailyActivity(currentDate));
+                    userActivity.DailyActivity.Insert(0, new DailyActivity(todayDate));
                 }
-
                 currentDate = currentDate.AddDays(1);
-            } while (currentDate <= oldestDate);
+            } while (currentDate <= todayDate);
 
             return userActivity;
         }
