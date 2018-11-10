@@ -89,12 +89,12 @@ namespace DisqusFinderCore
                 c.SwaggerEndpoint("/api/sw/v1/sw.json", "Disqus finder API v1");
                 c.RoutePrefix = "docs/sw";
             });
-            RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
+            // RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
             RegisteredServices.GetRequiredService<IUserService>();
             RegisteredServices.GetRequiredService<IMediaHandlerService>();
             RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
             RegisteredServices.GetRequiredService<ICommentManagerService>();
-            RegisteredServices.GetRequiredService<IUserHandlerService>();
+           // RegisteredServices.GetRequiredService<IUserHandlerService>();
             RegisteredServices.GetRequiredService<ILoggingService>();
         }
     }

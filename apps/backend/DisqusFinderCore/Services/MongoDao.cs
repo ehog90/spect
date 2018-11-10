@@ -32,6 +32,7 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
+        private readonly IMongoCollection<Comment> _temporaryAllSaved;
 
         public MongoDao()
         {
@@ -47,13 +48,14 @@ namespace DisqusFinderCore.Database
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
-
             _userData = database.GetCollection<UserInfo>("user-data");
             _userData24Hr = database.GetCollection<UserInfo>("user-data-24hr");
             _users = database.GetCollection<UserMongo>("users");
 
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
+
+            _temporaryAllSaved = database.GetCollection<Comment>("comments-all-temp");
         }
 
         public IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType)
@@ -898,6 +900,44 @@ namespace DisqusFinderCore.Database
         {
             var query = Builders<UserMongo>.Filter.Eq(x => x.Label, label);
             return await _users.Find(query).ToListAsync();
+        }
+
+        public async Task AddCommentsToTemporaryCollection()
+        {
+            var cursorAsync = await _savedComments.Find(x => true).ToCursorAsync();
+
+            while (cursorAsync.MoveNext())
+            {
+                foreach (var comment in cursorAsync.Current)
+                {
+                    try
+                    {
+                        await _temporaryAllSaved.InsertOneAsync(comment);
+                    }
+                    catch (Exception exception)
+                    {
+                        Console.Error.Write($"\rDuplicated copy: {comment.CommentBody.DisqusId}");
+                    }
+                }
+            }
+
+            Console.Error.WriteLine("Comments copied to temp collection");
+        }
+
+        public async Task<IAsyncCursor<Comment>> GetTemporaryAllCommentsCursor()
+        {
+            var filter = new BsonDocument();
+            var options = new FindOptions
+            {
+                BatchSize = 10,
+                NoCursorTimeout = true
+            };
+            return await _temporaryAllSaved.Find(filter, options).SortBy(x => x.CommentBody.Time).ToCursorAsync();
+        }
+
+        public async Task EraseUsers()
+        {
+            await _users.DeleteManyAsync(x => true);
         }
     }
 }

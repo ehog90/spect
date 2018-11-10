@@ -97,5 +97,9 @@ namespace DisqusFinderCore.Interfaces
         Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds);
         UserMongo FindUser(string userId);
         Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label);
+        
+        Task AddCommentsToTemporaryCollection();
+        Task<IAsyncCursor<Comment>> GetTemporaryAllCommentsCursor();
+        Task EraseUsers();
     }
 }

@@ -36,6 +36,7 @@ namespace DisqusFinderCore.Entities.Intermediate
                         return dictionary;
                     });
             }
+
             if (includeHourlyStat)
             {
                 user.HourlyStatistics =
@@ -43,7 +44,15 @@ namespace DisqusFinderCore.Entities.Intermediate
                         ianaTimeZoneId);
             }
 
-            user.BenchmarkHistory = userMongo.BenchmarkHistory.OrderByDescending(x => x.At);
+            if (userMongo.BenchmarkHistory != null)
+            {
+                user.BenchmarkHistory = userMongo.BenchmarkHistory.OrderByDescending(x => x.At);
+            }
+            else
+            {
+                user.BenchmarkHistory = new List<UserBenchmark>();
+            }
+
             return user;
         }
     }
