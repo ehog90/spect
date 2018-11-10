@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {uniq} from 'lodash';
-import {Subject} from 'rxjs';
+import {chunk} from 'lodash';
+import {concat, merge, Subject} from 'rxjs';
 import {bufferTime} from 'rxjs/operators';
 import {IUser} from '../interfaces';
 import {BackendService} from './backend.service';
@@ -22,8 +23,12 @@ export class UserStatusService {
 
 
   public getUserStatus(userIds: string[]) {
-    this.backendService.getBulkUserInfo(userIds).subscribe(userInfo => {
-      userInfo.forEach(x => this.resolvedStatus.next(x));
+    const chunkedUserIds = chunk(userIds, 10);
+    const requests = merge(chunkedUserIds.map(x => this.backendService.getBulkUserInfo(x)));
+    requests.subscribe(userInfos => {
+      userInfos.forEach(userInfo => {
+        userInfo.forEach(x => this.resolvedStatus.next(x));
+      });
     });
   }
 
