@@ -167,8 +167,8 @@
       </h5>
     </regor-accordion-title>
     <regor-accordion-content>
-      <regor-reputation-history-chart *ngIf="userStatus"
-                                      [reputationHistory]="userStatus?.benchmarkHistory"></regor-reputation-history-chart>
+      <regor-benchmark-chart *ngIf="userStatus"
+                             [benchmarkHistory]="userStatus?.benchmarkHistory"></regor-benchmark-chart>
     </regor-accordion-content>
   </regor-accordion>
   <div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
