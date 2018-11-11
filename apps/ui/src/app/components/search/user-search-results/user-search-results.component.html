@@ -1,11 +1,11 @@
 <regor-loading-decorator id="main-loader" [streamMonitor]="streamMonitor"></regor-loading-decorator>
-<regor-user-result [result]="result" *ngFor="let result of results?.result" (click)="openUser(result)"
+<regor-user-result [userId]="result.userId" *ngFor="let result of results?.result" (click)="openUser(result)"
                    [allowRefresh]="true">
 </regor-user-result>
 <h5 class="text-primary" *ngIf="results?.result.length === 0">Nincs találat.</h5>
 <div *ngIf="localPersistenceService.lastCheckedUser && localPersistenceService.lastCheckedUser.length > 0">
   <h5 class="text-primary">Legutolsó megtekintések</h5>
-  <regor-user-result [result]="result" *ngFor="let result of localPersistenceService.lastCheckedUser" (click)="openUser(result)"
+  <regor-user-result [userId]="result.userId" *ngFor="let result of localPersistenceService.lastCheckedUser" (click)="openUser(result)"
                      [allowRefresh]="true">
   </regor-user-result>
 </div>
