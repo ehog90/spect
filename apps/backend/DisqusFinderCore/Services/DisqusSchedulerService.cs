@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
-using System.Reactive;
 using System.Reactive.Linq;
-using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
@@ -16,15 +13,20 @@ namespace DisqusFinderCore.Services
         private readonly IDisqusEnricher _disqusEnricher;
         private readonly IMongoDAO _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
+        private readonly IConfigService _configService;
         private static readonly int RegularCheckingInterval = 60;
 
-        public DisqusSchedulerService(IDisqusEnricher disqusEnricher, IMongoDAO mongoDao,
-            ILatestCommentCacheService latestCommentCacheService)
+        public DisqusSchedulerService(
+            IDisqusEnricher disqusEnricher,
+            IMongoDAO mongoDao,
+            ILatestCommentCacheService latestCommentCacheService,
+            IConfigService configService)
         {
             Console.WriteLine("Disqus Finder service started.");
             _disqusEnricher = disqusEnricher;
             _latestCommentCacheService = latestCommentCacheService;
             _mongoDao = mongoDao;
+            _configService = configService;
 
             var regularTimer = Observable.Interval(TimeSpan.FromSeconds(RegularCheckingInterval)).StartWith(-1L);
             regularTimer.Subscribe(RegularCommentChecking);
@@ -35,10 +37,18 @@ namespace DisqusFinderCore.Services
 
         private void SafeCommentChecking(long _)
         {
+            if (!_configService.CommentCheckingEnabled)
+            {
+                return;
+            }
         }
 
         private void RegularCommentChecking(long _)
         {
+            if (!_configService.CommentCheckingEnabled)
+            {
+                return;
+            }
             CommentChecking(RegularCheckingInterval);
         }
 

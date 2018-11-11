@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
@@ -17,19 +16,24 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IDisqusEnricher _disqusEnricher;
+        private readonly IConfigService _configService;
 
         private DateTime _cacheLastTime;
         private IEnumerable<UserInfo> _userInfo;
         private IEnumerable<UserInfo> _userInfo24Hr;
         private IEnumerable<UserSearch> _users;
 
-        public UserService(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService,
-            IDisqusEnricher disqusEnricher)
+        public UserService(
+            IMongoDAO mongoDao,
+            ILatestCommentCacheService latestCommentCacheService,
+            IDisqusEnricher disqusEnricher,
+            IConfigService configService)
         {
             _mongoDao = mongoDao;
             _latestCommentCacheService = latestCommentCacheService;
             _disqusEnricher = disqusEnricher;
-
+            _configService = configService;
+            
             var timer = Observable.Interval(TimeSpan.FromHours(1)).StartWith(-1);
             timer.Subscribe(OnCacheRebuildTriggered);
             _latestCommentCacheService.NewComments.Subscribe(OnNewCommentsReceived);
@@ -73,6 +77,10 @@ namespace DisqusFinderCore.Services
 
         private async void OnCacheRebuildTriggered(long obj)
         {
+            if (!_configService.CommentCheckingEnabled)
+            {
+                return;
+            }
             Console.WriteLine("[UserService] Rebuilding cache...");
             _userInfo = await _mongoDao.GetUserData();
             _userInfo24Hr = await _mongoDao.GetUserData24Hr();

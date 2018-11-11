@@ -32,7 +32,9 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
+        
         private readonly IMongoCollection<Comment> _temporaryAllSaved;
+
 
         public MongoDao()
         {
@@ -51,10 +53,8 @@ namespace DisqusFinderCore.Database
             _userData = database.GetCollection<UserInfo>("user-data");
             _userData24Hr = database.GetCollection<UserInfo>("user-data-24hr");
             _users = database.GetCollection<UserMongo>("users");
-
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
-
             _temporaryAllSaved = database.GetCollection<Comment>("comments-all-temp");
         }
 

@@ -45,6 +45,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IUserHandlerService, UserHandlerService>();
             services.AddSingleton<IEnrichedDataService, EnrichedDataService>();
             services.AddSingleton<ILoggingService, LoggingService>();
+            services.AddSingleton<IConfigService, ConfigService>();
             services.AddSwaggerGen(c =>
             {
                 c.OperationFilter<SwaggerOperationNameFilter>();
@@ -70,7 +71,6 @@ namespace DisqusFinderCore
         public void Configure(IApplicationBuilder app, IHostingEnvironment env)
         {
             if (env.IsDevelopment()) app.UseDeveloperExceptionPage();
-
             app.UseCors("AllowSpecificOrigin");
             app.UseCors("allowProdSite");
             app.UseDefaultFiles();
@@ -89,7 +89,7 @@ namespace DisqusFinderCore
                 c.SwaggerEndpoint("/api/sw/v1/sw.json", "Disqus finder API v1");
                 c.RoutePrefix = "docs/sw";
             });
-             RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
+            RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
             RegisteredServices.GetRequiredService<IUserService>();
             RegisteredServices.GetRequiredService<IMediaHandlerService>();
             RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
