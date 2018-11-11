@@ -145,7 +145,7 @@
                 Nincs másik társított profil a címke mögött.
               </div>
               <div *ngIf="profilesUnderLabel?.length > 0">
-                <regor-user-result *ngFor="let user of profilesUnderLabel" [hideProps]="true" [userStatus]="user"
+                <regor-user-result *ngFor="let user of profilesUnderLabel" [hideProps]="true" [userId]="user.userId"
                                    (click)="goToFile(user.userId)"></regor-user-result>
               </div>
             </div>
