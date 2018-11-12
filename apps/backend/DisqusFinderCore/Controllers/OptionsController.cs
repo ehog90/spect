@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,7 +15,7 @@ namespace DisqusFinderCore.Controllers
             _configService = configService;
         }
 
-      
+
         [HttpGet("comment-checking")]
         public bool GetCommentCheckingState()
         {
@@ -21,10 +23,18 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpPut("comment-checking")]
-        public bool ToggleCommentChecking()
+        public async Task<ObjectResult> ToggleCommentChecking()
         {
-            _configService.CommentCheckingEnabled = !_configService.CommentCheckingEnabled;
-            return _configService.CommentCheckingEnabled;
+            if (_configService.CommentCheckingEnabled)
+            {
+                _configService.CommentCheckingEnabled = false;
+                await Task.Delay(TimeSpan.FromSeconds(90));
+            }
+            else
+            {
+                _configService.CommentCheckingEnabled = true;
+            }
+            return new OkObjectResult(_configService.CommentCheckingEnabled);
         }
     }
 }
