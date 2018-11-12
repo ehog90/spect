@@ -37,7 +37,7 @@
           {{userStatus.lastSeen | date:'yyyy-MM-dd HH:mm'}}
         </div>
       </div>
-      <h5>Tevekenyseg forumonkent</h5>
+      <h5>Kommentszekciónkénti tevékenység</h5>
       <div class="row mb-2 mt-1" *ngFor="let byForum of userStatus.activityByForum | keyvalue">
         <div class="col-12 col-md-4 title">
           <span class="badge badge-pill badge-primary" *ngIf="!forumData[byForum.key]; else hasForumData">{{byForum.key}}</span>
@@ -52,8 +52,8 @@
         </div>
         <div class="col-12 col-md-8">
           <div *ngFor="let byForumEntry of byForum.value">
-            <b>{{byForumEntry.displayName}}</b> ({{byForumEntry.userName}}): {{byForumEntry.count}} komment, utoljara
-            {{byForumEntry.lastActivity | date:'yyyy-MM-dd HH:mm'}}
+            <b>{{byForumEntry.displayName}}</b> ({{byForumEntry.userName}}): {{byForumEntry.count}} komment, utoljára aktív
+            <b>{{byForumEntry.lastActivity | date:'yyyy-MM-dd HH:mm'}}</b>
           </div>
         </div>
       </div>
@@ -115,7 +115,7 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive &&!userStatus">
+  <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
     <div class="card-header text-primary">
       <h5>Címke és társított profilok</h5>
     </div>
