@@ -1,11 +1,11 @@
 <regor-loading-decorator [streamMonitor]="mainStreamMonitor"></regor-loading-decorator>
-<div *ngIf="!mainStreamMonitor.isActive && userData">
+<div *ngIf="!mainStreamMonitor.isActive && userStatus">
   <div class="mb-3">
     <regor-user-header *ngIf="!mainStreamMonitor.isActive && userStatus != null"
                        [userStatus]="userStatus"></regor-user-header>
   </div>
   <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none"
-                   *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
+                   *ngIf="!mainStreamMonitor.isActive && userStatus != null">
     <regor-accordion-title>
       <h5>Adatok, Ismert nickenevek</h5>
     </regor-accordion-title>
@@ -18,7 +18,7 @@
           <button class="btn btn-primary btn-sm mr-2"
                   (click)="idVisible = !idVisible">{{idVisible ? 'Elrejtés' : 'Mutatás' }}
           </button>
-          <span *ngIf="idVisible">{{userData.result.userId}}</span>
+          <span *ngIf="idVisible">{{userStatus.userId}}</span>
         </div>
       </div>
       <div class="row">
@@ -34,30 +34,33 @@
           Utolsó észlelt tevékenység
         </div>
         <div class="col-12 col-md-8">
-          {{userData.result.lastSeen | date:'yyyy-MM-dd HH:mm'}}
+          {{userStatus.lastSeen | date:'yyyy-MM-dd HH:mm'}}
         </div>
       </div>
-      <h5>Ismert nevei</h5>
-      <div class="row mb-2" *ngFor="let knownAs of userData.result.knownAs">
+      <h5>Tevekenyseg forumonkent</h5>
+      <div class="row mb-2 mt-1" *ngFor="let byForum of userStatus.activityByForum | keyvalue">
         <div class="col-12 col-md-4 title">
-          {{knownAs.displayName}} ({{knownAs.userName}})
+          <span class="badge badge-pill badge-primary" *ngIf="!forumData[byForum.key]; else hasForumData">{{byForum.key}}</span>
+          <ng-template #hasForumData>
+            <span class="badge badge-pill" regorForumColoring
+                  [class.badge-primary]="!forumData[byForum.key]?.visualData?.foregroundColor"
+                  [bgColor]="forumData[byForum.key]?.visualData?.backgroundColor"
+                  [fgColor]="forumData[byForum.key]?.visualData?.foregroundColor"
+                  [brColor]="forumData[byForum.key]?.visualData?.foregroundColor">
+                        <regor-forum-glyph [forumId]="byForum.key" [showFallback]="false" class="mr-1"></regor-forum-glyph>{{forumData[byForum.key]?.name}}</span>
+          </ng-template>
         </div>
         <div class="col-12 col-md-8">
-          <div *ngFor="let forum of knownAs.forums"><span class="badge badge-pill" regorForumColoring
-                                                          [class.badge-primary]="!forum.forumData?.visualData?.foregroundColor"
-                                                          [bgColor]="forum.forumData?.visualData?.backgroundColor"
-                                                          [fgColor]="forum.forumData?.visualData?.foregroundColor"
-                                                          [brColor]="forum.forumData?.visualData?.foregroundColor">
-            <regor-forum-glyph [forumId]="forum.forumId" [showFallback]="false" class="mr-1"></regor-forum-glyph>{{forum.forumData.name}}</span>
-            {{forum.commentsSaved}} komment,
-            <b>utoljára</b>: {{forum.lastSeen | date:'yyyy-MM-dd HH:mm'}}
+          <div *ngFor="let byForumEntry of byForum.value">
+            <b>{{byForumEntry.displayName}}</b> ({{byForumEntry.userName}}): {{byForumEntry.count}} komment, utoljara
+            {{byForumEntry.lastActivity | date:'yyyy-MM-dd HH:mm'}}
           </div>
         </div>
       </div>
     </regor-accordion-content>
   </regor-accordion>
   <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none"
-                   *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
+                   *ngIf="!mainStreamMonitor.isActive && userStatus != null">
     <regor-accordion-title>
       <h5>Műveletek</h5>
     </regor-accordion-title>
@@ -89,7 +92,7 @@
     </regor-accordion-content>
   </regor-accordion>
   <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none"
-                   *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
+                   *ngIf="!mainStreamMonitor.isActive && userStatus != null">
     <regor-accordion-title>
       <h5>Egyebek</h5>
     </regor-accordion-title>
@@ -105,14 +108,14 @@
             <fa name="download"></fa>
             Mentett kommentek letöltése
           </button>
-          <a class="btn btn-sm btn-primary" [routerLink]="['/media-view',userData?.result?.userId, {expand: true}]">
+          <a class="btn btn-sm btn-primary" [routerLink]="['/media-view',userStatus?.userId, {expand: true}]">
             <fa name="image"></fa>
             Feltöltött képek </a>
         </div>
       </div>
     </regor-accordion-content>
   </regor-accordion>
-  <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
+  <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive &&!userStatus">
     <div class="card-header text-primary">
       <h5>Címke és társított profilok</h5>
     </div>
@@ -120,14 +123,6 @@
       <div class="row">
         <div class="col-12">
           <regor-loading-decorator [streamMonitor]="labelStreamMonitor">
-            <ng-template let-model="item" let-index="index">
-              <div class="d-flex align-items-center">
-                <img class="img-fluid rounded-circle assoc-profile-avatar"
-                     src="https://disqus.com/api/users/avatars/{{model.lastUserName}}.jpg"> <span
-                class="badge badge-secondary badge-pill">{{model.userId}}</span> <span
-                class="ml-1"> {{model.lastDisplayName}} ({{model.lastUserName}})</span>
-              </div>
-            </ng-template>
             <div class="input-group">
               <input [(ngModel)]="label" placeholder="Címke hozzáadása"
                      class="form-control">
@@ -153,7 +148,7 @@
         </div>
       </div>
     </div>
-    <h5 class="text-primary" *ngIf="userData?.result == null">Nincs információ</h5>
+    <h5 class="text-primary" *ngIf="userStatus == null">Nincs információ</h5>
   </div>
   <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none"
                    *ngIf="!mainStreamMonitor.isActive && userStatus != null && userStatus?.benchmarkHistory?.length > 1">
@@ -171,7 +166,7 @@
                              [benchmarkHistory]="userStatus?.benchmarkHistory"></regor-benchmark-chart>
     </regor-accordion-content>
   </regor-accordion>
-  <div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userData?.result != null">
+  <div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
     <div class="card-header text-primary">
       <h5>Kommentelési gyakoriság</h5>
     </div>
@@ -196,11 +191,11 @@
       <div *ngIf="!currentCommentStreamMonitor.isActive">
         <regor-comment [comment]="comment" *ngFor="let comment of commentsFromHeatmap"></regor-comment>
       </div>
+      <div *ngIf="commentsFromHeatmap?.length == 0" class="text-primary">
+        Nincs rogzitett tevekenyseg.
+      </div>
     </div>
   </div>
-
-  <regor-cache-display [time]="userData?.cacheTime"
-                       *ngIf="!mainStreamMonitor.isActive && userData"></regor-cache-display>
   <regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments"
                                   [streamMonitor]="commentStreamMonitor" [hasMoreResults]="hasMoreResults"
                                   (nextPage)="incrementOffset(); getUserComments()"></regor-comments-with-pagination>

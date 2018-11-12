@@ -1,9 +1,8 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {find} from 'lodash';
 import {forkJoin} from 'rxjs';
 import {concatMap} from "rxjs/operators";
-import {ICachedResult, IComment, IUser, IUserInfo, IWatchedForum} from '../../../interfaces';
+import {IComment, IUser, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
 
@@ -15,9 +14,9 @@ import {BackendService, LocalPersistenceService, UserStatusService} from '../../
 export class UserFileComponent implements OnInit, OnDestroy {
   public userStatus: IUser | null;
   public userId: string;
-  public userData: ICachedResult<IUserInfo> | null;
   public comments: IComment[] | null = null;
   public profilesUnderLabel: IUser[] | null = null;
+  public forumData: { [key: string]: IWatchedForum } = {};
   public mainStreamMonitor = createMonitor();
   public commentStreamMonitor = createMonitor();
   public currentCommentStreamMonitor = createMonitor();
@@ -89,36 +88,26 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public init() {
     forkJoin(
-      this.backendService.getUserInfo(this.userId),
       this.backendService.getAllWatchedForums(),
       this.backendService.getUserData(this.userId)
     ).pipe(
       monitor(this.mainStreamMonitor)
-    ).subscribe(([userInfo, watchedForums, userStatus]) => {
-      this.userData = userInfo;
+    ).subscribe(([watchedForums, userStatus]) => {
       this.userStatus = userStatus;
       if (this.userStatus.label) {
         this.backendService.getProfilesUnderLabel(userStatus.label, this.userId).pipe(
           monitor(this.labelStreamMonitor)
         ).subscribe(x => this.profilesUnderLabel = x);
       }
-      if (this.userData.result) {
-        this.userData.result.knownAs
-          .forEach(ka => ka.forums.forEach(f => {
-            const watchedForum = find(watchedForums, wf => wf.disqusID === f.forumId);
-            if (watchedForum) {
-              f.forumData = watchedForum;
-            } else {
-              f.forumData = {disqusID: f.forumId, name: f.forumId} as IWatchedForum;
-            }
-          }));
-      }
-      if (userInfo.result) {
+      watchedForums.forEach(forum => {
+        this.forumData[forum.disqusID] = forum;
+      });
+      if (this.userStatus) {
         this.localPersistenceService.addNewLastCheckedUser({
-          userId: userInfo.result.userId,
-          lastSeen: userInfo.result.lastSeen,
-          lastUserName: userInfo.result.knownAs[0].userName,
-          lastDisplayName: userInfo.result.knownAs[0].displayName
+          userId: userStatus.userId,
+          lastSeen: userStatus.lastSeen,
+          lastUserName: userStatus.lastKnownNames.userName,
+          lastDisplayName: userStatus.lastKnownNames.displayName
         });
       }
       this.hasMoreResults = true;
@@ -138,7 +127,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
     if (this.comments == null) {
       this.comments = [];
     }
-    this.backendService.getWatchedUserComments(this.userData.result.userId, this.limit, this.offset)
+    this.backendService.getWatchedUserComments(this.userStatus.userId, this.limit, this.offset)
       .pipe(monitor(this.commentStreamMonitor))
       .subscribe(regorings => {
         this.hasMoreResults = regorings.length === this.limit;
@@ -151,17 +140,17 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public async removeUserFromWatchList() {
-    await this.backendService.unwatchUser(this.userData.result.userId).toPromise();
+    await this.backendService.unwatchUser(this.userStatus.userId).toPromise();
     this.queryUserStatus();
   }
 
   public downloadSavedComments() {
-    this.backendService.downloadFiles(this.userData.result.userId);
+    this.backendService.downloadFiles(this.userStatus.userId);
   }
 
   public async addUserToWatchList() {
     try {
-      await this.backendService.watchUser(this.userData.result.userId).toPromise();
+      await this.backendService.watchUser(this.userStatus.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -174,7 +163,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public async blockUser() {
     try {
-      await this.backendService.blockUser(this.userData.result.userId).toPromise();
+      await this.backendService.blockUser(this.userStatus.userId).toPromise();
       this.queryUserStatus();
     } catch (error) {
       let errorMessage = 'Ismeretlen hiba!';
@@ -186,7 +175,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public async unblockUser() {
-    await this.backendService.unblockUser(this.userData.result.userId).toPromise();
+    await this.backendService.unblockUser(this.userStatus.userId).toPromise();
     this.queryUserStatus();
   }
 
@@ -202,7 +191,9 @@ export class UserFileComponent implements OnInit, OnDestroy {
     this.commentsFromHeatmap = null;
     this.commentsFromHeatmapMeta = {time: value.time, forumId: value.forumId};
     this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId)
-      .pipe(monitor(this.currentCommentStreamMonitor))
+      .pipe(
+        monitor(this.currentCommentStreamMonitor)
+      )
       .subscribe(comments => {
         this.commentsFromHeatmap = comments;
       });

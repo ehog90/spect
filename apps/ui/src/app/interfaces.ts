@@ -1,8 +1,3 @@
-export enum EntityType {
-  USER = 'USER',
-  FORUM = 'FORUM',
-}
-
 export interface IComment {
   forumId: string;
   threadBody: ICommentThread;
@@ -209,8 +204,17 @@ export interface IDisplayName {
 }
 
 // TODO: Extend this.
+
+export interface IActivityByForum {
+  count: number;
+  lastActivity: Date | string;
+  userName: string;
+  displayName: string;
+}
+
+
 export interface IUser {
-  activityByForum: any;
+  activityByForum: {[key: string]: IActivityByForum[]};
   benchmarkHistory: IUserBenchmark[];
   hourlyStatistics: IUserActivity;
   userId: string;
