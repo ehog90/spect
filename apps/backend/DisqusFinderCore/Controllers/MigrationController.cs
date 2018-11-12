@@ -1,5 +1,7 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Connections.Features;
@@ -11,12 +13,17 @@ namespace DisqusFinderCore.Controllers
     public class MigrationController : Controller
     {
         private readonly IMongoDAO _mongoDao;
-        private IDisqusEnricher _disqusEnricher;
+        private readonly IDisqusEnricher _disqusEnricher;
+        private readonly IDisqusSchedulerService _disqusScheduler;
+        private readonly IConfigService _configService;
 
-        public MigrationController(IMongoDAO mongoDao, IDisqusEnricher disqusEnricher)
+        public MigrationController(IMongoDAO mongoDao, IDisqusEnricher disqusEnricher,
+            IDisqusSchedulerService disqusScheduler, IConfigService configService)
         {
             _mongoDao = mongoDao;
             _disqusEnricher = disqusEnricher;
+            _disqusScheduler = disqusScheduler;
+            _configService = configService;
         }
 
         private async Task UpsertUser(string userId)
@@ -45,15 +52,22 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("copy-temp-comments")]
         public async Task<ActionResult<object>> AddCommentsToTemporaryCollection()
         {
+            Stopwatch stopwatch = Stopwatch.StartNew();
             await _mongoDao.AddCommentsToTemporaryCollection();
-            return new OkObjectResult(DateTime.Now);
+            stopwatch.Stop();
+            return new OkObjectResult(
+                $"Comment copying to temp collection done, it was taken {stopwatch.Elapsed} to finish");
         }
 
         [HttpGet("migrate-users")]
         public async Task<ActionResult<object>> MigrateUsers()
         {
+            _configService.CommentCheckingEnabled = false;
+            Console.WriteLine("Disabling comment checking...");
+            await Task.Delay(TimeSpan.FromSeconds(90));
             Console.WriteLine("Erasing Users collection...");
             await _mongoDao.EraseUsers();
+            var migrationWatch = Stopwatch.StartNew();
             Console.WriteLine("Users collection erased. Adding users to users collection from comments data...");
             var cursorAsync = await _mongoDao.GetTemporaryAllCommentsCursor();
             while (cursorAsync.MoveNext())
@@ -62,16 +76,19 @@ namespace DisqusFinderCore.Controllers
                 {
                     if (!await _mongoDao.IsUserSaved(comment.CommentBody.Author.UserId))
                     {
-                        //Ez bizony SOROS végrehajtású ciklus :D)
                         await UpsertUser(comment.CommentBody.Author.UserId);
                     }
-
                     await _mongoDao.UpdateUserStatistics(comment);
                 }
             }
 
-            Console.WriteLine("Done.");
-            return new OkObjectResult(DateTime.Now);
+            migrationWatch.Stop();
+            await MigrateWatchedUsers();
+            Console.WriteLine("Done. Enabling comment checking and fetching comments written during the migration period");
+            var commentCheckingWatch = Stopwatch.StartNew();
+            await _disqusScheduler.GetCommentsForCustomPeriod(migrationWatch.Elapsed + TimeSpan.FromMinutes(1));
+            commentCheckingWatch.Stop();
+            return new OkObjectResult($"Migration done, it was taken {migrationWatch.Elapsed} to finish, comment checking during the migration period was {commentCheckingWatch.Elapsed}");
         }
     }
 }

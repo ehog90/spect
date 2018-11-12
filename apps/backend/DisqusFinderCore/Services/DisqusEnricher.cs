@@ -94,7 +94,7 @@ namespace DisqusFinderCore.DisqusFinder
                     Console.WriteLine(e);
                 }
 
-                return new WatchedEntityCommentsResult(watchedForum, comments);
+                return new WatchedEntityCommentsResult(watchedForum, comments.OrderBy(x => x.Created));
             });
         }
 

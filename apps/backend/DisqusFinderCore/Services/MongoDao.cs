@@ -904,11 +904,10 @@ namespace DisqusFinderCore.Database
 
         public async Task AddCommentsToTemporaryCollection()
         {
-            var cursorAsync = await _savedComments.Find(x => true).ToCursorAsync();
-
-            while (cursorAsync.MoveNext())
+            var selectiveSavedCommentsCursor = await _savedComments.Find(x => true).ToCursorAsync();
+            while (selectiveSavedCommentsCursor.MoveNext())
             {
-                foreach (var comment in cursorAsync.Current)
+                foreach (var comment in selectiveSavedCommentsCursor.Current)
                 {
                     try
                     {

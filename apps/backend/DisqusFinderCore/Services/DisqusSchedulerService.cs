@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
@@ -37,10 +38,6 @@ namespace DisqusFinderCore.Services
 
         private void SafeCommentChecking(long _)
         {
-            if (!_configService.CommentCheckingEnabled)
-            {
-                return;
-            }
         }
 
         private void RegularCommentChecking(long _)
@@ -50,6 +47,30 @@ namespace DisqusFinderCore.Services
                 return;
             }
             CommentChecking(RegularCheckingInterval);
+        }
+
+        public async Task GetCommentsForCustomPeriod(TimeSpan timeSpan)
+        {
+            var watchedForums = _mongoDao.GetAllWatchedForums().ToArray();
+            foreach (var forum in watchedForums)
+            {
+                Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments for custom period");
+                var allComments = new List<Comment>();
+                var resultsFromForum =
+                    await _disqusEnricher.GetLastCommentsForWatchedForum(timeSpan, forum);
+                foreach (var disqusComment in resultsFromForum.Comments)
+                {
+                    try
+                    {
+                        var commentToSave = await _disqusEnricher.GetCommentForSave(disqusComment);
+                        allComments.Add(commentToSave);
+                    }
+                    catch (Exception)
+                    {
+                        Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
+                    }
+                }
+            }
         }
 
         private void CommentChecking(int checkingInterval)
