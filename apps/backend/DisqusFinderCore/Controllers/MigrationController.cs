@@ -87,6 +87,7 @@ namespace DisqusFinderCore.Controllers
             Console.WriteLine("Done. Enabling comment checking and fetching comments written during the migration period");
             var commentCheckingWatch = Stopwatch.StartNew();
             await _disqusScheduler.GetCommentsForCustomPeriod(migrationWatch.Elapsed + TimeSpan.FromMinutes(1));
+            _configService.CommentCheckingEnabled = true;
             commentCheckingWatch.Stop();
             return new OkObjectResult($"Migration done, it was taken {migrationWatch.Elapsed} to finish, comment checking during the migration period was {commentCheckingWatch.Elapsed}");
         }
