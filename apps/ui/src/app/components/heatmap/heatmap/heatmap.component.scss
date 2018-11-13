@@ -37,7 +37,7 @@ div {
       &.axis {
         width: 1.5rem;
         margin-right: 0.1rem;
-        background-color: darken($body-bg,10%);
+        background-color: darken($body-bg,20%);
         color: $color-primary;
         &.top {
           height: 2rem;
@@ -63,7 +63,8 @@ div {
   background: lighten($body-bg,20%);
 }
 
-::ng-deep svg {
+::ng-deep svg.heatmap {
+  background-color: darken($body-bg,7%);
   &.hidden {
     height: 0 !important;
   }
@@ -73,16 +74,15 @@ div {
     cursor: pointer;
   }
   .axis {
-    fill: darken($body-bg,10%);
+    fill: darken($body-bg,15%);
   }
   .weekend {
-    fill: lighten($body-bg,10%);
+    fill: lighten($body-bg,12%);
     opacity: 0.2;
     z-index: -1;
   }
-  .weekday {
-    fill: transparent;
-    z-index: -1;
+  .border-line {
+    stroke: lighten($body-bg,25%);
   }
   .axis-text {
     fill: lighten($body-bg,25%);

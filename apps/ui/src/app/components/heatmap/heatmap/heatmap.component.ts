@@ -20,6 +20,16 @@ export interface IHeatMapEntryResult {
   forumId?: string;
   comments: IComment[];
 }
+export interface IHeatMapEntry {
+  entry: number;
+  index: number;
+  time: Date;
+  forumId?: string;
+}
+export interface IDayData {
+  dayOfWeek: number;
+  index: number;
+}
 
 @Component({
   selector: 'regor-heatmap',
@@ -103,12 +113,21 @@ export class HeatmapComponent implements AfterViewInit {
 
     mainCanvas.selectAll('*').remove();
 
-    const dateAxisHeader = mainCanvas.selectAll('svg')
-      .data(this.userActivity.dailyActivity)
-      .enter()
+    mainCanvas
       .append('rect')
-      .attr('x', (value, index) => hourAxisSize + (this._gridCellSize * index))
-      .attr('width', this._gridCellSize)
+      .attr('x', 0)
+      .attr('y', 0)
+      .attr('width', hourAxisSize)
+      .attr('height', dateAxisSize)
+      .attr('class', 'axis');
+
+
+    // Date axis header
+    mainCanvas
+      .append('rect')
+      .attr('x', hourAxisSize)
+      .attr('y', 0)
+      .attr('width', this._gridCellSize * this.userActivity.dailyActivity.length)
       .attr('height', dateAxisSize)
       .attr('class', 'axis');
 
@@ -140,16 +159,13 @@ export class HeatmapComponent implements AfterViewInit {
       })
       .attr('class', 'axis-text');
 
-    const hourAxisHeader = mainCanvas.selectAll('svg')
-      .data(this.userActivity.dailyActivity[0].hourlyComments)
-      .enter()
+    // Hour axis header
+    mainCanvas
       .append('rect')
-      .attr('y', (value, index) => dateAxisSize + (this._gridCellSize * index))
       .attr('x', 0)
-      .attr('width', hourAxisSize)
-      .attr('height', this._gridCellSize)
-      .attr('dx', '-.8em')
-      .attr('dy', '.15em')
+      .attr('y', dateAxisSize)
+      .attr('width', hourAxisSize )
+      .attr('height', this._gridCellSize * 24)
       .attr('class', 'axis');
 
     const hourAxisHeaderText = mainCanvas.selectAll('svg')
@@ -157,11 +173,28 @@ export class HeatmapComponent implements AfterViewInit {
       .enter()
       .append('text')
       .attr('y', (value, index) => 12 + dateAxisSize + (this._gridCellSize * index))
-      .attr('x', (value) => value < 10 ? 3 : 1)
+      .attr('x', (value, index) => index < 10 ? 3 : 1)
       .attr('width', hourAxisSize)
       .attr('height', this._gridCellSize)
       .text((value, index) => index + 'h')
       .attr('class', 'axis-text');
+
+
+    mainCanvas
+      .append('line')
+      .attr('x1', 0)
+      .attr('y1', dateAxisSize)
+      .attr('x2', (this.userActivity.dailyActivity.length * dateAxisSize) + hourAxisSize)
+      .attr('y2', dateAxisSize)
+      .attr('class', 'border-line');
+
+    mainCanvas
+      .append('line')
+      .attr('x1', hourAxisSize)
+      .attr('y1', 0)
+      .attr('x2', hourAxisSize)
+      .attr('y2', (this._gridCellSize * 24 ) + dateAxisSize)
+      .attr('class', 'border-line');
 
     const dailyGroups = mainCanvas.selectAll('svg')
       .data(this.userActivity.dailyActivity)
@@ -170,14 +203,15 @@ export class HeatmapComponent implements AfterViewInit {
       .attr('transform', (value, index) => `translate(${hourAxisSize + this._gridCellSize * index},${dateAxisSize})`);
 
     const weekdays = mainCanvas.selectAll('svg')
-      .data(this.userActivity.dailyActivity)
+      .data(this.mapWeekends(this.userActivity.dailyActivity))
       .enter()
       .append('rect')
-      .attr('x', (value, index) => hourAxisSize + this._gridCellSize * index)
+      .attr('y', dateAxisSize)
+      .attr('x', (value) => hourAxisSize + this._gridCellSize * value.index)
       .attr('width', this._gridCellSize)
-      .attr('height', this._gridCellSize * 24 + dateAxisSize)
+      .attr('height', this._gridCellSize * 24 )
       .attr('pointer-events', 'none')
-      .attr('class', (value: IUserDailyActivity, index) => value.dayOfWeek === 6 || value.dayOfWeek === 0 ? 'weekend' : 'weekday');
+      .attr('class', 'weekend');
 
     const hourEntries = dailyGroups.selectAll('g')
       .data((x: IUserDailyActivity) => this.mapDataToHeatmap(x, forumId))
@@ -186,7 +220,7 @@ export class HeatmapComponent implements AfterViewInit {
       .attr('width', this._gridCellSize)
       .attr('height', this._gridCellSize)
       .attr('x', 0)
-      .attr('y', (value, index) => ( this._gridCellSize * index))
+      .attr('y', (value, index) => ( this._gridCellSize * value.index))
       .style('opacity', (value, index) => animDur === 0 ? (!value.entry ? 0.5 : 1) : 0)
       .attr('fill', (value, index) => this.colorCalc(value.entry))
       .on('click', (value) => this.getCommentsForHour(value))
@@ -208,7 +242,7 @@ export class HeatmapComponent implements AfterViewInit {
       .enter()
       .append('text')
       .attr('class', 'hour-label')
-      .attr('y', (value, index) => (12 + this._gridCellSize * index))
+      .attr('y', (value, index) => (12 + this._gridCellSize * value.index))
       .style('opacity', (value, index) => animDur === 0 ? 1 : 0)
       .attr('x', (value) =>
         value.entry < 10 ? 4 : 2
@@ -228,12 +262,21 @@ export class HeatmapComponent implements AfterViewInit {
 
   }
 
-  private mapDataToHeatmap(data: IUserDailyActivity, forumId) {
+  private mapDataToHeatmap(data: IUserDailyActivity, forumId): IHeatMapEntry[] {
     const date = new Date(data.date);
     if (!forumId) {
-      return data.hourlyComments.map((x, i) => ({entry: x, time: new Date(date).setHours(i)}));
+      return data.hourlyComments
+        .map((x, i) => ({entry: x, index: i, time: new Date(date).setHours(i)} as any))
+        .filter(x => x.entry > 0);
     }
-    return data.hourlyCommentsByForum.map(x => x[forumId] || 0).map((x, i) => ({entry: x, time: new Date(date).setHours(i), forumId}));
+    return data.hourlyCommentsByForum
+      .map(x => x[forumId] || 0)
+      .map((x, i) => ({entry: x, index: i, time: new Date(date).setHours(i), forumId} as any))
+      .filter(x => x.entry > 0);
+  }
+
+  private mapWeekends(activity:  IUserDailyActivity[]): IDayData[] {
+    return activity.map((x, index) => ({dayOfWeek: x.dayOfWeek, index: index})).filter(x => !(x.dayOfWeek === 6 || x.dayOfWeek === 0));
   }
 
   private getCommentsForHour(value: any) {
