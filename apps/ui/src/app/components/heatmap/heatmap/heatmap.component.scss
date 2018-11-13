@@ -84,13 +84,18 @@ div {
   .border-line {
     stroke: lighten($body-bg,25%);
   }
+  .grid-line {
+    stroke: lighten($body-bg,5%);
+    stroke-width: 0.6;
+    &.primary {
+      stroke: lighten($body-bg,20%);
+      stroke-width: 0.8;
+    }
+  }
   .axis-text {
     fill: lighten($body-bg,25%);
     font-size: 0.7rem;
     text-align: center;
-    &.vertical {
-      fill: red;
-    }
   }
   .empty-entry {
     opacity: 0.5;

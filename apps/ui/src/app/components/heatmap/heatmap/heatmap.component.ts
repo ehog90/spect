@@ -8,7 +8,7 @@ import {
   ViewChild
 } from '@angular/core';
 import * as d3 from 'd3';
-import {find, flatMap, uniq, zipObject} from 'lodash';
+import {find, flatMap, range, uniq, zipObject} from 'lodash';
 import {forkJoin, of} from 'rxjs';
 import {delay, map} from "rxjs/operators";
 import {IComment, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
@@ -97,9 +97,9 @@ export class HeatmapComponent implements AfterViewInit {
       uniq(flatMap(userDailyActivity.map(x => x.hourlyComments))).sort((a, b) => a - b).splice(1);
     const logarithicValues = uniqValues.map(x => x === 1 ? 0.5 : Math.log2(x));
     const colorValues = logarithicValues.map(x => {
-      const range = logarithicValues[logarithicValues.length - 1] - logarithicValues[0];
+      const colorRange = logarithicValues[logarithicValues.length - 1] - logarithicValues[0];
       const currentValue = x - logarithicValues[0];
-      return 210 - Math.round(currentValue / range * 210);
+      return 210 - Math.round(currentValue / colorRange * 210);
     });
     return zipObject(uniqValues, colorValues);
   }
@@ -108,8 +108,8 @@ export class HeatmapComponent implements AfterViewInit {
     const hourAxisSize = this._gridCellSize * 1.5;
     const dateAxisSize = this._gridCellSize * 1.8;
     const mainCanvas = d3.select(this.heatmap.nativeElement)
-      .attr('width', this._gridCellSize * this.userActivity.dailyActivity.length + hourAxisSize)
-      .attr('height', this._gridCellSize * 24 + dateAxisSize);
+      .attr('width', this._gridCellSize * this.userActivity.dailyActivity.length + hourAxisSize + 1)
+      .attr('height', this._gridCellSize * 24 + dateAxisSize + 1);
 
     mainCanvas.selectAll('*').remove();
 
@@ -179,7 +179,46 @@ export class HeatmapComponent implements AfterViewInit {
       .text((value, index) => index + 'h')
       .attr('class', 'axis-text');
 
+    // Business hours
+    mainCanvas
+      .append('rect')
+      .attr('x', hourAxisSize)
+      .attr('y', dateAxisSize + this._gridCellSize * 8)
+      .attr('width', (this.userActivity.dailyActivity.length *  this._gridCellSize))
+      .attr('height', this._gridCellSize * 9)
+      .attr('class', 'axis');
 
+    // Hour lines
+    mainCanvas.selectAll('svg')
+      .data(range(0, 24))
+      .enter()
+      .append('line')
+      .attr('x1', 0)
+      .attr('y1', (value) => dateAxisSize + this._gridCellSize * value)
+      .attr('x2', (this.userActivity.dailyActivity.length * this._gridCellSize) + hourAxisSize)
+      .attr('y2', (value) => dateAxisSize + this._gridCellSize * value)
+      .attr('class', (value ) => value % 6 !== 0 ? 'grid-line' : 'grid-line primary');
+
+    mainCanvas.selectAll('svg')
+      .data(range(0, this.userActivity.dailyActivity.length))
+      .enter()
+      .append('line')
+      .attr('x1', (value) => hourAxisSize + (value * this._gridCellSize))
+      .attr('y1', 0)
+      .attr('x2', (value) => hourAxisSize + (value * this._gridCellSize))
+      .attr('y2', (this.userActivity.dailyActivity.length * this._gridCellSize) + hourAxisSize)
+      .attr('class', 'grid-line');
+
+    // Bottom line
+    mainCanvas
+      .append('line')
+      .attr('x1', 0)
+      .attr('y1', dateAxisSize + this._gridCellSize * 24)
+      .attr('x2', (this.userActivity.dailyActivity.length * this._gridCellSize) + hourAxisSize)
+      .attr('y2', dateAxisSize + this._gridCellSize * 24)
+      .attr('class', 'border-line');
+
+    // Top line beneath the date axis
     mainCanvas
       .append('line')
       .attr('x1', 0)
@@ -188,6 +227,16 @@ export class HeatmapComponent implements AfterViewInit {
       .attr('y2', dateAxisSize)
       .attr('class', 'border-line');
 
+    // End line
+    mainCanvas
+      .append('line')
+      .attr('x1', (this.userActivity.dailyActivity.length *  this._gridCellSize) + hourAxisSize)
+      .attr('y1', 0)
+      .attr('x2', (this.userActivity.dailyActivity.length * this._gridCellSize) + hourAxisSize)
+      .attr('y2', dateAxisSize + this._gridCellSize * 24)
+      .attr('class', 'border-line');
+
+    // Line next to hour axis
     mainCanvas
       .append('line')
       .attr('x1', hourAxisSize)
@@ -195,6 +244,7 @@ export class HeatmapComponent implements AfterViewInit {
       .attr('x2', hourAxisSize)
       .attr('y2', (this._gridCellSize * 24 ) + dateAxisSize)
       .attr('class', 'border-line');
+
 
     const dailyGroups = mainCanvas.selectAll('svg')
       .data(this.userActivity.dailyActivity)
@@ -220,7 +270,7 @@ export class HeatmapComponent implements AfterViewInit {
       .attr('width', this._gridCellSize)
       .attr('height', this._gridCellSize)
       .attr('x', 0)
-      .attr('y', (value, index) => ( this._gridCellSize * value.index))
+      .attr('y', (value, index) => animDur === 0 ? (this._gridCellSize * value.index) : 0)
       .style('opacity', (value, index) => animDur === 0 ? (!value.entry ? 0.5 : 1) : 0)
       .attr('fill', (value, index) => this.colorCalc(value.entry))
       .on('click', (value) => this.getCommentsForHour(value))
@@ -232,6 +282,7 @@ export class HeatmapComponent implements AfterViewInit {
     if (animDur > 0) {
       hourEntries.transition()
         .ease(d3.easeExp, 5)
+        .attr('y', (value, index) => (this._gridCellSize * value.index))
         .style('opacity', (value, index) => !value.entry ? 0.5 : 1)
         .duration((value, index) => 100 + value.entry * animDur);
     }
@@ -242,7 +293,7 @@ export class HeatmapComponent implements AfterViewInit {
       .enter()
       .append('text')
       .attr('class', 'hour-label')
-      .attr('y', (value, index) => (12 + this._gridCellSize * value.index))
+      .attr('y', (value, index) => animDur === 0 ? (12 + this._gridCellSize * value.index) : 0)
       .style('opacity', (value, index) => animDur === 0 ? 1 : 0)
       .attr('x', (value) =>
         value.entry < 10 ? 4 : 2
@@ -255,6 +306,7 @@ export class HeatmapComponent implements AfterViewInit {
     if (animDur > 0) {
       textHourEntries.transition()
         .ease(d3.easeExp, 5)
+        .attr('y', (value, index) => 12 + this._gridCellSize * value.index)
         .attr('pointer-events', 'none')
         .style('opacity', 1)
         .duration((value, index) => 100 + value * animDur);
