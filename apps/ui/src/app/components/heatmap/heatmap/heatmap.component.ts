@@ -1,11 +1,19 @@
-import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild
+} from '@angular/core';
 import * as d3 from 'd3';
-import {find, flatten, orderBy, uniq, zipObject} from 'lodash';
-import {forkJoin} from 'rxjs';
-import {IComment, IUser, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
+import {find, flatMap, uniq, zipObject} from 'lodash';
+import {forkJoin, of} from 'rxjs';
+import {delay, map} from "rxjs/operators";
+import {IComment, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService} from '../../../services/index';
-import {map} from "rxjs/operators";
 
 export interface IHeatMapEntryResult {
   time: number;
@@ -18,26 +26,28 @@ export interface IHeatMapEntryResult {
   templateUrl: './heatmap.component.html',
   styleUrls: ['./heatmap.component.scss']
 })
-export class HeatmapComponent implements OnInit {
+export class HeatmapComponent implements AfterViewInit {
   private _gridCellSize = 16;
   private _padding = 10;
-  public streamMonitor = createMonitor();
-  public userActivity?: IUserActivity;
+
   @Input()
-  public userData: IUser;
+  public userId: string;
+  @Input()
+  public activity: IUserActivity;
   @Output()
   public heatmapEntryClick = new EventEmitter<IHeatMapEntryResult>();
   @ViewChild('heatmap')
   public heatmap!: ElementRef;
   public hueMap: any;
   public activeForums: IWatchedForum[] = [];
+  public streamMonitor = createMonitor();
+  public userActivity?: IUserActivity;
 
   constructor(private backendService: BackendService) {
   }
-
-  public ngOnInit() {
-    if (this.userData) {
-      this.loadHeatmap(this.userData.userId);
+  public ngAfterViewInit() {
+    if (this.userId) {
+      this.loadHeatmap();
     }
   }
 
@@ -51,17 +61,18 @@ export class HeatmapComponent implements OnInit {
     return '';
   }
 
-  public loadHeatmap(userId: string) {
-    let heatmapSource = this.backendService.getUserActivityForHeatmap(userId);
-    if (!this.userData.watched) {
-      heatmapSource = this.backendService.getUserData(userId, true).pipe(map(x => x.hourlyStatistics));
+  public loadHeatmap() {
+    let activitySource = this.backendService.getUserData(this.userId, true).pipe(map(x => x.hourlyStatistics));
+    if (this.activity) {
+      activitySource = of(this.activity);
     }
     forkJoin(
-      heatmapSource,
+      activitySource,
       this.backendService.getAllWatchedForums()
     )
       .pipe(monitor(this.streamMonitor))
       .subscribe(([activity, forums]) => {
+        console.log(activity);
         this.userActivity = activity;
         this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.disqusID === x.forumId)).filter(x => !!x);
         if (this.userActivity.allComments) {
@@ -72,8 +83,8 @@ export class HeatmapComponent implements OnInit {
   }
 
   private generatHueMap(userDailyActivity: IUserDailyActivity[]): any {
-    const uniqValues = orderBy(
-      uniq(flatten(flatten(userDailyActivity).map(x => x.hourlyComments))), x => x).map(x => x).splice(1);
+    const uniqValues =
+      uniq(flatMap(userDailyActivity.map(x => x.hourlyComments))).sort((a, b) => a - b).splice(1);
     const logarithicValues = uniqValues.map(x => x === 1 ? 0.5 : Math.log2(x));
     const colorValues = logarithicValues.map(x => {
       const range = logarithicValues[logarithicValues.length - 1] - logarithicValues[0];
@@ -175,7 +186,7 @@ export class HeatmapComponent implements OnInit {
       .attr('width', this._gridCellSize)
       .attr('height', this._gridCellSize)
       .attr('x', 0)
-      .attr('y', (value, index) => animDur === 0 ? (this._gridCellSize * index) : 0)
+      .attr('y', (value, index) => ( this._gridCellSize * index))
       .style('opacity', (value, index) => animDur === 0 ? (!value.entry ? 0.5 : 1) : 0)
       .attr('fill', (value, index) => this.colorCalc(value.entry))
       .on('click', (value) => this.getCommentsForHour(value))
@@ -187,7 +198,6 @@ export class HeatmapComponent implements OnInit {
     if (animDur > 0) {
       hourEntries.transition()
         .ease(d3.easeExp, 5)
-        .attr('y', (value, index) => (this._gridCellSize * index))
         .style('opacity', (value, index) => !value.entry ? 0.5 : 1)
         .duration((value, index) => 100 + value.entry * animDur);
     }
@@ -198,7 +208,7 @@ export class HeatmapComponent implements OnInit {
       .enter()
       .append('text')
       .attr('class', 'hour-label')
-      .attr('y', (value, index) => animDur === 0 ? (12 + this._gridCellSize * index) : 0)
+      .attr('y', (value, index) => (12 + this._gridCellSize * index))
       .style('opacity', (value, index) => animDur === 0 ? 1 : 0)
       .attr('x', (value) =>
         value.entry < 10 ? 4 : 2
@@ -211,7 +221,6 @@ export class HeatmapComponent implements OnInit {
     if (animDur > 0) {
       textHourEntries.transition()
         .ease(d3.easeExp, 5)
-        .attr('y', (value, index) => 12 + this._gridCellSize * index)
         .attr('pointer-events', 'none')
         .style('opacity', 1)
         .duration((value, index) => 100 + value * animDur);

@@ -1,4 +1,4 @@
-<div class="d-flex flex-column holder" *ngIf="!(!streamMonitor.isActive && !userActivity?.allComments)">
+<div class="d-flex flex-column holder">
   <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
   <svg #heatmap [class.hidden]="!userActivity?.allComments"></svg>
   <div class="text-primary mt-1 mb-1" *ngIf="userActivity?.allComments">

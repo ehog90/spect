@@ -89,7 +89,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public init() {
     forkJoin(
       this.backendService.getAllWatchedForums(),
-      this.backendService.getUserData(this.userId)
+      this.backendService.getUserData(this.userId, true)
     ).pipe(
       monitor(this.mainStreamMonitor)
     ).subscribe(([watchedForums, userStatus]) => {

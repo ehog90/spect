@@ -172,7 +172,7 @@
     </div>
     <div class="card-body">
       <regor-heatmap #heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
-                     [userData]="userStatus"></regor-heatmap>
+                     [userId]="userStatus.userId" [activity]="userStatus?.hourlyStatistics"></regor-heatmap>
     </div>
   </div>
   <div class="card bg-dark mt-2" *ngIf="commentsFromHeatmap != null || currentCommentStreamMonitor.isActive">
