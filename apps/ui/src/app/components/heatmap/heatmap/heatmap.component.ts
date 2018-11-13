@@ -199,6 +199,7 @@ export class HeatmapComponent implements AfterViewInit {
       .attr('y2', (value) => dateAxisSize + this._gridCellSize * value)
       .attr('class', (value ) => value % 6 !== 0 ? 'grid-line' : 'grid-line primary');
 
+    // Date lines
     mainCanvas.selectAll('svg')
       .data(range(0, this.userActivity.dailyActivity.length))
       .enter()
