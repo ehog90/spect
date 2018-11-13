@@ -14,7 +14,7 @@ namespace DisqusFinderCore.Services
 {
     public class LatestCommentCacheService : ILatestCommentCacheService
     {
-        private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(10);
+        private static readonly TimeSpan Timeout = TimeSpan.FromHours(30);
         public List<Comment> SavedComments { get; }
 
         public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.ThreadBody.ThreadId)

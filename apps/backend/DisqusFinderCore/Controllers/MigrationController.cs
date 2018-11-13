@@ -85,11 +85,25 @@ namespace DisqusFinderCore.Controllers
             migrationWatch.Stop();
             await MigrateWatchedUsers();
             Console.WriteLine("Done. Enabling comment checking and fetching comments written during the migration period");
+            _configService.CommentCheckingEnabled = true;
             var commentCheckingWatch = Stopwatch.StartNew();
             await _disqusScheduler.GetCommentsForCustomPeriod(migrationWatch.Elapsed + TimeSpan.FromMinutes(1));
-            _configService.CommentCheckingEnabled = true;
             commentCheckingWatch.Stop();
             return new OkObjectResult($"Migration done, it was taken {migrationWatch.Elapsed} to finish, comment checking during the migration period was {commentCheckingWatch.Elapsed}");
+        }
+        
+        [HttpGet("custom-fetch-comments")]
+        public async Task<ActionResult<object>> CustomFerchComments([FromQuery] int hours = 24)
+        {
+            _configService.CommentCheckingEnabled = false;
+            Console.WriteLine("Disabling comment checking...");
+            await Task.Delay(TimeSpan.FromSeconds(90));
+            _configService.CommentCheckingEnabled = true;
+            var commentCheckingWatch = Stopwatch.StartNew();
+            Console.WriteLine("Fetching comments...");
+            await _disqusScheduler.GetCommentsForCustomPeriod(TimeSpan.FromHours(hours));
+            commentCheckingWatch.Stop();
+            return new OkObjectResult($"Comment fetching done, it was taken {commentCheckingWatch.Elapsed} to finish.");
         }
     }
 }
