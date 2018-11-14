@@ -25,7 +25,7 @@ namespace DisqusFinderCore.Services
 
         public LatestCommentCacheService(IMongoDAO mongoDao)
         {
-            NewComments = new AsyncSubject<CommentsAndForum>();
+            NewComments = new Subject<CommentsAndForum>();
             IncomingComments = new Subject<CommentsAndForum>();
             SavedComments = new List<Comment>();
             SavedComments.AddRange(mongoDao.GetAllCommentsFromLastDay(Timeout));
