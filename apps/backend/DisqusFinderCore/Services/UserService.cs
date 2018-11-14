@@ -81,7 +81,7 @@ namespace DisqusFinderCore.Services
             {
                 return;
             }
-            Console.WriteLine("[UserService] Rebuilding cache...");
+          /*  Console.WriteLine("[UserService] Rebuilding cache...");
             _userInfo = await _mongoDao.GetUserData();
             _userInfo24Hr = await _mongoDao.GetUserData24Hr();
             _users = _userInfo.ToSearchResultsWithDedupe(_userInfo24Hr);
@@ -90,7 +90,7 @@ namespace DisqusFinderCore.Services
             foreach (var user in usersToUpdate)
             {
                 await UpsertUser(user.UserId);
-            }
+            }*/
 
             Console.WriteLine("[UserService] Cache rebuilt.");
         }
