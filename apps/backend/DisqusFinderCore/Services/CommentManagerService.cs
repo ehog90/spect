@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Concurrency;
+using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
@@ -17,16 +20,22 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
+        private readonly ILatestCommentCacheService _latestCommentCacheService;
 
         public CommentManagerService(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService,
             IMediaHandlerService mediaHandlerService, IFirebaseService firebaseService)
         {
             _mongoDao = mongoDao;
-            latestCommentCacheService.NewComments.Subscribe(OnNewCommentsReceived);
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
+            _latestCommentCacheService = latestCommentCacheService;
+            _latestCommentCacheService.NewComments.Subscribe(OnNewCommentsReceived);
         }
 
+        public void OnNewCommentsReceivedP(CommentsAndForum commentsData)
+        {
+            OnNewCommentsReceived(commentsData);
+        }
         private async void OnNewCommentsReceived(CommentsAndForum commentsData)
         {
             Console.WriteLine(

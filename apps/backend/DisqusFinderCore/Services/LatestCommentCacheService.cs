@@ -14,7 +14,7 @@ namespace DisqusFinderCore.Services
 {
     public class LatestCommentCacheService : ILatestCommentCacheService
     {
-        private static readonly TimeSpan Timeout = TimeSpan.FromHours(30);
+        private static readonly TimeSpan Timeout = TimeSpan.FromHours(1);
         public List<Comment> SavedComments { get; }
 
         public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.ThreadBody.ThreadId)
@@ -25,7 +25,7 @@ namespace DisqusFinderCore.Services
 
         public LatestCommentCacheService(IMongoDAO mongoDao)
         {
-            NewComments = new Subject<CommentsAndForum>();
+            NewComments = new AsyncSubject<CommentsAndForum>();
             IncomingComments = new Subject<CommentsAndForum>();
             SavedComments = new List<Comment>();
             SavedComments.AddRange(mongoDao.GetAllCommentsFromLastDay(Timeout));

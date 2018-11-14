@@ -98,11 +98,11 @@ namespace DisqusFinderCore.Controllers
             _configService.CommentCheckingEnabled = false;
             Console.WriteLine("Disabling comment checking...");
             await Task.Delay(TimeSpan.FromSeconds(90));
-            _configService.CommentCheckingEnabled = true;
             var commentCheckingWatch = Stopwatch.StartNew();
             Console.WriteLine("Fetching comments...");
             await _disqusScheduler.GetCommentsForCustomPeriod(TimeSpan.FromHours(hours));
             commentCheckingWatch.Stop();
+            _configService.CommentCheckingEnabled = true;
             return new OkObjectResult($"Comment fetching done, it was taken {commentCheckingWatch.Elapsed} to finish.");
         }
     }
