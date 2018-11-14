@@ -49,8 +49,8 @@ namespace DisqusFinderCore.Interfaces
         IEnumerable<WatchRule> GetWatchRules();
         IEnumerable<FirebaseRegistration> GetFirebaseRegistrations();
         IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
-        IEnumerable<Comment> GetAllCommentsFromLastDay();
-        IEnumerable<Comment> GetAllCommentsFromLastDay(TimeSpan timeSpan);
+        IEnumerable<Comment> GetAllComments();
+        IEnumerable<Comment> GetAllComments(TimeSpan timeSpan);
         FirebaseRegistration GetFirebaseRegistration(string regId);
         FirebaseCheckResponse TouchFirebaseRegistration(string regId);
         IEnumerable<SavedMediaByForum> GetSavedMediaByForums(TimeSpan timeSpan);

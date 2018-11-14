@@ -13,22 +13,22 @@ namespace DisqusFinderCore.Controllers
     public class MigrationController : Controller
     {
         private readonly IMongoDAO _mongoDao;
-        private readonly IDisqusEnricher _disqusEnricher;
+        private readonly IUserStatusService _userStatusService;
         private readonly IDisqusSchedulerService _disqusScheduler;
         private readonly IConfigService _configService;
 
-        public MigrationController(IMongoDAO mongoDao, IDisqusEnricher disqusEnricher,
+        public MigrationController(IMongoDAO mongoDao, IUserStatusService userStatusService,
             IDisqusSchedulerService disqusScheduler, IConfigService configService)
         {
             _mongoDao = mongoDao;
-            _disqusEnricher = disqusEnricher;
+            _userStatusService = userStatusService;
             _disqusScheduler = disqusScheduler;
             _configService = configService;
         }
 
         private async Task UpsertUser(string userId)
         {
-            var userData = await _disqusEnricher.GetStatusForUser(userId);
+            var userData = await _userStatusService.GetStatusForUser(userId);
             if (userData.Item2 != null)
             {
                 await _mongoDao.UpsertUser(userId, userData.Item2, userData.Item1);

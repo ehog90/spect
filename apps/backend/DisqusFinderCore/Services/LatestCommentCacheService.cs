@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Runtime.CompilerServices;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -14,26 +15,28 @@ namespace DisqusFinderCore.Services
 {
     public class LatestCommentCacheService : ILatestCommentCacheService
     {
-        private static readonly TimeSpan Timeout = TimeSpan.FromHours(1);
+
+        private readonly ICommentManagerService _commentManagerService;
+        private readonly IUserService _userService;
+        
+        private static readonly TimeSpan Timeout = TimeSpan.FromHours(30);
         public List<Comment> SavedComments { get; }
 
         public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.ThreadBody.ThreadId)
             .Select(x => x.First().ThreadBody).ToList();
 
-        public ISubject<CommentsAndForum> NewComments { get; }
-        public ISubject<CommentsAndForum> IncomingComments { get; }
 
-        public LatestCommentCacheService(IMongoDAO mongoDao)
+        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDAO mongoDao, IUserService userService)
         {
-            NewComments = new Subject<CommentsAndForum>();
-            IncomingComments = new Subject<CommentsAndForum>();
+            _commentManagerService = commentManagerService;
+            _userService = userService;
             SavedComments = new List<Comment>();
-            SavedComments.AddRange(mongoDao.GetAllCommentsFromLastDay(Timeout));
+            SavedComments.AddRange(mongoDao.GetAllComments(Timeout));
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
             timer.Subscribe(OnTimerTicked);
             Console.WriteLine($"[LatestCommentCacheService] Pre-loaded {SavedComments.Count} comments");
-            IncomingComments.Subscribe(OnCommentsReceived);
         }
+      
 
         private void OnTimerTicked(long obj)
         {
@@ -47,7 +50,7 @@ namespace DisqusFinderCore.Services
             Console.WriteLine($"[LatestCommentCacheService] Removed {timeouted.Length} comments");
         }
 
-        private void OnCommentsReceived(CommentsAndForum commentsAndForum)
+        public void PushNewComments(CommentsAndForum commentsAndForum)
         {
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Received {commentsAndForum.Comments.Count} comments from Disqus Scheduler");
@@ -68,7 +71,8 @@ namespace DisqusFinderCore.Services
             }
 
             SavedComments.AddRange(news);
-            NewComments.OnNext(new CommentsAndForum(news,commentsAndForum.WatchedForum));
+            _commentManagerService.PushNewComments(new CommentsAndForum(news,commentsAndForum.WatchedForum));
+            _userService.PushNewComments(new CommentsAndForum(news,commentsAndForum.WatchedForum));
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count} comments. Dupes: {dupes.Count}, New: {news.Count}");
         }

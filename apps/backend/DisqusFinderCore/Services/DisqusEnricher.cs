@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net;
-using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
@@ -12,7 +10,7 @@ using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using RestSharp;
 
-namespace DisqusFinderCore.DisqusFinder
+namespace DisqusFinderCore.Services
 {
     public class DisqusEnricher : IDisqusEnricher
     {
@@ -54,48 +52,45 @@ namespace DisqusFinderCore.DisqusFinder
         public async Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan,
             WatchedForum watchedForum)
         {
-            return await Task.Run(() =>
+            var comments = new List<DisqusComment>();
+            DisqusCursor cursor = null;
+            var lastComment = DateTime.Now;
+            var oldestPossible = DateTime.Now.Subtract(timeSpan);
+            try
             {
-                var comments = new List<DisqusComment>();
-                DisqusCursor cursor = null;
-                var lastComment = DateTime.Now;
-                var oldestPossible = DateTime.Now.Subtract(timeSpan);
-                try
+                do
                 {
-                    do
+                    var request = new RestRequest("/api/3.0/forums/listPosts.json", Method.GET);
+                    request.AddQueryParameter("api_key", API_KEY);
+                    request.AddQueryParameter("forum", watchedForum.DisqusID);
+                    request.AddQueryParameter("limit", "100");
+                    if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
+                    var response = await _client.ExecuteTaskAsync<DisqusPostResponse>(request);
+                    if (response.IsSuccessful)
                     {
-                        var request = new RestRequest("/api/3.0/forums/listPosts.json", Method.GET);
-                        request.AddQueryParameter("api_key", API_KEY);
-                        request.AddQueryParameter("forum", watchedForum.DisqusID);
-                        request.AddQueryParameter("limit", "100");
-                        if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-                        var response = _client.Execute<DisqusPostResponse>(request);
-                        if (response.IsSuccessful)
+                        var responseData = response.Data;
+                        foreach (var comment in responseData.Comments)
                         {
-                            var responseData = response.Data;
-                            foreach (var comment in responseData.Comments)
-                            {
-                                lastComment = comment.Created.ToLocalTime();
-                                if (lastComment < oldestPossible) break;
-                                comments.Add(comment);
-                            }
-
-                            cursor = responseData.Cursor;
+                            lastComment = comment.Created.ToLocalTime();
+                            if (lastComment < oldestPossible) break;
+                            comments.Add(comment);
                         }
-                        else
-                        {
-                            _loggingService.LogDisqusApiError(response.StatusCode, watchedForum);
-                            cursor = null;
-                        }
-                    } while (cursor != null && cursor.HasNext && lastComment >= oldestPossible);
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e);
-                }
 
-                return new WatchedEntityCommentsResult(watchedForum, comments.OrderBy(x => x.Created));
-            });
+                        cursor = responseData.Cursor;
+                    }
+                    else
+                    {
+                        _loggingService.LogDisqusApiError(response.StatusCode, watchedForum);
+                        cursor = null;
+                    }
+                } while (cursor != null && cursor.HasNext && lastComment >= oldestPossible);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
+
+            return new WatchedEntityCommentsResult(watchedForum, comments.OrderBy(x => x.Created));
         }
 
         public async Task<DisqusPostDetailsRepsonse> GetPostInfoFromDisqus(string threadId)
@@ -118,34 +113,6 @@ namespace DisqusFinderCore.DisqusFinder
 
                 return null;
             });
-        }
-
-        public async Task<Tuple<EntityStatus, DisqusUser>> GetStatusForUser(string userId)
-        {
-            var request = new RestRequest("/api/3.0/users/details.json", Method.GET);
-            request.Timeout = 10000;
-            request.AddQueryParameter("api_key", API_KEY);
-            request.AddQueryParameter("user", userId);
-            try
-            {
-                var response = await _client.ExecuteTaskAsync<dynamic>(request);
-                if (response.StatusCode == HttpStatusCode.BadRequest && response.Data["code"] == 2)
-                {
-                    if (response.Data["response"] is string responseMessage &&
-                        responseMessage.Contains("Unable to find user"))
-                    {
-                        return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.DELETED, null);
-                    }
-                }
-
-                return Tuple.Create(EntityStatus.ALIVE, DisqusUser.FromDynamic(response.Data["response"]));
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-            }
-
-            return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.ALIVE, null);
         }
     }
 }

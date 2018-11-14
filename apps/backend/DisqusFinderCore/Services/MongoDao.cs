@@ -169,12 +169,12 @@ namespace DisqusFinderCore.Database
             return result;
         }
 
-        public IEnumerable<Comment> GetAllCommentsFromLastDay()
+        public IEnumerable<Comment> GetAllComments()
         {
             return _savedCommentsTtl.Find(x => true).ToEnumerable();
         }
 
-        public IEnumerable<Comment> GetAllCommentsFromLastDay(TimeSpan timeSpan)
+        public IEnumerable<Comment> GetAllComments(TimeSpan timeSpan)
         {
             var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
             return _savedCommentsTtl.Find(filter).ToEnumerable();

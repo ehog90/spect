@@ -17,7 +17,7 @@ namespace DisqusFinderCore.DisqusFinder
             Worker = new BackgroundWorker {WorkerReportsProgress = true};
             Worker.DoWork += (s, e) =>
             {
-                var allComments = mongoDao.GetAllCommentsFromLastDay().ToArray();
+                var allComments = mongoDao.GetAllComments().ToArray();
                 var d = new NormalizedLevenshtein();
                 Console.WriteLine($"Start processing {allComments.Length} comments");
                 var stopwatch = new Stopwatch();

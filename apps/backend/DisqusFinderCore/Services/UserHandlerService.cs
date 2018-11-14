@@ -9,16 +9,19 @@ namespace DisqusFinderCore.Services
     {
         private readonly IMongoDAO _dao;
         private readonly IDisqusEnricher _disqusEnricher;
+        private readonly IUserStatusService _userStatusService;
         private readonly IConfigService _configService;
 
         public UserHandlerService(
             IMongoDAO dao,
             IDisqusEnricher disqusEnricher,
-            IConfigService configService)
+            IConfigService configService,
+            IUserStatusService userStatusService)
         {
             _dao = dao;
             _disqusEnricher = disqusEnricher;
             _configService = configService;
+            _userStatusService = userStatusService;
             var timer = Observable.Interval(TimeSpan.FromHours(6));
             timer.Subscribe(CheckDeletedWatchedUsers);
             CheckDeletedWatchedUsers(0);
@@ -36,7 +39,7 @@ namespace DisqusFinderCore.Services
 
             foreach (var watchedUserId in allWatchedUserIds)
             {
-                var userStatus = await _disqusEnricher.GetStatusForUser(watchedUserId);
+                var userStatus = await _userStatusService.GetStatusForUser(watchedUserId);
                 await _dao.UpsertUser(watchedUserId, userStatus.Item2, userStatus.Item1);
             }
 

@@ -14,10 +14,9 @@ namespace DisqusFinderCore.Services
     public class UserService : IUserService
     {
         private readonly IMongoDAO _mongoDao;
-        private readonly ILatestCommentCacheService _latestCommentCacheService;
-        private readonly IDisqusEnricher _disqusEnricher;
         private readonly IConfigService _configService;
-
+        private readonly IUserStatusService _userStatusService;
+        
         private DateTime _cacheLastTime;
         private IEnumerable<UserInfo> _userInfo;
         private IEnumerable<UserInfo> _userInfo24Hr;
@@ -25,30 +24,28 @@ namespace DisqusFinderCore.Services
 
         public UserService(
             IMongoDAO mongoDao,
-            ILatestCommentCacheService latestCommentCacheService,
-            IDisqusEnricher disqusEnricher,
-            IConfigService configService)
+            IConfigService configService,
+            IUserStatusService userStatusService
+            )
         {
             _mongoDao = mongoDao;
-            _latestCommentCacheService = latestCommentCacheService;
-            _disqusEnricher = disqusEnricher;
             _configService = configService;
+            _userStatusService = userStatusService;
             
             var timer = Observable.Interval(TimeSpan.FromHours(1)).StartWith(-1);
-            timer.Subscribe(OnCacheRebuildTriggered);
-            _latestCommentCacheService.NewComments.Subscribe(OnNewCommentsReceived);
+            timer.Subscribe(OnCacheRebuildTriggered);;
         }
 
         private async Task UpsertUser(string userId)
         {
-            var userData = await _disqusEnricher.GetStatusForUser(userId);
+            var userData = await _userStatusService.GetStatusForUser(userId);
             if (userData.Item2 != null)
             {
                 await _mongoDao.UpsertUser(userId, userData.Item2, userData.Item1);
             }
         }
 
-        private async void OnNewCommentsReceived(CommentsAndForum commentsAndForum)
+        public async void PushNewComments(CommentsAndForum commentsAndForum)
         {
             var newCommentsByUser = commentsAndForum.Comments.GroupBy(x => x.CommentBody.Author.UserId).ToList();
             foreach (var commentsByUser in newCommentsByUser)

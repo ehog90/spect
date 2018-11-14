@@ -20,23 +20,15 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
-        private readonly ILatestCommentCacheService _latestCommentCacheService;
 
-        public CommentManagerService(IMongoDAO mongoDao, ILatestCommentCacheService latestCommentCacheService,
-            IMediaHandlerService mediaHandlerService, IFirebaseService firebaseService)
+        public CommentManagerService(IMongoDAO mongoDao, IMediaHandlerService mediaHandlerService, IFirebaseService firebaseService)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
-            _latestCommentCacheService = latestCommentCacheService;
-            _latestCommentCacheService.NewComments.Subscribe(OnNewCommentsReceived);
         }
-
-        public void OnNewCommentsReceivedP(CommentsAndForum commentsData)
-        {
-            OnNewCommentsReceived(commentsData);
-        }
-        private async void OnNewCommentsReceived(CommentsAndForum commentsData)
+        
+        public async void PushNewComments(CommentsAndForum commentsData)
         {
             Console.WriteLine(
                 $"[CommentManagerService] Received {commentsData.Comments.Count} comments from comment buffer");

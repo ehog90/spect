@@ -9,7 +9,6 @@ namespace DisqusFinderCore.Interfaces
     public interface ILatestCommentCacheService
     {
         List<ThreadBody> LatestThreads { get; }
-        ISubject<CommentsAndForum> NewComments { get; }
-        ISubject<CommentsAndForum> IncomingComments { get; }
+        void PushNewComments(CommentsAndForum commentsAndForum);
     }
 }

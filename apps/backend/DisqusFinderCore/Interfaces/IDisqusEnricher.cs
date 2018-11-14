@@ -12,7 +12,5 @@ namespace DisqusFinderCore.Interfaces
         Task<Comment> GetCommentForSave(DisqusComment disqusComment);
 
         Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan, WatchedForum watchedForum);
-
-        Task<Tuple<EntityStatus, DisqusUser>> GetStatusForUser(string userId);
     }
 }

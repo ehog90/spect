@@ -46,6 +46,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IEnrichedDataService, EnrichedDataService>();
             services.AddSingleton<ILoggingService, LoggingService>();
             services.AddSingleton<IConfigService, ConfigService>();
+            services.AddSingleton<IUserStatusService, UserStatusService>();
             services.AddSwaggerGen(c =>
             {
                 c.OperationFilter<SwaggerOperationNameFilter>();

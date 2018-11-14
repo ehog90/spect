@@ -46,6 +46,7 @@ namespace DisqusFinderCore.Services
             {
                 return;
             }
+
             CommentChecking(RegularCheckingInterval);
         }
 
@@ -70,7 +71,8 @@ namespace DisqusFinderCore.Services
                         Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
                     }
                 }
-                _latestCommentCacheService.IncomingComments.OnNext(new CommentsAndForum(allComments, forum));
+
+                _latestCommentCacheService.PushNewComments(new CommentsAndForum(allComments, forum));
             }
         }
 
@@ -102,7 +104,7 @@ namespace DisqusFinderCore.Services
                         }
                     }
 
-                    _latestCommentCacheService.IncomingComments.OnNext(new CommentsAndForum(allComments, forum));
+                    _latestCommentCacheService.PushNewComments(new CommentsAndForum(allComments, forum));
                 });
         }
     }
