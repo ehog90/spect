@@ -43,7 +43,11 @@ namespace DisqusFinderCore.Services
         {
             WatchedUsers = _mongoDao.GetWatchedUsers();
         }
-
+        public async void UpdateWatchedUsersAsync()
+        {
+            WatchedUsers = await _mongoDao.GetWatchedUsersAsync();
+        }
+        
         public async Task PushNewComments(CommentsAndForum commentsAndForum)
         {
             var newCommentsByUser = commentsAndForum.Comments.GroupBy(x => x.CommentBody.Author.UserId).ToList();

@@ -837,6 +837,16 @@ namespace DisqusFinderCore.Services
             );
             return _users.Find(query).ToList();
         }
+        
+        
+        public async Task<List<UserMongo>> GetWatchedUsersAsync()
+        {
+            var query = Builders<UserMongo>.Filter.And(
+                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<UserMongo>.Filter.Eq(x => x.Watched, true)
+            );
+            return (await _users.FindAsync(query)).ToList();
+        }
 
         public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelled()
         {

@@ -64,7 +64,7 @@ namespace DisqusFinderCore.Controllers
             }
 
             var result = await _mongoDao.WatchUser(userId);
-            _userService.UpdateWatchedUsers();
+            _userService.UpdateWatchedUsersAsync();
             return MapToObject(result);
         }
 
@@ -77,7 +77,7 @@ namespace DisqusFinderCore.Controllers
             }
 
             var result = await _mongoDao.UnwatchUser(userId);
-            _userService.UpdateWatchedUsers();
+            _userService.UpdateWatchedUsersAsync();
             return MapToObject(result);
         }
 

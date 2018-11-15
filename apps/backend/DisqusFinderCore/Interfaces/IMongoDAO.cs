@@ -102,6 +102,7 @@ namespace DisqusFinderCore.Interfaces
         Task<IAsyncCursor<Comment>> GetTemporaryAllCommentsCursor();
         Task EraseUsers();
         Task PopulateKeywords();
+        Task<List<UserMongo>> GetWatchedUsersAsync();
         Task PopulateHistoricBenchmarkFromTempUsers();
     }
 }
