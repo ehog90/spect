@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
@@ -26,8 +27,6 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<Comment> _savedCommentsAll;
         private readonly IMongoCollection<Media> _savedMediaComments;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
-        [Obsolete] private readonly IMongoCollection<UserInfo> _userData;
-        [Obsolete] private readonly IMongoCollection<UserInfo> _userData24Hr;
         private readonly IMongoCollection<UserMongo> _users;
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
@@ -50,8 +49,6 @@ namespace DisqusFinderCore.Database
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
-            _userData = database.GetCollection<UserInfo>("user-data");
-            _userData24Hr = database.GetCollection<UserInfo>("user-data-24hr");
             _users = database.GetCollection<UserMongo>("users");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
@@ -179,17 +176,6 @@ namespace DisqusFinderCore.Database
             var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
             return _savedCommentsTtl.Find(filter).ToEnumerable();
         }
-
-        public async Task<IEnumerable<UserInfo>> GetUserData()
-        {
-            return await _userData.Find(x => true).ToListAsync();
-        }
-
-        public async Task<IEnumerable<UserInfo>> GetUserData24Hr()
-        {
-            return await _userData24Hr.Find(x => true).ToListAsync();
-        }
-
         public Comment GetCommentsByThreadId(string threadId)
         {
             return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault() ??
@@ -733,6 +719,8 @@ namespace DisqusFinderCore.Database
                         UserName = comment.CommentBody.Author.UserName,
                         DisplayName = comment.CommentBody.Author.DisplayName
                     })
+                .AddToSetEach(x => x.Keywords,
+                    new[] {comment.CommentBody.Author.UserName, comment.CommentBody.Author.DisplayName})
                 .Set($"{basePathForNames}.d", comment.CommentBody.Author.DisplayName)
                 .Set($"{basePathForNames}.u", comment.CommentBody.Author.UserName)
                 .Set($"{basePathForNames}.la", comment.CommentBody.Time)
@@ -762,6 +750,7 @@ namespace DisqusFinderCore.Database
                     .Set(x => x.Benchmark, userBenchmark)
                     .Set(x => x.About, disqusUser.About)
                     .Set(x => x.JoinDate, disqusUser.JoinDate)
+                    .AddToSetEach(x => x.Keywords, new[] {disqusUser.UserName, disqusUser.DisplayName})
                     .Set(x => x.LastKnownNames,
                         new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
                     .Push(x => x.BenchmarkHistory, userBenchmark);
@@ -939,9 +928,48 @@ namespace DisqusFinderCore.Database
             return await _temporaryAllSaved.Find(filter, options).SortBy(x => x.CommentBody.Time).ToCursorAsync();
         }
 
+        public async Task PopulateKeywords()
+        {
+            var filter = new BsonDocument();
+            var options = new FindOptions
+            {
+                BatchSize = 10,
+                NoCursorTimeout = true
+            };
+            var cursor = await _users.Find(filter, options).ToCursorAsync();
+
+            while (cursor.MoveNext())
+            {
+                foreach (var userMongo in cursor.Current)
+                {
+                    var user = User.FromMongoObject(userMongo, includeForumActivity: true);
+                    var values = new HashSet<string>();
+                    foreach (var keyValuePair in user.ActivityByForum.ToList())
+                    {
+                        foreach (var userActivityByForum in keyValuePair.Value)
+                        {
+                            values.Add(userActivityByForum.DisplayName);
+                            values.Add(userActivityByForum.UserName);
+                        }
+                    }
+
+                    var sq = Builders<UserMongo>.Filter.Eq(x => x.UserId, user.UserId);
+                    var uq = Builders<UserMongo>.Update.AddToSetEach(x => x.Keywords, values);
+                    await _users.UpdateOneAsync(sq, uq);
+                }
+            }
+        }
+
         public async Task EraseUsers()
         {
             await _users.DeleteManyAsync(x => true);
+        }
+
+
+        public async Task<List<UserMongo>> SearchUsers(string keyword)
+        {
+            var query = Builders<UserMongo>.Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
+            return (await _users.FindAsync(query)).ToList();
         }
     }
 }

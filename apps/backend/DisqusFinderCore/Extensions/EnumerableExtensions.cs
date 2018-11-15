@@ -64,45 +64,6 @@ namespace DisqusFinderCore.Extensions
             return forumStats;
         }
 
-        public static IEnumerable<UserSearch> ToSearchResultsWithDedupe(this IEnumerable<UserInfo> userInfo,
-            params IEnumerable<UserInfo>[] others)
-        {
-            var masterList = new List<UserInfo>(userInfo);
-            foreach (var userInfos in others) masterList.AddRange(userInfos);
-
-            return masterList.GroupBy(x => x.UserId).Select(g =>
-            {
-                var enumerator = g.GetEnumerator();
-                enumerator.MoveNext();
-                var searchResult = UserSearch.FromUserInfo(enumerator.Current);
-                while (enumerator.MoveNext()) searchResult.AppendUserInfo(enumerator.Current);
-
-                enumerator.Dispose();
-                return searchResult;
-            });
-        }
-
-        public static IEnumerable<UserSearch> Search(this IEnumerable<UserSearch> userSearches, string searchString)
-        {
-            searchString = searchString.ToUpperInvariant();
-            return userSearches.AsParallel().Where(u =>
-                    u.LastDisplayName != null && u.LastDisplayName.ToUpperInvariant().Contains(searchString) ||
-                    u.LastUserName != null && u.LastUserName.ToUpperInvariant().Contains(searchString)).OrderBy(x =>
-                    Math.Abs(x.LastDisplayName.Length - searchString.Length))
-                .ThenByDescending(x => x.LastSeen);
-        }
-
-        public static IEnumerable<UserInfo> Search(this IEnumerable<UserInfo> userInfos, string searchString)
-        {
-            searchString = searchString.ToUpperInvariant();
-            return userInfos.AsParallel().Where(u => u.KnownAs.Any(k =>
-                    k.DisplayName != null && k.DisplayName.ToUpperInvariant().Contains(searchString) ||
-                    k.UserName != null && k.UserName.ToUpperInvariant().Contains(searchString)))
-                .OrderBy(x =>
-                    Math.Abs(x.KnownAs.First().DisplayName.Length - searchString.Length))
-                .ThenByDescending(x => x.LastSeen);
-        }
-
         public static IEnumerable<SavedMediaByForum> ByForum(this IEnumerable<Media> savedMediae)
         {
             return savedMediae.GroupBy(x => x.LastForum)

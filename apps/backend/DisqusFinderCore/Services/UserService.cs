@@ -16,12 +16,6 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly IConfigService _configService;
         private readonly IUserStatusService _userStatusService;
-
-        private DateTime _cacheLastTime;
-        private IEnumerable<UserInfo> _userInfo;
-        private IEnumerable<UserInfo> _userInfo24Hr;
-        private IEnumerable<UserSearch> _users;
-
         public List<UserMongo> WatchedUsers { get; private set; }
 
         public UserService(
@@ -70,16 +64,6 @@ namespace DisqusFinderCore.Services
                 }
             }
         }
-
-        public CachedResult<IEnumerable<UserInfo>> UserInfo =>
-            new CachedResult<IEnumerable<UserInfo>>(_cacheLastTime, _userInfo);
-
-        public CachedResult<IEnumerable<UserInfo>> UserInfo24Hr =>
-            new CachedResult<IEnumerable<UserInfo>>(_cacheLastTime, _userInfo24Hr);
-
-        public CachedResult<IEnumerable<UserSearch>> Users =>
-            new CachedResult<IEnumerable<UserSearch>>(_cacheLastTime, _users);
-
         private async void OnCacheRebuildTriggered(long obj)
         {
             if (!_configService.CommentCheckingEnabled)
@@ -87,18 +71,14 @@ namespace DisqusFinderCore.Services
                 return;
             }
 
-            Console.WriteLine("[UserService] Rebuilding cache...");
-            _userInfo = await _mongoDao.GetUserData();
-            _userInfo24Hr = await _mongoDao.GetUserData24Hr();
-            _users = _userInfo.ToSearchResultsWithDedupe(_userInfo24Hr);
-            _cacheLastTime = DateTime.Now;
+            Console.WriteLine("[UserService] Checking outdated users...");
             var usersToUpdate = await _mongoDao.GetOutdatedUsers();
             foreach (var user in usersToUpdate)
             {
                 await UpsertUser(user.UserId);
             }
 
-            Console.WriteLine("[UserService] Cache rebuilt.");
+            Console.WriteLine("[UserService] Outdated users checking finished.");
         }
     }
 }

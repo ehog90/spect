@@ -107,5 +107,14 @@ namespace DisqusFinderCore.Controllers
             _configService.CommentCheckingEnabled = true;
             return new OkObjectResult($"Comment fetching done, it was taken {commentCheckingWatch.Elapsed} to finish.");
         }
+        
+        [HttpGet("populate-keywords")]
+        public async Task<ActionResult<object>> PopulateKeywords()
+        {
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            await _mongoDao.PopulateKeywords();
+            stopwatch.Stop();
+            return new OkObjectResult($"Keywords populated: {stopwatch.Elapsed}");
+        }
     }
 }

@@ -36,7 +36,6 @@ namespace DisqusFinderCore.Services
             
             var allWatchedUserIds = (await _dao.GetWatchedUserIdsIncludeLabelled()).ToHashSet();
             Console.WriteLine($"[UserHandlerService] Checking deletion of {allWatchedUserIds.Count} users");
-
             foreach (var watchedUserId in allWatchedUserIds)
             {
                 var userStatus = await _userStatusService.GetStatusForUser(watchedUserId);

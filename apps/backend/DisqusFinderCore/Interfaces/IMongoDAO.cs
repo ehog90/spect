@@ -39,8 +39,6 @@ namespace DisqusFinderCore.Interfaces
 
         IEnumerable<Comment> GetRegoringsByUser(string userId);
         IEnumerable<Comment> GetOwnComments();
-        Task<IEnumerable<UserInfo>> GetUserData();
-        Task<IEnumerable<UserInfo>> GetUserData24Hr();
         IEnumerable<CommentWithPastes> GetPastes(int limit = 100);
 
         WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan, StatisticsType statisticsType = StatisticsType.OVERALL,
@@ -95,11 +93,13 @@ namespace DisqusFinderCore.Interfaces
         Task<IEnumerable<UserMongo>> GetBlockedUsers();
         Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId);
         Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds);
+        Task<List<UserMongo>> SearchUsers(string keywords);
         UserMongo FindUser(string userId);
         Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label);
-        
+
         Task AddCommentsToTemporaryCollection();
         Task<IAsyncCursor<Comment>> GetTemporaryAllCommentsCursor();
         Task EraseUsers();
+        Task PopulateKeywords();
     }
 }

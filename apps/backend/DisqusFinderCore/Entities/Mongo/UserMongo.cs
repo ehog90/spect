@@ -45,6 +45,7 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("updated")] public DateTime Updated { get; set; }
         [BsonElement("bm")] public UserBenchmark Benchmark { get; set; }
+        [BsonElement("kw")] public List<string> Keywords { get; set; }
     }
 
     [BsonIgnoreExtraElements]

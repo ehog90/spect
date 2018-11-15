@@ -17,10 +17,10 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("user/{userId}")]
-        public async Task<ActionResult<UserActivity>> GetUserActivityForHeatmap([FromRoute] string userId,
+        public ActionResult<UserActivity> GetUserActivityForHeatmap([FromRoute] string userId,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
         {
-            var data = await _enrichedDataService.GetActivityForUser(userId, ianaTimeZoneId);
+            var data = _enrichedDataService.GetActivityForUserFromUsersData(userId, ianaTimeZoneId);
             return new OkObjectResult(data);
         }
 

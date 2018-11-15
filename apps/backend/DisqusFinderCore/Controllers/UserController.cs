@@ -132,6 +132,20 @@ namespace DisqusFinderCore.Controllers
                     includeBenchmarkHistory: includeBenchmarkHistory)));
         }
 
+        [HttpGet("search-users")]
+        public async Task<ActionResult<IEnumerable<User>>> SearchUsers(
+            [FromQuery] string keyword,
+            [FromQuery] bool includeHourlyStat = false,
+            [FromQuery] bool includeForumActivity = false,
+            [FromQuery] bool includeBenchmarkHistory = false)
+        {
+            var results = await _mongoDao.SearchUsers(keyword);
+            return new OkObjectResult(results.Select(x =>
+                    Entities.Intermediate.User.FromMongoObject(x, includeForumActivity: includeForumActivity,
+                        includeBenchmarkHistory: includeBenchmarkHistory, includeHourlyStat: includeHourlyStat))
+                .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length)));
+        }
+
         [HttpGet("all-watched")]
         public ActionResult<IEnumerable<User>> GetWatchedUsers()
         {
@@ -140,8 +154,13 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("labels/{label}")]
-        public async Task<ActionResult<IEnumerable<User>>> GetProfilesUnderLabel([FromRoute] string label,
-            [FromQuery] string excludedUserId = null)
+        public async Task<ActionResult<IEnumerable<User>>> GetProfilesUnderLabel(
+            [FromRoute] string label,
+            [FromQuery] string excludedUserId = null,
+            [FromQuery] bool includeHourlyStat = false,
+            [FromQuery] bool includeForumActivity = false,
+            [FromQuery] bool includeBenchmarkHistory = false
+        )
         {
             var result = await _mongoDao.GetUsersUnderLabel(label.ToLowerInvariant());
             if (excludedUserId != null)
@@ -149,7 +168,9 @@ namespace DisqusFinderCore.Controllers
                 result = result.Where(x => x.UserId != excludedUserId);
             }
 
-            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
+            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x,
+                includeHourlyStat: includeHourlyStat, includeForumActivity: includeForumActivity,
+                includeBenchmarkHistory: includeBenchmarkHistory)));
         }
     }
 }
