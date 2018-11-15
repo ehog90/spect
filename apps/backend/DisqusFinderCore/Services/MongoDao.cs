@@ -849,7 +849,7 @@ namespace DisqusFinderCore.Services
             return (await _usersBase.FindAsync(query)).ToList();
         }
 
-        public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelled()
+        public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync()
         {
             var watchedUsers = await GetWatchedUsersAsync();
             var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
@@ -873,7 +873,7 @@ namespace DisqusFinderCore.Services
             return allWatchedProfiles;
         }
         
-        public SortedSet<string> GetWatchedUserIdsIncludeLabelledAsync()
+        public SortedSet<string> GetWatchedUserIdsIncludeLabelled()
         {
             var watchedUsers = GetWatchedUsers();
             var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);

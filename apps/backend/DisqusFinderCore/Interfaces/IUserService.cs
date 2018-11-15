@@ -8,7 +8,7 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IUserService
     {
-        List<UserBase> WatchedUsers { get; }
+        SortedSet<string> WatchedUsers { get; }
         void UpdateWatchedUsers();
         Task PushNewComments(CommentsAndForum commentsAndForum);
         Task CheckOutdatedUsers(bool includeAllOutdated = false);

@@ -169,6 +169,11 @@ namespace DisqusFinderCore.Entities.Mongo
             return users.Any(u => u.UserId == CommentBody.Author.UserId);
         }
 
+        public bool IsAuthorOneOfThese(IEnumerable<string> userIds)
+        {
+            return userIds.Any(u => u == CommentBody.Author.UserId);
+        }
+
         public string GetCommentHardLink()
         {
             if (!string.IsNullOrEmpty(ThreadBody.Slug))

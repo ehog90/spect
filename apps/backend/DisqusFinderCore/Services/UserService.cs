@@ -16,7 +16,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDao _mongoDao;
         private readonly IConfigService _configService;
         private readonly IUserStatusService _userStatusService;
-        public List<UserBase> WatchedUsers { get; private set; }
+        public SortedSet<string> WatchedUsers { get; private set; }
 
         public UserService(
             IMongoDao mongoDao,
@@ -44,12 +44,12 @@ namespace DisqusFinderCore.Services
 
         public void UpdateWatchedUsers()
         {
-            WatchedUsers = _mongoDao.GetWatchedUsers();
+            WatchedUsers = _mongoDao.GetWatchedUserIdsIncludeLabelled();
         }
 
         public async void UpdateWatchedUsersAsync()
         {
-            WatchedUsers = await _mongoDao.GetWatchedUsersAsync();
+            WatchedUsers = await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync();
         }
 
         public async Task PushNewComments(CommentsAndForum commentsAndForum)
@@ -72,7 +72,7 @@ namespace DisqusFinderCore.Services
 
         public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
         {
-            var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelled()).ToHashSet();
+            var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync()).ToHashSet();
             var outdatedUserIds = (await _mongoDao.GetOutdatedUsers()).Select(x => x.UserId).ToHashSet();
             var allNeedToCheck =
                 includeAllOutdated ? allWatchedUserIds.CreateUnion(outdatedUserIds) : allWatchedUserIds;
