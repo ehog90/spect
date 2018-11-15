@@ -17,19 +17,17 @@ namespace DisqusFinderCore.Services
     {
 
         private readonly ICommentManagerService _commentManagerService;
-        private readonly IUserService _userService;
         
-        private static readonly TimeSpan Timeout = TimeSpan.FromHours(30);
+        private static readonly TimeSpan Timeout = TimeSpan.FromHours(60);
         public List<Comment> SavedComments { get; }
 
         public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.ThreadBody.ThreadId)
             .Select(x => x.First().ThreadBody).ToList();
 
 
-        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDAO mongoDao, IUserService userService)
+        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDAO mongoDao)
         {
             _commentManagerService = commentManagerService;
-            _userService = userService;
             SavedComments = new List<Comment>();
             SavedComments.AddRange(mongoDao.GetAllComments(Timeout));
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
@@ -50,7 +48,7 @@ namespace DisqusFinderCore.Services
             Console.WriteLine($"[LatestCommentCacheService] Removed {timeouted.Length} comments");
         }
 
-        public void PushNewComments(CommentsAndForum commentsAndForum)
+        public async void PushNewComments(CommentsAndForum commentsAndForum)
         {
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Received {commentsAndForum.Comments.Count} comments from Disqus Scheduler");
@@ -58,8 +56,7 @@ namespace DisqusFinderCore.Services
             var news = new List<Comment>();
             foreach (var toCheck in commentsAndForum.Comments)
             {
-                var isNew = SavedComments.FirstOrDefault(y => y.CommentBody.DisqusId == toCheck.CommentBody.DisqusId) ==
-                            null;
+                var isNew = SavedComments.FirstOrDefault(y => y.CommentBody.DisqusId == toCheck.CommentBody.DisqusId) == null;
                 if (isNew)
                 {
                     news.Add(toCheck);
@@ -71,8 +68,7 @@ namespace DisqusFinderCore.Services
             }
 
             SavedComments.AddRange(news);
-            _commentManagerService.PushNewComments(new CommentsAndForum(news,commentsAndForum.WatchedForum));
-            _userService.PushNewComments(new CommentsAndForum(news,commentsAndForum.WatchedForum));
+            await _commentManagerService.PushNewComments(new CommentsAndForum(news,commentsAndForum.WatchedForum));
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count} comments. Dupes: {dupes.Count}, New: {news.Count}");
         }

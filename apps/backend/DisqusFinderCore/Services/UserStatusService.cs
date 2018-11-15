@@ -37,7 +37,11 @@ namespace DisqusFinderCore.Services
                     }
                 }
 
-                return Tuple.Create(EntityStatus.ALIVE, DisqusUser.FromDynamic(response.Data["response"]));
+                if (response.Data != null)
+                {
+                    return Tuple.Create(EntityStatus.ALIVE, DisqusUser.FromDynamic(response.Data["response"]));
+                }
+                return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.ALIVE, null);
             }
             catch (Exception e)
             {

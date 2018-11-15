@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
@@ -20,15 +21,18 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
+        private readonly IUserService _userService;
 
-        public CommentManagerService(IMongoDAO mongoDao, IMediaHandlerService mediaHandlerService, IFirebaseService firebaseService)
+        public CommentManagerService(IMongoDAO mongoDao, IMediaHandlerService mediaHandlerService,
+            IFirebaseService firebaseService, IUserService userService)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
+            _userService = userService;
         }
-        
-        public async void PushNewComments(CommentsAndForum commentsData)
+
+        public async Task PushNewComments(CommentsAndForum commentsData)
         {
             Console.WriteLine(
                 $"[CommentManagerService] Received {commentsData.Comments.Count} comments from comment buffer");
@@ -36,7 +40,9 @@ namespace DisqusFinderCore.Services
             await _mediaHandlerService.ProcessMediaForComments(commentsData);
             var regorings = new List<Comment>();
             var fromWatchedUsers = new List<Comment>();
-            var allWatchedProfiles = (await _mongoDao.GetWatchedUserIdsIncludeLabelled()).ToHashSet();
+            var allWatchedProfiles = _userService.WatchedUsers;
+            Console.WriteLine(
+                $"[CommentManagerService] All watched users {allWatchedProfiles.Count}");
             var watchRules = _mongoDao.GetWatchRules().ToArray();
             var ruleMatchesToSave = new List<CommentWithMatch>();
             foreach (var commentData in commentsData.Comments)
@@ -68,6 +74,7 @@ namespace DisqusFinderCore.Services
             }
 
             PushStatistics(commentsData, statTime);
+            await _userService.PushNewComments(commentsData);
 
             foreach (var commentWithMatch in ruleMatchesToSave)
             {

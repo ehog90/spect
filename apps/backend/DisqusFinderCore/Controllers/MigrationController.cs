@@ -16,14 +16,15 @@ namespace DisqusFinderCore.Controllers
         private readonly IUserStatusService _userStatusService;
         private readonly IDisqusSchedulerService _disqusScheduler;
         private readonly IConfigService _configService;
+        private readonly IUserService _userService;
 
-        public MigrationController(IMongoDAO mongoDao, IUserStatusService userStatusService,
-            IDisqusSchedulerService disqusScheduler, IConfigService configService)
+        public MigrationController(IMongoDAO mongoDao, IUserStatusService userStatusService, IDisqusSchedulerService disqusScheduler, IConfigService configService, IUserService userService)
         {
             _mongoDao = mongoDao;
             _userStatusService = userStatusService;
             _disqusScheduler = disqusScheduler;
             _configService = configService;
+            _userService = userService;
         }
 
         private async Task UpsertUser(string userId)
@@ -45,6 +46,7 @@ namespace DisqusFinderCore.Controllers
                 await UpsertUser(watchedEntity.EntityId);
                 await _mongoDao.WatchUser(watchedEntity.EntityId);
             }
+            _userService.UpdateWatchedUsers();
 
             return new OkObjectResult(DateTime.Now);
         }

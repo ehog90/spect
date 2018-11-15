@@ -40,7 +40,10 @@ namespace DisqusFinderCore.Services
             foreach (var watchedUserId in allWatchedUserIds)
             {
                 var userStatus = await _userStatusService.GetStatusForUser(watchedUserId);
-                await _dao.UpsertUser(watchedUserId, userStatus.Item2, userStatus.Item1);
+                if (userStatus.Item2 != null)
+                {
+                    await _dao.UpsertUser(watchedUserId, userStatus.Item2, userStatus.Item1);
+                }
             }
 
             Console.WriteLine($"[UserHandlerService] Checking finished for {allWatchedUserIds.Count} users");

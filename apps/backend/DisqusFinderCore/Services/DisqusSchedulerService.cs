@@ -103,7 +103,6 @@ namespace DisqusFinderCore.Services
                             Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
                         }
                     }
-
                     _latestCommentCacheService.PushNewComments(new CommentsAndForum(allComments, forum));
                 });
         }

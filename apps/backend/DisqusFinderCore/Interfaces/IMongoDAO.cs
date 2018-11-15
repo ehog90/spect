@@ -90,8 +90,8 @@ namespace DisqusFinderCore.Interfaces
         Task<UserMongo> UnblockUser(string userId);
         Task<UserMongo> AddLabelToUser(string userId, string label);
         Task<UserMongo> RemoveLabelFromUser(string userId);
-        Task<IEnumerable<UserMongo>> GetWatchedUsers();
-        Task<IEnumerable<string>> GetWatchedUserIdsIncludeLabelled();
+        List<UserMongo> GetWatchedUsers();
+        Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelled();
         Task<IEnumerable<UserMongo>> GetBlockedUsers();
         Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId);
         Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds);

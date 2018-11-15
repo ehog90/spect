@@ -15,10 +15,12 @@ namespace DisqusFinderCore.Controllers
     public class UserController : Controller
     {
         private readonly IMongoDAO _mongoDao;
+        private readonly IUserService _userService;
 
-        public UserController(IMongoDAO mongoDao)
+        public UserController(IMongoDAO mongoDao, IUserService userService)
         {
             _mongoDao = mongoDao;
+            _userService = userService;
         }
 
         private ActionResult<User> MapToObject(UserMongo result)
@@ -54,6 +56,7 @@ namespace DisqusFinderCore.Controllers
                 return null;
             }
             var result = await _mongoDao.WatchUser(userId);
+            _userService.UpdateWatchedUsers();
             return MapToObject(result);
         }
 
@@ -65,6 +68,7 @@ namespace DisqusFinderCore.Controllers
                 return null;
             }
             var result = await _mongoDao.UnwatchUser(userId);
+            _userService.UpdateWatchedUsers();
             return MapToObject(result);
         }
 
@@ -114,9 +118,9 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("all-watched")]
-        public async Task<ActionResult<IEnumerable<User>>> GetWatchedUsers()
+        public ActionResult<IEnumerable<User>> GetWatchedUsers()
         {
-            var result = await _mongoDao.GetWatchedUsers();
+            var result = _mongoDao.GetWatchedUsers();
             return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
         }
 

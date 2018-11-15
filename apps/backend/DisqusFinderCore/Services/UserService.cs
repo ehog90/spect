@@ -16,24 +16,27 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDAO _mongoDao;
         private readonly IConfigService _configService;
         private readonly IUserStatusService _userStatusService;
-        
+
         private DateTime _cacheLastTime;
         private IEnumerable<UserInfo> _userInfo;
         private IEnumerable<UserInfo> _userInfo24Hr;
         private IEnumerable<UserSearch> _users;
 
+        public List<UserMongo> WatchedUsers { get; private set; }
+
         public UserService(
             IMongoDAO mongoDao,
             IConfigService configService,
             IUserStatusService userStatusService
-            )
+        )
         {
             _mongoDao = mongoDao;
             _configService = configService;
             _userStatusService = userStatusService;
-            
+            UpdateWatchedUsers();
+
             var timer = Observable.Interval(TimeSpan.FromHours(1)).StartWith(-1);
-            timer.Subscribe(OnCacheRebuildTriggered);;
+            timer.Subscribe(OnCacheRebuildTriggered);
         }
 
         private async Task UpsertUser(string userId)
@@ -45,7 +48,12 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public async void PushNewComments(CommentsAndForum commentsAndForum)
+        public void UpdateWatchedUsers()
+        {
+            WatchedUsers = _mongoDao.GetWatchedUsers();
+        }
+
+        public async Task PushNewComments(CommentsAndForum commentsAndForum)
         {
             var newCommentsByUser = commentsAndForum.Comments.GroupBy(x => x.CommentBody.Author.UserId).ToList();
             foreach (var commentsByUser in newCommentsByUser)
@@ -78,6 +86,7 @@ namespace DisqusFinderCore.Services
             {
                 return;
             }
+
             Console.WriteLine("[UserService] Rebuilding cache...");
             _userInfo = await _mongoDao.GetUserData();
             _userInfo24Hr = await _mongoDao.GetUserData24Hr();

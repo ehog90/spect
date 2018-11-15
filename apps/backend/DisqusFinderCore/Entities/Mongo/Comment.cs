@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Extensions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -163,9 +164,9 @@ namespace DisqusFinderCore.Entities.Mongo
                 entity => entity.Type == EntityType.USER && entity.EntityId == CommentBody.Author.UserId);
         }
 
-        public bool IsAuthorOneOfThese(IEnumerable<string> entities)
+        public bool IsAuthorOneOfThese(IEnumerable<UserMongo> users)
         {
-            return entities.Any(entity => entity == CommentBody.Author.UserId);
+            return users.Any(u => u.UserId == CommentBody.Author.UserId);
         }
 
         public string GetCommentHardLink()

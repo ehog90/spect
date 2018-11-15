@@ -32,7 +32,7 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
-        
+
         private readonly IMongoCollection<Comment> _temporaryAllSaved;
 
 
@@ -835,30 +835,35 @@ namespace DisqusFinderCore.Database
             return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
         }
 
-        public async Task<IEnumerable<UserMongo>> GetWatchedUsers()
+
+        public List<UserMongo> GetWatchedUsers()
         {
             var query = Builders<UserMongo>.Filter.And(
                 Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
                 Builders<UserMongo>.Filter.Eq(x => x.Watched, true)
             );
-            return await _users.Find(query).ToListAsync();
+            return _users.Find(query).ToList();
         }
 
-        public async Task<IEnumerable<string>> GetWatchedUserIdsIncludeLabelled()
+        public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelled()
         {
-            var watchedUsers = (await GetWatchedUsers()).ToList();
-            var allWatchedProfiles = new HashSet<string>();
+            var watchedUsers = GetWatchedUsers();
+            var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
+            var labelledQuery = Builders<UserMongo>.Filter.And(
+                Builders<UserMongo>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
+                Builders<UserMongo>.Filter.In(x => x.Label, labels)
+            );
+            var labelledUsers = _users.Find(labelledQuery).ToEnumerable();
+            var allWatchedProfiles = new SortedSet<string>();
 
             foreach (var watchedUser in watchedUsers)
             {
-                var associatedProfiles = await GetAllUsersRelatedTo(watchedUser.UserId);
-                foreach (var associatedProfile in associatedProfiles)
-                {
-                    if (associatedProfile.Status != EntityStatus.DELETED)
-                    {
-                        allWatchedProfiles.Add(associatedProfile.UserId);
-                    }
-                }
+                allWatchedProfiles.Add(watchedUser.UserId);
+            }
+
+            foreach (var labelledUser in labelledUsers)
+            {
+                allWatchedProfiles.Add(labelledUser.UserId);
             }
 
             return allWatchedProfiles;
@@ -867,7 +872,7 @@ namespace DisqusFinderCore.Database
         public async Task<IEnumerable<UserMongo>> GetBlockedUsers()
         {
             var query = Builders<UserMongo>.Filter.And(
-                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<UserMongo>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
                 Builders<UserMongo>.Filter.Eq(x => x.Blocked, true)
             );
             return await _users.Find(query).ToListAsync();
