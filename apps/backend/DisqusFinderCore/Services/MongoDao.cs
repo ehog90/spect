@@ -28,6 +28,7 @@ namespace DisqusFinderCore.Database
         private readonly IMongoCollection<Media> _savedMediaComments;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
         private readonly IMongoCollection<UserMongo> _users;
+        private readonly IMongoCollection<UserMongo> _users_temp;
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
@@ -50,6 +51,7 @@ namespace DisqusFinderCore.Database
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
             _users = database.GetCollection<UserMongo>("users");
+            _users_temp = database.GetCollection<UserMongo>("users-temp");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _temporaryAllSaved = database.GetCollection<Comment>("comments-all-temp");
@@ -955,6 +957,27 @@ namespace DisqusFinderCore.Database
 
                     var sq = Builders<UserMongo>.Filter.Eq(x => x.UserId, user.UserId);
                     var uq = Builders<UserMongo>.Update.AddToSetEach(x => x.Keywords, values);
+                    await _users.UpdateOneAsync(sq, uq);
+                }
+            }
+        }
+        
+        public async Task PopulateHistoricBenchmarkFromTempUsers()
+        {
+            var filter = new BsonDocument();
+            var options = new FindOptions
+            {
+                BatchSize = 10,
+                NoCursorTimeout = true
+            };
+            var cursor = await _users_temp.Find(filter, options).ToCursorAsync();
+
+            while (cursor.MoveNext())
+            {
+                foreach (var userMongo in cursor.Current)
+                {
+                    var sq = Builders<UserMongo>.Filter.Eq(x => x.UserId, userMongo.UserId);
+                    var uq = Builders<UserMongo>.Update.AddToSetEach(x => x.BenchmarkHistory, userMongo.BenchmarkHistory);
                     await _users.UpdateOneAsync(sq, uq);
                 }
             }
