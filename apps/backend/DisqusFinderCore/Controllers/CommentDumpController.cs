@@ -11,10 +11,10 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/comment-dump")]
     public class CommentDumpController : Controller
     {
-        private IMongoDAO _mongoDao;
+        private IMongoDao _mongoDao;
 
 
-        public CommentDumpController(IMongoDAO mongoDao)
+        public CommentDumpController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

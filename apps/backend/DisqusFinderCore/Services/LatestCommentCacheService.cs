@@ -25,7 +25,7 @@ namespace DisqusFinderCore.Services
             .Select(x => x.First().ThreadBody).ToList();
 
 
-        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDAO mongoDao)
+        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao)
         {
             _commentManagerService = commentManagerService;
             SavedComments = new List<Comment>();

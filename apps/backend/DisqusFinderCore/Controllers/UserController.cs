@@ -14,10 +14,10 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/users")]
     public class UserController : Controller
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
         private readonly IUserService _userService;
 
-        public UserController(IMongoDAO mongoDao, IUserService userService)
+        public UserController(IMongoDao mongoDao, IUserService userService)
         {
             _mongoDao = mongoDao;
             _userService = userService;
@@ -140,7 +140,7 @@ namespace DisqusFinderCore.Controllers
             [FromQuery] bool includeBenchmarkHistory = false)
         {
             var results = await _mongoDao.SearchUsers(keyword);
-            return new OkObjectResult(results.Select(x =>
+            return new OkObjectResult(results.Take(100).Select(x =>
                     Entities.Intermediate.User.FromMongoObject(x, includeForumActivity: includeForumActivity,
                         includeBenchmarkHistory: includeBenchmarkHistory, includeHourlyStat: includeHourlyStat))
                 .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length)));
@@ -171,6 +171,12 @@ namespace DisqusFinderCore.Controllers
             return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x,
                 includeHourlyStat: includeHourlyStat, includeForumActivity: includeForumActivity,
                 includeBenchmarkHistory: includeBenchmarkHistory)));
+        }
+
+        [HttpGet("check-outdated")]
+        public async void CheckOutdated()
+        {
+            await _userService.CheckOutdatedUsers();
         }
     }
 }

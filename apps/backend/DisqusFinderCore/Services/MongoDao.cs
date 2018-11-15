@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
@@ -14,9 +12,9 @@ using DisqusFinderCore.Interfaces;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace DisqusFinderCore.Database
+namespace DisqusFinderCore.Services
 {
-    public class MongoDao : IMongoDAO
+    public class MongoDao : IMongoDao
     {
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<StatisticsEntry> _statistics;
@@ -178,6 +176,7 @@ namespace DisqusFinderCore.Database
             var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
             return _savedCommentsTtl.Find(filter).ToEnumerable();
         }
+
         public Comment GetCommentsByThreadId(string threadId)
         {
             return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault() ??
@@ -698,7 +697,9 @@ namespace DisqusFinderCore.Database
         {
             var query = Builders<UserMongo>.Filter.And(
                 Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<UserMongo>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
+                Builders<UserMongo>.Filter.Or(Builders<UserMongo>.Filter.Exists(x => x.Updated, false),
+                    Builders<UserMongo>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
+                )
             );
             return await _users.Find(query).ToListAsync();
         }
@@ -761,6 +762,7 @@ namespace DisqusFinderCore.Database
             else
             {
                 var query = Builders<UserMongo>.Update
+                    .Set(x => x.Updated, DateTime.Now)
                     .Set(x => x.Status, status);
                 await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             }
@@ -961,7 +963,7 @@ namespace DisqusFinderCore.Database
                 }
             }
         }
-        
+
         public async Task PopulateHistoricBenchmarkFromTempUsers()
         {
             var filter = new BsonDocument();
@@ -977,7 +979,8 @@ namespace DisqusFinderCore.Database
                 foreach (var userMongo in cursor.Current)
                 {
                     var sq = Builders<UserMongo>.Filter.Eq(x => x.UserId, userMongo.UserId);
-                    var uq = Builders<UserMongo>.Update.AddToSetEach(x => x.BenchmarkHistory, userMongo.BenchmarkHistory);
+                    var uq = Builders<UserMongo>.Update.AddToSetEach(x => x.BenchmarkHistory,
+                        userMongo.BenchmarkHistory);
                     await _users.UpdateOneAsync(sq, uq);
                 }
             }

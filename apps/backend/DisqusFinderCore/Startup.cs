@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using DisqusFinderCore.ActionFilters;
-using DisqusFinderCore.Database;
 using DisqusFinderCore.DisqusFinder;
 using DisqusFinderCore.Firebase;
 using DisqusFinderCore.Interfaces;
@@ -35,7 +34,7 @@ namespace DisqusFinderCore
                 .AddJsonOptions(options => { options.SerializerSettings.Converters.Add(new StringEnumConverter()); });
             services.AddSingleton<IDisqusSchedulerService, DisqusSchedulerService>();
             services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
-            services.AddSingleton<IMongoDAO, MongoDao>();
+            services.AddSingleton<IMongoDao, MongoDao>();
             services.AddSingleton<IPasteInspectorService, PasteInspectorService>();
             services.AddSingleton<IFirebaseService, FirebaseService>();
             services.AddSingleton<IUserService, UserService>();

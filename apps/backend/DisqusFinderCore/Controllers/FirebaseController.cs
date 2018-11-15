@@ -8,9 +8,9 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/firebase-registration")]
     public class FirebaseController : Controller
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public FirebaseController(IMongoDAO mongoDao)
+        public FirebaseController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

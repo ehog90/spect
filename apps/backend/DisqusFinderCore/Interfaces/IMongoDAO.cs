@@ -9,7 +9,7 @@ using MongoDB.Driver;
 
 namespace DisqusFinderCore.Interfaces
 {
-    public interface IMongoDAO
+    public interface IMongoDao
     {
         [Obsolete]
         IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType);
@@ -17,9 +17,10 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         IEnumerable<WatchedEntity> GetExistingWatchedUsers();
 
+        [Obsolete]
         void SetUserMeta(string userId, EntityStatus entityStatus, DisqusUser userData);
 
-
+        [Obsolete]
         IEnumerable<UserWatchInfo> GetBulkUserWatchInfo(IEnumerable<string> userIds);
 
         [Obsolete]

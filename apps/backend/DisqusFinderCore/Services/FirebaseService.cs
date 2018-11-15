@@ -16,9 +16,9 @@ namespace DisqusFinderCore.Firebase
             new Tuple<string, string>("Authorization", "key=***REMOVED***");
 
         private readonly HttpClient _httpClient = new HttpClient();
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public FirebaseService(IMongoDAO mongoDao)
+        public FirebaseService(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
             _httpClient.BaseAddress = new Uri("https://fcm.googleapis.com/");

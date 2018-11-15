@@ -12,9 +12,9 @@ namespace DisqusFinderCore.Controllers
     [Obsolete]
     public class RestApiController : ControllerBase
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public RestApiController(IMongoDAO mongoDao)
+        public RestApiController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

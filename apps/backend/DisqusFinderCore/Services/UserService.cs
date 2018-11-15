@@ -13,13 +13,13 @@ namespace DisqusFinderCore.Services
 {
     public class UserService : IUserService
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
         private readonly IConfigService _configService;
         private readonly IUserStatusService _userStatusService;
         public List<UserMongo> WatchedUsers { get; private set; }
 
         public UserService(
-            IMongoDAO mongoDao,
+            IMongoDao mongoDao,
             IConfigService configService,
             IUserStatusService userStatusService
         )
@@ -36,10 +36,7 @@ namespace DisqusFinderCore.Services
         private async Task UpsertUser(string userId)
         {
             var userData = await _userStatusService.GetStatusForUser(userId);
-            if (userData.Item2 != null)
-            {
-                await _mongoDao.UpsertUser(userId, userData.Item2, userData.Item1);
-            }
+            await _mongoDao.UpsertUser(userId, userData.Item2, userData.Item1);
         }
 
         public void UpdateWatchedUsers()
@@ -64,6 +61,17 @@ namespace DisqusFinderCore.Services
                 }
             }
         }
+
+        public async Task CheckOutdatedUsers()
+        {
+            var usersToUpdate = await _mongoDao.GetOutdatedUsers();
+            foreach (var user in usersToUpdate)
+            {
+                await UpsertUser(user.UserId);
+            }
+        }
+
+
         private async void OnCacheRebuildTriggered(long obj)
         {
             if (!_configService.CommentCheckingEnabled)
@@ -72,12 +80,7 @@ namespace DisqusFinderCore.Services
             }
 
             Console.WriteLine("[UserService] Checking outdated users...");
-            var usersToUpdate = await _mongoDao.GetOutdatedUsers();
-            foreach (var user in usersToUpdate)
-            {
-                await UpsertUser(user.UserId);
-            }
-
+            await CheckOutdatedUsers();
             Console.WriteLine("[UserService] Outdated users checking finished.");
         }
     }

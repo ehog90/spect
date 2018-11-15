@@ -11,5 +11,6 @@ namespace DisqusFinderCore.Interfaces
         List<UserMongo> WatchedUsers { get; }
         void UpdateWatchedUsers();
         Task PushNewComments(CommentsAndForum commentsAndForum);
+        Task CheckOutdatedUsers();
     }
 }

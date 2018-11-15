@@ -9,9 +9,9 @@ namespace DisqusFinderCore.Controllers
     public class ForumsController : Controller
     {
 
-        private IMongoDAO _mongoDao;
+        private IMongoDao _mongoDao;
 
-        public ForumsController(IMongoDAO mongoDao)
+        public ForumsController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

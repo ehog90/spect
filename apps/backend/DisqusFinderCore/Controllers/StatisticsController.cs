@@ -9,9 +9,9 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/forum-stats")]
     public class StatisticsController : Controller
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public StatisticsController(IMongoDAO mongoDao)
+        public StatisticsController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

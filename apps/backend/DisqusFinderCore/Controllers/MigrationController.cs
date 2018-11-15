@@ -12,13 +12,14 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/migration")]
     public class MigrationController : Controller
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
         private readonly IUserStatusService _userStatusService;
         private readonly IDisqusSchedulerService _disqusScheduler;
         private readonly IConfigService _configService;
         private readonly IUserService _userService;
 
-        public MigrationController(IMongoDAO mongoDao, IUserStatusService userStatusService, IDisqusSchedulerService disqusScheduler, IConfigService configService, IUserService userService)
+        public MigrationController(IMongoDao mongoDao, IUserStatusService userStatusService,
+            IDisqusSchedulerService disqusScheduler, IConfigService configService, IUserService userService)
         {
             _mongoDao = mongoDao;
             _userStatusService = userStatusService;
@@ -46,6 +47,7 @@ namespace DisqusFinderCore.Controllers
                 await UpsertUser(watchedEntity.EntityId);
                 await _mongoDao.WatchUser(watchedEntity.EntityId);
             }
+
             _userService.UpdateWatchedUsers();
 
             return new OkObjectResult(DateTime.Now);
@@ -80,34 +82,50 @@ namespace DisqusFinderCore.Controllers
                     {
                         await UpsertUser(comment.CommentBody.Author.UserId);
                     }
+
                     await _mongoDao.UpdateUserStatistics(comment);
                 }
             }
 
             migrationWatch.Stop();
             await MigrateWatchedUsers();
-            Console.WriteLine("Done. Enabling comment checking and fetching comments written during the migration period");
+            Console.WriteLine(
+                "Done. Enabling comment checking and fetching comments written during the migration period");
             _configService.CommentCheckingEnabled = true;
             var commentCheckingWatch = Stopwatch.StartNew();
             await _disqusScheduler.GetCommentsForCustomPeriod(migrationWatch.Elapsed + TimeSpan.FromMinutes(1));
             commentCheckingWatch.Stop();
-            return new OkObjectResult($"Migration done, it was taken {migrationWatch.Elapsed} to finish, comment checking during the migration period was {commentCheckingWatch.Elapsed}");
+            return new OkObjectResult(
+                $"Migration done, it was taken {migrationWatch.Elapsed} to finish, comment checking during the migration period was {commentCheckingWatch.Elapsed}");
         }
-        
-        [HttpGet("custom-fetch-comments")]
-        public async Task<ActionResult<object>> CustomFerchComments([FromQuery] int hours = 24)
+
+        [HttpGet("load-comments")]
+        public async Task<ActionResult<object>> LoadCommentsFor([FromQuery] int hours = 24)
         {
-            _configService.CommentCheckingEnabled = false;
+            TimeSpan safePeriod = TimeSpan.FromSeconds(90);
             Console.WriteLine("Disabling comment checking...");
-            await Task.Delay(TimeSpan.FromSeconds(90));
-            var commentCheckingWatch = Stopwatch.StartNew();
-            Console.WriteLine("Fetching comments...");
-            await _disqusScheduler.GetCommentsForCustomPeriod(TimeSpan.FromHours(hours));
-            commentCheckingWatch.Stop();
+            TimeSpan initPeriod = safePeriod;
+            _configService.CommentCheckingEnabled = false;
+            await Task.Delay(safePeriod);
+            TimeSpan timeToFetch = TimeSpan.FromHours(hours);
+            TimeSpan allTime = TimeSpan.Zero;
+            TimeSpan elapsed;
+            do
+            {
+                var commentCheckingWatch = Stopwatch.StartNew();
+                Console.WriteLine("Fetching comments...");
+                await _disqusScheduler.GetCommentsForCustomPeriod(timeToFetch);
+                commentCheckingWatch.Stop();
+                allTime = allTime + commentCheckingWatch.Elapsed;
+                elapsed = commentCheckingWatch.Elapsed + initPeriod;
+                initPeriod = TimeSpan.Zero;
+                timeToFetch = elapsed;
+            } while (elapsed > safePeriod);
+
             _configService.CommentCheckingEnabled = true;
-            return new OkObjectResult($"Comment fetching done, it was taken {commentCheckingWatch.Elapsed} to finish.");
+            return new OkObjectResult($"Comment fetching done, it was taken {allTime} to finish.");
         }
-        
+
         [HttpGet("populate-keywords")]
         public async Task<ActionResult<object>> PopulateKeywords()
         {
@@ -116,7 +134,7 @@ namespace DisqusFinderCore.Controllers
             stopwatch.Stop();
             return new OkObjectResult($"Keywords populated: {stopwatch.Elapsed}");
         }
-        
+
         [HttpGet("populate-historic-benchmarks")]
         public async Task<ActionResult<object>> PopulateHistoricBenchmarks()
         {

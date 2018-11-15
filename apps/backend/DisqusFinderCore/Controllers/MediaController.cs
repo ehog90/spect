@@ -9,9 +9,9 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/media")]
     public class MediaController : Controller
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public MediaController(IMongoDAO mongoDao)
+        public MediaController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

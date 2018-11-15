@@ -8,9 +8,9 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/watch-rules")]
     public class WatchRulesController : Controller
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public WatchRulesController(IMongoDAO mongoDao)
+        public WatchRulesController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

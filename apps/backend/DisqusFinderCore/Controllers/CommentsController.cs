@@ -11,9 +11,9 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/comments")]
     public class CommentsController : Controller
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public CommentsController(IMongoDAO mongoDao)
+        public CommentsController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

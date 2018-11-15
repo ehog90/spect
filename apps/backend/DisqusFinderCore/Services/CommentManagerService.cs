@@ -18,12 +18,12 @@ namespace DisqusFinderCore.Services
 {
     public class CommentManagerService : ICommentManagerService
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
         private readonly IUserService _userService;
 
-        public CommentManagerService(IMongoDAO mongoDao, IMediaHandlerService mediaHandlerService,
+        public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
             IFirebaseService firebaseService, IUserService userService)
         {
             _mongoDao = mongoDao;

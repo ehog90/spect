@@ -14,9 +14,9 @@ namespace DisqusFinderCore.Services
 {
     public class EnrichedDataService : IEnrichedDataService
     {
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
 
-        public EnrichedDataService(IMongoDAO mongoDao)
+        public EnrichedDataService(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }

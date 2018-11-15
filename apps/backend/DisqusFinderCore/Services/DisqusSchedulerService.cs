@@ -12,14 +12,14 @@ namespace DisqusFinderCore.Services
     public class DisqusSchedulerService : IDisqusSchedulerService
     {
         private readonly IDisqusEnricher _disqusEnricher;
-        private readonly IMongoDAO _mongoDao;
+        private readonly IMongoDao _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IConfigService _configService;
         private static readonly int RegularCheckingInterval = 60;
 
         public DisqusSchedulerService(
             IDisqusEnricher disqusEnricher,
-            IMongoDAO mongoDao,
+            IMongoDao mongoDao,
             ILatestCommentCacheService latestCommentCacheService,
             IConfigService configService)
         {

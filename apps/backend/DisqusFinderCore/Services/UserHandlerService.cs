@@ -7,13 +7,13 @@ namespace DisqusFinderCore.Services
 {
     public class UserHandlerService : IUserHandlerService
     {
-        private readonly IMongoDAO _dao;
+        private readonly IMongoDao _dao;
         private readonly IDisqusEnricher _disqusEnricher;
         private readonly IUserStatusService _userStatusService;
         private readonly IConfigService _configService;
 
         public UserHandlerService(
-            IMongoDAO dao,
+            IMongoDao dao,
             IDisqusEnricher disqusEnricher,
             IConfigService configService,
             IUserStatusService userStatusService)

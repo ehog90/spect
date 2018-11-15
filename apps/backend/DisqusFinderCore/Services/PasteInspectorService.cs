@@ -12,7 +12,7 @@ namespace DisqusFinderCore.DisqusFinder
 {
     public class PasteInspectorService : IPasteInspectorService
     {
-        public PasteInspectorService(IMongoDAO mongoDao)
+        public PasteInspectorService(IMongoDao mongoDao)
         {
             Worker = new BackgroundWorker {WorkerReportsProgress = true};
             Worker.DoWork += (s, e) =>
