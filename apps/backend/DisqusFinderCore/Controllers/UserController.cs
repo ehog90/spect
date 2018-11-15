@@ -23,19 +23,25 @@ namespace DisqusFinderCore.Controllers
             _userService = userService;
         }
 
-        private ActionResult<User> MapToObject(UserMongo result)
+        private ActionResult<User> MapToObject(UserMongo result, bool includeForumActivity = false,
+            bool includeBenchmarkHistory = false, bool includeHourlyStat = false)
         {
             if (result == null)
             {
                 return new NotFoundResult();
             }
 
-            return new OkObjectResult(Entities.Intermediate.User.FromMongoObject(result));
+            return new OkObjectResult(Entities.Intermediate.User.FromMongoObject(result,
+                includeForumActivity: includeForumActivity, includeBenchmarkHistory: includeBenchmarkHistory,
+                includeHourlyStat: includeHourlyStat));
         }
 
         [HttpGet("{userId}")]
         public ActionResult<User> GetForumStatistics([FromRoute] string userId,
-            [FromQuery] bool includeHourlyStat = false, [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+            [FromQuery] bool includeHourlyStat = false,
+            [FromQuery] bool includeForumActivity = false,
+            [FromQuery] bool includeBenchmarkHistory = false,
+            [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
 
         {
             var result = _mongoDao.FindUser(userId);
@@ -45,7 +51,8 @@ namespace DisqusFinderCore.Controllers
             }
 
             return new OkObjectResult(
-                Entities.Intermediate.User.FromMongoObject(result, includeHourlyStat, ianaTimeZoneId));
+                Entities.Intermediate.User.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat,
+                    includeForumActivity, includeBenchmarkHistory));
         }
 
         [HttpPut("{userId}/watch")]
@@ -55,6 +62,7 @@ namespace DisqusFinderCore.Controllers
             {
                 return null;
             }
+
             var result = await _mongoDao.WatchUser(userId);
             _userService.UpdateWatchedUsers();
             return MapToObject(result);
@@ -67,6 +75,7 @@ namespace DisqusFinderCore.Controllers
             {
                 return null;
             }
+
             var result = await _mongoDao.UnwatchUser(userId);
             _userService.UpdateWatchedUsers();
             return MapToObject(result);
@@ -80,6 +89,7 @@ namespace DisqusFinderCore.Controllers
             {
                 return null;
             }
+
             var result = await _mongoDao.BlockUser(userId);
             return MapToObject(result);
         }
@@ -91,6 +101,7 @@ namespace DisqusFinderCore.Controllers
             {
                 return null;
             }
+
             var result = await _mongoDao.UnblockUser(userId);
             return MapToObject(result);
         }
@@ -111,10 +122,14 @@ namespace DisqusFinderCore.Controllers
 
         [HttpPost("bulk-find-users")]
         public async Task<ActionResult<IEnumerable<User>>> BulkFindUsers(
-            [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
+            [FromBody] BulkUserInfoRequest bulkUserInfoRequest,
+            [FromQuery] bool includeForumActivity = false,
+            [FromQuery] bool includeBenchmarkHistory = false)
         {
             var result = await _mongoDao.BulkFindUsers(bulkUserInfoRequest.UserIds.ToHashSet());
-            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
+            return new OkObjectResult(result.Select(x =>
+                Entities.Intermediate.User.FromMongoObject(x, includeForumActivity: includeForumActivity,
+                    includeBenchmarkHistory: includeBenchmarkHistory)));
         }
 
         [HttpGet("all-watched")]

@@ -11,8 +11,12 @@ namespace DisqusFinderCore.Entities.Intermediate
         public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
         public UserActivity HourlyStatistics { get; set; }
 
-        public static User FromMongoObject(UserMongo userMongo, bool includeHourlyStat = false,
-            string ianaTimeZoneId = "Europe/Budapest")
+        public static User FromMongoObject(
+            UserMongo userMongo,
+            string ianaTimeZoneId = "Europe/Budapest",
+            bool includeHourlyStat = false,
+            bool includeForumActivity = false,
+            bool includeBenchmarkHistory = false)
         {
             User user = new User();
             user.UserId = userMongo.UserId;
@@ -26,7 +30,7 @@ namespace DisqusFinderCore.Entities.Intermediate
             user.About = userMongo.About;
             user.JoinDate = userMongo.JoinDate;
             user.LastSeen = userMongo.LastSeen;
-            if (userMongo.ActivityByForum != null)
+            if (includeForumActivity && userMongo.ActivityByForum != null)
             {
                 user.ActivityByForum = userMongo.ActivityByForum.Aggregate(
                     new Dictionary<string, IEnumerable<UserActivityByForum>>(),
@@ -44,13 +48,16 @@ namespace DisqusFinderCore.Entities.Intermediate
                         ianaTimeZoneId);
             }
 
-            if (userMongo.BenchmarkHistory != null)
+            if (includeBenchmarkHistory)
             {
-                user.BenchmarkHistory = userMongo.BenchmarkHistory.OrderByDescending(x => x.At);
-            }
-            else
-            {
-                user.BenchmarkHistory = new List<UserBenchmark>();
+                if (userMongo.BenchmarkHistory != null)
+                {
+                    user.BenchmarkHistory = userMongo.BenchmarkHistory.OrderByDescending(x => x.At);
+                }
+                else
+                {
+                    user.BenchmarkHistory = new List<UserBenchmark>();
+                }
             }
 
             return user;
