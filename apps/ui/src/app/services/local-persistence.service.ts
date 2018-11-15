@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {uniq, uniqBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
-import {IUserSearch, IWatchedForum} from '../interfaces';
+import {IUser, IWatchedForum} from '../interfaces';
 import {ChartType} from "../types";
 
 @Injectable({
@@ -9,11 +9,11 @@ import {ChartType} from "../types";
 })
 export class LocalPersistenceService {
 
-  private static maxUserList = 10;
+  private static maxUserList = 50;
   private static maxKeywords = 50;
 
   @LocalStorage()
-  public lastCheckedUser: IUserSearch[];
+  public lastCheckedUser: IUser[];
 
   @LocalStorage()
   public keywords: string[];
@@ -48,7 +48,7 @@ export class LocalPersistenceService {
     this.hiddenForums = this.hiddenForums.filter(x => x.disqusID !== forum.disqusID);
   }
 
-  public addNewLastCheckedUser(user: IUserSearch) {
+  public addNewLastCheckedUser(user: IUser) {
     if (!this.lastCheckedUser) {
       this.lastCheckedUser = [];
     }

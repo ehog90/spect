@@ -90,38 +90,6 @@ export interface IFirebaseSettings {
   notifPastes: boolean;
 }
 
-export interface ICachedResult<T> {
-  cacheTime: Date | string;
-  result: T;
-}
-
-export interface IUserInfo {
-  userId: string;
-  lastSeen: Date | string;
-  knownAs: IUserInfoKnownAs[];
-}
-
-export interface IUserInfoKnownAs {
-  displayName: string;
-  userName: string;
-  lastSeen: Date | string;
-  forums: IUserInfoForum[];
-}
-
-export interface IUserInfoForum {
-  forumId: string;
-  forumData?: IWatchedForum;
-  lastSeen: Date | string;
-  commentsSaved: number;
-}
-
-export interface IUserSearch {
-  userId: string;
-  lastSeen: Date | string;
-  lastDisplayName: string;
-  lastUserName: string;
-}
-
 export interface IMediaByForum {
   forum: string;
   savedMediae: IMedia[];
@@ -173,12 +141,6 @@ export interface IUserDailyActivity {
   }[];
   allComments: number;
 }
-
-export interface IAssociatedProfiles {
-  userId: string;
-  associatedProfiles: string[];
-}
-
 export interface IWatchedForum {
   disqusID: string;
   name: string;

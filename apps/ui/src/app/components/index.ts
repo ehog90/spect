@@ -12,7 +12,6 @@ export * from "./forum-glyph/forum-glyph.component";
 export * from "./forum-stat/forum-stat.component";
 export * from "./heatmap/heatmap/heatmap.component";
 export * from "./heatmap/heatmap-dialog/heatmap-dialog.component";
-export * from "./inline-user-entry/inline-user-entry.component";
 export * from "./last-active-users/last-active-users.component";
 export * from "./latest-regorings/latest-regorings.component";
 export * from "./latest-regorings-child/latest-regorings-child.component";

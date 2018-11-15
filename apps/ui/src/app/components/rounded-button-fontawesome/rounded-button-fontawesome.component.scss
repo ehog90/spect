@@ -13,6 +13,11 @@ span {
   align-items: center;
   justify-content: center;
 
+  &.busy {
+    background-color: lighten($body-bg, 20%);
+    color: lighten($body-bg, 60%);
+  }
+
   &:focus {
     outline: 0;
   }

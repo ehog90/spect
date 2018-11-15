@@ -1,7 +1,0 @@
-<div class="badge badge-primary badge-pill d-inline-flex align-items-center">
-                <img class="img-fluid rounded-circle assoc-profile-avatar"
-                     src="https://disqus.com/api/users/avatars/{{userInfo?.knownAs[0]?.userName}}.jpg">
-  <span class="badge badge-secondary badge-pill mr-1">{{userInfo?.userId}}</span>
-  <span>{{userInfo?.knownAs[0]?.displayName}} ({{userInfo?.knownAs[0]?.userName}})</span>
-  <a class="ml-2" (click)="delete.emit(userInfo?.userId)"><fa name="trash"></fa></a>
-</div>

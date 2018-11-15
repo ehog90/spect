@@ -4,6 +4,31 @@
     <regor-user-header *ngIf="!mainStreamMonitor.isActive && userStatus != null"
                        [userStatus]="userStatus"></regor-user-header>
   </div>
+  <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
+    <div class="card-header text-primary">
+      <h5>Kommentelési gyakoriság</h5>
+    </div>
+    <div class="card-body">
+      <regor-heatmap #heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
+                     [userId]="userStatus.userId" [activity]="userStatus?.hourlyStatistics" [fromUserProfile]="true"></regor-heatmap>
+    </div>
+  </div>
+  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none"
+                   *ngIf="!mainStreamMonitor.isActive && userStatus != null && userStatus?.benchmarkHistory?.length > 1">
+    <regor-accordion-title>
+      <h5>Elfogadottság:
+        <span class="badge badge-pill watched" regorDisqusReputationStyling
+              [reputation]="userStatus?.benchmark?.label">
+        {{userStatus?.benchmark?.reputation | number:'1.3-3'}}
+                            ({{userStatus?.benchmark?.label | reputation}})
+      </span>
+      </h5>
+    </regor-accordion-title>
+    <regor-accordion-content>
+      <regor-benchmark-chart *ngIf="userStatus"
+                             [benchmarkHistory]="userStatus?.benchmarkHistory"></regor-benchmark-chart>
+    </regor-accordion-content>
+  </regor-accordion>
   <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none"
                    *ngIf="!mainStreamMonitor.isActive && userStatus != null">
     <regor-accordion-title>
@@ -141,7 +166,9 @@
               </div>
               <div *ngIf="profilesUnderLabel?.length > 0">
                 <regor-user-result *ngFor="let user of profilesUnderLabel" [hideProps]="true" [userId]="user.userId"
-                                   (click)="goToFile(user.userId)"></regor-user-result>
+                                   (click)="goToFile(user.userId)" [extraContent]="true" [showStatsButton]="false">
+                  <regor-heatmap [userId]="user.userId"></regor-heatmap>
+                </regor-user-result>
               </div>
             </div>
           </regor-loading-decorator>
@@ -149,31 +176,6 @@
       </div>
     </div>
     <h5 class="text-primary" *ngIf="userStatus == null">Nincs információ</h5>
-  </div>
-  <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none"
-                   *ngIf="!mainStreamMonitor.isActive && userStatus != null && userStatus?.benchmarkHistory?.length > 1">
-    <regor-accordion-title>
-      <h5>Elfogadottság:
-        <span class="badge badge-pill watched" regorDisqusReputationStyling
-              [reputation]="userStatus?.benchmark?.label">
-        {{userStatus?.benchmark?.reputation | number:'1.3-3'}}
-                            ({{userStatus?.benchmark?.label | reputation}})
-      </span>
-      </h5>
-    </regor-accordion-title>
-    <regor-accordion-content>
-      <regor-benchmark-chart *ngIf="userStatus"
-                             [benchmarkHistory]="userStatus?.benchmarkHistory"></regor-benchmark-chart>
-    </regor-accordion-content>
-  </regor-accordion>
-  <div class="card bg-dark" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
-    <div class="card-header text-primary">
-      <h5>Kommentelési gyakoriság</h5>
-    </div>
-    <div class="card-body">
-      <regor-heatmap #heatmap (heatmapEntryClick)="onHeatmapEntryClick($event)"
-                     [userId]="userStatus.userId" [activity]="userStatus?.hourlyStatistics"></regor-heatmap>
-    </div>
   </div>
   <div class="card bg-dark mt-2" *ngIf="commentsFromHeatmap != null || currentCommentStreamMonitor.isActive">
     <div class="card-header text-primary d-flex align-items-center">

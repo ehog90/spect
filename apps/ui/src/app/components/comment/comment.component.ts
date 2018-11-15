@@ -114,7 +114,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public displayHeatmap() {
-    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {class: 'modal-lg'}).content as HeatmapDialogComponent;
+    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {class: 'modal-lg full-dialog'}).content as HeatmapDialogComponent;
     modalRef.userData = this.userStatus;
   }
 
@@ -130,10 +130,4 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       alert(errorMessage);
     }
   }
-
-  public async unblockUser() {
-    await this.backendService.unblockUser(this.userId).toPromise();
-    this.queryUserStatus();
-  }
-
 }

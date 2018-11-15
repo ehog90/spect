@@ -4,8 +4,6 @@ import {Observable} from 'rxjs';
 import {shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {
-  IAssociatedProfiles,
-  ICachedResult,
   IComment,
   ICommentWithPastes,
   IFirebaseCheckingResult,
@@ -13,8 +11,6 @@ import {
   IMediaByForum,
   IRecentActiveEntry, IUser,
   IUserActivity,
-  IUserInfo,
-  IUserSearch,
   IWatchedForum,
   IWatchRule,
   IWatchRuleAndStat
@@ -63,8 +59,15 @@ export class BackendService {
     return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/label`));
   }
 
-  public getProfilesUnderLabel(label: string, excludedUserId: string | null = null): Observable<IUser[]> {
-    return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/labels/${label}/`), {params: {excludedUserId}});
+  public getProfilesUnderLabel(label: string,
+                               excludedUserId: string | null = null,
+                               includeHourlyStat = false,
+                               includeForumActivity = false,
+                               includeBenchmarkHistory = false): Observable<IUser[]> {
+    return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/labels/${label}/`), {
+      params:
+        {excludedUserId, includeHourlyStat, includeForumActivity, includeBenchmarkHistory} as any
+    });
   }
 
   public blockUser(userId: string): Observable<IUser> {
@@ -144,12 +147,16 @@ export class BackendService {
     return this.http.delete<IFirebaseEntity>(BackendService.getRoute(`/api/firebase-registration/${regId}`));
   }
 
-  public searchUser(searchString: string): Observable<ICachedResult<IUserSearch[]>> {
-    return this.http.get<ICachedResult<IUserSearch[]>>(BackendService.getRoute('/api/user-info/search-flat'), {params: {searchString}});
-  }
-
-  public getUserInfo(userId: string): Observable<ICachedResult<IUserInfo>> {
-    return this.http.get<ICachedResult<IUserInfo>>(BackendService.getRoute(`/api/user-info/user/${userId}`));
+  public searchUser(keyword: string,
+                    includeHourlyStat = false,
+                    includeForumActivity = false,
+                    includeBenchmarkHistory = false): Observable<IUser[]> {
+    return this.http.get<IUser[]>(BackendService.getRoute('/api/users/search-users'), {
+      params:
+        {
+          keyword, includeHourlyStat, includeForumActivity, includeBenchmarkHistory
+        } as any
+    });
   }
 
   public getBulkUserInfo(userIds: string[],

@@ -1,8 +1,10 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
+import {Router} from "@angular/router";
+import {BsModalService} from "ngx-bootstrap";
 import {ComponentWithUserStatus} from "../../../components-base";
 import {IUser} from '../../../interfaces';
-import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, UserStatusService} from '../../../services';
+import {HeatmapDialogComponent} from "../../heatmap/heatmap-dialog/heatmap-dialog.component";
 
 @Component({
   selector: 'regor-user-result',
@@ -20,14 +22,34 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
   public userStatus: IUser;
   @Input()
   public hideProps = false;
+  @Input()
+  public extraContent = false;
+  @Input()
+  public showStatsButton = true;
 
-  constructor(private backendService: BackendService, userStatusHelperService: UserStatusService) {
+  constructor(
+    private backendService: BackendService,
+    userStatusHelperService: UserStatusService,
+    private bsModalService: BsModalService,
+    private router: Router) {
     super(userStatusHelperService);
   }
 
   public ngOnInit() {
-    super.ngOnInit();
+    if (this.userId) {
+      super.ngOnInit();
+    }
   }
+
+  public displayHeatmap() {
+    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {class: 'modal-lg full-dialog'}).content as HeatmapDialogComponent;
+    modalRef.userData = this.userStatus;
+  }
+
+  public openFiles() {
+    this.router.navigate(['user-file', this.userStatus.userId]);
+  }
+
   public ngOnDestroy() {
     super.ngOnDestroy();
   }

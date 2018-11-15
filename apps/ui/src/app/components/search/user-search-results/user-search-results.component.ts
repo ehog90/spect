@@ -3,7 +3,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {merge} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
-import {ICachedResult, IUserSearch} from '../../../interfaces';
+import {IUser} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {SearchComponent} from '../search/search.component';
@@ -17,7 +17,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
 
   public streamMonitor = createMonitor();
   public searchString = '';
-  public results: ICachedResult<IUserSearch[]> | null;
+  public results: IUser[] | null;
 
   constructor(
     private backendService: BackendService,
@@ -34,11 +34,11 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
     this.backendService.searchUser(this.searchString)
       .pipe(monitor(this.streamMonitor))
       .subscribe(x => {
-      this.results = x;
-    });
+        this.results = x;
+      });
   }
 
-  public openUser(user: IUserSearch) {
+  public openUser(user: IUser) {
     this.localPersistenceService.addNewLastCheckedUser(user);
     this.router.navigate(['user-file', user.userId]);
   }

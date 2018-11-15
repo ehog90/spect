@@ -45,6 +45,8 @@ export class HeatmapComponent implements AfterViewInit {
   @Input()
   public userId: string;
   @Input()
+  public fromUserProfile = true;
+  @Input()
   public activity: IUserActivity;
   @Output()
   public heatmapEntryClick = new EventEmitter<IHeatMapEntryResult>();
@@ -75,8 +77,10 @@ export class HeatmapComponent implements AfterViewInit {
   }
 
   public loadHeatmap() {
-    let activitySource = this.backendService.getUserData(this.userId, true, false, false).pipe(map(x => x.hourlyStatistics));
-    if (this.activity) {
+    let activitySource = this.fromUserProfile ?
+      this.backendService.getUserData(this.userId, true, true, false).pipe(map(x => x.hourlyStatistics))
+      : this.backendService.getUserActivityForHeatmap(this.userId);
+    if (this.activity && this.fromUserProfile) {
       activitySource = of(this.activity);
     }
     forkJoin(

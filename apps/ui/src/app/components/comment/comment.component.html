@@ -88,15 +88,15 @@
            *ngIf="showActions && !userStatus?.blocked">
         <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="image" (action)="openImages()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusStreamMonitor.isActive && isWatched" faIcon="bar-chart"
+        <regor-rounded-button-fontawesome faIcon="bar-chart"
                                           (action)="displayHeatmap()"></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome faIcon="comment"
                                           [href]="stringService.getDiscussionUrl(comment)"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusStreamMonitor.isActive && isWatched && !isDeleted" faIcon="eye-slash"
+        <regor-rounded-button-fontawesome [streamMonitor]="userStatusStreamMonitor" *ngIf="isWatched && !isDeleted" faIcon="eye-slash"
                                           (action)="removeUserFromWatchList()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome *ngIf="!userStatusStreamMonitor.isActive && !isWatched && !isDeleted" faIcon="eye"
+        <regor-rounded-button-fontawesome [streamMonitor]="userStatusStreamMonitor" *ngIf="!isWatched && !isDeleted" faIcon="eye"
                                           (action)="addUserToWatchList()"></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome faIcon="ban" (action)="blockUser()"></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome [streamMonitor]="userStatusStreamMonitor" faIcon="ban" (action)="blockUser()"></regor-rounded-button-fontawesome>
       </div>
       <div class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
            *ngIf="showActions && userStatus?.blocked">

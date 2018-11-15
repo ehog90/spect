@@ -46,7 +46,8 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public saveLabel() {
     this.backendService.addLabelToUser(this.userStatus.userId, this.label).pipe(
-      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId)),
+      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId,
+        true, false, false)),
       monitor(this.labelStreamMonitor)
     ).subscribe(() => {
       this.init();
@@ -55,7 +56,8 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public removeLabel() {
     this.backendService.removeLabelFromUser(this.userStatus.userId).pipe(
-      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId)),
+      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId,
+        true, false, false)),
       monitor(this.labelStreamMonitor)
     ).subscribe(() => {
       this.init();
@@ -95,7 +97,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
     ).subscribe(([watchedForums, userStatus]) => {
       this.userStatus = userStatus;
       if (this.userStatus.label) {
-        this.backendService.getProfilesUnderLabel(userStatus.label, this.userId).pipe(
+        this.backendService.getProfilesUnderLabel(userStatus.label, this.userId,         true, true, false).pipe(
           monitor(this.labelStreamMonitor)
         ).subscribe(x => this.profilesUnderLabel = x);
       }
@@ -103,12 +105,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
         this.forumData[forum.disqusID] = forum;
       });
       if (this.userStatus) {
-        this.localPersistenceService.addNewLastCheckedUser({
-          userId: userStatus.userId,
-          lastSeen: userStatus.lastSeen,
-          lastUserName: userStatus.lastKnownNames.userName,
-          lastDisplayName: userStatus.lastKnownNames.displayName
-        });
+        this.localPersistenceService.addNewLastCheckedUser(userStatus);
       }
       this.hasMoreResults = true;
       this.limit = 50;
