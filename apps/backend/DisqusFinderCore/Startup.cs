@@ -41,7 +41,6 @@ namespace DisqusFinderCore
             services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
             services.AddSingleton<ILatestCommentCacheService, LatestCommentCacheService>();
             services.AddSingleton<ICommentManagerService, CommentManagerService>();
-            services.AddSingleton<IUserHandlerService, UserHandlerService>();
             services.AddSingleton<IEnrichedDataService, EnrichedDataService>();
             services.AddSingleton<ILoggingService, LoggingService>();
             services.AddSingleton<IConfigService, ConfigService>();
@@ -94,7 +93,7 @@ namespace DisqusFinderCore
             RegisteredServices.GetRequiredService<IMediaHandlerService>();
             RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
             RegisteredServices.GetRequiredService<ICommentManagerService>();
-            RegisteredServices.GetRequiredService<IUserHandlerService>();
+  
             RegisteredServices.GetRequiredService<ILoggingService>();
         }
     }

@@ -29,8 +29,11 @@ namespace DisqusFinderCore.Services
             _userStatusService = userStatusService;
             UpdateWatchedUsers();
 
-            var timer = Observable.Interval(TimeSpan.FromHours(1)).StartWith(-1);
-            timer.Subscribe(OnCacheRebuildTriggered);
+            var timerOutdated = Observable.Interval(TimeSpan.FromHours(2)).StartWith(-1);
+            timerOutdated.Subscribe(_ => CheckUsersStatus(false));
+            var timerAll = Observable.Interval(TimeSpan.FromHours(6))
+                .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
+            timerAll.Subscribe(_ => CheckUsersStatus(true));
         }
 
         private async Task UpsertUser(string userId)
@@ -43,11 +46,12 @@ namespace DisqusFinderCore.Services
         {
             WatchedUsers = _mongoDao.GetWatchedUsers();
         }
+
         public async void UpdateWatchedUsersAsync()
         {
             WatchedUsers = await _mongoDao.GetWatchedUsersAsync();
         }
-        
+
         public async Task PushNewComments(CommentsAndForum commentsAndForum)
         {
             var newCommentsByUser = commentsAndForum.Comments.GroupBy(x => x.CommentBody.Author.UserId).ToList();
@@ -66,26 +70,29 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public async Task CheckOutdatedUsers()
+        public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
         {
-            var usersToUpdate = await _mongoDao.GetOutdatedUsers();
-            foreach (var user in usersToUpdate)
+            var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelled()).ToHashSet();
+            var outdatedUserIds = (await _mongoDao.GetOutdatedUsers()).Select(x => x.UserId).ToHashSet();
+            var allNeedToCheck =
+                includeAllOutdated ? allWatchedUserIds.CreateUnion(outdatedUserIds) : allWatchedUserIds;
+            foreach (var watchedUserId in allNeedToCheck)
             {
-                await UpsertUser(user.UserId);
+                await UpsertUser(watchedUserId);
             }
         }
 
 
-        private async void OnCacheRebuildTriggered(long obj)
+        private async void CheckUsersStatus(bool includeAllOutdated)
         {
             if (!_configService.CommentCheckingEnabled)
             {
                 return;
             }
 
-            Console.WriteLine("[UserService] Checking outdated users...");
-            await CheckOutdatedUsers();
-            Console.WriteLine("[UserService] Outdated users checking finished.");
+            Console.WriteLine($"[UserService] Checking users (Outdated: {includeAllOutdated})...");
+            await CheckOutdatedUsers(includeAllOutdated);
+            Console.WriteLine($"[UserService] Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
         }
     }
 }

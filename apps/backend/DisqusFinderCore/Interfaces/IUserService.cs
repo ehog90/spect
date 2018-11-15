@@ -11,7 +11,7 @@ namespace DisqusFinderCore.Interfaces
         List<UserBase> WatchedUsers { get; }
         void UpdateWatchedUsers();
         Task PushNewComments(CommentsAndForum commentsAndForum);
-        Task CheckOutdatedUsers();
+        Task CheckOutdatedUsers(bool includeAllOutdated = false);
         void UpdateWatchedUsersAsync();
     }
 }

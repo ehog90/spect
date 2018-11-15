@@ -851,13 +851,37 @@ namespace DisqusFinderCore.Services
 
         public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelled()
         {
+            var watchedUsers = await GetWatchedUsersAsync();
+            var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
+            var labelledQuery = Builders<UserBase>.Filter.And(
+                Builders<UserBase>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
+                Builders<UserBase>.Filter.In(x => x.Label, labels)
+            );
+            var labelledUsers = (await _usersBase.FindAsync(labelledQuery)).ToEnumerable();
+            var allWatchedProfiles = new SortedSet<string>();
+
+            foreach (var watchedUser in watchedUsers)
+            {
+                allWatchedProfiles.Add(watchedUser.UserId);
+            }
+
+            foreach (var labelledUser in labelledUsers)
+            {
+                allWatchedProfiles.Add(labelledUser.UserId);
+            }
+
+            return allWatchedProfiles;
+        }
+        
+        public SortedSet<string> GetWatchedUserIdsIncludeLabelledAsync()
+        {
             var watchedUsers = GetWatchedUsers();
             var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
-            var labelledQuery = Builders<UserMongo>.Filter.And(
-                Builders<UserMongo>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
-                Builders<UserMongo>.Filter.In(x => x.Label, labels)
+            var labelledQuery = Builders<UserBase>.Filter.And(
+                Builders<UserBase>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
+                Builders<UserBase>.Filter.In(x => x.Label, labels)
             );
-            var labelledUsers = _users.Find(labelledQuery).ToEnumerable();
+            var labelledUsers = _usersBase.Find(labelledQuery).ToEnumerable();
             var allWatchedProfiles = new SortedSet<string>();
 
             foreach (var watchedUser in watchedUsers)
