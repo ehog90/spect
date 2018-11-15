@@ -89,7 +89,6 @@ export class HeatmapComponent implements AfterViewInit {
     )
       .pipe(monitor(this.streamMonitor))
       .subscribe(([activity, forums]) => {
-        console.log(activity);
         this.userActivity = activity;
         this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.disqusID === x.forumId)).filter(x => !!x);
         if (this.userActivity.allComments) {
@@ -104,7 +103,8 @@ export class HeatmapComponent implements AfterViewInit {
       uniq(flatMap(userDailyActivity.map(x => x.hourlyComments))).sort((a, b) => a - b).splice(1);
     const logarithicValues = uniqValues.map(x => x === 1 ? 0.5 : Math.log2(x));
     const colorValues = logarithicValues.map(x => {
-      const colorRange = logarithicValues[logarithicValues.length - 1] - logarithicValues[0];
+      let colorRange = logarithicValues[logarithicValues.length - 1] - logarithicValues[0];
+      colorRange = colorRange === 0 ? 1 : colorRange;
       const currentValue = x - logarithicValues[0];
       return 210 - Math.round(currentValue / colorRange * 210);
     });

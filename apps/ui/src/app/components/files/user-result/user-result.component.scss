@@ -1,6 +1,8 @@
 @import "../../../../styling/main";
 @import "../../../../styling/media-overrides";
 
+$circle-size: 2.9rem;
+
 .last-checked-header {
   & > .data {
   }
@@ -12,38 +14,40 @@
     }
   }
   .date {
-    color: darken($color-primary, 10%);
-    margin-left: 0.3rem;
+    color: lighten($body-bg, 50%);
   }
-
 }
 
 img {
   &.avatar {
-    width: 2.3rem;
-    height: 2.3rem;
+    width: $circle-size;
+    height: $circle-size;
   }
 }
 
 ::ng-deep regor-loading-decorator.user-result .loader {
-  width: 2.6rem;
-  height: 2.6rem;
+  width: $circle-size;
+  height: $circle-size;
 }
 
 @media (max-width: 768px) {
+  $circle-size: 2.3rem;
   .last-checked-header {
     h5 {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
+    }
+    .date {
+      font-size: 0.8rem;
     }
   }
   img {
     &.avatar {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: $circle-size;
+      height: $circle-size;
     }
   }
   ::ng-deep regor-loading-decorator.user-result .loader {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: $circle-size;
+    height: $circle-size;
   }
 }

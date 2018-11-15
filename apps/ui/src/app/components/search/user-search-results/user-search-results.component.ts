@@ -22,8 +22,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   constructor(
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,
-    public localPersistenceService: LocalPersistenceService,
-    private router: Router
+    public localPersistenceService: LocalPersistenceService
   ) {
     super();
   }
@@ -37,12 +36,6 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
         this.results = x;
       });
   }
-
-  public openUser(user: IUser) {
-    this.localPersistenceService.addNewLastCheckedUser(user);
-    this.router.navigate(['user-file', user.userId]);
-  }
-
   public ngOnInit() {
     this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
       .pipe(debounceTime(100))

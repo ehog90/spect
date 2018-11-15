@@ -14,8 +14,6 @@ import {HeatmapDialogComponent} from "../../heatmap/heatmap-dialog/heatmap-dialo
 export class UserResultComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
   @Input()
   public userId: string;
-  @Output()
-  public click = new EventEmitter();
   @Input()
   public allowRefresh = false;
   @Input()

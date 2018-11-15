@@ -1,5 +1,5 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {forkJoin} from 'rxjs';
 import {concatMap} from "rxjs/operators";
 import {IComment, IUser, IWatchedForum} from '../../../interfaces';
@@ -64,14 +64,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
       this.profilesUnderLabel = null;
     });
   }
-
-  public goToFile(userId: string) {
-    this.router.navigate(['user-file', userId]);
-  }
-
-
   constructor(
-    private router: Router,
     private userStatusService: UserStatusService,
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,

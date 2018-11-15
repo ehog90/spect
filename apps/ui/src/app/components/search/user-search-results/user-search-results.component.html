@@ -1,12 +1,24 @@
 <regor-loading-decorator id="main-loader" [streamMonitor]="streamMonitor"></regor-loading-decorator>
-<regor-user-result [userStatus]="result" *ngFor="let result of results" (click)="openUser(result)"
+<div *ngIf="!streamMonitor.isActive">
+  <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="results?.length === 0">
+    <fa name="warning" class="mr-1 mr-md-3"></fa>
+    Nincs találat.
+  </h5>
+  <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="results?.length >= 100">
+    <fa name="warning" class="mr-1 mr-md-3"></fa>
+    100+ találat, finomítsd.
+  </h5>
+  <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="results?.length > 0 && results?.length < 100">
+    <fa name="users" class="mr-1 mr-md-3"></fa>
+    {{results?.length}} találat
+  </h5>
+</div>
+<regor-user-result [userStatus]="result" *ngFor="let result of results"
                    [allowRefresh]="true">
 </regor-user-result>
-<h5 class="text-primary" *ngIf="results?.length === 0">Nincs találat.</h5>
 <div *ngIf="localPersistenceService.lastCheckedUser && localPersistenceService.lastCheckedUser.length > 0">
-  <h5 class="text-primary">Legutolsó megtekintések</h5>
+  <h4 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3">Legutolsó megtekintések</h4>
   <regor-user-result [userId]="result.userId" *ngFor="let result of localPersistenceService.lastCheckedUser"
-                     (click)="openUser(result)"
                      [allowRefresh]="true">
   </regor-user-result>
 </div>
