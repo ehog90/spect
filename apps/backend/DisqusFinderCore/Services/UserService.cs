@@ -16,7 +16,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDao _mongoDao;
         private readonly IConfigService _configService;
         private readonly IUserStatusService _userStatusService;
-        public List<UserMongo> WatchedUsers { get; private set; }
+        public List<UserBase> WatchedUsers { get; private set; }
 
         public UserService(
             IMongoDao mongoDao,

@@ -28,8 +28,9 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("c")] public int Count { get; set; }
         [BsonElement("la")] public DateTime LastActivity { get; set; }
     }
-
-    public abstract class UserBase
+    
+    [BsonIgnoreExtraElements]
+    public class UserBase
     {
         [BsonElement("userId")] public string UserId { get; set; }
         [BsonElement("watched")] public bool Watched { get; set; }
@@ -56,7 +57,5 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("hs")] public Dictionary<long, Dictionary<string, int>> HourlyStatistics { get; set; }
         [BsonElement("bh")] public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
-        
-        
     }
 }

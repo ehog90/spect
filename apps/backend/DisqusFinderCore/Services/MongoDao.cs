@@ -26,6 +26,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<Media> _savedMediaComments;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
         private readonly IMongoCollection<UserMongo> _users;
+        private readonly IMongoCollection<UserBase> _usersBase;
         private readonly IMongoCollection<UserMongo> _usersTemp;
         private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
@@ -49,6 +50,7 @@ namespace DisqusFinderCore.Services
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
             _users = database.GetCollection<UserMongo>("users");
+            _usersBase = database.GetCollection<UserBase>("users");
             _usersTemp = database.GetCollection<UserMongo>("users-temp");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
@@ -829,23 +831,22 @@ namespace DisqusFinderCore.Services
         }
 
 
-        public List<UserMongo> GetWatchedUsers()
+        public List<UserBase> GetWatchedUsers()
         {
-            var query = Builders<UserMongo>.Filter.And(
-                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<UserMongo>.Filter.Eq(x => x.Watched, true)
+            var query = Builders<UserBase>.Filter.And(
+                Builders<UserBase>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<UserBase>.Filter.Eq(x => x.Watched, true)
             );
-            return _users.Find(query).ToList();
+            return _usersBase.Find(query).ToList();
         }
         
-        
-        public async Task<List<UserMongo>> GetWatchedUsersAsync()
+        public async Task<List<UserBase>> GetWatchedUsersAsync()
         {
-            var query = Builders<UserMongo>.Filter.And(
-                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<UserMongo>.Filter.Eq(x => x.Watched, true)
+            var query = Builders<UserBase>.Filter.And(
+                Builders<UserBase>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<UserBase>.Filter.Eq(x => x.Watched, true)
             );
-            return (await _users.FindAsync(query)).ToList();
+            return (await _usersBase.FindAsync(query)).ToList();
         }
 
         public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelled()
@@ -898,10 +899,10 @@ namespace DisqusFinderCore.Services
             return new List<UserMongo> {user};
         }
 
-        public async Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds)
+        public async Task<IEnumerable<UserBase>> BulkFindUsers(IEnumerable<string> userIds)
         {
-            var query = Builders<UserMongo>.Filter.In(x => x.UserId, userIds);
-            return await _users.Find(query).ToListAsync();
+            var query = Builders<UserBase>.Filter.In(x => x.UserId, userIds);
+            return await _usersBase.Find(query).ToListAsync();
         }
 
         public async Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label)
@@ -1005,10 +1006,10 @@ namespace DisqusFinderCore.Services
         }
 
 
-        public async Task<List<UserMongo>> SearchUsers(string keyword)
+        public async Task<List<UserBase>> SearchUsers(string keyword)
         {
-            var query = Builders<UserMongo>.Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
-            return (await _users.FindAsync(query)).ToList();
+            var query = Builders<UserBase>.Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
+            return (await _usersBase.FindAsync(query)).ToList();
         }
     }
 }

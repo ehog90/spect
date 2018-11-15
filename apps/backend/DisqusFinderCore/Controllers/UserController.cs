@@ -122,27 +122,18 @@ namespace DisqusFinderCore.Controllers
 
         [HttpPost("bulk-find-users")]
         public async Task<ActionResult<IEnumerable<User>>> BulkFindUsers(
-            [FromBody] BulkUserInfoRequest bulkUserInfoRequest,
-            [FromQuery] bool includeForumActivity = false,
-            [FromQuery] bool includeBenchmarkHistory = false)
+            [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
         {
             var result = await _mongoDao.BulkFindUsers(bulkUserInfoRequest.UserIds.ToHashSet());
-            return new OkObjectResult(result.Select(x =>
-                Entities.Intermediate.User.FromMongoObject(x, includeForumActivity: includeForumActivity,
-                    includeBenchmarkHistory: includeBenchmarkHistory)));
+            return new OkObjectResult(result);
         }
 
         [HttpGet("search-users")]
         public async Task<ActionResult<IEnumerable<User>>> SearchUsers(
-            [FromQuery] string keyword,
-            [FromQuery] bool includeHourlyStat = false,
-            [FromQuery] bool includeForumActivity = false,
-            [FromQuery] bool includeBenchmarkHistory = false)
+            [FromQuery] string keyword)
         {
             var results = await _mongoDao.SearchUsers(keyword);
-            return new OkObjectResult(results.Take(100).Select(x =>
-                    Entities.Intermediate.User.FromMongoObject(x, includeForumActivity: includeForumActivity,
-                        includeBenchmarkHistory: includeBenchmarkHistory, includeHourlyStat: includeHourlyStat))
+            return new OkObjectResult(results.Take(100)
                 .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length)));
         }
 
@@ -150,7 +141,7 @@ namespace DisqusFinderCore.Controllers
         public ActionResult<IEnumerable<User>> GetWatchedUsers()
         {
             var result = _mongoDao.GetWatchedUsers();
-            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x)));
+            return new OkObjectResult(result);
         }
 
         [HttpGet("labels/{label}")]

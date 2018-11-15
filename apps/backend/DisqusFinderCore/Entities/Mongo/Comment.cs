@@ -164,7 +164,7 @@ namespace DisqusFinderCore.Entities.Mongo
                 entity => entity.Type == EntityType.USER && entity.EntityId == CommentBody.Author.UserId);
         }
 
-        public bool IsAuthorOneOfThese(IEnumerable<UserMongo> users)
+        public bool IsAuthorOneOfThese(IEnumerable<UserBase> users)
         {
             return users.Any(u => u.UserId == CommentBody.Author.UserId);
         }

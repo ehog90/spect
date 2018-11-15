@@ -89,12 +89,12 @@ namespace DisqusFinderCore.Interfaces
         Task<UserMongo> UnblockUser(string userId);
         Task<UserMongo> AddLabelToUser(string userId, string label);
         Task<UserMongo> RemoveLabelFromUser(string userId);
-        List<UserMongo> GetWatchedUsers();
+        List<UserBase> GetWatchedUsers();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelled();
         Task<IEnumerable<UserMongo>> GetBlockedUsers();
         Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId);
-        Task<IEnumerable<UserMongo>> BulkFindUsers(IEnumerable<string> userIds);
-        Task<List<UserMongo>> SearchUsers(string keywords);
+        Task<IEnumerable<UserBase>> BulkFindUsers(IEnumerable<string> userIds);
+        Task<List<UserBase>> SearchUsers(string keywords);
         UserMongo FindUser(string userId);
         Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label);
 
@@ -102,7 +102,7 @@ namespace DisqusFinderCore.Interfaces
         Task<IAsyncCursor<Comment>> GetTemporaryAllCommentsCursor();
         Task EraseUsers();
         Task PopulateKeywords();
-        Task<List<UserMongo>> GetWatchedUsersAsync();
+        Task<List<UserBase>> GetWatchedUsersAsync();
         Task PopulateHistoricBenchmarkFromTempUsers();
     }
 }
