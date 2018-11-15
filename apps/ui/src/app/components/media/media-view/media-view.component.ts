@@ -68,7 +68,7 @@ export class MediaViewComponent implements OnInit {
       const mediaSource = x['userId'] === 'all' ? this.backendService.getSavedMediaLastDay() :
         this.backendService.getSavedMedianyUserId(x['userId']);
       const userInfoSource = x['userId'] === 'all' ? of(null) :
-        this.backendService.getUserData(x['userId']);
+        this.backendService.getUserData(x['userId'], false, false, false);
 
       forkJoin(mediaSource, userInfoSource, this.backendService.getAllWatchedForums())
         .pipe(

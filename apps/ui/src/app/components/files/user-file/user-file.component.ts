@@ -89,7 +89,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public init() {
     forkJoin(
       this.backendService.getAllWatchedForums(),
-      this.backendService.getUserData(this.userId, true)
+      this.backendService.getUserData(this.userId, true, true, true)
     ).pipe(
       monitor(this.mainStreamMonitor)
     ).subscribe(([watchedForums, userStatus]) => {
@@ -184,7 +184,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   protected queryUserStatus(): void {
     this.userStatus = null;
-    this.backendService.getUserData(this.userId).subscribe(x => this.userStatus = x);
+    this.backendService.getUserData(this.userId, true, true, true).subscribe(x => this.userStatus = x);
   }
 
   public onHeatmapEntryClick(value: any) {

@@ -79,9 +79,16 @@ export class BackendService {
     return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/all-watched`));
   }
 
-  public getUserData(userId: string, includeHourlyStat: boolean = false): Observable<IUser> {
+  public getUserData(userId: string,
+                     includeHourlyStat = false,
+                     includeForumActivity = false,
+                     includeBenchmarkHistory = false): Observable<IUser> {
     return this.http.get<IUser>(BackendService.getRoute(`/api/users/${userId}`),
-      {params: {includeHourlyStat: includeHourlyStat ? 'true' : 'false'}});
+      {
+        params: {
+          includeHourlyStat, includeForumActivity, includeBenchmarkHistory
+        } as any
+      });
   }
 
   public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
@@ -145,8 +152,15 @@ export class BackendService {
     return this.http.get<ICachedResult<IUserInfo>>(BackendService.getRoute(`/api/user-info/user/${userId}`));
   }
 
-  public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
-    return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds});
+  public getBulkUserInfo(userIds: string[],
+                         includeHourlyStat = false,
+                         includeForumActivity = false,
+                         includeBenchmarkHistory = false): Observable<IUser[]> {
+    return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds}, {
+      params: {
+        includeHourlyStat, includeForumActivity, includeBenchmarkHistory
+      } as any
+    });
   }
 
   public searchComments(where: CommentsDataSource, searchString: string): Observable<IComment[]> {

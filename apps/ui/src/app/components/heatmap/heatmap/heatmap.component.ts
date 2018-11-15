@@ -75,7 +75,7 @@ export class HeatmapComponent implements AfterViewInit {
   }
 
   public loadHeatmap() {
-    let activitySource = this.backendService.getUserData(this.userId, true).pipe(map(x => x.hourlyStatistics));
+    let activitySource = this.backendService.getUserData(this.userId, true, false, false).pipe(map(x => x.hourlyStatistics));
     if (this.activity) {
       activitySource = of(this.activity);
     }
