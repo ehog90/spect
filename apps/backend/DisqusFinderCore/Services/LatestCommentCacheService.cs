@@ -18,7 +18,7 @@ namespace DisqusFinderCore.Services
 
         private readonly ICommentManagerService _commentManagerService;
         
-        private static readonly TimeSpan Timeout = TimeSpan.FromHours(60);
+        private static readonly TimeSpan Timeout = TimeSpan.FromHours(14);
         public List<Comment> SavedComments { get; }
 
         public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.ThreadBody.ThreadId)
