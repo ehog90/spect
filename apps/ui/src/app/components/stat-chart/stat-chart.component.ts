@@ -62,7 +62,7 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
       : this.backendService.getForumStatistics(this.slug, this.hours);
 
     if (Object.keys(changes).length === 1 && changes['type']) {
-      this.statChart.options.chart.type = changes['type'].currentValue;
+      this.statChart.ref.options.chart.type = changes['type'].currentValue;
       this.statChart.ref.redraw(false);
       this.statChart.ref.series.forEach(s => s.update({}, true));
       return;
@@ -196,11 +196,11 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
     this.originalSeries = sortBy(this.originalSeries, ['name'], ['asc']);
     if (!firstInitiated) {
       this.originalSeries.forEach(() => {
-        this.statChart.removeSerie(0);
+        this.statChart.removeSeries(0);
       });
     }
     if (!isNormalized) {
-      this.originalSeries.forEach(os => this.statChart.addSerie(os));
+      this.originalSeries.forEach(os => this.statChart.addSeries(os));
     } else {
       this.originalSeries.map(s => ({
         name: s.name,
@@ -208,7 +208,7 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
         color: s.color,
         data: chunk(s.data, chunkSize).map(x =>
           [head(x)[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length] as DataPoint)
-      })).forEach(os => this.statChart.addSerie(os));
+      })).forEach(os => this.statChart.addSeries(os));
     }
   }
 

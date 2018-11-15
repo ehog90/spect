@@ -175,20 +175,20 @@ export class BenchmarkChartComponent implements OnChanges {
     const reputation = this.benchmarkHistory.map(x => [Date.parse(x.at as string), x.reputation] as DataPoint);
     const upvotes = this.benchmarkHistory.map(x => [Date.parse(x.at as string), x.likes] as DataPoint);
     const posts = this.benchmarkHistory.map(x => [Date.parse(x.at as string), x.posts] as DataPoint);
-    this.chart.addSerie({
+    this.chart.addSeries({
       name: "Elfogadottság",
       color: '#f3f3f3',
       yAxis: 0,
       data: reputation
     });
-    this.chart.addSerie({
+    this.chart.addSeries({
       name: "Upvote-ok",
       color: '#f3f3f3',
       dashStyle: 'shortdot',
       yAxis: 1,
       data: upvotes
     });
-    this.chart.addSerie({
+    this.chart.addSeries({
       name: "Kommentek",
       color: '#f3f3f3',
       dashStyle: 'longdash',
