@@ -1,0 +1,18 @@
+@import "../../../styling/main";
+div {
+  &.drop-zone {
+    height: 8rem;
+    border-radius: 1rem;
+  }
+  &.opaque {
+    opacity: 0.5;
+  }
+}
+@media (max-width: 768px) {
+  div {
+    &.drop-zone {
+      height: 5rem;
+      border-radius: 1rem;
+    }
+  }
+}

@@ -43,6 +43,11 @@
               <fa name="eye"></fa>
               Megfigyelés </a>
           </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+              <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['bulk-label-editor']" class="menu-button">
+                <fa name="tag"></fa>
+                Címkeszerkesztő </a>
+            </div>
           <div class="col-12 col-sm-6 col-md-4 col-lg-3">
             <a regorMenuItem [routerLinkActive]="['active']" [routerLink]="['recent-active-users']" class="menu-button">
               <fa name="commenting"></fa>
@@ -107,6 +112,9 @@
                                  class="menu-button-wide">
         <fa name="eye"></fa>
         Megfigyelés </a>
+        <a [routerLinkActive]="['active']" [routerLink]="['bulk-label-editor']" class="menu-button-wide">
+          <fa name="tag"></fa>
+          Címkeszerkesztő</a>
         <a [routerLinkActive]="['active']" [routerLink]="['recent-active-users']" class="menu-button-wide">
           <fa name="commenting"></fa>
           Éppen aktív userek </a>

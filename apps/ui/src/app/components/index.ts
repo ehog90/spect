@@ -32,3 +32,4 @@ export * from "./search/user-search-results/user-search-results.component";
 export * from "./stat-chart/stat-chart.component";
 export * from "./watch-rule/watch-rule.component";
 export * from "./watch-settings/watch-settings.component";
+export * from "./bulk-label-editor/bulk-label-editor.component";

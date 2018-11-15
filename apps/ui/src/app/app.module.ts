@@ -12,6 +12,7 @@ import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
 import {AngularFontAwesomeModule} from 'angular-font-awesome';
 import {ChartModule} from 'angular-highcharts';
 import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
+import {DndModule} from "ngx-drag-drop";
 import {NgxWebstorageModule} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
@@ -19,6 +20,7 @@ import {
   AccordionComponent,
   ActiveUserComponent,
   BenchmarkChartComponent,
+  BulkLabelEditorComponent,
   CacheDisplayComponent,
   CommentsForWatchRuleComponent,
   CommentsWithPaginationComponent,
@@ -78,6 +80,7 @@ export const routes: Routes = [
     path: 'forum-stat/:slug', component: ForumStatComponent
   },
   {path: 'pastes', component: PastesComponent},
+  {path: 'bulk-label-editor', component: BulkLabelEditorComponent},
   {
     path: 'search', component: SearchComponent, children: [
       {path: 'user-files', component: UserSearchResultsComponent},
@@ -134,7 +137,8 @@ export const routes: Routes = [
     ReputationPipe,
     DisqusReputationStylingDirective,
     KeywordDisplayPipe,
-    BenchmarkChartComponent
+    BenchmarkChartComponent,
+    BulkLabelEditorComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -143,6 +147,7 @@ export const routes: Routes = [
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
+    DndModule,
     BrowserAnimationsModule,
     BrowserModule,
     HttpClientModule,
