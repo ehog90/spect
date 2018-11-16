@@ -1,19 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography.X509Certificates;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Utils;
-using Microsoft.AspNetCore.Mvc.TagHelpers.Internal;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {
     public class UserActivity
     {
         public string UserId { get; }
-        public List<DailyActivity> DailyActivity { get; }
+        public List<DailyActivity> DailyActivity { get; set; }
         public string IanaTimeZoneId { get; }
         public int AllComments => DailyActivity.Sum(x => x.AllComments);
         public int MaxCommentCount => DailyActivity.Max(x => x.HourlyComments.Max());
@@ -44,7 +41,7 @@ namespace DisqusFinderCore.Entities.Intermediate
         }
 
         public static UserActivity GetActivityForUserFromUsersData(
-            Dictionary<long, Dictionary<string, int>> commentStats, string userId,
+            Dictionary<long, Dictionary<string, int>> commentStats, UserMongo user,
             string ianaTimeZoneId)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
@@ -52,7 +49,7 @@ namespace DisqusFinderCore.Entities.Intermediate
                     Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.ToDateTime(), timeZoneInfo), commentStats[key]))
                 .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();
             var oldestDate = byDate.Last().Key;
-            var userActivity = new UserActivity(userId, ianaTimeZoneId);
+            var userActivity = new UserActivity(user.UserId, ianaTimeZoneId);
             var currentDate = oldestDate;
             var todayDate = DateTime.Now.Date;
             do
@@ -68,8 +65,14 @@ namespace DisqusFinderCore.Entities.Intermediate
                 {
                     userActivity.DailyActivity.Insert(0, new DailyActivity(currentDate));
                 }
+
                 currentDate = currentDate.AddDays(1);
             } while (currentDate <= todayDate);
+
+            if (user.Status != EntityStatus.ALIVE)
+            {
+                userActivity.DailyActivity = userActivity.DailyActivity.SkipWhile(x => x.isEmpty()).ToList();
+            }
 
             return userActivity;
         }
@@ -143,6 +146,11 @@ public class DailyActivity
                 }
             });
         }
+    }
+
+    public bool isEmpty()
+    {
+        return !_hourlyComments.Any(x => x > 0);
     }
 
     public void AddStatEntries(IEnumerable<Tuple<DateTime, Dictionary<string, int>>> entries)

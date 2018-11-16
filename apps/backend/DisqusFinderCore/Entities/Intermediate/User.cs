@@ -44,7 +44,7 @@ namespace DisqusFinderCore.Entities.Intermediate
             if (includeHourlyStat)
             {
                 user.HourlyStatistics =
-                    UserActivity.GetActivityForUserFromUsersData(userMongo.HourlyStatistics, userMongo.UserId,
+                    UserActivity.GetActivityForUserFromUsersData(userMongo.HourlyStatistics, userMongo,
                         ianaTimeZoneId);
             }
 
