@@ -3,6 +3,9 @@ import {IUser} from "../../interfaces";
 import {createMonitor, monitor} from "../../rx-extensions";
 import {BackendService} from "../../services";
 
+
+type DragAction = 'ADD' | 'REMOVE';
+
 @Component({
   selector: 'regor-bulk-label-editor',
   templateUrl: './bulk-label-editor.component.html',
@@ -16,9 +19,6 @@ export class BulkLabelEditorComponent implements OnInit {
   public addMonitor = createMonitor();
   public removeMonitor = createMonitor();
   public results: IUser[] | null;
-
-  public addUser: IUser | null;
-  public removeUser: IUser | null;
 
   constructor(private backendService: BackendService) {
   }
@@ -45,17 +45,16 @@ export class BulkLabelEditorComponent implements OnInit {
   public clearLabel() {
     this.label = null;
   }
-  public onAddLabel(event: any) {
+  public onAction(dragAction: DragAction, event: any) {
     const user = event.data as IUser;
-    this.backendService.addLabelToUser(user.userId, this.label)
-      .pipe(monitor(this.addMonitor)).subscribe(res => {
-      const resultUser = this.results.find(x => x.userId === res.userId);
-      resultUser.label = res.label;
-    });
-  }
-
-  public onRemoveLabel(event: any) {
-    const user = event.data as IUser;
+    if (dragAction === 'ADD') {
+      this.backendService.addLabelToUser(user.userId, this.label)
+        .pipe(monitor(this.addMonitor)).subscribe(res => {
+        const resultUser = this.results.find(x => x.userId === res.userId);
+        resultUser.label = res.label;
+      });
+      return;
+    }
     this.backendService.removeLabelFromUser(user.userId)
       .pipe(monitor(this.removeMonitor)).subscribe(res => {
       const resultUser = this.results.find(x => x.userId === res.userId);
