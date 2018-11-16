@@ -134,7 +134,8 @@ namespace DisqusFinderCore.Controllers
         {
             var results = await _mongoDao.SearchUsers(keyword);
             return new OkObjectResult(results.Take(100)
-                .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length)));
+                .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length))
+                .ThenByDescending(x => x.LastSeen));
         }
 
         [HttpGet("all-watched")]
