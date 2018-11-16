@@ -15,7 +15,11 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDao _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IConfigService _configService;
-        private static readonly int RegularCheckingInterval = 60;
+        private static readonly TimeSpan RegularCheckingInterval = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan SafeCheckingInterval = TimeSpan.FromHours(6);
+        private IDisposable _regularTimerSubscription;
+        private IDisposable _safeCheckingTimerSubscription;
+        
 
         public DisqusSchedulerService(
             IDisqusEnricher disqusEnricher,
@@ -29,15 +33,22 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
             _configService = configService;
 
-            var regularTimer = Observable.Interval(TimeSpan.FromSeconds(RegularCheckingInterval)).StartWith(-1L);
-            regularTimer.Subscribe(RegularCommentChecking);
+            var regularTimer = Observable.Interval(RegularCheckingInterval).StartWith(-1L);
+            _regularTimerSubscription =  regularTimer.Subscribe(RegularCommentChecking);
 
-            var safeCheckingTimer = Observable.Interval(TimeSpan.FromHours(2));
-            safeCheckingTimer.Subscribe(SafeCommentChecking);
+            var safeCheckingTimer = Observable.Interval(SafeCheckingInterval).StartWith(-1).Delay(TimeSpan.FromMinutes(30));
+            _safeCheckingTimerSubscription = safeCheckingTimer.Subscribe(SafeCommentChecking);
+           
         }
 
         private void SafeCommentChecking(long _)
         {
+            if (!_configService.CommentCheckingEnabled)
+            {
+                return;
+            }
+
+            CommentChecking(SafeCheckingInterval.TotalSeconds);
         }
 
         private void RegularCommentChecking(long _)
@@ -47,7 +58,7 @@ namespace DisqusFinderCore.Services
                 return;
             }
 
-            CommentChecking(RegularCheckingInterval);
+            CommentChecking(RegularCheckingInterval.TotalSeconds);
         }
 
         public async Task GetCommentsForCustomPeriod(TimeSpan timeSpan)
@@ -76,7 +87,7 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        private void CommentChecking(int checkingInterval)
+        private void CommentChecking(double checkingInterval)
         {
             var watchedForums = _mongoDao.GetAllWatchedForums().ToArray();
             _mongoDao.EnrichStatsWithEmtyEntries();
