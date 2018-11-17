@@ -14,11 +14,16 @@
   </h5>
 </div>
 <regor-user-result [userStatus]="result" *ngFor="let result of results"
-                   [allowRefresh]="true">
+                   [allowRefresh]="true" [extraContent]="true">
+  <regor-heatmap [userId]="result.userId" [displayControls]="false" [showGridLines]="false"
+                 [displayCounts]="false" [fixedColorScale]="true" [displayDateAxis]="false" [displayHourAxis]="false" [gridBlockSize]="4" [animations]="false" [extraPadding]="0"></regor-heatmap>
 </regor-user-result>
 <div *ngIf="localPersistenceService.lastCheckedUser && localPersistenceService.lastCheckedUser.length > 0">
   <h4 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3">Legutolsó megtekintések</h4>
   <regor-user-result [userId]="result.userId" *ngFor="let result of localPersistenceService.lastCheckedUser"
-                     [allowRefresh]="true">
+                     [allowRefresh]="true" [extraContent]="true">
+    <regor-heatmap [userId]="result.userId" [displayControls]="false" [showGridLines]="false"
+                   [displayCounts]="false" [fixedColorScale]="true" [displayDateAxis]="false" [displayHourAxis]="false" [gridBlockSize]="4" [animations]="false" [extraPadding]="0"></regor-heatmap>
   </regor-user-result>
 </div>
+

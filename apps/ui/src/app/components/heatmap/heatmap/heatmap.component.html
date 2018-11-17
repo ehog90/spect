@@ -1,11 +1,11 @@
 <div class="d-flex flex-column holder">
   <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
   <svg class="heatmap" #heatmap [class.hidden]="!userActivity?.allComments"></svg>
-  <div class="text-primary mt-1 mb-1" *ngIf="userActivity?.allComments">
+  <div class="text-primary mt-1 mb-1" *ngIf="displayControls && userActivity?.allComments">
     <button class="btn btn-primary btn-sm" (click)="drawHeatmap(0)">Mindenhol
     </button>
     <button class="btn btn-sm" *ngFor="let forum of activeForums"
-            (click)="drawHeatmap(0, forum.disqusID)" regorForumColoring [bgColor]="forum.visualData.backgroundColor"
+            (click)="drawHeatmap(forum.disqusID)" regorForumColoring [bgColor]="forum.visualData.backgroundColor"
             [fgColor]="forum.visualData.foregroundColor" [brColor]="forum.visualData.foregroundColor">
       <regor-forum-glyph [forumId]="forum.disqusID" [showFallback]="false"></regor-forum-glyph>
       {{forum .name}}

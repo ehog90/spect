@@ -147,27 +147,17 @@ export class BackendService {
     return this.http.delete<IFirebaseEntity>(BackendService.getRoute(`/api/firebase-registration/${regId}`));
   }
 
-  public searchUser(keyword: string,
-                    includeHourlyStat = false,
-                    includeForumActivity = false,
-                    includeBenchmarkHistory = false): Observable<IUser[]> {
+  public searchUser(keyword: string): Observable<IUser[]> {
     return this.http.get<IUser[]>(BackendService.getRoute('/api/users/search-users'), {
       params:
         {
-          keyword, includeHourlyStat, includeForumActivity, includeBenchmarkHistory
+          keyword
         } as any
     });
   }
 
-  public getBulkUserInfo(userIds: string[],
-                         includeHourlyStat = false,
-                         includeForumActivity = false,
-                         includeBenchmarkHistory = false): Observable<IUser[]> {
-    return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds}, {
-      params: {
-        includeHourlyStat, includeForumActivity, includeBenchmarkHistory
-      } as any
-    });
+  public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
+    return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds});
   }
 
   public searchComments(where: CommentsDataSource, searchString: string): Observable<IComment[]> {
