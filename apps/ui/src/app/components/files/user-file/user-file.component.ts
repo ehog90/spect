@@ -3,10 +3,10 @@ import {ActivatedRoute} from '@angular/router';
 import {BsModalService} from "ngx-bootstrap";
 import {forkJoin} from 'rxjs';
 import {concatMap} from "rxjs/operators";
-import {CommentResultDialogComponent} from "../..";
 import {IComment, IUser, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
+import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
 
 @Component({
   selector: 'regor-user-file',
@@ -21,7 +21,6 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public forumData: { [key: string]: IWatchedForum } = {};
   public mainStreamMonitor = createMonitor();
   public commentStreamMonitor = createMonitor();
-  public currentCommentStreamMonitor = createMonitor();
   public labelStreamMonitor = createMonitor();
   public offset = 0;
   public limit = 0;
@@ -182,15 +181,8 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public onHeatmapEntryClick(value: any) {
-    // const modalRef = this.bsModalService.show(CommentResultDialogComponent, {class: 'modal-lg image-dialog'}).content as CommentResultDialogComponent;
-    this.commentsFromHeatmap = null;
-    this.commentsFromHeatmapMeta = {time: value.time, forumId: value.forumId};
-    this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId)
-      .pipe(
-        monitor(this.currentCommentStreamMonitor)
-      )
-      .subscribe(comments => {
-        this.commentsFromHeatmap = comments;
-      });
+    const modalRef = this.bsModalService.show(CommentResultDialogComponent,
+      {class: 'modal-lg  full-dialog'}).content as CommentResultDialogComponent;
+    modalRef.displayComments(this.userId, value.time, value.forumId);
   }
 }

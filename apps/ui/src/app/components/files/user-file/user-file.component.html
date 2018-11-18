@@ -166,7 +166,7 @@
               </div>
               <div *ngIf="profilesUnderLabel?.length > 0">
                 <regor-user-result *ngFor="let user of profilesUnderLabel" [hideProps]="true" [userId]="user.userId" [extraContent]="true" [showStatsButton]="false">
-                  <regor-heatmap [userId]="user.userId"></regor-heatmap>
+                  <regor-heatmap [userId]="user.userId" (heatmapEntryClick)="onHeatmapEntryClick($event)"></regor-heatmap>
                 </regor-user-result>
               </div>
             </div>
@@ -176,27 +176,4 @@
     </div>
     <h5 class="text-primary" *ngIf="userStatus == null">Nincs információ</h5>
   </div>
-  <div class="card bg-dark mt-2" *ngIf="commentsFromHeatmap != null || currentCommentStreamMonitor.isActive">
-    <div class="card-header text-primary d-flex align-items-center">
-      <regor-forum-glyph *ngIf="commentsFromHeatmapMeta?.forumId" [forumId]="commentsFromHeatmapMeta?.forumId"
-                         class="mr-1 mr-md-2"></regor-forum-glyph>
-      <h5
-        *ngIf="commentsFromHeatmap != null; else noResult ">Tevékenység ekkor: {{commentsFromHeatmapMeta?.time |
-        date:'yyyy.MM.dd HH'}} óra</h5>
-      <ng-template #noResult>
-        <h5>Tevékenység a kiválasztott intervallumban</h5>
-      </ng-template>
-    </div>
-    <div class="card-body">
-      <regor-loading-decorator [streamMonitor]="commentStreamMonitor"></regor-loading-decorator>
-      <div *ngIf="!currentCommentStreamMonitor.isActive">
-        <regor-comment [comment]="comment" *ngFor="let comment of commentsFromHeatmap"></regor-comment>
-      </div>
-      <div *ngIf="commentsFromHeatmap?.length == 0" class="text-primary">
-        Nincs rogzitett tevekenyseg.
-      </div>
-    </div>
-  </div>
-  <regor-comments-with-pagination [limit]="limit" [offset]="offset" [comments]="comments"
-                                  [streamMonitor]="commentStreamMonitor" [hasMoreResults]="hasMoreResults"
-                                  (nextPage)="incrementOffset(); getUserComments()"></regor-comments-with-pagination>
+</div>

@@ -1,9 +1,16 @@
 <div class="modal-header bg-dark">
-  <h5 class="modal-title">Kommentek az adott órában</h5>
+  <h5 class="modal-title" *ngIf="time">Kommentek az adott órában: {{time | date:'yyyy-MM-dd HH'}}h</h5>
+  <h5 class="modal-title" *ngIf="!time">Kommentek az adott órában</h5>
   <button type="button" class="close" data-dismiss="modal" aria-label="Close" (click)="bsModalRef.hide()">
     <span aria-hidden="true">&times;</span>
   </button>
 </div>
 <div class="modal-body bg-dark">
+    <regor-loading-decorator [streamMonitor]="streamMonitor">
+        <div *ngIf="comments?.length == 0" class="text-primary">
+          Nem található komment.
+        </div>
+        <regor-comment [comment]="comment" *ngFor="let comment of comments"></regor-comment>
+    </regor-loading-decorator>
 </div>
 

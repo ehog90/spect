@@ -97,6 +97,12 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
     this.zoomChanged.next(event);
   }
 
+  @HostListener('window:gestureend', ['$event'])
+  public onGestureEnd(event) {
+    this.zoomChanged.next(event);
+  }
+
+
   constructor(private backendService: BackendService) {
     super();
   }
