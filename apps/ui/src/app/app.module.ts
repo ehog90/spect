@@ -25,6 +25,7 @@ import {
   CommentsForWatchRuleComponent,
   CommentsWithPaginationComponent,
   CommentComponent,
+  CommentResultDialogComponent,
   CommentSearchResultsComponent,
   ForumEditorDialogComponent,
   ForumGlyphComponent,
@@ -138,7 +139,8 @@ export const routes: Routes = [
     DisqusReputationStylingDirective,
     KeywordDisplayPipe,
     BenchmarkChartComponent,
-    BulkLabelEditorComponent
+    BulkLabelEditorComponent,
+    CommentResultDialogComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -176,6 +178,7 @@ export const routes: Routes = [
     CommentsForWatchRuleComponent,
     MediaModalViewComponent,
     HeatmapDialogComponent,
+    CommentResultDialogComponent,
     ForumEditorDialogComponent,
   ],
   schemas: [NO_ERRORS_SCHEMA],

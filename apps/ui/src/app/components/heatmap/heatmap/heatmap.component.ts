@@ -1,18 +1,17 @@
-import {main} from "@angular/compiler-cli/src/main";
 import {
-  AfterViewInit,
+  AfterContentInit, AfterViewInit,
   Component,
   ElementRef,
-  EventEmitter,
-  Input,
+  EventEmitter, HostListener,
+  Input, OnInit,
   Output,
   ViewChild
 } from '@angular/core';
-import {getContext} from "@angular/core/src/render3/context_discovery";
 import {easeBackInOut, select, BaseType, Selection} from "d3";
 import {find, flatMap, random, range, uniq, zipObject} from 'lodash';
-import {forkJoin, of} from 'rxjs';
-import {map} from "rxjs/operators";
+import {forkJoin, of, Subject} from 'rxjs';
+import {debounceTime, map} from "rxjs/operators";
+import {ObservableComponent} from "../../../components-base";
 import {IComment, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService} from '../../../services/index';
@@ -40,7 +39,7 @@ export interface IDayData {
   templateUrl: './heatmap.component.html',
   styleUrls: ['./heatmap.component.scss']
 })
-export class HeatmapComponent implements AfterViewInit {
+export class HeatmapComponent extends ObservableComponent implements AfterViewInit, OnInit {
   @Input()
   public userId: string;
   @Input()
@@ -83,7 +82,9 @@ export class HeatmapComponent implements AfterViewInit {
   public activeForums: IWatchedForum[] = [];
   public streamMonitor = createMonitor();
   public userActivity?: IUserActivity;
+  public currentForum: string | null;
 
+  private zoomChanged = new Subject<any>();
   private hourAxisSize: number;
   private dateAxisSize: number;
   private gridAreaHeightWithoutAxisHeight: number;
@@ -91,13 +92,27 @@ export class HeatmapComponent implements AfterViewInit {
   private fullGridWidth: number;
   private fullGridHeight: number;
 
+  @HostListener('window:resize', ['$event'])
+  public onResize(event) {
+    this.zoomChanged.next(event);
+  }
+
   constructor(private backendService: BackendService) {
+    super();
   }
 
   public ngAfterViewInit() {
     if (this.userId) {
       this.loadHeatmap();
     }
+  }
+
+  public ngOnInit() {
+    this.addSubscription(this.zoomChanged.pipe(debounceTime(100)).subscribe(_ => {
+      if (!this.useSvg) {
+        this.drawHeatmapCanvas(this.currentForum);
+      }
+    }));
   }
 
   public colorCalc(commentCount: number): string {
@@ -394,6 +409,7 @@ export class HeatmapComponent implements AfterViewInit {
   }
 
   public drawHeatmap(forumId?: string) {
+    this.currentForum = forumId;
     if (this.useSvg) {
       this.drawHeatmapSvg(forumId);
     } else {
@@ -405,8 +421,15 @@ export class HeatmapComponent implements AfterViewInit {
     const canvasContext: CanvasRenderingContext2D = select(this.heatmapCanvas.nativeElement)
       .node().getContext('2d');
 
-    canvasContext.canvas.width = this.fullGridWidth + this.extraPadding;
-    canvasContext.canvas.height = this.fullGridHeight + this.extraPadding;
+    const scale = window.devicePixelRatio || 1;
+    const originalWidth = this.fullGridWidth + this.extraPadding;
+    const originalHeight = this.fullGridHeight + this.extraPadding;
+    canvasContext.canvas.width = originalWidth * scale;
+    canvasContext.canvas.height = originalHeight * scale;
+    canvasContext.scale(scale, scale);
+    canvasContext.canvas.style.width = originalWidth + 'px';
+    canvasContext.canvas.style.height = originalHeight + 'px';
+
     canvasContext.clearRect(0, 0, canvasContext.canvas.width, canvasContext.canvas.height);
 
     this.drawAxesCanvas(canvasContext);

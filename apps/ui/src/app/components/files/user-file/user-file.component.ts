@@ -1,7 +1,9 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
+import {BsModalService} from "ngx-bootstrap";
 import {forkJoin} from 'rxjs';
 import {concatMap} from "rxjs/operators";
+import {CommentResultDialogComponent} from "../..";
 import {IComment, IUser, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
 import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
@@ -64,10 +66,12 @@ export class UserFileComponent implements OnInit, OnDestroy {
       this.profilesUnderLabel = null;
     });
   }
+
   constructor(
     private userStatusService: UserStatusService,
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,
+    private bsModalService: BsModalService,
     private localPersistenceService: LocalPersistenceService) {
     this.activatedRoute.params.subscribe(params => {
       if (params['userId']) {
@@ -90,7 +94,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
     ).subscribe(([watchedForums, userStatus]) => {
       this.userStatus = userStatus;
       if (this.userStatus.label) {
-        this.backendService.getProfilesUnderLabel(userStatus.label, this.userId,         true, true, false).pipe(
+        this.backendService.getProfilesUnderLabel(userStatus.label, this.userId, true, true, false).pipe(
           monitor(this.labelStreamMonitor)
         ).subscribe(x => this.profilesUnderLabel = x);
       }
@@ -178,6 +182,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public onHeatmapEntryClick(value: any) {
+    // const modalRef = this.bsModalService.show(CommentResultDialogComponent, {class: 'modal-lg image-dialog'}).content as CommentResultDialogComponent;
     this.commentsFromHeatmap = null;
     this.commentsFromHeatmapMeta = {time: value.time, forumId: value.forumId};
     this.backendService.getCommentsForUserAndHour(this.userId, value.time, value.forumId)
