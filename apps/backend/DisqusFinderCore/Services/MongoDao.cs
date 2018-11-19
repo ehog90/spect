@@ -28,7 +28,6 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<UserMongo> _users;
         private readonly IMongoCollection<UserBase> _usersBase;
         private readonly IMongoCollection<UserMongo> _usersTemp;
-        private readonly IMongoCollection<WatchedEntity> _watchedEntities;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
 
@@ -39,7 +38,6 @@ namespace DisqusFinderCore.Services
         {
             IMongoClient client = new MongoClient("mongodb://localhost:27017");
             var database = client.GetDatabase("disqus-finder-dotnet");
-            _watchedEntities = database.GetCollection<WatchedEntity>("watched-entities");
             _regorings = database.GetCollection<Comment>("regorings");
             _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
@@ -55,44 +53,6 @@ namespace DisqusFinderCore.Services
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _temporaryAllSaved = database.GetCollection<Comment>("comments-all-temp");
-        }
-
-        public IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType)
-        {
-            return _watchedEntities.Find(x => x.Type == entityType).ToEnumerable();
-        }
-
-        public IEnumerable<WatchedEntity> GetExistingWatchedUsers()
-        {
-            return _watchedEntities.Find(x => x.Type == EntityType.USER && x.Status == EntityStatus.ALIVE)
-                .ToEnumerable();
-        }
-
-        public void SetUserMeta(string userId, EntityStatus entityStatus, DisqusUser disqusUser)
-        {
-            var filterBuilder = Builders<WatchedEntity>.Filter;
-            var filter = filterBuilder.Eq(s => s.EntityId, userId) & filterBuilder.Eq(s => s.Type, EntityType.USER);
-            var update = Builders<WatchedEntity>.Update
-                .Set(x => x.Status, entityStatus)
-                .Set(x => x.UserMeta, disqusUser);
-            _watchedEntities.UpdateOne(filter, update);
-        }
-
-
-        public IEnumerable<UserWatchInfo> GetBulkUserWatchInfo(IEnumerable<string> userIds)
-        {
-            // TODO: Optimize this ($in operator)
-            return userIds.Select(userId =>
-                new UserWatchInfo
-                {
-                    UserId = userId,
-                    WatchedEntity = _watchedEntities.Find(x => userId == x.EntityId).Limit(1).FirstOrDefault()
-                });
-        }
-
-        public WatchedEntity GetWatchedEntity(EntityType entityType, string entityId)
-        {
-            return _watchedEntities.Find(x => x.Type == entityType && x.EntityId == entityId).Limit(1).FirstOrDefault();
         }
 
         public IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
@@ -430,19 +390,6 @@ namespace DisqusFinderCore.Services
             _watchRules.DeleteOne(x => x.Slug == slug);
         }
 
-        public void AddNewEntity(WatchedEntity entity)
-        {
-            try
-            {
-                entity.Status = EntityStatus.ALIVE;
-                _watchedEntities.InsertOne(entity);
-            }
-            catch (Exception exception)
-            {
-                throw new Exception("ID must be unique");
-            }
-        }
-
         public void SaveCommentToRegorings(Comment comment)
         {
             try
@@ -491,13 +438,6 @@ namespace DisqusFinderCore.Services
             {
                 // ignored
             }
-        }
-
-        public void DeleteEntity(string id)
-        {
-            if (string.IsNullOrEmpty(id)) throw new Exception("Entity ID must be set");
-
-            _watchedEntities.DeleteOne(x => x.EntityId == id);
         }
 
         public void EnrichStatsWithEmtyEntries()

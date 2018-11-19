@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Extensions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver;
 using Newtonsoft.Json;
 
 namespace DisqusFinderCore.Entities.Mongo
@@ -155,13 +153,6 @@ namespace DisqusFinderCore.Entities.Mongo
             var lowerCased = CommentBody.Message.Raw.ToLowerInvariant();
             return !watchRule.IgnoreRules.Any(s => lowerCased.Contains(s)) &&
                    watchRule.MatchRules.Any(s => lowerCased.Contains(s));
-        }
-
-        [Obsolete]
-        public bool IsAuthorOneOfThese(IEnumerable<WatchedEntity> entities)
-        {
-            return entities.Any(
-                entity => entity.Type == EntityType.USER && entity.EntityId == CommentBody.Author.UserId);
         }
 
         public bool IsAuthorOneOfThese(IEnumerable<UserBase> users)

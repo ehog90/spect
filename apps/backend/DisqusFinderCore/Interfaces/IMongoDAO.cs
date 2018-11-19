@@ -11,21 +11,6 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IMongoDao
     {
-        [Obsolete]
-        IEnumerable<WatchedEntity> GetWatchedEntities(EntityType entityType);
-
-        [Obsolete]
-        IEnumerable<WatchedEntity> GetExistingWatchedUsers();
-
-        [Obsolete]
-        void SetUserMeta(string userId, EntityStatus entityStatus, DisqusUser userData);
-
-        [Obsolete]
-        IEnumerable<UserWatchInfo> GetBulkUserWatchInfo(IEnumerable<string> userIds);
-
-        [Obsolete]
-        WatchedEntity GetWatchedEntity(EntityType entityType, string entityId);
-
         IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
             int offset = 0);
 
@@ -59,14 +44,9 @@ namespace DisqusFinderCore.Interfaces
         void RemoveFirebaseRegistration(string regId);
         void AddOrReplaceWatchRule(WatchRule watchRule);
         void RemoveWatchRule(string slug);
-
-        [Obsolete]
-        void AddNewEntity(WatchedEntity entity);
-
         void SaveMatchedComment(CommentWithMatch commentWithMatch);
         void SaveComment(Comment comment);
         void SaveCommentToRegorings(Comment comment);
-        void DeleteEntity(string id);
         void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste);
         void PushForumStat(StatisticsEntry statisticsEntry);
         void EnrichStatsWithEmtyEntries();

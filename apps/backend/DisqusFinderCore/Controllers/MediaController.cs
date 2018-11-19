@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 

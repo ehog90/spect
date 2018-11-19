@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Extensions

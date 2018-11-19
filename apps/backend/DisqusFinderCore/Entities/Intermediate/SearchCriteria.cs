@@ -1,4 +1,4 @@
-﻿namespace DisqusFinderCore.Entities
+﻿namespace DisqusFinderCore.Entities.Intermediate
 {
     public class SearchCriteria
     {

@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace DisqusFinderCore.Controllers
 {
     [Route("/api")]
-    [Obsolete]
     public class RestApiController : ControllerBase
     {
         private readonly IMongoDao _mongoDao;
@@ -33,6 +32,7 @@ namespace DisqusFinderCore.Controllers
             return _mongoDao.GetRegoringsByUser(userId);
         }
 
+        [Obsolete]
         [HttpGet("watched-user-comments/{userId}")]
         public async Task<IEnumerable<Comment>> GetLastUserComments([FromRoute] string userId, [FromQuery] int limit = 100,
             [FromQuery] int offset = 0)
@@ -40,6 +40,7 @@ namespace DisqusFinderCore.Controllers
             return await _mongoDao.GetCommentsFromWatchedUserCursor(userId, limit, offset);
         }
 
+        [Obsolete]
         [HttpGet("own-comments")]
         public IEnumerable<Comment> GetOwnComments()
         {
@@ -50,17 +51,6 @@ namespace DisqusFinderCore.Controllers
         public IEnumerable<CommentWithPastes> GetPastes([FromQuery] int limit = 100)
         {
             return _mongoDao.GetPastes(limit);
-        }
-
-        [HttpDelete("watched-entities")]
-        public void DeleteEntity([FromQuery] string entityId)
-        {
-            if (entityId == OwnIds.REGOR_ID)
-            {
-                return;
-            }
-
-            _mongoDao.DeleteEntity(entityId);
         }
 
         [HttpGet("saved-comments/watch-rule/{slug}")]

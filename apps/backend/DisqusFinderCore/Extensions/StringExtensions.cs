@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Utils;
 
 namespace DisqusFinderCore.Extensions
