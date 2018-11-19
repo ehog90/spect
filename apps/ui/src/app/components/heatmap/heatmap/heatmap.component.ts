@@ -1,10 +1,14 @@
 import {
-  AfterContentInit, AfterViewInit,
+  AfterViewInit,
   Component,
   ElementRef,
-  EventEmitter, HostListener,
-  Input, OnInit,
+  EventEmitter,
+  HostListener,
+  Input,
+  OnChanges,
+  OnInit,
   Output,
+  SimpleChanges,
   ViewChild
 } from '@angular/core';
 import {easeBackInOut, select, BaseType, Selection} from "d3";
@@ -12,15 +16,9 @@ import {find, flatMap, random, range, uniq, zipObject} from 'lodash';
 import {forkJoin, of, Subject} from 'rxjs';
 import {debounceTime, map} from "rxjs/operators";
 import {ObservableComponent} from "../../../components-base";
-import {IComment, IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
+import {IUserActivity, IUserDailyActivity, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService} from '../../../services/index';
-
-export interface IHeatMapEntryResult {
-  time: number;
-  forumId?: string;
-  comments: IComment[];
-}
 
 export interface IHeatMapEntry {
   entry: number;
@@ -39,7 +37,7 @@ export interface IDayData {
   templateUrl: './heatmap.component.html',
   styleUrls: ['./heatmap.component.scss']
 })
-export class HeatmapComponent extends ObservableComponent implements AfterViewInit, OnInit {
+export class HeatmapComponent extends ObservableComponent implements AfterViewInit, OnInit, OnChanges {
   @Input()
   public userId: string;
   @Input()
@@ -72,7 +70,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
   public useSvg = true;
 
   @Output()
-  public heatmapEntryClick = new EventEmitter<IHeatMapEntryResult>();
+  public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
   @ViewChild('heatmapSvg')
   public heatmapSvg!: ElementRef;
   @ViewChild('heatmapCanvas')
@@ -83,6 +81,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
   public streamMonitor = createMonitor();
   public userActivity?: IUserActivity;
   public currentForum: string | null;
+  public currentTile: IHeatMapEntry | null = null;
 
   private zoomChanged = new Subject<any>();
   private hourAxisSize: number;
@@ -109,6 +108,12 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
 
   public ngAfterViewInit() {
     if (this.userId) {
+      this.loadHeatmap();
+    }
+  }
+
+  public ngOnChanges(changes: SimpleChanges) {
+    if (changes.useSvg) {
       this.loadHeatmap();
     }
   }
@@ -487,7 +492,9 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       .attr('y', (value) => !this.animations ? (this.gridBlockSize * value.index) : 0)
       .style('opacity', (value) => !this.animations ? (!value.entry ? 0.5 : 1) : 0)
       .attr('fill', (value) => this.colorCalc(value.entry))
-      .on('click', (value) => this.getCommentsForHour(value))
+      .on('click', (value) => this.clickOnTile(value))
+      .on('mouseover', (value) => this.mouseOverTile(value))
+      .on('mouseout', (_) => this.mouseOverTile(null))
       .attr('class', (value) =>
         !value.entry ? 'empty-entry' : 'entry'
       );
@@ -551,7 +558,11 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
     return activity.map((x, index) => ({dayOfWeek: x.dayOfWeek, index: index})).filter(x => x.dayOfWeek === 6 || x.dayOfWeek === 0);
   }
 
-  private getCommentsForHour(value: any) {
+  private mouseOverTile(value: IHeatMapEntry | null) {
+    this.currentTile = value;
+  }
+
+  private clickOnTile(value: IHeatMapEntry) {
     if (this.heatmapEntryClick.observers.length > 0) {
       this.heatmapEntryClick.emit(value);
     }

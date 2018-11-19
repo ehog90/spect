@@ -4,7 +4,6 @@
     <div class="d-block" *ngIf="!useSvg">
       <canvas class="heatmap-canvas" #heatmapCanvas></canvas>
     </div>
-
     <div class="text-primary mt-1 mb-1" *ngIf="displayControls && userActivity?.allComments">
       <button class="btn btn-primary btn-sm" (click)="drawHeatmap(null)">Mindenhol
       </button>
