@@ -1,11 +1,13 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
+import {BsModalService} from "ngx-bootstrap";
 import {merge} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IUser} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
+import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
 import {SearchComponent} from '../search/search.component';
 
 @Component({
@@ -22,6 +24,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   constructor(
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,
+    private bsModalService: BsModalService,
     public localPersistenceService: LocalPersistenceService
   ) {
     super();
@@ -36,6 +39,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
         this.results = x;
       });
   }
+
   public ngOnInit() {
     this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
       .pipe(debounceTime(100))
@@ -46,5 +50,11 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
           this.querySearch(searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
         }
       }));
+  }
+
+  public onHeatmapEntryClick(value: any) {
+    const modalRef = this.bsModalService.show(CommentResultDialogComponent,
+      {class: 'modal-lg  full-dialog'}).content as CommentResultDialogComponent;
+    modalRef.displayComments(value.userId, value.time, value.forumId);
   }
 }

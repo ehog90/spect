@@ -5,10 +5,8 @@ import {
   EventEmitter,
   HostListener,
   Input,
-  OnChanges,
   OnInit,
   Output,
-  SimpleChanges,
   ViewChild
 } from '@angular/core';
 import {easeBackInOut, select, BaseType, Selection} from "d3";
@@ -23,6 +21,7 @@ import {BackendService} from '../../../services/index';
 export interface IHeatMapEntry {
   entry: number;
   index: number;
+  userId: string;
   time: Date;
   forumId?: string;
 }
@@ -37,7 +36,7 @@ export interface IDayData {
   templateUrl: './heatmap.component.html',
   styleUrls: ['./heatmap.component.scss']
 })
-export class HeatmapComponent extends ObservableComponent implements AfterViewInit, OnInit, OnChanges {
+export class HeatmapComponent extends ObservableComponent implements AfterViewInit, OnInit {
   @Input()
   public userId: string;
   @Input()
@@ -68,6 +67,8 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
   public extraPadding = 1;
   @Input()
   public useSvg = true;
+  @Input()
+  public viewSwitchVisible = false;
 
   @Output()
   public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
@@ -112,10 +113,9 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
     }
   }
 
-  public ngOnChanges(changes: SimpleChanges) {
-    if (changes.useSvg) {
-      this.loadHeatmap();
-    }
+  public switchToSvg() {
+    this.useSvg = true;
+    this.drawHeatmap();
   }
 
   public ngOnInit() {
@@ -287,8 +287,20 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       .attr('y', this.dateAxisSize + this.gridBlockSize * 8)
       .attr('width', (this.gridAreaWidthWithoutAxisHeight))
       .attr('height', this.gridBlockSize * 9)
-      .attr('class', 'axis');
+      .attr('class', 'business-hours');
 
+
+    // Weekends
+    mainCanvas.selectAll('svg')
+      .data(this.mapWeekends(this.userActivity.dailyActivity))
+      .enter()
+      .append('rect')
+      .attr('y', this.dateAxisSize)
+      .attr('x', (value) => this.hourAxisSize + this.gridBlockSize * value.index)
+      .attr('width', this.gridBlockSize)
+      .attr('height', this.gridAreaHeightWithoutAxisHeight)
+      .attr('pointer-events', 'none')
+      .attr('class', 'weekend');
 
     if (this.showGridLines) {
       // Hour lines
@@ -350,18 +362,6 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
         .attr('class', 'border-line');
     }
 
-
-    // Weekends
-    mainCanvas.selectAll('svg')
-      .data(this.mapWeekdays(this.userActivity.dailyActivity))
-      .enter()
-      .append('rect')
-      .attr('y', this.dateAxisSize)
-      .attr('x', (value) => this.hourAxisSize + this.gridBlockSize * value.index)
-      .attr('width', this.gridBlockSize)
-      .attr('height', this.gridAreaHeightWithoutAxisHeight)
-      .attr('pointer-events', 'none')
-      .attr('class', 'weekend');
   }
 
   private drawGridLinesAndWorkdaysCanvas(context: CanvasRenderingContext2D) {
@@ -564,7 +564,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
 
   private clickOnTile(value: IHeatMapEntry) {
     if (this.heatmapEntryClick.observers.length > 0) {
-      this.heatmapEntryClick.emit(value);
+      this.heatmapEntryClick.emit({...value, userId: this.userId});
     }
   }
 

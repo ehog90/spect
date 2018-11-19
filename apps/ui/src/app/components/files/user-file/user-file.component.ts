@@ -26,11 +26,6 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public limit = 0;
   public hasMoreResults = false;
   public idVisible = false;
-  public commentsFromHeatmapMeta = {
-    forumId: null,
-    time: null
-  };
-  public commentsFromHeatmap: IComment[] | null = null;
 
   public get label() {
     if (this.userStatus) {

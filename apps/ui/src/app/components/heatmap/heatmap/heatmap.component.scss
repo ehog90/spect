@@ -1,18 +1,21 @@
 @import "../../../../styling/main";
-
-
+span {
+  &.interactive-mode {
+      font-size: 0.75rem;
+  }
+}
 
 div {
-  &.holder{
+  &.holder {
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
   }
   &.daily {
     &.weekend {
-      background-color: lighten($body-bg,10%);
+      background-color: lighten($body-bg, 10%);
       & > .date {
-        background-color: lighten($body-bg,3%);
+        background-color: lighten($body-bg, 3%);
       }
       > .hour-entry {
       }
@@ -20,7 +23,7 @@ div {
     & > .date {
       font-size: 0.7rem;
       height: 2rem;
-      background-color: darken($body-bg,10%);
+      background-color: darken($body-bg, 10%);
       color: $color-primary;
       cursor: pointer;
     }
@@ -37,7 +40,7 @@ div {
       &.axis {
         width: 1.5rem;
         margin-right: 0.1rem;
-        background-color: darken($body-bg,20%);
+        background-color: darken($body-bg, 20%);
         color: $color-primary;
         &.top {
           height: 2rem;
@@ -52,54 +55,54 @@ div {
 }
 
 ::-webkit-scrollbar-track {
-  background: lighten($body-bg,10%);
+  background: lighten($body-bg, 10%);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: lighten($body-bg,15%);
+  background: lighten($body-bg, 15%);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: lighten($body-bg,20%);
+  background: lighten($body-bg, 20%);
 }
 
 ::ng-deep svg.heatmap {
-  background-color: darken($body-bg,7%);
   &.hidden {
     height: 0 !important;
   }
   .hour-label {
     font-size: 0.7rem;
-    fill: darken($body-bg,10%);
+    fill: darken($body-bg, 10%);
     cursor: pointer;
   }
   .axis {
-    fill: darken($body-bg,15%);
+    fill: darken($body-bg, 15%);
+  }
+  .business-hours {
+    fill: #191c1eaa
   }
   .weekend {
-    fill: lighten($body-bg,12%);
-    opacity: 0.2;
-    z-index: -1;
+    fill: #191c1eaa;
   }
   .border-line {
-    stroke: lighten($body-bg,25%);
+    stroke: lighten($body-bg, 25%);
   }
   .grid-line {
-    stroke: lighten($body-bg,5%);
+    stroke: lighten($body-bg, 5%);
     stroke-width: 0.6;
     &.primary {
-      stroke: lighten($body-bg,20%);
+      stroke: lighten($body-bg, 20%);
       stroke-width: 0.8;
     }
   }
   .axis-text {
-    fill: lighten($body-bg,25%);
+    fill: lighten($body-bg, 25%);
     font-size: 0.7rem;
     text-align: center;
   }
   .empty-entry {
     opacity: 0.5;
-    fill: hsl(210,100%,50%);
+    fill: hsl(210, 100%, 50%);
   }
   .entry {
     cursor: pointer;
