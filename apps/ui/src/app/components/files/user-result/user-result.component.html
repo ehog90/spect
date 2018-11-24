@@ -11,7 +11,7 @@
             <h5 (click)="openFiles()" class="mb-1">
               {{userStatus?.lastKnownNames.displayName}}
             </h5>
-            <span class="secondary-info" *ngIf="userStatus?.lastSeen">
+            <span class="secondary-info text-info" *ngIf="userStatus?.lastSeen">
               {{userStatus?.lastSeen | date:'MM-dd HH:mm:ss'}}
               <span class="ml-1" *ngIf="userForumActivity">
                 <regor-forum-glyph class="ml-1" *ngFor="let forum of userForumActivity.mostCommonForums" [showFallback]="false" [forumId]="forum"></regor-forum-glyph>

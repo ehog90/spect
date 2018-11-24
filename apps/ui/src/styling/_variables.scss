@@ -4,6 +4,7 @@ $padding-topbottom: 0.6rem;
 $color-primary: #ffc107 !default;
 $theme-colors: (
   "primary": $color-primary,
+  "info": lighten($body-bg, 50%)
 );
 $toolbar-height: 2.6rem;
 $toolbar-height-mobile: 2.4rem;
