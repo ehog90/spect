@@ -59,14 +59,5 @@ namespace DisqusFinderCore.Controllers
             stopwatch.Stop();
             return new OkObjectResult($"Keywords populated: {stopwatch.Elapsed}");
         }
-
-        [HttpGet("populate-historic-benchmarks")]
-        public async Task<ActionResult<object>> PopulateHistoricBenchmarks()
-        {
-            Stopwatch stopwatch = Stopwatch.StartNew();
-            await _mongoDao.PopulateHistoricBenchmarkFromTempUsers();
-            stopwatch.Stop();
-            return new OkObjectResult($"Historic benchmark populated: {stopwatch.Elapsed}");
-        }
     }
 }

@@ -170,5 +170,13 @@ namespace DisqusFinderCore.Controllers
         {
             await _userService.CheckOutdatedUsers();
         }
+
+        [HttpPost("bulk-fetch-activities")]
+        public async Task<ActionResult<IEnumerable<UserForumAcivity>>> BulkFetchUserActivities(
+            [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
+        {
+            var result = await _mongoDao.BulkFetchUserForumActivities(bulkUserInfoRequest.UserIds.ToHashSet());
+            return new OkObjectResult(result);
+        }
     }
 }

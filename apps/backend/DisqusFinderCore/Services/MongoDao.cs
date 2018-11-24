@@ -26,8 +26,8 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<Media> _savedMediaComments;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
         private readonly IMongoCollection<UserMongo> _users;
+        private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<UserBase> _usersBase;
-        private readonly IMongoCollection<UserMongo> _usersTemp;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
 
@@ -49,7 +49,7 @@ namespace DisqusFinderCore.Services
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
             _users = database.GetCollection<UserMongo>("users");
             _usersBase = database.GetCollection<UserBase>("users");
-            _usersTemp = database.GetCollection<UserMongo>("users-temp");
+            _usersForumActivity = database.GetCollection<UserForumAcivity>("users");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _temporaryAllSaved = database.GetCollection<Comment>("comments-all-temp");
@@ -939,31 +939,6 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public async Task PopulateHistoricBenchmarkFromTempUsers()
-        {
-            var filter = new BsonDocument();
-            var options = new FindOptions
-            {
-                BatchSize = 10,
-                NoCursorTimeout = true
-            };
-            var cursor = await _usersTemp.Find(filter, options).ToCursorAsync();
-
-            while (cursor.MoveNext())
-            {
-                foreach (var userMongo in cursor.Current)
-                {
-                    if (userMongo.BenchmarkHistory != null)
-                    {
-                        var sq = Builders<UserMongo>.Filter.Eq(x => x.UserId, userMongo.UserId);
-                        var uq = Builders<UserMongo>.Update.AddToSetEach(x => x.BenchmarkHistory,
-                            userMongo.BenchmarkHistory);
-                        await _users.UpdateOneAsync(sq, uq);
-                    }
-                }
-            }
-        }
-
         public async Task EraseUsers()
         {
             await _users.DeleteManyAsync(x => true);
@@ -974,6 +949,12 @@ namespace DisqusFinderCore.Services
         {
             var query = Builders<UserBase>.Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
             return (await _usersBase.FindAsync(query)).ToList();
+        }
+        
+        public async Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds)
+        {
+            var query = Builders<UserForumAcivity>.Filter.In(x => x.UserId, userIds);
+            return await _usersForumActivity.Find(query).ToListAsync();
         }
     }
 }

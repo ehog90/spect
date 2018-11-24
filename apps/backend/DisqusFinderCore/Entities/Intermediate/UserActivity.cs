@@ -4,6 +4,7 @@ using System.Linq;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Utils;
+using Microsoft.EntityFrameworkCore.Internal;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {
@@ -77,6 +78,29 @@ namespace DisqusFinderCore.Entities.Intermediate
             return userActivity;
         }
 
+       /* public void AppendActivity(UserActivity other)
+        {
+            var recentDate1 = DailyActivity.Any() ? DailyActivity[0].Date : DateTime.Now.Date;
+            var recentDate2 = other.DailyActivity.Any() ? other.DailyActivity[0].Date : DateTime.Now.Date;
+            var oldestDate1 = DailyActivity.Any() ? DailyActivity.Last().Date : DateTime.Now.Date;
+            var oldestDate2 = other.DailyActivity.Any() ? other.DailyActivity.Last().Date : DateTime.Now.Date;
+
+            var firstDate = recentDate1 >= recentDate2 ? recentDate1 : recentDate2;
+            var oldestDate = oldestDate1 >= oldestDate2 ? oldestDate1 : oldestDate2;
+
+            var currentDate = oldestDate;
+
+            do
+            {
+                if ()
+                
+                
+                
+                currentDate = currentDate.AddDays(1);
+            } while (currentDate <= oldestDate)
+        }*/
+
+
         public UserActivity(string userId, string ianaTimeZoneId)
         {
             UserId = userId;
@@ -108,8 +132,6 @@ public class DailyActivity
         Date = date.Date;
         DayOfWeek = (int) Date.DayOfWeek;
     }
-
-
     public int this[int index]
     {
         get => _hourlyComments[index % 24];

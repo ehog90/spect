@@ -84,6 +84,6 @@ namespace DisqusFinderCore.Interfaces
         Task EraseUsers();
         Task PopulateKeywords();
         Task<List<UserBase>> GetWatchedUsersAsync();
-        Task PopulateHistoricBenchmarkFromTempUsers();
+        Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds);
     }
 }

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
@@ -28,7 +30,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("c")] public int Count { get; set; }
         [BsonElement("la")] public DateTime LastActivity { get; set; }
     }
-    
+
     [BsonIgnoreExtraElements]
     public class UserBase
     {
@@ -40,6 +42,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("about")] public string About { get; set; }
         [BsonElement("joinDate")] public DateTime JoinDate { get; set; }
         [BsonElement("lastSeen")] public DateTime LastSeen { get; set; }
+
         [BsonElement("status")]
         [BsonRepresentation(BsonType.String)]
         public EntityStatus Status { get; set; }
@@ -47,6 +50,18 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("updated")] public DateTime Updated { get; set; }
         [BsonElement("bm")] public UserBenchmark Benchmark { get; set; }
         [BsonElement("kw")] public List<string> Keywords { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class UserForumAcivity
+    {
+        [BsonElement("userId")] public string UserId { get; set; }
+
+        [BsonElement("abf")]
+        private Dictionary<string, Dictionary<string, UserActivityByForum>> ActivityByForum { get; set; }
+
+        public IEnumerable<string> MostCommonForums => ActivityByForum.ToList()
+            .OrderByDescending(x => x.Value.Aggregate(0, ((count, pair) => count + pair.Value.Count))).Select(x => x.Key);
     }
 
     [BsonIgnoreExtraElements]
