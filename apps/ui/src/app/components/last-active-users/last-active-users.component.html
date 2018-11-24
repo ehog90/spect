@@ -3,7 +3,7 @@
 <div *ngFor="let forumActivity of forumsAndActivity" class="card text-primary bg-dark mb-1">
   <div class="card-header">
     <h5>
-      <regor-forum-glyph [showFallback]="false" [forumId]="forumActivity.forum.disqusID"></regor-forum-glyph>
+      <regor-forum-glyph [showFallback]="false" [forumId]="forumActivity.forum.disqusID" [foregroundColored]="true"></regor-forum-glyph>
       {{forumActivity.forum.name}}
     </h5>
   </div>
