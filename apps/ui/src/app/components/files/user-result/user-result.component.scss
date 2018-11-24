@@ -13,7 +13,7 @@ $circle-size: 2.9rem;
       text-decoration: underline;
     }
   }
-  .date {
+  .secondary-info {
     color: lighten($body-bg, 50%);
   }
 }
@@ -36,7 +36,7 @@ img {
     h5 {
       font-size: 1.1rem;
     }
-    .date {
+    .secondary-info {
       font-size: 0.8rem;
     }
   }

@@ -8,8 +8,15 @@
                [alt]="userStatus?.lastKnownNames.displayName"
                *ngIf="userStatus && userStatus?.status != 'DELETED'">
           <div>
-            <h5 (click)="openFiles()">{{userStatus?.lastKnownNames.displayName}}</h5>
-            <span class="date" *ngIf="userStatus?.lastSeen">{{userStatus?.lastSeen | date:'MM-dd HH:mm:ss'}}</span>
+            <h5 (click)="openFiles()" class="mb-1">
+              {{userStatus?.lastKnownNames.displayName}}
+            </h5>
+            <span class="secondary-info" *ngIf="userStatus?.lastSeen">
+              {{userStatus?.lastSeen | date:'MM-dd HH:mm:ss'}}
+              <span class="ml-1" *ngIf="userForumActivity">
+                <regor-forum-glyph class="ml-1" *ngFor="let forum of userForumActivity.mostCommonForums" [showFallback]="false" [forumId]="forum"></regor-forum-glyph>
+              </span>
+            </span>
           </div>
         </div>
         <div class="data d-flex flex-row mt-1 mt-md-0 align-items-center justify-content-end">

@@ -191,3 +191,8 @@ export interface IUser {
   updated: Date | string;
   benchmark: IUserBenchmark;
 }
+
+export interface IUserForumActivity {
+  userId: string;
+  mostCommonForums: string[];
+}

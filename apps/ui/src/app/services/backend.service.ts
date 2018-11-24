@@ -10,7 +10,7 @@ import {
   IFirebaseEntity,
   IMediaByForum,
   IRecentActiveEntry, IUser,
-  IUserActivity,
+  IUserActivity, IUserForumActivity,
   IWatchedForum,
   IWatchRule,
   IWatchRuleAndStat
@@ -158,6 +158,10 @@ export class BackendService {
 
   public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
     return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds});
+  }
+
+  public getBulkUserForumActivity(userIds: string[]): Observable<IUserForumActivity[]> {
+    return this.http.post<IUserForumActivity[]>(BackendService.getRoute(`/api/users/bulk-fetch-activities`), {userIds});
   }
 
   public searchComments(where: CommentsDataSource, searchString: string): Observable<IComment[]> {

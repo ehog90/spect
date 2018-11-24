@@ -34,6 +34,7 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
   }
 
   public ngOnInit() {
+    this.fetchUserForumActivity = true;
     if (this.userStatus) {
       this.userId = this.userStatus.userId;
     }
