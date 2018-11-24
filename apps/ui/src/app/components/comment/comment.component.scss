@@ -1,5 +1,6 @@
 @import "../../../styling/main";
 @import "../../../styling/media-overrides";
+@import "../../../styling/rasta_loader";
 
 :host /deep/ .highlight {
   background-color: $color-primary;
@@ -22,11 +23,6 @@ img {
 
 .btn-sm {
   padding: 0.2rem;
-}
-
-::ng-deep regor-loading-decorator.small-loader-comment .loader {
-  width: $toolbar-height;
-  height: $toolbar-height;
 }
 
 .commenter-data {
@@ -131,10 +127,6 @@ regor-rounded-button-fontawesome {
 }
 
 @media (max-width: 768px) {
-  ::ng-deep regor-loading-decorator.small-loader-comment .loader {
-    width: $toolbar-height-mobile;
-    height: $toolbar-height-mobile;
-  }
   .commenter-data {
     height: $toolbar-height-mobile;
     border-radius: $toolbar-height-mobile / 2;

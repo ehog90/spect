@@ -1,0 +1,16 @@
+div {
+  &.placeholder-animation {
+    animation-duration: 5s;
+    animation-fill-mode: forwards;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    animation-name: placeholder-shimmer;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgb(218, 18, 26) 15%, #fcdd09 30%, rgb(7, 137, 48) 45%, rgba(0, 0, 0, 0) 60%);
+  }
+}
+
+
+@keyframes placeholder-shimmer {
+  0%{ background-position: -2200px 0; }
+  100%{ background-position: 2200px 0; }
+}

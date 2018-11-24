@@ -23,7 +23,7 @@
 </regor-user-result>
 <div *ngIf="localPersistenceService.lastCheckedUser && localPersistenceService.lastCheckedUser.length > 0">
   <h4 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3">Legutolsó megtekintések</h4>
-  <regor-user-result [userId]="result.userId" *ngFor="let result of localPersistenceService.lastCheckedUser"
+  <regor-user-result [userStatus]="result" *ngFor="let result of localPersistenceService.lastCheckedUser"
                      [allowRefresh]="true" [extraContent]="true">
     <regor-heatmap [userId]="result.userId" [displayControls]="false" [showGridLines]="false" [useSvg]="false"
                    [viewSwitchVisible]="true"

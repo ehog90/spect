@@ -40,7 +40,6 @@ export abstract class ComponentWithUserStatus extends ObservableComponent implem
   }
 
   protected queryUserStatus(): void {
-    this.userStatus = null;
     this.userStatusHelperService.userIdsQueried.next(this.userId);
   }
 }

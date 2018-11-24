@@ -34,7 +34,10 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
   }
 
   public ngOnInit() {
-    if (this.userId) {
+    if (this.userStatus) {
+      this.userId = this.userStatus.userId;
+    }
+    if (this.userId || this.allowRefresh) {
       super.ngOnInit();
     }
   }

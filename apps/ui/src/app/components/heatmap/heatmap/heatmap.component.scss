@@ -1,9 +1,5 @@
 @import "../../../../styling/main";
-span {
-  &.interactive-mode {
-      font-size: 0.75rem;
-  }
-}
+@import "../../../../styling/rasta_loader";
 
 div {
   &.holder {

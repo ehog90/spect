@@ -2,7 +2,7 @@
   <div class="col-12">
     <div class="card bg-dark text-primary" [class.border]="userStatus" [class.border-success]="userStatus?.status == 'ALIVE'" [class.border-danger]="userStatus?.status == 'DELETED'">
       <div class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between">
-        <div class="data d-flex align-items-center flex-row">
+        <div class="data d-flex align-items-center flex-row" [class.text-secondary]="userStatusStreamMonitor.isActive">
           <img class="img-fluid rounded-circle avatar mr-2"
                src="https://disqus.com/api/users/avatars/{{userStatus?.lastKnownNames.userName}}.jpg"
                [alt]="userStatus?.lastKnownNames.displayName"
@@ -28,14 +28,12 @@
               <fa name="tag" class="mr-1"></fa>{{userStatus?.label}}
             </span>
             </div>
-            <div class="ml-2 mt-1 mt-md-0 d-flex" *ngIf="!userStatusStreamMonitor?.isActive">
+            <div class="ml-2 mt-1 mt-md-0 d-flex">
               <regor-rounded-button-fontawesome class="mr-1" *ngIf="showStatsButton" faIcon="bar-chart"
                                                 (action)="displayHeatmap()"></regor-rounded-button-fontawesome>
               <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
             </div>
           </div>
-          <regor-loading-decorator class="user-result" [streamMonitor]="userStatusStreamMonitor"
-                                   [fullWidth]="false"></regor-loading-decorator>
         </div>
       </div>
       <div *ngIf="extraContent" class="card-body">

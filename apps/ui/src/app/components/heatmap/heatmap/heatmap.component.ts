@@ -76,6 +76,8 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
   public heatmapSvg!: ElementRef;
   @ViewChild('heatmapCanvas')
   public heatmapCanvas!: ElementRef;
+  @ViewChild('heatmapContainer')
+  public heatmapContainer!: ElementRef;
 
   public hueMap: any;
   public activeForums: IWatchedForum[] = [];
@@ -119,6 +121,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
   }
 
   public ngOnInit() {
+    this.setGridFixedConstraints();
     this.addSubscription(this.zoomChanged.pipe(debounceTime(100)).subscribe(_ => {
       if (!this.useSvg) {
         this.drawHeatmapCanvas(this.currentForum);
@@ -150,7 +153,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       .pipe(monitor(this.streamMonitor))
       .subscribe(([activity, forums]) => {
         this.userActivity = activity;
-        this.setGridConstraints(activity.dailyActivity);
+        this.setGridConstraints();
         this.activeForums = this.userActivity.activeForums.map(x => find(forums, y => y.disqusID === x.forumId)).filter(x => !!x);
         if (this.userActivity.allComments) {
           this.hueMap = this.generateHueMap(this.userActivity.dailyActivity);
@@ -159,13 +162,16 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       });
   }
 
-  private setGridConstraints(dailyActivity: IUserDailyActivity[]) {
+  private setGridConstraints() {
+    this.gridAreaWidthWithoutAxisHeight = this.gridBlockSize * this.userActivity.dailyActivity.length;
+    this.fullGridWidth = this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize;
+  }
+  private setGridFixedConstraints() {
     this.hourAxisSize = this.displayDateAxis ? this.gridBlockSize * 1.5 : 0;
     this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 1.8 : 0;
     this.gridAreaHeightWithoutAxisHeight = this.gridBlockSize * 24;
-    this.gridAreaWidthWithoutAxisHeight = this.gridBlockSize * dailyActivity.length;
-    this.fullGridWidth = this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize;
     this.fullGridHeight = this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize;
+    this.heatmapContainer.nativeElement.style.height = this.fullGridHeight + this.extraPadding + 'px';
   }
 
   private generateHueMap(userDailyActivity: IUserDailyActivity[]): any {
@@ -431,7 +437,6 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
   public drawHeatmapCanvas(forumId?: string) {
     const canvasContext: CanvasRenderingContext2D = select(this.heatmapCanvas.nativeElement)
       .node().getContext('2d');
-
     const scale = window.devicePixelRatio || 1;
     const originalWidth = this.fullGridWidth + this.extraPadding;
     const originalHeight = this.fullGridHeight + this.extraPadding;
@@ -440,6 +445,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
     canvasContext.scale(scale, scale);
     canvasContext.canvas.style.width = originalWidth + 'px';
     canvasContext.canvas.style.height = originalHeight + 'px';
+    this.heatmapContainer.nativeElement.style.height = originalHeight + 'px';
 
     canvasContext.clearRect(0, 0, canvasContext.canvas.width, canvasContext.canvas.height);
 

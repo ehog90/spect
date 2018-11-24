@@ -47,11 +47,9 @@
       </ng-template>
     </div>
   </div>
-  <div class="card-footer">
+  <div class="card-footer placeholder-animation" [class.placeholder-animation]="userStatusStreamMonitor.isActive">
     <div class="row">
       <div class="col-12 col-sm-8 d-flex align-items-center">
-        <regor-loading-decorator [streamMonitor]="userStatusStreamMonitor" class="small-loader-comment mr-1"
-                                  [fullWidth]="false"></regor-loading-decorator>
         <div *ngIf="pasteMaster">
           <div class="badge badge-pill badge-primary">
             <fa name="calendar"></fa>
