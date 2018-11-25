@@ -8,7 +8,7 @@
                [alt]="userStatus?.lastKnownNames.displayName"
                *ngIf="userStatus && userStatus?.status != 'DELETED'">
           <div>
-            <h5 (click)="openFiles()" class="mb-1">
+            <h5 (click)="openFiles()" class="mb-0 mb-md-1">
               {{userStatus?.lastKnownNames?.displayName}}
             </h5>
             <span class="secondary-info text-info" *ngIf="userStatus?.lastSeen">

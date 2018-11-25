@@ -13,7 +13,7 @@
     </button>
   </div>
   <div class="col-12">
-    <div class="input-group">
+    <div class="input-group search-area">
       <textarea rows="3" class="form-control form-control-lg empty" placeholder="Keresés"
                 [(ngModel)]="searchString" *ngIf="whereToSearch !== 'user-files'; else userSearch"></textarea>
       <ng-template #userSearch>

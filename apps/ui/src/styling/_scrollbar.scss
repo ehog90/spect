@@ -1,0 +1,116 @@
+@import "variables";
+
+
+//default scrollbar styles
+
+::-webkit-scrollbar {
+  width: $scrollbar-size;
+  height: $scrollbar-size;
+}
+
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background: lighten($body-bg, 10%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: lighten($body-bg, 15%);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: lighten($body-bg, 20%);
+}
+::-webkit-resizer {
+  background: lighten($body-bg, 20%);
+  border-bottom-right-radius: 100%;
+}
+
+
+@mixin primary-coloured-scrollbar($size : $scrollbar-size) {
+  ::-webkit-scrollbar {
+    width: $size;
+    height: $size;
+  }
+  ::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar:no-button {
+    background-color: red;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: darken($color-primary, 10%);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: darken($color-primary, 20%);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: darken($color-primary, 25%);
+  }
+  ::-webkit-resizer {
+    background: darken($color-primary, 25%);
+    border-bottom-right-radius: 100%;
+  }
+}
+
+@mixin dark-scrollbar-invisible($size : $scrollbar-size) {
+  ::-webkit-scrollbar {
+    width: $size;
+    height: $size;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: lighten($body-bg, 15%);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: lighten($body-bg, 20%);
+  }
+  ::-webkit-resizer {
+    background: lighten($body-bg, 20%);
+    border-bottom-right-radius: 100%;
+  }
+
+}
+
+@mixin dark-scrollbar($size : $scrollbar-size) {
+  ::-webkit-scrollbar {
+    width: $size;
+    height: $size;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: lighten($body-bg, 10%);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: lighten($body-bg, 15%);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: lighten($body-bg, 20%);
+  }
+  ::-webkit-resizer {
+    background: lighten($body-bg, 20%);
+    border-bottom-right-radius: 100%;
+  }
+
+}

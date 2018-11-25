@@ -1,11 +1,17 @@
 @import "../../../../styling/main";
 @import "../../../../styling/rasta_loader";
+@import "../../../../styling/scrollbar";
+
+$scroll-size: 0.5rem;
+
+@include dark-scrollbar-invisible($scroll-size)
 
 div {
   &.holder {
-    overflow-x: auto;
+    overflow-x: scroll;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
+    padding-bottom: $scroll-size* 0.3;
   }
   &.daily {
     &.weekend {
@@ -44,22 +50,6 @@ div {
       }
     }
   }
-}
-
-::-webkit-scrollbar {
-  width: 1rem;
-}
-
-::-webkit-scrollbar-track {
-  background: lighten($body-bg, 10%);
-}
-
-::-webkit-scrollbar-thumb {
-  background: lighten($body-bg, 15%);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: lighten($body-bg, 20%);
 }
 
 ::ng-deep svg.heatmap {
