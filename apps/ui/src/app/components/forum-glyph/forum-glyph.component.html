@@ -1,10 +1,6 @@
 <ng-template [ngIf]="glyphService.forumHasGlyph(forumId)">
-  <span *ngIf="!foregroundColored; else foregroundColoredT" regorForumColoring [visualData]="visualData"><i
+  <span regorForumColoring [visualData]="visualData"><i
     class="forums-{{forumId}}"></i></span>
-  <ng-template #foregroundColoredT>
-      <span regorForumColoring [fgColor]="visualData?.backgroundColor"><i
-        class="forums-{{forumId}}"></i></span>
-  </ng-template>
 </ng-template>
 <span *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)" [class.badge-primary]="!visualData"
       regorForumColoring
