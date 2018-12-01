@@ -1,10 +1,11 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, Renderer2} from '@angular/core';
 import {Router} from '@angular/router';
 import {BackendService} from './services/backend.service';
 import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
+declare const $: any;
 
 @Component({
   selector: 'regor-root',
@@ -13,16 +14,29 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 })
 export class AppComponent implements OnInit {
   public firebaseStatus: FirebaseStatus = 'UNKNOWN';
-
+  public searchString = '';
   constructor(
     private messagingService: MessagingService,
     private swService: ServiceWorkerService,
     private router: Router,
+    private renderer: Renderer2,
     private backendService: BackendService) {
   }
 
+  public toggleSidebar() {
+    $('#sidebar').addClass('active');
+    $('.overlay').addClass('active');
+    $('.collapse.in').toggleClass('in');
+    $('a[aria-expanded=true]').attr('aria-expanded', 'false');
+  }
   public async ngOnInit() {
-   try {
+    const _this = this;
+    $('#dismiss, .overlay, ul.components>li>a').on('click', function () {
+      $('#sidebar').removeClass('active');
+      $('.overlay').removeClass('active');
+      _this.searchString = '';
+    });
+    try {
       const isRegistered = await this.swService.isFirebaseServiceRegistered();
       if (isRegistered) {
         const token = await this.messagingService.getPermissionAndUpdate();

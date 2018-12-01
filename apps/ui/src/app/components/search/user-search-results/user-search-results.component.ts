@@ -2,7 +2,7 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {BsModalService} from "ngx-bootstrap";
 import {merge} from 'rxjs';
-import {debounceTime, map} from 'rxjs/operators';
+import {debounceTime, filter, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IUser} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
@@ -42,13 +42,9 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
 
   public ngOnInit() {
     this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
-      .pipe(debounceTime(100))
+      .pipe(debounceTime(100), filter(x => !!x))
       .subscribe(searchString => {
-        if (searchString == null) {
-          this.results = null;
-        } else {
-          this.querySearch(searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
-        }
+        this.querySearch(searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
       }));
   }
 

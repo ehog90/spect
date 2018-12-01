@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {merge} from 'rxjs';
-import {debounceTime, map} from 'rxjs/operators';
+import {debounceTime, filter, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IComment} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
@@ -62,10 +62,11 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
     this.addSubscription(this.activatedRoute.params.subscribe(_ => {
       this.whereToSearch = this.activatedRoute.snapshot.routeConfig.path;
     }));
-    this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(map(x => x['search'])))
+    this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(
+      map(x => x['search'])))
       .pipe(debounceTime(100))
       .subscribe(searchString => {
-        if (searchString == null) {
+        if (!searchString) {
           this.results = null;
         } else {
           this.querySearch(searchString);

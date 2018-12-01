@@ -21,7 +21,9 @@ export class MediaImageContainerComponent extends ObservableComponent implements
   public initFinished = false;
 
   public get columns() {
-    if (this.size >= 2000) {
+    if (this.size >= 2300) {
+      return 24;
+    } else if (this.size >= 2000) {
       return 20;
     } else if (this.size >= 1800) {
       return 18;
