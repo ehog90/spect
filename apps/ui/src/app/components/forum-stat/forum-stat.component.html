@@ -25,7 +25,7 @@
         <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!streamMonitor.isActive"
                 (click)="changeChartHours()">
           <fa name="calendar mr-1"></fa>
-          {{persistenceService.chartHours == 24 ? '1 hetes': '24 órás '}} nézet…
+          {{persistenceService.chartHours == 24 ? '1 hetes' : '24 órás '}} nézet…
         </button>
         <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!streamMonitor.isActive"
                 (click)="changeChartType()">
@@ -41,33 +41,31 @@
     </div>
   </div>
 </div>
-<div class="row mt-2">
-  <div class="col-12">
-    <div class="card bg-dark text-primary">
-      <div class="card-header">
-        <h5>Mozgóátlag:
-          <b *ngIf="statChartComponent?.resolution == statChartComponent?.dirtyResolution; else dirtyResolution">{{statChartComponent?.resolution}} perc</b>
-          <ng-template #dirtyResolution>
-            <b class="text-white-50">{{statChartComponent?.dirtyResolution}} perc</b>
-          </ng-template>
-        </h5>
-      </div>
-      <div class="card-body">
-        <input type="range" #resolutionRange min="1" max="60" [value]="statChartComponent?.resolution" step="1" id="res"
-               (change)="statChartComponent.resolutionChanged.next(resolutionRange.value)"
-               (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"/>
-      </div>
-    </div>
+<div class="card bg-dark text-primary mt-2">
+  <div class="card-header">
+    <h5>Mozgóátlag:
+      <b
+        *ngIf="statChartComponent?.resolution == statChartComponent?.dirtyResolution; else dirtyResolution">{{statChartComponent?.resolution}}
+        perc</b>
+      <ng-template #dirtyResolution>
+        <b class="text-white-50">{{statChartComponent?.dirtyResolution}} perc</b>
+      </ng-template>
+    </h5>
+  </div>
+  <div class="card-body">
+    <input type="range" #resolutionRange min="1" max="60" [value]="statChartComponent?.resolution" step="1" id="res"
+           (change)="statChartComponent.resolutionChanged.next(resolutionRange.value)"
+           (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"/>
   </div>
 </div>
 
 <div class="card bg-dark text-primary mt-2">
   <div class="card-header">
     <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule">
-      <b>{{selectedWatchRule?.name}}</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}
+      <b>{{selectedWatchRule?.name}}</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában' : '168 órában'}}
     </h5>
     <ng-template #hasWatchRule>
-      <h5><b>Összes kommentelés</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában': '168 órában'}}</h5>
+      <h5><b>Összes kommentelés</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában' : '168 órában'}}</h5>
     </ng-template>
   </div>
   <div class="card-body">
