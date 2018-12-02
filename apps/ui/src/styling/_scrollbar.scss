@@ -38,10 +38,6 @@
     background-color: transparent;
   }
 
-  ::-webkit-scrollbar:no-button {
-    background-color: red;
-  }
-
   ::-webkit-scrollbar-track {
     background: darken($color-primary, 10%);
   }

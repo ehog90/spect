@@ -18,6 +18,7 @@ div.container-fluid {
 nav {
   &.navbar {
     cursor: pointer;
+
     &.fixed-top {
       height: $navbar-height;
       box-shadow: 0 0 $navbar-height * 0.5 darken($body-bg, 10%);
@@ -26,6 +27,7 @@ nav {
       img {
         width: $sidebar-width - 2rem;
       }
+
       button {
         border: 0;
         background-color: transparent;
@@ -37,22 +39,51 @@ nav {
 }
 
 #sidebar {
-  overflow-y: auto;
+  $shadow-size: .2rem;
+
+  &::-webkit-scrollbar {
+    width: $shadow-size;
+    height: $shadow-size;
+  }
+
+  &::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: darken($color-primary, 10%);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: darken($color-primary, 20%);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: darken($color-primary, 25%);
+  }
+
+  &::-webkit-resizer {
+    background: darken($color-primary, 25%);
+    border-bottom-right-radius: 100%;
+  }
+
   width: $sidebar-width;
   position: fixed;
   top: 0;
-  left: $sidebar-width * -1;
+  overflow-y: auto;
+  left: ($sidebar-width + $shadow-size) * -1;
   height: 100vh;
   z-index: 999;
   background: $color-primary;
   color: $body-bg;
-  box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.2);
-  transition: all 0.5s cubic-bezier(0.945, 0.020, 0.270, 0.665);
+  box-shadow: $shadow-size $shadow-size $shadow-size rgba(0, 0, 0, 0.2);
+  transition: all 0.4s cubic-bezier(0.945, 0.020, 0.270, 0.665);
 
   & > .sidebar-header {
     & > img.logo {
       width: $sidebar-width* 0.8
     }
+
     & > button {
       outline: none;
       background-color: transparent;
@@ -75,10 +106,16 @@ nav {
   }
 
   & ul.components {
-    padding: $generic-padding ;
+    padding-top: $generic-padding;
+    padding-left: $generic-padding;
+    padding-right: $generic-padding;
+    padding-bottom: $generic-padding;
     border-bottom: 1px solid $body-bg;
+
     &:last-of-type {
       border-bottom: 0;
+      padding-bottom: 0;
+      margin-bottom: 0;
     }
   }
 
@@ -119,6 +156,7 @@ nav {
   z-index: 998;
   cursor: pointer;
   opacity: 0;
+
   &.active {
     display: block;
     opacity: 1;
@@ -162,6 +200,7 @@ svg {
 input[type=text] {
   background-color: lighten($color-primary, 10%);
 }
+
 .input-group-append > span {
   background-color: lighten($color-primary, 10%) !important;
   cursor: pointer;
