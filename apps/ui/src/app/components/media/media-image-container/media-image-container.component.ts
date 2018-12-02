@@ -1,7 +1,7 @@
-import {AfterContentInit, Component, ElementRef, HostListener, Input, OnDestroy, ViewChild} from '@angular/core';
+import {AfterContentInit, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {BsModalService} from 'ngx-bootstrap';
-import {Subject} from 'rxjs';
-import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
+import {Subject, timer} from 'rxjs';
+import {debounceTime, distinctUntilChanged, map, take} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IMedia} from '../../../interfaces';
 import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
@@ -64,8 +64,16 @@ export class MediaImageContainerComponent extends ObservableComponent implements
   }
 
   public ngAfterContentInit(): void {
+    this.addSubscription(
+      timer(0, 40)
+        .pipe(
+          map(_ => this.mediaEntryHost.nativeElement.offsetWidth),
+          distinctUntilChanged(),
+        ).subscribe(x => {
+        this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
+      }));
     this.addSubscription(this.sizeChanged
-      .pipe(distinctUntilChanged(), debounceTime(40))
+      .pipe(distinctUntilChanged(), debounceTime(0))
       .subscribe(size => {
         this.size = Math.ceil(size);
         this.initFinished = true;
