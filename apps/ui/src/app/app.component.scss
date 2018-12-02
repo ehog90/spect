@@ -1,13 +1,18 @@
 @import "../styling/main";
+@import "../styling/scrollbar";
 @import "~bootstrap/scss/mixins";
 
 $min-content-width: 20rem;
 $sidebar-width: 19rem;
-$sidebar-item-padding: 0.5rem;
-$generic-padding: 0.5rem;
+$sidebar-item-padding: 0.4rem;
 $generic-padding: 0.5rem;
 $top-padding: 3.5rem;
 $navbar-height: 4rem;
+
+div.container-fluid {
+  padding-left: 0;
+  padding-right: 0;
+}
 
 nav {
   &.navbar {
@@ -31,6 +36,7 @@ nav {
 }
 
 #sidebar {
+  overflow-y: auto;
   width: $sidebar-width;
   position: fixed;
   top: 0;
@@ -84,7 +90,7 @@ nav {
 
   & ul li a {
     color: $body-bg;
-    padding: $generic-padding;
+    padding: $sidebar-item-padding;
     font-size: 1.1em;
     display: block;
   }
@@ -133,6 +139,7 @@ a[data-toggle="collapse"] {
 #content {
   padding: $navbar-height * 1.25 $generic-padding $generic-padding;
   width: 100%;
+  overflow-y: hidden;
   min-height: 100vh;
   transition: all 0.3s;
   position: absolute;
