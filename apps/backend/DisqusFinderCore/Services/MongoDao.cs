@@ -141,9 +141,9 @@ namespace DisqusFinderCore.Services
 
         public Comment GetCommentsByThreadId(string threadId)
         {
-            return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault() ??
-                   _regorings.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault() ??
-                   _savedComments.Find(x => x.ThreadBody.ThreadId == threadId).Limit(1).FirstOrDefault();
+            return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).SingleOrDefault() ??
+                   _regorings.Find(x => x.ThreadBody.ThreadId == threadId).SingleOrDefault() ??
+                   _savedComments.Find(x => x.ThreadBody.ThreadId == threadId).SingleOrDefault();
         }
 
         public async Task<IEnumerable<Comment>> GetCommentsFromWatchedUserCursor(string userId, int limit = 100,
@@ -290,7 +290,7 @@ namespace DisqusFinderCore.Services
                     _statistics.Find(x => x.StatType == StatisticsType.OVERALL && x.Time > oldestPossible)
                         .ToEnumerable().OrderBy(x => x.Time));
 
-            var watchRule = _watchRules.Find(x => x.Slug == slug).Limit(1).FirstOrDefault();
+            var watchRule = _watchRules.Find(x => x.Slug == slug).SingleOrDefault();
             if (watchRule == null) throw new Exception("Watch rule not found!");
 
             return new WatchRuleAndStat(watchRule, _statistics
@@ -298,17 +298,22 @@ namespace DisqusFinderCore.Services
                            x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
         }
 
-        public IEnumerable<SavedMediaByForum> GetSavedMediaByForums(TimeSpan timeSpan)
+        public async Task<List<Media>> GetSavedMediaByForums(TimeSpan timeSpan)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
-            return _savedMediaComments.Find(x => x.LastTime >= earliestDate).ToEnumerable().ByForum();
+            return (await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate)).ToList();
         }
 
-        public IEnumerable<SavedMediaByForum> GetSavedMediaByUserId(string userId)
+        public async Task<Media> GetSavedMediaById(string name)
+        {
+            return await _savedMediaComments.Find(x => x.Name == name).SingleOrDefaultAsync();
+        }
+
+        public async Task<List<Media>> GetSavedMediaByUserId(string userId)
         {
             var filter =
                 Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);
-            return _savedMediaComments.Find(filter).ToEnumerable().ByForum();
+            return (await _savedMediaComments.FindAsync(filter)).ToList();
         }
 
         public IEnumerable<WatchRule> GetWatchRules()
@@ -319,7 +324,7 @@ namespace DisqusFinderCore.Services
         public IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit)
         {
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
-            var watchRule = _watchRules.Find(x => x.Slug == slug).Limit(1).FirstOrDefault();
+            var watchRule = _watchRules.Find(x => x.Slug == slug).SingleOrDefault();
             if (watchRule == null) throw new Exception("Watch rule not found!");
 
             return _savedComments
@@ -336,7 +341,7 @@ namespace DisqusFinderCore.Services
 
         public FirebaseRegistration GetFirebaseRegistration(string regId)
         {
-            return _firebaseRegistrations.Find(x => x.RegistrationId == regId).Limit(1).FirstOrDefault();
+            return _firebaseRegistrations.Find(x => x.RegistrationId == regId).SingleOrDefault();
         }
 
         public void UpsertFirebaseRegistration(FirebaseRegistration registration)
@@ -716,7 +721,7 @@ namespace DisqusFinderCore.Services
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Watched, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+            return _users.Find(filter).SingleOrDefault();
         }
 
         public async Task<UserMongo> UnwatchUser(string userId)
@@ -725,7 +730,7 @@ namespace DisqusFinderCore.Services
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Watched, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+            return _users.Find(filter).SingleOrDefault();
         }
 
         public async Task<UserMongo> BlockUser(string userId)
@@ -734,7 +739,7 @@ namespace DisqusFinderCore.Services
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Blocked, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+            return _users.Find(filter).SingleOrDefault();
         }
 
         public async Task<UserMongo> UnblockUser(string userId)
@@ -743,13 +748,13 @@ namespace DisqusFinderCore.Services
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Blocked, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+            return _users.Find(filter).SingleOrDefault();
         }
 
         public UserMongo FindUser(string userId)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+            return _users.Find(filter).SingleOrDefault();
         }
 
         public async Task<UserMongo> AddLabelToUser(string userId, string label)
@@ -758,7 +763,7 @@ namespace DisqusFinderCore.Services
             var query = Builders<UserMongo>.Update
                 .Set(x => x.Label, label.ToLowerInvariant());
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+            return _users.Find(filter).SingleOrDefault();
         }
 
         public async Task<UserMongo> RemoveLabelFromUser(string userId)
@@ -767,7 +772,7 @@ namespace DisqusFinderCore.Services
             var query = Builders<UserMongo>.Update
                 .Unset(x => x.Label);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).Limit(1).ToList().FirstOrDefault();
+            return _users.Find(filter).SingleOrDefault();
         }
 
 
@@ -779,7 +784,7 @@ namespace DisqusFinderCore.Services
             );
             return _usersBase.Find(query).ToList();
         }
-        
+
         public async Task<List<UserBase>> GetWatchedUsersAsync()
         {
             var query = Builders<UserBase>.Filter.And(
@@ -812,7 +817,7 @@ namespace DisqusFinderCore.Services
 
             return allWatchedProfiles;
         }
-        
+
         public SortedSet<string> GetWatchedUserIdsIncludeLabelled()
         {
             var watchedUsers = GetWatchedUsers();
@@ -950,7 +955,7 @@ namespace DisqusFinderCore.Services
             var query = Builders<UserBase>.Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
             return (await _usersBase.FindAsync(query)).ToList();
         }
-        
+
         public async Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds)
         {
             var query = Builders<UserForumAcivity>.Filter.In(x => x.UserId, userIds);

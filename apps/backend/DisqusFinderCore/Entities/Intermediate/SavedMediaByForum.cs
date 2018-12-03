@@ -1,9 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {
+    
+    [Obsolete]
     public class SavedMediaByForum
     {
         private IEnumerable<Media> _savedMediae;

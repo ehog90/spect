@@ -14,6 +14,7 @@ namespace DisqusFinderCore.Extensions
             Min = min;
             Max = max;
         }
+
         public T Min { get; }
         public T Max { get; }
     }
@@ -65,17 +66,16 @@ namespace DisqusFinderCore.Extensions
             return forumStats;
         }
 
-        public static IEnumerable<SavedMediaByForum> ByForum(this IEnumerable<Media> savedMediae)
+
+        public static List<BasicMediaInfoByForum> ByForum(this IEnumerable<Media> savedMediae)
         {
-            return savedMediae.GroupBy(x => x.LastForum)
+            return savedMediae.Select(BasicMediaInfo.FromMediaObject).GroupBy(x => x.LastForum)
+                
                 .Select(x =>
                 {
-                    return new SavedMediaByForum
-                    {
-                        Forum = x.Key,
-                        SavedMediae = x.OrderByDescending(y => y.LastTime)
-                    };
-                }).OrderByDescending(x => x.SavedMediae.Count());
+                    return new BasicMediaInfoByForum(x.ToList(), x.Key);
+                })
+                .OrderByDescending(x => x.SavedMediae.Count).ToList();
         }
     }
 }

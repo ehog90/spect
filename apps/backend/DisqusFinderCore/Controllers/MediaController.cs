@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,17 +20,29 @@ namespace DisqusFinderCore.Controllers
         {
             _mongoDao = mongoDao;
         }
-        
+
         [HttpGet("all/last-day")]
-        public IEnumerable<SavedMediaByForum> GetSavedMediaLastDay()
+        public async Task<List<BasicMediaInfoByForum>> GetSavedMediaLastDay()
         {
-            return _mongoDao.GetSavedMediaByForums(TimeSpan.FromDays(1));
+            return (await _mongoDao.GetSavedMediaByForums(TimeSpan.FromDays(1))).ByForum();
         }
 
         [HttpGet("by-user/{userId}")]
-        public IEnumerable<SavedMediaByForum> GetSavedMediaByUserId([FromRoute] string userId)
+        public async Task<List<BasicMediaInfoByForum>> GetSavedMediaByUserId([FromRoute] string userId)
         {
-            return _mongoDao.GetSavedMediaByUserId(userId);
+            return (await _mongoDao.GetSavedMediaByUserId(userId)).ByForum();
+        }
+
+        [HttpGet("{mediaName}/comments")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetCommentsForSavedMedia([FromRoute] string mediaName)
+        {
+            var media = await _mongoDao.GetSavedMediaById(mediaName);
+            if (media == null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(media.Comments.OrderByDescending(x => x.CommentBody.Time));
         }
     }
 }
