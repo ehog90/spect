@@ -48,6 +48,10 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
     modalRef.userData = this.userStatus;
   }
 
+  public openImages() {
+    this.router.navigate(['media-view', this.userStatus.userId, {expand: true}]);
+  }
+
   public openFiles() {
     this.router.navigate(['user-file', this.userStatus.userId]);
   }
