@@ -8,7 +8,7 @@
     </span>
   </div>
 </div>
-<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor"></regor-loading-decorator>
 <div *ngIf="!streamMonitor.isActive">
   <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="results?.length === 0">
     <fa name="warning" class="mr-1 mr-md-3"></fa>

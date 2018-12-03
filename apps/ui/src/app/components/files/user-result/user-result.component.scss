@@ -3,11 +3,25 @@
 
 $circle-size: 2.9rem;
 
+span {
+  &.badge {
+    font-weight: bold;
+    font-size: 0.8rem;
+    & > fa {
+      font-size: 0.65rem;
+    }
+  }
+}
+
 .last-checked-header {
   & > .data {
   }
   h5 {
-    font-size: 1.4rem;
+    width: 15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1.2rem;
     cursor: pointer;
     &:hover {
       text-decoration: underline;
@@ -27,6 +41,23 @@ img {
 ::ng-deep regor-loading-decorator.user-result .loader {
   width: $circle-size;
   height: $circle-size;
+}
+
+@media (min-width: 992px) and (max-width: 1400px) {
+  div.meta {
+    flex-flow: column !important;
+    align-items: start !important;
+  }
+}
+
+
+@media (max-width: 991px) {
+  $circle-size: 2.5rem;
+  .last-checked-header {
+    h5 {
+      font-size: 1.1rem;
+    }
+  }
 }
 
 @media (max-width: 768px) {
