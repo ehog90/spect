@@ -75,7 +75,7 @@ namespace DisqusFinderCore.Controllers
         {
             if (userId == OwnIds.REGOR_ID)
             {
-                return null;
+                return BadRequest("Can't change watch/block status for own profile");
             }
 
             var result = await _mongoDao.WatchUser(userId);
@@ -88,7 +88,7 @@ namespace DisqusFinderCore.Controllers
         {
             if (userId == OwnIds.REGOR_ID)
             {
-                return null;
+                return BadRequest("Can't change watch/block status for own profile");
             }
 
             var result = await _mongoDao.UnwatchUser(userId);
@@ -102,7 +102,7 @@ namespace DisqusFinderCore.Controllers
         {
             if (userId == OwnIds.REGOR_ID)
             {
-                return null;
+                return BadRequest("Can't change watch/block status for own profile");
             }
 
             var result = await _mongoDao.BlockUser(userId);
@@ -114,7 +114,7 @@ namespace DisqusFinderCore.Controllers
         {
             if (userId == OwnIds.REGOR_ID)
             {
-                return null;
+                return BadRequest("Can't change watch/block status for own profile");
             }
 
             var result = await _mongoDao.UnblockUser(userId);
