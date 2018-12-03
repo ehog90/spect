@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using DisqusFinderCore.Entities;
@@ -76,6 +77,17 @@ namespace DisqusFinderCore.Extensions
                     return new BasicMediaInfoByForum(x.ToList(), x.Key);
                 })
                 .OrderByDescending(x => x.SavedMediae.Count).ToList();
+        }
+    }
+
+    public static class ConcurrentBagExtensions
+    {
+        public static void AddRange<T>(this ConcurrentBag<T> concurrentBag, IEnumerable<T> items)
+        {
+            foreach (var item in items)
+            {
+                concurrentBag.Add(item);
+            }
         }
     }
 }

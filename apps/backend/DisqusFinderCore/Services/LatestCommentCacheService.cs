@@ -1,15 +1,11 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Reactive.Linq;
-using System.Reactive.Subjects;
-using System.Runtime.CompilerServices;
-using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
-using Microsoft.EntityFrameworkCore.Internal;
 
 namespace DisqusFinderCore.Services
 {
@@ -19,17 +15,21 @@ namespace DisqusFinderCore.Services
         private readonly ICommentManagerService _commentManagerService;
         
         private static readonly TimeSpan Timeout = TimeSpan.FromHours(12);
-        public List<Comment> SavedComments { get; }
+        public ConcurrentDictionary<string, Comment> SavedComments { get; }
 
-        public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.ThreadBody.ThreadId)
-            .Select(x => x.First().ThreadBody).ToList();
+        public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.Value.ThreadBody.ThreadId)
+            .Select(x => x.First().Value.ThreadBody).ToList();
 
 
         public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao)
         {
             _commentManagerService = commentManagerService;
-            SavedComments = new List<Comment>();
-            SavedComments.AddRange(mongoDao.GetAllComments(Timeout));
+            SavedComments = new ConcurrentDictionary<string, Comment>();
+            var alreadySavedComments = mongoDao.GetAllComments(Timeout);
+            foreach (var alreadySavedComment in alreadySavedComments)
+            {
+                SavedComments[alreadySavedComment.CommentBody.DisqusId] = alreadySavedComment;
+            }
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
             timer.Subscribe(OnTimerTicked);
             Console.WriteLine($"[LatestCommentCacheService] Pre-loaded {SavedComments.Count} comments");
@@ -39,10 +39,10 @@ namespace DisqusFinderCore.Services
         private void OnTimerTicked(long obj)
         {
             var earliest = DateTime.Now.Subtract(Timeout);
-            var timeouted = SavedComments.Where(x => x.CommentBody.Time.ToLocalTime() < earliest).ToArray();
+            var timeouted = SavedComments.Where(x => x.Value.CommentBody.Time.ToLocalTime() < earliest).ToArray();
             foreach (var savedComment in timeouted)
             {
-                SavedComments.Remove(savedComment);
+                SavedComments.TryRemove(savedComment.Key, out _);
             }
 
             Console.WriteLine($"[LatestCommentCacheService] Removed {timeouted.Length} comments");
@@ -56,7 +56,7 @@ namespace DisqusFinderCore.Services
             var news = new List<Comment>();
             foreach (var toCheck in commentsAndForum.Comments)
             {
-                var isNew = SavedComments.FirstOrDefault(y => y.CommentBody.DisqusId == toCheck.CommentBody.DisqusId) == null;
+                var isNew = !SavedComments.ContainsKey(toCheck.CommentBody.DisqusId);
                 if (isNew)
                 {
                     news.Add(toCheck);
@@ -66,8 +66,10 @@ namespace DisqusFinderCore.Services
                     dupes.Add(toCheck);
                 }
             }
-
-            SavedComments.AddRange(news);
+            foreach (var comment in news)
+            {
+                SavedComments[comment.CommentBody.DisqusId] = comment;
+            }
             await _commentManagerService.PushNewComments(new CommentsAndForum(news,commentsAndForum.WatchedForum));
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count} comments. Dupes: {dupes.Count}, New: {news.Count}");

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Utils;
@@ -78,35 +79,125 @@ namespace DisqusFinderCore.Entities.Intermediate
             return userActivity;
         }
 
-       /* public void AppendActivity(UserActivity other)
-        {
-            var recentDate1 = DailyActivity.Any() ? DailyActivity[0].Date : DateTime.Now.Date;
-            var recentDate2 = other.DailyActivity.Any() ? other.DailyActivity[0].Date : DateTime.Now.Date;
-            var oldestDate1 = DailyActivity.Any() ? DailyActivity.Last().Date : DateTime.Now.Date;
-            var oldestDate2 = other.DailyActivity.Any() ? other.DailyActivity.Last().Date : DateTime.Now.Date;
-
-            var firstDate = recentDate1 >= recentDate2 ? recentDate1 : recentDate2;
-            var oldestDate = oldestDate1 >= oldestDate2 ? oldestDate1 : oldestDate2;
-
-            var currentDate = oldestDate;
-
-            do
-            {
-                if ()
-                
-                
-                
-                currentDate = currentDate.AddDays(1);
-            } while (currentDate <= oldestDate)
-        }*/
-
-
         public UserActivity(string userId, string ianaTimeZoneId)
         {
             UserId = userId;
             DailyActivity = new List<DailyActivity>();
             IanaTimeZoneId = ianaTimeZoneId;
         }
+    }
+}
+
+public class ActivityMetrics
+{
+    private Dictionary<string, long>[,] _statsByWeekday;
+    private Dictionary<string, long>[] _statsByHour;
+    private List<string> _knownForums;
+    
+    
+    public List<ActivityMetricsPart> CommentsByForumByWeekdayAndDay { get; }
+    public ActivityMetricsPart AllCommentsByWeekdayAndHour { get;  }
+    public ActivityMetrics(UserActivity userActivity)
+    {
+        _statsByWeekday = new Dictionary<string, long>[7, 24];
+        _statsByHour = new Dictionary<string, long>[24];
+        _knownForums = userActivity.ActiveForums.Select(x => x.ForumId).ToList();
+        foreach (var dailyActivity in userActivity.DailyActivity)
+        {
+            for (int hour = 0; hour < dailyActivity.HourlyComments.Length; ++hour)
+            {
+                var commentsByHour = dailyActivity.HourlyComments[hour];
+                int dayOfWeek = (int) dailyActivity.Date.DayOfWeek;
+                if (_statsByWeekday[dayOfWeek, hour] == null)
+                {
+                    _statsByWeekday[dayOfWeek, hour] = new Dictionary<string, long>();
+                }
+                if (_statsByHour[hour] == null)
+                {
+                    _statsByHour[hour] = new Dictionary<string, long>();
+                }
+                var forumId =  "_all";
+                
+                if (!_statsByWeekday[dayOfWeek, hour].ContainsKey(forumId))
+                {
+                    _statsByWeekday[dayOfWeek, hour][forumId] = commentsByHour;
+                }
+                else
+                {
+                    _statsByWeekday[dayOfWeek, hour][forumId] += commentsByHour;
+                }
+
+                if (!_statsByHour[hour].ContainsKey(forumId))
+                {
+                    _statsByHour[hour][forumId] = commentsByHour;
+                }
+                else
+                {
+                    _statsByHour[hour][forumId] += commentsByHour;
+                }
+                
+            }
+            for (int hour = 0; hour < dailyActivity.HourlyCommentsByForum.Length; ++hour)
+            {
+                var commentsByHour = dailyActivity.HourlyCommentsByForum[hour];
+                int dayOfWeek = (int) dailyActivity.Date.DayOfWeek;
+                foreach (var (forumId, count) in commentsByHour)
+                {
+                    if (!_statsByWeekday[dayOfWeek, hour].ContainsKey(forumId))
+                    {
+                        _statsByWeekday[dayOfWeek, hour][forumId] = count;
+                    }
+                    else
+                    {
+                        _statsByWeekday[dayOfWeek, hour][forumId] += count;
+                    }
+
+                    if (!_statsByHour[hour].ContainsKey(forumId))
+                    {
+                        _statsByHour[hour][forumId] = count;
+                    }
+                    else
+                    {
+                        _statsByHour[hour][forumId] += count;
+                    }
+                }
+            }
+        }
+        CommentsByForumByWeekdayAndDay = _knownForums.Select(x => GetMetricsPartByForum(x)).ToList();
+        AllCommentsByWeekdayAndHour = GetMetricsPartByForum();
+    }
+    
+    private ActivityMetricsPart GetMetricsPartByForum(string forumId = "_all")
+    {
+        long[,] byWeekday = new long[7,24];
+        long[] byHour = new long[24];
+        for (int weekday = 0; weekday < 7; ++weekday)
+        {
+            for (int hour = 0; hour < 24; ++hour)
+            {
+                byWeekday[weekday, hour] = _statsByWeekday[weekday, hour].ContainsKey(forumId) ?  _statsByWeekday[weekday, hour][forumId]: 0;
+            }
+        }
+        for (int hour = 0; hour < 24; ++hour)
+        {
+            byHour[hour] = _statsByHour[hour].ContainsKey(forumId) ?  _statsByHour[hour][forumId]: 0;
+        }
+        return new ActivityMetricsPart(forumId == "_all" ? null : forumId, byWeekday, byHour);
+    }
+    
+}
+
+public class ActivityMetricsPart
+{
+    public string ForumId { get; }
+    public long[,] ByWeekday { get; }
+    public long[] ByHour { get; }
+
+    public ActivityMetricsPart(string forumId, long[,] byWeekday, long[] byHour)
+    {
+        ForumId = forumId;
+        ByWeekday = byWeekday;
+        ByHour = byHour;
     }
 }
 
@@ -131,17 +222,6 @@ public class DailyActivity
 
         Date = date.Date;
         DayOfWeek = (int) Date.DayOfWeek;
-    }
-    public int this[int index]
-    {
-        get => _hourlyComments[index % 24];
-        set
-        {
-            if (value >= 0)
-            {
-                _hourlyComments[index % 24] = value;
-            }
-        }
     }
 
     public void AddStatEntry(Tuple<DateTime, Dictionary<string, int>> entry)

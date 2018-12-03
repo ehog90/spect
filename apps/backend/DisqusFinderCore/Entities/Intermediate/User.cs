@@ -10,6 +10,12 @@ namespace DisqusFinderCore.Entities.Intermediate
         public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
         public UserActivity HourlyStatistics { get; set; }
 
+
+        public ActivityMetrics CalculateActivityMetrics()
+        {
+            return new ActivityMetrics(HourlyStatistics);
+        }
+
         public static User FromMongoObject(
             UserMongo userMongo,
             string ianaTimeZoneId = "Europe/Budapest",

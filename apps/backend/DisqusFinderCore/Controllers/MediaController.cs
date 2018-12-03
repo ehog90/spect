@@ -41,7 +41,6 @@ namespace DisqusFinderCore.Controllers
             {
                 return new NotFoundResult();
             }
-
             return new OkObjectResult(media.Comments.OrderByDescending(x => x.CommentBody.Time));
         }
     }

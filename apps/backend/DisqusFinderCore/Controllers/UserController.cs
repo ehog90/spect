@@ -54,6 +54,21 @@ namespace DisqusFinderCore.Controllers
                 Entities.Intermediate.User.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat,
                     includeForumActivity, includeBenchmarkHistory));
         }
+        
+        [HttpGet("{userId}/metrics")]
+        public ActionResult<ActivityMetrics> GetUserMetrics([FromRoute] string userId,
+            [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+
+        {
+            var result = _mongoDao.FindUser(userId);
+            if (result == null)
+            {
+                return new NotFoundResult();
+            }
+
+            User user = Entities.Intermediate.User.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat: true);
+            return new OkObjectResult(user.CalculateActivityMetrics());
+        }
 
         [HttpPut("{userId}/watch")]
         public async Task<ActionResult<User>> WatchUser([FromRoute] string userId)
