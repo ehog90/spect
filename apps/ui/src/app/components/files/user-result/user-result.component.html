@@ -17,7 +17,7 @@
               <div>
                               <span class="secondary-info text-info" *ngIf="userStatus?.lastSeen">
               {{userStatus?.lastSeen | date:'MM-dd HH:mm:ss'}}
-                                <span class="ml-1" *ngIf="userForumActivity">
+                                <span class="ml-1" *ngIf="userForumActivity && forumsWithGlyphs.length > 0">
                 <regor-forum-glyph class="ml-1" *ngFor="let forum of forumsWithGlyphs"
                                    [showFallback]="false" [forumId]="forum"></regor-forum-glyph>
               </span>
