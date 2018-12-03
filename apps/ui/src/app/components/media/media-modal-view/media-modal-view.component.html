@@ -28,7 +28,7 @@
     Letöltés
   </button>
   
-  <button *ngIf="currentMedia?.comments && imageView" class="btn btn-outline-primary m-1"
+  <button *ngIf="imageView" class="btn btn-outline-primary m-1"
           (click)="$event.stopPropagation(); toggleComments()">
     <fa name="comments"></fa>
     Kommentek
@@ -45,6 +45,9 @@
 </div>
 <div *ngIf="!imageView">
   <div class="container">
-    <regor-comment *ngFor="let comment of currentMedia?.comments" [comment]="comment"></regor-comment>
+    <regor-loading-decorator [streamMonitor]="streamMonitor">
+      <regor-comment *ngFor="let comment of mediaComments" [comment]="comment"></regor-comment>
+    </regor-loading-decorator>
+
   </div>
 </div>

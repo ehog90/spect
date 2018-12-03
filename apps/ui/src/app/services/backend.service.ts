@@ -172,6 +172,10 @@ export class BackendService {
     return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`));
   }
 
+  public getCommentsForSavedMedia(mediaName: string): Observable<IComment[]> {
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/media/${mediaName}/comments`));
+  }
+
   public getSavedMedianyUserId(userId: string): Observable<IMediaByForum[]> {
     return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`));
   }

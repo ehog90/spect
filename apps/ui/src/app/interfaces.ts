@@ -96,15 +96,13 @@ export interface IMediaByForum {
 }
 
 export interface IMedia {
-  mediaInfo: ILegacyMedia;
+  resolvedUrl: string;
   isAnimated: boolean;
-  extension: string;
   name: string;
   lastTime: Date | string;
-  author: IAuthor;
-  lastForum: string;
+  authorId: string;
   size: number;
-  comments: IComment[];
+  commentsCount: number;
 }
 
 
@@ -141,6 +139,7 @@ export interface IUserDailyActivity {
   }[];
   allComments: number;
 }
+
 export interface IWatchedForum {
   disqusID: string;
   name: string;
@@ -176,7 +175,7 @@ export interface IActivityByForum {
 
 
 export interface IUser {
-  activityByForum: {[key: string]: IActivityByForum[]};
+  activityByForum: { [key: string]: IActivityByForum[] };
   benchmarkHistory: IUserBenchmark[];
   hourlyStatistics: IUserActivity;
   userId: string;

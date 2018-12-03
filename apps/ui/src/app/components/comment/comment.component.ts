@@ -53,7 +53,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       }
       if (this.comment.images) {
         for (const image of this.comment.images) {
-          const regexToReplace = new RegExp(`<a(.*)${image.mediaInfo.resolvedUrl}(.*)</a>`, 'gi');
+          const regexToReplace = new RegExp(`<a(.*)${image.resolvedUrl}(.*)</a>`, 'gi');
           highlightedMessage = highlightedMessage.replace(regexToReplace, '');
         }
       }

@@ -2,8 +2,9 @@ import {ChangeDetectorRef, Component} from '@angular/core';
 import {findIndex} from 'lodash';
 import {slice} from 'lodash';
 import {BsModalRef} from 'ngx-bootstrap';
-import {IMedia} from '../../../interfaces';
+import {IComment, IMedia} from '../../../interfaces';
 import {BackendService} from '../../../services';
+import {createMonitor, monitor} from "../../../rx-extensions";
 
 @Component({
   selector: 'regor-media-modal-view',
@@ -16,7 +17,8 @@ export class MediaModalViewComponent {
   public images: IMedia[] = [];
   public lowerArray: IMedia[] = [];
   public upperArray: IMedia[] = [];
-
+  public streamMonitor = createMonitor();
+  public mediaComments: IComment[] = [];
 
   public get index() {
     return this._index;
@@ -28,9 +30,14 @@ export class MediaModalViewComponent {
 
   public set index(value: number) {
     this._index = this.getIndex(value);
+    this.backendService.getCommentsForSavedMedia(this.currentMedia.name)
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(x => this.mediaComments = x);
   }
 
-  constructor(public modalRef: BsModalRef, public backendService: BackendService, private changeDetection: ChangeDetectorRef) {
+  constructor(public modalRef: BsModalRef,
+              public backendService: BackendService,
+              private changeDetection: ChangeDetectorRef) {
   }
 
   private getIndex(value: number, lastAppend = false) {
@@ -61,7 +68,7 @@ export class MediaModalViewComponent {
   public downloadImg() {
     const link = document.createElement('a');
     link.href = this.backendService.getSavedMediaSrc(this.currentMedia.name, false);
-    link.download = this.currentMedia.lastForum + '_' + this.currentMedia.name;
+    link.download = 'regospect_' + this.currentMedia.name;
     document.body.appendChild(link);
     link.click();
   }
