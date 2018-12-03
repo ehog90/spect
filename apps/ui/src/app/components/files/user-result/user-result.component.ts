@@ -3,7 +3,7 @@ import {Router} from "@angular/router";
 import {BsModalService} from "ngx-bootstrap";
 import {ComponentWithUserStatus} from "../../../components-base";
 import {IUser} from '../../../interfaces';
-import {BackendService, UserStatusService} from '../../../services';
+import {BackendService, GlyphService, UserStatusService} from '../../../services';
 import {HeatmapDialogComponent} from "../../heatmap/heatmap-dialog/heatmap-dialog.component";
 
 @Component({
@@ -25,10 +25,18 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
   @Input()
   public showStatsButton = true;
 
+  public get forumsWithGlyphs(): string[] {
+    if (this.userForumActivity) {
+      return this.userForumActivity.mostCommonForums.filter(x => this.glyphService.forumHasGlyph(x));
+    }
+    return [];
+  }
+
   constructor(
     private backendService: BackendService,
     userStatusHelperService: UserStatusService,
     private bsModalService: BsModalService,
+    public glyphService: GlyphService,
     private router: Router) {
     super(userStatusHelperService);
   }
