@@ -178,7 +178,7 @@ a[data-toggle="collapse"] {
 #content {
   padding: $navbar-height * 1.25 $generic-padding $generic-padding;
   width: 100%;
-  overflow-y: hidden;
+  overflow-x: hidden;
   min-height: 100vh;
   transition: all 0.3s;
   position: absolute;

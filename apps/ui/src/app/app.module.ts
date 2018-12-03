@@ -12,7 +12,9 @@ import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
 import {AngularFontAwesomeModule} from 'angular-font-awesome';
 import {ChartModule} from 'angular-highcharts';
 import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
+import {ClipboardModule} from "ngx-clipboard";
 import {DndModule} from "ngx-drag-drop";
+import {ToastrModule} from "ngx-toastr";
 import {NgxWebstorageModule} from 'ngx-webstorage';
 import {environment} from '../environments/environment';
 import {AppComponent} from './app.component';
@@ -59,10 +61,10 @@ import {ForumColoringDirective} from './directives';
 import {CommentHeaderPipe, KeywordDisplayPipe, ReputationPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
 import {
   BackendService,
-  EntityService, GlyphService,
+  GlyphService,
   LocalPersistenceService,
   MessagingService,
-  ServiceWorkerService, StringService,
+  ServiceWorkerService, StringService, UserManagementService,
   UserStatusService
 } from './services';
 
@@ -149,6 +151,8 @@ export const routes: Routes = [
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
+    ToastrModule.forRoot(),
+    ClipboardModule,
     DndModule,
     BrowserAnimationsModule,
     BrowserModule,
@@ -165,7 +169,7 @@ export const routes: Routes = [
   providers: [
     BackendService,
     MessagingService,
-    EntityService,
+    UserManagementService,
     ServiceWorkerService,
     UserStatusService,
     LocalPersistenceService,

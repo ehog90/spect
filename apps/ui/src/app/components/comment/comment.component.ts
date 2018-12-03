@@ -6,7 +6,8 @@ import {map} from 'rxjs/operators';
 import {ComponentWithUserStatus} from '../../components-base';
 import {accordionAnimations} from '../../constants';
 import {IComment, ILegacyMedia, IMedia, IWatchedForum} from '../../interfaces';
-import {BackendService, StringService, UserStatusService} from '../../services';
+import {monitor} from "../../rx-extensions";
+import {BackendService, StringService, UserManagementService, UserStatusService} from '../../services';
 import {HeatmapDialogComponent} from '../heatmap/heatmap-dialog/heatmap-dialog.component';
 import {MediaModalViewComponent} from '../media/media-modal-view/media-modal-view.component';
 
@@ -32,6 +33,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   constructor(public backendService: BackendService,
               private router: Router,
               private bsModalService: BsModalService,
+              private userManagementService: UserManagementService,
               userStatusHelperService: UserStatusService,
               public stringService: StringService
   ) {
@@ -95,22 +97,20 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
     this.router.navigate(['media-view', this.comment.commentBody.author.userId, {expand: true}]);
   }
 
-  public async removeUserFromWatchList() {
-    await this.backendService.unwatchUser(this.comment.commentBody.author.userId).toPromise();
-    this.queryUserStatus();
+  public removeUserFromWatchList() {
+    this.userManagementService.removeUserFromWatchList(this.comment.commentBody.author.userId)
+      .pipe(monitor(this.userStatusStreamMonitor))
+      .subscribe(_ => {
+        this.queryUserStatus();
+      });
   }
 
-  public async addUserToWatchList() {
-    try {
-      await this.backendService.watchUser(this.comment.commentBody.author.userId).toPromise();
-      this.queryUserStatus();
-    } catch (error) {
-      let errorMessage = 'Ismeretlen hiba!';
-      if (error.status === 500) {
-        errorMessage = 'Ez a felhasználó már a figyeltek között szerepel!';
-      }
-      alert(errorMessage);
-    }
+  public addUserToWatchList() {
+    this.userManagementService.addUserToWatchList(this.comment.commentBody.author.userId)
+      .pipe(monitor(this.userStatusStreamMonitor))
+      .subscribe(_ => {
+        this.queryUserStatus();
+      });
   }
 
   public displayHeatmap() {
@@ -118,16 +118,11 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
     modalRef.userData = this.userStatus;
   }
 
-  public async blockUser() {
-    try {
-      await this.backendService.blockUser(this.userId).toPromise();
-      this.queryUserStatus();
-    } catch (error) {
-      let errorMessage = 'Ismeretlen hiba!';
-      if (error.status === 500) {
-        errorMessage = 'Ez a felhasználó már a blokkoltak között szerepel!';
-      }
-      alert(errorMessage);
-    }
+  public blockUser() {
+    this.userManagementService.blockUser(this.userId)
+      .pipe(monitor(this.userStatusStreamMonitor))
+      .subscribe(_ => {
+        this.queryUserStatus();
+      });
   }
 }

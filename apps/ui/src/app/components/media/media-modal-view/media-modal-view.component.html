@@ -22,12 +22,18 @@
     <fa name="close"></fa>
     Bezárás
   </button>
-  
+
   <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); downloadImg()">
     <fa name="download"></fa>
     Letöltés
   </button>
-  
+
+  <button class="btn btn-outline-primary m-1" type="button" ngxClipboard [cbContent]="currentMedia?.resolvedUrl"
+          (click)="$event.stopPropagation(); displayCopySuccessMessage(currentMedia?.resolvedUrl)">
+    <fa name="clipboard"></fa>
+    Kép URL Másolása
+  </button>
+
   <button *ngIf="imageView" class="btn btn-outline-primary m-1"
           (click)="$event.stopPropagation(); toggleComments()">
     <fa name="comments"></fa>

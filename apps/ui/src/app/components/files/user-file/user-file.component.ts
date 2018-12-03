@@ -5,7 +5,7 @@ import {forkJoin} from 'rxjs';
 import {concatMap} from "rxjs/operators";
 import {IComment, IUser, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
-import {BackendService, LocalPersistenceService, UserStatusService} from '../../../services';
+import {BackendService, LocalPersistenceService, UserManagementService, UserStatusService} from '../../../services';
 import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
 
 @Component({
@@ -26,6 +26,21 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public limit = 0;
   public hasMoreResults = false;
   public idVisible = false;
+
+  constructor(
+    private userStatusService: UserStatusService,
+    private userManagementService: UserManagementService,
+    private backendService: BackendService,
+    private activatedRoute: ActivatedRoute,
+    private bsModalService: BsModalService,
+    private localPersistenceService: LocalPersistenceService) {
+    this.activatedRoute.params.subscribe(params => {
+      if (params['userId']) {
+        this.userId = params['userId'];
+        this.init();
+      }
+    });
+  }
 
   public get label() {
     if (this.userStatus) {
@@ -58,20 +73,6 @@ export class UserFileComponent implements OnInit, OnDestroy {
     ).subscribe(() => {
       this.init();
       this.profilesUnderLabel = null;
-    });
-  }
-
-  constructor(
-    private userStatusService: UserStatusService,
-    private backendService: BackendService,
-    private activatedRoute: ActivatedRoute,
-    private bsModalService: BsModalService,
-    private localPersistenceService: LocalPersistenceService) {
-    this.activatedRoute.params.subscribe(params => {
-      if (params['userId']) {
-        this.userId = params['userId'];
-        this.init();
-      }
     });
   }
 
@@ -123,55 +124,42 @@ export class UserFileComponent implements OnInit, OnDestroy {
       });
   }
 
-  public incrementOffset() {
-    this.offset += this.limit;
-  }
-
   public async removeUserFromWatchList() {
-    await this.backendService.unwatchUser(this.userStatus.userId).toPromise();
-    this.queryUserStatus();
+    this.userManagementService.removeUserFromWatchList(this.userStatus.userId)
+      .subscribe(_ => {
+        this.queryUserStatus();
+      });
   }
 
   public downloadSavedComments() {
     this.backendService.downloadFiles(this.userStatus.userId);
   }
 
-  public async addUserToWatchList() {
-    try {
-      await this.backendService.watchUser(this.userStatus.userId).toPromise();
-      this.queryUserStatus();
-    } catch (error) {
-      let errorMessage = 'Ismeretlen hiba!';
-      if (error.status === 500) {
-        errorMessage = 'Ez a felhasználó már a figyeltek között szerepel!';
-      }
-      alert(errorMessage);
-    }
+  public addUserToWatchList() {
+    this.userManagementService.addUserToWatchList(this.userStatus.userId)
+      .subscribe(_ => {
+        this.queryUserStatus();
+      });
   }
 
   public async blockUser() {
-    try {
-      await this.backendService.blockUser(this.userStatus.userId).toPromise();
-      this.queryUserStatus();
-    } catch (error) {
-      let errorMessage = 'Ismeretlen hiba!';
-      if (error.status === 500) {
-        errorMessage = 'Ez a felhasználó már a blokkoltak között szerepel!';
-      }
-      alert(errorMessage);
-    }
+    this.userManagementService.blockUser(this.userStatus.userId)
+      .subscribe(_ => {
+        this.queryUserStatus();
+      });
   }
 
   public async unblockUser() {
-    await this.backendService.unblockUser(this.userStatus.userId).toPromise();
-    this.queryUserStatus();
+    this.userManagementService.unblockUser(this.userStatus.userId)
+      .subscribe(_ => {
+        this.queryUserStatus();
+      });
   }
 
   public ngOnDestroy(): void {
   }
 
   protected queryUserStatus(): void {
-    this.userStatus = null;
     this.backendService.getUserData(this.userId, true, true, true).subscribe(x => this.userStatus = x);
   }
 

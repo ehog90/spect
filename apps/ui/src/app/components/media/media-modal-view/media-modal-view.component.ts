@@ -2,9 +2,10 @@ import {ChangeDetectorRef, Component} from '@angular/core';
 import {findIndex} from 'lodash';
 import {slice} from 'lodash';
 import {BsModalRef} from 'ngx-bootstrap';
+import {ToastrService} from "ngx-toastr";
 import {IComment, IMedia} from '../../../interfaces';
-import {BackendService} from '../../../services';
 import {createMonitor, monitor} from "../../../rx-extensions";
+import {BackendService} from '../../../services';
 
 @Component({
   selector: 'regor-media-modal-view',
@@ -37,6 +38,7 @@ export class MediaModalViewComponent {
 
   constructor(public modalRef: BsModalRef,
               public backendService: BackendService,
+              private toastr: ToastrService,
               private changeDetection: ChangeDetectorRef) {
   }
 
@@ -71,6 +73,10 @@ export class MediaModalViewComponent {
     link.download = 'regospect_' + this.currentMedia.name;
     document.body.appendChild(link);
     link.click();
+  }
+
+  public displayCopySuccessMessage(url: string) {
+    this.toastr.success(url, "Kép elérési út a vágólapra másolva!", {tapToDismiss: true});
   }
 
   public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
