@@ -59,18 +59,15 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
   }
 
   public ngOnInit() {
-    this.addSubscription(this.activatedRoute.params.subscribe(_ => {
+    const paramsSubscription = this.activatedRoute.params.subscribe(() => {
       this.whereToSearch = this.activatedRoute.snapshot.routeConfig.path;
-    }));
-    this.addSubscription(merge(SearchComponent.searchRequested, this.activatedRoute.params.pipe(
-      map(x => x['search'])))
-      .pipe(debounceTime(100))
+    });
+    const routeSubscription = merge(SearchComponent.searchRequested, this.activatedRoute.params).pipe(
+      map(x => x['search']),
+      filter(x => !!x))
       .subscribe(searchString => {
-        if (!searchString) {
-          this.results = null;
-        } else {
-          this.querySearch(searchString);
-        }
-      }));
+        this.querySearch(searchString);
+      });
+    this.addSubscription(routeSubscription, paramsSubscription);
   }
 }

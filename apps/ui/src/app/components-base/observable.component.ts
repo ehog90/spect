@@ -4,8 +4,8 @@ import {Subscription} from 'rxjs';
 export class ObservableComponent implements OnDestroy {
   private subscriptions: Subscription[] = [];
 
-  public addSubscription(subscription: Subscription) {
-    this.subscriptions.push(subscription);
+  public addSubscription(...subscriptions: Subscription[]) {
+    subscriptions.forEach(s => this.subscriptions.push(s));
   }
 
   public ngOnDestroy(): void {

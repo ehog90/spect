@@ -66,12 +66,12 @@
              [class.deleted]="isDeleted" [class.bg-danger]="isDeleted"
              *ngIf="!pasteMaster && !userStatus?.blocked">
           <img class="img-fluid rounded-circle avatar" *ngIf="!isDeleted"
-               src="https://disqus.com/api/users/avatars/{{comment.commentBody.author.userName}}.jpg"
-               [alt]="comment.commentBody.author.userName">
+               src="https://disqus.com/api/users/avatars/{{userStatus?.lastKnownNames?.userName || comment.commentBody.author.userName}}.jpg"
+               [alt]="userStatus?.lastKnownNames?.userName || comment.commentBody.author.userName">
           <div class="meta d-inline-flex flex-column align-items-stretch">
             <div class="meta-row">
               <fa name="user"></fa>
-              {{comment.commentBody.author.displayName |textLimit:20}}
+              {{userStatus?.lastKnownNames?.displayName || comment.commentBody.author.displayName |textLimit:20}}
             </div>
             <div class="meta-row">
               <fa name="calendar"></fa>
