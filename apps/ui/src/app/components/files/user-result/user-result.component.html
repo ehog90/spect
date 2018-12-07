@@ -7,7 +7,7 @@
              [class.text-secondary]="userStatusStreamMonitor.isActive">
           <img class="img-fluid rounded-circle avatar mr-2"
                src="https://disqus.com/api/users/avatars/{{userStatus?.lastKnownNames?.userName}}.jpg"
-               [alt]="userStatus?.lastKnownNames.displayName"
+               [alt]="userStatus?.lastKnownNames?.displayName"
                *ngIf="userStatus && userStatus?.status != 'DELETED'">
           <div class="flex-grow-1">
             <h5 (click)="openFiles()" class="mb-0 mb-md-1">

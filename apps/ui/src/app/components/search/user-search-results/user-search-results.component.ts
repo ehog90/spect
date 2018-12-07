@@ -2,7 +2,7 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {BsModalService} from "ngx-bootstrap";
 import {merge} from 'rxjs';
-import {debounceTime, filter, map} from 'rxjs/operators';
+import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IUser} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
@@ -20,6 +20,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   public streamMonitor = createMonitor();
   public searchString = '';
   public results: IUser[] | null;
+  public lastCheckedUsers: IUser[];
 
   constructor(
     private backendService: BackendService,
@@ -33,19 +34,27 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   private querySearch(searchString: string) {
     this.searchString = searchString;
     this.results = null;
+    this.lastCheckedUsers = [];
     this.backendService.searchUser(this.searchString)
       .pipe(monitor(this.streamMonitor))
       .subscribe(x => {
         this.results = x;
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUser;
+      }, () => {
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUser;
       });
   }
 
   public ngOnInit() {
-    const routeSubscription = merge(SearchComponent.searchRequested, this.activatedRoute.params)
-      .pipe(map(x => x['search']),
-        filter(x => !!x),
-        debounceTime(100)).subscribe(searchString => {
-        this.querySearch(searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
+    const routeSubscription = merge(
+      SearchComponent.searchRequested,
+      this.activatedRoute.params .pipe(map(x => x['search']))
+     ).subscribe(searchString => {
+        if (searchString) {
+          this.querySearch(searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
+        } else {
+          this.lastCheckedUsers = this.localPersistenceService.lastCheckedUser;
+        }
       });
     this.addSubscription(routeSubscription);
   }

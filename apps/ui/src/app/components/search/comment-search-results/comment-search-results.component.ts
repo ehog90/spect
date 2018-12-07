@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {merge} from 'rxjs';
-import {debounceTime, filter, map} from 'rxjs/operators';
+import {filter, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IComment} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
