@@ -1,5 +1,6 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
+import {ToastrService} from "ngx-toastr";
 import {Observable} from 'rxjs';
 import {shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
@@ -15,6 +16,7 @@ import {
   IWatchRule,
   IWatchRuleAndStat
 } from '../interfaces';
+import {defaultHttpErrorHandlingToastr} from "../rx-extensions";
 import {CommentsDataSource} from "../types";
 
 declare const window: Window;
@@ -22,7 +24,8 @@ declare const window: Window;
 @Injectable()
 export class BackendService {
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient,
+              private toastr: ToastrService) {
   }
 
   private static routePrefix = environment.production ? '' : 'http://localhost:5003';
@@ -40,7 +43,8 @@ export class BackendService {
           limit: limit.toString(),
           offset: offset.toString()
         }
-      } : {params: {limit: limit.toString(), offset: offset.toString()}});
+      } : {params: {limit: limit.toString(), offset: offset.toString()}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public watchUser(userId: string): Observable<IUser> {
@@ -48,15 +52,17 @@ export class BackendService {
   }
 
   public unwatchUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unwatch`));
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unwatch`))
   }
 
   public addLabelToUser(userId: string, label: string): Observable<IUser> {
-    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/label`), {}, {params: {label}});
+    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/label`), {}, {params: {label}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public removeLabelFromUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/label`));
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/label`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getProfilesUnderLabel(label: string,
@@ -67,19 +73,20 @@ export class BackendService {
     return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/labels/${label}/`), {
       params:
         {excludedUserId, includeHourlyStat, includeForumActivity, includeBenchmarkHistory} as any
-    });
+    }).pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public blockUser(userId: string): Observable<IUser> {
-    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/block`), {});
+    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/block`), {})
   }
 
   public unblockUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unblock`), {});
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unblock`), {})
   }
 
   public getWatchedUsers(): Observable<IUser[]> {
-    return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/all-watched`));
+    return this.http.get<IUser[]>(BackendService.getRoute(`/api/users/all-watched`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getUserData(userId: string,
@@ -91,7 +98,7 @@ export class BackendService {
         params: {
           includeHourlyStat, includeForumActivity, includeBenchmarkHistory
         } as any
-      });
+      }).pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
@@ -100,51 +107,62 @@ export class BackendService {
         limit: limit + '',
         offset: offset + ''
       }
-    });
+    }).pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getForumOverallStatistics(hours: number = 24): Observable<IWatchRuleAndStat> {
-    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats/overall`), {params: {hours: hours + ''}});
+    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats/overall`), {params: {hours: hours + ''}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getForumStatistics(slug: string, hours: number = 24): Observable<IWatchRuleAndStat> {
-    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats/by-slug/${slug}`), {params: {hours: hours + ''}});
+    return this.http.get<IWatchRuleAndStat>(BackendService.getRoute(`/api/forum-stats/by-slug/${slug}`), {params: {hours: hours + ''}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getPastes(): Observable<ICommentWithPastes[]> {
-    return this.http.get<ICommentWithPastes[]>(BackendService.getRoute(`/api/pastes`), {});
+    return this.http.get<ICommentWithPastes[]>(BackendService.getRoute(`/api/pastes`), {})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getWatchRules(): Observable<IWatchRule[]> {
-    return this.http.get<IWatchRule[]>(BackendService.getRoute(`/api/watch-rules`), {});
+    return this.http.get<IWatchRule[]>(BackendService.getRoute(`/api/watch-rules`), {})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public addOrUpdateWatchRule(watchRule: IWatchRule): Observable<any> {
-    return this.http.post<any>(BackendService.getRoute(`/api/watch-rules`), watchRule);
+    return this.http.post<any>(BackendService.getRoute(`/api/watch-rules`), watchRule)
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public deleteWatchRule(slug: string): Observable<any> {
-    return this.http.delete<any>(BackendService.getRoute(`/api/watch-rules`), {params: {slug}});
+    return this.http.delete<any>(BackendService.getRoute(`/api/watch-rules`), {params: {slug}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getCommentsForWatchRule(slug: string): Observable<IComment[]> {
-    return this.http.get<IComment[]>(BackendService.getRoute(`/api/saved-comments/watch-rule/${slug}`));
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/saved-comments/watch-rule/${slug}`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public touchFirebaseRegistration(regId: string): Observable<IFirebaseCheckingResult> {
-    return this.http.put<IFirebaseCheckingResult>(BackendService.getRoute(`/api/firebase-registration/${regId}`), {});
+    return this.http.put<IFirebaseCheckingResult>(BackendService.getRoute(`/api/firebase-registration/${regId}`), {})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
-    return this.http.get<IFirebaseEntity>(BackendService.getRoute(`/api/firebase-registration/${regId}`));
+    return this.http.get<IFirebaseEntity>(BackendService.getRoute(`/api/firebase-registration/${regId}`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public putFirebaseRegistration(firebaseEntity: IFirebaseEntity): Observable<IFirebaseEntity> {
-    return this.http.put<any>(BackendService.getRoute(`/api/firebase-registration`), firebaseEntity);
+    return this.http.put<any>(BackendService.getRoute(`/api/firebase-registration`), firebaseEntity)
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public deleteFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
-    return this.http.delete<IFirebaseEntity>(BackendService.getRoute(`/api/firebase-registration/${regId}`));
+    return this.http.delete<IFirebaseEntity>(BackendService.getRoute(`/api/firebase-registration/${regId}`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public searchUser(keyword: string): Observable<IUser[]> {
@@ -153,40 +171,48 @@ export class BackendService {
         {
           keyword
         } as any
-    });
+    }).pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
-    return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds});
+    return this.http.post<IUser[]>(BackendService.getRoute(`/api/users/bulk-find-users`), {userIds})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getBulkUserForumActivity(userIds: string[]): Observable<IUserForumActivity[]> {
-    return this.http.post<IUserForumActivity[]>(BackendService.getRoute(`/api/users/bulk-fetch-activities`), {userIds});
+    return this.http.post<IUserForumActivity[]>(BackendService.getRoute(`/api/users/bulk-fetch-activities`), {userIds})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public searchComments(where: CommentsDataSource, searchString: string): Observable<IComment[]> {
-    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comments/search/${where}`), {params: {searchString}});
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comments/search/${where}`), {params: {searchString}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getSavedMediaLastDay(): Observable<IMediaByForum[]> {
-    return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`));
+    return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getCommentsForSavedMedia(mediaName: string): Observable<IComment[]> {
-    return this.http.get<IComment[]>(BackendService.getRoute(`/api/media/${mediaName}/comments`));
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/media/${mediaName}/comments`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getSavedMedianyUserId(userId: string): Observable<IMediaByForum[]> {
-    return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`));
+    return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/by-user/${userId}`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getUserActivityForHeatmap(userId: string, ianaTimeZoneId?: string): Observable<IUserActivity> {
     return this.http.get<IUserActivity>(
-      BackendService.getRoute(`/api/heatmap/user/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {});
+      BackendService.getRoute(`/api/heatmap/user/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
-    return this.http.get<IRecentActiveEntry[]>(BackendService.getRoute(`/api/recent-active-users`));
+    return this.http.get<IRecentActiveEntry[]>(BackendService.getRoute(`/api/recent-active-users`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
 
@@ -204,6 +230,7 @@ export class BackendService {
     if (!this._watchedForums) {
       this._watchedForums = this.http.get<IWatchedForum[]>(
         BackendService.getRoute(`/api/watched-forums`))
+        .pipe(defaultHttpErrorHandlingToastr(this.toastr))
         .pipe(shareReplay(1));
     }
     return this._watchedForums;
@@ -212,19 +239,22 @@ export class BackendService {
   public putWatchedForum(watchedForum: IWatchedForum): Observable<IWatchedForum> {
     this._watchedForums = null;
     return this.http.put<IWatchedForum>(
-      BackendService.getRoute(`/api/watched-forums`), watchedForum);
+      BackendService.getRoute(`/api/watched-forums`), watchedForum)
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public deleteWatchedForum(forumId: string): Observable<any> {
     this._watchedForums = null;
     return this.http.delete<any>(
-      BackendService.getRoute(`/api/watched-forums/${forumId}`));
+      BackendService.getRoute(`/api/watched-forums/${forumId}`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<IComment[]> {
     return this.http.get<IComment[]>(
       BackendService.getRoute(`/api/heatmap/user/${userId}/comments/${date}`),
-      {params: forumId ? {forumId: forumId} : {}});
+      {params: forumId ? {forumId: forumId} : {}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 }
 

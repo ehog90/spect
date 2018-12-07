@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {uniq} from 'lodash';
 import {chunk} from 'lodash';
-import {concat, merge, Subject} from 'rxjs';
+import {merge, Subject} from 'rxjs';
 import {bufferTime} from 'rxjs/operators';
 import {IUser, IUserForumActivity} from '../interfaces';
 import {BackendService} from './backend.service';
