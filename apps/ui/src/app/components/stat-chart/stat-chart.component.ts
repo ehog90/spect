@@ -3,10 +3,11 @@ import {Chart} from 'angular-highcharts';
 import {DataPoint} from 'highcharts';
 import {chunk, find, head, reduce, sortBy} from 'lodash';
 import {LocalStorage} from 'ngx-webstorage';
-import {forkJoin, Subject} from 'rxjs';
+import {forkJoin, Subject, Subscription} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from "../../components-base";
 import {IWatchedForum, IWatchRule} from '../../interfaces';
+import {maybe} from "../../maybe";
 import {createMonitor, monitor} from '../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../services';
 import {ChartType} from "../../types";
@@ -34,6 +35,7 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
   public title: string;
   public statChart: Chart;
   private originalSeries = [];
+  private dataLoadedSubscription: Subscription | null;
 
   constructor(private backendService: BackendService, private persistenceService: LocalPersistenceService) {
     super();
@@ -68,7 +70,8 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
       return;
     }
     this.originalSeries = [];
-    forkJoin(statEndpointToCall, this.backendService.getAllWatchedForums())
+    maybe(this.dataLoadedSubscription).do(x => x.unsubscribe());
+    this.dataLoadedSubscription = forkJoin(statEndpointToCall, this.backendService.getAllWatchedForums())
       .pipe(monitor(this.streamMonitor))
       .subscribe(([statData, forumData]) => {
         const chartData = {};

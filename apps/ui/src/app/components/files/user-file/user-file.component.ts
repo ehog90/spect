@@ -7,6 +7,7 @@ import {IComment, IUser, IWatchedForum} from '../../../interfaces';
 import {createMonitor, monitor} from "../../../rx-extensions";
 import {BackendService, LocalPersistenceService, UserManagementService, UserStatusService} from '../../../services';
 import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
+import {maybe} from "../../../maybe";
 
 @Component({
   selector: 'regor-user-file',
@@ -113,9 +114,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public getUserComments() {
-    if (this.comments == null) {
-      this.comments = [];
-    }
+    this.comments = maybe(this.comments).orElse([]);
     this.backendService.getWatchedUserComments(this.userStatus.userId, this.limit, this.offset)
       .pipe(monitor(this.commentStreamMonitor))
       .subscribe(regorings => {

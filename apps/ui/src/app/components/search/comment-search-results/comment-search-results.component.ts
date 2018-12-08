@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {merge} from 'rxjs';
+import {merge, Subscription} from 'rxjs';
 import {filter, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {IComment} from '../../../interfaces';
@@ -8,6 +8,7 @@ import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {CommentsDataSource} from "../../../types";
 import {SearchComponent} from '../search/search.component';
+import {maybe} from "../../../maybe";
 
 @Component({
   selector: 'regor-comment-search-results',
@@ -19,6 +20,7 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
   public searchString = '';
   public results: IComment[] | null;
   public whereToSearch: string;
+  public commentsSearchSubscription: Subscription | null;
 
   public get keyword() {
     if (!this.searchString) {
@@ -46,7 +48,8 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
 
   private querySearch(searchString: string) {
     this.searchString = searchString;
-    this.backendService.searchComments(this.whereToSearch as CommentsDataSource, this.searchString)
+    maybe(this.commentsSearchSubscription).do(x => x.unsubscribe());
+    this.commentsSearchSubscription = this.backendService.searchComments(this.whereToSearch as CommentsDataSource, this.searchString)
       .pipe(monitor(this.streamMonitor))
       .subscribe(results => {
         this.results = results;

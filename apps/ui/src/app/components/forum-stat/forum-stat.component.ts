@@ -7,6 +7,7 @@ import {createMonitor, monitor} from '../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../services';
 import {ChartType} from "../../types";
 import {StatChartComponent} from '../stat-chart/stat-chart.component';
+import {Maybe, maybe} from "../../maybe";
 
 @Component({
   selector: 'regor-forum-stat',
@@ -45,17 +46,15 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
   }
 
   public ngAfterContentInit() {
-    this.addSubscription(this.statChartComponent.dataLoaded.subscribe(x => {
-      if (x != null) {
-        this.highlights = x.matchRules;
-      }
-    }));
-    this.addSubscription(this.statChartComponent.dataLoaded.subscribe(watchRule => this.selectedWatchRule = watchRule));
-    this.addSubscription(this.activatedRoute.params.subscribe(params => {
+    const dataLoadedSubscription = this.statChartComponent.dataLoaded.subscribe(x =>
+      maybe(x).do(watchRule => this.highlights = watchRule.matchRules));
+    const watchRuleDataLoaded = this.statChartComponent.dataLoaded.subscribe(watchRule => this.selectedWatchRule = watchRule);
+    const routeParamsSubscription = this.activatedRoute.params.subscribe(params => {
       this.watchRuleSlug = params['slug'];
       this.comments = [];
       this.commentsLoaded = false;
-    }));
+    });
+    this.addSubscription(watchRuleDataLoaded, routeParamsSubscription, dataLoadedSubscription);
   }
 
   public loadLastComments() {
@@ -63,10 +62,10 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
     this.backendService.getCommentsForWatchRule(this.watchRuleSlug)
       .pipe(monitor(this.streamMonitor))
       .subscribe(comments => {
-      this.comments = comments;
-      this.commentsLoaded = true;
-      this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
-    });
+        this.comments = comments;
+        this.commentsLoaded = true;
+        this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
+      });
   }
 
   public changeChartType() {
