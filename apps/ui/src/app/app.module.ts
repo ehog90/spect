@@ -11,7 +11,9 @@ import {ServiceWorkerModule} from '@angular/service-worker';
 import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
 import {AngularFontAwesomeModule} from 'angular-font-awesome';
 import {ChartModule} from 'angular-highcharts';
-import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
+import {AccordionModule, BsDatepickerModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
+import {defineLocale} from 'ngx-bootstrap/chronos';
+import {huLocale} from 'ngx-bootstrap/locale';
 import {ClipboardModule} from "ngx-clipboard";
 import {DndModule} from "ngx-drag-drop";
 import {ToastrModule} from "ngx-toastr";
@@ -95,6 +97,8 @@ export const routes: Routes = [
   {path: 'playground', component: PlaygroundComponent},
 ];
 
+defineLocale('hu', huLocale);
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -152,6 +156,7 @@ export const routes: Routes = [
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
     ToastrModule.forRoot(),
+    BsDatepickerModule.forRoot(),
     ClipboardModule,
     DndModule,
     BrowserAnimationsModule,

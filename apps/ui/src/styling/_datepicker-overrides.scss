@@ -1,0 +1,98 @@
+@import "~ngx-bootstrap/datepicker/bs-datepicker.css";
+@import "variables";
+
+.bs-datepicker {
+  background-color: lighten($body-bg, 10%);
+  box-shadow: 0 0 0.5rem lighten($body-bg, 15%);
+}
+
+.bs-datepicker-body {
+  padding: 0.5rem;
+  border: none;
+}
+
+.theme-green .bs-datepicker-head {
+  background-color: $color-primary;
+}
+
+/* Theme-green as default to override */
+.theme-green .bs-datepicker-body table td span.selected,
+.theme-green .bs-datepicker-body table td.selected span,
+.theme-green .bs-datepicker-body table td span[class*="select-"]:after,
+.theme-green .bs-datepicker-body table td[class*="select-"] span:after {
+  background-color: $color-primary;
+  color: $body-bg;
+}
+
+.bs-datepicker-body table th {
+  color: lighten($body-bg, 40%);
+}
+
+.bs-datepicker-body table td {
+  color: $color-primary;
+}
+
+.theme-green .bs-datepicker-body table td.week span {
+  color: $color-primary;
+}
+
+.bs-timepicker-controls button:hover {
+  background-color: $color-primary;
+  color: $body-bg;
+}
+
+.bs-datepicker-head button {
+  color: $color-primary;
+}
+
+.theme-green .bs-datepicker-head {
+  background-color: transparent;
+}
+
+.bs-datepicker .current-timedate {
+  color: darken($color-primary, 10%);
+}
+
+.bs-datepicker .is-other-month {
+  color: lighten($body-bg, 35%);
+}
+
+.bs-timepicker-label {
+  color: darken($color-primary, 10%);
+}
+
+.bs-timepicker .switch-time-format {
+  border-color: lighten($body-bg, 15%);
+  background: lighten($body-bg, 15%);
+}
+
+.bs-timepicker-controls button {
+  border-color: lighten($body-bg, 15%);
+  color: lighten($body-bg, 15%);
+}
+
+.bs-datepicker-body table td span.is-highlighted:not(.disabled):not(.selected) {
+  background-color: lighten($body-bg, 20%);
+  color: $body-bg;
+}
+
+.bs-datepicker-body table td.selected span {
+  color: $body-bg;
+}
+
+.bs-datepicker-body table td[class*="select-"] span {
+  border-radius: 50%;
+  color: $body-bg;
+}
+
+.bs-datepicker-body table.days span.in-range:not(.select-start):before {
+  background: lighten($body-bg, 20%);
+}
+
+.bs-datepicker-body table td span[class*="select-"], .bs-datepicker-body table td[class*="select-"] span {
+  color: $color-primary;
+}
+
+.bs-datepicker-body table td span.is-highlighted:not(.disabled):not(.selected) {
+  color: $color-primary;
+}

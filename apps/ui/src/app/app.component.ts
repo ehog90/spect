@@ -3,6 +3,7 @@ import {Router} from '@angular/router';
 import {BackendService} from './services/backend.service';
 import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
+import {BsLocaleService} from "ngx-bootstrap";
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 declare const $: any;
@@ -20,7 +21,9 @@ export class AppComponent implements OnInit {
     private swService: ServiceWorkerService,
     private router: Router,
     private renderer: Renderer2,
+    private localeService: BsLocaleService,
     private backendService: BackendService) {
+    this.localeService.use("hu");
   }
 
   public toggleSidebar() {

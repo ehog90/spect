@@ -15,11 +15,19 @@ export class SearchComponent implements OnInit {
   public searchString = '';
   public whereToSearch: SearchTypes;
 
+  public bsValue = new Date();
+  public bsRangeValue: Date[];
+  public maxDate = new Date();
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private localPersistenceService: LocalPersistenceService
   ) {
+
+    this.maxDate.setDate(this.maxDate.getDate() + 7);
+    this.bsRangeValue = [this.bsValue, this.maxDate];
+
     this.activatedRoute.url.subscribe(x => {
     });
     activatedRoute.url.subscribe(_ => {
