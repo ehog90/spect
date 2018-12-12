@@ -2,11 +2,28 @@
 @import "../../../styling/media-overrides";
 @import "../../../styling/rasta_loader";
 
-:host /deep/ .highlight {
+$highlight-border-radius: .1rem;
+
+:host ::ng-deep .highlight {
   background-color: $color-primary;
   color: $body-bg;
-  border-radius: 0.1rem;
+  border-radius: $highlight-border-radius;
   font-weight: bold;
+  padding-left: 0.3rem;
+  padding-right: 0.3rem;
+}
+
+::ng-deep code {
+  background-color: lighten($dark, 10%);
+  border-radius: $highlight-border-radius;
+  padding-left: 0.3rem;
+  padding-right: 0.3rem;
+}
+
+::ng-deep pre {
+  background-color: lighten($dark, 10%);
+  border-radius: $highlight-border-radius;
+  padding: 0.3rem;
 }
 
 .card-link-active {

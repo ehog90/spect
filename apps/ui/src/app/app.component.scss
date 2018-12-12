@@ -1,6 +1,5 @@
-@import "../styling/main";
+@import "../styling/variables";
 @import "../styling/scrollbar";
-@import "~bootstrap/scss/mixins";
 
 $min-content-width: 20rem;
 $sidebar-width: 19rem;
@@ -8,6 +7,13 @@ $sidebar-item-padding: 0.4rem;
 $generic-padding: 0.5rem;
 $top-padding: 3.5rem;
 $navbar-height: 4rem;
+
+#loading-bar {
+  color: lighten($body-bg, 15%);
+  & > div.bar {
+    background-color: lighten($body-bg, 15%);
+  }
+}
 
 div.container-fluid {
   padding-left: 0;

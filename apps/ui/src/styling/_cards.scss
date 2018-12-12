@@ -1,0 +1,16 @@
+@import "variables";
+
+.card {
+  .card-header {
+    padding: $padding-topbottom $padding-leftright;
+    h5 {
+      margin-bottom: 0;
+    }
+  }
+  .card-body {
+    padding: $padding-topbottom $padding-leftright;
+  }
+  .card-footer {
+    padding: $padding-topbottom $padding-leftright;
+  }
+}
