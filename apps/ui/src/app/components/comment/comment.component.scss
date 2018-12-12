@@ -32,7 +32,7 @@ $highlight-border-radius: .1rem;
   padding-left: 0.3rem;
   padding-right: 0.3rem;
   color: transparent;
-  &:hover {
+  &:hover, &:active {
     color: $color-primary
   }
 }
