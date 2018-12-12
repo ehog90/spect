@@ -26,6 +26,17 @@ $highlight-border-radius: .1rem;
   padding: 0.3rem;
 }
 
+::ng-deep spoiler {
+  background-color: lighten($dark,15%);
+  border-radius: $highlight-border-radius;
+  padding-left: 0.3rem;
+  padding-right: 0.3rem;
+  color: transparent;
+  &:hover {
+    color: $color-primary
+  }
+}
+
 .card-link-active {
   cursor: pointer
 }

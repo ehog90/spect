@@ -2,7 +2,7 @@
   <h4 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3">Korábban keresett kulcsszavak</h4>
   <div class="keyword-holder mb-1 mt-1">
     <span *ngFor="let keyword of localPersistenceService.keywords" (click)="searchForKeyword(keyword)"
-          class="badge badge-pill badge-primary">
+          class="badge badge-pill badge-primary mr-1">
       {{ keyword | textLimit:20 | keywordDisplay}} <fa name="trash" class="ml-1"
                                                        (click)="$event.stopPropagation(); localPersistenceService.removeKeyword(keyword)"></fa>
     </span>
