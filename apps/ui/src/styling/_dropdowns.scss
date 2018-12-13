@@ -2,13 +2,9 @@
 
 .dropdown-menu {
   .dropdown-divider {
-    border-top: 1px solid darken($primary, 10%);
+    border-top: 1px solid darken($body-bg, 15%);
   }
   .dropdown-item {
-    &.active {
-      font-weight: bold;
-      color: $body-bg;
-    }
     &:hover {
       background-color: darken($primary, 10%);
     }
