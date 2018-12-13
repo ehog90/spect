@@ -39,18 +39,18 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: darken($color-primary, 10%);
+    background: darken($primary, 10%);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: darken($color-primary, 20%);
+    background: darken($primary, 20%);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: darken($color-primary, 25%);
+    background: darken($primary, 25%);
   }
   ::-webkit-resizer {
-    background: darken($color-primary, 25%);
+    background: darken($primary, 25%);
     border-bottom-right-radius: 100%;
   }
 }

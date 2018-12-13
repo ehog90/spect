@@ -12,7 +12,7 @@
 }
 
 .theme-green .bs-datepicker-head {
-  background-color: $color-primary;
+  background-color: $primary;
 }
 
 /* Theme-green as default to override */
@@ -20,7 +20,7 @@
 .theme-green .bs-datepicker-body table td.selected span,
 .theme-green .bs-datepicker-body table td span[class*="select-"]:after,
 .theme-green .bs-datepicker-body table td[class*="select-"] span:after {
-  background-color: $color-primary;
+  background-color: $primary;
   color: $body-bg;
 }
 
@@ -29,20 +29,20 @@
 }
 
 .bs-datepicker-body table td {
-  color: $color-primary;
+  color: $primary;
 }
 
 .theme-green .bs-datepicker-body table td.week span {
-  color: $color-primary;
+  color: $primary;
 }
 
 .bs-timepicker-controls button:hover {
-  background-color: $color-primary;
+  background-color: $primary;
   color: $body-bg;
 }
 
 .bs-datepicker-head button {
-  color: $color-primary;
+  color: $primary;
 }
 
 .theme-green .bs-datepicker-head {
@@ -50,7 +50,7 @@
 }
 
 .bs-datepicker .current-timedate {
-  color: darken($color-primary, 10%);
+  color: darken($primary, 10%);
 }
 
 .bs-datepicker .is-other-month {
@@ -58,7 +58,7 @@
 }
 
 .bs-timepicker-label {
-  color: darken($color-primary, 10%);
+  color: darken($primary, 10%);
 }
 
 .bs-timepicker .switch-time-format {
@@ -90,9 +90,9 @@
 }
 
 .bs-datepicker-body table td span[class*="select-"], .bs-datepicker-body table td[class*="select-"] span {
-  color: $color-primary;
+  color: $primary;
 }
 
 .bs-datepicker-body table td span.is-highlighted:not(.disabled):not(.selected) {
-  color: $color-primary;
+  color: $primary;
 }

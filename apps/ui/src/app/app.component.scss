@@ -8,13 +8,6 @@ $generic-padding: 0.5rem;
 $top-padding: 3.5rem;
 $navbar-height: 4rem;
 
-#loading-bar {
-  color: lighten($body-bg, 15%);
-  & > div.bar {
-    background-color: lighten($body-bg, 15%);
-  }
-}
-
 div.container-fluid {
   padding-left: 0;
   padding-right: 0;
@@ -57,19 +50,19 @@ nav {
   }
 
   &::-webkit-scrollbar-track {
-    background: darken($color-primary, 10%);
+    background: darken($primary, 10%);
   }
 
   &::-webkit-scrollbar-thumb {
-    background: darken($color-primary, 20%);
+    background: darken($primary, 20%);
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background: darken($color-primary, 25%);
+    background: darken($primary, 25%);
   }
 
   &::-webkit-resizer {
-    background: darken($color-primary, 25%);
+    background: darken($primary, 25%);
     border-bottom-right-radius: 100%;
   }
 
@@ -80,7 +73,7 @@ nav {
   left: ($sidebar-width + $shadow-size) * -1;
   height: 100vh;
   z-index: 999;
-  background: $color-primary;
+  background: $primary;
   color: $body-bg;
   box-shadow: $shadow-size $shadow-size $shadow-size rgba(0, 0, 0, 0.2);
   transition: all 0.4s cubic-bezier(0.945, 0.020, 0.270, 0.665);
@@ -140,14 +133,14 @@ nav {
   }
 
   & ul li a:hover {
-    color: $color-primary;
+    color: $primary;
     background: lighten($body-bg, 7%);
     text-decoration: none;
   }
 
   & ul li.active > a,
   a[aria-expanded="true"] {
-    color: $color-primary;
+    color: $primary;
     background: $body-bg;
     font-weight: bold;
   }
@@ -204,11 +197,12 @@ svg {
 }
 
 input[type=text] {
-  background-color: lighten($color-primary, 10%);
+  background-color: lighten($primary, 10%);
+  outline: none;
 }
 
 .input-group-append > span {
-  background-color: lighten($color-primary, 10%) !important;
+  background-color: lighten($primary, 10%) !important;
   cursor: pointer;
 }
 

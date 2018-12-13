@@ -13,7 +13,7 @@ div {
     border: 0.1rem solid white;
 
     &.watched {
-      border: 0.2rem solid $color-primary;
+      border: 0.2rem solid $primary;
     }
 
     &>.counter {

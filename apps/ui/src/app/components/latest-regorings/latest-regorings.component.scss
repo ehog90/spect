@@ -20,7 +20,7 @@ a.badge.forum {
   }
 }
 a.badge.forum.selected {
-  background-color: $color-primary;
+  background-color: $primary;
   color: $body-bg
 }
 
@@ -40,7 +40,7 @@ regor-forum-glyph {
 a {
   &.btn-outline-primary {
     &.selected {
-      background-color: $color-primary;
+      background-color: $primary;
       color: $body-bg
     }
   }

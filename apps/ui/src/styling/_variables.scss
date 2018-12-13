@@ -12,15 +12,17 @@ $headings-font-weight: 300;
 $body-bg: #3c4248;
 $padding-leftright: 0.6rem;
 $padding-topbottom: 0.6rem;
-$color-primary: #ffc107;
-$link-color: $color-primary;
-$link-hover-color: darken($color-primary, 10%);
-$code-color: $color-primary;
-$pre-color: $color-primary;
+$primary: #ffc107;
+$info: lighten($body-bg, 50%);
+
+$link-color: $primary;
+$link-hover-color: darken($primary, 10%);
+$code-color: $primary;
+$pre-color: $primary;
 
 $theme-colors: (
-  "primary": $color-primary,comm
-  "info": lighten($body-bg, 50%)
+  "primary": $primary,
+  "info": $info,
 );
 $toolbar-height: 2.6rem;
 $toolbar-height-mobile: 2.4rem;

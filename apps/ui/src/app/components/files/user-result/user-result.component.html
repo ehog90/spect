@@ -29,10 +29,10 @@
               {{userStatus?.benchmark?.reputation | number:'1.3-3'}}
             </span>
                 <span
-                  class="badge badge-pill badge-primary"
+                  class="badge badge-pill badge-primary mr-1"
                   *ngIf="userStatus?.watched && userStatus?.status != 'DELETED'">FIGYELVE</span> <span
-                class="badge badge-pill badge-danger" *ngIf="userStatus?.status == 'DELETED'">TÖRÖLT</span>
-                <span class="badge badge-pill badge-primary text-uppercase" *ngIf="!hideProps && userStatus?.label">
+                class="badge badge-pill badge-danger mr-1" *ngIf="userStatus?.status == 'DELETED'">TÖRÖLT</span>
+                <span class="badge badge-pill badge-primary text-uppercase mr-1" *ngIf="!hideProps && userStatus?.label">
               <fa name="tag" class="mr-1"></fa>
                   {{userStatus?.label}}
             </span>

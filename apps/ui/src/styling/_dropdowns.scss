@@ -2,7 +2,7 @@
 
 .dropdown-menu {
   .dropdown-divider {
-    border-top: 1px solid darken($color-primary, 10%);
+    border-top: 1px solid darken($primary, 10%);
   }
   .dropdown-item {
     &.active {
@@ -10,7 +10,7 @@
       color: $body-bg;
     }
     &:hover {
-      background-color: darken($color-primary, 10%);
+      background-color: darken($primary, 10%);
     }
   }
 }

@@ -26,7 +26,7 @@ div {
       font-size: 0.7rem;
       height: 2rem;
       background-color: darken($body-bg, 10%);
-      color: $color-primary;
+      color: $primary;
       cursor: pointer;
     }
     margin-bottom: 1rem;
@@ -43,7 +43,7 @@ div {
         width: 1.5rem;
         margin-right: 0.1rem;
         background-color: darken($body-bg, 20%);
-        color: $color-primary;
+        color: $primary;
         &.top {
           height: 2rem;
         }

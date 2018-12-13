@@ -1,6 +1,14 @@
 @import "variables";
 @import "cards";
 
+#loading-bar {
+  color: lighten($body-bg, 15%);
+  & > div.bar {
+    background-color: lighten($body-bg, 15%);
+  }
+}
+
+
 .btn-sm {
   margin: 0.1em;
 }
@@ -10,11 +18,11 @@ modal-container {
 
 .modal-content {
   background-color: $body-bg;
-  color: $color-primary;
+  color: $primary;
   .modal-header {
     border-bottom: 1px solid darken($body-bg, 5%);
     button.close {
-      color: $color-primary;
+      color: $primary;
       text-shadow: none;
     }
   }
@@ -24,7 +32,7 @@ modal-container {
 }
 
 ::ng-deep .dropdown-menu {
-  background-color: $color-primary;
+  background-color: $primary;
   cursor: pointer;
 }
 
@@ -37,11 +45,11 @@ modal-container {
 
 input, textarea {
   &.form-control {
-    background-color: $color-primary;
+    background-color: $primary;
     color: $body-bg;
     border: none;
     &:focus {
-      background-color: lighten($color-primary, 10%);
+      background-color: lighten($primary, 10%);
     }
     &::placeholder {
       font-style: italic;
@@ -64,7 +72,7 @@ div {
     .input-group-append, .input-group-prepend {
       border: none;
       .input-group-text {
-        background-color: $color-primary;
+        background-color: $primary;
         color: $body-bg;
         border: none;
         font-size: 1.6rem;

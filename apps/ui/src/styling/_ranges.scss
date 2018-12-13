@@ -21,7 +21,7 @@ input[type=range] {
     appearance: none;
     width: $progress-knob-size;
     height: $progress-knob-size;
-    background: $color-primary;
+    background: $primary;
     cursor: pointer;
     border-radius: 50%;
   }
@@ -29,7 +29,7 @@ input[type=range] {
   &::-moz-range-thumb {
     width: $progress-knob-size;
     height: $progress-knob-size;
-    background: $color-primary;
+    background: $primary;
     cursor: pointer;
     border-radius: 50%;
   }
