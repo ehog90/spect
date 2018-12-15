@@ -52,7 +52,7 @@ export class BackendService {
   }
 
   public unwatchUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unwatch`))
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unwatch`));
   }
 
   public addLabelToUser(userId: string, label: string): Observable<IUser> {
@@ -77,11 +77,11 @@ export class BackendService {
   }
 
   public blockUser(userId: string): Observable<IUser> {
-    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/block`), {})
+    return this.http.put<IUser>(BackendService.getRoute(`/api/users/${userId}/block`), {});
   }
 
   public unblockUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unblock`), {})
+    return this.http.delete<IUser>(BackendService.getRoute(`/api/users/${userId}/unblock`), {});
   }
 
   public getWatchedUsers(): Observable<IUser[]> {
@@ -184,8 +184,18 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public searchComments(where: CommentsDataSource, searchString: string): Observable<IComment[]> {
-    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comments/search/${where}`), {params: {searchString}})
+  public searchComments(where: CommentsDataSource,
+                        searchString: string,
+                        from: Date | null = null,
+                        to: Date | null = null): Observable<IComment[]> {
+    const params: any = {searchString};
+    if (from && to) {
+      params.from = from.toDateString();
+      params.to = to.toDateString();
+    }
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comments/search/${where}`), {
+      params: params
+    })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 

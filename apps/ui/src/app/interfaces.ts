@@ -195,3 +195,9 @@ export interface IUserForumActivity {
   userId: string;
   mostCommonForums: string[];
 }
+
+export interface ISearchCriteria {
+  from?: number;
+  to?: number;
+  searchString: string;
+}

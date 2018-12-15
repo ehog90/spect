@@ -1,6 +1,10 @@
 @import "~ngx-bootstrap/datepicker/bs-datepicker.css";
 @import "variables";
 
+bs-daterangepicker-container {
+  margin-left: 1rem !important;
+}
+
 .bs-datepicker {
   background-color: lighten($body-bg, 10%);
   box-shadow: 0 0 0.5rem lighten($body-bg, 15%);

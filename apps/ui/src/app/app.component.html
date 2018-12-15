@@ -2,7 +2,8 @@
 <div class="wrapper">
   <nav class="navbar fixed-top bg-primary text-dark">
     <div class="container-fluid">
-      <div class="header-main d-flex justify-content-between" (click)="toggleSidebar()" data-toggle="collapse" style="width: 100%"
+      <div class="header-main d-flex justify-content-between" (click)="toggleSidebar()" data-toggle="collapse"
+           style="width: 100%"
            data-target="#top-bar" aria-expanded="false" aria-controls="top-bar">
         <a class="navbar-brand d-flex align-items-center" (click)="$event.stopPropagation(); openStartPage()"> <img
           src="./assets/regospect.svg" alt="logo"></a>
@@ -24,7 +25,9 @@
     <div class="sidebar-header d-flex align-items-center justify-content-between">
       <img class="logo"
            src="./assets/regospect.svg" alt="logo">
-      <button id="dismiss"><fa name="times-circle"></fa></button>
+      <button id="dismiss">
+        <fa name="times-circle"></fa>
+      </button>
     </div>
     <ul class="list components">
       <li>
@@ -80,10 +83,13 @@
       </li>
     </ul>
     <ul class="list components">
-      <p><fa name="search" class="mr-1 mr-md-2"></fa>Keresés</p>
+      <p>
+        <fa name="search" class="mr-1 mr-md-2"></fa>
+        Keresés
+      </p>
       <li>
         <div class="input-group">
-          <input type="text" class="form-control form-control-lg" [(ngModel)]="searchString" placeholder="Keresés..." />
+          <input type="text" class="form-control form-control-lg" [(ngModel)]="searchString" placeholder="Keresés..."/>
           <span class="input-group-append" *ngIf="searchString">
             <span class="input-group-text text-lg-center search" (click)="searchString = ''" *ngIf="searchString">
               <fa name="trash"></fa>
@@ -92,7 +98,7 @@
         </div>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','user-files', {search: searchString}]">
+        <a [routerLinkActive]="['active']" [routerLink]="['search','user-files', {searchString: searchString} ]">
           <fa name="users" class="mr-1 mr-md-2"></fa>
           Akták
         </a>

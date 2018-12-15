@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Subject} from 'rxjs';
+import {ISearchCriteria} from "../../../interfaces";
 import {LocalPersistenceService} from "../../../services";
 
 type SearchTypes = 'TTL' | 'SELECTIVE_PERMANENT' | 'user-files';
@@ -11,28 +12,36 @@ type SearchTypes = 'TTL' | 'SELECTIVE_PERMANENT' | 'user-files';
   styleUrls: ['./search.component.scss']
 })
 export class SearchComponent implements OnInit {
-  public static searchRequested = new Subject<string | null>();
+  public static searchRequested = new Subject<ISearchCriteria | null>();
   public searchString = '';
   public whereToSearch: SearchTypes;
 
-  public bsValue = new Date();
-  public bsRangeValue: Date[];
-  public maxDate = new Date();
-
+  public earliestDate = new Date();
+  public dateRange: Date[];
+  public lastDate = new Date();
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private localPersistenceService: LocalPersistenceService
   ) {
 
-    this.maxDate.setDate(this.maxDate.getDate() + 7);
-    this.bsRangeValue = [this.bsValue, this.maxDate];
+    this.lastDate.setDate(this.lastDate.getDate() - 7);
+    this.dateRange = [this.earliestDate, this.lastDate];
 
     this.activatedRoute.url.subscribe(x => {
     });
     activatedRoute.url.subscribe(_ => {
-      this.whereToSearch = activatedRoute.snapshot.children[0].routeConfig.path as SearchTypes;
-      this.searchString = activatedRoute.snapshot.children[0].params['search'];
+      const childRoute = activatedRoute.snapshot.children[0];
+      const childRouteParams = childRoute.params as ISearchCriteria;
+
+      this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
+      this.searchString = childRouteParams.searchString;
+      if (childRouteParams.from && childRouteParams.to) {
+        this.dateRange = [
+          new Date(Number(childRouteParams.from)),
+          new Date(Number(childRouteParams.to))];
+      }
+
     });
   }
 
@@ -60,13 +69,25 @@ export class SearchComponent implements OnInit {
     if (this.whereToSearch !== "user-files") {
       this.localPersistenceService.addKeyword(this.searchString);
     }
-    SearchComponent.searchRequested.next(this.searchString);
-    this.router.navigate(['search', this.whereToSearch, {search: this.searchString}]);
+
+    const searchCriteria: ISearchCriteria = {
+      searchString: this.searchString
+    };
+    if (this.dateRange) {
+      searchCriteria.from = this.dateRange[0].getTime();
+      searchCriteria.to = this.dateRange[1].getTime();
+    }
+    SearchComponent.searchRequested.next(searchCriteria);
+    this.router.navigate(['search', this.whereToSearch, searchCriteria]);
   }
 
   public clear() {
     this.searchString = null;
     this.router.navigate(['search', this.whereToSearch]);
     SearchComponent.searchRequested.next(null);
+  }
+  public clearDate() {
+    this.dateRange = null;
+    this.search();
   }
 }

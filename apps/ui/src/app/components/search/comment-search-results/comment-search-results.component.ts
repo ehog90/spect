@@ -3,12 +3,12 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {merge, Subscription} from 'rxjs';
 import {filter, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
-import {IComment} from '../../../interfaces';
+import {IComment, ISearchCriteria} from '../../../interfaces';
+import {maybe} from "../../../maybe";
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {CommentsDataSource} from "../../../types";
 import {SearchComponent} from '../search/search.component';
-import {maybe} from "../../../maybe";
 
 @Component({
   selector: 'regor-comment-search-results',
@@ -17,21 +17,21 @@ import {maybe} from "../../../maybe";
 })
 export class CommentSearchResultsComponent extends ObservableComponent implements OnInit {
   public streamMonitor = createMonitor();
-  public searchString = '';
+  public searchCriteria: ISearchCriteria = {searchString: ''};
   public results: IComment[] | null;
   public whereToSearch: string;
   public commentsSearchSubscription: Subscription | null;
 
   public get keyword() {
-    if (!this.searchString) {
-      return this.searchString;
+    if (!this.searchCriteria.searchString) {
+      return this.searchCriteria.searchString;
     }
-    const parts = this.searchString.split(':');
+    const parts = this.searchCriteria.searchString.split(':');
     if (parts.length !== 2) {
-      return this.searchString;
+      return this.searchCriteria.searchString;
     } else {
       if (!parts[0] || !parts[1]) {
-        return this.searchString;
+        return this.searchCriteria.searchString;
       }
       return parts[1];
     }
@@ -46,14 +46,17 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
     super();
   }
 
-  private querySearch(searchString: string) {
-    this.searchString = searchString;
+  private querySearch(searchCriteria: ISearchCriteria) {
+    this.searchCriteria = searchCriteria;
     maybe(this.commentsSearchSubscription).do(x => x.unsubscribe());
-    this.commentsSearchSubscription = this.backendService.searchComments(this.whereToSearch as CommentsDataSource, this.searchString)
-      .pipe(monitor(this.streamMonitor))
-      .subscribe(results => {
-        this.results = results;
-      });
+    this.commentsSearchSubscription =
+      this.backendService.searchComments(this.whereToSearch as CommentsDataSource, this.searchCriteria.searchString,
+        searchCriteria.from ? new Date(Number(searchCriteria.from)) : null,
+        searchCriteria.to ? new Date(Number(searchCriteria.to)) : null)
+        .pipe(monitor(this.streamMonitor))
+        .subscribe(results => {
+          this.results = results;
+        });
   }
 
   public searchForKeyword(tagName: string) {
@@ -66,10 +69,9 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
       this.whereToSearch = this.activatedRoute.snapshot.routeConfig.path;
     });
     const routeSubscription = merge(SearchComponent.searchRequested, this.activatedRoute.params).pipe(
-      map(x => x['search']),
-      filter(x => !!x))
-      .subscribe(searchString => {
-        this.querySearch(searchString);
+      filter(x => !!x && x.searchString))
+      .subscribe(searchCriteria => {
+        this.querySearch(searchCriteria as ISearchCriteria);
       });
     this.addSubscription(routeSubscription, paramsSubscription);
   }
