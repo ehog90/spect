@@ -6,15 +6,17 @@ import {AngularFireDatabaseModule} from "@angular/fire/database";
 import {FormsModule} from '@angular/forms';
 import {BrowserModule} from '@angular/platform-browser';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {RouterModule, Routes} from '@angular/router';
 import {ServiceWorkerModule} from '@angular/service-worker';
 import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
 import {AngularFontAwesomeModule} from 'angular-font-awesome';
 import {ChartModule} from 'angular-highcharts';
-import {AccordionModule, BsDropdownModule, ModalModule, TooltipModule} from 'ngx-bootstrap';
+import {AccordionModule} from 'ngx-bootstrap/accordion';
 import {defineLocale} from 'ngx-bootstrap/chronos';
 import {BsDatepickerModule} from 'ngx-bootstrap/datepicker';
+import {BsDropdownModule} from 'ngx-bootstrap/dropdown';
 import {huLocale} from 'ngx-bootstrap/locale';
+import {ModalModule} from 'ngx-bootstrap/modal';
+import {TooltipModule} from 'ngx-bootstrap/tooltip';
 import {ClipboardModule} from "ngx-clipboard";
 import {DndModule} from "ngx-drag-drop";
 import {ToastrModule} from "ngx-toastr";
@@ -62,6 +64,7 @@ import {
 import {DisqusReputationStylingDirective, MenuItemDirective} from './directives';
 import {ForumColoringDirective} from './directives';
 import {CommentHeaderPipe, KeywordDisplayPipe, ReputationPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
+import {RoutingModule} from "./routing.module";
 import {
   BackendService,
   GlyphService,
@@ -70,33 +73,6 @@ import {
   ServiceWorkerService, StringService, UserManagementService,
   UserStatusService
 } from './services';
-
-export const routes: Routes = [
-  {path: '', redirectTo: 'latest/all', pathMatch: 'full'},
-  {
-    path: 'latest', component: LatestRegoringsComponent, children: [
-      {path: ':forumId', component: LatestRegoringsChildComponent},
-    ]
-  },
-  {path: 'watch-settings', component: WatchSettingsComponent},
-  {path: 'recent-active-users', component: LastActiveUsersComponent},
-  {path: 'notif-settings', component: NotificationSettingsComponent},
-  {path: 'media-view/:userId', component: MediaViewComponent},
-  {
-    path: 'forum-stat/:slug', component: ForumStatComponent
-  },
-  {path: 'pastes', component: PastesComponent},
-  {path: 'bulk-label-editor', component: BulkLabelEditorComponent},
-  {
-    path: 'search', component: SearchComponent, children: [
-      {path: 'user-files', component: UserSearchResultsComponent},
-      {path: 'TTL', component: CommentSearchResultsComponent},
-      {path: 'SELECTIVE_PERMANENT', component: CommentSearchResultsComponent},
-    ]
-  },
-  {path: 'user-file/:userId', component: UserFileComponent},
-  {path: 'playground', component: PlaygroundComponent},
-];
 
 defineLocale('hu', huLocale);
 
@@ -152,7 +128,7 @@ defineLocale('hu', huLocale);
   imports: [
     LoadingBarHttpClientModule,
     TooltipModule.forRoot(),
-    RouterModule.forRoot(routes, {useHash: true}),
+    RoutingModule,
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
