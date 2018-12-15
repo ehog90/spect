@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Enums;
@@ -17,14 +18,14 @@ namespace DisqusFinderCore.Controllers
         {
             _mongoDao = mongoDao;
         }
-        
+
         [HttpGet("search/{where}")]
         public async Task<ActionResult<IEnumerable<Comment>>> SearchComments([FromRoute] CommentsDataSource where,
-            [FromQuery] string searchString,
+            [FromQuery] string searchString, [FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null,
             int limit = 100)
         {
             var result = await _mongoDao.SearchCommentsIn(where,
-                searchString.ToSearchCriteria(), limit);
+                searchString.ToSearchCriteria(), from, to, limit);
             return new OkObjectResult(result);
         }
     }

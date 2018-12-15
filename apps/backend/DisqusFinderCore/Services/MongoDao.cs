@@ -69,8 +69,12 @@ namespace DisqusFinderCore.Services
             return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
         }
 
-        public async Task<IEnumerable<Comment>> SearchCommentsIn(CommentsDataSource dataSource,
-            SearchCriteria searchCriteria, int limit = 100,
+        public async Task<IEnumerable<Comment>> SearchCommentsIn(
+            CommentsDataSource dataSource,
+            SearchCriteria searchCriteria,
+            DateTime? from = null,
+            DateTime? to = null,
+            int limit = 100,
             int offset = 0)
         {
             FilterDefinition<Comment> filter;
@@ -100,6 +104,13 @@ namespace DisqusFinderCore.Services
                         userFilter
                     );
                 }
+            }
+
+            if (from != null && to != null)
+            {
+                filter = Builders<Comment>.Filter.And(filter,
+                    Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from),
+                    Builders<Comment>.Filter.Lte(x => x.CommentBody.Time, to));
             }
 
             IMongoCollection<Comment> sourceCollection;
@@ -785,7 +796,7 @@ namespace DisqusFinderCore.Services
             return _usersBase.Find(query).ToList();
         }
 
-        public async Task<List<UserBase>> GetWatchedUsersAsync()
+        private async Task<List<UserBase>> GetWatchedUsersAsync()
         {
             var query = Builders<UserBase>.Filter.And(
                 Builders<UserBase>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
@@ -842,14 +853,6 @@ namespace DisqusFinderCore.Services
             return allWatchedProfiles;
         }
 
-        public async Task<IEnumerable<UserMongo>> GetBlockedUsers()
-        {
-            var query = Builders<UserMongo>.Filter.And(
-                Builders<UserMongo>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
-                Builders<UserMongo>.Filter.Eq(x => x.Blocked, true)
-            );
-            return await _users.Find(query).ToListAsync();
-        }
 
         public async Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId)
         {
@@ -878,38 +881,6 @@ namespace DisqusFinderCore.Services
         {
             var query = Builders<UserMongo>.Filter.Eq(x => x.Label, label);
             return await _users.Find(query).ToListAsync();
-        }
-
-        public async Task AddCommentsToTemporaryCollection()
-        {
-            var selectiveSavedCommentsCursor = await _savedComments.Find(x => true).ToCursorAsync();
-            while (selectiveSavedCommentsCursor.MoveNext())
-            {
-                foreach (var comment in selectiveSavedCommentsCursor.Current)
-                {
-                    try
-                    {
-                        await _temporaryAllSaved.InsertOneAsync(comment);
-                    }
-                    catch (Exception exception)
-                    {
-                        Console.Error.Write($"\rDuplicated copy: {comment.CommentBody.DisqusId}");
-                    }
-                }
-            }
-
-            Console.Error.WriteLine("Comments copied to temp collection");
-        }
-
-        public async Task<IAsyncCursor<Comment>> GetTemporaryAllCommentsCursor()
-        {
-            var filter = new BsonDocument();
-            var options = new FindOptions
-            {
-                BatchSize = 10,
-                NoCursorTimeout = true
-            };
-            return await _temporaryAllSaved.Find(filter, options).SortBy(x => x.CommentBody.Time).ToCursorAsync();
         }
 
         public async Task PopulateKeywords()
@@ -943,12 +914,6 @@ namespace DisqusFinderCore.Services
                 }
             }
         }
-
-        public async Task EraseUsers()
-        {
-            await _users.DeleteManyAsync(x => true);
-        }
-
 
         public async Task<List<UserBase>> SearchUsers(string keyword)
         {

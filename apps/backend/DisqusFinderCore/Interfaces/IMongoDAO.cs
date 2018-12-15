@@ -19,7 +19,11 @@ namespace DisqusFinderCore.Interfaces
         Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUser(string userId);
         IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords, bool containsAll = false);
 
-        Task<IEnumerable<Comment>> SearchCommentsIn(CommentsDataSource dataSource, SearchCriteria searchCriteria,
+        Task<IEnumerable<Comment>> SearchCommentsIn(
+            CommentsDataSource dataSource,
+            SearchCriteria searchCriteria,
+            DateTime? from = null,
+            DateTime? to = null,
             int limit = 100,
             int offset = 0);
 
@@ -73,18 +77,13 @@ namespace DisqusFinderCore.Interfaces
         List<UserBase> GetWatchedUsers();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
         SortedSet<string> GetWatchedUserIdsIncludeLabelled();
-        Task<IEnumerable<UserMongo>> GetBlockedUsers();
-        Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId);
+
         Task<IEnumerable<UserBase>> BulkFindUsers(IEnumerable<string> userIds);
         Task<List<UserBase>> SearchUsers(string keywords);
         UserMongo FindUser(string userId);
         Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label);
 
-        Task AddCommentsToTemporaryCollection();
-        Task<IAsyncCursor<Comment>> GetTemporaryAllCommentsCursor();
-        Task EraseUsers();
         Task PopulateKeywords();
-        Task<List<UserBase>> GetWatchedUsersAsync();
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds);
     }
 }
