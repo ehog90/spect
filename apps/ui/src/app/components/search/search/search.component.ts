@@ -13,19 +13,18 @@ type SearchTypes = 'TTL' | 'SELECTIVE_PERMANENT' | 'user-files';
 })
 export class SearchComponent implements OnInit {
   public static searchRequested = new Subject<ISearchCriteria | null>();
+  private earliestDate = new Date();
+  private lastDate = new Date();
   public searchString = '';
   public whereToSearch: SearchTypes;
-
-  public earliestDate = new Date();
   public dateRange: Date[];
-  public lastDate = new Date();
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private localPersistenceService: LocalPersistenceService
   ) {
 
-    this.lastDate.setDate(this.lastDate.getDate() - 7);
+    this.earliestDate.setDate(this.earliestDate.getDate() - 7);
     this.dateRange = [this.earliestDate, this.lastDate];
 
     this.activatedRoute.url.subscribe(x => {
@@ -56,7 +55,7 @@ export class SearchComponent implements OnInit {
 
   public switchSource(source: string) {
     if (this.searchString) {
-      this.router.navigate(['search', source, {search: this.searchString}]);
+      this.router.navigate(['search', source, {searchString: this.searchString}]);
     } else {
       this.router.navigate(['search', source]);
     }

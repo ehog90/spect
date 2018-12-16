@@ -13,7 +13,7 @@ export class LocalPersistenceService {
   private static maxKeywords = 50;
 
   @LocalStorage()
-  public lastCheckedUser: IUser[];
+  public lastCheckedUsers: IUser[];
 
   @LocalStorage()
   public keywords: string[];
@@ -36,6 +36,13 @@ export class LocalPersistenceService {
     }
   }
 
+  public clearKeywords() {
+    this.keywords = [];
+  }
+  public clearLastCheckedUsers() {
+    this.lastCheckedUsers = [];
+  }
+
   public addNewHiddenForum(forum: IWatchedForum) {
     if (!this.hiddenForums) {
       this.hiddenForums = [];
@@ -49,14 +56,14 @@ export class LocalPersistenceService {
   }
 
   public addNewLastCheckedUser(user: IUser) {
-    if (!this.lastCheckedUser) {
-      this.lastCheckedUser = [];
+    if (!this.lastCheckedUsers) {
+      this.lastCheckedUsers = [];
     }
-    this.lastCheckedUser = this.lastCheckedUser.filter(x => x.userId !== user.userId);
-    this.lastCheckedUser.unshift(user);
-    this.lastCheckedUser = uniqBy(this.lastCheckedUser, 'userId');
-    if (this.lastCheckedUser.length > LocalPersistenceService.maxUserList) {
-      this.lastCheckedUser.pop();
+    this.lastCheckedUsers = this.lastCheckedUsers.filter(x => x.userId !== user.userId);
+    this.lastCheckedUsers.unshift(user);
+    this.lastCheckedUsers = uniqBy(this.lastCheckedUsers, 'userId');
+    if (this.lastCheckedUsers.length > LocalPersistenceService.maxUserList) {
+      this.lastCheckedUsers.pop();
     }
   }
 

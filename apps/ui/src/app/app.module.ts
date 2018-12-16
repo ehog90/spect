@@ -53,13 +53,13 @@ import {
   PlaygroundComponent,
   RoundedButtonFontawesomeComponent,
   SearchComponent,
+  SettingsComponent,
   StatChartComponent,
   UserFileComponent,
   UserHeaderComponent,
   UserResultComponent,
   UserSearchResultsComponent,
-  WatchRuleComponent,
-  WatchSettingsComponent
+  WatchRuleComponent, WatchSettingsComponent
 } from './components';
 import {DisqusReputationStylingDirective, MenuItemDirective} from './directives';
 import {ForumColoringDirective} from './directives';
@@ -123,7 +123,8 @@ defineLocale('hu', huLocale);
     KeywordDisplayPipe,
     BenchmarkChartComponent,
     BulkLabelEditorComponent,
-    CommentResultDialogComponent
+    CommentResultDialogComponent,
+    SettingsComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -157,7 +158,6 @@ defineLocale('hu', huLocale);
     LocalPersistenceService,
     GlyphService,
     StringService,
-    // {provide: RouteReuseStrategy, useClass: CustomRouteReuseStaregy}
   ],
   entryComponents: [
     WatchRuleComponent,

@@ -104,15 +104,23 @@
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','TTL', {search: searchString}]">
+        <a [routerLinkActive]="['active']" [routerLink]="['search','TTL', {searchString: searchString}]">
           <fa name="comments" class="mr-1 mr-md-2"></fa>
           Kommentbuffer
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','SELECTIVE_PERMANENT', {search: searchString}]">
+        <a [routerLinkActive]="['active']" [routerLink]="['search','SELECTIVE_PERMANENT', {searchString: searchString}]">
           <fa name="comments" class="mr-1 mr-md-2"></fa>
           Mentettek
+        </a>
+      </li>
+    </ul>
+    <ul class="list components">
+      <li>
+        <a [routerLinkActive]="['active']" [routerLink]="['settings']">
+          <fa name="cog" class="mr-1 mr-md-2"></fa>
+          Beállítások
         </a>
       </li>
     </ul>

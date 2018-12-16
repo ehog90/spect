@@ -1,9 +1,9 @@
 import {Component, OnInit, Renderer2} from '@angular/core';
 import {Router} from '@angular/router';
+import {BsLocaleService} from "ngx-bootstrap";
 import {BackendService} from './services/backend.service';
 import {MessagingService} from './services/messaging.service';
 import {ServiceWorkerService} from './services/service-worker.service';
-import {BsLocaleService} from "ngx-bootstrap";
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 declare const $: any;

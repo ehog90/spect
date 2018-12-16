@@ -1,0 +1,26 @@
+<h2 class="text-primary mb-3">Beállítások</h2>
+<div class="card text-primary bg-dark">
+  <div class="card-header">
+    <h4>Lokálisan tárolt adatok</h4>
+  </div>
+  <div class="card-body p-2">
+    <div class="row">
+      <div class="col-12 col-md-4 col-lg-3 d-flex align-items-center">
+        <h5>Utoljára megtekintett felhasználók</h5>
+      </div>
+      <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
+        <button class="btn btn-primary" (click)="clearLastCheckedUsers()"><fa name="trash mr-1"></fa> Törlés</button>
+        <span *ngIf="localPersistenceService?.lastCheckedUsers?.length > 0" class="ml-2">{{localPersistenceService?.lastCheckedUsers?.length}} felhasználó</span>
+      </div>
+    </div>
+    <div class="row mt-1 mt-md-2">
+      <div class="col-12 col-md-4 col-lg-3 d-flex align-items-center">
+        <h5>Komment-keresési kulcsszavak</h5>
+      </div>
+      <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
+        <button class="btn btn-primary" (click)="clearKeywords()"><fa name="trash mr-1"></fa> Törlés</button>
+        <span *ngIf="localPersistenceService?.keywords?.length > 0" class="ml-2">{{localPersistenceService?.keywords?.length}} kulcsszó</span>
+      </div>
+    </div>
+  </div>
+</div>

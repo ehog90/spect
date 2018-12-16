@@ -1,0 +1,28 @@
+import {Component, OnInit} from '@angular/core';
+import {ToastrService} from "ngx-toastr";
+import {LocalPersistenceService} from "../../services";
+
+@Component({
+  selector: 'regor-settings',
+  templateUrl: './settings.component.html',
+  styleUrls: ['./settings.component.scss']
+})
+export class SettingsComponent implements OnInit {
+
+  constructor(public localPersistenceService: LocalPersistenceService, private toastr: ToastrService) {
+  }
+
+  public ngOnInit() {
+  }
+
+  public clearLastCheckedUsers() {
+    this.localPersistenceService.clearLastCheckedUsers();
+    this.toastr.info("A legutoljára megtekintett felhasználók adatai törölve.", "Lokálisan tárolt adatok");
+  }
+
+  public clearKeywords() {
+    this.localPersistenceService.clearKeywords();
+    this.toastr.info("A komment-keresési kulcsszavak törölve.", "Lokálisan tárolt adatok");
+  }
+
+}

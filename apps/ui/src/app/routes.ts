@@ -1,11 +1,19 @@
 import {Routes} from "@angular/router";
 import {
-  BulkLabelEditorComponent, CommentSearchResultsComponent,
+  BulkLabelEditorComponent,
+  CommentSearchResultsComponent,
   ForumStatComponent,
   LastActiveUsersComponent,
   LatestRegoringsChildComponent,
-  LatestRegoringsComponent, MediaViewComponent,
-  NotificationSettingsComponent, PastesComponent, PlaygroundComponent, SearchComponent, UserFileComponent, UserSearchResultsComponent,
+  LatestRegoringsComponent,
+  MediaViewComponent,
+  NotificationSettingsComponent,
+  PastesComponent,
+  PlaygroundComponent,
+  SearchComponent,
+  SettingsComponent,
+  UserFileComponent,
+  UserSearchResultsComponent,
   WatchSettingsComponent
 } from "./components";
 
@@ -34,4 +42,5 @@ export const routes: Routes = [
   },
   {path: 'user-file/:userId', component: UserFileComponent},
   {path: 'playground', component: PlaygroundComponent},
+  {path: 'settings', component: SettingsComponent},
 ];

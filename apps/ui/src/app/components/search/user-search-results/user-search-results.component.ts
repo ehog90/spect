@@ -4,7 +4,7 @@ import {BsModalService} from "ngx-bootstrap";
 import {merge, Subscription} from 'rxjs';
 import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
-import {IUser} from '../../../interfaces';
+import {ISearchCriteria, IUser} from '../../../interfaces';
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
@@ -42,23 +42,23 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
       .pipe(monitor(this.streamMonitor))
       .subscribe(x => {
         this.results = x;
-        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUser;
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       }, () => {
-        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUser;
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       });
   }
 
   public ngOnInit() {
     const routeSubscription = merge(
       SearchComponent.searchRequested,
-      this.activatedRoute.params .pipe(map(x => x['search']))
-     ).subscribe(searchString => {
-        if (searchString) {
-          this.querySearch(searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
-        } else {
-          this.lastCheckedUsers = this.localPersistenceService.lastCheckedUser;
-        }
-      });
+      this.activatedRoute.params
+    ).subscribe((searchCriteria: ISearchCriteria) => {
+      if (searchCriteria.searchString) {
+        this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
+      } else {
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+      }
+    });
     this.addSubscription(routeSubscription);
   }
 
