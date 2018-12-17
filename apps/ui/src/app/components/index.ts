@@ -18,6 +18,7 @@ export * from "./heatmap/heatmap-dialog/heatmap-dialog.component";
 export * from "./last-active-users/last-active-users.component";
 export * from "./latest-regorings/latest-regorings.component";
 export * from "./latest-regorings-child/latest-regorings-child.component";
+export * from "./live-comments/live-comments.component";
 export * from "./loading-decorator/loading-decorator.component";
 export * from "./media/media-image-container/media-image-container.component";
 export * from "./media/media-item/media-item.component";

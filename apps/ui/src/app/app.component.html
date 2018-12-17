@@ -73,6 +73,12 @@
         </a>
       </li>
       <li>
+        <a [routerLinkActive]="['active']" [routerLink]="['live-comments' ]">
+          <fa name="retweet" class="mr-1 mr-md-2"></fa>
+          Kommentek élőben
+        </a>
+      </li>
+      <li>
         <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']">
           <fa name="bell" class="mr-1 mr-md-2"></fa>
           <fa name="check-circle-o" class="mr-1 mr-md-2" *ngIf="firebaseStatus == 'OK'"></fa>

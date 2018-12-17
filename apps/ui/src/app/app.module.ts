@@ -42,6 +42,7 @@ import {
   LastActiveUsersComponent,
   LatestRegoringsChildComponent,
   LatestRegoringsComponent,
+  LiveCommentsComponent,
   LoadingDecoratorComponent,
   MediaImageContainerComponent,
   MediaItemComponent,
@@ -58,8 +59,7 @@ import {
   UserFileComponent,
   UserHeaderComponent,
   UserResultComponent,
-  UserSearchResultsComponent,
-  WatchRuleComponent, WatchSettingsComponent
+  UserSearchResultsComponent, WatchRuleComponent, WatchSettingsComponent
 } from './components';
 import {DisqusReputationStylingDirective, MenuItemDirective} from './directives';
 import {ForumColoringDirective} from './directives';
@@ -124,7 +124,8 @@ defineLocale('hu', huLocale);
     BenchmarkChartComponent,
     BulkLabelEditorComponent,
     CommentResultDialogComponent,
-    SettingsComponent
+    SettingsComponent,
+    LiveCommentsComponent
   ],
   imports: [
     LoadingBarHttpClientModule,

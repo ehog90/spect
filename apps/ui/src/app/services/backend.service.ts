@@ -199,6 +199,11 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
+  public getLastComments(seconds: number = 60): Observable<IComment[]> {
+    return this.http.get<IComment[]>(BackendService.getRoute(`/api/comments/recent`), {params: {seconds: seconds.toString()}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
   public getSavedMediaLastDay(): Observable<IMediaByForum[]> {
     return this.http.get<IMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`))
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));

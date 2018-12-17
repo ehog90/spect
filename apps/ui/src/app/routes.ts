@@ -5,7 +5,7 @@ import {
   ForumStatComponent,
   LastActiveUsersComponent,
   LatestRegoringsChildComponent,
-  LatestRegoringsComponent,
+  LatestRegoringsComponent, LiveCommentsComponent,
   MediaViewComponent,
   NotificationSettingsComponent,
   PastesComponent,
@@ -43,4 +43,5 @@ export const routes: Routes = [
   {path: 'user-file/:userId', component: UserFileComponent},
   {path: 'playground', component: PlaygroundComponent},
   {path: 'settings', component: SettingsComponent},
+  {path: 'live-comments', component: LiveCommentsComponent},
 ];
