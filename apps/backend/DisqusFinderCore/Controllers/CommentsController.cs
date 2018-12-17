@@ -28,5 +28,13 @@ namespace DisqusFinderCore.Controllers
                 searchString.ToSearchCriteria(), from, to, limit);
             return new OkObjectResult(result);
         }
+
+        [HttpGet("recent")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments([FromQuery] int lastSec = 60)
+        {
+            lastSec = lastSec > 60 ? 60 : lastSec < 0 ? 60 : lastSec;
+            var result = await _mongoDao.QueryAllComments(TimeSpan.FromSeconds(lastSec));
+            return new OkObjectResult(result);
+        }
     }
 }

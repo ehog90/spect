@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
@@ -925,6 +926,13 @@ namespace DisqusFinderCore.Services
         {
             var query = Builders<UserForumAcivity>.Filter.In(x => x.UserId, userIds);
             return await _usersForumActivity.Find(query).ToListAsync();
+        }
+
+        public async Task<List<Comment>> QueryAllComments(TimeSpan timeSpan)
+        {
+            var query = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - timeSpan);
+            return (await _savedCommentsAll.FindAsync(query)).ToEnumerable().OrderByDescending(x => x.CommentBody.Time)
+                .ToList();
         }
     }
 }

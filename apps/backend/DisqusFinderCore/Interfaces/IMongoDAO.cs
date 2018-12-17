@@ -85,5 +85,6 @@ namespace DisqusFinderCore.Interfaces
 
         Task PopulateKeywords();
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds);
+        Task<List<Comment>> QueryAllComments(TimeSpan timeSpan);
     }
 }
