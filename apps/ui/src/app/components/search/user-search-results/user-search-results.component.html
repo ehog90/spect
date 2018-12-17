@@ -32,16 +32,16 @@
     </regor-user-result>
   </div>
   <div class="col-12 col-lg-6">
-    <div *ngIf="lastCheckedUsers && lastCheckedUsers.length > 0">
+    <div *ngIf="lastCheckedUserIds?.length > 0">
       <h4 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3">
         <fa name="eye" class="mr-1 mr-md-3"></fa>
         Legutolsó megtekintések
       </h4>
 
 
-      <regor-user-result [userStatus]="result" *ngFor="let result of lastCheckedUsers"
+      <regor-user-result [userId]="userId" *ngFor="let userId of lastCheckedUserIds"
                          [allowRefresh]="true" [extraContent]="true">
-        <regor-heatmap [userId]="result.userId" [displayControls]="false" [showGridLines]="false" [useSvg]="false"
+        <regor-heatmap [userId]="userId" [displayControls]="false" [showGridLines]="false" [useSvg]="false"
                        [viewSwitchVisible]="true"
                        [displayCounts]="false" [fixedColorScale]="true" [displayDateAxis]="false"
                        [displayHourAxis]="false"

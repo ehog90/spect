@@ -21,7 +21,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   public streamMonitor = createMonitor();
   public searchString = '';
   public results: IUser[] | null;
-  public lastCheckedUsers: IUser[];
+  public lastCheckedUserIds: string[];
   public searchSubscription: Subscription | null;
 
   constructor(
@@ -36,15 +36,15 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   private querySearch(searchString: string) {
     this.searchString = searchString;
     this.results = null;
-    this.lastCheckedUsers = [];
+    this.lastCheckedUserIds = [];
     maybe(this.searchSubscription).do(x => x.unsubscribe());
     this.searchSubscription = this.backendService.searchUser(this.searchString)
       .pipe(monitor(this.streamMonitor))
       .subscribe(x => {
         this.results = x;
-        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+        this.lastCheckedUserIds = this.localPersistenceService.lastCheckedUserIds;
       }, () => {
-        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+        this.lastCheckedUserIds = this.localPersistenceService.lastCheckedUserIds;
       });
   }
 
@@ -56,7 +56,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
       if (searchCriteria.searchString) {
         this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
       } else {
-        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+        this.lastCheckedUserIds = this.localPersistenceService.lastCheckedUserIds;
       }
     });
     this.addSubscription(routeSubscription);

@@ -10,7 +10,7 @@
       </div>
       <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
         <button class="btn btn-primary" (click)="clearLastCheckedUsers()"><fa name="trash mr-1"></fa> Törlés</button>
-        <span *ngIf="localPersistenceService?.lastCheckedUsers?.length > 0" class="ml-2">{{localPersistenceService?.lastCheckedUsers?.length}} felhasználó</span>
+        <span *ngIf="localPersistenceService?.lastCheckedUserIds?.length > 0" class="ml-2">{{localPersistenceService?.lastCheckedUserIds?.length}} felhasználó</span>
       </div>
     </div>
     <div class="row mt-1 mt-md-2">

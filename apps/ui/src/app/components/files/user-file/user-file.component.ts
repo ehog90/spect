@@ -98,7 +98,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
         this.forumData[forum.disqusID] = forum;
       });
       if (this.userStatus) {
-        this.localPersistenceService.addNewLastCheckedUser(userStatus);
+        this.localPersistenceService.addNewLastCheckedUser(userStatus.userId);
       }
       this.hasMoreResults = true;
       this.limit = 50;
