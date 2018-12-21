@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ToastrService} from "ngx-toastr";
-import {LocalPersistenceService} from "../../services";
+import {LocalPersistenceService, TimezoneService} from "../../services";
 
 @Component({
   selector: 'regor-settings',
@@ -9,7 +9,13 @@ import {LocalPersistenceService} from "../../services";
 })
 export class SettingsComponent implements OnInit {
 
-  constructor(public localPersistenceService: LocalPersistenceService, private toastr: ToastrService) {
+  public get ianaTimeZoneId(): string {
+    return this.timezoneService.resolveCurrentTimezone();
+  }
+
+  constructor(public localPersistenceService: LocalPersistenceService,
+              private timezoneService: TimezoneService,
+              private toastr: ToastrService) {
   }
 
   public ngOnInit() {

@@ -1,9 +1,11 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
+import {maybe} from "../maybe";
 import {ToastrService} from "ngx-toastr";
 import {Observable} from 'rxjs';
 import {shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
+
 import {
   IComment,
   ICommentWithPastes,
@@ -18,6 +20,7 @@ import {
 } from '../interfaces';
 import {defaultHttpErrorHandlingToastr} from "../rx-extensions";
 import {CommentsDataSource} from "../types";
+import {TimezoneService} from "./timezone.service";
 
 declare const window: Window;
 
@@ -25,6 +28,7 @@ declare const window: Window;
 export class BackendService {
 
   constructor(private http: HttpClient,
+              private timezoneService: TimezoneService,
               private toastr: ToastrService) {
   }
 
@@ -93,10 +97,11 @@ export class BackendService {
                      includeHourlyStat = false,
                      includeForumActivity = false,
                      includeBenchmarkHistory = false): Observable<IUser> {
+    const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
     return this.http.get<IUser>(BackendService.getRoute(`/api/users/${userId}`),
       {
         params: {
-          includeHourlyStat, includeForumActivity, includeBenchmarkHistory
+          includeHourlyStat, includeForumActivity, includeBenchmarkHistory, ianaTimeZoneId
         } as any
       }).pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
@@ -219,9 +224,10 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getUserActivityForHeatmap(userId: string, ianaTimeZoneId?: string): Observable<IUserActivity> {
+  public getUserActivityForHeatmap(userId: string): Observable<IUserActivity> {
+    const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
     return this.http.get<IUserActivity>(
-      BackendService.getRoute(`/api/heatmap/user/${userId}`), ianaTimeZoneId ? {params: {ianaTimeZoneId}} : {})
+      BackendService.getRoute(`/api/heatmap/user/${userId}`), {params: {ianaTimeZoneId}})
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
@@ -266,9 +272,12 @@ export class BackendService {
   }
 
   public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<IComment[]> {
+    const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
+    const params = {ianaTimeZoneId} as any;
+    maybe(forumId).do(p => params.forumId = p);
     return this.http.get<IComment[]>(
       BackendService.getRoute(`/api/heatmap/user/${userId}/comments/${date}`),
-      {params: forumId ? {forumId: forumId} : {}})
+      {params: params})
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 }

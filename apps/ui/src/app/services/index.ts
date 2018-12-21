@@ -4,5 +4,6 @@ export * from "./local-persistence.service";
 export * from "./messaging.service";
 export * from "./service-worker.service";
 export * from "./string.service";
+export * from "./timezone.service";
 export * from "./user-management.service";
 export * from "./user-status.service";

@@ -70,7 +70,7 @@ import {
   GlyphService,
   LocalPersistenceService,
   MessagingService,
-  ServiceWorkerService, StringService, UserManagementService,
+  ServiceWorkerService, StringService, TimezoneService, UserManagementService,
   UserStatusService
 } from './services';
 
@@ -159,6 +159,7 @@ defineLocale('hu', huLocale);
     LocalPersistenceService,
     GlyphService,
     StringService,
+    TimezoneService
   ],
   entryComponents: [
     WatchRuleComponent,
