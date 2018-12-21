@@ -2,31 +2,25 @@
   <div class="card-header" (click)="expanded = !expanded">
     <div class="mb-0 text-primary">
       <h5 class="title">
-        <ng-content select="regor-accordion-title">
-        
-        </ng-content>
+        <ng-content select="regor-accordion-title"> </ng-content>
       </h5>
     </div>
-    <span class="chevron" [@chevronDir]="expanded? 'expanded': 'collapsed'"><fa name="chevron-up"
-                                                                                class="tetx-primary"></fa></span>
+    <span class="chevron" [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
+      ><fa name="chevron-up" class="tetx-primary"></fa
+    ></span>
   </div>
-  <div [@visibility]="expanded? 'expanded': 'collapsed'" style="overflow: hidden">
+  <div
+    [@visibility]="expanded ? 'expanded' : 'collapsed'"
+    style="overflow: hidden"
+  >
     <div class="card-body" [class.text-primary]="isTextPrimary">
-      <ng-content select="regor-accordion-content">
-      
-      </ng-content>
+      <ng-content select="regor-accordion-content"> </ng-content>
     </div>
     <div class="card-footer text-muted" *ngIf="footer == 'collapsable'">
-      <ng-content select="regor-accordion-footer">
-      
-      </ng-content>
+      <ng-content select="regor-accordion-footer"> </ng-content>
     </div>
   </div>
   <div class="card-footer text-muted" *ngIf="footer == 'fixed'">
-    <ng-content select="regor-accordion-footer-fixed">
-    
-    </ng-content>
+    <ng-content select="regor-accordion-footer-fixed"> </ng-content>
   </div>
-
 </div>
-

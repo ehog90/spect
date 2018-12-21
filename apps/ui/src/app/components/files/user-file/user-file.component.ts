@@ -1,18 +1,23 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
-import {BsModalService} from "ngx-bootstrap";
-import {forkJoin} from 'rxjs';
-import {concatMap} from "rxjs/operators";
-import {IComment, IUser, IWatchedForum} from '../../../interfaces';
-import {createMonitor, monitor} from "../../../rx-extensions";
-import {BackendService, LocalPersistenceService, UserManagementService, UserStatusService} from '../../../services';
-import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
-import {maybe} from "../../../maybe";
+import { Component, OnDestroy, OnInit } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { BsModalService } from "ngx-bootstrap";
+import { forkJoin } from "rxjs";
+import { concatMap } from "rxjs/operators";
+
+import { IComment, IUser, IWatchedForum } from "../../../interfaces";
+import { maybe } from "../../../maybe";
+import { createMonitor, monitor } from "../../../rx-extensions";
+import {
+  BackendService,
+  LocalPersistenceService,
+  UserManagementService
+} from "../../../services";
+import { CommentResultDialogComponent } from "../../comment-result-dialog/comment-result-dialog.component";
 
 @Component({
-  selector: 'regor-user-file',
-  templateUrl: './user-file.component.html',
-  styleUrls: ['./user-file.component.scss']
+  selector: "regor-user-file",
+  templateUrl: "./user-file.component.html",
+  styleUrls: ["./user-file.component.scss"]
 })
 export class UserFileComponent implements OnInit, OnDestroy {
   public userStatus: IUser | null;
@@ -29,15 +34,15 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public idVisible = false;
 
   constructor(
-    private userStatusService: UserStatusService,
     private userManagementService: UserManagementService,
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,
     private bsModalService: BsModalService,
-    private localPersistenceService: LocalPersistenceService) {
-    this.activatedRoute.params.subscribe(params => {
-      if (params['userId']) {
-        this.userId = params['userId'];
+    private localPersistenceService: LocalPersistenceService
+  ) {
+    this.activatedRoute.params.subscribe((params) => {
+      if (params["userId"]) {
+        this.userId = params["userId"];
         this.init();
       }
     });
@@ -57,56 +62,80 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public saveLabel() {
-    this.backendService.addLabelToUser(this.userStatus.userId, this.label).pipe(
-      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId,
-        true, false, false)),
-      monitor(this.labelStreamMonitor)
-    ).subscribe(() => {
-      this.init();
-    });
+    this.backendService
+      .addLabelToUser(this.userStatus.userId, this.label)
+      .pipe(
+        concatMap((x) =>
+          this.backendService.getProfilesUnderLabel(
+            x.label,
+            this.userId,
+            true,
+            false,
+            false
+          )
+        ),
+        monitor(this.labelStreamMonitor)
+      )
+      .subscribe(() => {
+        this.init();
+      });
   }
 
   public removeLabel() {
-    this.backendService.removeLabelFromUser(this.userStatus.userId).pipe(
-      concatMap(x => this.backendService.getProfilesUnderLabel(x.label, this.userId,
-        true, false, false)),
-      monitor(this.labelStreamMonitor)
-    ).subscribe(() => {
-      this.init();
-      this.profilesUnderLabel = null;
-    });
+    this.backendService
+      .removeLabelFromUser(this.userStatus.userId)
+      .pipe(
+        concatMap((x) =>
+          this.backendService.getProfilesUnderLabel(
+            x.label,
+            this.userId,
+            true,
+            false,
+            false
+          )
+        ),
+        monitor(this.labelStreamMonitor)
+      )
+      .subscribe(() => {
+        this.init();
+        this.profilesUnderLabel = null;
+      });
   }
 
-  public ngOnInit() {
-
-  }
+  public ngOnInit() {}
 
   public init() {
     forkJoin(
       this.backendService.getAllWatchedForums(),
       this.backendService.getUserData(this.userId, true, true, true)
-    ).pipe(
-      monitor(this.mainStreamMonitor)
-    ).subscribe(([watchedForums, userStatus]) => {
-      this.userStatus = userStatus;
-      if (this.userStatus.label) {
-        this.backendService.getProfilesUnderLabel(userStatus.label, this.userId, true, true, false).pipe(
-          monitor(this.labelStreamMonitor)
-        ).subscribe(x => this.profilesUnderLabel = x);
-      }
-      watchedForums.forEach(forum => {
-        this.forumData[forum.disqusID] = forum;
+    )
+      .pipe(monitor(this.mainStreamMonitor))
+      .subscribe(([watchedForums, userStatus]) => {
+        this.userStatus = userStatus;
+        if (this.userStatus.label) {
+          this.backendService
+            .getProfilesUnderLabel(
+              userStatus.label,
+              this.userId,
+              true,
+              true,
+              false
+            )
+            .pipe(monitor(this.labelStreamMonitor))
+            .subscribe((x) => (this.profilesUnderLabel = x));
+        }
+        watchedForums.forEach((forum) => {
+          this.forumData[forum.disqusID] = forum;
+        });
+        if (this.userStatus) {
+          this.localPersistenceService.addNewLastCheckedUser(userStatus.userId);
+        }
+        this.hasMoreResults = true;
+        this.limit = 50;
+        this.offset = 0;
+        this.comments = null;
       });
-      if (this.userStatus) {
-        this.localPersistenceService.addNewLastCheckedUser(userStatus.userId);
-      }
-      this.hasMoreResults = true;
-      this.limit = 50;
-      this.offset = 0;
-      this.comments = null;
-    });
   }
-
 
   public resetUserComments() {
     this.offset = 0;
@@ -115,17 +144,19 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public getUserComments() {
     this.comments = maybe(this.comments).orElse([]);
-    this.backendService.getWatchedUserComments(this.userStatus.userId, this.limit, this.offset)
+    this.backendService
+      .getWatchedUserComments(this.userStatus.userId, this.limit, this.offset)
       .pipe(monitor(this.commentStreamMonitor))
-      .subscribe(regorings => {
+      .subscribe((regorings) => {
         this.hasMoreResults = regorings.length === this.limit;
         this.comments.push(...regorings);
       });
   }
 
   public async removeUserFromWatchList() {
-    this.userManagementService.removeUserFromWatchList(this.userStatus.userId)
-      .subscribe(_ => {
+    this.userManagementService
+      .removeUserFromWatchList(this.userStatus.userId)
+      .subscribe((_) => {
         this.queryUserStatus();
       });
   }
@@ -135,36 +166,41 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public addUserToWatchList() {
-    this.userManagementService.addUserToWatchList(this.userStatus.userId)
-      .subscribe(_ => {
+    this.userManagementService
+      .addUserToWatchList(this.userStatus.userId)
+      .subscribe((_) => {
         this.queryUserStatus();
       });
   }
 
   public async blockUser() {
-    this.userManagementService.blockUser(this.userStatus.userId)
-      .subscribe(_ => {
+    this.userManagementService
+      .blockUser(this.userStatus.userId)
+      .subscribe((_) => {
         this.queryUserStatus();
       });
   }
 
   public async unblockUser() {
-    this.userManagementService.unblockUser(this.userStatus.userId)
-      .subscribe(_ => {
+    this.userManagementService
+      .unblockUser(this.userStatus.userId)
+      .subscribe((_) => {
         this.queryUserStatus();
       });
   }
 
-  public ngOnDestroy(): void {
-  }
+  public ngOnDestroy(): void {}
 
   protected queryUserStatus(): void {
-    this.backendService.getUserData(this.userId, true, true, true).subscribe(x => this.userStatus = x);
+    this.backendService
+      .getUserData(this.userId, true, true, true)
+      .subscribe((x) => (this.userStatus = x));
   }
 
   public onHeatmapEntryClick(value: any) {
-    const modalRef = this.bsModalService.show(CommentResultDialogComponent,
-      {class: 'modal-lg  full-dialog'}).content as CommentResultDialogComponent;
+    const modalRef = this.bsModalService.show(CommentResultDialogComponent, {
+      class: "modal-lg  full-dialog"
+    }).content as CommentResultDialogComponent;
     modalRef.displayComments(this.userId, value.time, value.forumId);
   }
 }

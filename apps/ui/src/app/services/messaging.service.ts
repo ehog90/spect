@@ -1,17 +1,21 @@
-import {Injectable} from '@angular/core';
-import {AngularFireAuth} from "@angular/fire/auth";
-import {AngularFireDatabase} from "@angular/fire/database";
-import {firebase} from '@firebase/app';
-import '@firebase/messaging';
-import {BehaviorSubject} from 'rxjs';
-import {take} from 'rxjs/operators';
+import "@firebase/messaging";
+
+import { Injectable } from "@angular/core";
+import { AngularFireAuth } from "@angular/fire/auth";
+import { AngularFireDatabase } from "@angular/fire/database";
+import { firebase } from "@firebase/app";
+import { BehaviorSubject } from "rxjs";
+import { take } from "rxjs/operators";
 
 @Injectable()
 export class MessagingService {
   public messaging: firebase.messaging.Messaging | null;
   public currentMessage = new BehaviorSubject(null);
 
-  constructor(private db: AngularFireDatabase, private afAuth: AngularFireAuth) {
+  constructor(
+    private db: AngularFireDatabase,
+    private afAuth: AngularFireAuth
+  ) {
     try {
       this.messaging = firebase.messaging();
     } catch (e) {
@@ -24,10 +28,10 @@ export class MessagingService {
     if (!user) {
       return;
     }
-    const data = {[user.uid]: token};
-    console.log('data is');
+    const data = { [user.uid]: token };
+    console.log("data is");
     console.log(data);
-    await this.db.object('fcmTokens/').update(data);
+    await this.db.object("fcmTokens/").update(data);
   }
 
   public async getPermission() {
@@ -40,10 +44,10 @@ export class MessagingService {
       try {
         const token = await this.getPermission();
         await this.updateToken(token);
-        console.log('FCM token: ', token);
+        console.log("FCM token: ", token);
         return Promise.resolve(token);
       } catch (exc) {
-        console.error('FCM error');
+        console.error("FCM error");
         console.error(exc);
       }
     }

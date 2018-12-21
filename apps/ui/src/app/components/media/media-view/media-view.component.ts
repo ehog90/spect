@@ -1,23 +1,23 @@
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {BsModalService} from 'ngx-bootstrap';
-import {forkJoin, of} from 'rxjs';
-import {map} from 'rxjs/operators';
-import {IMediaByForum, IUser, IWatchedForum} from '../../../interfaces';
-import {createMonitor, monitor} from '../../../rx-extensions';
-import {BackendService, GlyphService} from '../../../services';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BsModalService } from 'ngx-bootstrap';
+import { forkJoin, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 
-type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
+import { IMediaByForum, IUser, IWatchedForum } from '../../../interfaces';
+import { createMonitor, monitor } from '../../../rx-extensions';
+import { BackendService, GlyphService } from '../../../services';
+
+type PicturesToDisplay = "ALL" | "GIF" | "STILL";
 
 @Component({
-  selector: 'regor-media-view',
-  templateUrl: './media-view.component.html',
-  styleUrls: ['./media-view.component.scss']
+  selector: "regor-media-view",
+  templateUrl: "./media-view.component.html",
+  styleUrls: ["./media-view.component.scss"]
 })
 export class MediaViewComponent implements OnInit {
-
   private _savedMediaByForum: IMediaByForum[] = [];
-  private _picturesToDisplay: PicturesToDisplay = 'ALL';
+  private _picturesToDisplay: PicturesToDisplay = "ALL";
   public savedMediaByForum: IMediaByForum[] = [];
   public watchedForums: IWatchedForum[] = [];
   public streamMonitor = createMonitor();
@@ -31,28 +31,39 @@ export class MediaViewComponent implements OnInit {
   public set picturesToDisplay(value: PicturesToDisplay) {
     this._picturesToDisplay = value;
     switch (this._picturesToDisplay) {
-      case 'ALL':
+      case "ALL":
         this.savedMediaByForum = this._savedMediaByForum;
         break;
-      case 'GIF':
-        this.savedMediaByForum = this._savedMediaByForum.map(x => {
-          return {forum: x.forum, savedMediae: x.savedMediae.filter(y => y.isAnimated)};
-        }).filter(y => y.savedMediae.length > 0);
+      case "GIF":
+        this.savedMediaByForum = this._savedMediaByForum
+          .map((x) => {
+            return {
+              forum: x.forum,
+              savedMediae: x.savedMediae.filter((y) => y.isAnimated)
+            };
+          })
+          .filter((y) => y.savedMediae.length > 0);
         break;
-      case 'STILL':
+      case "STILL":
       default:
-        this.savedMediaByForum = this._savedMediaByForum.map(x => {
-          return {forum: x.forum, savedMediae: x.savedMediae.filter(y => !y.isAnimated)};
-        }).filter(y => y.savedMediae.length > 0);
+        this.savedMediaByForum = this._savedMediaByForum
+          .map((x) => {
+            return {
+              forum: x.forum,
+              savedMediae: x.savedMediae.filter((y) => !y.isAnimated)
+            };
+          })
+          .filter((y) => y.savedMediae.length > 0);
     }
   }
 
-  constructor(public backendService: BackendService,
-              private bsModalService: BsModalService,
-              private activatedRoute: ActivatedRoute,
-              private router: Router,
-              public glyphService: GlyphService) {
-  }
+  constructor(
+    public backendService: BackendService,
+    private bsModalService: BsModalService,
+    private activatedRoute: ActivatedRoute,
+    private router: Router,
+    public glyphService: GlyphService
+  ) {}
 
   public ngOnInit() {
     this.getImages();
@@ -63,31 +74,46 @@ export class MediaViewComponent implements OnInit {
   }
 
   public getImages() {
-    this.activatedRoute.params.subscribe(x => {
-      this.collapsedByDefault = x['expand'];
-      const mediaSource = x['userId'] === 'all' ? this.backendService.getSavedMediaLastDay() :
-        this.backendService.getSavedMedianyUserId(x['userId']);
-      const userInfoSource = x['userId'] === 'all' ? of(null) :
-        this.backendService.getUserData(x['userId'], false, false, false);
+    this.activatedRoute.params.subscribe((x) => {
+      this.collapsedByDefault = x["expand"];
+      const mediaSource =
+        x["userId"] === "all"
+          ? this.backendService.getSavedMediaLastDay()
+          : this.backendService.getSavedMedianyUserId(x["userId"]);
+      const userInfoSource =
+        x["userId"] === "all"
+          ? of(null)
+          : this.backendService.getUserData(x["userId"], false, false, false);
 
-      forkJoin(mediaSource, userInfoSource, this.backendService.getAllWatchedForums())
+      forkJoin(
+        mediaSource,
+        userInfoSource,
+        this.backendService.getAllWatchedForums()
+      )
         .pipe(
-          map(results => ({savedMedia: results[0], userInfo: results[1], watchedForums: results[2]})),
-          monitor(this.streamMonitor))
-        .subscribe(results => {
-          this._savedMediaByForum = results.savedMedia.filter(y => y.savedMediae.length > 0);
+          map((results) => ({
+            savedMedia: results[0],
+            userInfo: results[1],
+            watchedForums: results[2]
+          })),
+          monitor(this.streamMonitor)
+        )
+        .subscribe((results) => {
+          this._savedMediaByForum = results.savedMedia.filter(
+            (y) => y.savedMediae.length > 0
+          );
           this.watchedForums = results.watchedForums;
           this.userStatus = results.userInfo;
-          this.picturesToDisplay = 'ALL';
+          this.picturesToDisplay = "ALL";
         });
     });
   }
 
   public openFiles() {
-    this.router.navigate(['user-file', this.userStatus.userId]);
+    this.router.navigate(["user-file", this.userStatus.userId]);
   }
 
   public getWatchedForumFor(forumId: string): IWatchedForum | null {
-    return this.watchedForums.find(x => x.disqusID === forumId);
+    return this.watchedForums.find((x) => x.disqusID === forumId);
   }
 }

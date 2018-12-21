@@ -1,16 +1,20 @@
-import {Component, OnInit} from '@angular/core';
-import {Router} from '@angular/router';
-import {sortBy} from 'lodash';
-import {forkJoin} from 'rxjs';
-import {IForumAndRecentActivity, IRecentActiveEntry, IWatchedForum} from '../../interfaces';
-import {createMonitor, monitor} from '../../rx-extensions';
-import {BackendService} from '../../services';
+import { Component, OnInit } from "@angular/core";
+import { Router } from "@angular/router";
+import { sortBy } from "lodash";
+import { forkJoin } from "rxjs";
 
+import {
+  IForumAndRecentActivity,
+  IRecentActiveEntry,
+  IWatchedForum
+} from "../../interfaces";
+import { createMonitor, monitor } from "../../rx-extensions";
+import { BackendService } from "../../services";
 
 @Component({
-  selector: 'regor-last-active-users',
-  templateUrl: './last-active-users.component.html',
-  styleUrls: ['./last-active-users.component.scss']
+  selector: "regor-last-active-users",
+  templateUrl: "./last-active-users.component.html",
+  styleUrls: ["./last-active-users.component.scss"]
 })
 export class LastActiveUsersComponent implements OnInit {
   public recentActiveUsersData: IRecentActiveEntry[] = [];
@@ -19,8 +23,7 @@ export class LastActiveUsersComponent implements OnInit {
 
   public forumsAndActivity: IForumAndRecentActivity[] = [];
 
-  constructor(private backendService: BackendService, private router: Router) {
-  }
+  constructor(private backendService: BackendService, private router: Router) {}
 
   public ngOnInit() {
     this.getRecentActiveUsers();
@@ -29,17 +32,28 @@ export class LastActiveUsersComponent implements OnInit {
   public getRecentActiveUsers() {
     forkJoin(
       this.backendService.getAllWatchedForums(),
-      this.backendService.getRecentActiveUsers(),
+      this.backendService.getRecentActiveUsers()
     )
       .pipe(monitor(this.streamMonitor))
       .subscribe(([forums, activeUsers]) => {
-        let act: IForumAndRecentActivity[] = forums.map(forum => {
-          const a = JSON.parse(JSON.stringify(activeUsers));
-          const activity = a.filter(x => x.comments.filter(y => y.forumId === forum.disqusID).length > 0);
-          activity.forEach(x => x.comments = x.comments.filter(y => y.forumId === forum.disqusID));
-          return {forum, activity};
-        }).filter(x => x.activity.length > 0);
-        act = sortBy(act, x => x.activity.length).reverse();
+        let act: IForumAndRecentActivity[] = forums
+          .map((forum) => {
+            const a = JSON.parse(JSON.stringify(activeUsers));
+            const activity = a.filter(
+              (x) =>
+                x.comments.filter((y) => y.forumId === forum.disqusID).length >
+                0
+            );
+            activity.forEach(
+              (x) =>
+                (x.comments = x.comments.filter(
+                  (y) => y.forumId === forum.disqusID
+                ))
+            );
+            return { forum, activity };
+          })
+          .filter((x) => x.activity.length > 0);
+        act = sortBy(act, (x) => x.activity.length).reverse();
         this.forumsAndActivity = act;
         this.recentActiveUsersData = activeUsers;
         this.forums = forums;
@@ -47,7 +61,6 @@ export class LastActiveUsersComponent implements OnInit {
   }
 
   public openUser(id: string) {
-    this.router.navigate(['user-file', id]);
+    this.router.navigate(["user-file", id]);
   }
-
 }

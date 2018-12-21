@@ -4,38 +4,74 @@
   <div class="card-body">
     <div class="row">
       <div class="col-12 col-md-6">
-        <button *ngIf="streamMonitor.isActive" class="btn btn-secondary">Töltés...</button>
+        <button *ngIf="streamMonitor.isActive" class="btn btn-secondary">
+          Töltés...
+        </button>
         <div class="btn-group" dropdown>
-          <button *ngIf="!streamMonitor.isActive" dropdownToggle type="button" class="btn btn-primary dropdown-toggle">
-            <fa name="line-chart"></fa>
-            Statisztika: <b *ngIf="selectedWatchRuleTitle" [innerHtml]="selectedWatchRuleTitle"></b><span
-            class="caret"></span>
-
+          <button
+            *ngIf="!streamMonitor.isActive"
+            dropdownToggle
+            type="button"
+            class="btn btn-primary dropdown-toggle"
+          >
+            <fa name="line-chart"></fa> Statisztika:
+            <b
+              *ngIf="selectedWatchRuleTitle"
+              [innerHtml]="selectedWatchRuleTitle"
+            ></b
+            ><span class="caret"></span>
           </button>
           <ul *dropdownMenu class="dropdown-menu" role="menu">
-            <li role="menuitem"><a class="dropdown-item" [routerLinkActive]="['active']"
-                                   [routerLink]="['../all']">Összes komment</a></li>
+            <li role="menuitem">
+              <a
+                class="dropdown-item"
+                [routerLinkActive]="['active']"
+                [routerLink]="['../all']"
+                >Összes komment</a
+              >
+            </li>
             <li class="divider dropdown-divider"></li>
-            <li role="menuitem"><a class="dropdown-item" *ngFor="let rule of watchRules" [routerLinkActive]="['active']"
-                                   [routerLink]="['../'+rule.slug]">{{rule.name}}</a></li>
+            <li role="menuitem">
+              <a
+                class="dropdown-item"
+                *ngFor="let rule of watchRules"
+                [routerLinkActive]="['active']"
+                [routerLink]="['../' + rule.slug]"
+                >{{ rule.name }}</a
+              >
+            </li>
           </ul>
         </div>
       </div>
       <div class="col-12 col-md-6 d-flex justify-content-md-end">
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!streamMonitor.isActive"
-                (click)="changeChartHours()">
+        <button
+          type="button"
+          class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1"
+          *ngIf="!streamMonitor.isActive"
+          (click)="changeChartHours()"
+        >
           <fa name="calendar mr-1"></fa>
-          {{persistenceService.chartHours == 24 ? '1 hetes' : '24 órás '}} nézet…
+          {{
+            persistenceService.chartHours == 24 ? "1 hetes" : "24 órás "
+          }}
+          nézet…
         </button>
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1" *ngIf="!streamMonitor.isActive"
-                (click)="changeChartType()">
-          <fa name="pencil mr-1"></fa>
-          Stílusváltás
+        <button
+          type="button"
+          class="btn btn-sm btn-primary mt-1 mt-md-0 mr-1"
+          *ngIf="!streamMonitor.isActive"
+          (click)="changeChartType()"
+        >
+          <fa name="pencil mr-1"></fa> Stílusváltás
         </button>
-        <button type="button" class="btn btn-sm btn-primary mt-1 mt-md-0"
-                *ngIf="!streamMonitor.isActive && watchRuleSlug !== 'all'" (click)="loadLastComments()">
+        <button
+          type="button"
+          class="btn btn-sm btn-primary mt-1 mt-md-0"
+          *ngIf="!streamMonitor.isActive && watchRuleSlug !== 'all'"
+          (click)="loadLastComments()"
+        >
           <fa name="list"></fa>
-          {{commentsLoaded ? 'Kommentek újratöltése' : 'Kommentek betöltése'}}
+          {{ commentsLoaded ? "Kommentek újratöltése" : "Kommentek betöltése" }}
         </button>
       </div>
     </div>
@@ -43,41 +79,72 @@
 </div>
 <div class="card bg-dark text-primary mt-2">
   <div class="card-header">
-    <h5>Mozgóátlag:
+    <h5>
+      Mozgóátlag:
       <b
-        *ngIf="statChartComponent?.resolution == statChartComponent?.dirtyResolution; else dirtyResolution">{{statChartComponent?.resolution}}
-        perc</b>
+        *ngIf="
+          statChartComponent?.resolution == statChartComponent?.dirtyResolution;
+          else dirtyResolution
+        "
+        >{{ statChartComponent?.resolution }} perc</b
+      >
       <ng-template #dirtyResolution>
-        <b class="text-white-50">{{statChartComponent?.dirtyResolution}} perc</b>
+        <b class="text-white-50"
+          >{{ statChartComponent?.dirtyResolution }} perc</b
+        >
       </ng-template>
     </h5>
   </div>
   <div class="card-body">
-    <input type="range" #resolutionRange min="1" max="60" [value]="statChartComponent?.resolution" step="1" id="res"
-           (change)="statChartComponent.resolutionChanged.next(resolutionRange.value)"
-           (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"/>
+    <input
+      type="range"
+      #resolutionRange
+      min="1"
+      max="60"
+      [value]="statChartComponent?.resolution"
+      step="1"
+      id="res"
+      (change)="
+        statChartComponent.resolutionChanged.next(resolutionRange.value)
+      "
+      (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"
+    />
   </div>
 </div>
 
 <div class="card bg-dark text-primary mt-2">
   <div class="card-header">
     <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule">
-      <b>{{selectedWatchRule?.name}}</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában' : '168 órában'}}
+      <b>{{ selectedWatchRule?.name }}</b> az elmúlt
+      {{ persistenceService.chartHours == 24 ? "24 órában" : "168 órában" }}
     </h5>
     <ng-template #hasWatchRule>
-      <h5><b>Összes komment</b> az elmúlt {{persistenceService.chartHours == 24 ? '24 órában' : '168 órában'}}</h5>
+      <h5>
+        <b>Összes komment</b> az elmúlt
+        {{ persistenceService.chartHours == 24 ? "24 órában" : "168 órában" }}
+      </h5>
     </ng-template>
   </div>
   <div class="card-body">
-    <regor-stat-chart #statChartComponent [allStats]="watchRuleSlug === 'all'"
-                      [type]="persistenceService.chartType" [slug]="watchRuleSlug"
-                      [hours]="persistenceService.chartHours"></regor-stat-chart>
+    <regor-stat-chart
+      #statChartComponent
+      [allStats]="watchRuleSlug === 'all'"
+      [type]="persistenceService.chartType"
+      [slug]="watchRuleSlug"
+      [hours]="persistenceService.chartHours"
+    ></regor-stat-chart>
   </div>
 </div>
 <div *ngIf="commentsLoaded">
-  <h4 class="text-primary mt-3 mb-3">{{commentsTitle}}</h4>
+  <h4 class="text-primary mt-3 mb-3">{{ commentsTitle }}</h4>
   <div>
-    <regor-comment *ngFor="let comment of comments" [comment]="comment" [highlights]="highlights"></regor-comment>
+    <regor-comment
+      *ngFor="let comment of comments"
+      [comment]="comment"
+      [highlights]="highlights"
+    ></regor-comment>
   </div>
 </div>
-<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<regor-loading-decorator
+  [streamMonitor]="streamMonitor"
+></regor-loading-decorator>

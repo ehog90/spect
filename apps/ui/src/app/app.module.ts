@@ -1,28 +1,29 @@
-import {HttpClientModule} from '@angular/common/http';
-import {NgModule, NO_ERRORS_SCHEMA} from '@angular/core';
-import {AngularFireModule} from "@angular/fire";
-import {AngularFireAuthModule} from "@angular/fire/auth";
-import {AngularFireDatabaseModule} from "@angular/fire/database";
-import {FormsModule} from '@angular/forms';
-import {BrowserModule} from '@angular/platform-browser';
-import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {ServiceWorkerModule} from '@angular/service-worker';
-import {LoadingBarHttpClientModule} from '@ngx-loading-bar/http-client';
-import {AngularFontAwesomeModule} from 'angular-font-awesome';
-import {ChartModule} from 'angular-highcharts';
-import {AccordionModule} from 'ngx-bootstrap/accordion';
-import {defineLocale} from 'ngx-bootstrap/chronos';
-import {BsDatepickerModule} from 'ngx-bootstrap/datepicker';
-import {BsDropdownModule} from 'ngx-bootstrap/dropdown';
-import {huLocale} from 'ngx-bootstrap/locale';
-import {ModalModule} from 'ngx-bootstrap/modal';
-import {TooltipModule} from 'ngx-bootstrap/tooltip';
-import {ClipboardModule} from "ngx-clipboard";
-import {DndModule} from "ngx-drag-drop";
-import {ToastrModule} from "ngx-toastr";
-import {NgxWebstorageModule} from 'ngx-webstorage';
-import {environment} from '../environments/environment';
-import {AppComponent} from './app.component';
+import { HttpClientModule } from "@angular/common/http";
+import { NgModule, NO_ERRORS_SCHEMA } from "@angular/core";
+import { AngularFireModule } from "@angular/fire";
+import { AngularFireAuthModule } from "@angular/fire/auth";
+import { AngularFireDatabaseModule } from "@angular/fire/database";
+import { FormsModule } from "@angular/forms";
+import { BrowserModule } from "@angular/platform-browser";
+import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
+import { ServiceWorkerModule } from "@angular/service-worker";
+import { LoadingBarHttpClientModule } from "@ngx-loading-bar/http-client";
+import { AngularFontAwesomeModule } from "angular-font-awesome";
+import { ChartModule } from "angular-highcharts";
+import { AccordionModule } from "ngx-bootstrap/accordion";
+import { defineLocale } from "ngx-bootstrap/chronos";
+import { BsDatepickerModule } from "ngx-bootstrap/datepicker";
+import { BsDropdownModule } from "ngx-bootstrap/dropdown";
+import { huLocale } from "ngx-bootstrap/locale";
+import { ModalModule } from "ngx-bootstrap/modal";
+import { TooltipModule } from "ngx-bootstrap/tooltip";
+import { ClipboardModule } from "ngx-clipboard";
+import { DndModule } from "ngx-drag-drop";
+import { ToastrModule } from "ngx-toastr";
+import { NgxWebstorageModule } from "ngx-webstorage";
+
+import { environment } from "../environments/environment";
+import { AppComponent } from "./app.component";
 import {
   AccordionComponent,
   ActiveUserComponent,
@@ -59,22 +60,37 @@ import {
   UserFileComponent,
   UserHeaderComponent,
   UserResultComponent,
-  UserSearchResultsComponent, WatchRuleComponent, WatchSettingsComponent
-} from './components';
-import {DisqusReputationStylingDirective, MenuItemDirective} from './directives';
-import {ForumColoringDirective} from './directives';
-import {CommentHeaderPipe, KeywordDisplayPipe, ReputationPipe, SafeHtmlPipe, SizePipe, TextLimitPipe} from './pipes';
-import {RoutingModule} from "./routing.module";
+  UserSearchResultsComponent,
+  WatchRuleComponent,
+  WatchSettingsComponent
+} from "./components";
+import {
+  DisqusReputationStylingDirective,
+  ForumColoringDirective,
+  MenuItemDirective
+} from "./directives";
+import {
+  CommentHeaderPipe,
+  KeywordDisplayPipe,
+  ReputationPipe,
+  SafeHtmlPipe,
+  SizePipe,
+  TextLimitPipe
+} from "./pipes";
+import { RoutingModule } from "./routing.module";
 import {
   BackendService,
   GlyphService,
   LocalPersistenceService,
   MessagingService,
-  ServiceWorkerService, StringService, TimezoneService, UserManagementService,
+  ServiceWorkerService,
+  StringService,
+  TimezoneService,
+  UserManagementService,
   UserStatusService
-} from './services';
+} from "./services";
 
-defineLocale('hu', huLocale);
+defineLocale("hu", huLocale);
 
 @NgModule({
   declarations: [
@@ -148,7 +164,9 @@ defineLocale('hu', huLocale);
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     NgxWebstorageModule.forRoot(),
-    ServiceWorkerModule.register('./ngsw-worker.js', {enabled: environment.production}),
+    ServiceWorkerModule.register("./ngsw-worker.js", {
+      enabled: environment.production
+    })
   ],
   providers: [
     BackendService,
@@ -167,10 +185,9 @@ defineLocale('hu', huLocale);
     MediaModalViewComponent,
     HeatmapDialogComponent,
     CommentResultDialogComponent,
-    ForumEditorDialogComponent,
+    ForumEditorDialogComponent
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]
 })
-export class AppModule {
-}
+export class AppModule {}

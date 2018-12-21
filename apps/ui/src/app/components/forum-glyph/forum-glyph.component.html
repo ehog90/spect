@@ -1,9 +1,14 @@
 <ng-template [ngIf]="glyphService.forumHasGlyph(forumId)">
-  <span regorForumColoring [visualData]="visualData"><i
-    class="forums-{{forumId}}"></i></span>
+  <span regorForumColoring [visualData]="visualData"
+    ><i class="forums-{{ forumId }}"></i
+  ></span>
 </ng-template>
-<span *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)" [class.badge-primary]="!visualData"
-      regorForumColoring
-      [bgColor]="visualData?.foregroundColor"
-      [fgColor]="visualData?.backgroundColor" class="badge badge-pill"
-      [innerHtml]="forumId"></span>
+<span
+  *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)"
+  [class.badge-primary]="!visualData"
+  regorForumColoring
+  [bgColor]="visualData?.foregroundColor"
+  [fgColor]="visualData?.backgroundColor"
+  class="badge badge-pill"
+  [innerHtml]="forumId"
+></span>

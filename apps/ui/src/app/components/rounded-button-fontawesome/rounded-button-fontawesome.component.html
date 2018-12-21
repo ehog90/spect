@@ -1,6 +1,22 @@
-<span regorForumColoring [fgColor]="visualData?.backgroundColor" [bgColor]="visualData?.foregroundColor"
-      (click)="$event.stopPropagation(); streamMonitor ? (!streamMonitor?.isActive ? (href? openHref() : action.emit()): $event.stopPropagation()): href? openHref() : action.emit()"
-      [class.default]="!streamMonitor?.isActive && !visualData" [class.busy]="streamMonitor?.isActive">
+<span
+  regorForumColoring
+  [fgColor]="visualData?.backgroundColor"
+  [bgColor]="visualData?.foregroundColor"
+  (click)="
+    $event.stopPropagation();
+    streamMonitor
+      ? !streamMonitor?.isActive
+        ? href
+          ? openHref()
+          : action.emit()
+        : $event.stopPropagation()
+      : href
+      ? openHref()
+      : action.emit()
+  "
+  [class.default]="!streamMonitor?.isActive && !visualData"
+  [class.busy]="streamMonitor?.isActive"
+>
   <fa [name]="faIcon" *ngIf="!streamMonitor?.isActive"></fa>
   <fa name="spinner" animation="spin" *ngIf="streamMonitor?.isActive"></fa>
 </span>

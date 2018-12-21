@@ -1,11 +1,12 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {IComment} from '../../interfaces';
-import {createMonitor} from '../../rx-extensions';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+
+import { IComment } from '../../interfaces';
+import { createMonitor } from '../../rx-extensions';
 
 @Component({
-  selector: 'regor-comments-with-pagination',
-  templateUrl: './comments-with-pagination.component.html',
-  styleUrls: ['./comments-with-pagination.component.scss']
+  selector: "regor-comments-with-pagination",
+  templateUrl: "./comments-with-pagination.component.html",
+  styleUrls: ["./comments-with-pagination.component.scss"]
 })
 export class CommentsWithPaginationComponent implements OnInit {
   @Input() public limit = 0;
@@ -16,10 +17,7 @@ export class CommentsWithPaginationComponent implements OnInit {
   @Output() public nextPage = new EventEmitter();
   @Input() public highlights: string[] | null;
 
-  constructor() {
-  }
+  constructor() {}
 
-  public ngOnInit() {
-  }
-
+  public ngOnInit() {}
 }

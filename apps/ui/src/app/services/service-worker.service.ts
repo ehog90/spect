@@ -1,9 +1,9 @@
-import {PlatformLocation} from '@angular/common';
-import {Injectable} from '@angular/core';
+import { PlatformLocation } from "@angular/common";
+import { Injectable } from "@angular/core";
 
 @Injectable()
 export class ServiceWorkerService {
-  private static firebaseServiceLocation = '/firebase-messaging-sw.js';
+  private static firebaseServiceLocation = "/firebase-messaging-sw.js";
   public scope: string;
 
   constructor(private ploc: PlatformLocation) {
@@ -11,7 +11,7 @@ export class ServiceWorkerService {
   }
 
   public get serviceWorkerAvailable() {
-    return ('serviceWorker' in navigator);
+    return "serviceWorker" in navigator;
   }
   public async unRegisterFirebaseService() {
     if (!this.serviceWorkerAvailable) {
@@ -32,11 +32,13 @@ export class ServiceWorkerService {
     }
     const registrations = await navigator.serviceWorker.getRegistrations();
     for (const registration of registrations) {
-      if (registration.active.scriptURL === this.scope + ServiceWorkerService.firebaseServiceLocation
-        && registration.active.state === 'activated') {
+      if (
+        registration.active.scriptURL ===
+          this.scope + ServiceWorkerService.firebaseServiceLocation &&
+        registration.active.state === "activated"
+      ) {
         return Promise.resolve(true);
       }
     }
   }
-
 }

@@ -2,14 +2,13 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {BsModalService} from "ngx-bootstrap";
 import {merge, Subscription} from 'rxjs';
-import {debounceTime, map} from 'rxjs/operators';
 import {ObservableComponent} from '../../../components-base';
 import {ISearchCriteria, IUser} from '../../../interfaces';
+import {maybe} from "../../../maybe";
 import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
 import {SearchComponent} from '../search/search.component';
-import {maybe} from "../../../maybe";
 
 @Component({
   selector: 'regor-user-search-results',

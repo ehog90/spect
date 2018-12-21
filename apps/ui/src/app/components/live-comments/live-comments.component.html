@@ -1,3 +1,9 @@
 <h2 class="text-primary">Kommentek élőben</h2>
-<h5 *ngIf="remainingTime > 0" class="text-primary mb-3"><fa name="clock-o" class="mr-2"></fa>Frissítés {{remainingTime}} másodperc múlva</h5>
-<regor-comment *ngFor="let comment of liveComments" [comment]="comment"></regor-comment>
+<h5 *ngIf="remainingTime > 0" class="text-primary mb-3">
+  <fa name="clock-o" class="mr-2"></fa>Frissítés {{ remainingTime }} másodperc
+  múlva
+</h5>
+<regor-comment
+  *ngFor="let comment of liveComments"
+  [comment]="comment"
+></regor-comment>

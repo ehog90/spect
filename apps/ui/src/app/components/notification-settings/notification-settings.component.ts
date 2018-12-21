@@ -1,14 +1,15 @@
-import {Component, OnInit} from '@angular/core';
-import {IFirebaseEntity} from '../../interfaces';
-import {createMonitor, monitor} from "../../rx-extensions";
-import {BackendService, MessagingService, ServiceWorkerService} from '../../services';
-import {from, of} from "rxjs";
-import {flatMap} from "rxjs/operators";
+import { Component, OnInit } from '@angular/core';
+import { from, of } from 'rxjs';
+import { flatMap } from 'rxjs/operators';
+
+import { IFirebaseEntity } from '../../interfaces';
+import { createMonitor, monitor } from '../../rx-extensions';
+import { BackendService, MessagingService, ServiceWorkerService } from '../../services';
 
 @Component({
-  selector: 'regor-notification-settings',
-  templateUrl: './notification-settings.component.html',
-  styleUrls: ['./notification-settings.component.scss']
+  selector: "regor-notification-settings",
+  templateUrl: "./notification-settings.component.html",
+  styleUrls: ["./notification-settings.component.scss"]
 })
 export class NotificationSettingsComponent implements OnInit {
   public fcmToken: string;
@@ -16,17 +17,20 @@ export class NotificationSettingsComponent implements OnInit {
   public fcmSettings: IFirebaseEntity | null;
   public streamMonitor = createMonitor();
 
-  constructor(private backendService: BackendService,
-              private messagingService: MessagingService,
-              public swService: ServiceWorkerService) {
-  }
+  constructor(
+    private backendService: BackendService,
+    private messagingService: MessagingService,
+    public swService: ServiceWorkerService
+  ) {}
 
   public async ngOnInit() {
     this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
     if (this.serviceWorkerRegistered) {
       this.fcmToken = await this.messagingService.getPermissionAndUpdate();
       if (this.fcmToken) {
-        this.fcmSettings = await this.backendService.getFirebaseRegistration(this.fcmToken).toPromise();
+        this.fcmSettings = await this.backendService
+          .getFirebaseRegistration(this.fcmToken)
+          .toPromise();
       }
     }
   }
@@ -34,32 +38,35 @@ export class NotificationSettingsComponent implements OnInit {
   private async checkRegistrationStatus() {
     this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
     if (this.serviceWorkerRegistered) {
-      this.fcmSettings = await this.backendService.getFirebaseRegistration(this.fcmToken).toPromise();
+      this.fcmSettings = await this.backendService
+        .getFirebaseRegistration(this.fcmToken)
+        .toPromise();
     } else {
       this.fcmSettings = null;
     }
   }
 
   public async enablePushNotifications() {
-
     const getFcm = from(this.messagingService.getPermissionAndUpdate());
 
-    getFcm.pipe(
-      flatMap(fcmToken => {
-        this.fcmToken = fcmToken;
-        return fcmToken ? this.backendService.putFirebaseRegistration({
-          regId: fcmToken,
-          props: {
-            notifRegoring: true,
-            notifPastes: false
-          }
-        }) : of(null);
-      }),
-      flatMap(result => from(this.checkRegistrationStatus())),
-      monitor(this.streamMonitor)
-    ).subscribe(
-
-    );
+    getFcm
+      .pipe(
+        flatMap((fcmToken) => {
+          this.fcmToken = fcmToken;
+          return fcmToken
+            ? this.backendService.putFirebaseRegistration({
+                regId: fcmToken,
+                props: {
+                  notifRegoring: true,
+                  notifPastes: false
+                }
+              })
+            : of(null);
+        }),
+        flatMap((result) => from(this.checkRegistrationStatus())),
+        monitor(this.streamMonitor)
+      )
+      .subscribe();
   }
 
   public async disablePushNotifications() {
@@ -72,8 +79,11 @@ export class NotificationSettingsComponent implements OnInit {
   }
 
   public saveNotificationSettings() {
-    this.backendService.putFirebaseRegistration(this.fcmSettings).subscribe(() => alert('Beállítások mentve'),
-      () => alert('Hiba a mentéskor!'));
+    this.backendService
+      .putFirebaseRegistration(this.fcmSettings)
+      .subscribe(
+        () => alert("Beállítások mentve"),
+        () => alert("Hiba a mentéskor!")
+      );
   }
-
 }

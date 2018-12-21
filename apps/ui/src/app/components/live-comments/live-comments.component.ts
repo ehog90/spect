@@ -1,18 +1,19 @@
-import {Component, OnInit} from '@angular/core';
-import {take as lodashTake} from 'lodash';
-import {timer} from "rxjs";
-import {flatMap, take} from "rxjs/operators";
-import {ObservableComponent} from "../../components-base";
-import {IComment} from "../../interfaces";
-import {BackendService} from "../../services";
+import { Component, OnInit } from "@angular/core";
+import { take as lodashTake } from "lodash";
+import { timer } from "rxjs";
+import { flatMap, take } from "rxjs/operators";
+
+import { ObservableComponent } from "../../components-base";
+import { IComment } from "../../interfaces";
+import { BackendService } from "../../services";
 
 @Component({
-  selector: 'regor-live-comments',
-  templateUrl: './live-comments.component.html',
-  styleUrls: ['./live-comments.component.scss']
+  selector: "regor-live-comments",
+  templateUrl: "./live-comments.component.html",
+  styleUrls: ["./live-comments.component.scss"]
 })
-export class LiveCommentsComponent extends ObservableComponent implements OnInit {
-
+export class LiveCommentsComponent extends ObservableComponent
+  implements OnInit {
   private _liveComments: IComment[] = [];
   private maxLength = 500;
   private schedulingPeriod = 5000;
@@ -34,21 +35,23 @@ export class LiveCommentsComponent extends ObservableComponent implements OnInit
   }
 
   public ngOnInit() {
-    this.backendService.getLastComments(60)
-      .subscribe(x => this.onCommentsReceived(x));
+    this.backendService
+      .getLastComments(60)
+      .subscribe((x) => this.onCommentsReceived(x));
 
-    const subscription = timer(this.schedulingPeriod, this.schedulingPeriod).pipe(
-      flatMap(() => this.backendService.getLastComments(20))
-    ).subscribe(x => this.onCommentsReceived(x));
+    const subscription = timer(this.schedulingPeriod, this.schedulingPeriod)
+      .pipe(flatMap(() => this.backendService.getLastComments(20)))
+      .subscribe((x) => this.onCommentsReceived(x));
     this.addSubscription(subscription);
   }
 
   private onCommentsReceived(comments: IComment[]) {
     this.liveComments = comments;
-    timer(0, 1000).pipe(take(this.schedulingPeriod / 1000)).subscribe(x => {
-      this.remainingTime = (this.schedulingPeriod / 1000) - x;
-      console.log(this.remainingTime);
-    });
+    timer(0, 1000)
+      .pipe(take(this.schedulingPeriod / 1000))
+      .subscribe((x) => {
+        this.remainingTime = this.schedulingPeriod / 1000 - x;
+        console.log(this.remainingTime);
+      });
   }
-
 }

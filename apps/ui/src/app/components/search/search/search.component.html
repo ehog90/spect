@@ -1,34 +1,71 @@
 <h1 class="text-primary">Keresés</h1>
 <div class="form-row mb-1">
   <div class="col-12 mb-1">
-    <button class="btn btn-sm" (click)="switchSource('TTL')"
-            [ngClass]="{'btn-secondary': whereToSearch !== 'TTL', 'btn-primary': whereToSearch === 'TTL'}">20 napos
-      kommentbuffer
+    <button
+      class="btn btn-sm"
+      (click)="switchSource('TTL')"
+      [ngClass]="{
+        'btn-secondary': whereToSearch !== 'TTL',
+        'btn-primary': whereToSearch === 'TTL'
+      }"
+    >
+      20 napos kommentbuffer
     </button>
-    <button class="btn btn-sm" (click)="switchSource('SELECTIVE_PERMANENT')"
-            [ngClass]="{'btn-secondary': whereToSearch !== 'SELECTIVE_PERMANENT', 'btn-primary': whereToSearch === 'SELECTIVE_PERMANENT'}">
+    <button
+      class="btn btn-sm"
+      (click)="switchSource('SELECTIVE_PERMANENT')"
+      [ngClass]="{
+        'btn-secondary': whereToSearch !== 'SELECTIVE_PERMANENT',
+        'btn-primary': whereToSearch === 'SELECTIVE_PERMANENT'
+      }"
+    >
       Mentettek
     </button>
-    <button class="btn btn-sm" (click)="switchSource('user-files')"
-            [ngClass]="{'btn-secondary': whereToSearch !== 'user-files', 'btn-primary': whereToSearch === 'user-files'}">
+    <button
+      class="btn btn-sm"
+      (click)="switchSource('user-files')"
+      [ngClass]="{
+        'btn-secondary': whereToSearch !== 'user-files',
+        'btn-primary': whereToSearch === 'user-files'
+      }"
+    >
       Akták
     </button>
   </div>
   <div class="col-12">
     <div class="input-group search-area">
       <ng-template [ngIf]="whereToSearch !== 'user-files'">
-              <textarea rows="3" class="form-control form-control-lg empty" (keyup.control.enter)="search()" placeholder="Keresés"
-                        [(ngModel)]="searchString"></textarea>
+        <textarea
+          rows="3"
+          class="form-control form-control-lg empty"
+          (keyup.control.enter)="search()"
+          placeholder="Keresés"
+          [(ngModel)]="searchString"
+        ></textarea>
       </ng-template>
       <ng-template [ngIf]="whereToSearch == 'user-files'">
-        <input type="text" class="form-control form-control-lg empty" [ngClass]="{empty: true}" placeholder="Keresés"
-               [(ngModel)]="searchString" (keydown)="onKeyDown($event);">
+        <input
+          type="text"
+          class="form-control form-control-lg empty"
+          [ngClass]="{ empty: true }"
+          placeholder="Keresés"
+          [(ngModel)]="searchString"
+          (keydown)="onKeyDown($event)"
+        />
       </ng-template>
       <span class="input-group-append" *ngIf="searchString">
-        <span class="input-group-text text-lg-center search" (click)="search()" *ngIf="searchString">
+        <span
+          class="input-group-text text-lg-center search"
+          (click)="search()"
+          *ngIf="searchString"
+        >
           <fa name="search"></fa>
         </span>
-       <span class="input-group-text text-lg-center search" (click)="clear()" *ngIf="searchString">
+        <span
+          class="input-group-text text-lg-center search"
+          (click)="clear()"
+          *ngIf="searchString"
+        >
           <fa name="trash"></fa>
         </span>
       </span>
@@ -36,16 +73,21 @@
   </div>
   <div class="col-12 col-md-6" *ngIf="whereToSearch !== 'user-files'">
     <div class="form-group row mb-2 mt-2">
-      <label for="daterange" class="col-sm-2 col-form-label text-primary h5">Intervallum</label>
+      <label for="daterange" class="col-sm-2 col-form-label text-primary h5"
+        >Intervallum</label
+      >
       <div class="col-sm-10">
         <div class="input-group">
-          <input class="form-control" #drp="bsDaterangepicker" id="daterange" bsDaterangepicker
-                 [(ngModel)]="dateRange">
+          <input
+            class="form-control"
+            #drp="bsDaterangepicker"
+            id="daterange"
+            bsDaterangepicker
+            [(ngModel)]="dateRange"
+          />
           <div class="input-group-append">
             <div class="input-group-text">
-              <a (click)="clearDate()">
-                <fa name="trash"></fa>
-              </a>
+              <a (click)="clearDate()"> <fa name="trash"></fa> </a>
             </div>
           </div>
         </div>
@@ -54,5 +96,3 @@
   </div>
 </div>
 <router-outlet></router-outlet>
-
-

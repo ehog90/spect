@@ -1,4 +1,4 @@
-import {Observable, OperatorFunction} from "rxjs";
+import { Observable, OperatorFunction } from 'rxjs';
 
 export interface IStreamMonitor {
   isActive: boolean;

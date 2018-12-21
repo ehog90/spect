@@ -1,11 +1,11 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {IUser} from '../../../interfaces';
-import {BackendService} from '../../../services';
+import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { IUser } from "../../../interfaces";
+import { BackendService } from "../../../services";
 
 @Component({
-  selector: 'regor-user-header',
-  templateUrl: './user-header.component.html',
-  styleUrls: ['./user-header.component.scss']
+  selector: "regor-user-header",
+  templateUrl: "./user-header.component.html",
+  styleUrls: ["./user-header.component.scss"]
 })
 export class UserHeaderComponent implements OnInit {
   @Input()
@@ -18,9 +18,7 @@ export class UserHeaderComponent implements OnInit {
     return this.userStatus && this.userStatus.watched;
   }
 
-  constructor(public backendService: BackendService) {
-  }
+  constructor(public backendService: BackendService) {}
 
-  public ngOnInit() {
-  }
+  public ngOnInit() {}
 }

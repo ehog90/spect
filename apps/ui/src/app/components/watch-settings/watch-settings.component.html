@@ -1,86 +1,118 @@
 <regor-accordion footer="none">
   <regor-accordion-title>
-    <fa name="user"></fa>
-    Figyelt felhasználók
+    <fa name="user"></fa> Figyelt felhasználók
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
-      <span *ngIf="allUsers.length == 0">Nincs figyelt felhasználó.</span> <span class="badge badge-pill badge-primary"
-                                                                                 *ngFor="let user of allUsers">
-      <span>{{user.lastKnownNames.displayName}} ({{user.lastKnownNames.userName}}} - {{user.userId}})</span>   <span
-      (click)="removeUser(user.userId)"><fa
-      name="trash"></fa></span>
+      <span *ngIf="allUsers.length == 0">Nincs figyelt felhasználó.</span>
+      <span
+        class="badge badge-pill badge-primary"
+        *ngFor="let user of allUsers"
+      >
+        <span
+          >{{ user.lastKnownNames.displayName }} ({{
+            user.lastKnownNames.userName
+          }}} - {{ user.userId }})</span
+        >
+        <span (click)="removeUser(user.userId)"><fa name="trash"></fa></span>
       </span>
     </div>
   </regor-accordion-content>
 </regor-accordion>
-
 <regor-accordion>
   <regor-accordion-title>
-    <fa name="star"></fa>
-    Figyelt fórumok
+    <fa name="star"></fa> Figyelt fórumok
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
-      <span class="text-primary" *ngIf="watchedForums.length == 0">Nincs figyelt fórum.</span>
+      <span class="text-primary" *ngIf="watchedForums.length == 0"
+        >Nincs figyelt fórum.</span
+      >
       <div class="row">
-        <div class="col-12 col-md-6 col-lg-4" *ngFor="let forum of watchedForums">
-          <div class="card bg-dark mb-1" regorForumColoring [brColor]="forum.visualData.backgroundColor">
-            <div class="card-header d-flex" regorForumColoring [visualData]="forum.visualData">
-              <h5 class="mr-2">{{forum.name}}</h5> ({{forum.disqusID}})
+        <div
+          class="col-12 col-md-6 col-lg-4"
+          *ngFor="let forum of watchedForums"
+        >
+          <div
+            class="card bg-dark mb-1"
+            regorForumColoring
+            [brColor]="forum.visualData.backgroundColor"
+          >
+            <div
+              class="card-header d-flex"
+              regorForumColoring
+              [visualData]="forum.visualData"
+            >
+              <h5 class="mr-2">{{ forum.name }}</h5>
+              ({{ forum.disqusID }})
             </div>
             <div class="card-body">
-              <button (click)="removeForum(forum.disqusID)" class="btn btn-primary btn-sm mr-2">
-                <fa name="trash"></fa>
-                Törlés
+              <button
+                (click)="removeForum(forum.disqusID)"
+                class="btn btn-primary btn-sm mr-2"
+              >
+                <fa name="trash"></fa> Törlés
               </button>
               <button (click)="editForum(forum)" class="btn btn-primary btn-sm">
-                <fa name="edit"></fa>
-                Szerkesztés
+                <fa name="edit"></fa> Szerkesztés
               </button>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </regor-accordion-content>
   <regor-accordion-footer>
-    <button class="btn btn-primary" (click)="editForum()">Új figyelt fórum...</button>
+    <button class="btn btn-primary" (click)="editForum()">
+      Új figyelt fórum...
+    </button>
   </regor-accordion-footer>
 </regor-accordion>
-
+<regor-heatmap></regor-heatmap>
 <regor-accordion>
   <regor-accordion-title>
-    <fa name="keyboard-o"></fa>
-    Kulcsszavas figyelés
+    <fa name="keyboard-o"></fa> Kulcsszavas figyelés
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
-      <span *ngIf="watchRules.length == 0">Nincs mentett figyelési szabály.</span>
+      <span *ngIf="watchRules.length == 0"
+        >Nincs mentett figyelési szabály.</span
+      >
     </div>
     <div *ngFor="let watchRule of watchRules" class="watch-rule-container">
       <h5 class="text-primary">
-        <span class="action" (click)="editWatchRule(watchRule)"><fa name="edit"></fa></span> <span class="action"
-                                                                                                   (click)="deleteWatchRule(watchRule)"><fa
-        name="trash"></fa></span> {{watchRule.name}}
+        <span class="action" (click)="editWatchRule(watchRule)"
+          ><fa name="edit"></fa
+        ></span>
+        <span class="action" (click)="deleteWatchRule(watchRule)"
+          ><fa name="trash"></fa
+        ></span>
+        {{ watchRule.name }}
       </h5>
       <div>
-        Tartalmazott kulcsszavak: <span class="badge badge-secondary"
-                                        *ngFor="let keyword of watchRule.matchRules">{{keyword}}</span><i
-        *ngIf="watchRule.matchRules.length == 0">nincsenek.</i>
+        Tartalmazott kulcsszavak:
+        <span
+          class="badge badge-secondary"
+          *ngFor="let keyword of watchRule.matchRules"
+          >{{ keyword }}</span
+        ><i *ngIf="watchRule.matchRules.length == 0">nincsenek.</i>
       </div>
       <div>
-        Ignorált kulcsszavak: <span class="badge badge-secondary"
-                                    *ngFor="let keyword of watchRule.ignoreRules">{{keyword}}</span><i
-        *ngIf="watchRule.ignoreRules.length == 0">nincsenek.</i>
+        Ignorált kulcsszavak:
+        <span
+          class="badge badge-secondary"
+          *ngFor="let keyword of watchRule.ignoreRules"
+          >{{ keyword }}</span
+        ><i *ngIf="watchRule.ignoreRules.length == 0">nincsenek.</i>
       </div>
       <div>
-        Kommentek mentése: <i>{{watchRule.saveComments ? 'igen' : "nem"}}</i>
+        Kommentek mentése: <i>{{ watchRule.saveComments ? "igen" : "nem" }}</i>
       </div>
     </div>
   </regor-accordion-content>
   <regor-accordion-footer>
-    <button class="btn btn-primary mx-sm-3" (click)="addWatchRule()">Új szabály</button>
+    <button class="btn btn-primary mx-sm-3" (click)="addWatchRule()">
+      Új szabály
+    </button>
   </regor-accordion-footer>
 </regor-accordion>

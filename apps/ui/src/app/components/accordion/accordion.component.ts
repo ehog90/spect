@@ -1,5 +1,6 @@
-import {Component, Input, OnInit} from '@angular/core';
-import {accordionAnimations} from '../../constants';
+import { Component, Input, OnInit } from '@angular/core';
+
+import { accordionAnimations } from '../../constants';
 
 @Component({
   selector: 'regor-accordion',

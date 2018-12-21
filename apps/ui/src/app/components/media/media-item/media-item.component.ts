@@ -1,11 +1,12 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {IMedia} from '../../../interfaces';
-import {BackendService} from '../../../services';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+
+import { IMedia } from '../../../interfaces';
+import { BackendService } from '../../../services';
 
 @Component({
-  selector: 'regor-media-item',
-  templateUrl: './media-item.component.html',
-  styleUrls: ['./media-item.component.scss']
+  selector: "regor-media-item",
+  templateUrl: "./media-item.component.html",
+  styleUrls: ["./media-item.component.scss"]
 })
 export class MediaItemComponent implements OnInit {
   @Input()
@@ -14,9 +15,7 @@ export class MediaItemComponent implements OnInit {
   public hideDetails = false;
   @Output()
   public click = new EventEmitter();
-  constructor(public backendService: BackendService) { }
+  constructor(public backendService: BackendService) {}
 
-  public ngOnInit() {
-  }
-
+  public ngOnInit() {}
 }

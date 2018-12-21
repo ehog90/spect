@@ -1,9 +1,11 @@
 <div #mediaEntryHost class="d-flex flex-wrap" [class.invisible]="!initFinished">
-  <regor-media-item *ngFor="let savedMedia of mediaEntries"
-                    [savedMedia]="savedMedia"
-                    class="d-inline-flex align-items-center justify-content-center"
-                    (click)="displayMedia(savedMedia)"
-                    [style.width]="(size -0.3) / columns + 'px'" [style.height]="(size -0.3) / columns + 'px'">
+  <regor-media-item
+    *ngFor="let savedMedia of mediaEntries"
+    [savedMedia]="savedMedia"
+    class="d-inline-flex align-items-center justify-content-center"
+    (click)="displayMedia(savedMedia)"
+    [style.width]="(size - 0.3) / columns + 'px'"
+    [style.height]="(size - 0.3) / columns + 'px'"
+  >
   </regor-media-item>
 </div>
-

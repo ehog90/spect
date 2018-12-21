@@ -1,11 +1,24 @@
-<regor-comment *ngFor="let comment of comments" [comment]="comment" [highlights]="highlights"></regor-comment>
+<regor-comment
+  *ngFor="let comment of comments"
+  [comment]="comment"
+  [highlights]="highlights"
+></regor-comment>
 
-<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
-<div class="card text-white bg-dark mb-3" *ngIf="!streamMonitor.isActive && comments != null">
+<regor-loading-decorator
+  [streamMonitor]="streamMonitor"
+></regor-loading-decorator>
+<div
+  class="card text-white bg-dark mb-3"
+  *ngIf="!streamMonitor.isActive && comments != null"
+>
   <div class="card-header text-center">
     <h5 class="text-primary" *ngIf="!hasMoreResults">Ennyi volt.</h5>
-    <button *ngIf="hasMoreResults" class="btn btn-lg btn-primary"
-            (click)="nextPage.emit(true)">Még többet akarok!
+    <button
+      *ngIf="hasMoreResults"
+      class="btn btn-lg btn-primary"
+      (click)="nextPage.emit(true)"
+    >
+      Még többet akarok!
     </button>
   </div>
 </div>

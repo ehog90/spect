@@ -1,13 +1,14 @@
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
-import {IComment} from '../../interfaces';
-import {createMonitor, monitor} from '../../rx-extensions';
-import {BackendService} from '../../services';
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+
+import { IComment } from "../../interfaces";
+import { createMonitor, monitor } from "../../rx-extensions";
+import { BackendService } from "../../services";
 
 @Component({
-  selector: 'regor-latest-regorings-child',
-  templateUrl: './latest-regorings-child.component.html',
-  styleUrls: ['./latest-regorings-child.component.scss']
+  selector: "regor-latest-regorings-child",
+  templateUrl: "./latest-regorings-child.component.html",
+  styleUrls: ["./latest-regorings-child.component.scss"]
 })
 export class LatestRegoringsChildComponent implements OnInit {
   public latestRegorings: IComment[];
@@ -17,19 +18,38 @@ export class LatestRegoringsChildComponent implements OnInit {
   public hasMoreResults = false;
   public forumId: string = null;
   // TODO: Create a backend service for this.
-  public regorHighlights = ['regor', 'r3gor', 'r3g0r', 'регор', 'reg*r',
-    'ehog90', 'ujj bence', 'bence ujj', 'búzgor', 'robur', 'regospy', 'regospect', 'grepor', 'redzs', 'reddzs', 'redzsi', 'pedor'];
+  public regorHighlights = [
+    "regor",
+    "r3gor",
+    "r3g0r",
+    "регор",
+    "reg*r",
+    "ehog90",
+    "ujj bence",
+    "bence ujj",
+    "búzgor",
+    "robur",
+    "regospy",
+    "regospect",
+    "grepor",
+    "redzs",
+    "reddzs",
+    "redzsi",
+    "pedor"
+  ];
 
-  constructor(private backendService: BackendService, private activatedRoute: ActivatedRoute) {
-  }
+  constructor(
+    private backendService: BackendService,
+    private activatedRoute: ActivatedRoute
+  ) {}
 
   public ngOnInit() {
-    this.activatedRoute.params.subscribe(params => {
+    this.activatedRoute.params.subscribe((params) => {
       this.hasMoreResults = true;
       this.limit = 100;
       this.offset = 0;
       this.latestRegorings = [];
-      this.forumId = params['forumId'];
+      this.forumId = params["forumId"];
       this.getRegorings();
     });
   }
@@ -39,15 +59,12 @@ export class LatestRegoringsChildComponent implements OnInit {
   }
 
   public getRegorings() {
-    this.backendService.getLastRegorings(this.forumId, this.limit, this.offset)
-      .pipe(
-        monitor(this.streamMonitor)
-      )
-      .subscribe(regorings => {
+    this.backendService
+      .getLastRegorings(this.forumId, this.limit, this.offset)
+      .pipe(monitor(this.streamMonitor))
+      .subscribe((regorings) => {
         this.hasMoreResults = regorings.length === this.limit;
         this.latestRegorings.push(...regorings);
       });
   }
-
-
 }

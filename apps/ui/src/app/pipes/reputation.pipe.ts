@@ -1,18 +1,16 @@
-import {Pipe, PipeTransform} from '@angular/core';
+import { Pipe, PipeTransform } from "@angular/core";
 
 @Pipe({
-  name: 'reputation'
+  name: "reputation"
 })
 export class ReputationPipe implements PipeTransform {
-
   public transform(value: string, args?: any): any {
-    if (value.indexOf('Low') > -1) {
-      return 'alacsony - troll';
-    } else if (value.indexOf('Average') > -1) {
-      return 'átlagos';
+    if (value.indexOf("Low") > -1) {
+      return "alacsony - troll";
+    } else if (value.indexOf("Average") > -1) {
+      return "átlagos";
     } else {
-      return 'magas';
+      return "magas";
     }
   }
-
 }

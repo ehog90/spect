@@ -1,8 +1,20 @@
-<div class="recent-active-user d-flex mr-1 mb-1 align-content-end justify-content-end"
-     [style.background-image]="'url(https://disqus.com/api/users/avatars/'+data.lastKnownAs.userName+'.jpg)'"
-     [tooltip]="data.lastKnownAs.displayName" [class.watched]="isWatched">
-  <div *ngIf="data.comments.length > 1" class="counter align-self-end d-flex justify-content-center align-items-center"
-       [class.bg-secondary]="!isWatched" [class.bg-primary]="isWatched" [class.text-white]="!isWatched">
-    {{data.comments.length}}
+<div
+  class="recent-active-user d-flex mr-1 mb-1 align-content-end justify-content-end"
+  [style.background-image]="
+    'url(https://disqus.com/api/users/avatars/' +
+    data.lastKnownAs.userName +
+    '.jpg)'
+  "
+  [tooltip]="data.lastKnownAs.displayName"
+  [class.watched]="isWatched"
+>
+  <div
+    *ngIf="data.comments.length > 1"
+    class="counter align-self-end d-flex justify-content-center align-items-center"
+    [class.bg-secondary]="!isWatched"
+    [class.bg-primary]="isWatched"
+    [class.text-white]="!isWatched"
+  >
+    {{ data.comments.length }}
   </div>
 </div>

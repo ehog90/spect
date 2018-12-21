@@ -1,19 +1,20 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
-import {IVisualData} from '../../interfaces';
-import {IStreamMonitor} from "../../rx-extensions";
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+
+import { IVisualData } from '../../interfaces';
+import { IStreamMonitor } from '../../rx-extensions';
 
 declare const window;
 
 @Component({
-  selector: 'regor-rounded-button-fontawesome',
-  templateUrl: './rounded-button-fontawesome.component.html',
-  styleUrls: ['./rounded-button-fontawesome.component.scss']
+  selector: "regor-rounded-button-fontawesome",
+  templateUrl: "./rounded-button-fontawesome.component.html",
+  styleUrls: ["./rounded-button-fontawesome.component.scss"]
 })
 export class RoundedButtonFontawesomeComponent {
   @Output()
   public action = new EventEmitter();
   @Input()
-  public faIcon = 'comment';
+  public faIcon = "comment";
   @Input()
   public tooltip: string;
   @Input()
@@ -23,7 +24,6 @@ export class RoundedButtonFontawesomeComponent {
   @Input() public visualData: IVisualData;
 
   public openHref() {
-    window.open(this.href, '_blank');
+    window.open(this.href, "_blank");
   }
-
 }

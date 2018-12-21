@@ -2,137 +2,180 @@
 <div class="wrapper">
   <nav class="navbar fixed-top bg-primary text-dark">
     <div class="container-fluid">
-      <div class="header-main d-flex justify-content-between" (click)="toggleSidebar()" data-toggle="collapse"
-           style="width: 100%"
-           data-target="#top-bar" aria-expanded="false" aria-controls="top-bar">
-        <a class="navbar-brand d-flex align-items-center" (click)="$event.stopPropagation(); openStartPage()"> <img
-          src="./assets/regospect.svg" alt="logo"></a>
-        <button class="hamburger-menu" type="button" id="sidebar-cls" (click)="toggleSidebar()" data-toggle="collapse"
-                data-target="#top-bar" aria-expanded="false"
-                aria-controls="top-bar">
-          <svg class="hamburger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-            <path d="M3.5 13.5h57v4h-57zM3.5 46.5h57v4h-57z"/>
-            <g>
-              <path d="M3.5 30h57v4h-57z"/>
-            </g>
+      <div
+        class="header-main d-flex justify-content-between"
+        (click)="toggleSidebar()"
+        data-toggle="collapse"
+        style="width: 100%"
+        data-target="#top-bar"
+        aria-expanded="false"
+        aria-controls="top-bar"
+      >
+        <a
+          class="navbar-brand d-flex align-items-center"
+          (click)="$event.stopPropagation(); openStartPage()"
+        >
+          <img src="./assets/regospect.svg" alt="logo"
+        /></a>
+
+        <button
+          class="hamburger-menu"
+          type="button"
+          id="sidebar-cls"
+          (click)="toggleSidebar()"
+          data-toggle="collapse"
+          data-target="#top-bar"
+          aria-expanded="false"
+          aria-controls="top-bar"
+        >
+          <svg
+            class="hamburger"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 64 64"
+          >
+            <path d="M3.5 13.5h57v4h-57zM3.5 46.5h57v4h-57z" />
+            <g><path d="M3.5 30h57v4h-57z" /></g>
           </svg>
         </button>
       </div>
     </div>
   </nav>
   <nav id="sidebar">
-
-    <div class="sidebar-header d-flex align-items-center justify-content-between">
-      <img class="logo"
-           src="./assets/regospect.svg" alt="logo">
-      <button id="dismiss">
-        <fa name="times-circle"></fa>
-      </button>
+    <div
+      class="sidebar-header d-flex align-items-center justify-content-between"
+    >
+      <img class="logo" src="./assets/regospect.svg" alt="logo" />
+      <button id="dismiss"><fa name="times-circle"></fa></button>
     </div>
     <ul class="list components">
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['latest','all']">
-          <fa name="commenting" class="mr-1 mr-md-2"></fa>
-          Említések
+        <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']">
+          <fa name="commenting" class="mr-1 mr-md-2"></fa> Említések
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['pastes']">
-          <fa name="copy" class="mr-1 mr-md-2"></fa>
-          Paszták
+          <fa name="copy" class="mr-1 mr-md-2"></fa> Paszták
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['forum-stat','all']">
-          <fa name="area-chart" class="mr-1 mr-md-2"></fa>
-          Statisztikák
+        <a [routerLinkActive]="['active']" [routerLink]="['forum-stat', 'all']">
+          <fa name="area-chart" class="mr-1 mr-md-2"></fa> Statisztikák
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['media-view','all']">
-          <fa name="image" class="mr-1 mr-md-2"></fa>
-          Képek
+        <a [routerLinkActive]="['active']" [routerLink]="['media-view', 'all']">
+          <fa name="image" class="mr-1 mr-md-2"></fa> Képek
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']">
-          <fa name="eye" class="mr-1 mr-md-2"></fa>
-          Megfigyelés
+          <fa name="eye" class="mr-1 mr-md-2"></fa> Megfigyelés
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['bulk-label-editor']">
-          <fa name="tag" class="mr-1 mr-md-2"></fa>
-          Címkeszerkesztő
+          <fa name="tag" class="mr-1 mr-md-2"></fa> Címkeszerkesztő
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['recent-active-users']">
-          <fa name="commenting" class="mr-1 mr-md-2"></fa>
-          Éppen aktív felhasználók
+        <a
+          [routerLinkActive]="['active']"
+          [routerLink]="['recent-active-users']"
+        >
+          <fa name="commenting" class="mr-1 mr-md-2"></fa> Éppen aktív
+          felhasználók
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['live-comments' ]">
-          <fa name="retweet" class="mr-1 mr-md-2"></fa>
-          Kommentek élőben
+        <a [routerLinkActive]="['active']" [routerLink]="['live-comments']">
+          <fa name="retweet" class="mr-1 mr-md-2"></fa> Kommentek élőben
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']">
           <fa name="bell" class="mr-1 mr-md-2"></fa>
-          <fa name="check-circle-o" class="mr-1 mr-md-2" *ngIf="firebaseStatus == 'OK'"></fa>
-          <fa name="exclamation-triangle" class="mr-1 mr-md-2" *ngIf="firebaseStatus == 'EXPIRED'"></fa>
-          <fa name="exclamation-triangle" class="mr-1 mr-md-2" *ngIf="firebaseStatus == 'ERROR'"></fa>
+          <fa
+            name="check-circle-o"
+            class="mr-1 mr-md-2"
+            *ngIf="firebaseStatus == 'OK'"
+          ></fa>
+          <fa
+            name="exclamation-triangle"
+            class="mr-1 mr-md-2"
+            *ngIf="firebaseStatus == 'EXPIRED'"
+          ></fa>
+          <fa
+            name="exclamation-triangle"
+            class="mr-1 mr-md-2"
+            *ngIf="firebaseStatus == 'ERROR'"
+          ></fa>
           Értesítések
         </a>
       </li>
     </ul>
     <ul class="list components">
-      <p>
-        <fa name="search" class="mr-1 mr-md-2"></fa>
-        Keresés
-      </p>
+      <p><fa name="search" class="mr-1 mr-md-2"></fa> Keresés</p>
       <li>
         <div class="input-group">
-          <input type="text" class="form-control form-control-lg" [(ngModel)]="searchString" placeholder="Keresés..."/>
+          <input
+            type="text"
+            class="form-control form-control-lg"
+            [(ngModel)]="searchString"
+            placeholder="Keresés..."
+          />
           <span class="input-group-append" *ngIf="searchString">
-            <span class="input-group-text text-lg-center search" (click)="searchString = ''" *ngIf="searchString">
+            <span
+              class="input-group-text text-lg-center search"
+              (click)="searchString = ''"
+              *ngIf="searchString"
+            >
               <fa name="trash"></fa>
             </span>
           </span>
         </div>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','user-files', {searchString: searchString} ]">
-          <fa name="users" class="mr-1 mr-md-2"></fa>
-          Akták
+        <a
+          [routerLinkActive]="['active']"
+          [routerLink]="[
+            'search',
+            'user-files',
+            { searchString: searchString }
+          ]"
+        >
+          <fa name="users" class="mr-1 mr-md-2"></fa> Akták
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','TTL', {searchString: searchString}]">
-          <fa name="comments" class="mr-1 mr-md-2"></fa>
-          Kommentbuffer
+        <a
+          [routerLinkActive]="['active']"
+          [routerLink]="['search', 'TTL', { searchString: searchString }]"
+        >
+          <fa name="comments" class="mr-1 mr-md-2"></fa> Kommentbuffer
         </a>
       </li>
       <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['search','SELECTIVE_PERMANENT', {searchString: searchString}]">
-          <fa name="comments" class="mr-1 mr-md-2"></fa>
-          Mentettek
+        <a
+          [routerLinkActive]="['active']"
+          [routerLink]="[
+            'search',
+            'SELECTIVE_PERMANENT',
+            { searchString: searchString }
+          ]"
+        >
+          <fa name="comments" class="mr-1 mr-md-2"></fa> Mentettek
         </a>
       </li>
     </ul>
     <ul class="list components">
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['settings']">
-          <fa name="cog" class="mr-1 mr-md-2"></fa>
-          Beállítások
+          <fa name="cog" class="mr-1 mr-md-2"></fa> Beállítások
         </a>
       </li>
     </ul>
   </nav>
-  <div id="content">
-    <router-outlet></router-outlet>
-  </div>
+  <div id="content"><router-outlet></router-outlet></div>
 </div>
 <div class="overlay"></div>

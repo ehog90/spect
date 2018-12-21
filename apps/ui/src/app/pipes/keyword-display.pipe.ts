@@ -1,11 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
+
 @Pipe({
-  name: 'keywordDisplay'
+  name: "keywordDisplay"
 })
 export class KeywordDisplayPipe implements PipeTransform {
-
   public transform(value: string, args?: any): any {
-    return value.replace(new RegExp('\n', 'g'), '⤦');
+    return value.replace(new RegExp("\n", "g"), "⤦");
   }
-
 }

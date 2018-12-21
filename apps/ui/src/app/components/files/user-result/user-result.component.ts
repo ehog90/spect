@@ -1,17 +1,23 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
-import {Router} from "@angular/router";
-import {BsModalService} from "ngx-bootstrap";
-import {ComponentWithUserStatus} from "../../../components-base";
-import {IUser} from '../../../interfaces';
-import {BackendService, GlyphService, UserStatusService} from '../../../services';
-import {HeatmapDialogComponent} from "../../heatmap/heatmap-dialog/heatmap-dialog.component";
+import { Component, Input, OnDestroy, OnInit } from "@angular/core";
+import { Router } from "@angular/router";
+import { BsModalService } from "ngx-bootstrap";
+
+import { ComponentWithUserStatus } from "../../../components-base";
+import { IUser } from "../../../interfaces";
+import {
+  BackendService,
+  GlyphService,
+  UserStatusService
+} from "../../../services";
+import { HeatmapDialogComponent } from "../../heatmap/heatmap-dialog/heatmap-dialog.component";
 
 @Component({
-  selector: 'regor-user-result',
-  templateUrl: './user-result.component.html',
-  styleUrls: ['./user-result.component.scss']
+  selector: "regor-user-result",
+  templateUrl: "./user-result.component.html",
+  styleUrls: ["./user-result.component.scss"]
 })
-export class UserResultComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
+export class UserResultComponent extends ComponentWithUserStatus
+  implements OnInit, OnDestroy {
   @Input()
   public userId: string;
   @Input()
@@ -27,7 +33,9 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
 
   public get forumsWithGlyphs(): string[] {
     if (this.userForumActivity) {
-      return this.userForumActivity.mostCommonForums.filter(x => this.glyphService.forumHasGlyph(x));
+      return this.userForumActivity.mostCommonForums.filter((x) =>
+        this.glyphService.forumHasGlyph(x)
+      );
     }
     return [];
   }
@@ -37,7 +45,8 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
     userStatusHelperService: UserStatusService,
     private bsModalService: BsModalService,
     public glyphService: GlyphService,
-    private router: Router) {
+    private router: Router
+  ) {
     super(userStatusHelperService);
   }
 
@@ -52,16 +61,22 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
   }
 
   public displayHeatmap() {
-    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {class: 'modal-lg full-dialog'}).content as HeatmapDialogComponent;
+    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {
+      class: "modal-lg full-dialog"
+    }).content as HeatmapDialogComponent;
     modalRef.userData = this.userStatus;
   }
 
   public openImages() {
-    this.router.navigate(['media-view', this.userStatus.userId, {expand: true}]);
+    this.router.navigate([
+      "media-view",
+      this.userStatus.userId,
+      { expand: true }
+    ]);
   }
 
   public openFiles() {
-    this.router.navigate(['user-file', this.userStatus.userId]);
+    this.router.navigate(["user-file", this.userStatus.userId]);
   }
 
   public ngOnDestroy() {

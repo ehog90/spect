@@ -1,15 +1,15 @@
-import {Component, EventEmitter, OnInit} from '@angular/core';
-import {BsModalRef} from 'ngx-bootstrap';
-import {IWatchedForum} from '../../interfaces';
-import {BackendService} from '../../services';
+import { Component, EventEmitter, OnInit } from "@angular/core";
+import { BsModalRef } from "ngx-bootstrap";
+
+import { IWatchedForum } from "../../interfaces";
+import { BackendService } from "../../services";
 
 @Component({
-  selector: 'regor-forum-editor-dialog',
-  templateUrl: './forum-editor-dialog.component.html',
-  styleUrls: ['./forum-editor-dialog.component.scss']
+  selector: "regor-forum-editor-dialog",
+  templateUrl: "./forum-editor-dialog.component.html",
+  styleUrls: ["./forum-editor-dialog.component.scss"]
 })
 export class ForumEditorDialogComponent implements OnInit {
-
   public watchedForum: IWatchedForum;
   public save = new EventEmitter<IWatchedForum>();
 
@@ -24,7 +24,5 @@ export class ForumEditorDialogComponent implements OnInit {
     };
   }
 
-  public ngOnInit() {
-  }
-
+  public ngOnInit() {}
 }

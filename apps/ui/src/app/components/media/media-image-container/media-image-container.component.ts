@@ -1,21 +1,31 @@
-import {AfterContentInit, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {BsModalService} from 'ngx-bootstrap';
-import {Subject, timer} from 'rxjs';
-import {debounceTime, distinctUntilChanged, map, take} from 'rxjs/operators';
-import {ObservableComponent} from '../../../components-base';
-import {IMedia} from '../../../interfaces';
-import {MediaModalViewComponent} from '../media-modal-view/media-modal-view.component';
+import {
+  AfterContentInit,
+  Component,
+  ElementRef,
+  HostListener,
+  Input,
+  OnDestroy,
+  ViewChild
+} from "@angular/core";
+import { BsModalService } from "ngx-bootstrap";
+import { timer, Subject } from "rxjs";
+import { debounceTime, distinctUntilChanged, map } from "rxjs/operators";
+
+import { ObservableComponent } from "../../../components-base";
+import { IMedia } from "../../../interfaces";
+import { MediaModalViewComponent } from "../media-modal-view/media-modal-view.component";
 
 @Component({
-  selector: 'regor-media-image-container',
-  templateUrl: './media-image-container.component.html',
-  styleUrls: ['./media-image-container.component.scss']
+  selector: "regor-media-image-container",
+  templateUrl: "./media-image-container.component.html",
+  styleUrls: ["./media-image-container.component.scss"]
 })
-export class MediaImageContainerComponent extends ObservableComponent implements AfterContentInit, OnDestroy {
+export class MediaImageContainerComponent extends ObservableComponent
+  implements AfterContentInit, OnDestroy {
   private sizeChanged = new Subject<number>();
   @Input()
   public mediaEntries: IMedia[] = [];
-  @ViewChild('mediaEntryHost')
+  @ViewChild("mediaEntryHost")
   public mediaEntryHost: ElementRef;
   public size = 0;
   public initFinished = false;
@@ -53,13 +63,15 @@ export class MediaImageContainerComponent extends ObservableComponent implements
     super();
   }
 
-  @HostListener('window:resize', ['$event'])
+  @HostListener("window:resize", ["$event"])
   private onResize() {
     this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
   }
 
   public displayMedia(media: IMedia) {
-    const modalRef = this.bsModalService.show(MediaModalViewComponent, {class: 'modal-lg image-dialog'}).content as MediaModalViewComponent;
+    const modalRef = this.bsModalService.show(MediaModalViewComponent, {
+      class: "modal-lg image-dialog"
+    }).content as MediaModalViewComponent;
     modalRef.setMedia(media, this.mediaEntries);
   }
 
@@ -67,17 +79,24 @@ export class MediaImageContainerComponent extends ObservableComponent implements
     this.addSubscription(
       timer(0, 40)
         .pipe(
-          map(_ => this.mediaEntryHost.nativeElement.offsetWidth),
+          map((_) => this.mediaEntryHost.nativeElement.offsetWidth),
+          distinctUntilChanged()
+        )
+        .subscribe((x) => {
+          this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
+        })
+    );
+    this.addSubscription(
+      this.sizeChanged
+        .pipe(
           distinctUntilChanged(),
-        ).subscribe(x => {
-        this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
-      }));
-    this.addSubscription(this.sizeChanged
-      .pipe(distinctUntilChanged(), debounceTime(0))
-      .subscribe(size => {
-        this.size = Math.ceil(size);
-        this.initFinished = true;
-      }));
+          debounceTime(0)
+        )
+        .subscribe((size) => {
+          this.size = Math.ceil(size);
+          this.initFinished = true;
+        })
+    );
     this.sizeChanged.next(this.mediaEntryHost.nativeElement.offsetWidth);
   }
 }

@@ -1,23 +1,25 @@
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {merge, Subscription} from 'rxjs';
-import {filter, map} from 'rxjs/operators';
-import {ObservableComponent} from '../../../components-base';
-import {IComment, ISearchCriteria} from '../../../interfaces';
-import {maybe} from "../../../maybe";
-import {createMonitor, monitor} from '../../../rx-extensions';
-import {BackendService, LocalPersistenceService} from '../../../services';
-import {CommentsDataSource} from "../../../types";
-import {SearchComponent} from '../search/search.component';
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import { merge, Subscription } from "rxjs";
+import { filter } from "rxjs/operators";
+
+import { ObservableComponent } from "../../../components-base";
+import { IComment, ISearchCriteria } from "../../../interfaces";
+import { maybe } from "../../../maybe";
+import { createMonitor, monitor } from "../../../rx-extensions";
+import { BackendService, LocalPersistenceService } from "../../../services";
+import { CommentsDataSource } from "../../../types";
+import { SearchComponent } from "../search/search.component";
 
 @Component({
-  selector: 'regor-comment-search-results',
-  templateUrl: './comment-search-results.component.html',
-  styleUrls: ['./comment-search-results.component.scss']
+  selector: "regor-comment-search-results",
+  templateUrl: "./comment-search-results.component.html",
+  styleUrls: ["./comment-search-results.component.scss"]
 })
-export class CommentSearchResultsComponent extends ObservableComponent implements OnInit {
+export class CommentSearchResultsComponent extends ObservableComponent
+  implements OnInit {
   public streamMonitor = createMonitor();
-  public searchCriteria: ISearchCriteria = {searchString: ''};
+  public searchCriteria: ISearchCriteria = { searchString: "" };
   public results: IComment[] | null;
   public whereToSearch: string;
   public commentsSearchSubscription: Subscription | null;
@@ -26,7 +28,7 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
     if (!this.searchCriteria.searchString) {
       return this.searchCriteria.searchString;
     }
-    const parts = this.searchCriteria.searchString.split(':');
+    const parts = this.searchCriteria.searchString.split(":");
     if (parts.length !== 2) {
       return this.searchCriteria.searchString;
     } else {
@@ -48,29 +50,35 @@ export class CommentSearchResultsComponent extends ObservableComponent implement
 
   private querySearch(searchCriteria: ISearchCriteria) {
     this.searchCriteria = searchCriteria;
-    maybe(this.commentsSearchSubscription).do(x => x.unsubscribe());
-    this.commentsSearchSubscription =
-      this.backendService.searchComments(this.whereToSearch as CommentsDataSource, this.searchCriteria.searchString,
+    maybe(this.commentsSearchSubscription).do((x) => x.unsubscribe());
+    this.commentsSearchSubscription = this.backendService
+      .searchComments(
+        this.whereToSearch as CommentsDataSource,
+        this.searchCriteria.searchString,
         searchCriteria.from ? new Date(Number(searchCriteria.from)) : null,
-        searchCriteria.to ? new Date(Number(searchCriteria.to)) : null)
-        .pipe(monitor(this.streamMonitor))
-        .subscribe(results => {
-          this.results = results;
-        });
+        searchCriteria.to ? new Date(Number(searchCriteria.to)) : null
+      )
+      .pipe(monitor(this.streamMonitor))
+      .subscribe((results) => {
+        this.results = results;
+      });
   }
 
   public searchForKeyword(tagName: string) {
     this.localPersistenceService.addKeyword(tagName);
-    this.router.navigate(['search', this.whereToSearch, {search: tagName}]);
+    this.router.navigate(["search", this.whereToSearch, { search: tagName }]);
   }
 
   public ngOnInit() {
     const paramsSubscription = this.activatedRoute.params.subscribe(() => {
       this.whereToSearch = this.activatedRoute.snapshot.routeConfig.path;
     });
-    const routeSubscription = merge(SearchComponent.searchRequested, this.activatedRoute.params).pipe(
-      filter(x => !!x && x.searchString))
-      .subscribe(searchCriteria => {
+    const routeSubscription = merge(
+      SearchComponent.searchRequested,
+      this.activatedRoute.params
+    )
+      .pipe(filter((x) => !!x && x.searchString))
+      .subscribe((searchCriteria) => {
         this.querySearch(searchCriteria as ISearchCriteria);
       });
     this.addSubscription(routeSubscription, paramsSubscription);

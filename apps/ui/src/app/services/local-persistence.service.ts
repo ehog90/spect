@@ -1,14 +1,14 @@
-import {Injectable} from '@angular/core';
-import {uniq, uniqBy} from 'lodash';
-import {LocalStorage} from 'ngx-webstorage';
-import {IWatchedForum} from '../interfaces';
-import {ChartType} from "../types";
+import { Injectable } from "@angular/core";
+import { uniq, uniqBy } from "lodash";
+import { LocalStorage } from "ngx-webstorage";
+
+import { IWatchedForum } from "../interfaces";
+import { ChartType } from "../types";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root"
 })
 export class LocalPersistenceService {
-
   private static maxUserList = 50;
   private static maxKeywords = 50;
 
@@ -49,18 +49,22 @@ export class LocalPersistenceService {
       this.hiddenForums = [];
     }
     this.hiddenForums.push(forum);
-    this.hiddenForums = uniqBy(this.hiddenForums, x => x.disqusID);
+    this.hiddenForums = uniqBy(this.hiddenForums, (x) => x.disqusID);
   }
 
   public removeHiddenforum(forum: IWatchedForum) {
-    this.hiddenForums = this.hiddenForums.filter(x => x.disqusID !== forum.disqusID);
+    this.hiddenForums = this.hiddenForums.filter(
+      (x) => x.disqusID !== forum.disqusID
+    );
   }
 
   public addNewLastCheckedUser(userId: string) {
     if (!this.lastCheckedUserIds) {
       this.lastCheckedUserIds = [];
     }
-    this.lastCheckedUserIds = this.lastCheckedUserIds.filter(x => x !== userId);
+    this.lastCheckedUserIds = this.lastCheckedUserIds.filter(
+      (x) => x !== userId
+    );
     this.lastCheckedUserIds.unshift(userId);
     this.lastCheckedUserIds = uniq(this.lastCheckedUserIds);
     if (this.lastCheckedUserIds.length > LocalPersistenceService.maxUserList) {
@@ -69,14 +73,14 @@ export class LocalPersistenceService {
   }
 
   public removeKeyword(keyword: string) {
-    this.keywords = this.keywords.filter(x => x !== keyword);
+    this.keywords = this.keywords.filter((x) => x !== keyword);
   }
 
   public addKeyword(keyword: string) {
     if (!this.keywords) {
       this.keywords = [];
     }
-    this.keywords = this.keywords.filter(x => x !== keyword);
+    this.keywords = this.keywords.filter((x) => x !== keyword);
     this.keywords.unshift(keyword);
     this.keywords = uniq(this.keywords);
     if (this.keywords.length > LocalPersistenceService.maxKeywords) {

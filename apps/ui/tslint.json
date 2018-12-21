@@ -5,6 +5,7 @@
     "node_modules/tslint-lines-between-decorator-and-class"
   ],
   "rules": {
+
     "rxjs-collapse-imports": true,
     "rxjs-pipeable-operators-only": true,
     "rxjs-no-static-observable-methods": true,

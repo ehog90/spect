@@ -1,45 +1,77 @@
-<h2 class="text-primary" *ngIf="!streamMonitor.isActive && !userStatus">Feltöltött képek az elmúlt 24 órában</h2>
-<regor-user-header [userStatus]="userStatus" *ngIf="!streamMonitor.isActive && userStatus != null"
-                   (headerClick)="openFiles()"></regor-user-header>
+<h2 class="text-primary" *ngIf="!streamMonitor.isActive && !userStatus">
+  Feltöltött képek az elmúlt 24 órában
+</h2>
+<regor-user-header
+  [userStatus]="userStatus"
+  *ngIf="!streamMonitor.isActive && userStatus != null"
+  (headerClick)="openFiles()"
+></regor-user-header>
 <div class="mb-2 mt-2 text-primary" *ngIf="!streamMonitor.isActive">
   <div class="row">
     <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
       <span class="mr-2">Megjelenítés:</span>
-      <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'ALL'"
-              (click)="setPicturesToDisplay('ALL')">
+      <button
+        class="btn btn-sm btn-primary ml-1"
+        [class.btn-secondary]="picturesToDisplay !== 'ALL'"
+        (click)="setPicturesToDisplay('ALL')"
+      >
         Összeset
       </button>
-      <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'STILL'"
-              (click)="setPicturesToDisplay('STILL')">
-        <fa name="image"></fa>
-        Állóképek
+      <button
+        class="btn btn-sm btn-primary ml-1"
+        [class.btn-secondary]="picturesToDisplay !== 'STILL'"
+        (click)="setPicturesToDisplay('STILL')"
+      >
+        <fa name="image"></fa> Állóképek
       </button>
-      <button class="btn btn-sm btn-primary ml-1" [class.btn-secondary]="picturesToDisplay !== 'GIF'"
-              (click)="setPicturesToDisplay('GIF')">
-        <fa name="play-circle"></fa>
-        GIF-ek
+      <button
+        class="btn btn-sm btn-primary ml-1"
+        [class.btn-secondary]="picturesToDisplay !== 'GIF'"
+        (click)="setPicturesToDisplay('GIF')"
+      >
+        <fa name="play-circle"></fa> GIF-ek
       </button>
     </div>
-    <div class="col-12 col-md-6 mt-2 d-flex justify-content-start justify-content-md-end">
+    <div
+      class="col-12 col-md-6 mt-2 d-flex justify-content-start justify-content-md-end"
+    >
       <button class="btn btn-sm btn-primary" (click)="getImages()">
-        <fa name="refresh"></fa>
-        Frissítés
+        <fa name="refresh"></fa> Frissítés
       </button>
     </div>
   </div>
 </div>
-<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<regor-loading-decorator
+  [streamMonitor]="streamMonitor"
+></regor-loading-decorator>
 <div class="pt-2" *ngIf="!streamMonitor.isActive">
   <div *ngFor="let forumData of savedMediaByForum">
-    <regor-accordion [expanded]="true" footer="none" [expanded]="collapsedByDefault">
+    <regor-accordion
+      [expanded]="true"
+      footer="none"
+      [expanded]="collapsedByDefault"
+    >
       <regor-accordion-title>
-        <regor-forum-glyph [forumId]="forumData.forum" [showFallback]="false"></regor-forum-glyph>
-        {{getWatchedForumFor(forumData.forum)?.name}} ({{forumData.savedMediae.length}} kép)
+        <regor-forum-glyph
+          [forumId]="forumData.forum"
+          [showFallback]="false"
+        ></regor-forum-glyph>
+        {{ getWatchedForumFor(forumData.forum)?.name }} ({{
+          forumData.savedMediae.length
+        }}
+        kép)
       </regor-accordion-title>
       <regor-accordion-content>
-        <regor-media-image-container [mediaEntries]="forumData.savedMediae"></regor-media-image-container>
+        <regor-media-image-container
+          [mediaEntries]="forumData.savedMediae"
+        ></regor-media-image-container>
       </regor-accordion-content>
     </regor-accordion>
   </div>
-  <h5 class="text-primary" *ngIf="!streamMonitor.isActive && savedMediaByForum?.length == 0">Nem található kép.</h5>
+  <h5
+    class="text-primary"
+    *ngIf="!streamMonitor.isActive && savedMediaByForum?.length == 0"
+  >
+    Nem található kép.
+  </h5>
 </div>

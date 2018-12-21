@@ -1,24 +1,22 @@
-import {Pipe, PipeTransform} from '@angular/core';
+import { Pipe, PipeTransform } from "@angular/core";
 
 @Pipe({
-  name: 'regorSize'
+  name: "regorSize"
 })
 export class SizePipe implements PipeTransform {
-
   public transform(value: any, args?: any): any {
     let size: number;
-    let unit = 'B';
+    let unit = "B";
     if (!value) {
-      return '';
+      return "";
     }
     if (value / 1024 ** 2 > 0.8) {
-      unit = 'M';
+      unit = "M";
       size = value / 1024 ** 2;
     } else if (value / 1024 > 0.8) {
-      unit = 'K';
+      unit = "K";
       size = value / 1024;
     }
     return Math.round(size * 100) / 100 + unit;
   }
-
 }
