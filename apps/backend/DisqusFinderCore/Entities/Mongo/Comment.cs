@@ -137,16 +137,8 @@ namespace DisqusFinderCore.Entities.Mongo
             return builder.ToString();
         }
 
-        public Comment Clone()
-        {
-            return (Comment) MemberwiseClone();
-        }
-
-        public bool IsRegorable()
-        {
-            return CommentBody.Message.Raw.IsRegorable();
-        }
-
+        public Comment Clone() => (Comment) MemberwiseClone();
+        public bool IsRegorable() => CommentBody.Message.Raw.IsRegorable();
 
         public bool MatchesRule(WatchRule watchRule)
         {
@@ -155,15 +147,7 @@ namespace DisqusFinderCore.Entities.Mongo
                    watchRule.MatchRules.Any(s => lowerCased.Contains(s));
         }
 
-        public bool IsAuthorOneOfThese(IEnumerable<UserBase> users)
-        {
-            return users.Any(u => u.UserId == CommentBody.Author.UserId);
-        }
-
-        public bool IsAuthorOneOfThese(IEnumerable<string> userIds)
-        {
-            return userIds.Any(u => u == CommentBody.Author.UserId);
-        }
+        public bool IsAuthorOneOfThese(IEnumerable<string> userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
 
         public string GetCommentHardLink()
         {

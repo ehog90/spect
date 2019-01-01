@@ -32,8 +32,6 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
 
-        private readonly IMongoCollection<Comment> _temporaryAllSaved;
-
 
         public MongoDao()
         {
@@ -53,7 +51,6 @@ namespace DisqusFinderCore.Services
             _usersForumActivity = database.GetCollection<UserForumAcivity>("users");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
-            _temporaryAllSaved = database.GetCollection<Comment>("comments-all-temp");
         }
 
         public IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
@@ -109,9 +106,10 @@ namespace DisqusFinderCore.Services
 
             if (from != null && to != null)
             {
+                var toRoundUp = to.Value.AddDays(1);
                 filter = Builders<Comment>.Filter.And(filter,
                     Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from),
-                    Builders<Comment>.Filter.Lte(x => x.CommentBody.Time, to));
+                    Builders<Comment>.Filter.Lte(x => x.CommentBody.Time, toRoundUp));
             }
 
             IMongoCollection<Comment> sourceCollection;

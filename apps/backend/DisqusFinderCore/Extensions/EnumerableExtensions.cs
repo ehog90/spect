@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -49,45 +50,11 @@ namespace DisqusFinderCore.Extensions
             return new MinMax<T>(min, max);
         }
 
-
-        public static List<ForumStat> FillWithWatchRulesWithNoResult(this List<ForumStat> forumStats,
-            List<WatchedForum> watchedForums, IEnumerable<WatchRule> watchRules, DateTime time)
-        {
-            foreach (var watchRule in watchRules)
-            {
-                var forumStat = forumStats.FirstOrDefault(x => x.WatchRuleId == watchRule.Id);
-                if (forumStat == null)
-                    forumStats.Add(new ForumStat(ForumStatType.WATCH_RULE, watchRule.Id,
-                        watchedForums.Select(y => new ForumStatEntry {CommentsCount = 0, Forum = y.DisqusID}).ToList(),
-                        time));
-                else
-                    forumStat.FillWithForumsWithNoResult(watchedForums);
-            }
-
-            return forumStats;
-        }
-
-
         public static List<BasicMediaInfoByForum> ByForum(this IEnumerable<Media> savedMediae)
         {
             return savedMediae.Select(BasicMediaInfo.FromMediaObject).GroupBy(x => x.LastForum)
-                
-                .Select(x =>
-                {
-                    return new BasicMediaInfoByForum(x.ToList(), x.Key);
-                })
+                .Select(x => { return new BasicMediaInfoByForum(x.ToList(), x.Key); })
                 .OrderByDescending(x => x.SavedMediae.Count).ToList();
-        }
-    }
-
-    public static class ConcurrentBagExtensions
-    {
-        public static void AddRange<T>(this ConcurrentBag<T> concurrentBag, IEnumerable<T> items)
-        {
-            foreach (var item in items)
-            {
-                concurrentBag.Add(item);
-            }
         }
     }
 }
