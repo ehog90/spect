@@ -37,6 +37,7 @@ import {
   CommentSearchResultsComponent,
   ForumEditorDialogComponent,
   ForumGlyphComponent,
+  ForumSelectorComponent,
   ForumStatComponent,
   HeatmapComponent,
   HeatmapDialogComponent,
@@ -141,7 +142,8 @@ defineLocale("hu", huLocale);
     BulkLabelEditorComponent,
     CommentResultDialogComponent,
     SettingsComponent,
-    LiveCommentsComponent
+    LiveCommentsComponent,
+    ForumSelectorComponent
   ],
   imports: [
     LoadingBarHttpClientModule,

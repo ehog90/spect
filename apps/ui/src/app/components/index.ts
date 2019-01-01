@@ -12,6 +12,7 @@ export * from "./files/user-header/user-header.component";
 export * from "./files/user-result/user-result.component";
 export * from "./forum-editor-dialog/forum-editor-dialog.component";
 export * from "./forum-glyph/forum-glyph.component";
+export * from "./forum-selector/forum-selector.component";
 export * from "./forum-stat/forum-stat.component";
 export * from "./heatmap/heatmap/heatmap.component";
 export * from "./heatmap/heatmap-dialog/heatmap-dialog.component";

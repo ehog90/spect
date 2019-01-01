@@ -1,20 +1,22 @@
-import { Component, OnInit } from "@angular/core";
-import { IWatchedForum } from "../../interfaces";
-import { BackendService } from "../../services";
+import { AfterViewInit, Component, ViewChild } from "@angular/core";
+import { Router } from '@angular/router';
+import { ForumSelectorComponent } from "../forum-selector/forum-selector.component";
+import { ObservableComponent } from './../../components-base/observable.component';
 
 @Component({
   selector: "regor-latest-regorings",
   templateUrl: "./latest-regorings.component.html",
   styleUrls: ["./latest-regorings.component.scss"]
 })
-export class LatestRegoringsComponent implements OnInit {
-  public forums: IWatchedForum[];
+export class LatestRegoringsComponent {
 
-  constructor(private backendService: BackendService) {}
+  @ViewChild('forumSelector')
+  public forumSelector: ForumSelectorComponent;
 
-  public ngOnInit() {
-    this.backendService
-      .getAllWatchedForums()
-      .subscribe((forums) => (this.forums = forums));
+  constructor(private router: Router) {
+  }
+
+  public forumSelectionChanged(forumId: string) {
+    this.router.navigate(['latest', forumId]);
   }
 }

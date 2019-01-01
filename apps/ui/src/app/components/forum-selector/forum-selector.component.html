@@ -1,0 +1,20 @@
+<a
+  class="btn btn-sm btn-outline-primary forum p-1 mr-2"
+  [class.selected]="selectedForum == 'all'"
+  (click)="selectedForum = 'all'"
+>
+  <span>Összes</span>
+</a>
+<a
+  class="btn btn-sm btn-outline-primary forum p-1"
+  *ngFor="let forum of forums"
+  [class.selected]="selectedForum == forum.disqusID"
+  (click)="selectedForum = forum.disqusID"
+>
+  <regor-forum-glyph
+    class="mr-1"
+    [forumId]="forum.disqusID"
+    [showFallback]="false"
+  ></regor-forum-glyph>
+  <span>{{ forum.name }}</span>
+</a>

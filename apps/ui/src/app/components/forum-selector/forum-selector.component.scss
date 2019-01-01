@@ -1,0 +1,25 @@
+@import "../../../styling/main";
+
+a {
+  &.forum {
+    color: $primary;
+    font-size: 100%;
+    line-height: 1.2rem;
+    i {
+      margin-right: 0.2rem;
+    }
+    &:hover {
+      color: $body-bg;
+    }
+    &.selected {
+      background-color: $primary;
+      color: $body-bg
+    }
+  }
+  &.btn-outline-primary {
+    &.selected {
+      background-color: $primary;
+      color: $body-bg
+    }
+  }
+}
