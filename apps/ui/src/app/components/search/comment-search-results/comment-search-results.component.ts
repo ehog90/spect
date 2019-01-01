@@ -64,9 +64,9 @@ export class CommentSearchResultsComponent extends ObservableComponent
       });
   }
 
-  public searchForKeyword(tagName: string) {
-    this.localPersistenceService.addKeyword(tagName);
-    this.router.navigate(["search", this.whereToSearch, { search: tagName }]);
+  public searchForKeyword(searchString: string) {
+    this.localPersistenceService.addKeyword(searchString);
+    this.router.navigate(["search", this.whereToSearch, { searchString }]);
   }
 
   public ngOnInit() {
