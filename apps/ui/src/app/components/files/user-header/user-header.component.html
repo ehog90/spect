@@ -1,14 +1,16 @@
 <div
   class="card-header"
+  [class.deleted]="isDeleted"
+  [class.alive]="!isDeleted"
   [style.background-image]="
-    userStatus?.status != 'DELETED'
+    !isDeleted
       ? 'url(https://disqus.com/api/users/avatars/' +
         userStatus?.lastKnownNames?.userName +
         '.jpg)'
       : ''
   "
 >
-  <div class="d-flex flex-column align-items-center">
+  <div class="d-flex flex-column align-items-center p-1 p-md-2">
     <img
       class="img-fluid rounded-circle avatar"
       *ngIf="!isDeleted"

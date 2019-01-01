@@ -71,28 +71,29 @@
       </span>
     </div>
   </div>
-  <div class="col-12 col-md-6" *ngIf="whereToSearch !== 'user-files'">
-    <div class="form-group row mb-2 mt-2">
-      <label for="daterange" class="col-sm-2 col-form-label text-primary h5"
-        >Intervallum</label
-      >
-      <div class="col-sm-10">
-        <div class="input-group">
-          <input
-            class="form-control"
-            #drp="bsDaterangepicker"
-            id="daterange"
-            bsDaterangepicker
-            [(ngModel)]="dateRange"
-          />
-          <div class="input-group-append">
-            <div class="input-group-text">
-              <a (click)="clearDate()"> <fa name="trash"></fa> </a>
-            </div>
+  <div class="col-12 col-xl-6" *ngIf="whereToSearch !== 'user-files'">
+    <div class="mt-1 mt-md-2">
+      <div class="input-group">
+        <input
+          class="form-control"
+          #drp="bsDaterangepicker"
+          id="daterange"
+          placeholder="Keresési intervallum"
+          bsDaterangepicker
+          [(ngModel)]="dateRange"
+        />
+        <div class="input-group-append">
+          <div class="input-group-text">
+            <a (click)="clearDate()"> <fa name="trash"></fa> </a>
           </div>
         </div>
       </div>
     </div>
   </div>
+  <!--<div class="col-12 col-xl-6" *ngIf="whereToSearch !== 'user-files'">
+    <div class="mt-1 mt-md-2">
+      <regor-forum-selector class="mt-1 mt-md-2"></regor-forum-selector>
+    </div>
+  </div>-->
 </div>
 <router-outlet></router-outlet>

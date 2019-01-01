@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
 import { IUser } from "../../../interfaces";
+import { maybe } from "../../../maybe";
 import { BackendService } from "../../../services";
 
 @Component({
@@ -12,10 +13,12 @@ export class UserHeaderComponent implements OnInit {
   public userStatus: IUser | null;
   @Output()
   public headerClick = new EventEmitter();
-  public isDeleted = false;
 
   public get isWatched() {
-    return this.userStatus && this.userStatus.watched;
+    return this.userStatus ? this.userStatus.watched : false;
+  }
+  public get isDeleted() {
+    return this.userStatus ? this.userStatus.status === 'DELETED' : false;
   }
 
   constructor(public backendService: BackendService) {}

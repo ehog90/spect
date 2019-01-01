@@ -20,6 +20,9 @@ export class Maybe<T> {
   public orElse(defaultValue: T) {
     return this.value === null ? defaultValue : this.value;
   }
+  public orElseFalse(): T | false {
+    return this.value === null ? false : this.value;
+  }
 
   public val() {
     return this.value;

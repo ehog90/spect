@@ -4,7 +4,7 @@
     <fa name="star"></fa> Szűkítés fórumra
   </regor-accordion-title>
   <regor-accordion-content>
-    <regor-forum-selector #forumSelector (forumSelect)="forumSelectionChanged($event)"></regor-forum-selector>
+    <regor-forum-selector (forumSelect)="forumSelectionChanged($event)"></regor-forum-selector>
   </regor-accordion-content>
 </regor-accordion>
 <router-outlet></router-outlet>
