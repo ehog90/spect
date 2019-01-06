@@ -1,47 +1,72 @@
-importScripts('https://www.gstatic.com/firebasejs/4.12.0/firebase-app.js');
-importScripts('https://www.gstatic.com/firebasejs/4.12.0/firebase-messaging.js');
+importScripts("https://www.gstatic.com/firebasejs/4.12.0/firebase-app.js");
+importScripts(
+  "https://www.gstatic.com/firebasejs/4.12.0/firebase-messaging.js"
+);
 
 firebase.initializeApp({
-  'messagingSenderId': '532425915591'
+  messagingSenderId: "532425915591"
 });
 
-var messaging = firebase.messaging();
+const messaging = firebase.messaging();
 
-messaging.setBackgroundMessageHandler(function (payload) {
-  console.log('[firebase-messaging-sw.js] Received background message: ', payload);
-  var stringToDisplay = "";
-  var pairs = JSON.parse(payload.data.pairs);
-  pairs.map(function (pair) {
-    stringToDisplay = stringToDisplay + pair.forum + "(" + pair.users.join(',') + "), "
-  });
-  stringToDisplay = stringToDisplay.substring(0, stringToDisplay.length - 2);
+self.addEventListener(
+  "notificationclick",
+  function(event) {
+    console.log(event);
+    event.notification.close();
+    if (event.action === "showRegoring") {
+      clients.openWindow("/#/latest/all");
+    } else if (event.action === "showPaste") {
+      clients.openWindow("/#/pastes");
+    } else if (event.action === "openComment") {
+      clients.openWindow(event.notification.data.l);
+    }
+  },
+  false
+);
 
-  var notificationTitle = 'Új regorozás!';
-  var notificationOptions = {
-    body: stringToDisplay,
-    icon: 'public/regor-badge-01.png',
+messaging.setBackgroundMessageHandler((payload) => {
+  console.log(
+    "[firebase-messaging-sw.js] Received background message: ",
+    payload
+  );
+  const message = payload.data;
+
+  let notificationTitle = "Regorozás itt: " + message.f + " - " + message.dn;
+  const notificationOptions = {
+    body: message.m,
+    icon: "public/regor-badge-01.png",
     renotify: false,
     actions: []
   };
 
-  if (payload.data.type === 'regoring') {
-    notificationTitle = 'Új regorozás!';
+  if (message.t === "r") {
     notificationOptions.actions = [
-      {action: 'showRegoring', title: 'regorozások megtekintése'}];
-  } else if (payload.data.type === 'paste') {
+      { action: "showRegoring", title: "regorozások" }
+    ];
+  } else if (message.t === "p") {
+    notificationTitle = "Pasztázás itt: " + message.f + " - " + message.dn;
+    notificationOptions.actions = [{ action: "showPaste", title: "Paszták" }];
+  } else if (message.t === "mr") {
+    notificationTitle = "Többszörös regorozás";
+    notificationOptions.body = message.m + " db";
     notificationOptions.actions = [
-      {action: 'showPaste', title: 'Paszták megtekintése'}];
-    notificationTitle = 'Új paszta!'
+      { action: "showRegoring", title: "regorozások" }
+    ];
+  } else if (message.t === "mp") {
+    notificationTitle = "Többszörös pasztázás";
+    notificationOptions.body = message.m + " db"
+    notificationOptions.actions = [{ action: "showPaste", title: "Paszták" }];
   }
-  self.addEventListener('notificationclick', function (event) {
-    event.notification.close();
-    if (event.action === 'showRegoring') {
-      clients.openWindow("/#/latest/all");
-    } else if (event.action === 'showPaste') {
-      clients.openWindow("/#/pastes");
-    }
-  }, false);
-
-  return self.registration.showNotification(notificationTitle,
-    notificationOptions);
+  if (message.t !== "mr" && message.t !== "mp") {
+    notificationOptions.actions.push({
+      action: "openComment",
+      title: "Kommenthez"
+    });
+  }
+  notificationOptions.data = message;
+  return self.registration.showNotification(
+    notificationTitle,
+    notificationOptions
+  );
 });
