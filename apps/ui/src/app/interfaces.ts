@@ -199,5 +199,6 @@ export interface IUserForumActivity {
 export interface ISearchCriteria {
   from?: number;
   to?: number;
+  disableRange?: boolean;
   searchString: string;
 }

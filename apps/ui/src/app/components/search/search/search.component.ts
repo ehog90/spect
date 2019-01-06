@@ -1,63 +1,86 @@
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {Subject} from 'rxjs';
-import {ISearchCriteria} from "../../../interfaces";
-import {LocalPersistenceService} from "../../../services";
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import { Subject } from "rxjs";
+import { ISearchCriteria } from "../../../interfaces";
+import { LocalPersistenceService } from "../../../services";
 
-type SearchTypes = 'TTL' | 'SELECTIVE_PERMANENT' | 'user-files';
+type SearchTypes = "TTL" | "SELECTIVE_PERMANENT" | "user-files";
 
 @Component({
-  selector: 'regor-search',
-  templateUrl: './search.component.html',
-  styleUrls: ['./search.component.scss']
+  selector: "regor-search",
+  templateUrl: "./search.component.html",
+  styleUrls: ["./search.component.scss"]
 })
 export class SearchComponent implements OnInit {
   public static searchRequested = new Subject<ISearchCriteria | null>();
   private earliestDate = new Date();
   private lastDate = new Date();
-  public searchString = '';
+  private _dateRange: Date[];
+
+  public searchString = "";
   public whereToSearch: SearchTypes;
-  public dateRange: Date[];
+  public get dateRange() {
+    return this._dateRange;
+  }
+  public set dateRange(value: Date[]) {
+    this._dateRange = value;
+    if (!value) {
+      this.router.navigate([
+        "search",
+        this.whereToSearch,
+        { disableRange: true, searchString: this.searchString}
+      ]);
+    }
+  }
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private localPersistenceService: LocalPersistenceService
   ) {
-
     this.earliestDate.setDate(this.earliestDate.getDate() - 7);
     this.dateRange = [this.earliestDate, this.lastDate];
 
-    this.activatedRoute.url.subscribe(x => {
-    });
-    activatedRoute.url.subscribe(_ => {
+    this.activatedRoute.url.subscribe((x) => {});
+    activatedRoute.url.subscribe((_) => {
       const childRoute = activatedRoute.snapshot.children[0];
       const childRouteParams = childRoute.params as ISearchCriteria;
-
       this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
       this.searchString = childRouteParams.searchString;
-      if (childRouteParams.from && childRouteParams.to) {
+      console.log(childRouteParams);
+      if (childRouteParams.from && childRouteParams.to && !childRouteParams.disableRange) {
         this.dateRange = [
           new Date(Number(childRouteParams.from)),
-          new Date(Number(childRouteParams.to))];
+          new Date(Number(childRouteParams.to))
+        ];
+      } else if (childRouteParams.disableRange) {
+        this._dateRange = null;
+      } else {
+        const newRouteParams = { ...childRouteParams };
+        newRouteParams.from = this.earliestDate.getTime();
+        newRouteParams.to = this.lastDate.getTime();
+        this.router.navigate(["search", this.whereToSearch, newRouteParams]);
       }
-
     });
   }
 
-  public ngOnInit() {
-  }
+  public ngOnInit() {}
 
   public onKeyDown(event) {
-    if (event.key === 'Enter') {
+    if (event.key === "Enter") {
       this.search();
     }
   }
 
   public switchSource(source: string) {
     if (this.searchString) {
-      this.router.navigate(['search', source, {searchString: this.searchString}]);
+      this.router.navigate([
+        "search",
+        source,
+        { searchString: this.searchString }
+      ]);
     } else {
-      this.router.navigate(['search', source]);
+      this.router.navigate(["search", source]);
     }
   }
 
@@ -75,18 +98,19 @@ export class SearchComponent implements OnInit {
     if (this.dateRange) {
       searchCriteria.from = this.dateRange[0].getTime();
       searchCriteria.to = this.dateRange[1].getTime();
+    } else {
+      searchCriteria.disableRange = true;
     }
     SearchComponent.searchRequested.next(searchCriteria);
-    this.router.navigate(['search', this.whereToSearch, searchCriteria]);
+    this.router.navigate(["search", this.whereToSearch, searchCriteria]);
   }
 
   public clear() {
-    this.searchString = null;
-    this.router.navigate(['search', this.whereToSearch]);
+    this.searchString = "";
+    this.search();
     SearchComponent.searchRequested.next(null);
   }
   public clearDate() {
     this.dateRange = null;
-    this.search();
   }
 }
