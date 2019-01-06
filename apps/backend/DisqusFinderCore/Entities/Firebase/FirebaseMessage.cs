@@ -14,17 +14,20 @@ namespace DisqusFinderCore.Entities.Firebase
         [JsonProperty(PropertyName = "data")] public T Data { get; set; }
     }
 
-    public class FirebaseNotification
-    {
-        [JsonProperty(PropertyName = "pairs")] public IEnumerable<FirebasePair> Pairs { get; set; }
-
-        [JsonProperty(PropertyName = "type")] public string Type { get; set; }
-    }
-
     public class FirebasePair
     {
         [JsonProperty(PropertyName = "users")] public IEnumerable<string> Users { get; set; }
 
         [JsonProperty(PropertyName = "forum")] public string Forum { get; set; }
+    }
+    
+    public class FirebaseNotification
+    {
+        [JsonProperty(PropertyName = "un")] public string UserName { get; set; }
+        [JsonProperty(PropertyName = "f")] public string Forum { get; set; }
+        [JsonProperty(PropertyName = "dn")] public string DisplayName { get; set; }
+        [JsonProperty(PropertyName = "m")] public string Message { get; set; }
+        [JsonProperty(PropertyName = "t")] public string Type { get; set; }
+        [JsonProperty(PropertyName = "l")] public string Link { get; set; }
     }
 }

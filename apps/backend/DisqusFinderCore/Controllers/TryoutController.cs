@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using DisqusFinderCore.Constants;
+using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using MongoDB.Bson;
+
+namespace DisqusFinderCore.Controllers
+{
+    [Route("/api/tryout")]
+    public class TryoutController : Controller
+    {
+        private readonly IFirebaseService _firebaseService;
+
+
+        public TryoutController(IFirebaseService firebaseService)
+        {
+            _firebaseService = firebaseService;
+        }
+        
+        
+
+        [HttpGet("firebase/comment")]
+        public void TestFirebaseComment([FromQuery] string message, [FromQuery] int count = 1)
+        {
+            MessageBody messageBody = new MessageBody();
+            messageBody.Raw = message;
+            messageBody.Formatted = message;
+
+            CommentBody commentBody = new CommentBody();
+            commentBody.Time = DateTime.Now;
+            commentBody.Message = messageBody;
+            commentBody.DisqusId = "548745";
+
+            AuthorBody authorBody = new AuthorBody();
+            authorBody.UserId = "regor";
+            authorBody.UserId = OwnIds.REGOR_ID;
+            authorBody.UserName = "regor90";
+            authorBody.DisplayName = "regor";
+
+            ThreadBody threadBody = new ThreadBody();
+            threadBody.Name = "Teszt";
+            threadBody.Link = "https://disqus.com";
+            threadBody.Slug = "teszt";
+            threadBody.Created = DateTime.Now;
+            threadBody.ThreadId = "aaaa";
+
+
+            Comment comment = new Comment();
+            comment.CommentBody = commentBody;
+            comment.ThreadBody = threadBody;
+            comment.CommentBody.Author = authorBody;
+            comment.ForumId = "channel-lopotok";
+
+            var comments = new List<Comment>();
+            for (int i = 0; i < count; ++i)
+            {
+                comments.Add(comment);
+            }
+            _firebaseService.Notify(comments, "r");
+            _firebaseService.Notify(comments, "p");
+        }
+    }
+}

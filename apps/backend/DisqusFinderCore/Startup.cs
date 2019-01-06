@@ -2,7 +2,6 @@
 using System.IO;
 using DisqusFinderCore.ActionFilters;
 using DisqusFinderCore.DisqusFinder;
-using DisqusFinderCore.Firebase;
 using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Services;
 using DisqusFinderCore.Swagger;
@@ -93,7 +92,7 @@ namespace DisqusFinderCore
             RegisteredServices.GetRequiredService<IMediaHandlerService>();
             RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
             RegisteredServices.GetRequiredService<ICommentManagerService>();
-  
+ 
             RegisteredServices.GetRequiredService<ILoggingService>();
         }
     }

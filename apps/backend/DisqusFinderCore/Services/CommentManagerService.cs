@@ -90,7 +90,7 @@ namespace DisqusFinderCore.Services
             foreach (var su in fromWatchedUsers)
                 _mongoDao.SaveMatchedComment(
                     CommentWithMatch.FromSavedComment(su, new MatchInformation {MatchType = MatchType.USER}));
-            _firebaseService.NotifyRegoring(regorings);
+            _firebaseService.Notify(regorings, "r");
             DetectAndSavePastes(commentsData);
         }
 
@@ -130,7 +130,7 @@ namespace DisqusFinderCore.Services
                 _mongoDao.SaveCommentWithSimilarity(withSimilarity);
             }
 
-            _firebaseService.NotifyPastes(similarComments.Select(x => x.Item1).ToList());
+            _firebaseService.Notify(similarComments.Select(x => x.Item1).ToList(), "p");
             Console.WriteLine(
                 $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] string similarity checking finished, similarities found: {similarComments.Count}");
         }

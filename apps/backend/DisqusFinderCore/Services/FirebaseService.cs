@@ -8,7 +8,7 @@ using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 
-namespace DisqusFinderCore.Firebase
+namespace DisqusFinderCore.Services
 {
     public class FirebaseService : IFirebaseService
     {
@@ -27,41 +27,49 @@ namespace DisqusFinderCore.Firebase
 
 
         //TODO: refactor these.
-        public void NotifyPastes(List<Comment> comments)
+        public void Notify(Comment comment, string type)
         {
-            if (comments.Count == 0) return;
-            var sendTo = _mongoDao.GetFirebaseRegistrations().Where(x => x.Properties.NotifyPastes);
-            var notif = new FirebaseNotification
-            {
-                Type = "paste",
-                Pairs = comments.GroupBy(c => c.ForumId).Select(g =>
-                    new FirebasePair
-                    {
-                        Forum = g.Key,
-                        Users = g.Select(c => c.CommentBody.Author.DisplayName).OrderBy(x => x)
-                    }).OrderBy(x => x.Forum)
-            };
-            var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
-            SendMessage(message, "pastes");
-        }
-
-        public void NotifyRegoring(List<Comment> comments)
-        {
-            if (comments.Count == 0) return;
             var watchedForums = _mongoDao.GetAllWatchedForums();
-            var sendTo = _mongoDao.GetFirebaseRegistrations().Where(x => x.Properties.NotifyRegoring);
+            var sendTo = _mongoDao.GetFirebaseRegistrations()
+                .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
             var notif = new FirebaseNotification
             {
-                Type = "regoring",
-                Pairs = comments.GroupBy(c => c.ForumId).Select(g =>
-                    new FirebasePair
-                    {
-                        Forum = watchedForums.FirstOrDefault(y => y.DisqusID == g.Key)?.Name ?? g.Key,
-                        Users = g.Select(c => c.CommentBody.Author.DisplayName).OrderBy(x => x).Distinct()
-                    }).OrderBy(x => x.Forum)
+                Type = type,
+                Forum = watchedForums.FirstOrDefault(y => y.DisqusID == comment.ForumId)?.Name ?? comment.ForumId,
+                UserName = comment.CommentBody.Author.UserName,
+                DisplayName = comment.CommentBody.Author.DisplayName,
+                Message = comment.CommentBody.Message.Raw.Length > 128
+                    ? comment.CommentBody.Message.Raw.Substring(0, 128) + '…'
+                    : comment.CommentBody.Message.Raw,
+                Link = comment.GetCommentHardLink()
             };
             var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
             SendMessage(message, "regorings");
+        }
+
+        private void NotifyMulti(int count, string type)
+        {
+            var sendTo = _mongoDao.GetFirebaseRegistrations()
+                .Where(x => type == "mr" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
+            var notif = new FirebaseNotification
+            {
+                Type = type,
+                Message = count.ToString()
+            };
+            var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
+            SendMessage(message, "regorings");
+        }
+
+        public void Notify(List<Comment> comments, string type)
+        {
+            if (comments.Count == 1)
+            {
+                Notify(comments[0], type == "r" ? "r" : "p");
+            }
+            else if (comments.Count > 1)
+            {
+                NotifyMulti(comments.Count, type == "r" ? "mr" : "mp");
+            }
         }
 
         private FirebaseMessage<T> GetMessage<T>(IEnumerable<string> registrationIds, T data, int ttl = 600)
