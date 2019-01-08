@@ -22,7 +22,7 @@ namespace DisqusFinderCore.Controllers
         
 
         [HttpGet("firebase/comment")]
-        public void TestFirebaseComment([FromQuery] string message, [FromQuery] int count = 1)
+        public void TestFirebaseComment([FromQuery] string message, [FromQuery] int count = 1, [FromQuery] string userId = null)
         {
             MessageBody messageBody = new MessageBody();
             messageBody.Raw = message;
@@ -35,7 +35,7 @@ namespace DisqusFinderCore.Controllers
 
             AuthorBody authorBody = new AuthorBody();
             authorBody.UserId = "regor";
-            authorBody.UserId = OwnIds.REGOR_ID;
+            authorBody.UserId = userId ?? OwnIds.REGOR_ID;
             authorBody.UserName = "regor90";
             authorBody.DisplayName = "regor";
 

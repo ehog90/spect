@@ -29,5 +29,7 @@ namespace DisqusFinderCore.Entities.Firebase
         [JsonProperty(PropertyName = "m")] public string Message { get; set; }
         [JsonProperty(PropertyName = "t")] public string Type { get; set; }
         [JsonProperty(PropertyName = "l")] public string Link { get; set; }
+        
+        [JsonProperty(PropertyName = "b")] public bool Blocked { get; set; }
     }
 }

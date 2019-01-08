@@ -920,6 +920,13 @@ namespace DisqusFinderCore.Services
             return (await _usersBase.FindAsync(query)).ToList();
         }
 
+        public async Task<UserBase> GetUser(string userId)
+        {
+            var query = Builders<UserBase>.Filter.Eq(x => x.UserId, userId);
+            return await _usersBase.Find(query).SingleOrDefaultAsync();
+        }
+
+
         public async Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds)
         {
             var query = Builders<UserForumAcivity>.Filter.In(x => x.UserId, userIds);

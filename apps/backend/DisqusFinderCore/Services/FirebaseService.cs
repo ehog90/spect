@@ -27,14 +27,17 @@ namespace DisqusFinderCore.Services
 
 
         //TODO: refactor these.
-        public void Notify(Comment comment, string type)
+        public async void Notify(Comment comment, string type)
         {
             var watchedForums = _mongoDao.GetAllWatchedForums();
             var sendTo = _mongoDao.GetFirebaseRegistrations()
                 .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
+            var user = await _mongoDao.GetUser(comment.CommentBody.Author.UserId);
+            var isBlocked = user?.Blocked ?? false;
             var notif = new FirebaseNotification
             {
                 Type = type,
+                Blocked = isBlocked,
                 Forum = watchedForums.FirstOrDefault(y => y.DisqusID == comment.ForumId)?.Name ?? comment.ForumId,
                 UserName = comment.CommentBody.Author.UserName,
                 DisplayName = comment.CommentBody.Author.DisplayName,
