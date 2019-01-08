@@ -31,10 +31,15 @@ messaging.setBackgroundMessageHandler((payload) => {
     payload
   );
   const message = payload.data;
+  const blocked = message.b === "false" ? false : true;
 
-  let notificationTitle = "Regorozás itt: " + message.f + " - " + message.dn;
+  let notificationTitle =
+    "Regorozás itt: " +
+    message.f +
+    " - " +
+    (blocked ? "(blokkolt)" : message.dn);
   const notificationOptions = {
-    body: message.m,
+    body: blocked ? "(Blokkolt felhasználó - szomitej)" : message.m,
     icon: "public/regor-badge-01.png",
     renotify: false,
     actions: []
@@ -45,7 +50,11 @@ messaging.setBackgroundMessageHandler((payload) => {
       { action: "showRegoring", title: "regorozások" }
     ];
   } else if (message.t === "p") {
-    notificationTitle = "Pasztázás itt: " + message.f + " - " + message.dn;
+    notificationTitle =
+      "Pasztázás itt: " +
+      message.f +
+      " - " +
+      (blocked ? "(blokkolt)" : message.dn);
     notificationOptions.actions = [{ action: "showPaste", title: "Paszták" }];
   } else if (message.t === "mr") {
     notificationTitle = "Többszörös regorozás";
@@ -55,10 +64,10 @@ messaging.setBackgroundMessageHandler((payload) => {
     ];
   } else if (message.t === "mp") {
     notificationTitle = "Többszörös pasztázás";
-    notificationOptions.body = message.m + " db"
+    notificationOptions.body = message.m + " db";
     notificationOptions.actions = [{ action: "showPaste", title: "Paszták" }];
   }
-  if (message.t !== "mr" && message.t !== "mp") {
+  if (message.t !== "mr" && message.t !== "mp" && !blocked) {
     notificationOptions.actions.push({
       action: "openComment",
       title: "Kommenthez"
