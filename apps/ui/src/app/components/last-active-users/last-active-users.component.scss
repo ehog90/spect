@@ -1,1 +1,24 @@
 @import "../../../styling/main";
+
+$gap: .3rem;
+
+div.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 2fr));
+  grid-row-gap: $gap;
+  grid-column-gap: $gap;
+  grid-auto-rows: 1fr;
+
+  &::before {
+    content: "";
+    width: 0;
+    padding-bottom: 100%;
+    grid-row: 1 / 1;
+    grid-column: 1 / 1;
+  }
+  & > *:first-child {
+    grid-row: 1 / 1;
+    grid-column: 1 / 1;
+  }
+}
+

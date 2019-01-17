@@ -17,10 +17,12 @@
     </h5>
   </div>
   <div class="card-body d-flex flex-row flex-wrap">
-    <regor-active-user
-      *ngFor="let recentActive of forumActivity.activity"
-      [data]="recentActive"
-      (click)="openUser(recentActive.userId)"
-    ></regor-active-user>
+    <div class="users-grid w-100">
+        <regor-active-user
+        *ngFor="let recentActive of forumActivity.activity"
+        [data]="recentActive"
+        (click)="openUser(recentActive.userId)"
+      ></regor-active-user>
+    </div>
   </div>
 </div>

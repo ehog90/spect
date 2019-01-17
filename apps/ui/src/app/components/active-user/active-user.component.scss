@@ -1,11 +1,9 @@
 @import "../../../styling/main";
 
-$main-size: 3.5rem;
-
 div {
   &.recent-active-user {
-    width: $main-size;
-    height: $main-size;
+    width: 100%;
+    height: 100%;
     border-radius: 50% 50%;
     background-size: cover;
     background-repeat: no-repeat;
@@ -19,9 +17,9 @@ div {
     &>.counter {
       border-radius: 50% 50%;
       font-weight: bold;
-      width: $main-size * 0.5;
+      width: 50%;
+      height: 50%;
       color: $body-bg;
-      height: $main-size * 0.5;
     }
   }
 }
