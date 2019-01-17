@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { BsModalService } from "ngx-bootstrap";
 import { forkJoin } from "rxjs";
 import { concatMap } from "rxjs/operators";
@@ -38,6 +38,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute,
     private bsModalService: BsModalService,
+    private router: Router,
     private localPersistenceService: LocalPersistenceService
   ) {
     this.activatedRoute.params.subscribe((params) => {
@@ -195,6 +196,10 @@ export class UserFileComponent implements OnInit, OnDestroy {
     this.backendService
       .getUserData(this.userId, true, true, true)
       .subscribe((x) => (this.userStatus = x));
+  }
+
+  public userSelected(user: IUser) {
+    this.router.navigate(["user-file", user.userId]);
   }
 
   public onHeatmapEntryClick(value: any) {

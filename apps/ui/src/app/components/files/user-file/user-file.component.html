@@ -2,6 +2,12 @@
   [streamMonitor]="mainStreamMonitor"
 ></regor-loading-decorator>
 <div *ngIf="!mainStreamMonitor.isActive && userStatus">
+  <div class="mt-0 mb-3">
+    <regor-user-search-typeahead
+      (userSelected)="userSelected($event)"
+      placeholder="Felhasználó keresése"
+    ></regor-user-search-typeahead>
+  </div>
   <div class="mb-3">
     <regor-user-header
       *ngIf="!mainStreamMonitor.isActive && userStatus != null"
