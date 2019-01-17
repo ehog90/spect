@@ -21,7 +21,6 @@ export * from "./latest-regorings/latest-regorings.component";
 export * from "./latest-regorings-child/latest-regorings-child.component";
 export * from "./live-comments/live-comments.component";
 export * from "./loading-decorator/loading-decorator.component";
-export * from "./media/media-image-container/media-image-container.component";
 export * from "./media/media-item/media-item.component";
 export * from "./media/media-modal-view/media-modal-view.component";
 export * from "./media/media-view/media-view.component";

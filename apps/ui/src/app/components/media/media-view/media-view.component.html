@@ -62,9 +62,13 @@
         kép)
       </regor-accordion-title>
       <regor-accordion-content>
-        <regor-media-image-container
-          [mediaEntries]="forumData.savedMediae"
-        ></regor-media-image-container>
+        <div class="image-grid" [@listAnimation]="forumData.savedMediae.length">
+        <regor-media-item
+            [savedMedia]="media"
+            (click)="displayMedia(media, forumData.savedMediae)"
+            *ngFor="let media of forumData.savedMediae"
+          ></regor-media-item>
+        </div>
       </regor-accordion-content>
     </regor-accordion>
   </div>

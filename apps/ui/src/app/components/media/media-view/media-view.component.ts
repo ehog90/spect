@@ -1,19 +1,24 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { BsModalService } from 'ngx-bootstrap';
-import { forkJoin, of } from 'rxjs';
-import { map } from 'rxjs/operators';
-
-import { IMediaByForum, IUser, IWatchedForum } from '../../../interfaces';
-import { createMonitor, monitor } from '../../../rx-extensions';
-import { BackendService, GlyphService } from '../../../services';
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import { BsModalService } from "ngx-bootstrap";
+import { forkJoin, of } from "rxjs";
+import { map } from "rxjs/operators";
+import {
+  IMedia,
+  IMediaByForum,
+  IUser,
+  IWatchedForum
+} from "../../../interfaces";
+import { createMonitor, monitor } from "../../../rx-extensions";
+import { BackendService, GlyphService } from "../../../services";
+import { MediaModalViewComponent } from "../media-modal-view/media-modal-view.component";
 
 type PicturesToDisplay = "ALL" | "GIF" | "STILL";
 
 @Component({
   selector: "regor-media-view",
   templateUrl: "./media-view.component.html",
-  styleUrls: ["./media-view.component.scss"]
+  styleUrls: ["./media-view.component.scss"],
 })
 export class MediaViewComponent implements OnInit {
   private _savedMediaByForum: IMediaByForum[] = [];
@@ -27,7 +32,6 @@ export class MediaViewComponent implements OnInit {
   public get picturesToDisplay() {
     return this._picturesToDisplay;
   }
-
   public set picturesToDisplay(value: PicturesToDisplay) {
     this._picturesToDisplay = value;
     switch (this._picturesToDisplay) {
@@ -71,6 +75,13 @@ export class MediaViewComponent implements OnInit {
 
   public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
     this.picturesToDisplay = picturesToDisplay;
+  }
+
+  public displayMedia(media: IMedia, entries: IMedia[]) {
+    const modalRef = this.bsModalService.show(MediaModalViewComponent, {
+      class: "modal-lg image-dialog"
+    }).content as MediaModalViewComponent;
+    modalRef.setMedia(media, entries);
   }
 
   public getImages() {
