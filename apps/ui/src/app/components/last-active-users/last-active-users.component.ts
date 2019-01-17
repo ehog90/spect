@@ -3,6 +3,7 @@ import { Router } from "@angular/router";
 import { sortBy } from "lodash";
 import { forkJoin } from "rxjs";
 
+import { tileStaggeringAnimations } from "../../constants";
 import {
   IForumAndRecentActivity,
   IRecentActiveEntry,
@@ -14,7 +15,8 @@ import { BackendService } from "../../services";
 @Component({
   selector: "regor-last-active-users",
   templateUrl: "./last-active-users.component.html",
-  styleUrls: ["./last-active-users.component.scss"]
+  styleUrls: ["./last-active-users.component.scss"],
+  animations: [tileStaggeringAnimations]
 })
 export class LastActiveUsersComponent implements OnInit {
   public recentActiveUsersData: IRecentActiveEntry[] = [];

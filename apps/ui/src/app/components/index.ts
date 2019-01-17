@@ -32,6 +32,7 @@ export * from "./rounded-button-fontawesome/rounded-button-fontawesome.component
 export * from "./search/comment-search-results/comment-search-results.component";
 export * from "./search/search/search.component";
 export * from "./search/user-search-results/user-search-results.component";
+export * from "./search/user-search-typeahead/user-search-typeahead.component";
 export * from "./settings/settings.component";
 export * from "./stat-chart/stat-chart.component";
 export * from "./watch-rule/watch-rule.component";

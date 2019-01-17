@@ -3,15 +3,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { BsModalService } from "ngx-bootstrap";
 import { forkJoin, of } from "rxjs";
 import { map } from "rxjs/operators";
-
-import {
-  animate,
-  query,
-  stagger,
-  style,
-  transition,
-  trigger
-} from "@angular/animations";
+import { tileStaggeringAnimations } from "../../../constants";
 import {
   IMedia,
   IMediaByForum,
@@ -29,21 +21,7 @@ type PicturesToDisplay = "ALL" | "GIF" | "STILL";
   templateUrl: "./media-view.component.html",
   styleUrls: ["./media-view.component.scss"],
   animations: [
-    trigger('listAnimation', [
-      transition('* => *', [
-        query(':leave', [
-          stagger(5, [
-            animate('300ms', style({ opacity: 0, transform: 'rotateY(90deg)' }))
-          ])
-        ], {optional: true}),
-        query(':enter', [
-          style({ opacity: 0, transform: 'rotateY(90deg)' }),
-          stagger(5, [
-            animate('300ms', style({ opacity: 1, transform: 'rotateY(0deg)' }))
-          ])
-        ])
-      ])
-    ])
+    tileStaggeringAnimations
   ]
 })
 export class MediaViewComponent implements OnInit {
@@ -148,6 +126,10 @@ export class MediaViewComponent implements OnInit {
 
   public openFiles() {
     this.router.navigate(["user-file", this.userStatus.userId]);
+  }
+
+  public userSelected(user: IUser) {
+    this.router.navigate(["media-view", user.userId]);
   }
 
   public getWatchedForumFor(forumId: string): IWatchedForum | null {

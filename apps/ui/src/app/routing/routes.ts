@@ -17,7 +17,7 @@ import {
   UserFileComponent,
   UserSearchResultsComponent,
   WatchSettingsComponent
-} from "./components";
+} from "../components";
 
 export const routes: Routes = [
   { path: "", redirectTo: "latest/all", pathMatch: "full" },

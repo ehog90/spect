@@ -22,6 +22,7 @@ import { DndModule } from "ngx-drag-drop";
 import { ToastrModule } from "ngx-toastr";
 import { NgxWebstorageModule } from "ngx-webstorage";
 
+import { TypeaheadModule } from "ngx-bootstrap";
 import { environment } from "../environments/environment";
 import { AppComponent } from "./app.component";
 import {
@@ -61,6 +62,7 @@ import {
   UserHeaderComponent,
   UserResultComponent,
   UserSearchResultsComponent,
+  UserSearchTypeaheadComponent,
   WatchRuleComponent,
   WatchSettingsComponent
 } from "./components";
@@ -77,7 +79,7 @@ import {
   SizePipe,
   TextLimitPipe
 } from "./pipes";
-import { RoutingModule } from "./routing.module";
+import { RoutingModule } from "./routing/routing.module";
 import {
   BackendService,
   GlyphService,
@@ -89,7 +91,6 @@ import {
   UserManagementService,
   UserStatusService
 } from "./services";
-
 defineLocale("hu", huLocale);
 
 @NgModule({
@@ -141,7 +142,8 @@ defineLocale("hu", huLocale);
     CommentResultDialogComponent,
     SettingsComponent,
     LiveCommentsComponent,
-    ForumSelectorComponent
+    ForumSelectorComponent,
+    UserSearchTypeaheadComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -152,6 +154,7 @@ defineLocale("hu", huLocale);
     BsDropdownModule.forRoot(),
     ToastrModule.forRoot(),
     BsDatepickerModule.forRoot(),
+    TypeaheadModule.forRoot(),
     ClipboardModule,
     DndModule,
     BrowserAnimationsModule,

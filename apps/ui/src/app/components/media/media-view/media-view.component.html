@@ -6,6 +6,9 @@
   *ngIf="!streamMonitor.isActive && userStatus != null"
   (headerClick)="openFiles()"
 ></regor-user-header>
+<div class="mt-2 mb-2">
+    <regor-user-search-typeahead (userSelected)="userSelected($event)" placeholder="Felhasználó képeinek keresése"></regor-user-search-typeahead>
+</div>
 <div class="mb-2 mt-2 text-primary" *ngIf="!streamMonitor.isActive">
   <div class="row">
     <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
@@ -62,7 +65,7 @@
         kép)
       </regor-accordion-title>
       <regor-accordion-content>
-        <div class="image-grid" [@listAnimation]="forumData.savedMediae.length">
+        <div class="image-grid" [@tileStagger]="forumData.savedMediae.length">
           <div *ngFor="let media of forumData.savedMediae">
             <regor-media-item
               [savedMedia]="media"

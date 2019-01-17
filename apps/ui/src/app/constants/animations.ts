@@ -1,15 +1,13 @@
 import {
   animate,
+  query,
+  stagger,
   state,
   style,
   transition,
   trigger,
   AUTO_STYLE
 } from "@angular/animations";
-
-/**
- * Created by ehog on 2017. 04. 05..
- */
 
 export function accordionAnimations(time: number) {
   return [
@@ -68,3 +66,23 @@ export const answerFadingAnimations = [
     transition("collapsed => expanded", animate("500ms ease-out"))
   ])
 ];
+
+export const tileStaggeringAnimations = trigger("tileStagger", [
+  transition("* => *", [
+    query(
+      ":leave",
+      [
+        stagger(5, [
+          animate("300ms", style({ opacity: 0, transform: "rotateY(90deg)" }))
+        ])
+      ],
+      { optional: true }
+    ),
+    query(":enter", [
+      style({ opacity: 0, transform: "rotateY(90deg)" }),
+      stagger(5, [
+        animate("300ms", style({ opacity: 1, transform: "rotateY(0deg)" }))
+      ])
+    ])
+  ])
+]);
