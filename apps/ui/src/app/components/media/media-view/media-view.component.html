@@ -63,11 +63,12 @@
       </regor-accordion-title>
       <regor-accordion-content>
         <div class="image-grid" [@listAnimation]="forumData.savedMediae.length">
-        <regor-media-item
-            [savedMedia]="media"
-            (click)="displayMedia(media, forumData.savedMediae)"
-            *ngFor="let media of forumData.savedMediae"
-          ></regor-media-item>
+          <div *ngFor="let media of forumData.savedMediae">
+            <regor-media-item
+              [savedMedia]="media"
+              (click)="displayMedia(media, forumData.savedMediae)"
+            ></regor-media-item>
+          </div>
         </div>
       </regor-accordion-content>
     </regor-accordion>

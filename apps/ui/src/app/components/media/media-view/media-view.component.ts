@@ -3,6 +3,15 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { BsModalService } from "ngx-bootstrap";
 import { forkJoin, of } from "rxjs";
 import { map } from "rxjs/operators";
+
+import {
+  animate,
+  query,
+  stagger,
+  style,
+  transition,
+  trigger
+} from "@angular/animations";
 import {
   IMedia,
   IMediaByForum,
@@ -19,6 +28,23 @@ type PicturesToDisplay = "ALL" | "GIF" | "STILL";
   selector: "regor-media-view",
   templateUrl: "./media-view.component.html",
   styleUrls: ["./media-view.component.scss"],
+  animations: [
+    trigger('listAnimation', [
+      transition('* => *', [
+        query(':leave', [
+          stagger(5, [
+            animate('300ms', style({ opacity: 0, transform: 'rotateY(90deg)' }))
+          ])
+        ], {optional: true}),
+        query(':enter', [
+          style({ opacity: 0, transform: 'rotateY(90deg)' }),
+          stagger(5, [
+            animate('300ms', style({ opacity: 1, transform: 'rotateY(0deg)' }))
+          ])
+        ])
+      ])
+    ])
+  ]
 })
 export class MediaViewComponent implements OnInit {
   private _savedMediaByForum: IMediaByForum[] = [];
