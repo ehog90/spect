@@ -266,11 +266,17 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public searchUser(keyword: string): Observable<IUser[]> {
+  public searchUser(
+    keyword: string,
+    ignoreHistoricNames: boolean = false,
+    limit = 100
+  ): Observable<IUser[]> {
     return this.http
       .get<IUser[]>(BackendService.getRoute("/api/users/search-users"), {
         params: {
-          keyword
+          keyword,
+          ignoreHistoricNames,
+          limit
         } as any
       })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));

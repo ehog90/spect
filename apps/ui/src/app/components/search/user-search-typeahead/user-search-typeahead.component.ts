@@ -15,11 +15,10 @@ export class UserSearchTypeaheadComponent implements OnInit {
   @Input() public placeholder = "Felhasználó keresése";
 
   constructor(private backendService: BackendService) {}
-  public ngOnInit() {
-  }
+  public ngOnInit() {}
 
   public onTyping(searchString: string): Observable<IUser[]> {
-    return this.backendService.searchUser(searchString);
+    return this.backendService.searchUser(searchString, true, 10);
   }
 
   public typeaheadOnSelect(e: TypeaheadMatch): void {
