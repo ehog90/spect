@@ -914,10 +914,19 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public async Task<List<UserBase>> SearchUsers(string keyword)
+        public async Task<List<UserBase>> SearchUsers(string keyword, bool ignoreHistoricNames = false, int limit = 100)
         {
-            var query = Builders<UserBase>.Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
-            return (await _usersBase.FindAsync(query)).ToList();
+            var query = ignoreHistoricNames
+                ? Builders<UserBase>
+                    .Filter.Or(
+                        Builders<UserBase>.Filter.Regex(x => x.LastKnownNames.DisplayName,
+                            new BsonRegularExpression($"/{keyword}/i")),
+                        Builders<UserBase>.Filter.Regex(x => x.LastKnownNames.UserName,
+                            new BsonRegularExpression($"/{keyword}/i"))
+                    )
+                : Builders<UserBase>
+                    .Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
+            return await _usersBase.Find(query).Limit(limit).ToListAsync();
         }
 
         public async Task<UserBase> GetUser(string userId)

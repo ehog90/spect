@@ -22,20 +22,22 @@ namespace DisqusFinderCore.Services
         private static readonly string ThumbnailsDir = "./downloaded-media/thumbnails";
         private static readonly HttpClient HttpClient = new HttpClient();
         private static readonly int THUMBNAIL_SIZE = 200;
-        private static readonly JpegEncoder JpegEncoder = new JpegEncoder();
+        private static readonly int SAVED_SIZE = 500;
+        private static readonly JpegEncoder ThumbnailJpegEncoder = new JpegEncoder();
         private readonly IMongoDao _mongoDao;
 
         public MediaHandlerService(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
-            JpegEncoder.Quality = 45;
+            ThumbnailJpegEncoder.Quality = 45;
             Directory.CreateDirectory(FullImagesDir);
             Directory.CreateDirectory(ThumbnailsDir);
         }
 
         public async Task<CommentsAndForum> ProcessMediaForComments(CommentsAndForum commentsAndForum)
         {
-            Console.WriteLine($"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing started for {commentsAndForum.Comments.Count} comments");
+            Console.WriteLine(
+                $"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing started for {commentsAndForum.Comments.Count} comments");
             foreach (var commentDatAndForum in commentsAndForum.Comments)
             {
                 var dataToSave = new List<Tuple<Media, Comment>>();
@@ -56,34 +58,15 @@ namespace DisqusFinderCore.Services
                                 var binaryResult = await disqusMediaResult.Content.ReadAsByteArrayAsync();
                                 using (var originalImage = Image.Load(binaryResult, out var imageFormat))
                                 {
-                                    int width;
-                                    int height;
-                                    var resize = originalImage.Width > THUMBNAIL_SIZE ||
-                                                 originalImage.Height > THUMBNAIL_SIZE;
-                                    if (originalImage.Height > THUMBNAIL_SIZE &&
-                                        originalImage.Width > THUMBNAIL_SIZE)
-                                    {
-                                        width = THUMBNAIL_SIZE;
-                                        height = 0;
-                                    }
-                                    else if (originalImage.Height <= 200 && originalImage.Width > 200)
-                                    {
-                                        width = THUMBNAIL_SIZE;
-                                        height = 0;
-                                    }
-                                    else
-                                    {
-                                        width = 0;
-                                        height = THUMBNAIL_SIZE;
-                                    }
+                                    var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
+                                        originalImage.Height, THUMBNAIL_SIZE);
 
                                     using (var newImage = originalImage.Clone())
                                     {
-                                        if (resize)
+                                        if (thumbnailResize)
                                         {
                                             newImage.Mutate(x => x.Resize(width, height));
                                         }
-
 
                                         var extension = imageFormat.FileExtensions.First();
                                         var newFileName = CalculateMd5(binaryResult);
@@ -100,13 +83,17 @@ namespace DisqusFinderCore.Services
                                         };
                                         dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum));
                                         savedMediae.Add(savedMediaInfo);
-                                        var outputStream = new FileStream(
+                                        var thumbnailOutStream = new FileStream(
                                             $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
                                             FileMode.CreateNew);
+                                        
+                                        
                                         await File.WriteAllBytesAsync(
                                             $"{FullImagesDir}/{newFileName}.{extension}",
                                             binaryResult);
-                                        newImage.SaveAsJpeg(outputStream, JpegEncoder);
+                                        
+                                        
+                                        newImage.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
                                     }
                                 }
                             }
@@ -125,8 +112,34 @@ namespace DisqusFinderCore.Services
                 }
             }
 
-            Console.WriteLine($"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing finished for {commentsAndForum.Comments.Count} comments");
+            Console.WriteLine(
+                $"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing finished for {commentsAndForum.Comments.Count} comments");
             return commentsAndForum;
+        }
+
+        private Tuple<int, int, bool> AdjustImageSize(int originalWidth, int originalHeight, int maxWidthHeight)
+        {
+            int width, height;
+            var resize = originalWidth > maxWidthHeight ||
+                         originalHeight > maxWidthHeight;
+            if (originalHeight > maxWidthHeight &&
+                originalWidth > maxWidthHeight)
+            {
+                width = maxWidthHeight;
+                height = 0;
+            }
+            else if (originalHeight <= maxWidthHeight && originalWidth > maxWidthHeight)
+            {
+                width = maxWidthHeight;
+                height = 0;
+            }
+            else
+            {
+                width = 0;
+                height = maxWidthHeight;
+            }
+
+            return Tuple.Create(width, height, resize);
         }
 
         private static string CalculateMd5(byte[] bytes)

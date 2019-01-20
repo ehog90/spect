@@ -79,7 +79,7 @@ namespace DisqusFinderCore.Interfaces
         SortedSet<string> GetWatchedUserIdsIncludeLabelled();
 
         Task<IEnumerable<UserBase>> BulkFindUsers(IEnumerable<string> userIds);
-        Task<List<UserBase>> SearchUsers(string keywords);
+        Task<List<UserBase>> SearchUsers(string keywords, bool ignoreHistoricNames = false, int limit = 100);
         UserMongo FindUser(string userId);
         Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label);
 
