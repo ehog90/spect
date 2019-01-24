@@ -93,6 +93,27 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
+  public addCustomNameToUser(
+    userId: string,
+    customName: string
+  ): Observable<IUser> {
+    return this.http
+      .put<IUser>(
+        BackendService.getRoute(`/api/users/${userId}/custom-name`),
+        {},
+        { params: { customName } }
+      )
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
+  public removeCustomNameFromUser(userId: string): Observable<IUser> {
+    return this.http
+      .delete<IUser>(
+        BackendService.getRoute(`/api/users/${userId}/custom-name`)
+      )
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
   public getProfilesUnderLabel(
     label: string,
     excludedUserId: string | null = null,

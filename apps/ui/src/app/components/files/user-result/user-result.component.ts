@@ -1,6 +1,8 @@
 import { Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
 import { BsModalService } from "ngx-bootstrap";
+import { IUserNameWithId } from "./../../../interfaces";
+import { maybe, Maybe } from "./../../../maybe/maybe";
 
 import { ComponentWithUserStatus } from "../../../components-base";
 import { IUser } from "../../../interfaces";
@@ -18,6 +20,8 @@ import { HeatmapDialogComponent } from "../../heatmap/heatmap-dialog/heatmap-dia
 })
 export class UserResultComponent extends ComponentWithUserStatus
   implements OnInit, OnDestroy {
+  @Input()
+  public user: IUserNameWithId;
   @Input()
   public userId: string;
   @Input()
@@ -41,7 +45,6 @@ export class UserResultComponent extends ComponentWithUserStatus
   }
 
   constructor(
-    private backendService: BackendService,
     userStatusHelperService: UserStatusService,
     private bsModalService: BsModalService,
     public glyphService: GlyphService,
@@ -54,6 +57,8 @@ export class UserResultComponent extends ComponentWithUserStatus
     this.fetchUserForumActivity = true;
     if (this.userStatus) {
       this.userId = this.userStatus.userId;
+    } else if (this.user) {
+      this.userId = this.user.userId;
     }
     if (this.userId || this.allowRefresh) {
       super.ngOnInit();

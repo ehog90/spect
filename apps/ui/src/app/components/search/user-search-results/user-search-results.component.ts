@@ -9,6 +9,7 @@ import {createMonitor, monitor} from '../../../rx-extensions';
 import {BackendService, LocalPersistenceService} from '../../../services';
 import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
 import {SearchComponent} from '../search/search.component';
+import { IUserNameWithId } from './../../../interfaces';
 
 @Component({
   selector: 'regor-user-search-results',
@@ -20,7 +21,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   public streamMonitor = createMonitor();
   public searchString = '';
   public results: IUser[] | null;
-  public lastCheckedUserIds: string[];
+  public lastCheckedUsers: IUserNameWithId[];
   public searchSubscription: Subscription | null;
 
   constructor(
@@ -35,15 +36,15 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   private querySearch(searchString: string) {
     this.searchString = searchString;
     this.results = null;
-    this.lastCheckedUserIds = [];
+    this.lastCheckedUsers = [];
     maybe(this.searchSubscription).do(x => x.unsubscribe());
     this.searchSubscription = this.backendService.searchUser(this.searchString)
       .pipe(monitor(this.streamMonitor))
       .subscribe(x => {
         this.results = x;
-        this.lastCheckedUserIds = this.localPersistenceService.lastCheckedUserIds;
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       }, () => {
-        this.lastCheckedUserIds = this.localPersistenceService.lastCheckedUserIds;
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       });
   }
 
@@ -55,7 +56,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
       if (searchCriteria.searchString) {
         this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
       } else {
-        this.lastCheckedUserIds = this.localPersistenceService.lastCheckedUserIds;
+        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       }
     });
     this.addSubscription(routeSubscription);

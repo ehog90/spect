@@ -23,6 +23,9 @@ div {
     h5 {
       font-size: 1.7rem;
       text-align: center;
+      &.smaller {
+        font-size: 1.2rem;
+      }
     }
     p {
       font-weight: 100;

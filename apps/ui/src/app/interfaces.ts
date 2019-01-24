@@ -159,9 +159,14 @@ export interface IUserBenchmark {
   posts?: number;
 }
 
-export interface IDisplayName {
+export interface IUserName {
   displayName: string;
   userName: string;
+}
+
+export interface IUserNameWithId extends IUserName {
+  userId: string;
+  customName: string;
 }
 
 // TODO: Extend this.
@@ -181,8 +186,9 @@ export interface IUser {
   userId: string;
   watched: boolean;
   blocked: boolean;
-  lastKnownNames: IDisplayName;
+  lastKnownNames: IUserName;
   label: null | string;
+  customName: string;
   about: null | string;
   joinDate: Date | string;
   lastSeen: Date | string;

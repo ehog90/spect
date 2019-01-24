@@ -216,12 +216,47 @@
       </div>
     </regor-accordion-content>
   </regor-accordion>
+  <regor-accordion
+    [isTextPrimary]="true"
+    [expanded]="true"
+    footer="none"
+    *ngIf="!mainStreamMonitor.isActive && userStatus != null"
+  >
+    <regor-accordion-title> <h5>Egyedi név</h5> </regor-accordion-title>
+    <regor-accordion-content>
+      <div class="row">
+        <div class="col-12">
+            <div class="input-group">
+                <input
+                  [(ngModel)]="customName"
+                  placeholder="Egyedi név hozzáadása"
+                  class="form-control"
+                />
+                <span class="input-group-append">
+                  <span
+                    class="input-group-text text-md-center"
+                    (click)="saveCustomName()"
+                  >
+                    <fa name="save"></fa>
+                  </span>
+                  <span
+                    class="input-group-text text-md-center"
+                    (click)="removeCustomName()"
+                  >
+                    <fa name="trash"></fa>
+                  </span>
+                </span>
+              </div>
+        </div>
+      </div>
+    </regor-accordion-content>
+  </regor-accordion>
   <div
     class="card bg-dark mb-3"
     *ngIf="!mainStreamMonitor.isActive && userStatus != null"
   >
     <div class="card-header text-primary">
-      <h5>Címke és társított profilok</h5>
+      <h5>Címke, és társított profilok</h5>
     </div>
     <div class="card-body">
       <div class="row">

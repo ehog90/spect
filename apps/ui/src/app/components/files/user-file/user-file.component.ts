@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BsModalService } from "ngx-bootstrap";
+import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
@@ -39,6 +40,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private bsModalService: BsModalService,
     private router: Router,
+    private toastrService: ToastrService,
     private localPersistenceService: LocalPersistenceService
   ) {
     this.activatedRoute.params.subscribe((params) => {
@@ -59,6 +61,19 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public set label(value) {
     if (this.userStatus) {
       this.userStatus.label = value;
+    }
+  }
+
+  public get customName() {
+    if (this.userStatus) {
+      return this.userStatus.customName;
+    }
+    return null;
+  }
+
+  public set customName(value) {
+    if (this.userStatus) {
+      this.userStatus.customName = value;
     }
   }
 
@@ -103,6 +118,31 @@ export class UserFileComponent implements OnInit, OnDestroy {
       });
   }
 
+  public saveCustomName() {
+    this.backendService
+      .addCustomNameToUser(this.userStatus.userId, this.customName)
+      .pipe(monitor(this.labelStreamMonitor))
+      .subscribe(() => {
+        this.toastrService.info(
+          `"${this.customName}" beállítva, mint egyedi név.`,
+          this.userStatus.lastKnownNames.displayName
+        );
+      });
+  }
+
+  public removeCustomName() {
+    this.backendService
+      .removeLabelFromUser(this.userStatus.userId)
+      .pipe(monitor(this.labelStreamMonitor))
+      .subscribe(() => {
+        this.toastrService.info(
+          `"${this.customName}" eltávolítva, mint egyedi név.`,
+          this.userStatus.lastKnownNames.displayName
+        );
+        this.customName = null;
+      });
+  }
+
   public ngOnInit() {}
 
   public init() {
@@ -129,7 +169,12 @@ export class UserFileComponent implements OnInit, OnDestroy {
           this.forumData[forum.disqusID] = forum;
         });
         if (this.userStatus) {
-          this.localPersistenceService.addNewLastCheckedUser(userStatus.userId);
+          this.localPersistenceService.addNewLastCheckedUser({
+            userName: this.userStatus.lastKnownNames.userName,
+            displayName: this.userStatus.lastKnownNames.displayName,
+            userId: this.userStatus.userId,
+            customName: this.userStatus.customName
+          });
         }
         this.hasMoreResults = true;
         this.limit = 50;

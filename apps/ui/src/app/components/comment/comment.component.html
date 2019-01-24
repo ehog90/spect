@@ -141,6 +141,7 @@
             <div class="meta-row">
               <fa name="user"></fa>
               {{
+                userStatus?.customName ||
                 userStatus?.lastKnownNames?.displayName ||
                   comment.commentBody.author.displayName | textLimit: 20
               }}

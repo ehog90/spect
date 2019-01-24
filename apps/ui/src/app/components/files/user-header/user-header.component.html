@@ -19,7 +19,10 @@
       }}.jpg"
       [alt]="userStatus?.lastKnownNames?.displayName"
     />
-    <h5 class="text-primary mt-1 mb-1">
+    <h5 class="text-primary mt-1 mb-1" *ngIf="userStatus?.customName">
+      <a (click)="headerClick.emit(true)">{{ userStatus?.customName }}</a>
+    </h5>
+    <h5 class="text-primary mt-1 mb-1" [class.smaller]="userStatus?.customName">
       <a (click)="headerClick.emit(true)">{{
         userStatus?.lastKnownNames?.displayName
       }}</a>

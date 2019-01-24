@@ -16,7 +16,7 @@ span {
 .last-checked-header {
   & > .data {
   }
-  h5 {
+  div.user-header {
     width: 15rem;
     white-space: nowrap;
     overflow: hidden;
@@ -49,7 +49,6 @@ img {
     align-items: start !important;
   }
 }
-
 
 @media (max-width: 991px) {
   $circle-size: 2.5rem;

@@ -2,7 +2,7 @@
   <div class="col-12">
     <div
       class="card bg-dark text-primary"
-      [class.border]="userStatus"
+      [class.border]="userStatus || user"
       [class.border-success]="userStatus?.status == 'ALIVE'"
       [class.border-danger]="userStatus?.status == 'DELETED'"
     >
@@ -19,21 +19,25 @@
               userStatus?.lastKnownNames?.userName
             }}.jpg"
             [alt]="userStatus?.lastKnownNames?.displayName"
-            *ngIf="userStatus && userStatus?.status != 'DELETED'"
+            [display.hidden]="userStatus && userStatus?.status != 'DELETED'"
           />
           <div class="flex-grow-1">
-            <h5 (click)="openFiles()" class="mb-0 mb-md-1">
-              {{ userStatus?.lastKnownNames?.displayName }}
-            </h5>
+            <div
+              (click)="openFiles()"
+              class="mb-0 mb-md-1 user-header"
+              [class.text-secondary]="userStatusStreamMonitor.isActive"
+            >
+              {{ userStatus?.customName || userStatus?.lastKnownNames?.displayName || user?.customName || user?.displayName }}
+          </div>
             <div
               class="meta d-flex flex-row align-items-center justify-content-between"
             >
               <div>
                 <span
                   class="secondary-info text-info"
-                  *ngIf="userStatus?.lastSeen"
+                  [display.hidden]="userStatus?.lastSeen"
                 >
-                  {{ userStatus?.lastSeen | date: "MM-dd HH:mm:ss" }}
+                  {{ userStatus?.lastSeen | date: "MM-dd HH:mm:ss" }}&nbsp;
                   <span
                     class="ml-1"
                     *ngIf="userForumActivity && forumsWithGlyphs.length > 0"
