@@ -8,6 +8,8 @@ import { GlyphService } from "../../services";
   styleUrls: ["./forum-glyph.component.scss"]
 })
 export class ForumGlyphComponent {
+  private static removeTheseFromTheId = ["channel-", "forum-", "-"];
+
   @Input() public forumId: string;
   @Input() public showFallback = true;
   @Input() public visualData: IVisualData;

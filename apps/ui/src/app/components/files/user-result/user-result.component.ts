@@ -23,7 +23,7 @@ export class UserResultComponent extends ComponentWithUserStatus
   @Input()
   public user: IUserNameWithId;
   @Input()
-  public userId: string;
+  public userI: string;
   @Input()
   public allowRefresh = false;
   @Input()
