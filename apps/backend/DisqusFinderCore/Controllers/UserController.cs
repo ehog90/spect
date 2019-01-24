@@ -54,7 +54,7 @@ namespace DisqusFinderCore.Controllers
                 Entities.Intermediate.User.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat,
                     includeForumActivity, includeBenchmarkHistory));
         }
-        
+
         [HttpGet("{userId}/metrics")]
         public ActionResult<ActivityMetrics> GetUserMetrics([FromRoute] string userId,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
@@ -125,6 +125,21 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<User>> AddLabelToUser([FromRoute] string userId, [FromQuery] string label)
         {
             var result = await _mongoDao.AddLabelToUser(userId, label);
+            return MapToObject(result);
+        }
+
+        [HttpPut("{userId}/custom-name")]
+        public async Task<ActionResult<User>> AddCustomNameToUser([FromRoute] string userId,
+            [FromQuery] string customName)
+        {
+            var result = await _mongoDao.AddCustomNameToUser(userId, customName);
+            return MapToObject(result);
+        }
+
+        [HttpDelete("{userId}/custom-mame")]
+        public async Task<ActionResult<User>> RemoveCustomNameFromUser([FromRoute] string userId)
+        {
+            var result = await _mongoDao.RemoveCustomNameFromUser(userId);
             return MapToObject(result);
         }
 

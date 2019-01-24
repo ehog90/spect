@@ -39,6 +39,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("blocked")] public bool Blocked { get; set; }
         [BsonElement("names")] public Names LastKnownNames { get; set; }
         [BsonElement("label")] public string Label { get; set; }
+        [BsonElement("cn")] public string CustomName { get; set; }
         [BsonElement("about")] public string About { get; set; }
         [BsonElement("joinDate")] public DateTime JoinDate { get; set; }
         [BsonElement("lastSeen")] public DateTime LastSeen { get; set; }
@@ -61,7 +62,8 @@ namespace DisqusFinderCore.Entities.Mongo
         private Dictionary<string, Dictionary<string, UserActivityByForum>> ActivityByForum { get; set; }
 
         public IEnumerable<string> MostCommonForums => ActivityByForum.ToList()
-            .OrderByDescending(x => x.Value.Aggregate(0, ((count, pair) => count + pair.Value.Count))).Select(x => x.Key);
+            .OrderByDescending(x => x.Value.Aggregate(0, ((count, pair) => count + pair.Value.Count)))
+            .Select(x => x.Key);
     }
 
     [BsonIgnoreExtraElements]

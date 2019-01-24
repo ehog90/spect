@@ -73,7 +73,9 @@ namespace DisqusFinderCore.Interfaces
         Task<UserMongo> BlockUser(string userId);
         Task<UserMongo> UnblockUser(string userId);
         Task<UserMongo> AddLabelToUser(string userId, string label);
+        Task<UserMongo> AddCustomNameToUser(string userId, string customName);
         Task<UserMongo> RemoveLabelFromUser(string userId);
+        Task<UserMongo> RemoveCustomNameFromUser(string userId);
         List<UserBase> GetWatchedUsers();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
         SortedSet<string> GetWatchedUserIdsIncludeLabelled();
