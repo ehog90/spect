@@ -111,7 +111,7 @@ namespace DisqusFinderCore.Services
             var ownComments = _mongoDao.GetOwnComments().ToList();
             var d = new NormalizedLevenshtein();
             var similarComments = new List<Tuple<Comment, ObjectId, double>>();
-            Parallel.ForEach(ownComments, (ownComment, state) =>
+            Parallel.ForEach(ownComments, ParallelismSettings.GlobalParallelOptions, (ownComment, state) =>
             {
                 foreach (var savedComment in commentsAndForum.Comments)
                 {

@@ -136,7 +136,7 @@ namespace DisqusFinderCore.Controllers
             return MapToObject(result);
         }
 
-        [HttpDelete("{userId}/custom-mame")]
+        [HttpDelete("{userId}/custom-name")]
         public async Task<ActionResult<User>> RemoveCustomNameFromUser([FromRoute] string userId)
         {
             var result = await _mongoDao.RemoveCustomNameFromUser(userId);

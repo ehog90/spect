@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using F23.StringSimilarity;
@@ -26,7 +27,7 @@ namespace DisqusFinderCore.DisqusFinder
                 double currentComparisons = 0;
                 var percentage = 0;
                 var similaritiesDict = new Dictionary<Comment, IEnumerable<Comment>>();
-                Parallel.ForEach(allComments, (comment, st, primaryIndex) =>
+                Parallel.ForEach(allComments, ParallelismSettings.GlobalParallelOptions, (comment, st, primaryIndex) =>
                 {
                     var similarities = new List<Comment>();
                     for (long secondIndex = 0; secondIndex < primaryIndex; ++secondIndex)

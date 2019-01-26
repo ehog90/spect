@@ -775,7 +775,7 @@ namespace DisqusFinderCore.Services
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
-        
+
         public async Task<UserMongo> AddCustomNameToUser(string userId, string customName)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
@@ -784,14 +784,14 @@ namespace DisqusFinderCore.Services
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
-       
+
         public async Task<UserMongo> RemoveCustomNameFromUser(string userId)
         {
             var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
             var query = Builders<UserMongo>.Update
                 .Unset(x => x.CustomName);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).SingleOrDefault();
+            await _users.UpdateOneAsync(filter, query);
+            return await _users.Find(filter).SingleOrDefaultAsync();
         }
 
         public async Task<UserMongo> RemoveLabelFromUser(string userId)

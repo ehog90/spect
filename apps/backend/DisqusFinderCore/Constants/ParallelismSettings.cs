@@ -2,9 +2,9 @@ using System.Threading.Tasks;
 
 namespace DisqusFinderCore.Constants
 {
-    public class ParallelSettings
+    public class ParallelismSettings
     {
-        public ParallelOptions GlobalParallelOptions = new ParallelOptions
+        public static ParallelOptions GlobalParallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = 2
         };
