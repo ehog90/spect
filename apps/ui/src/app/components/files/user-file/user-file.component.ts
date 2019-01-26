@@ -121,7 +121,6 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public saveCustomName() {
     this.backendService
       .addCustomNameToUser(this.userStatus.userId, this.customName)
-      .pipe(monitor(this.labelStreamMonitor))
       .subscribe(() => {
         this.toastrService.info(
           `"${this.customName}" beállítva, mint egyedi név.`,
@@ -132,11 +131,10 @@ export class UserFileComponent implements OnInit, OnDestroy {
 
   public removeCustomName() {
     this.backendService
-      .removeLabelFromUser(this.userStatus.userId)
-      .pipe(monitor(this.labelStreamMonitor))
+      .removeCustomNameFromUser(this.userStatus.userId)
       .subscribe(() => {
         this.toastrService.info(
-          `"${this.customName}" eltávolítva, mint egyedi név.`,
+          `Egyedi név törölve.`,
           this.userStatus.lastKnownNames.displayName
         );
         this.customName = null;
