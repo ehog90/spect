@@ -19,6 +19,7 @@ namespace DisqusFinderCore.Services
     {
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<StatisticsEntry> _statistics;
+        private readonly IMongoCollection<StatisticsEntry> _statisticsTtl;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
         private readonly IMongoCollection<Comment> _savedCommentsBase;
@@ -40,6 +41,7 @@ namespace DisqusFinderCore.Services
             _regorings = database.GetCollection<Comment>("regorings");
             _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
+            _statisticsTtl = database.GetCollection<StatisticsEntry>("statistics-ttl");
             _watchRules = database.GetCollection<WatchRule>("watch-rules");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
             _savedCommentsBase = database.GetCollection<Comment>("saved-comments");
@@ -297,13 +299,13 @@ namespace DisqusFinderCore.Services
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
             if (forumStatType == StatisticsType.OVERALL)
                 return new WatchRuleAndStat(null,
-                    _statistics.Find(x => x.StatType == StatisticsType.OVERALL && x.Time > oldestPossible)
+                    _statisticsTtl.Find(x => x.StatType == StatisticsType.OVERALL && x.Time > oldestPossible)
                         .ToEnumerable().OrderBy(x => x.Time));
 
             var watchRule = _watchRules.Find(x => x.Slug == slug).SingleOrDefault();
             if (watchRule == null) throw new Exception("Watch rule not found!");
 
-            return new WatchRuleAndStat(watchRule, _statistics
+            return new WatchRuleAndStat(watchRule, _statisticsTtl
                 .Find(x => x.StatType == StatisticsType.WATCH_RULE && x.WatchRuleId == watchRule.Id &&
                            x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
         }
@@ -481,6 +483,7 @@ namespace DisqusFinderCore.Services
 
                 var allUpdateDefs = new UpdateDefinitionBuilder<StatisticsEntry>().Combine(updateDefinitions);
                 _statistics.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
+                _statisticsTtl.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
             }
         }
 
@@ -504,6 +507,7 @@ namespace DisqusFinderCore.Services
 
             var allUpdateDefs = new UpdateDefinitionBuilder<StatisticsEntry>().Combine(updateDefinitions);
             _statistics.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
+            _statisticsTtl.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
         }
 
         public void AddSavedMedia(Media media, Comment comment)
