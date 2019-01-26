@@ -22,6 +22,9 @@ namespace DisqusFinderCore.Services
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
         private readonly IUserService _userService;
+        private List<Comment> _latestOwnComments;
+        private static readonly int MAX_OWN_COMMENTS = 3000;
+
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
             IFirebaseService firebaseService, IUserService userService)
@@ -30,7 +33,9 @@ namespace DisqusFinderCore.Services
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
             _userService = userService;
+            _latestOwnComments = mongoDao.GetOwnComments().ToList();
         }
+
 
         public async Task PushNewComments(CommentsAndForum commentsData)
         {
@@ -57,6 +62,16 @@ namespace DisqusFinderCore.Services
                 if (disqusComment.IsAuthorOneOfThese(allWatchedProfiles))
                 {
                     fromWatchedUsers.Add(disqusComment);
+                }
+
+                if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
+                {
+                    if (_latestOwnComments.Count >= MAX_OWN_COMMENTS)
+                    {
+                        _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
+                    }
+
+                    _latestOwnComments.Insert(0, disqusComment);
                 }
 
                 foreach (var watchRule in watchRules)
@@ -108,10 +123,9 @@ namespace DisqusFinderCore.Services
             Console.WriteLine(
                 $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
 
-            var ownComments = _mongoDao.GetOwnComments().ToList();
             var d = new NormalizedLevenshtein();
             var similarComments = new List<Tuple<Comment, ObjectId, double>>();
-            Parallel.ForEach(ownComments, ParallelismSettings.GlobalParallelOptions, (ownComment, state) =>
+            Parallel.ForEach(_latestOwnComments, (ownComment, state) =>
             {
                 foreach (var savedComment in commentsAndForum.Comments)
                 {

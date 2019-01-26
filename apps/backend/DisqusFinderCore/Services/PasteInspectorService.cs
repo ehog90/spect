@@ -27,7 +27,7 @@ namespace DisqusFinderCore.DisqusFinder
                 double currentComparisons = 0;
                 var percentage = 0;
                 var similaritiesDict = new Dictionary<Comment, IEnumerable<Comment>>();
-                Parallel.ForEach(allComments, ParallelismSettings.GlobalParallelOptions, (comment, st, primaryIndex) =>
+                Parallel.ForEach(allComments, (comment, st, primaryIndex) =>
                 {
                     var similarities = new List<Comment>();
                     for (long secondIndex = 0; secondIndex < primaryIndex; ++secondIndex)

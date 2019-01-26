@@ -4,7 +4,7 @@ namespace DisqusFinderCore.Constants
 {
     public class ParallelismSettings
     {
-        public static ParallelOptions GlobalParallelOptions = new ParallelOptions
+        public static readonly ParallelOptions GlobalParallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = 2
         };

@@ -11,15 +11,13 @@ namespace DisqusFinderCore.Services
 {
     public class LatestCommentCacheService : ILatestCommentCacheService
     {
-
         private readonly ICommentManagerService _commentManagerService;
-        
+
         private static readonly TimeSpan Timeout = TimeSpan.FromHours(12);
-        public ConcurrentDictionary<string, Comment> SavedComments { get; }
+        private ConcurrentDictionary<string, Comment> SavedComments { get; }
 
         public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.Value.ThreadBody.ThreadId)
             .Select(x => x.First().Value.ThreadBody).ToList();
-
 
         public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao)
         {
@@ -30,11 +28,12 @@ namespace DisqusFinderCore.Services
             {
                 SavedComments[alreadySavedComment.CommentBody.DisqusId] = alreadySavedComment;
             }
+
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
             timer.Subscribe(OnTimerTicked);
             Console.WriteLine($"[LatestCommentCacheService] Pre-loaded {SavedComments.Count} comments");
         }
-      
+
 
         private void OnTimerTicked(long obj)
         {
@@ -66,11 +65,13 @@ namespace DisqusFinderCore.Services
                     dupes.Add(toCheck);
                 }
             }
+
             foreach (var comment in news)
             {
                 SavedComments[comment.CommentBody.DisqusId] = comment;
             }
-            await _commentManagerService.PushNewComments(new CommentsAndForum(news,commentsAndForum.WatchedForum));
+
+            await _commentManagerService.PushNewComments(new CommentsAndForum(news, commentsAndForum.WatchedForum));
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count} comments. Dupes: {dupes.Count}, New: {news.Count}");
         }

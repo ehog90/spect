@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using DisqusFinderCore.Constants;
 using DisqusFinderCore.Extensions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -148,6 +149,16 @@ namespace DisqusFinderCore.Entities.Mongo
         }
 
         public bool IsAuthorOneOfThese(IEnumerable<string> userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
+
+        public bool IsMine()
+        {
+            return IsAuthorOneOfThese(new[] {OwnIds.REGOR_ID});
+        }
+
+        public bool IsEligibleToCheckPastes()
+        {
+            return CommentBody.Message.Raw.Length >= 15;
+        }
 
         public string GetCommentHardLink()
         {
