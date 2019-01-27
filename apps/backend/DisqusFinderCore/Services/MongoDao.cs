@@ -216,7 +216,7 @@ namespace DisqusFinderCore.Services
             {
                 return new CommentWithPastes
                 {
-                    OriginalComment = _savedComments.Find(c => c.Id == group.Key).First(),
+                    OriginalComment = _savedComments.Find(c => c.Id == group.Key).SingleOrDefault(),
                     SimilarComments = group.OrderByDescending(x => x.CommentBody.Time)
                 };
             }).OrderByDescending(group =>
