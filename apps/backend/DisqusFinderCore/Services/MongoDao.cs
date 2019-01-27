@@ -208,15 +208,27 @@ namespace DisqusFinderCore.Services
                 .OrderByDescending(x => x.CommentBody.Time);
         }
 
-        public IEnumerable<CommentWithPastes> GetPastes(int limit = 100)
+        public async Task<IEnumerable<CommentWithPastes>> GetPastes(int limit = 100)
         {
             var groups = _similarities.Find(x => true).SortByDescending(x => x.CommentBody.Time).Limit(limit)
-                .ToEnumerable().GroupBy(x => x.SimilarTo);
+                .ToEnumerable().GroupBy(x => x.SimilarTo).ToList();
+            // This is a temporary workaround
+            var originalCommentsQuery = Builders<Comment>.Filter.In(x => x.Id, groups.Select(x => x.Key));
+            var originalCommentsQueryOtherSource =
+                Builders<CommentWithMatch>.Filter.In(x => x.Id, groups.Select(x => x.Key));
+            var originalComments =
+                await _savedCommentsAll.Find(originalCommentsQuery).Limit(groups.Count).ToListAsync();
+            var originalCommentsFromOtherSource =
+                await _savedComments.Find(originalCommentsQueryOtherSource).Limit(groups.Count).ToListAsync();
+
+            var allOriginalComments = new List<Comment>(originalComments);
+            allOriginalComments.AddRange(originalCommentsFromOtherSource);
+
             return groups.Select(group =>
             {
                 return new CommentWithPastes
                 {
-                    OriginalComment = _savedComments.Find(c => c.Id == group.Key).SingleOrDefault(),
+                    OriginalComment = allOriginalComments.FirstOrDefault(c => c.Id == group.Key),
                     SimilarComments = group.OrderByDescending(x => x.CommentBody.Time)
                 };
             }).OrderByDescending(group =>

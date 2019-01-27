@@ -29,7 +29,7 @@ namespace DisqusFinderCore.Interfaces
 
         IEnumerable<Comment> GetRegoringsByUser(string userId);
         IEnumerable<Comment> GetOwnComments();
-        IEnumerable<CommentWithPastes> GetPastes(int limit = 100);
+        Task<IEnumerable<CommentWithPastes>> GetPastes(int limit = 100);
 
         WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan, StatisticsType statisticsType = StatisticsType.OVERALL,
             string slug = "");

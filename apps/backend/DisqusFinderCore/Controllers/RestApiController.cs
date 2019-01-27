@@ -48,9 +48,9 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("pastes")]
-        public IEnumerable<CommentWithPastes> GetPastes([FromQuery] int limit = 100)
+        public async Task<IEnumerable<CommentWithPastes>> GetPastes([FromQuery] int limit = 100)
         {
-            return _mongoDao.GetPastes(limit);
+            return await _mongoDao.GetPastes(limit);
         }
 
         [HttpGet("saved-comments/watch-rule/{slug}")]

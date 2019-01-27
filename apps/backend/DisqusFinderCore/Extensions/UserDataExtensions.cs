@@ -26,10 +26,16 @@ namespace DisqusFinderCore.Extensions
         public static IEnumerable<BasicUserData> SearchUsers(this List<BasicUserData> cachedUserData,
             string searchString, int limit = 100)
         {
-            searchString = searchString.ToLowerInvariant();
-            return cachedUserData.Where(x => x.Keywords.Any(y => y != null && y.Contains(searchString)))
-                .Take(limit)
-                .OrderBy(x => Math.Abs(searchString.Length - x.LastKnownNames.DisplayName.Length));
+            if (string.IsNullOrEmpty(searchString) || string.IsNullOrWhiteSpace(searchString))
+            {
+                return new List<BasicUserData>();
+            }
+
+            return cachedUserData.Where(x =>
+                    x.Keywords.Any(y =>
+                        y != null && y.Contains(searchString, StringComparison.InvariantCultureIgnoreCase)))
+                .OrderBy(x => Math.Abs(searchString.Length - x.LastKnownNames.DisplayName.Length))
+                .Take(limit);
         }
     }
 }
