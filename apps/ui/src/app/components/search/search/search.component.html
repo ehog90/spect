@@ -46,11 +46,13 @@
       <ng-template [ngIf]="whereToSearch == 'user-files'">
         <input
           type="text"
+          #userSearchField
           class="form-control form-control-lg empty"
           [ngClass]="{ empty: true }"
           placeholder="Keresés"
           [(ngModel)]="searchString"
           (keydown)="onKeyDown($event)"
+          (keyup)="userSearchSubject.next(userSearchField.value)"
         />
       </ng-template>
       <span class="input-group-append" *ngIf="searchString">

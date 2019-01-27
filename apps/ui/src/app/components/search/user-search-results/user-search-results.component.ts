@@ -1,26 +1,26 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
-import {BsModalService} from "ngx-bootstrap";
-import {merge, Subscription} from 'rxjs';
-import {ObservableComponent} from '../../../components-base';
-import {ISearchCriteria, IUser} from '../../../interfaces';
-import {maybe} from "../../../maybe";
-import {createMonitor, monitor} from '../../../rx-extensions';
-import {BackendService, LocalPersistenceService} from '../../../services';
-import {CommentResultDialogComponent} from "../../comment-result-dialog/comment-result-dialog.component";
-import {SearchComponent} from '../search/search.component';
-import { IUserNameWithId } from './../../../interfaces';
+import { Component, OnDestroy, OnInit } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { BsModalService } from "ngx-bootstrap";
+import { merge, Subscription } from "rxjs";
+import { ObservableComponent } from "../../../components-base";
+import { ISearchCriteria, IUser } from "../../../interfaces";
+import { maybe } from "../../../maybe";
+import { createMonitor, monitor } from "../../../rx-extensions";
+import { BackendService, LocalPersistenceService } from "../../../services";
+import { CommentResultDialogComponent } from "../../comment-result-dialog/comment-result-dialog.component";
+import { SearchComponent } from "../search/search.component";
+import { IUserNameWithId } from "./../../../interfaces";
 
 @Component({
-  selector: 'regor-user-search-results',
-  templateUrl: './user-search-results.component.html',
-  styleUrls: ['./user-search-results.component.scss']
+  selector: "regor-user-search-results",
+  templateUrl: "./user-search-results.component.html",
+  styleUrls: ["./user-search-results.component.scss"]
 })
-export class UserSearchResultsComponent extends ObservableComponent implements OnInit, OnDestroy {
-
+export class UserSearchResultsComponent extends ObservableComponent
+  implements OnInit, OnDestroy {
   public streamMonitor = createMonitor();
-  public searchString = '';
-  public results: IUser[] | null;
+  public searchString = "";
+  public results: IUserNameWithId[] | null;
   public lastCheckedUsers: IUserNameWithId[];
   public searchSubscription: Subscription | null;
 
@@ -36,16 +36,26 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   private querySearch(searchString: string) {
     this.searchString = searchString;
     this.results = null;
-    this.lastCheckedUsers = [];
-    maybe(this.searchSubscription).do(x => x.unsubscribe());
-    this.searchSubscription = this.backendService.searchUser(this.searchString)
+    maybe(this.searchSubscription).do((x) => x.unsubscribe());
+    this.searchSubscription = this.backendService
+      .searchUserFromCache(this.searchString)
       .pipe(monitor(this.streamMonitor))
-      .subscribe(x => {
-        this.results = x;
-        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
-      }, () => {
-        this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
-      });
+      .subscribe(
+        (results) => {
+          this.results = results.map(
+            (x) =>
+              <IUserNameWithId>{
+                userId: x.userId,
+                userName: x.lastKnownNames.userName,
+                displayName: x.lastKnownNames.displayName
+              }
+          );
+          this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+        },
+        () => {
+          this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+        }
+      );
   }
 
   public ngOnInit() {
@@ -54,7 +64,9 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
       this.activatedRoute.params
     ).subscribe((searchCriteria: ISearchCriteria) => {
       if (searchCriteria.searchString) {
-        this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
+        this.querySearch(
+          searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, "")
+        );
       } else {
         this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       }
@@ -63,8 +75,9 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
   }
 
   public onHeatmapEntryClick(value: any) {
-    const modalRef = this.bsModalService.show(CommentResultDialogComponent,
-      {class: 'modal-lg  full-dialog'}).content as CommentResultDialogComponent;
+    const modalRef = this.bsModalService.show(CommentResultDialogComponent, {
+      class: "modal-lg  full-dialog"
+    }).content as CommentResultDialogComponent;
     modalRef.displayComments(value.userId, value.time, value.forumId);
   }
 }

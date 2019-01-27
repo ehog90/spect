@@ -16,12 +16,6 @@
       </h4>
       <h4
         class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
-        *ngIf="results?.length >= 100"
-      >
-        <fa name="warning" class="mr-1 mr-md-3"></fa> 100+ találat, finomítsd.
-      </h4>
-      <h4
-        class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
         *ngIf="results?.length > 0 && results?.length < 100"
       >
         <fa name="users" class="mr-1 mr-md-3"></fa>
@@ -33,7 +27,7 @@
       [streamMonitor]="streamMonitor"
     ></regor-loading-decorator>
     <regor-user-result
-      [userStatus]="result"
+      [user]="result"
       *ngFor="let result of results"
       [allowRefresh]="true"
       [extraContent]="true"

@@ -1,8 +1,10 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Subject } from "rxjs";
+import { debounceTime, throttle } from "rxjs/operators";
 import { ISearchCriteria } from "../../../interfaces";
 import { LocalPersistenceService } from "../../../services";
+import { ObservableComponent } from "./../../../components-base/observable.component";
 
 type SearchTypes = "TTL" | "SELECTIVE_PERMANENT" | "user-files";
 
@@ -11,12 +13,13 @@ type SearchTypes = "TTL" | "SELECTIVE_PERMANENT" | "user-files";
   templateUrl: "./search.component.html",
   styleUrls: ["./search.component.scss"]
 })
-export class SearchComponent implements OnInit {
+export class SearchComponent extends ObservableComponent implements OnInit {
   public static searchRequested = new Subject<ISearchCriteria | null>();
   private earliestDate = new Date();
   private lastDate = new Date();
   private _dateRange: Date[];
 
+  public userSearchSubject = new Subject<String>();
   public searchString = "";
   public whereToSearch: SearchTypes;
   public get dateRange() {
@@ -28,7 +31,7 @@ export class SearchComponent implements OnInit {
       this.router.navigate([
         "search",
         this.whereToSearch,
-        { disableRange: true, searchString: this.searchString}
+        { disableRange: true, searchString: this.searchString }
       ]);
     }
   }
@@ -38,33 +41,47 @@ export class SearchComponent implements OnInit {
     private router: Router,
     private localPersistenceService: LocalPersistenceService
   ) {
+    super();
+  }
+
+  public ngOnInit() {
     this.earliestDate.setDate(this.earliestDate.getDate() - 7);
     this.dateRange = [this.earliestDate, this.lastDate];
 
-    this.activatedRoute.url.subscribe((x) => {});
-    activatedRoute.url.subscribe((_) => {
-      const childRoute = activatedRoute.snapshot.children[0];
-      const childRouteParams = childRoute.params as ISearchCriteria;
-      this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
-      this.searchString = childRouteParams.searchString;
-      console.log(childRouteParams);
-      if (childRouteParams.from && childRouteParams.to && !childRouteParams.disableRange) {
-        this.dateRange = [
-          new Date(Number(childRouteParams.from)),
-          new Date(Number(childRouteParams.to))
-        ];
-      } else if (childRouteParams.disableRange) {
-        this._dateRange = null;
-      } else {
-        const newRouteParams = { ...childRouteParams };
-        newRouteParams.from = this.earliestDate.getTime();
-        newRouteParams.to = this.lastDate.getTime();
-        this.router.navigate(["search", this.whereToSearch, newRouteParams]);
-      }
-    });
-  }
+    const userSearchSubjectSubscription = this.userSearchSubject
+      .pipe(debounceTime(500))
+      .subscribe((x) => {
+        this.search();
+      });
 
-  public ngOnInit() {}
+    const activatedRouteSubscription = this.activatedRoute.url.subscribe(
+      (_) => {
+        const childRoute = this.activatedRoute.snapshot.children[0];
+        const childRouteParams = childRoute.params as ISearchCriteria;
+        this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
+        this.searchString = childRouteParams.searchString;
+        console.log(childRouteParams);
+        if (
+          childRouteParams.from &&
+          childRouteParams.to &&
+          !childRouteParams.disableRange
+        ) {
+          this.dateRange = [
+            new Date(Number(childRouteParams.from)),
+            new Date(Number(childRouteParams.to))
+          ];
+        } else if (childRouteParams.disableRange) {
+          this._dateRange = null;
+        } else {
+          const newRouteParams = { ...childRouteParams };
+          newRouteParams.from = this.earliestDate.getTime();
+          newRouteParams.to = this.lastDate.getTime();
+          this.router.navigate(["search", this.whereToSearch, newRouteParams]);
+        }
+      }
+    );
+    this.addSubscription(activatedRouteSubscription);
+  }
 
   public onKeyDown(event) {
     if (event.key === "Enter") {
