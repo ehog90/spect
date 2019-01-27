@@ -24,7 +24,7 @@ export class PastesComponent implements OnInit {
       .getPastes()
       .pipe(monitor(this.streamMonitor))
       .subscribe((pastes) => {
-        this.pastes = pastes;
+        this.pastes = pastes.filter(x => !!x.originalComment);
       });
   }
 }
