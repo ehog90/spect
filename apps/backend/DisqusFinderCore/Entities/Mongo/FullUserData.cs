@@ -32,12 +32,18 @@ namespace DisqusFinderCore.Entities.Mongo
     }
 
     [BsonIgnoreExtraElements]
-    public class UserBase
+    public class BasicUserData
     {
         [BsonElement("userId")] public string UserId { get; set; }
+        [BsonElement("names")] public Names LastKnownNames { get; set; }
+        [BsonElement("kw")] public List<string> Keywords { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ExtendedUserData : BasicUserData
+    {
         [BsonElement("watched")] public bool Watched { get; set; }
         [BsonElement("blocked")] public bool Blocked { get; set; }
-        [BsonElement("names")] public Names LastKnownNames { get; set; }
         [BsonElement("label")] public string Label { get; set; }
         [BsonElement("cn")] public string CustomName { get; set; }
         [BsonElement("about")] public string About { get; set; }
@@ -50,7 +56,15 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("updated")] public DateTime Updated { get; set; }
         [BsonElement("bm")] public UserBenchmark Benchmark { get; set; }
-        [BsonElement("kw")] public List<string> Keywords { get; set; }
+
+        public BasicUserData ExtractBasicData()
+        {
+            return new BasicUserData
+            {
+                Keywords = Keywords, LastKnownNames = LastKnownNames,
+                UserId = UserId
+            };
+        }
     }
 
     [BsonIgnoreExtraElements]
@@ -67,7 +81,7 @@ namespace DisqusFinderCore.Entities.Mongo
     }
 
     [BsonIgnoreExtraElements]
-    public class UserMongo : UserBase
+    public class FullExtendedUserData : ExtendedUserData
     {
         [BsonElement("abf")]
         public Dictionary<string, Dictionary<string, UserActivityByForum>> ActivityByForum { get; set; }

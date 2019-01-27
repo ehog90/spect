@@ -4,7 +4,7 @@ using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {
-    public class User : UserBase
+    public class ExtendedUser : ExtendedUserData
     {
         public Dictionary<string, IEnumerable<UserActivityByForum>> ActivityByForum { get; set; }
         public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
@@ -16,29 +16,29 @@ namespace DisqusFinderCore.Entities.Intermediate
             return new ActivityMetrics(HourlyStatistics);
         }
 
-        public static User FromMongoObject(
-            UserMongo userMongo,
+        public static ExtendedUser FromMongoObject(
+            FullExtendedUserData fullExtendedUserData,
             string ianaTimeZoneId = "Europe/Budapest",
             bool includeHourlyStat = false,
             bool includeForumActivity = false,
             bool includeBenchmarkHistory = false)
         {
-            User user = new User();
-            user.UserId = userMongo.UserId;
-            user.Watched = userMongo.Watched;
-            user.LastKnownNames = userMongo.LastKnownNames;
-            user.Status = userMongo.Status;
-            user.Updated = userMongo.Updated;
-            user.Blocked = userMongo.Blocked;
-            user.Benchmark = userMongo.Benchmark;
-            user.Label = userMongo.Label;
-            user.About = userMongo.About;
-            user.JoinDate = userMongo.JoinDate;
-            user.LastSeen = userMongo.LastSeen;
-            user.CustomName = userMongo.CustomName;
-            if (includeForumActivity && userMongo.ActivityByForum != null)
+            ExtendedUser extendedUser = new ExtendedUser();
+            extendedUser.UserId = fullExtendedUserData.UserId;
+            extendedUser.Watched = fullExtendedUserData.Watched;
+            extendedUser.LastKnownNames = fullExtendedUserData.LastKnownNames;
+            extendedUser.Status = fullExtendedUserData.Status;
+            extendedUser.Updated = fullExtendedUserData.Updated;
+            extendedUser.Blocked = fullExtendedUserData.Blocked;
+            extendedUser.Benchmark = fullExtendedUserData.Benchmark;
+            extendedUser.Label = fullExtendedUserData.Label;
+            extendedUser.About = fullExtendedUserData.About;
+            extendedUser.JoinDate = fullExtendedUserData.JoinDate;
+            extendedUser.LastSeen = fullExtendedUserData.LastSeen;
+            extendedUser.CustomName = fullExtendedUserData.CustomName;
+            if (includeForumActivity && fullExtendedUserData.ActivityByForum != null)
             {
-                user.ActivityByForum = userMongo.ActivityByForum.Aggregate(
+                extendedUser.ActivityByForum = fullExtendedUserData.ActivityByForum.Aggregate(
                     new Dictionary<string, IEnumerable<UserActivityByForum>>(),
                     (dictionary, pair) =>
                     {
@@ -49,24 +49,24 @@ namespace DisqusFinderCore.Entities.Intermediate
 
             if (includeHourlyStat)
             {
-                user.HourlyStatistics =
-                    UserActivity.GetActivityForUserFromUsersData(userMongo.HourlyStatistics, userMongo,
+                extendedUser.HourlyStatistics =
+                    UserActivity.GetActivityForUserFromUsersData(fullExtendedUserData.HourlyStatistics, fullExtendedUserData,
                         ianaTimeZoneId);
             }
 
             if (includeBenchmarkHistory)
             {
-                if (userMongo.BenchmarkHistory != null)
+                if (fullExtendedUserData.BenchmarkHistory != null)
                 {
-                    user.BenchmarkHistory = userMongo.BenchmarkHistory.OrderByDescending(x => x.At);
+                    extendedUser.BenchmarkHistory = fullExtendedUserData.BenchmarkHistory.OrderByDescending(x => x.At);
                 }
                 else
                 {
-                    user.BenchmarkHistory = new List<UserBenchmark>();
+                    extendedUser.BenchmarkHistory = new List<UserBenchmark>();
                 }
             }
 
-            return user;
+            return extendedUser;
         }
     }
 }

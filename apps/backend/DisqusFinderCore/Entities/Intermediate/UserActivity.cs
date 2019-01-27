@@ -43,7 +43,7 @@ namespace DisqusFinderCore.Entities.Intermediate
         }
 
         public static UserActivity GetActivityForUserFromUsersData(
-            Dictionary<long, Dictionary<string, int>> commentStats, UserMongo user,
+            Dictionary<long, Dictionary<string, int>> commentStats, FullExtendedUserData fullExtendedUser,
             string ianaTimeZoneId)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
@@ -51,7 +51,7 @@ namespace DisqusFinderCore.Entities.Intermediate
                     Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.ToDateTime(), timeZoneInfo), commentStats[key]))
                 .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();
             var oldestDate = byDate.Last().Key;
-            var userActivity = new UserActivity(user.UserId, ianaTimeZoneId);
+            var userActivity = new UserActivity(fullExtendedUser.UserId, ianaTimeZoneId);
             var currentDate = oldestDate;
             var todayDate = DateTime.Now.Date;
             do
@@ -71,7 +71,7 @@ namespace DisqusFinderCore.Entities.Intermediate
                 currentDate = currentDate.AddDays(1);
             } while (currentDate <= todayDate);
 
-            if (user.Status != EntityStatus.ALIVE)
+            if (fullExtendedUser.Status != EntityStatus.ALIVE)
             {
                 userActivity.DailyActivity = userActivity.DailyActivity.SkipWhile(x => x.isEmpty()).ToList();
             }

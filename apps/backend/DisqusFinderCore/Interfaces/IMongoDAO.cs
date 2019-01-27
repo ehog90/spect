@@ -64,30 +64,31 @@ namespace DisqusFinderCore.Interfaces
         void DeleteWatchedForum(string disqusId);
         Task<IEnumerable<Comment>> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null);
 
-        Task<List<UserMongo>> GetOutdatedUsers();
+        Task<List<FullExtendedUserData>> GetOutdatedUsers();
         Task<bool> IsUserSaved(string userId);
         Task UpdateUserStatistics(Comment comment);
         Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status);
-        Task<UserMongo> WatchUser(string userId);
-        Task<UserMongo> UnwatchUser(string userId);
-        Task<UserMongo> BlockUser(string userId);
-        Task<UserMongo> UnblockUser(string userId);
-        Task<UserMongo> AddLabelToUser(string userId, string label);
-        Task<UserMongo> AddCustomNameToUser(string userId, string customName);
-        Task<UserMongo> RemoveLabelFromUser(string userId);
-        Task<UserMongo> RemoveCustomNameFromUser(string userId);
-        List<UserBase> GetWatchedUsers();
+        Task<FullExtendedUserData> WatchUser(string userId);
+        Task<FullExtendedUserData> UnwatchUser(string userId);
+        Task<FullExtendedUserData> BlockUser(string userId);
+        Task<FullExtendedUserData> UnblockUser(string userId);
+        Task<FullExtendedUserData> AddLabelToUser(string userId, string label);
+        Task<FullExtendedUserData> AddCustomNameToUser(string userId, string customName);
+        Task<FullExtendedUserData> RemoveLabelFromUser(string userId);
+        Task<FullExtendedUserData> RemoveCustomNameFromUser(string userId);
+        List<ExtendedUserData> GetWatchedUsers();
+        Task<IAsyncCursor<ExtendedUserData>> GetAllUsers();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
         SortedSet<string> GetWatchedUserIdsIncludeLabelled();
 
-        Task<IEnumerable<UserBase>> BulkFindUsers(IEnumerable<string> userIds);
-        Task<List<UserBase>> SearchUsers(string keywords, bool ignoreHistoricNames = false, int limit = 100);
-        UserMongo FindUser(string userId);
-        Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label);
+        Task<IEnumerable<ExtendedUserData>> BulkFindUsers(IEnumerable<string> userIds);
+        Task<List<ExtendedUserData>> SearchUsers(string keywords, bool ignoreHistoricNames = false, int limit = 100);
+        FullExtendedUserData FindUser(string userId);
+        Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabel(string label);
 
         Task PopulateKeywords();
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds);
         Task<List<Comment>> QueryAllComments(TimeSpan timeSpan);
-        Task<UserBase> GetUser(string userId);
+        Task<ExtendedUserData> GetUser(string userId);
     }
 }

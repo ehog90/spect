@@ -27,9 +27,9 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<Comment> _savedCommentsAll;
         private readonly IMongoCollection<Media> _savedMediaComments;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
-        private readonly IMongoCollection<UserMongo> _users;
+        private readonly IMongoCollection<FullExtendedUserData> _users;
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
-        private readonly IMongoCollection<UserBase> _usersBase;
+        private readonly IMongoCollection<ExtendedUserData> _usersBase;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
 
@@ -48,8 +48,8 @@ namespace DisqusFinderCore.Services
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
-            _users = database.GetCollection<UserMongo>("users");
-            _usersBase = database.GetCollection<UserBase>("users");
+            _users = database.GetCollection<FullExtendedUserData>("users");
+            _usersBase = database.GetCollection<ExtendedUserData>("users");
             _usersForumActivity = database.GetCollection<UserForumAcivity>("users");
             _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
@@ -654,12 +654,13 @@ namespace DisqusFinderCore.Services
             return _savedComments.Find(query).Sort(sort).ToEnumerable();
         }
 
-        public async Task<List<UserMongo>> GetOutdatedUsers()
+        public async Task<List<FullExtendedUserData>> GetOutdatedUsers()
         {
-            var query = Builders<UserMongo>.Filter.And(
-                Builders<UserMongo>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<UserMongo>.Filter.Or(Builders<UserMongo>.Filter.Exists(x => x.Updated, false),
-                    Builders<UserMongo>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
+            var query = Builders<FullExtendedUserData>.Filter.And(
+                Builders<FullExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<FullExtendedUserData>.Filter.Or(
+                    Builders<FullExtendedUserData>.Filter.Exists(x => x.Updated, false),
+                    Builders<FullExtendedUserData>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
                 )
             );
             return await _users.Find(query).ToListAsync();
@@ -667,7 +668,7 @@ namespace DisqusFinderCore.Services
 
         public async Task<bool> IsUserSaved(string userId)
         {
-            var query = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
             return await _users.Find(query).AnyAsync();
         }
 
@@ -675,8 +676,8 @@ namespace DisqusFinderCore.Services
         {
             var hour = ((DateTimeOffset) comment.CommentBody.Time.RemoveSecondsAndMilliseconds()).ToUnixTimeSeconds();
             var basePathForNames = $"abf.{comment.ForumId}.{comment.CommentBody.Author.HashAuthor()}";
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, comment.CommentBody.Author.UserId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, comment.CommentBody.Author.UserId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Set(x => x.LastKnownNames,
                     new Names
                     {
@@ -697,7 +698,7 @@ namespace DisqusFinderCore.Services
 
         public async Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
             if (disqusUser != null)
             {
                 var userBenchmark = new UserBenchmark
@@ -708,7 +709,7 @@ namespace DisqusFinderCore.Services
                     Likes = disqusUser.LikesNumber,
                     Posts = disqusUser.PostNumber
                 };
-                var query = Builders<UserMongo>.Update
+                var query = Builders<FullExtendedUserData>.Update
                     .Set(x => x.Status, status)
                     .Set(x => x.Updated, DateTime.Now)
                     .Set(x => x.Benchmark, userBenchmark)
@@ -722,106 +723,106 @@ namespace DisqusFinderCore.Services
             }
             else
             {
-                var query = Builders<UserMongo>.Update
+                var query = Builders<FullExtendedUserData>.Update
                     .Set(x => x.Updated, DateTime.Now)
                     .Set(x => x.Status, status);
                 await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             }
         }
 
-        public async Task<UserMongo> WatchUser(string userId)
+        public async Task<FullExtendedUserData> WatchUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Set(x => x.Watched, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<UserMongo> UnwatchUser(string userId)
+        public async Task<FullExtendedUserData> UnwatchUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Set(x => x.Watched, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<UserMongo> BlockUser(string userId)
+        public async Task<FullExtendedUserData> BlockUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Set(x => x.Blocked, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<UserMongo> UnblockUser(string userId)
+        public async Task<FullExtendedUserData> UnblockUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Set(x => x.Blocked, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public UserMongo FindUser(string userId)
+        public FullExtendedUserData FindUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<UserMongo> AddLabelToUser(string userId, string label)
+        public async Task<FullExtendedUserData> AddLabelToUser(string userId, string label)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Set(x => x.Label, label.ToLowerInvariant());
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<UserMongo> AddCustomNameToUser(string userId, string customName)
+        public async Task<FullExtendedUserData> AddCustomNameToUser(string userId, string customName)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Set(x => x.CustomName, customName);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<UserMongo> RemoveCustomNameFromUser(string userId)
+        public async Task<FullExtendedUserData> RemoveCustomNameFromUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Unset(x => x.CustomName);
             await _users.UpdateOneAsync(filter, query);
             return await _users.Find(filter).SingleOrDefaultAsync();
         }
 
-        public async Task<UserMongo> RemoveLabelFromUser(string userId)
+        public async Task<FullExtendedUserData> RemoveLabelFromUser(string userId)
         {
-            var filter = Builders<UserMongo>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<UserMongo>.Update
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
                 .Unset(x => x.Label);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
 
-        public List<UserBase> GetWatchedUsers()
+        public List<ExtendedUserData> GetWatchedUsers()
         {
-            var query = Builders<UserBase>.Filter.And(
-                Builders<UserBase>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<UserBase>.Filter.Eq(x => x.Watched, true)
+            var query = Builders<ExtendedUserData>.Filter.And(
+                Builders<ExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<ExtendedUserData>.Filter.Eq(x => x.Watched, true)
             );
             return _usersBase.Find(query).ToList();
         }
 
-        private async Task<List<UserBase>> GetWatchedUsersAsync()
+        private async Task<List<ExtendedUserData>> GetWatchedUsersAsync()
         {
-            var query = Builders<UserBase>.Filter.And(
-                Builders<UserBase>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<UserBase>.Filter.Eq(x => x.Watched, true)
+            var query = Builders<ExtendedUserData>.Filter.And(
+                Builders<ExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<ExtendedUserData>.Filter.Eq(x => x.Watched, true)
             );
             return (await _usersBase.FindAsync(query)).ToList();
         }
@@ -830,9 +831,9 @@ namespace DisqusFinderCore.Services
         {
             var watchedUsers = await GetWatchedUsersAsync();
             var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
-            var labelledQuery = Builders<UserBase>.Filter.And(
-                Builders<UserBase>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
-                Builders<UserBase>.Filter.In(x => x.Label, labels)
+            var labelledQuery = Builders<ExtendedUserData>.Filter.And(
+                Builders<ExtendedUserData>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
+                Builders<ExtendedUserData>.Filter.In(x => x.Label, labels)
             );
             var labelledUsers = (await _usersBase.FindAsync(labelledQuery)).ToEnumerable();
             var allWatchedProfiles = new SortedSet<string>();
@@ -854,9 +855,9 @@ namespace DisqusFinderCore.Services
         {
             var watchedUsers = GetWatchedUsers();
             var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
-            var labelledQuery = Builders<UserBase>.Filter.And(
-                Builders<UserBase>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
-                Builders<UserBase>.Filter.In(x => x.Label, labels)
+            var labelledQuery = Builders<ExtendedUserData>.Filter.And(
+                Builders<ExtendedUserData>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
+                Builders<ExtendedUserData>.Filter.In(x => x.Label, labels)
             );
             var labelledUsers = _usersBase.Find(labelledQuery).ToEnumerable();
             var allWatchedProfiles = new SortedSet<string>();
@@ -875,32 +876,32 @@ namespace DisqusFinderCore.Services
         }
 
 
-        public async Task<IEnumerable<UserMongo>> GetAllUsersRelatedTo(string userId)
+        public async Task<IEnumerable<FullExtendedUserData>> GetAllUsersRelatedTo(string userId)
         {
             var user = FindUser(userId);
             if (user == null)
             {
-                return new List<UserMongo>();
+                return new List<FullExtendedUserData>();
             }
 
             if (!string.IsNullOrEmpty(user.Label))
             {
-                var filter = Builders<UserMongo>.Filter.Eq(x => x.Label, user.Label);
+                var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.Label, user.Label);
                 return await _users.Find(filter).ToListAsync();
             }
 
-            return new List<UserMongo> {user};
+            return new List<FullExtendedUserData> {user};
         }
 
-        public async Task<IEnumerable<UserBase>> BulkFindUsers(IEnumerable<string> userIds)
+        public async Task<IEnumerable<ExtendedUserData>> BulkFindUsers(IEnumerable<string> userIds)
         {
-            var query = Builders<UserBase>.Filter.In(x => x.UserId, userIds);
+            var query = Builders<ExtendedUserData>.Filter.In(x => x.UserId, userIds);
             return await _usersBase.Find(query).ToListAsync();
         }
 
-        public async Task<IEnumerable<UserMongo>> GetUsersUnderLabel(string label)
+        public async Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabel(string label)
         {
-            var query = Builders<UserMongo>.Filter.Eq(x => x.Label, label);
+            var query = Builders<FullExtendedUserData>.Filter.Eq(x => x.Label, label);
             return await _users.Find(query).ToListAsync();
         }
 
@@ -918,7 +919,7 @@ namespace DisqusFinderCore.Services
             {
                 foreach (var userMongo in cursor.Current)
                 {
-                    var user = User.FromMongoObject(userMongo, includeForumActivity: true);
+                    var user = ExtendedUser.FromMongoObject(userMongo, includeForumActivity: true);
                     var values = new HashSet<string>();
                     foreach (var keyValuePair in user.ActivityByForum.ToList())
                     {
@@ -929,31 +930,32 @@ namespace DisqusFinderCore.Services
                         }
                     }
 
-                    var sq = Builders<UserMongo>.Filter.Eq(x => x.UserId, user.UserId);
-                    var uq = Builders<UserMongo>.Update.AddToSetEach(x => x.Keywords, values);
+                    var sq = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, user.UserId);
+                    var uq = Builders<FullExtendedUserData>.Update.AddToSetEach(x => x.Keywords, values);
                     await _users.UpdateOneAsync(sq, uq);
                 }
             }
         }
 
-        public async Task<List<UserBase>> SearchUsers(string keyword, bool ignoreHistoricNames = false, int limit = 100)
+        public async Task<List<ExtendedUserData>> SearchUsers(string keyword, bool ignoreHistoricNames = false,
+            int limit = 100)
         {
             var query = ignoreHistoricNames
-                ? Builders<UserBase>
+                ? Builders<ExtendedUserData>
                     .Filter.Or(
-                        Builders<UserBase>.Filter.Regex(x => x.LastKnownNames.DisplayName,
+                        Builders<ExtendedUserData>.Filter.Regex(x => x.LastKnownNames.DisplayName,
                             new BsonRegularExpression($"/{keyword}/i")),
-                        Builders<UserBase>.Filter.Regex(x => x.LastKnownNames.UserName,
+                        Builders<ExtendedUserData>.Filter.Regex(x => x.LastKnownNames.UserName,
                             new BsonRegularExpression($"/{keyword}/i"))
                     )
-                : Builders<UserBase>
+                : Builders<ExtendedUserData>
                     .Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
             return await _usersBase.Find(query).Limit(limit).ToListAsync();
         }
 
-        public async Task<UserBase> GetUser(string userId)
+        public async Task<ExtendedUserData> GetUser(string userId)
         {
-            var query = Builders<UserBase>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<ExtendedUserData>.Filter.Eq(x => x.UserId, userId);
             return await _usersBase.Find(query).SingleOrDefaultAsync();
         }
 
@@ -969,6 +971,11 @@ namespace DisqusFinderCore.Services
             var query = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - timeSpan);
             return (await _savedCommentsAll.FindAsync(query)).ToEnumerable().OrderByDescending(x => x.CommentBody.Time)
                 .ToList();
+        }
+
+        public Task<IAsyncCursor<ExtendedUserData>> GetAllUsers()
+        {
+            return _usersBase.Find(x => true).ToCursorAsync();
         }
     }
 }

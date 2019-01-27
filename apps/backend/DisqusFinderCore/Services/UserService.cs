@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
@@ -17,6 +18,7 @@ namespace DisqusFinderCore.Services
         private readonly IConfigService _configService;
         private readonly IUserStatusService _userStatusService;
         public SortedSet<string> WatchedUsers { get; private set; }
+        public List<BasicUserData> UsersCache { get; private set; }
 
         public UserService(
             IMongoDao mongoDao,
@@ -34,6 +36,8 @@ namespace DisqusFinderCore.Services
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
             timerAll.Subscribe(_ => CheckUsersStatus(true));
+            var timerForUsersCache = Observable.Interval(TimeSpan.FromHours(6)).StartWith(-1);
+            timerForUsersCache.Subscribe(_ => UpdateUsersCache());
         }
 
         private async Task UpsertUser(string userId)
@@ -68,6 +72,13 @@ namespace DisqusFinderCore.Services
                     await _mongoDao.UpdateUserStatistics(comment);
                 }
             }
+        }
+
+        public async Task UpdateUsersCache()
+        {
+            var usersCursor = await _mongoDao.GetAllUsers();
+            UsersCache = await usersCursor.GetCacheableData();
+            Console.WriteLine($"[UserService] User cache updated");
         }
 
         public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
