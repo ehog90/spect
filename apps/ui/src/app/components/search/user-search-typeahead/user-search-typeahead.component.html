@@ -36,12 +36,9 @@
       {{ model.lastKnownNames.displayName }} ({{
         model.lastKnownNames.userName
       }})
-      <span class="ml-1" *ngIf="model.status === 'DELETED'">
+      <span class="ml-2" *ngIf="model.status === 'DELETED'">
         <fa name="trash"></fa>
       </span>
-      <span class="ml-1" *ngIf="model.watched && model.status !== 'DELETED'">
-          <fa name="eye"></fa>
-        </span>
     </div>
   </div>
 </ng-template>

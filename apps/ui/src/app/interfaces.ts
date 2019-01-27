@@ -37,13 +37,12 @@ export interface ICommentBody {
   disqusId: string;
   author: IAuthor;
   message: {
-    raw: string,
-    formatted: string,
-    hash: string
+    raw: string;
+    formatted: string;
+    hash: string;
   };
   time: Date;
 }
-
 
 export interface IWatchRuleAndStat {
   statistics: IForumStat[];
@@ -54,7 +53,6 @@ export interface IForumStat {
   time: string;
   entries: { [key: string]: number };
 }
-
 
 export interface ICommentWithPastes {
   originalComment: IComment;
@@ -105,7 +103,6 @@ export interface IMedia {
   commentsCount: number;
 }
 
-
 export interface IRecentActiveEntry {
   userId: string;
   lastComment: Date | string;
@@ -124,10 +121,12 @@ export interface IUserActivity {
   allComments: number;
   dailyActivity: IUserDailyActivity[];
   maxCommentCount: number;
-  activeForums: [{
-    forumId: string;
-    commentsCount: number;
-  }];
+  activeForums: [
+    {
+      forumId: string;
+      commentsCount: number;
+    }
+  ];
 }
 
 export interface IUserDailyActivity {
@@ -178,6 +177,12 @@ export interface IActivityByForum {
   displayName: string;
 }
 
+export interface ICachedUser {
+  userId: string;
+  lastKnownNames: IUserName;
+  keywords: string[];
+  status: "DELETED" | "ALIVE";
+}
 
 export interface IUser {
   activityByForum: { [key: string]: IActivityByForum[] };

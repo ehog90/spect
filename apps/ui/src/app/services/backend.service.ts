@@ -3,6 +3,7 @@ import { Injectable } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
+import { ICachedUser } from "./../interfaces";
 
 import { environment } from "../../environments/environment";
 import {
@@ -289,17 +290,32 @@ export class BackendService {
 
   public searchUser(
     keyword: string,
-    ignoreHistoricNames: boolean = false,
     limit = 100
   ): Observable<IUser[]> {
     return this.http
       .get<IUser[]>(BackendService.getRoute("/api/users/search-users"), {
         params: {
           keyword,
-          ignoreHistoricNames,
           limit
         } as any
       })
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
+  public searchUserFromCache(
+    keyword: string,
+    limit = 100
+  ): Observable<ICachedUser[]> {
+    return this.http
+      .get<ICachedUser[]>(
+        BackendService.getRoute("/api/users/search-users-cache"),
+        {
+          params: {
+            keyword,
+            limit
+          } as any
+        }
+      )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
