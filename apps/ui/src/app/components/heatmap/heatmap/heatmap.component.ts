@@ -20,7 +20,11 @@ import {
   IUserDailyActivity,
   IWatchedForum
 } from "../../../interfaces";
-import { createMonitor, monitor } from "../../../rx-extensions";
+import {
+  createMonitor,
+  indexedDbPreload,
+  monitor
+} from "../../../rx-extensions";
 import { BackendService } from "../../../services";
 
 export interface IHeatMapEntry {
@@ -148,9 +152,10 @@ export class HeatmapComponent extends ObservableComponent
 
   public loadHeatmap() {
     let activitySource = this.fromUserProfile
-      ? this.backendService
-          .getUserData(this.userId, true, true, false)
-          .pipe(map((x) => x.hourlyStatistics))
+      ? this.backendService.getUserData(this.userId, true, true, false).pipe(
+          indexedDbPreload("user-data-heatmap", this.userId, 120),
+          map((x) => x.hourlyStatistics)
+        )
       : this.backendService.getUserActivityForHeatmap(this.userId);
     if (this.activity && this.fromUserProfile) {
       activitySource = of(this.activity);

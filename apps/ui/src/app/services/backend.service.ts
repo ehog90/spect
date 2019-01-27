@@ -21,7 +21,10 @@ import {
   IWatchRuleAndStat
 } from "../interfaces";
 import { maybe } from "../maybe";
-import { defaultHttpErrorHandlingToastr } from "../rx-extensions";
+import {
+  defaultHttpErrorHandlingToastr,
+  indexedDbPreload
+} from "../rx-extensions";
 import { CommentsDataSource } from "../types";
 import { TimezoneService } from "./timezone.service";
 
@@ -170,7 +173,9 @@ export class BackendService {
           ianaTimeZoneId
         } as any
       })
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+      .pipe(
+        defaultHttpErrorHandlingToastr(this.toastr)
+      );
   }
 
   public getWatchedUserComments(
@@ -288,10 +293,7 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public searchUser(
-    keyword: string,
-    limit = 100
-  ): Observable<IUser[]> {
+  public searchUser(keyword: string, limit = 100): Observable<IUser[]> {
     return this.http
       .get<IUser[]>(BackendService.getRoute("/api/users/search-users"), {
         params: {

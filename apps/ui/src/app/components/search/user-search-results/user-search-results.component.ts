@@ -5,7 +5,7 @@ import { merge, Subscription } from "rxjs";
 import { ObservableComponent } from "../../../components-base";
 import { ISearchCriteria, IUser } from "../../../interfaces";
 import { maybe } from "../../../maybe";
-import { createMonitor, monitor } from "../../../rx-extensions";
+import { createMonitor, indexedDbPreload, monitor } from "../../../rx-extensions";
 import { BackendService, LocalPersistenceService } from "../../../services";
 import { CommentResultDialogComponent } from "../../comment-result-dialog/comment-result-dialog.component";
 import { SearchComponent } from "../search/search.component";
@@ -39,7 +39,10 @@ export class UserSearchResultsComponent extends ObservableComponent
     maybe(this.searchSubscription).do((x) => x.unsubscribe());
     this.searchSubscription = this.backendService
       .searchUserFromCache(this.searchString)
-      .pipe(monitor(this.streamMonitor))
+      .pipe(
+        monitor(this.streamMonitor),
+        indexedDbPreload("user-search", searchString, 60)
+      )
       .subscribe(
         (results) => {
           this.results = results.map(

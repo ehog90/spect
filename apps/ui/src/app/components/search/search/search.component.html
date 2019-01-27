@@ -51,7 +51,6 @@
           [ngClass]="{ empty: true }"
           placeholder="Keresés"
           [(ngModel)]="searchString"
-          (keydown)="onKeyDown($event)"
           (keyup)="userSearchSubject.next(userSearchField.value)"
         />
       </ng-template>

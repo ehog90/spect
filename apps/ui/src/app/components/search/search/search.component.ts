@@ -80,7 +80,7 @@ export class SearchComponent extends ObservableComponent implements OnInit {
         }
       }
     );
-    this.addSubscription(activatedRouteSubscription);
+    this.addSubscription(activatedRouteSubscription, userSearchSubjectSubscription);
   }
 
   public onKeyDown(event) {
