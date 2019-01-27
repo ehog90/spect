@@ -37,6 +37,10 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("userId")] public string UserId { get; set; }
         [BsonElement("names")] public Names LastKnownNames { get; set; }
         [BsonElement("kw")] public List<string> Keywords { get; set; }
+
+        [BsonElement("status")]
+        [BsonRepresentation(BsonType.String)]
+        public EntityStatus Status { get; set; }
     }
 
     [BsonIgnoreExtraElements]
@@ -49,11 +53,6 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("about")] public string About { get; set; }
         [BsonElement("joinDate")] public DateTime JoinDate { get; set; }
         [BsonElement("lastSeen")] public DateTime LastSeen { get; set; }
-
-        [BsonElement("status")]
-        [BsonRepresentation(BsonType.String)]
-        public EntityStatus Status { get; set; }
-
         [BsonElement("updated")] public DateTime Updated { get; set; }
         [BsonElement("bm")] public UserBenchmark Benchmark { get; set; }
 
@@ -62,7 +61,8 @@ namespace DisqusFinderCore.Entities.Mongo
             return new BasicUserData
             {
                 Keywords = Keywords, LastKnownNames = LastKnownNames,
-                UserId = UserId
+                UserId = UserId,
+                Status = Status
             };
         }
     }
