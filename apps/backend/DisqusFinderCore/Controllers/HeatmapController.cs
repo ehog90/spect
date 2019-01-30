@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Interfaces;
@@ -10,11 +11,14 @@ namespace DisqusFinderCore.Controllers
     public class HeatmapController : Controller
     {
         private IEnrichedDataService _enrichedDataService;
+        private IMongoDao _mongoDao;
 
-        public HeatmapController(IEnrichedDataService enrichedDataService)
+        public HeatmapController(IEnrichedDataService enrichedDataService, IMongoDao mongoDao)
         {
             _enrichedDataService = enrichedDataService;
+            _mongoDao = mongoDao;
         }
+
 
         [HttpGet("user/{userId}")]
         public ActionResult<UserActivity> GetUserActivityForHeatmap([FromRoute] string userId,
@@ -22,6 +26,33 @@ namespace DisqusFinderCore.Controllers
         {
             var data = _enrichedDataService.GetActivityForUserFromUsersData(userId, ianaTimeZoneId);
             return new OkObjectResult(data);
+        }
+
+        [HttpGet("label/{label}")]
+        public async Task<ActionResult<UserActivity>> GetUserActivityForLabel([FromRoute] string label,
+            [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+        {
+            var usersUnderLabel = (await _mongoDao.GetUsersUnderLabel(label)).ToList();
+            UserActivity userActivity = null;
+            if (usersUnderLabel.Any())
+            {
+                foreach (var fullExtendedUserData in usersUnderLabel)
+                {
+                    var user = ExtendedUser.FromMongoObject(fullExtendedUserData, ianaTimeZoneId, true);
+                    if (userActivity == null)
+                    {
+                        userActivity = user.HourlyStatistics;
+                    }
+                    else
+                    {
+                        userActivity.MergeWith(user.HourlyStatistics);
+                    }
+                }
+
+                return new OkObjectResult(userActivity);
+            }
+
+            return new NotFoundResult();
         }
 
         [HttpGet("user/{userId}/comments/{epoch}")]
