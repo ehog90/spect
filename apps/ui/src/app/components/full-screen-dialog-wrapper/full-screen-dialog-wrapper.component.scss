@@ -1,0 +1,8 @@
+@import "../../../styling/variables";
+
+div.dismiss-bar {
+  > span {
+    font-size: 3rem;
+    cursor: pointer;
+  }
+}

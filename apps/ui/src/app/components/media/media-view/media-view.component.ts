@@ -32,6 +32,7 @@ export class MediaViewComponent implements OnInit {
   public streamMonitor = createMonitor();
   public userStatus: IUser | null = null;
   public collapsedByDefault = false;
+  public displayedInDialog = false;
 
   public get picturesToDisplay() {
     return this._picturesToDisplay;

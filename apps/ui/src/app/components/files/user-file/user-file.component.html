@@ -2,7 +2,7 @@
   [streamMonitor]="mainStreamMonitor"
 ></regor-loading-decorator>
 <div *ngIf="!mainStreamMonitor.isActive && userStatus">
-  <div class="mt-0 mb-3">
+  <div class="mt-0 mb-3" *ngIf="!displayedInDialog">
     <regor-user-search-typeahead
       (userSelected)="userSelected($event)"
       placeholder="Felhasználó keresése"
@@ -25,7 +25,24 @@
         (heatmapEntryClick)="onHeatmapEntryClick($event)"
         [userId]="userStatus.userId"
         [activity]="userStatus?.hourlyStatistics"
+      ></regor-heatmap>
+    </div>
+  </div>
+  <div
+    class="card bg-dark mb-3"
+    *ngIf="
+      !mainStreamMonitor.isActive && userStatus != null && labelActivity != null
+    "
+  >
+    <div class="card-header text-primary">
+      <h5>Kommentelési gyakoriság (címke összes felhasználója)</h5>
+    </div>
+    <div class="card-body">
+      <regor-heatmap
+        displayControls="true"
         [fromUserProfile]="true"
+        [userId]="userStatus.userId"
+        [activity]="labelActivity"
       ></regor-heatmap>
     </div>
   </div>
@@ -192,13 +209,6 @@
       <div class="row">
         <div class="col-12">
           <button
-            class="btn btn-sm btn-primary"
-            (click)="resetUserComments(); getUserComments()"
-            [disabled]=""
-          >
-            <fa name="comment"></fa> Mentett kommentjei
-          </button>
-          <button
             *ngIf="userStatus?.watched"
             class="btn btn-sm btn-primary"
             (click)="downloadSavedComments()"
@@ -226,27 +236,27 @@
     <regor-accordion-content>
       <div class="row">
         <div class="col-12">
-            <div class="input-group">
-                <input
-                  [(ngModel)]="customName"
-                  placeholder="Egyedi hozzáadása"
-                  class="form-control"
-                />
-                <span class="input-group-append">
-                  <span
-                    class="input-group-text text-md-center"
-                    (click)="saveCustomName()"
-                  >
-                    <fa name="save"></fa>
-                  </span>
-                  <span
-                    class="input-group-text text-md-center"
-                    (click)="removeCustomName()"
-                  >
-                    <fa name="trash"></fa>
-                  </span>
-                </span>
-              </div>
+          <div class="input-group">
+            <input
+              [(ngModel)]="customName"
+              placeholder="Egyedi hozzáadása"
+              class="form-control"
+            />
+            <span class="input-group-append">
+              <span
+                class="input-group-text text-md-center"
+                (click)="saveCustomName()"
+              >
+                <fa name="save"></fa>
+              </span>
+              <span
+                class="input-group-text text-md-center"
+                (click)="removeCustomName()"
+              >
+                <fa name="trash"></fa>
+              </span>
+            </span>
+          </div>
         </div>
       </div>
     </regor-accordion-content>
@@ -294,14 +304,10 @@
                 <regor-user-result
                   *ngFor="let user of profilesUnderLabel"
                   [hideProps]="true"
-                  [userId]="user.userId"
-                  [extraContent]="true"
-                  [showStatsButton]="false"
+                  [user]="user"
+                  [extraContent]="false"
+                  [showStatsButton]="true"
                 >
-                  <regor-heatmap
-                    [userId]="user.userId"
-                    (heatmapEntryClick)="onHeatmapEntryClick($event)"
-                  ></regor-heatmap>
                 </regor-user-result>
               </div>
             </div>

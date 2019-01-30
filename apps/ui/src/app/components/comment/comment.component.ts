@@ -10,6 +10,8 @@ import { Router } from "@angular/router";
 import { find } from "lodash";
 import { BsModalService } from "ngx-bootstrap";
 import { map } from "rxjs/operators";
+import { UserFileComponent } from "./../files/user-file/user-file.component";
+import { FullScreenDialogWrapperComponent } from './../full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 
 import { ComponentWithUserStatus } from "../../components-base";
 import { accordionAnimations } from "../../constants";
@@ -165,6 +167,28 @@ export class CommentComponent extends ComponentWithUserStatus
       class: "modal-lg full-dialog"
     }).content as HeatmapDialogComponent;
     modalRef.userData = this.userStatus;
+  }
+
+  public openUserFileDialog() {
+    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
+      class: "modal-lg full-dialog-solid",
+      animated: false
+    }).content as FullScreenDialogWrapperComponent;
+    const userFiles = modalRef.addComponent<UserFileComponent>(UserFileComponent);
+    userFiles.displayedInDialog = true;
+    userFiles.userId = this.comment.commentBody.author.userId;
+    userFiles.init();
+  }
+
+  public openImagesDialog() {
+    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
+      class: "modal-lg full-dialog-solid",
+      animated: false
+    }).content as FullScreenDialogWrapperComponent;
+    const userFiles = modalRef.addComponent<UserFileComponent>(UserFileComponent);
+    userFiles.displayedInDialog = true;
+    userFiles.userId = this.comment.commentBody.author.userId;
+    userFiles.init();
   }
 
   public blockUser() {

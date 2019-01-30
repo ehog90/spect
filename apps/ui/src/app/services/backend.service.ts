@@ -173,9 +173,7 @@ export class BackendService {
           ianaTimeZoneId
         } as any
       })
-      .pipe(
-        defaultHttpErrorHandlingToastr(this.toastr)
-      );
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getWatchedUserComments(
@@ -396,6 +394,18 @@ export class BackendService {
     return this.http
       .get<IUserActivity>(
         BackendService.getRoute(`/api/heatmap/user/${userId}`),
+        { params: { ianaTimeZoneId } }
+      )
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
+  public getAggregatedHeatmapForLabel(
+    label: string
+  ): Observable<IUserActivity> {
+    const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
+    return this.http
+      .get<IUserActivity>(
+        BackendService.getRoute(`/api/heatmap/label/${label}`),
         { params: { ianaTimeZoneId } }
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));

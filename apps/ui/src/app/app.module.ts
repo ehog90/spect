@@ -40,6 +40,7 @@ import {
   ForumGlyphComponent,
   ForumSelectorComponent,
   ForumStatComponent,
+  FullScreenDialogWrapperComponent,
   HeatmapComponent,
   HeatmapDialogComponent,
   LastActiveUsersComponent,
@@ -143,7 +144,8 @@ defineLocale("hu", huLocale);
     SettingsComponent,
     LiveCommentsComponent,
     ForumSelectorComponent,
-    UserSearchTypeaheadComponent
+    UserSearchTypeaheadComponent,
+    FullScreenDialogWrapperComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -188,7 +190,8 @@ defineLocale("hu", huLocale);
     MediaModalViewComponent,
     HeatmapDialogComponent,
     CommentResultDialogComponent,
-    ForumEditorDialogComponent
+    ForumEditorDialogComponent,
+    FullScreenDialogWrapperComponent,
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]

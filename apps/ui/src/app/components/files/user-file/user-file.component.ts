@@ -1,9 +1,11 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { BsModalService } from "ngx-bootstrap";
-import { ToastrService } from 'ngx-toastr';
+import { BsModalRef, BsModalService } from "ngx-bootstrap";
+import { ToastrService } from "ngx-toastr";
 import { forkJoin } from "rxjs";
 import { concatMap } from "rxjs/operators";
+import { ObservableComponent } from "./../../../components-base/observable.component";
+import { IUserActivity } from "./../../../interfaces";
 
 import { IComment, IUser, IWatchedForum } from "../../../interfaces";
 import { maybe } from "../../../maybe";
@@ -14,14 +16,17 @@ import {
   UserManagementService
 } from "../../../services";
 import { CommentResultDialogComponent } from "../../comment-result-dialog/comment-result-dialog.component";
+import { FullScreenDialogWrapperComponent } from "../../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
 
 @Component({
   selector: "regor-user-file",
   templateUrl: "./user-file.component.html",
   styleUrls: ["./user-file.component.scss"]
 })
-export class UserFileComponent implements OnInit, OnDestroy {
+export class UserFileComponent extends ObservableComponent
+  implements OnInit, OnDestroy {
   public userStatus: IUser | null;
+  public displayedInDialog = false;
   public userId: string;
   public comments: IComment[] | null = null;
   public profilesUnderLabel: IUser[] | null = null;
@@ -29,10 +34,8 @@ export class UserFileComponent implements OnInit, OnDestroy {
   public mainStreamMonitor = createMonitor();
   public commentStreamMonitor = createMonitor();
   public labelStreamMonitor = createMonitor();
-  public offset = 0;
-  public limit = 0;
-  public hasMoreResults = false;
   public idVisible = false;
+  public labelActivity: IUserActivity | null = null;
 
   constructor(
     private userManagementService: UserManagementService,
@@ -43,12 +46,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
     private toastrService: ToastrService,
     private localPersistenceService: LocalPersistenceService
   ) {
-    this.activatedRoute.params.subscribe((params) => {
-      if (params["userId"]) {
-        this.userId = params["userId"];
-        this.init();
-      }
-    });
+    super();
   }
 
   public get label() {
@@ -117,7 +115,6 @@ export class UserFileComponent implements OnInit, OnDestroy {
         this.profilesUnderLabel = null;
       });
   }
-
   public saveCustomName() {
     this.backendService
       .addCustomNameToUser(this.userStatus.userId, this.customName)
@@ -128,7 +125,6 @@ export class UserFileComponent implements OnInit, OnDestroy {
         );
       });
   }
-
   public removeCustomName() {
     this.backendService
       .removeCustomNameFromUser(this.userStatus.userId)
@@ -140,8 +136,19 @@ export class UserFileComponent implements OnInit, OnDestroy {
         this.customName = null;
       });
   }
-
-  public ngOnInit() {}
+  public ngOnInit() {
+    if (!this.displayedInDialog) {
+      const routeSubscription = this.activatedRoute.params.subscribe(
+        (params) => {
+          if (params["userId"]) {
+            this.userId = params["userId"];
+            this.init();
+          }
+        }
+      );
+      this.addSubscription(routeSubscription);
+    }
+  }
 
   public init() {
     forkJoin(
@@ -150,6 +157,7 @@ export class UserFileComponent implements OnInit, OnDestroy {
     )
       .pipe(monitor(this.mainStreamMonitor))
       .subscribe(([watchedForums, userStatus]) => {
+        this.labelActivity = null;
         this.userStatus = userStatus;
         if (this.userStatus.label) {
           this.backendService
@@ -173,30 +181,20 @@ export class UserFileComponent implements OnInit, OnDestroy {
             userId: this.userStatus.userId,
             customName: this.userStatus.customName
           });
+          if (this.userStatus.label) {
+            this.backendService
+              .getAggregatedHeatmapForLabel(this.userStatus.label)
+              .pipe()
+              .subscribe((activity) => (this.labelActivity = activity));
+          }
         }
-        this.hasMoreResults = true;
-        this.limit = 50;
-        this.offset = 0;
         this.comments = null;
       });
   }
 
   public resetUserComments() {
-    this.offset = 0;
     this.comments = [];
   }
-
-  public getUserComments() {
-    this.comments = maybe(this.comments).orElse([]);
-    this.backendService
-      .getWatchedUserComments(this.userStatus.userId, this.limit, this.offset)
-      .pipe(monitor(this.commentStreamMonitor))
-      .subscribe((regorings) => {
-        this.hasMoreResults = regorings.length === this.limit;
-        this.comments.push(...regorings);
-      });
-  }
-
   public async removeUserFromWatchList() {
     this.userManagementService
       .removeUserFromWatchList(this.userStatus.userId)
@@ -246,9 +244,11 @@ export class UserFileComponent implements OnInit, OnDestroy {
   }
 
   public onHeatmapEntryClick(value: any) {
-    const modalRef = this.bsModalService.show(CommentResultDialogComponent, {
-      class: "modal-lg  full-dialog"
-    }).content as CommentResultDialogComponent;
-    modalRef.displayComments(this.userId, value.time, value.forumId);
+    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
+      class: "modal-lg full-dialog-solid",
+      animated: false
+    }).content as FullScreenDialogWrapperComponent;
+    const commentsComponent = modalRef.addComponent<CommentResultDialogComponent>(CommentResultDialogComponent);
+    commentsComponent.displayComments(this.userId, value.time, value.forumId);
   }
 }
