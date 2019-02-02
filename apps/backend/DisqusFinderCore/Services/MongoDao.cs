@@ -641,29 +641,53 @@ namespace DisqusFinderCore.Services
             _watchedForums.DeleteOne(x => x.DisqusID == disqusId);
         }
 
-        public async Task<IEnumerable<Comment>> GetUserCommentsForHour(string userId, DateTime dateTime,
+
+        public async Task<IEnumerable<Comment>> GetUserCommentsForHour(IEnumerable<string> userIds, DateTime dateTime,
             string forumId = null)
         {
             var starting = new DateTime(dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, 0, 0);
             var end = starting.AddHours(1);
-            var associatedProfiles = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
-
-            var filters = new List<FilterDefinition<CommentWithMatch>>();
-            filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER));
-            filters.Add(Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, associatedProfiles));
+            var filters = new List<FilterDefinition<CommentWithMatch>>
+            {
+                Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
+                Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, userIds)
+            };
+            filters.Add(Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, starting));
+            filters.Add(Builders<CommentWithMatch>.Filter.Lt(x => x.CommentBody.Time, end));
             if (forumId != null)
             {
                 filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.ForumId, forumId));
             }
-
-            filters.Add(Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, starting));
-            filters.Add(Builders<CommentWithMatch>.Filter.Lt(x => x.CommentBody.Time, end));
 
             var query = Builders<CommentWithMatch>.Filter.And(filters);
             var sort = Builders<CommentWithMatch>.Sort.Descending(
                 x => x.CommentBody.Time
             );
             return _savedComments.Find(query).Sort(sort).ToEnumerable();
+        }
+
+        public async Task<IEnumerable<Comment>> GetUserCommentsForHourFromAllComments(IEnumerable<string> userIds,
+            DateTime dateTime,
+            string forumId = null)
+        {
+            var starting = new DateTime(dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, 0, 0);
+            var end = starting.AddHours(1);
+            var filters = new List<FilterDefinition<Comment>>
+            {
+                Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds)
+            };
+            filters.Add(Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, starting));
+            filters.Add(Builders<Comment>.Filter.Lt(x => x.CommentBody.Time, end));
+            if (forumId != null)
+            {
+                filters.Add(Builders<Comment>.Filter.Eq(x => x.ForumId, forumId));
+            }
+
+            var query = Builders<Comment>.Filter.And(filters);
+            var sort = Builders<Comment>.Sort.Descending(
+                x => x.CommentBody.Time
+            );
+            return _savedCommentsAll.Find(query).Sort(sort).ToEnumerable();
         }
 
         public async Task<List<FullExtendedUserData>> GetOutdatedUsers()

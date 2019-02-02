@@ -21,12 +21,17 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
         }
 
-        public async Task<IEnumerable<Comment>> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId,
-            string forumId = null)
+
+        public async Task<IEnumerable<Comment>> GetCommentsForUserAndHour(IEnumerable<string> userIds, DateTime dateTime,
+            string ianaTimeZoneId, string forumId = null)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             dateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZoneInfo);
-            return await _mongoDao.GetUserCommentsForHour(userId, dateTime, forumId);
+            IEnumerable<Comment>[] allComments = await Task.WhenAll(
+                _mongoDao.GetUserCommentsForHour(userIds, dateTime, forumId),
+                _mongoDao.GetUserCommentsForHourFromAllComments(userIds, dateTime, forumId));
+            return allComments.SelectMany(x => x).GroupBy(x => x.CommentBody.DisqusId)
+                .Select(x => x.FirstOrDefault()).OrderByDescending(x => x.CommentBody.Time);
         }
 
         public UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId)

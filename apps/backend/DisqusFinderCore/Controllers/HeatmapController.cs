@@ -62,8 +62,21 @@ namespace DisqusFinderCore.Controllers
         {
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
-            Console.WriteLine(date);
-            var data = await _enrichedDataService.GetCommentsForUserAndHour(userId, date, ianaTimeZoneId, forumId);
+            var data = await _enrichedDataService.GetCommentsForUserAndHour(new[] {userId}, date, ianaTimeZoneId,
+                forumId);
+            return new OkObjectResult(data);
+        }
+        
+        [HttpGet("label/{label}/comments/{epoch}")]
+        public async Task<ActionResult<UserActivity>> GetLabelledUsersCommentsForHour([FromRoute] string label,
+            [FromRoute] long epoch, [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
+            [FromQuery] string forumId = null)
+        {
+            TimeSpan time = TimeSpan.FromMilliseconds(epoch);
+            DateTime date = new DateTime(1970, 1, 1) + time;
+            var users = (await _mongoDao.GetUsersUnderLabel(label)).Select(x => x.UserId);
+            var data = await _enrichedDataService.GetCommentsForUserAndHour(users, date, ianaTimeZoneId,
+                forumId);
             return new OkObjectResult(data);
         }
     }

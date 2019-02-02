@@ -8,8 +8,9 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IEnrichedDataService
     {
-        Task<IEnumerable<Comment>> GetCommentsForUserAndHour(string userId, DateTime dateTime, string ianaTimeZoneId,
-            string forumId = null);
         UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId);
+
+        Task<IEnumerable<Comment>> GetCommentsForUserAndHour(IEnumerable<string> userIds, DateTime dateTime,
+            string ianaTimeZoneId, string forumId = null);
     }
 }

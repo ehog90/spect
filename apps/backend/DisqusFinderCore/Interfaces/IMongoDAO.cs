@@ -62,8 +62,9 @@ namespace DisqusFinderCore.Interfaces
         WatchedForum GetWatchedForum(string disqusId);
         void AddOrModifyWatchedForum(WatchedForum watchedForum);
         void DeleteWatchedForum(string disqusId);
-        Task<IEnumerable<Comment>> GetUserCommentsForHour(string userId, DateTime dateTime, string forumId = null);
-
+        [Obsolete]
+        Task<IEnumerable<Comment>> GetUserCommentsForHour(IEnumerable<string> userIds, DateTime dateTime, string forumId = null);
+        Task<IEnumerable<Comment>> GetUserCommentsForHourFromAllComments(IEnumerable<string> userIds, DateTime dateTime, string forumId = null);
         Task<List<FullExtendedUserData>> GetOutdatedUsers();
         Task<bool> IsUserSaved(string userId);
         Task UpdateUserStatistics(Comment comment);
