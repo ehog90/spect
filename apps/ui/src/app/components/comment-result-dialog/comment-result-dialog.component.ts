@@ -1,8 +1,10 @@
-import {Component, OnInit} from '@angular/core';
+import {Component} from '@angular/core';
 import {BsModalRef} from "ngx-bootstrap";
 import {IComment} from "../../interfaces";
 import {createMonitor, monitor} from "../../rx-extensions";
 import {BackendService} from "../../services";
+
+export type CommentsSource = 'USER' | 'LABEL';
 
 @Component({
   selector: 'regor-comment-result-dialog',
@@ -13,15 +15,20 @@ export class CommentResultDialogComponent {
 
   public comments: IComment[];
   public time: number;
+  public userId!: string;
   public streamMonitor = createMonitor();
 
   constructor(public bsModalRef: BsModalRef,
               private backendService: BackendService) {
   }
 
-  public displayComments(userId: string, time: number, forumId?: string) {
+  public displayComments(userIdOrLabel: string, time: number, source: CommentsSource, forumId?: string) {
     this.time = time;
-    this.backendService.getCommentsForUserAndHour(userId, time, forumId)
+    this.userId = source === 'USER' ? userIdOrLabel : null;
+    const backendSource = source === 'USER' ?
+     this.backendService.getCommentsForUserAndHour(userIdOrLabel, time, forumId) :
+     this.backendService.getCommentsForLabelUsersAndHour(userIdOrLabel, time, forumId);
+     backendSource
       .pipe(
         monitor(this.streamMonitor)
       )
@@ -29,5 +36,6 @@ export class CommentResultDialogComponent {
         this.comments = comments;
       });
   }
+
 
 }

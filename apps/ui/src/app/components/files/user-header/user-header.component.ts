@@ -11,6 +11,8 @@ import { BackendService } from "../../../services";
 export class UserHeaderComponent implements OnInit {
   @Input()
   public userStatus: IUser | null;
+  @Input()
+  public userId: string | null;
   @Output()
   public headerClick = new EventEmitter();
 
@@ -18,10 +20,16 @@ export class UserHeaderComponent implements OnInit {
     return this.userStatus ? this.userStatus.watched : false;
   }
   public get isDeleted() {
-    return this.userStatus ? this.userStatus.status === 'DELETED' : false;
+    return this.userStatus ? this.userStatus.status === "DELETED" : false;
   }
 
   constructor(public backendService: BackendService) {}
 
-  public ngOnInit() {}
+  public ngOnInit() {
+    if (this.userId) {
+      this.backendService
+        .getUserData(this.userId, false, false, false)
+        .subscribe((x) => (this.userStatus = x));
+    }
+  }
 }

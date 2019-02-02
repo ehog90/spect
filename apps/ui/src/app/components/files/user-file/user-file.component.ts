@@ -6,6 +6,7 @@ import { forkJoin } from "rxjs";
 import { concatMap } from "rxjs/operators";
 import { ObservableComponent } from "./../../../components-base/observable.component";
 import { IUserActivity } from "./../../../interfaces";
+import { CommentsSource } from "./../../comment-result-dialog/comment-result-dialog.component";
 
 import { IComment, IUser, IWatchedForum } from "../../../interfaces";
 import { maybe } from "../../../maybe";
@@ -243,12 +244,22 @@ export class UserFileComponent extends ObservableComponent
     this.router.navigate(["user-file", user.userId]);
   }
 
-  public onHeatmapEntryClick(value: any) {
-    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
-      class: "modal-lg full-dialog-solid",
-      animated: false
-    }).content as FullScreenDialogWrapperComponent;
-    const commentsComponent = modalRef.addComponent<CommentResultDialogComponent>(CommentResultDialogComponent);
-    commentsComponent.displayComments(this.userId, value.time, value.forumId);
+  public onUsersHeatmapEntryClick(value: any, source: CommentsSource) {
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-solid",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const commentsComponent = modalRef.addComponent<
+      CommentResultDialogComponent
+    >(CommentResultDialogComponent);
+    commentsComponent.displayComments(
+      source === 'USER' ? this.userId : this.label,
+      value.time,
+      source,
+      value.forumId
+    );
   }
 }

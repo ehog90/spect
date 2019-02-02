@@ -1,4 +1,5 @@
 <div
+  *ngIf="userStatus"
   class="card-header"
   [class.deleted]="isDeleted"
   [class.alive]="!isDeleted"

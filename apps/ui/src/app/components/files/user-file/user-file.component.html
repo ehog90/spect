@@ -22,7 +22,7 @@
     <div class="card-body">
       <regor-heatmap
         displayControls="true"
-        (heatmapEntryClick)="onHeatmapEntryClick($event)"
+        (heatmapEntryClick)="onUsersHeatmapEntryClick($event, 'USER')"
         [userId]="userStatus.userId"
         [activity]="userStatus?.hourlyStatistics"
       ></regor-heatmap>
@@ -40,6 +40,7 @@
     <div class="card-body">
       <regor-heatmap
         displayControls="true"
+        (heatmapEntryClick)="onUsersHeatmapEntryClick($event, 'LABEL')"
         [fromUserProfile]="true"
         [userId]="userStatus.userId"
         [activity]="labelActivity"

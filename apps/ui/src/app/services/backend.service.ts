@@ -478,4 +478,20 @@ export class BackendService {
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
+
+  public getCommentsForLabelUsersAndHour(
+    label: string,
+    date: number,
+    forumId?: string
+  ): Observable<IComment[]> {
+    const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
+    const params = { ianaTimeZoneId } as any;
+    maybe(forumId).do((p) => (params.forumId = p));
+    return this.http
+      .get<IComment[]>(
+        BackendService.getRoute(`/api/heatmap/label/${label}/comments/${date}`),
+        { params: params }
+      )
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
 }
