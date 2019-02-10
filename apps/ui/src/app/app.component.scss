@@ -6,8 +6,7 @@ $sidebar-width: 19rem;
 $sidebar-item-padding: 0.4rem;
 $generic-padding: 0.5rem;
 $top-padding: 3.5rem;
-$navbar-height: 4rem;
-
+$logo-height-original: 3.2rem;
 div.container-fluid {
   padding-left: 0;
   padding-right: 0;
@@ -17,14 +16,14 @@ div.container-fluid {
 nav {
   &.navbar {
     cursor: pointer;
+    padding: .2rem .5rem;
+
 
     &.fixed-top {
-      height: $navbar-height;
-      box-shadow: 0 0 $navbar-height * 0.5 darken($body-bg, 10%);
+      box-shadow: 0 0 1rem darken($body-bg, 10%);
       z-index: 997;
-
       img {
-        width: $sidebar-width - 2rem;
+        height: $logo-height-original;
       }
 
       button {
@@ -175,7 +174,7 @@ a[data-toggle="collapse"] {
 }
 
 #content {
-  padding: $navbar-height * 1.25 $generic-padding $generic-padding;
+  padding: 4rem * 1.25 $generic-padding $generic-padding;
   width: 100%;
   overflow-x: hidden;
   min-height: 100vh;
@@ -211,10 +210,8 @@ input[type=text] {
   nav {
     &.navbar {
       &.fixed-top {
-        height: $navbar-height * $smaller-by;
-
         img {
-          width: ($sidebar-width * $smaller-by) - (2rem) * $smaller-by;
+          height: $logo-height-original * $smaller-by;
         }
       }
     }
