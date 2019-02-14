@@ -1,4 +1,4 @@
-import { PlatformLocation } from '@angular/common';
+import { PlatformLocation } from "@angular/common";
 import {
   Component,
   ComponentFactoryResolver,
@@ -8,37 +8,56 @@ import {
   ViewChild,
   ViewContainerRef
 } from "@angular/core";
-import { BsModalRef } from "ngx-bootstrap";
+import { Router } from "@angular/router";
+import { BsModalRef, BsModalService } from "ngx-bootstrap";
+import { ObservableComponent } from "./../../components-base/observable.component";
 
 @Component({
   selector: "regor-full-screen-dialog-wrapper",
   templateUrl: "./full-screen-dialog-wrapper.component.html",
   styleUrls: ["./full-screen-dialog-wrapper.component.scss"]
 })
-export class FullScreenDialogWrapperComponent implements OnInit, OnDestroy {
+export class FullScreenDialogWrapperComponent extends ObservableComponent
+  implements OnInit, OnDestroy {
+  constructor(
+    public bsModalRef: BsModalRef,
+    public bsModalService: BsModalService,
+    private location: PlatformLocation,
+    private router: Router,
+    private componentFactoryResolver: ComponentFactoryResolver
+  ) {
+    super();
+  }
+  public static AllViews = 0;
+  public viewIndex;
   @ViewChild("viewContainer", { read: ViewContainerRef })
   public viewContainer: ViewContainerRef;
 
-  constructor(
-    public bsModalRef: BsModalRef,
-    private location: PlatformLocation,
-    private componentFactoryResolver: ComponentFactoryResolver
-  ) {}
-
-  @HostListener('window:popstate', ['$event'])
-  public onPopState(event) {
+  @HostListener("window:popstate", ["$event"])
+  public onPopState(_) {
+    if (FullScreenDialogWrapperComponent.AllViews === this.viewIndex) {
+      this.close();
+    }
   }
 
   public ngOnInit() {
-    // this.location.pushState(null, "modal_" + Date.now, null);
+    FullScreenDialogWrapperComponent.AllViews += 1;
+    this.viewIndex = FullScreenDialogWrapperComponent.AllViews;
+    this.location.pushState(this.viewIndex, "modal_" + Date.now, null);
+
+    const routerChangesSubscription = this.router.events.subscribe((c) => {
+      for (let i = 1; i <= this.bsModalService.getModalsCount(); i++) {
+        this.bsModalService.hide(i);
+      }
+    });
+    this.addSubscription(routerChangesSubscription);
   }
 
-  public ngOnDestroy() {
-    // this.location.back();
-  }
+  public ngOnDestroy() {}
 
   public close() {
     this.bsModalRef.hide();
+    FullScreenDialogWrapperComponent.AllViews -= 1;
   }
 
   public addComponent<T>(component): T {
