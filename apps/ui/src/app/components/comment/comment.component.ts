@@ -11,7 +11,8 @@ import { find } from "lodash";
 import { BsModalService } from "ngx-bootstrap";
 import { map } from "rxjs/operators";
 import { UserFileComponent } from "./../files/user-file/user-file.component";
-import { FullScreenDialogWrapperComponent } from './../full-screen-dialog-wrapper/full-screen-dialog-wrapper';
+import { FullScreenDialogWrapperComponent } from "./../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
+import { MediaViewComponent } from "./../media/media-view/media-view.component";
 
 import { ComponentWithUserStatus } from "../../components-base";
 import { accordionAnimations } from "../../constants";
@@ -122,10 +123,17 @@ export class CommentComponent extends ComponentWithUserStatus
   }
 
   public displayMedia(media: IMedia) {
-    const modalRef = this.bsModalService.show(MediaModalViewComponent, {
-      class: "modal-lg image-dialog"
-    }).content as MediaModalViewComponent;
-    modalRef.setMedia(media, this.comment.images);
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-opaque",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const imageDialog = modalRef.addComponent<MediaModalViewComponent>(
+      MediaModalViewComponent
+    );
+    imageDialog.setMedia(media, this.comment.images);
   }
 
   public ngOnDestroy() {
@@ -137,11 +145,18 @@ export class CommentComponent extends ComponentWithUserStatus
   }
 
   public openImages() {
-    this.router.navigate([
-      "media-view",
-      this.comment.commentBody.author.userId,
-      { expand: true }
-    ]);
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-solid",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const mediaView = modalRef.addComponent<MediaViewComponent>(
+      MediaViewComponent
+    );
+    mediaView.displayedInDialog = true;
+    mediaView.userStatus = this.userStatus;
   }
 
   public removeUserFromWatchList() {
@@ -163,29 +178,46 @@ export class CommentComponent extends ComponentWithUserStatus
   }
 
   public displayHeatmap() {
-    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {
-      class: "modal-lg full-dialog"
-    }).content as HeatmapDialogComponent;
-    modalRef.userData = this.userStatus;
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-transparent",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const hetmapDialog = modalRef.addComponent<HeatmapDialogComponent>(
+      HeatmapDialogComponent
+    );
+    hetmapDialog.userData = this.userStatus;
   }
 
   public openUserFileDialog() {
-    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
-      class: "modal-lg full-dialog-solid",
-      animated: false
-    }).content as FullScreenDialogWrapperComponent;
-    const userFiles = modalRef.addComponent<UserFileComponent>(UserFileComponent);
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-solid",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const userFiles = modalRef.addComponent<UserFileComponent>(
+      UserFileComponent
+    );
     userFiles.displayedInDialog = true;
     userFiles.userId = this.comment.commentBody.author.userId;
     userFiles.init();
   }
 
   public openImagesDialog() {
-    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
-      class: "modal-lg full-dialog-solid",
-      animated: false
-    }).content as FullScreenDialogWrapperComponent;
-    const userFiles = modalRef.addComponent<UserFileComponent>(UserFileComponent);
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-solid",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const userFiles = modalRef.addComponent<UserFileComponent>(
+      UserFileComponent
+    );
     userFiles.displayedInDialog = true;
     userFiles.userId = this.comment.commentBody.author.userId;
     userFiles.init();

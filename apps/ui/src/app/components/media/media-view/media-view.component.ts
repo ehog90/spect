@@ -12,7 +12,9 @@ import {
 } from "../../../interfaces";
 import { createMonitor, monitor } from "../../../rx-extensions";
 import { BackendService, GlyphService } from "../../../services";
+import { FullScreenDialogWrapperComponent } from "../../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
 import { MediaModalViewComponent } from "../media-modal-view/media-modal-view.component";
+import { ObservableComponent } from "./../../../components-base/observable.component";
 
 type PicturesToDisplay = "ALL" | "GIF" | "STILL";
 
@@ -20,11 +22,9 @@ type PicturesToDisplay = "ALL" | "GIF" | "STILL";
   selector: "regor-media-view",
   templateUrl: "./media-view.component.html",
   styleUrls: ["./media-view.component.scss"],
-  animations: [
-    tileStaggeringAnimations
-  ]
+  animations: [tileStaggeringAnimations]
 })
-export class MediaViewComponent implements OnInit {
+export class MediaViewComponent extends ObservableComponent implements OnInit {
   private _savedMediaByForum: IMediaByForum[] = [];
   private _picturesToDisplay: PicturesToDisplay = "ALL";
   public savedMediaByForum: IMediaByForum[] = [];
@@ -72,7 +72,9 @@ export class MediaViewComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     public glyphService: GlyphService
-  ) {}
+  ) {
+    super();
+  }
 
   public ngOnInit() {
     this.getImages();
@@ -83,46 +85,62 @@ export class MediaViewComponent implements OnInit {
   }
 
   public displayMedia(media: IMedia, entries: IMedia[]) {
-    const modalRef = this.bsModalService.show(MediaModalViewComponent, {
-      class: "modal-lg image-dialog"
-    }).content as MediaModalViewComponent;
-    modalRef.setMedia(media, entries);
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-opaque",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const imageDialog = modalRef.addComponent<MediaModalViewComponent>(
+      MediaModalViewComponent
+    );
+    imageDialog.setMedia(media, entries);
   }
 
   public getImages() {
-    this.activatedRoute.params.subscribe((x) => {
-      this.collapsedByDefault = x["expand"];
-      const mediaSource =
-        x["userId"] === "all"
-          ? this.backendService.getSavedMediaLastDay()
-          : this.backendService.getSavedMedianyUserId(x["userId"]);
-      const userInfoSource =
-        x["userId"] === "all"
-          ? of(null)
-          : this.backendService.getUserData(x["userId"], false, false, false);
+    if (!this.displayedInDialog) {
+      const routeSubscription = this.activatedRoute.params.subscribe((x) => {
+        this.collapsedByDefault = x["expand"];
+        const mediaSource =
+          x["userId"] === "all"
+            ? this.backendService.getSavedMediaLastDay()
+            : this.backendService.getSavedMedianyUserId(x["userId"]);
+        const userInfoSource =
+          x["userId"] === "all"
+            ? of(null)
+            : this.backendService.getUserData(x["userId"], false, false, false);
 
+        forkJoin(
+          mediaSource,
+          userInfoSource,
+          this.backendService.getAllWatchedForums()
+        )
+          .pipe(monitor(this.streamMonitor))
+          .subscribe(([savedMedia, userInfo, watchedForums]) => {
+            this._savedMediaByForum = savedMedia.filter(
+              (y) => y.savedMediae.length > 0
+            );
+            this.watchedForums = watchedForums;
+            this.userStatus = userInfo;
+            this.picturesToDisplay = "ALL";
+          });
+      });
+      this.addSubscription(routeSubscription);
+    } else {
       forkJoin(
-        mediaSource,
-        userInfoSource,
+        this.backendService.getSavedMedianyUserId(this.userStatus.userId),
         this.backendService.getAllWatchedForums()
       )
-        .pipe(
-          map((results) => ({
-            savedMedia: results[0],
-            userInfo: results[1],
-            watchedForums: results[2]
-          })),
-          monitor(this.streamMonitor)
-        )
-        .subscribe((results) => {
-          this._savedMediaByForum = results.savedMedia.filter(
+        .pipe(monitor(this.streamMonitor))
+        .subscribe(([savedMedia, watchedForums]) => {
+          this._savedMediaByForum = savedMedia.filter(
             (y) => y.savedMediae.length > 0
           );
-          this.watchedForums = results.watchedForums;
-          this.userStatus = results.userInfo;
+          this.watchedForums = watchedForums;
           this.picturesToDisplay = "ALL";
         });
-    });
+    }
   }
 
   public openFiles() {

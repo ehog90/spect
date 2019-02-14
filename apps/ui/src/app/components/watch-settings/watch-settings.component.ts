@@ -6,6 +6,7 @@ import { IUser, IWatchedForum, IWatchRule } from "../../interfaces";
 import { createMonitor } from "../../rx-extensions";
 import { BackendService } from "../../services";
 import { ForumEditorDialogComponent } from "../forum-editor-dialog/forum-editor-dialog.component";
+import { FullScreenDialogWrapperComponent } from "../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
 import { WatchRuleComponent } from "../watch-rule/watch-rule.component";
 
 @Component({
@@ -25,16 +26,30 @@ export class WatchSettingsComponent implements OnInit {
   ) {}
 
   public addWatchRule() {
-    const watchRuleCmp = this.bsModalService.show(WatchRuleComponent, {
-      class: "modal-lg"
-    }).content;
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-opaque-light",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const watchRuleCmp = modalRef.addComponent<WatchRuleComponent>(
+      WatchRuleComponent
+    );
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
 
   public editWatchRule(watchRule: IWatchRule) {
-    const watchRuleCmp = this.bsModalService.show(WatchRuleComponent, {
-      class: "modal-lg bg-dark"
-    }).content as WatchRuleComponent;
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-opaque-light",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const watchRuleCmp = modalRef.addComponent<WatchRuleComponent>(
+      WatchRuleComponent
+    );
     watchRuleCmp.isInEditMode = true;
     watchRuleCmp.name = watchRule.name;
     watchRuleCmp.matchKeywords = watchRule.matchRules;
@@ -50,11 +65,17 @@ export class WatchSettingsComponent implements OnInit {
         .subscribe(() => this.getWatchRules());
     }
   }
-
   public editForum(watchedForum: IWatchedForum | null = null) {
-    const forumDialog = this.bsModalService.show(ForumEditorDialogComponent, {
-      class: "modal-lg"
-    }).content as ForumEditorDialogComponent;
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-opaque-light",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
+      ForumEditorDialogComponent
+    );
     if (watchedForum) {
       forumDialog.watchedForum = watchedForum;
     }
