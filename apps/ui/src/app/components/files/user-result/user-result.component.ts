@@ -3,6 +3,7 @@ import { Router } from "@angular/router";
 import { BsModalService } from "ngx-bootstrap";
 import { IUserNameWithId } from "./../../../interfaces";
 import { maybe, Maybe } from "./../../../maybe/maybe";
+import { MediaViewComponent } from "./../../media/media-view/media-view.component";
 
 import { ComponentWithUserStatus } from "../../../components-base";
 import { IUser } from "../../../interfaces";
@@ -11,7 +12,9 @@ import {
   GlyphService,
   UserStatusService
 } from "../../../services";
+import { FullScreenDialogWrapperComponent } from "../../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
 import { HeatmapDialogComponent } from "../../heatmap/heatmap-dialog/heatmap-dialog.component";
+import { UserFileComponent } from "../user-file/user-file.component";
 
 @Component({
   selector: "regor-user-result",
@@ -66,22 +69,52 @@ export class UserResultComponent extends ComponentWithUserStatus
   }
 
   public displayHeatmap() {
-    const modalRef = this.bsModalService.show(HeatmapDialogComponent, {
-      class: "modal-lg full-dialog"
-    }).content as HeatmapDialogComponent;
-    modalRef.userData = this.userStatus;
-  }
-
-  public openImages() {
-    this.router.navigate([
-      "media-view",
-      this.userStatus.userId,
-      { expand: true }
-    ]);
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-transparent",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const hetmapDialog = modalRef.addComponent<HeatmapDialogComponent>(
+      HeatmapDialogComponent
+    );
+    hetmapDialog.userData = this.userStatus;
   }
 
   public openFiles() {
     this.router.navigate(["user-file", this.userStatus.userId]);
+  }
+
+  public openUserFileDialog() {
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-solid",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const userFiles = modalRef.addComponent<UserFileComponent>(
+      UserFileComponent
+    );
+    userFiles.displayedInDialog = true;
+    userFiles.userId = this.userId;
+    userFiles.init();
+  }
+
+  public openImagesDialog() {
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: "modal-lg full-dialog-solid",
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const mediaView = modalRef.addComponent<MediaViewComponent>(
+      MediaViewComponent
+    );
+    mediaView.displayedInDialog = true;
+    mediaView.userStatus = this.userStatus;
   }
 
   public ngOnDestroy() {

@@ -207,22 +207,6 @@ export class CommentComponent extends ComponentWithUserStatus
     userFiles.init();
   }
 
-  public openImagesDialog() {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-solid",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const userFiles = modalRef.addComponent<UserFileComponent>(
-      UserFileComponent
-    );
-    userFiles.displayedInDialog = true;
-    userFiles.userId = this.comment.commentBody.author.userId;
-    userFiles.init();
-  }
-
   public blockUser() {
     this.userManagementService
       .blockUser(this.userId)
