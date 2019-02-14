@@ -17,24 +17,10 @@ export class SearchComponent extends ObservableComponent implements OnInit {
   public static searchRequested = new Subject<ISearchCriteria | null>();
   private earliestDate = new Date();
   private lastDate = new Date();
-  private _dateRange: Date[];
 
   public userSearchSubject = new Subject<String>();
   public searchString = "";
   public whereToSearch: SearchTypes;
-  public get dateRange() {
-    return this._dateRange;
-  }
-  public set dateRange(value: Date[]) {
-    this._dateRange = value;
-    if (!value) {
-      this.router.navigate([
-        "search",
-        this.whereToSearch,
-        { disableRange: true, searchString: this.searchString }
-      ]);
-    }
-  }
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -46,7 +32,6 @@ export class SearchComponent extends ObservableComponent implements OnInit {
 
   public ngOnInit() {
     this.earliestDate.setDate(this.earliestDate.getDate() - 7);
-    this.dateRange = [this.earliestDate, this.lastDate];
 
     const userSearchSubjectSubscription = this.userSearchSubject
       .pipe(debounceTime(500))
@@ -66,21 +51,16 @@ export class SearchComponent extends ObservableComponent implements OnInit {
           childRouteParams.to &&
           !childRouteParams.disableRange
         ) {
-          this.dateRange = [
-            new Date(Number(childRouteParams.from)),
-            new Date(Number(childRouteParams.to))
-          ];
-        } else if (childRouteParams.disableRange) {
-          this._dateRange = null;
         } else {
           const newRouteParams = { ...childRouteParams };
-          newRouteParams.from = this.earliestDate.getTime();
-          newRouteParams.to = this.lastDate.getTime();
           this.router.navigate(["search", this.whereToSearch, newRouteParams]);
         }
       }
     );
-    this.addSubscription(activatedRouteSubscription, userSearchSubjectSubscription);
+    this.addSubscription(
+      activatedRouteSubscription,
+      userSearchSubjectSubscription
+    );
   }
 
   public onKeyDown(event) {
@@ -112,12 +92,7 @@ export class SearchComponent extends ObservableComponent implements OnInit {
     const searchCriteria: ISearchCriteria = {
       searchString: this.searchString
     };
-    if (this.dateRange) {
-      searchCriteria.from = this.dateRange[0].getTime();
-      searchCriteria.to = this.dateRange[1].getTime();
-    } else {
-      searchCriteria.disableRange = true;
-    }
+    searchCriteria.disableRange = true;
     SearchComponent.searchRequested.next(searchCriteria);
     this.router.navigate(["search", this.whereToSearch, searchCriteria]);
   }
@@ -126,8 +101,5 @@ export class SearchComponent extends ObservableComponent implements OnInit {
     this.searchString = "";
     this.search();
     SearchComponent.searchRequested.next(null);
-  }
-  public clearDate() {
-    this.dateRange = null;
   }
 }

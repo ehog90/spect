@@ -72,24 +72,6 @@
       </span>
     </div>
   </div>
-  <div class="col-12 col-xl-6" *ngIf="whereToSearch !== 'user-files'">
-    <div class="mt-1 mt-md-2">
-      <div class="input-group">
-        <input
-          class="form-control"
-          #drp="bsDaterangepicker"
-          id="daterange"
-          placeholder="Keresési intervallum"
-          bsDaterangepicker
-          [(ngModel)]="dateRange"
-        />
-        <div class="input-group-append">
-          <div class="input-group-text">
-            <a (click)="clearDate()"> <fa name="trash"></fa> </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div class="col-12 col-xl-6" *ngIf="whereToSearch !== 'user-files'"></div>
 </div>
 <router-outlet></router-outlet>

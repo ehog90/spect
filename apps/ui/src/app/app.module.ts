@@ -10,19 +10,15 @@ import { ServiceWorkerModule } from "@angular/service-worker";
 import { LoadingBarHttpClientModule } from "@ngx-loading-bar/http-client";
 import { AngularFontAwesomeModule } from "angular-font-awesome";
 import { ChartModule } from "angular-highcharts";
+import { TypeaheadModule } from "ngx-bootstrap";
 import { AccordionModule } from "ngx-bootstrap/accordion";
-import { defineLocale } from "ngx-bootstrap/chronos";
-import { BsDatepickerModule } from "ngx-bootstrap/datepicker";
 import { BsDropdownModule } from "ngx-bootstrap/dropdown";
-import { huLocale } from "ngx-bootstrap/locale";
 import { ModalModule } from "ngx-bootstrap/modal";
 import { TooltipModule } from "ngx-bootstrap/tooltip";
 import { ClipboardModule } from "ngx-clipboard";
 import { DndModule } from "ngx-drag-drop";
 import { ToastrModule } from "ngx-toastr";
 import { NgxWebstorageModule } from "ngx-webstorage";
-
-import { TypeaheadModule } from "ngx-bootstrap";
 import { environment } from "../environments/environment";
 import { AppComponent } from "./app.component";
 import {
@@ -92,7 +88,6 @@ import {
   UserManagementService,
   UserStatusService
 } from "./services";
-defineLocale("hu", huLocale);
 
 @NgModule({
   declarations: [
@@ -155,7 +150,6 @@ defineLocale("hu", huLocale);
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
     ToastrModule.forRoot(),
-    BsDatepickerModule.forRoot(),
     TypeaheadModule.forRoot(),
     ClipboardModule,
     DndModule,
@@ -191,7 +185,7 @@ defineLocale("hu", huLocale);
     HeatmapDialogComponent,
     CommentResultDialogComponent,
     ForumEditorDialogComponent,
-    FullScreenDialogWrapperComponent,
+    FullScreenDialogWrapperComponent
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]

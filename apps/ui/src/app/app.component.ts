@@ -21,11 +21,8 @@ export class AppComponent implements OnInit {
     private messagingService: MessagingService,
     private swService: ServiceWorkerService,
     private router: Router,
-    private localeService: BsLocaleService,
     private backendService: BackendService
-  ) {
-    this.localeService.use("hu");
-  }
+  ) {}
 
   public toggleSidebar() {
     $("#sidebar").addClass("active");
