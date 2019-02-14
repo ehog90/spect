@@ -4,7 +4,7 @@ $gap: .15rem;
 
 div.image-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6rem, 2fr));
+  grid-template-columns: repeat(auto-fill, minmax(5.1rem, 2fr));
   grid-row-gap: $gap;
   grid-column-gap: $gap;
   grid-auto-rows: 1fr;
