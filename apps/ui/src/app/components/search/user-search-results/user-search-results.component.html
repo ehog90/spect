@@ -30,24 +30,8 @@
       [user]="result"
       *ngFor="let result of results"
       [allowRefresh]="true"
-      [extraContent]="true"
+      [extraContent]="false"
     >
-      <regor-heatmap
-        #heatmap
-        [userId]="result.userId"
-        [displayControls]="false"
-        [showGridLines]="false"
-        [useSvg]="false"
-        [displayCounts]="false"
-        [fixedColorScale]="true"
-        [displayDateAxis]="false"
-        [viewSwitchVisible]="true"
-        [displayHourAxis]="false"
-        [gridBlockSize]="4"
-        [animations]="false"
-        (heatmapEntryClick)="onHeatmapEntryClick($event)"
-        [extraPadding]="0"
-      ></regor-heatmap>
     </regor-user-result>
   </div>
   <div class="col-12 col-lg-6">
@@ -60,23 +44,8 @@
         [user]="user"
         *ngFor="let user of lastCheckedUsers"
         [allowRefresh]="true"
-        [extraContent]="true"
+        [extraContent]="false"
       >
-        <regor-heatmap
-          [userId]="user.userId"
-          [displayControls]="false"
-          [showGridLines]="false"
-          [useSvg]="false"
-          [viewSwitchVisible]="true"
-          [displayCounts]="false"
-          [fixedColorScale]="true"
-          [displayDateAxis]="false"
-          [displayHourAxis]="false"
-          [gridBlockSize]="4"
-          [animations]="false"
-          [extraPadding]="0"
-          (heatmapEntryClick)="onHeatmapEntryClick($event)"
-        ></regor-heatmap>
       </regor-user-result>
     </div>
   </div>

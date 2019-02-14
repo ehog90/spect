@@ -1,6 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges } from "@angular/core";
 import { Chart } from "angular-highcharts";
-import { DataPoint } from "highcharts";
 import { chunk, find, head, reduce, sortBy } from "lodash";
 import { LocalStorage } from "ngx-webstorage";
 import { forkJoin, Subject, Subscription } from "rxjs";
@@ -77,7 +76,7 @@ export class StatChartComponent extends ObservableComponent
     if (Object.keys(changes).length === 1 && changes["type"]) {
       this.statChart.ref.options.chart.type = changes["type"].currentValue;
       this.statChart.ref.redraw(false);
-      this.statChart.ref.series.forEach((s) => s.update({}, true));
+      this.statChart.ref.series.forEach((s) => s.update({} as any, true));
       return;
     }
     this.originalSeries = [];
@@ -227,7 +226,9 @@ export class StatChartComponent extends ObservableComponent
       });
     }
     if (!isNormalized) {
-      this.originalSeries.forEach((os) => this.statChart.addSeries(os));
+      this.originalSeries.forEach((os) =>
+        this.statChart.addSeries(os, true, false)
+      );
     } else {
       this.originalSeries
         .map((s) => ({
@@ -242,10 +243,10 @@ export class StatChartComponent extends ObservableComponent
               [
                 head(x)[0],
                 reduce(x, (sum, y) => (sum += y[1]), 0) / x.length
-              ] as DataPoint
+              ] as any
           )
         }))
-        .forEach((os) => this.statChart.addSeries(os));
+        .forEach((os) => this.statChart.addSeries(os as any, true, false));
     }
   }
 }
