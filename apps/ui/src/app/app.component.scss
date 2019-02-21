@@ -7,6 +7,10 @@ $sidebar-item-padding: 0.4rem;
 $generic-padding: 0.5rem;
 $top-padding: 3.5rem;
 $logo-height-original: 3.2rem;
+$logo-width: 13.2rem;
+$navbar-height: 4.5rem;
+$navbar-transition: cubic-bezier(0.945, 0.02, 0.27, 0.665);
+
 div.container-fluid {
   padding-left: 0;
   padding-right: 0;
@@ -15,13 +19,12 @@ div.container-fluid {
 nav {
   &.navbar {
     cursor: pointer;
-    padding: 0.2rem 0.5rem;
-
+    height: $navbar-height;
     &.fixed-top {
       box-shadow: 0 0 1rem darken($body-bg, 10%);
       z-index: 1051;
       img {
-        height: $logo-height-original;
+        width: $logo-width;
       }
 
       button {
@@ -34,35 +37,10 @@ nav {
   }
 }
 
+
 #sidebar {
   $shadow-size: 0.2rem;
-
-  &::-webkit-scrollbar {
-    width: $shadow-size;
-    height: $shadow-size;
-  }
-
-  &::-webkit-scrollbar-corner {
-    background-color: transparent;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: darken($primary, 10%);
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: darken($primary, 20%);
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: darken($primary, 25%);
-  }
-
-  &::-webkit-resizer {
-    background: darken($primary, 25%);
-    border-bottom-right-radius: 100%;
-  }
-
+  @include menu-scrollbar($primary, $shadow-size);
   width: $sidebar-width;
   position: fixed;
   top: 0;
@@ -73,7 +51,7 @@ nav {
   background: $primary;
   color: $body-bg;
   box-shadow: $shadow-size $shadow-size $shadow-size rgba(0, 0, 0, 0.2);
-  transition: all 0.4s cubic-bezier(0.945, 0.02, 0.27, 0.665);
+  transition: left 0.4s $navbar-transition, background 0.4s $navbar-transition;
 
   & > .sidebar-header {
     & > img.logo {
@@ -94,7 +72,6 @@ nav {
 
   &.active {
     left: 0;
-    transform: rotateY(0deg);
   }
 
   & .sidebar-header {
@@ -107,42 +84,43 @@ nav {
     padding-right: $generic-padding;
     padding-bottom: $generic-padding;
     border-bottom: 1px solid $body-bg;
+    margin: $generic-padding / 2;
+    list-style-type: none;
 
     &:last-of-type {
       border-bottom: 0;
       padding-bottom: 0;
       margin-bottom: 0;
     }
-  }
 
-  & ul p {
-    color: $body-bg;
-    font-weight: 400;
-    padding-bottom: $generic-padding;
-    margin: 0;
-  }
-
-  & ul li a {
-    color: $body-bg;
-    padding: $sidebar-item-padding;
-    font-size: 1.1em;
-    display: block;
-  }
-
-  & ul li a:hover {
-    color: $primary;
-    background: lighten($body-bg, 7%);
-    text-decoration: none;
-  }
-
-  & ul li.active > a,
-  a[aria-expanded="true"] {
-    color: $primary;
-    background: $body-bg;
-    font-weight: bold;
+    & > p {
+      color: $body-bg;
+      font-weight: 400;
+      padding-bottom: $generic-padding;
+      margin: 0;
+    }
+    & > li {
+        & > a {
+          color: $body-bg;
+          padding: $sidebar-item-padding;
+          font-size: 1.1em;
+          display: block;
+          &:hover {
+            color: $primary;
+            background: lighten($body-bg, 7%);
+            text-decoration: none;
+          }
+        }
+        &.active {
+          & > a, & > a[aria-expanded="true"] {
+            color: $primary;
+            background: $body-bg;
+            font-weight: bold;
+          }
+        }
+    }
   }
 }
-
 .overlay {
   display: none;
   position: fixed;
@@ -158,6 +136,76 @@ nav {
     opacity: 1;
   }
 }
+#content {
+  padding: 4rem * 1.25 $generic-padding $generic-padding;
+  width: 100%;
+  overflow-x: hidden;
+  min-height: 100vh;
+  transition: all 0.3s;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: left 0.4s $navbar-transition
+}
+
+
+@media (min-width: 1200px) {
+
+
+  nav {
+    &.navbar {
+      cursor: auto;
+      &.fixed-top {
+        button {
+          display: none;
+        }
+      }
+    }
+  }
+
+  #sidebar {
+    $shadow-size: 0.2rem;
+    @include menu-scrollbar(lighten($body-bg, 25%), $shadow-size);
+    width: $sidebar-width;
+    position: fixed;
+    top: $navbar-height;
+    overflow-y: auto;
+    left: 0;
+    height: 100vh;
+    background: $body-bg;
+    color: $primary;
+    box-shadow: none;
+    z-index: 1000;
+    transition: left 0.4s $navbar-transition, background 0.4s $navbar-transition;;
+    & > .sidebar-header {
+      display: none !important;
+    }
+
+    & ul.components {
+      border-bottom: 1px solid lighten($body-bg, 10%);
+      & > p {
+        color: $primary;
+      }
+      & > li {
+          & > a {
+            color: $primary;
+          }
+      }
+    }
+  }
+  .overlay {
+    display: none;
+    &.active {
+      display: none;
+    }
+  }
+
+  #content {
+    left: $sidebar-width;
+    min-height: 100vh;
+    width: calc(100% - #{$sidebar-width});
+  }
+}
 
 a[data-toggle="collapse"] {
   position: relative;
@@ -169,17 +217,6 @@ a[data-toggle="collapse"] {
   top: 50%;
   right: 20px;
   transform: translateY(-50%);
-}
-
-#content {
-  padding: 4rem * 1.25 $generic-padding $generic-padding;
-  width: 100%;
-  overflow-x: hidden;
-  min-height: 100vh;
-  transition: all 0.3s;
-  position: absolute;
-  top: 0;
-  right: 0;
 }
 
 svg {
@@ -207,9 +244,10 @@ input[type="text"] {
   $smaller-by: 0.8;
   nav {
     &.navbar {
+      height: $navbar-height * $smaller-by;
       &.fixed-top {
         img {
-          height: $logo-height-original * $smaller-by;
+          width: $logo-width * $smaller-by;
         }
       }
     }

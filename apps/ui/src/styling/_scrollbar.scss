@@ -28,6 +28,28 @@
   border-bottom-right-radius: 100%;
 }
 
+@mixin menu-scrollbar($color, $shadow-size) {
+  &::-webkit-scrollbar {
+    width: $shadow-size;
+    height: $shadow-size;
+  }
+  &::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+  &::-webkit-scrollbar-track {
+    background: darken($color, 10%);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: darken($color, 20%);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: darken($color, 25%);
+  }
+  &::-webkit-resizer {
+    background: darken($color, 25%);
+    border-bottom-right-radius: 100%;
+  }
+}
 
 @mixin primary-coloured-scrollbar($size : $scrollbar-size) {
   ::-webkit-scrollbar {
