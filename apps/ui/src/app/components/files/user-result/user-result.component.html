@@ -19,7 +19,7 @@
               userStatus?.lastKnownNames?.userName
             }}.jpg"
             [alt]="userStatus?.lastKnownNames?.displayName"
-            [display.hidden]="userStatus && userStatus?.status != 'DELETED'"
+            [class.d-none]="userStatus?.status === 'DELETED'"
           />
           <div class="flex-grow-1">
             <div
@@ -35,7 +35,7 @@
               <div>
                 <span
                   class="secondary-info text-info"
-                  [display.hidden]="userStatus?.lastSeen"
+                  [class.d-none]="userStatus?.lastSeen"
                 >
                   {{ userStatus?.lastSeen | date: "MM-dd HH:mm:ss" }}&nbsp;
                   <span
@@ -54,7 +54,7 @@
               <div class="d-flex align-items-center">
                 <span
                   class="badge badge-pill watched mr-1"
-                  *ngIf="userStatus?.status != 'DELETED' && userStatus"
+                  *ngIf="userStatus"
                   regorDisqusReputationStyling
                   [reputation]="userStatus?.benchmark?.label"
                 >
