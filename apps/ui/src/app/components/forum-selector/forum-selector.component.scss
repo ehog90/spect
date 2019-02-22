@@ -2,24 +2,24 @@
 
 a {
   &.forum {
-    color: $primary;
+    color: theme-color("primary");
     font-size: 100%;
     line-height: 1.2rem;
     i {
       margin-right: 0.2rem;
     }
     &:hover {
-      color: $body-bg;
+      color: theme-color("body-bg");
     }
     &.selected {
-      background-color: $primary;
-      color: $body-bg
+      background-color: theme-color("primary");
+      color: theme-color("body-bg")
     }
   }
   &.btn-outline-primary {
     &.selected {
-      background-color: $primary;
-      color: $body-bg
+      background-color: theme-color("primary");
+      color: theme-color("body-bg")
     }
   }
 }

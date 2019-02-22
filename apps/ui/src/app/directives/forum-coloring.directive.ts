@@ -1,6 +1,6 @@
-import { Directive, ElementRef, Input } from '@angular/core';
+import { Directive, ElementRef, Input } from "@angular/core";
 
-import { IVisualData } from '../interfaces';
+import { IVisualData } from "../interfaces";
 
 @Directive({
   selector: "[regorForumColoring]"
@@ -17,6 +17,14 @@ export class ForumColoringDirective {
   }
 
   @Input()
+  public set bgColorOpaque(value: string) {
+    if (!value) {
+      return;
+    }
+    this.element.nativeElement.style.backgroundColor = value + "DD";
+  }
+
+  @Input()
   public set fgColor(value: string) {
     if (!value) {
       return;
@@ -29,7 +37,7 @@ export class ForumColoringDirective {
     if (!value) {
       return;
     }
-    this.element.nativeElement.style.border = `1px solid ${value}`;
+    this.element.nativeElement.style.borderColor = `${value}`;
   }
 
   @Input()

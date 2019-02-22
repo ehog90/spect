@@ -4,7 +4,7 @@ import {
   Input,
   OnDestroy,
   OnInit,
-  Output
+  Output,
 } from "@angular/core";
 import { Router } from "@angular/router";
 import { find } from "lodash";
@@ -22,6 +22,7 @@ import {
   IMedia,
   IWatchedForum
 } from "../../interfaces";
+import { maybe } from "../../maybe";
 import { monitor } from "../../rx-extensions";
 import {
   BackendService,
@@ -70,56 +71,83 @@ export class CommentComponent extends ComponentWithUserStatus
       media.disqusMediaType === "3"
     );
   }
-
   public ngOnInit(): void {
-    if (this.comment) {
-      let highlightedMessage = this.comment.commentBody.message.formatted;
-      if (this.highlights) {
-        for (const highlight of this.highlights) {
-          const regexToReplace = new RegExp(
-            `${highlight}(?![^<]*?<\\/a>)`,
-            "gi"
-          );
-          highlightedMessage = highlightedMessage.replace(
-            regexToReplace,
-            '<span class="highlight">$&</span>'
-          );
+    this.backendService
+      .getAllWatchedForums()
+      .pipe(map((x) => find(x, (f) => f.disqusID === this.comment.forumId)))
+      .subscribe((x) => {
+        this.watchedForum = x;
+        if (this.comment) {
+          this.formatHighlight();
         }
+      });
+
+    this.userId = this.comment.commentBody.author.userId;
+    super.ngOnInit();
+  }
+
+  private formatHighlight() {
+    let highlightedMessage = this.comment.commentBody.message.formatted;
+    const linkStyle = maybe(this.watchedForum)
+    .map((wf) => wf.visualData)
+    .map(
+      (wd) =>
+        `style="color: ${
+          wd.foregroundColor
+        }; font-weight: bold; text-decoration: underline"`
+    )
+    .orElse("");
+
+    const linkRegexToReplace = new RegExp(`<a `, "gi");
+    highlightedMessage = highlightedMessage.replace(
+      linkRegexToReplace,
+      "<a " + linkStyle,
+    );
+
+    if (this.highlights) {
+      const highlightStyle = maybe(this.watchedForum)
+      .map((wf) => wf.visualData)
+      .map(
+        (wd) =>
+          `style="background-color: ${wd.foregroundColor}; color: ${
+            wd.backgroundColor
+          }"`
+      )
+      .orElse("");
+
+      for (const highlight of this.highlights) {
+        const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, "gi");
+        highlightedMessage = highlightedMessage.replace(
+          regexToReplace,
+          '<span class="highlight" ' + highlightStyle + ">$&</span>"
+        );
       }
-      if (this.comment.images) {
-        for (const image of this.comment.images) {
+    }
+    if (this.comment.images) {
+      for (const image of this.comment.images) {
+        const regexToReplace = new RegExp(
+          `<a(.*)${image.resolvedUrl}(.*)</a>`,
+          "gi"
+        );
+        highlightedMessage = highlightedMessage.replace(regexToReplace, "");
+      }
+    }
+    if (this.comment.unsavedMedia) {
+      for (const media of this.comment.unsavedMedia) {
+        if (this.isMediaSupported(media)) {
           const regexToReplace = new RegExp(
-            `<a(.*)${image.resolvedUrl}(.*)</a>`,
+            `<a(.*)${media.resolvedUrl}(.*)</a>`,
             "gi"
           );
           highlightedMessage = highlightedMessage.replace(regexToReplace, "");
         }
       }
-      if (this.comment.unsavedMedia) {
-        for (const media of this.comment.unsavedMedia) {
-          if (this.isMediaSupported(media)) {
-            const regexToReplace = new RegExp(
-              `<a(.*)${media.resolvedUrl}(.*)</a>`,
-              "gi"
-            );
-            highlightedMessage = highlightedMessage.replace(regexToReplace, "");
-          }
-        }
-        const youtubeRegex = new RegExp(
-          "<a(.*)http(s?):\\/\\/(.*)youtube.com(.*)</a>",
-          "gi"
-        );
-        highlightedMessage = highlightedMessage.replace(youtubeRegex, "");
-      }
-      this.commentMessage = highlightedMessage;
-      this.backendService
-        .getAllWatchedForums()
-        .pipe(map((x) => find(x, (f) => f.disqusID === this.comment.forumId)))
-        .subscribe((x) => (this.watchedForum = x));
+      const youtubeRegex = new RegExp(
+        "<a(.*)http(s?):\\/\\/(.*)youtube.com(.*)</a>",
+        "gi"
+      );
     }
-    this.userId = this.comment.commentBody.author.userId;
-
-    super.ngOnInit();
+    this.commentMessage = highlightedMessage;
   }
 
   public displayMedia(media: IMedia) {

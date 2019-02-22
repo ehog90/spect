@@ -1,6 +1,7 @@
 import { Component, Input, OnInit } from "@angular/core";
 import { accordionAnimations } from "../../constants";
 import { ICommentWithPastes } from "../../interfaces";
+import { maybe } from "../../maybe";
 
 @Component({
   selector: "regor-paste-view",
@@ -12,6 +13,10 @@ export class PasteViewComponent implements OnInit {
   @Input()
   public paste: ICommentWithPastes;
   public pastesVisible = false;
-  public avgSimilarity = 0;
+  public get avgSimilarity() {
+    return maybe(this.paste)
+      .map((p) => p.similarComments)
+      .map((c) => c.reduce((curr, prev) => curr += prev.similarity, 0) / c.length).orElse(0);
+  }
   public ngOnInit(): void {}
 }

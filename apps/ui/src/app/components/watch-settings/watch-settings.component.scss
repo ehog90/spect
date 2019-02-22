@@ -29,7 +29,7 @@ div.comment {
 .watch-rule-container {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
-  background-color: darken($body-bg, 10%);
+  background-color: darken(theme-color("body-bg"), 10%);
   padding: $padding-topbottom $padding-leftright;
   border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) calc(0.25rem - 1px)
     calc(0.25rem - 1px);

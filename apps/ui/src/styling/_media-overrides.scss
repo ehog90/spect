@@ -20,7 +20,7 @@
     &.full-dialog-solid {
       max-width: calc(100%);
       min-height: 100vh;
-      background-color: $body-bg;
+      background-color: theme-color("body-bg");
     }
     &.full-dialog-transparent {
       max-width: calc(100%);

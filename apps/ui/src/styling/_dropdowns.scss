@@ -2,11 +2,11 @@
 
 .dropdown-menu {
   .dropdown-divider {
-    border-top: 1px solid darken($body-bg, 15%);
+    border-top: 1px solid darken(theme-color("body-bg"), 15%);
   }
   .dropdown-item {
     &:hover {
-      background-color: darken($primary, 10%);
+      background-color: darken(theme-color("primary"), 10%);
     }
   }
 }

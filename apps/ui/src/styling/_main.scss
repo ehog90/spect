@@ -2,9 +2,9 @@
 @import "cards";
 
 #loading-bar {
-  color: lighten($body-bg, 15%);
+  color: lighten(theme-color("body-bg"), 15%);
   & > div.bar {
-    background-color: lighten($body-bg, 15%);
+    background-color: lighten(theme-color("body-bg"), 15%);
   }
 }
 .btn-sm {
@@ -15,22 +15,22 @@ modal-container {
 }
 
 .modal-content {
-  background-color: $body-bg;
-  color: $primary;
+  background-color: theme-color("body-bg");
+  color: theme-color("primary");
   .modal-header {
-    border-bottom: 1px solid darken($body-bg, 5%);
+    border-bottom: 1px solid darken(theme-color("body-bg"), 5%);
     button.close {
-      color: $primary;
+      color: theme-color("primary");
       text-shadow: none;
     }
   }
   .modal-footer {
-    border-top: 1px solid darken($body-bg, 5%);
+    border-top: 1px solid darken(theme-color("body-bg"), 5%);
   }
 }
 
 ::ng-deep .dropdown-menu {
-  background-color: $primary;
+  background-color: theme-color("primary");
   cursor: pointer;
 }
 
@@ -43,24 +43,24 @@ modal-container {
 
 input, textarea {
   &.form-control {
-    background-color: $primary;
-    color: $body-bg;
+    background-color: theme-color("primary");
+    color: theme-color("body-bg");
     border: none;
     &:focus {
-      background-color: lighten($primary, 10%);
+      background-color: lighten(theme-color("primary"), 10%);
     }
     &::placeholder {
       font-style: italic;
-      color: $body-bg;
+      color: theme-color("body-bg");
     }
     &:-ms-input-placeholder {
       font-style: italic;
-      color: $body-bg;
+      color: theme-color("body-bg");
     }
 
     &::-ms-input-placeholder {
       font-style: italic;
-      color: $body-bg;
+      color: theme-color("body-bg");
     }
   }
 }
@@ -70,8 +70,8 @@ div {
     .input-group-append, .input-group-prepend {
       border: none;
       .input-group-text {
-        background-color: $primary;
-        color: $body-bg;
+        background-color: theme-color("primary");
+        color: theme-color("body-bg");
         border: none;
         font-size: 1.6rem;
         padding: 0 0.66rem;

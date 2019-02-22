@@ -25,7 +25,12 @@
             "styles": [
               "src/assets/webfont/stylesheet.css",
               "src/assets/forums-font/css/forums.css",
-              "src/styling/default.scss"
+              "src/styling/default.scss",
+              {
+                "input": "src/styling/default.scss",
+                "lazy": true,
+                "bundleName": "dark-style.css"
+              }
             ],
             "scripts": [
               "node_modules/jquery/dist/jquery.slim.js",

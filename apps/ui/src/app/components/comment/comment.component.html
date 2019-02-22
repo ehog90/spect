@@ -1,24 +1,30 @@
 <div
-  class="card text-white bg-dark mb-3"
+  class="card bg-dark mb-3"
   regorForumColoring
+  *ngIf="watchedForum"
   [brColor]="watchedForum?.visualData?.backgroundColor"
 >
   <div
     regorForumColoring
-    [visualData]="watchedForum?.visualData"
+    [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
     class="card-header d-flex align-items-center flex-row justify-content-between"
     (click)="expanded = !expanded"
   >
-    <div class="mb-0" [class.text-primary]="!watchedForum">
+    <div
+      class="mb-0"
+      regorForumColoring
+      [fgColor]="watchedForum?.visualData?.foregroundColor"
+      [forumId]="comment.forumId"
+    >
       <h5 class="title d-flex align-items-center">
         <regor-forum-glyph
-          class="mr-1 mr-md-2"
-          [visualData]="watchedForum?.visualData"
+          class="mr-1"
+          [fgColor]="watchedForum?.visualData?.foregroundColor"
           [forumId]="comment.forumId"
         ></regor-forum-glyph>
         <a
           regorForumColoring
-          [visualData]="watchedForum?.visualData"
+          [fgColor]="watchedForum?.visualData?.foregroundColor"
           [href]="comment.threadBody.link"
           (click)="$event.stopPropagation()"
           target="_blank"
@@ -26,10 +32,11 @@
         ></a>
       </h5>
     </div>
+
     <span
       class="chevron"
       regorForumColoring
-      [visualData]="watchedForum?.visualData"
+      [fgColor]="watchedForum?.visualData?.foregroundColor"
       [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
       ><fa name="chevron-up" [class.text-primary]="!watchedForum"></fa
     ></span>
@@ -38,21 +45,31 @@
     [@visibility]="expanded ? 'expanded' : 'collapsed'"
     style="overflow: hidden"
   >
-    <div class="card-body">
+    <div
+      class="card-body"
+      regorForumColoring
+      [visualData]="watchedForum?.visualData"
+    >
       <div *ngIf="!userStatus?.blocked; else blockContent">
         <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
         <div
           class="media d-inline-flex align-items-center"
+          regorForumColoring
+          [bgColor]="watchedForum?.visualData?.foregroundColor"
           *ngIf="
             comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0
           "
         >
           <div
             class="media-item d-flex align-items-center"
+            regorForumColoring
+            [brColor]="watchedForum?.visualData?.backgroundColor"
             *ngFor="let media of comment?.unsavedMedia"
           >
             <a
               class="d-inline-flex align-items-center justify-content-center"
+              regorForumColoring
+              [brColor]="watchedForum?.visualData?.backgroundColor"
               [href]="media.resolvedUrl"
               target="_blank"
               *ngIf="
@@ -64,6 +81,8 @@
             ></a>
             <a
               class="youtube d-flex align-items-center justify-content-center"
+              regorForumColoring
+              [brColor]="watchedForum?.visualData?.backgroundColor"
               [ngStyle]="{
                 'background-image': 'url(' + media.thumbnailUrl + ')'
               }"
@@ -71,7 +90,11 @@
               target="_blank"
               *ngIf="media.disqusMediaType == '3'"
             >
-              <fa name="youtube-play"></fa>
+              <fa
+                name="youtube-play"
+                regorForumColoring
+                [fgColor]="watchedForum?.visualData?.backgroundColor"
+              ></fa>
             </a>
           </div>
           <div
@@ -80,6 +103,9 @@
           >
             <a
               [class.gif]="image.isAnimated"
+              regorForumColoring
+              [brColor]="watchedForum?.visualData?.backgroundColor"
+              [fgColor]="watchedForum?.visualData?.backgroundColor"
               class="d-inline-flex align-items-center justify-content-center"
               [ngStyle]="{
                 'background-image':
@@ -103,47 +129,65 @@
     </div>
   </div>
   <div
-    class="card-footer placeholder-animation"
-    [class.placeholder-animation]="userStatusStreamMonitor.isActive"
+    class="card-footer"
+    regorForumColoring
+    [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
   >
     <div class="row">
       <div class="col-12 col-sm-8 d-flex align-items-center">
-        <div *ngIf="pasteMaster">
-          <div class="badge badge-pill badge-primary">
-            <fa name="calendar"></fa>
-            {{ comment.commentBody.time | date: "MM-dd HH:mm" }}
-          </div>
-          <div class="badge badge-pill badge-secondary">
-            <fa name="bars"></fa> {{ pasteCount }} paszta,
-            <fa name="comments"></fa> NL: {{ similarity | number }}
+        <div
+          class="commenter-data d-flex flex-row align-items-center mb-2 mb-sm-0"
+          *ngIf="pasteMaster"
+        >
+          <div
+            class="meta d-inline-flex flex-column align-items-stretch"
+            regorForumColoring
+            [fgColor]="watchedForum?.visualData?.foregroundColor"
+          >
+            <div class="meta-row user">
+              <fa name="calendar"></fa>
+              {{ comment.commentBody.time | date: "MM-dd HH:mm" }}
+            </div>
+            <div class="meta-row">
+              <fa name="bars"></fa> {{ pasteCount }} paszta,
+              <fa name="comments"></fa> NL: {{ similarity | number }}
+            </div>
           </div>
         </div>
         <div
-          class="commenter-data d-flex flex-row align-items-center"
-          [class.watched]="isWatched && !isDeleted"
-          [class.deleted]="isDeleted"
-          [class.bg-danger]="isDeleted"
+          class="commenter-data d-flex flex-row align-items-center mb-2 mb-sm-0"
           *ngIf="!pasteMaster && !userStatus?.blocked"
         >
-          <img
-            class="img-fluid rounded-circle avatar"
-            *ngIf="!isDeleted"
-            src="https://disqus.com/api/users/avatars/{{
-              userStatus?.lastKnownNames?.userName ||
+          <div
+          *ngIf="!isDeleted"
+            class="avatar-container d-flex align-items-center justify-content-center"
+            regorForumColoring
+            [bgColor]="watchedForum?.visualData?.foregroundColor"
+          >
+            <img
+              class="img-fluid rounded-circle avatar"
+              src="https://disqus.com/api/users/avatars/{{
+                userStatus?.lastKnownNames?.userName ||
+                  comment.commentBody.author.userName
+              }}.jpg"
+              [alt]="
+                userStatus?.lastKnownNames?.userName ||
                 comment.commentBody.author.userName
-            }}.jpg"
-            [alt]="
-              userStatus?.lastKnownNames?.userName ||
-              comment.commentBody.author.userName
-            "
-          />
-          <div class="meta d-inline-flex flex-column align-items-stretch">
-            <div class="meta-row">
-              <fa name="user"></fa>
+              "
+            />
+          </div>
+          <div
+            class="meta d-inline-flex flex-column align-items-stretch"
+            regorForumColoring
+            [fgColor]="watchedForum?.visualData?.foregroundColor"
+          >
+            <div class="meta-row user">
               {{
                 userStatus?.lastKnownNames?.displayName ||
-                  comment.commentBody.author.displayName | textLimit: 20
+                  comment.commentBody.author.displayName | textLimit: 25
               }}
+              <fa name="eye" *ngIf="isWatched && !isDeleted" class="ml-1"></fa>
+              <fa name="trash-o"  *ngIf="isDeleted" class="ml-1"></fa>
             </div>
             <div class="meta-row">
               <fa name="calendar"></fa>
@@ -155,40 +199,55 @@
           </div>
         </div>
       </div>
+
       <div
-        class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
+        class="comment-toolbar col-12 col-sm-4 d-flex align-items-center justify-content-start justify-content-sm-end mt-1 mt-sm-0"
         *ngIf="showActions && !userStatus?.blocked"
       >
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
           faIcon="file"
           (action)="openUserFileDialog()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
           faIcon="image"
           (action)="openImages()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
           faIcon="bar-chart"
           (action)="displayHeatmap()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
           faIcon="comment"
           [href]="stringService.getDiscussionUrl(comment)"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
           [streamMonitor]="userStatusStreamMonitor"
+          [invert]="true"
           *ngIf="isWatched && !isDeleted"
           faIcon="eye-slash"
           (action)="removeUserFromWatchList()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
           [streamMonitor]="userStatusStreamMonitor"
+          [invert]="true"
           *ngIf="!isWatched && !isDeleted"
           faIcon="eye"
           (action)="addUserToWatchList()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
           [streamMonitor]="userStatusStreamMonitor"
+          [invert]="true"
           faIcon="ban"
           (action)="blockUser()"
         ></regor-rounded-button-fontawesome>
@@ -198,6 +257,8 @@
         *ngIf="showActions && userStatus?.blocked"
       >
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
           faIcon="file"
           (action)="openFiles()"
         ></regor-rounded-button-fontawesome>
@@ -207,6 +268,8 @@
         *ngIf="pasteMaster"
       >
         <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
           faIcon="star"
           (action)="chevronAction.emit()"
         ></regor-rounded-button-fontawesome>

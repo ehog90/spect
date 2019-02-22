@@ -11,7 +11,7 @@ div {
     border: 0.1rem solid white;
 
     &.watched {
-      border: 0.2rem solid $primary;
+      border: 0.2rem solid theme-color("primary");
     }
 
     &>.counter {
@@ -19,7 +19,7 @@ div {
       font-weight: bold;
       width: 50%;
       height: 50%;
-      color: $body-bg;
+      color: theme-color("body-bg");
     }
   }
 }

@@ -2,15 +2,35 @@
 @import "../../../styling/media-overrides";
 @import "../../../styling/rasta_loader";
 
-$highlight-border-radius: .1rem;
+$highlight-border-radius: 0.1rem;
+
+h5.title {
+  cursor: pointer;
+  /deep/i {
+    padding-right: 0.3rem;
+  }
+  font-size: 130%;
+
+  & regor-forum-glyph {
+    font-size: 150%;
+    @include media-breakpoint-down(md) {
+      font-size: 125%;
+    }
+    @include media-breakpoint-down(sm) {
+      font-size: 115%;
+    }
+  }
+  @include media-breakpoint-down(md) {
+    font-size: 115%;
+  }
+  @include media-breakpoint-down(sm) {
+    font-size: 105%;
+  }
+}
 
 :host ::ng-deep .highlight {
-  background-color: $primary;
-  color: $body-bg;
   border-radius: $highlight-border-radius;
   font-weight: bold;
-  padding-left: 0.3rem;
-  padding-right: 0.3rem;
 }
 
 ::ng-deep code {
@@ -20,6 +40,10 @@ $highlight-border-radius: .1rem;
   padding-right: 0.3rem;
 }
 
+::ng-deep a,
+::ng-deep a:link {
+  color: initial;
+}
 
 ::ng-deep pre {
   background-color: lighten($dark, 10%);
@@ -28,26 +52,20 @@ $highlight-border-radius: .1rem;
 }
 
 ::ng-deep spoiler {
-  background-color: lighten($dark,15%);
+  background-color: lighten($dark, 15%);
   border-radius: $highlight-border-radius;
   padding-left: 0.3rem;
   padding-right: 0.3rem;
   color: transparent;
-  &:hover, &:active, &:focus {
-    color: $primary
+  &:hover,
+  &:active,
+  &:focus {
+    color: theme-color("primary");
   }
 }
 
 .card-link-active {
-  cursor: pointer
-}
-
-img {
-  &.avatar {
-    height: 2rem;
-    width: 2rem;
-    margin-right: 0.2rem;
-  }
+  cursor: pointer;
 }
 
 .btn-sm {
@@ -55,85 +73,93 @@ img {
 }
 
 .commenter-data {
-  height: $toolbar-height;
-  border-radius: $toolbar-height / 2;
-  background-color: darken($body-bg, 10%);
   fa {
     margin-right: 0.2rem;
   }
 
   padding-right: $toolbar-height / 2;
-  img {
-    &.avatar {
-      height: $toolbar-height;
-      width: $toolbar-height;
-      margin-right: $toolbar-height / 8;
+  & > .avatar-container {
+    border-radius: 50%;
+    height: $toolbar-height * 1.3;
+    margin-right: $toolbar-height / 8;
+    width: $toolbar-height * 1.3;
+
+    & > img {
+      &.avatar {
+        height: $toolbar-height * 1.2;
+        width: $toolbar-height * 1.2;
+        @include media-breakpoint-down(sm) {
+          height: $toolbar-height-mobile * 1.2;
+          width: $toolbar-height-mobile * 1.2;
+        }
+      }
+    }
+    @include media-breakpoint-down(sm) {
+      border-radius: 50%;
+      height: $toolbar-height-mobile * 1.3;
+      margin-right: $toolbar-height-mobile / 8;
+      width: $toolbar-height-mobile * 1.3;
     }
   }
   div.meta {
     color: white;
     & > .meta-row {
-      font-size: $toolbar-height * 0.307;
+      &.user {
+        font-size: $toolbar-height * 0.42;
+        font-weight: bold;
+        @include media-breakpoint-down(sm) {
+          font-size: $toolbar-height-mobile * 0.39;
+        }
+      }
+      font-size: $toolbar-height * 0.35;
       font-weight: bold;
-      &:not(:first-of-type) {
-        border-top: 1px solid $body-bg;
+      @include media-breakpoint-down(sm) {
+        font-size: $toolbar-height-mobile * 0.305;
       }
     }
   }
 
-  &.watched {
-    background-color: $primary;
-    div.meta {
-      & > .meta-row {
-        color: $body-bg;
-        &:not(:first-of-type) {
-          border-top: 1px solid darken($primary, 20%);
-        }
-      }
-    }
-  }
-  &.deleted {
-    div.meta {
-      & > .meta-row {
-        margin-left: $toolbar-height * 0.5;
-        color: white;
-        &:not(:first-of-type) {
-          border-top: 1px solid darken(white, 20%);
-        }
-      }
-    }
+  @include media-breakpoint-down(sm) {
+    border-radius: $toolbar-height-mobile / 2;
+    padding-right: $toolbar-height-mobile / 2;
   }
 }
 
 .blocked-message {
   > h5 {
-    font-size: 1.3rem
+    font-size: 1.3rem;
   }
   > .frown {
-    font-size: 3rem
+    font-size: 3rem;
   }
 }
 
-
 div.media {
   padding: 0.2rem;
-  border-radius: $toolbar-height*1.75 + 0.1rem $toolbar-height*1.75 + 0.1rem;
-  background-color: darken($body-bg, 10%);
+  border-radius: $toolbar-height * 1.75 + 0.1rem $toolbar-height * 1.75 + 0.1rem;
+  background-color: darken(theme-color("body-bg"), 10%);
+
   & > .media-item {
     cursor: pointer;
     &:not(:first-of-type) {
       margin-left: 0.3rem;
+      @include media-breakpoint-down(sm) {
+        margin-left: 0.2rem;
+      }
     }
     & > a {
-      height: $toolbar-height*1.75;
-      width: $toolbar-height*1.75;
-      border: 0.2rem solid $primary;
+      height: $toolbar-height * 1.75;
+      width: $toolbar-height * 1.75;
+      border: 0.2rem solid theme-color("primary");
       border-radius: 50% 50%;
       background-size: cover;
       text-decoration: none;
       &.youtube {
         & > fa {
           font-size: $toolbar-height;
+          @include media-breakpoint-down(sm) {
+            font-size: $toolbar-height-mobile;
+          }
         }
       }
       &.gif {
@@ -143,9 +169,22 @@ div.media {
           font-weight: 200;
           border-radius: 50%;
           padding: $toolbar-height * 0.25;
+          @include media-breakpoint-down(sm) {
+            font-size: $toolbar-height-mobile * 0.6;
+            padding: $toolbar-height-mobile * 0.25;
+          }
         }
       }
+      @include media-breakpoint-down(sm) {
+        height: $toolbar-height-mobile * 1.75;
+        width: $toolbar-height-mobile * 1.75;
+      }
     }
+  }
+
+  @include media-breakpoint-down(sm) {
+    border-radius: $toolbar-height-mobile * 1.75 + 0.1rem $toolbar-height-mobile *
+      1.75 + 0.1rem;
   }
 }
 
@@ -155,73 +194,17 @@ regor-rounded-button-fontawesome {
   }
 }
 
-@media (max-width: 768px) {
-  .commenter-data {
-    height: $toolbar-height-mobile;
-    border-radius: $toolbar-height-mobile / 2;
-    padding-right: $toolbar-height-mobile / 2;
-    img {
-      &.avatar {
-        height: $toolbar-height-mobile;
-        width: $toolbar-height-mobile;
-        margin-right: $toolbar-height-mobile / 8;
-      }
-    }
-    div.meta {
-      & > .meta-row {
-        font-size: $toolbar-height-mobile * 0.307;
-      }
-    }
-
-    &.deleted {
-      div.meta {
-        & > .meta-row {
-          margin-left: $toolbar-height-mobile * 0.5;
-        }
-      }
-    }
-
-  }
-  div.media {
-    border-radius: $toolbar-height-mobile*1.75 + 0.1rem $toolbar-height-mobile*1.75 + 0.1rem;
-    & > .media-item {
-      &:not(:first-of-type) {
-        margin-left: 0.2rem;
-      }
-      & > a {
-        height: $toolbar-height-mobile*1.75;
-        width: $toolbar-height-mobile*1.75;
-        &.youtube {
-          & > fa {
-            font-size: $toolbar-height-mobile;
-          }
-        }
-        &.gif {
-          & > span {
-            font-size: $toolbar-height-mobile * 0.6;
-            padding: $toolbar-height-mobile * 0.25;
-          }
-        }
-      }
-    }
-  }
-}
-
 .card-header {
   cursor: pointer;
+  border-bottom: 0;
 
   a {
-
   }
+}
+.card-footer {
+  border-top: 0;
 }
 
 .chevron {
   cursor: pointer;
-}
-
-h5.title {
-  cursor: pointer;
-  /deep/i {
-    padding-right: 0.3rem;
-  }
 }

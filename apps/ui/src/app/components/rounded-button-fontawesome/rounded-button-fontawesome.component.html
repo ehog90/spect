@@ -1,7 +1,11 @@
 <span
   regorForumColoring
-  [fgColor]="visualData?.backgroundColor"
-  [bgColor]="visualData?.foregroundColor"
+  [fgColor]="
+    !invert ? visualData?.foregroundColor : visualData?.backgroundColor
+  "
+  [bgColor]="
+    !invert ? visualData?.backgroundColor : visualData?.foregroundColor
+  "
   (click)="
     $event.stopPropagation();
     streamMonitor

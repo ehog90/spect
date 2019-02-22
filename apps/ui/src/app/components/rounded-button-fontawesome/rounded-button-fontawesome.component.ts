@@ -22,6 +22,7 @@ export class RoundedButtonFontawesomeComponent {
   @Input()
   public streamMonitor: IStreamMonitor;
   @Input() public visualData: IVisualData;
+  @Input() public invert = false;
 
   public openHref() {
     window.open(this.href, "_blank");

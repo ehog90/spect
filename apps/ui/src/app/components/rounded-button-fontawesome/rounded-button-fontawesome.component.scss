@@ -8,14 +8,14 @@ span {
   border-radius: 50%;
   cursor: pointer;
   font-size: $toolbar-height * .6;
-  color: darken($body-bg, 10%);
+  color: darken(theme-color("body-bg"), 10%);
   display: flex;
   align-items: center;
   justify-content: center;
 
   &.busy {
-    background-color: lighten($body-bg, 20%);
-    color: lighten($body-bg, 60%);
+    background-color: lighten(theme-color("body-bg"), 20%);
+    color: lighten(theme-color("body-bg"), 60%);
   }
 
   &:focus {
@@ -26,7 +26,7 @@ span {
   }
 
   &.default {
-    background-color: $primary;
+    background-color: theme-color("primary");
   }
 }
 

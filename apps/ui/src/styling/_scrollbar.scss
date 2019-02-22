@@ -13,18 +13,18 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: lighten($body-bg, 10%);
+  background: lighten(theme-color("body-bg"), 10%);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: lighten($body-bg, 15%);
+  background: lighten(theme-color("body-bg"), 15%);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: lighten($body-bg, 20%);
+  background: lighten(theme-color("body-bg"), 20%);
 }
 ::-webkit-resizer {
-  background: lighten($body-bg, 20%);
+  background: lighten(theme-color("body-bg"), 20%);
   border-bottom-right-radius: 100%;
 }
 
@@ -61,18 +61,18 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: darken($primary, 10%);
+    background: darken(theme-color("primary"), 10%);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: darken($primary, 20%);
+    background: darken(theme-color("primary"), 20%);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: darken($primary, 25%);
+    background: darken(theme-color("primary"), 25%);
   }
   ::-webkit-resizer {
-    background: darken($primary, 25%);
+    background: darken(theme-color("primary"), 25%);
     border-bottom-right-radius: 100%;
   }
 }
@@ -92,14 +92,14 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: lighten($body-bg, 15%);
+    background: lighten(theme-color("body-bg"), 15%);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: lighten($body-bg, 20%);
+    background: lighten(theme-color("body-bg"), 20%);
   }
   ::-webkit-resizer {
-    background: lighten($body-bg, 20%);
+    background: lighten(theme-color("body-bg"), 20%);
     border-bottom-right-radius: 100%;
   }
 
@@ -116,18 +116,18 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: lighten($body-bg, 10%);
+    background: lighten(theme-color("body-bg"), 10%);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: lighten($body-bg, 15%);
+    background: lighten(theme-color("body-bg"), 15%);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: lighten($body-bg, 20%);
+    background: lighten(theme-color("body-bg"), 20%);
   }
   ::-webkit-resizer {
-    background: lighten($body-bg, 20%);
+    background: lighten(theme-color("body-bg"), 20%);
     border-bottom-right-radius: 100%;
   }
 
