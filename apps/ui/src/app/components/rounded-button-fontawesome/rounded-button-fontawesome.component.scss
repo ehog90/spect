@@ -1,4 +1,4 @@
-@import '../../../styling/variables';
+@import "../../../styling/variables";
 
 span {
   width: $toolbar-height;
@@ -7,7 +7,7 @@ span {
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  font-size: $toolbar-height * .6;
+  font-size: $toolbar-height * 0.6;
   color: darken(theme-color("body-bg"), 10%);
   display: flex;
   align-items: center;
@@ -28,12 +28,9 @@ span {
   &.default {
     background-color: theme-color("primary");
   }
-}
-
-@media (max-width: 768px) {
-  span {
-    width: $toolbar-height-mobile;
-    height: $toolbar-height-mobile;
-    font-size: $toolbar-height-mobile * .6;
+  @include media-breakpoint-down(sm) {
+    width: 0.85 * $toolbar-height;
+    height: 0.85* $toolbar-height;
+    font-size: 0.85 * $toolbar-height * 0.6;
   }
 }

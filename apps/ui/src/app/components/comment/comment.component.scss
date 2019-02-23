@@ -3,6 +3,7 @@
 @import "../../../styling/rasta_loader";
 
 $highlight-border-radius: 0.1rem;
+$avatar-padding: 0.35rem;
 
 h5.title {
   cursor: pointer;
@@ -80,25 +81,34 @@ h5.title {
   padding-right: $toolbar-height / 2;
   & > .avatar-container {
     border-radius: 50%;
-    height: $toolbar-height * 1.3;
     margin-right: $toolbar-height / 8;
-    width: $toolbar-height * 1.3;
+
+    height: ($toolbar-height * 1.3) * 0.15 + ($toolbar-height * 1.3);
+    width: ($toolbar-height * 1.3) * 0.15 + ($toolbar-height * 1.3);
+
+    @include media-breakpoint-down(md) {
+      height: ($toolbar-height * 1.1) * 0.15 + ($toolbar-height * 1.1);
+      width: ($toolbar-height * 1.1) * 0.15 + ($toolbar-height * 1.1);
+    }
+    @include media-breakpoint-down(sm) {
+      height: ($toolbar-height * 0.9) * 0.15 + ($toolbar-height * 0.9);
+      width: ($toolbar-height * 0.9) * 0.15 + ($toolbar-height * 0.9);
+    }
 
     & > img {
       &.avatar {
-        height: $toolbar-height * 1.2;
-        width: $toolbar-height * 1.2;
+        height: $toolbar-height * 1.3;
+        width: $toolbar-height * 1.3;
+
+        @include media-breakpoint-down(md) {
+          height: $toolbar-height * 1.1;
+          width: $toolbar-height * 1.1;
+        }
         @include media-breakpoint-down(sm) {
-          height: $toolbar-height-mobile * 1.2;
-          width: $toolbar-height-mobile * 1.2;
+          height: $toolbar-height * 0.9;
+          width: $toolbar-height * 0.9;
         }
       }
-    }
-    @include media-breakpoint-down(sm) {
-      border-radius: 50%;
-      height: $toolbar-height-mobile * 1.3;
-      margin-right: $toolbar-height-mobile / 8;
-      width: $toolbar-height-mobile * 1.3;
     }
   }
   div.meta {
@@ -108,20 +118,20 @@ h5.title {
         font-size: $toolbar-height * 0.42;
         font-weight: bold;
         @include media-breakpoint-down(sm) {
-          font-size: $toolbar-height-mobile * 0.39;
+          font-size: $toolbar-height * 0.35;
         }
       }
       font-size: $toolbar-height * 0.35;
       font-weight: bold;
       @include media-breakpoint-down(sm) {
-        font-size: $toolbar-height-mobile * 0.305;
+        font-size: $toolbar-height * 0.28;
       }
     }
   }
 
   @include media-breakpoint-down(sm) {
-    border-radius: $toolbar-height-mobile / 2;
-    padding-right: $toolbar-height-mobile / 2;
+    border-radius: $toolbar-height / 2.1;
+    padding-right: $toolbar-height / 2.1;
   }
 }
 
@@ -158,33 +168,36 @@ div.media {
         & > fa {
           font-size: $toolbar-height;
           @include media-breakpoint-down(sm) {
-            font-size: $toolbar-height-mobile;
+            font-size: $toolbar-height * 0.9;
           }
         }
       }
       &.gif {
-        & > span {
+        & > div {
           font-size: $toolbar-height * 0.6;
           background-color: rgba(0, 0, 0, 0.67);
           font-weight: 200;
           border-radius: 50%;
-          padding: $toolbar-height * 0.25;
+          height: $toolbar-height * 1.75 * 0.85;
+          width: $toolbar-height * 1.75 * 0.85;
+
           @include media-breakpoint-down(sm) {
-            font-size: $toolbar-height-mobile * 0.6;
-            padding: $toolbar-height-mobile * 0.25;
+            font-size: $toolbar-height * 0.5;
+            height: $toolbar-height * 1.25 * 0.8;
+            width: $toolbar-height * 1.25 * 0.8;
           }
         }
       }
       @include media-breakpoint-down(sm) {
-        height: $toolbar-height-mobile * 1.75;
-        width: $toolbar-height-mobile * 1.75;
+        height: $toolbar-height * 1.25;
+        width: $toolbar-height * 1.25;
       }
     }
   }
 
   @include media-breakpoint-down(sm) {
-    border-radius: $toolbar-height-mobile * 1.75 + 0.1rem $toolbar-height-mobile *
-      1.75 + 0.1rem;
+    border-radius: $toolbar-height * 1.65 + 0.1rem $toolbar-height * 1.65 +
+      0.1rem;
   }
 }
 
