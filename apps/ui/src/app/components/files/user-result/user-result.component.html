@@ -34,8 +34,8 @@
             >
               <div>
                 <span
-                  class="secondary-info text-info"
-                  [class.d-none]="userStatus?.lastSeen"
+                  class="secondary-info text-secondary"
+                  [class.d-none]="!userStatus?.lastSeen"
                 >
                   {{ userStatus?.lastSeen | date: "MM-dd HH:mm:ss" }}&nbsp;
                   <span
