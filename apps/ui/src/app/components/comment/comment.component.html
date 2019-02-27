@@ -38,7 +38,8 @@
       regorForumColoring
       [fgColor]="watchedForum?.visualData?.foregroundColor"
       [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
-      ><fa name="chevron-up" [class.text-primary]="!watchedForum"></fa
+      >
+      <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
     ></span>
   </div>
   <div
@@ -122,7 +123,10 @@
         <div
           class="blocked-message text-primary d-flex align-items-center justify-content-center"
         >
-          <div class="frown mr-3"><fa name="frown-o"></fa></div>
+          <div class="frown mr-3">
+              <fa-icon [icon]="['fas', 'frown']"></fa-icon>
+
+          </div>
           <h5 class="display-4 m-0">Szomitej</h5>
         </div>
       </ng-template>
@@ -145,12 +149,12 @@
             [fgColor]="watchedForum?.visualData?.foregroundColor"
           >
             <div class="meta-row user">
-              <fa name="calendar"></fa>
+                <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
               {{ comment.commentBody.time | date: "MM-dd HH:mm" }}
             </div>
             <div class="meta-row">
-              <fa name="bars"></fa> {{ pasteCount }} paszta,
-              <fa name="comments"></fa> NL: {{ similarity | number }}
+                <fa-icon [icon]="['fas', 'bars']"></fa-icon> {{ pasteCount }} paszta,
+                <fa-icon [icon]="['fas', 'comments']"></fa-icon> NL: {{ similarity | number }}
             </div>
           </div>
         </div>
@@ -182,18 +186,16 @@
             [fgColor]="watchedForum?.visualData?.foregroundColor"
           >
             <div class="meta-row user">
-              {{
-                userStatus?.lastKnownNames?.displayName ||
+              {{userStatus?.lastKnownNames?.displayName ||
                   comment.commentBody.author.displayName | textLimit: 25
               }}
-              <fa name="eye" *ngIf="isWatched && !isDeleted" class="ml-1"></fa>
-              <fa name="trash-o"  *ngIf="isDeleted" class="ml-1"></fa>
-            </div>
-            <div class="meta-row">
-              <fa name="calendar"></fa>
+              <fa-icon [icon]="['fas', 'eye']" *ngIf="isWatched && !isDeleted" class="ml-1"></fa-icon>
+              <fa-icon [icon]="['fas', 'trash']" *ngIf="isDeleted" class="ml-1"></fa-icon>
+            </div><div class="meta-row">
+                <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
               {{ comment.commentBody.time | date: "MM-dd HH:mm" }}
               <span *ngIf="pasteMatch"
-                ><fa name="comments"></fa>NL: {{ similarity | number }}</span
+                ><fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ml-1"></fa-icon>NL: {{ similarity | number }}</span
               >
             </div>
           </div>
@@ -213,13 +215,13 @@
         <regor-rounded-button-fontawesome
           [visualData]="watchedForum?.visualData"
           [invert]="true"
-          faIcon="image"
+          faIcon="images"
           (action)="openImages()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
           [visualData]="watchedForum?.visualData"
           [invert]="true"
-          faIcon="bar-chart"
+          faIcon="chart-line"
           (action)="displayHeatmap()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome

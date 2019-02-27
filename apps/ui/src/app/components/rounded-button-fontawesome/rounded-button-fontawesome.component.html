@@ -21,6 +21,6 @@
   [class.default]="!streamMonitor?.isActive && !visualData"
   [class.busy]="streamMonitor?.isActive"
 >
-  <fa [name]="faIcon" *ngIf="!streamMonitor?.isActive"></fa>
+  <fa-icon [icon]="['fas', faIcon]" *ngIf="!streamMonitor?.isActive"></fa-icon>
   <fa name="spinner" animation="spin" *ngIf="streamMonitor?.isActive"></fa>
 </span>

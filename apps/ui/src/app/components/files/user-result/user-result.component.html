@@ -27,8 +27,13 @@
               class="mb-0 mb-md-1 user-header"
               [class.text-secondary]="userStatusStreamMonitor.isActive"
             >
-              {{ userStatus?.customName || userStatus?.lastKnownNames?.displayName || user?.customName || user?.displayName }}
-          </div>
+              {{
+                userStatus?.customName ||
+                  userStatus?.lastKnownNames?.displayName ||
+                  user?.customName ||
+                  user?.displayName
+              }}
+            </div>
             <div
               class="meta d-flex flex-row align-items-center justify-content-between"
             >
@@ -74,7 +79,8 @@
                   class="badge badge-pill badge-primary text-uppercase mr-1"
                   *ngIf="!hideProps && userStatus?.label"
                 >
-                  <fa name="tag" class="mr-1"></fa> {{ userStatus?.label }}
+                  <fa-icon [icon]="['fas', 'tag']" class="mr-1"></fa-icon
+                  >{{ userStatus?.label }}
                 </span>
               </div>
             </div>
@@ -90,12 +96,12 @@
               <regor-rounded-button-fontawesome
                 class="mr-1"
                 *ngIf="showStatsButton"
-                faIcon="bar-chart"
+                faIcon="chart-line"
                 (action)="displayHeatmap()"
               ></regor-rounded-button-fontawesome>
               <regor-rounded-button-fontawesome
                 class="mr-1"
-                faIcon="image"
+                faIcon="images"
                 (action)="openImagesDialog()"
               ></regor-rounded-button-fontawesome>
               <regor-rounded-button-fontawesome

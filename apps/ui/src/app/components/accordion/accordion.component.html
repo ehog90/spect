@@ -6,8 +6,10 @@
       </h5>
     </div>
     <span class="chevron" [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
-      ><fa name="chevron-up" class="tetx-primary"></fa
-    ></span>
+      >
+      <fa-icon [icon]="['fas', 'chevron-up']"></fa-icon>
+
+  </span>
   </div>
   <div
     [@visibility]="expanded ? 'expanded' : 'collapsed'"

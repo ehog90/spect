@@ -45,37 +45,54 @@
       class="sidebar-header d-flex align-items-center justify-content-between"
     >
       <img class="logo" src="./assets/regospect.svg" alt="logo" />
-      <button id="dismiss"><fa name="times-circle"></fa></button>
+      <button id="dismiss">
+        <fa-icon
+          [icon]="['fas', 'times-circle']"
+          class="mr-1 mr-md-2"
+        ></fa-icon>
+      </button>
     </div>
     <ul class="list components">
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']">
-          <fa name="commenting" class="mr-1 mr-md-2"></fa> Említések
+          <fa-icon
+            class="mr-1 mr-md-2"
+            [icon]="['fas', 'comment-dots']"
+          ></fa-icon>
+          Említések
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['pastes']">
-          <fa name="copy" class="mr-1 mr-md-2"></fa> Paszták
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'copy']"></fa-icon>
+          Paszták
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['forum-stat', 'all']">
-          <fa name="area-chart" class="mr-1 mr-md-2"></fa> Statisztikák
+          <fa-icon
+            class="mr-1 mr-md-2"
+            [icon]="['fas', 'chart-line']"
+          ></fa-icon>
+          Statisztikák
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['media-view', 'all']">
-          <fa name="image" class="mr-1 mr-md-2"></fa> Képek
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'images']"></fa-icon>
+          Képek
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']">
-          <fa name="eye" class="mr-1 mr-md-2"></fa> Megfigyelés
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'eye']"></fa-icon>
+          Megfigyelés
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['bulk-label-editor']">
-          <fa name="tag" class="mr-1 mr-md-2"></fa> Címkeszerkesztő
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'tag']"></fa-icon>
+          Címkeszerkesztő
         </a>
       </li>
       <li>
@@ -83,39 +100,45 @@
           [routerLinkActive]="['active']"
           [routerLink]="['recent-active-users']"
         >
-          <fa name="commenting" class="mr-1 mr-md-2"></fa> Éppen aktív
+          <fa-icon
+            [icon]="['fas', 'comment-dots']"
+            class="mr-1 mr-md-2"
+          ></fa-icon>
           felhasználók
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['live-comments']">
-          <fa name="retweet" class="mr-1 mr-md-2"></fa> Kommentek élőben
+          <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
+          Kommentek élőben
         </a>
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']">
-          <fa name="bell" class="mr-1 mr-md-2"></fa>
-          <fa
-            name="check-circle-o"
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'bell']"></fa-icon>
+          <fa-icon
             class="mr-1 mr-md-2"
+            [icon]="['fas', 'check-circle']"
             *ngIf="firebaseStatus == 'OK'"
-          ></fa>
-          <fa
-            name="exclamation-triangle"
+          ></fa-icon>
+          <fa-icon
             class="mr-1 mr-md-2"
+            [icon]="['fas', 'exclamation-circle']"
             *ngIf="firebaseStatus == 'EXPIRED'"
-          ></fa>
-          <fa
-            name="exclamation-triangle"
+          ></fa-icon>
+          <fa-icon
             class="mr-1 mr-md-2"
+            [icon]="['fas', 'times-octagon']"
             *ngIf="firebaseStatus == 'ERROR'"
-          ></fa>
+          ></fa-icon>
           Értesítések
         </a>
       </li>
     </ul>
     <ul class="list components">
-      <p><fa name="search" class="mr-1 mr-md-2"></fa> Keresés</p>
+      <p>
+          <fa-icon [icon]="['fas', 'search']" class="mr-1 mr-md-2"></fa-icon>
+         Keresés</p>
       <li>
         <div class="input-group">
           <input
@@ -130,7 +153,7 @@
               (click)="searchString = ''"
               *ngIf="searchString"
             >
-              <fa name="trash"></fa>
+              <fa-icon [icon]="['fas', 'trash']"></fa-icon>
             </span>
           </span>
         </div>
@@ -144,7 +167,8 @@
             { searchString: searchString }
           ]"
         >
-          <fa name="users" class="mr-1 mr-md-2"></fa> Akták
+          <fa-icon [icon]="['fas', 'users']" class="mr-1 mr-md-2"></fa-icon>
+          Akták
         </a>
       </li>
       <li>
@@ -152,7 +176,8 @@
           [routerLinkActive]="['active']"
           [routerLink]="['search', 'TTL', { searchString: searchString }]"
         >
-          <fa name="comments" class="mr-1 mr-md-2"></fa> Kommentbuffer
+          <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon>
+          Kommentbuffer
         </a>
       </li>
       <li>
@@ -164,19 +189,22 @@
             { searchString: searchString }
           ]"
         >
-          <fa name="comments" class="mr-1 mr-md-2"></fa> Mentettek
+          <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon>
+          Mentettek
         </a>
       </li>
     </ul>
     <ul class="list components">
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['settings']">
-          <fa name="cog" class="mr-1 mr-md-2"></fa> Beállítások
+          <fa-icon [icon]="['fas', 'cog']" class="mr-1 mr-md-2"></fa-icon>
+          Beállítások
         </a>
       </li>
       <li>
         <a (click)="switchTheme()">
-          <fa name="cog" class="mr-1 mr-md-2"></fa> Temavaltas
+          <fa-icon [icon]="['fas', 'cog']" class="mr-1 mr-md-2"></fa-icon>
+          Temavaltas
         </a>
       </li>
     </ul>

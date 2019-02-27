@@ -14,7 +14,8 @@
             type="button"
             class="btn btn-primary dropdown-toggle"
           >
-            <fa name="line-chart"></fa> Statisztika:
+            <fa-icon [icon]="['fas', 'chart-line']"></fa-icon>
+            Statisztika:
             <b
               *ngIf="selectedWatchRuleTitle"
               [innerHtml]="selectedWatchRuleTitle"
@@ -50,10 +51,8 @@
           *ngIf="!streamMonitor.isActive"
           (click)="changeChartHours()"
         >
-          <fa name="calendar mr-1"></fa>
-          {{
-            persistenceService.chartHours == 24 ? "1 hetes" : "24 órás "
-          }}
+          <fa-icon [icon]="['fas', 'calendar']" class="mr-1"></fa-icon>
+          {{ persistenceService.chartHours == 24 ? "1 hetes" : "24 órás " }}
           nézet…
         </button>
         <button
@@ -62,7 +61,8 @@
           *ngIf="!streamMonitor.isActive"
           (click)="changeChartType()"
         >
-          <fa name="pencil mr-1"></fa> Stílusváltás
+          <fa-icon [icon]="['fas', 'pencil-alt']" class="mr-1"></fa-icon>
+          Stílusváltás
         </button>
         <button
           type="button"
@@ -70,7 +70,7 @@
           *ngIf="!streamMonitor.isActive && watchRuleSlug !== 'all'"
           (click)="loadLastComments()"
         >
-          <fa name="list"></fa>
+          <fa-icon [icon]="['fas', 'list']"></fa-icon>
           {{ commentsLoaded ? "Kommentek újratöltése" : "Kommentek betöltése" }}
         </button>
       </div>

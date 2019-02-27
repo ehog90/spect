@@ -7,6 +7,9 @@ import { FormsModule } from "@angular/forms";
 import { BrowserModule } from "@angular/platform-browser";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { ServiceWorkerModule } from "@angular/service-worker";
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { library } from '@fortawesome/fontawesome-svg-core';
+import { fas } from '@fortawesome/free-solid-svg-icons';
 import { LoadingBarHttpClientModule } from "@ngx-loading-bar/http-client";
 import { AngularFontAwesomeModule } from "angular-font-awesome";
 import { ChartModule } from "angular-highcharts";
@@ -90,6 +93,8 @@ import {
 } from "./services";
 import { ThemeSwitcherService } from "./services/theme-switcher.service";
 
+library.add(fas);
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -154,6 +159,7 @@ import { ThemeSwitcherService } from "./services/theme-switcher.service";
     TypeaheadModule.forRoot(),
     ClipboardModule,
     DndModule,
+    FontAwesomeModule,
     BrowserAnimationsModule,
     BrowserModule,
     HttpClientModule,

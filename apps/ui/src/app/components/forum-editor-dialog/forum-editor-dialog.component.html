@@ -53,7 +53,8 @@
         (click)="save.emit(watchedForum); bsModalRef.hide()"
         [disabled]="!(watchedForum.name && watchedForum.disqusID)"
       >
-        <fa name="save"></fa> Mentés
+      <fa-icon [icon]="['fas', 'save']"></fa-icon
+        > Mentés
       </button>
     </div>
   </div>

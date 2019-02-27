@@ -43,7 +43,7 @@
           (click)="search()"
           *ngIf="searchString"
         >
-          <fa name="search"></fa>
+        <fa-icon [icon]="['fas', 'search']"></fa-icon>
         </span>
         <span
           class="input-group-text text-lg-center search"
@@ -51,7 +51,7 @@
           (click)="clear()"
           *ngIf="searchString"
         >
-          <fa name="trash"></fa>
+          <fa-icon [icon]="['fas', 'trash']"></fa-icon>
         </span>
       </span>
     </div>
@@ -70,7 +70,7 @@
           (click)="clearLabel()"
           *ngIf="label"
         >
-          <fa name="trash"></fa>
+        <fa-icon [icon]="['fas', 'trash']"></fa-icon>
         </span>
       </span>
     </div>
@@ -86,19 +86,20 @@
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
     *ngIf="results?.length === 0"
   >
-    <fa name="warning" class="mr-1 mr-md-3"></fa> Nincs találat.
+  <fa-icon [icon]="['fas', 'warning']" class="mr-1 mr-md-3"></fa-icon>
+   Nincs találat.
   </h5>
   <h5
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
     *ngIf="results?.length >= 100"
   >
-    <fa name="warning" class="mr-1 mr-md-3"></fa> 100+ találat, finomítsd.
+  <fa-icon [icon]="['fas', 'warning']" class="mr-1 mr-md-3"></fa-icon> 100+ találat, finomítsd.
   </h5>
   <h5
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
     *ngIf="results?.length > 0 && results?.length < 100"
   >
-    <fa name="users" class="mr-1 mr-md-3"></fa> {{ results?.length }} találat
+  <fa-icon [icon]="['fas', 'users']" class="mr-1 mr-md-3"></fa-icon> {{ results?.length }} találat
   </h5>
 </div>
 <div

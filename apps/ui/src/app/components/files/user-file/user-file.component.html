@@ -169,7 +169,8 @@
             (click)="removeUserFromWatchList()"
             [disabled]=""
           >
-            <fa name="eye"></fa> Figyelés kikapcsolása
+            <fa-icon [icon]="['fas', 'eye']"></fa-icon>
+            Figyelés kikapcsolása
           </button>
           <button
             *ngIf="!isDeleted && !userStatus?.watched"
@@ -177,7 +178,7 @@
             (click)="addUserToWatchList()"
             [disabled]=""
           >
-            <fa name="eye"></fa> Figyelés
+            <fa-icon [icon]="['fas', 'eye']"></fa-icon> Figyelés
           </button>
           <button
             *ngIf="userStatus?.blocked"
@@ -185,7 +186,7 @@
             (click)="unblockUser()"
             [disabled]=""
           >
-            <fa name="unlock"></fa> Blokkolás feloldása
+            <fa-icon [icon]="['fas', 'unlock']"></fa-icon> Blokkolás feloldása
           </button>
           <button
             *ngIf="!userStatus?.blocked"
@@ -193,7 +194,7 @@
             (click)="blockUser()"
             [disabled]=""
           >
-            <fa name="ban"></fa> Blokkolás
+            <fa-icon [icon]="['fas', 'ban']"></fa-icon> Blokkolás
           </button>
         </div>
       </div>
@@ -215,13 +216,14 @@
             (click)="downloadSavedComments()"
             [disabled]=""
           >
-            <fa name="download"></fa> Mentett kommentek letöltése
+            <fa-icon [icon]="['fas', 'download']"></fa-icon>Mentett kommentek
+            letöltése
           </button>
           <a
             class="btn btn-sm btn-primary"
             [routerLink]="['/media-view', userStatus?.userId, { expand: true }]"
           >
-            <fa name="image"></fa> Feltöltött képek
+            <fa-icon [icon]="['fas', 'images']"></fa-icon> Feltöltött képek
           </a>
         </div>
       </div>
@@ -248,13 +250,13 @@
                 class="input-group-text text-md-center"
                 (click)="saveCustomName()"
               >
-                <fa name="save"></fa>
+              <fa-icon [icon]="['fas', 'save']"></fa-icon>
               </span>
               <span
                 class="input-group-text text-md-center"
                 (click)="removeCustomName()"
               >
-                <fa name="trash"></fa>
+              <fa-icon [icon]="['fas', 'trash']"></fa-icon>
               </span>
             </span>
           </div>
@@ -284,13 +286,13 @@
                   class="input-group-text text-md-center"
                   (click)="saveLabel()"
                 >
-                  <fa name="save"></fa>
+                <fa-icon [icon]="['fas', 'save']"></fa-icon>
                 </span>
                 <span
                   class="input-group-text text-md-center"
                   (click)="removeLabel()"
                 >
-                  <fa name="trash"></fa>
+                <fa-icon [icon]="['fas', 'trash']"></fa-icon>
                 </span>
               </span>
             </div>
