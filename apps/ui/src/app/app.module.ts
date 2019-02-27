@@ -88,6 +88,7 @@ import {
   UserManagementService,
   UserStatusService
 } from "./services";
+import { ThemeSwitcherService } from "./services/theme-switcher.service";
 
 @NgModule({
   declarations: [
@@ -176,7 +177,8 @@ import {
     LocalPersistenceService,
     GlyphService,
     StringService,
-    TimezoneService
+    TimezoneService,
+    ThemeSwitcherService
   ],
   entryComponents: [
     WatchRuleComponent,

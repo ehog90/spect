@@ -15,6 +15,7 @@
             "index": "src/index.html",
             "main": "src/main.ts",
             "tsConfig": "src/tsconfig.app.json",
+            "extractCss": true,
             "polyfills": "src/polyfills.ts",
             "assets": [
               "src/assets",
@@ -25,11 +26,15 @@
             "styles": [
               "src/assets/webfont/stylesheet.css",
               "src/assets/forums-font/css/forums.css",
-              "src/styling/default.scss",
               {
-                "input": "src/styling/default.scss",
+                "input": "src/styling/dark-style.scss",
                 "lazy": true,
-                "bundleName": "dark-style.css"
+                "bundleName": "dark-style"
+              },
+              {
+                "input": "src/styling/light-style.scss",
+                "lazy": true,
+                "bundleName": "light-style"
               }
             ],
             "scripts": [

@@ -1,10 +1,10 @@
-import { Component, OnInit } from "@angular/core";
+import { AfterContentInit, Component, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
-import { BsLocaleService } from "ngx-bootstrap";
 
 import { BackendService } from "./services/backend.service";
 import { MessagingService } from "./services/messaging.service";
 import { ServiceWorkerService } from "./services/service-worker.service";
+import { ThemeSwitcherService } from "./services/theme-switcher.service";
 
 type FirebaseStatus = "UNKNOWN" | "ERROR" | "EXPIRED" | "OK";
 declare const $: any;
@@ -12,7 +12,6 @@ declare const $: any;
 @Component({
   selector: "regor-root",
   templateUrl: "./app.component.html",
-  styleUrls: ["./app.component.scss"]
 })
 export class AppComponent implements OnInit {
   public firebaseStatus: FirebaseStatus = "UNKNOWN";
@@ -20,6 +19,7 @@ export class AppComponent implements OnInit {
   constructor(
     private messagingService: MessagingService,
     private swService: ServiceWorkerService,
+    private themeSwitcher: ThemeSwitcherService,
     private router: Router,
     private backendService: BackendService
   ) {}
@@ -30,7 +30,10 @@ export class AppComponent implements OnInit {
     $(".collapse.in").toggleClass("in");
     $("a[aria-expanded=true]").attr("aria-expanded", "false");
   }
+
   public async ngOnInit() {
+    console.table(this.themeSwitcher.getStylesheetResources());
+    this.themeSwitcher.switchStyle("dark-style");
     const _this = this;
     $("#dismiss, .overlay, ul.components>li>a").on("click", function() {
       $("#sidebar").removeClass("active");
@@ -63,5 +66,12 @@ export class AppComponent implements OnInit {
 
   public openStartPage() {
     this.router.navigate(["latest", "all"]);
+  }
+  public switchTheme() {
+    if (this.themeSwitcher.getFirstActiveStyle() === 'dark-style') {
+      this.themeSwitcher.switchStyle("light-style");
+    } else {
+      this.themeSwitcher.switchStyle("dark-style");
+    }
   }
 }
