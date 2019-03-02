@@ -4,7 +4,8 @@
       class="text-primary mb-1 mt-1 mb-md-3 mt-md-3 d-none d-xl-block"
       *ngIf="results == null"
     >
-      <fa name="search" class="mr-1 mr-md-3"></fa> A keresési eredmények itt
+    <fa-icon [icon]="['fas', 'search']" class="mr-1 mr-md-2"></fa-icon>
+     A keresési eredmények itt
       jelennek meg.
     </h4>
     <div *ngIf="!streamMonitor.isActive">
@@ -12,13 +13,13 @@
         class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
         *ngIf="results?.length === 0"
       >
-        <fa name="warning" class="mr-1 mr-md-3"></fa> Nincs találat.
+      <fa-icon [icon]="['fas', 'exclamation-triangle']" class="mr-1 mr-md-2"></fa-icon> Nincs találat.
       </h4>
       <h4
         class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
         *ngIf="results?.length > 0 && results?.length < 100"
       >
-        <fa name="users" class="mr-1 mr-md-3"></fa>
+      <fa-icon [icon]="['fas', 'users']" class="mr-1 mr-md-2"></fa-icon>
         {{ results?.length }} találat
       </h4>
     </div>
@@ -37,7 +38,7 @@
   <div class="col-12 col-lg-6">
     <div *ngIf="lastCheckedUsers?.length > 0">
       <h4 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3">
-        <fa name="eye" class="mr-1 mr-md-3"></fa> Legutolsó megtekintések
+          <fa-icon [icon]="['fas', 'eye']" class="mr-1 mr-md-2"></fa-icon> Legutolsó megtekintések
       </h4>
 
       <regor-user-result

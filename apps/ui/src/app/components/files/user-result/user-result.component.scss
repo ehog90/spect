@@ -1,5 +1,4 @@
 @import "../../../../styling/main";
-@import "../../../../styling/media-overrides";
 
 $circle-size: 2.9rem;
 
@@ -7,7 +6,7 @@ span {
   &.badge {
     font-weight: bold;
     font-size: 0.8rem;
-    & > fa {
+    & > fa-icon {
       font-size: 0.65rem;
     }
   }

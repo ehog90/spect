@@ -16,14 +16,16 @@
       [class.disabled]="index == 0"
       (click)="$event.stopPropagation(); changeIndex(-1)"
     >
-      <fa name="chevron-circle-left"></fa>
+    <fa-icon [icon]="['fas', 'chevron-circle-left']"></fa-icon
+      >
     </a>
     <a
       class="navigator ml-1 ml-md-2"
       [class.disabled]="index == images.length - 1"
       (click)="$event.stopPropagation(); changeIndex(1)"
     >
-      <fa name="chevron-circle-right"></fa>
+    <fa-icon [icon]="['fas', 'chevron-circle-right']"></fa-icon
+      >
     </a>
   </div>
   <div class="preview d-flex justify-content-start">
@@ -40,14 +42,16 @@
   (click)="modalRef.hide()"
 >
   <button class="btn btn-outline-primary m-1" (click)="modalRef.hide()">
-    <fa name="close"></fa> Bezárás
+      <fa-icon [icon]="['fas', 'times-circle']" class="mr-1"></fa-icon
+        >Bezárás
   </button>
 
   <button
     class="btn btn-outline-primary m-1"
     (click)="$event.stopPropagation(); downloadImg()"
   >
-    <fa name="download"></fa> Letöltés
+  <fa-icon [icon]="['fas', 'download']" class="mr-1"></fa-icon
+    > Letöltés
   </button>
 
   <button
@@ -60,7 +64,8 @@
       displayCopySuccessMessage(currentMedia?.resolvedUrl)
     "
   >
-    <fa name="clipboard"></fa> Kép URL Másolása
+    <fa-icon [icon]="['fas', 'clipboard']" class="mr-1"></fa-icon
+      > Kép URL Másolása
   </button>
 
   <button
@@ -68,14 +73,16 @@
     class="btn btn-outline-primary m-1"
     (click)="$event.stopPropagation(); toggleComments()"
   >
-    <fa name="comments"></fa> Kommentek
+  <fa-icon [icon]="['fas', 'comments']" class="mr-1"></fa-icon
+    > Kommentek
   </button>
   <button
     *ngIf="!imageView"
     class="btn btn-outline-primary m-1"
     (click)="$event.stopPropagation(); toggleComments()"
   >
-    <fa name="image"></fa> Teljes kép
+  <fa-icon [icon]="['fas', 'image']" class="mr-1"></fa-icon
+    > Teljes kép
   </button>
 </div>
 

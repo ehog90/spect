@@ -7,7 +7,7 @@ img {
   max-width: calc(100% - 1rem);
   max-height: 40rem;
   box-shadow: 0 0 2rem black;
-  background-color: theme-color("body-bg");
+  background-color: theme-color("dark");
   border-radius: 0.5rem;
 }
 
@@ -35,9 +35,9 @@ a {
     font-size: 2.5rem;
     cursor: pointer;
     &.disabled {
-      color: theme-color("body-bg");
+      color: theme-color("dark");
       &:hover {
-        color: theme-color("body-bg");
+        color: theme-color("dark");
       }
     }
   }

@@ -216,15 +216,15 @@
             (click)="downloadSavedComments()"
             [disabled]=""
           >
-            <fa-icon [icon]="['fas', 'download']"></fa-icon>Mentett kommentek
+            <fa-icon class="mr-1"[icon]="['fas', 'download']"></fa-icon>Mentett kommentek
             letöltése
           </button>
-          <a
+          <button
             class="btn btn-sm btn-primary"
             [routerLink]="['/media-view', userStatus?.userId, { expand: true }]"
           >
-            <fa-icon [icon]="['fas', 'images']"></fa-icon> Feltöltött képek
-          </a>
+            <fa-icon class="mr-1" [icon]="['fas', 'images']"></fa-icon> Feltöltött képek
+        </button>
         </div>
       </div>
     </regor-accordion-content>
@@ -241,9 +241,10 @@
         <div class="col-12">
           <div class="input-group">
             <input
+            type="text"
               [(ngModel)]="customName"
               placeholder="Egyedi hozzáadása"
-              class="form-control"
+              class="form-control spect-input"
             />
             <span class="input-group-append">
               <span
@@ -275,11 +276,12 @@
       <div class="row">
         <div class="col-12">
           <regor-loading-decorator [streamMonitor]="labelStreamMonitor">
-            <div class="input-group">
+            <div class="input-group spect-input">
               <input
                 [(ngModel)]="label"
+                type="text"
                 placeholder="Címke hozzáadása"
-                class="form-control"
+                class="form-control spect-input"
               />
               <span class="input-group-append">
                 <span

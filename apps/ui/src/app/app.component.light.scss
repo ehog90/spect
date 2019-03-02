@@ -1,5 +1,5 @@
 @import "../styling/variables.light";
-@import "../styling/scrollbar";
+@import "../styling/scrollbar.nontheme";
 
 $min-content-width: 20rem;
 $sidebar-width: 19rem;
@@ -15,18 +15,33 @@ div.container-fluid {
   padding-left: 0;
   padding-right: 0;
 }
-
+svg.logo {
+  .st0 {
+    fill: theme-color("dark");
+  }
+  .st1 {
+    fill: #da121a;
+  }
+  .st2 {
+    fill: #fcdd09;
+  }
+  .st3 {
+    fill: #078930;
+  }
+  .st4 {
+    fill: #261209;
+  }
+}
 nav {
   &.navbar {
     cursor: pointer;
     height: $navbar-height;
     &.fixed-top {
-      box-shadow: 0 0 1rem darken(theme-color("body-bg"), 10%);
+      box-shadow: 0 0 .75rem darken(rgb(95, 95, 95), 10%);
       z-index: 1051;
-      img {
+      svg.logo {
         width: $logo-width;
       }
-
       button {
         border: 0;
         background-color: transparent;
@@ -39,7 +54,7 @@ nav {
 
 #sidebar {
   $shadow-size: 0.2rem;
-  @include menu-scrollbar(theme-color("primary"), $shadow-size);
+  @include menu-scrollbar(theme-color("dark"), $shadow-size);
   width: $sidebar-width;
   position: fixed;
   top: 0;
@@ -48,20 +63,19 @@ nav {
   height: 100vh;
   z-index: 1053;
   background: theme-color("primary");
-  color: theme-color("body-bg");
+  color: theme-color("dark");
   box-shadow: $shadow-size $shadow-size $shadow-size rgba(0, 0, 0, 0.2);
   transition: left 0.4s $navbar-transition, background 0.4s $navbar-transition;
 
   & > .sidebar-header {
-    & > img.logo {
+    & > img.logo, svg.logo {
       width: $sidebar-width * 0.8;
     }
-
     & > button {
       outline: none;
       background-color: transparent;
       border: none;
-      color: lighten(theme-color("body-bg"), 10%);
+      color: lighten(theme-color("dark"), 10%);
       padding: 0;
       font-size: 1.5rem;
       margin: 0 0 0.5rem;
@@ -82,7 +96,7 @@ nav {
     padding-left: $generic-padding;
     padding-right: $generic-padding;
     padding-bottom: $generic-padding;
-    border-bottom: 1px solid theme-color("body-bg");
+    border-bottom: 1px solid theme-color("dark");
     margin: $generic-padding / 2;
     list-style-type: none;
 
@@ -93,20 +107,20 @@ nav {
     }
 
     & > p {
-      color: theme-color("body-bg");
+      color: theme-color("dark");
       font-weight: 400;
       padding-bottom: $generic-padding;
       margin: 0;
     }
     & > li {
       & > a {
-        color: theme-color("body-bg");
+        color: theme-color("dark");
         padding: $sidebar-item-padding;
         font-size: 1.1em;
         display: block;
         &:hover {
           color: theme-color("primary");
-          background: lighten(theme-color("body-bg"), 7%);
+          background: lighten(theme-color("dark"), 7%);
           text-decoration: none;
         }
       }
@@ -114,7 +128,7 @@ nav {
         & > a,
         & > a[aria-expanded="true"] {
           color: theme-color("primary");
-          background: theme-color("body-bg");
+          background: theme-color("dark");
           font-weight: bold;
         }
       }
@@ -161,14 +175,14 @@ nav {
 
   #sidebar {
     $shadow-size: 0.2rem;
-    @include menu-scrollbar(lighten(theme-color("body-bg"), 25%), $shadow-size);
+    @include menu-scrollbar(lighten(theme-color("dark"), 25%), $shadow-size);
     width: $sidebar-width;
     position: fixed;
     top: $navbar-height;
     overflow-y: auto;
     left: 0;
     height: 100vh;
-    background: theme-color("body-bg");
+    background: theme-color("dark");
     color: theme-color("primary");
     box-shadow: none;
     z-index: 1000;
@@ -178,7 +192,7 @@ nav {
     }
 
     & ul.components {
-      border-bottom: 1px solid lighten(theme-color("body-bg"), 10%);
+      border-bottom: 1px solid lighten(theme-color("dark"), 10%);
       & > p {
         color: theme-color("primary");
       }
@@ -221,7 +235,7 @@ svg {
     height: 2rem;
 
     path {
-      fill: theme-color("body-bg");
+      fill: theme-color("dark");
     }
   }
 }
@@ -240,9 +254,9 @@ input[type="text"] {
   $smaller-by: 0.8;
   nav {
     &.navbar {
-      height: $navbar-height * $smaller-by;
+      height: 4rem;
       &.fixed-top {
-        img {
+        svg.logo {
           width: $logo-width * $smaller-by;
         }
       }

@@ -2,25 +2,36 @@ import { Component, Input, OnChanges, SimpleChanges } from "@angular/core";
 import { Chart } from "angular-highcharts";
 import { Point } from "highcharts";
 import { IUserBenchmark } from "../../interfaces";
+import { ObservableComponent } from './../../components-base/observable.component';
+import { ThemeService } from './../../services/theme.service';
 
 @Component({
   selector: "regor-benchmark-chart",
   templateUrl: "./benchmark-chart.component.html",
   styleUrls: ["./benchmark-chart.component.scss"]
 })
-export class BenchmarkChartComponent implements OnChanges {
+export class BenchmarkChartComponent extends ObservableComponent implements OnChanges {
   @Input()
   public benchmarkHistory: IUserBenchmark[];
 
   public chart: Chart;
 
-  public ngOnChanges(changes: SimpleChanges): void {
+  constructor(private themeService: ThemeService) {
+    super();
+    this.addSubscription(
+      this.themeService.themeChanged.subscribe(t => {
+        this.drawChart();
+      })
+    );
+  }
+
+  public drawChart() {
     this.chart = new Chart(<any>{
       time: {
         timezoneOffset: new Date().getTimezoneOffset()
       },
       chart: {
-        backgroundColor: "#343a40",
+        backgroundColor: 'transparent',
         animation: false,
         type: "line"
       },
@@ -33,17 +44,17 @@ export class BenchmarkChartComponent implements OnChanges {
           gridLineColor: "rgba(255,255,255,.3)",
           minorGridLineColor: "rgba(255,255,255,.3)",
           minRange: 0.8,
-          tickColor: "#ffc107",
-          lineColor: "#ffc107",
+          tickColor: this.themeService.colors.chartMain,
+          lineColor: this.themeService.colors.chartMain,
           title: {
             text: "Elfogadottság",
             style: {
-              color: "#ffc107"
+              color: this.themeService.colors.chartMain,
             }
           },
           labels: {
             style: {
-              color: "#ffc107"
+              color: this.themeService.colors.chartMain,
             }
           },
           plotBands: [
@@ -88,17 +99,17 @@ export class BenchmarkChartComponent implements OnChanges {
           gridLineColor: "rgba(255,255,255,.3)",
           minorGridLineColor: "rgba(255,255,255,.3)",
           minRange: 100,
-          tickColor: "#ffc107",
-          lineColor: "#ffc107",
+          tickColor: this.themeService.colors.chartMain,
+          lineColor: this.themeService.colors.chartMain,
           title: {
             text: "Upvote-ok",
             style: {
-              color: "#ffc107"
+              color: this.themeService.colors.chartMain,
             }
           },
           labels: {
             style: {
-              color: "#ffc107"
+              color: this.themeService.colors.chartMain,
             }
           }
         },
@@ -108,53 +119,54 @@ export class BenchmarkChartComponent implements OnChanges {
           gridLineColor: "rgba(255,255,255,.3)",
           minorGridLineColor: "rgba(255,255,255,.3)",
           minRange: 50,
-          tickColor: "#ffc107",
-          lineColor: "#ffc107",
+          tickColor: this.themeService.colors.chartMain,
+          lineColor: this.themeService.colors.chartMain,
           title: {
             text: "Kommentek",
             style: {
-              color: "#ffc107"
+              color: this.themeService.colors.chartMain,
             }
           },
           labels: {
             style: {
-              color: "#ffc107"
+              color: this.themeService.colors.chartMain,
             }
           }
         }
       ],
       xAxis: {
-        tickColor: "#ffc107",
-        lineColor: "#ffc107",
+        tickColor: this.themeService.colors.chartMain,
+        lineColor: this.themeService.colors.chartMain,
         minPadding: 0,
         maxPadding: 0,
         type: "datetime",
         title: {
           text: "Idő",
           style: {
-            color: "#ffc107"
+            color: this.themeService.colors.chartMain,
           }
         },
         labels: {
           style: {
-            color: "#ffc107"
+            color: this.themeService.colors.chartMain,
           }
         }
       },
       subtitle: {
         style: {
-          color: "#ffc107",
+          color: this.themeService.colors.chartMain,
           font: 'bold 12px "Trebuchet MS", Verdana, sans-serif'
         }
       },
 
       legend: {
+        backgroundColor: this.themeService.colors.chartLegendBg,
         itemStyle: {
           font: "9pt Trebuchet MS, Verdana, sans-serif",
-          color: "#ffc107"
+          color: this.themeService.colors.chartLegendFg,
         },
         itemHoverStyle: {
-          color: "#ffc107"
+          color: this.themeService.colors.chartLegendFg,
         }
       },
       plotOptions: {
@@ -213,5 +225,9 @@ export class BenchmarkChartComponent implements OnChanges {
       true,
       false
     );
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    this.drawChart();
   }
 }

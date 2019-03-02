@@ -4,7 +4,7 @@ import { Router } from "@angular/router";
 import { BackendService } from "./services/backend.service";
 import { MessagingService } from "./services/messaging.service";
 import { ServiceWorkerService } from "./services/service-worker.service";
-import { ThemeSwitcherService } from "./services/theme-switcher.service";
+import { ThemeService } from "./services/theme.service";
 
 type FirebaseStatus = "UNKNOWN" | "ERROR" | "EXPIRED" | "OK";
 declare const $: any;
@@ -19,7 +19,7 @@ export class AppComponent implements OnInit {
   constructor(
     private messagingService: MessagingService,
     private swService: ServiceWorkerService,
-    private themeSwitcher: ThemeSwitcherService,
+    private themeSwitcher: ThemeService,
     private router: Router,
     private backendService: BackendService
   ) {}
@@ -29,15 +29,16 @@ export class AppComponent implements OnInit {
     $(".overlay").addClass("active");
     $(".collapse.in").toggleClass("in");
     $("a[aria-expanded=true]").attr("aria-expanded", "false");
+    $("#logo").addClass("d-none");
   }
 
   public async ngOnInit() {
     console.table(this.themeSwitcher.getStylesheetResources());
-    this.themeSwitcher.switchStyle("dark-style");
     const _this = this;
     $("#dismiss, .overlay, ul.components>li>a").on("click", function() {
       $("#sidebar").removeClass("active");
       $(".overlay").removeClass("active");
+      $("#logo").removeClass("d-none");
       _this.searchString = "";
     });
     try {

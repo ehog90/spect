@@ -6,6 +6,7 @@
     '.jpg)'
   "
   [tooltip]="data.lastKnownAs.displayName"
+  [class.border-primary]="isWatched"
   [class.watched]="isWatched"
 >
   <div
@@ -13,6 +14,7 @@
     class="counter align-self-end d-flex justify-content-center align-items-center"
     [class.bg-secondary]="!isWatched"
     [class.bg-primary]="isWatched"
+    [class.text-dark]="isWatched"
     [class.text-white]="!isWatched"
   >
     {{ data.comments.length }}

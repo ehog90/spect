@@ -1,0 +1,6 @@
+
+.btn-secondary {
+  color: white;
+  background: darken(theme-color("secondary"), 10%);
+  border-color:  darken(theme-color("secondary"), 10%);
+}

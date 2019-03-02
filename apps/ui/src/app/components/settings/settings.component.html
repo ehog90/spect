@@ -8,7 +8,7 @@
       </div>
       <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
         <button class="btn btn-primary" (click)="clearLastCheckedUsers()">
-          <fa name="trash mr-1"></fa> Törlés
+            <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
         </button>
         <span
           *ngIf="localPersistenceService?.lastCheckedUsers?.length > 0"
@@ -26,7 +26,7 @@
       </div>
       <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
         <button class="btn btn-primary" (click)="clearKeywords()">
-          <fa name="trash mr-1"></fa> Törlés
+            <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
         </button>
         <span *ngIf="localPersistenceService?.keywords?.length > 0" class="ml-2"
           >{{ localPersistenceService?.keywords?.length }} kulcsszó</span

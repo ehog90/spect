@@ -1,4 +1,4 @@
-@import "../../../styling/main";
+
 
 div {
   &.recent-active-user {
@@ -11,7 +11,7 @@ div {
     border: 0.1rem solid white;
 
     &.watched {
-      border: 0.2rem solid theme-color("primary");
+      border-width: 0.2rem solid;
     }
 
     &>.counter {
@@ -19,7 +19,6 @@ div {
       font-weight: bold;
       width: 50%;
       height: 50%;
-      color: theme-color("body-bg");
     }
   }
 }

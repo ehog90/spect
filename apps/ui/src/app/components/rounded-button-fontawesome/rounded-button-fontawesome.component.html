@@ -1,4 +1,5 @@
 <span
+  class="fa-rounded-button"
   regorForumColoring
   [fgColor]="
     !invert ? visualData?.foregroundColor : visualData?.backgroundColor
@@ -22,5 +23,5 @@
   [class.busy]="streamMonitor?.isActive"
 >
   <fa-icon [icon]="['fas', faIcon]" *ngIf="!streamMonitor?.isActive"></fa-icon>
-  <fa name="spinner" animation="spin" *ngIf="streamMonitor?.isActive"></fa>
+  <fa-icon [icon]="['fas', 'spinner']" *ngIf="streamMonitor?.isActive" [spin]="true"></fa-icon>
 </span>

@@ -7,11 +7,11 @@
 >
   <div
     *ngIf="!hideDetails"
-    class="media-inner d-flex align-items-center justify-content-center flex-column"
+    class="media-inner text-primary d-flex align-items-center justify-content-center flex-column"
   >
-    <div class="gif" *ngIf="savedMedia.isAnimated">GIF</div>
-    <div class="meta">{{ savedMedia.size | regorSize }}</div>
-    <div class="meta" *ngIf="savedMedia.commentsCount > 1">
+    <div class="gif spect-text-on-pic" *ngIf="savedMedia.isAnimated">GIF</div>
+    <div class="meta spect-text-on-pic">{{ savedMedia.size | regorSize }}</div>
+    <div class="meta spect-text-on-pic" *ngIf="savedMedia.commentsCount > 1">
       {{ savedMedia.commentsCount }}x
     </div>
   </div>

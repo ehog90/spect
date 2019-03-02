@@ -5,10 +5,6 @@
 </ng-template>
 <span
   *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)"
-  [class.badge-primary]="!visualData"
-  regorForumColoring
-  [bgColor]="visualData?.foregroundColor"
   [fgColor]="visualData?.backgroundColor"
-  class="badge badge-pill"
   [innerHtml]="forumId"
 ></span>

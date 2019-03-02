@@ -1,8 +1,0 @@
-@import '../../../../styling/main';
-@import '../../../../styling/scrollbar';
-
-div {
-  &.search-area {
-    @include primary-coloured-scrollbar(0.6rem)
-  }
-}

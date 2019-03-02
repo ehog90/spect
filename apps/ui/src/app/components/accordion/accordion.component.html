@@ -1,11 +1,11 @@
-<div class="card text-white bg-dark mb-3">
+<div class="card bg-dark mb-3">
   <div class="card-header" (click)="expanded = !expanded">
     <div class="mb-0 text-primary">
       <h5 class="title">
         <ng-content select="regor-accordion-title"> </ng-content>
       </h5>
     </div>
-    <span class="chevron" [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
+    <span class="text-primary chevron" [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
       >
       <fa-icon [icon]="['fas', 'chevron-up']"></fa-icon>
 

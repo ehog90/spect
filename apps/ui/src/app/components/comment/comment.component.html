@@ -19,9 +19,17 @@
       <h5 class="title d-flex align-items-center">
         <regor-forum-glyph
           class="mr-1"
+          *ngIf="
+            glyphService.forumHasGlyph(comment.forumId);
+            else fallbackForum
+          "
+          [showFallback]="false"
           [fgColor]="watchedForum?.visualData?.foregroundColor"
           [forumId]="comment.forumId"
         ></regor-forum-glyph>
+        <ng-template #fallbackForum>
+          <span class="fallback-forum mr-2"> {{ watchedForum?.name }}</span>
+        </ng-template>
         <a
           regorForumColoring
           [fgColor]="watchedForum?.visualData?.foregroundColor"
@@ -38,9 +46,12 @@
       regorForumColoring
       [fgColor]="watchedForum?.visualData?.foregroundColor"
       [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
-      >
-      <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
-    ></span>
+    >
+      <fa-icon
+        [icon]="['fas', 'chevron-up']"
+        [class.text-primary]="!watchedForum"
+      ></fa-icon>
+    </span>
   </div>
   <div
     [@visibility]="expanded ? 'expanded' : 'collapsed'"
@@ -91,11 +102,11 @@
               target="_blank"
               *ngIf="media.disqusMediaType == '3'"
             >
-              <fa
-                name="youtube-play"
+              <fa-icon
+                [icon]="['fas', 'play']"
                 regorForumColoring
                 [fgColor]="watchedForum?.visualData?.backgroundColor"
-              ></fa>
+              ></fa-icon>
             </a>
           </div>
           <div
@@ -114,18 +125,24 @@
               }"
               (click)="displayMedia(image)"
             >
-              <div *ngIf="image?.isAnimated" class="d-flex align-items-center justify-content-center">GIF</div>
+              <div
+                *ngIf="image?.isAnimated"
+                class="d-flex align-items-center justify-content-center"
+              >
+                GIF
+              </div>
             </a>
           </div>
         </div>
       </div>
       <ng-template #blockContent>
         <div
-          class="blocked-message text-primary d-flex align-items-center justify-content-center"
+          regorForumColoring
+          [fgColor]="watchedForum?.visualData?.foregroundColor"
+          class="blocked-message d-flex align-items-center justify-content-center"
         >
           <div class="frown mr-3">
-              <fa-icon [icon]="['fas', 'frown']"></fa-icon>
-
+            <fa-icon [icon]="['fas', 'frown-open']"></fa-icon>
           </div>
           <h5 class="display-4 m-0">Szomitej</h5>
         </div>
@@ -149,12 +166,14 @@
             [fgColor]="watchedForum?.visualData?.foregroundColor"
           >
             <div class="meta-row user">
-                <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
+              <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
               {{ comment.commentBody.time | date: "MM-dd HH:mm" }}
             </div>
             <div class="meta-row">
-                <fa-icon [icon]="['fas', 'bars']"></fa-icon> {{ pasteCount }} paszta,
-                <fa-icon [icon]="['fas', 'comments']"></fa-icon> NL: {{ similarity | number }}
+              <fa-icon [icon]="['fas', 'bars']"></fa-icon>
+              {{ pasteCount }} paszta,
+              <fa-icon [icon]="['fas', 'comments']"></fa-icon> NL:
+              {{ similarity | number }}
             </div>
           </div>
         </div>
@@ -163,7 +182,7 @@
           *ngIf="!pasteMaster && !userStatus?.blocked"
         >
           <div
-          *ngIf="!isDeleted"
+            *ngIf="!isDeleted"
             class="avatar-container d-flex align-items-center justify-content-center"
             regorForumColoring
             [bgColor]="watchedForum?.visualData?.foregroundColor"
@@ -186,16 +205,31 @@
             [fgColor]="watchedForum?.visualData?.foregroundColor"
           >
             <div class="meta-row user">
-              {{userStatus?.lastKnownNames?.displayName ||
+              {{
+                userStatus?.lastKnownNames?.displayName ||
                   comment.commentBody.author.displayName | textLimit: 25
               }}
-              <fa-icon [icon]="['fas', 'eye']" *ngIf="isWatched && !isDeleted" class="ml-1"></fa-icon>
-              <fa-icon [icon]="['fas', 'trash']" *ngIf="isDeleted" class="ml-1"></fa-icon>
-            </div><div class="meta-row">
-                <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
+              <fa-icon
+                [icon]="['fas', 'eye']"
+                *ngIf="isWatched && !isDeleted"
+                class="ml-1"
+              ></fa-icon>
+              <fa-icon
+                [icon]="['fas', 'trash']"
+                *ngIf="isDeleted"
+                class="ml-1"
+              ></fa-icon>
+            </div>
+            <div class="meta-row">
+              <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
               {{ comment.commentBody.time | date: "MM-dd HH:mm" }}
               <span *ngIf="pasteMatch"
-                ><fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ml-1"></fa-icon>NL: {{ similarity | number }}</span
+                ><fa-icon
+                  [icon]="['fas', 'comments']"
+                  *ngIf="isDeleted"
+                  class="ml-1"
+                ></fa-icon
+                >NL: {{ similarity | number }}</span
               >
             </div>
           </div>

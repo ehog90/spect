@@ -20,27 +20,30 @@
       }}.jpg"
       [alt]="userStatus?.lastKnownNames?.displayName"
     />
-    <h5 class="text-primary mt-1 mb-1" *ngIf="userStatus?.customName">
+    <h5 class="spect-text-on-pic mt-1 mb-1" *ngIf="userStatus?.customName">
       <a (click)="headerClick.emit(true)">{{ userStatus?.customName }}</a>
     </h5>
-    <h5 class="text-primary mt-1 mb-1" [class.smaller]="userStatus?.customName">
+    <h5
+      class="spect-text-on-pic mt-1 mb-1"
+      [class.smaller]="userStatus?.customName"
+    >
       <a (click)="headerClick.emit(true)">{{
         userStatus?.lastKnownNames?.displayName
       }}</a>
     </h5>
     <p
-      class="text-primary mb-1 mt-1 font-italic font-weight-light"
+      class="spect-text-on-pic mb-1 mt-1 font-italic font-weight-light"
       *ngIf="userStatus?.about"
     >
       {{ userStatus?.about }}
     </p>
     <span
-      class="badge badge-pill badge-primary watched"
+      class="badge badge-pill spect-badge-outer watched"
       *ngIf="isWatched && !isDeleted"
-      >FIGYELVE</span
+      ><fa-icon [icon]="['fas', 'eye']" class="mr-1"></fa-icon>FIGYELVE</span
     >
-    <span class="badge badge-pill badge-danger watched" *ngIf="isDeleted"
-      >TÖRÖLT</span
+    <span class="badge badge-pill spect-badge-outer watched" *ngIf="isDeleted"
+      ><fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>TÖRÖLT</span
     >
   </div>
 </div>

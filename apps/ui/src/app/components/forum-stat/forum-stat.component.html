@@ -12,15 +12,19 @@
             *ngIf="!streamMonitor.isActive"
             dropdownToggle
             type="button"
-            class="btn btn-primary dropdown-toggle"
+            class="btn btn-primary"
           >
-            <fa-icon [icon]="['fas', 'chart-line']"></fa-icon>
-            Statisztika:
-            <b
-              *ngIf="selectedWatchRuleTitle"
-              [innerHtml]="selectedWatchRuleTitle"
-            ></b
-            ><span class="caret"></span>
+          <span>
+              <fa-icon [icon]="['fas', 'chart-line']"></fa-icon>
+              Statisztika:
+              <b
+                *ngIf="selectedWatchRuleTitle"
+                [innerHtml]="selectedWatchRuleTitle"
+              ></b
+              >
+              <fa-icon class="ml-1" [icon]="['fas', 'chevron-down']"></fa-icon>
+          </span>
+
           </button>
           <ul *dropdownMenu class="dropdown-menu" role="menu">
             <li role="menuitem">

@@ -6,8 +6,8 @@ bs-daterangepicker-container {
 }
 
 .bs-datepicker {
-  background-color: lighten(theme-color("body-bg"), 10%);
-  box-shadow: 0 0 0.5rem lighten(theme-color("body-bg"), 15%);
+  background-color: lighten(theme-color("dark"), 10%);
+  box-shadow: 0 0 0.5rem lighten(theme-color("dark"), 15%);
 }
 
 .bs-datepicker-body {
@@ -25,11 +25,11 @@ bs-daterangepicker-container {
 .theme-green .bs-datepicker-body table td span[class*="select-"]:after,
 .theme-green .bs-datepicker-body table td[class*="select-"] span:after {
   background-color: theme-color("primary");
-  color: theme-color("body-bg");
+  color: theme-color("dark");
 }
 
 .bs-datepicker-body table th {
-  color: lighten(theme-color("body-bg"), 40%);
+  color: lighten(theme-color("dark"), 40%);
 }
 
 .bs-datepicker-body table td {
@@ -42,7 +42,7 @@ bs-daterangepicker-container {
 
 .bs-timepicker-controls button:hover {
   background-color: theme-color("primary");
-  color: theme-color("body-bg");
+  color: theme-color("dark");
 }
 
 .bs-datepicker-head button {
@@ -58,7 +58,7 @@ bs-daterangepicker-container {
 }
 
 .bs-datepicker .is-other-month {
-  color: lighten(theme-color("body-bg"), 35%);
+  color: lighten(theme-color("dark"), 35%);
 }
 
 .bs-timepicker-label {
@@ -66,31 +66,31 @@ bs-daterangepicker-container {
 }
 
 .bs-timepicker .switch-time-format {
-  border-color: lighten(theme-color("body-bg"), 15%);
-  background: lighten(theme-color("body-bg"), 15%);
+  border-color: lighten(theme-color("dark"), 15%);
+  background: lighten(theme-color("dark"), 15%);
 }
 
 .bs-timepicker-controls button {
-  border-color: lighten(theme-color("body-bg"), 15%);
-  color: lighten(theme-color("body-bg"), 15%);
+  border-color: lighten(theme-color("dark"), 15%);
+  color: lighten(theme-color("dark"), 15%);
 }
 
 .bs-datepicker-body table td span.is-highlighted:not(.disabled):not(.selected) {
-  background-color: lighten(theme-color("body-bg"), 20%);
-  color: theme-color("body-bg");
+  background-color: lighten(theme-color("dark"), 20%);
+  color: theme-color("dark");
 }
 
 .bs-datepicker-body table td.selected span {
-  color: theme-color("body-bg");
+  color: theme-color("dark");
 }
 
 .bs-datepicker-body table td[class*="select-"] span {
   border-radius: 50%;
-  color: theme-color("body-bg");
+  color: theme-color("dark");
 }
 
 .bs-datepicker-body table.days span.in-range:not(.select-start):before {
-  background: lighten(theme-color("body-bg"), 20%);
+  background: lighten(theme-color("dark"), 20%);
 }
 
 .bs-datepicker-body table td span[class*="select-"], .bs-datepicker-body table td[class*="select-"] span {

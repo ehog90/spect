@@ -25,21 +25,24 @@
         [class.btn-secondary]="picturesToDisplay !== 'STILL'"
         (click)="setPicturesToDisplay('STILL')"
       >
-        <fa name="image"></fa> Állóképek
+      <fa-icon [icon]="['fas', 'images']" class="mr-1"></fa-icon
+        > Állóképek
       </button>
       <button
         class="btn btn-sm btn-primary ml-1"
         [class.btn-secondary]="picturesToDisplay !== 'GIF'"
         (click)="setPicturesToDisplay('GIF')"
       >
-        <fa name="play-circle"></fa> GIF-ek
+      <fa-icon [icon]="['fas', 'play']" class="mr-1"></fa-icon
+        > GIF-ek
       </button>
     </div>
     <div
       class="col-12 col-md-6 mt-2 d-flex justify-content-start justify-content-md-end"
     >
       <button class="btn btn-sm btn-primary" (click)="getImages()">
-        <fa name="refresh"></fa> Frissítés
+          <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon
+            > Frissítés
       </button>
     </div>
   </div>

@@ -11,7 +11,6 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { LoadingBarHttpClientModule } from "@ngx-loading-bar/http-client";
-import { AngularFontAwesomeModule } from "angular-font-awesome";
 import { ChartModule } from "angular-highcharts";
 import { TypeaheadModule } from "ngx-bootstrap";
 import { AccordionModule } from "ngx-bootstrap/accordion";
@@ -57,6 +56,7 @@ import {
   RoundedButtonFontawesomeComponent,
   SearchComponent,
   SettingsComponent,
+  SpectLogoComponent,
   StatChartComponent,
   UserFileComponent,
   UserHeaderComponent,
@@ -91,7 +91,7 @@ import {
   UserManagementService,
   UserStatusService
 } from "./services";
-import { ThemeSwitcherService } from "./services/theme-switcher.service";
+import { ThemeService } from "./services/theme.service";
 
 library.add(fas);
 
@@ -146,7 +146,8 @@ library.add(fas);
     LiveCommentsComponent,
     ForumSelectorComponent,
     UserSearchTypeaheadComponent,
-    FullScreenDialogWrapperComponent
+    FullScreenDialogWrapperComponent,
+    SpectLogoComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -164,7 +165,6 @@ library.add(fas);
     BrowserModule,
     HttpClientModule,
     FormsModule,
-    AngularFontAwesomeModule,
     ChartModule,
     AngularFireModule.initializeApp(environment.firebase),
     AngularFireDatabaseModule,
@@ -184,7 +184,7 @@ library.add(fas);
     GlyphService,
     StringService,
     TimezoneService,
-    ThemeSwitcherService
+    ThemeService
   ],
   entryComponents: [
     WatchRuleComponent,

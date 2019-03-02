@@ -26,6 +26,7 @@ import { maybe } from "../../maybe";
 import { monitor } from "../../rx-extensions";
 import {
   BackendService,
+  GlyphService,
   StringService,
   UserManagementService,
   UserStatusService
@@ -56,6 +57,7 @@ export class CommentComponent extends ComponentWithUserStatus
   constructor(
     public backendService: BackendService,
     private router: Router,
+    public glyphService: GlyphService,
     private bsModalService: BsModalService,
     private userManagementService: UserManagementService,
     userStatusHelperService: UserStatusService,

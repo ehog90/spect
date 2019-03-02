@@ -1,7 +1,8 @@
 <h2 class="text-primary">Legutóbbi említések</h2>
 <regor-accordion footer="none">
   <regor-accordion-title>
-    <fa name="star"></fa> Szűkítés fórumra
+      <fa-icon [icon]="['fas', 'star']" class="mr-1"></fa-icon
+        > Szűkítés fórumra
   </regor-accordion-title>
   <regor-accordion-content>
     <regor-forum-selector (forumSelect)="forumSelectionChanged($event)"></regor-forum-selector>

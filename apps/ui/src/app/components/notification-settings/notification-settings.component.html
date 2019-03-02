@@ -10,13 +10,16 @@
           'text-danger': !swService.serviceWorkerAvailable
         }"
         class="ml-1"
-        ><fa
-          [name]="
+      >
+        <fa-icon
+          [icon]="[
+            'fas',
             swService.serviceWorkerAvailable ? 'check-circle' : 'times-circle'
-          "
+          ]"
           class="mr-1"
-        ></fa
-        >{{ swService.serviceWorkerAvailable ? "Igen" : "Nem" }}</span
+        ></fa-icon>
+
+        {{ swService.serviceWorkerAvailable ? "Igen" : "Nem" }}</span
       >
     </h5>
   </div>
@@ -34,7 +37,8 @@
             class="btn btn-sm btn-success"
             (click)="enablePushNotifications()"
           >
-            <fa name="power-off"></fa> Bekapcsolás
+            <fa-icon [icon]="['fas', 'power-off']" class="mr-1"></fa-icon>
+            Bekapcsolás
           </button>
         </div>
         <div class="col-12 col-md-8" *ngIf="serviceWorkerRegistered">
@@ -42,7 +46,8 @@
             class="btn btn-sm btn-danger "
             (click)="disablePushNotifications()"
           >
-            <fa name="power-off"></fa> Kikapcsolás
+            <fa-icon [icon]="['fas', 'power-off']" class="mr-1"></fa-icon>
+            Kikapcsolás
           </button>
         </div>
       </div>
@@ -69,11 +74,13 @@
           "
           [class.btn-danger]="!fcmSettings.props.notifRegoring"
         >
-          <fa
-            [name]="
+          <fa-icon
+            [icon]="[
+              'fas',
               fcmSettings.props.notifRegoring ? 'check-circle' : 'times-circle'
-            "
-          ></fa>
+            ]"
+            class="mr-1"
+          ></fa-icon>
           Említések
         </button>
         <button
@@ -84,11 +91,13 @@
           "
           [class.btn-danger]="!fcmSettings.props.notifPastes"
         >
-          <fa
-            [name]="
+          <fa-icon
+            [icon]="[
+              'fas',
               fcmSettings.props.notifPastes ? 'check-circle' : 'times-circle'
-            "
-          ></fa>
+            ]"
+            class="mr-1"
+          ></fa-icon>
           Paszták
         </button>
       </div>
@@ -100,7 +109,8 @@
           class="btn btn-sm btn-primary"
           (click)="saveNotificationSettings()"
         >
-          <fa name="save"></fa> Beállítások mentése
+          <fa-icon [icon]="['fas', 'save']" class="mr-1"></fa-icon>Beállítások
+          mentése
         </button>
       </div>
     </div>

@@ -9,7 +9,6 @@ import { IUserActivity } from "./../../../interfaces";
 import { CommentsSource } from "./../../comment-result-dialog/comment-result-dialog.component";
 
 import { IComment, IUser, IWatchedForum } from "../../../interfaces";
-import { maybe } from "../../../maybe";
 import { createMonitor, monitor } from "../../../rx-extensions";
 import {
   BackendService,

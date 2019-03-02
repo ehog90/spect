@@ -37,7 +37,7 @@
       <ng-template [ngIf]="whereToSearch !== 'user-files'">
         <textarea
           rows="3"
-          class="form-control form-control-lg empty"
+          class="form-control spect-input form-control-lg empty"
           (keyup.control.enter)="search()"
           placeholder="Keresés"
           [(ngModel)]="searchString"
@@ -47,7 +47,7 @@
         <input
           type="text"
           #userSearchField
-          class="form-control form-control-lg empty"
+          class="form-control form-control-lg spect-input empty"
           [ngClass]="{ empty: true }"
           placeholder="Keresés"
           [(ngModel)]="searchString"
@@ -60,14 +60,14 @@
           (click)="search()"
           *ngIf="searchString"
         >
-          <fa name="search"></fa>
+        <fa-icon [icon]="['fas', 'search']"></fa-icon>
         </span>
         <span
           class="input-group-text text-lg-center search"
           (click)="clear()"
           *ngIf="searchString"
         >
-          <fa name="trash"></fa>
+        <fa-icon [icon]="['fas', 'trash']"></fa-icon>
         </span>
       </span>
     </div>

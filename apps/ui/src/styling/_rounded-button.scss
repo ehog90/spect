@@ -1,0 +1,11 @@
+span.fa-rounded-button {
+  color: darken(theme-color("dark"), 10%);
+
+  &.busy {
+    background-color: lighten(theme-color("dark"), 20%);
+    color: lighten(theme-color("dark"), 60%);
+  }
+  &.default {
+    background-color: theme-color("primary");
+  }
+}

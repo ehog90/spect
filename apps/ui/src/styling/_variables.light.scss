@@ -4,9 +4,10 @@
 //@import "~bootstrap/scss/bootstrap";
 
 $theme-colors: (
-  "primary": red,
+  //"primary": #f82e93,
+  "primary": #cc4b00,
   "info": $info,
-  "body-bg": white,
+  "dark": #fafafa,
 );
 
 $font-family-sans-serif: "titillium", -apple-system, BlinkMacSystemFont,
@@ -17,17 +18,17 @@ $font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas,
 $font-family-base: $font-family-sans-serif;
 $headings-font-weight: 300;
 
-$body-bg: theme-color("body-bg");
+$body-bg: white;
 
 $padding-leftright: 0.6rem;
 $padding-topbottom: 0.6rem;
-$info: lighten(theme-color("body-bg"), 50%);
+$info: lighten(theme-color("dark"), 50%);
 
-$dropdown-divider-bg: lighten(theme-color("body-bg"), 5%);
+$dropdown-divider-bg: lighten(theme-color("dark"), 5%);
 $dropdown-link-active-bg: darken(theme-color("primary"), 10%);
-$dropdown-link-active-color: theme-color("body-bg");
+$dropdown-link-active-color: theme-color("dark");
 $dropdown-link-hover-bg: darken(theme-color("primary"), 8%);
-$dropdown-link-hover-color: theme-color("body-bg");
+$dropdown-link-hover-color: theme-color("dark");
 
 $link-color: theme-color("primary");
 $link-hover-color: darken($primary, 10%);

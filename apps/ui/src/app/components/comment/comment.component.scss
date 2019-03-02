@@ -1,9 +1,13 @@
 @import "../../../styling/main";
-@import "../../../styling/media-overrides";
+@import "../../../styling/nontheme-variables";
 @import "../../../styling/rasta_loader";
 
 $highlight-border-radius: 0.1rem;
 $avatar-padding: 0.35rem;
+
+span.fallback-forum {
+  font-weight: 300;
+}
 
 h5.title {
   cursor: pointer;
@@ -74,7 +78,7 @@ h5.title {
 }
 
 .commenter-data {
-  fa {
+  fa-icon {
     margin-right: 0.2rem;
   }
 
@@ -147,7 +151,7 @@ h5.title {
 div.media {
   padding: 0.2rem;
   border-radius: $toolbar-height * 1.75 + 0.1rem $toolbar-height * 1.75 + 0.1rem;
-  background-color: darken(theme-color("body-bg"), 10%);
+  background-color: darken(theme-color("dark"), 10%);
 
   & > .media-item {
     cursor: pointer;
@@ -165,7 +169,7 @@ div.media {
       background-size: cover;
       text-decoration: none;
       &.youtube {
-        & > fa {
+        & > fa-icon {
           font-size: $toolbar-height;
           @include media-breakpoint-down(sm) {
             font-size: $toolbar-height * 0.9;

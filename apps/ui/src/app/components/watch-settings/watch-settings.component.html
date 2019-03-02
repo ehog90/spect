@@ -1,12 +1,13 @@
 <regor-accordion footer="none">
   <regor-accordion-title>
-    <fa name="user"></fa> Figyelt felhasználók
+      <fa-icon [icon]="['fas', 'users']" class="mr-1"></fa-icon
+        > Figyelt felhasználók
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
       <span *ngIf="allUsers.length == 0">Nincs figyelt felhasználó.</span>
       <span
-        class="badge badge-pill badge-primary"
+        class="badge badge-pill badge-primary mr-1"
         *ngFor="let user of allUsers"
       >
         <span
@@ -14,14 +15,17 @@
             user.lastKnownNames.userName
           }}} - {{ user.userId }})</span
         >
-        <span (click)="removeUser(user.userId)"><fa name="trash"></fa></span>
+        <span (click)="removeUser(user.userId)"
+          ><fa-icon [icon]="['fas', 'trash']" class="ml-1"></fa-icon
+        ></span>
       </span>
     </div>
   </regor-accordion-content>
 </regor-accordion>
 <regor-accordion>
   <regor-accordion-title>
-    <fa name="star"></fa> Figyelt fórumok
+      <fa-icon [icon]="['fas', 'star']" class="mr-1"></fa-icon
+        > Figyelt fórumok
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
@@ -51,10 +55,11 @@
                 (click)="removeForum(forum.disqusID)"
                 class="btn btn-primary btn-sm mr-2"
               >
-                <fa name="trash"></fa> Törlés
+                <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>Törlés
               </button>
               <button (click)="editForum(forum)" class="btn btn-primary btn-sm">
-                <fa name="edit"></fa> Szerkesztés
+                <fa-icon [icon]="['fas', 'edit']" class="mr-1"></fa-icon
+                >Szerkesztés
               </button>
             </div>
           </div>
@@ -70,7 +75,8 @@
 </regor-accordion>
 <regor-accordion>
   <regor-accordion-title>
-    <fa name="keyboard-o"></fa> Kulcsszavas figyelés
+      <fa-icon [icon]="['fas', 'keyboard']" class="mr-1"></fa-icon
+        > Kulcsszavas figyelés
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
@@ -80,31 +86,31 @@
     </div>
     <div *ngFor="let watchRule of watchRules" class="watch-rule-container">
       <h5 class="text-primary">
-        <span class="action" (click)="editWatchRule(watchRule)"
-          ><fa name="edit"></fa
+        <span class="action ml-1" (click)="editWatchRule(watchRule)"
+          ><fa-icon [icon]="['fas', 'edit']" class="mr-1"></fa-icon
         ></span>
-        <span class="action" (click)="deleteWatchRule(watchRule)"
-          ><fa name="trash"></fa
-        ></span>
+        <span class="action ml-1" (click)="deleteWatchRule(watchRule)"
+          ><fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon
+            ></span>
         {{ watchRule.name }}
       </h5>
-      <div>
+      <div class="text-primary">
         Tartalmazott kulcsszavak:
         <span
-          class="badge badge-secondary"
+          class="badge badge-pill badge-primary ml-1 mb-1"
           *ngFor="let keyword of watchRule.matchRules"
           >{{ keyword }}</span
         ><i *ngIf="watchRule.matchRules.length == 0">nincsenek.</i>
       </div>
-      <div>
+      <div class="text-primary">
         Ignorált kulcsszavak:
         <span
-          class="badge badge-secondary"
+          class="badge badge-pill badge-primary ml-1 mb-1"
           *ngFor="let keyword of watchRule.ignoreRules"
           >{{ keyword }}</span
         ><i *ngIf="watchRule.ignoreRules.length == 0">nincsenek.</i>
       </div>
-      <div>
+      <div class="text-primary">
         Kommentek mentése: <i>{{ watchRule.saveComments ? "igen" : "nem" }}</i>
       </div>
     </div>

@@ -1,6 +1,9 @@
-@import "../../../styling/variables";
+@import "../../../styling/nontheme-variables";
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/mixins";
 
-span {
+span.fa-rounded-button {
   width: $toolbar-height;
   height: $toolbar-height;
 
@@ -8,15 +11,9 @@ span {
   border-radius: 50%;
   cursor: pointer;
   font-size: $toolbar-height * 0.6;
-  color: darken(theme-color("body-bg"), 10%);
   display: flex;
   align-items: center;
   justify-content: center;
-
-  &.busy {
-    background-color: lighten(theme-color("body-bg"), 20%);
-    color: lighten(theme-color("body-bg"), 60%);
-  }
 
   &:focus {
     outline: 0;
@@ -25,12 +22,9 @@ span {
     opacity: 0.7;
   }
 
-  &.default {
-    background-color: theme-color("primary");
-  }
   @include media-breakpoint-down(sm) {
     width: 0.85 * $toolbar-height;
-    height: 0.85* $toolbar-height;
+    height: 0.85 * $toolbar-height;
     font-size: 0.85 * $toolbar-height * 0.6;
   }
 }

@@ -9,14 +9,14 @@
       class="badge badge-pill badge-primary mr-1"
     >
       {{ keyword | textLimit: 20 | keywordDisplay }}
-      <fa
-        name="trash"
+      <fa-icon
+        [icon]="['fas', 'trash']"
         class="ml-1"
         (click)="
           $event.stopPropagation();
           localPersistenceService.removeKeyword(keyword)
         "
-      ></fa>
+      ></fa-icon>
     </span>
   </div>
 </div>
@@ -29,19 +29,28 @@
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
     *ngIf="results?.length === 0"
   >
-    <fa name="warning" class="mr-1 mr-md-3"></fa> Nincs találat.
+    <fa-icon
+      [icon]="['fas', 'exclamation-triangle']"
+      class="mr-1 mr-md-2"
+    ></fa-icon>
+    Nincs találat.
   </h5>
   <h5
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
     *ngIf="results?.length >= 100"
   >
-    <fa name="warning" class="mr-1 mr-md-3"></fa> 100+ találat, finomítsd.
+    <fa-icon
+      [icon]="['fas', 'exclamation-triangle']"
+      class="mr-1 mr-md-2"
+    ></fa-icon>
+    100+ találat, finomítsd.
   </h5>
   <h5
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
     *ngIf="results?.length > 0 && results?.length < 100"
   >
-    <fa name="comments" class="mr-1 mr-md-3"></fa> {{ results?.length }} találat
+    <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon>
+    {{ results?.length }} találat
   </h5>
   <regor-comment
     *ngFor="let comment of results"

@@ -1,10 +1,10 @@
 @import "../../../../styling/main";
 @import "../../../../styling/rasta_loader";
-@import "../../../../styling/scrollbar";
+@import "../../../../styling/scrollbar.nontheme";
 
 $scroll-size: 0.5rem;
 
-@include dark-scrollbar-invisible($scroll-size)
+@include dark-scrollbar-invisible($scroll-size);
 
 div {
   &.holder {
@@ -15,9 +15,9 @@ div {
   }
   &.daily {
     &.weekend {
-      background-color: lighten(theme-color("body-bg"), 10%);
+      background-color: lighten(theme-color("dark"), 10%);
       & > .date {
-        background-color: lighten(theme-color("body-bg"), 3%);
+        background-color: lighten(theme-color("dark"), 3%);
       }
       > .hour-entry {
       }
@@ -25,7 +25,7 @@ div {
     & > .date {
       font-size: 0.7rem;
       height: 2rem;
-      background-color: darken(theme-color("body-bg"), 10%);
+      background-color: darken(theme-color("dark"), 10%);
       color: theme-color("primary");
       cursor: pointer;
     }
@@ -42,7 +42,7 @@ div {
       &.axis {
         width: 1.5rem;
         margin-right: 0.1rem;
-        background-color: darken(theme-color("body-bg"), 20%);
+        background-color: darken(theme-color("dark"), 20%);
         color: theme-color("primary");
         &.top {
           height: 2rem;
@@ -52,17 +52,17 @@ div {
   }
 }
 
-::ng-deep svg.heatmap {
+svg.heatmap {
   &.hidden {
     height: 0 !important;
   }
   .hour-label {
     font-size: 0.7rem;
-    fill: darken(theme-color("body-bg"), 10%);
+    fill: darken(theme-color("dark"), 10%);
     cursor: pointer;
   }
   .axis {
-    fill: darken(theme-color("body-bg"), 15%);
+    fill: darken(theme-color("dark"), 15%);
   }
   .business-hours {
     fill: #191c1eaa
@@ -71,18 +71,18 @@ div {
     fill: #191c1eaa;
   }
   .border-line {
-    stroke: lighten(theme-color("body-bg"), 25%);
+    stroke: lighten(theme-color("dark"), 25%);
   }
   .grid-line {
-    stroke: lighten(theme-color("body-bg"), 5%);
+    stroke: lighten(theme-color("dark"), 5%);
     stroke-width: 0.6;
     &.primary {
-      stroke: lighten(theme-color("body-bg"), 20%);
+      stroke: lighten(theme-color("dark"), 20%);
       stroke-width: 0.8;
     }
   }
   .axis-text {
-    fill: lighten(theme-color("body-bg"), 25%);
+    fill: lighten(theme-color("dark"), 25%);
     font-size: 0.7rem;
     text-align: center;
   }

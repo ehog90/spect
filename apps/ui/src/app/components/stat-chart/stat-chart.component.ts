@@ -4,9 +4,10 @@ import { chunk, find, head, reduce, sortBy } from "lodash";
 import { LocalStorage } from "ngx-webstorage";
 import { forkJoin, Subject, Subscription } from "rxjs";
 import { debounceTime, map } from "rxjs/operators";
+import { ThemeService } from "./../../services/theme.service";
 
 import { ObservableComponent } from "../../components-base";
-import { IWatchedForum, IWatchRule } from "../../interfaces";
+import { IWatchedForum, IWatchRule, IWatchRuleAndStat } from "../../interfaces";
 import { maybe } from "../../maybe";
 import { createMonitor, monitor } from "../../rx-extensions";
 import { BackendService, LocalPersistenceService } from "../../services";
@@ -36,9 +37,13 @@ export class StatChartComponent extends ObservableComponent
   public statChart: Chart;
   private originalSeries = [];
   private dataLoadedSubscription: Subscription | null;
+  private chartData = {};
+  private forumData: IWatchedForum[] = [];
+  private statData!: IWatchRuleAndStat;
 
   constructor(
     private backendService: BackendService,
+    private themeService: ThemeService,
     private persistenceService: LocalPersistenceService
   ) {
     super();
@@ -49,6 +54,9 @@ export class StatChartComponent extends ObservableComponent
       persistenceService.chartHours = 24;
     }
     this.addSubscription(
+      this.themeService.themeChanged.subscribe((t) => {
+        this.drawChart();
+      }),
       this.resolutionChanged
         .pipe(
           debounceTime(100),
@@ -64,6 +72,134 @@ export class StatChartComponent extends ObservableComponent
         this.dirtyResolution = input;
       })
     );
+  }
+
+  private drawChart() {
+    this.originalSeries = [];
+    this.chartData = {};
+    this.forumData.forEach((watchedForum) => {
+      this.chartData[watchedForum.disqusID] = [];
+    });
+    this.dataLoaded.next(this.statData.watchRule);
+    this.watchRule = this.statData.watchRule;
+    if (this.watchRule) {
+      this.title = this.watchRule.name;
+    }
+    this.statData.statistics.forEach((rawData) => {
+      const time = Date.parse(rawData.time);
+      this.forumData.forEach((watchedForum) => {
+        if (!rawData.entries[watchedForum.disqusID]) {
+          this.chartData[watchedForum.disqusID].push([time, 0]);
+        } else {
+          this.chartData[watchedForum.disqusID].push([
+            time,
+            rawData.entries[watchedForum.disqusID]
+          ]);
+        }
+      });
+    });
+    this.statChart = new Chart(<any>{
+      time: {
+        timezoneOffset: new Date().getTimezoneOffset()
+      },
+      chart: {
+        backgroundColor: "transparent",
+        animation: false,
+        type: this.type
+      },
+      title: {
+        text: ""
+      },
+      yAxis: {
+        title: {
+          text: "Komment / perc (a mozgóátlag szerint)",
+          style: {
+            color: this.themeService.colors.chartMain
+          }
+        },
+        labels: {
+          style: {
+            color: this.themeService.colors.chartMain
+          }
+        }
+      },
+      xAxis: {
+        type: "datetime",
+        title: {
+          text: "Idő",
+          style: {
+            color: this.themeService.colors.chartMain
+          }
+        },
+        labels: {
+          style: {
+            color: this.themeService.colors.chartMain
+          }
+        }
+      },
+      subtitle: {
+        style: {
+          color: this.themeService.colors.chartMain,
+          font: 'bold 12px "Trebuchet MS", Verdana, sans-serif'
+        }
+      },
+
+      legend: {
+        itemStyle: {
+          font: "9pt Trebuchet MS, Verdana, sans-serif",
+          color: this.themeService.colors.chartMain
+        },
+        itemHoverStyle: {
+          color: this.themeService.colors.chartMain
+        }
+      },
+      tooltip: {
+        shared: true
+      },
+      plotOptions: {
+        area: {
+          stacking: "normal",
+          lineWidth: 0.5
+        },
+        line: {
+          lineWidth: 1.2
+        },
+        series: {
+          animation: false,
+          events: {
+            hide: (e) => {
+              const forum = find(
+                this.forumData,
+                (f) => f.name === e.target.name
+              ) as IWatchedForum;
+              this.persistenceService.addNewHiddenForum(forum);
+            },
+            show: (e) => {
+              const forum = find(
+                this.forumData,
+                (f) => f.name === e.target.name
+              ) as IWatchedForum;
+              this.persistenceService.removeHiddenforum(forum);
+            }
+          }
+        }
+      },
+      credits: {
+        enabled: false
+      }
+    });
+    Object.keys(this.chartData).forEach((key) => {
+      const watchedForumData = find(this.forumData, (x) => x.disqusID === key);
+      if (watchedForumData) {
+        this.originalSeries.push({
+          key,
+          name: watchedForumData ? watchedForumData.name : key,
+          color: watchedForumData.visualData.backgroundColor,
+          data: this.chartData[key]
+        });
+      }
+    });
+    this.displaySeries(true, this.resolution, true);
   }
 
   public ngOnChanges(changes: SimpleChanges) {
@@ -87,130 +223,9 @@ export class StatChartComponent extends ObservableComponent
     )
       .pipe(monitor(this.streamMonitor))
       .subscribe(([statData, forumData]) => {
-        const chartData = {};
-        forumData.forEach((watchedForum) => {
-          chartData[watchedForum.disqusID] = [];
-        });
-        this.dataLoaded.next(statData.watchRule);
-        this.watchRule = statData.watchRule;
-        if (this.watchRule) {
-          this.title = this.watchRule.name;
-        }
-        this.statChart = new Chart(<any>{
-          time: {
-            timezoneOffset: new Date().getTimezoneOffset()
-          },
-          chart: {
-            backgroundColor: "#343a40",
-            animation: false,
-            type: this.type
-          },
-          title: {
-            text: ""
-          },
-          yAxis: {
-            title: {
-              text: "Komment / perc (a mozgóátlag szerint)",
-              style: {
-                color: "#ffc107"
-              }
-            },
-            labels: {
-              style: {
-                color: "#ffc107"
-              }
-            }
-          },
-          xAxis: {
-            type: "datetime",
-            title: {
-              text: "Idő",
-              style: {
-                color: "#ffc107"
-              }
-            },
-            labels: {
-              style: {
-                color: "#ffc107"
-              }
-            }
-          },
-          subtitle: {
-            style: {
-              color: "#ffc107",
-              font: 'bold 12px "Trebuchet MS", Verdana, sans-serif'
-            }
-          },
-
-          legend: {
-            itemStyle: {
-              font: "9pt Trebuchet MS, Verdana, sans-serif",
-              color: "#ffc107"
-            },
-            itemHoverStyle: {
-              color: "#ffc107"
-            }
-          },
-          tooltip: {
-            shared: true
-          },
-          plotOptions: {
-            area: {
-              stacking: "normal",
-              lineWidth: 0.5
-            },
-            line: {
-              lineWidth: 1.2
-            },
-            series: {
-              animation: false,
-              events: {
-                hide: (e) => {
-                  const forum = find(
-                    forumData,
-                    (f) => f.name === e.target.name
-                  ) as IWatchedForum;
-                  this.persistenceService.addNewHiddenForum(forum);
-                },
-                show: (e) => {
-                  const forum = find(
-                    forumData,
-                    (f) => f.name === e.target.name
-                  ) as IWatchedForum;
-                  this.persistenceService.removeHiddenforum(forum);
-                }
-              }
-            }
-          },
-          credits: {
-            enabled: false
-          }
-        });
-        statData.statistics.forEach((rawData) => {
-          const time = Date.parse(rawData.time);
-          forumData.forEach((watchedForum) => {
-            if (!rawData.entries[watchedForum.disqusID]) {
-              chartData[watchedForum.disqusID].push([time, 0]);
-            } else {
-              chartData[watchedForum.disqusID].push([
-                time,
-                rawData.entries[watchedForum.disqusID]
-              ]);
-            }
-          });
-        });
-        Object.keys(chartData).forEach((key) => {
-          const watchedForumData = find(forumData, (x) => x.disqusID === key);
-          if (watchedForumData) {
-            this.originalSeries.push({
-              key,
-              name: watchedForumData ? watchedForumData.name : key,
-              color: watchedForumData.visualData.backgroundColor,
-              data: chartData[key]
-            });
-          }
-        });
-        this.displaySeries(true, this.resolution, true);
+        this.statData = statData;
+        this.forumData = forumData;
+        this.drawChart();
       });
   }
 

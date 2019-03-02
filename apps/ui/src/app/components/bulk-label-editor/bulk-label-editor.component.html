@@ -31,7 +31,7 @@
     <div class="input-group">
       <input
         type="text"
-        class="form-control form-control-lg empty"
+        class="form-control form-control-lg empty spect-input"
         [ngClass]="{ empty: true }"
         placeholder="Felhasználók keresése"
         [(ngModel)]="searchString"
@@ -58,7 +58,7 @@
     <div class="input-group mt-2 mb-3">
       <input
         type="text"
-        class="form-control form-control-lg empty"
+        class="form-control form-control-lg empty spect-input"
         (keydown)="onKeyDown($event)"
         [ngClass]="{ empty: true }"
         placeholder="Címke"
