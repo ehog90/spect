@@ -54,7 +54,7 @@ nav {
 
 #sidebar {
   $shadow-size: 0.2rem;
-  @include menu-scrollbar(theme-color("dark"), $shadow-size);
+  @include menu-scrollbar(theme-color("primary"), $shadow-size);
   width: $sidebar-width;
   position: fixed;
   top: 0;
@@ -89,16 +89,22 @@ nav {
 
   & .sidebar-header {
     padding: $generic-padding;
+    @include media-breakpoint-down(sm) {
+      padding-top: $generic-padding * 0.5;
+      padding-bottom: $generic-padding * 0.5;
+    }
   }
 
   & ul.components {
-    padding-top: $generic-padding;
-    padding-left: $generic-padding;
-    padding-right: $generic-padding;
-    padding-bottom: $generic-padding;
+    padding: $generic-padding;
     border-bottom: 1px solid theme-color("dark");
     margin: $generic-padding / 2;
     list-style-type: none;
+
+    @include media-breakpoint-down(sm) {
+      padding: $generic-padding * 0.6;
+      padding-top: 0
+    }
 
     &:last-of-type {
       border-bottom: 0;
@@ -115,9 +121,14 @@ nav {
     & > li {
       & > a {
         color: theme-color("dark");
-        padding: $sidebar-item-padding;
         font-size: 1.1em;
         display: block;
+        padding: $sidebar-item-padding;
+        @include media-breakpoint-down(sm) {
+          padding: $sidebar-item-padding * 0.8;
+          font-size: 1em;
+        }
+
         &:hover {
           color: theme-color("primary");
           background: lighten(theme-color("dark"), 7%);

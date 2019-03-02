@@ -90,6 +90,11 @@ nav {
 
   & .sidebar-header {
     padding: $generic-padding;
+
+    @include media-breakpoint-down(sm) {
+      padding-top: $generic-padding * 0.5;
+      padding-bottom: $generic-padding * 0.5;
+    }
   }
 
   & ul.components {
@@ -100,6 +105,11 @@ nav {
     border-bottom: 1px solid theme-color("dark");
     margin: $generic-padding / 2;
     list-style-type: none;
+
+    @include media-breakpoint-down(sm) {
+      padding: $generic-padding * 0.6;
+      padding-top: 0
+    }
 
     &:last-of-type {
       border-bottom: 0;
@@ -119,6 +129,12 @@ nav {
         padding: $sidebar-item-padding;
         font-size: 1.1em;
         display: block;
+
+        @include media-breakpoint-down(sm) {
+          padding: $sidebar-item-padding * 0.8;
+          font-size: 1em;
+        }
+
         &:hover {
           color: theme-color("primary");
           background: lighten(theme-color("dark"), 7%);
