@@ -1,6 +1,10 @@
-@import "../../../../styling/main";
+@import "../../../../styling/nontheme-variables";
 
 $circle-size: 2.9rem;
+
+.card, .card-header {
+  border-radius: .5rem;
+}
 
 span {
   &.badge {

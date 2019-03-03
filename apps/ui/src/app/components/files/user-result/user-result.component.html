@@ -1,10 +1,9 @@
-<div class="row" style="margin-bottom: 0.4rem">
+<div class="row mb-2">
   <div class="col-12">
     <div
       class="card bg-dark text-primary"
-      [class.border]="userStatus || user"
-      [class.border-success]="userStatus?.status == 'ALIVE'"
-      [class.border-danger]="userStatus?.status == 'DELETED'"
+      [class.box-shadow-green-dark]="userStatus?.status == 'ALIVE'"
+      [class.box-shadow-red-dark]="userStatus?.status == 'DELETED'"
     >
       <div
         class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
