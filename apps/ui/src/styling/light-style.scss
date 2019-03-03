@@ -2,7 +2,8 @@
 @import "~bootstrap/scss/bootstrap";
 @import "main";
 @import "ranges";
-@import "cards";
+@import "cards/cards.nontheme";
+@import "cards/cards.light";
 @import "toastr";
 @import "datepicker-overrides";
 @import "scrollbar";

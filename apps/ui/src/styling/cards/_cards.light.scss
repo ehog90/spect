@@ -1,0 +1,14 @@
+.card {
+  box-shadow: 0 0 0.5rem darken(theme-color("dark"), 15%);
+  &.bg-dark {
+    .card-header {
+      background-color: darken(theme-color("dark"), 9%);
+    }
+    .card-body {
+      background-color: darken(theme-color("dark"), 5%);
+    }
+    .card-footer {
+      background-color: darken(theme-color("dark"), 7%);
+    }
+  }
+}
