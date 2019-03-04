@@ -11,26 +11,25 @@
         aria-expanded="false"
         aria-controls="top-bar"
       >
-
-      <button
-      class="hamburger-menu"
-      type="button"
-      id="sidebar-cls"
-      (click)="toggleSidebar()"
-      data-toggle="collapse"
-      data-target="#top-bar"
-      aria-expanded="false"
-      aria-controls="top-bar"
-    >
-      <svg
-        class="hamburger"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 64 64"
-      >
-        <path d="M3.5 13.5h57v4h-57zM3.5 46.5h57v4h-57z" />
-        <g><path d="M3.5 30h57v4h-57z" /></g>
-      </svg>
-    </button>
+        <button
+          class="hamburger-menu"
+          type="button"
+          id="sidebar-cls"
+          (click)="toggleSidebar()"
+          data-toggle="collapse"
+          data-target="#top-bar"
+          aria-expanded="false"
+          aria-controls="top-bar"
+        >
+          <svg
+            class="hamburger"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 64 64"
+          >
+            <path d="M3.5 13.5h57v4h-57zM3.5 46.5h57v4h-57z" />
+            <g><path d="M3.5 30h57v4h-57z" /></g>
+          </svg>
+        </button>
         <a
           class="navbar-brand d-flex align-items-center"
           (click)="$event.stopPropagation(); openStartPage()"
@@ -202,13 +201,26 @@
           Beállítások
         </a>
       </li>
-      <li>
-        <a (click)="switchTheme()" style="cursor: pointer">
-          <fa-icon [icon]="['fas', 'palette']" class="mr-1 mr-md-2"></fa-icon>
-          Témaváltás
-        </a>
-      </li>
     </ul>
+    <ul class="list components">
+        <p>
+            <fa-icon [icon]="['fas', 'palette']" class="mr-1 mr-md-2"></fa-icon>
+            Témaváltás
+          </p>
+        <li>
+          <div class="d-flex">
+            <regor-theme-selector
+              *ngFor="let theme of otherThemes"
+              class="mr-1"
+              [backgroundColor]="theme.backgroundColor"
+              [foregroundColor]="theme.foregroundColor"
+              [name]="theme.name"
+              (click)="themeSwitcher.switchStyle(theme.name)"
+            >
+            </regor-theme-selector>
+          </div>
+        </li>
+      </ul>
   </nav>
   <div id="content"><router-outlet></router-outlet></div>
 </div>

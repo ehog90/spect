@@ -1,5 +1,6 @@
 import { AfterContentInit, Component, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
+import { filter } from "rxjs/operators";
 
 import { BackendService } from "./services/backend.service";
 import { MessagingService } from "./services/messaging.service";
@@ -11,15 +12,34 @@ declare const $: any;
 
 @Component({
   selector: "regor-root",
-  templateUrl: "./app.component.html",
+  templateUrl: "./app.component.html"
 })
 export class AppComponent implements OnInit {
   public firebaseStatus: FirebaseStatus = "UNKNOWN";
   public searchString = "";
+  public themes = [
+    {
+      foregroundColor: "#ffc107",
+      backgroundColor: "#3c4248",
+      name: "dark-style"
+    },
+    {
+      foregroundColor: "#cc4b00",
+      backgroundColor: "#fafafa",
+      name: "light-style"
+    }
+  ];
+
+  public get otherThemes() {
+    return this.themes.filter(
+      (x) => x.name !== this.themeSwitcher.getFirstActiveStyle()
+    );
+  }
+
   constructor(
     private messagingService: MessagingService,
     private swService: ServiceWorkerService,
-    private themeSwitcher: ThemeService,
+    public themeSwitcher: ThemeService,
     private router: Router,
     private backendService: BackendService
   ) {}
@@ -69,7 +89,7 @@ export class AppComponent implements OnInit {
     this.router.navigate(["latest", "all"]);
   }
   public switchTheme() {
-    if (this.themeSwitcher.getFirstActiveStyle() === 'dark-style') {
+    if (this.themeSwitcher.getFirstActiveStyle() === "dark-style") {
       this.themeSwitcher.switchStyle("light-style");
     } else {
       this.themeSwitcher.switchStyle("dark-style");

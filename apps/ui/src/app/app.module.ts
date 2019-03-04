@@ -66,6 +66,7 @@ import {
   WatchRuleComponent,
   WatchSettingsComponent
 } from "./components";
+import { ThemeSelectorComponent } from './components/theme-selector/theme-selector.component';
 import {
   DisqusReputationStylingDirective,
   ForumColoringDirective,
@@ -147,7 +148,8 @@ library.add(fas);
     ForumSelectorComponent,
     UserSearchTypeaheadComponent,
     FullScreenDialogWrapperComponent,
-    SpectLogoComponent
+    SpectLogoComponent,
+    ThemeSelectorComponent
   ],
   imports: [
     LoadingBarHttpClientModule,

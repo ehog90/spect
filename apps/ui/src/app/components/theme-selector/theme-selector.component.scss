@@ -1,0 +1,20 @@
+@import "~bootstrap/scss/mixins";
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+
+div {
+  &.selector-host {
+    cursor: pointer;
+    & > svg {
+      $size : 3.5rem;
+      width: $size;
+      height: $size;
+
+      @include media-breakpoint-down(sm) {
+        $size : 3rem;
+        width: $size;
+        height: $size;
+      }
+    }
+  }
+}
