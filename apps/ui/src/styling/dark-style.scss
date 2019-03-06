@@ -1,13 +1,13 @@
 @import "variables";
 @import "~bootstrap/scss/bootstrap";
 @import "main";
+@import "main-layout/main-layout.dark";
 @import "ranges";
 @import "cards/cards.nontheme";
 @import "cards/cards.dark";
 @import "toastr";
 @import "datepicker-overrides";
 @import "scrollbar";
-@import "components";
 @import "inputs.nontheme";
 @import "inputs";
 @import "dropdowns";

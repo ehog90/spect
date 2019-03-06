@@ -3,10 +3,13 @@
   &.image-dialog {
     background-color: theme-color("dark");
   }
+  &.full-dialog-solid {
+    background-color: theme-color("dark");
+  }
   &.full-dialog-opaque {
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(255, 255, 255, 0.9);
   }
   &.full-dialog-opaque-light {
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(255, 255, 255, 0.7);
   }
 }

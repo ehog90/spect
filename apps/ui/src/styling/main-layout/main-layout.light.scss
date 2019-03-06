@@ -1,13 +1,17 @@
-@import "../scrollbar.nontheme";
+@import "../styling/scrollbar.nontheme";
 
+svg.logo {
+  .st0 {
+    fill: theme-color("dark");
+  }
+}
 nav {
   &.navbar {
     &.fixed-top {
-      box-shadow: 0 0 .75rem darken(rgb(95, 95, 95), 10%);
+      box-shadow: 0 0 0.75rem darken(rgb(95, 95, 95), 10%);
     }
   }
 }
-
 #sidebar {
   $shadow-size: 0.2rem;
   @include menu-scrollbar(theme-color("primary"), $shadow-size);
@@ -20,6 +24,7 @@ nav {
       color: lighten(theme-color("dark"), 10%);
     }
   }
+
 
   & ul.components {
     border-bottom: 1px solid theme-color("dark");
@@ -46,7 +51,6 @@ nav {
 }
 .overlay {
   background: rgba(0, 0, 0, 0.7);
-
 }
 
 @media (min-width: 1200px) {
@@ -57,6 +61,7 @@ nav {
     color: theme-color("primary");
 
     & ul.components {
+      border-bottom: 1px solid lighten(theme-color("dark"), 10%);
       & > p {
         color: theme-color("primary");
       }
@@ -68,6 +73,7 @@ nav {
     }
   }
 }
+
 svg {
   &.hamburger {
     path {
@@ -83,4 +89,3 @@ input[type="text"] {
 .input-group-append > span {
   background-color: lighten(theme-color("primary"), 10%) !important;
 }
-

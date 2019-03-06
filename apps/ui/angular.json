@@ -35,6 +35,11 @@
                 "input": "src/styling/light-style.scss",
                 "lazy": true,
                 "bundleName": "light-style"
+              },
+              {
+                "input": "src/styling/light-green-style.scss",
+                "lazy": true,
+                "bundleName": "light-green-style"
               }
             ],
             "scripts": [

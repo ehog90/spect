@@ -30,6 +30,13 @@ export class ThemeService {
       chartLegendFg: "#fafafa",
       primary: "#cc4b00",
       bg: "#fafafa"
+    },
+    "light-green-style": {
+      chartMain: "#3e5800",
+      chartLegendBg: "#3e5800",
+      chartLegendFg: "#eeeeee",
+      primary: "#3e5800",
+      bg: "#eeeeee"
     }
   };
 

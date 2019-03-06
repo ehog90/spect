@@ -12,7 +12,8 @@ declare const $: any;
 
 @Component({
   selector: "regor-root",
-  templateUrl: "./app.component.html"
+  templateUrl: "./app.component.html",
+  styleUrls: ["./app.component.scss"]
 })
 export class AppComponent implements OnInit {
   public firebaseStatus: FirebaseStatus = "UNKNOWN";
@@ -27,6 +28,11 @@ export class AppComponent implements OnInit {
       foregroundColor: "#cc4b00",
       backgroundColor: "#fafafa",
       name: "light-style"
+    },
+    {
+      foregroundColor: "#3e5800",
+      backgroundColor: "#eeeeee",
+      name: "light-green-style"
     }
   ];
 

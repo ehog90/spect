@@ -29,7 +29,7 @@ export class WatchSettingsComponent implements OnInit {
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,
       {
-        class: "modal-lg full-dialog-opaque-light",
+        class: "modal-lg full-dialog-opaque",
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
@@ -69,7 +69,7 @@ export class WatchSettingsComponent implements OnInit {
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,
       {
-        class: "modal-lg full-dialog-opaque-light",
+        class: "modal-lg full-dialog-opaque",
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;

@@ -4,6 +4,7 @@
   border: 0;
   background: none;
   padding: 0.5rem;
+  background: transparent !important
 }
 .modal-dialog {
   margin: 0;
@@ -18,7 +19,6 @@
   &.full-dialog-solid {
     max-width: calc(100%);
     min-height: 100vh;
-    background-color: theme-color("dark");
   }
   &.full-dialog-transparent {
     max-width: calc(100%);
