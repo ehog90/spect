@@ -1,0 +1,5 @@
+@import "../_variables/variables.nontheme";
+
+div, a, span, nav, body {
+  transition: background 0.4s $theme-switch-trasition, color 0.4s $theme-switch-trasition;
+}

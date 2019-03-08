@@ -1,6 +1,7 @@
 @import "~bootstrap/scss/functions";
 @import "~bootstrap/scss/mixins";
 @import "~bootstrap/scss/variables";
+@import "../styling/_variables/variables.nontheme";
 
 $min-content-width: 20rem;
 $sidebar-width: 19rem;
@@ -10,7 +11,6 @@ $top-padding: 3.5rem;
 $logo-height-original: 3.2rem;
 $logo-width: 13.2rem;
 $navbar-height: 4.5rem;
-$navbar-transition: cubic-bezier(0.945, 0.02, 0.27, 0.665);
 
 div.container-fluid {
   padding-left: 0;
@@ -62,7 +62,7 @@ nav {
   left: ($sidebar-width + $shadow-size) * -1;
   height: 100vh;
   z-index: 1053;
-  transition: left 0.4s $navbar-transition, background 0.4s $navbar-transition;
+  transition: left 0.4s $theme-switch-trasition, background 0.4s $theme-switch-trasition;
 
   & > .sidebar-header {
     & > button {
@@ -165,7 +165,7 @@ nav {
   position: absolute;
   top: 0;
   left: 0;
-  transition: left 0.4s $navbar-transition;
+  transition: left 0.4s $theme-switch-trasition;
 }
 
 @media (min-width: 1200px) {
@@ -189,7 +189,7 @@ nav {
     height: 100vh;
     box-shadow: none;
     z-index: 1000;
-    transition: left 0.4s $navbar-transition, background 0.4s $navbar-transition;
+    transition: left 0.4s $theme-switch-trasition, background 0.4s $theme-switch-trasition;
     & > .sidebar-header {
       display: none !important;
     }
