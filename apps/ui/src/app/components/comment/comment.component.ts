@@ -53,6 +53,7 @@ export class CommentComponent extends ComponentWithUserStatus
   @Output() public chevronAction = new EventEmitter();
   public commentMessage: string | null;
   public watchedForum: IWatchedForum;
+  public customNameDisplayed = true;
 
   constructor(
     public backendService: BackendService,

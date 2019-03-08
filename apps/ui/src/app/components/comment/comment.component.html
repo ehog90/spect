@@ -205,10 +205,26 @@
             [fgColor]="watchedForum?.visualData?.foregroundColor"
           >
             <div class="meta-row user">
-              {{
-                userStatus?.lastKnownNames?.displayName ||
-                  comment.commentBody.author.displayName | textLimit: 25
-              }}
+              <span
+                *ngIf="
+                  customNameDisplayed && userStatus?.customName;
+                  else fallbackName
+                "
+              >
+                {{ userStatus?.customName }}
+              </span>
+              <ng-template #fallbackName>
+                {{
+                  userStatus?.lastKnownNames?.displayName ||
+                    comment.commentBody.author.displayName | textLimit: 25
+                }}
+              </ng-template>
+              <fa-icon
+                [icon]="['fas', 'id-card']"
+                (click)="customNameDisplayed = !customNameDisplayed"
+                *ngIf="userStatus?.customName"
+                class="ml-1 name-switcher"
+              ></fa-icon>
               <fa-icon
                 [icon]="['fas', 'eye']"
                 *ngIf="isWatched && !isDeleted"
