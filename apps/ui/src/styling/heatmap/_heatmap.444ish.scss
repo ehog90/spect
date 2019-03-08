@@ -1,0 +1,29 @@
+svg.heatmap {
+  .hour-label {
+    fill: darken(theme-color("dark"), 10%);
+  }
+  .axis {
+    fill: darken(theme-color("dark"), 15%);
+  }
+  .business-hours {
+    fill: opacify($color: darken(theme-color("dark"), 10%), $amount: 0.1);
+  }
+  .weekend {
+    fill: opacify($color: darken(theme-color("dark"), 15%), $amount: 0.1);
+  }
+  .border-line {
+    stroke: lighten(theme-color("dark"), 25%);
+  }
+  .grid-line {
+    stroke: rgba(theme-color("primary") ,0.5);
+    &.primary {
+      stroke: rgba(theme-color("primary") ,0.8)
+    }
+  }
+  .axis-text {
+    fill: rgba(theme-color("primary"), .9);
+  }
+  .entry {
+    cursor: pointer;
+  }
+}

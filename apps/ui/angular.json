@@ -40,6 +40,11 @@
                 "input": "src/styling/light-green-style.scss",
                 "lazy": true,
                 "bundleName": "light-green-style"
+              },
+              {
+                "input": "src/styling/444ish-style.scss",
+                "lazy": true,
+                "bundleName": "444ish-style"
               }
             ],
             "scripts": [

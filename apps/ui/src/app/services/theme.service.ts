@@ -37,6 +37,13 @@ export class ThemeService {
       chartLegendFg: "#eeeeee",
       primary: "#3e5800",
       bg: "#eeeeee"
+    },
+    "444ish-style": {
+      chartMain: "#ffff73",
+      chartLegendBg: "transparent",
+      chartLegendFg: "#ffff73",
+      primary: "#ffff73",
+      bg: "#222222"
     }
   };
 

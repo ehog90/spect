@@ -33,6 +33,11 @@ export class AppComponent implements OnInit {
       foregroundColor: "#3e5800",
       backgroundColor: "#eeeeee",
       name: "light-green-style"
+    },
+    {
+      foregroundColor: "#222222",
+      backgroundColor: "#ffff73",
+      name: "444ish-style"
     }
   ];
 
