@@ -50,6 +50,7 @@ export class AppComponent implements OnInit {
     private backendService: BackendService
   ) {}
 
+  // TODO: Refactor
   public toggleSidebar() {
     $("#sidebar").addClass("active");
     $(".overlay").addClass("active");
@@ -61,6 +62,7 @@ export class AppComponent implements OnInit {
   public async ngOnInit() {
     console.table(this.themeSwitcher.getStylesheetResources());
     const _this = this;
+    // TODO: Refactor
     $("#dismiss, .overlay, ul.components>li>a").on("click", function() {
       $("#sidebar").removeClass("active");
       $(".overlay").removeClass("active");
