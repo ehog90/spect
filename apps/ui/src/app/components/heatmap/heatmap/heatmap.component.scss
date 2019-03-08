@@ -1,11 +1,10 @@
-@import "../../../../styling/main";
-@import "../../../../styling/rasta_loader";
-@import "../../../../styling/scrollbar.nontheme";
+
+@import "../../../../styling/loaders/rasta-loader.nontheme";
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/mixins";
 
 $scroll-size: 0.5rem;
-
-@include dark-scrollbar-invisible($scroll-size);
-
 div {
   &.holder {
     overflow-x: scroll;

@@ -1,4 +1,36 @@
-@import "nontheme-variables";
+.input-group {
+  &>textarea,
+  &> input[type="text"] {
+    &.spect-input {
+      border: none;
+      &:focus {
+      }
+      &::placeholder {
+        font-style: italic;
+      }
+      &:-ms-input-placeholder {
+        font-style: italic;
+      }
+
+      &::-ms-input-placeholder {
+        font-style: italic;
+      }
+    }
+  }
+  & > .input-group-append, & > .input-group-prepend {
+    border: none;
+    .input-group-text {
+      border: none;
+      font-size: 1.6rem;
+      padding: 0 0.66rem;
+      cursor: pointer;
+    }
+  }
+  &>.input-group-append > span {
+    cursor: pointer;
+  }
+}
+
 
 input[type=range] {
   -webkit-appearance: none;
@@ -32,5 +64,10 @@ input[type=range] {
     background: theme-color("primary");
     cursor: pointer;
     border-radius: 50%;
+  }
+}
+.form-inline {
+  .form-group {
+    margin-bottom: 0.2rem;
   }
 }

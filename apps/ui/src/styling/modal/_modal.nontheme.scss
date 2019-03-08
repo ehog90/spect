@@ -1,4 +1,10 @@
-@import "nontheme-variables";
+@import "../_variables/variables.nontheme";
+
+modal-container {
+  -webkit-overflow-scrolling: touch;
+}
+
+
 .modal-content {
   border-radius: 0;
   border: 0;
@@ -37,4 +43,10 @@
 }
 .card .card-body {
   padding: 0;
+}
+bs-modal-backdrop.modal-backdrop {
+  &.show {
+    opacity: .8;
+  }
+  background-color: black;
 }

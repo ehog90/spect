@@ -1,6 +1,8 @@
-@import "../../../styling/main";
-@import "../../../styling/nontheme-variables";
-@import "../../../styling/rasta_loader";
+
+@import "../../../styling/_variables/variables.nontheme";
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/mixins";
 
 $highlight-border-radius: 0.1rem;
 $avatar-padding: 0.35rem;
