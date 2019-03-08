@@ -1,29 +1,32 @@
-svg.heatmap {
-  .hour-label {
-    fill: darken(theme-color("dark"), 10%);
-  }
-  .axis {
-    fill: darken(theme-color("dark"), 15%);
-  }
-  .business-hours {
-    fill: opacify($color: darken(theme-color("dark"), 10%), $amount: 0.1);
-  }
-  .weekend {
-    fill: opacify($color: darken(theme-color("dark"), 15%), $amount: 0.1);
-  }
-  .border-line {
-    stroke: lighten(theme-color("dark"), 25%);
-  }
-  .grid-line {
-    stroke: lighten(theme-color("dark"), 5%);
-    &.primary {
-      stroke: lighten(theme-color("dark"), 20%);
+div.heatmap-holder {
+  @include  menu-scrollbar(theme-color("dark"), .5rem);
+  svg.heatmap {
+    .hour-label {
+      fill: darken(theme-color("dark"), 10%);
     }
-  }
-  .axis-text {
-    fill: lighten(theme-color("dark"), 25%);
-  }
-  .entry {
-    cursor: pointer;
+    .axis {
+      fill: darken(theme-color("dark"), 15%);
+    }
+    .business-hours {
+      fill: rgba(black, 0.7);
+    }
+    .weekend {
+      fill: rgba(black, 0.4);
+    }
+    .border-line {
+      stroke: rgba(theme-color("primary"), 0.4);
+    }
+    .grid-line {
+      stroke: rgba(theme-color("primary"), 0.2);
+      &.primary {
+        stroke: rgba(theme-color("primary"), 0.4);
+      }
+    }
+    .axis-text {
+      fill: theme-color("primary");
+    }
+    .entry {
+      cursor: pointer;
+    }
   }
 }

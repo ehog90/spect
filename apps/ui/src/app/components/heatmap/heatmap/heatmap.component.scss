@@ -6,7 +6,7 @@
 
 $scroll-size: 0.5rem;
 div {
-  &.holder {
+  &.heatmap-holder {
     overflow-x: scroll;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;

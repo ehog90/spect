@@ -1,0 +1,29 @@
+@import "../_variables/variables.nontheme";
+.modal-dialog {
+  &.image-dialog {
+    background-color: theme-color("dark");
+  }
+  &.full-dialog-solid {
+    background-color: theme-color("dark");
+  }
+  &.full-dialog-opaque {
+    background: rgba(theme-color("dark"), 0.9);
+  }
+  &.full-dialog-opaque-light {
+    background: rgba(theme-color("dark"), 0.7);
+  }
+}
+.modal-content {
+  background-color: theme-color("dark");
+  color: theme-color("primary");
+  .modal-header {
+    border-bottom: 1px solid darken(theme-color("dark"), 5%);
+    button.close {
+      color: theme-color("primary");
+      text-shadow: none;
+    }
+  }
+  .modal-footer {
+    border-top: 1px solid darken(theme-color("dark"), 5%);
+  }
+}
