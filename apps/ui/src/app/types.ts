@@ -4,6 +4,5 @@ export enum ChartType {
 }
 export enum CommentsDataSource {
   TTL = "TTL",
-  SelectivePermanent = "SELECTIVE_PERMANENT",
   Permanent = "PERMANENT"
 }

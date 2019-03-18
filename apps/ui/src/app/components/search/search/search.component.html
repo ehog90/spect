@@ -13,10 +13,10 @@
     </button>
     <button
       class="btn btn-sm"
-      (click)="switchSource('SELECTIVE_PERMANENT')"
+      (click)="switchSource('PERMANENT')"
       [ngClass]="{
-        'btn-secondary': whereToSearch !== 'SELECTIVE_PERMANENT',
-        'btn-primary': whereToSearch === 'SELECTIVE_PERMANENT'
+        'btn-secondary': whereToSearch !== 'PERMANENT',
+        'btn-primary': whereToSearch === 'PERMANENT'
       }"
     >
       Mentettek

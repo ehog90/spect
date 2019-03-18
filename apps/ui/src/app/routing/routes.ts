@@ -42,7 +42,7 @@ export const routes: Routes = [
     children: [
       { path: "user-files", component: UserSearchResultsComponent },
       { path: "TTL", component: CommentSearchResultsComponent },
-      { path: "SELECTIVE_PERMANENT", component: CommentSearchResultsComponent }
+      { path: "PERMANENT", component: CommentSearchResultsComponent }
     ]
   },
   { path: "user-file/:userId", component: UserFileComponent },

@@ -6,7 +6,7 @@ import { ISearchCriteria } from "../../../interfaces";
 import { LocalPersistenceService } from "../../../services";
 import { ObservableComponent } from "./../../../components-base/observable.component";
 
-type SearchTypes = "TTL" | "SELECTIVE_PERMANENT" | "user-files";
+type SearchTypes = "TTL" | "PERMANENT" | "user-files";
 
 @Component({
   selector: "regor-search",
