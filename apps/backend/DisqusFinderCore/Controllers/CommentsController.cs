@@ -5,7 +5,10 @@ using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace DisqusFinderCore.Controllers
 {
@@ -13,11 +16,14 @@ namespace DisqusFinderCore.Controllers
     public class CommentsController : Controller
     {
         private readonly IMongoDao _mongoDao;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public CommentsController(IMongoDao mongoDao)
+        public CommentsController(IMongoDao mongoDao, IHttpContextAccessor httpContextAccessor)
         {
             _mongoDao = mongoDao;
+            _httpContextAccessor = httpContextAccessor;
         }
+
 
         [HttpGet("search/{where}")]
         public async Task<ActionResult<IEnumerable<Comment>>> SearchComments([FromRoute] CommentsDataSource where,
@@ -35,6 +41,38 @@ namespace DisqusFinderCore.Controllers
             lastSec = lastSec > 60 ? 60 : lastSec < 0 ? 60 : lastSec;
             var result = await _mongoDao.QueryAllComments(TimeSpan.FromSeconds(lastSec));
             return new OkObjectResult(result);
+        }
+
+        [HttpGet("search-sse/{where}")]
+        public async Task SearchCommentsSse([FromRoute] CommentsDataSource where,
+            [FromQuery] string searchString, [FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null,
+            int limit = 100)
+        {
+            var response = _httpContextAccessor.HttpContext.Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+            var cursor = await _mongoDao.SearchCommentsInCursored(where,
+                searchString.ToSearchCriteria(), from, to, limit, batchSize: 1);
+            var alreadySent = new HashSet<string>();
+            int id = 0;
+            while (await cursor.MoveNextAsync())
+            {
+                var cursorBatch = cursor.Current;
+                foreach (var comment in cursorBatch)
+                {
+                    if (!alreadySent.Contains(comment.CommentBody.DisqusId))
+                    {
+                        await response.WriteAsync("data:" + JsonConvert.SerializeObject(comment,
+                                                      new JsonSerializerSettings
+                                                      {
+                                                          ContractResolver =
+                                                              new CamelCasePropertyNamesContractResolver()
+                                                      }) + "\n\n");
+                        alreadySent.Add(comment.CommentBody.DisqusId);
+                        ++id;
+                        response.Body.Flush();
+                    }
+                }
+            }
         }
     }
 }

@@ -27,6 +27,16 @@ namespace DisqusFinderCore.Interfaces
             int limit = 100,
             int offset = 0);
 
+        Task<IAsyncCursor<Comment>> SearchCommentsInCursored(
+            CommentsDataSource dataSource,
+            SearchCriteria searchCriteria,
+            DateTime? from = null,
+            DateTime? to = null,
+            int limit = 100,
+            int offset = 0,
+            int batchSize = 0
+            );
+
         IEnumerable<Comment> GetRegoringsByUser(string userId);
         IEnumerable<Comment> GetOwnComments();
         Task<IEnumerable<CommentWithPastes>> GetPastes(int limit = 100);
@@ -62,9 +72,14 @@ namespace DisqusFinderCore.Interfaces
         WatchedForum GetWatchedForum(string disqusId);
         void AddOrModifyWatchedForum(WatchedForum watchedForum);
         void DeleteWatchedForum(string disqusId);
+
         [Obsolete]
-        Task<IEnumerable<Comment>> GetUserCommentsForHour(IEnumerable<string> userIds, DateTime dateTime, string forumId = null);
-        Task<IEnumerable<Comment>> GetUserCommentsForHourFromAllComments(IEnumerable<string> userIds, DateTime dateTime, string forumId = null);
+        Task<IEnumerable<Comment>> GetUserCommentsForHour(IEnumerable<string> userIds, DateTime dateTime,
+            string forumId = null);
+
+        Task<IEnumerable<Comment>> GetUserCommentsForHourFromAllComments(IEnumerable<string> userIds, DateTime dateTime,
+            string forumId = null);
+
         Task<List<FullExtendedUserData>> GetOutdatedUsers();
         Task<bool> IsUserSaved(string userId);
         Task UpdateUserStatistics(Comment comment);
@@ -90,6 +105,7 @@ namespace DisqusFinderCore.Interfaces
         Task PopulateKeywords();
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds);
         Task<List<Comment>> QueryAllComments(TimeSpan timeSpan);
+        Task<IAsyncCursor<Comment>> QueryAllCommentsCursored(TimeSpan timeSpan);
         Task<ExtendedUserData> GetUser(string userId);
     }
 }

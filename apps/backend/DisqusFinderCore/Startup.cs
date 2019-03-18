@@ -62,6 +62,7 @@ namespace DisqusFinderCore
                         .AllowAnyHeader()
                         .AllowCredentials());
             });
+            services.AddHttpContextAccessor();
             RegisteredServices = services.BuildServiceProvider();
         }
 

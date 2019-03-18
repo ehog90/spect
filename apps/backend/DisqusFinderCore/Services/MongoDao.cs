@@ -69,13 +69,12 @@ namespace DisqusFinderCore.Services
             return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
         }
 
-        public async Task<IEnumerable<Comment>> SearchCommentsIn(
-            CommentsDataSource dataSource,
+        private async Task<IAsyncCursor<Comment>> GetSearchCursor(CommentsDataSource dataSource,
             SearchCriteria searchCriteria,
             DateTime? from = null,
             DateTime? to = null,
             int limit = 100,
-            int offset = 0)
+            int offset = 0, int batchSize = 0)
         {
             FilterDefinition<Comment> filter;
             FilterDefinition<Comment> simpleFilter =
@@ -128,16 +127,45 @@ namespace DisqusFinderCore.Services
                     break;
             }
 
-            var query = sourceCollection.Find(filter);
-            if (limit != 0) query = query.Limit(limit);
-            if (offset != 0) query = query.Skip(offset);
-            var result = await query.SortByDescending(x => x.CommentBody.Time).ToListAsync();
+            var findOptions = new FindOptions<Comment>();
+            if (limit != 0) findOptions.Limit = limit;
+            if (offset != 0) findOptions.Skip = offset;
+            if (batchSize != 0) findOptions.BatchSize = batchSize;
+            findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            return await sourceCollection.FindAsync(filter,
+                findOptions);
+        }
+
+        public async Task<IEnumerable<Comment>> SearchCommentsIn(
+            CommentsDataSource dataSource,
+            SearchCriteria searchCriteria,
+            DateTime? from = null,
+            DateTime? to = null,
+            int limit = 100,
+            int offset = 0)
+        {
+            var cursor = await GetSearchCursor(dataSource, searchCriteria, from, to,
+                limit, offset);
+            var list = await cursor.ToListAsync();
             if (dataSource == CommentsDataSource.SELECTIVE_PERMANENT)
             {
-                result = result.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First()).ToList();
+                return list.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First()).ToList();
             }
 
-            return result;
+            return list;
+        }
+
+        public async Task<IAsyncCursor<Comment>> SearchCommentsInCursored(
+            CommentsDataSource dataSource,
+            SearchCriteria searchCriteria,
+            DateTime? from = null,
+            DateTime? to = null,
+            int limit = 100,
+            int offset = 0,
+            int batchSize = 0)
+        {
+            return await GetSearchCursor(dataSource, searchCriteria, from, to,
+                limit, offset, batchSize);
         }
 
         public IEnumerable<Comment> GetAllComments()
@@ -1007,6 +1035,12 @@ namespace DisqusFinderCore.Services
             var query = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - timeSpan);
             return (await _savedCommentsAll.FindAsync(query)).ToEnumerable().OrderByDescending(x => x.CommentBody.Time)
                 .ToList();
+        }
+
+        public async Task<IAsyncCursor<Comment>> QueryAllCommentsCursored(TimeSpan timeSpan)
+        {
+            var query = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - timeSpan);
+            return await _savedCommentsAll.FindAsync(query, new FindOptions<Comment> {BatchSize = 1});
         }
 
         public Task<IAsyncCursor<ExtendedUserData>> GetAllUsers()
