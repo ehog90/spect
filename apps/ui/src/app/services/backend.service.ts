@@ -378,7 +378,6 @@ export class BackendService {
       const eventSource = new es(route);
       eventSource.onmessage = (x) => {
         const data = JSON.parse(x.data);
-        console.log(data);
         this.zone.run(() => observer.next(data));
       };
       eventSource.onerror = (x) => {
