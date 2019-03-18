@@ -1,5 +1,5 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
+import { Injectable, NgZone } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
@@ -34,6 +34,7 @@ declare const window: Window;
 export class BackendService {
   constructor(
     private http: HttpClient,
+    private zone: NgZone,
     private timezoneService: TimezoneService,
     private toastr: ToastrService
   ) {}
@@ -357,6 +358,37 @@ export class BackendService {
         }
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
+  public searchCommentsEventStream(
+    where: CommentsDataSource,
+    searchString: string,
+    from: Date | null = null,
+    to: Date | null = null
+  ): Observable<IComment> {
+    const searchParams = new URLSearchParams();
+    maybe(searchString).do((ss) => searchParams.append("searchString", ss));
+    maybe(from).do((f) => searchParams.append("from", f.toString()));
+    maybe(to).do((t) => searchParams.append("from", t.toString()));
+    const route = BackendService.getRoute(
+      `/api/comments/search-sse/${where}?${searchParams.toString()}`
+    );
+    return new Observable((observer) => {
+      const es = window["EventSource"];
+      const eventSource = new es(route);
+      eventSource.onmessage = (x) => {
+        const data = JSON.parse(x.data);
+        console.log(data);
+        this.zone.run(() => observer.next(data));
+      };
+      eventSource.onerror = (x) => {
+        eventSource.close();
+        this.zone.run(() => observer.error(x));
+      };
+      return () => {
+        this.zone.run(() => eventSource.close());
+      };
+    });
   }
 
   public getLastComments(seconds: number = 60): Observable<IComment[]> {

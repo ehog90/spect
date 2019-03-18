@@ -51,16 +51,18 @@ export class CommentSearchResultsComponent extends ObservableComponent
   private querySearch(searchCriteria: ISearchCriteria) {
     this.searchCriteria = searchCriteria;
     maybe(this.commentsSearchSubscription).do((x) => x.unsubscribe());
+    this.results = [];
     this.commentsSearchSubscription = this.backendService
-      .searchComments(
+      .searchCommentsEventStream(
         this.whereToSearch as CommentsDataSource,
         this.searchCriteria.searchString,
         searchCriteria.from ? new Date(Number(searchCriteria.from)) : null,
         searchCriteria.to ? new Date(Number(searchCriteria.to)) : null
       )
       .pipe(monitor(this.streamMonitor))
-      .subscribe((results) => {
-        this.results = results;
+      .subscribe((result) => {
+        this.streamMonitor.isActive = false;
+        this.results.push(result);
       });
   }
 
