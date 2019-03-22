@@ -16,7 +16,7 @@ export class UserStatusService {
   private static readonly _fetchedForumActivities = new Subject<
     IUserForumActivity
   >();
-  private static chunkSize = 50;
+  private static chunkSize = 20;
 
   public get statusQueryUserIds(): Subject<string> {
     return UserStatusService._statusQueryUserIds;
@@ -37,14 +37,13 @@ export class UserStatusService {
   public getUserStatus(userIds: string[]) {
     const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
     const requests = merge(
-      chunkedUserIds.map((x) => this.backendService.getBulkUserInfo(x))
+      chunkedUserIds.map((x) => this.backendService.getBulkUserInfoAsync(x))
     );
     requests.subscribe((userInfos) => {
       userInfos.forEach((userInfo) => {
-        userInfo.forEach((x) => this.fetchedUserStatuses.next(x));
+        this.fetchedUserStatuses.next(userInfo);
       });
     });
-
   }
 
   public getUserForumActivity(userIds: string[]) {

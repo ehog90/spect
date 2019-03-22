@@ -325,6 +325,15 @@ export class BackendService {
       })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
+  public getBulkUserInfoAsync(userIds: string[]): Observable<IUser> {
+    const searchParams = new URLSearchParams();
+    userIds.forEach((u) => searchParams.append("u", u));
+    return this.serverSentEvents.serverSendEventsFetch(
+      BackendService.getRoute(
+        `/api/users/bulk-find-users-sse?${searchParams.toString()}`
+      )
+    );
+  }
 
   public getBulkUserForumActivity(
     userIds: string[]
