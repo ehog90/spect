@@ -69,7 +69,7 @@ namespace DisqusFinderCore.Services
             return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
         }
 
-        private async Task<IAsyncCursor<Comment>> GetSearchCursor(CommentsDataSource dataSource,
+        private async Task<IAsyncCursor<Comment>> GetCommentSearchCursor(CommentsDataSource dataSource,
             SearchCriteria searchCriteria,
             DateTime? from = null,
             DateTime? to = null,
@@ -144,7 +144,7 @@ namespace DisqusFinderCore.Services
             int limit = 100,
             int offset = 0)
         {
-            var cursor = await GetSearchCursor(dataSource, searchCriteria, from, to,
+            var cursor = await GetCommentSearchCursor(dataSource, searchCriteria, from, to,
                 limit, offset);
             var list = await cursor.ToListAsync();
             if (dataSource == CommentsDataSource.SELECTIVE_PERMANENT)
@@ -164,7 +164,7 @@ namespace DisqusFinderCore.Services
             int offset = 0,
             int batchSize = 0)
         {
-            return await GetSearchCursor(dataSource, searchCriteria, from, to,
+            return await GetCommentSearchCursor(dataSource, searchCriteria, from, to,
                 limit, offset, batchSize);
         }
 
@@ -961,6 +961,12 @@ namespace DisqusFinderCore.Services
         {
             var query = Builders<ExtendedUserData>.Filter.In(x => x.UserId, userIds);
             return await _usersBase.Find(query).ToListAsync();
+        }
+
+        public async Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursored(IEnumerable<string> userIds)
+        {
+            var query = Builders<ExtendedUserData>.Filter.In(x => x.UserId, userIds);
+            return await _usersBase.FindAsync(query, new FindOptions<ExtendedUserData> {BatchSize = 1});
         }
 
         public async Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabel(string label)

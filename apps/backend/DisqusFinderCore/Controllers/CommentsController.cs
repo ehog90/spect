@@ -59,18 +59,14 @@ namespace DisqusFinderCore.Controllers
                 var cursorBatch = cursor.Current;
                 foreach (var comment in cursorBatch)
                 {
-                    if (!alreadySent.Contains(comment.CommentBody.DisqusId))
-                    {
-                        await response.WriteAsync("data:" + JsonConvert.SerializeObject(comment,
-                                                      new JsonSerializerSettings
-                                                      {
-                                                          ContractResolver =
-                                                              new CamelCasePropertyNamesContractResolver()
-                                                      }) + "\n\n");
-                        alreadySent.Add(comment.CommentBody.DisqusId);
-                        ++id;
-                        response.Body.Flush();
-                    }
+                    await response.WriteAsync("data:" + JsonConvert.SerializeObject(comment,
+                                                  new JsonSerializerSettings
+                                                  {
+                                                      ContractResolver =
+                                                          new CamelCasePropertyNamesContractResolver()
+                                                  }) + "\n\n");
+                    alreadySent.Add(comment.CommentBody.DisqusId);
+                    response.Body.Flush();
                 }
             }
         }

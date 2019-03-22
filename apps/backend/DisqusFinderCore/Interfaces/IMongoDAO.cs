@@ -98,6 +98,7 @@ namespace DisqusFinderCore.Interfaces
         SortedSet<string> GetWatchedUserIdsIncludeLabelled();
 
         Task<IEnumerable<ExtendedUserData>> BulkFindUsers(IEnumerable<string> userIds);
+        Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursored(IEnumerable<string> userIds);
         Task<List<ExtendedUserData>> SearchUsers(string keywords, bool ignoreHistoricNames = false, int limit = 100);
         FullExtendedUserData FindUser(string userId);
         Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabel(string label);

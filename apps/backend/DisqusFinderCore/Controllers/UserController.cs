@@ -8,7 +8,10 @@ using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.RestRequests;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace DisqusFinderCore.Controllers
 {
@@ -17,11 +20,13 @@ namespace DisqusFinderCore.Controllers
     {
         private readonly IMongoDao _mongoDao;
         private readonly IUserService _userService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public UserController(IMongoDao mongoDao, IUserService userService)
+        public UserController(IMongoDao mongoDao, IUserService userService, IHttpContextAccessor httpContextAccessor)
         {
             _mongoDao = mongoDao;
             _userService = userService;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         private ActionResult<ExtendedUser> MapToObject(FullExtendedUserData result, bool includeForumActivity = false,
@@ -160,6 +165,30 @@ namespace DisqusFinderCore.Controllers
             return new OkObjectResult(result);
         }
 
+        [HttpGet("bulk-find-users-sse")]
+        public async Task BulkFindUsersSse(
+            [FromQuery] IEnumerable<string> u)
+        {
+            var cursor = await _mongoDao.BulkFindUsersCursored(u.ToHashSet());
+            var response = _httpContextAccessor.HttpContext.Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+            while (await cursor.MoveNextAsync())
+            {
+                var cursorBatch = cursor.Current;
+                foreach (var userData in cursorBatch)
+                {
+                    await response.WriteAsync("data:" + JsonConvert.SerializeObject(userData,
+                                                  new JsonSerializerSettings
+                                                  {
+                                                      ContractResolver =
+                                                          new CamelCasePropertyNamesContractResolver()
+                                                  }) + "\n\n");
+                    response.Body.Flush();
+                }
+            }
+        }
+
+
         [HttpGet("search-users")]
         public async Task<ActionResult<IEnumerable<ExtendedUser>>> SearchUsers(
             [FromQuery] string keyword, [FromQuery] int limit = 100)
@@ -180,6 +209,7 @@ namespace DisqusFinderCore.Controllers
             {
                 return new NoContentResult();
             }
+
             return new OkObjectResult(_userService.UsersCache.SearchUsers(keyword, limit));
         }
 
