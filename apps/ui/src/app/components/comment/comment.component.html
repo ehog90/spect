@@ -33,7 +33,7 @@
         <a
           regorForumColoring
           [fgColor]="watchedForum?.visualData?.foregroundColor"
-          [href]="comment.threadBody.link"
+          [href]="'https://dereferer.me/?' + comment.threadBody.link"
           (click)="$event.stopPropagation()"
           target="_blank"
           [innerHtml]="comment.threadBody.name | commentHeader"
