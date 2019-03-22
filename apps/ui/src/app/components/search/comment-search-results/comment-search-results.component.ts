@@ -61,7 +61,6 @@ export class CommentSearchResultsComponent extends ObservableComponent
       )
       .pipe(monitor(this.streamMonitor))
       .subscribe((result) => {
-        this.streamMonitor.isActive = false;
         this.results.push(result);
       });
   }

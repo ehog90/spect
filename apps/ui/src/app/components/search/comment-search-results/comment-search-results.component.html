@@ -20,14 +20,20 @@
     </span>
   </div>
 </div>
-<regor-loading-decorator
-  class="mt-1 mb-1 mt-md-5 mb-md-5"
-  [streamMonitor]="streamMonitor"
-></regor-loading-decorator>
-<div *ngIf="!streamMonitor.isActive">
+<div *ngIf="streamMonitor.pumps > 0">
+    <h5
+    class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
+    *ngIf="streamMonitor.isActive"
+  >
+    <fa-icon
+      [icon]="['fas', 'spinner']" [spin]="true"
+      class="mr-1 mr-md-2"
+    ></fa-icon>
+    {{ results?.length }} találat, és még nincs vége&#8230;
+  </h5>
   <h5
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
-    *ngIf="results?.length === 0"
+    *ngIf="!streamMonitor.isActive && results?.length === 0"
   >
     <fa-icon
       [icon]="['fas', 'exclamation-triangle']"
@@ -37,7 +43,7 @@
   </h5>
   <h5
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
-    *ngIf="results?.length >= 100"
+    *ngIf="!streamMonitor.isActive && results?.length >= 100"
   >
     <fa-icon
       [icon]="['fas', 'exclamation-triangle']"
@@ -47,7 +53,7 @@
   </h5>
   <h5
     class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
-    *ngIf="results?.length > 0 && results?.length < 100"
+    *ngIf="!streamMonitor.isActive && results?.length > 0 && results?.length < 100"
   >
     <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon>
     {{ results?.length }} találat
@@ -58,3 +64,7 @@
     [highlights]="[keyword]"
   ></regor-comment>
 </div>
+<regor-loading-decorator
+  class="mt-1 mb-1 mt-md-5 mb-md-5"
+  [streamMonitor]="streamMonitor"
+></regor-loading-decorator>

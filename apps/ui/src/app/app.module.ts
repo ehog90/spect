@@ -86,6 +86,7 @@ import {
   GlyphService,
   LocalPersistenceService,
   MessagingService,
+  ServerSentEventsService,
   ServiceWorkerService,
   StringService,
   TimezoneService,
@@ -186,7 +187,8 @@ library.add(fas);
     GlyphService,
     StringService,
     TimezoneService,
-    ThemeService
+    ThemeService,
+    ServerSentEventsService
   ],
   entryComponents: [
     WatchRuleComponent,

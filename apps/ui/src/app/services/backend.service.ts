@@ -1,9 +1,10 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable, NgZone } from "@angular/core";
+import { Injectable } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
 import { ICachedUser } from "./../interfaces";
+import { ServerSentEventsService } from "./server-sent-events.service";
 
 import { environment } from "../../environments/environment";
 import {
@@ -21,10 +22,7 @@ import {
   IWatchRuleAndStat
 } from "../interfaces";
 import { maybe } from "../maybe";
-import {
-  defaultHttpErrorHandlingToastr,
-  indexedDbPreload
-} from "../rx-extensions";
+import { defaultHttpErrorHandlingToastr } from "../rx-extensions";
 import { CommentsDataSource } from "../types";
 import { TimezoneService } from "./timezone.service";
 
@@ -34,7 +32,7 @@ declare const window: Window;
 export class BackendService {
   constructor(
     private http: HttpClient,
-    private zone: NgZone,
+    private serverSentEvents: ServerSentEventsService,
     private timezoneService: TimezoneService,
     private toastr: ToastrService
   ) {}
@@ -370,24 +368,11 @@ export class BackendService {
     maybe(searchString).do((ss) => searchParams.append("searchString", ss));
     maybe(from).do((f) => searchParams.append("from", f.toString()));
     maybe(to).do((t) => searchParams.append("from", t.toString()));
-    const route = BackendService.getRoute(
-      `/api/comments/search-sse/${where}?${searchParams.toString()}`
+    return this.serverSentEvents.serverSendEventsFetch(
+      BackendService.getRoute(
+        `/api/comments/search-sse/${where}?${searchParams.toString()}`
+      )
     );
-    return new Observable((observer) => {
-      const es = window["EventSource"];
-      const eventSource = new es(route);
-      eventSource.onmessage = (x) => {
-        const data = JSON.parse(x.data);
-        this.zone.run(() => observer.next(data));
-      };
-      eventSource.onerror = (x) => {
-        eventSource.close();
-        this.zone.run(() => observer.error(x));
-      };
-      return () => {
-        this.zone.run(() => eventSource.close());
-      };
-    });
   }
 
   public getLastComments(seconds: number = 60): Observable<IComment[]> {
