@@ -160,13 +160,15 @@ export class HeatmapComponent extends ObservableComponent
     if (this.activity && this.fromUserProfile) {
       activitySource = of(this.activity);
     }
-    forkJoin(activitySource, this.backendService.getAllWatchedForums())
+    forkJoin(activitySource, this.backendService.getEssentialData())
       .pipe(monitor(this.streamMonitor))
-      .subscribe(([activity, forums]) => {
+      .subscribe(([activity, essentialData]) => {
         this.userActivity = activity;
         this.setGridConstraints();
         this.activeForums = this.userActivity.activeForums
-          .map((x) => find(forums, (y) => y.disqusID === x.forumId))
+          .map((x) =>
+            find(essentialData.watchedForums, (y) => y.disqusID === x.forumId)
+          )
           .filter((x) => !!x);
         if (this.userActivity.allComments) {
           this.hueMap = this.generateHueMap(this.userActivity.dailyActivity);

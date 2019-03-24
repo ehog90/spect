@@ -1,5 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
+import { forkJoin } from "rxjs";
 
 import { IComment } from "../../interfaces";
 import { createMonitor, monitor } from "../../rx-extensions";
@@ -18,25 +19,7 @@ export class LatestRegoringsChildComponent implements OnInit {
   public hasMoreResults = false;
   public forumId: string = null;
   // TODO: Create a backend service for this.
-  public regorHighlights = [
-    "regor",
-    "r3gor",
-    "r3g0r",
-    "регор",
-    "reg*r",
-    "ehog90",
-    "ujj bence",
-    "bence ujj",
-    "búzgor",
-    "robur",
-    "regospy",
-    "regospect",
-    "grepor",
-    "redzs",
-    "reddzs",
-    "redzsi",
-    "pedor"
-  ];
+  public regorHighlights = [];
 
   constructor(
     private backendService: BackendService,
@@ -50,7 +33,13 @@ export class LatestRegoringsChildComponent implements OnInit {
       this.offset = 0;
       this.latestRegorings = [];
       this.forumId = params["forumId"];
-      this.getRegorings();
+      this.backendService
+        .getEssentialData()
+        .pipe(monitor(this.streamMonitor))
+        .subscribe((essentialData) => {
+          this.regorHighlights = essentialData.regorAllTokens;
+          this.getRegorings();
+        });
     });
   }
 
@@ -59,7 +48,7 @@ export class LatestRegoringsChildComponent implements OnInit {
   }
 
   public getRegorings() {
-    this.backendService
+    return this.backendService
       .getLastRegorings(this.forumId, this.limit, this.offset)
       .pipe(monitor(this.streamMonitor))
       .subscribe((regorings) => {

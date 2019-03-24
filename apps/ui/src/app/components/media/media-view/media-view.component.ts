@@ -114,14 +114,14 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
         forkJoin(
           mediaSource,
           userInfoSource,
-          this.backendService.getAllWatchedForums()
+          this.backendService.getEssentialData()
         )
           .pipe(monitor(this.streamMonitor))
-          .subscribe(([savedMedia, userInfo, watchedForums]) => {
+          .subscribe(([savedMedia, userInfo, essentialData]) => {
             this._savedMediaByForum = savedMedia.filter(
               (y) => y.savedMediae.length > 0
             );
-            this.watchedForums = watchedForums;
+            this.watchedForums = essentialData.watchedForums;
             this.userStatus = userInfo;
             this.picturesToDisplay = "ALL";
           });
@@ -130,14 +130,14 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
     } else {
       forkJoin(
         this.backendService.getSavedMedianyUserId(this.userStatus.userId),
-        this.backendService.getAllWatchedForums()
+        this.backendService.getEssentialData()
       )
         .pipe(monitor(this.streamMonitor))
-        .subscribe(([savedMedia, watchedForums]) => {
+        .subscribe(([savedMedia, essentialData]) => {
           this._savedMediaByForum = savedMedia.filter(
             (y) => y.savedMediae.length > 0
           );
-          this.watchedForums = watchedForums;
+          this.watchedForums = essentialData.watchedForums;
           this.picturesToDisplay = "ALL";
         });
     }

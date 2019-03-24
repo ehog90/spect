@@ -213,3 +213,11 @@ export interface ISearchCriteria {
   disableRange?: boolean;
   searchString: string;
 }
+
+export interface IEssentialData {
+  regorTokens: string[];
+  regorDoxTokens: string[];
+  regorExcludedTokens: string[];
+  regorAllTokens: string[];
+  watchedForums: IWatchedForum[];
+}

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { IWatchedForum } from './../../interfaces';
+import { IWatchedForum } from "./../../interfaces";
 import { BackendService } from "./../../services/backend.service";
 
 @Component({
@@ -17,7 +17,6 @@ export class ForumSelectorComponent implements OnInit {
     this.forumSelect.emit(value);
   }
 
-
   public get selectedForum(): string {
     return this._selectedForum;
   }
@@ -25,12 +24,12 @@ export class ForumSelectorComponent implements OnInit {
   @Output()
   public forumSelect = new EventEmitter<string>();
 
-  constructor(private backendService: BackendService) {
-
-  }
+  constructor(private backendService: BackendService) {}
   public ngOnInit() {
     this.backendService
-      .getAllWatchedForums()
-      .subscribe((forums) => (this.forums = forums));
+      .getEssentialData()
+      .subscribe(
+        (essentialData) => (this.forums = essentialData.watchedForums)
+      );
   }
 }

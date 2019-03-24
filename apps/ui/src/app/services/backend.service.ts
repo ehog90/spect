@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
-import { ICachedUser } from "./../interfaces";
+import { ICachedUser, IEssentialData } from "./../interfaces";
 import { ServerSentEventsService } from "./server-sent-events.service";
 
 import { environment } from "../../environments/environment";
@@ -41,6 +41,7 @@ export class BackendService {
     ? ""
     : "http://localhost:5003";
   private _watchedForums: Observable<IWatchedForum[]> | null;
+  private _essentialData: Observable<IEssentialData> | null;
 
   private static getRoute(route: string) {
     return BackendService.routePrefix + route;
@@ -469,10 +470,21 @@ export class BackendService {
     return this._watchedForums;
   }
 
+  public getEssentialData(): Observable<IEssentialData> {
+    if (!this._essentialData) {
+      this._essentialData = this.http
+        .get<IEssentialData>(BackendService.getRoute(`/api/essential/all`))
+        .pipe(defaultHttpErrorHandlingToastr(this.toastr))
+        .pipe(shareReplay(1));
+    }
+    return this._essentialData;
+  }
+
   public putWatchedForum(
     watchedForum: IWatchedForum
   ): Observable<IWatchedForum> {
     this._watchedForums = null;
+    this._essentialData = null;
     return this.http
       .put<IWatchedForum>(
         BackendService.getRoute(`/api/watched-forums`),
@@ -483,6 +495,7 @@ export class BackendService {
 
   public deleteWatchedForum(forumId: string): Observable<any> {
     this._watchedForums = null;
+    this._essentialData = null;
     return this.http
       .delete<any>(BackendService.getRoute(`/api/watched-forums/${forumId}`))
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));

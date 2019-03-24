@@ -219,12 +219,12 @@ export class StatChartComponent extends ObservableComponent
     maybe(this.dataLoadedSubscription).do((x) => x.unsubscribe());
     this.dataLoadedSubscription = forkJoin(
       statEndpointToCall,
-      this.backendService.getAllWatchedForums()
+      this.backendService.getEssentialData()
     )
       .pipe(monitor(this.streamMonitor))
-      .subscribe(([statData, forumData]) => {
+      .subscribe(([statData, essentialData]) => {
         this.statData = statData;
-        this.forumData = forumData;
+        this.forumData = essentialData.watchedForums;
         this.drawChart();
       });
   }

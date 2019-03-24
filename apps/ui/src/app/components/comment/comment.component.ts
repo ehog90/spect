@@ -4,7 +4,7 @@ import {
   Input,
   OnDestroy,
   OnInit,
-  Output,
+  Output
 } from "@angular/core";
 import { Router } from "@angular/router";
 import { find } from "lodash";
@@ -76,8 +76,12 @@ export class CommentComponent extends ComponentWithUserStatus
   }
   public ngOnInit(): void {
     this.backendService
-      .getAllWatchedForums()
-      .pipe(map((x) => find(x, (f) => f.disqusID === this.comment.forumId)))
+      .getEssentialData()
+      .pipe(
+        map((x) =>
+          find(x.watchedForums, (f) => f.disqusID === this.comment.forumId)
+        )
+      )
       .subscribe((x) => {
         this.watchedForum = x;
         if (this.comment) {
@@ -89,34 +93,35 @@ export class CommentComponent extends ComponentWithUserStatus
     super.ngOnInit();
   }
 
+  // TODO: Ugly, refactor this
   private formatHighlight() {
     let highlightedMessage = this.comment.commentBody.message.formatted;
     const linkStyle = maybe(this.watchedForum)
-    .map((wf) => wf.visualData)
-    .map(
-      (wd) =>
-        `style="color: ${
-          wd.foregroundColor
-        }; font-weight: bold; text-decoration: underline"`
-    )
-    .orElse("");
+      .map((wf) => wf.visualData)
+      .map(
+        (wd) =>
+          `style="color: ${
+            wd.foregroundColor
+          }; font-weight: bold; text-decoration: underline"`
+      )
+      .orElse("");
 
     const linkRegexToReplace = new RegExp(`<a `, "gi");
     highlightedMessage = highlightedMessage.replace(
       linkRegexToReplace,
-      "<a " + linkStyle,
+      "<a " + linkStyle
     );
 
     if (this.highlights) {
       const highlightStyle = maybe(this.watchedForum)
-      .map((wf) => wf.visualData)
-      .map(
-        (wd) =>
-          `style="background-color: ${wd.foregroundColor}; color: ${
-            wd.backgroundColor
-          }"`
-      )
-      .orElse("");
+        .map((wf) => wf.visualData)
+        .map(
+          (wd) =>
+            `style="background-color: ${wd.foregroundColor}; color: ${
+              wd.backgroundColor
+            }"`
+        )
+        .orElse("");
 
       for (const highlight of this.highlights) {
         const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, "gi");

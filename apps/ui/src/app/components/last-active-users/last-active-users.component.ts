@@ -33,12 +33,12 @@ export class LastActiveUsersComponent implements OnInit {
 
   public getRecentActiveUsers() {
     forkJoin(
-      this.backendService.getAllWatchedForums(),
+      this.backendService.getEssentialData(),
       this.backendService.getRecentActiveUsers()
     )
       .pipe(monitor(this.streamMonitor))
-      .subscribe(([forums, activeUsers]) => {
-        let act: IForumAndRecentActivity[] = forums
+      .subscribe(([essentialData, activeUsers]) => {
+        let act: IForumAndRecentActivity[] = essentialData.watchedForums
           .map((forum) => {
             const a = JSON.parse(JSON.stringify(activeUsers));
             const activity = a.filter(
@@ -58,7 +58,7 @@ export class LastActiveUsersComponent implements OnInit {
         act = sortBy(act, (x) => x.activity.length).reverse();
         this.forumsAndActivity = act;
         this.recentActiveUsersData = activeUsers;
-        this.forums = forums;
+        this.forums = essentialData.watchedForums;
       });
   }
 

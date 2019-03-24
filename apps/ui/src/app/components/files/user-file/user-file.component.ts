@@ -152,11 +152,11 @@ export class UserFileComponent extends ObservableComponent
 
   public init() {
     forkJoin(
-      this.backendService.getAllWatchedForums(),
+      this.backendService.getEssentialData(),
       this.backendService.getUserData(this.userId, true, true, true)
     )
       .pipe(monitor(this.mainStreamMonitor))
-      .subscribe(([watchedForums, userStatus]) => {
+      .subscribe(([essentialData, userStatus]) => {
         this.labelActivity = null;
         this.userStatus = userStatus;
         if (this.userStatus.label) {
@@ -171,7 +171,7 @@ export class UserFileComponent extends ObservableComponent
             .pipe(monitor(this.labelStreamMonitor))
             .subscribe((x) => (this.profilesUnderLabel = x));
         }
-        watchedForums.forEach((forum) => {
+        essentialData.watchedForums.forEach((forum) => {
           this.forumData[forum.disqusID] = forum;
         });
         if (this.userStatus) {
@@ -255,7 +255,7 @@ export class UserFileComponent extends ObservableComponent
       CommentResultDialogComponent
     >(CommentResultDialogComponent);
     commentsComponent.displayComments(
-      source === 'USER' ? this.userId : this.label,
+      source === "USER" ? this.userId : this.label,
       value.time,
       source,
       value.forumId
