@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
-import { ICachedUser, IEssentialData } from "./../interfaces";
+import { ICachedUser, IEssentialData, IMedia } from "./../interfaces";
 import { ServerSentEventsService } from "./server-sent-events.service";
 
 import { environment } from "../../environments/environment";
@@ -393,12 +393,6 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getSavedMediaLastDay(): Observable<IMediaByForum[]> {
-    return this.http
-      .get<IMediaByForum[]>(BackendService.getRoute(`/api/media/all/last-day`))
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
-
   public getCommentsForSavedMedia(mediaName: string): Observable<IComment[]> {
     return this.http
       .get<IComment[]>(
@@ -407,13 +401,20 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getSavedMedianyUserId(userId: string): Observable<IMediaByForum[]> {
+  public getSavedMediaByUserId(userId: string): Observable<IMedia[]> {
     return this.http
-      .get<IMediaByForum[]>(
-        BackendService.getRoute(`/api/media/by-user/${userId}`)
+      .get<IMedia[]>(
+        BackendService.getRoute(`/api/media/v2/by-user/${userId}`)
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
+
+  public getSavedMediaLastDay(): Observable<IMedia[]> {
+    return this.http
+      .get<IMedia[]>(BackendService.getRoute(`/api/media/v2/all/last-day`))
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
 
   public getUserActivityForHeatmap(userId: string): Observable<IUserActivity> {
     const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();

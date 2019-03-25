@@ -17,6 +17,6 @@ export class SizePipe implements PipeTransform {
       unit = "K";
       size = value / 1024;
     }
-    return Math.round(size * 100) / 100 + unit;
+    return unit !== "M" ? (Math.round(size) + unit) : (Math.round(size * 100) / 100 + unit);
   }
 }

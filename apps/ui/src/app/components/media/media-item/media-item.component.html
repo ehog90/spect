@@ -7,12 +7,50 @@
 >
   <div
     *ngIf="!hideDetails"
-    class="media-inner text-primary d-flex align-items-center justify-content-center flex-column"
+    class="media-inner text-primary d-flex align-items-start justify-content-between flex-column"
   >
-    <div class="gif spect-text-on-pic" *ngIf="savedMedia.isAnimated">GIF</div>
-    <div class="meta spect-text-on-pic">{{ savedMedia.size | regorSize }}</div>
-    <div class="meta spect-text-on-pic" *ngIf="savedMedia.commentsCount > 1">
-      {{ savedMedia.commentsCount }}x
+    <div
+      class="spect-text-on-pic top p-1 d-flex w-100 justify-content-between flex-row"
+    >
+      <regor-forum-glyph
+        *ngIf="
+          glyphService.forumHasGlyph(savedMedia.lastForum);
+          else fallbackForum
+        "
+        [showFallback]="false"
+        [forumId]="savedMedia.lastForum"
+      ></regor-forum-glyph>
+      <ng-template #fallbackForum>
+        <span>{{ savedMedia.lastForum | textLimit: 2 }}</span>
+      </ng-template>
+      <span
+        >{{ savedMedia.size | regorSize }}
+        <fa-icon
+          [icon]="['fas', 'running']"
+          *ngIf="savedMedia.isAnimated"
+        ></fa-icon
+      ></span>
+    </div>
+    <div
+      class="meta spect-text-on-pic bottom p-1 d-flex w-100 justify-content-between align-items-center flex-row"
+    >
+      <span *ngIf="savedMedia.commentsCount > 1; else empty">
+        {{ savedMedia.commentsCount }}x
+      </span>
+      <ng-template #empty>
+        <span></span>
+      </ng-template>
+      <a [routerLink]="['/media-view', savedMedia.lastUserId]">
+          <img
+          class="rounded-circle small-avatar border-primary border"
+          [src]="
+            'https://disqus.com/api/users/avatars/' +
+            savedMedia.lastUserName +
+            '.jpg'
+          "
+        />
+      </a>
+
     </div>
   </div>
   <div

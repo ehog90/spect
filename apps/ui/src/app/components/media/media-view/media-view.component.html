@@ -1,8 +1,14 @@
 <h2 class="text-primary" *ngIf="!streamMonitor.isActive && !userStatus">
   Feltöltött képek az elmúlt 24 órában
 </h2>
-<div class="mt-2 mb-2" *ngIf="!displayedInDialog">
-    <regor-user-search-typeahead (userSelected)="userSelected($event)" placeholder="Felhasználó képeinek keresése"></regor-user-search-typeahead>
+<div
+  class="mt-2 mb-2"
+  *ngIf="!displayedInDialog && !streamMonitor.isActive && !userStatus"
+>
+  <regor-user-search-typeahead
+    (userSelected)="userSelected($event)"
+    placeholder="Felhasználó képeinek keresése"
+  ></regor-user-search-typeahead>
 </div>
 <regor-user-header
   [userStatus]="userStatus"
@@ -25,24 +31,21 @@
         [class.btn-secondary]="picturesToDisplay !== 'STILL'"
         (click)="setPicturesToDisplay('STILL')"
       >
-      <fa-icon [icon]="['fas', 'images']" class="mr-1"></fa-icon
-        > Állóképek
+        <fa-icon [icon]="['fas', 'images']" class="mr-1"></fa-icon> Állóképek
       </button>
       <button
         class="btn btn-sm btn-primary ml-1"
         [class.btn-secondary]="picturesToDisplay !== 'GIF'"
         (click)="setPicturesToDisplay('GIF')"
       >
-      <fa-icon [icon]="['fas', 'play']" class="mr-1"></fa-icon
-        > GIF-ek
+        <fa-icon [icon]="['fas', 'play']" class="mr-1"></fa-icon> GIF-ek
       </button>
     </div>
     <div
       class="col-12 col-md-6 mt-2 d-flex justify-content-start justify-content-md-end"
     >
       <button class="btn btn-sm btn-primary" (click)="getImages()">
-          <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon
-            > Frissítés
+        <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon> Frissítés
       </button>
     </div>
   </div>
@@ -51,38 +54,18 @@
   [streamMonitor]="streamMonitor"
 ></regor-loading-decorator>
 <div class="pt-2" *ngIf="!streamMonitor.isActive">
-  <div *ngFor="let forumData of savedMediaByForum">
-    <regor-accordion
-      [expanded]="true"
-      footer="none"
-      [expanded]="collapsedByDefault"
-    >
-      <regor-accordion-title>
-        <regor-forum-glyph
-          [forumId]="forumData.forum"
-          [showFallback]="false"
-        ></regor-forum-glyph>
-        {{ getWatchedForumFor(forumData.forum)?.name }} ({{
-          forumData.savedMediae.length
-        }}
-        kép)
-      </regor-accordion-title>
-      <regor-accordion-content>
-        <div class="image-grid" [@tileStagger]="forumData.savedMediae.length">
-          <div *ngFor="let media of forumData.savedMediae">
-            <regor-media-item
-              [savedMedia]="media"
-              (click)="displayMedia(media, forumData.savedMediae)"
-            ></regor-media-item>
-          </div>
-        </div>
-      </regor-accordion-content>
-    </regor-accordion>
+  <div class="image-grid" [@tileStagger]="savedMedia.length">
+    <div *ngFor="let media of savedMedia">
+      <regor-media-item
+        [savedMedia]="media"
+        (click)="displayMedia(media, savedMedia)"
+      ></regor-media-item>
+    </div>
   </div>
-  <h5
-    class="text-primary"
-    *ngIf="!streamMonitor.isActive && savedMediaByForum?.length == 0"
-  >
-    Nem található kép.
-  </h5>
 </div>
+<h5
+  class="text-primary"
+  *ngIf="!streamMonitor.isActive && savedMedia?.length == 0"
+>
+  Nem található kép.
+</h5>

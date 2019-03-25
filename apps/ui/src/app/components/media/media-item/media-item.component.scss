@@ -23,13 +23,13 @@ div {
       cursor: pointer;
       backdrop-filter: blur(0.1rem);
     }
-    & >.gif {
-      font-size: 1.5rem;
-      font-weight: 200;
-    }
     & >.meta {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: bold;
     }
   }
+}
+img.small-avatar {
+  width: 1.8rem;
+  height: 1.8rem;
 }

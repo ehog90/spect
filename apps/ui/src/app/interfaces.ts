@@ -101,6 +101,9 @@ export interface IMedia {
   authorId: string;
   size: number;
   commentsCount: number;
+  lastForum: string;
+  lastUserId: string;
+  lastUserName: string;
 }
 
 export interface IRecentActiveEntry {

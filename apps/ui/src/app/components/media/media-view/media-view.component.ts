@@ -25,9 +25,9 @@ type PicturesToDisplay = "ALL" | "GIF" | "STILL";
   animations: [tileStaggeringAnimations]
 })
 export class MediaViewComponent extends ObservableComponent implements OnInit {
-  private _savedMediaByForum: IMediaByForum[] = [];
+  private _savedMedia: IMedia[] = [];
   private _picturesToDisplay: PicturesToDisplay = "ALL";
-  public savedMediaByForum: IMediaByForum[] = [];
+  public savedMedia: IMedia[] = [];
   public watchedForums: IWatchedForum[] = [];
   public streamMonitor = createMonitor();
   public userStatus: IUser | null = null;
@@ -41,28 +41,14 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
     this._picturesToDisplay = value;
     switch (this._picturesToDisplay) {
       case "ALL":
-        this.savedMediaByForum = this._savedMediaByForum;
+        this.savedMedia = this._savedMedia;
         break;
       case "GIF":
-        this.savedMediaByForum = this._savedMediaByForum
-          .map((x) => {
-            return {
-              forum: x.forum,
-              savedMediae: x.savedMediae.filter((y) => y.isAnimated)
-            };
-          })
-          .filter((y) => y.savedMediae.length > 0);
+        this.savedMedia = this._savedMedia.filter((x) => x.isAnimated);
         break;
       case "STILL":
       default:
-        this.savedMediaByForum = this._savedMediaByForum
-          .map((x) => {
-            return {
-              forum: x.forum,
-              savedMediae: x.savedMediae.filter((y) => !y.isAnimated)
-            };
-          })
-          .filter((y) => y.savedMediae.length > 0);
+        this.savedMedia = this._savedMedia.filter((x) => !x.isAnimated);
     }
   }
 
@@ -105,7 +91,7 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
         const mediaSource =
           x["userId"] === "all"
             ? this.backendService.getSavedMediaLastDay()
-            : this.backendService.getSavedMedianyUserId(x["userId"]);
+            : this.backendService.getSavedMediaByUserId(x["userId"]);
         const userInfoSource =
           x["userId"] === "all"
             ? of(null)
@@ -118,9 +104,7 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
         )
           .pipe(monitor(this.streamMonitor))
           .subscribe(([savedMedia, userInfo, essentialData]) => {
-            this._savedMediaByForum = savedMedia.filter(
-              (y) => y.savedMediae.length > 0
-            );
+            this._savedMedia = savedMedia;
             this.watchedForums = essentialData.watchedForums;
             this.userStatus = userInfo;
             this.picturesToDisplay = "ALL";
@@ -129,14 +113,12 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
       this.addSubscription(routeSubscription);
     } else {
       forkJoin(
-        this.backendService.getSavedMedianyUserId(this.userStatus.userId),
+        this.backendService.getSavedMediaByUserId(this.userStatus.userId),
         this.backendService.getEssentialData()
       )
         .pipe(monitor(this.streamMonitor))
         .subscribe(([savedMedia, essentialData]) => {
-          this._savedMediaByForum = savedMedia.filter(
-            (y) => y.savedMediae.length > 0
-          );
+          this._savedMedia = savedMedia;
           this.watchedForums = essentialData.watchedForums;
           this.picturesToDisplay = "ALL";
         });
