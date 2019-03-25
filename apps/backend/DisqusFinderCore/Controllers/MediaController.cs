@@ -27,10 +27,25 @@ namespace DisqusFinderCore.Controllers
             return (await _mongoDao.GetSavedMediaByForums(TimeSpan.FromDays(1))).ByForum();
         }
 
+        [HttpGet("v2/all/last-day")]
+        public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaLastDayV2()
+        {
+            return (await _mongoDao.GetSavedMediaByForums(TimeSpan.FromDays(1)))
+                .Select(BasicMediaInfo.FromMediaObject).OrderByDescending(x => x.LastTime);
+        }
+
+
         [HttpGet("by-user/{userId}")]
         public async Task<List<BasicMediaInfoByForum>> GetSavedMediaByUserId([FromRoute] string userId)
         {
             return (await _mongoDao.GetSavedMediaByUserId(userId)).ByForum();
+        }
+
+        [HttpGet("v2/by-user/{userId}")]
+        public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaByUserIdV2([FromRoute] string userId)
+        {
+            return (await _mongoDao.GetSavedMediaByUserId(userId))
+                .Select(BasicMediaInfo.FromMediaObject).OrderByDescending(x => x.LastTime);
         }
 
         [HttpGet("{mediaName}/comments")]
@@ -41,6 +56,7 @@ namespace DisqusFinderCore.Controllers
             {
                 return new NotFoundResult();
             }
+
             return new OkObjectResult(media.Comments.OrderByDescending(x => x.CommentBody.Time));
         }
     }

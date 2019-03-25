@@ -13,13 +13,14 @@ namespace DisqusFinderCore.Entities.Intermediate
         public bool IsAnimated { get; }
         public DateTime LastTime { get; }
         public string ResolvedUrl { get; }
-        [JsonIgnore]
         public string LastForum { get; }
         public int CommentsCount { get; }
         public long Size { get; }
+        public string LastUserId { get; }
+        public string LastUserName { get; }
 
-
-        public BasicMediaInfo(string name, string authorId, bool isAnimated, DateTime lastTime, string resolvedUrl, string lastForum, int commentsCount, long size)
+        public BasicMediaInfo(string name, string authorId, bool isAnimated, DateTime lastTime, string resolvedUrl,
+            string lastForum, int commentsCount, long size, string lastUserId, string lastUserName)
         {
             Name = name;
             AuthorId = authorId;
@@ -29,12 +30,17 @@ namespace DisqusFinderCore.Entities.Intermediate
             LastForum = lastForum;
             CommentsCount = commentsCount;
             Size = size;
+            LastUserId = lastUserId;
+            LastUserName = lastUserName;
         }
 
         public static BasicMediaInfo FromMediaObject(Media media)
         {
+            var lastComment = media.Comments.OrderBy(x => x.CommentBody.Time).FirstOrDefault();
+
             return new BasicMediaInfo(media.Name, media.Author?.UserId, media.IsAnimated, media.LastTime,
-                media.MediaInfo?.ResolvedUrl, media.LastForum, media.Comments.Count(), media.Size);
+                media.MediaInfo?.ResolvedUrl, media.LastForum, media.Comments.Count(), media.Size,
+                lastComment?.CommentBody.Author.UserId, lastComment?.CommentBody.Author.UserName);
         }
     }
 
@@ -42,6 +48,7 @@ namespace DisqusFinderCore.Entities.Intermediate
     {
         public List<BasicMediaInfo> SavedMediae { get; }
         public string Forum { get; }
+
         public BasicMediaInfoByForum(List<BasicMediaInfo> savedMediae, string forum)
         {
             SavedMediae = savedMediae.OrderByDescending(x => x.LastTime).ToList();
