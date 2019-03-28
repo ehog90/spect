@@ -35,7 +35,7 @@ export class BackendService {
     private serverSentEvents: ServerSentEventsService,
     private timezoneService: TimezoneService,
     private toastr: ToastrService
-  ) {}
+  ) { }
 
   private static routePrefix = environment.production
     ? ""
@@ -57,12 +57,12 @@ export class BackendService {
         BackendService.getRoute("/api/last-regorings"),
         forumId !== "all"
           ? {
-              params: {
-                forumId: forumId,
-                limit: limit.toString(),
-                offset: offset.toString()
-              }
+            params: {
+              forumId: forumId,
+              limit: limit.toString(),
+              offset: offset.toString()
             }
+          }
           : { params: { limit: limit.toString(), offset: offset.toString() } }
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
@@ -401,17 +401,21 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getSavedMediaByUserId(userId: string): Observable<IMedia[]> {
+  public getSavedMediaByUserId(userId: string, limit: number, offset: number): Observable<IMedia[]> {
     return this.http
       .get<IMedia[]>(
-        BackendService.getRoute(`/api/media/v2/by-user/${userId}`)
+        BackendService.getRoute(`/api/media/v2/by-user/${userId}`),
+        { params: { limit: limit.toString(), offset: offset.toString() } }
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getSavedMediaLastDay(): Observable<IMedia[]> {
+  public getSavedMediaLastDay(limit: number, offset: number): Observable<IMedia[]> {
     return this.http
-      .get<IMedia[]>(BackendService.getRoute(`/api/media/v2/all/last-day`))
+      .get<IMedia[]>(
+        BackendService.getRoute(`/api/media/v2/all/last-day`),
+        { params: { limit: limit.toString(), offset: offset.toString() } }
+      )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
@@ -450,7 +454,7 @@ export class BackendService {
     window.open(
       BackendService.getRoute(
         (environment.production ? "https://regospect.ehog.hu" : "") +
-          `/api/comment-dump/user/${userId}`
+        `/api/comment-dump/user/${userId}`
       )
     );
   }

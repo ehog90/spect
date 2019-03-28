@@ -26,31 +26,28 @@ type PicturesToDisplay = "ALL" | "GIF" | "STILL";
 })
 export class MediaViewComponent extends ObservableComponent implements OnInit {
   private _savedMedia: IMedia[] = [];
-  private _picturesToDisplay: PicturesToDisplay = "ALL";
-  public savedMedia: IMedia[] = [];
+  public picturesToDisplay: PicturesToDisplay = "ALL";
+  public get savedMedia(): IMedia[] {
+    switch (this.picturesToDisplay) {
+      case "ALL":
+        return this._savedMedia;
+      case "GIF":
+        return this._savedMedia.filter((x) => x.isAnimated);
+      case "STILL":
+      default:
+        return this._savedMedia.filter((x) => !x.isAnimated);
+    }
+  }
+  public set savedMedia(value: IMedia[]) {
+    this._savedMedia = value;
+  }
   public watchedForums: IWatchedForum[] = [];
   public streamMonitor = createMonitor();
   public userStatus: IUser | null = null;
-  public collapsedByDefault = false;
   public displayedInDialog = false;
-
-  public get picturesToDisplay() {
-    return this._picturesToDisplay;
-  }
-  public set picturesToDisplay(value: PicturesToDisplay) {
-    this._picturesToDisplay = value;
-    switch (this._picturesToDisplay) {
-      case "ALL":
-        this.savedMedia = this._savedMedia;
-        break;
-      case "GIF":
-        this.savedMedia = this._savedMedia.filter((x) => x.isAnimated);
-        break;
-      case "STILL":
-      default:
-        this.savedMedia = this._savedMedia.filter((x) => !x.isAnimated);
-    }
-  }
+  public limit = 200;
+  public offset = 0;
+  public hasMore = true;
 
   constructor(
     public backendService: BackendService,
@@ -87,11 +84,11 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
   public getImages() {
     if (!this.displayedInDialog) {
       const routeSubscription = this.activatedRoute.params.subscribe((x) => {
-        this.collapsedByDefault = x["expand"];
+        this.offset = 0;
         const mediaSource =
           x["userId"] === "all"
-            ? this.backendService.getSavedMediaLastDay()
-            : this.backendService.getSavedMediaByUserId(x["userId"]);
+            ? this.backendService.getSavedMediaLastDay(this.limit, this.offset)
+            : this.backendService.getSavedMediaByUserId(x["userId"], this.limit, this.offset);
         const userInfoSource =
           x["userId"] === "all"
             ? of(null)
@@ -104,7 +101,7 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
         )
           .pipe(monitor(this.streamMonitor))
           .subscribe(([savedMedia, userInfo, essentialData]) => {
-            this._savedMedia = savedMedia;
+            this.setSavedMedia(savedMedia, 0);
             this.watchedForums = essentialData.watchedForums;
             this.userStatus = userInfo;
             this.picturesToDisplay = "ALL";
@@ -113,15 +110,23 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
       this.addSubscription(routeSubscription);
     } else {
       forkJoin(
-        this.backendService.getSavedMediaByUserId(this.userStatus.userId),
+        this.backendService.getSavedMediaByUserId(this.userStatus.userId, this.limit, this.offset),
         this.backendService.getEssentialData()
       )
         .pipe(monitor(this.streamMonitor))
         .subscribe(([savedMedia, essentialData]) => {
-          this._savedMedia = savedMedia;
+          this.setSavedMedia(savedMedia, 0);
           this.watchedForums = essentialData.watchedForums;
           this.picturesToDisplay = "ALL";
         });
+    }
+  }
+
+  private setSavedMedia(savedMedia: IMedia[], amount: number) {
+    this.savedMedia = savedMedia;
+    this.hasMore = savedMedia.length === this.limit;
+    if (this.hasMore) {
+      this.offset += amount;
     }
   }
 
@@ -135,5 +140,15 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
 
   public getWatchedForumFor(forumId: string): IWatchedForum | null {
     return this.watchedForums.find((x) => x.disqusID === forumId);
+  }
+  public paginate(amount: number) {
+    const mediaSource = !this.userStatus
+      ? this.backendService.getSavedMediaLastDay(this.limit, this.offset + amount * this.limit)
+      : this.backendService.getSavedMediaByUserId(this.userStatus.userId, this.limit, this.offset + amount * this.limit);
+    mediaSource.pipe(
+      monitor(this.streamMonitor)
+    ).subscribe(savedMedia => {
+      this.setSavedMedia(savedMedia, amount * this.limit);
+    });
   }
 }
