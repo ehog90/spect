@@ -36,7 +36,7 @@ namespace DisqusFinderCore.Entities.Intermediate
 
         public static BasicMediaInfo FromMediaObject(Media media)
         {
-            var lastComment = media.Comments.OrderBy(x => x.CommentBody.Time).FirstOrDefault();
+            var lastComment = media.Comments.OrderByDescending(x => x.CommentBody.Time).FirstOrDefault();
 
             return new BasicMediaInfo(media.Name, media.Author?.UserId, media.IsAnimated, media.LastTime,
                 media.MediaInfo?.ResolvedUrl, media.LastForum, media.Comments.Count(), media.Size,

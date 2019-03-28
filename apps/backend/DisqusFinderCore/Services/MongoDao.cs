@@ -350,22 +350,28 @@ namespace DisqusFinderCore.Services
                            x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
         }
 
-        public async Task<List<Media>> GetSavedMediaByForums(TimeSpan timeSpan)
+        public async Task<List<Media>> GetSavedMediaByForums(TimeSpan timeSpan, int limit = 0, int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
-            return (await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate)).ToList();
+            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+            findOptions.Sort = sort;
+            return (await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions)).ToList();
+        }
+        
+        public async Task<List<Media>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0)
+        {
+            var filter =
+                Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);
+            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+            findOptions.Sort = sort;
+            return (await _savedMediaComments.FindAsync(filter, findOptions)).ToList();
         }
 
         public async Task<Media> GetSavedMediaById(string name)
         {
             return await _savedMediaComments.Find(x => x.Name == name).SingleOrDefaultAsync();
-        }
-
-        public async Task<List<Media>> GetSavedMediaByUserId(string userId)
-        {
-            var filter =
-                Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);
-            return (await _savedMediaComments.FindAsync(filter)).ToList();
         }
 
         public IEnumerable<WatchRule> GetWatchRules()

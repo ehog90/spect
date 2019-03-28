@@ -51,8 +51,8 @@ namespace DisqusFinderCore.Interfaces
         IEnumerable<Comment> GetAllComments(TimeSpan timeSpan);
         FirebaseRegistration GetFirebaseRegistration(string regId);
         FirebaseCheckResponse TouchFirebaseRegistration(string regId);
-        Task<List<Media>> GetSavedMediaByForums(TimeSpan timeSpan);
-        Task<List<Media>> GetSavedMediaByUserId(string userId);
+        Task<List<Media>> GetSavedMediaByForums(TimeSpan timeSpan, int limit = 0, int offset = 0);
+        Task<List<Media>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0);
         Task<Media> GetSavedMediaById(string name);
 
         void UpsertFirebaseRegistration(FirebaseRegistration registration);

@@ -28,10 +28,10 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("v2/all/last-day")]
-        public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaLastDayV2()
+        public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaLastDayV2([FromQuery] int limit = 200, [FromQuery] int offset = 0)
         {
-            return (await _mongoDao.GetSavedMediaByForums(TimeSpan.FromDays(1)))
-                .Select(BasicMediaInfo.FromMediaObject).OrderByDescending(x => x.LastTime);
+            return (await _mongoDao.GetSavedMediaByForums(TimeSpan.FromDays(1), limit, offset))
+                .Select(BasicMediaInfo.FromMediaObject);
         }
 
 
@@ -42,10 +42,11 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("v2/by-user/{userId}")]
-        public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaByUserIdV2([FromRoute] string userId)
+        public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaByUserIdV2([FromRoute] string userId,
+            [FromQuery] int limit = 200, [FromQuery] int offset = 0)
         {
-            return (await _mongoDao.GetSavedMediaByUserId(userId))
-                .Select(BasicMediaInfo.FromMediaObject).OrderByDescending(x => x.LastTime);
+            return (await _mongoDao.GetSavedMediaByUserId(userId, limit, offset))
+                .Select(BasicMediaInfo.FromMediaObject);
         }
 
         [HttpGet("{mediaName}/comments")]
