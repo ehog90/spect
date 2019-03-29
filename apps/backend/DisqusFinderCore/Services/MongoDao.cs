@@ -350,13 +350,22 @@ namespace DisqusFinderCore.Services
                            x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
         }
 
-        public async Task<List<Media>> GetSavedMediaByForums(TimeSpan timeSpan, int limit = 0, int offset = 0)
+        public async Task<List<Media>> GetSavedMedia(TimeSpan timeSpan, int limit = 0, int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
             var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
             return (await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions)).ToList();
+        }
+        
+        public async Task<IAsyncCursor<Media>> GetSavedMediaCursored(TimeSpan timeSpan, int limit = 0, int offset = 0)
+        {
+            var earliestDate = DateTime.Now.Subtract(timeSpan);
+            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+            findOptions.Sort = sort;
+            return await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions);
         }
         
         public async Task<List<Media>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0)
@@ -367,6 +376,16 @@ namespace DisqusFinderCore.Services
             var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
             return (await _savedMediaComments.FindAsync(filter, findOptions)).ToList();
+        }
+        
+        public async Task<IAsyncCursor<Media>> GetSavedMediaByUserIdCursored(string userId, int limit = 0, int offset = 0)
+        {
+            var filter =
+                Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);
+            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+            findOptions.Sort = sort;
+            return (await _savedMediaComments.FindAsync(filter, findOptions));
         }
 
         public async Task<Media> GetSavedMediaById(string name)

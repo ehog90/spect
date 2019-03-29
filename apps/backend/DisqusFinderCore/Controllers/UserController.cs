@@ -10,8 +10,6 @@ using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 
 namespace DisqusFinderCore.Controllers
 {
@@ -171,21 +169,7 @@ namespace DisqusFinderCore.Controllers
         {
             var cursor = await _mongoDao.BulkFindUsersCursored(u.ToHashSet());
             var response = _httpContextAccessor.HttpContext.Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
-            while (await cursor.MoveNextAsync())
-            {
-                var cursorBatch = cursor.Current;
-                foreach (var userData in cursorBatch)
-                {
-                    await response.WriteAsync("data:" + JsonConvert.SerializeObject(userData,
-                                                  new JsonSerializerSettings
-                                                  {
-                                                      ContractResolver =
-                                                          new CamelCasePropertyNamesContractResolver()
-                                                  }) + "\n\n");
-                    response.Body.Flush();
-                }
-            }
+            await response.StreamSse(cursor, userData => userData);
         }
 
 
