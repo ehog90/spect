@@ -11,16 +11,18 @@ export class ServerSentEventsService {
     return new Observable((observer) => {
       const eventSource = new EventSource(url);
       eventSource.onmessage = (x) => {
-        const data = JSON.parse(x.data);
-        this.zone.run(() => observer.next(data));
+        this.zone.runOutsideAngular(() => {
+          const data = JSON.parse(x.data);
+          observer.next(data);
+        });
         if (eventSource.readyState === 2) {
           eventSource.close();
-          this.zone.run(() => observer.complete());
+          this.zone.runOutsideAngular(() => observer.complete());
         }
       };
       eventSource.onerror = (x) => {
         eventSource.close();
-        this.zone.run(() => {
+        this.zone.runOutsideAngular(() => {
           if (eventSource.readyState !== 2) {
             observer.error(x);
           }
@@ -28,7 +30,7 @@ export class ServerSentEventsService {
         });
       };
       return () => {
-        this.zone.run(() => {
+        this.zone.runOutsideAngular(() => {
           eventSource.close();
           observer.complete();
         });

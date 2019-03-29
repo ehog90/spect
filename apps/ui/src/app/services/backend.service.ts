@@ -3,9 +3,6 @@ import { Injectable } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
-import { ICachedUser, IEssentialData, IMedia } from "./../interfaces";
-import { ServerSentEventsService } from "./server-sent-events.service";
-
 import { environment } from "../../environments/environment";
 import {
   IComment,
@@ -24,6 +21,8 @@ import {
 import { maybe } from "../maybe";
 import { defaultHttpErrorHandlingToastr } from "../rx-extensions";
 import { CommentsDataSource } from "../types";
+import { ICachedUser, IEssentialData, IMedia } from "./../interfaces";
+import { ServerSentEventsService } from "./server-sent-events.service";
 import { TimezoneService } from "./timezone.service";
 
 declare const window: Window;
@@ -35,7 +34,7 @@ export class BackendService {
     private serverSentEvents: ServerSentEventsService,
     private timezoneService: TimezoneService,
     private toastr: ToastrService
-  ) { }
+  ) {}
 
   private static routePrefix = environment.production
     ? ""
@@ -57,12 +56,12 @@ export class BackendService {
         BackendService.getRoute("/api/last-regorings"),
         forumId !== "all"
           ? {
-            params: {
-              forumId: forumId,
-              limit: limit.toString(),
-              offset: offset.toString()
+              params: {
+                forumId: forumId,
+                limit: limit.toString(),
+                offset: offset.toString()
+              }
             }
-          }
           : { params: { limit: limit.toString(), offset: offset.toString() } }
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
@@ -401,7 +400,11 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getSavedMediaByUserId(userId: string, limit: number, offset: number): Observable<IMedia[]> {
+  public getSavedMediaByUserId(
+    userId: string,
+    limit: number,
+    offset: number
+  ): Observable<IMedia[]> {
     return this.http
       .get<IMedia[]>(
         BackendService.getRoute(`/api/media/v2/by-user/${userId}`),
@@ -410,15 +413,45 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getSavedMediaLastDay(limit: number, offset: number): Observable<IMedia[]> {
-    return this.http
-      .get<IMedia[]>(
-        BackendService.getRoute(`/api/media/v2/all/last-day`),
-        { params: { limit: limit.toString(), offset: offset.toString() } }
+  public getSavedMediaByUserIdSse(
+    userId: string,
+    limit: number,
+    offset: number
+  ): Observable<IMedia> {
+    const searchParams = new URLSearchParams();
+    searchParams.append("limit", limit.toString());
+    searchParams.append("offset", offset.toString());
+    return this.serverSentEvents.serverSendEventsFetch(
+      BackendService.getRoute(
+        `/api/media/v2/by-user-sse/${userId}?${searchParams.toString()}`
       )
+    );
+  }
+
+  public getSavedMediaLastDay(
+    limit: number,
+    offset: number
+  ): Observable<IMedia[]> {
+    return this.http
+      .get<IMedia[]>(BackendService.getRoute(`/api/media/v2/all/last-day`), {
+        params: { limit: limit.toString(), offset: offset.toString() }
+      })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
+  public getSavedMediaLastDaySse(
+    limit: number,
+    offset: number
+  ): Observable<IMedia> {
+    const searchParams = new URLSearchParams();
+    searchParams.append("limit", limit.toString());
+    searchParams.append("offset", offset.toString());
+    return this.serverSentEvents.serverSendEventsFetch(
+      BackendService.getRoute(
+        `/api/media/v2/all/last-day-sse?${searchParams.toString()}`
+      )
+    );
+  }
 
   public getUserActivityForHeatmap(userId: string): Observable<IUserActivity> {
     const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
@@ -454,7 +487,7 @@ export class BackendService {
     window.open(
       BackendService.getRoute(
         (environment.production ? "https://regospect.ehog.hu" : "") +
-        `/api/comment-dump/user/${userId}`
+          `/api/comment-dump/user/${userId}`
       )
     );
   }

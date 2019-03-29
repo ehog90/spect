@@ -12,7 +12,7 @@ import { BsModalService } from "ngx-bootstrap";
 import { map } from "rxjs/operators";
 import { UserFileComponent } from "./../files/user-file/user-file.component";
 import { FullScreenDialogWrapperComponent } from "./../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
-import { MediaViewComponent } from "./../media/media-view/media-view.component";
+import { MediaContainerComponent } from './../media/media-container/media-container.component';
 
 import { ComponentWithUserStatus } from "../../components-base";
 import { accordionAnimations } from "../../constants";
@@ -188,11 +188,12 @@ export class CommentComponent extends ComponentWithUserStatus
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
-    const mediaView = modalRef.addComponent<MediaViewComponent>(
-      MediaViewComponent
+    const mediaContainer = modalRef.addComponent<MediaContainerComponent>(
+      MediaContainerComponent
     );
-    mediaView.displayedInDialog = true;
-    mediaView.userStatus = this.userStatus;
+    mediaContainer.displayedInDialog = true;
+    mediaContainer.userId = this.userStatus.userId;
+    mediaContainer.initView();
   }
 
   public removeUserFromWatchList() {

@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges
+} from "@angular/core";
 import { IUser } from "../../../interfaces";
 import { maybe } from "../../../maybe";
 import { BackendService } from "../../../services";
@@ -8,14 +15,7 @@ import { BackendService } from "../../../services";
   templateUrl: "./user-header.component.html",
   styleUrls: ["./user-header.component.scss"]
 })
-export class UserHeaderComponent implements OnInit {
-  @Input()
-  public userStatus: IUser | null;
-  @Input()
-  public userId: string | null;
-  @Output()
-  public headerClick = new EventEmitter();
-
+export class UserHeaderComponent implements OnChanges {
   public get isWatched() {
     return this.userStatus ? this.userStatus.watched : false;
   }
@@ -24,8 +24,14 @@ export class UserHeaderComponent implements OnInit {
   }
 
   constructor(public backendService: BackendService) {}
+  @Input()
+  public userStatus: IUser | null;
+  @Input()
+  public userId: string | null;
+  @Output()
+  public headerClick = new EventEmitter();
 
-  public ngOnInit() {
+  public ngOnChanges(changes: SimpleChanges): void {
     if (this.userId) {
       this.backendService
         .getUserData(this.userId, false, false, false)

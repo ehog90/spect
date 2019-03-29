@@ -2,14 +2,9 @@ import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BsModalService } from "ngx-bootstrap";
 import { forkJoin, of } from "rxjs";
-import { map } from "rxjs/operators";
 import { tileStaggeringAnimations } from "../../../constants";
-import {
-  IMedia,
-  IMediaByForum,
-  IUser,
-  IWatchedForum
-} from "../../../interfaces";
+import { IMedia, IUser, IWatchedForum } from "../../../interfaces";
+import { maybe } from "../../../maybe";
 import { createMonitor, monitor } from "../../../rx-extensions";
 import { BackendService, GlyphService } from "../../../services";
 import { FullScreenDialogWrapperComponent } from "../../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
@@ -26,6 +21,7 @@ type PicturesToDisplay = "ALL" | "GIF" | "STILL";
 })
 export class MediaViewComponent extends ObservableComponent implements OnInit {
   private _savedMedia: IMedia[] = [];
+  public userId!: string;
   public picturesToDisplay: PicturesToDisplay = "ALL";
   public get savedMedia(): IMedia[] {
     switch (this.picturesToDisplay) {
@@ -45,7 +41,7 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
   public streamMonitor = createMonitor();
   public userStatus: IUser | null = null;
   public displayedInDialog = false;
-  public limit = 200;
+  public limit = 250;
   public offset = 0;
   public hasMore = true;
 
@@ -61,6 +57,12 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
 
   public ngOnInit() {
     this.getImages();
+    const routeSubscription = this.activatedRoute.params.subscribe((x) => {
+      maybe(x.userId).do(
+        (userId) => (this.userId = userId === "all" ? null : userId)
+      );
+    });
+    this.addSubscription(routeSubscription);
   }
 
   public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
@@ -88,7 +90,11 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
         const mediaSource =
           x["userId"] === "all"
             ? this.backendService.getSavedMediaLastDay(this.limit, this.offset)
-            : this.backendService.getSavedMediaByUserId(x["userId"], this.limit, this.offset);
+            : this.backendService.getSavedMediaByUserId(
+                x["userId"],
+                this.limit,
+                this.offset
+              );
         const userInfoSource =
           x["userId"] === "all"
             ? of(null)
@@ -110,7 +116,11 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
       this.addSubscription(routeSubscription);
     } else {
       forkJoin(
-        this.backendService.getSavedMediaByUserId(this.userStatus.userId, this.limit, this.offset),
+        this.backendService.getSavedMediaByUserId(
+          this.userStatus.userId,
+          this.limit,
+          this.offset
+        ),
         this.backendService.getEssentialData()
       )
         .pipe(monitor(this.streamMonitor))
@@ -143,11 +153,16 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
   }
   public paginate(amount: number) {
     const mediaSource = !this.userStatus
-      ? this.backendService.getSavedMediaLastDay(this.limit, this.offset + amount * this.limit)
-      : this.backendService.getSavedMediaByUserId(this.userStatus.userId, this.limit, this.offset + amount * this.limit);
-    mediaSource.pipe(
-      monitor(this.streamMonitor)
-    ).subscribe(savedMedia => {
+      ? this.backendService.getSavedMediaLastDay(
+          this.limit,
+          this.offset + amount * this.limit
+        )
+      : this.backendService.getSavedMediaByUserId(
+          this.userStatus.userId,
+          this.limit,
+          this.offset + amount * this.limit
+        );
+    mediaSource.pipe(monitor(this.streamMonitor)).subscribe((savedMedia) => {
       this.setSavedMedia(savedMedia, amount * this.limit);
     });
   }

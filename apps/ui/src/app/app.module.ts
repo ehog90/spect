@@ -66,6 +66,7 @@ import {
   WatchRuleComponent,
   WatchSettingsComponent
 } from "./components";
+import { MediaContainerComponent } from './components/media/media-container/media-container.component';
 import { ThemeSelectorComponent } from './components/theme-selector/theme-selector.component';
 import {
   DisqusReputationStylingDirective,
@@ -150,7 +151,8 @@ library.add(fas);
     UserSearchTypeaheadComponent,
     FullScreenDialogWrapperComponent,
     SpectLogoComponent,
-    ThemeSelectorComponent
+    ThemeSelectorComponent,
+    MediaContainerComponent
   ],
   imports: [
     LoadingBarHttpClientModule,
@@ -197,7 +199,8 @@ library.add(fas);
     HeatmapDialogComponent,
     CommentResultDialogComponent,
     ForumEditorDialogComponent,
-    FullScreenDialogWrapperComponent
+    FullScreenDialogWrapperComponent,
+    MediaContainerComponent,
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]

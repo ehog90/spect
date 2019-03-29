@@ -1,0 +1,93 @@
+<h2 class="text-primary" *ngIf="!userId">
+  Feltöltött képek az elmúlt 24 órában
+</h2>
+<div
+  class="mt-2 mb-2"
+  *ngIf="!displayedInDialog"
+>
+  <regor-user-search-typeahead
+    (userSelected)="userSelected($event)"
+    placeholder="Felhasználó képeinek keresése"
+  ></regor-user-search-typeahead>
+</div>
+<regor-user-header [userId]="userId" *ngIf="userId"></regor-user-header>
+<div class="mb-2 mt-2 text-primary">
+  <div class="row">
+    <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
+      <span class="mr-2">Megjelenítés:</span>
+      <button
+        [disabled]="streamMonitor.isActive"
+        class="btn btn-sm btn-primary ml-1"
+        [class.btn-secondary]="picturesToDisplay !== 'ALL'"
+        (click)="setPicturesToDisplay('ALL')"
+      >
+        Összeset
+      </button>
+      <button
+        [disabled]="streamMonitor.isActive"
+        class="btn btn-sm btn-primary ml-1"
+        [class.btn-secondary]="picturesToDisplay !== 'STILL'"
+        (click)="setPicturesToDisplay('STILL')"
+      >
+        <fa-icon [icon]="['fas', 'images']" class="mr-1"></fa-icon>
+        Állóképek
+      </button>
+      <button
+        [disabled]="streamMonitor.isActive"
+        class="btn btn-sm btn-primary ml-1"
+        [class.btn-secondary]="picturesToDisplay !== 'GIF'"
+        (click)="setPicturesToDisplay('GIF')"
+      >
+        <fa-icon [icon]="['fas', 'play']" class="mr-1"></fa-icon>
+        GIF-ek
+      </button>
+    </div>
+    <div
+      class="col-12 col-md-6 mt-2 d-flex align-items-center justify-content-end"
+    >
+      <fa-icon
+        *ngIf="streamMonitor.isActive"
+        [icon]="['fas', 'spinner']"
+        [spin]="true"
+        class="mr-1 mr-md-2"
+      ></fa-icon>
+      <span *ngIf="offset !== 0 || hasMore">
+        <button
+          [disabled]="streamMonitor.isActive"
+          class="btn btn-sm btn-primary"
+          *ngIf="offset !== 0"
+          (click)="paginate(-1)"
+        >
+          <fa-icon [icon]="['fas', 'arrow-left']" class="mr-1"></fa-icon>
+          Előző {{ limit }}
+        </button>
+        <button
+          [disabled]="streamMonitor.isActive"
+          class="btn btn-sm btn-primary"
+          (click)="paginate(1)"
+          *ngIf="hasMore"
+        >
+          <fa-icon [icon]="['fas', 'arrow-right']" class="mr-1"></fa-icon>
+          Következő {{ limit }}
+        </button>
+      </span>
+      <button
+        class="btn btn-sm btn-primary"
+        [disabled]="streamMonitor.isActive"
+      >
+        <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon>
+        Frissítés
+      </button>
+    </div>
+  </div>
+</div>
+<div class="mt-2" *ngIf="!streamMonitor.isActive">
+  <div class="image-grid" [@tileStagger]="savedMedia.length">
+    <div *ngFor="let media of savedMedia">
+      <regor-media-item
+        [savedMedia]="media"
+        (click)="displayMedia(media, savedMedia)"
+      ></regor-media-item>
+    </div>
+  </div>
+</div>

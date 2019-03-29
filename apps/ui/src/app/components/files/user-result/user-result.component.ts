@@ -14,6 +14,7 @@ import {
 } from "../../../services";
 import { FullScreenDialogWrapperComponent } from "../../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
 import { HeatmapDialogComponent } from "../../heatmap/heatmap-dialog/heatmap-dialog.component";
+import { MediaContainerComponent } from "../../media/media-container/media-container.component";
 import { UserFileComponent } from "../user-file/user-file.component";
 
 @Component({
@@ -110,11 +111,12 @@ export class UserResultComponent extends ComponentWithUserStatus
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
-    const mediaView = modalRef.addComponent<MediaViewComponent>(
-      MediaViewComponent
+    const mediaContainer = modalRef.addComponent<MediaContainerComponent>(
+      MediaContainerComponent
     );
-    mediaView.displayedInDialog = true;
-    mediaView.userStatus = this.userStatus;
+    mediaContainer.displayedInDialog = true;
+    mediaContainer.userId = this.userStatus.userId;
+    mediaContainer.initView();
   }
 
   public ngOnDestroy() {

@@ -65,6 +65,6 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
     const factory = this.componentFactoryResolver.resolveComponentFactory(
       component
     );
-    return this.viewContainer.createComponent(factory).instance as T;
+    return this.viewContainer.createComponent(factory, ).instance as T;
   }
 }
