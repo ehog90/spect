@@ -175,9 +175,9 @@ library.add(fas);
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     NgxWebstorageModule.forRoot(),
-    /*ServiceWorkerModule.register("./ngsw-worker.js", {
+    ServiceWorkerModule.register("./ngsw-worker.js", {
       enabled: environment.production
-    })*/
+    })
   ],
   providers: [
     BackendService,
