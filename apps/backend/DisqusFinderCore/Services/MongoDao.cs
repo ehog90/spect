@@ -365,6 +365,7 @@ namespace DisqusFinderCore.Services
             var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
+            findOptions.BatchSize = 5;
             return await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions);
         }
         
@@ -385,6 +386,7 @@ namespace DisqusFinderCore.Services
             var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
+            findOptions.BatchSize = 5;
             return (await _savedMediaComments.FindAsync(filter, findOptions));
         }
 
