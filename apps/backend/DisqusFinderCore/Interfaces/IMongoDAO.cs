@@ -17,6 +17,7 @@ namespace DisqusFinderCore.Interfaces
         Comment GetCommentsByThreadId(string threadId);
         Task<IEnumerable<Comment>> GetCommentsFromWatchedUserCursor(string userId, int limit = 100, int offset = 0);
         Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUser(string userId);
+        Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAll(string userId);
         IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords, bool containsAll = false);
 
         Task<IEnumerable<Comment>> SearchCommentsIn(

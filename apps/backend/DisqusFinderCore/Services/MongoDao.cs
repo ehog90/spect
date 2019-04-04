@@ -218,6 +218,13 @@ namespace DisqusFinderCore.Services
             return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
         }
 
+        public async Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAll(string userId)
+        {
+            var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
+            var filter = Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds);
+            return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
+        }
+
         public IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords, bool containsAll = false)
         {
             var filterDefinitions = keywords.Select(x =>
@@ -358,7 +365,7 @@ namespace DisqusFinderCore.Services
             findOptions.Sort = sort;
             return (await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions)).ToList();
         }
-        
+
         public async Task<IAsyncCursor<Media>> GetSavedMediaCursored(TimeSpan timeSpan, int limit = 0, int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
@@ -368,7 +375,7 @@ namespace DisqusFinderCore.Services
             findOptions.BatchSize = 5;
             return await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions);
         }
-        
+
         public async Task<List<Media>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0)
         {
             var filter =
@@ -378,8 +385,9 @@ namespace DisqusFinderCore.Services
             findOptions.Sort = sort;
             return (await _savedMediaComments.FindAsync(filter, findOptions)).ToList();
         }
-        
-        public async Task<IAsyncCursor<Media>> GetSavedMediaByUserIdCursored(string userId, int limit = 0, int offset = 0)
+
+        public async Task<IAsyncCursor<Media>> GetSavedMediaByUserIdCursored(string userId, int limit = 0,
+            int offset = 0)
         {
             var filter =
                 Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);

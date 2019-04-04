@@ -28,8 +28,18 @@ namespace DisqusFinderCore.Controllers
                 $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
         }
 
+        [HttpGet("user/{userId}/all")]
+        public async Task<FileContentResult> DownloadUserCommentsAll([FromRoute] string userId)
+        {
+            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAll(userId);
+            var content = cursor.FormatForFile(false);
+            return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
+                $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
+        }
+
         [HttpGet("keywords")]
-        public FileContentResult DownloadContainsAllKeywords([FromQuery] IEnumerable<string> keywords, [FromQuery] bool containsAll = false)
+        public FileContentResult DownloadContainsAllKeywords([FromQuery] IEnumerable<string> keywords,
+            [FromQuery] bool containsAll = false)
         {
             var cursor = _mongoDao.GetAllCommentsMatches(keywords, containsAll);
             var content = cursor.FormatForFile(true, keywords);
