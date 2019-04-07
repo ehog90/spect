@@ -24,40 +24,10 @@ namespace DisqusFinderCore.Controllers
         }
 
     
-        [HttpGet("load-comments")]
-        public async Task<ActionResult<object>> LoadCommentsFor([FromQuery] int hours = 24)
+        [HttpGet("migrate-media-users")]
+        public async Task TransformMediaUsers()
         {
-            TimeSpan safePeriod = TimeSpan.FromSeconds(90);
-            Console.WriteLine("Disabling comment checking...");
-            TimeSpan initPeriod = safePeriod;
-            _configService.CommentCheckingEnabled = false;
-            await Task.Delay(safePeriod);
-            TimeSpan timeToFetch = TimeSpan.FromHours(hours);
-            TimeSpan allTime = TimeSpan.Zero;
-            TimeSpan elapsed;
-            do
-            {
-                var commentCheckingWatch = Stopwatch.StartNew();
-                Console.WriteLine("Fetching comments...");
-                await _disqusScheduler.GetCommentsForCustomPeriod(timeToFetch);
-                commentCheckingWatch.Stop();
-                allTime = allTime + commentCheckingWatch.Elapsed;
-                elapsed = commentCheckingWatch.Elapsed + initPeriod;
-                initPeriod = TimeSpan.Zero;
-                timeToFetch = elapsed;
-            } while (elapsed > safePeriod);
-
-            _configService.CommentCheckingEnabled = true;
-            return new OkObjectResult($"Comment fetching done, it was taken {allTime} to finish.");
-        }
-
-        [HttpGet("populate-keywords")]
-        public async Task<ActionResult<object>> PopulateKeywords()
-        {
-            Stopwatch stopwatch = Stopwatch.StartNew();
-            await _mongoDao.PopulateKeywords();
-            stopwatch.Stop();
-            return new OkObjectResult($"Keywords populated: {stopwatch.Elapsed}");
+            await _mongoDao.MigrateMedia();
         }
     }
 }

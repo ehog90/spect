@@ -40,8 +40,8 @@ namespace DisqusFinderCore.Services
                 $"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing started for {commentsAndForum.Comments.Count} comments");
             foreach (var commentDatAndForum in commentsAndForum.Comments)
             {
-                var dataToSave = new List<Tuple<Media, Comment>>();
-                var savedMediae = new List<Media>();
+                var dataToSave = new List<Tuple<MediaWithComments, Comment>>();
+                var savedMediae = new List<MediaWithComments>();
                 var savedCommentMediae = commentDatAndForum.UnsavedMedia as LegacyMedia[] ??
                                          commentDatAndForum.UnsavedMedia.ToArray();
                 var imageTypes = savedCommentMediae.Where(x =>
@@ -70,7 +70,7 @@ namespace DisqusFinderCore.Services
 
                                         var extension = imageFormat.FileExtensions.First();
                                         var newFileName = CalculateMd5(binaryResult);
-                                        var savedMediaInfo = new Media
+                                        var savedMediaInfo = new MediaWithComments
                                         {
                                             Author = commentDatAndForum.CommentBody.Author,
                                             MediaInfo = savedCommentMedia,

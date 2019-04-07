@@ -34,12 +34,12 @@ namespace DisqusFinderCore.Entities.Intermediate
             LastUserName = lastUserName;
         }
 
-        public static BasicMediaInfo FromMediaObject(Media media)
+        public static BasicMediaInfo FromMediaObject(MediaWithComments mediaWithComments)
         {
-            var lastComment = media.Comments.OrderByDescending(x => x.CommentBody.Time).FirstOrDefault();
+            var lastComment = mediaWithComments.Comments.OrderByDescending(x => x.CommentBody.Time).FirstOrDefault();
 
-            return new BasicMediaInfo(media.Name, media.Author?.UserId, media.IsAnimated, media.LastTime,
-                media.MediaInfo?.ResolvedUrl, media.LastForum, media.Comments.Count(), media.Size,
+            return new BasicMediaInfo(mediaWithComments.Name, mediaWithComments.Author?.UserId, mediaWithComments.IsAnimated, mediaWithComments.LastTime,
+                mediaWithComments.MediaInfo?.ResolvedUrl, mediaWithComments.LastForum, mediaWithComments.Comments.Count(), mediaWithComments.Size,
                 lastComment?.CommentBody.Author.UserId, lastComment?.CommentBody.Author.UserName);
         }
     }

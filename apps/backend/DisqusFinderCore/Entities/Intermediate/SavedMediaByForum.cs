@@ -9,10 +9,10 @@ namespace DisqusFinderCore.Entities.Intermediate
     [Obsolete]
     public class SavedMediaByForum
     {
-        private IEnumerable<Media> _savedMediae;
+        private IEnumerable<MediaWithComments> _savedMediae;
         public string Forum { get; set; }
 
-        public IEnumerable<Media> SavedMediae
+        public IEnumerable<MediaWithComments> SavedMediae
         {
             get => _savedMediae;
             set

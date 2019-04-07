@@ -25,7 +25,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<Comment> _savedCommentsBase;
         private readonly IMongoCollection<Comment> _savedCommentsTtl;
         private readonly IMongoCollection<Comment> _savedCommentsAll;
-        private readonly IMongoCollection<Media> _savedMediaComments;
+        private readonly IMongoCollection<MediaWithComments> _savedMedia;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
         private readonly IMongoCollection<FullExtendedUserData> _users;
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
@@ -51,7 +51,7 @@ namespace DisqusFinderCore.Services
             _users = database.GetCollection<FullExtendedUserData>("users");
             _usersBase = database.GetCollection<ExtendedUserData>("users");
             _usersForumActivity = database.GetCollection<UserForumAcivity>("users");
-            _savedMediaComments = database.GetCollection<Media>("saved-media-comments");
+            _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
         }
 
@@ -357,50 +357,51 @@ namespace DisqusFinderCore.Services
                            x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
         }
 
-        public async Task<List<Media>> GetSavedMedia(TimeSpan timeSpan, int limit = 0, int offset = 0)
+        public async Task<List<MediaWithComments>> GetSavedMedia(TimeSpan timeSpan, int limit = 0, int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
-            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            return (await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions)).ToList();
+            return (await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions)).ToList();
         }
 
-        public async Task<IAsyncCursor<Media>> GetSavedMediaCursored(TimeSpan timeSpan, int limit = 0, int offset = 0)
+        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursored(TimeSpan timeSpan, int limit = 0,
+            int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
-            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            findOptions.BatchSize = 5;
-            return await _savedMediaComments.FindAsync(x => x.LastTime >= earliestDate, findOptions);
+            findOptions.BatchSize = 1;
+            return await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions);
         }
 
-        public async Task<List<Media>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0)
+        public async Task<List<MediaWithComments>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0)
         {
             var filter =
-                Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);
-            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+                Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
+            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            return (await _savedMediaComments.FindAsync(filter, findOptions)).ToList();
+            return (await _savedMedia.FindAsync(filter, findOptions)).ToList();
         }
 
-        public async Task<IAsyncCursor<Media>> GetSavedMediaByUserIdCursored(string userId, int limit = 0,
+        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursored(string userId, int limit = 0,
             int offset = 0)
         {
             var filter =
-                Builders<Media>.Filter.ElemMatch(x => x.Comments, y => y.CommentBody.Author.UserId == userId);
-            var sort = Builders<Media>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<Media>().AddLimitAndOffset(limit, offset);
+                Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
+            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            findOptions.BatchSize = 5;
-            return (await _savedMediaComments.FindAsync(filter, findOptions));
+            findOptions.BatchSize = 1;
+            return (await _savedMedia.FindAsync(filter, findOptions));
         }
 
-        public async Task<Media> GetSavedMediaById(string name)
+        public async Task<MediaWithComments> GetSavedMediaById(string name)
         {
-            return await _savedMediaComments.Find(x => x.Name == name).SingleOrDefaultAsync();
+            return await _savedMedia.Find(x => x.Name == name).SingleOrDefaultAsync();
         }
 
         public IEnumerable<WatchRule> GetWatchRules()
@@ -585,23 +586,24 @@ namespace DisqusFinderCore.Services
             _statisticsTtl.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
         }
 
-        public void AddSavedMedia(Media media, Comment comment)
+        public void AddSavedMedia(MediaWithComments mediaWithComments, Comment comment)
         {
             var newSavedComment = comment.Clone();
             newSavedComment.Id = ObjectId.Empty;
-            var filter = Builders<Media>.Filter.Eq(s => s.Name, media.Name);
-            var update = Builders<Media>.Update
+            var filter = Builders<MediaWithComments>.Filter.Eq(s => s.Name, mediaWithComments.Name);
+            var update = Builders<MediaWithComments>.Update
                 .AddToSet(p => p.Comments, newSavedComment)
-                .Set(x => x.LastTime, media.LastTime)
-                .Set(x => x.IsAnimated, media.IsAnimated)
-                .Set(x => x.Author, media.Author)
-                .Set(x => x.Extension, media.Extension)
-                .Set(x => x.Name, media.Name)
-                .Set(x => x.Extension, media.Extension)
-                .Set(x => x.MediaInfo, media.MediaInfo)
-                .Set(x => x.LastForum, media.LastForum)
-                .Set(x => x.Size, media.Size);
-            _savedMediaComments.UpdateOne(filter, update, new UpdateOptions {IsUpsert = true});
+                .AddToSet(m => m.UsersPostedThis, comment.CommentBody.Author.UserId)
+                .Set(x => x.LastTime, mediaWithComments.LastTime)
+                .Set(x => x.IsAnimated, mediaWithComments.IsAnimated)
+                .Set(x => x.Author, mediaWithComments.Author)
+                .Set(x => x.Extension, mediaWithComments.Extension)
+                .Set(x => x.Name, mediaWithComments.Name)
+                .Set(x => x.Extension, mediaWithComments.Extension)
+                .Set(x => x.MediaInfo, mediaWithComments.MediaInfo)
+                .Set(x => x.LastForum, mediaWithComments.LastForum)
+                .Set(x => x.Size, mediaWithComments.Size);
+            _savedMedia.UpdateOne(filter, update, new UpdateOptions {IsUpsert = true});
         }
 
         public IEnumerable<RecentActiveEntry> GetRecentActiveUsers()
@@ -1010,7 +1012,7 @@ namespace DisqusFinderCore.Services
             return await _users.Find(query).ToListAsync();
         }
 
-        public async Task PopulateKeywords()
+        public async Task MigrateMedia()
         {
             var filter = new BsonDocument();
             var options = new FindOptions
@@ -1018,26 +1020,16 @@ namespace DisqusFinderCore.Services
                 BatchSize = 10,
                 NoCursorTimeout = true
             };
-            var cursor = await _users.Find(filter, options).ToCursorAsync();
+            var cursor = await _savedMedia.Find(filter, options).ToCursorAsync();
 
             while (cursor.MoveNext())
             {
-                foreach (var userMongo in cursor.Current)
+                foreach (var savedMedia in cursor.Current)
                 {
-                    var user = ExtendedUser.FromMongoObject(userMongo, includeForumActivity: true);
-                    var values = new HashSet<string>();
-                    foreach (var keyValuePair in user.ActivityByForum.ToList())
-                    {
-                        foreach (var userActivityByForum in keyValuePair.Value)
-                        {
-                            values.Add(userActivityByForum.DisplayName);
-                            values.Add(userActivityByForum.UserName);
-                        }
-                    }
-
-                    var sq = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, user.UserId);
-                    var uq = Builders<FullExtendedUserData>.Update.AddToSetEach(x => x.Keywords, values);
-                    await _users.UpdateOneAsync(sq, uq);
+                    var sq = Builders<MediaWithComments>.Filter.Eq(x => x.Name, savedMedia.Name);
+                    var uq = Builders<MediaWithComments>.Update.AddToSetEach(x => x.UsersPostedThis,
+                        savedMedia.Comments.Select(x => x.CommentBody.Author.UserId));
+                    await _savedMedia.UpdateOneAsync(sq, uq);
                 }
             }
         }
@@ -1076,12 +1068,6 @@ namespace DisqusFinderCore.Services
             var query = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - timeSpan);
             return (await _savedCommentsAll.FindAsync(query)).ToEnumerable().OrderByDescending(x => x.CommentBody.Time)
                 .ToList();
-        }
-
-        public async Task<IAsyncCursor<Comment>> QueryAllCommentsCursored(TimeSpan timeSpan)
-        {
-            var query = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - timeSpan);
-            return await _savedCommentsAll.FindAsync(query, new FindOptions<Comment> {BatchSize = 1});
         }
 
         public Task<IAsyncCursor<ExtendedUserData>> GetAllUsers()

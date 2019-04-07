@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace DisqusFinderCore.Entities.Mongo
 {
     [BsonIgnoreExtraElements]
-    public class Media
+    public class MediaWithComments
     {
         [BsonElement("name")] public string Name { get; set; }
 
@@ -24,5 +24,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("size")] public long Size { get; set; }
 
         [BsonElement("comments")] public IEnumerable<Comment> Comments { get; set; }
+
+        [BsonElement("up")] public IEnumerable<string> UsersPostedThis { get; set; }
     }
 }

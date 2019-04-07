@@ -52,11 +52,11 @@ namespace DisqusFinderCore.Interfaces
         IEnumerable<Comment> GetAllComments(TimeSpan timeSpan);
         FirebaseRegistration GetFirebaseRegistration(string regId);
         FirebaseCheckResponse TouchFirebaseRegistration(string regId);
-        Task<List<Media>> GetSavedMedia(TimeSpan timeSpan, int limit = 0, int offset = 0);
-        Task<IAsyncCursor<Media>> GetSavedMediaCursored(TimeSpan timeSpan, int limit = 0, int offset = 0);
-        Task<List<Media>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0);
-        Task<IAsyncCursor<Media>> GetSavedMediaByUserIdCursored(string userId, int limit = 0, int offset = 0);
-        Task<Media> GetSavedMediaById(string name);
+        Task<List<MediaWithComments>> GetSavedMedia(TimeSpan timeSpan, int limit = 0, int offset = 0);
+        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursored(TimeSpan timeSpan, int limit = 0, int offset = 0);
+        Task<List<MediaWithComments>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0);
+        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursored(string userId, int limit = 0, int offset = 0);
+        Task<MediaWithComments> GetSavedMediaById(string name);
 
         void UpsertFirebaseRegistration(FirebaseRegistration registration);
         void RemoveFirebaseRegistration(string regId);
@@ -68,7 +68,7 @@ namespace DisqusFinderCore.Interfaces
         void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste);
         void PushForumStat(StatisticsEntry statisticsEntry);
         void EnrichStatsWithEmtyEntries();
-        void AddSavedMedia(Media media, Comment comment);
+        void AddSavedMedia(MediaWithComments mediaWithComments, Comment comment);
 
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
         IEnumerable<WatchedForum> GetAllWatchedForums();
@@ -99,17 +99,15 @@ namespace DisqusFinderCore.Interfaces
         Task<IAsyncCursor<ExtendedUserData>> GetAllUsers();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
         SortedSet<string> GetWatchedUserIdsIncludeLabelled();
-
         Task<IEnumerable<ExtendedUserData>> BulkFindUsers(IEnumerable<string> userIds);
         Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursored(IEnumerable<string> userIds);
         Task<List<ExtendedUserData>> SearchUsers(string keywords, bool ignoreHistoricNames = false, int limit = 100);
         FullExtendedUserData FindUser(string userId);
         Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabel(string label);
-
-        Task PopulateKeywords();
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds);
         Task<List<Comment>> QueryAllComments(TimeSpan timeSpan);
-        Task<IAsyncCursor<Comment>> QueryAllCommentsCursored(TimeSpan timeSpan);
         Task<ExtendedUserData> GetUser(string userId);
+        
+        Task MigrateMedia();
     }
 }
