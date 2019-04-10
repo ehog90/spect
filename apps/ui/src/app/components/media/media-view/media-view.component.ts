@@ -1,8 +1,9 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { tileStaggeringAnimations } from "../../../constants";
-import { maybe } from "../../../maybe";
-import { ObservableComponent } from "./../../../components-base/observable.component";
+import { maybe } from "@app/maybe/maybe";
+import { ObservableComponent } from "@components-base/observable.component";
+import { tileStaggeringAnimations } from "@constants/animations";
+
 
 type PicturesToDisplay = "ALL" | "GIF" | "STILL";
 

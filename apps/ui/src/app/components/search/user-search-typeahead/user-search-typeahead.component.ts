@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { ICachedUser, IUser } from "@app/interfaces";
+import { BackendService } from "@services/backend.service";
 import { TypeaheadMatch } from "ngx-bootstrap";
 import { Observable } from "rxjs";
-import { IUser } from "../../../interfaces";
-import { ICachedUser } from './../../../interfaces';
-import { BackendService } from "./../../../services/backend.service";
 
 @Component({
   selector: "regor-user-search-typeahead",

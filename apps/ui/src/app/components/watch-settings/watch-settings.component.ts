@@ -1,13 +1,13 @@
 import { Component, OnInit } from "@angular/core";
+import { IUser, IWatchedForum, IWatchRule } from "@app/interfaces";
+import { ForumEditorDialogComponent } from "@components/forum-editor-dialog/forum-editor-dialog.component";
+import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
+import { WatchRuleComponent } from "@components/watch-rule/watch-rule.component";
+import { createMonitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
 import { BsModalService } from "ngx-bootstrap";
 import { flatMap, take } from "rxjs/operators";
 
-import { IUser, IWatchedForum, IWatchRule } from "../../interfaces";
-import { createMonitor } from "../../rx-extensions";
-import { BackendService } from "../../services";
-import { ForumEditorDialogComponent } from "../forum-editor-dialog/forum-editor-dialog.component";
-import { FullScreenDialogWrapperComponent } from "../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
-import { WatchRuleComponent } from "../watch-rule/watch-rule.component";
 
 @Component({
   selector: "regor-watch-settings",
@@ -82,7 +82,7 @@ export class WatchSettingsComponent implements OnInit {
     forumDialog.save
       .pipe(
         take(1),
-        flatMap((x) => this.backendService.putWatchedForum(x))
+        flatMap((x: any) => this.backendService.putWatchedForum(x))
       )
       .subscribe(() => {
         this.getAllForums();

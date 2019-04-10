@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { IWatchedForum } from "./../../interfaces";
-import { BackendService } from "./../../services/backend.service";
+import { IWatchedForum } from "@app/interfaces";
+import { BackendService } from "@services/backend.service";
+
 
 @Component({
   selector: "regor-forum-selector",

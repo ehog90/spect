@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
+import { maybe } from "@app/maybe/maybe";
 import { LocalStorage } from "ngx-webstorage";
 import { Subject } from "rxjs";
-import { maybe } from "../maybe";
 
 @Injectable({
   providedIn: "root"

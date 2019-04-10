@@ -1,10 +1,9 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { forkJoin } from "rxjs";
+import { IComment } from "@app/interfaces";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
 
-import { IComment } from "../../interfaces";
-import { createMonitor, monitor } from "../../rx-extensions";
-import { BackendService } from "../../services";
 
 @Component({
   selector: "regor-latest-regorings-child",

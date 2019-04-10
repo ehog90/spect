@@ -1,8 +1,9 @@
-import {Component} from '@angular/core';
-import {BsModalRef} from "ngx-bootstrap";
-import {IComment} from "../../interfaces";
-import {createMonitor, monitor} from "../../rx-extensions";
-import {BackendService} from "../../services";
+import { Component } from "@angular/core";
+import { IComment } from "@app/interfaces";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { BsModalRef } from "ngx-bootstrap";
+
 
 export type CommentsSource = 'USER' | 'LABEL';
 

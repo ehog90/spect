@@ -1,15 +1,16 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
+import { ISearchCriteria, IUserNameWithId } from "@app/interfaces";
+import { ObservableComponent } from "@components-base/observable.component";
+import { CommentResultDialogComponent } from "@components/comment-result-dialog/comment-result-dialog.component";
+import { maybe } from "@maybe/maybe";
+import { indexedDbPreload } from "@rx/indexed-db-preload";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { LocalPersistenceService } from "@services/local-persistence.service";
 import { BsModalService } from "ngx-bootstrap";
 import { merge, Subscription } from "rxjs";
-import { ObservableComponent } from "../../../components-base";
-import { ISearchCriteria, IUser } from "../../../interfaces";
-import { maybe } from "../../../maybe";
-import { createMonitor, indexedDbPreload, monitor } from "../../../rx-extensions";
-import { BackendService, LocalPersistenceService } from "../../../services";
-import { CommentResultDialogComponent } from "../../comment-result-dialog/comment-result-dialog.component";
 import { SearchComponent } from "../search/search.component";
-import { IUserNameWithId } from "./../../../interfaces";
 
 @Component({
   selector: "regor-user-search-results",

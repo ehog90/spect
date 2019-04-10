@@ -1,21 +1,15 @@
 import { Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
+import { IUser, IUserNameWithId } from "@app/interfaces";
+import { ComponentWithUserStatus } from "@components-base/component-with-user-status";
+import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
+import { HeatmapDialogComponent } from "@components/heatmap/heatmap-dialog/heatmap-dialog.component";
+import { MediaContainerComponent } from "@components/media/media-container/media-container.component";
+import { GlyphService } from "@services/glyph.service";
+import { UserStatusService } from "@services/user-status.service";
 import { BsModalService } from "ngx-bootstrap";
-import { IUserNameWithId } from "./../../../interfaces";
-import { maybe, Maybe } from "./../../../maybe/maybe";
-import { MediaViewComponent } from "./../../media/media-view/media-view.component";
-
-import { ComponentWithUserStatus } from "../../../components-base";
-import { IUser } from "../../../interfaces";
-import {
-  BackendService,
-  GlyphService,
-  UserStatusService
-} from "../../../services";
-import { FullScreenDialogWrapperComponent } from "../../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
-import { HeatmapDialogComponent } from "../../heatmap/heatmap-dialog/heatmap-dialog.component";
-import { MediaContainerComponent } from "../../media/media-container/media-container.component";
 import { UserFileComponent } from "../user-file/user-file.component";
+
 
 @Component({
   selector: "regor-user-result",

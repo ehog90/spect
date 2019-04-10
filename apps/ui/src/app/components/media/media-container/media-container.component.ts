@@ -1,17 +1,15 @@
 import { Component, OnInit } from "@angular/core";
 import { Input, OnChanges } from "@angular/core";
 import { Router } from "@angular/router";
+import { IMedia, IUser } from "@app/interfaces";
+import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
+import { tileStaggeringAnimations } from "@constants/animations";
+import { maybe } from "@maybe/maybe";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
 import { BsModalService } from "ngx-bootstrap";
 import { Observable, Subscription } from "rxjs";
-import {
-  FullScreenDialogWrapperComponent,
-  MediaModalViewComponent
-} from "../..";
-import { tileStaggeringAnimations } from "../../../constants";
-import { IMedia, IUser } from "../../../interfaces";
-import { maybe } from "../../../maybe";
-import { createMonitor, monitor } from "../../../rx-extensions";
-import { BackendService } from "./../../../services/backend.service";
+import { MediaModalViewComponent } from "../media-modal-view/media-modal-view.component";
 
 type PicturesToDisplay = "ALL" | "GIF" | "STILL";
 

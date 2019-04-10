@@ -1,6 +1,6 @@
 import { Directive, ElementRef, Input } from "@angular/core";
+import { IVisualData } from "@app/interfaces";
 
-import { IVisualData } from "../interfaces";
 
 @Directive({
   selector: "[regorForumColoring]"

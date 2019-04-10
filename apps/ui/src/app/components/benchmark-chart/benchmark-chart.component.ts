@@ -1,9 +1,9 @@
 import { Component, Input, OnChanges, SimpleChanges } from "@angular/core";
-import { Chart } from "angular-highcharts";
-import { Point } from "highcharts";
-import { IUserBenchmark } from "../../interfaces";
-import { ObservableComponent } from './../../components-base/observable.component';
-import { ThemeService } from './../../services/theme.service';
+import { IUserBenchmark } from "@app/interfaces";
+import { ObservableComponent } from "@components-base/observable.component";
+import { ThemeService } from "@services/theme.service";
+import { Chart } from "highcharts";
+
 
 @Component({
   selector: "regor-benchmark-chart",

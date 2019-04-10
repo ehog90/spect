@@ -7,11 +7,76 @@ import { FormsModule } from "@angular/forms";
 import { BrowserModule } from "@angular/platform-browser";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { ServiceWorkerModule } from "@angular/service-worker";
+import { AccordionComponent } from "@components/accordion/accordion.component";
+import { ActiveUserComponent } from "@components/active-user/active-user.component";
+import { BenchmarkChartComponent } from "@components/benchmark-chart/benchmark-chart.component";
+import { BulkLabelEditorComponent } from "@components/bulk-label-editor/bulk-label-editor.component";
+import { CommentResultDialogComponent } from "@components/comment-result-dialog/comment-result-dialog.component";
+import { CommentComponent } from "@components/comment/comment.component";
+import { CommentsForWatchRuleComponent } from "@components/comments-for-watch-rule/comments-for-watch-rule.component";
+import { CommentsWithPaginationComponent } from "@components/comments-with-pagination/comments-with-pagination.component";
+import { CacheDisplayComponent } from "@components/files/cache-display/cache-display.component";
+import { UserFileComponent } from "@components/files/user-file/user-file.component";
+import { UserHeaderComponent } from "@components/files/user-header/user-header.component";
+import { UserResultComponent } from "@components/files/user-result/user-result.component";
+import { ForumEditorDialogComponent } from "@components/forum-editor-dialog/forum-editor-dialog.component";
+import { ForumGlyphComponent } from "@components/forum-glyph/forum-glyph.component";
+import { ForumSelectorComponent } from "@components/forum-selector/forum-selector.component";
+import { ForumStatComponent } from "@components/forum-stat/forum-stat.component";
+import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
+import { HeatmapDialogComponent } from "@components/heatmap/heatmap-dialog/heatmap-dialog.component";
+import { HeatmapComponent } from "@components/heatmap/heatmap/heatmap.component";
+import { LastActiveUsersComponent } from "@components/last-active-users/last-active-users.component";
+import { LatestRegoringsChildComponent } from "@components/latest-regorings-child/latest-regorings-child.component";
+import { LatestRegoringsComponent } from "@components/latest-regorings/latest-regorings.component";
+import { LiveCommentsComponent } from "@components/live-comments/live-comments.component";
+import { LoadingDecoratorComponent } from "@components/loading-decorator/loading-decorator.component";
+import { MediaContainerComponent } from "@components/media/media-container/media-container.component";
+import { MediaItemComponent } from "@components/media/media-item/media-item.component";
+import { MediaModalViewComponent } from "@components/media/media-modal-view/media-modal-view.component";
+import { MediaViewComponent } from "@components/media/media-view/media-view.component";
+import { NotificationSettingsComponent } from "@components/notification-settings/notification-settings.component";
+import { PasteViewComponent } from "@components/paste-view/paste-view.component";
+import { PastesComponent } from "@components/pastes/pastes.component";
+import { PlaygroundComponent } from "@components/playground/playground.component";
+import { RoundedButtonFontawesomeComponent } from "@components/rounded-button-fontawesome/rounded-button-fontawesome.component";
+import { CommentSearchResultsComponent } from "@components/search/comment-search-results/comment-search-results.component";
+import { SearchComponent } from "@components/search/search/search.component";
+import { UserSearchResultsComponent } from "@components/search/user-search-results/user-search-results.component";
+import { UserSearchTypeaheadComponent } from "@components/search/user-search-typeahead/user-search-typeahead.component";
+import { SettingsComponent } from "@components/settings/settings.component";
+import { SpectLogoComponent } from "@components/spect-logo/spect-logo.component";
+import { StatChartComponent } from "@components/stat-chart/stat-chart.component";
+import { ThemeSelectorComponent } from "@components/theme-selector/theme-selector.component";
+import { WatchRuleComponent } from "@components/watch-rule/watch-rule.component";
+import { WatchSettingsComponent } from "@components/watch-settings/watch-settings.component";
+import { DisqusReputationStylingDirective } from "@directives/disqus-reputation-styling.directive";
+import { ForumColoringDirective } from "@directives/forum-coloring.directive";
+import { MenuItemDirective } from "@directives/menu-item.directive";
+import { RoutingModule } from "@eouting/routing.module";
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { LoadingBarHttpClientModule } from "@ngx-loading-bar/http-client";
+import { CommentHeaderPipe } from "@pipes/comment-header.pipe";
+import { KeywordDisplayPipe } from "@pipes/keyword-display.pipe";
+import { ReputationPipe } from "@pipes/reputation.pipe";
+import { SafeHtmlPipe } from "@pipes/safe-html.pipe";
+import { SizePipe } from "@pipes/size.pipe";
+import { TextLimitPipe } from "@pipes/text-limit.pipe";
+import { BackendService } from "@services/backend.service";
+import { GlyphService } from "@services/glyph.service";
+import { LocalPersistenceService } from "@services/local-persistence.service";
+import { MessagingService } from "@services/messaging.service";
+import { ServerSentEventsService } from "@services/server-sent-events.service";
+import { ServiceWorkerService } from "@services/service-worker.service";
+import { StringService } from "@services/string.service";
+import { ThemeService } from "@services/theme.service";
+import { TimezoneService } from "@services/timezone.service";
+import { UserManagementService } from "@services/user-management.service";
+import { UserStatusService } from "@services/user-status.service";
 import { ChartModule } from "angular-highcharts";
+import { environment } from "environments/environment";
 import { TypeaheadModule } from "ngx-bootstrap";
 import { AccordionModule } from "ngx-bootstrap/accordion";
 import { BsDropdownModule } from "ngx-bootstrap/dropdown";
@@ -21,80 +86,7 @@ import { ClipboardModule } from "ngx-clipboard";
 import { DndModule } from "ngx-drag-drop";
 import { ToastrModule } from "ngx-toastr";
 import { NgxWebstorageModule } from "ngx-webstorage";
-import { environment } from "../environments/environment";
 import { AppComponent } from "./app.component";
-import {
-  AccordionComponent,
-  ActiveUserComponent,
-  BenchmarkChartComponent,
-  BulkLabelEditorComponent,
-  CacheDisplayComponent,
-  CommentsForWatchRuleComponent,
-  CommentsWithPaginationComponent,
-  CommentComponent,
-  CommentResultDialogComponent,
-  CommentSearchResultsComponent,
-  ForumEditorDialogComponent,
-  ForumGlyphComponent,
-  ForumSelectorComponent,
-  ForumStatComponent,
-  FullScreenDialogWrapperComponent,
-  HeatmapComponent,
-  HeatmapDialogComponent,
-  LastActiveUsersComponent,
-  LatestRegoringsChildComponent,
-  LatestRegoringsComponent,
-  LiveCommentsComponent,
-  LoadingDecoratorComponent,
-  MediaItemComponent,
-  MediaModalViewComponent,
-  MediaViewComponent,
-  NotificationSettingsComponent,
-  PastesComponent,
-  PasteViewComponent,
-  PlaygroundComponent,
-  RoundedButtonFontawesomeComponent,
-  SearchComponent,
-  SettingsComponent,
-  SpectLogoComponent,
-  StatChartComponent,
-  UserFileComponent,
-  UserHeaderComponent,
-  UserResultComponent,
-  UserSearchResultsComponent,
-  UserSearchTypeaheadComponent,
-  WatchRuleComponent,
-  WatchSettingsComponent
-} from "./components";
-import { MediaContainerComponent } from './components/media/media-container/media-container.component';
-import { ThemeSelectorComponent } from './components/theme-selector/theme-selector.component';
-import {
-  DisqusReputationStylingDirective,
-  ForumColoringDirective,
-  MenuItemDirective
-} from "./directives";
-import {
-  CommentHeaderPipe,
-  KeywordDisplayPipe,
-  ReputationPipe,
-  SafeHtmlPipe,
-  SizePipe,
-  TextLimitPipe
-} from "./pipes";
-import { RoutingModule } from "./routing/routing.module";
-import {
-  BackendService,
-  GlyphService,
-  LocalPersistenceService,
-  MessagingService,
-  ServerSentEventsService,
-  ServiceWorkerService,
-  StringService,
-  TimezoneService,
-  UserManagementService,
-  UserStatusService
-} from "./services";
-import { ThemeService } from "./services/theme.service";
 
 library.add(fas);
 

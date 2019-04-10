@@ -1,7 +1,7 @@
-import { AfterViewInit, Component, ViewChild } from "@angular/core";
-import { Router } from '@angular/router';
-import { ForumSelectorComponent } from "../forum-selector/forum-selector.component";
-import { ObservableComponent } from './../../components-base/observable.component';
+import { Component, ViewChild } from "@angular/core";
+import { Router } from "@angular/router";
+import { ForumSelectorComponent } from "@components/forum-selector/forum-selector.component";
+
 
 @Component({
   selector: "regor-latest-regorings",

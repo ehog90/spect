@@ -1,9 +1,9 @@
 import { OnInit } from '@angular/core';
 import { filter } from 'rxjs/operators';
 
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { UserStatusService } from '@services/user-status.service';
 import { IUser, IUserForumActivity } from '../interfaces';
-import { createMonitor, monitor } from '../rx-extensions';
-import { UserStatusService } from '../services';
 import { ObservableComponent } from './observable.component';
 
 export abstract class ComponentWithUserStatus extends ObservableComponent
@@ -33,7 +33,6 @@ export abstract class ComponentWithUserStatus extends ObservableComponent
   protected constructor(private userStatusHelperService: UserStatusService) {
     super();
   }
-
   public ngOnInit(): void {
     this.addSubscription(
       this.userStatusHelperService.fetchedUserStatuses

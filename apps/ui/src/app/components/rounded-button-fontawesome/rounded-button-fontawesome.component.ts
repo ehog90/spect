@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { IVisualData } from '@app/interfaces';
+import { IStreamMonitor } from '@rx/stream-monitor';
 
-import { IVisualData } from '../../interfaces';
-import { IStreamMonitor } from '../../rx-extensions';
 
 declare const window;
 

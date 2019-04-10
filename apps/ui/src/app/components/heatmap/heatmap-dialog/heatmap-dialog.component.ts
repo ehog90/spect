@@ -1,6 +1,6 @@
 import { Component, OnInit } from "@angular/core";
+import { IUser } from "@app/interfaces";
 import { BsModalRef } from "ngx-bootstrap";
-import { IUser } from "../../../interfaces";
 
 @Component({
   selector: "regor-heatmap-dialog",

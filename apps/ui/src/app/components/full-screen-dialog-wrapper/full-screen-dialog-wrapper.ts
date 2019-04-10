@@ -9,8 +9,8 @@ import {
   ViewContainerRef
 } from "@angular/core";
 import { Router } from "@angular/router";
+import { ObservableComponent } from "@components-base/observable.component";
 import { BsModalRef, BsModalService } from "ngx-bootstrap";
-import { ObservableComponent } from "./../../components-base/observable.component";
 
 @Component({
   selector: "regor-full-screen-dialog-wrapper",
@@ -65,6 +65,6 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
     const factory = this.componentFactoryResolver.resolveComponentFactory(
       component
     );
-    return this.viewContainer.createComponent(factory, ).instance as T;
+    return this.viewContainer.createComponent(factory).instance as T;
   }
 }

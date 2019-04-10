@@ -1,37 +1,22 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output
-} from "@angular/core";
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
 import { Router } from "@angular/router";
+import { IComment, ILegacyMedia, IMedia, IWatchedForum } from "@app/interfaces";
+import { ComponentWithUserStatus } from "@components-base/component-with-user-status";
+import { accordionAnimations } from "@constants/animations";
+import { maybe } from "@maybe/maybe";
+import { monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { GlyphService } from "@services/glyph.service";
+import { StringService } from "@services/string.service";
+import { UserManagementService } from "@services/user-management.service";
+import { UserStatusService } from "@services/user-status.service";
 import { find } from "lodash";
 import { BsModalService } from "ngx-bootstrap";
 import { map } from "rxjs/operators";
-import { UserFileComponent } from "./../files/user-file/user-file.component";
-import { FullScreenDialogWrapperComponent } from "./../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
-import { MediaContainerComponent } from './../media/media-container/media-container.component';
-
-import { ComponentWithUserStatus } from "../../components-base";
-import { accordionAnimations } from "../../constants";
-import {
-  IComment,
-  ILegacyMedia,
-  IMedia,
-  IWatchedForum
-} from "../../interfaces";
-import { maybe } from "../../maybe";
-import { monitor } from "../../rx-extensions";
-import {
-  BackendService,
-  GlyphService,
-  StringService,
-  UserManagementService,
-  UserStatusService
-} from "../../services";
+import { UserFileComponent } from "../files/user-file/user-file.component";
+import { FullScreenDialogWrapperComponent } from "../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
 import { HeatmapDialogComponent } from "../heatmap/heatmap-dialog/heatmap-dialog.component";
+import { MediaContainerComponent } from "../media/media-container/media-container.component";
 import { MediaModalViewComponent } from "../media/media-modal-view/media-modal-view.component";
 
 @Component({

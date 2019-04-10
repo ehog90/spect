@@ -15,8 +15,7 @@
     "generate-interfaces": "npm run get-sw && node ./swagger-gen.js && npm run generate-barrels",
     "get-sw": "wget http://localhost:5003/api/sw/v1/sw.json -d swagger.json",
     "stats": "ng build --prod --stats-json && webpack-bundle-analyzer ./dist/stats.json",
-    "deploy": "node ssh-deployment",
-    "generate-barrels": "barrelsby -D -e spec.ts$ -d ./src/app/helpers && barrelsby -D -e spec.ts$ -d ./src/app/rx-extensions &&  barrelsby -D -e spec.ts$ -d ./src/app/components && barrelsby -D -e spec.ts$ -d ./src/app/components-base && barrelsby -D -e spec.ts$ -d ./src/app/constants && barrelsby -D -e spec.ts$ -d ./src/app/directives && barrelsby -D -e spec.ts$ -d ./src/app/pipes && barrelsby -D -e spec.ts$ -d ./src/app/services && barrelsby -D -e spec.ts$ -d ./src/app/strategies"
+    "deploy": "node ssh-deployment"
   },
   "private": true,
   "dependencies": {
@@ -73,7 +72,6 @@
     "@types/moment": "^2.13.0",
     "@types/moment-timezone": "^0.5.10",
     "@types/node": "^11.9.4",
-    "barrelsby": "^1.0.2",
     "bootstrap": "^4.3.1",
     "codelyzer": "^4.5.0",
     "copyfiles": "^2.1.0",

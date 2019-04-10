@@ -1,11 +1,10 @@
 import { Component, OnInit } from "@angular/core";
+import { IComment } from "@app/interfaces";
+import { ObservableComponent } from "@components-base/observable.component";
+import { BackendService } from "@services/backend.service";
 import { take as lodashTake } from "lodash";
 import { timer } from "rxjs";
 import { flatMap, take } from "rxjs/operators";
-
-import { ObservableComponent } from "../../components-base";
-import { IComment } from "../../interfaces";
-import { BackendService } from "../../services";
 
 @Component({
   selector: "regor-live-comments",

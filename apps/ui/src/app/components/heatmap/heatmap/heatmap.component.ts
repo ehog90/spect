@@ -9,23 +9,15 @@ import {
   Output,
   ViewChild
 } from "@angular/core";
+import { IUserActivity, IUserDailyActivity, IWatchedForum } from "@app/interfaces";
+import { ObservableComponent } from "@components-base/observable.component";
+import { indexedDbPreload } from "@rx/indexed-db-preload";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
 import { easeBackInOut, select, BaseType, Selection } from "d3";
 import { find, flatMap, random, range, uniq, zipObject } from "lodash";
 import { forkJoin, of, Subject } from "rxjs";
 import { debounceTime, map } from "rxjs/operators";
-
-import { ObservableComponent } from "../../../components-base";
-import {
-  IUserActivity,
-  IUserDailyActivity,
-  IWatchedForum
-} from "../../../interfaces";
-import {
-  createMonitor,
-  indexedDbPreload,
-  monitor
-} from "../../../rx-extensions";
-import { BackendService } from "../../../services";
 
 export interface IHeatMapEntry {
   entry: number;

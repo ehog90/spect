@@ -1,9 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-
-import { ICommentWithPastes } from '../../interfaces';
-import { createMonitor, monitor } from '../../rx-extensions';
-import { BackendService } from '../../services';
-
+import { ICommentWithPastes } from '@app/interfaces';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
 @Component({
   selector: "regor-pastes",
   templateUrl: "./pastes.component.html",

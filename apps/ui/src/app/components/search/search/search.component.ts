@@ -1,10 +1,10 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
+import { ISearchCriteria } from "@app/interfaces";
+import { ObservableComponent } from "@components-base/observable.component";
+import { LocalPersistenceService } from "@services/local-persistence.service";
 import { Subject } from "rxjs";
-import { debounceTime, throttle } from "rxjs/operators";
-import { ISearchCriteria } from "../../../interfaces";
-import { LocalPersistenceService } from "../../../services";
-import { ObservableComponent } from "./../../../components-base/observable.component";
+import { debounceTime } from "rxjs/operators";
 
 type SearchTypes = "TTL" | "PERMANENT" | "user-files";
 

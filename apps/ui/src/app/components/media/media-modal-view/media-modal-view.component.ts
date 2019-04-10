@@ -1,11 +1,10 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { findIndex, slice } from 'lodash';
-import { BsModalRef } from 'ngx-bootstrap';
-import { ToastrService } from 'ngx-toastr';
-
-import { IComment, IMedia } from '../../../interfaces';
-import { createMonitor, monitor } from '../../../rx-extensions';
-import { BackendService } from '../../../services';
+import { ChangeDetectorRef, Component } from "@angular/core";
+import { IComment, IMedia } from "@app/interfaces";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { findIndex, slice } from "lodash";
+import { BsModalRef } from "ngx-bootstrap";
+import { ToastrService } from "ngx-toastr";
 
 @Component({
   selector: "regor-media-modal-view",

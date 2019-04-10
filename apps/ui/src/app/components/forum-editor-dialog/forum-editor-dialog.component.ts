@@ -1,8 +1,7 @@
 import { Component, EventEmitter, OnInit } from "@angular/core";
+import { IWatchedForum } from "@app/interfaces";
+import { BackendService } from "@services/backend.service";
 import { BsModalRef } from "ngx-bootstrap";
-
-import { IWatchedForum } from "../../interfaces";
-import { BackendService } from "../../services";
 
 @Component({
   selector: "regor-forum-editor-dialog",

@@ -1,17 +1,17 @@
 import { Component, Input, OnChanges, SimpleChanges } from "@angular/core";
+import { IWatchedForum, IWatchRule, IWatchRuleAndStat } from "@app/interfaces";
+import { ChartType } from "@app/types";
+import { ObservableComponent } from "@components-base/observable.component";
+import { maybe } from "@maybe/maybe";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { LocalPersistenceService } from "@services/local-persistence.service";
+import { ThemeService } from "@services/theme.service";
 import { Chart } from "angular-highcharts";
 import { chunk, find, head, reduce, sortBy } from "lodash";
 import { LocalStorage } from "ngx-webstorage";
 import { forkJoin, Subject, Subscription } from "rxjs";
 import { debounceTime, map } from "rxjs/operators";
-import { ThemeService } from "./../../services/theme.service";
-
-import { ObservableComponent } from "../../components-base";
-import { IWatchedForum, IWatchRule, IWatchRuleAndStat } from "../../interfaces";
-import { maybe } from "../../maybe";
-import { createMonitor, monitor } from "../../rx-extensions";
-import { BackendService, LocalPersistenceService } from "../../services";
-import { ChartType } from "../../types";
 
 @Component({
   selector: "regor-stat-chart",

@@ -1,15 +1,16 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
+import { IComment, ISearchCriteria } from "@app/interfaces";
+import { CommentsDataSource } from "@app/types";
+import { ObservableComponent } from "@components-base/observable.component";
+import { maybe } from "@maybe/maybe";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { LocalPersistenceService } from "@services/local-persistence.service";
 import { merge, Subscription } from "rxjs";
 import { filter } from "rxjs/operators";
-
-import { ObservableComponent } from "../../../components-base";
-import { IComment, ISearchCriteria } from "../../../interfaces";
-import { maybe } from "../../../maybe";
-import { createMonitor, monitor } from "../../../rx-extensions";
-import { BackendService, LocalPersistenceService } from "../../../services";
-import { CommentsDataSource } from "../../../types";
 import { SearchComponent } from "../search/search.component";
+
 
 @Component({
   selector: "regor-comment-search-results",

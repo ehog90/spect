@@ -1,10 +1,9 @@
 import { Component, ElementRef, ViewChild } from "@angular/core";
+import { IWatchRule } from "@app/interfaces";
+import { BackendService } from "@services/backend.service";
 import { remove, uniq } from "lodash";
 import { BsModalRef } from "ngx-bootstrap";
 import { Subject } from "rxjs";
-
-import { IWatchRule } from "../../interfaces";
-import { BackendService } from "../../services";
 
 @Component({
   selector: "regor-watch-rule",

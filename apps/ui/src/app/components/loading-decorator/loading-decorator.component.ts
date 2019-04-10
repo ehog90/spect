@@ -1,6 +1,6 @@
 import { Component, Input } from "@angular/core";
+import { IStreamMonitor } from "@rx/stream-monitor";
 
-import { IStreamMonitor } from "../../rx-extensions";
 
 @Component({
   selector: "regor-loading-decorator",

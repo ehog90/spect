@@ -1,7 +1,7 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core';
-import {ComponentWithUserStatus} from '../../components-base';
-import {IRecentActiveEntry} from '../../interfaces';
-import {UserStatusService} from '../../services';
+import { Component, Input, OnDestroy, OnInit } from "@angular/core";
+import { IRecentActiveEntry } from "@app/interfaces";
+import { ComponentWithUserStatus } from "@components-base/component-with-user-status";
+import { UserStatusService } from "@services/user-status.service";
 
 @Component({
   selector: 'regor-active-user',

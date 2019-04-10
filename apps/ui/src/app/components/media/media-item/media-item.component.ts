@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { GlyphService } from "./../../../services/glyph.service";
+import { IMedia } from "@app/interfaces";
+import { BackendService } from "@services/backend.service";
+import { GlyphService } from "@services/glyph.service";
 
-import { IMedia } from "../../../interfaces";
-import { BackendService } from "../../../services";
 
 @Component({
   selector: "regor-media-item",

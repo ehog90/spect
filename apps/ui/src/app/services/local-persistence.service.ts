@@ -1,10 +1,8 @@
 import { Injectable } from "@angular/core";
+import { IUserNameWithId, IWatchedForum } from "@app/interfaces";
+import { ChartType } from "@app/types";
 import { uniq, uniqBy } from "lodash";
 import { LocalStorage } from "ngx-webstorage";
-import { IUserNameWithId } from "./../interfaces";
-
-import { IWatchedForum } from "../interfaces";
-import { ChartType } from "../types";
 
 @Injectable({
   providedIn: "root"

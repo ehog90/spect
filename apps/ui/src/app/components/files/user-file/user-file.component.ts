@@ -1,22 +1,17 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { BsModalRef, BsModalService } from "ngx-bootstrap";
+import { IComment, IUser, IUserActivity, IWatchedForum } from "@app/interfaces";
+import { ObservableComponent } from "@components-base/observable.component";
+import { CommentsSource, CommentResultDialogComponent } from "@components/comment-result-dialog/comment-result-dialog.component";
+import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { LocalPersistenceService } from "@services/local-persistence.service";
+import { UserManagementService } from "@services/user-management.service";
+import { BsModalService } from "ngx-bootstrap";
 import { ToastrService } from "ngx-toastr";
 import { forkJoin } from "rxjs";
 import { concatMap } from "rxjs/operators";
-import { ObservableComponent } from "./../../../components-base/observable.component";
-import { IUserActivity } from "./../../../interfaces";
-import { CommentsSource } from "./../../comment-result-dialog/comment-result-dialog.component";
-
-import { IComment, IUser, IWatchedForum } from "../../../interfaces";
-import { createMonitor, monitor } from "../../../rx-extensions";
-import {
-  BackendService,
-  LocalPersistenceService,
-  UserManagementService
-} from "../../../services";
-import { CommentResultDialogComponent } from "../../comment-result-dialog/comment-result-dialog.component";
-import { FullScreenDialogWrapperComponent } from "../../full-screen-dialog-wrapper/full-screen-dialog-wrapper";
 
 @Component({
   selector: "regor-user-file",

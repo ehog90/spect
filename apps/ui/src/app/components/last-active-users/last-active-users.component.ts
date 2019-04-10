@@ -1,16 +1,12 @@
 import { Component, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
+import { IForumAndRecentActivity, IRecentActiveEntry, IWatchedForum } from "@app/interfaces";
+import { tileStaggeringAnimations } from "@constants/animations";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
 import { sortBy } from "lodash";
 import { forkJoin } from "rxjs";
 
-import { tileStaggeringAnimations } from "../../constants";
-import {
-  IForumAndRecentActivity,
-  IRecentActiveEntry,
-  IWatchedForum
-} from "../../interfaces";
-import { createMonitor, monitor } from "../../rx-extensions";
-import { BackendService } from "../../services";
 
 @Component({
   selector: "regor-last-active-users",

@@ -1,15 +1,15 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { inject, TestBed } from "@angular/core/testing";
 
-import { GlyphService } from './glyph.service';
+import { GlyphService } from "./glyph.service";
 
-describe('GlyphService', () => {
+describe("GlyphService", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [GlyphService]
     });
   });
 
-  it('should be created', inject([GlyphService], (service: GlyphService) => {
+  it("should be created", inject([GlyphService], (service: GlyphService) => {
     expect(service).toBeTruthy();
   }));
 });

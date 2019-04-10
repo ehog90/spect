@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { IFirebaseEntity } from '@app/interfaces';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
+import { MessagingService } from '@services/messaging.service';
+import { ServiceWorkerService } from '@services/service-worker.service';
 import { from, of } from 'rxjs';
 import { flatMap } from 'rxjs/operators';
 
-import { IFirebaseEntity } from '../../interfaces';
-import { createMonitor, monitor } from '../../rx-extensions';
-import { BackendService, MessagingService, ServiceWorkerService } from '../../services';
 
 @Component({
   selector: "regor-notification-settings",

@@ -1,7 +1,8 @@
-import {Component, OnInit} from '@angular/core';
-import {IUser} from "../../interfaces";
-import {createMonitor, monitor} from "../../rx-extensions";
-import {BackendService} from "../../services";
+import { Component, OnInit } from "@angular/core";
+import { IUser } from "@app/interfaces";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+
 
 
 type DragAction = 'ADD' | 'REMOVE';
@@ -22,7 +23,6 @@ export class BulkLabelEditorComponent implements OnInit {
 
   constructor(private backendService: BackendService) {
   }
-
   public ngOnInit() {
   }
 

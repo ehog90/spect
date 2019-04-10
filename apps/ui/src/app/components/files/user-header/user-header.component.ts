@@ -1,14 +1,7 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges
-} from "@angular/core";
-import { IUser } from "../../../interfaces";
-import { maybe } from "../../../maybe";
-import { BackendService } from "../../../services";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
+import { IUser } from "@app/interfaces";
+import { BackendService } from "@app/services/backend.service";
+
 
 @Component({
   selector: "regor-user-header",

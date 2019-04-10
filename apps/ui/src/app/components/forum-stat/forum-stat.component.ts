@@ -1,13 +1,14 @@
 import { AfterContentInit, Component, ViewChild } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-
-import { ObservableComponent } from "../../components-base";
-import { IComment, IWatchRule } from "../../interfaces";
-import { maybe } from "../../maybe";
-import { createMonitor, monitor } from "../../rx-extensions";
-import { BackendService, LocalPersistenceService } from "../../services";
-import { ChartType } from "../../types";
+import { IComment, IWatchRule } from "@app/interfaces";
+import { ChartType } from "@app/types";
+import { ObservableComponent } from "@components-base/observable.component";
+import { maybe } from "@maybe/maybe";
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { BackendService } from "@services/backend.service";
+import { LocalPersistenceService } from "@services/local-persistence.service";
 import { StatChartComponent } from "../stat-chart/stat-chart.component";
+
 
 @Component({
   selector: "regor-forum-stat",

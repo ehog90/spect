@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { LocalPersistenceService } from '@services/local-persistence.service';
+import { TimezoneService } from '@services/timezone.service';
 import { ToastrService } from 'ngx-toastr';
-
-import { LocalPersistenceService, TimezoneService } from '../../services';
 
 @Component({
   selector: "regor-settings",

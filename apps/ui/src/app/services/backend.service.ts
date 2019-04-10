@@ -1,5 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
+import { maybe } from "@maybe/maybe";
+import { defaultHttpErrorHandlingToastr } from "@rx/toastr-http-error-handler";
 import { ToastrService } from "ngx-toastr";
 import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
@@ -18,8 +20,6 @@ import {
   IWatchRule,
   IWatchRuleAndStat
 } from "../interfaces";
-import { maybe } from "../maybe";
-import { defaultHttpErrorHandlingToastr } from "../rx-extensions";
 import { CommentsDataSource } from "../types";
 import { ICachedUser, IEssentialData, IMedia } from "./../interfaces";
 import { ServerSentEventsService } from "./server-sent-events.service";
