@@ -6,9 +6,7 @@
 </div>
 <h5
   class="text-primary"
-  *ngIf="
-    latestRegorings && latestRegorings.length == 0 && !streamMonitor.isActive
-  "
+  *ngIf="latestRegorings?.length == 0 && !streamMonitor.isActive"
 >
   Nincs mentett komment.
 </h5>

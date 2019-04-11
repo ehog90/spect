@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output
+} from "@angular/core";
 import { Router } from "@angular/router";
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from "@app/interfaces";
 import { ComponentWithUserStatus } from "@components-base/component-with-user-status";
@@ -65,7 +72,7 @@ export class CommentComponent extends ComponentWithUserStatus
       .pipe(
         map((x) =>
           find(x.watchedForums, (f) => f.disqusID === this.comment.forumId)
-        )
+        ),
       )
       .subscribe((x) => {
         this.watchedForum = x;

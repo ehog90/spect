@@ -59,10 +59,17 @@ export class BackendService {
               params: {
                 forumId: forumId,
                 limit: limit.toString(),
-                offset: offset.toString()
+                offset: offset.toString(),
+                t: Date.now().toString()
               }
             }
-          : { params: { limit: limit.toString(), offset: offset.toString() } }
+          : {
+              params: {
+                limit: limit.toString(),
+                offset: offset.toString(),
+                t: Date.now().toString()
+              }
+            }
       )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
