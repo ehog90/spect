@@ -1,14 +1,14 @@
 <div class="mt-3 mb-3">
-  <button class="btn btn-sm btn-primary" (click)="getRegorings()">
+  <button class="btn btn-sm btn-primary" (click)="resetAndUpdate()">
       <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon
         > Frissítés
   </button>
 </div>
 <h5
   class="text-primary"
-  *ngIf="latestRegorings?.length == 0 && !streamMonitor.isActive"
+  *ngIf="latestRegorings != null && latestRegorings.length == 0 && !streamMonitor.isActive"
 >
-  Nincs mentett komment.
+  Nincs mentett komment. {{latestRegorings}}
 </h5>
 <regor-comments-with-pagination
   [limit]="limit"
