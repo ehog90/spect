@@ -2,15 +2,15 @@ import { Component, Input, OnChanges, SimpleChanges } from "@angular/core";
 import { IUserBenchmark } from "@app/interfaces";
 import { ObservableComponent } from "@components-base/observable.component";
 import { ThemeService } from "@services/theme.service";
-import { Chart } from "highcharts";
-
+import { Chart } from "angular-highcharts";
 
 @Component({
   selector: "regor-benchmark-chart",
   templateUrl: "./benchmark-chart.component.html",
   styleUrls: ["./benchmark-chart.component.scss"]
 })
-export class BenchmarkChartComponent extends ObservableComponent implements OnChanges {
+export class BenchmarkChartComponent extends ObservableComponent
+  implements OnChanges {
   @Input()
   public benchmarkHistory: IUserBenchmark[];
 
@@ -19,7 +19,7 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
   constructor(private themeService: ThemeService) {
     super();
     this.addSubscription(
-      this.themeService.themeChanged.subscribe(t => {
+      this.themeService.themeChanged.subscribe((t) => {
         this.drawChart();
       })
     );
@@ -31,7 +31,7 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
         timezoneOffset: new Date().getTimezoneOffset()
       },
       chart: {
-        backgroundColor: 'transparent',
+        backgroundColor: "transparent",
         animation: false,
         type: "line"
       },
@@ -49,12 +49,12 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
           title: {
             text: "Elfogadottság",
             style: {
-              color: this.themeService.colors.chartMain,
+              color: this.themeService.colors.chartMain
             }
           },
           labels: {
             style: {
-              color: this.themeService.colors.chartMain,
+              color: this.themeService.colors.chartMain
             }
           },
           plotBands: [
@@ -104,12 +104,12 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
           title: {
             text: "Upvote-ok",
             style: {
-              color: this.themeService.colors.chartMain,
+              color: this.themeService.colors.chartMain
             }
           },
           labels: {
             style: {
-              color: this.themeService.colors.chartMain,
+              color: this.themeService.colors.chartMain
             }
           }
         },
@@ -124,12 +124,12 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
           title: {
             text: "Kommentek",
             style: {
-              color: this.themeService.colors.chartMain,
+              color: this.themeService.colors.chartMain
             }
           },
           labels: {
             style: {
-              color: this.themeService.colors.chartMain,
+              color: this.themeService.colors.chartMain
             }
           }
         }
@@ -143,12 +143,12 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
         title: {
           text: "Idő",
           style: {
-            color: this.themeService.colors.chartMain,
+            color: this.themeService.colors.chartMain
           }
         },
         labels: {
           style: {
-            color: this.themeService.colors.chartMain,
+            color: this.themeService.colors.chartMain
           }
         }
       },
@@ -163,10 +163,10 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
         backgroundColor: this.themeService.colors.chartLegendBg,
         itemStyle: {
           font: "9pt Trebuchet MS, Verdana, sans-serif",
-          color: this.themeService.colors.chartLegendFg,
+          color: this.themeService.colors.chartLegendFg
         },
         itemHoverStyle: {
-          color: this.themeService.colors.chartLegendFg,
+          color: this.themeService.colors.chartLegendFg
         }
       },
       plotOptions: {
@@ -228,6 +228,8 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    this.drawChart();
+    if (Object.keys(changes).length === 1 && !!changes.benchmarkHistory) {
+       this.drawChart();
+    }
   }
 }
