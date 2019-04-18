@@ -11,41 +11,31 @@ namespace DisqusFinderCore.Services
 {
     public class LatestCommentCacheService : ILatestCommentCacheService
     {
-        private readonly ICommentManagerService _commentManagerService;
-
         private static readonly TimeSpan Timeout = TimeSpan.FromHours(12);
-        private ConcurrentDictionary<string, Comment> SavedComments { get; }
+        private readonly ICommentManagerService _commentManagerService;
+        private readonly ILiveStreamService _liveStreamService;
 
-        public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.Value.ThreadBody.ThreadId)
-            .Select(x => x.First().Value.ThreadBody).ToList();
-
-        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao)
+        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao,
+            ILiveStreamService liveStreamService)
         {
             _commentManagerService = commentManagerService;
+            _liveStreamService = liveStreamService;
             SavedComments = new ConcurrentDictionary<string, Comment>();
             var alreadySavedComments = mongoDao.GetAllComments(Timeout);
-            foreach (var alreadySavedComment in alreadySavedComments)
+            foreach (var savedComment in alreadySavedComments)
             {
-                SavedComments[alreadySavedComment.CommentBody.DisqusId] = alreadySavedComment;
+                _liveStreamService.PushStream(savedComment.ForumId, savedComment.ThreadBody.ThreadId);
+                SavedComments[savedComment.CommentBody.DisqusId] = savedComment;
             }
-
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
             timer.Subscribe(OnTimerTicked);
             Console.WriteLine($"[LatestCommentCacheService] Pre-loaded {SavedComments.Count} comments");
         }
 
+        private ConcurrentDictionary<string, Comment> SavedComments { get; }
 
-        private void OnTimerTicked(long obj)
-        {
-            var earliest = DateTime.Now.Subtract(Timeout);
-            var timeouted = SavedComments.Where(x => x.Value.CommentBody.Time.ToLocalTime() < earliest).ToArray();
-            foreach (var savedComment in timeouted)
-            {
-                SavedComments.TryRemove(savedComment.Key, out _);
-            }
-
-            Console.WriteLine($"[LatestCommentCacheService] Removed {timeouted.Length} comments");
-        }
+        public List<ThreadBody> LatestThreads => SavedComments.GroupBy(x => x.Value.ThreadBody.ThreadId)
+            .Select(x => x.First().Value.ThreadBody).ToList();
 
         public async void PushNewComments(CommentsAndForum commentsAndForum)
         {
@@ -57,23 +47,26 @@ namespace DisqusFinderCore.Services
             {
                 var isNew = !SavedComments.ContainsKey(toCheck.CommentBody.DisqusId);
                 if (isNew)
-                {
                     news.Add(toCheck);
-                }
                 else
-                {
                     dupes.Add(toCheck);
-                }
             }
 
-            foreach (var comment in news)
-            {
-                SavedComments[comment.CommentBody.DisqusId] = comment;
-            }
+            foreach (var comment in news) SavedComments[comment.CommentBody.DisqusId] = comment;
 
             await _commentManagerService.PushNewComments(new CommentsAndForum(news, commentsAndForum.WatchedForum));
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count} comments. Dupes: {dupes.Count}, New: {news.Count}");
+        }
+
+
+        private void OnTimerTicked(long obj)
+        {
+            var earliest = DateTime.Now.Subtract(Timeout);
+            var timeouted = SavedComments.Where(x => x.Value.CommentBody.Time.ToLocalTime() < earliest).ToArray();
+            foreach (var savedComment in timeouted) SavedComments.TryRemove(savedComment.Key, out _);
+
+            Console.WriteLine($"[LatestCommentCacheService] Removed {timeouted.Length} comments");
         }
     }
 }

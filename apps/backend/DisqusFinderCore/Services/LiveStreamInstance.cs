@@ -1,0 +1,121 @@
+using System;
+using System.Net.WebSockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+
+namespace DisqusFinderCore.Services
+{
+    public class LiveStreamMeta
+    {
+        public int AllMessages { get; set; }
+        public string ThreadId { get; set; }
+        public string ForumId { get; set; }
+        public DateTime LastActivity { get; set; }
+    }
+
+    public class LiveStreamInstance
+    {
+        private static readonly TimeSpan TIMEOUT = TimeSpan.FromHours(1);
+        private DateTime _lastActivity = DateTime.Now;
+        private int _allMessages = 0;
+        private ClientWebSocket _webSocketConnection;
+
+        public LiveStreamInstance(string threadId, string forumId)
+        {
+            ThreadId = threadId;
+            ForumId = forumId;
+            SetUpConnection();
+        }
+
+        public bool IsConnectionAlive =>
+            _webSocketConnection?.State == WebSocketState.Open ||
+            _webSocketConnection?.State == WebSocketState.CloseSent;
+
+        public bool Timeouted => !IsConnectionAlive || DateTime.Now.Subtract(TIMEOUT) > _lastActivity;
+        public string ThreadId { get; }
+
+        public string ForumId { get; }
+
+        public LiveStreamMeta Meta => new LiveStreamMeta
+        {
+            ForumId = ForumId,
+            ThreadId = ThreadId,
+            AllMessages = _allMessages,
+            LastActivity = _lastActivity
+        };
+
+        private void SetUpConnection()
+        {
+            _webSocketConnection = new ClientWebSocket();
+            _webSocketConnection.Options.SetRequestHeader("User-Agent",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, " +
+                "like Gecko) Chrome/73.0.3683.103 Safari/537.36");
+            _webSocketConnection.Options.SetRequestHeader("Host",
+                "realtime.services.disqus.com");
+            _webSocketConnection.Options.SetRequestHeader("Origin",
+                "http://disqus.com");
+        }
+
+        public async void Connect()
+        {
+            try
+            {
+                await _webSocketConnection.ConnectAsync(
+                    new Uri($"ws://realtime.services.disqus.com/ws/2/thread/{ThreadId}?"), CancellationToken.None);
+                ReceiveData();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
+        }
+
+        public async Task<bool> TerminateIfTimeouted()
+        {
+            if (Timeouted)
+            {
+                await Terminate();
+                return true;
+            }
+
+            return false;
+        }
+
+        public async Task Terminate()
+        {
+            try
+            {
+                await _webSocketConnection.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty,
+                    CancellationToken.None);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
+        }
+
+        private async void ReceiveData()
+        {
+            try
+            {
+                var recvBuffer = new byte[500 * 1024];
+                while (IsConnectionAlive)
+                {
+                    var result = await _webSocketConnection.ReceiveAsync(new ArraySegment<byte>(recvBuffer),
+                        CancellationToken.None);
+                    var payload = Encoding.UTF8.GetString(recvBuffer, 0, result.Count);
+                    dynamic dynamicObject = JObject.Parse(payload);
+                    _lastActivity = DateTime.Now;
+                    _allMessages += 1;
+                    if (result.MessageType == WebSocketMessageType.Close) break;
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
+        }
+    }
+}
