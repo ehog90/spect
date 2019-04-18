@@ -27,6 +27,7 @@ namespace DisqusFinderCore.Services
                 _liveStreamService.PushStream(savedComment.ForumId, savedComment.ThreadBody.ThreadId);
                 SavedComments[savedComment.CommentBody.DisqusId] = savedComment;
             }
+
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
             timer.Subscribe(OnTimerTicked);
             Console.WriteLine($"[LatestCommentCacheService] Pre-loaded {SavedComments.Count} comments");

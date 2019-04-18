@@ -12,14 +12,17 @@ namespace DisqusFinderCore.Services
         public int AllMessages { get; set; }
         public string ThreadId { get; set; }
         public string ForumId { get; set; }
+
+        public double AllReceivedInKb { get; set; }
         public DateTime LastActivity { get; set; }
     }
 
     public class LiveStreamInstance
     {
         private static readonly TimeSpan TIMEOUT = TimeSpan.FromHours(1);
+        private int _allMessages;
+        private double _allReceivedInKb;
         private DateTime _lastActivity = DateTime.Now;
-        private int _allMessages = 0;
         private ClientWebSocket _webSocketConnection;
 
         public LiveStreamInstance(string threadId, string forumId)
@@ -43,7 +46,8 @@ namespace DisqusFinderCore.Services
             ForumId = ForumId,
             ThreadId = ThreadId,
             AllMessages = _allMessages,
-            LastActivity = _lastActivity
+            LastActivity = _lastActivity,
+            AllReceivedInKb = _allReceivedInKb
         };
 
         private void SetUpConnection()
@@ -105,6 +109,8 @@ namespace DisqusFinderCore.Services
                 {
                     var result = await _webSocketConnection.ReceiveAsync(new ArraySegment<byte>(recvBuffer),
                         CancellationToken.None);
+                    var receivedKbytes = result.Count / 1024D;
+                    _allReceivedInKb += receivedKbytes;
                     var payload = Encoding.UTF8.GetString(recvBuffer, 0, result.Count);
                     dynamic dynamicObject = JObject.Parse(payload);
                     _lastActivity = DateTime.Now;
