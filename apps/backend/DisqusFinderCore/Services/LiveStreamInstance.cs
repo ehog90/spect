@@ -7,7 +7,7 @@ using Newtonsoft.Json.Linq;
 
 namespace DisqusFinderCore.Services
 {
-    public class LiveStreamMeta
+    public class LiveStreamStatistics
     {
         public int AllMessages { get; set; }
         public string ThreadId { get; set; }
@@ -41,7 +41,7 @@ namespace DisqusFinderCore.Services
 
         public string ForumId { get; }
 
-        public LiveStreamMeta Meta => new LiveStreamMeta
+        public LiveStreamStatistics Statistics => new LiveStreamStatistics
         {
             ForumId = ForumId,
             ThreadId = ThreadId,
@@ -49,6 +49,8 @@ namespace DisqusFinderCore.Services
             LastActivity = _lastActivity,
             AllReceivedInKb = _allReceivedInKb
         };
+
+        public event EventHandler<double> OnMessageReceived;
 
         private void SetUpConnection()
         {
@@ -113,6 +115,7 @@ namespace DisqusFinderCore.Services
                     _allReceivedInKb += receivedKbytes;
                     var payload = Encoding.UTF8.GetString(recvBuffer, 0, result.Count);
                     dynamic dynamicObject = JObject.Parse(payload);
+                    OnMessageReceived?.Invoke(this, receivedKbytes);
                     _lastActivity = DateTime.Now;
                     _allMessages += 1;
                     if (result.MessageType == WebSocketMessageType.Close) break;

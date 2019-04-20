@@ -8,6 +8,6 @@ namespace DisqusFinderCore.Interfaces
     {
         void PushStream(string forumId, string threadId);
         void PushStream(CommentsAndForum commentsAndForum);
-        IEnumerable<LiveStreamMeta> GetMetadataForLiveStreams();
+        LiveStreamRuntimeStatistics GetRuntimeStatistics();
     }
 }

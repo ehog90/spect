@@ -9,7 +9,7 @@ using RestSharp;
 
 namespace DisqusFinderCore.Services
 {
-    public class UserStatusService: IUserStatusService
+    public class UserStatusService : IUserStatusService
     {
         private static readonly string API_KEY = "E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F";
         private readonly RestClient _client;
@@ -29,18 +29,12 @@ namespace DisqusFinderCore.Services
             {
                 var response = await _client.ExecuteTaskAsync<dynamic>(request);
                 if (response.StatusCode == HttpStatusCode.BadRequest && response.Data["code"] == 2)
-                {
                     if (response.Data["response"] is string responseMessage &&
                         responseMessage.Contains("Unable to find user"))
-                    {
                         return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.DELETED, null);
-                    }
-                }
 
                 if (response.Data != null)
-                {
                     return Tuple.Create(EntityStatus.ALIVE, DisqusUser.FromDynamic(response.Data["response"]));
-                }
                 return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.ALIVE, null);
             }
             catch (Exception e)
@@ -50,6 +44,5 @@ namespace DisqusFinderCore.Services
 
             return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.ALIVE, null);
         }
-        
     }
 }

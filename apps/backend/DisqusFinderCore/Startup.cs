@@ -31,6 +31,7 @@ namespace DisqusFinderCore
         {
             services.AddMvc(options => { options.Filters.Add(typeof(ValidateModelStateAttribute)); })
                 .AddJsonOptions(options => { options.SerializerSettings.Converters.Add(new StringEnumConverter()); });
+            
             services.AddSingleton<IDisqusSchedulerService, DisqusSchedulerService>();
             services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
             services.AddSingleton<IMongoDao, MongoDao>();
@@ -40,11 +41,13 @@ namespace DisqusFinderCore
             services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
             services.AddSingleton<ILatestCommentCacheService, LatestCommentCacheService>();
             services.AddSingleton<ICommentManagerService, CommentManagerService>();
-            services.AddSingleton<IEnrichedDataService, EnrichedDataService>();
+            services.AddSingleton<IDataEnricher, DataEnricher>();
             services.AddSingleton<ILoggingService, LoggingService>();
             services.AddSingleton<IConfigService, ConfigService>();
             services.AddSingleton<IUserStatusService, UserStatusService>();
             services.AddSingleton<ILiveStreamService, LiveStreamService>();
+            services.AddSingleton<IServiceTest, ServiceTest>();
+            
             services.AddSwaggerGen(c =>
             {
                 c.OperationFilter<SwaggerOperationNameFilter>();
@@ -70,6 +73,13 @@ namespace DisqusFinderCore
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IHostingEnvironment env)
         {
+            RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
+            RegisteredServices.GetRequiredService<IUserService>();
+            RegisteredServices.GetRequiredService<IMediaHandlerService>();
+            RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
+            RegisteredServices.GetRequiredService<ICommentManagerService>();
+            RegisteredServices.GetRequiredService<ILoggingService>();
+            
             if (env.IsDevelopment()) app.UseDeveloperExceptionPage();
             app.UseCors("AllowSpecificOrigin");
             app.UseCors("allowProdSite");
@@ -89,12 +99,6 @@ namespace DisqusFinderCore
                 c.SwaggerEndpoint("/api/sw/v1/sw.json", "Disqus finder API v1");
                 c.RoutePrefix = "docs/sw";
             });
-            RegisteredServices.GetRequiredService<IDisqusSchedulerService>();
-            RegisteredServices.GetRequiredService<IUserService>();
-            RegisteredServices.GetRequiredService<IMediaHandlerService>();
-            RegisteredServices.GetRequiredService<ILatestCommentCacheService>();
-            RegisteredServices.GetRequiredService<ICommentManagerService>();
-            RegisteredServices.GetRequiredService<ILoggingService>();
         }
     }
 }

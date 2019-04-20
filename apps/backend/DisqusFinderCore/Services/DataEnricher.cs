@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -12,22 +11,23 @@ using MongoDB.Driver;
 
 namespace DisqusFinderCore.Services
 {
-    public class EnrichedDataService : IEnrichedDataService
+    public class DataEnricher : IDataEnricher
     {
         private readonly IMongoDao _mongoDao;
 
-        public EnrichedDataService(IMongoDao mongoDao)
+        public DataEnricher(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }
 
 
-        public async Task<IEnumerable<Comment>> GetCommentsForUserAndHour(IEnumerable<string> userIds, DateTime dateTime,
+        public async Task<IEnumerable<Comment>> GetCommentsForUserAndHour(IEnumerable<string> userIds,
+            DateTime dateTime,
             string ianaTimeZoneId, string forumId = null)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             dateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZoneInfo);
-            IEnumerable<Comment>[] allComments = await Task.WhenAll(
+            var allComments = await Task.WhenAll(
                 _mongoDao.GetUserCommentsForHour(userIds, dateTime, forumId),
                 _mongoDao.GetUserCommentsForHourFromAllComments(userIds, dateTime, forumId));
             return allComments.SelectMany(x => x).GroupBy(x => x.CommentBody.DisqusId)
@@ -70,9 +70,7 @@ namespace DisqusFinderCore.Services
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             var allUserInfoByDate = (await _mongoDao.GetAllCommentsFromWatchedUser(userId)).ToList();
             foreach (var comment in allUserInfoByDate)
-            {
                 comment.CommentBody.Time = TimeZoneInfo.ConvertTimeFromUtc(comment.CommentBody.Time, timeZoneInfo);
-            }
 
             var userActivity = new UserActivity(userId, ianaTimeZoneId);
             if (allUserInfoByDate.Any())

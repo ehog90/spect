@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
@@ -16,9 +15,9 @@ namespace DisqusFinderCore.Services
     {
         private static readonly string API_KEY = "E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F";
         private readonly RestClient _client;
-        private readonly IMongoDao _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly ILoggingService _loggingService;
+        private readonly IMongoDao _mongoDao;
 
         public DisqusEnricher(IMongoDao mongoDao, ILatestCommentCacheService latestCommentCacheService,
             ILoggingService loggingService)

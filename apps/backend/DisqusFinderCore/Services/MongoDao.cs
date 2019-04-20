@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
@@ -18,20 +17,20 @@ namespace DisqusFinderCore.Services
     public class MongoDao : IMongoDao
     {
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
-        private readonly IMongoCollection<StatisticsEntry> _statistics;
-        private readonly IMongoCollection<StatisticsEntry> _statisticsTtl;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
+        private readonly IMongoCollection<Comment> _savedCommentsAll;
         private readonly IMongoCollection<Comment> _savedCommentsBase;
         private readonly IMongoCollection<Comment> _savedCommentsTtl;
-        private readonly IMongoCollection<Comment> _savedCommentsAll;
         private readonly IMongoCollection<MediaWithComments> _savedMedia;
         private readonly IMongoCollection<CommentWithPaste> _similarities;
+        private readonly IMongoCollection<StatisticsEntry> _statistics;
+        private readonly IMongoCollection<StatisticsEntry> _statisticsTtl;
         private readonly IMongoCollection<FullExtendedUserData> _users;
-        private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<ExtendedUserData> _usersBase;
-        private readonly IMongoCollection<WatchRule> _watchRules;
+        private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
+        private readonly IMongoCollection<WatchRule> _watchRules;
 
 
         public MongoDao()
@@ -69,73 +68,6 @@ namespace DisqusFinderCore.Services
             return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
         }
 
-        private async Task<IAsyncCursor<Comment>> GetCommentSearchCursor(CommentsDataSource dataSource,
-            SearchCriteria searchCriteria,
-            DateTime? from = null,
-            DateTime? to = null,
-            int limit = 100,
-            int offset = 0, int batchSize = 0)
-        {
-            FilterDefinition<Comment> filter;
-            FilterDefinition<Comment> simpleFilter =
-                Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{searchCriteria.Raw}/is");
-            if (searchCriteria.IsSimple)
-            {
-                filter = simpleFilter;
-            }
-            else
-            {
-                var userFilter = Builders<Comment>.Filter.Or(
-                    Builders<Comment>.Filter.Regex(y => y.CommentBody.Author.DisplayName,
-                        $"/{searchCriteria.UserName}/is"),
-                    Builders<Comment>.Filter.Regex(y => y.CommentBody.Author.UserName,
-                        $"/{searchCriteria.UserName}/is")
-                );
-
-                if (searchCriteria.AllComments)
-                {
-                    filter = userFilter;
-                }
-                else
-                {
-                    filter = Builders<Comment>.Filter.And(
-                        Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{searchCriteria.Keyword}/is"),
-                        userFilter
-                    );
-                }
-            }
-
-            if (from != null && to != null)
-            {
-                var toRoundUp = to.Value.AddDays(1);
-                filter = Builders<Comment>.Filter.And(filter,
-                    Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from),
-                    Builders<Comment>.Filter.Lte(x => x.CommentBody.Time, toRoundUp));
-            }
-
-            IMongoCollection<Comment> sourceCollection;
-            switch (dataSource)
-            {
-                case CommentsDataSource.TTL:
-                    sourceCollection = _savedCommentsTtl;
-                    break;
-                case CommentsDataSource.PERMANENT:
-                    sourceCollection = _savedCommentsAll;
-                    break;
-                default:
-                    sourceCollection = _savedCommentsBase;
-                    break;
-            }
-
-            var findOptions = new FindOptions<Comment>();
-            if (limit != 0) findOptions.Limit = limit;
-            if (offset != 0) findOptions.Skip = offset;
-            if (batchSize != 0) findOptions.BatchSize = batchSize;
-            findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
-            return await sourceCollection.FindAsync(filter,
-                findOptions);
-        }
-
         public async Task<IEnumerable<Comment>> SearchCommentsIn(
             CommentsDataSource dataSource,
             SearchCriteria searchCriteria,
@@ -148,9 +80,7 @@ namespace DisqusFinderCore.Services
                 limit, offset);
             var list = await cursor.ToListAsync();
             if (dataSource == CommentsDataSource.SELECTIVE_PERMANENT)
-            {
                 return list.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First()).ToList();
-            }
 
             return list;
         }
@@ -294,7 +224,7 @@ namespace DisqusFinderCore.Services
                                         }
                                     }
                                 }
-                            },
+                            }
                         }
                     }
                 },
@@ -396,7 +326,7 @@ namespace DisqusFinderCore.Services
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
             findOptions.BatchSize = 1;
-            return (await _savedMedia.FindAsync(filter, findOptions));
+            return await _savedMedia.FindAsync(filter, findOptions);
         }
 
         public async Task<MediaWithComments> GetSavedMediaById(string name)
@@ -575,7 +505,7 @@ namespace DisqusFinderCore.Services
             var allFilterDefs = new FilterDefinitionBuilder<StatisticsEntry>().And(filterDefinitions);
 
             var updateDefinitions = new List<UpdateDefinition<StatisticsEntry>>();
-            foreach (KeyValuePair<string, int> entry in statisticsEntry.Entries)
+            foreach (var entry in statisticsEntry.Entries)
             {
                 var ud = new UpdateDefinitionBuilder<StatisticsEntry>().Inc($"entries.{entry.Key}", entry.Value);
                 updateDefinitions.Add(ud);
@@ -625,7 +555,7 @@ namespace DisqusFinderCore.Services
                             {
                                 "comment.time",
                                 new BsonDocument {{"$gt", new BsonDateTime(DateTime.Now.AddMinutes(-10))}}
-                            },
+                            }
                         }
                     }
                 },
@@ -642,7 +572,7 @@ namespace DisqusFinderCore.Services
                                         "$push", new BsonDocument
                                         {
                                             {"forum", "$forum"},
-                                            {"comment", "$comment"},
+                                            {"comment", "$comment"}
                                         }
                                     }
                                 }
@@ -677,10 +607,10 @@ namespace DisqusFinderCore.Services
                         "$sort",
                         new BsonDocument
                         {
-                            {"lastComment", -1},
+                            {"lastComment", -1}
                         }
                     }
-                },
+                }
             };
             return _savedCommentsTtl.Aggregate<RecentActiveEntry>(aggregationPipeline).ToEnumerable();
         }
@@ -719,10 +649,7 @@ namespace DisqusFinderCore.Services
             };
             filters.Add(Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, starting));
             filters.Add(Builders<CommentWithMatch>.Filter.Lt(x => x.CommentBody.Time, end));
-            if (forumId != null)
-            {
-                filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.ForumId, forumId));
-            }
+            if (forumId != null) filters.Add(Builders<CommentWithMatch>.Filter.Eq(x => x.ForumId, forumId));
 
             var query = Builders<CommentWithMatch>.Filter.And(filters);
             var sort = Builders<CommentWithMatch>.Sort.Descending(
@@ -743,10 +670,7 @@ namespace DisqusFinderCore.Services
             };
             filters.Add(Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, starting));
             filters.Add(Builders<Comment>.Filter.Lt(x => x.CommentBody.Time, end));
-            if (forumId != null)
-            {
-                filters.Add(Builders<Comment>.Filter.Eq(x => x.ForumId, forumId));
-            }
+            if (forumId != null) filters.Add(Builders<Comment>.Filter.Eq(x => x.ForumId, forumId));
 
             var query = Builders<Comment>.Filter.And(filters);
             var sort = Builders<Comment>.Sort.Descending(
@@ -919,15 +843,6 @@ namespace DisqusFinderCore.Services
             return _usersBase.Find(query).ToList();
         }
 
-        private async Task<List<ExtendedUserData>> GetWatchedUsersAsync()
-        {
-            var query = Builders<ExtendedUserData>.Filter.And(
-                Builders<ExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<ExtendedUserData>.Filter.Eq(x => x.Watched, true)
-            );
-            return (await _usersBase.FindAsync(query)).ToList();
-        }
-
         public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync()
         {
             var watchedUsers = await GetWatchedUsersAsync();
@@ -939,15 +854,9 @@ namespace DisqusFinderCore.Services
             var labelledUsers = (await _usersBase.FindAsync(labelledQuery)).ToEnumerable();
             var allWatchedProfiles = new SortedSet<string>();
 
-            foreach (var watchedUser in watchedUsers)
-            {
-                allWatchedProfiles.Add(watchedUser.UserId);
-            }
+            foreach (var watchedUser in watchedUsers) allWatchedProfiles.Add(watchedUser.UserId);
 
-            foreach (var labelledUser in labelledUsers)
-            {
-                allWatchedProfiles.Add(labelledUser.UserId);
-            }
+            foreach (var labelledUser in labelledUsers) allWatchedProfiles.Add(labelledUser.UserId);
 
             return allWatchedProfiles;
         }
@@ -963,35 +872,11 @@ namespace DisqusFinderCore.Services
             var labelledUsers = _usersBase.Find(labelledQuery).ToEnumerable();
             var allWatchedProfiles = new SortedSet<string>();
 
-            foreach (var watchedUser in watchedUsers)
-            {
-                allWatchedProfiles.Add(watchedUser.UserId);
-            }
+            foreach (var watchedUser in watchedUsers) allWatchedProfiles.Add(watchedUser.UserId);
 
-            foreach (var labelledUser in labelledUsers)
-            {
-                allWatchedProfiles.Add(labelledUser.UserId);
-            }
+            foreach (var labelledUser in labelledUsers) allWatchedProfiles.Add(labelledUser.UserId);
 
             return allWatchedProfiles;
-        }
-
-
-        public async Task<IEnumerable<FullExtendedUserData>> GetAllUsersRelatedTo(string userId)
-        {
-            var user = FindUser(userId);
-            if (user == null)
-            {
-                return new List<FullExtendedUserData>();
-            }
-
-            if (!string.IsNullOrEmpty(user.Label))
-            {
-                var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.Label, user.Label);
-                return await _users.Find(filter).ToListAsync();
-            }
-
-            return new List<FullExtendedUserData> {user};
         }
 
         public async Task<IEnumerable<ExtendedUserData>> BulkFindUsers(IEnumerable<string> userIds)
@@ -1023,7 +908,6 @@ namespace DisqusFinderCore.Services
             var cursor = await _savedMedia.Find(filter, options).ToCursorAsync();
 
             while (cursor.MoveNext())
-            {
                 foreach (var savedMedia in cursor.Current)
                 {
                     var sq = Builders<MediaWithComments>.Filter.Eq(x => x.Name, savedMedia.Name);
@@ -1031,7 +915,6 @@ namespace DisqusFinderCore.Services
                         savedMedia.Comments.Select(x => x.CommentBody.Author.UserId));
                     await _savedMedia.UpdateOneAsync(sq, uq);
                 }
-            }
         }
 
         public async Task<List<ExtendedUserData>> SearchUsers(string keyword, bool ignoreHistoricNames = false,
@@ -1073,6 +956,93 @@ namespace DisqusFinderCore.Services
         public Task<IAsyncCursor<ExtendedUserData>> GetAllUsers()
         {
             return _usersBase.Find(x => true).ToCursorAsync();
+        }
+
+        private async Task<IAsyncCursor<Comment>> GetCommentSearchCursor(CommentsDataSource dataSource,
+            SearchCriteria searchCriteria,
+            DateTime? from = null,
+            DateTime? to = null,
+            int limit = 100,
+            int offset = 0, int batchSize = 0)
+        {
+            FilterDefinition<Comment> filter;
+            var simpleFilter =
+                Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{searchCriteria.Raw}/is");
+            if (searchCriteria.IsSimple)
+            {
+                filter = simpleFilter;
+            }
+            else
+            {
+                var userFilter = Builders<Comment>.Filter.Or(
+                    Builders<Comment>.Filter.Regex(y => y.CommentBody.Author.DisplayName,
+                        $"/{searchCriteria.UserName}/is"),
+                    Builders<Comment>.Filter.Regex(y => y.CommentBody.Author.UserName,
+                        $"/{searchCriteria.UserName}/is")
+                );
+
+                if (searchCriteria.AllComments)
+                    filter = userFilter;
+                else
+                    filter = Builders<Comment>.Filter.And(
+                        Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{searchCriteria.Keyword}/is"),
+                        userFilter
+                    );
+            }
+
+            if (from != null && to != null)
+            {
+                var toRoundUp = to.Value.AddDays(1);
+                filter = Builders<Comment>.Filter.And(filter,
+                    Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from),
+                    Builders<Comment>.Filter.Lte(x => x.CommentBody.Time, toRoundUp));
+            }
+
+            IMongoCollection<Comment> sourceCollection;
+            switch (dataSource)
+            {
+                case CommentsDataSource.TTL:
+                    sourceCollection = _savedCommentsTtl;
+                    break;
+                case CommentsDataSource.PERMANENT:
+                    sourceCollection = _savedCommentsAll;
+                    break;
+                default:
+                    sourceCollection = _savedCommentsBase;
+                    break;
+            }
+
+            var findOptions = new FindOptions<Comment>();
+            if (limit != 0) findOptions.Limit = limit;
+            if (offset != 0) findOptions.Skip = offset;
+            if (batchSize != 0) findOptions.BatchSize = batchSize;
+            findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            return await sourceCollection.FindAsync(filter,
+                findOptions);
+        }
+
+        private async Task<List<ExtendedUserData>> GetWatchedUsersAsync()
+        {
+            var query = Builders<ExtendedUserData>.Filter.And(
+                Builders<ExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<ExtendedUserData>.Filter.Eq(x => x.Watched, true)
+            );
+            return (await _usersBase.FindAsync(query)).ToList();
+        }
+
+
+        public async Task<IEnumerable<FullExtendedUserData>> GetAllUsersRelatedTo(string userId)
+        {
+            var user = FindUser(userId);
+            if (user == null) return new List<FullExtendedUserData>();
+
+            if (!string.IsNullOrEmpty(user.Label))
+            {
+                var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.Label, user.Label);
+                return await _users.Find(filter).ToListAsync();
+            }
+
+            return new List<FullExtendedUserData> {user};
         }
     }
 }

@@ -25,6 +25,13 @@ namespace DisqusFinderCore.Services
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
 
+        public void Notify(List<Comment> comments, string type)
+        {
+            if (comments.Count == 1)
+                Notify(comments[0], type == "r" ? "r" : "p");
+            else if (comments.Count > 1) NotifyMulti(comments.Count, type == "r" ? "mr" : "mp");
+        }
+
 
         //TODO: refactor these.
         public async void Notify(Comment comment, string type)
@@ -61,18 +68,6 @@ namespace DisqusFinderCore.Services
             };
             var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
             SendMessage(message, "regorings");
-        }
-
-        public void Notify(List<Comment> comments, string type)
-        {
-            if (comments.Count == 1)
-            {
-                Notify(comments[0], type == "r" ? "r" : "p");
-            }
-            else if (comments.Count > 1)
-            {
-                NotifyMulti(comments.Count, type == "r" ? "mr" : "mp");
-            }
         }
 
         private FirebaseMessage<T> GetMessage<T>(IEnumerable<string> registrationIds, T data, int ttl = 600)

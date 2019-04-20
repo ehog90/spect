@@ -3,13 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Reactive.Subjects;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
-using RestSharp;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
@@ -48,7 +46,6 @@ namespace DisqusFinderCore.Services
                     x.DisqusMediaType == "1" || x.DisqusMediaType == "2");
                 commentDatAndForum.UnsavedMedia = savedCommentMediae.Where(x => x.DisqusMediaType == "3");
                 foreach (var savedCommentMedia in imageTypes)
-                {
                     try
                     {
                         using (var disqusMediaResult = await HttpClient.GetAsync(savedCommentMedia.ResolvedUrl))
@@ -63,10 +60,7 @@ namespace DisqusFinderCore.Services
 
                                     using (var newImage = originalImage.Clone())
                                     {
-                                        if (thumbnailResize)
-                                        {
-                                            newImage.Mutate(x => x.Resize(width, height));
-                                        }
+                                        if (thumbnailResize) newImage.Mutate(x => x.Resize(width, height));
 
                                         var extension = imageFormat.FileExtensions.First();
                                         var newFileName = CalculateMd5(binaryResult);
@@ -86,13 +80,13 @@ namespace DisqusFinderCore.Services
                                         var thumbnailOutStream = new FileStream(
                                             $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
                                             FileMode.CreateNew);
-                                        
-                                        
+
+
                                         await File.WriteAllBytesAsync(
                                             $"{FullImagesDir}/{newFileName}.{extension}",
                                             binaryResult);
-                                        
-                                        
+
+
                                         newImage.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
                                     }
                                 }
@@ -103,13 +97,9 @@ namespace DisqusFinderCore.Services
                     {
                         Console.Error.WriteLine(exception);
                     }
-                }
 
                 commentDatAndForum.Images = savedMediae;
-                foreach (var data in dataToSave)
-                {
-                    _mongoDao.AddSavedMedia(data.Item1, data.Item2);
-                }
+                foreach (var data in dataToSave) _mongoDao.AddSavedMedia(data.Item1, data.Item2);
             }
 
             Console.WriteLine(

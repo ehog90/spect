@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
-using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
@@ -14,11 +12,9 @@ namespace DisqusFinderCore.Services
 {
     public class UserService : IUserService
     {
-        private readonly IMongoDao _mongoDao;
         private readonly IConfigService _configService;
+        private readonly IMongoDao _mongoDao;
         private readonly IUserStatusService _userStatusService;
-        public SortedSet<string> WatchedUsers { get; private set; }
-        public List<BasicUserData> UsersCache { get; private set; }
 
         public UserService(
             IMongoDao mongoDao,
@@ -40,11 +36,8 @@ namespace DisqusFinderCore.Services
             timerForUsersCache.Subscribe(_ => UpdateUsersCache());
         }
 
-        private async Task UpsertUser(string userId)
-        {
-            var userData = await _userStatusService.GetStatusForUser(userId);
-            await _mongoDao.UpsertUser(userId, userData.Item2, userData.Item1);
-        }
+        public SortedSet<string> WatchedUsers { get; private set; }
+        public List<BasicUserData> UsersCache { get; private set; }
 
         public void UpdateWatchedUsers()
         {
@@ -61,24 +54,11 @@ namespace DisqusFinderCore.Services
             var newCommentsByUser = commentsAndForum.Comments.GroupBy(x => x.CommentBody.Author.UserId).ToList();
             foreach (var commentsByUser in newCommentsByUser)
             {
-                if (!await _mongoDao.IsUserSaved(commentsByUser.Key))
-                {
-                    await UpsertUser(commentsByUser.Key);
-                }
+                if (!await _mongoDao.IsUserSaved(commentsByUser.Key)) await UpsertUser(commentsByUser.Key);
 
                 var commentsByTime = commentsByUser.OrderBy(x => x.CommentBody.Time);
-                foreach (var comment in commentsByTime)
-                {
-                    await _mongoDao.UpdateUserStatistics(comment);
-                }
+                foreach (var comment in commentsByTime) await _mongoDao.UpdateUserStatistics(comment);
             }
-        }
-
-        public async Task UpdateUsersCache()
-        {
-            var usersCursor = await _mongoDao.GetAllUsers();
-            UsersCache = await usersCursor.GetCacheableData();
-            Console.WriteLine($"[UserService] User cache updated");
         }
 
         public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
@@ -87,19 +67,26 @@ namespace DisqusFinderCore.Services
             var outdatedUserIds = (await _mongoDao.GetOutdatedUsers()).Select(x => x.UserId).ToHashSet();
             var allNeedToCheck =
                 includeAllOutdated ? allWatchedUserIds.CreateUnion(outdatedUserIds) : allWatchedUserIds;
-            foreach (var watchedUserId in allNeedToCheck)
-            {
-                await UpsertUser(watchedUserId);
-            }
+            foreach (var watchedUserId in allNeedToCheck) await UpsertUser(watchedUserId);
+        }
+
+        private async Task UpsertUser(string userId)
+        {
+            var userData = await _userStatusService.GetStatusForUser(userId);
+            await _mongoDao.UpsertUser(userId, userData.Item2, userData.Item1);
+        }
+
+        public async Task UpdateUsersCache()
+        {
+            var usersCursor = await _mongoDao.GetAllUsers();
+            UsersCache = await usersCursor.GetCacheableData();
+            Console.WriteLine("[UserService] User cache updated");
         }
 
 
         private async void CheckUsersStatus(bool includeAllOutdated)
         {
-            if (!_configService.CommentCheckingEnabled)
-            {
-                return;
-            }
+            if (!_configService.CommentCheckingEnabled) return;
 
             Console.WriteLine($"[UserService] Checking users (Outdated: {includeAllOutdated})...");
             await CheckOutdatedUsers(includeAllOutdated);

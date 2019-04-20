@@ -10,12 +10,12 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/heatmap")]
     public class HeatmapController : Controller
     {
-        private IEnrichedDataService _enrichedDataService;
+        private IDataEnricher _dataEnricher;
         private IMongoDao _mongoDao;
 
-        public HeatmapController(IEnrichedDataService enrichedDataService, IMongoDao mongoDao)
+        public HeatmapController(IDataEnricher dataEnricher, IMongoDao mongoDao)
         {
-            _enrichedDataService = enrichedDataService;
+            _dataEnricher = dataEnricher;
             _mongoDao = mongoDao;
         }
 
@@ -24,7 +24,7 @@ namespace DisqusFinderCore.Controllers
         public ActionResult<UserActivity> GetUserActivityForHeatmap([FromRoute] string userId,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
         {
-            var data = _enrichedDataService.GetActivityForUserFromUsersData(userId, ianaTimeZoneId);
+            var data = _dataEnricher.GetActivityForUserFromUsersData(userId, ianaTimeZoneId);
             return new OkObjectResult(data);
         }
 
@@ -62,7 +62,7 @@ namespace DisqusFinderCore.Controllers
         {
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
-            var data = await _enrichedDataService.GetCommentsForUserAndHour(new[] {userId}, date, ianaTimeZoneId,
+            var data = await _dataEnricher.GetCommentsForUserAndHour(new[] {userId}, date, ianaTimeZoneId,
                 forumId);
             return new OkObjectResult(data);
         }
@@ -75,7 +75,7 @@ namespace DisqusFinderCore.Controllers
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
             var users = (await _mongoDao.GetUsersUnderLabel(label)).Select(x => x.UserId);
-            var data = await _enrichedDataService.GetCommentsForUserAndHour(users, date, ianaTimeZoneId,
+            var data = await _dataEnricher.GetCommentsForUserAndHour(users, date, ianaTimeZoneId,
                 forumId);
             return new OkObjectResult(data);
         }

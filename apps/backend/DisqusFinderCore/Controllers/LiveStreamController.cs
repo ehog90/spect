@@ -17,10 +17,9 @@ namespace DisqusFinderCore.Controllers
 
 
         [HttpGet("active")]
-        public IEnumerable<LiveStreamMeta> GetActiveLiveStreams()
+        public LiveStreamRuntimeStatistics GetActiveLiveStreams()
         {
-            var result =  _liveStreamService.GetMetadataForLiveStreams();
-            return result;
+            return _liveStreamService.GetRuntimeStatistics();
         }
     }
 }

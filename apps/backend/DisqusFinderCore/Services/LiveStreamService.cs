@@ -7,25 +7,44 @@ using DisqusFinderCore.Interfaces;
 
 namespace DisqusFinderCore.Services
 {
+    public class LiveStreamRuntimeStatistics
+    {
+        public double AllMessagesReceived { get; set; }
+        public double AllMessagesReceivedInKb { get; set; }
+        public DateTime RunningSince { get; set; }
+        public IEnumerable<LiveStreamStatistics> LiveStreamStatistics { get; set; }
+    }
+
     public class LiveStreamService : ILiveStreamService
     {
-        private static readonly Dictionary<string, LiveStreamInstance> INSTANCES =
+        private static readonly Dictionary<string, LiveStreamInstance> OpenedStreams =
             new Dictionary<string, LiveStreamInstance>();
 
-        public LiveStreamService()
-        {
-            var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
-            interval.Subscribe(x => RemoveTimeoutedSockets());
-        }
+        private static readonly DateTime _runningSince = DateTime.Now;
+        private static double _allMessagesReceived;
+        private static double _allMessagesReceivedInKb;
 
+        private readonly IServiceTest _serviceTest;
+
+        public LiveStreamService(IServiceTest serviceTest)
+        {
+            _serviceTest = serviceTest;
+            var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
+            interval.Subscribe(x =>
+            {
+                CloseAllIfNoInternetConnection();
+                CheckTimeOutedSockets();
+            });
+        }
 
         public void PushStream(string threadId, string forumId)
         {
-            if (!INSTANCES.ContainsKey(threadId))
+            if (!OpenedStreams.ContainsKey(threadId))
             {
                 var liveStreamInstance = new LiveStreamInstance(threadId, forumId);
                 liveStreamInstance.Connect();
-                INSTANCES.Add(threadId, liveStreamInstance);
+                liveStreamInstance.OnMessageReceived += OnMessageReceived;
+                OpenedStreams.Add(threadId, liveStreamInstance);
             }
         }
 
@@ -35,22 +54,53 @@ namespace DisqusFinderCore.Services
                 PushStream(comment.ThreadBody.ThreadId, commentsAndForum.WatchedForum.DisqusID);
         }
 
-        public IEnumerable<LiveStreamMeta> GetMetadataForLiveStreams()
+        public LiveStreamRuntimeStatistics GetRuntimeStatistics()
         {
-            return INSTANCES.ToList().Select(x => x.Value.Meta).OrderByDescending(x => x.AllMessages)
+            var streamStatistics = OpenedStreams.ToList().Select(x => x.Value.Statistics)
+                .OrderByDescending(x => x.AllMessages)
                 .ThenByDescending(x => x.LastActivity).ToList();
+            return new LiveStreamRuntimeStatistics
+            {
+                LiveStreamStatistics = streamStatistics, AllMessagesReceived = _allMessagesReceived,
+                AllMessagesReceivedInKb = _allMessagesReceivedInKb, RunningSince = _runningSince
+            };
         }
 
-        private async void RemoveTimeoutedSockets()
+        private void OnMessageReceived(object sender, double size)
+        {
+            _allMessagesReceivedInKb += size;
+            _allMessagesReceived += 1;
+        }
+
+        private async void CloseAllIfNoInternetConnection()
+        {
+            var internetConnectionIsAlive = await _serviceTest.TestInternetConnection();
+            if (!internetConnectionIsAlive)
+            {
+                foreach (var (_, instance) in OpenedStreams)
+                {
+                    await instance.Terminate();
+                    instance.OnMessageReceived -= OnMessageReceived;
+                }
+
+                OpenedStreams.Clear();
+            }
+        }
+
+        private async void CheckTimeOutedSockets()
         {
             var removed = new HashSet<string>();
-            foreach (var (threadId, instance) in INSTANCES)
+            foreach (var (threadId, instance) in OpenedStreams)
             {
                 var closed = await instance.TerminateIfTimeouted();
-                if (closed) removed.Add(threadId);
+                if (closed)
+                {
+                    instance.OnMessageReceived -= OnMessageReceived;
+                    removed.Add(threadId);
+                }
             }
 
-            foreach (var toBeRemoved in removed) INSTANCES.Remove(toBeRemoved);
+            foreach (var toBeRemoved in removed) OpenedStreams.Remove(toBeRemoved);
         }
     }
 }

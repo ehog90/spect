@@ -6,7 +6,7 @@ using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Interfaces
 {
-    public interface IEnrichedDataService
+    public interface IDataEnricher
     {
         UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId);
 
