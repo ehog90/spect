@@ -29,7 +29,6 @@ import { HeatmapComponent } from "@components/heatmap/heatmap/heatmap.component"
 import { LastActiveUsersComponent } from "@components/last-active-users/last-active-users.component";
 import { LatestRegoringsChildComponent } from "@components/latest-regorings-child/latest-regorings-child.component";
 import { LatestRegoringsComponent } from "@components/latest-regorings/latest-regorings.component";
-import { LiveCommentsComponent } from "@components/live-comments/live-comments.component";
 import { LoadingDecoratorComponent } from "@components/loading-decorator/loading-decorator.component";
 import { MediaContainerComponent } from "@components/media/media-container/media-container.component";
 import { MediaItemComponent } from "@components/media/media-item/media-item.component";
@@ -136,7 +135,6 @@ library.add(fas);
     BenchmarkChartComponent,
     BulkLabelEditorComponent,
     CommentResultDialogComponent,
-    LiveCommentsComponent,
     ForumSelectorComponent,
     UserSearchTypeaheadComponent,
     FullScreenDialogWrapperComponent,

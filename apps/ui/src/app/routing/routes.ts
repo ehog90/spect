@@ -5,7 +5,6 @@ import { ForumStatComponent } from "@components/forum-stat/forum-stat.component"
 import { LastActiveUsersComponent } from "@components/last-active-users/last-active-users.component";
 import { LatestRegoringsChildComponent } from "@components/latest-regorings-child/latest-regorings-child.component";
 import { LatestRegoringsComponent } from "@components/latest-regorings/latest-regorings.component";
-import { LiveCommentsComponent } from "@components/live-comments/live-comments.component";
 import { MediaViewComponent } from "@components/media/media-view/media-view.component";
 import { PastesComponent } from "@components/pastes/pastes.component";
 import { PlaygroundComponent } from "@components/playground/playground.component";
@@ -43,5 +42,4 @@ export const routes: Routes = [
   },
   { path: "user-file/:userId", component: UserFileComponent },
   { path: "playground", component: PlaygroundComponent },
-  { path: "live-comments", component: LiveCommentsComponent }
 ];
