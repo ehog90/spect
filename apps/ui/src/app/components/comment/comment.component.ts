@@ -72,7 +72,7 @@ export class CommentComponent extends ComponentWithUserStatus
       .pipe(
         map((x) =>
           find(x.watchedForums, (f) => f.disqusID === this.comment.forumId)
-        ),
+        )
       )
       .subscribe((x) => {
         this.watchedForum = x;
@@ -80,9 +80,8 @@ export class CommentComponent extends ComponentWithUserStatus
           this.formatHighlight();
         }
       });
-
     this.userId = this.comment.commentBody.author.userId;
-    super.ngOnInit();
+     super.ngOnInit();
   }
 
   // TODO: Ugly, refactor this

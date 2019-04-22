@@ -35,7 +35,6 @@ import { MediaContainerComponent } from "@components/media/media-container/media
 import { MediaItemComponent } from "@components/media/media-item/media-item.component";
 import { MediaModalViewComponent } from "@components/media/media-modal-view/media-modal-view.component";
 import { MediaViewComponent } from "@components/media/media-view/media-view.component";
-import { NotificationSettingsComponent } from "@components/notification-settings/notification-settings.component";
 import { PasteViewComponent } from "@components/paste-view/paste-view.component";
 import { PastesComponent } from "@components/pastes/pastes.component";
 import { PlaygroundComponent } from "@components/playground/playground.component";
@@ -106,7 +105,7 @@ library.add(fas);
     CommentsForWatchRuleComponent,
     LatestRegoringsChildComponent,
     LoadingDecoratorComponent,
-    NotificationSettingsComponent,
+    SettingsComponent,
     UserFileComponent,
     CommentsWithPaginationComponent,
     MenuItemDirective,
@@ -137,7 +136,6 @@ library.add(fas);
     BenchmarkChartComponent,
     BulkLabelEditorComponent,
     CommentResultDialogComponent,
-    SettingsComponent,
     LiveCommentsComponent,
     ForumSelectorComponent,
     UserSearchTypeaheadComponent,

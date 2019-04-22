@@ -1,10 +1,10 @@
-import { OnInit } from '@angular/core';
-import { filter } from 'rxjs/operators';
+import { OnInit } from "@angular/core";
+import { filter } from "rxjs/operators";
 
-import { createMonitor, monitor } from '@rx/stream-monitor';
-import { UserStatusService } from '@services/user-status.service';
-import { IUser, IUserForumActivity } from '../interfaces';
-import { ObservableComponent } from './observable.component';
+import { createMonitor, monitor } from "@rx/stream-monitor";
+import { UserStatusService } from "@services/user-status.service";
+import { IUser, IUserForumActivity } from "../interfaces";
+import { ObservableComponent } from "./observable.component";
 
 export abstract class ComponentWithUserStatus extends ObservableComponent
   implements OnInit {
@@ -34,7 +34,7 @@ export abstract class ComponentWithUserStatus extends ObservableComponent
     super();
   }
   public ngOnInit(): void {
-    this.addSubscription(
+    /*this.addSubscription(
       this.userStatusHelperService.fetchedUserStatuses
         .pipe(
           filter((x) => x.userId === this.userId),
@@ -59,7 +59,7 @@ export abstract class ComponentWithUserStatus extends ObservableComponent
           })
       );
       this.queryUserForumActivity();
-    }
+    }*/
   }
 
   protected queryUserStatus(): void {

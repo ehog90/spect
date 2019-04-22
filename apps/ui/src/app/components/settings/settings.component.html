@@ -1,14 +1,129 @@
-<h2 class="text-primary mb-3">Beállítások</h2>
+<h2 class="text-primary">Beállítások</h2>
+<div class="card bg-dark text-primary mb-3">
+  <div class="card-header">
+    <h5>
+      Értesítések elérhetőek:
+      <span
+        [ngClass]="{
+          'text-success': swService.serviceWorkerAvailable,
+          'text-danger': !swService.serviceWorkerAvailable
+        }"
+        class="ml-1"
+      >
+        <fa-icon
+          [icon]="[
+            'fas',
+            swService.serviceWorkerAvailable ? 'check-circle' : 'times-circle'
+          ]"
+          class="mr-1"
+        ></fa-icon>
+
+        {{ swService.serviceWorkerAvailable ? "Igen" : "Nem" }}</span
+      >
+    </h5>
+  </div>
+  <div class="card-body">
+    <regor-loading-decorator
+      [streamMonitor]="streamMonitor"
+      *ngIf="streamMonitor.isActive"
+    >
+    </regor-loading-decorator>
+    <div *ngIf="!streamMonitor.isActive">
+      <div class="row" *ngIf="swService.serviceWorkerAvailable">
+        <div class="col-12 col-md-4">Értesítések kezelése</div>
+        <div class="col-12 col-md-8" *ngIf="!serviceWorkerRegistered">
+          <button
+            class="btn btn-sm btn-success"
+            (click)="enablePushNotifications()"
+          >
+            <fa-icon [icon]="['fas', 'power-off']" class="mr-1"></fa-icon>
+            Bekapcsolás
+          </button>
+        </div>
+        <div class="col-12 col-md-8" *ngIf="serviceWorkerRegistered">
+          <button
+            class="btn btn-sm btn-danger "
+            (click)="disablePushNotifications()"
+          >
+            <fa-icon [icon]="['fas', 'power-off']" class="mr-1"></fa-icon>
+            Kikapcsolás
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  class="card bg-dark text-primary mb-3"
+  *ngIf="
+    swService.serviceWorkerAvailable && fcmSettings && !streamMonitor.isActive
+  "
+>
+  <div class="card-header"><h5>Értesítések beállításai</h5></div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-12 col-md-4">Értesítés-típusok</div>
+      <div class="col-12 col-md-8">
+        <button
+          class="btn btn-sm"
+          [class.btn-success]="fcmSettings.props.notifRegoring"
+          (click)="
+            fcmSettings.props.notifRegoring = !fcmSettings.props.notifRegoring
+          "
+          [class.btn-danger]="!fcmSettings.props.notifRegoring"
+        >
+          <fa-icon
+            [icon]="[
+              'fas',
+              fcmSettings.props.notifRegoring ? 'check-circle' : 'times-circle'
+            ]"
+            class="mr-1"
+          ></fa-icon>
+          Említések
+        </button>
+        <button
+          class="btn btn-sm"
+          [class.btn-success]="fcmSettings.props.notifPastes"
+          (click)="
+            fcmSettings.props.notifPastes = !fcmSettings.props.notifPastes
+          "
+          [class.btn-danger]="!fcmSettings.props.notifPastes"
+        >
+          <fa-icon
+            [icon]="[
+              'fas',
+              fcmSettings.props.notifPastes ? 'check-circle' : 'times-circle'
+            ]"
+            class="mr-1"
+          ></fa-icon>
+          Paszták
+        </button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12 col-md-4"></div>
+      <div class="col-12 col-md-8">
+        <button
+          class="btn btn-sm btn-primary"
+          (click)="saveNotificationSettings()"
+        >
+          <fa-icon [icon]="['fas', 'save']" class="mr-1"></fa-icon>Beállítások
+          mentése
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="card text-primary bg-dark">
-  <div class="card-header"><h4>Lokálisan tárolt adatok</h4></div>
+  <div class="card-header"><h5>Lokálisan tárolt adatok</h5></div>
   <div class="card-body p-2">
     <div class="row">
-      <div class="col-12 col-md-4 col-lg-3 d-flex align-items-center">
-        <h5>Utoljára megtekintett felhasználók</h5>
+      <div class="col-12 col-md-4 d-flex align-items-center">
+        Utoljára megtekintett felhasználók
       </div>
-      <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
-        <button class="btn btn-primary" (click)="clearLastCheckedUsers()">
-            <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
+      <div class="col-12 col-md-8 d-flex align-items-center">
+        <button class="btn btn-sm btn-primary" (click)="clearLastCheckedUsers()">
+          <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
         </button>
         <span
           *ngIf="localPersistenceService?.lastCheckedUsers?.length > 0"
@@ -21,12 +136,12 @@
       </div>
     </div>
     <div class="row mt-1 mt-md-2">
-      <div class="col-12 col-md-4 col-lg-3 d-flex align-items-center">
-        <h5>Komment-keresési kulcsszavak</h5>
+      <div class="col-12 col-md-4 d-flex align-items-center">
+        Komment-keresési kulcsszavak
       </div>
-      <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
-        <button class="btn btn-primary" (click)="clearKeywords()">
-            <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
+      <div class="col-12 col-md-8 d-flex align-items-center">
+        <button class="btn btn-sm btn-primary" (click)="clearKeywords()">
+          <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
         </button>
         <span *ngIf="localPersistenceService?.keywords?.length > 0" class="ml-2"
           >{{ localPersistenceService?.keywords?.length }} kulcsszó</span
@@ -36,13 +151,13 @@
   </div>
 </div>
 <div class="card text-primary bg-dark mt-3">
-  <div class="card-header"><h4>Egyéb</h4></div>
+  <div class="card-header"><h5>Egyéb</h5></div>
   <div class="card-body p-2">
     <div class="row">
-      <div class="col-12 col-md-4 col-lg-3 d-flex align-items-center">
-        <h5>Eszköz időzónája (IANA-azonosító)</h5>
+      <div class="col-12 col-md-4 d-flex align-items-center">
+        Eszköz időzónája (IANA-azonosító)
       </div>
-      <div class="col-12 col-md-8 col-lg-9 d-flex align-items-center">
+      <div class="col-12 col-md-8 d-flex align-items-center">
         {{ ianaTimeZoneId }}
       </div>
     </div>

@@ -112,27 +112,6 @@
           Kommentek élőben
         </a>
       </li>
-      <li>
-        <a [routerLinkActive]="['active']" [routerLink]="['notif-settings']">
-          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'bell']"></fa-icon>
-          <fa-icon
-            class="mr-1 mr-md-2"
-            [icon]="['fas', 'check-circle']"
-            *ngIf="firebaseStatus == 'OK'"
-          ></fa-icon>
-          <fa-icon
-            class="mr-1 mr-md-2"
-            [icon]="['fas', 'exclamation-circle']"
-            *ngIf="firebaseStatus == 'EXPIRED'"
-          ></fa-icon>
-          <fa-icon
-            class="mr-1 mr-md-2"
-            [icon]="['fas', 'times-octagon']"
-            *ngIf="firebaseStatus == 'ERROR'"
-          ></fa-icon>
-          Értesítések
-        </a>
-      </li>
     </ul>
     <ul class="list components">
       <p>
@@ -183,11 +162,7 @@
       <li>
         <a
           [routerLinkActive]="['active']"
-          [routerLink]="[
-            'search',
-            'PERMANENT',
-            { searchString: searchString }
-          ]"
+          [routerLink]="['search', 'PERMANENT', { searchString: searchString }]"
         >
           <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon>
           Mentettek
@@ -198,29 +173,44 @@
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['settings']">
           <fa-icon [icon]="['fas', 'cog']" class="mr-1 mr-md-2"></fa-icon>
+          <fa-icon
+            class="mr-1 mr-md-2"
+            [icon]="['fas', 'bell']"
+            *ngIf="firebaseStatus == 'OK'"
+          ></fa-icon>
+          <fa-icon
+            class="mr-1 mr-md-2"
+            [icon]="['fas', 'bell-slash']"
+            *ngIf="firebaseStatus == 'EXPIRED' || firebaseStatus == 'UNKNOWN'"
+          ></fa-icon>
+          <fa-icon
+            class="mr-1 mr-md-2"
+            [icon]="['fas', 'times-octagon']"
+            *ngIf="firebaseStatus == 'ERROR'"
+          ></fa-icon>
           Beállítások
         </a>
       </li>
     </ul>
     <ul class="list components">
-        <p>
-            <fa-icon [icon]="['fas', 'palette']" class="mr-1 mr-md-2"></fa-icon>
-            Témaváltás
-          </p>
-        <li>
-          <div class="d-flex">
-            <regor-theme-selector
-              *ngFor="let theme of otherThemes"
-              class="mr-1"
-              [backgroundColor]="theme.backgroundColor"
-              [foregroundColor]="theme.foregroundColor"
-              [name]="theme.name"
-              (click)="themeSwitcher.switchStyle(theme.name)"
-            >
-            </regor-theme-selector>
-          </div>
-        </li>
-      </ul>
+      <p>
+        <fa-icon [icon]="['fas', 'palette']" class="mr-1 mr-md-2"></fa-icon>
+        Témaváltás
+      </p>
+      <li>
+        <div class="d-flex">
+          <regor-theme-selector
+            *ngFor="let theme of otherThemes"
+            class="mr-1"
+            [backgroundColor]="theme.backgroundColor"
+            [foregroundColor]="theme.foregroundColor"
+            [name]="theme.name"
+            (click)="themeSwitcher.switchStyle(theme.name)"
+          >
+          </regor-theme-selector>
+        </div>
+      </li>
+    </ul>
   </nav>
   <div id="content"><router-outlet></router-outlet></div>
 </div>

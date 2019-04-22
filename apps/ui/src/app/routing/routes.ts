@@ -7,7 +7,6 @@ import { LatestRegoringsChildComponent } from "@components/latest-regorings-chil
 import { LatestRegoringsComponent } from "@components/latest-regorings/latest-regorings.component";
 import { LiveCommentsComponent } from "@components/live-comments/live-comments.component";
 import { MediaViewComponent } from "@components/media/media-view/media-view.component";
-import { NotificationSettingsComponent } from "@components/notification-settings/notification-settings.component";
 import { PastesComponent } from "@components/pastes/pastes.component";
 import { PlaygroundComponent } from "@components/playground/playground.component";
 import { CommentSearchResultsComponent } from "@components/search/comment-search-results/comment-search-results.component";
@@ -15,7 +14,6 @@ import { SearchComponent } from "@components/search/search/search.component";
 import { UserSearchResultsComponent } from "@components/search/user-search-results/user-search-results.component";
 import { SettingsComponent } from "@components/settings/settings.component";
 import { WatchSettingsComponent } from "@components/watch-settings/watch-settings.component";
-
 
 export const routes: Routes = [
   { path: "", redirectTo: "latest/all", pathMatch: "full" },
@@ -26,7 +24,7 @@ export const routes: Routes = [
   },
   { path: "watch-settings", component: WatchSettingsComponent },
   { path: "recent-active-users", component: LastActiveUsersComponent },
-  { path: "notif-settings", component: NotificationSettingsComponent },
+  { path: "settings", component: SettingsComponent },
   { path: "media-view/:userId", component: MediaViewComponent },
   {
     path: "forum-stat/:slug",
@@ -45,6 +43,5 @@ export const routes: Routes = [
   },
   { path: "user-file/:userId", component: UserFileComponent },
   { path: "playground", component: PlaygroundComponent },
-  { path: "settings", component: SettingsComponent },
   { path: "live-comments", component: LiveCommentsComponent }
 ];
