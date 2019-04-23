@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
 using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.Stream;
 using DisqusFinderCore.Interfaces;
 
 namespace DisqusFinderCore.Services
@@ -20,7 +21,7 @@ namespace DisqusFinderCore.Services
         private static readonly Dictionary<string, LiveStreamInstance> OpenedStreams =
             new Dictionary<string, LiveStreamInstance>();
 
-        private static readonly DateTime _runningSince = DateTime.Now;
+        private static readonly DateTime RunningSince = DateTime.Now;
         private static double _allMessagesReceived;
         private static double _allMessagesReceivedInKb;
 
@@ -43,7 +44,7 @@ namespace DisqusFinderCore.Services
             {
                 var liveStreamInstance = new LiveStreamInstance(threadId, forumId);
                 liveStreamInstance.Connect();
-                liveStreamInstance.OnMessageReceived += OnMessageReceived;
+                RegisterListeners(liveStreamInstance);
                 OpenedStreams.Add(threadId, liveStreamInstance);
             }
         }
@@ -62,14 +63,29 @@ namespace DisqusFinderCore.Services
             return new LiveStreamRuntimeStatistics
             {
                 LiveStreamStatistics = streamStatistics, AllMessagesReceived = _allMessagesReceived,
-                AllMessagesReceivedInKb = _allMessagesReceivedInKb, RunningSince = _runningSince
+                AllMessagesReceivedInKb = _allMessagesReceivedInKb, RunningSince = RunningSince
             };
         }
 
-        private void OnMessageReceived(object sender, double size)
+        private void OnMessageReceived(object sender, StreamBase message)
         {
-            _allMessagesReceivedInKb += size;
+            _allMessagesReceivedInKb += message.MessageSize;
             _allMessagesReceived += 1;
+        }
+
+        private void OnPostReceived(object sender, StreamPost post)
+        {
+            //  Console.WriteLine($"Post received, size: {post.MessageSize}");
+        }
+
+        private void OnVoteReceived(object sender, StreamVote vote)
+        {
+            //  Console.WriteLine($"Vote received, size: {vote.MessageSize}");
+        }
+
+        private void OnTypingReceived(object sender, StreamTyping typing)
+        {
+            // Console.WriteLine($"Typing received, size: {typing.MessageSize}");
         }
 
         private async void CloseAllIfNoInternetConnection()
@@ -80,7 +96,7 @@ namespace DisqusFinderCore.Services
                 foreach (var (_, instance) in OpenedStreams)
                 {
                     await instance.Terminate();
-                    instance.OnMessageReceived -= OnMessageReceived;
+                    UnregisterListeners(instance);
                 }
 
                 OpenedStreams.Clear();
@@ -95,12 +111,32 @@ namespace DisqusFinderCore.Services
                 var closed = await instance.TerminateIfTimeouted();
                 if (closed)
                 {
-                    instance.OnMessageReceived -= OnMessageReceived;
+                    UnregisterListeners(instance);
                     removed.Add(threadId);
                 }
             }
 
             foreach (var toBeRemoved in removed) OpenedStreams.Remove(toBeRemoved);
+        }
+
+        private void UnregisterListeners(LiveStreamInstance instance)
+        {
+            instance.OnPostReceived -= OnPostReceived;
+            instance.OnPostReceived -= OnMessageReceived;
+            instance.OnVoteReceived -= OnVoteReceived;
+            instance.OnVoteReceived -= OnMessageReceived;
+            instance.OnTypingReceived -= OnTypingReceived;
+            instance.OnTypingReceived -= OnMessageReceived;
+        }
+
+        private void RegisterListeners(LiveStreamInstance instance)
+        {
+            instance.OnPostReceived += OnPostReceived;
+            instance.OnPostReceived += OnMessageReceived;
+            instance.OnVoteReceived += OnVoteReceived;
+            instance.OnVoteReceived += OnMessageReceived;
+            instance.OnTypingReceived += OnTypingReceived;
+            instance.OnTypingReceived += OnMessageReceived;
         }
     }
 }

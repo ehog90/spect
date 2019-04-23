@@ -3,6 +3,9 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Stream;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 
 namespace DisqusFinderCore.Services
@@ -15,6 +18,13 @@ namespace DisqusFinderCore.Services
 
         public double AllReceivedInKb { get; set; }
         public DateTime LastActivity { get; set; }
+    }
+
+
+    public class LiveStreamMessage<T>
+    {
+        public string FirehoseId { get; set; }
+        public T Message { get; set; }
     }
 
     public class LiveStreamInstance
@@ -50,7 +60,10 @@ namespace DisqusFinderCore.Services
             AllReceivedInKb = _allReceivedInKb
         };
 
-        public event EventHandler<double> OnMessageReceived;
+        public event EventHandler<StreamPost> OnPostReceived;
+        public event EventHandler<StreamVote> OnVoteReceived;
+        public event EventHandler<StreamTyping> OnTypingReceived;
+
 
         private void SetUpConnection()
         {
@@ -115,7 +128,21 @@ namespace DisqusFinderCore.Services
                     _allReceivedInKb += receivedKbytes;
                     var payload = Encoding.UTF8.GetString(recvBuffer, 0, result.Count);
                     dynamic dynamicObject = JObject.Parse(payload);
-                    OnMessageReceived?.Invoke(this, receivedKbytes);
+                    string messageType = dynamicObject.message_type;
+                    var msg = dynamicObject.message_body;
+                    switch (messageType.ToUpperInvariant())
+                    {
+                        case "TYPING":
+                            OnTypingReceived?.Invoke(this, new StreamTyping {MessageSize = receivedKbytes});
+                            break;
+                        case "VOTE":
+                            OnVoteReceived?.Invoke(this, new StreamVote {MessageSize = receivedKbytes});
+                            break;
+                        case "POST":
+                            OnPostReceived?.Invoke(this, new StreamPost {MessageSize = receivedKbytes});
+                            break;
+                    }
+
                     _lastActivity = DateTime.Now;
                     _allMessages += 1;
                     if (result.MessageType == WebSocketMessageType.Close) break;
