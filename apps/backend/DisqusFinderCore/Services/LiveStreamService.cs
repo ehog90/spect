@@ -4,7 +4,9 @@ using System.Linq;
 using System.Reactive.Linq;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Stream;
+using DisqusFinderCore.Hubs;
 using DisqusFinderCore.Interfaces;
+using Microsoft.AspNetCore.SignalR;
 
 namespace DisqusFinderCore.Services
 {
@@ -24,12 +26,13 @@ namespace DisqusFinderCore.Services
         private static readonly DateTime RunningSince = DateTime.Now;
         private static double _allMessagesReceived;
         private static double _allMessagesReceivedInKb;
-
         private readonly IServiceTest _serviceTest;
+        private readonly IHubContext<CommentEventsHub> _commentEventsHub;
 
-        public LiveStreamService(IServiceTest serviceTest)
+        public LiveStreamService(IServiceTest serviceTest, IHubContext<CommentEventsHub> commentEventsHub)
         {
             _serviceTest = serviceTest;
+            _commentEventsHub = commentEventsHub;
             var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
             interval.Subscribe(x =>
             {
@@ -66,6 +69,7 @@ namespace DisqusFinderCore.Services
                 AllMessagesReceivedInKb = _allMessagesReceivedInKb, RunningSince = RunningSince
             };
         }
+
 
         private void OnMessageReceived(object sender, StreamBase message)
         {
@@ -137,6 +141,11 @@ namespace DisqusFinderCore.Services
             instance.OnVoteReceived += OnMessageReceived;
             instance.OnTypingReceived += OnTypingReceived;
             instance.OnTypingReceived += OnMessageReceived;
+            instance.TypingEvents.Subscribe(t =>
+            {
+                Console.WriteLine("Typing");
+                _commentEventsHub.Clients.All.SendAsync("newMessage", t);
+            });
         }
     }
 }

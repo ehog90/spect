@@ -1,5 +1,6 @@
 using System;
 using System.Net.WebSockets;
+using System.Reactive.Subjects;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,13 +21,6 @@ namespace DisqusFinderCore.Services
         public DateTime LastActivity { get; set; }
     }
 
-
-    public class LiveStreamMessage<T>
-    {
-        public string FirehoseId { get; set; }
-        public T Message { get; set; }
-    }
-
     public class LiveStreamInstance
     {
         private static readonly TimeSpan TIMEOUT = TimeSpan.FromHours(1);
@@ -34,11 +28,13 @@ namespace DisqusFinderCore.Services
         private double _allReceivedInKb;
         private DateTime _lastActivity = DateTime.Now;
         private ClientWebSocket _webSocketConnection;
+        public Subject<string> TypingEvents;
 
         public LiveStreamInstance(string threadId, string forumId)
         {
             ThreadId = threadId;
             ForumId = forumId;
+            TypingEvents = new Subject<string>();
             SetUpConnection();
         }
 
@@ -133,6 +129,7 @@ namespace DisqusFinderCore.Services
                     switch (messageType.ToUpperInvariant())
                     {
                         case "TYPING":
+                            TypingEvents.OnNext("test");
                             OnTypingReceived?.Invoke(this, new StreamTyping {MessageSize = receivedKbytes});
                             break;
                         case "VOTE":
