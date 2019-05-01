@@ -5,6 +5,7 @@ import { ForumStatComponent } from "@components/forum-stat/forum-stat.component"
 import { LastActiveUsersComponent } from "@components/last-active-users/last-active-users.component";
 import { LatestRegoringsChildComponent } from "@components/latest-regorings-child/latest-regorings-child.component";
 import { LatestRegoringsComponent } from "@components/latest-regorings/latest-regorings.component";
+import { LiveTestComponent } from "@components/live-test/live-test.component";
 import { MediaViewComponent } from "@components/media/media-view/media-view.component";
 import { PastesComponent } from "@components/pastes/pastes.component";
 import { PlaygroundComponent } from "@components/playground/playground.component";
@@ -13,6 +14,7 @@ import { SearchComponent } from "@components/search/search/search.component";
 import { UserSearchResultsComponent } from "@components/search/user-search-results/user-search-results.component";
 import { SettingsComponent } from "@components/settings/settings.component";
 import { WatchSettingsComponent } from "@components/watch-settings/watch-settings.component";
+
 
 export const routes: Routes = [
   { path: "", redirectTo: "latest/all", pathMatch: "full" },
@@ -25,6 +27,7 @@ export const routes: Routes = [
   { path: "recent-active-users", component: LastActiveUsersComponent },
   { path: "settings", component: SettingsComponent },
   { path: "media-view/:userId", component: MediaViewComponent },
+  { path: "live-test", component: LiveTestComponent },
   {
     path: "forum-stat/:slug",
     component: ForumStatComponent

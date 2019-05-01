@@ -32,6 +32,22 @@
                   user?.customName ||
                   user?.displayName
               }}
+              <fa-icon
+                icon="eye"
+                class="ml-1 mr-1"
+                *ngIf="userStatus?.watched && userStatus?.status != 'DELETED'"
+              ></fa-icon>
+              <fa-icon
+                icon="trash"
+                class="ml-1 mr-1"
+                *ngIf="userStatus?.status == 'DELETED'"
+              ></fa-icon>
+              <fa-icon
+                icon="tag"
+                [tooltip]="userStatus?.label"
+                class="ml-1 mr-1"
+                *ngIf="userStatus?.label"
+              ></fa-icon>
             </div>
             <div
               class="meta d-flex flex-row align-items-center justify-content-between"
@@ -53,33 +69,6 @@
                       [forumId]="forum"
                     ></regor-forum-glyph>
                   </span>
-                </span>
-              </div>
-              <div class="d-flex align-items-center">
-                <span
-                  class="badge badge-pill watched mr-1"
-                  *ngIf="userStatus"
-                  regorDisqusReputationStyling
-                  [reputation]="userStatus?.benchmark?.label"
-                >
-                  {{ userStatus?.benchmark?.reputation | number: "1.3-3" }}
-                </span>
-                <span
-                  class="badge badge-pill badge-primary mr-1"
-                  *ngIf="userStatus?.watched && userStatus?.status != 'DELETED'"
-                  >FIGYELVE</span
-                >
-                <span
-                  class="badge badge-pill badge-danger mr-1"
-                  *ngIf="userStatus?.status == 'DELETED'"
-                  >TÖRÖLT</span
-                >
-                <span
-                  class="badge badge-pill badge-primary text-uppercase mr-1"
-                  *ngIf="!hideProps && userStatus?.label"
-                >
-                  <fa-icon [icon]="['fas', 'tag']" class="mr-1"></fa-icon
-                  >{{ userStatus?.label }}
                 </span>
               </div>
             </div>

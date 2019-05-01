@@ -46,6 +46,9 @@ export class UserSearchResultsComponent extends ObservableComponent
       )
       .subscribe(
         (results) => {
+          if (results == null) {
+            return;
+          }
           this.results = results.map(
             (x) =>
               <IUserNameWithId>{

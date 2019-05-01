@@ -34,7 +34,7 @@ export abstract class ComponentWithUserStatus extends ObservableComponent
     super();
   }
   public ngOnInit(): void {
-    /*this.addSubscription(
+    this.addSubscription(
       this.userStatusHelperService.fetchedUserStatuses
         .pipe(
           filter((x) => x.userId === this.userId),
@@ -59,7 +59,7 @@ export abstract class ComponentWithUserStatus extends ObservableComponent
           })
       );
       this.queryUserForumActivity();
-    }*/
+    }
   }
 
   protected queryUserStatus(): void {

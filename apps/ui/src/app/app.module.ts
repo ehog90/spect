@@ -85,6 +85,7 @@ import { DndModule } from "ngx-drag-drop";
 import { ToastrModule } from "ngx-toastr";
 import { NgxWebstorageModule } from "ngx-webstorage";
 import { AppComponent } from "./app.component";
+import { LiveTestComponent } from './components/live-test/live-test.component';
 
 library.add(fas);
 
@@ -140,7 +141,8 @@ library.add(fas);
     FullScreenDialogWrapperComponent,
     SpectLogoComponent,
     ThemeSelectorComponent,
-    MediaContainerComponent
+    MediaContainerComponent,
+    LiveTestComponent
   ],
   imports: [
     LoadingBarHttpClientModule,

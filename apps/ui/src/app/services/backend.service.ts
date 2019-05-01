@@ -42,7 +42,7 @@ export class BackendService {
   private _watchedForums: Observable<IWatchedForum[]> | null;
   private _essentialData: Observable<IEssentialData> | null;
 
-  private static getRoute(route: string) {
+  public static getRoute(route: string) {
     return BackendService.routePrefix + route;
   }
 

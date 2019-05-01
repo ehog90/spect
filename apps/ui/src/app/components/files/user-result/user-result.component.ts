@@ -10,7 +10,6 @@ import { UserStatusService } from "@services/user-status.service";
 import { BsModalService } from "ngx-bootstrap";
 import { UserFileComponent } from "../user-file/user-file.component";
 
-
 @Component({
   selector: "regor-user-result",
   templateUrl: "./user-result.component.html",
