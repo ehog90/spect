@@ -13,7 +13,7 @@
       class="mb-0"
       regorForumColoring
       [fgColor]="watchedForum?.visualData?.foregroundColor"
-      [forumId]="comment.forumId"
+
     >
       <h5 class="title d-flex align-items-center">
         <regor-forum-glyph
@@ -23,7 +23,6 @@
             else fallbackForum
           "
           [showFallback]="false"
-          [fgColor]="watchedForum?.visualData?.foregroundColor"
           [forumId]="comment.forumId"
         ></regor-forum-glyph>
         <ng-template #fallbackForum>
@@ -35,7 +34,7 @@
           [href]="'https://dereferer.me/?' + comment.threadBody.link"
           (click)="$event.stopPropagation()"
           target="_blank"
-          [innerHtml]="comment.threadBody.name | commentHeader"
+          [innerHTML]="comment.threadBody.name | commentHeader"
         ></a>
       </h5>
     </div>

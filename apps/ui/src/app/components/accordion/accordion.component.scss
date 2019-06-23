@@ -16,7 +16,7 @@ h5.title {
   cursor: pointer;
   display: flex;
   align-items: center;
-  /deep/i {
+  ::ng-deep i {
     padding-right: 0.3rem;
   }
 }

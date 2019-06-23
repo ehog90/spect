@@ -24,7 +24,7 @@ export class ForumStatComponent extends ObservableComponent
   public commentsTitle: string;
   public streamMonitor = createMonitor();
 
-  @ViewChild("statChartComponent")
+  @ViewChild("statChartComponent", {static: true})
   public statChartComponent: StatChartComponent;
 
   public get selectedWatchRuleTitle() {

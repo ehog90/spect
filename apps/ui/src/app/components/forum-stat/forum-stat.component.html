@@ -19,12 +19,11 @@
               Statisztika:
               <b
                 *ngIf="selectedWatchRuleTitle"
-                [innerHtml]="selectedWatchRuleTitle"
+                [innerHTML]="selectedWatchRuleTitle"
               ></b
               >
               <fa-icon class="ml-1" [icon]="['fas', 'chevron-down']"></fa-icon>
           </span>
-
           </button>
           <ul *dropdownMenu class="dropdown-menu" role="menu">
             <li role="menuitem">

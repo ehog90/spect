@@ -3,10 +3,10 @@
     Korábban keresett kulcsszavak
   </h4>
   <div class="keyword-holder mb-1 mt-1">
-    <span
+    <button
       *ngFor="let keyword of localPersistenceService.keywords"
       (click)="searchForKeyword(keyword)"
-      class="badge badge-pill badge-primary mr-1"
+      class="btn btn-sm btn-primary mr-1 mb-1 text-dark"
     >
       {{ keyword | textLimit: 20 | keywordDisplay }}
       <fa-icon
@@ -17,7 +17,7 @@
           localPersistenceService.removeKeyword(keyword)
         "
       ></fa-icon>
-    </span>
+    </button>
   </div>
 </div>
 <div *ngIf="streamMonitor.pumps > 0">
@@ -65,6 +65,7 @@
   ></regor-comment>
 </div>
 <regor-loading-decorator
+  *ngIf="streamMonitor.isActive"
   class="mt-1 mb-1 mt-md-5 mb-md-5"
   [streamMonitor]="streamMonitor"
 ></regor-loading-decorator>

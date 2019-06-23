@@ -1,11 +1,13 @@
+import { CommonModule } from "@angular/common";
 import { HttpClientModule } from "@angular/common/http";
 import { NgModule, NO_ERRORS_SCHEMA } from "@angular/core";
 import { AngularFireModule } from "@angular/fire";
 import { AngularFireAuthModule } from "@angular/fire/auth";
 import { AngularFireDatabaseModule } from "@angular/fire/database";
-import { FormsModule } from "@angular/forms";
-import { BrowserModule } from "@angular/platform-browser";
-import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
+import { FormsModule } from '@angular/forms';
+import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterModule } from "@angular/router";
 import { ServiceWorkerModule } from "@angular/service-worker";
 import { AccordionComponent } from "@components/accordion/accordion.component";
 import { ActiveUserComponent } from "@components/active-user/active-user.component";
@@ -51,10 +53,10 @@ import { WatchSettingsComponent } from "@components/watch-settings/watch-setting
 import { DisqusReputationStylingDirective } from "@directives/disqus-reputation-styling.directive";
 import { ForumColoringDirective } from "@directives/forum-coloring.directive";
 import { MenuItemDirective } from "@directives/menu-item.directive";
-import { RoutingModule } from "@eouting/routing.module";
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { library } from '@fortawesome/fontawesome-svg-core';
-import { fas } from '@fortawesome/free-solid-svg-icons';
+import { routes } from "@eouting/routes";
+import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { fas } from "@fortawesome/free-solid-svg-icons";
 import { LoadingBarHttpClientModule } from "@ngx-loading-bar/http-client";
 import { CommentHeaderPipe } from "@pipes/comment-header.pipe";
 import { KeywordDisplayPipe } from "@pipes/keyword-display.pipe";
@@ -83,9 +85,9 @@ import { TooltipModule } from "ngx-bootstrap/tooltip";
 import { ClipboardModule } from "ngx-clipboard";
 import { DndModule } from "ngx-drag-drop";
 import { ToastrModule } from "ngx-toastr";
-import { NgxWebstorageModule } from "ngx-webstorage";
+import { NgxWebstorageModule } from 'ngx-webstorage';
 import { AppComponent } from "./app.component";
-import { LiveTestComponent } from './components/live-test/live-test.component';
+import { LiveTestComponent } from "./components/live-test/live-test.component";
 
 library.add(fas);
 
@@ -145,9 +147,10 @@ library.add(fas);
     LiveTestComponent
   ],
   imports: [
+    CommonModule,
     LoadingBarHttpClientModule,
     TooltipModule.forRoot(),
-    RoutingModule,
+    RouterModule.forRoot(routes, { useHash: true }),
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
@@ -190,7 +193,7 @@ library.add(fas);
     CommentResultDialogComponent,
     ForumEditorDialogComponent,
     FullScreenDialogWrapperComponent,
-    MediaContainerComponent,
+    MediaContainerComponent
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]

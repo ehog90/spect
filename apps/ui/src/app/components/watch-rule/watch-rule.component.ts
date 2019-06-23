@@ -26,9 +26,9 @@ export class WatchRuleComponent {
     );
   }
 
-  @ViewChild("matchRuleInput")
+  @ViewChild("matchRuleInput", {static: true})
   public matchRuleInput: ElementRef;
-  @ViewChild("ignoreRuleInput")
+  @ViewChild("ignoreRuleInput", {static: true})
   public ignoreRuleInput: ElementRef;
 
   constructor(

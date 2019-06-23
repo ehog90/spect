@@ -30,7 +30,7 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
   }
   public static AllViews = 0;
   public viewIndex;
-  @ViewChild("viewContainer", { read: ViewContainerRef })
+  @ViewChild("viewContainer", { read: ViewContainerRef, static: true })
   public viewContainer: ViewContainerRef;
 
   @HostListener("window:popstate", ["$event"])

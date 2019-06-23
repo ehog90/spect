@@ -6,5 +6,6 @@
 <span
   *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)"
   [fgColor]="visualData?.backgroundColor"
-  [innerHtml]="forumId"
-></span>
+>
+  {{forumId}}</span
+>

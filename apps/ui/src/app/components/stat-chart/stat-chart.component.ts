@@ -8,8 +8,8 @@ import { BackendService } from "@services/backend.service";
 import { LocalPersistenceService } from "@services/local-persistence.service";
 import { ThemeService } from "@services/theme.service";
 import { Chart } from "angular-highcharts";
+import { LocalStorage } from 'angular-web-storage';
 import { chunk, find, head, reduce, sortBy } from "lodash";
-import { LocalStorage } from "ngx-webstorage";
 import { forkJoin, Subject, Subscription } from "rxjs";
 import { debounceTime, map } from "rxjs/operators";
 

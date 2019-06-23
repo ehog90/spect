@@ -74,11 +74,11 @@ export class HeatmapComponent extends ObservableComponent
 
   @Output()
   public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
-  @ViewChild("heatmapSvg")
+  @ViewChild("heatmapSvg", {static: true})
   public heatmapSvg!: ElementRef;
-  @ViewChild("heatmapCanvas")
+  @ViewChild("heatmapCanvas", {static: true})
   public heatmapCanvas!: ElementRef;
-  @ViewChild("heatmapContainer")
+  @ViewChild("heatmapContainer", {static: true})
   public heatmapContainer!: ElementRef;
 
   public hueMap: any;

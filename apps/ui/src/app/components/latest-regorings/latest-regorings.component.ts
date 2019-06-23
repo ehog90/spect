@@ -10,7 +10,7 @@ import { ForumSelectorComponent } from "@components/forum-selector/forum-selecto
 })
 export class LatestRegoringsComponent {
 
-  @ViewChild('forumSelector')
+  @ViewChild('forumSelector', {static: true})
   public forumSelector: ForumSelectorComponent;
 
   constructor(private router: Router) {

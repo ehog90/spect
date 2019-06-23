@@ -11,7 +11,6 @@ import { merge, Subscription } from "rxjs";
 import { filter } from "rxjs/operators";
 import { SearchComponent } from "../search/search.component";
 
-
 @Component({
   selector: "regor-comment-search-results",
   templateUrl: "./comment-search-results.component.html",
@@ -61,9 +60,11 @@ export class CommentSearchResultsComponent extends ObservableComponent
         searchCriteria.to ? new Date(Number(searchCriteria.to)) : null
       )
       .pipe(monitor(this.streamMonitor))
-      .subscribe((result) => {
-        this.results.push(result);
-      });
+      .subscribe(
+        (result) => {
+          this.results.push(result);
+        },
+      );
   }
 
   public searchForKeyword(searchString: string) {
