@@ -74,10 +74,11 @@ export class WatchSettingsComponent implements OnInit {
       }
     ).content as FullScreenDialogWrapperComponent;
     const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
-      ForumEditorDialogComponent
+      ForumEditorDialogComponent, "Figyelt Fórum Hozzáadása"
     );
     if (watchedForum) {
       forumDialog.watchedForum = watchedForum;
+      modalRef.headerText = "Figyelt Fórum Szerkesztése";
     }
     forumDialog.save
       .pipe(

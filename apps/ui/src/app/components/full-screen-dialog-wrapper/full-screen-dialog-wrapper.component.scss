@@ -1,7 +1,12 @@
+$margin-top-wr: 5rem;
 
+div.wrapper {
+  min-height: calc(100vh - #{$margin-top-wr + 2rem});
+}
 
 div.dismiss-bar {
-  margin-top: 4.5rem;
+  margin-top: $margin-top-wr;
+  margin-bottom:  $margin-top-wr * 0.2;
   > span {
     font-size: 3rem;
     cursor: pointer;
@@ -10,4 +15,12 @@ div.dismiss-bar {
 
 :host {
   -webkit-overflow-scrolling: touch;
+}
+
+button {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 220%;
+  padding: 0
 }

@@ -32,6 +32,7 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
   public viewIndex;
   @ViewChild("viewContainer", { read: ViewContainerRef, static: true })
   public viewContainer: ViewContainerRef;
+  public headerText = "";
 
   @HostListener("window:popstate", ["$event"])
   public onPopState(_) {
@@ -60,11 +61,12 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
     FullScreenDialogWrapperComponent.AllViews -= 1;
   }
 
-  public addComponent<T>(component): T {
+  public addComponent<T>(component, headerText: string = ""): T {
     this.viewContainer.clear();
     const factory = this.componentFactoryResolver.resolveComponentFactory(
       component
     );
+    this.headerText = headerText;
     return this.viewContainer.createComponent(factory).instance as T;
   }
 }
