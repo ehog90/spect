@@ -85,8 +85,8 @@ namespace DisqusFinderCore.Services
 
         private async void OnCommentReceived(object sender, StreamComment comment)
         {
-            await SignalrHostedService.HubContext.Clients.All.Comment(comment.Comment);
-            // var enrichedComment = await _disqusEnricher.GetCommentForSave(comment.Comment);
+            if (SignalrHostedService.HubContext?.Clients != null)
+                await SignalrHostedService.HubContext.Clients.All.Comment(comment.Comment);
             CommentReceived?.Invoke(this, comment.Comment);
         }
 
@@ -144,10 +144,10 @@ namespace DisqusFinderCore.Services
                     PushStream(thread, watchedForum.DisqusID);
                     ++threadCount;
                 }
-
-                Console.WriteLine(
-                    $"[LiveStreamService] [Alive streams: {threadCount}]");
             }
+            
+            Console.WriteLine(
+                $"[LiveStreamService] [Alive streams: {threadCount}]");
         }
 
         private void UnregisterListeners(LiveStreamInstance instance)

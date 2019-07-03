@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -43,9 +44,10 @@ namespace DisqusFinderCore.Services
                 return;
             }
 
+            //Thread thread = new Thread(() => CommentChecking(RegularCheckingInterval.TotalSeconds));
             CommentChecking(RegularCheckingInterval.TotalSeconds);
         }
-
+        
         public async Task GetCommentsForCustomPeriod(TimeSpan timeSpan)
         {
             var watchedForums = _mongoDao.GetAllWatchedForums().ToArray();
