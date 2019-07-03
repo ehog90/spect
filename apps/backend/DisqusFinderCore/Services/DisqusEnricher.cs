@@ -14,7 +14,6 @@ namespace DisqusFinderCore.Services
 {
     public class DisqusEnricher : IDisqusEnricher
     {
-        
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusFetcher _disqusFetcher;
@@ -31,7 +30,7 @@ namespace DisqusFinderCore.Services
         public async Task<Comment> GetCommentForSave(DisqusComment disqusComment)
         {
             var savedThreadBody =
-                _latestCommentCacheService.LatestThreads.FirstOrDefault(x => x.ThreadId == disqusComment.ThreadId) ??
+                _latestCommentCacheService.LatestThreads[disqusComment.ThreadId]?.Item1 ??
                 _mongoDao.GetCommentsByThreadId(disqusComment.ThreadId)?.ThreadBody;
             ThreadBody threadBody;
             if (savedThreadBody == null)
@@ -51,7 +50,7 @@ namespace DisqusFinderCore.Services
         public async Task<Comment> GetCommentForSave(Comment comment)
         {
             var savedThreadBody =
-                _latestCommentCacheService.LatestThreads.FirstOrDefault(x => x.ThreadId == comment.ThreadBody.ThreadId);
+                _latestCommentCacheService.LatestThreads[comment.ThreadBody.ThreadId];
             ThreadBody threadBody;
             if (savedThreadBody == null)
             {
@@ -60,12 +59,11 @@ namespace DisqusFinderCore.Services
             }
             else
             {
-                threadBody = savedThreadBody;
+                threadBody = savedThreadBody.Item1;
             }
 
             comment.ThreadBody = threadBody;
             return comment;
         }
-        
     }
 }

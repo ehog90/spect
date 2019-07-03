@@ -109,6 +109,12 @@ namespace DisqusFinderCore.Services
             return _savedCommentsTtl.Find(filter).ToEnumerable();
         }
 
+        public Task<IAsyncCursor<Comment>> GetAllCommentsCursored(TimeSpan timeSpan)
+        {
+            var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
+            return _savedCommentsTtl.FindAsync(filter, new FindOptions<Comment> {BatchSize = 5});
+        }
+
         public Comment GetCommentsByThreadId(string threadId)
         {
             return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).SingleOrDefault() ??

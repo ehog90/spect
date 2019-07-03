@@ -50,6 +50,7 @@ namespace DisqusFinderCore.Interfaces
         IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
         IEnumerable<Comment> GetAllComments();
         IEnumerable<Comment> GetAllComments(TimeSpan timeSpan);
+        Task<IAsyncCursor<Comment>> GetAllCommentsCursored(TimeSpan timeSpan);
         FirebaseRegistration GetFirebaseRegistration(string regId);
         FirebaseCheckResponse TouchFirebaseRegistration(string regId);
         Task<List<MediaWithComments>> GetSavedMedia(TimeSpan timeSpan, int limit = 0, int offset = 0);
