@@ -122,32 +122,39 @@ namespace DisqusFinderCore.Services
                 var recvBuffer = new byte[500 * 1024];
                 while (IsConnectionAlive)
                 {
-                    var result = await _webSocketConnection.ReceiveAsync(new ArraySegment<byte>(recvBuffer),
-                        CancellationToken.None);
-                    var receivedKbytes = result.Count / 1024D;
-                    _allReceivedInKb += receivedKbytes;
-                    var payload = Encoding.UTF8.GetString(recvBuffer, 0, result.Count);
-                    dynamic dynamicObject = JObject.Parse(payload);
-                    string messageType = dynamicObject.message_type;
-                    var msg = dynamicObject.message_body;
-                    switch (messageType.ToUpperInvariant())
+                    try
                     {
-                        case "TYPING":
-                            TypingEvents.OnNext("test");
-                            OnTypingReceived?.Invoke(this, new StreamTyping {MessageSize = receivedKbytes});
-                            break;
-                        case "VOTE":
-                            OnVoteReceived?.Invoke(this, new StreamVote {MessageSize = receivedKbytes});
-                            break;
-                        case "POST":
-                            var comment = CommentExtensions.ToSavedComment(msg, ForumId);
-                            OnCommentReceived?.Invoke(this, new StreamComment {Comment = comment});
-                            break;
-                    }
+                        var result = await _webSocketConnection.ReceiveAsync(new ArraySegment<byte>(recvBuffer),
+                            CancellationToken.None);
+                        var receivedKbytes = result.Count / 1024D;
+                        _allReceivedInKb += receivedKbytes;
+                        var payload = Encoding.UTF8.GetString(recvBuffer, 0, result.Count);
+                        dynamic dynamicObject = JObject.Parse(payload);
+                        string messageType = dynamicObject.message_type;
+                        var msg = dynamicObject.message_body;
+                        switch (messageType.ToUpperInvariant())
+                        {
+                            case "TYPING":
+                                TypingEvents.OnNext("test");
+                                OnTypingReceived?.Invoke(this, new StreamTyping {MessageSize = receivedKbytes});
+                                break;
+                            case "VOTE":
+                                OnVoteReceived?.Invoke(this, new StreamVote {MessageSize = receivedKbytes});
+                                break;
+                            case "POST":
+                                var comment = CommentExtensions.ToSavedComment(msg, ForumId);
+                                OnCommentReceived?.Invoke(this, new StreamComment {Comment = comment});
+                                break;
+                        }
 
-                    _lastActivity = DateTime.Now;
-                    _allMessages += 1;
-                    if (result.MessageType == WebSocketMessageType.Close) break;
+                        _lastActivity = DateTime.Now;
+                        _allMessages += 1;
+                        if (result.MessageType == WebSocketMessageType.Close) break;
+                    }
+                    catch (Exception exception)
+                    {
+                        //Possibly JSON parse errors
+                    }
                 }
             }
             catch (Exception e)

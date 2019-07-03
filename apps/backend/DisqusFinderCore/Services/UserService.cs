@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -84,13 +85,18 @@ namespace DisqusFinderCore.Services
         }
 
 
-        private async void CheckUsersStatus(bool includeAllOutdated)
+        private void CheckUsersStatus(bool includeAllOutdated)
         {
-            if (!_configService.CommentCheckingEnabled) return;
-
-            Console.WriteLine($"[UserService] Checking users (Outdated: {includeAllOutdated})...");
-            await CheckOutdatedUsers(includeAllOutdated);
-            Console.WriteLine($"[UserService] Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
+            new Thread(async () =>
+            {
+                if (_configService.CommentCheckingEnabled)
+                {
+                    Console.WriteLine($"[UserService] Checking users (Outdated: {includeAllOutdated})...");
+                    await CheckOutdatedUsers(includeAllOutdated);
+                    Console.WriteLine(
+                        $"[UserService] Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
+                }
+            }).Start();
         }
     }
 }
