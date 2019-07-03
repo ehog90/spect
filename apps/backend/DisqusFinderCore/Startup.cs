@@ -47,9 +47,10 @@ namespace DisqusFinderCore
             services.AddSingleton<ILoggingService, LoggingService>();
             services.AddSingleton<IConfigService, ConfigService>();
             services.AddSingleton<IUserStatusService, UserStatusService>();
-            services.AddSingleton<ILiveStreamService, LiveStreamService>();
             services.AddSingleton<IServiceTest, ServiceTest>();
-
+            services.AddSingleton<ILiveStreamService, LiveStreamService>();
+            services.AddSingleton<IDisqusFetcher, DisqusFetcher>();
+            services.AddHostedService<SignalrHostedService>();
             services.AddSwaggerGen(c =>
             {
                 c.OperationFilter<SwaggerOperationNameFilter>();

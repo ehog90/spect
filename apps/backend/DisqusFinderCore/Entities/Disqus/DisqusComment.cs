@@ -43,47 +43,5 @@ namespace DisqusFinderCore.Entities
         public IEnumerable<string> ModerationLabels { get; set; }
 
         [DeserializeAs(Name = "isEdited")] public bool IsEdited { get; set; }
-
-
-        public Comment ToSavedComment(ThreadBody threadBody)
-        {
-            var md5 = MD5.Create();
-            var authorBody = new AuthorBody
-            {
-                DisplayName = Author.DisplayName,
-                UserId = Author.Id,
-                UserName = Author.UserName
-            };
-            var messageBody = new MessageBody
-            {
-                Formatted = FormattedMessage,
-                Hash = BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(RawMessage))).Replace("-", "")
-                    .ToLowerInvariant(),
-                Raw = RawMessage
-            };
-            var commentBody = new CommentBody
-            {
-                Author = authorBody,
-                DisqusId = Id,
-                Message = messageBody,
-                Time = Created
-            };
-            var mediaContent = Media.Select(m => new LegacyMedia
-            {
-                ProviderName = m.ProviderName,
-                ResolvedUrl = m.ResolvedUrl,
-                ThumbnailUrl = m.ThumbnailUrl,
-                DisqusMediaType = m.MediaType,
-                Id = m.Id,
-                Title = m.Title
-            });
-            return new Comment
-            {
-                CommentBody = commentBody,
-                ForumId = ForumId,
-                ThreadBody = threadBody,
-                UnsavedMedia = mediaContent
-            };
-        }
     }
 }

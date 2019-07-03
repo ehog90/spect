@@ -22,20 +22,18 @@ namespace DisqusFinderCore.Services
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IFirebaseService _firebaseService;
         private readonly IUserService _userService;
-        private readonly ILiveStreamService _liveStreamService;
 
         private List<Comment> _latestOwnComments;
         private static readonly int MAX_OWN_COMMENTS = 3000;
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
-            IFirebaseService firebaseService, IUserService userService, ILiveStreamService liveStreamService)
+            IFirebaseService firebaseService, IUserService userService)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
             _userService = userService;
-            _liveStreamService = liveStreamService;
             _latestOwnComments = mongoDao.GetOwnComments().ToList();
         }
 
@@ -46,7 +44,6 @@ namespace DisqusFinderCore.Services
                 $"[CommentManagerService] Received {commentsData.Comments.Count} comments from comment buffer");
             var statTime = DateTime.Now;
             await _mediaHandlerService.ProcessMediaForComments(commentsData);
-            _liveStreamService.PushStream(commentsData);
             var regorings = new List<Comment>();
             var fromWatchedUsers = new List<Comment>();
             var allWatchedProfiles = _userService.WatchedUsers;

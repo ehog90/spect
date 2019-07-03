@@ -69,6 +69,7 @@ namespace DisqusFinderCore.Controllers
                     response.Body.Flush();
                 }
             }
+            response.Body.Flush();
         }
     }
 }

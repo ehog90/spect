@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using RestSharp;
 
@@ -13,19 +14,18 @@ namespace DisqusFinderCore.Services
 {
     public class DisqusEnricher : IDisqusEnricher
     {
-        private static readonly string API_KEY = "E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F";
-        private readonly RestClient _client;
+        
         private readonly ILatestCommentCacheService _latestCommentCacheService;
-        private readonly ILoggingService _loggingService;
         private readonly IMongoDao _mongoDao;
+        private readonly IDisqusFetcher _disqusFetcher;
+        private IDisqusEnricher _disqusEnricherImplementation;
 
         public DisqusEnricher(IMongoDao mongoDao, ILatestCommentCacheService latestCommentCacheService,
-            ILoggingService loggingService)
+            ILoggingService loggingService, IDisqusFetcher disqusFetcher)
         {
             _mongoDao = mongoDao;
             _latestCommentCacheService = latestCommentCacheService;
-            _client = new RestClient("https://disqus.com") {Encoding = Encoding.UTF8};
-            _loggingService = loggingService;
+            _disqusFetcher = disqusFetcher;
         }
 
         public async Task<Comment> GetCommentForSave(DisqusComment disqusComment)
@@ -36,8 +36,8 @@ namespace DisqusFinderCore.Services
             ThreadBody threadBody;
             if (savedThreadBody == null)
             {
-                var postInfoFromDisqus = await GetPostInfoFromDisqus(disqusComment.ThreadId);
-                threadBody = postInfoFromDisqus.Details.ToSavedThreadBody();
+                var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(disqusComment.ThreadId);
+                threadBody = threadInfoFromDisqus.ToSavedThreadBody();
             }
             else
             {
@@ -48,70 +48,24 @@ namespace DisqusFinderCore.Services
             return commentToSave;
         }
 
-        public async Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan,
-            WatchedForum watchedForum)
+        public async Task<Comment> GetCommentForSave(Comment comment)
         {
-            var comments = new List<DisqusComment>();
-            DisqusCursor cursor = null;
-            var lastComment = DateTime.Now;
-            var oldestPossible = DateTime.Now.Subtract(timeSpan);
-            try
+            var savedThreadBody =
+                _latestCommentCacheService.LatestThreads.FirstOrDefault(x => x.ThreadId == comment.ThreadBody.ThreadId);
+            ThreadBody threadBody;
+            if (savedThreadBody == null)
             {
-                do
-                {
-                    var request = new RestRequest("/api/3.0/forums/listPosts.json", Method.GET);
-                    request.AddQueryParameter("api_key", API_KEY);
-                    request.AddQueryParameter("forum", watchedForum.DisqusID);
-                    request.AddQueryParameter("limit", "100");
-                    if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-                    var response = await _client.ExecuteTaskAsync<DisqusPostResponse>(request);
-                    if (response.IsSuccessful)
-                    {
-                        var responseData = response.Data;
-                        foreach (var comment in responseData.Comments)
-                        {
-                            lastComment = comment.Created.ToLocalTime();
-                            if (lastComment < oldestPossible) break;
-                            comments.Add(comment);
-                        }
-
-                        cursor = responseData.Cursor;
-                    }
-                    else
-                    {
-                        _loggingService.LogDisqusApiError(response.StatusCode, watchedForum);
-                        cursor = null;
-                    }
-                } while (cursor != null && cursor.HasNext && lastComment >= oldestPossible);
+                var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(comment.ThreadBody.ThreadId);
+                threadBody = threadInfoFromDisqus.ToSavedThreadBody();
             }
-            catch (Exception e)
+            else
             {
-                Console.WriteLine(e);
+                threadBody = savedThreadBody;
             }
 
-            return new WatchedEntityCommentsResult(watchedForum, comments.OrderBy(x => x.Created));
+            comment.ThreadBody = threadBody;
+            return comment;
         }
-
-        public async Task<DisqusPostDetailsRepsonse> GetPostInfoFromDisqus(string threadId)
-        {
-            return await Task.Run(() =>
-            {
-                var request = new RestRequest("/api/3.0/threads/details.json", Method.GET);
-                request.Timeout = 10000;
-                request.AddQueryParameter("api_key", API_KEY);
-                request.AddQueryParameter("thread", threadId);
-                try
-                {
-                    var response = _client.Execute<DisqusPostDetailsRepsonse>(request);
-                    return response.Data;
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e);
-                }
-
-                return null;
-            });
-        }
+        
     }
 }

@@ -1,3 +1,5 @@
+using DisqusFinderCore.Entities.Mongo;
+
 namespace DisqusFinderCore.Entities.Stream
 {
     public class StreamBase
@@ -9,8 +11,9 @@ namespace DisqusFinderCore.Entities.Stream
     {
     }
 
-    public class StreamPost : StreamBase
+    public class StreamComment : StreamBase
     {
+        public Comment Comment { get; set; }
     }
 
     public class StreamVote : StreamBase

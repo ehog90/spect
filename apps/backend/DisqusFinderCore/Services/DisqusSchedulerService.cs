@@ -12,19 +12,17 @@ namespace DisqusFinderCore.Services
     public class DisqusSchedulerService : IDisqusSchedulerService
     {
         private readonly IDisqusEnricher _disqusEnricher;
+        private readonly IDisqusFetcher _disqusFetcher;
         private readonly IMongoDao _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IConfigService _configService;
         private static readonly TimeSpan RegularCheckingInterval = TimeSpan.FromSeconds(60);
-        private static readonly TimeSpan SafeCheckingInterval = TimeSpan.FromHours(6);
-        private IDisposable _regularTimerSubscription;
-        private IDisposable _safeCheckingTimerSubscription;
-        
 
         public DisqusSchedulerService(
             IDisqusEnricher disqusEnricher,
             IMongoDao mongoDao,
             ILatestCommentCacheService latestCommentCacheService,
+            IDisqusFetcher disqusFetcher,
             IConfigService configService)
         {
             Console.WriteLine("Disqus Finder service started.");
@@ -32,23 +30,10 @@ namespace DisqusFinderCore.Services
             _latestCommentCacheService = latestCommentCacheService;
             _mongoDao = mongoDao;
             _configService = configService;
+            _disqusFetcher = disqusFetcher;
 
             var regularTimer = Observable.Interval(RegularCheckingInterval).StartWith(-1L);
-            _regularTimerSubscription =  regularTimer.Subscribe(RegularCommentChecking);
-
-            var safeCheckingTimer = Observable.Interval(SafeCheckingInterval).StartWith(-1).Delay(TimeSpan.FromMinutes(30));
-            _safeCheckingTimerSubscription = safeCheckingTimer.Subscribe(SafeCommentChecking);
-           
-        }
-
-        private void SafeCommentChecking(long _)
-        {
-            if (!_configService.CommentCheckingEnabled)
-            {
-                return;
-            }
-
-            CommentChecking(SafeCheckingInterval.TotalSeconds);
+            regularTimer.Subscribe(RegularCommentChecking);
         }
 
         private void RegularCommentChecking(long _)
@@ -69,7 +54,7 @@ namespace DisqusFinderCore.Services
                 Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments for custom period");
                 var allComments = new List<Comment>();
                 var resultsFromForum =
-                    await _disqusEnricher.GetLastCommentsForWatchedForum(timeSpan, forum);
+                    await _disqusFetcher.GetLastCommentsForWatchedForum(timeSpan, forum);
                 foreach (var disqusComment in resultsFromForum.Comments)
                 {
                     try
@@ -101,7 +86,7 @@ namespace DisqusFinderCore.Services
                     Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments");
                     var allComments = new List<Comment>();
                     var resultsFromForum =
-                        await _disqusEnricher.GetLastCommentsForWatchedForum(TimeSpan.FromSeconds(90), forum);
+                        await _disqusFetcher.GetLastCommentsForWatchedForum(TimeSpan.FromSeconds(90), forum);
                     foreach (var disqusComment in resultsFromForum.Comments)
                     {
                         try
@@ -114,6 +99,7 @@ namespace DisqusFinderCore.Services
                             Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
                         }
                     }
+
                     _latestCommentCacheService.PushNewComments(new CommentsAndForum(allComments, forum));
                 });
         }

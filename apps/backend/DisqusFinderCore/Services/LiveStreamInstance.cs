@@ -5,7 +5,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
+using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.Stream;
+using DisqusFinderCore.Extensions;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 
@@ -30,9 +32,9 @@ namespace DisqusFinderCore.Services
         private ClientWebSocket _webSocketConnection;
         public Subject<string> TypingEvents;
 
-        public LiveStreamInstance(string threadId, string forumId)
+        public LiveStreamInstance(DisqusThread thread, string forumId)
         {
-            ThreadId = threadId;
+            Thread = thread;
             ForumId = forumId;
             TypingEvents = new Subject<string>();
             SetUpConnection();
@@ -43,20 +45,20 @@ namespace DisqusFinderCore.Services
             _webSocketConnection?.State == WebSocketState.CloseSent;
 
         public bool Timeouted => !IsConnectionAlive || DateTime.Now.Subtract(TIMEOUT) > _lastActivity;
-        public string ThreadId { get; }
+        public DisqusThread Thread { get; }
 
         public string ForumId { get; }
 
         public LiveStreamStatistics Statistics => new LiveStreamStatistics
         {
             ForumId = ForumId,
-            ThreadId = ThreadId,
+            ThreadId = Thread.Id,
             AllMessages = _allMessages,
             LastActivity = _lastActivity,
             AllReceivedInKb = _allReceivedInKb
         };
 
-        public event EventHandler<StreamPost> OnPostReceived;
+        public event EventHandler<StreamComment> OnCommentReceived;
         public event EventHandler<StreamVote> OnVoteReceived;
         public event EventHandler<StreamTyping> OnTypingReceived;
 
@@ -78,7 +80,7 @@ namespace DisqusFinderCore.Services
             try
             {
                 await _webSocketConnection.ConnectAsync(
-                    new Uri($"ws://realtime.services.disqus.com/ws/2/thread/{ThreadId}?"), CancellationToken.None);
+                    new Uri($"ws://realtime.services.disqus.com/ws/2/thread/{Thread.Id}?"), CancellationToken.None);
                 ReceiveData();
             }
             catch (Exception e)
@@ -102,12 +104,14 @@ namespace DisqusFinderCore.Services
         {
             try
             {
-                await _webSocketConnection.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty,
-                    CancellationToken.None);
+                if (_webSocketConnection != null)
+                {
+                    await _webSocketConnection.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty,
+                        CancellationToken.None);
+                }
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
             }
         }
 
@@ -136,7 +140,8 @@ namespace DisqusFinderCore.Services
                             OnVoteReceived?.Invoke(this, new StreamVote {MessageSize = receivedKbytes});
                             break;
                         case "POST":
-                            OnPostReceived?.Invoke(this, new StreamPost {MessageSize = receivedKbytes});
+                            var comment = CommentExtensions.ToSavedComment(msg, ForumId);
+                            OnCommentReceived?.Invoke(this, new StreamComment {Comment = comment});
                             break;
                     }
 

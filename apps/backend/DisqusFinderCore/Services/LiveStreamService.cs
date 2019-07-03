@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.Stream;
-using DisqusFinderCore.Hubs;
 using DisqusFinderCore.Interfaces;
-using Microsoft.AspNetCore.SignalR;
 
 namespace DisqusFinderCore.Services
 {
@@ -27,35 +27,39 @@ namespace DisqusFinderCore.Services
         private static double _allMessagesReceived;
         private static double _allMessagesReceivedInKb;
         private readonly IServiceTest _serviceTest;
-        private readonly IHubContext<CommentEventsHub> _commentEventsHub;
+        private readonly IMongoDao _mongoDao;
+        private readonly IDisqusFetcher _disqusFetcher;
 
-        public LiveStreamService(IServiceTest serviceTest, IHubContext<CommentEventsHub> commentEventsHub)
+        public LiveStreamService(IServiceTest serviceTest,
+            IMongoDao mongoDao,
+            IDisqusFetcher disqusFetcher)
         {
             _serviceTest = serviceTest;
-            _commentEventsHub = commentEventsHub;
+            _disqusFetcher = disqusFetcher;
+            _mongoDao = mongoDao;
+
+            CheckNewThreads(TimeSpan.FromHours(6));
+
+
             var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
             interval.Subscribe(x =>
             {
                 CloseAllIfNoInternetConnection();
                 CheckTimeOutedSockets();
             });
+            var intervalForThreads = Observable.Interval(TimeSpan.FromSeconds(40));
+            intervalForThreads.Subscribe(x => { CheckNewThreads(TimeSpan.FromMinutes(30)); });
         }
 
-        public void PushStream(string threadId, string forumId)
+        public void PushStream(DisqusThread thread, string forumId)
         {
-            if (!OpenedStreams.ContainsKey(threadId))
+            if (!OpenedStreams.ContainsKey(thread.Id))
             {
-                var liveStreamInstance = new LiveStreamInstance(threadId, forumId);
+                var liveStreamInstance = new LiveStreamInstance(thread, forumId);
                 liveStreamInstance.Connect();
                 RegisterListeners(liveStreamInstance);
-                OpenedStreams.Add(threadId, liveStreamInstance);
+                OpenedStreams.Add(thread.Id, liveStreamInstance);
             }
-        }
-
-        public void PushStream(CommentsAndForum commentsAndForum)
-        {
-            foreach (var comment in commentsAndForum.Comments)
-                PushStream(comment.ThreadBody.ThreadId, commentsAndForum.WatchedForum.DisqusID);
         }
 
         public LiveStreamRuntimeStatistics GetRuntimeStatistics()
@@ -70,6 +74,8 @@ namespace DisqusFinderCore.Services
             };
         }
 
+        public event EventHandler<Comment> CommentReceived;
+
 
         private void OnMessageReceived(object sender, StreamBase message)
         {
@@ -77,19 +83,21 @@ namespace DisqusFinderCore.Services
             _allMessagesReceived += 1;
         }
 
-        private void OnPostReceived(object sender, StreamPost post)
+        private async void OnCommentReceived(object sender, StreamComment comment)
         {
-            //  Console.WriteLine($"Post received, size: {post.MessageSize}");
+            await SignalrHostedService.HubContext.Clients.All.Comment(comment.Comment);
+            // var enrichedComment = await _disqusEnricher.GetCommentForSave(comment.Comment);
+            CommentReceived?.Invoke(this, comment.Comment);
         }
 
-        private void OnVoteReceived(object sender, StreamVote vote)
+        private async void OnVoteReceived(object sender, StreamVote vote)
         {
-            //  Console.WriteLine($"Vote received, size: {vote.MessageSize}");
+            //  await SignalrHostedService.HubContext.Clients.All.Vote(vote);
         }
 
-        private void OnTypingReceived(object sender, StreamTyping typing)
+        private async void OnTypingReceived(object sender, StreamTyping typing)
         {
-            // Console.WriteLine($"Typing received, size: {typing.MessageSize}");
+            //  await SignalrHostedService.HubContext.Clients.All.Typing(typing);
         }
 
         private async void CloseAllIfNoInternetConnection()
@@ -97,7 +105,7 @@ namespace DisqusFinderCore.Services
             var internetConnectionIsAlive = await _serviceTest.TestInternetConnection();
             if (!internetConnectionIsAlive)
             {
-                foreach (var (_, instance) in OpenedStreams)
+                foreach (var instance in OpenedStreams.Values.ToList())
                 {
                     await instance.Terminate();
                     UnregisterListeners(instance);
@@ -123,10 +131,29 @@ namespace DisqusFinderCore.Services
             foreach (var toBeRemoved in removed) OpenedStreams.Remove(toBeRemoved);
         }
 
+        private async void CheckNewThreads(TimeSpan timeSpan)
+        {
+            int threadCount = 0;
+            var allWatchedForums = _mongoDao.GetAllWatchedForums();
+            foreach (var watchedForum in allWatchedForums)
+            {
+                var threads =
+                    await _disqusFetcher.GetLastThreadsForWatchedForum(timeSpan, watchedForum);
+                foreach (var thread in threads)
+                {
+                    PushStream(thread, watchedForum.DisqusID);
+                    ++threadCount;
+                }
+
+                Console.WriteLine(
+                    $"[LiveStreamService] [Alive streams: {threadCount}]");
+            }
+        }
+
         private void UnregisterListeners(LiveStreamInstance instance)
         {
-            instance.OnPostReceived -= OnPostReceived;
-            instance.OnPostReceived -= OnMessageReceived;
+            instance.OnCommentReceived -= OnCommentReceived;
+            instance.OnCommentReceived -= OnMessageReceived;
             instance.OnVoteReceived -= OnVoteReceived;
             instance.OnVoteReceived -= OnMessageReceived;
             instance.OnTypingReceived -= OnTypingReceived;
@@ -135,17 +162,12 @@ namespace DisqusFinderCore.Services
 
         private void RegisterListeners(LiveStreamInstance instance)
         {
-            instance.OnPostReceived += OnPostReceived;
-            instance.OnPostReceived += OnMessageReceived;
+            instance.OnCommentReceived += OnCommentReceived;
+            instance.OnCommentReceived += OnMessageReceived;
             instance.OnVoteReceived += OnVoteReceived;
             instance.OnVoteReceived += OnMessageReceived;
             instance.OnTypingReceived += OnTypingReceived;
             instance.OnTypingReceived += OnMessageReceived;
-            instance.TypingEvents.Subscribe(t =>
-            {
-                Console.WriteLine("Typing");
-                _commentEventsHub.Clients.All.SendAsync("newMessage", t);
-            });
         }
     }
 }

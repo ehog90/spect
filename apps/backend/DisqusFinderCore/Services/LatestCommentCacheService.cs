@@ -11,20 +11,16 @@ namespace DisqusFinderCore.Services
 {
     public class LatestCommentCacheService : ILatestCommentCacheService
     {
-        private static readonly TimeSpan Timeout = TimeSpan.FromHours(12);
+        private static readonly TimeSpan Timeout = TimeSpan.FromHours(6);
         private readonly ICommentManagerService _commentManagerService;
-        private readonly ILiveStreamService _liveStreamService;
 
-        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao,
-            ILiveStreamService liveStreamService)
+        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao)
         {
             _commentManagerService = commentManagerService;
-            _liveStreamService = liveStreamService;
             SavedComments = new ConcurrentDictionary<string, Comment>();
             var alreadySavedComments = mongoDao.GetAllComments(Timeout);
             foreach (var savedComment in alreadySavedComments)
             {
-                _liveStreamService.PushStream(savedComment.ForumId, savedComment.ThreadBody.ThreadId);
                 SavedComments[savedComment.CommentBody.DisqusId] = savedComment;
             }
 

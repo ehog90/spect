@@ -10,7 +10,5 @@ namespace DisqusFinderCore.Interfaces
     public interface IDisqusEnricher
     {
         Task<Comment> GetCommentForSave(DisqusComment disqusComment);
-
-        Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan, WatchedForum watchedForum);
     }
 }

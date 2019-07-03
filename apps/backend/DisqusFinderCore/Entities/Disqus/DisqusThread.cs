@@ -4,7 +4,7 @@ using RestSharp.Deserializers;
 
 namespace DisqusFinderCore.Entities
 {
-    public class DisqusPostDetails
+    public class DisqusThread
     {
         [DeserializeAs(Name = "feed")] public string Feed { get; set; }
         [DeserializeAs(Name = "canModerate")] public bool CanModerate { get; set; }
