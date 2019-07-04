@@ -29,14 +29,16 @@ namespace DisqusFinderCore.Services
 
         public async Task<Comment> GetCommentForSave(DisqusComment disqusComment)
         {
+
             var savedThreadBody =
-                _latestCommentCacheService.LatestThreads[disqusComment.ThreadId]?.Item1 ??
-                _mongoDao.GetCommentsByThreadId(disqusComment.ThreadId)?.ThreadBody;
+                _latestCommentCacheService.LatestThreads.ContainsKey(disqusComment.ThreadId)
+                    ? _latestCommentCacheService.LatestThreads[disqusComment.ThreadId].Item1
+                    : _mongoDao.GetCommentsByThreadId(disqusComment.ThreadId)?.ThreadBody;
             ThreadBody threadBody;
             if (savedThreadBody == null)
             {
                 var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(disqusComment.ThreadId);
-                threadBody = threadInfoFromDisqus.ToSavedThreadBody();
+                threadBody = threadInfoFromDisqus?.ToSavedThreadBody();
             }
             else
             {

@@ -1,10 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
-using System.Reactive.Concurrency;
-using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
@@ -12,7 +8,6 @@ using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using F23.StringSimilarity;
 using MongoDB.Bson;
-using Swashbuckle.AspNetCore.Swagger;
 
 namespace DisqusFinderCore.Services
 {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
@@ -20,8 +21,8 @@ namespace DisqusFinderCore.Services
 
     public class LiveStreamService : ILiveStreamService
     {
-        private static readonly Dictionary<string, LiveStreamInstance> OpenedStreams =
-            new Dictionary<string, LiveStreamInstance>();
+        private static readonly IDictionary<string, LiveStreamInstance> OpenedStreams =
+            new ConcurrentDictionary<string, LiveStreamInstance>();
 
         private static readonly DateTime RunningSince = DateTime.Now;
         private static double _allMessagesReceived;
@@ -145,7 +146,7 @@ namespace DisqusFinderCore.Services
                     ++threadCount;
                 }
             }
-            
+
             Console.WriteLine(
                 $"[LiveStreamService] [Alive streams: {threadCount}]");
         }

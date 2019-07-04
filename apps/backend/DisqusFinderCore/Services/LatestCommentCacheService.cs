@@ -21,7 +21,7 @@ namespace DisqusFinderCore.Services
             _commentManagerService = commentManagerService;
             _mongoDao = mongoDao;
             SavedCommentsTime = new ConcurrentDictionary<string, DateTime>();
-            LatestThreads = new Dictionary<String, Tuple<ThreadBody, DateTime>>();
+            LatestThreads = new ConcurrentDictionary<String, Tuple<ThreadBody, DateTime>>();
             Init();
         }
 
