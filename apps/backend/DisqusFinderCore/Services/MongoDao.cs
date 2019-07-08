@@ -117,9 +117,9 @@ namespace DisqusFinderCore.Services
 
         public Comment GetCommentsByThreadId(string threadId)
         {
-            return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).SingleOrDefault() ??
-                   _regorings.Find(x => x.ThreadBody.ThreadId == threadId).SingleOrDefault() ??
-                   _savedComments.Find(x => x.ThreadBody.ThreadId == threadId).SingleOrDefault();
+            return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).FirstOrDefault() ??
+                   _regorings.Find(x => x.ThreadBody.ThreadId == threadId).FirstOrDefault() ??
+                   _savedComments.Find(x => x.ThreadBody.ThreadId == threadId).FirstOrDefault();
         }
 
         public async Task<IEnumerable<Comment>> GetCommentsFromWatchedUserCursor(string userId, int limit = 100,

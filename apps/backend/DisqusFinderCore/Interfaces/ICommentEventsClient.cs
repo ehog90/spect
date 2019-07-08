@@ -6,8 +6,8 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface ICommentEventsClient
     {
-        Task Typing(StreamTyping streamTyping);
+        Task Typing(StreamTypingEvent streamTypingEvent);
         Task Comment(Comment comment);
-        Task Vote(StreamVote streamVote);
+        Task Vote(StreamVoteEvent streamVoteEvent);
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -13,7 +12,7 @@ namespace DisqusFinderCore.Extensions
     {
         private static readonly MD5 Md5 = MD5.Create();
 
-        public static Comment ToSavedComment(this DisqusComment disqusComment, ThreadBody threadBody)
+        public static Comment ToSavedComment(this DisqusComment disqusComment)
         {
             var authorBody = new AuthorBody
             {
@@ -49,9 +48,16 @@ namespace DisqusFinderCore.Extensions
             {
                 CommentBody = commentBody,
                 ForumId = disqusComment.ForumId,
-                ThreadBody = threadBody,
+                ThreadBody = null,
                 UnsavedMedia = mediaContent
             };
+        }
+
+        public static Comment ToSavedComment(this DisqusComment disqusComment, ThreadBody threadBody)
+        {
+            var savedComment = ToSavedComment(disqusComment);
+            savedComment.ThreadBody = threadBody;
+            return savedComment;
         }
 
         public static Comment ToSavedComment(dynamic messageBodyOriginal, string forumId)
@@ -60,8 +66,8 @@ namespace DisqusFinderCore.Extensions
             var authorBody = new AuthorBody
             {
                 DisplayName = authorOriginal.name,
-                UserId = authorOriginal.username,
-                UserName = authorOriginal.id
+                UserId = authorOriginal.id,
+                UserName = authorOriginal.username
             };
             var postOriginal = messageBodyOriginal.post;
             var messageOriginal = postOriginal?.messages;
@@ -80,12 +86,11 @@ namespace DisqusFinderCore.Extensions
                 Author = authorBody,
                 DisqusId = messageBodyOriginal.id,
                 Message = messageBody,
-                Time =(DateTime) messageBodyOriginal.date
+                Time = (DateTime) messageBodyOriginal.date
             };
             var mediaOriginal = postOriginal?.media as dynamic[];
-            List<LegacyMedia> mediaContent = new List<LegacyMedia>();
+            var mediaContent = new List<LegacyMedia>();
             if (mediaOriginal != null)
-            {
                 mediaContent = mediaOriginal.Select(m => new LegacyMedia
                 {
                     ProviderName = m.providerName,
@@ -95,7 +100,6 @@ namespace DisqusFinderCore.Extensions
                     Id = m.id,
                     Title = m.title
                 }).ToList();
-            }
 
             return new Comment
             {

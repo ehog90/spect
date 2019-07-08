@@ -8,7 +8,6 @@ using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.Stream;
 using DisqusFinderCore.Extensions;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 
 namespace DisqusFinderCore.Services
@@ -32,10 +31,10 @@ namespace DisqusFinderCore.Services
         private ClientWebSocket _webSocketConnection;
         public Subject<string> TypingEvents;
 
-        public LiveStreamInstance(DisqusThread thread, string forumId)
+        public LiveStreamInstance(DisqusThread thread, WatchedForum watchedForum)
         {
             Thread = thread;
-            ForumId = forumId;
+            WatchedForum = watchedForum;
             TypingEvents = new Subject<string>();
             SetUpConnection();
         }
@@ -47,20 +46,20 @@ namespace DisqusFinderCore.Services
         public bool Timeouted => !IsConnectionAlive || DateTime.Now.Subtract(TIMEOUT) > _lastActivity;
         public DisqusThread Thread { get; }
 
-        public string ForumId { get; }
+        public WatchedForum WatchedForum { get; }
 
         public LiveStreamStatistics Statistics => new LiveStreamStatistics
         {
-            ForumId = ForumId,
+            ForumId = WatchedForum.DisqusID,
             ThreadId = Thread.Id,
             AllMessages = _allMessages,
             LastActivity = _lastActivity,
             AllReceivedInKb = _allReceivedInKb
         };
 
-        public event EventHandler<StreamComment> OnCommentReceived;
-        public event EventHandler<StreamVote> OnVoteReceived;
-        public event EventHandler<StreamTyping> OnTypingReceived;
+        public event EventHandler<StreamCommentEvent> OnCommentReceived;
+        public event EventHandler<StreamVoteEvent> OnVoteReceived;
+        public event EventHandler<StreamTypingEvent> OnTypingReceived;
 
 
         private void SetUpConnection()
@@ -105,10 +104,8 @@ namespace DisqusFinderCore.Services
             try
             {
                 if (_webSocketConnection != null)
-                {
                     await _webSocketConnection.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty,
                         CancellationToken.None);
-                }
             }
             catch (Exception e)
             {
@@ -121,7 +118,6 @@ namespace DisqusFinderCore.Services
             {
                 var recvBuffer = new byte[500 * 1024];
                 while (IsConnectionAlive)
-                {
                     try
                     {
                         var result = await _webSocketConnection.ReceiveAsync(new ArraySegment<byte>(recvBuffer),
@@ -136,14 +132,15 @@ namespace DisqusFinderCore.Services
                         {
                             case "TYPING":
                                 TypingEvents.OnNext("test");
-                                OnTypingReceived?.Invoke(this, new StreamTyping {MessageSize = receivedKbytes});
+                                OnTypingReceived?.Invoke(this, new StreamTypingEvent {MessageSize = receivedKbytes});
                                 break;
                             case "VOTE":
-                                OnVoteReceived?.Invoke(this, new StreamVote {MessageSize = receivedKbytes});
+                                OnVoteReceived?.Invoke(this, new StreamVoteEvent {MessageSize = receivedKbytes});
                                 break;
                             case "POST":
-                                var comment = CommentExtensions.ToSavedComment(msg, ForumId);
-                                OnCommentReceived?.Invoke(this, new StreamComment {Comment = comment});
+                                var comment = CommentExtensions.ToSavedComment(msg, WatchedForum.DisqusID);
+                                OnCommentReceived?.Invoke(this,
+                                    new StreamCommentEvent(comment, WatchedForum, Thread.Id));
                                 break;
                         }
 
@@ -155,7 +152,6 @@ namespace DisqusFinderCore.Services
                     {
                         //Possibly JSON parse errors
                     }
-                }
             }
             catch (Exception e)
             {

@@ -1,6 +1,5 @@
 using System;
 using MongoDB.Bson.Serialization.Attributes;
-using RestSharp.Deserializers;
 
 namespace DisqusFinderCore.Entities
 {
@@ -28,10 +27,14 @@ namespace DisqusFinderCore.Entities
         {
             return new DisqusUser
             {
-                Reputation = dynamicData["reputation"], ReputationLabel = dynamicData["reputationLabel"],
-                UserName = dynamicData["username"], DisplayName = dynamicData["name"], About = dynamicData["about"],
-                JoinDate = DateTime.Parse(dynamicData["joinedAt"]), PostNumber = dynamicData["numPosts"],
-                LikesNumber =  dynamicData["numLikesReceived"]
+                Reputation = dynamicData["reputation"], 
+                ReputationLabel = dynamicData["reputationLabel"],
+                UserName = dynamicData["username"], 
+                DisplayName = dynamicData["name"], 
+                About = dynamicData["about"],
+                JoinDate = DateTime.Parse(dynamicData["joinedAt"]),
+                PostNumber = dynamicData["numPosts"],
+                LikesNumber = dynamicData["numLikesReceived"]
             };
         }
     }

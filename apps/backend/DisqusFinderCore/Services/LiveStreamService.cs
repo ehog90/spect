@@ -29,16 +29,23 @@ namespace DisqusFinderCore.Services
         private readonly IServiceTest _serviceTest;
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusFetcher _disqusFetcher;
+        private readonly ILatestCommentCacheService _latestCommentCacheService;
+        private readonly IDisqusEnricher _disqusEnricher;
+
 
         public LiveStreamService(IServiceTest serviceTest,
+            ILatestCommentCacheService latestCommentCacheService,
             IMongoDao mongoDao,
+            IDisqusEnricher disqusEnricher,
             IDisqusFetcher disqusFetcher)
         {
+            _latestCommentCacheService = latestCommentCacheService;
             _serviceTest = serviceTest;
             _disqusFetcher = disqusFetcher;
             _mongoDao = mongoDao;
+            _disqusEnricher = disqusEnricher;
 
-            CheckNewThreads(TimeSpan.FromHours(6));
+            CheckNewThreads(TimeSpan.FromHours(24));
 
 
             var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
@@ -51,14 +58,14 @@ namespace DisqusFinderCore.Services
             intervalForThreads.Subscribe(x => { CheckNewThreads(TimeSpan.FromMinutes(30)); });
         }
 
-        public void PushStream(DisqusThread thread, string forumId)
+        public void PushStream(DisqusThread thread, WatchedForum watchedForum)
         {
             if (!OpenedStreams.ContainsKey(thread.Id))
             {
-                var liveStreamInstance = new LiveStreamInstance(thread, forumId);
+                var liveStreamInstance = new LiveStreamInstance(thread, watchedForum);
+                OpenedStreams.Add(thread.Id, liveStreamInstance);
                 liveStreamInstance.Connect();
                 RegisterListeners(liveStreamInstance);
-                OpenedStreams.Add(thread.Id, liveStreamInstance);
             }
         }
 
@@ -77,25 +84,27 @@ namespace DisqusFinderCore.Services
         public event EventHandler<Comment> CommentReceived;
 
 
-        private void OnMessageReceived(object sender, StreamBase message)
+        private void OnMessageReceived(object sender, StreamBaseEvent message)
         {
             _allMessagesReceivedInKb += message.MessageSize;
             _allMessagesReceived += 1;
         }
 
-        private async void OnCommentReceived(object sender, StreamComment comment)
+        private async void OnCommentReceived(object sender, StreamCommentEvent commentEvent)
         {
+            var enrichedComment = await _disqusEnricher.EnrichWithThread(commentEvent.Comment, commentEvent.ThreadId);
             if (SignalrHostedService.HubContext?.Clients != null)
-                await SignalrHostedService.HubContext.Clients.All.Comment(comment.Comment);
-            CommentReceived?.Invoke(this, comment.Comment);
+                await SignalrHostedService.HubContext.Clients.All.Comment(commentEvent.Comment);
+            await _latestCommentCacheService.AddComment(enrichedComment, commentEvent.WatchedForum);
+            CommentReceived?.Invoke(this, enrichedComment);
         }
 
-        private async void OnVoteReceived(object sender, StreamVote vote)
+        private async void OnVoteReceived(object sender, StreamVoteEvent voteEvent)
         {
             //  await SignalrHostedService.HubContext.Clients.All.Vote(vote);
         }
 
-        private async void OnTypingReceived(object sender, StreamTyping typing)
+        private async void OnTypingReceived(object sender, StreamTypingEvent typingEvent)
         {
             //  await SignalrHostedService.HubContext.Clients.All.Typing(typing);
         }
@@ -141,11 +150,11 @@ namespace DisqusFinderCore.Services
                     await _disqusFetcher.GetLastThreadsForWatchedForum(timeSpan, watchedForum);
                 foreach (var thread in threads)
                 {
-                    PushStream(thread, watchedForum.DisqusID);
+                    PushStream(thread, watchedForum);
                     ++threadCount;
                 }
             }
-            
+
             Console.WriteLine(
                 $"[LiveStreamService] [Alive streams: {threadCount}]");
         }

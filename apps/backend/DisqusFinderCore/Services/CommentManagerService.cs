@@ -1,10 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
-using System.Reactive.Concurrency;
-using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
@@ -12,19 +8,18 @@ using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using F23.StringSimilarity;
 using MongoDB.Bson;
-using Swashbuckle.AspNetCore.Swagger;
 
 namespace DisqusFinderCore.Services
 {
     public class CommentManagerService : ICommentManagerService
     {
-        private readonly IMongoDao _mongoDao;
-        private readonly IMediaHandlerService _mediaHandlerService;
+        private static readonly int MAX_OWN_COMMENTS = 3000;
         private readonly IFirebaseService _firebaseService;
+        private readonly IMediaHandlerService _mediaHandlerService;
+        private readonly IMongoDao _mongoDao;
         private readonly IUserService _userService;
 
-        private List<Comment> _latestOwnComments;
-        private static readonly int MAX_OWN_COMMENTS = 3000;
+        private readonly List<Comment> _latestOwnComments;
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
@@ -55,51 +50,34 @@ namespace DisqusFinderCore.Services
             {
                 var disqusComment = commentData;
                 _mongoDao.SaveComment(disqusComment);
-                if (disqusComment.IsRegorable())
-                {
-                    regorings.Add(disqusComment);
-                }
+                if (disqusComment.IsRegorable()) regorings.Add(disqusComment);
 
-                if (disqusComment.IsAuthorOneOfThese(allWatchedProfiles))
-                {
-                    fromWatchedUsers.Add(disqusComment);
-                }
+                if (disqusComment.IsAuthorOneOfThese(allWatchedProfiles)) fromWatchedUsers.Add(disqusComment);
 
                 if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
                 {
-                    if (_latestOwnComments.Count >= MAX_OWN_COMMENTS)
-                    {
-                        _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
-                    }
+                    if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
 
                     _latestOwnComments.Insert(0, disqusComment);
                 }
 
                 foreach (var watchRule in watchRules)
-                {
                     if (disqusComment.MatchesRule(watchRule))
-                    {
                         ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
                             new MatchInformation
                             {
                                 MatchType = MatchType.WATCH_RULE,
                                 MatchId = watchRule.Id
                             }));
-                    }
-                }
             }
 
             PushStatistics(commentsData, statTime);
             await _userService.PushNewComments(commentsData);
 
             foreach (var commentWithMatch in ruleMatchesToSave)
-            {
                 if (commentWithMatch.MatchInformation.MatchType == MatchType.WATCH_RULE)
-                {
                     _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.WATCH_RULE,
                         commentWithMatch.MatchInformation.MatchId, commentWithMatch));
-                }
-            }
 
             foreach (var regoring in regorings) _mongoDao.SaveCommentToRegorings(regoring);
             foreach (var rm in ruleMatchesToSave) _mongoDao.SaveMatchedComment(rm);
@@ -113,9 +91,7 @@ namespace DisqusFinderCore.Services
         private void PushStatistics(CommentsAndForum commentsAndForum, DateTime statTime)
         {
             foreach (var comment in commentsAndForum.Comments)
-            {
                 _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty, comment));
-            }
         }
 
 
@@ -129,7 +105,6 @@ namespace DisqusFinderCore.Services
             Parallel.ForEach(_latestOwnComments, (ownComment, state) =>
             {
                 foreach (var savedComment in commentsAndForum.Comments)
-                {
                     if (OwnIds.REGOR_ID != savedComment.CommentBody.Author.UserId)
                     {
                         var distance = d.Similarity(savedComment.CommentBody.Message.Raw,
@@ -137,7 +112,6 @@ namespace DisqusFinderCore.Services
                         if (distance > 0.8)
                             similarComments.Add(Tuple.Create(savedComment, ownComment.Id, distance));
                     }
-                }
             });
             foreach (var similarity in similarComments)
             {

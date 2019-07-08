@@ -47,7 +47,7 @@ namespace DisqusFinderCore.Services
             //Thread thread = new Thread(() => CommentChecking(RegularCheckingInterval.TotalSeconds));
             CommentChecking(RegularCheckingInterval.TotalSeconds);
         }
-        
+
         public async Task GetCommentsForCustomPeriod(TimeSpan timeSpan)
         {
             var watchedForums = _mongoDao.GetAllWatchedForums().ToArray();
@@ -61,7 +61,7 @@ namespace DisqusFinderCore.Services
                 {
                     try
                     {
-                        var commentToSave = await _disqusEnricher.GetCommentForSave(disqusComment);
+                        var commentToSave = await _disqusEnricher.EnrichWithThread(disqusComment);
                         allComments.Add(commentToSave);
                     }
                     catch (Exception)
@@ -70,7 +70,7 @@ namespace DisqusFinderCore.Services
                     }
                 }
 
-                _latestCommentCacheService.PushNewComments(new CommentsAndForum(allComments, forum));
+                await _latestCommentCacheService.AddComments(new CommentsAndForum(allComments, forum));
             }
         }
 
@@ -93,16 +93,16 @@ namespace DisqusFinderCore.Services
                     {
                         try
                         {
-                            var commentToSave = await _disqusEnricher.GetCommentForSave(disqusComment);
+                            var commentToSave = await _disqusEnricher.EnrichWithThread(disqusComment);
                             allComments.Add(commentToSave);
                         }
-                        catch (Exception)
+                        catch (Exception exception)
                         {
                             Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
                         }
                     }
 
-                    _latestCommentCacheService.PushNewComments(new CommentsAndForum(allComments, forum));
+                    await _latestCommentCacheService.AddComments(new CommentsAndForum(allComments, forum));
                 });
         }
     }

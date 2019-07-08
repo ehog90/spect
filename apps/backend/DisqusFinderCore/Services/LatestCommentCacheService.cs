@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
@@ -29,16 +30,49 @@ namespace DisqusFinderCore.Services
         private ConcurrentDictionary<string, DateTime> SavedCommentsTime { get; }
 
 
-        public async void PushNewComments(CommentsAndForum commentsAndForum)
+        // This is used for regular comment checking
+        public async Task AddComments(CommentsAndForum commentsAndForum)
         {
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}]" +
                 $" Received {commentsAndForum.Comments.Count} comments from Disqus Scheduler");
+            var (news, dupes) = GetNewAndDupeComments(commentsAndForum.Comments);
+            foreach (var comment in news) SavedCommentsTime[comment.CommentBody.DisqusId] = comment.CommentBody.Time;
+            await _commentManagerService.PushNewComments(new CommentsAndForum(news, commentsAndForum.WatchedForum));
+            Console.WriteLine(
+                $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for" +
+                $" incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count}" +
+                $" comments. Dupes: {dupes.Count}, New: {news.Count}");
+        }
+
+        //This is used for live streams
+        public async Task AddComment(Comment comment, WatchedForum watchedForum)
+        {
+            var commentMsg = comment.CommentBody.Message.Raw.Replace(Environment.NewLine, " ");
+            commentMsg = commentMsg.Length > 30 ? commentMsg.Substring(0, 30) : commentMsg;
+
+            Console.WriteLine(
+                $"[LatestCommentCacheService] [Streamed comment received from {watchedForum.Name} : {commentMsg}]");
+            var isThisCommentNew = IsThisCommentNew(comment);
+            if (isThisCommentNew)
+            {
+                await _commentManagerService.PushNewComments(new CommentsAndForum(new List<Comment> {comment},
+                    watchedForum));
+            }
+        }
+
+        private bool IsThisCommentNew(Comment comment)
+        {
+            return !SavedCommentsTime.ContainsKey(comment.CommentBody.DisqusId);
+        }
+
+        private Tuple<List<Comment>, List<Comment>> GetNewAndDupeComments(IEnumerable<Comment> comments)
+        {
             var dupes = new List<Comment>();
             var news = new List<Comment>();
-            foreach (var toCheck in commentsAndForum.Comments)
+            foreach (var toCheck in comments)
             {
-                var isNew = !SavedCommentsTime.ContainsKey(toCheck.CommentBody.DisqusId);
+                var isNew = IsThisCommentNew(toCheck);
                 if (isNew)
                 {
                     news.Add(toCheck);
@@ -48,13 +82,7 @@ namespace DisqusFinderCore.Services
                     dupes.Add(toCheck);
             }
 
-            foreach (var comment in news) SavedCommentsTime[comment.CommentBody.DisqusId] = comment.CommentBody.Time;
-
-            await _commentManagerService.PushNewComments(new CommentsAndForum(news, commentsAndForum.WatchedForum));
-            Console.WriteLine(
-                $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for" +
-                $" incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count}" +
-                $" comments. Dupes: {dupes.Count}, New: {news.Count}");
+            return new Tuple<List<Comment>, List<Comment>>(news, dupes);
         }
 
         private async void Init()

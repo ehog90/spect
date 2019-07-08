@@ -27,15 +27,23 @@ namespace DisqusFinderCore.Services
             _disqusFetcher = disqusFetcher;
         }
 
-        public async Task<Comment> GetCommentForSave(DisqusComment disqusComment)
+        public async Task<Comment> EnrichWithThread(DisqusComment disqusComment)
+        {
+            var commentToSave = disqusComment.ToSavedComment();
+            commentToSave = await EnrichWithThread(commentToSave, disqusComment.ThreadId);
+            return commentToSave;
+        }
+
+        public async Task<Comment> EnrichWithThread(Comment comment, string threadId)
         {
             var savedThreadBody =
-                _latestCommentCacheService.LatestThreads[disqusComment.ThreadId]?.Item1 ??
-                _mongoDao.GetCommentsByThreadId(disqusComment.ThreadId)?.ThreadBody;
+                _latestCommentCacheService.LatestThreads.ContainsKey(threadId)
+                    ? _latestCommentCacheService.LatestThreads[threadId]?.Item1
+                    : _mongoDao.GetCommentsByThreadId(threadId)?.ThreadBody;
             ThreadBody threadBody;
             if (savedThreadBody == null)
             {
-                var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(disqusComment.ThreadId);
+                var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(threadId);
                 threadBody = threadInfoFromDisqus.ToSavedThreadBody();
             }
             else
@@ -43,27 +51,9 @@ namespace DisqusFinderCore.Services
                 threadBody = savedThreadBody;
             }
 
-            var commentToSave = disqusComment.ToSavedComment(threadBody);
-            return commentToSave;
-        }
-
-        public async Task<Comment> GetCommentForSave(Comment comment)
-        {
-            var savedThreadBody =
-                _latestCommentCacheService.LatestThreads[comment.ThreadBody.ThreadId];
-            ThreadBody threadBody;
-            if (savedThreadBody == null)
-            {
-                var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(comment.ThreadBody.ThreadId);
-                threadBody = threadInfoFromDisqus.ToSavedThreadBody();
-            }
-            else
-            {
-                threadBody = savedThreadBody.Item1;
-            }
-
             comment.ThreadBody = threadBody;
             return comment;
         }
+        
     }
 }

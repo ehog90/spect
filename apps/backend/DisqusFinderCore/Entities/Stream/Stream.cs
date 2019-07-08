@@ -2,21 +2,32 @@ using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Entities.Stream
 {
-    public class StreamBase
+    public class StreamBaseEvent
     {
         public double MessageSize { get; set; }
     }
 
-    public class StreamTyping : StreamBase
+    public class StreamTypingEvent : StreamBaseEvent
     {
     }
 
-    public class StreamComment : StreamBase
+    public class StreamCommentEvent : StreamBaseEvent
     {
-        public Comment Comment { get; set; }
+        public StreamCommentEvent(Comment comment, WatchedForum watchedForum, string threadId)
+        {
+            Comment = comment;
+            WatchedForum = watchedForum;
+            ThreadId = threadId;
+        }
+
+        public Comment Comment { get; }
+
+        public WatchedForum WatchedForum { get; }
+
+        public string ThreadId { get; }
     }
 
-    public class StreamVote : StreamBase
+    public class StreamVoteEvent : StreamBaseEvent
     {
     }
 }

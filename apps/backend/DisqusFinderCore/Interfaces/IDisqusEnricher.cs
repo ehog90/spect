@@ -9,6 +9,8 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IDisqusEnricher
     {
-        Task<Comment> GetCommentForSave(DisqusComment disqusComment);
+        Task<Comment> EnrichWithThread(DisqusComment disqusComment);
+
+        Task<Comment> EnrichWithThread(Comment comment, string threadId);
     }
 }
