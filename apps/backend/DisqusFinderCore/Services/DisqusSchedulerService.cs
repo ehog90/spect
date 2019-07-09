@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
+using Microsoft.EntityFrameworkCore.Internal;
+using MoreLinq;
 
 namespace DisqusFinderCore.Services
 {
@@ -17,17 +19,21 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDao _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IConfigService _configService;
+        private readonly ILiveStreamService _liveStreamService;
         private static readonly TimeSpan RegularCheckingInterval = TimeSpan.FromSeconds(60);
+        
 
         public DisqusSchedulerService(
             IDisqusEnricher disqusEnricher,
             IMongoDao mongoDao,
             ILatestCommentCacheService latestCommentCacheService,
+            ILiveStreamService liveStreamService,
             IDisqusFetcher disqusFetcher,
             IConfigService configService)
         {
             Console.WriteLine("Disqus Finder service started.");
             _disqusEnricher = disqusEnricher;
+            _liveStreamService = liveStreamService;
             _latestCommentCacheService = latestCommentCacheService;
             _mongoDao = mongoDao;
             _configService = configService;
@@ -69,7 +75,8 @@ namespace DisqusFinderCore.Services
                         Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
                     }
                 }
-
+                var uniqueThreads = allComments.DistinctBy(x => x.ThreadBody.ThreadId).Select(x => x.ThreadBody);
+                _liveStreamService.PushStream(uniqueThreads, forum);
                 await _latestCommentCacheService.AddComments(new CommentsAndForum(allComments, forum));
             }
         }

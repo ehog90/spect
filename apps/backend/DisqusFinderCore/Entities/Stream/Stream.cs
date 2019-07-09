@@ -1,4 +1,5 @@
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 
 namespace DisqusFinderCore.Entities.Stream
 {
@@ -13,11 +14,12 @@ namespace DisqusFinderCore.Entities.Stream
 
     public class StreamCommentEvent : StreamBaseEvent
     {
-        public StreamCommentEvent(Comment comment, WatchedForum watchedForum, string threadId)
+        public StreamCommentEvent(Comment comment, WatchedForum watchedForum, string threadId, double messageSize)
         {
             Comment = comment;
             WatchedForum = watchedForum;
             ThreadId = threadId;
+            MessageSize = messageSize;
         }
 
         public Comment Comment { get; }
@@ -29,5 +31,11 @@ namespace DisqusFinderCore.Entities.Stream
 
     public class StreamVoteEvent : StreamBaseEvent
     {
+        public StreamVoteEvent(DisqusVote vote, double messageSize)
+        {
+            Vote = vote;
+            MessageSize = messageSize;
+        }
+        public DisqusVote Vote { get;  }
     }
 }

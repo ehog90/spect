@@ -3,11 +3,12 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
-using DisqusFinderCore.Entities;
-using DisqusFinderCore.Entities.Intermediate;
+using System.Threading.Tasks;
+using System.Timers;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.Stream;
 using DisqusFinderCore.Interfaces;
+using NumberGenerate;
 
 namespace DisqusFinderCore.Services
 {
@@ -27,11 +28,12 @@ namespace DisqusFinderCore.Services
         private static readonly DateTime RunningSince = DateTime.Now;
         private static double _allMessagesReceived;
         private static double _allMessagesReceivedInKb;
-        private readonly IServiceTest _serviceTest;
-        private readonly IMongoDao _mongoDao;
+        private readonly IDisqusEnricher _disqusEnricher;
         private readonly IDisqusFetcher _disqusFetcher;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
-        private readonly IDisqusEnricher _disqusEnricher;
+        private readonly IMongoDao _mongoDao;
+        private readonly IServiceTest _serviceTest;
+        private readonly Timer _restartTimer = new Timer();
 
 
         public LiveStreamService(IServiceTest serviceTest,
@@ -45,29 +47,8 @@ namespace DisqusFinderCore.Services
             _disqusFetcher = disqusFetcher;
             _mongoDao = mongoDao;
             _disqusEnricher = disqusEnricher;
-
-            CheckNewThreads(TimeSpan.FromHours(24));
-
-
-            var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
-            interval.Subscribe(x =>
-            {
-                CloseAllIfNoInternetConnection();
-                CheckTimeOutedSockets();
-            });
-            var intervalForThreads = Observable.Interval(TimeSpan.FromSeconds(40));
-            intervalForThreads.Subscribe(x => { CheckNewThreads(TimeSpan.FromMinutes(30)); });
-        }
-
-        public void PushStream(DisqusThread thread, WatchedForum watchedForum)
-        {
-            if (!OpenedStreams.ContainsKey(thread.Id))
-            {
-                var liveStreamInstance = new LiveStreamInstance(thread, watchedForum);
-                OpenedStreams.Add(thread.Id, liveStreamInstance);
-                liveStreamInstance.Connect();
-                RegisterListeners(liveStreamInstance);
-            }
+            _restartTimer.Elapsed += OnRestartImerTicked;
+            Init();
         }
 
         public LiveStreamRuntimeStatistics GetRuntimeStatistics()
@@ -83,6 +64,52 @@ namespace DisqusFinderCore.Services
         }
 
         public event EventHandler<Comment> CommentReceived;
+
+        public async Task PushStream(ThreadBody threadBody, WatchedForum watchedForum)
+        {
+            if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
+            {
+                var liveStreamInstance = new LiveStreamInstance(threadBody, watchedForum);
+                OpenedStreams.Add(threadBody.ThreadId, liveStreamInstance);
+                await liveStreamInstance.Connect();
+                RegisterListeners(liveStreamInstance);
+            }
+        }
+
+        public async Task PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum)
+        {
+            foreach (var threadBody in threadBodies) await PushStream(threadBody, watchedForum);
+        }
+
+        private async void OnRestartImerTicked(object sender, ElapsedEventArgs e)
+        {
+            await RestartAllSockets();
+            SetUpTimer();
+        }
+
+        private void Init()
+        {
+            CheckNewThreads(TimeSpan.FromHours(24));
+            var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
+            interval.Subscribe(x =>
+            {
+                CloseAllIfNoInternetConnection();
+                CheckTimeOutedSockets();
+            });
+            var intervalForThreads = Observable.Interval(TimeSpan.FromSeconds(40));
+            intervalForThreads.Subscribe(x => { CheckNewThreads(TimeSpan.FromMinutes(30)); });
+            SetUpTimer();
+        }
+
+        //This is for restarting socket in a randomized period between 10 and 15 minutes
+        private void SetUpTimer()
+        {
+            var timeout = GenerateNumber.Generate(600_000, 900_000);
+            _restartTimer.Interval = timeout;
+            _restartTimer.AutoReset = false;
+            _restartTimer.Start();
+            Console.WriteLine($"[LiveStreamService] [Restart Timer set up: {TimeSpan.FromMilliseconds(timeout)}]");
+        }
 
 
         private void OnMessageReceived(object sender, StreamBaseEvent message)
@@ -102,7 +129,8 @@ namespace DisqusFinderCore.Services
 
         private async void OnVoteReceived(object sender, StreamVoteEvent voteEvent)
         {
-            //  await SignalrHostedService.HubContext.Clients.All.Vote(vote);
+            if (SignalrHostedService.HubContext?.Clients != null)
+                await SignalrHostedService.HubContext.Clients.All.Vote(voteEvent.Vote);
         }
 
         private async void OnTypingReceived(object sender, StreamTypingEvent typingEvent)
@@ -141,9 +169,14 @@ namespace DisqusFinderCore.Services
             foreach (var toBeRemoved in removed) OpenedStreams.Remove(toBeRemoved);
         }
 
+        private async Task RestartAllSockets()
+        {
+            foreach (var (threadId, instance) in OpenedStreams) await instance.Restart();
+        }
+
         private async void CheckNewThreads(TimeSpan timeSpan)
         {
-            int threadCount = 0;
+            var threadCount = 0;
             var allWatchedForums = _mongoDao.GetAllWatchedForums();
             foreach (var watchedForum in allWatchedForums)
             {
@@ -151,7 +184,7 @@ namespace DisqusFinderCore.Services
                     await _disqusFetcher.GetLastThreadsForWatchedForum(timeSpan, watchedForum);
                 foreach (var thread in threads)
                 {
-                    PushStream(thread, watchedForum);
+                    await PushStream(thread.ToSavedThreadBody(), watchedForum);
                     ++threadCount;
                 }
             }
