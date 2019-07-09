@@ -1,7 +1,10 @@
 import { animate, style, transition, trigger } from '@angular/animations';
-import { Component, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit } from "@angular/core";
 import * as signalR from "@aspnet/signalr";
+import { ObservableComponent } from '@components-base/observable.component';
 import { BackendService } from "@services/backend.service";
+import { Subject } from 'rxjs';
+import { distinctUntilChanged } from 'rxjs/operators';
 import { IComment } from "./../../interfaces";
 
 @Component({
@@ -17,9 +20,12 @@ import { IComment } from "./../../interfaces";
     ]),
   ]
 })
-export class LiveTestComponent implements OnInit {
+export class LiveTestComponent extends ObservableComponent implements OnInit, OnDestroy {
   private connection: signalR.HubConnection;
-  constructor() {}
+  private incomingComments = new Subject<IComment>();
+  constructor() {
+    super();
+  }
 
   public comments: IComment[] = [];
 
@@ -29,8 +35,21 @@ export class LiveTestComponent implements OnInit {
       .build();
     await this.connection.start();
     this.connection.on("Comment", (args) => {
-      console.log(args);
-      this.comments.unshift(args);
+      this.incomingComments.next(args);
     });
+    const commentsSubscription = this.incomingComments
+    .pipe(distinctUntilChanged())
+    .subscribe(comment => {
+        this.comments.unshift(comment);
+        if (this.comments.length ===  100) {
+          this.comments.pop();
+        }
+    });
+    this.addSubscription(commentsSubscription);
   }
+
+  public async ngOnDestroy() {
+    await this.connection.stop();
+   }
 }
+
