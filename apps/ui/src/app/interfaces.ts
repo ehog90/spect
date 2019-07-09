@@ -6,6 +6,17 @@ export interface IComment {
   commentBody: ICommentBody;
 }
 
+export interface IVote {
+  forumId: string;
+  commentId: string;
+  voteId: string;
+  threadId: string;
+  vote: number;
+  votePrev: number;
+  recipientUserId: string;
+  voterUserId: string;
+}
+
 export interface ICommentThread {
   threadId: string;
   name: string;

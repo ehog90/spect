@@ -1,3 +1,11 @@
 <h2 class="text-primary">Kommentek élőben (Béta)</h2>
 <h3 class="text-primary" *ngIf="comments.length == 0">Várakozás kommentekre</h3>
-<regor-comment *ngFor="let comment of comments" [comment]="comment" @fadeIn></regor-comment>
+<div class="row">
+  <div class="col-12">
+    <regor-comment
+      *ngFor="let comment of comments"
+      [comment]="comment"
+      @fadeIn
+    ></regor-comment>
+  </div>
+</div>
