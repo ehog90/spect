@@ -89,7 +89,7 @@ namespace DisqusFinderCore.Services
 
         private void Init()
         {
-            CheckNewThreads(TimeSpan.FromHours(24));
+            CheckNewThreads(TimeSpan.FromHours(6));
             var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
             interval.Subscribe(x =>
             {
