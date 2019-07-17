@@ -27,7 +27,7 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("migrate-media-users")]
         public async Task TransformMediaUsers()
         {
-            await _mongoDao.MigrateMedia();
+            await _mongoDao.MigrateMediaAsync();
         }
         
         [HttpGet("backfill-comments")]

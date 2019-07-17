@@ -55,17 +55,17 @@ namespace DisqusFinderCore.Services
             var newCommentsByUser = commentsAndForum.Comments.GroupBy(x => x.CommentBody.Author.UserId).ToList();
             foreach (var commentsByUser in newCommentsByUser)
             {
-                if (!await _mongoDao.IsUserSaved(commentsByUser.Key)) await UpsertUser(commentsByUser.Key);
+                if (!await _mongoDao.IsUserSavedAsync(commentsByUser.Key)) await UpsertUser(commentsByUser.Key);
 
                 var commentsByTime = commentsByUser.OrderBy(x => x.CommentBody.Time);
-                foreach (var comment in commentsByTime) await _mongoDao.UpdateUserStatistics(comment);
+                foreach (var comment in commentsByTime) await _mongoDao.UpdateUserStatisticsAsync(comment);
             }
         }
 
         public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
         {
             var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync()).ToHashSet();
-            var outdatedUserIds = (await _mongoDao.GetOutdatedUsers()).Select(x => x.UserId).ToHashSet();
+            var outdatedUserIds = (await _mongoDao.GetOutdatedUsersAsync()).Select(x => x.UserId).ToHashSet();
             var allNeedToCheck =
                 includeAllOutdated ? allWatchedUserIds.CreateUnion(outdatedUserIds) : allWatchedUserIds;
             foreach (var watchedUserId in allNeedToCheck) await UpsertUser(watchedUserId);
@@ -74,12 +74,12 @@ namespace DisqusFinderCore.Services
         private async Task UpsertUser(string userId)
         {
             var userData = await _userStatusService.GetStatusForUser(userId);
-            await _mongoDao.UpsertUser(userId, userData.Item2, userData.Item1);
+            await _mongoDao.UpsertUserAsync(userId, userData.Item2, userData.Item1);
         }
 
         public async Task UpdateUsersCache()
         {
-            var usersCursor = await _mongoDao.GetAllUsers();
+            var usersCursor = await _mongoDao.GetAllUsersAsync();
             UsersCache = await usersCursor.GetCacheableData();
             Console.WriteLine("[UserService] User cache updated");
         }

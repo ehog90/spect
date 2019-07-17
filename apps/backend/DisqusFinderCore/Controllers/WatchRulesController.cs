@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -14,14 +15,13 @@ namespace DisqusFinderCore.Controllers
         {
             _mongoDao = mongoDao;
         }
-        
-        
-        [HttpGet("")]
-        public IEnumerable<WatchRule> GetWatchRules([FromQuery] int limit = 100)
-        {
-            return _mongoDao.GetWatchRules();
-        }
 
+
+        [HttpGet("")]
+        public async Task<List<WatchRule>> GetWatchRules([FromQuery] int limit = 100)
+        {
+            return await _mongoDao.GetWatchRulesAsync();
+        }
 
 
         [HttpPost("")]

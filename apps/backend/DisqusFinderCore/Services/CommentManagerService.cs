@@ -44,7 +44,7 @@ namespace DisqusFinderCore.Services
             var allWatchedProfiles = _userService.WatchedUsers;
             Console.WriteLine(
                 $"[CommentManagerService] All watched users {allWatchedProfiles.Count}");
-            var watchRules = _mongoDao.GetWatchRules().ToArray();
+            var watchRules = await _mongoDao.GetWatchRulesAsync();
             var ruleMatchesToSave = new List<CommentWithMatch>();
             foreach (var commentData in commentsData.Comments)
             {

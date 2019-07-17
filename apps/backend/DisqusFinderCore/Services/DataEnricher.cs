@@ -28,8 +28,8 @@ namespace DisqusFinderCore.Services
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             dateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZoneInfo);
             var allComments = await Task.WhenAll(
-                _mongoDao.GetUserCommentsForHour(userIds, dateTime, forumId),
-                _mongoDao.GetUserCommentsForHourFromAllComments(userIds, dateTime, forumId));
+                _mongoDao.GetUserCommentsForHourAsync(userIds, dateTime, forumId),
+                _mongoDao.GetUserCommentsForHourFromAllCommentsAsync(userIds, dateTime, forumId));
             return allComments.SelectMany(x => x).GroupBy(x => x.CommentBody.DisqusId)
                 .Select(x => x.FirstOrDefault()).OrderByDescending(x => x.CommentBody.Time);
         }
@@ -68,7 +68,7 @@ namespace DisqusFinderCore.Services
         public async Task<UserActivity> GetActivityForUser(string userId, string ianaTimeZoneId)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
-            var allUserInfoByDate = (await _mongoDao.GetAllCommentsFromWatchedUser(userId)).ToList();
+            var allUserInfoByDate = (await _mongoDao.GetAllCommentsFromWatchedUserAsync(userId)).ToList();
             foreach (var comment in allUserInfoByDate)
                 comment.CommentBody.Time = TimeZoneInfo.ConvertTimeFromUtc(comment.CommentBody.Time, timeZoneInfo);
 

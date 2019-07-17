@@ -82,7 +82,7 @@ namespace DisqusFinderCore.Controllers
                 return BadRequest("Can't change watch/block status for own profile");
             }
 
-            var result = await _mongoDao.WatchUser(userId);
+            var result = await _mongoDao.WatchUserAsync(userId);
             _userService.UpdateWatchedUsersAsync();
             return MapToObject(result);
         }
@@ -95,7 +95,7 @@ namespace DisqusFinderCore.Controllers
                 return BadRequest("Can't change watch/block status for own profile");
             }
 
-            var result = await _mongoDao.UnwatchUser(userId);
+            var result = await _mongoDao.UnwatchUserAsync(userId);
             _userService.UpdateWatchedUsersAsync();
             return MapToObject(result);
         }
@@ -109,7 +109,7 @@ namespace DisqusFinderCore.Controllers
                 return BadRequest("Can't change watch/block status for own profile");
             }
 
-            var result = await _mongoDao.BlockUser(userId);
+            var result = await _mongoDao.BlockUserAsync(userId);
             return MapToObject(result);
         }
 
@@ -121,7 +121,7 @@ namespace DisqusFinderCore.Controllers
                 return BadRequest("Can't change watch/block status for own profile");
             }
 
-            var result = await _mongoDao.UnblockUser(userId);
+            var result = await _mongoDao.UnblockUserAsync(userId);
             return MapToObject(result);
         }
 
@@ -129,7 +129,7 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<ExtendedUser>> AddLabelToUser([FromRoute] string userId,
             [FromQuery] string label)
         {
-            var result = await _mongoDao.AddLabelToUser(userId, label);
+            var result = await _mongoDao.AddLabelToUserAsync(userId, label);
             return MapToObject(result);
         }
 
@@ -137,21 +137,21 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<ExtendedUser>> AddCustomNameToUser([FromRoute] string userId,
             [FromQuery] string customName)
         {
-            var result = await _mongoDao.AddCustomNameToUser(userId, customName);
+            var result = await _mongoDao.AddCustomNameToUserAsync(userId, customName);
             return MapToObject(result);
         }
 
         [HttpDelete("{userId}/custom-name")]
         public async Task<ActionResult<ExtendedUser>> RemoveCustomNameFromUser([FromRoute] string userId)
         {
-            var result = await _mongoDao.RemoveCustomNameFromUser(userId);
+            var result = await _mongoDao.RemoveCustomNameFromUserAsync(userId);
             return MapToObject(result);
         }
 
         [HttpDelete("{userId}/label")]
         public async Task<ActionResult<ExtendedUser>> RemoveLabelFromUser([FromRoute] string userId)
         {
-            var result = await _mongoDao.RemoveLabelFromUser(userId);
+            var result = await _mongoDao.RemoveLabelFromUserAsync(userId);
             return MapToObject(result);
         }
 
@@ -159,7 +159,7 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<IEnumerable<ExtendedUser>>> BulkFindUsers(
             [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
         {
-            var result = await _mongoDao.BulkFindUsers(bulkUserInfoRequest.UserIds.ToHashSet());
+            var result = await _mongoDao.BulkFindUsersAsync(bulkUserInfoRequest.UserIds.ToHashSet());
             return new OkObjectResult(result);
         }
 
@@ -167,7 +167,7 @@ namespace DisqusFinderCore.Controllers
         public async Task BulkFindUsersSse(
             [FromQuery] IEnumerable<string> u)
         {
-            var cursor = await _mongoDao.BulkFindUsersCursored(u.ToHashSet());
+            var cursor = await _mongoDao.BulkFindUsersCursoredAsync(u.ToHashSet());
             var response = _httpContextAccessor.HttpContext.Response;
             await response.StreamSse(cursor, userData => userData);
         }
@@ -178,7 +178,7 @@ namespace DisqusFinderCore.Controllers
             [FromQuery] string keyword, [FromQuery] int limit = 100)
         {
             limit = limit.ValidateBetween(0, 100);
-            var results = await _mongoDao.SearchUsers(keyword);
+            var results = await _mongoDao.SearchUsersAsync(keyword);
             return new OkObjectResult(results.Take(limit)
                 .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length))
                 .ThenByDescending(x => x.LastSeen));
@@ -213,7 +213,7 @@ namespace DisqusFinderCore.Controllers
             [FromQuery] bool includeBenchmarkHistory = false
         )
         {
-            var result = await _mongoDao.GetUsersUnderLabel(label.ToLowerInvariant());
+            var result = await _mongoDao.GetUsersUnderLabelAsync(label.ToLowerInvariant());
             if (excludedUserId != null)
             {
                 result = result.Where(x => x.UserId != excludedUserId);
@@ -234,7 +234,7 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<IEnumerable<UserForumAcivity>>> BulkFetchUserActivities(
             [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
         {
-            var result = await _mongoDao.BulkFetchUserForumActivities(bulkUserInfoRequest.UserIds.ToHashSet());
+            var result = await _mongoDao.BulkFetchUserForumActivitiesAsync(bulkUserInfoRequest.UserIds.ToHashSet());
             return new OkObjectResult(result);
         }
     }

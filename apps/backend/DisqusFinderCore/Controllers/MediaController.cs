@@ -27,21 +27,21 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("all/last-day")]
         public async Task<List<BasicMediaInfoByForum>> GetSavedMediaLastDay()
         {
-            return (await _mongoDao.GetSavedMedia(TimeSpan.FromDays(1))).ByForum();
+            return (await _mongoDao.GetSavedMediaAsync(TimeSpan.FromDays(1))).ByForum();
         }
 
         [HttpGet("v2/all/last-day")]
         public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaLastDayV2([FromQuery] int limit = 200,
             [FromQuery] int offset = 0)
         {
-            return (await _mongoDao.GetSavedMedia(TimeSpan.FromDays(1), limit, offset))
+            return (await _mongoDao.GetSavedMediaAsync(TimeSpan.FromDays(1), limit, offset))
                 .Select(BasicMediaInfo.FromMediaObject);
         }
 
         [HttpGet("v2/all/last-day-sse")]
         public async Task GetSavedMediaLastDayV2Sse([FromQuery] int limit = 200, [FromQuery] int offset = 0)
         {
-            var cursor = await _mongoDao.GetSavedMediaCursored(TimeSpan.FromDays(1), limit, offset);
+            var cursor = await _mongoDao.GetSavedMediaCursoredAsync(TimeSpan.FromDays(1), limit, offset);
             var response = _httpContextAccessor.HttpContext.Response;
             await response.StreamSse(cursor, BasicMediaInfo.FromMediaObject);
         }
@@ -50,14 +50,14 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("by-user/{userId}")]
         public async Task<List<BasicMediaInfoByForum>> GetSavedMediaByUserId([FromRoute] string userId)
         {
-            return (await _mongoDao.GetSavedMediaByUserId(userId)).ByForum();
+            return (await _mongoDao.GetSavedMediaByUserIdAsync(userId)).ByForum();
         }
 
         [HttpGet("v2/by-user/{userId}")]
         public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaByUserIdV2([FromRoute] string userId,
             [FromQuery] int limit = 200, [FromQuery] int offset = 0)
         {
-            return (await _mongoDao.GetSavedMediaByUserId(userId, limit, offset))
+            return (await _mongoDao.GetSavedMediaByUserIdAsync(userId, limit, offset))
                 .Select(BasicMediaInfo.FromMediaObject);
         }
         
@@ -65,7 +65,7 @@ namespace DisqusFinderCore.Controllers
         public async Task GetSavedMediaByUserIdV2Sse([FromRoute] string userId,
             [FromQuery] int limit = 200, [FromQuery] int offset = 0)
         {
-            var cursor = await _mongoDao.GetSavedMediaByUserIdCursored(userId, limit, offset);
+            var cursor = await _mongoDao.GetSavedMediaByUserIdCursoredAsync(userId, limit, offset);
             var response = _httpContextAccessor.HttpContext.Response;
             await response.StreamSse(cursor, BasicMediaInfo.FromMediaObject);
         }
@@ -73,7 +73,7 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("{mediaName}/comments")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetCommentsForSavedMedia([FromRoute] string mediaName)
         {
-            var media = await _mongoDao.GetSavedMediaById(mediaName);
+            var media = await _mongoDao.GetSavedMediaByIdAsync(mediaName);
             if (media == null)
             {
                 return new NotFoundResult();

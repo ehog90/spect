@@ -32,7 +32,7 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<UserActivity>> GetUserActivityForLabel([FromRoute] string label,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
         {
-            var usersUnderLabel = (await _mongoDao.GetUsersUnderLabel(label)).ToList();
+            var usersUnderLabel = (await _mongoDao.GetUsersUnderLabelAsync(label)).ToList();
             UserActivity userActivity = null;
             if (usersUnderLabel.Any())
             {
@@ -74,7 +74,7 @@ namespace DisqusFinderCore.Controllers
         {
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
-            var users = (await _mongoDao.GetUsersUnderLabel(label)).Select(x => x.UserId);
+            var users = (await _mongoDao.GetUsersUnderLabelAsync(label)).Select(x => x.UserId);
             var data = await _dataEnricher.GetCommentsForUserAndHour(users, date, ianaTimeZoneId,
                 forumId);
             return new OkObjectResult(data);
