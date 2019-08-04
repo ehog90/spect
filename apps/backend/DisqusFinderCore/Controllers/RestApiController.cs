@@ -37,7 +37,7 @@ namespace DisqusFinderCore.Controllers
         public async Task<IEnumerable<Comment>> GetLastUserComments([FromRoute] string userId, [FromQuery] int limit = 100,
             [FromQuery] int offset = 0)
         {
-            return await _mongoDao.GetCommentsFromWatchedUserCursor(userId, limit, offset);
+            return await _mongoDao.GetCommentsFromWatchedUserCursorAsync(userId, limit, offset);
         }
 
         [Obsolete]
@@ -50,7 +50,7 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("pastes")]
         public async Task<IEnumerable<CommentWithPastes>> GetPastes([FromQuery] int limit = 100)
         {
-            return await _mongoDao.GetPastes(limit);
+            return await _mongoDao.GetPastesAsync(limit);
         }
 
         [HttpGet("saved-comments/watch-rule/{slug}")]

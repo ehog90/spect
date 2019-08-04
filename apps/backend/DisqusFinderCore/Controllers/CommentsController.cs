@@ -39,7 +39,7 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments([FromQuery] int lastSec = 60)
         {
             lastSec = lastSec > 60 ? 60 : lastSec < 0 ? 60 : lastSec;
-            var result = await _mongoDao.QueryAllComments(TimeSpan.FromSeconds(lastSec));
+            var result = await _mongoDao.QueryAllCommentsAsync(TimeSpan.FromSeconds(lastSec));
             return new OkObjectResult(result);
         }
 

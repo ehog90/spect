@@ -87,7 +87,7 @@ namespace DisqusFinderCore.Services
 
         private async void Init()
         {
-            var alreadySavedCommentsCursor = await _mongoDao.GetAllCommentsCursored(Timeout);
+            var alreadySavedCommentsCursor = await _mongoDao.GetAllCommentsCursoredAsync(Timeout);
             while (await alreadySavedCommentsCursor.MoveNextAsync())
             {
                 var batch = alreadySavedCommentsCursor.Current;

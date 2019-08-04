@@ -39,7 +39,7 @@ namespace DisqusFinderCore.Services
             var watchedForums = _mongoDao.GetAllWatchedForums();
             var sendTo = _mongoDao.GetFirebaseRegistrations()
                 .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
-            var user = await _mongoDao.GetUser(comment.CommentBody.Author.UserId);
+            var user = await _mongoDao.GetUserAsync(comment.CommentBody.Author.UserId);
             var isBlocked = user?.Blocked ?? false;
             var notif = new FirebaseNotification
             {

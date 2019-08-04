@@ -22,7 +22,7 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("user/{userId}")]
         public async Task<FileContentResult> DownloadUserComments([FromRoute] string userId)
         {
-            var cursor = await _mongoDao.GetAllCommentsFromWatchedUser(userId);
+            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAsync(userId);
             var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
@@ -31,7 +31,7 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("user/{userId}/all")]
         public async Task<FileContentResult> DownloadUserCommentsAll([FromRoute] string userId)
         {
-            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAll(userId);
+            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAllAsync(userId);
             var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
@@ -41,7 +41,7 @@ namespace DisqusFinderCore.Controllers
         public FileContentResult DownloadContainsAllKeywords([FromQuery] IEnumerable<string> keywords,
             [FromQuery] bool containsAll = false)
         {
-            var cursor = _mongoDao.GetAllCommentsMatches(keywords, containsAll);
+            var cursor = _mongoDao.GetAllCommentsMatchesAsync(keywords, containsAll);
             var content = cursor.FormatForFile(true, keywords);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-comment-results_kw-{DateTime.Now}.txt");

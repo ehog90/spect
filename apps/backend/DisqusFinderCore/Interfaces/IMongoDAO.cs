@@ -11,14 +11,19 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IMongoDao
     {
+        [Obsolete]
         IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
             int offset = 0);
 
+        [Obsolete]
         Comment GetCommentsByThreadId(string threadId);
-        Task<IEnumerable<Comment>> GetCommentsFromWatchedUserCursor(string userId, int limit = 100, int offset = 0);
-        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUser(string userId);
-        Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAll(string userId);
-        IAsyncCursor<Comment> GetAllCommentsMatches(IEnumerable<string> keywords, bool containsAll = false);
+
+        Task<IEnumerable<Comment>>
+            GetCommentsFromWatchedUserCursorAsync(string userId, int limit = 100, int offset = 0);
+
+        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAsync(string userId);
+        Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAllAsync(string userId);
+        IAsyncCursor<Comment> GetAllCommentsMatchesAsync(IEnumerable<string> keywords, bool containsAll = false);
 
         Task<IEnumerable<Comment>> SearchCommentsIn(
             CommentsDataSource dataSource,
@@ -36,79 +41,142 @@ namespace DisqusFinderCore.Interfaces
             int limit = 100,
             int offset = 0,
             int batchSize = 0
-            );
+        );
 
+        [Obsolete]
         IEnumerable<Comment> GetRegoringsByUser(string userId);
-        IEnumerable<Comment> GetOwnComments();
-        Task<IEnumerable<CommentWithPastes>> GetPastes(int limit = 100);
 
+        [Obsolete]
+        IEnumerable<Comment> GetOwnComments();
+
+        Task<IEnumerable<CommentWithPastes>> GetPastesAsync(int limit = 100);
+
+        [Obsolete]
         WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan, StatisticsType statisticsType = StatisticsType.OVERALL,
             string slug = "");
 
-        IEnumerable<WatchRule> GetWatchRules();
-        IEnumerable<FirebaseRegistration> GetFirebaseRegistrations();
-        IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
-        IEnumerable<Comment> GetAllComments();
-        IEnumerable<Comment> GetAllComments(TimeSpan timeSpan);
-        Task<IAsyncCursor<Comment>> GetAllCommentsCursored(TimeSpan timeSpan);
-        FirebaseRegistration GetFirebaseRegistration(string regId);
-        FirebaseCheckResponse TouchFirebaseRegistration(string regId);
-        Task<List<MediaWithComments>> GetSavedMedia(TimeSpan timeSpan, int limit = 0, int offset = 0);
-        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursored(TimeSpan timeSpan, int limit = 0, int offset = 0);
-        Task<List<MediaWithComments>> GetSavedMediaByUserId(string userId, int limit = 0, int offset = 0);
-        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursored(string userId, int limit = 0, int offset = 0);
-        Task<MediaWithComments> GetSavedMediaById(string name);
+        Task<List<WatchRule>> GetWatchRulesAsync();
 
+        [Obsolete]
+        IEnumerable<FirebaseRegistration> GetFirebaseRegistrations();
+
+        [Obsolete]
+        IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
+
+        [Obsolete]
+        IEnumerable<Comment> GetAllComments();
+
+        Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(TimeSpan timeSpan);
+
+        [Obsolete]
+        FirebaseRegistration GetFirebaseRegistration(string regId);
+
+        [Obsolete]
+        FirebaseCheckResponse TouchFirebaseRegistration(string regId);
+
+        Task<List<MediaWithComments>> GetSavedMediaAsync(TimeSpan timeSpan, int limit = 0, int offset = 0);
+
+        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(TimeSpan timeSpan, int limit = 0,
+            int offset = 0);
+
+        Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(string userId, int limit = 0, int offset = 0);
+
+        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(string userId, int limit = 0,
+            int offset = 0);
+
+        Task<MediaWithComments> GetSavedMediaByIdAsync(string name);
+
+        [Obsolete]
         void UpsertFirebaseRegistration(FirebaseRegistration registration);
+
+        [Obsolete]
         void RemoveFirebaseRegistration(string regId);
+
+        [Obsolete]
         void AddOrReplaceWatchRule(WatchRule watchRule);
+
+        [Obsolete]
         void RemoveWatchRule(string slug);
+
+        [Obsolete]
         void SaveMatchedComment(CommentWithMatch commentWithMatch);
+
+        [Obsolete]
         void SaveComment(Comment comment);
+
+        [Obsolete]
         void SaveCommentToRegorings(Comment comment);
+
+        [Obsolete]
         void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste);
+
+        [Obsolete]
         void PushForumStat(StatisticsEntry statisticsEntry);
+
+        [Obsolete]
         void EnrichStatsWithEmtyEntries();
+
+        [Obsolete]
         void AddSavedMedia(MediaWithComments mediaWithComments, Comment comment);
 
+        [Obsolete]
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
+
+        [Obsolete]
         IEnumerable<WatchedForum> GetAllWatchedForums();
+
+        [Obsolete]
         WatchedForum GetWatchedForum(string disqusId);
+
+        [Obsolete]
         void AddOrModifyWatchedForum(WatchedForum watchedForum);
+
+        [Obsolete]
         void DeleteWatchedForum(string disqusId);
 
         [Obsolete]
-        Task<IEnumerable<Comment>> GetUserCommentsForHour(IEnumerable<string> userIds, DateTime dateTime,
+        Task<IEnumerable<Comment>> GetUserCommentsForHourAsync(IEnumerable<string> userIds, DateTime dateTime,
             string forumId = null);
 
-        Task<IEnumerable<Comment>> GetUserCommentsForHourFromAllComments(IEnumerable<string> userIds, DateTime dateTime,
+        Task<IEnumerable<Comment>> GetUserCommentsForHourFromAllCommentsAsync(IEnumerable<string> userIds,
+            DateTime dateTime,
             string forumId = null);
 
-        Task<List<FullExtendedUserData>> GetOutdatedUsers();
-        Task<bool> IsUserSaved(string userId);
-        Task UpdateUserStatistics(Comment comment);
-        Task UpsertUser(string userId, DisqusUser disqusUser, EntityStatus status);
-        Task<FullExtendedUserData> WatchUser(string userId);
-        Task<FullExtendedUserData> UnwatchUser(string userId);
-        Task<FullExtendedUserData> BlockUser(string userId);
-        Task<FullExtendedUserData> UnblockUser(string userId);
-        Task<FullExtendedUserData> AddLabelToUser(string userId, string label);
-        Task<FullExtendedUserData> AddCustomNameToUser(string userId, string customName);
-        Task<FullExtendedUserData> RemoveLabelFromUser(string userId);
-        Task<FullExtendedUserData> RemoveCustomNameFromUser(string userId);
+        Task<List<FullExtendedUserData>> GetOutdatedUsersAsync();
+        Task<bool> IsUserSavedAsync(string userId);
+        Task UpdateUserStatisticsAsync(Comment comment);
+        Task UpsertUserAsync(string userId, DisqusUser disqusUser, EntityStatus status);
+        Task<FullExtendedUserData> WatchUserAsync(string userId);
+        Task<FullExtendedUserData> UnwatchUserAsync(string userId);
+        Task<FullExtendedUserData> BlockUserAsync(string userId);
+        Task<FullExtendedUserData> UnblockUserAsync(string userId);
+        Task<FullExtendedUserData> AddLabelToUserAsync(string userId, string label);
+        Task<FullExtendedUserData> AddCustomNameToUserAsync(string userId, string customName);
+        Task<FullExtendedUserData> RemoveLabelFromUserAsync(string userId);
+        Task<FullExtendedUserData> RemoveCustomNameFromUserAsync(string userId);
+
+        [Obsolete]
         List<ExtendedUserData> GetWatchedUsers();
-        Task<IAsyncCursor<ExtendedUserData>> GetAllUsers();
+
+        Task<IAsyncCursor<ExtendedUserData>> GetAllUsersAsync();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
+
+        [Obsolete]
         SortedSet<string> GetWatchedUserIdsIncludeLabelled();
-        Task<IEnumerable<ExtendedUserData>> BulkFindUsers(IEnumerable<string> userIds);
-        Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursored(IEnumerable<string> userIds);
-        Task<List<ExtendedUserData>> SearchUsers(string keywords, bool ignoreHistoricNames = false, int limit = 100);
+
+        Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(IEnumerable<string> userIds);
+        Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(IEnumerable<string> userIds);
+
+        Task<List<ExtendedUserData>> SearchUsersAsync(string keywords, bool ignoreHistoricNames = false,
+            int limit = 100);
+
+        [Obsolete]
         FullExtendedUserData FindUser(string userId);
-        Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabel(string label);
-        Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivities(IEnumerable<string> userIds);
-        Task<List<Comment>> QueryAllComments(TimeSpan timeSpan);
-        Task<ExtendedUserData> GetUser(string userId);
-        
-        Task MigrateMedia();
+
+        Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabelAsync(string label);
+        Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(IEnumerable<string> userIds);
+        Task<List<Comment>> QueryAllCommentsAsync(TimeSpan timeSpan);
+        Task<ExtendedUserData> GetUserAsync(string userId);
+        Task MigrateMediaAsync();
     }
 }
