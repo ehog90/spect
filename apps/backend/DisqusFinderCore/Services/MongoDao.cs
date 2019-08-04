@@ -31,7 +31,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<WatchRule> _watchRules;
-
+        private readonly IMongoCollection<SavedThread> _threads;
 
         public MongoDao()
         {
@@ -52,6 +52,7 @@ namespace DisqusFinderCore.Services
             _usersForumActivity = database.GetCollection<UserForumAcivity>("users");
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
+            _threads = database.GetCollection<SavedThread>("threads");
         }
 
         public IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
@@ -920,6 +921,24 @@ namespace DisqusFinderCore.Services
                         savedMedia.Comments.Select(x => x.CommentBody.Author.UserId));
                     await _savedMedia.UpdateOneAsync(sq, uq);
                 }
+        }
+
+        public async Task SaveThreadAsync(SavedThread savedThread)
+        {
+            await _threads.InsertOneAsync(savedThread);
+        }
+
+        public async Task<SavedThread> GetThreadAsync(string threadId)
+        {
+            return await _threads.Find(t => t.ThreadId == threadId).SingleOrDefaultAsync();
+        }
+
+        public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100)
+        {
+            var searchFilter = Builders<SavedThread>.Filter.Regex(x => x.CleanTitle, $"/{searchString}/is");
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
+            var result = await _threads.FindAsync(searchFilter, new FindOptions<SavedThread> {Sort = sort, Limit = limit});
+            return await result.ToListAsync();
         }
 
         public async Task<List<ExtendedUserData>> SearchUsersAsync(string keyword, bool ignoreHistoricNames = false,

@@ -36,24 +36,16 @@ namespace DisqusFinderCore.Services
 
         public async Task<Comment> EnrichWithThread(Comment comment, string threadId)
         {
-            var savedThreadBody =
-                _latestCommentCacheService.LatestThreads.ContainsKey(threadId)
-                    ? _latestCommentCacheService.LatestThreads[threadId]?.Item1
-                    : _mongoDao.GetCommentsByThreadId(threadId)?.ThreadBody;
-            ThreadBody threadBody;
-            if (savedThreadBody == null)
+            var savedThread = await _mongoDao.GetThreadAsync(threadId);
+            if (savedThread == null)
             {
                 var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(threadId);
-                threadBody = threadInfoFromDisqus.ToSavedThreadBody();
-            }
-            else
-            {
-                threadBody = savedThreadBody;
+                savedThread = threadInfoFromDisqus.ToSavedThread();
+                await _mongoDao.SaveThreadAsync(savedThread);
             }
 
-            comment.ThreadBody = threadBody;
+            comment.ThreadBody = savedThread.ToSavedThreadBody();
             return comment;
         }
-        
     }
 }

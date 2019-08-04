@@ -1,0 +1,31 @@
+using System;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace DisqusFinderCore.Entities.Mongo
+{
+    [BsonIgnoreExtraElements]
+    public class SavedThread
+    {
+        [BsonElement("tId")] public string ThreadId { get; set; }
+
+        [BsonElement("cT")] public string CleanTitle { get; set; }
+
+        [BsonElement("ti")] public string Title { get; set; }
+
+        [BsonElement("sL")] public string SignedLink { get; set; }
+
+        [BsonElement("l")] public string Link { get; set; }
+
+        [BsonElement("t")] public DateTime Created { get; set; }
+
+        [BsonElement("s")] public string Slug { get; set; }
+
+        [BsonElement("f")] public string Forum { get; set; }
+
+
+        public ThreadBody ToSavedThreadBody()
+        {
+            return new ThreadBody {Created = Created, Link = Link, Name = CleanTitle, Slug = Slug, ThreadId = ThreadId};
+        }
+    }
+}

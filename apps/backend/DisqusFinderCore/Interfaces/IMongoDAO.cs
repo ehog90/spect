@@ -178,5 +178,11 @@ namespace DisqusFinderCore.Interfaces
         Task<List<Comment>> QueryAllCommentsAsync(TimeSpan timeSpan);
         Task<ExtendedUserData> GetUserAsync(string userId);
         Task MigrateMediaAsync();
+
+        Task SaveThreadAsync(SavedThread savedThread);
+
+        Task<SavedThread> GetThreadAsync(string threadId);
+
+        Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100);
     }
 }
