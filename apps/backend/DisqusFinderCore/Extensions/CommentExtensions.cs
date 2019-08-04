@@ -47,6 +47,7 @@ namespace DisqusFinderCore.Extensions
             return new Comment
             {
                 CommentBody = commentBody,
+                ParentCommentId = disqusComment.Parent,
                 ForumId = disqusComment.ForumId,
                 ThreadBody = null,
                 UnsavedMedia = mediaContent
@@ -105,6 +106,7 @@ namespace DisqusFinderCore.Extensions
             {
                 CommentBody = commentBody,
                 ForumId = forumId,
+                ParentCommentId = messageBodyOriginal.parent_post?.id,
                 ThreadBody = new ThreadBody {ThreadId = messageBodyOriginal.thread_id},
                 UnsavedMedia = mediaContent
             };

@@ -111,6 +111,8 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("forum")] public string ForumId { get; set; }
 
+        [BsonElement("p")] public string ParentCommentId { get; set; }
+
         [BsonElement("comment")] public CommentBody CommentBody { get; set; }
 
         [BsonElement("thread")] public ThreadBody ThreadBody { get; set; }
