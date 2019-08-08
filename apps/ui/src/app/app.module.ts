@@ -12,7 +12,6 @@ import { ServiceWorkerModule } from "@angular/service-worker";
 import { AccordionComponent } from "@components/accordion/accordion.component";
 import { ActiveUserComponent } from "@components/active-user/active-user.component";
 import { BenchmarkChartComponent } from "@components/benchmark-chart/benchmark-chart.component";
-import { BulkLabelEditorComponent } from "@components/bulk-label-editor/bulk-label-editor.component";
 import { CommentResultDialogComponent } from "@components/comment-result-dialog/comment-result-dialog.component";
 import { CommentComponent } from "@components/comment/comment.component";
 import { CommentsForWatchRuleComponent } from "@components/comments-for-watch-rule/comments-for-watch-rule.component";
@@ -83,7 +82,6 @@ import { BsDropdownModule } from "ngx-bootstrap/dropdown";
 import { ModalModule } from "ngx-bootstrap/modal";
 import { TooltipModule } from "ngx-bootstrap/tooltip";
 import { ClipboardModule } from "ngx-clipboard";
-import { DndModule } from "ngx-drag-drop";
 import { ToastrModule } from "ngx-toastr";
 import { NgxWebstorageModule } from 'ngx-webstorage';
 import { AppComponent } from "./app.component";
@@ -136,7 +134,6 @@ library.add(fas);
     DisqusReputationStylingDirective,
     KeywordDisplayPipe,
     BenchmarkChartComponent,
-    BulkLabelEditorComponent,
     CommentResultDialogComponent,
     ForumSelectorComponent,
     UserSearchTypeaheadComponent,
@@ -157,7 +154,6 @@ library.add(fas);
     ToastrModule.forRoot(),
     TypeaheadModule.forRoot(),
     ClipboardModule,
-    DndModule,
     FontAwesomeModule,
     BrowserAnimationsModule,
     BrowserModule,

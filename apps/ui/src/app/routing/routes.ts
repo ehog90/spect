@@ -1,5 +1,4 @@
 import { Routes } from "@angular/router";
-import { BulkLabelEditorComponent } from "@components/bulk-label-editor/bulk-label-editor.component";
 import { UserFileComponent } from "@components/files/user-file/user-file.component";
 import { ForumStatComponent } from "@components/forum-stat/forum-stat.component";
 import { LastActiveUsersComponent } from "@components/last-active-users/last-active-users.component";
@@ -33,7 +32,6 @@ export const routes: Routes = [
     component: ForumStatComponent
   },
   { path: "pastes", component: PastesComponent },
-  { path: "bulk-label-editor", component: BulkLabelEditorComponent },
   {
     path: "search",
     component: SearchComponent,

@@ -51,7 +51,6 @@
     "moment-timezone": "^0.5.26",
     "ngx-bootstrap": "^4.3.0",
     "ngx-clipboard": "^12.2.0",
-    "ngx-drag-drop": "^2.0.0",
     "ngx-indexed-db": "^2.2.0",
     "ngx-toastr": "^10.0.2",
     "ngx-webstorage": "^4.0.1",
