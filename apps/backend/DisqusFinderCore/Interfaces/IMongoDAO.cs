@@ -184,5 +184,7 @@ namespace DisqusFinderCore.Interfaces
         Task<SavedThread> GetThreadAsync(string threadId);
 
         Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100);
+
+        Task<List<Comment>> GetCommentsForThreadAsync(string threadId);
     }
 }

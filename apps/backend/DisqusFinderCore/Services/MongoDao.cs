@@ -937,7 +937,14 @@ namespace DisqusFinderCore.Services
         {
             var searchFilter = Builders<SavedThread>.Filter.Regex(x => x.CleanTitle, $"/{searchString}/is");
             var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
-            var result = await _threads.FindAsync(searchFilter, new FindOptions<SavedThread> {Sort = sort, Limit = limit});
+            var result =
+                await _threads.FindAsync(searchFilter, new FindOptions<SavedThread> {Sort = sort, Limit = limit});
+            return await result.ToListAsync();
+        }
+
+        public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId)
+        {
+            var result = await _savedCommentsAll.FindAsync(x => x.ThreadBody.ThreadId == threadId);
             return await result.ToListAsync();
         }
 
