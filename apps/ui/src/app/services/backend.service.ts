@@ -13,6 +13,7 @@ import {
   IFirebaseEntity,
   IMediaByForum,
   IRecentActiveEntry,
+  IThread,
   IUser,
   IUserActivity,
   IUserForumActivity,
@@ -575,6 +576,14 @@ export class BackendService {
         BackendService.getRoute(`/api/heatmap/label/${label}/comments/${date}`),
         { params: params }
       )
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
+  public searchForThread(searchString: string, limit = 10): Observable<IThread[]> {
+    this._watchedForums = null;
+    this._essentialData = null;
+    return this.http
+      .get<IThread[]>(BackendService.getRoute(`/api/threads/search`), {params: {searchString, limit: limit.toString()}})
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 }

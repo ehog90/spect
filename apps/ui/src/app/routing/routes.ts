@@ -12,8 +12,8 @@ import { CommentSearchResultsComponent } from "@components/search/comment-search
 import { SearchComponent } from "@components/search/search/search.component";
 import { UserSearchResultsComponent } from "@components/search/user-search-results/user-search-results.component";
 import { SettingsComponent } from "@components/settings/settings.component";
+import { ThreadViewerComponent } from '@components/thread-viewer/thread-viewer.component';
 import { WatchSettingsComponent } from "@components/watch-settings/watch-settings.component";
-
 
 export const routes: Routes = [
   { path: "", redirectTo: "latest/all", pathMatch: "full" },
@@ -26,8 +26,9 @@ export const routes: Routes = [
   { path: "recent-active-users", component: LastActiveUsersComponent },
   { path: "settings", component: SettingsComponent },
   { path: "media-view/:userId", component: MediaViewComponent },
+  { path: "thread-viewer", component: ThreadViewerComponent },
   { path: "live-test", component: LiveTestComponent },
-  {
+    {
     path: "forum-stat/:slug",
     component: ForumStatComponent
   },

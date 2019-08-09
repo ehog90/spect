@@ -3,6 +3,7 @@ import { ICachedUser, IUser } from "@app/interfaces";
 import { BackendService } from "@services/backend.service";
 import { TypeaheadMatch } from "ngx-bootstrap";
 import { Observable } from "rxjs";
+import { maybe } from '@maybe/maybe';
 
 @Component({
   selector: "regor-user-search-typeahead",
@@ -13,6 +14,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
   public searchString = "";
   @Output() public userSelected = new EventEmitter<IUser>();
   @Input() public placeholder = "Felhasználó keresése";
+
 
   constructor(private backendService: BackendService) {}
   public ngOnInit() {}

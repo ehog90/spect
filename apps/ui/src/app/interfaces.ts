@@ -235,3 +235,14 @@ export interface IEssentialData {
   regorAllTokens: string[];
   watchedForums: IWatchedForum[];
 }
+
+export interface IThread {
+  cleanTitle: string;
+  created: Date;
+  forumId: string;
+  link: string;
+  signedLink: string;
+  slug: string;
+  threadId: string;
+  title: string;
+}
