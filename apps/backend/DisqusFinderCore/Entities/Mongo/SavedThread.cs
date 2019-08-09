@@ -20,7 +20,7 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("s")] public string Slug { get; set; }
 
-        [BsonElement("f")] public string Forum { get; set; }
+        [BsonElement("f")] public string ForumId { get; set; }
 
 
         public ThreadBody ToSavedThreadBody()
