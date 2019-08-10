@@ -16,6 +16,9 @@ namespace DisqusFinderCore.Services
 {
     public class MongoDao : IMongoDao
     {
+        private static readonly TextSearchOptions TextSearchOpts = new TextSearchOptions
+            {CaseSensitive = false, DiacriticSensitive = false, Language = "none"};
+
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
@@ -935,7 +938,7 @@ namespace DisqusFinderCore.Services
 
         public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100)
         {
-            var searchFilter = Builders<SavedThread>.Filter.Regex(x => x.CleanTitle, $"/{searchString}/is");
+            var searchFilter = Builders<SavedThread>.Filter.Text(searchString, TextSearchOpts);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
             var result =
                 await _threads.FindAsync(searchFilter, new FindOptions<SavedThread> {Sort = sort, Limit = limit});

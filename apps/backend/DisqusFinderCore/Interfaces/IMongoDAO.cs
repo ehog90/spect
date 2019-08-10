@@ -14,10 +14,6 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
             int offset = 0);
-
-        [Obsolete]
-        Comment GetCommentsByThreadId(string threadId);
-
         Task<IEnumerable<Comment>>
             GetCommentsFromWatchedUserCursorAsync(string userId, int limit = 100, int offset = 0);
 
