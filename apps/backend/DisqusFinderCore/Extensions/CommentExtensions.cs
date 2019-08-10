@@ -106,7 +106,7 @@ namespace DisqusFinderCore.Extensions
             {
                 CommentBody = commentBody,
                 ForumId = forumId,
-                ParentCommentId = messageBodyOriginal.parent_post?.id,
+                ParentCommentId = postOriginal.parent_post?.id,
                 ThreadBody = new ThreadBody {ThreadId = messageBodyOriginal.thread_id},
                 UnsavedMedia = mediaContent
             };

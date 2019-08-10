@@ -21,12 +21,17 @@ namespace DisqusFinderCore.Controllers
         public async Task<ActionResult<IEnumerable<SavedThread>>> SearchThreads([FromQuery] string searchString,
             [FromQuery] int limit = 100)
         {
+            if (string.IsNullOrEmpty(searchString))
+            {
+                return new List<SavedThread>();
+            }
+
             var result = await _mongoDao.SearchThreadAsync(searchString, limit);
             return new OkObjectResult(result);
         }
 
-        [HttpGet("get-chronology/{threadId}")]
-        public async Task<ActionResult<List<CommentChronology>>> GetChronology([FromRoute] string threadId)
+        [HttpGet("chronology/{threadId}")]
+        public async Task<ActionResult<CommentChronologyView>> GetChronology([FromRoute] string threadId)
         {
             var result = await _mongoDao.GetThreadAsync(threadId);
             if (result == null)
@@ -35,7 +40,8 @@ namespace DisqusFinderCore.Controllers
             }
 
             var comments = await _mongoDao.GetCommentsForThreadAsync(threadId);
-            return CommentChronology.InitTree(comments);
+            var chronology = CommentChronology.InitTree(comments);
+            return new CommentChronologyView {Chronology = chronology, Thread = result};
         }
     }
 }

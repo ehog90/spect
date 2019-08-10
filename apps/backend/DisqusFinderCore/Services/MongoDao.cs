@@ -938,10 +938,16 @@ namespace DisqusFinderCore.Services
 
         public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100)
         {
-            var searchFilter = Builders<SavedThread>.Filter.Text(searchString, TextSearchOpts);
+            var searchFilterTitle =
+                Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
+                    new BsonRegularExpression($"/{searchString}/i"));
+            var searchFilterSlug =
+                Builders<SavedThread>.Filter.Regex(x => x.Slug,
+                    new BsonRegularExpression($"/{searchString}/i"));
+            var filterUnion = Builders<SavedThread>.Filter.Or(searchFilterTitle, searchFilterSlug);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
             var result =
-                await _threads.FindAsync(searchFilter, new FindOptions<SavedThread> {Sort = sort, Limit = limit});
+                await _threads.FindAsync(filterUnion, new FindOptions<SavedThread> {Sort = sort, Limit = limit});
             return await result.ToListAsync();
         }
 
