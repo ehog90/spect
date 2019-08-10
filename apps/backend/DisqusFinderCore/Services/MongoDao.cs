@@ -19,6 +19,7 @@ namespace DisqusFinderCore.Services
         private static readonly TextSearchOptions TextSearchOpts = new TextSearchOptions
             {CaseSensitive = false, DiacriticSensitive = false, Language = "none"};
 
+        private static readonly TimeSpan TtlTimeSpan = TimeSpan.FromDays(20);
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
@@ -951,9 +952,17 @@ namespace DisqusFinderCore.Services
             return await result.ToListAsync();
         }
 
-        public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId)
+        public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from)
         {
-            var result = await _savedCommentsAll.FindAsync(x => x.ThreadBody.ThreadId == threadId);
+            var source = DateTime.Now - from <= TtlTimeSpan ? _savedCommentsTtl : _savedCommentsAll;
+            var filterId =
+                Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId);
+            var filterTime =
+                Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from);
+            var filterUnion = Builders<Comment>.Filter.And(filterTime, filterId);
+            var result = await source.FindAsync(filterUnion);
+
+
             return await result.ToListAsync();
         }
 

@@ -39,7 +39,7 @@ namespace DisqusFinderCore.Controllers
                 return new NotFoundResult();
             }
 
-            var comments = await _mongoDao.GetCommentsForThreadAsync(threadId);
+            var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created);
             var chronology = CommentChronology.InitTree(comments);
             return new CommentChronologyView {Chronology = chronology, Thread = result};
         }
