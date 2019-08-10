@@ -1,0 +1,39 @@
+<div
+  class="card bg-dark mb-3"
+  regorForumColoring
+  [brColor]="watchedForum?.visualData?.backgroundColor"
+>
+  <div
+    regorForumColoring
+    [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
+    class="card-header d-flex align-items-center flex-row justify-content-between"
+  >
+    <div
+      class="mb-0"
+      regorForumColoring
+      [fgColor]="watchedForum?.visualData?.foregroundColor"
+    >
+      <h5 class="title d-flex align-items-center">
+          <regor-forum-glyph
+          class="mr-1"
+          *ngIf="
+            glyphService.forumHasGlyph(vote.forumId);
+            else fallbackForum
+          "
+          [showFallback]="false"
+          [forumId]="vote.forumId"
+        ></regor-forum-glyph>
+        <ng-template #fallbackForum>
+            <span class="fallback-forum mr-2"> {{ watchedForum?.name }}</span>
+          </ng-template>
+      </h5>
+    </div>
+  </div>
+  <div style="overflow: hidden">
+    <div
+      class="card-body"
+      regorForumColoring
+      [visualData]="watchedForum?.visualData"
+    ></div>
+  </div>
+</div>

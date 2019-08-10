@@ -1,6 +1,5 @@
 import { AfterContentInit, Component, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
-import { filter } from "rxjs/operators";
 
 import { BackendService } from "./services/backend.service";
 import { MessagingService } from "./services/messaging.service";

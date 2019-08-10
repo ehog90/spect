@@ -1,7 +1,11 @@
 import { Component, Input } from "@angular/core";
 import { IVisualData } from "@app/interfaces";
+import { maybe } from "@maybe/maybe";
+import { BackendService } from "@services/backend.service";
 import { GlyphService } from "@services/glyph.service";
-
+import { find, first } from "lodash";
+import { Observable } from "rxjs";
+import { map } from "rxjs/operators";
 
 @Component({
   selector: "regor-forum-glyph",
@@ -9,11 +13,22 @@ import { GlyphService } from "@services/glyph.service";
   styleUrls: ["./forum-glyph.component.scss"]
 })
 export class ForumGlyphComponent {
-  private static removeTheseFromTheId = ["channel-", "forum-", "-"];
-
   @Input() public forumId: string;
   @Input() public showFallback = true;
   @Input() public visualData: IVisualData;
 
-  constructor(public glyphService: GlyphService) {}
+  public get forumName(): Observable<string> {
+    return this.backendService.getEssentialData().pipe(
+      map((x) =>
+        maybe(find(x.watchedForums, (f) => f.disqusID === this.forumId))
+          .map((f) => f.name)
+          .orElse(this.forumId)
+      )
+    );
+  }
+
+  constructor(
+    public glyphService: GlyphService,
+    private backendService: BackendService
+  ) {}
 }

@@ -219,6 +219,10 @@ export class CommentComponent extends ComponentWithUserStatus
     hetmapDialog.userData = this.userStatus;
   }
 
+  public displayChronology() {
+    this.router.navigate(["thread-viewer"],  {queryParams: {threadId: this.comment.threadBody.threadId}});
+  }
+
   public openUserFileDialog() {
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,

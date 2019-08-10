@@ -1,2 +1,43 @@
 <h2 class="text-primary">Thread-ek</h2>
-<regor-thread-search-typeahead (threadSelected)="navigateToThread($event)"></regor-thread-search-typeahead>
+<div class="mb-2">
+  <regor-thread-search-typeahead
+    (threadSelected)="navigateToThread($event)"
+  ></regor-thread-search-typeahead>
+</div>
+<regor-loading-decorator
+  class="mt-2 mb-2"
+  [streamMonitor]="streamMonitor"
+></regor-loading-decorator>
+<div *ngIf="!streamMonitor.isActive && currentChronology">
+  <h4 class="text-primary mb-1 mt-1 mt-md-2 mb-md-2 mt-lg-3 mb-lg-3">
+    <b
+      ><regor-forum-glyph
+        class="mr-1"
+        [forumId]="currentChronology.thread.forumId"
+      ></regor-forum-glyph
+    ></b>
+    {{ currentChronology.thread.cleanTitle }}
+  </h4>
+  <ng-template #chronologyTree let-chronologies>
+    <div *ngFor="let chronology of chronologies">
+      <regor-comment [comment]="chronology.comment"></regor-comment>
+      <div
+        class="thread-subpart border-left border-primary pl-2 pl-lg-3"
+        *ngIf="chronology.children.length > 0"
+      >
+        <ng-container
+          *ngTemplateOutlet="
+            chronologyTree;
+            context: { $implicit: chronology.children }
+          "
+        ></ng-container>
+      </div>
+    </div>
+  </ng-template>
+  <ng-container
+    *ngTemplateOutlet="
+      chronologyTree;
+      context: { $implicit: currentChronology.chronology }
+    "
+  ></ng-container>
+</div>

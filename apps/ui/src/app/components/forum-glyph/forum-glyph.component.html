@@ -7,5 +7,5 @@
   *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)"
   [fgColor]="visualData?.backgroundColor"
 >
-  {{forumId}}</span
+  {{forumName | async}}</span
 >

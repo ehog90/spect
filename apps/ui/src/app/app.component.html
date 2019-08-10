@@ -95,6 +95,12 @@
         </a>
       </li>
       <li>
+        <a [routerLinkActive]="['active']" [routerLink]="['thread-viewer']">
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'comments']"></fa-icon>
+          Thread-visszatekintés
+        </a>
+      </li>
+      <li>
         <a
           [routerLinkActive]="['active']"
           [routerLink]="['recent-active-users']"

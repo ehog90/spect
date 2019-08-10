@@ -19,7 +19,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
   public ngOnInit() {}
 
   public onTyping(searchString: string): Observable<IThread[]> {
-    return this.backendService.searchForThread(searchString);
+    return this.backendService.searchThread(searchString);
   }
 
   public typeaheadOnSelect(e: TypeaheadMatch): void {

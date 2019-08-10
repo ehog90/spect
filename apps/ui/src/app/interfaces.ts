@@ -246,3 +246,14 @@ export interface IThread {
   threadId: string;
   title: string;
 }
+
+export interface ICommentChronology {
+  comment: IComment;
+  children: ICommentChronology[];
+  level: number;
+}
+
+export interface IChronologyView {
+  thread: IThread;
+  chronology: ICommentChronology[];
+}

@@ -7,6 +7,7 @@ import { Observable } from "rxjs";
 import { shareReplay } from "rxjs/operators";
 import { environment } from "../../environments/environment";
 import {
+  IChronologyView,
   IComment,
   ICommentWithPastes,
   IFirebaseCheckingResult,
@@ -579,11 +580,15 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public searchForThread(searchString: string, limit = 10): Observable<IThread[]> {
-    this._watchedForums = null;
-    this._essentialData = null;
+  public searchThread(searchString: string, limit = 10): Observable<IThread[]> {
     return this.http
       .get<IThread[]>(BackendService.getRoute(`/api/threads/search`), {params: {searchString, limit: limit.toString()}})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
+  public getThreadCronology(threadId: string): Observable<IChronologyView> {
+    return this.http
+      .get<IChronologyView>(BackendService.getRoute(`/api/threads/chronology/${threadId}`))
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 }

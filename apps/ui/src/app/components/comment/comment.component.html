@@ -273,6 +273,12 @@
           (action)="displayHeatmap()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
+        [visualData]="watchedForum?.visualData"
+        [invert]="true"
+        faIcon="comments"
+        (action)="displayChronology()"
+      ></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome
           [visualData]="watchedForum?.visualData"
           [invert]="true"
           faIcon="comment"

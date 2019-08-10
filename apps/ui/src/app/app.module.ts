@@ -88,6 +88,7 @@ import { AppComponent } from "./app.component";
 import { LiveTestComponent } from "./components/live-test/live-test.component";
 import { ThreadSearchTypeaheadComponent } from './components/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewerComponent } from './components/thread-viewer/thread-viewer.component';
+import { VoteViewComponent } from './components/vote-view/vote-view.component';
 
 library.add(fas);
 
@@ -146,6 +147,7 @@ library.add(fas);
     LiveTestComponent,
     ThreadViewerComponent,
     ThreadSearchTypeaheadComponent,
+    VoteViewComponent
   ],
   imports: [
     CommonModule,
