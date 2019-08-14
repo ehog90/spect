@@ -15,7 +15,7 @@
       [fgColor]="watchedForum?.visualData?.foregroundColor"
 
     >
-      <h5 class="title d-flex align-items-center">
+      <h5 class="title d-flex align-items-center" [class.strike]="watchedForum.deactivated">
         <regor-forum-glyph
           class="mr-1"
           *ngIf="

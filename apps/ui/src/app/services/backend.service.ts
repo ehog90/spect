@@ -548,6 +548,27 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
+  public activateWatchedForum(forumId: string): Observable<any> {
+    this._watchedForums = null;
+    this._essentialData = null;
+    return this.http
+      .put<any>(
+        BackendService.getRoute(`/api/watched-forums/${forumId}/activation`),
+        {}
+      )
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
+  public deactivateWatchedForum(forumId: string): Observable<any> {
+    this._watchedForums = null;
+    this._essentialData = null;
+    return this.http
+      .delete<any>(
+        BackendService.getRoute(`/api/watched-forums/${forumId}/activation`)
+      )
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
   public getCommentsForUserAndHour(
     userId: string,
     date: number,
@@ -582,13 +603,17 @@ export class BackendService {
 
   public searchThread(searchString: string, limit = 10): Observable<IThread[]> {
     return this.http
-      .get<IThread[]>(BackendService.getRoute(`/api/threads/search`), {params: {searchString, limit: limit.toString()}})
+      .get<IThread[]>(BackendService.getRoute(`/api/threads/search`), {
+        params: { searchString, limit: limit.toString() }
+      })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public getThreadCronology(threadId: string): Observable<IChronologyView> {
     return this.http
-      .get<IChronologyView>(BackendService.getRoute(`/api/threads/chronology/${threadId}`))
+      .get<IChronologyView>(
+        BackendService.getRoute(`/api/threads/chronology/${threadId}`)
+      )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 }

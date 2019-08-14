@@ -156,6 +156,7 @@ export interface IUserDailyActivity {
 export interface IWatchedForum {
   disqusID: string;
   name: string;
+  deactivated?: boolean;
   visualData: IVisualData;
 }
 

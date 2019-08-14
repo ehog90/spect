@@ -47,6 +47,7 @@
               class="card-header d-flex"
               regorForumColoring
               [visualData]="forum.visualData"
+              [class.strike]="forum.deactivated"
             >
               <h5 class="mr-2">{{ forum.name }}</h5>
               ({{ forum.disqusID }})
@@ -66,6 +67,28 @@
               >
                 <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>Törlés
               </button>
+              <button
+                *ngIf="!forum.deactivated"
+                (click)="deactivateForum(forum.disqusID)"
+                class="btn btn-sm mr-2"
+                regorForumColoring
+                [brColor]="forum.visualData.backgroundColor"
+                [fgColor]="forum.visualData.backgroundColor"
+                [bgColorOpaque]="forum.visualData.foregroundColor"
+              >
+                <fa-icon [icon]="['fas', 'toggle-off']" class="mr-1"></fa-icon>Deaktiválás
+              </button>
+              <button
+              *ngIf="forum.deactivated"
+              (click)="activateForum(forum.disqusID)"
+              class="btn btn-sm mr-2"
+              regorForumColoring
+              [brColor]="forum.visualData.backgroundColor"
+              [fgColor]="forum.visualData.backgroundColor"
+              [bgColorOpaque]="forum.visualData.foregroundColor"
+            >
+              <fa-icon [icon]="['fas', 'toggle-on']" class="mr-1"></fa-icon>Aktiválás
+            </button>
               <button
                 regorForumColoring
                 [brColor]="forum.visualData.backgroundColor"

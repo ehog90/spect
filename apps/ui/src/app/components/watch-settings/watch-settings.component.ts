@@ -8,7 +8,6 @@ import { BackendService } from "@services/backend.service";
 import { BsModalService } from "ngx-bootstrap";
 import { flatMap, take } from "rxjs/operators";
 
-
 @Component({
   selector: "regor-watch-settings",
   templateUrl: "./watch-settings.component.html",
@@ -74,7 +73,8 @@ export class WatchSettingsComponent implements OnInit {
       }
     ).content as FullScreenDialogWrapperComponent;
     const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
-      ForumEditorDialogComponent, "Figyelt Fórum Hozzáadása"
+      ForumEditorDialogComponent,
+      "Figyelt Fórum Hozzáadása"
     );
     if (watchedForum) {
       forumDialog.watchedForum = watchedForum;
@@ -104,6 +104,24 @@ export class WatchSettingsComponent implements OnInit {
       return;
     }
     this.backendService.deleteWatchedForum(id).subscribe(
+      () => {
+        this.getAllForums();
+      },
+      (_) => {}
+    );
+  }
+
+  public deactivateForum(id: string) {
+    this.backendService.deactivateWatchedForum(id).subscribe(
+      () => {
+        this.getAllForums();
+      },
+      (_) => {}
+    );
+  }
+
+  public activateForum(id: string) {
+    this.backendService.activateWatchedForum(id).subscribe(
       () => {
         this.getAllForums();
       },
