@@ -11,17 +11,19 @@ namespace DisqusFinderCore.Entities.Mongo
         [JsonIgnore] [BsonIgnoreIfDefault] public ObjectId Id { get; set; }
 
         [BsonElement("disqusId")] [Required] public string DisqusID { get; set; }
-        
+
         [BsonElement("name")] [Required] public string Name { get; set; }
-        
+
+        [BsonElement("deactivated")] public bool Deactivated { get; set; }
+
         [BsonElement("visualData")] [Required] public WatchedForumVisualData VisualData { get; set; }
     }
-    
+
     [BsonIgnoreExtraElements]
     public class WatchedForumVisualData
     {
         [BsonElement("bgColor")] [Required] public string BackgroundColor { get; set; }
-        
+
         [BsonElement("fgColor")] [Required] public string ForegroundColor { get; set; }
     }
 }

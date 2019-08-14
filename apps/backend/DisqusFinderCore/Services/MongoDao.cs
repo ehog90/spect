@@ -472,11 +472,11 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public void EnrichStatsWithEmtyEntries()
+        public async Task EnrichStatsWithEmptyEntriesAsync()
         {
             var watchRules = GetWatchRules().ToList();
             watchRules.Add(null);
-            var forums = GetAllWatchedForums().ToList();
+            var forums = await GetActiveWatchedForumsAsync();
             var time = DateTime.Now.RemoveSecondsAndMilliseconds();
             foreach (var watchRule in watchRules)
             {
@@ -624,27 +624,45 @@ namespace DisqusFinderCore.Services
             return _savedCommentsTtl.Aggregate<RecentActiveEntry>(aggregationPipeline).ToEnumerable();
         }
 
-        public IEnumerable<WatchedForum> GetAllWatchedForums()
+        public async Task<IEnumerable<WatchedForum>> GetAllWatchedForumsAsync()
         {
-            return _watchedForums.Find(x => true).ToEnumerable();
+            return (await _watchedForums.FindAsync(x => true)).ToEnumerable();
         }
 
-        public WatchedForum GetWatchedForum(string disqusId)
+        public async Task<List<WatchedForum>> GetActiveWatchedForumsAsync()
         {
-            return _watchedForums.Find(x => x.DisqusID == disqusId).FirstOrDefault();
+            return (await _watchedForums.FindAsync(x => !x.Deactivated)).ToList();
         }
 
-        public void AddOrModifyWatchedForum(WatchedForum watchedForum)
+        public async Task<WatchedForum> GetWatchedForumAsync(string disqusId)
+        {
+            return (await _watchedForums.FindAsync(x => x.DisqusID == disqusId)).FirstOrDefault();
+        }
+
+        public async Task AddOrModifyWatchedForumAsync(WatchedForum watchedForum)
         {
             var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, watchedForum.DisqusID);
-            _watchedForums.ReplaceOne(filter, watchedForum, new UpdateOptions {IsUpsert = true});
+            await _watchedForums.ReplaceOneAsync(filter, watchedForum, new UpdateOptions {IsUpsert = true});
         }
 
-        public void DeleteWatchedForum(string disqusId)
+        public async Task DeleteWatchedForumAsync(string disqusId)
         {
-            _watchedForums.DeleteOne(x => x.DisqusID == disqusId);
+            await _watchedForums.DeleteOneAsync(x => x.DisqusID == disqusId);
         }
 
+        public async Task DeactivateWatchedForumAsync(string disqusId)
+        {
+            var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, disqusId);
+            var update = Builders<WatchedForum>.Update.Set(x => x.Deactivated, true);
+            await _watchedForums.FindOneAndUpdateAsync(filter, update);
+        }
+
+        public async Task ActivateWatchedForumAsync(string disqusId)
+        {
+            var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, disqusId);
+            var update = Builders<WatchedForum>.Update.Set(x => x.Deactivated, false);
+            await _watchedForums.FindOneAndUpdateAsync(filter, update);
+        }
 
         public async Task<IEnumerable<Comment>> GetUserCommentsForHourAsync(IEnumerable<string> userIds,
             DateTime dateTime,

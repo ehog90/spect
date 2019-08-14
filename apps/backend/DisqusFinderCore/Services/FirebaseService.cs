@@ -36,7 +36,7 @@ namespace DisqusFinderCore.Services
         //TODO: refactor these.
         public async void Notify(Comment comment, string type)
         {
-            var watchedForums = _mongoDao.GetAllWatchedForums();
+            var watchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
             var sendTo = _mongoDao.GetFirebaseRegistrations()
                 .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
             var user = await _mongoDao.GetUserAsync(comment.CommentBody.Author.UserId);

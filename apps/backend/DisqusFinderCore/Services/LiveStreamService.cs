@@ -177,7 +177,7 @@ namespace DisqusFinderCore.Services
         private async void CheckNewThreads(TimeSpan timeSpan)
         {
             var threadCount = 0;
-            var allWatchedForums = _mongoDao.GetAllWatchedForums();
+            var allWatchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
             foreach (var watchedForum in allWatchedForums)
             {
                 var threads =

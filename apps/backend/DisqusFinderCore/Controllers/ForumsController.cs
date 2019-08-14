@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -8,24 +9,23 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/watched-forums")]
     public class ForumsController : Controller
     {
-
         private IMongoDao _mongoDao;
 
         public ForumsController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }
-        
+
         [HttpGet("")]
-        public IEnumerable<WatchedForum> GetAllWatchedForums()
+        public async Task<IEnumerable<WatchedForum>> GetAllWatchedForums()
         {
-            return _mongoDao.GetAllWatchedForums();
+            return await _mongoDao.GetAllWatchedForumsAsync();
         }
 
         [HttpGet("{disqusId}")]
-        public ActionResult<WatchedForum> GetWatchedForum([FromRoute] string disqusId)
+        public async Task<ActionResult<WatchedForum>> GetWatchedForum([FromRoute] string disqusId)
         {
-            var result = _mongoDao.GetWatchedForum(disqusId);
+            var result = await _mongoDao.GetWatchedForumAsync(disqusId);
             if (result == null)
             {
                 return new NotFoundResult();
@@ -35,15 +35,27 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpPut("")]
-        public void AddOrModifyWatchedForum([FromBody] WatchedForum watchedForum)
+        public async Task AddOrModifyWatchedForum([FromBody] WatchedForum watchedForum)
         {
-            _mongoDao.AddOrModifyWatchedForum(watchedForum);
+            await _mongoDao.AddOrModifyWatchedForumAsync(watchedForum);
         }
 
         [HttpDelete("{disqusId}")]
-        public void DeleteWatchedForum([FromRoute] string disqusId)
+        public async Task DeleteWatchedForum([FromRoute] string disqusId)
         {
-            _mongoDao.DeleteWatchedForum(disqusId);
+            await _mongoDao.DeleteWatchedForumAsync(disqusId);
+        }
+
+        [HttpPut("{disqusId}/activation")]
+        public async Task ActivateWatchedForum([FromRoute] string disqusId)
+        {
+            await _mongoDao.ActivateWatchedForumAsync(disqusId);
+        }
+
+        [HttpDelete("{disqusId}/activation")]
+        public async Task DeactivateWatchedForum([FromRoute] string disqusId)
+        {
+            await _mongoDao.DeactivateWatchedForumAsync(disqusId);
         }
     }
 }

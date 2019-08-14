@@ -21,7 +21,7 @@ namespace DisqusFinderCore.Services
         private readonly IConfigService _configService;
         private readonly ILiveStreamService _liveStreamService;
         private static readonly TimeSpan RegularCheckingInterval = TimeSpan.FromSeconds(60);
-        
+
 
         public DisqusSchedulerService(
             IDisqusEnricher disqusEnricher,
@@ -49,14 +49,13 @@ namespace DisqusFinderCore.Services
             {
                 return;
             }
-
             //Thread thread = new Thread(() => CommentChecking(RegularCheckingInterval.TotalSeconds));
             CommentChecking(RegularCheckingInterval.TotalSeconds);
         }
 
         public async Task GetCommentsForCustomPeriod(TimeSpan timeSpan)
         {
-            var watchedForums = _mongoDao.GetAllWatchedForums().ToArray();
+            var watchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
             foreach (var forum in watchedForums)
             {
                 Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments for custom period");
@@ -75,17 +74,18 @@ namespace DisqusFinderCore.Services
                         Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
                     }
                 }
+
                 var uniqueThreads = allComments.DistinctBy(x => x.ThreadBody.ThreadId).Select(x => x.ThreadBody);
                 _liveStreamService.PushStream(uniqueThreads, forum);
                 await _latestCommentCacheService.AddComments(new CommentsAndForum(allComments, forum));
             }
         }
 
-        private void CommentChecking(double checkingInterval)
+        private async Task CommentChecking(double checkingInterval)
         {
-            var watchedForums = _mongoDao.GetAllWatchedForums().ToArray();
-            _mongoDao.EnrichStatsWithEmtyEntries();
-            var interval = checkingInterval * 1000 / watchedForums.Length;
+            var watchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
+            await _mongoDao.EnrichStatsWithEmptyEntriesAsync();
+            var interval = checkingInterval * 1000 / watchedForums.Count;
             Observable
                 .Interval(TimeSpan.FromMilliseconds(interval))
                 .StartWith(-1)

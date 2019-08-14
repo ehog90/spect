@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.RestRequests;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -16,10 +17,10 @@ namespace DisqusFinderCore.Controllers
 
 
         [HttpGet("all")]
-        public EssentialData GetEssentialData()
+        public async Task<EssentialData> GetEssentialData()
         {
             EssentialData essentialData = new EssentialData();
-            essentialData.WatchedForums = _mongoDao.GetAllWatchedForums();
+            essentialData.WatchedForums = await _mongoDao.GetAllWatchedForumsAsync();
             return essentialData;
         }
     }

@@ -14,6 +14,7 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
             int offset = 0);
+
         Task<IEnumerable<Comment>>
             GetCommentsFromWatchedUserCursorAsync(string userId, int limit = 100, int offset = 0);
 
@@ -109,8 +110,7 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         void PushForumStat(StatisticsEntry statisticsEntry);
 
-        [Obsolete]
-        void EnrichStatsWithEmtyEntries();
+        Task EnrichStatsWithEmptyEntriesAsync();
 
         [Obsolete]
         void AddSavedMedia(MediaWithComments mediaWithComments, Comment comment);
@@ -118,17 +118,19 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
 
-        [Obsolete]
-        IEnumerable<WatchedForum> GetAllWatchedForums();
+        Task<IEnumerable<WatchedForum>> GetAllWatchedForumsAsync();
 
-        [Obsolete]
-        WatchedForum GetWatchedForum(string disqusId);
+        Task<List<WatchedForum>> GetActiveWatchedForumsAsync();
 
-        [Obsolete]
-        void AddOrModifyWatchedForum(WatchedForum watchedForum);
+        Task<WatchedForum> GetWatchedForumAsync(string disqusId);
 
-        [Obsolete]
-        void DeleteWatchedForum(string disqusId);
+        Task AddOrModifyWatchedForumAsync(WatchedForum watchedForum);
+
+        Task DeleteWatchedForumAsync(string disqusId);
+
+        Task ActivateWatchedForumAsync(string disqusId);
+
+        Task DeactivateWatchedForumAsync(string disqusId);
 
         [Obsolete]
         Task<IEnumerable<Comment>> GetUserCommentsForHourAsync(IEnumerable<string> userIds, DateTime dateTime,
