@@ -12,7 +12,8 @@ import { CommentSearchResultsComponent } from '@components/search/comment-search
 import { SearchComponent } from '@components/search/search/search.component';
 import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
 import { SettingsComponent } from '@components/settings/settings.component';
-import { ThreadViewerComponent } from '@components/thread-viewer/thread-viewer.component';
+import { ThreadViewComponent } from '@components/thread/thread-view/thread-view.component';
+import { ThreadsComponent } from '@components/thread/threads/threads.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 
 export const routes: Routes = [
@@ -20,13 +21,22 @@ export const routes: Routes = [
   {
     path: 'latest',
     component: LatestRegoringsComponent,
-    children: [{ path: ':forumId', component: LatestRegoringsChildComponent }]
+    children: [
+      {
+        path: ':forumId',
+        component: LatestRegoringsChildComponent
+      }
+    ]
   },
   { path: 'watch-settings', component: WatchSettingsComponent },
-  { path: 'recent-active-users', component: LastActiveUsersComponent },
+  {
+    path: 'recent-active-users',
+    component: LastActiveUsersComponent
+  },
   { path: 'settings', component: SettingsComponent },
   { path: 'media-view/:userId', component: MediaViewComponent },
-  { path: 'thread-viewer', component: ThreadViewerComponent },
+  { path: 'threads', component: ThreadsComponent },
+  { path: 'thread-view', component: ThreadViewComponent },
   { path: 'live-test', component: LiveTestComponent },
   {
     path: 'forum-stat/:slug',
@@ -37,9 +47,15 @@ export const routes: Routes = [
     path: 'search',
     component: SearchComponent,
     children: [
-      { path: 'user-files', component: UserSearchResultsComponent },
+      {
+        path: 'user-files',
+        component: UserSearchResultsComponent
+      },
       { path: 'TTL', component: CommentSearchResultsComponent },
-      { path: 'PERMANENT', component: CommentSearchResultsComponent }
+      {
+        path: 'PERMANENT',
+        component: CommentSearchResultsComponent
+      }
     ]
   },
   { path: 'user-file/:userId', component: UserFileComponent },

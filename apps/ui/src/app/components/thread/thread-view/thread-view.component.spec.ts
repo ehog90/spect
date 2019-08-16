@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ThreadViewerComponent } from './thread-viewer.component';
+import { ThreadViewComponent } from './thread-view.component';
 
-describe('ThreadViewerComponent', () => {
-  let component: ThreadViewerComponent;
-  let fixture: ComponentFixture<ThreadViewerComponent>;
+describe('ThreadViewComponent', () => {
+  let component: ThreadViewComponent;
+  let fixture: ComponentFixture<ThreadViewComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ThreadViewerComponent ]
+      declarations: [ ThreadViewComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ThreadViewerComponent);
+    fixture = TestBed.createComponent(ThreadViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

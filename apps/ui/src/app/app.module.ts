@@ -49,6 +49,7 @@ import { SettingsComponent } from '@components/settings/settings.component';
 import { SpectLogoComponent } from '@components/spect-logo/spect-logo.component';
 import { StatChartComponent } from '@components/stat-chart/stat-chart.component';
 import { ThemeSelectorComponent } from '@components/theme-selector/theme-selector.component';
+import { ThreadsComponent } from '@components/thread/threads/threads.component';
 import { WatchRuleComponent } from '@components/watch-rule/watch-rule.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 import { DisqusReputationStylingDirective } from '@directives/disqus-reputation-styling.directive';
@@ -68,6 +69,7 @@ import { TextLimitPipe } from '@pipes/text-limit.pipe';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { ThreadDataService } from '@services/data/thread-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
@@ -92,8 +94,10 @@ import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
-import { ThreadSearchTypeaheadComponent } from './components/thread-search-typeahead/thread-search-typeahead.component';
-import { ThreadViewerComponent } from './components/thread-viewer/thread-viewer.component';
+import {
+  ThreadSearchTypeaheadComponent,
+} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 
 library.add(fas);
@@ -151,9 +155,10 @@ library.add(fas);
     ThemeSelectorComponent,
     MediaContainerComponent,
     LiveTestComponent,
-    ThreadViewerComponent,
+    ThreadsComponent,
     ThreadSearchTypeaheadComponent,
-    VoteViewComponent
+    VoteViewComponent,
+    ThreadViewComponent
   ],
   imports: [
     CommonModule,
@@ -194,7 +199,8 @@ library.add(fas);
     ServerSentEventsService,
     UserDataService,
     CommentDataService,
-    EssentialDataService
+    EssentialDataService,
+    ThreadDataService
   ],
   entryComponents: [
     WatchRuleComponent,

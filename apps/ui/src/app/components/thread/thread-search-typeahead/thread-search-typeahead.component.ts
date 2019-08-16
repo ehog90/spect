@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IThread } from '@app/interfaces';
-import { BackendService } from '@services/backend.service';
+import { ThreadDataService } from '@services/data/thread-data.service';
 import { TypeaheadMatch } from 'ngx-bootstrap';
 import { Observable } from 'rxjs';
 
@@ -20,7 +20,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
 
   // #region Constructors (1)
 
-  constructor(private backendService: BackendService) {}
+  constructor(private threadDataService: ThreadDataService) {}
 
   // #endregion Constructors (1)
 
@@ -29,7 +29,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
   public ngOnInit() {}
 
   public onTyping(searchString: string): Observable<IThread[]> {
-    return this.backendService.searchThread(searchString);
+    return this.threadDataService.searchThread(searchString);
   }
 
   public typeaheadOnSelect(e: TypeaheadMatch): void {

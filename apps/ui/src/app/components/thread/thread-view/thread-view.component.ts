@@ -1,22 +1,19 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { IThread } from '@app/interfaces';
-import { BackendService } from '@app/services/backend.service';
+import { ActivatedRoute } from '@angular/router';
+import { IChronologyView } from '@app/interfaces';
 import { ObservableComponent } from '@components-base/observable.component';
 import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
+import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { IChronologyView } from './../../interfaces';
-
 @Component({
-  selector: 'regor-thread-viewer',
-  templateUrl: './thread-viewer.component.html',
-  styleUrls: ['./thread-viewer.component.scss']
+  selector: 'regor-thread-view',
+  templateUrl: './thread-view.component.html',
+  styleUrls: ['./thread-view.component.scss']
 })
-export class ThreadViewerComponent extends ObservableComponent
-  implements OnInit {
+export class ThreadViewComponent extends ObservableComponent implements OnInit {
   // #region Properties (3)
 
   public chronologyQuery: Subscription;
@@ -28,25 +25,18 @@ export class ThreadViewerComponent extends ObservableComponent
   // #region Constructors (1)
 
   constructor(
-    private router: Router,
     private activatedRoute: ActivatedRoute,
-    private backendService: BackendService
+    private threadDataService: ThreadDataService
   ) {
     super();
   }
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (4)
+  // #region Public Methods (3)
 
   public cleanChronology() {
     this.currentChronology = null;
-  }
-
-  public navigateToThread(thread: IThread) {
-    this.router.navigate(['thread-viewer'], {
-      queryParams: { threadId: thread.threadId }
-    });
   }
 
   public ngOnInit() {
@@ -62,11 +52,11 @@ export class ThreadViewerComponent extends ObservableComponent
 
   public showThreadChronology(threadId: string) {
     maybe(this.chronologyQuery).do((s) => s.unsubscribe());
-    this.chronologyQuery = this.backendService
+    this.chronologyQuery = this.threadDataService
       .getThreadCronology(threadId)
       .pipe(monitor(this.streamMonitor))
       .subscribe((c) => (this.currentChronology = c));
   }
 
-  // #endregion Public Methods (4)
+  // #endregion Public Methods (3)
 }

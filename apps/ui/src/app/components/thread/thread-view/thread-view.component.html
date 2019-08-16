@@ -1,23 +1,18 @@
-<h2 class="text-primary">Thread-ek</h2>
-<div class="mb-2">
-  <regor-thread-search-typeahead
-    (threadSelected)="navigateToThread($event)"
-  ></regor-thread-search-typeahead>
-</div>
+<h2 class="text-primary">
+  <b
+    ><regor-forum-glyph
+      class="mr-1"
+      [forumId]="currentChronology.thread.forumId"
+    ></regor-forum-glyph
+  ></b>
+  {{ currentChronology.thread.cleanTitle }}
+</h2>
+
 <regor-loading-decorator
   class="mt-2 mb-2"
   [streamMonitor]="streamMonitor"
 ></regor-loading-decorator>
 <div *ngIf="!streamMonitor.isActive && currentChronology">
-  <h4 class="text-primary mb-1 mt-1 mt-md-2 mb-md-2 mt-lg-3 mb-lg-3">
-    <b
-      ><regor-forum-glyph
-        class="mr-1"
-        [forumId]="currentChronology.thread.forumId"
-      ></regor-forum-glyph
-    ></b>
-    {{ currentChronology.thread.cleanTitle }}
-  </h4>
   <ng-template #chronologyTree let-chronologies>
     <div *ngFor="let chronology of chronologies">
       <regor-comment [comment]="chronology.comment"></regor-comment>

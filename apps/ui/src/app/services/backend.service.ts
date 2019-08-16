@@ -6,11 +6,9 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import {
-  IChronologyView,
   IComment,
   IFirebaseCheckingResult,
   IFirebaseEntity,
-  IThread,
   IUserActivity,
   IUserForumActivity,
   IWatchedForum,
@@ -85,7 +83,7 @@ export class BackendService {
 
   public downloadFiles(userId: string): void {
     window.open(
-      (environment.production ? 'https://regospect.ehog.hu' : '') +
+      (environment.production ? "https://regospect.ehog.hu" : "") +
         `/api/comment-dump/user/${userId}`
     );
   }
@@ -122,7 +120,7 @@ export class BackendService {
   ): Observable<IWatchRuleAndStat> {
     return this.http
       .get<IWatchRuleAndStat>(`/api/forum-stats/overall`, {
-        params: { hours: hours + '' }
+        params: { hours: hours + "" }
       })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
@@ -133,7 +131,7 @@ export class BackendService {
   ): Observable<IWatchRuleAndStat> {
     return this.http
       .get<IWatchRuleAndStat>(`/api/forum-stats/by-slug/${slug}`, {
-        params: { hours: hours + '' }
+        params: { hours: hours + "" }
       })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
@@ -156,8 +154,8 @@ export class BackendService {
     offset: number
   ): Observable<IMedia> {
     const searchParams = new URLSearchParams();
-    searchParams.append('limit', limit.toString());
-    searchParams.append('offset', offset.toString());
+    searchParams.append("limit", limit.toString());
+    searchParams.append("offset", offset.toString());
     return this.serverSentEvents.serverSendEventsFetch(
       `/api/media/v2/by-user-sse/${userId}?${searchParams.toString()}`
     );
@@ -179,21 +177,15 @@ export class BackendService {
     offset: number
   ): Observable<IMedia> {
     const searchParams = new URLSearchParams();
-    searchParams.append('limit', limit.toString());
-    searchParams.append('offset', offset.toString());
+    searchParams.append("limit", limit.toString());
+    searchParams.append("offset", offset.toString());
     return this.serverSentEvents.serverSendEventsFetch(
       `/api/media/v2/all/last-day-sse?${searchParams.toString()}`
     );
   }
 
   public getSavedMediaSrc(name: string, isThumb = true): string {
-    return `/media/${isThumb ? 'thumbnails' : 'full-images'}/${name}`;
-  }
-
-  public getThreadCronology(threadId: string): Observable<IChronologyView> {
-    return this.http
-      .get<IChronologyView>(`/api/threads/chronology/${threadId}`)
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+    return `/media/${isThumb ? "thumbnails" : "full-images"}/${name}`;
   }
 
   public getUserActivityForHeatmap(userId: string): Observable<IUserActivity> {
@@ -219,8 +211,8 @@ export class BackendService {
     return this.http
       .get<IComment[]>(`/api/watched-user-comments/${id}`, {
         params: {
-          limit: limit + '',
-          offset: offset + ''
+          limit: limit + "",
+          offset: offset + ""
         }
       })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
@@ -240,14 +232,6 @@ export class BackendService {
     this.essentialDataService.invalidateEssentialData();
     return this.http
       .put<IWatchedForum>(`/api/watched-forums`, watchedForum)
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
-
-  public searchThread(searchString: string, limit = 10): Observable<IThread[]> {
-    return this.http
-      .get<IThread[]>(`/api/threads/search`, {
-        params: { searchString, limit: limit.toString() }
-      })
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 

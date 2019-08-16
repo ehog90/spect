@@ -85,7 +85,7 @@ export class CommentComponent extends ComponentWithUserStatus
   }
 
   public displayChronology() {
-    this.router.navigate(['thread-viewer'], {
+    this.router.navigate(['thread-view'], {
       queryParams: { threadId: this.comment.threadBody.threadId }
     });
   }
