@@ -19,6 +19,7 @@ export class ThreadViewComponent extends ObservableComponent implements OnInit {
   public chronologyQuery: Subscription;
   public currentChronology: IChronologyView | null;
   public streamMonitor = createMonitor();
+  public threadId: string;
 
   // #endregion Properties (3)
 
@@ -44,7 +45,10 @@ export class ThreadViewComponent extends ObservableComponent implements OnInit {
       .pipe(map((qp) => qp.threadId))
       .subscribe((threadId) =>
         maybe(threadId)
-          .do((t) => this.showThreadChronology(t))
+          .do((t) => {
+            this.threadId = threadId;
+            this.showThreadChronology(t);
+          })
           .orElseDo(() => this.cleanChronology())
       );
     this.addSubscription(routeSubscription);

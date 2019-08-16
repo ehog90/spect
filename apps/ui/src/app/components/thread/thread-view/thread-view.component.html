@@ -1,4 +1,4 @@
-<h2 class="text-primary">
+<h2 class="text-primary" *ngIf="!streamMonitor.isActive">
   <b
     ><regor-forum-glyph
       class="mr-1"
@@ -8,11 +8,19 @@
   {{ currentChronology.thread.cleanTitle }}
 </h2>
 
+<h2 class="text-primary" *ngIf="streamMonitor.isActive">
+  Thread: {{ threadId }}
+</h2>
+
 <regor-loading-decorator
   class="mt-2 mb-2"
   [streamMonitor]="streamMonitor"
 ></regor-loading-decorator>
-<div *ngIf="!streamMonitor.isActive && currentChronology">
+
+<div
+  *ngIf="!streamMonitor.isActive && currentChronology != null"
+  class="mt-1 mt-md-2"
+>
   <ng-template #chronologyTree let-chronologies>
     <div *ngFor="let chronology of chronologies">
       <regor-comment [comment]="chronology.comment"></regor-comment>
