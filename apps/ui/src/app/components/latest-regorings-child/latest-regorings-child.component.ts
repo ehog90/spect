@@ -1,53 +1,38 @@
-import { Component, OnInit } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
-import { IComment } from "@app/interfaces";
-import { createMonitor, monitor } from "@rx/stream-monitor";
-import { BackendService } from "@services/backend.service";
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { IComment } from '@app/interfaces';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
 
 @Component({
-  selector: "regor-latest-regorings-child",
-  templateUrl: "./latest-regorings-child.component.html",
-  styleUrls: ["./latest-regorings-child.component.scss"]
+  selector: 'regor-latest-regorings-child',
+  templateUrl: './latest-regorings-child.component.html',
+  styleUrls: ['./latest-regorings-child.component.scss']
 })
 export class LatestRegoringsChildComponent implements OnInit {
-  public latestRegorings: IComment[] = null;
-  public streamMonitor = createMonitor();
-  public offset = 0;
-  public limit = 100;
-  public hasMoreResults = false;
+  // #region Properties (7)
+
   public forumId: string = null;
+  public hasMoreResults = false;
+  public latestRegorings: IComment[] = null;
+  public limit = 100;
+  public offset = 0;
   // TODO: Create a backend service for this.
   public regorHighlights = [];
+  public streamMonitor = createMonitor();
+
+  // #endregion Properties (7)
+
+  // #region Constructors (1)
 
   constructor(
     private backendService: BackendService,
     private activatedRoute: ActivatedRoute
   ) {}
 
-  public ngOnInit() {
-    this.activatedRoute.params.subscribe((params) => {
-      this.hasMoreResults = true;
-      this.offset = 0;
-      this.latestRegorings = null;
-      this.forumId = params["forumId"];
-      this.backendService
-        .getEssentialData()
-        .pipe(monitor(this.streamMonitor))
-        .subscribe((essentialData) => {
-          this.regorHighlights = essentialData.regorAllTokens;
-          this.getRegorings();
-        });
-    });
-  }
+  // #endregion Constructors (1)
 
-  public incrementOffset() {
-    this.offset += this.limit;
-  }
-  public resetAndUpdate() {
-    this.latestRegorings = [];
-    this.offset = 0;
-    this.getRegorings();
-  }
+  // #region Public Methods (4)
 
   public getRegorings() {
     return this.backendService
@@ -61,4 +46,32 @@ export class LatestRegoringsChildComponent implements OnInit {
         this.latestRegorings.push(...regorings);
       });
   }
+
+  public incrementOffset() {
+    this.offset += this.limit;
+  }
+
+  public ngOnInit() {
+    this.activatedRoute.params.subscribe((params) => {
+      this.hasMoreResults = true;
+      this.offset = 0;
+      this.latestRegorings = null;
+      this.forumId = params.forumId;
+      this.backendService
+        .getEssentialData()
+        .pipe(monitor(this.streamMonitor))
+        .subscribe((essentialData) => {
+          this.regorHighlights = essentialData.regorAllTokens;
+          this.getRegorings();
+        });
+    });
+  }
+
+  public resetAndUpdate() {
+    this.latestRegorings = [];
+    this.offset = 0;
+    this.getRegorings();
+  }
+
+  // #endregion Public Methods (4)
 }

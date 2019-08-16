@@ -1,5 +1,5 @@
-import { NgxIndexedDB } from "ngx-indexed-db";
-import { of, Observable, OperatorFunction } from "rxjs";
+import { NgxIndexedDB } from 'ngx-indexed-db';
+import { Observable, OperatorFunction } from 'rxjs';
 
 interface IIndexedDbEntry<T> {
   value: any;
@@ -7,7 +7,6 @@ interface IIndexedDbEntry<T> {
   key: any;
   at: number;
 }
-
 export function indexedDbPreload<T>(
   topic: string,
   key: string | number,
@@ -15,12 +14,12 @@ export function indexedDbPreload<T>(
 ): OperatorFunction<T, T> {
   return (source$: Observable<T>): Observable<T> => {
     return new Observable<T>((observer) => {
-      const db = new NgxIndexedDB("RX_IND_DB_" + topic.toUpperCase(), 1);
+      const db = new NgxIndexedDB('RX_IND_DB_' + topic.toUpperCase(), 1);
       db.openDatabase(1, async (evt) => {
         const objectStore = evt.currentTarget.result.createObjectStore(topic, {
-          keyPath: "at"
+          keyPath: 'at'
         });
-        objectStore.createIndex("key", "key", { unique: true });
+        objectStore.createIndex('key', 'key', { unique: true });
       }).then(async (evt) => {
         const currentTime = Date.now();
         const allData = (await db.getAll(topic)) as IIndexedDbEntry<T>[];
@@ -31,13 +30,13 @@ export function indexedDbPreload<T>(
         }
         const data = (await db.getByIndex(
           topic,
-          "key",
+          'key',
           key
         )) as IIndexedDbEntry<T>;
         if (!data) {
           source$.subscribe({
             next: (value: T) => {
-              db.add(topic, { at: currentTime, key: key, value: value })
+              db.add(topic, { at: currentTime, key, value })
                 .then(() => {})
                 .catch((indexedDbError) => observer.error(indexedDbError));
               observer.next(value);

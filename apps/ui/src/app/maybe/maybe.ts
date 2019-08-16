@@ -1,10 +1,9 @@
 export class Maybe<T> {
-  private constructor(private value: T | null) {
-  }
+  private constructor(private value: T | null) {}
 
   public static some<T>(value: T) {
     if (!value) {
-      throw Error("Provided value must not be empty");
+      throw Error('Provided value must not be empty');
     }
     return new Maybe(value);
   }
@@ -12,7 +11,6 @@ export class Maybe<T> {
   public static none<T>() {
     return new Maybe<T>(null);
   }
-
   public static from<T>(value: T) {
     return value ? Maybe.some(value) : Maybe.none<T>();
   }

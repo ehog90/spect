@@ -1,12 +1,17 @@
-import { Directive, ElementRef, Input } from "@angular/core";
-import { IVisualData } from "@app/interfaces";
-
+import { Directive, ElementRef, Input } from '@angular/core';
+import { IVisualData } from '@app/interfaces';
 
 @Directive({
-  selector: "[regorForumColoring]"
+  selector: '[regorForumColoring]'
 })
 export class ForumColoringDirective {
+  // #region Constructors (1)
+
   constructor(private element: ElementRef) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (5)
 
   @Input()
   public set bgColor(value: string) {
@@ -21,15 +26,7 @@ export class ForumColoringDirective {
     if (!value) {
       return;
     }
-    this.element.nativeElement.style.backgroundColor = value + "DD";
-  }
-
-  @Input()
-  public set fgColor(value: string) {
-    if (!value) {
-      return;
-    }
-    this.element.nativeElement.style.color = value;
+    this.element.nativeElement.style.backgroundColor = value + 'DD';
   }
 
   @Input()
@@ -41,6 +38,14 @@ export class ForumColoringDirective {
   }
 
   @Input()
+  public set fgColor(value: string) {
+    if (!value) {
+      return;
+    }
+    this.element.nativeElement.style.color = value;
+  }
+
+  @Input()
   public set visualData(value: IVisualData) {
     if (!value) {
       return;
@@ -48,4 +53,6 @@ export class ForumColoringDirective {
     this.bgColor = value.backgroundColor;
     this.fgColor = value.foregroundColor;
   }
+
+  // #endregion Public Accessors (5)
 }

@@ -1,31 +1,35 @@
-import { Component, OnInit } from "@angular/core";
-import { Router } from "@angular/router";
-import { IForumAndRecentActivity, IRecentActiveEntry, IWatchedForum } from "@app/interfaces";
-import { tileStaggeringAnimations } from "@constants/animations";
-import { createMonitor, monitor } from "@rx/stream-monitor";
-import { BackendService } from "@services/backend.service";
-import { sortBy } from "lodash";
-import { forkJoin } from "rxjs";
-
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { IForumAndRecentActivity, IRecentActiveEntry, IWatchedForum } from '@app/interfaces';
+import { tileStaggeringAnimations } from '@constants/animations';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
+import { sortBy } from 'lodash';
+import { forkJoin } from 'rxjs';
 
 @Component({
-  selector: "regor-last-active-users",
-  templateUrl: "./last-active-users.component.html",
-  styleUrls: ["./last-active-users.component.scss"],
+  selector: 'regor-last-active-users',
+  templateUrl: './last-active-users.component.html',
+  styleUrls: ['./last-active-users.component.scss'],
   animations: [tileStaggeringAnimations]
 })
 export class LastActiveUsersComponent implements OnInit {
+  // #region Properties (4)
+
+  public forums: IWatchedForum[] = [];
+  public forumsAndActivity: IForumAndRecentActivity[] = [];
   public recentActiveUsersData: IRecentActiveEntry[] = [];
   public streamMonitor = createMonitor();
-  public forums: IWatchedForum[] = [];
 
-  public forumsAndActivity: IForumAndRecentActivity[] = [];
+  // #endregion Properties (4)
+
+  // #region Constructors (1)
 
   constructor(private backendService: BackendService, private router: Router) {}
 
-  public ngOnInit() {
-    this.getRecentActiveUsers();
-  }
+  // #endregion Constructors (1)
+
+  // #region Public Methods (3)
 
   public getRecentActiveUsers() {
     forkJoin(
@@ -58,7 +62,13 @@ export class LastActiveUsersComponent implements OnInit {
       });
   }
 
-  public openUser(id: string) {
-    this.router.navigate(["user-file", id]);
+  public ngOnInit() {
+    this.getRecentActiveUsers();
   }
+
+  public openUser(id: string) {
+    this.router.navigate(['user-file', id]);
+  }
+
+  // #endregion Public Methods (3)
 }

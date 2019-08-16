@@ -1,87 +1,78 @@
-import {
-  animate,
-  query,
-  stagger,
-  state,
-  style,
-  transition,
-  trigger,
-  AUTO_STYLE
-} from "@angular/animations";
+import { animate, AUTO_STYLE, query, stagger, state, style, transition, trigger } from '@angular/animations';
 
 export function accordionAnimations(time: number) {
   return [
-    trigger("visibility", [
+    trigger('visibility', [
       state(
-        "collapsed",
+        'collapsed',
         style({
-          height: "0px"
+          height: '0px'
         })
       ),
       state(
-        "expanded",
+        'expanded',
         style({
           height: AUTO_STYLE
         })
       ),
-      transition("expanded <=> collapsed", animate(`${time}ms ease-in`)),
-      transition("collapsed => expanded", animate(`${time}ms ease-out`))
+      transition('expanded <=> collapsed', animate(`${time}ms ease-in`)),
+      transition('collapsed => expanded', animate(`${time}ms ease-out`))
     ]),
-    trigger("chevronDir", [
+    trigger('chevronDir', [
       state(
-        "collapsed",
+        'collapsed',
         style({
-          transform: "rotate(180deg)"
+          transform: 'rotate(180deg)'
         })
       ),
       state(
-        "expanded",
+        'expanded',
         style({
           transform: AUTO_STYLE
         })
       ),
-      transition("expanded <=> collapsed", animate(`${time}ms ease-in`)),
-      transition("collapsed => expanded", animate(`${time}ms ease-out`))
+      transition('expanded <=> collapsed', animate(`${time}ms ease-in`)),
+      transition('collapsed => expanded', animate(`${time}ms ease-out`))
     ])
   ];
 }
 
 export const answerFadingAnimations = [
-  trigger("visibility", [
+  trigger('visibility', [
     state(
-      "collapsed",
+      'collapsed',
       style({
-        height: "0px",
-        "padding-bottom": "0"
+        height: '0px',
+        'padding-bottom': '0'
       })
     ),
     state(
-      "expanded",
+      'expanded',
       style({
         height: AUTO_STYLE,
-        "padding-bottom": "3px"
+        'padding-bottom': '3px'
       })
     ),
-    transition("expanded <=> collapsed", animate("500ms ease-in")),
-    transition("collapsed => expanded", animate("500ms ease-out"))
+    transition('expanded <=> collapsed', animate('500ms ease-in')),
+    transition('collapsed => expanded', animate('500ms ease-out'))
   ])
 ];
 
-export const tileStaggeringAnimations = trigger("tileStagger", [
-  transition("* => *", [
+export const tileStaggeringAnimations = trigger('tileStagger', [
+  transition('* => *', [
     query(
-      ":leave",
+      ':leave',
       [
         stagger(5, [
-          animate("300ms", style({ opacity: 0, transform: "rotateY(90deg)" }))
+          animate('300ms', style({ opacity: 0, transform: 'rotateY(90deg)' }))
         ])
       ],
       { optional: true }
     ),
-    query(":enter", [
-      style({ opacity: 0, transform: "rotateY(90deg)" }),
+    query(':enter', [
+      style({ opacity: 0, transform: 'rotateY(90deg)' }),
       stagger(5, [
-        animate("300ms", style({ opacity: 1, transform: "rotateY(0deg)" }))
+        animate('300ms', style({ opacity: 1, transform: 'rotateY(0deg)' }))
       ])
     ])
   ])

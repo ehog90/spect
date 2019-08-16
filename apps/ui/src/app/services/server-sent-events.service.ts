@@ -1,12 +1,18 @@
-import { Injectable, NgZone } from "@angular/core";
-import { async } from "@angular/core/testing";
-import { timer, Observable } from "rxjs";
+import { Injectable, NgZone } from '@angular/core';
+import { Observable, timer } from 'rxjs';
 
 @Injectable({
-  providedIn: "root"
+  providedIn: 'root'
 })
 export class ServerSentEventsService {
+  // #region Constructors (1)
+
   constructor(private zone: NgZone) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (1)
+
   public serverSendEventsFetch<T>(url: string): Observable<T> {
     return new Observable((observer) => {
       const eventSource = new EventSource(url);
@@ -45,4 +51,6 @@ export class ServerSentEventsService {
       };
     });
   }
+
+  // #endregion Public Methods (1)
 }

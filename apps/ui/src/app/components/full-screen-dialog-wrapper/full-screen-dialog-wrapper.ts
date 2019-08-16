@@ -1,4 +1,4 @@
-import { PlatformLocation } from "@angular/common";
+import { PlatformLocation } from '@angular/common';
 import {
   Component,
   ComponentFactoryResolver,
@@ -6,19 +6,33 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
-  ViewContainerRef
-} from "@angular/core";
-import { Router } from "@angular/router";
-import { ObservableComponent } from "@components-base/observable.component";
-import { BsModalRef, BsModalService } from "ngx-bootstrap";
+  ViewContainerRef,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { ObservableComponent } from '@components-base/observable.component';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap';
 
 @Component({
-  selector: "regor-full-screen-dialog-wrapper",
-  templateUrl: "./full-screen-dialog-wrapper.component.html",
-  styleUrls: ["./full-screen-dialog-wrapper.component.scss"]
+  selector: 'regor-full-screen-dialog-wrapper',
+  templateUrl: './full-screen-dialog-wrapper.component.html',
+  styleUrls: ['./full-screen-dialog-wrapper.component.scss']
 })
 export class FullScreenDialogWrapperComponent extends ObservableComponent
   implements OnInit, OnDestroy {
+  // #region Properties (4)
+
+  public static AllViews = 0;
+
+  @ViewChild('viewContainer', { read: ViewContainerRef, static: true })
+  public viewContainer: ViewContainerRef;
+
+  public headerText = '';
+  public viewIndex;
+
+  // #endregion Properties (4)
+
+  // #region Constructors (1)
+
   constructor(
     public bsModalRef: BsModalRef,
     public bsModalService: BsModalService,
@@ -28,23 +42,38 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
   ) {
     super();
   }
-  public static AllViews = 0;
-  public viewIndex;
-  @ViewChild("viewContainer", { read: ViewContainerRef, static: true })
-  public viewContainer: ViewContainerRef;
-  public headerText = "";
 
-  @HostListener("window:popstate", ["$event"])
+  // #endregion Constructors (1)
+
+  // #region Public Methods (5)
+
+  @HostListener('window:popstate', ['$event'])
   public onPopState(_) {
     if (FullScreenDialogWrapperComponent.AllViews === this.viewIndex) {
       this.close();
     }
   }
 
+  public addComponent<T>(component, headerText: string = ''): T {
+    this.viewContainer.clear();
+    const factory = this.componentFactoryResolver.resolveComponentFactory(
+      component
+    );
+    this.headerText = headerText;
+    return this.viewContainer.createComponent(factory).instance as T;
+  }
+
+  public close() {
+    this.bsModalRef.hide();
+    FullScreenDialogWrapperComponent.AllViews -= 1;
+  }
+
+  public ngOnDestroy() {}
+
   public ngOnInit() {
     FullScreenDialogWrapperComponent.AllViews += 1;
     this.viewIndex = FullScreenDialogWrapperComponent.AllViews;
-    this.location.pushState(this.viewIndex, "modal_" + Date.now, null);
+    this.location.pushState(this.viewIndex, 'modal_' + Date.now, null);
 
     const routerChangesSubscription = this.router.events.subscribe((c) => {
       for (let i = 1; i <= this.bsModalService.getModalsCount(); i++) {
@@ -54,19 +83,5 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
     this.addSubscription(routerChangesSubscription);
   }
 
-  public ngOnDestroy() {}
-
-  public close() {
-    this.bsModalRef.hide();
-    FullScreenDialogWrapperComponent.AllViews -= 1;
-  }
-
-  public addComponent<T>(component, headerText: string = ""): T {
-    this.viewContainer.clear();
-    const factory = this.componentFactoryResolver.resolveComponentFactory(
-      component
-    );
-    this.headerText = headerText;
-    return this.viewContainer.createComponent(factory).instance as T;
-  }
+  // #endregion Public Methods (5)
 }

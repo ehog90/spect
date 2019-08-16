@@ -1,16 +1,34 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { IWatchedForum } from "@app/interfaces";
-import { BackendService } from "@services/backend.service";
-
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { IWatchedForum } from '@app/interfaces';
+import { BackendService } from '@services/backend.service';
 
 @Component({
-  selector: "regor-forum-selector",
-  templateUrl: "./forum-selector.component.html",
-  styleUrls: ["./forum-selector.component.scss"]
+  selector: 'regor-forum-selector',
+  templateUrl: './forum-selector.component.html',
+  styleUrls: ['./forum-selector.component.scss']
 })
 export class ForumSelectorComponent implements OnInit {
+  // #region Properties (3)
+
+  private _selectedForum = 'all';
+
+  @Output()
+  public forumSelect = new EventEmitter<string>();
   public forums: IWatchedForum[] = [];
-  private _selectedForum = "all";
+
+  // #endregion Properties (3)
+
+  // #region Constructors (1)
+
+  constructor(private backendService: BackendService) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (2)
+
+  public get selectedForum(): string {
+    return this._selectedForum;
+  }
 
   @Input()
   public set selectedForum(value: string) {
@@ -18,14 +36,10 @@ export class ForumSelectorComponent implements OnInit {
     this.forumSelect.emit(value);
   }
 
-  public get selectedForum(): string {
-    return this._selectedForum;
-  }
+  // #endregion Public Accessors (2)
 
-  @Output()
-  public forumSelect = new EventEmitter<string>();
+  // #region Public Methods (1)
 
-  constructor(private backendService: BackendService) {}
   public ngOnInit() {
     this.backendService
       .getEssentialData()
@@ -33,4 +47,6 @@ export class ForumSelectorComponent implements OnInit {
         (essentialData) => (this.forums = essentialData.watchedForums)
       );
   }
+
+  // #endregion Public Methods (1)
 }

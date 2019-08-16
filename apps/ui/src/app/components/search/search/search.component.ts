@@ -1,26 +1,23 @@
-import { Component, OnInit } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
-import { ISearchCriteria } from "@app/interfaces";
-import { ObservableComponent } from "@components-base/observable.component";
-import { LocalPersistenceService } from "@services/local-persistence.service";
-import { Subject } from "rxjs";
-import { debounceTime } from "rxjs/operators";
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ISearchCriteria } from '@app/interfaces';
+import { ObservableComponent } from '@components-base/observable.component';
+import { LocalPersistenceService } from '@services/local-persistence.service';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
-type SearchTypes = "TTL" | "PERMANENT" | "user-files";
+type SearchTypes = 'TTL' | 'PERMANENT' | 'user-files';
 
 @Component({
-  selector: "regor-search",
-  templateUrl: "./search.component.html",
-  styleUrls: ["./search.component.scss"]
+  selector: 'regor-search',
+  templateUrl: './search.component.html',
+  styleUrls: ['./search.component.scss']
 })
 export class SearchComponent extends ObservableComponent implements OnInit {
-  public static searchRequested = new Subject<ISearchCriteria | null>();
-  private earliestDate = new Date();
-  private lastDate = new Date();
 
-  public userSearchSubject = new Subject<String>();
-  public searchString = "";
-  public whereToSearch: SearchTypes;
+  // #endregion Properties (6)
+
+  // #region Constructors (1)
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -28,6 +25,26 @@ export class SearchComponent extends ObservableComponent implements OnInit {
     private localPersistenceService: LocalPersistenceService
   ) {
     super();
+  }
+
+  public static searchRequested = new Subject<ISearchCriteria | null>();
+  // #region Properties (6)
+
+  private earliestDate = new Date();
+  private lastDate = new Date();
+
+  public searchString = '';
+  public userSearchSubject = new Subject<String>();
+  public whereToSearch: SearchTypes;
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (5)
+
+  public clear() {
+    this.searchString = '';
+    this.search();
+    SearchComponent.searchRequested.next(null);
   }
 
   public ngOnInit() {
@@ -53,7 +70,7 @@ export class SearchComponent extends ObservableComponent implements OnInit {
         ) {
         } else {
           const newRouteParams = { ...childRouteParams };
-          this.router.navigate(["search", this.whereToSearch, newRouteParams]);
+          this.router.navigate(['search', this.whereToSearch, newRouteParams]);
         }
       }
     );
@@ -64,20 +81,8 @@ export class SearchComponent extends ObservableComponent implements OnInit {
   }
 
   public onKeyDown(event) {
-    if (event.key === "Enter") {
+    if (event.key === 'Enter') {
       this.search();
-    }
-  }
-
-  public switchSource(source: string) {
-    if (this.searchString) {
-      this.router.navigate([
-        "search",
-        source,
-        { searchString: this.searchString }
-      ]);
-    } else {
-      this.router.navigate(["search", source]);
     }
   }
 
@@ -85,7 +90,7 @@ export class SearchComponent extends ObservableComponent implements OnInit {
     if (!this.searchString) {
       return;
     }
-    if (this.whereToSearch !== "user-files") {
+    if (this.whereToSearch !== 'user-files') {
       this.localPersistenceService.addKeyword(this.searchString);
     }
 
@@ -94,12 +99,20 @@ export class SearchComponent extends ObservableComponent implements OnInit {
     };
     searchCriteria.disableRange = true;
     SearchComponent.searchRequested.next(searchCriteria);
-    this.router.navigate(["search", this.whereToSearch, searchCriteria]);
+    this.router.navigate(['search', this.whereToSearch, searchCriteria]);
   }
 
-  public clear() {
-    this.searchString = "";
-    this.search();
-    SearchComponent.searchRequested.next(null);
+  public switchSource(source: string) {
+    if (this.searchString) {
+      this.router.navigate([
+        'search',
+        source,
+        { searchString: this.searchString }
+      ]);
+    } else {
+      this.router.navigate(['search', source]);
+    }
   }
+
+  // #endregion Public Methods (5)
 }

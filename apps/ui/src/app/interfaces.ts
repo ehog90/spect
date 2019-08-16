@@ -196,7 +196,7 @@ export interface ICachedUser {
   userId: string;
   lastKnownNames: IUserName;
   keywords: string[];
-  status: "DELETED" | "ALIVE";
+  status: 'DELETED' | 'ALIVE';
 }
 
 export interface IUser {
@@ -212,7 +212,7 @@ export interface IUser {
   about: null | string;
   joinDate: Date | string;
   lastSeen: Date | string;
-  status: "DELETED" | "ALIVE";
+  status: 'DELETED' | 'ALIVE';
   updated: Date | string;
   benchmark: IUserBenchmark;
 }

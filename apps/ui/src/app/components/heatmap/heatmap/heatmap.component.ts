@@ -7,130 +7,114 @@ import {
   Input,
   OnInit,
   Output,
-  ViewChild
-} from "@angular/core";
-import { IUserActivity, IUserDailyActivity, IWatchedForum } from "@app/interfaces";
-import { ObservableComponent } from "@components-base/observable.component";
-import { indexedDbPreload } from "@rx/indexed-db-preload";
-import { createMonitor, monitor } from "@rx/stream-monitor";
-import { BackendService } from "@services/backend.service";
-import { easeBackInOut, select, BaseType, Selection } from "d3";
-import { find, flatMap, random, range, uniq, zipObject } from "lodash";
-import { forkJoin, of, Subject } from "rxjs";
-import { debounceTime, map } from "rxjs/operators";
+  ViewChild,
+} from '@angular/core';
+import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
+import { ObservableComponent } from '@components-base/observable.component';
+import { indexedDbPreload } from '@rx/indexed-db-preload';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
+import { BaseType, easeBackInOut, select, Selection } from 'd3';
+import { find, flatMap, random, range, uniq, zipObject } from 'lodash';
+import { forkJoin, of, Subject } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
 
 export interface IHeatMapEntry {
+  // #region Properties (5)
+
   entry: number;
-  index: number;
-  userId: string;
-  time: Date;
   forumId?: string;
+  index: number;
+  time: Date;
+  userId: string;
+
+  // #endregion Properties (5)
 }
 
 export interface IDayData {
+  // #region Properties (2)
+
   dayOfWeek: number;
   index: number;
+
+  // #endregion Properties (2)
 }
 
 @Component({
-  selector: "regor-heatmap",
-  templateUrl: "./heatmap.component.html",
-  styleUrls: ["./heatmap.component.scss"]
+  selector: 'regor-heatmap',
+  templateUrl: './heatmap.component.html',
+  styleUrls: ['./heatmap.component.scss']
 })
 export class HeatmapComponent extends ObservableComponent
   implements AfterViewInit, OnInit {
-  @Input()
-  public userId: string;
-  @Input()
-  public fromUserProfile = true;
+  // #region Properties (33)
+
+  private dateAxisSize: number;
+  private fullGridHeight: number;
+  private fullGridWidth: number;
+  private gridAreaHeightWithoutAxisHeight: number;
+  private gridAreaWidthWithoutAxisHeight: number;
+  private hourAxisSize: number;
+  private zoomChanged = new Subject<any>();
+
+  public activeForums: IWatchedForum[] = [];
   @Input()
   public activity: IUserActivity;
   @Input()
-  public displayHourAxis = true;
-  @Input()
-  public displayDateAxis = true;
-  @Input()
-  public displayCounts = true;
-  @Input()
-  public fixedColorScale = false;
-  @Input()
-  public showGridLines = true;
+  public animationDuration = 100;
   @Input()
   public animations = true;
+  public currentForum: string | null;
+  public currentTile: IHeatMapEntry | null = null;
   @Input()
   public displayControls = true;
   @Input()
-  public animationDuration = 100;
+  public displayCounts = true;
   @Input()
-  public maxValue = 120;
+  public displayDateAxis = true;
   @Input()
-  public gridBlockSize = 16;
+  public displayHourAxis = true;
   @Input()
   public extraPadding = 1;
   @Input()
+  public fixedColorScale = false;
+  @Input()
+  public fromUserProfile = true;
+  @Input()
+  public gridBlockSize = 16;
+  @ViewChild('heatmapCanvas', { static: true })
+  public heatmapCanvas!: ElementRef;
+  @ViewChild('heatmapContainer', { static: true })
+  public heatmapContainer!: ElementRef;
+  @Output()
+  public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
+  @ViewChild('heatmapSvg', { static: true })
+  public heatmapSvg!: ElementRef;
+  public hueMap: any;
+  @Input()
+  public maxValue = 120;
+  @Input()
+  public showGridLines = true;
+  public streamMonitor = createMonitor();
+  @Input()
   public useSvg = true;
+  public userActivity?: IUserActivity;
+  @Input()
+  public userId: string;
   @Input()
   public viewSwitchVisible = false;
 
-  @Output()
-  public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
-  @ViewChild("heatmapSvg", {static: true})
-  public heatmapSvg!: ElementRef;
-  @ViewChild("heatmapCanvas", {static: true})
-  public heatmapCanvas!: ElementRef;
-  @ViewChild("heatmapContainer", {static: true})
-  public heatmapContainer!: ElementRef;
+  // #endregion Properties (33)
 
-  public hueMap: any;
-  public activeForums: IWatchedForum[] = [];
-  public streamMonitor = createMonitor();
-  public userActivity?: IUserActivity;
-  public currentForum: string | null;
-  public currentTile: IHeatMapEntry | null = null;
-
-  private zoomChanged = new Subject<any>();
-  private hourAxisSize: number;
-  private dateAxisSize: number;
-  private gridAreaHeightWithoutAxisHeight: number;
-  private gridAreaWidthWithoutAxisHeight: number;
-  private fullGridWidth: number;
-  private fullGridHeight: number;
-
-  @HostListener("window:resize", ["$event"])
-  public onResize(event) {
-    this.zoomChanged.next(event);
-  }
-
-  @HostListener("window:gestureend", ["$event"])
-  public onGestureEnd(event) {
-    this.zoomChanged.next(event);
-  }
+  // #region Constructors (1)
 
   constructor(private backendService: BackendService) {
     super();
   }
 
-  public ngAfterViewInit() {
-    if (this.userId) {
-      this.loadHeatmap();
-    }
-  }
+  // #endregion Constructors (1)
 
-  public switchToSvg() {
-    this.useSvg = true;
-    this.drawHeatmap();
-  }
-
-  public ngOnInit() {
-    this.setGridFixedConstraints();
-    this.addSubscription(
-      this.zoomChanged.pipe(debounceTime(100)).subscribe((_) => {
-        if (!this.useSvg) {
-          this.drawHeatmapCanvas(this.currentForum);
-        }
-      })
-    );
-  }
+  // #region Public Methods (10)
 
   public colorCalc(commentCount: number): string {
     if (commentCount) {
@@ -139,13 +123,161 @@ export class HeatmapComponent extends ObservableComponent
       const lightness = 50;
       return `hsl(${hue},${saturation}%,${lightness}%)`;
     }
-    return "";
+    return '';
+  }
+
+  public drawHeatmap(forumId?: string) {
+    this.currentForum = forumId;
+    if (this.useSvg) {
+      this.drawHeatmapSvg(forumId);
+    } else {
+      this.drawHeatmapCanvas(forumId);
+    }
+  }
+
+  public drawHeatmapCanvas(forumId?: string) {
+    const canvasContext: CanvasRenderingContext2D = select(
+      this.heatmapCanvas.nativeElement
+    )
+      .node()
+      .getContext('2d');
+    const scale = window.devicePixelRatio || 1;
+    const originalWidth = this.fullGridWidth + this.extraPadding;
+    const originalHeight = this.fullGridHeight + this.extraPadding;
+    canvasContext.canvas.width = originalWidth * scale;
+    canvasContext.canvas.height = originalHeight * scale;
+    canvasContext.scale(scale, scale);
+    canvasContext.canvas.style.width = originalWidth + 'px';
+    canvasContext.canvas.style.height = originalHeight + 'px';
+    this.heatmapContainer.nativeElement.style.height = originalHeight + 'px';
+
+    canvasContext.clearRect(
+      0,
+      0,
+      canvasContext.canvas.width,
+      canvasContext.canvas.height
+    );
+
+    this.drawAxesCanvas(canvasContext);
+    this.drawGridLinesAndWorkdaysCanvas(canvasContext);
+
+    this.userActivity.dailyActivity.forEach((dayEntry, dayIndex) => {
+      this.mapDataToHeatmap(dayEntry, forumId).forEach((value) => {
+        canvasContext.fillStyle = this.colorCalc(value.entry);
+        canvasContext.fillRect(
+          this.hourAxisSize + dayIndex * this.gridBlockSize,
+          this.dateAxisSize + value.index * this.gridBlockSize,
+          this.gridBlockSize,
+          this.gridBlockSize
+        );
+
+        if (this.displayCounts) {
+          canvasContext.fillStyle = '#000';
+          const stringData = canvasContext.measureText(value.entry.toString());
+          canvasContext.fillText(
+            value.entry.toString(),
+            this.hourAxisSize +
+              (dayIndex * this.gridBlockSize +
+                (this.gridBlockSize / 2 - stringData.width / 2)),
+            this.dateAxisSize +
+              value.index * this.gridBlockSize +
+              (this.gridBlockSize - 3)
+          );
+        }
+      });
+    });
+  }
+
+  public drawHeatmapSvg(forumId?: string) {
+    const animation = easeBackInOut;
+    const mainCanvas: Selection<BaseType, any, HTMLElement, any> = select(
+      this.heatmapSvg.nativeElement
+    )
+      .attr('width', this.fullGridWidth + this.extraPadding)
+      .attr('height', this.fullGridHeight + this.extraPadding);
+
+    mainCanvas.selectAll('*').remove();
+    this.drawAxes(mainCanvas);
+    this.drawGridLinesAndWorkdays(mainCanvas);
+    // Daily groups
+    const dailyGroups = mainCanvas
+      .selectAll('svg')
+      .data(this.userActivity.dailyActivity)
+      .enter()
+      .append('g')
+      .attr(
+        'transform',
+        (value, index) =>
+          `translate(${this.hourAxisSize + this.gridBlockSize * index},${
+            this.dateAxisSize
+          })`
+      );
+
+    const hourEntries = dailyGroups
+      .selectAll('g')
+      .data((x: IUserDailyActivity) => this.mapDataToHeatmap(x, forumId))
+      .enter()
+      .append('rect')
+      .attr('width', this.gridBlockSize)
+      .attr('height', this.gridBlockSize)
+      .attr('x', (value) => (!this.animations ? 0 : random(200, -200)))
+      .attr('y', (value) =>
+        !this.animations ? this.gridBlockSize * value.index : 0
+      )
+      .style('opacity', (value) =>
+        !this.animations ? (!value.entry ? 0.5 : 1) : 0
+      )
+      .attr('fill', (value) => this.colorCalc(value.entry))
+      .on('click', (value) => this.clickOnTile(value))
+      .on('mouseover', (value) => this.mouseOverTile(value))
+      .on('mouseout', (_) => this.mouseOverTile(null))
+      .attr('class', (value) => (!value.entry ? 'empty-entry' : 'entry'));
+
+    if (this.animations) {
+      hourEntries
+        .transition()
+        .ease(animation)
+        .duration(this.animationDuration)
+        .attr('x', (value) => 0)
+        .attr('y', (value) => this.gridBlockSize * value.index)
+        .style('opacity', (value) => (!value.entry ? 0.5 : 1))
+        .duration((value) => 100 + value.entry * this.animationDuration);
+    }
+
+    if (this.displayCounts) {
+      const textHourEntries = dailyGroups
+        .selectAll('g')
+        .data((x: IUserDailyActivity) => this.mapDataToHeatmap(x, forumId))
+        .enter()
+        .append('text')
+        .attr('class', 'hour-label')
+        .attr('y', (value) =>
+          !this.animations ? 12 + this.gridBlockSize * value.index : 0
+        )
+        .style('opacity', !this.animations ? 1 : 0)
+        .attr('x', (value) => (value.entry < 10 ? 4 : 2))
+        .attr('pointer-events', 'none')
+        .text((value) => {
+          return !value.entry ? '' : value.entry;
+        });
+
+      if (this.animations) {
+        textHourEntries
+          .transition()
+          .ease(animation)
+          .duration(this.animationDuration)
+          .attr('y', (value) => 12 + this.gridBlockSize * value.index)
+          .attr('pointer-events', 'none')
+          .style('opacity', 1)
+          .duration((value) => 100 + value.entry * this.animationDuration);
+      }
+    }
   }
 
   public loadHeatmap() {
     let activitySource = this.fromUserProfile
       ? this.backendService.getUserData(this.userId, true, true, false).pipe(
-          indexedDbPreload("user-data-heatmap", this.userId, 120),
+          indexedDbPreload('user-data-heatmap', this.userId, 120),
           map((x) => x.hourlyStatistics)
         )
       : this.backendService.getUserActivityForHeatmap(this.userId);
@@ -169,121 +301,123 @@ export class HeatmapComponent extends ObservableComponent
       });
   }
 
-  private setGridConstraints() {
-    this.gridAreaWidthWithoutAxisHeight =
-      this.gridBlockSize * this.userActivity.dailyActivity.length;
-    this.fullGridWidth =
-      this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize;
-  }
-  private setGridFixedConstraints() {
-    this.hourAxisSize = this.displayDateAxis ? this.gridBlockSize * 1.5 : 0;
-    this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 1.8 : 0;
-    this.gridAreaHeightWithoutAxisHeight = this.gridBlockSize * 24;
-    this.fullGridHeight =
-      this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize;
-    this.heatmapContainer.nativeElement.style.height =
-      this.fullGridHeight + this.extraPadding + "px";
+  public ngAfterViewInit() {
+    if (this.userId) {
+      this.loadHeatmap();
+    }
   }
 
-  private generateHueMap(userDailyActivity: IUserDailyActivity[]): any {
-    const uniqValues = uniq(
-      flatMap(userDailyActivity.map((x) => x.hourlyComments))
-    )
-      .sort((a, b) => a - b)
-      .splice(1);
-    let logarithicValues = uniqValues.map((x) =>
-      x === 1 ? 0.5 : Math.log2(x)
+  public ngOnInit() {
+    this.setGridFixedConstraints();
+    this.addSubscription(
+      this.zoomChanged.pipe(debounceTime(100)).subscribe((_) => {
+        if (!this.useSvg) {
+          this.drawHeatmapCanvas(this.currentForum);
+        }
+      })
     );
-    const max = this.fixedColorScale
-      ? Math.log2(this.maxValue)
-      : logarithicValues[logarithicValues.length - 1];
-    if (this.fixedColorScale) {
-      logarithicValues = logarithicValues.map((x) => (x > max ? max : x));
+  }
+
+  @HostListener('window:gestureend', ['$event'])
+  public onGestureEnd(event) {
+    this.zoomChanged.next(event);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  public onResize(event) {
+    this.zoomChanged.next(event);
+  }
+
+  public switchToSvg() {
+    this.useSvg = true;
+    this.drawHeatmap();
+  }
+
+  // #endregion Public Methods (10)
+
+  // #region Private Methods (12)
+
+  private clickOnTile(value: IHeatMapEntry) {
+    if (this.heatmapEntryClick.observers.length > 0) {
+      this.heatmapEntryClick.emit({ ...value, userId: this.userId });
     }
-    const colorValues = logarithicValues.map((x) => {
-      let colorRange = max - logarithicValues[0];
-      colorRange = colorRange === 0 ? 1 : colorRange;
-      const currentValue = x - logarithicValues[0];
-      return 210 - Math.round((currentValue / colorRange) * 210);
-    });
-    return zipObject(uniqValues, colorValues);
   }
 
   private drawAxes(mainCanvas: Selection<BaseType, any, HTMLElement, any>) {
     // Date axis header
     mainCanvas
-      .append("rect")
-      .attr("x", 0)
-      .attr("y", 0)
-      .attr("width", this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-      .attr("height", this.dateAxisSize)
-      .attr("class", "axis");
+      .append('rect')
+      .attr('x', 0)
+      .attr('y', 0)
+      .attr('width', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
+      .attr('height', this.dateAxisSize)
+      .attr('class', 'axis');
 
     if (this.displayDateAxis) {
       // Months
       mainCanvas
-        .selectAll("svg")
+        .selectAll('svg')
         .data(this.userActivity.dailyActivity)
         .enter()
-        .append("text")
-        .attr("x", (value, index) => {
+        .append('text')
+        .attr('x', (value, index) => {
           return 2 + this.hourAxisSize + this.gridBlockSize * index;
         })
-        .attr("y", 13)
+        .attr('y', 13)
         .text((value: IUserDailyActivity) => {
           const month = new Date(value.date).getMonth() + 1;
-          return month < 10 ? "0" + month : month;
+          return month < 10 ? '0' + month : month;
         })
-        .attr("class", "axis-text");
+        .attr('class', 'axis-text');
 
       // Days
       mainCanvas
-        .selectAll("svg")
+        .selectAll('svg')
         .data(this.userActivity.dailyActivity)
         .enter()
-        .append("text")
-        .attr("x", (value, index) => {
+        .append('text')
+        .attr('x', (value, index) => {
           return 2 + this.hourAxisSize + this.gridBlockSize * index;
         })
-        .attr("y", 26)
+        .attr('y', 26)
         .text((value: IUserDailyActivity) => {
           const month = new Date(value.date).getDate();
-          return month < 10 ? "0" + month : month;
+          return month < 10 ? '0' + month : month;
         })
-        .attr("class", "axis-text");
+        .attr('class', 'axis-text');
     }
 
     if (this.displayHourAxis) {
       // Hour axis header
       mainCanvas
-        .append("rect")
-        .attr("x", 0)
-        .attr("y", this.dateAxisSize)
-        .attr("width", this.hourAxisSize)
-        .attr("height", this.gridAreaHeightWithoutAxisHeight)
-        .attr("class", "axis");
+        .append('rect')
+        .attr('x', 0)
+        .attr('y', this.dateAxisSize)
+        .attr('width', this.hourAxisSize)
+        .attr('height', this.gridAreaHeightWithoutAxisHeight)
+        .attr('class', 'axis');
 
       // Hour access header text
       mainCanvas
-        .selectAll("svg")
+        .selectAll('svg')
         .data(this.userActivity.dailyActivity[0].hourlyComments)
         .enter()
-        .append("text")
+        .append('text')
         .attr(
-          "y",
+          'y',
           (value, index) => 12 + this.dateAxisSize + this.gridBlockSize * index
         )
-        .attr("x", (value, index) => (index < 10 ? 3 : 1))
-        .attr("width", this.hourAxisSize)
-        .attr("height", this.gridBlockSize)
-        .text((value, index) => index + "h")
-        .attr("class", "axis-text");
+        .attr('x', (value, index) => (index < 10 ? 3 : 1))
+        .attr('width', this.hourAxisSize)
+        .attr('height', this.gridBlockSize)
+        .text((value, index) => index + 'h')
+        .attr('class', 'axis-text');
     }
   }
 
   private drawAxesCanvas(context: CanvasRenderingContext2D) {
-    context.fillStyle = "#191c1e";
-    context.font = "12px 'titillium'";
+    context.fillStyle = '#191c1e';
+    context.font = '12px \'titillium\'';
     // Date axis header
     context.fillRect(
       0,
@@ -296,7 +430,7 @@ export class HeatmapComponent extends ObservableComponent
 
     if (this.displayHourAxis) {
       // Hour axis header
-      context.fillStyle = "#191c1e";
+      context.fillStyle = '#191c1e';
       context.fillRect(
         0,
         this.dateAxisSize,
@@ -305,7 +439,7 @@ export class HeatmapComponent extends ObservableComponent
       );
       // Hour access header text
 
-      context.fillStyle = "#76828d";
+      context.fillStyle = '#76828d';
       this.userActivity.dailyActivity[0].hourlyComments.forEach(
         (value, index) => {
           context.fillText(
@@ -320,12 +454,12 @@ export class HeatmapComponent extends ObservableComponent
         const month = new Date(value.date).getMonth() + 1;
         const day = new Date(value.date).getDate();
         context.fillText(
-          month < 10 ? "0" + month : month.toString(),
+          month < 10 ? '0' + month : month.toString(),
           +this.hourAxisSize + this.gridBlockSize * index,
           13
         );
         context.fillText(
-          day < 10 ? "0" + day : day.toString(),
+          day < 10 ? '0' + day : day.toString(),
           +2 + this.hourAxisSize + this.gridBlockSize * index,
           26
         );
@@ -338,97 +472,97 @@ export class HeatmapComponent extends ObservableComponent
   ) {
     // Business hours
     mainCanvas
-      .append("rect")
-      .attr("x", this.hourAxisSize)
-      .attr("y", this.dateAxisSize + this.gridBlockSize * 8)
-      .attr("width", this.gridAreaWidthWithoutAxisHeight)
-      .attr("height", this.gridBlockSize * 9)
-      .attr("class", "business-hours");
+      .append('rect')
+      .attr('x', this.hourAxisSize)
+      .attr('y', this.dateAxisSize + this.gridBlockSize * 8)
+      .attr('width', this.gridAreaWidthWithoutAxisHeight)
+      .attr('height', this.gridBlockSize * 9)
+      .attr('class', 'business-hours');
 
     // Weekends
     mainCanvas
-      .selectAll("svg")
+      .selectAll('svg')
       .data(this.mapWeekends(this.userActivity.dailyActivity))
       .enter()
-      .append("rect")
-      .attr("y", this.dateAxisSize)
+      .append('rect')
+      .attr('y', this.dateAxisSize)
       .attr(
-        "x",
+        'x',
         (value) => this.hourAxisSize + this.gridBlockSize * value.index
       )
-      .attr("width", this.gridBlockSize)
-      .attr("height", this.gridAreaHeightWithoutAxisHeight)
-      .attr("pointer-events", "none")
-      .attr("class", "weekend");
+      .attr('width', this.gridBlockSize)
+      .attr('height', this.gridAreaHeightWithoutAxisHeight)
+      .attr('pointer-events', 'none')
+      .attr('class', 'weekend');
 
     if (this.showGridLines) {
       // Hour lines
       mainCanvas
-        .selectAll("svg")
+        .selectAll('svg')
         .data(range(0, 24))
         .enter()
-        .append("line")
-        .attr("x1", 0)
-        .attr("y1", (value) => this.dateAxisSize + this.gridBlockSize * value)
-        .attr("x2", this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-        .attr("y2", (value) => this.dateAxisSize + this.gridBlockSize * value)
-        .attr("class", (value) =>
-          value % 6 !== 0 ? "grid-line" : "grid-line primary"
+        .append('line')
+        .attr('x1', 0)
+        .attr('y1', (value) => this.dateAxisSize + this.gridBlockSize * value)
+        .attr('x2', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
+        .attr('y2', (value) => this.dateAxisSize + this.gridBlockSize * value)
+        .attr('class', (value) =>
+          value % 6 !== 0 ? 'grid-line' : 'grid-line primary'
         );
 
       // Date lines
       mainCanvas
-        .selectAll("svg")
+        .selectAll('svg')
         .data(range(0, this.userActivity.dailyActivity.length))
         .enter()
-        .append("line")
-        .attr("x1", (value) => this.hourAxisSize + value * this.gridBlockSize)
-        .attr("y1", 0)
-        .attr("x2", (value) => this.hourAxisSize + value * this.gridBlockSize)
-        .attr("y2", this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize)
-        .attr("class", "grid-line");
+        .append('line')
+        .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize)
+        .attr('y1', 0)
+        .attr('x2', (value) => this.hourAxisSize + value * this.gridBlockSize)
+        .attr('y2', this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize)
+        .attr('class', 'grid-line');
 
       // Bottom line
       mainCanvas
-        .append("line")
-        .attr("x1", 0)
-        .attr("y1", this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight)
-        .attr("x2", this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-        .attr("y2", this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight)
-        .attr("class", "border-line");
+        .append('line')
+        .attr('x1', 0)
+        .attr('y1', this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight)
+        .attr('x2', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
+        .attr('y2', this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight)
+        .attr('class', 'border-line');
 
       // Top line beneath the date axis
       mainCanvas
-        .append("line")
-        .attr("x1", 0)
-        .attr("y1", this.dateAxisSize)
-        .attr("x2", this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-        .attr("y2", this.dateAxisSize)
-        .attr("class", "border-line");
+        .append('line')
+        .attr('x1', 0)
+        .attr('y1', this.dateAxisSize)
+        .attr('x2', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
+        .attr('y2', this.dateAxisSize)
+        .attr('class', 'border-line');
 
       // End line
       mainCanvas
-        .append("line")
-        .attr("x1", this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-        .attr("y1", 0)
-        .attr("x2", this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-        .attr("y2", this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight)
-        .attr("class", "border-line");
+        .append('line')
+        .attr('x1', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
+        .attr('y1', 0)
+        .attr('x2', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
+        .attr('y2', this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight)
+        .attr('class', 'border-line');
 
       // Line next to hour axis
       mainCanvas
-        .append("line")
-        .attr("x1", this.hourAxisSize)
-        .attr("y1", 0)
-        .attr("x2", this.hourAxisSize)
-        .attr("y2", this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize)
-        .attr("class", "border-line");
+        .append('line')
+        .attr('x1', this.hourAxisSize)
+        .attr('y1', 0)
+        .attr('x2', this.hourAxisSize)
+        .attr('y2', this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize)
+        .attr('class', 'border-line');
     }
   }
 
   private drawGridLinesAndWorkdaysCanvas(context: CanvasRenderingContext2D) {
     // Weekends
-    context.fillStyle = "#25292f";
+    context.fillStyle = '#25292f';
     this.mapWeekends(this.userActivity.dailyActivity).forEach((value) => {
       context.fillRect(
         this.hourAxisSize + this.gridBlockSize * value.index,
@@ -437,7 +571,7 @@ export class HeatmapComponent extends ObservableComponent
         this.gridAreaHeightWithoutAxisHeight
       );
     });
-    context.fillStyle = "#191c1eaa";
+    context.fillStyle = '#191c1eaa';
     // Business hours
     context.fillRect(
       this.hourAxisSize,
@@ -448,7 +582,7 @@ export class HeatmapComponent extends ObservableComponent
 
     if (this.showGridLines) {
       // Hour lines
-      context.strokeStyle = "#484f56";
+      context.strokeStyle = '#484f56';
       range(0, 24).forEach((value, index) => {
         context.beginPath();
         context.lineWidth = value % 6 !== 0 ? 0.5 : 1;
@@ -510,152 +644,28 @@ export class HeatmapComponent extends ObservableComponent
     }
   }
 
-  public drawHeatmap(forumId?: string) {
-    this.currentForum = forumId;
-    if (this.useSvg) {
-      this.drawHeatmapSvg(forumId);
-    } else {
-      this.drawHeatmapCanvas(forumId);
-    }
-  }
-
-  public drawHeatmapCanvas(forumId?: string) {
-    const canvasContext: CanvasRenderingContext2D = select(
-      this.heatmapCanvas.nativeElement
+  private generateHueMap(userDailyActivity: IUserDailyActivity[]): any {
+    const uniqValues = uniq(
+      flatMap(userDailyActivity.map((x) => x.hourlyComments))
     )
-      .node()
-      .getContext("2d");
-    const scale = window.devicePixelRatio || 1;
-    const originalWidth = this.fullGridWidth + this.extraPadding;
-    const originalHeight = this.fullGridHeight + this.extraPadding;
-    canvasContext.canvas.width = originalWidth * scale;
-    canvasContext.canvas.height = originalHeight * scale;
-    canvasContext.scale(scale, scale);
-    canvasContext.canvas.style.width = originalWidth + "px";
-    canvasContext.canvas.style.height = originalHeight + "px";
-    this.heatmapContainer.nativeElement.style.height = originalHeight + "px";
-
-    canvasContext.clearRect(
-      0,
-      0,
-      canvasContext.canvas.width,
-      canvasContext.canvas.height
+      .sort((a, b) => a - b)
+      .splice(1);
+    let logarithicValues = uniqValues.map((x) =>
+      x === 1 ? 0.5 : Math.log2(x)
     );
-
-    this.drawAxesCanvas(canvasContext);
-    this.drawGridLinesAndWorkdaysCanvas(canvasContext);
-
-    this.userActivity.dailyActivity.forEach((dayEntry, dayIndex) => {
-      this.mapDataToHeatmap(dayEntry, forumId).forEach((value) => {
-        canvasContext.fillStyle = this.colorCalc(value.entry);
-        canvasContext.fillRect(
-          this.hourAxisSize + dayIndex * this.gridBlockSize,
-          this.dateAxisSize + value.index * this.gridBlockSize,
-          this.gridBlockSize,
-          this.gridBlockSize
-        );
-
-        if (this.displayCounts) {
-          canvasContext.fillStyle = "#000";
-          const stringData = canvasContext.measureText(value.entry.toString());
-          canvasContext.fillText(
-            value.entry.toString(),
-            this.hourAxisSize +
-              (dayIndex * this.gridBlockSize +
-                (this.gridBlockSize / 2 - stringData.width / 2)),
-            this.dateAxisSize +
-              value.index * this.gridBlockSize +
-              (this.gridBlockSize - 3)
-          );
-        }
-      });
+    const max = this.fixedColorScale
+      ? Math.log2(this.maxValue)
+      : logarithicValues[logarithicValues.length - 1];
+    if (this.fixedColorScale) {
+      logarithicValues = logarithicValues.map((x) => (x > max ? max : x));
+    }
+    const colorValues = logarithicValues.map((x) => {
+      let colorRange = max - logarithicValues[0];
+      colorRange = colorRange === 0 ? 1 : colorRange;
+      const currentValue = x - logarithicValues[0];
+      return 210 - Math.round((currentValue / colorRange) * 210);
     });
-  }
-
-  public drawHeatmapSvg(forumId?: string) {
-    const animation = easeBackInOut;
-    const mainCanvas: Selection<BaseType, any, HTMLElement, any> = select(
-      this.heatmapSvg.nativeElement
-    )
-      .attr("width", this.fullGridWidth + this.extraPadding)
-      .attr("height", this.fullGridHeight + this.extraPadding);
-
-    mainCanvas.selectAll("*").remove();
-    this.drawAxes(mainCanvas);
-    this.drawGridLinesAndWorkdays(mainCanvas);
-    // Daily groups
-    const dailyGroups = mainCanvas
-      .selectAll("svg")
-      .data(this.userActivity.dailyActivity)
-      .enter()
-      .append("g")
-      .attr(
-        "transform",
-        (value, index) =>
-          `translate(${this.hourAxisSize + this.gridBlockSize * index},${
-            this.dateAxisSize
-          })`
-      );
-
-    const hourEntries = dailyGroups
-      .selectAll("g")
-      .data((x: IUserDailyActivity) => this.mapDataToHeatmap(x, forumId))
-      .enter()
-      .append("rect")
-      .attr("width", this.gridBlockSize)
-      .attr("height", this.gridBlockSize)
-      .attr("x", (value) => (!this.animations ? 0 : random(200, -200)))
-      .attr("y", (value) =>
-        !this.animations ? this.gridBlockSize * value.index : 0
-      )
-      .style("opacity", (value) =>
-        !this.animations ? (!value.entry ? 0.5 : 1) : 0
-      )
-      .attr("fill", (value) => this.colorCalc(value.entry))
-      .on("click", (value) => this.clickOnTile(value))
-      .on("mouseover", (value) => this.mouseOverTile(value))
-      .on("mouseout", (_) => this.mouseOverTile(null))
-      .attr("class", (value) => (!value.entry ? "empty-entry" : "entry"));
-
-    if (this.animations) {
-      hourEntries
-        .transition()
-        .ease(animation)
-        .duration(this.animationDuration)
-        .attr("x", (value) => 0)
-        .attr("y", (value) => this.gridBlockSize * value.index)
-        .style("opacity", (value) => (!value.entry ? 0.5 : 1))
-        .duration((value) => 100 + value.entry * this.animationDuration);
-    }
-
-    if (this.displayCounts) {
-      const textHourEntries = dailyGroups
-        .selectAll("g")
-        .data((x: IUserDailyActivity) => this.mapDataToHeatmap(x, forumId))
-        .enter()
-        .append("text")
-        .attr("class", "hour-label")
-        .attr("y", (value) =>
-          !this.animations ? 12 + this.gridBlockSize * value.index : 0
-        )
-        .style("opacity", !this.animations ? 1 : 0)
-        .attr("x", (value) => (value.entry < 10 ? 4 : 2))
-        .attr("pointer-events", "none")
-        .text((value) => {
-          return !value.entry ? "" : value.entry;
-        });
-
-      if (this.animations) {
-        textHourEntries
-          .transition()
-          .ease(animation)
-          .duration(this.animationDuration)
-          .attr("y", (value) => 12 + this.gridBlockSize * value.index)
-          .attr("pointer-events", "none")
-          .style("opacity", 1)
-          .duration((value) => 100 + value.entry * this.animationDuration);
-      }
-    }
+    return zipObject(uniqValues, colorValues);
   }
 
   private mapDataToHeatmap(data: IUserDailyActivity, forumId): IHeatMapEntry[] {
@@ -684,13 +694,13 @@ export class HeatmapComponent extends ObservableComponent
 
   private mapWeekdays(activity: IUserDailyActivity[]): IDayData[] {
     return activity
-      .map((x, index) => ({ dayOfWeek: x.dayOfWeek, index: index }))
+      .map((x, index) => ({ dayOfWeek: x.dayOfWeek, index }))
       .filter((x) => !(x.dayOfWeek === 6 || x.dayOfWeek === 0));
   }
 
   private mapWeekends(activity: IUserDailyActivity[]): IDayData[] {
     return activity
-      .map((x, index) => ({ dayOfWeek: x.dayOfWeek, index: index }))
+      .map((x, index) => ({ dayOfWeek: x.dayOfWeek, index }))
       .filter((x) => x.dayOfWeek === 6 || x.dayOfWeek === 0);
   }
 
@@ -698,9 +708,22 @@ export class HeatmapComponent extends ObservableComponent
     this.currentTile = value;
   }
 
-  private clickOnTile(value: IHeatMapEntry) {
-    if (this.heatmapEntryClick.observers.length > 0) {
-      this.heatmapEntryClick.emit({ ...value, userId: this.userId });
-    }
+  private setGridConstraints() {
+    this.gridAreaWidthWithoutAxisHeight =
+      this.gridBlockSize * this.userActivity.dailyActivity.length;
+    this.fullGridWidth =
+      this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize;
   }
+
+  private setGridFixedConstraints() {
+    this.hourAxisSize = this.displayDateAxis ? this.gridBlockSize * 1.5 : 0;
+    this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 1.8 : 0;
+    this.gridAreaHeightWithoutAxisHeight = this.gridBlockSize * 24;
+    this.fullGridHeight =
+      this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize;
+    this.heatmapContainer.nativeElement.style.height =
+      this.fullGridHeight + this.extraPadding + 'px';
+  }
+
+  // #endregion Private Methods (12)
 }

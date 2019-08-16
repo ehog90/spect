@@ -1,22 +1,31 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { ICachedUser, IUser } from "@app/interfaces";
-import { BackendService } from "@services/backend.service";
-import { TypeaheadMatch } from "ngx-bootstrap";
-import { Observable } from "rxjs";
-import { maybe } from '@maybe/maybe';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ICachedUser, IUser } from '@app/interfaces';
+import { BackendService } from '@services/backend.service';
+import { TypeaheadMatch } from 'ngx-bootstrap';
+import { Observable } from 'rxjs';
 
 @Component({
-  selector: "regor-user-search-typeahead",
-  templateUrl: "./user-search-typeahead.component.html",
-  styleUrls: ["./user-search-typeahead.component.scss"]
+  selector: 'regor-user-search-typeahead',
+  templateUrl: './user-search-typeahead.component.html',
+  styleUrls: ['./user-search-typeahead.component.scss']
 })
 export class UserSearchTypeaheadComponent implements OnInit {
-  public searchString = "";
-  @Output() public userSelected = new EventEmitter<IUser>();
-  @Input() public placeholder = "Felhasználó keresése";
+  // #region Properties (3)
 
+  @Input() public placeholder = 'Felhasználó keresése';
+  public searchString = '';
+  @Output() public userSelected = new EventEmitter<IUser>();
+
+  // #endregion Properties (3)
+
+  // #region Constructors (1)
 
   constructor(private backendService: BackendService) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (3)
+
   public ngOnInit() {}
 
   public onTyping(searchString: string): Observable<ICachedUser[]> {
@@ -27,4 +36,6 @@ export class UserSearchTypeaheadComponent implements OnInit {
     this.userSelected.emit(e.item);
     this.searchString = null;
   }
+
+  // #endregion Public Methods (3)
 }

@@ -1,67 +1,44 @@
-import { Component, OnInit } from "@angular/core";
-import { Input, OnChanges } from "@angular/core";
-import { Router } from "@angular/router";
-import { IMedia, IUser } from "@app/interfaces";
-import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
-import { tileStaggeringAnimations } from "@constants/animations";
-import { maybe } from "@maybe/maybe";
-import { createMonitor, monitor } from "@rx/stream-monitor";
-import { BackendService } from "@services/backend.service";
-import { BsModalService } from "ngx-bootstrap";
-import { Observable, Subscription } from "rxjs";
-import { MediaModalViewComponent } from "../media-modal-view/media-modal-view.component";
+import { Component, Input, OnChanges, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { IMedia, IUser } from '@app/interfaces';
+import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
+import { tileStaggeringAnimations } from '@constants/animations';
+import { maybe } from '@maybe/maybe';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
+import { BsModalService } from 'ngx-bootstrap';
+import { Observable, Subscription } from 'rxjs';
 
-type PicturesToDisplay = "ALL" | "GIF" | "STILL";
+import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 
+type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
 @Component({
-  selector: "regor-media-container",
-  templateUrl: "./media-container.component.html",
-  styleUrls: ["./media-container.component.scss"],
+  selector: 'regor-media-container',
+  templateUrl: './media-container.component.html',
+  styleUrls: ['./media-container.component.scss'],
   animations: [tileStaggeringAnimations]
 })
 export class MediaContainerComponent implements OnInit, OnChanges {
+  // #region Properties (9)
+
+  private _savedMedia: IMedia[] = [];
+  private mediaSubscription!: Subscription;
+
   @Input()
-  public userId!: string;
+  public displayedInDialog;
+  public hasMore = true;
   @Input()
   public limit = 250;
   @Input()
   public offset = 0;
-  @Input()
-  public displayedInDialog;
-  public hasMore = true;
-
+  public picturesToDisplay: PicturesToDisplay = 'ALL';
   public streamMonitor = createMonitor();
-  public picturesToDisplay: PicturesToDisplay = "ALL";
-  private mediaSubscription!: Subscription;
-  private _savedMedia: IMedia[] = [];
+  @Input()
+  public userId!: string;
 
-  public get savedMedia(): IMedia[] {
-    switch (this.picturesToDisplay) {
-      case "ALL":
-        return this._savedMedia;
-      case "GIF":
-        return this._savedMedia.filter((x) => x.isAnimated);
-      case "STILL":
-      default:
-        return this._savedMedia.filter((x) => !x.isAnimated);
-    }
-  }
-  public set savedMedia(value: IMedia[]) {
-    this._savedMedia = value;
-  }
+  // #endregion Properties (9)
 
-  private source(amount: number = 0): Observable<IMedia> {
-    return this.userId
-      ? this.backendService.getSavedMediaByUserIdSse(
-          this.userId,
-          this.limit,
-          this.offset + amount * this.limit
-        )
-      : this.backendService.getSavedMediaLastDaySse(
-          this.limit,
-          this.offset + amount * this.limit
-        );
-  }
+  // #region Constructors (1)
 
   constructor(
     private backendService: BackendService,
@@ -69,32 +46,35 @@ export class MediaContainerComponent implements OnInit, OnChanges {
     private router: Router
   ) {}
 
-  private clearMediaItems() {
-    this.savedMedia = [];
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (2)
+
+  public get savedMedia(): IMedia[] {
+    switch (this.picturesToDisplay) {
+      case 'ALL':
+        return this._savedMedia;
+      case 'GIF':
+        return this._savedMedia.filter((x) => x.isAnimated);
+      case 'STILL':
+      default:
+        return this._savedMedia.filter((x) => !x.isAnimated);
+    }
   }
 
-  private addSavedMedia(media: IMedia) {
-    this.savedMedia.push(media);
+  public set savedMedia(value: IMedia[]) {
+    this._savedMedia = value;
   }
 
-  private mediaFetchCompleted(direction: number) {
-    this.hasMore = this.savedMedia.length === this.limit;
-    this.offset += direction * this.limit;
-  }
+  // #endregion Public Accessors (2)
 
-  public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
-    this.picturesToDisplay = picturesToDisplay;
-  }
-
-  public userSelected(user: IUser) {
-    this.router.navigate(["media-view", user.userId]);
-  }
+  // #region Public Methods (7)
 
   public displayMedia(media: IMedia, entries: IMedia[]) {
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,
       {
-        class: "modal-lg full-dialog-opaque",
+        class: 'modal-lg full-dialog-opaque',
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
@@ -114,10 +94,13 @@ export class MediaContainerComponent implements OnInit, OnChanges {
         () => this.mediaFetchCompleted(0)
       );
   }
+
   public ngOnChanges() {
     this.initView();
   }
+
   public ngOnInit() {}
+
   public paginate(direction: number /*-1 or 1 */) {
     this.clearMediaItems();
     maybe(this.mediaSubscription).do((ms) => ms.unsubscribe());
@@ -129,4 +112,44 @@ export class MediaContainerComponent implements OnInit, OnChanges {
         () => this.mediaFetchCompleted(direction)
       );
   }
+
+  public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
+    this.picturesToDisplay = picturesToDisplay;
+  }
+
+  public userSelected(user: IUser) {
+    this.router.navigate(['media-view', user.userId]);
+  }
+
+  // #endregion Public Methods (7)
+
+  // #region Private Methods (4)
+
+  private addSavedMedia(media: IMedia) {
+    this.savedMedia.push(media);
+  }
+
+  private clearMediaItems() {
+    this.savedMedia = [];
+  }
+
+  private mediaFetchCompleted(direction: number) {
+    this.hasMore = this.savedMedia.length === this.limit;
+    this.offset += direction * this.limit;
+  }
+
+  private source(amount: number = 0): Observable<IMedia> {
+    return this.userId
+      ? this.backendService.getSavedMediaByUserIdSse(
+          this.userId,
+          this.limit,
+          this.offset + amount * this.limit
+        )
+      : this.backendService.getSavedMediaLastDaySse(
+          this.limit,
+          this.offset + amount * this.limit
+        );
+  }
+
+  // #endregion Private Methods (4)
 }

@@ -1,62 +1,30 @@
-import { Injectable } from "@angular/core";
-import { chunk, uniq } from "lodash";
-import { merge, Subject } from "rxjs";
-import { bufferTime } from "rxjs/operators";
+import { Injectable } from '@angular/core';
+import { chunk, uniq } from 'lodash';
+import { merge, Subject } from 'rxjs';
+import { bufferTime } from 'rxjs/operators';
 
-import { IUser, IUserForumActivity } from "../interfaces";
-import { BackendService } from "./backend.service";
+import { IUser, IUserForumActivity } from '../interfaces';
+import { BackendService } from './backend.service';
 
 @Injectable({
-  providedIn: "root"
+  providedIn: 'root'
 })
 export class UserStatusService {
-  private static readonly _statusQueryUserIds = new Subject<string>();
-  private static readonly _forumActivityQueryUserIds = new Subject<string>();
-  private static readonly _fetchedUserStatuses = new Subject<IUser>();
+  // #region Properties (5)
+
   private static readonly _fetchedForumActivities = new Subject<
     IUserForumActivity
   >();
+  private static readonly _fetchedUserStatuses = new Subject<IUser>();
+  private static readonly _forumActivityQueryUserIds = new Subject<string>();
+  private static readonly _statusQueryUserIds = new Subject<string>();
+
   private static chunkSize = 20;
 
-  public get statusQueryUserIds(): Subject<string> {
-    return UserStatusService._statusQueryUserIds;
-  }
+  // #endregion Properties (5)
 
-  public get fetchedUserStatuses(): Subject<IUser> {
-    return UserStatusService._fetchedUserStatuses;
-  }
+  // #region Constructors (1)
 
-  public get forumActivityQueryUserIds(): Subject<string> {
-    return UserStatusService._forumActivityQueryUserIds;
-  }
-
-  public get fetchedForumActivities(): Subject<IUserForumActivity> {
-    return UserStatusService._fetchedForumActivities;
-  }
-
-  public getUserStatus(userIds: string[]) {
-    const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
-    const requests = merge(
-      chunkedUserIds.map((x) => this.backendService.getBulkUserInfoAsync(x))
-    );
-    requests.subscribe((userInfos) => {
-      userInfos.forEach((userInfo) => {
-        this.fetchedUserStatuses.next(userInfo);
-      });
-    });
-  }
-
-  public getUserForumActivity(userIds: string[]) {
-    const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
-    const requests = merge(
-      chunkedUserIds.map((x) => this.backendService.getBulkUserForumActivity(x))
-    );
-    requests.subscribe((fas) => {
-      fas.forEach((fa) => {
-        fa.forEach((x) => this.fetchedForumActivities.next(x));
-      });
-    });
-  }
   constructor(private backendService: BackendService) {
     this.statusQueryUserIds
       .pipe(bufferTime(80))
@@ -75,4 +43,54 @@ export class UserStatusService {
         }
       });
   }
+
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (4)
+
+  public get fetchedForumActivities(): Subject<IUserForumActivity> {
+    return UserStatusService._fetchedForumActivities;
+  }
+
+  public get fetchedUserStatuses(): Subject<IUser> {
+    return UserStatusService._fetchedUserStatuses;
+  }
+
+  public get forumActivityQueryUserIds(): Subject<string> {
+    return UserStatusService._forumActivityQueryUserIds;
+  }
+
+  public get statusQueryUserIds(): Subject<string> {
+    return UserStatusService._statusQueryUserIds;
+  }
+
+  // #endregion Public Accessors (4)
+
+  // #region Public Methods (2)
+
+  public getUserForumActivity(userIds: string[]) {
+    const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
+    const requests = merge(
+      chunkedUserIds.map((x) => this.backendService.getBulkUserForumActivity(x))
+    );
+    requests.subscribe((fas) => {
+      fas.forEach((fa) => {
+        fa.forEach((x) => this.fetchedForumActivities.next(x));
+      });
+    });
+  }
+
+  public getUserStatus(userIds: string[]) {
+    const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
+    const requests = merge(
+      chunkedUserIds.map((x) => this.backendService.getBulkUserInfoAsync(x))
+    );
+    requests.subscribe((userInfos) => {
+      userInfos.forEach((userInfo) => {
+        this.fetchedUserStatuses.next(userInfo);
+      });
+    });
+  }
+
+  // #endregion Public Methods (2)
 }

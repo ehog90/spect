@@ -1,28 +1,41 @@
-import { Component, Input, OnInit } from "@angular/core";
-import { accordionAnimations } from "@constants/animations";
+import { Component, Input, OnInit } from '@angular/core';
+import { accordionAnimations } from '@constants/animations';
 
 @Component({
-  selector: "regor-accordion",
-  templateUrl: "./accordion.component.html",
-  styleUrls: ["./accordion.component.scss"],
+  selector: 'regor-accordion',
+  templateUrl: './accordion.component.html',
+  styleUrls: ['./accordion.component.scss'],
   animations: accordionAnimations(200)
 })
 export class AccordionComponent implements OnInit {
-  @Input() public title: string;
-  @Input() public icon: string;
-  @Input() public expanded = false;
-  @Input() public footer: "none" | "fixed" | "collapsable" = "collapsable";
-  @Input() public isTextPrimary = false;
-  public expandedAndNotAnimating = false;
+  // #region Properties (6)
 
-  public onToggleAnimationStart() {
-    this.expandedAndNotAnimating = this.expanded;
-  }
+  @Input() public expanded = false;
+  public expandedAndNotAnimating = false;
+  @Input() public footer: 'none' | 'fixed' | 'collapsable' = 'collapsable';
+  @Input() public icon: string;
+  @Input() public isTextPrimary = false;
+  @Input() public title: string;
+
+  // #endregion Properties (6)
+
+  // #region Constructors (1)
+
+  constructor() {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (3)
+
+  public ngOnInit() {}
+
   public onToggleAnimationDone() {
     this.expandedAndNotAnimating = this.expanded;
   }
 
-  constructor() {}
+  public onToggleAnimationStart() {
+    this.expandedAndNotAnimating = this.expanded;
+  }
 
-  public ngOnInit() {}
+  // #endregion Public Methods (3)
 }

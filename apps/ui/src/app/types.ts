@@ -1,8 +1,8 @@
 export enum ChartType {
-  Line = "line",
-  Area = "area"
+  Line = 'line',
+  Area = 'area'
 }
 export enum CommentsDataSource {
-  TTL = "TTL",
-  Permanent = "PERMANENT"
+  TTL = 'TTL',
+  Permanent = 'PERMANENT'
 }

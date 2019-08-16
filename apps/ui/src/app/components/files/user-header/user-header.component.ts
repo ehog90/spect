@@ -1,28 +1,43 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
-import { IUser } from "@app/interfaces";
-import { BackendService } from "@app/services/backend.service";
-
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { IUser } from '@app/interfaces';
+import { BackendService } from '@app/services/backend.service';
 
 @Component({
-  selector: "regor-user-header",
-  templateUrl: "./user-header.component.html",
-  styleUrls: ["./user-header.component.scss"]
+  selector: 'regor-user-header',
+  templateUrl: './user-header.component.html',
+  styleUrls: ['./user-header.component.scss']
 })
 export class UserHeaderComponent implements OnChanges {
+  // #region Properties (3)
+
+  @Output()
+  public headerClick = new EventEmitter();
+  @Input()
+  public userId: string | null;
+  @Input()
+  public userStatus: IUser | null;
+
+  // #endregion Properties (3)
+
+  // #region Constructors (1)
+
+  constructor(public backendService: BackendService) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (2)
+
+  public get isDeleted() {
+    return this.userStatus ? this.userStatus.status === 'DELETED' : false;
+  }
+
   public get isWatched() {
     return this.userStatus ? this.userStatus.watched : false;
   }
-  public get isDeleted() {
-    return this.userStatus ? this.userStatus.status === "DELETED" : false;
-  }
 
-  constructor(public backendService: BackendService) {}
-  @Input()
-  public userStatus: IUser | null;
-  @Input()
-  public userId: string | null;
-  @Output()
-  public headerClick = new EventEmitter();
+  // #endregion Public Accessors (2)
+
+  // #region Public Methods (1)
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (this.userId) {
@@ -31,4 +46,6 @@ export class UserHeaderComponent implements OnChanges {
         .subscribe((x) => (this.userStatus = x));
     }
   }
+
+  // #endregion Public Methods (1)
 }

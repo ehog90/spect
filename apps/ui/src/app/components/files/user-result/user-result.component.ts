@@ -1,36 +1,56 @@
-import { Component, Input, OnDestroy, OnInit } from "@angular/core";
-import { Router } from "@angular/router";
-import { IUser, IUserNameWithId } from "@app/interfaces";
-import { ComponentWithUserStatus } from "@components-base/component-with-user-status";
-import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
-import { HeatmapDialogComponent } from "@components/heatmap/heatmap-dialog/heatmap-dialog.component";
-import { MediaContainerComponent } from "@components/media/media-container/media-container.component";
-import { GlyphService } from "@services/glyph.service";
-import { UserStatusService } from "@services/user-status.service";
-import { BsModalService } from "ngx-bootstrap";
-import { UserFileComponent } from "../user-file/user-file.component";
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { IUser, IUserNameWithId } from '@app/interfaces';
+import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
+import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
+import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
+import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
+import { GlyphService } from '@services/glyph.service';
+import { UserStatusService } from '@services/user-status.service';
+import { BsModalService } from 'ngx-bootstrap';
+
+import { UserFileComponent } from '../user-file/user-file.component';
 
 @Component({
-  selector: "regor-user-result",
-  templateUrl: "./user-result.component.html",
-  styleUrls: ["./user-result.component.scss"]
+  selector: 'regor-user-result',
+  templateUrl: './user-result.component.html',
+  styleUrls: ['./user-result.component.scss']
 })
 export class UserResultComponent extends ComponentWithUserStatus
   implements OnInit, OnDestroy {
+  // #region Properties (7)
+
+  @Input()
+  public allowRefresh = false;
+  @Input()
+  public extraContent = false;
+  @Input()
+  public hideProps = false;
+  @Input()
+  public showStatsButton = true;
   @Input()
   public user: IUserNameWithId;
   @Input()
   public userI: string;
   @Input()
-  public allowRefresh = false;
-  @Input()
   public userStatus: IUser;
-  @Input()
-  public hideProps = false;
-  @Input()
-  public extraContent = false;
-  @Input()
-  public showStatsButton = true;
+
+  // #endregion Properties (7)
+
+  // #region Constructors (1)
+
+  constructor(
+    userStatusHelperService: UserStatusService,
+    private bsModalService: BsModalService,
+    public glyphService: GlyphService,
+    private router: Router
+  ) {
+    super(userStatusHelperService);
+  }
+
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (1)
 
   public get forumsWithGlyphs(): string[] {
     if (this.userForumActivity) {
@@ -41,13 +61,26 @@ export class UserResultComponent extends ComponentWithUserStatus
     return [];
   }
 
-  constructor(
-    userStatusHelperService: UserStatusService,
-    private bsModalService: BsModalService,
-    public glyphService: GlyphService,
-    private router: Router
-  ) {
-    super(userStatusHelperService);
+  // #endregion Public Accessors (1)
+
+  // #region Public Methods (6)
+
+  public displayHeatmap() {
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: 'modal-lg full-dialog-transparent',
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const hetmapDialog = modalRef.addComponent<HeatmapDialogComponent>(
+      HeatmapDialogComponent
+    );
+    hetmapDialog.userData = this.userStatus;
+  }
+
+  public ngOnDestroy() {
+    super.ngOnDestroy();
   }
 
   public ngOnInit() {
@@ -62,45 +95,15 @@ export class UserResultComponent extends ComponentWithUserStatus
     }
   }
 
-  public displayHeatmap() {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-transparent",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const hetmapDialog = modalRef.addComponent<HeatmapDialogComponent>(
-      HeatmapDialogComponent
-    );
-    hetmapDialog.userData = this.userStatus;
-  }
-
   public openFiles() {
-    this.router.navigate(["user-file", this.userStatus.userId]);
-  }
-
-  public openUserFileDialog() {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-solid",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const userFiles = modalRef.addComponent<UserFileComponent>(
-      UserFileComponent
-    );
-    userFiles.displayedInDialog = true;
-    userFiles.userId = this.userId;
-    userFiles.init();
+    this.router.navigate(['user-file', this.userStatus.userId]);
   }
 
   public openImagesDialog() {
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,
       {
-        class: "modal-lg full-dialog-solid",
+        class: 'modal-lg full-dialog-solid',
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
@@ -112,7 +115,21 @@ export class UserResultComponent extends ComponentWithUserStatus
     mediaContainer.initView();
   }
 
-  public ngOnDestroy() {
-    super.ngOnDestroy();
+  public openUserFileDialog() {
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: 'modal-lg full-dialog-solid',
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const userFiles = modalRef.addComponent<UserFileComponent>(
+      UserFileComponent
+    );
+    userFiles.displayedInDialog = true;
+    userFiles.userId = this.userId;
+    userFiles.init();
   }
+
+  // #endregion Public Methods (6)
 }

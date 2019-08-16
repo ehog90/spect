@@ -1,34 +1,53 @@
-import { Component, OnInit } from "@angular/core";
-import { IUser, IWatchedForum, IWatchRule } from "@app/interfaces";
-import { ForumEditorDialogComponent } from "@components/forum-editor-dialog/forum-editor-dialog.component";
-import { FullScreenDialogWrapperComponent } from "@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper";
-import { WatchRuleComponent } from "@components/watch-rule/watch-rule.component";
-import { createMonitor } from "@rx/stream-monitor";
-import { BackendService } from "@services/backend.service";
-import { BsModalService } from "ngx-bootstrap";
-import { flatMap, take } from "rxjs/operators";
+import { Component, OnInit } from '@angular/core';
+import { IUser, IWatchedForum, IWatchRule } from '@app/interfaces';
+import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
+import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
+import { WatchRuleComponent } from '@components/watch-rule/watch-rule.component';
+import { createMonitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
+import { BsModalService } from 'ngx-bootstrap';
+import { flatMap, take } from 'rxjs/operators';
 
 @Component({
-  selector: "regor-watch-settings",
-  templateUrl: "./watch-settings.component.html",
-  styleUrls: ["./watch-settings.component.scss"]
+  selector: 'regor-watch-settings',
+  templateUrl: './watch-settings.component.html',
+  styleUrls: ['./watch-settings.component.scss']
 })
 export class WatchSettingsComponent implements OnInit {
-  public watchRules: IWatchRule[] = [];
+  // #region Properties (4)
+
   public allUsers: IUser[] = [];
   public streamMonitor = createMonitor();
+  public watchRules: IWatchRule[] = [];
   public watchedForums: IWatchedForum[] = [];
+
+  // #endregion Properties (4)
+
+  // #region Constructors (1)
 
   constructor(
     private backendService: BackendService,
     private bsModalService: BsModalService
   ) {}
 
+  // #endregion Constructors (1)
+
+  // #region Public Methods (12)
+
+  public activateForum(id: string) {
+    this.backendService.activateWatchedForum(id).subscribe(
+      () => {
+        this.getAllForums();
+      },
+      (_) => {}
+    );
+  }
+
   public addWatchRule() {
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,
       {
-        class: "modal-lg full-dialog-opaque",
+        class: 'modal-lg full-dialog-opaque',
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
@@ -38,11 +57,54 @@ export class WatchSettingsComponent implements OnInit {
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
 
+  public deactivateForum(id: string) {
+    this.backendService.deactivateWatchedForum(id).subscribe(
+      () => {
+        this.getAllForums();
+      },
+      (_) => {}
+    );
+  }
+
+  public deleteWatchRule(watchRule: IWatchRule) {
+    if (confirm('Biztos?')) {
+      this.backendService
+        .deleteWatchRule(watchRule.slug)
+        .subscribe(() => this.getWatchRules());
+    }
+  }
+
+  public editForum(watchedForum: IWatchedForum | null = null) {
+    const modalRef = this.bsModalService.show(
+      FullScreenDialogWrapperComponent,
+      {
+        class: 'modal-lg full-dialog-opaque',
+        animated: false
+      }
+    ).content as FullScreenDialogWrapperComponent;
+    const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
+      ForumEditorDialogComponent,
+      'Figyelt Fórum Hozzáadása'
+    );
+    if (watchedForum) {
+      forumDialog.watchedForum = watchedForum;
+      modalRef.headerText = 'Figyelt Fórum Szerkesztése';
+    }
+    forumDialog.save
+      .pipe(
+        take(1),
+        flatMap((x: any) => this.backendService.putWatchedForum(x))
+      )
+      .subscribe(() => {
+        this.getAllForums();
+      });
+  }
+
   public editWatchRule(watchRule: IWatchRule) {
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,
       {
-        class: "modal-lg full-dialog-opaque-light",
+        class: 'modal-lg full-dialog-opaque-light',
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
@@ -57,46 +119,28 @@ export class WatchSettingsComponent implements OnInit {
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
 
-  public deleteWatchRule(watchRule: IWatchRule) {
-    if (confirm("Biztos?")) {
-      this.backendService
-        .deleteWatchRule(watchRule.slug)
-        .subscribe(() => this.getWatchRules());
-    }
-  }
-  public editForum(watchedForum: IWatchedForum | null = null) {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-opaque",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
-      ForumEditorDialogComponent,
-      "Figyelt Fórum Hozzáadása"
-    );
-    if (watchedForum) {
-      forumDialog.watchedForum = watchedForum;
-      modalRef.headerText = "Figyelt Fórum Szerkesztése";
-    }
-    forumDialog.save
-      .pipe(
-        take(1),
-        flatMap((x: any) => this.backendService.putWatchedForum(x))
-      )
-      .subscribe(() => {
-        this.getAllForums();
-      });
+  public getAllForums() {
+    this.backendService
+      .getAllWatchedForums()
+      .subscribe((f) => (this.watchedForums = f));
   }
 
-  public removeUser(id: string) {
-    this.backendService.unwatchUser(id).subscribe(
-      (x) => {
-        this.getAllUsers();
-      },
-      (_) => {}
-    );
+  public getAllUsers() {
+    this.backendService
+      .getWatchedUsers()
+      .subscribe((users) => (this.allUsers = users));
+  }
+
+  public getWatchRules() {
+    this.backendService
+      .getWatchRules()
+      .subscribe((wr) => (this.watchRules = wr));
+  }
+
+  public ngOnInit() {
+    this.getAllUsers();
+    this.getAllForums();
+    this.getWatchRules();
   }
 
   public removeForum(id: string) {
@@ -111,45 +155,14 @@ export class WatchSettingsComponent implements OnInit {
     );
   }
 
-  public deactivateForum(id: string) {
-    this.backendService.deactivateWatchedForum(id).subscribe(
-      () => {
-        this.getAllForums();
+  public removeUser(id: string) {
+    this.backendService.unwatchUser(id).subscribe(
+      (x) => {
+        this.getAllUsers();
       },
       (_) => {}
     );
   }
 
-  public activateForum(id: string) {
-    this.backendService.activateWatchedForum(id).subscribe(
-      () => {
-        this.getAllForums();
-      },
-      (_) => {}
-    );
-  }
-
-  public getAllUsers() {
-    this.backendService
-      .getWatchedUsers()
-      .subscribe((users) => (this.allUsers = users));
-  }
-
-  public getAllForums() {
-    this.backendService
-      .getAllWatchedForums()
-      .subscribe((f) => (this.watchedForums = f));
-  }
-
-  public getWatchRules() {
-    this.backendService
-      .getWatchRules()
-      .subscribe((wr) => (this.watchRules = wr));
-  }
-
-  public ngOnInit() {
-    this.getAllUsers();
-    this.getAllForums();
-    this.getWatchRules();
-  }
+  // #endregion Public Methods (12)
 }

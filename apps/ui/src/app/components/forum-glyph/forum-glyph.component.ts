@@ -1,21 +1,36 @@
-import { Component, Input } from "@angular/core";
-import { IVisualData } from "@app/interfaces";
-import { maybe } from "@maybe/maybe";
-import { BackendService } from "@services/backend.service";
-import { GlyphService } from "@services/glyph.service";
-import { find, first } from "lodash";
-import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
+import { Component, Input } from '@angular/core';
+import { IVisualData } from '@app/interfaces';
+import { maybe } from '@maybe/maybe';
+import { BackendService } from '@services/backend.service';
+import { GlyphService } from '@services/glyph.service';
+import { find } from 'lodash';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
-  selector: "regor-forum-glyph",
-  templateUrl: "./forum-glyph.component.html",
-  styleUrls: ["./forum-glyph.component.scss"]
+  selector: 'regor-forum-glyph',
+  templateUrl: './forum-glyph.component.html',
+  styleUrls: ['./forum-glyph.component.scss']
 })
 export class ForumGlyphComponent {
+  // #region Properties (3)
+
   @Input() public forumId: string;
   @Input() public showFallback = true;
   @Input() public visualData: IVisualData;
+
+  // #endregion Properties (3)
+
+  // #region Constructors (1)
+
+  constructor(
+    public glyphService: GlyphService,
+    private backendService: BackendService
+  ) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (1)
 
   public get forumName(): Observable<string> {
     return this.backendService.getEssentialData().pipe(
@@ -27,8 +42,5 @@ export class ForumGlyphComponent {
     );
   }
 
-  constructor(
-    public glyphService: GlyphService,
-    private backendService: BackendService
-  ) {}
+  // #endregion Public Accessors (1)
 }

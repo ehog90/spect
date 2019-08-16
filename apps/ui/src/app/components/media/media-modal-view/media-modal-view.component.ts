@@ -1,31 +1,49 @@
-import { ChangeDetectorRef, Component } from "@angular/core";
-import { IComment, IMedia } from "@app/interfaces";
-import { createMonitor, monitor } from "@rx/stream-monitor";
-import { BackendService } from "@services/backend.service";
-import { findIndex, slice } from "lodash";
-import { BsModalRef } from "ngx-bootstrap";
-import { ToastrService } from "ngx-toastr";
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { IComment, IMedia } from '@app/interfaces';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
+import { findIndex, slice } from 'lodash';
+import { BsModalRef } from 'ngx-bootstrap';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
-  selector: "regor-media-modal-view",
-  templateUrl: "./media-modal-view.component.html",
-  styleUrls: ["./media-modal-view.component.scss"]
+  selector: 'regor-media-modal-view',
+  templateUrl: './media-modal-view.component.html',
+  styleUrls: ['./media-modal-view.component.scss']
 })
 export class MediaModalViewComponent {
+  // #region Properties (7)
+
   private _index = 0;
+
   public imageView = true;
   public images: IMedia[] = [];
   public lowerArray: IMedia[] = [];
-  public upperArray: IMedia[] = [];
-  public streamMonitor = createMonitor();
   public mediaComments: IComment[] = [];
+  public streamMonitor = createMonitor();
+  public upperArray: IMedia[] = [];
 
-  public get index() {
-    return this._index;
-  }
+  // #endregion Properties (7)
+
+  // #region Constructors (1)
+
+  constructor(
+    public modalRef: BsModalRef,
+    public backendService: BackendService,
+    private toastr: ToastrService,
+    private changeDetection: ChangeDetectorRef
+  ) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (3)
 
   public get currentMedia(): IMedia {
     return this.images[this.index];
+  }
+
+  public get index() {
+    return this._index;
   }
 
   public set index(value: number) {
@@ -36,12 +54,53 @@ export class MediaModalViewComponent {
       .subscribe((x) => (this.mediaComments = x));
   }
 
-  constructor(
-    public modalRef: BsModalRef,
-    public backendService: BackendService,
-    private toastr: ToastrService,
-    private changeDetection: ChangeDetectorRef
-  ) {}
+  // #endregion Public Accessors (3)
+
+  // #region Public Methods (6)
+
+  public changeIndex(by: number) {
+    this.imageView = true;
+    this.index += by;
+    this.changeDetection.markForCheck();
+    this.setSubArrays();
+  }
+
+  public displayCopySuccessMessage(url: string) {
+    this.toastr.success(url, 'Kép elérési út a vágólapra másolva!', {
+      tapToDismiss: true
+    });
+  }
+
+  public downloadImg() {
+    const link = document.createElement('a');
+    link.href = this.backendService.getSavedMediaSrc(
+      this.currentMedia.name,
+      false
+    );
+    link.download = 'regospect_' + this.currentMedia.name;
+    document.body.appendChild(link);
+    link.click();
+  }
+
+  public selectMedia(media: IMedia) {
+    this.index = findIndex(this.images, (x) => x.name === media.name);
+    this.setSubArrays();
+    this.imageView = true;
+  }
+
+  public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
+    this.images = allEntries;
+    this.index = findIndex(this.images, (x) => x.name === currentMedia.name);
+    this.setSubArrays();
+  }
+
+  public toggleComments() {
+    this.imageView = !this.imageView;
+  }
+
+  // #endregion Public Methods (6)
+
+  // #region Private Methods (2)
 
   private getIndex(value: number, lastAppend = false) {
     if (value > this.images.length - 1) {
@@ -69,43 +128,5 @@ export class MediaModalViewComponent {
     );
   }
 
-  public changeIndex(by: number) {
-    this.imageView = true;
-    this.index += by;
-    this.changeDetection.markForCheck();
-    this.setSubArrays();
-  }
-
-  public downloadImg() {
-    const link = document.createElement("a");
-    link.href = this.backendService.getSavedMediaSrc(
-      this.currentMedia.name,
-      false
-    );
-    link.download = "regospect_" + this.currentMedia.name;
-    document.body.appendChild(link);
-    link.click();
-  }
-
-  public displayCopySuccessMessage(url: string) {
-    this.toastr.success(url, "Kép elérési út a vágólapra másolva!", {
-      tapToDismiss: true
-    });
-  }
-
-  public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
-    this.images = allEntries;
-    this.index = findIndex(this.images, (x) => x.name === currentMedia.name);
-    this.setSubArrays();
-  }
-
-  public selectMedia(media: IMedia) {
-    this.index = findIndex(this.images, (x) => x.name === media.name);
-    this.setSubArrays();
-    this.imageView = true;
-  }
-
-  public toggleComments() {
-    this.imageView = !this.imageView;
-  }
+  // #endregion Private Methods (2)
 }

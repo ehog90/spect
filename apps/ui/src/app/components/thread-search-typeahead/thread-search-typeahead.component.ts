@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ICachedUser, IThread, IUser } from '@app/interfaces';
+import { IThread } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { TypeaheadMatch } from 'ngx-bootstrap';
 import { Observable } from 'rxjs';
@@ -10,12 +10,22 @@ import { Observable } from 'rxjs';
   styleUrls: ['./thread-search-typeahead.component.scss']
 })
 export class ThreadSearchTypeaheadComponent implements OnInit {
-  public searchString = "";
-  @Output() public threadSelected = new EventEmitter<IThread>();
-  @Input() public placeholder = "Thread keresése";
+  // #region Properties (3)
 
+  @Input() public placeholder = 'Thread keresése';
+  public searchString = '';
+  @Output() public threadSelected = new EventEmitter<IThread>();
+
+  // #endregion Properties (3)
+
+  // #region Constructors (1)
 
   constructor(private backendService: BackendService) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (3)
+
   public ngOnInit() {}
 
   public onTyping(searchString: string): Observable<IThread[]> {
@@ -27,4 +37,5 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
     this.searchString = null;
   }
 
+  // #endregion Public Methods (3)
 }

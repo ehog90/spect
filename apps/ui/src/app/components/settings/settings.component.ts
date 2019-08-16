@@ -1,29 +1,31 @@
-import { Component, OnInit } from "@angular/core";
-import { IFirebaseEntity } from "@app/interfaces";
-import { createMonitor, monitor } from "@rx/stream-monitor";
-import { BackendService } from "@services/backend.service";
-import { LocalPersistenceService } from "@services/local-persistence.service";
-import { MessagingService } from "@services/messaging.service";
-import { ServiceWorkerService } from "@services/service-worker.service";
-import { TimezoneService } from "@services/timezone.service";
-import { ToastrService } from "ngx-toastr";
-import { from, of } from "rxjs";
-import { flatMap } from "rxjs/operators";
+import { Component, OnInit } from '@angular/core';
+import { IFirebaseEntity } from '@app/interfaces';
+import { createMonitor, monitor } from '@rx/stream-monitor';
+import { BackendService } from '@services/backend.service';
+import { LocalPersistenceService } from '@services/local-persistence.service';
+import { MessagingService } from '@services/messaging.service';
+import { ServiceWorkerService } from '@services/service-worker.service';
+import { TimezoneService } from '@services/timezone.service';
+import { ToastrService } from 'ngx-toastr';
+import { from, of } from 'rxjs';
+import { flatMap } from 'rxjs/operators';
 
 @Component({
-  selector: "regor-settings",
-  templateUrl: "./settings.component.html",
-  styleUrls: ["./settings.component.scss"]
+  selector: 'regor-settings',
+  templateUrl: './settings.component.html',
+  styleUrls: ['./settings.component.scss']
 })
 export class SettingsComponent implements OnInit {
+  // #region Properties (4)
+
+  public fcmSettings: IFirebaseEntity | null;
   public fcmToken: string;
   public serviceWorkerRegistered = false;
-  public fcmSettings: IFirebaseEntity | null;
   public streamMonitor = createMonitor();
 
-  public get ianaTimeZoneId(): string {
-    return this.timezoneService.resolveCurrentTimezone();
-  }
+  // #endregion Properties (4)
+
+  // #region Constructors (1)
 
   constructor(
     private backendService: BackendService,
@@ -34,27 +36,41 @@ export class SettingsComponent implements OnInit {
     private toastr: ToastrService
   ) {}
 
-  public async ngOnInit() {
-    this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
-    if (this.serviceWorkerRegistered) {
-      this.fcmToken = await this.messagingService.getPermissionAndUpdate();
-      if (this.fcmToken) {
-        this.fcmSettings = await this.backendService
-          .getFirebaseRegistration(this.fcmToken)
-          .toPromise();
-      }
-    }
+  // #endregion Constructors (1)
+
+  // #region Public Accessors (1)
+
+  public get ianaTimeZoneId(): string {
+    return this.timezoneService.resolveCurrentTimezone();
   }
 
-  private async checkRegistrationStatus() {
-    this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
-    if (this.serviceWorkerRegistered) {
-      this.fcmSettings = await this.backendService
-        .getFirebaseRegistration(this.fcmToken)
-        .toPromise();
-    } else {
-      this.fcmSettings = null;
-    }
+  // #endregion Public Accessors (1)
+
+  // #region Public Methods (6)
+
+  public clearKeywords() {
+    this.localPersistenceService.clearKeywords();
+    this.toastr.info(
+      'A komment-keresési kulcsszavak törölve.',
+      'Lokálisan tárolt adatok'
+    );
+  }
+
+  public clearLastCheckedUsers() {
+    this.localPersistenceService.clearLastCheckedUsers();
+    this.toastr.info(
+      'A legutoljára megtekintett felhasználók adatai törölve.',
+      'Lokálisan tárolt adatok'
+    );
+  }
+
+  public async disablePushNotifications() {
+    const token = this.fcmToken;
+    this.fcmToken = null;
+    await this.backendService.deleteFirebaseRegistration(token).toPromise();
+    await this.swService.unRegisterFirebaseService();
+    await this.checkRegistrationStatus();
+    location.reload();
   }
 
   public async enablePushNotifications() {
@@ -80,37 +96,41 @@ export class SettingsComponent implements OnInit {
       .subscribe();
   }
 
-  public async disablePushNotifications() {
-    const token = this.fcmToken;
-    this.fcmToken = null;
-    await this.backendService.deleteFirebaseRegistration(token).toPromise();
-    await this.swService.unRegisterFirebaseService();
-    await this.checkRegistrationStatus();
-    location.reload();
+  public async ngOnInit() {
+    this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
+    if (this.serviceWorkerRegistered) {
+      this.fcmToken = await this.messagingService.getPermissionAndUpdate();
+      if (this.fcmToken) {
+        this.fcmSettings = await this.backendService
+          .getFirebaseRegistration(this.fcmToken)
+          .toPromise();
+      }
+    }
   }
 
   public saveNotificationSettings() {
     this.backendService
       .putFirebaseRegistration(this.fcmSettings)
       .subscribe(
-        () => alert("Beállítások mentve"),
-        () => alert("Hiba a mentéskor!")
+        () => alert('Beállítások mentve'),
+        () => alert('Hiba a mentéskor!')
       );
   }
 
-  public clearLastCheckedUsers() {
-    this.localPersistenceService.clearLastCheckedUsers();
-    this.toastr.info(
-      "A legutoljára megtekintett felhasználók adatai törölve.",
-      "Lokálisan tárolt adatok"
-    );
+  // #endregion Public Methods (6)
+
+  // #region Private Methods (1)
+
+  private async checkRegistrationStatus() {
+    this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
+    if (this.serviceWorkerRegistered) {
+      this.fcmSettings = await this.backendService
+        .getFirebaseRegistration(this.fcmToken)
+        .toPromise();
+    } else {
+      this.fcmSettings = null;
+    }
   }
 
-  public clearKeywords() {
-    this.localPersistenceService.clearKeywords();
-    this.toastr.info(
-      "A komment-keresési kulcsszavak törölve.",
-      "Lokálisan tárolt adatok"
-    );
-  }
+  // #endregion Private Methods (1)
 }

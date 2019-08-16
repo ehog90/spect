@@ -1,6 +1,6 @@
-import { HttpErrorResponse } from "@angular/common/http";
-import { ToastrService } from "ngx-toastr";
-import { Observable } from "rxjs";
+import { HttpErrorResponse } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+import { Observable } from 'rxjs';
 
 export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
   return (source$: Observable<T>): Observable<T> => {
@@ -11,7 +11,7 @@ export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
         },
         error: (error: HttpErrorResponse) => {
           toastr.error(
-            `${error.statusText} (${error.url || "Ismeretlen URL"})`,
+            `${error.statusText} (${error.url || 'Ismeretlen URL'})`,
             `Hiba: ${error.status}`
           );
           observer.error(error);

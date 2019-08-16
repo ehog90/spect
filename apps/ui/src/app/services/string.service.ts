@@ -3,10 +3,16 @@ import { Injectable } from '@angular/core';
 import { IComment, ICommentThread } from '../interfaces';
 
 @Injectable({
-  providedIn: "root"
+  providedIn: 'root'
 })
 export class StringService {
+  // #region Constructors (1)
+
   constructor() {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (2)
 
   public getDiscussionUrl(savedComment: IComment): string {
     if (savedComment.threadBody.slug) {
@@ -28,4 +34,6 @@ export class StringService {
       `https://disqus.com/home/discussion/${forumId}/` + `${threadBody.slug}`
     );
   }
+
+  // #endregion Public Methods (2)
 }

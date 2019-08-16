@@ -1,23 +1,34 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { IComment } from "@app/interfaces";
-import { createMonitor } from "@rx/stream-monitor";
-
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { IComment } from '@app/interfaces';
+import { createMonitor } from '@rx/stream-monitor';
 
 @Component({
-  selector: "regor-comments-with-pagination",
-  templateUrl: "./comments-with-pagination.component.html",
-  styleUrls: ["./comments-with-pagination.component.scss"]
+  selector: 'regor-comments-with-pagination',
+  templateUrl: './comments-with-pagination.component.html',
+  styleUrls: ['./comments-with-pagination.component.scss']
 })
 export class CommentsWithPaginationComponent implements OnInit {
-  @Input() public limit = 0;
-  @Input() public offset = 0;
+  // #region Properties (7)
+
   @Input() public comments: IComment[] = [];
-  @Input() public streamMonitor = createMonitor();
   @Input() public hasMoreResults = false;
-  @Output() public nextPage = new EventEmitter();
   @Input() public highlights: string[] | null;
+  @Input() public limit = 0;
+  @Output() public nextPage = new EventEmitter();
+  @Input() public offset = 0;
+  @Input() public streamMonitor = createMonitor();
+
+  // #endregion Properties (7)
+
+  // #region Constructors (1)
 
   constructor() {}
 
+  // #endregion Constructors (1)
+
+  // #region Public Methods (1)
+
   public ngOnInit() {}
+
+  // #endregion Public Methods (1)
 }
