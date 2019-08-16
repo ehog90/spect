@@ -67,13 +67,13 @@ namespace DisqusFinderCore.Services
 
         public async Task PushStream(ThreadBody threadBody, WatchedForum watchedForum)
         {
-            if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
+            /*if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
             {
                 var liveStreamInstance = new LiveStreamInstance(threadBody, watchedForum);
                 OpenedStreams.Add(threadBody.ThreadId, liveStreamInstance);
                 await liveStreamInstance.Connect();
                 RegisterListeners(liveStreamInstance);
-            }
+            }*/
         }
 
         public async Task PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum)
