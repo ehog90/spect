@@ -9,6 +9,8 @@ import {
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
+import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { UserManagementService } from '@services/user-management.service';
 import { BsModalService } from 'ngx-bootstrap';
@@ -17,9 +19,9 @@ import { forkJoin } from 'rxjs';
 import { concatMap } from 'rxjs/operators';
 
 @Component({
-  selector: 'regor-user-file',
-  templateUrl: './user-file.component.html',
-  styleUrls: ['./user-file.component.scss']
+  selector: "regor-user-file",
+  templateUrl: "./user-file.component.html",
+  styleUrls: ["./user-file.component.scss"]
 })
 export class UserFileComponent extends ObservableComponent
   implements OnInit, OnDestroy {
@@ -44,6 +46,8 @@ export class UserFileComponent extends ObservableComponent
   constructor(
     private userManagementService: UserManagementService,
     private backendService: BackendService,
+    private userDataService: UserDataService,
+    private essentialDataService: EssentialDataService,
     private activatedRoute: ActivatedRoute,
     private bsModalService: BsModalService,
     private router: Router,
@@ -109,16 +113,16 @@ export class UserFileComponent extends ObservableComponent
 
   public init() {
     forkJoin(
-      this.backendService.getEssentialData(),
-      this.backendService.getUserData(this.userId, true, true, true)
+      this.essentialDataService.getEssentialData(),
+      this.userDataService.getUserData(this.userId, true, true, true)
     )
       .pipe(monitor(this.mainStreamMonitor))
       .subscribe(([essentialData, userStatus]) => {
         this.labelActivity = null;
         this.userStatus = userStatus;
         if (this.userStatus.label) {
-          this.backendService
-            .getProfilesUnderLabel(
+          this.userDataService
+            .getUsersUnderLabel(
               userStatus.label,
               this.userId,
               true,
@@ -169,7 +173,7 @@ export class UserFileComponent extends ObservableComponent
     const modalRef = this.bsModalService.show(
       FullScreenDialogWrapperComponent,
       {
-        class: 'modal-lg full-dialog-solid',
+        class: "modal-lg full-dialog-solid",
         animated: false
       }
     ).content as FullScreenDialogWrapperComponent;
@@ -177,7 +181,7 @@ export class UserFileComponent extends ObservableComponent
       CommentResultDialogComponent
     >(CommentResultDialogComponent);
     commentsComponent.displayComments(
-      source === 'USER' ? this.userId : this.label,
+      source === "USER" ? this.userId : this.label,
       value.time,
       source,
       value.forumId
@@ -185,7 +189,7 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public removeCustomName() {
-    this.backendService
+    this.userDataService
       .removeCustomNameFromUser(this.userStatus.userId)
       .subscribe(() => {
         this.toastrService.info(
@@ -197,11 +201,11 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public removeLabel() {
-    this.backendService
+    this.userDataService
       .removeLabelFromUser(this.userStatus.userId)
       .pipe(
         concatMap((x) =>
-          this.backendService.getProfilesUnderLabel(
+          this.userDataService.getUsersUnderLabel(
             x.label,
             this.userId,
             true,
@@ -230,7 +234,7 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public saveCustomName() {
-    this.backendService
+    this.userDataService
       .addCustomNameToUser(this.userStatus.userId, this.customName)
       .subscribe(() => {
         this.toastrService.info(
@@ -241,11 +245,11 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public saveLabel() {
-    this.backendService
+    this.userDataService
       .addLabelToUser(this.userStatus.userId, this.label)
       .pipe(
         concatMap((x) =>
-          this.backendService.getProfilesUnderLabel(
+          this.userDataService.getUsersUnderLabel(
             x.label,
             this.userId,
             true,
@@ -269,7 +273,7 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public userSelected(user: IUser) {
-    this.router.navigate(['user-file', user.userId]);
+    this.router.navigate(["user-file", user.userId]);
   }
 
   // #endregion Public Methods (15)
@@ -277,7 +281,7 @@ export class UserFileComponent extends ObservableComponent
   // #region Protected Methods (1)
 
   protected queryUserStatus(): void {
-    this.backendService
+    this.userDataService
       .getUserData(this.userId, true, true, true)
       .subscribe((x) => (this.userStatus = x));
   }

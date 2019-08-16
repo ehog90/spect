@@ -5,6 +5,7 @@ import { catchError, tap } from 'rxjs/operators';
 
 import { IUser } from '../interfaces';
 import { BackendService } from './backend.service';
+import { UserDataService } from './data/user-data.service';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +15,7 @@ export class UserManagementService {
 
   constructor(
     private backendService: BackendService,
+    private userDataService: UserDataService,
     private toastr: ToastrService
   ) {}
 
@@ -22,7 +24,7 @@ export class UserManagementService {
   // #region Public Methods (4)
 
   public addUserToWatchList(userId: string): Observable<IUser> {
-    return this.backendService.watchUser(userId).pipe(
+    return this.userDataService.watchUser(userId).pipe(
       catchError((error) => {
         this.toastr.error(
           error.status === 500
@@ -42,7 +44,7 @@ export class UserManagementService {
   }
 
   public blockUser(userId: string): Observable<IUser> {
-    return this.backendService.blockUser(userId).pipe(
+    return this.userDataService.blockUser(userId).pipe(
       catchError((error) => {
         this.toastr.error(this.formatError(error), 'Blokkolás sikertelen!');
         return throwError(error);
@@ -57,7 +59,7 @@ export class UserManagementService {
   }
 
   public removeUserFromWatchList(userId: string): Observable<IUser> {
-    return this.backendService.unwatchUser(userId).pipe(
+    return this.userDataService.unwatchUser(userId).pipe(
       catchError((error) => {
         this.toastr.error(
           this.formatError(error),
@@ -75,7 +77,7 @@ export class UserManagementService {
   }
 
   public unblockUser(userId: string): Observable<IUser> {
-    return this.backendService.unblockUser(userId).pipe(
+    return this.userDataService.unblockUser(userId).pipe(
       catchError((error) => {
         this.toastr.error(
           this.formatError(error),

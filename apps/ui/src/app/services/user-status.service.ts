@@ -5,6 +5,7 @@ import { bufferTime } from 'rxjs/operators';
 
 import { IUser, IUserForumActivity } from '../interfaces';
 import { BackendService } from './backend.service';
+import { UserDataService } from './data/user-data.service';
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +26,10 @@ export class UserStatusService {
 
   // #region Constructors (1)
 
-  constructor(private backendService: BackendService) {
+  constructor(
+    private backendService: BackendService,
+    private userDataService: UserDataService
+  ) {
     this.statusQueryUserIds
       .pipe(bufferTime(80))
       .subscribe((userIds: string[]) => {
@@ -83,7 +87,7 @@ export class UserStatusService {
   public getUserStatus(userIds: string[]) {
     const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
     const requests = merge(
-      chunkedUserIds.map((x) => this.backendService.getBulkUserInfoAsync(x))
+      chunkedUserIds.map((x) => this.userDataService.getBulkUserInfoAsync(x))
     );
     requests.subscribe((userInfos) => {
       userInfos.forEach((userInfo) => {

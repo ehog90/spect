@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
-import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
 
 @Component({
   selector: 'regor-forum-selector',
@@ -20,7 +20,7 @@ export class ForumSelectorComponent implements OnInit {
 
   // #region Constructors (1)
 
-  constructor(private backendService: BackendService) {}
+  constructor(private essentialDataService: EssentialDataService) {}
 
   // #endregion Constructors (1)
 
@@ -41,7 +41,7 @@ export class ForumSelectorComponent implements OnInit {
   // #region Public Methods (1)
 
   public ngOnInit() {
-    this.backendService
+    this.essentialDataService
       .getEssentialData()
       .subscribe(
         (essentialData) => (this.forums = essentialData.watchedForums)

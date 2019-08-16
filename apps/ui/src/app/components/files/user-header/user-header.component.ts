@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { IUser } from '@app/interfaces';
-import { BackendService } from '@app/services/backend.service';
+import { UserDataService } from '@services/data/user-data.service';
 
 @Component({
   selector: 'regor-user-header',
@@ -21,7 +21,7 @@ export class UserHeaderComponent implements OnChanges {
 
   // #region Constructors (1)
 
-  constructor(public backendService: BackendService) {}
+  constructor(public userDataService: UserDataService) {}
 
   // #endregion Constructors (1)
 
@@ -41,7 +41,7 @@ export class UserHeaderComponent implements OnChanges {
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (this.userId) {
-      this.backendService
+      this.userDataService
         .getUserData(this.userId, false, false, false)
         .subscribe((x) => (this.userStatus = x));
     }

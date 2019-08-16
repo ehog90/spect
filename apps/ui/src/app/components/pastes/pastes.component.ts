@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ICommentWithPastes } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
 
 @Component({
   selector: 'regor-pastes',
@@ -18,14 +18,14 @@ export class PastesComponent implements OnInit {
 
   // #region Constructors (1)
 
-  constructor(private backendService: BackendService) {}
+  constructor(private commentDataService: CommentDataService) {}
 
   // #endregion Constructors (1)
 
   // #region Public Methods (2)
 
   public getPastes() {
-    this.backendService
+    this.commentDataService
       .getPastes()
       .pipe(monitor(this.streamMonitor))
       .subscribe((pastes) => {

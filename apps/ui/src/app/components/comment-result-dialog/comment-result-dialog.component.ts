@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
 import { BsModalRef } from 'ngx-bootstrap';
 
 export type CommentsSource = 'USER' | 'LABEL';
@@ -25,7 +25,7 @@ export class CommentResultDialogComponent {
 
   constructor(
     public bsModalRef: BsModalRef,
-    private backendService: BackendService
+    private commentDataService: CommentDataService
   ) {}
 
   // #endregion Constructors (1)
@@ -42,12 +42,12 @@ export class CommentResultDialogComponent {
     this.userId = source === 'USER' ? userIdOrLabel : null;
     const backendSource =
       source === 'USER'
-        ? this.backendService.getCommentsForUserAndHour(
+        ? this.commentDataService.getCommentsForUserAndHour(
             userIdOrLabel,
             time,
             forumId
           )
-        : this.backendService.getCommentsForLabelUsersAndHour(
+        : this.commentDataService.getCommentsForLabelUsersAndHour(
             userIdOrLabel,
             time,
             forumId

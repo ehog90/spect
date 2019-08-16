@@ -14,6 +14,8 @@ import { ObservableComponent } from '@components-base/observable.component';
 import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
+import { UserDataService } from '@services/data/user-data.service';
 import { BaseType, easeBackInOut, select, Selection } from 'd3';
 import { find, flatMap, random, range, uniq, zipObject } from 'lodash';
 import { forkJoin, of, Subject } from 'rxjs';
@@ -41,9 +43,9 @@ export interface IDayData {
 }
 
 @Component({
-  selector: 'regor-heatmap',
-  templateUrl: './heatmap.component.html',
-  styleUrls: ['./heatmap.component.scss']
+  selector: "regor-heatmap",
+  templateUrl: "./heatmap.component.html",
+  styleUrls: ["./heatmap.component.scss"]
 })
 export class HeatmapComponent extends ObservableComponent
   implements AfterViewInit, OnInit {
@@ -57,15 +59,12 @@ export class HeatmapComponent extends ObservableComponent
   private hourAxisSize: number;
   private zoomChanged = new Subject<any>();
 
-  public activeForums: IWatchedForum[] = [];
   @Input()
   public activity: IUserActivity;
   @Input()
   public animationDuration = 100;
   @Input()
   public animations = true;
-  public currentForum: string | null;
-  public currentTile: IHeatMapEntry | null = null;
   @Input()
   public displayControls = true;
   @Input()
@@ -82,39 +81,57 @@ export class HeatmapComponent extends ObservableComponent
   public fromUserProfile = true;
   @Input()
   public gridBlockSize = 16;
-  @ViewChild('heatmapCanvas', { static: true })
-  public heatmapCanvas!: ElementRef;
-  @ViewChild('heatmapContainer', { static: true })
-  public heatmapContainer!: ElementRef;
-  @Output()
-  public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
-  @ViewChild('heatmapSvg', { static: true })
-  public heatmapSvg!: ElementRef;
-  public hueMap: any;
   @Input()
   public maxValue = 120;
   @Input()
   public showGridLines = true;
-  public streamMonitor = createMonitor();
   @Input()
   public useSvg = true;
-  public userActivity?: IUserActivity;
   @Input()
   public userId: string;
   @Input()
   public viewSwitchVisible = false;
+  @Output()
+  public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
+  @ViewChild("heatmapCanvas", { static: true })
+  public heatmapCanvas!: ElementRef;
+  @ViewChild("heatmapContainer", { static: true })
+  public heatmapContainer!: ElementRef;
+  @ViewChild("heatmapSvg", { static: true })
+  public heatmapSvg!: ElementRef;
+
+  public activeForums: IWatchedForum[] = [];
+  public currentForum: string | null;
+  public currentTile: IHeatMapEntry | null = null;
+  public hueMap: any;
+  public streamMonitor = createMonitor();
+  public userActivity?: IUserActivity;
 
   // #endregion Properties (33)
 
   // #region Constructors (1)
 
-  constructor(private backendService: BackendService) {
+  constructor(
+    private backendService: BackendService,
+    private essentialDataService: EssentialDataService,
+    private userDataService: UserDataService
+  ) {
     super();
   }
 
   // #endregion Constructors (1)
 
   // #region Public Methods (10)
+
+  @HostListener("window:gestureend", ["$event"])
+  public onGestureEnd(event) {
+    this.zoomChanged.next(event);
+  }
+
+  @HostListener("window:resize", ['$event'])
+  public onResize(event) {
+    this.zoomChanged.next(event);
+  }
 
   public colorCalc(commentCount: number): string {
     if (commentCount) {
@@ -276,7 +293,7 @@ export class HeatmapComponent extends ObservableComponent
 
   public loadHeatmap() {
     let activitySource = this.fromUserProfile
-      ? this.backendService.getUserData(this.userId, true, true, false).pipe(
+      ? this.userDataService.getUserData(this.userId, true, true, false).pipe(
           indexedDbPreload('user-data-heatmap', this.userId, 120),
           map((x) => x.hourlyStatistics)
         )
@@ -284,7 +301,7 @@ export class HeatmapComponent extends ObservableComponent
     if (this.activity && this.fromUserProfile) {
       activitySource = of(this.activity);
     }
-    forkJoin(activitySource, this.backendService.getEssentialData())
+    forkJoin(activitySource, this.essentialDataService.getEssentialData())
       .pipe(monitor(this.streamMonitor))
       .subscribe(([activity, essentialData]) => {
         this.userActivity = activity;
@@ -316,16 +333,6 @@ export class HeatmapComponent extends ObservableComponent
         }
       })
     );
-  }
-
-  @HostListener('window:gestureend', ['$event'])
-  public onGestureEnd(event) {
-    this.zoomChanged.next(event);
-  }
-
-  @HostListener('window:resize', ['$event'])
-  public onResize(event) {
-    this.zoomChanged.next(event);
   }
 
   public switchToSvg() {

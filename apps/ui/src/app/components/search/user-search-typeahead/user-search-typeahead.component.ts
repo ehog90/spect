@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ICachedUser, IUser } from '@app/interfaces';
-import { BackendService } from '@services/backend.service';
+import { UserDataService } from '@services/data/user-data.service';
 import { TypeaheadMatch } from 'ngx-bootstrap';
 import { Observable } from 'rxjs';
 
@@ -20,7 +20,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
 
   // #region Constructors (1)
 
-  constructor(private backendService: BackendService) {}
+  constructor(private userDataService: UserDataService) {}
 
   // #endregion Constructors (1)
 
@@ -29,7 +29,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
   public ngOnInit() {}
 
   public onTyping(searchString: string): Observable<ICachedUser[]> {
-    return this.backendService.searchUserFromCache(searchString, 10);
+    return this.userDataService.searchUserFromCache(searchString, 10);
   }
 
   public typeaheadOnSelect(e: TypeaheadMatch): void {

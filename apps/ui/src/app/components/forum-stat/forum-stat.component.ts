@@ -6,6 +6,7 @@ import { ObservableComponent } from '@components-base/observable.component';
 import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 
 import { StatChartComponent } from '../stat-chart/stat-chart.component';
@@ -37,6 +38,7 @@ export class ForumStatComponent extends ObservableComponent
   constructor(
     private activatedRoute: ActivatedRoute,
     private backendService: BackendService,
+    private commentDataService: CommentDataService,
     public persistenceService: LocalPersistenceService
   ) {
     super();
@@ -77,7 +79,7 @@ export class ForumStatComponent extends ObservableComponent
 
   public loadLastComments() {
     this.comments = [];
-    this.backendService
+    this.commentDataService
       .getCommentsForWatchRule(this.watchRuleSlug)
       .pipe(monitor(this.streamMonitor))
       .subscribe((comments) => {

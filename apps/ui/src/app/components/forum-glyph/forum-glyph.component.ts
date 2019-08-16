@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
 import { maybe } from '@maybe/maybe';
 import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { find } from 'lodash';
 import { Observable } from 'rxjs';
@@ -25,6 +26,7 @@ export class ForumGlyphComponent {
 
   constructor(
     public glyphService: GlyphService,
+    private essentialDataService: EssentialDataService,
     private backendService: BackendService
   ) {}
 
@@ -33,7 +35,7 @@ export class ForumGlyphComponent {
   // #region Public Accessors (1)
 
   public get forumName(): Observable<string> {
-    return this.backendService.getEssentialData().pipe(
+    return this.essentialDataService.getEssentialData().pipe(
       map((x) =>
         maybe(find(x.watchedForums, (f) => f.disqusID === this.forumId))
           .map((f) => f.name)

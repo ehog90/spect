@@ -6,7 +6,7 @@ import { CommentResultDialogComponent } from '@components/comment-result-dialog/
 import { maybe } from '@maybe/maybe';
 import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
+import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { BsModalService } from 'ngx-bootstrap';
 import { merge, Subscription } from 'rxjs';
@@ -33,14 +33,13 @@ export class UserSearchResultsComponent extends ObservableComponent
   // #region Constructors (1)
 
   constructor(
-    private backendService: BackendService,
+    private userDataService: UserDataService,
     private activatedRoute: ActivatedRoute,
     private bsModalService: BsModalService,
     public localPersistenceService: LocalPersistenceService
   ) {
     super();
   }
-
   // #endregion Constructors (1)
 
   // #region Public Methods (2)
@@ -76,7 +75,7 @@ export class UserSearchResultsComponent extends ObservableComponent
     this.searchString = searchString;
     this.results = null;
     maybe(this.searchSubscription).do((x) => x.unsubscribe());
-    this.searchSubscription = this.backendService
+    this.searchSubscription = this.userDataService
       .searchUserFromCache(this.searchString)
       .pipe(
         monitor(this.streamMonitor),

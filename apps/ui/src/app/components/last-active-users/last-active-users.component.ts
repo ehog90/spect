@@ -3,7 +3,8 @@ import { Router } from '@angular/router';
 import { IForumAndRecentActivity, IRecentActiveEntry, IWatchedForum } from '@app/interfaces';
 import { tileStaggeringAnimations } from '@constants/animations';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
+import { UserDataService } from '@services/data/user-data.service';
 import { sortBy } from 'lodash';
 import { forkJoin } from 'rxjs';
 
@@ -25,7 +26,11 @@ export class LastActiveUsersComponent implements OnInit {
 
   // #region Constructors (1)
 
-  constructor(private backendService: BackendService, private router: Router) {}
+  constructor(
+    private essentialDataService: EssentialDataService,
+    private router: Router,
+    private userDataService: UserDataService
+  ) {}
 
   // #endregion Constructors (1)
 
@@ -33,8 +38,8 @@ export class LastActiveUsersComponent implements OnInit {
 
   public getRecentActiveUsers() {
     forkJoin(
-      this.backendService.getEssentialData(),
-      this.backendService.getRecentActiveUsers()
+      this.essentialDataService.getEssentialData(),
+      this.userDataService.getRecentActiveUsers()
     )
       .pipe(monitor(this.streamMonitor))
       .subscribe(([essentialData, activeUsers]) => {

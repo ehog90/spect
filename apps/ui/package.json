@@ -5,8 +5,8 @@
   "scripts": {
     "remdep": "rimraf node_modules",
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build --prod && npm run copy-sw",
+    "start": "ng serve --aot --proxy-config proxy.conf.json",
+    "build": "ng build --prod --aot && npm run copy-sw",
     "copy-sw": "copyfiles ngsw-worker.js dist",
     "test": "ng test",
     "lint": "ng lint",

@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { IComment, IMedia } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
 import { findIndex, slice } from 'lodash';
 import { BsModalRef } from 'ngx-bootstrap';
 import { ToastrService } from 'ngx-toastr';
@@ -30,6 +31,7 @@ export class MediaModalViewComponent {
   constructor(
     public modalRef: BsModalRef,
     public backendService: BackendService,
+    private commentDataService: CommentDataService,
     private toastr: ToastrService,
     private changeDetection: ChangeDetectorRef
   ) {}
@@ -48,7 +50,7 @@ export class MediaModalViewComponent {
 
   public set index(value: number) {
     this._index = this.getIndex(value);
-    this.backendService
+    this.commentDataService
       .getCommentsForSavedMedia(this.currentMedia.name)
       .pipe(monitor(this.streamMonitor))
       .subscribe((x) => (this.mediaComments = x));

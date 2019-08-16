@@ -66,6 +66,9 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 import { SizePipe } from '@pipes/size.pipe';
 import { TextLimitPipe } from '@pipes/text-limit.pipe';
 import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
+import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { MessagingService } from '@services/messaging.service';
@@ -188,7 +191,10 @@ library.add(fas);
     StringService,
     TimezoneService,
     ThemeService,
-    ServerSentEventsService
+    ServerSentEventsService,
+    UserDataService,
+    CommentDataService,
+    EssentialDataService
   ],
   entryComponents: [
     WatchRuleComponent,

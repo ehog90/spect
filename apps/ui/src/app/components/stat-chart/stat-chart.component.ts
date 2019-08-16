@@ -5,6 +5,7 @@ import { ObservableComponent } from '@components-base/observable.component';
 import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
@@ -49,6 +50,7 @@ export class StatChartComponent extends ObservableComponent
 
   constructor(
     private backendService: BackendService,
+    private essentialDataService: EssentialDataService,
     private themeService: ThemeService,
     private persistenceService: LocalPersistenceService
   ) {
@@ -137,7 +139,7 @@ export class StatChartComponent extends ObservableComponent
     maybe(this.dataLoadedSubscription).do((x) => x.unsubscribe());
     this.dataLoadedSubscription = forkJoin(
       statEndpointToCall,
-      this.backendService.getEssentialData()
+      this.essentialDataService.getEssentialData()
     )
       .pipe(monitor(this.streamMonitor))
       .subscribe(([statData, essentialData]) => {

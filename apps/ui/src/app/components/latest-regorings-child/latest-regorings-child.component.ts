@@ -3,6 +3,8 @@ import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
 
 @Component({
   selector: 'regor-latest-regorings-child',
@@ -27,6 +29,8 @@ export class LatestRegoringsChildComponent implements OnInit {
 
   constructor(
     private backendService: BackendService,
+    private essentialDataService: EssentialDataService,
+    private commentDataService: CommentDataService,
     private activatedRoute: ActivatedRoute
   ) {}
 
@@ -35,7 +39,7 @@ export class LatestRegoringsChildComponent implements OnInit {
   // #region Public Methods (4)
 
   public getRegorings() {
-    return this.backendService
+    return this.commentDataService
       .getLastRegorings(this.forumId, this.limit, this.offset)
       .pipe(monitor(this.streamMonitor))
       .subscribe((regorings) => {
@@ -57,7 +61,7 @@ export class LatestRegoringsChildComponent implements OnInit {
       this.offset = 0;
       this.latestRegorings = null;
       this.forumId = params.forumId;
-      this.backendService
+      this.essentialDataService
         .getEssentialData()
         .pipe(monitor(this.streamMonitor))
         .subscribe((essentialData) => {

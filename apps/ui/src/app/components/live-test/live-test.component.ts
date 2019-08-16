@@ -2,7 +2,6 @@ import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import * as signalR from '@aspnet/signalr';
 import { ObservableComponent } from '@components-base/observable.component';
-import { BackendService } from '@services/backend.service';
 import { ToastrService } from 'ngx-toastr';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged } from 'rxjs/operators';
@@ -52,7 +51,7 @@ export class LiveTestComponent extends ObservableComponent
 
   public async ngOnInit() {
     this.connection = new signalR.HubConnectionBuilder()
-      .withUrl(BackendService.getRoute('/api/comment-events'))
+      .withUrl('/api/comment-events')
       .build();
     await this.connection.start();
     this.toastrService.info('Csatlakoztatva', 'Élő adatok');

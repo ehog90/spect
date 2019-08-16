@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { StringService } from '@services/string.service';
 import { UserManagementService } from '@services/user-management.service';
@@ -30,6 +31,7 @@ export class VoteViewComponent implements OnInit {
     public glyphService: GlyphService,
     private userManagementService: UserManagementService,
     userStatusHelperService: UserStatusService,
+    private essentialDataService: EssentialDataService,
     public stringService: StringService
   ) {}
 
@@ -38,7 +40,7 @@ export class VoteViewComponent implements OnInit {
   // #region Public Methods (1)
 
   public ngOnInit() {
-    this.backendService
+    this.essentialDataService
       .getEssentialData()
       .pipe(
         map((x) =>

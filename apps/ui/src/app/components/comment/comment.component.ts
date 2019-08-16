@@ -6,6 +6,7 @@ import { accordionAnimations } from '@constants/animations';
 import { maybe } from '@maybe/maybe';
 import { monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { StringService } from '@services/string.service';
 import { UserManagementService } from '@services/user-management.service';
@@ -50,6 +51,7 @@ export class CommentComponent extends ComponentWithUserStatus
 
   constructor(
     public backendService: BackendService,
+    private essentialDataService: EssentialDataService,
     private router: Router,
     public glyphService: GlyphService,
     private bsModalService: BsModalService,
@@ -129,7 +131,7 @@ export class CommentComponent extends ComponentWithUserStatus
   }
 
   public ngOnInit(): void {
-    this.backendService
+    this.essentialDataService
       .getEssentialData()
       .pipe(
         map((x) =>

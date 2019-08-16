@@ -5,7 +5,7 @@ import { CommentsDataSource } from '@app/types';
 import { ObservableComponent } from '@components-base/observable.component';
 import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { merge, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -32,7 +32,7 @@ export class CommentSearchResultsComponent extends ObservableComponent
   // #region Constructors (1)
 
   constructor(
-    private backendService: BackendService,
+    private commentDataService: CommentDataService,
     private activatedRoute: ActivatedRoute,
     private router: Router,
     public localPersistenceService: LocalPersistenceService
@@ -91,7 +91,7 @@ export class CommentSearchResultsComponent extends ObservableComponent
     this.searchCriteria = searchCriteria;
     maybe(this.commentsSearchSubscription).do((x) => x.unsubscribe());
     this.results = [];
-    this.commentsSearchSubscription = this.backendService
+    this.commentsSearchSubscription = this.commentDataService
       .searchCommentsEventStream(
         this.whereToSearch as CommentsDataSource,
         this.searchCriteria.searchString,
