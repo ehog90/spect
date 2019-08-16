@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -27,6 +29,17 @@ namespace DisqusFinderCore.Controllers
             }
 
             var result = await _mongoDao.SearchThreadAsync(searchString, limit);
+            return new OkObjectResult(result);
+        }
+
+        [HttpGet("")]
+        public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreads([FromQuery] int hours)
+        {
+            if (hours > 48 || hours < 1)
+            {
+                return new BadRequestResult();
+            }
+            var result = await _mongoDao.GetLastThreadsAsync(TimeSpan.FromHours(hours));
             return new OkObjectResult(result);
         }
 

@@ -970,6 +970,16 @@ namespace DisqusFinderCore.Services
             return await result.ToListAsync();
         }
 
+        public async Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan)
+        {
+            var gte =
+                Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
+            var sort = Builders<SavedThread>.Sort.Ascending(x => x.ForumId).Descending(x => x.Created);
+            var result =
+                await _threads.FindAsync(gte, new FindOptions<SavedThread> {Sort = sort});
+            return await result.ToListAsync();
+        }
+
         public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from)
         {
             var source = DateTime.Now - from <= TtlTimeSpan ? _savedCommentsTtl : _savedCommentsAll;
