@@ -3,24 +3,47 @@
     font-family: 'forums';
     src: url('../fonts/forums.eot');
     src: url('../fonts/forums.eot?#iefix') format('embedded-opentype'),
-         url('../fonts/forums.woff') format('woff'),
-         url('../fonts/forums.ttf') format('truetype'),
-         url('../fonts/forums.svg#forums') format('svg');
+        url('../fonts/forums.woff') format('woff'),
+        url('../fonts/forums.ttf') format('truetype'),
+        url('../fonts/forums.svg#forums') format('svg');
     font-weight: normal;
     font-style: normal;
 }
-[class*='forums-']:before{
-	display: inline-block;
-   font-family: 'forums';
-   font-style: normal;
-   font-weight: normal;
-   line-height: 1;
-   -webkit-font-smoothing: antialiased;
-   -moz-osx-font-smoothing: grayscale
+
+[class*='forums-']:before {
+    display: inline-block;
+    font-family: 'forums';
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale
 }
-.forums-channel-lopotok:before{content:'\0041';}
-.forums-hvg:before{content:'\0042';}
-.forums-kuruc:before{content:'\0043';}
-.forums-444hu:before{content:'\0044';}
-.forums-888hu:before{content:'\0045';}
-.forums-alfahir:before{content:'\0046';}
+
+.forums-feregorszag:before {
+    content: '\0041';
+}
+
+.forums-channel-lopotok:before {
+    content: '\0041';
+}
+
+.forums-hvg:before {
+    content: '\0042';
+}
+
+.forums-kuruc:before {
+    content: '\0043';
+}
+
+.forums-444hu:before {
+    content: '\0044';
+}
+
+.forums-888hu:before {
+    content: '\0045';
+}
+
+.forums-alfahir:before {
+    content: '\0046';
+}

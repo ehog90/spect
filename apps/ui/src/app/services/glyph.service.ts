@@ -1,19 +1,23 @@
 import { Injectable } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class GlyphService {
+@Injectable( {
+    providedIn: 'root'
+  }
+
+) export class GlyphService {
   // #region Properties (1)
 
   private availableGlyphs = {
     'channel-lopotok': true,
-    kuruc: true,
-    alfahir: true,
-    '444hu': true,
-    '888hu': true,
-    hvg: true
-  };
+      kuruc: true,
+      alfahir: true,
+      '444hu': true,
+      '888hu': true,
+      feregorszag: true,
+      hvg: true
+  }
+
+  ;
 
   // #endregion Properties (1)
 
