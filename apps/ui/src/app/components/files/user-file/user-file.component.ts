@@ -6,12 +6,12 @@ import {
   CommentResultDialogComponent,
   CommentsSource,
 } from '@components/comment-result-dialog/comment-result-dialog.component';
-import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
+import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { BsModalService } from 'ngx-bootstrap';
 import { ToastrService } from 'ngx-toastr';
@@ -19,12 +19,11 @@ import { forkJoin } from 'rxjs';
 import { concatMap } from 'rxjs/operators';
 
 @Component({
-  selector: "regor-user-file",
-  templateUrl: "./user-file.component.html",
-  styleUrls: ["./user-file.component.scss"]
+  selector: 'regor-user-file',
+  templateUrl: './user-file.component.html',
+  styleUrls: ['./user-file.component.scss']
 })
-export class UserFileComponent extends ObservableComponent
-  implements OnInit, OnDestroy {
+export class UserFileComponent extends ObservableComponent implements OnInit, OnDestroy {
   // #region Properties (11)
 
   public commentStreamMonitor = createMonitor();
@@ -50,6 +49,7 @@ export class UserFileComponent extends ObservableComponent
     private essentialDataService: EssentialDataService,
     private activatedRoute: ActivatedRoute,
     private bsModalService: BsModalService,
+    private modalWindowService: ModalWindowService,
     private router: Router,
     private toastrService: ToastrService,
     private localPersistenceService: LocalPersistenceService
@@ -92,19 +92,15 @@ export class UserFileComponent extends ObservableComponent
   // #region Public Methods (15)
 
   public addUserToWatchList() {
-    this.userManagementService
-      .addUserToWatchList(this.userStatus.userId)
-      .subscribe((_) => {
-        this.queryUserStatus();
-      });
+    this.userManagementService.addUserToWatchList(this.userStatus.userId).subscribe(_ => {
+      this.queryUserStatus();
+    });
   }
 
   public async blockUser() {
-    this.userManagementService
-      .blockUser(this.userStatus.userId)
-      .subscribe((_) => {
-        this.queryUserStatus();
-      });
+    this.userManagementService.blockUser(this.userStatus.userId).subscribe(_ => {
+      this.queryUserStatus();
+    });
   }
 
   public downloadSavedComments() {
@@ -122,17 +118,11 @@ export class UserFileComponent extends ObservableComponent
         this.userStatus = userStatus;
         if (this.userStatus.label) {
           this.userDataService
-            .getUsersUnderLabel(
-              userStatus.label,
-              this.userId,
-              true,
-              true,
-              false
-            )
+            .getUsersUnderLabel(userStatus.label, this.userId, true, true, false)
             .pipe(monitor(this.labelStreamMonitor))
-            .subscribe((x) => (this.profilesUnderLabel = x));
+            .subscribe(x => (this.profilesUnderLabel = x));
         }
-        essentialData.watchedForums.forEach((forum) => {
+        essentialData.watchedForums.forEach(forum => {
           this.forumData[forum.disqusID] = forum;
         });
         if (this.userStatus) {
@@ -146,7 +136,7 @@ export class UserFileComponent extends ObservableComponent
             this.backendService
               .getAggregatedHeatmapForLabel(this.userStatus.label)
               .pipe()
-              .subscribe((activity) => (this.labelActivity = activity));
+              .subscribe(activity => (this.labelActivity = activity));
           }
         }
         this.comments = null;
@@ -157,62 +147,37 @@ export class UserFileComponent extends ObservableComponent
 
   public ngOnInit() {
     if (!this.displayedInDialog) {
-      const routeSubscription = this.activatedRoute.params.subscribe(
-        (params) => {
-          if (params.userId) {
-            this.userId = params.userId;
-            this.init();
-          }
+      const routeSubscription = this.activatedRoute.params.subscribe(params => {
+        if (params.userId) {
+          this.userId = params.userId;
+          this.init();
         }
-      );
+      });
       this.addSubscription(routeSubscription);
     }
   }
 
   public onUsersHeatmapEntryClick(value: any, source: CommentsSource) {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-solid",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const commentsComponent = modalRef.addComponent<
-      CommentResultDialogComponent
-    >(CommentResultDialogComponent);
-    commentsComponent.displayComments(
-      source === "USER" ? this.userId : this.label,
-      value.time,
-      source,
-      value.forumId
+    const commentsComponent = this.modalWindowService.showModalWindow<CommentResultDialogComponent>(
+      CommentResultDialogComponent,
+      {},
+      'modal-lg full-dialog-solid'
     );
+    commentsComponent.displayComments(source === 'USER' ? this.userId : this.label, value.time, source, value.forumId);
   }
 
   public removeCustomName() {
-    this.userDataService
-      .removeCustomNameFromUser(this.userStatus.userId)
-      .subscribe(() => {
-        this.toastrService.info(
-          `Egyedi név törölve.`,
-          this.userStatus.lastKnownNames.displayName
-        );
-        this.customName = null;
-      });
+    this.userDataService.removeCustomNameFromUser(this.userStatus.userId).subscribe(() => {
+      this.toastrService.info(`Egyedi név törölve.`, this.userStatus.lastKnownNames.displayName);
+      this.customName = null;
+    });
   }
 
   public removeLabel() {
     this.userDataService
       .removeLabelFromUser(this.userStatus.userId)
       .pipe(
-        concatMap((x) =>
-          this.userDataService.getUsersUnderLabel(
-            x.label,
-            this.userId,
-            true,
-            false,
-            false
-          )
-        ),
+        concatMap(x => this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)),
         monitor(this.labelStreamMonitor)
       )
       .subscribe(() => {
@@ -222,11 +187,9 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public async removeUserFromWatchList() {
-    this.userManagementService
-      .removeUserFromWatchList(this.userStatus.userId)
-      .subscribe((_) => {
-        this.queryUserStatus();
-      });
+    this.userManagementService.removeUserFromWatchList(this.userStatus.userId).subscribe(_ => {
+      this.queryUserStatus();
+    });
   }
 
   public resetUserComments() {
@@ -234,29 +197,19 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public saveCustomName() {
-    this.userDataService
-      .addCustomNameToUser(this.userStatus.userId, this.customName)
-      .subscribe(() => {
-        this.toastrService.info(
-          `"${this.customName}" beállítva, mint egyedi név.`,
-          this.userStatus.lastKnownNames.displayName
-        );
-      });
+    this.userDataService.addCustomNameToUser(this.userStatus.userId, this.customName).subscribe(() => {
+      this.toastrService.info(
+        `"${this.customName}" beállítva, mint egyedi név.`,
+        this.userStatus.lastKnownNames.displayName
+      );
+    });
   }
 
   public saveLabel() {
     this.userDataService
       .addLabelToUser(this.userStatus.userId, this.label)
       .pipe(
-        concatMap((x) =>
-          this.userDataService.getUsersUnderLabel(
-            x.label,
-            this.userId,
-            true,
-            false,
-            false
-          )
-        ),
+        concatMap(x => this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)),
         monitor(this.labelStreamMonitor)
       )
       .subscribe(() => {
@@ -265,15 +218,13 @@ export class UserFileComponent extends ObservableComponent
   }
 
   public async unblockUser() {
-    this.userManagementService
-      .unblockUser(this.userStatus.userId)
-      .subscribe((_) => {
-        this.queryUserStatus();
-      });
+    this.userManagementService.unblockUser(this.userStatus.userId).subscribe(_ => {
+      this.queryUserStatus();
+    });
   }
 
   public userSelected(user: IUser) {
-    this.router.navigate(["user-file", user.userId]);
+    this.router.navigate(['user-file', user.userId]);
   }
 
   // #endregion Public Methods (15)
@@ -281,9 +232,7 @@ export class UserFileComponent extends ObservableComponent
   // #region Protected Methods (1)
 
   protected queryUserStatus(): void {
-    this.userDataService
-      .getUserData(this.userId, true, true, true)
-      .subscribe((x) => (this.userStatus = x));
+    this.userDataService.getUserData(this.userId, true, true, true).subscribe(x => (this.userStatus = x));
   }
 
   // #endregion Protected Methods (1)

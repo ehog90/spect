@@ -12,6 +12,10 @@ import { Router } from '@angular/router';
 import { ObservableComponent } from '@components-base/observable.component';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap';
 
+type PartialComponent<T> = {
+    [P in keyof T]?: T[P];
+}
+
 @Component({
   selector: 'regor-full-screen-dialog-wrapper',
   templateUrl: './full-screen-dialog-wrapper.component.html',
@@ -54,13 +58,18 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent
     }
   }
 
-  public addComponent<T>(component, headerText: string = ''): T {
+  public addComponent<T>(component, initialConfig: Partial<T>, headerText: string = ''): T {
     this.viewContainer.clear();
     const factory = this.componentFactoryResolver.resolveComponentFactory(
-      component
+      component, 
     );
     this.headerText = headerText;
-    return this.viewContainer.createComponent(factory).instance as T;
+    const componentInstance =  this.viewContainer.createComponent(factory).instance as T;
+    // tslint:disable-next-line:forin
+    for (const key in initialConfig) {
+      componentInstance[key] = initialConfig[key];
+    }
+    return componentInstance;
   }
 
   public close() {

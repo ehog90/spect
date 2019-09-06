@@ -79,7 +79,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       }
     ).content as FullScreenDialogWrapperComponent;
     const imageDialog = modalRef.addComponent<MediaModalViewComponent>(
-      MediaModalViewComponent
+      MediaModalViewComponent, {}
     );
     imageDialog.setMedia(media, entries);
   }

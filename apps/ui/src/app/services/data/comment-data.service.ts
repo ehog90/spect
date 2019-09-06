@@ -26,14 +26,10 @@ export class CommentDataService {
 
   // #region Public Methods (9)
 
-  public getCommentsForLabelUsersAndHour(
-    label: string,
-    date: number,
-    forumId?: string
-  ): Observable<IComment[]> {
+  public getCommentsForLabelUsersAndHour(label: string, date: number, forumId?: string): Observable<IComment[]> {
     const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
     const params = { ianaTimeZoneId } as any;
-    maybe(forumId).do((p) => (params.forumId = p));
+    maybe(forumId).do(p => (params.forumId = p));
     return this.http
       .get<IComment[]>(`/api/heatmap/label/${label}/comments/${date}`, {
         params
@@ -47,14 +43,10 @@ export class CommentDataService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getCommentsForUserAndHour(
-    userId: string,
-    date: number,
-    forumId?: string
-  ): Observable<IComment[]> {
+  public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<IComment[]> {
     const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
     const params = { ianaTimeZoneId } as any;
-    maybe(forumId).do((p) => (params.forumId = p));
+    maybe(forumId).do(p => (params.forumId = p));
     return this.http
       .get<IComment[]>(`/api/heatmap/user/${userId}/comments/${date}`, {
         params
@@ -76,11 +68,7 @@ export class CommentDataService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public getLastRegorings(
-    forumId: string,
-    limit: number = 0,
-    offset: number = 0
-  ): Observable<IComment[]> {
+  public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
     return this.http
       .get<IComment[]>(
         '/api/last-regorings',
@@ -105,9 +93,7 @@ export class CommentDataService {
   }
 
   public getPastes(): Observable<ICommentWithPastes[]> {
-    return this.http
-      .get<ICommentWithPastes[]>(`/api/pastes`, {})
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+    return this.http.get<ICommentWithPastes[]>(`/api/pastes`, {}).pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public searchComments(
@@ -128,6 +114,12 @@ export class CommentDataService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
+  public getLastCommentsByUser(userId: string): Observable<IComment[]> {
+    return this.http
+      .get<IComment[]>(`/api/comments/last-by-user/${userId}`, {})
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
   public searchCommentsEventStream(
     where: CommentsDataSource,
     searchString: string,
@@ -135,12 +127,10 @@ export class CommentDataService {
     to: Date | null = null
   ): Observable<IComment> {
     const searchParams = new URLSearchParams();
-    maybe(searchString).do((ss) => searchParams.append('searchString', ss));
-    maybe(from).do((f) => searchParams.append('from', f.toString()));
-    maybe(to).do((t) => searchParams.append('from', t.toString()));
-    return this.serverSentEvents.serverSendEventsFetch(
-      `/api/comments/search-sse/${where}?${searchParams.toString()}`
-    );
+    maybe(searchString).do(ss => searchParams.append('searchString', ss));
+    maybe(from).do(f => searchParams.append('from', f.toString()));
+    maybe(to).do(t => searchParams.append('from', t.toString()));
+    return this.serverSentEvents.serverSendEventsFetch(`/api/comments/search-sse/${where}?${searchParams.toString()}`);
   }
 
   // #endregion Public Methods (9)

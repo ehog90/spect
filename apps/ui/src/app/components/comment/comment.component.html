@@ -1,27 +1,15 @@
-<div
-  class="card bg-dark mb-3"
-  regorForumColoring
-  [brColor]="watchedForum?.visualData?.backgroundColor"
->
+<div class="card bg-dark mb-3" regorForumColoring [brColor]="watchedForum?.visualData?.backgroundColor">
   <div
     regorForumColoring
     [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
     class="card-header d-flex align-items-center flex-row justify-content-between"
     (click)="expanded = !expanded"
   >
-    <div
-      class="mb-0"
-      regorForumColoring
-      [fgColor]="watchedForum?.visualData?.foregroundColor"
-
-    >
-      <h5 class="title d-flex align-items-center" [class.strike]="watchedForum.deactivated">
+    <div class="mb-0" regorForumColoring [fgColor]="watchedForum?.visualData?.foregroundColor">
+      <h5 class="title d-flex align-items-center" [class.strike]="watchedForum?.deactivated">
         <regor-forum-glyph
           class="mr-1"
-          *ngIf="
-            glyphService.forumHasGlyph(comment.forumId);
-            else fallbackForum
-          "
+          *ngIf="glyphService.forumHasGlyph(comment.forumId); else fallbackForum"
           [showFallback]="false"
           [forumId]="comment.forumId"
         ></regor-forum-glyph>
@@ -45,30 +33,18 @@
       [fgColor]="watchedForum?.visualData?.foregroundColor"
       [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
     >
-      <fa-icon
-        [icon]="['fas', 'chevron-up']"
-        [class.text-primary]="!watchedForum"
-      ></fa-icon>
+      <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
     </span>
   </div>
-  <div
-    [@visibility]="expanded ? 'expanded' : 'collapsed'"
-    style="overflow: hidden"
-  >
-    <div
-      class="card-body"
-      regorForumColoring
-      [visualData]="watchedForum?.visualData"
-    >
+  <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden">
+    <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
       <div *ngIf="!userStatus?.blocked; else blockContent">
         <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
         <div
           class="media d-inline-flex align-items-center"
           regorForumColoring
           [bgColor]="watchedForum?.visualData?.foregroundColor"
-          *ngIf="
-            comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0
-          "
+          *ngIf="comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0"
         >
           <div
             class="media-item d-flex align-items-center"
@@ -82,9 +58,7 @@
               [brColor]="watchedForum?.visualData?.backgroundColor"
               [href]="media.resolvedUrl"
               target="_blank"
-              *ngIf="
-                media.disqusMediaType == '1' || media.disqusMediaType == '2'
-              "
+              *ngIf="media.disqusMediaType == '1' || media.disqusMediaType == '2'"
               [ngStyle]="{
                 'background-image': 'url(' + media.thumbnailUrl + ')'
               }"
@@ -107,10 +81,7 @@
               ></fa-icon>
             </a>
           </div>
-          <div
-            class="youtube media-item d-flex align-items-center"
-            *ngFor="let image of comment?.images"
-          >
+          <div class="youtube media-item d-flex align-items-center" *ngFor="let image of comment?.images">
             <a
               [class.gif]="image.isAnimated"
               regorForumColoring
@@ -118,15 +89,11 @@
               [fgColor]="watchedForum?.visualData?.backgroundColor"
               class="d-inline-flex align-items-center justify-content-center"
               [ngStyle]="{
-                'background-image':
-                  'url(' + backendService.getSavedMediaSrc(image.name) + '.jpg)'
+                'background-image': 'url(' + backendService.getSavedMediaSrc(image.name) + '.jpg)'
               }"
               (click)="displayMedia(image)"
             >
-              <div
-                *ngIf="image?.isAnimated"
-                class="d-flex align-items-center justify-content-center"
-              >
+              <div *ngIf="image?.isAnimated" class="d-flex align-items-center justify-content-center">
                 GIF
               </div>
             </a>
@@ -147,17 +114,10 @@
       </ng-template>
     </div>
   </div>
-  <div
-    class="card-footer"
-    regorForumColoring
-    [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
-  >
+  <div class="card-footer" regorForumColoring [bgColorOpaque]="watchedForum?.visualData?.backgroundColor">
     <div class="row">
       <div class="col-12 col-sm-8 d-flex align-items-center">
-        <div
-          class="commenter-data d-flex flex-row align-items-center mb-2 mb-sm-0"
-          *ngIf="pasteMaster"
-        >
+        <div class="commenter-data d-flex flex-row align-items-center mb-2 mb-sm-0" *ngIf="pasteMaster">
           <div
             class="meta d-inline-flex flex-column align-items-stretch"
             regorForumColoring
@@ -169,8 +129,7 @@
             </div>
             <div class="meta-row">
               <fa-icon [icon]="['fas', 'bars']"></fa-icon>
-              {{ pasteCount }} paszta,
-              <fa-icon [icon]="['fas', 'comments']"></fa-icon> NL:
+              {{ pasteCount }} paszta, <fa-icon [icon]="['fas', 'comments']"></fa-icon> NL:
               {{ similarity | number }}
             </div>
           </div>
@@ -188,13 +147,9 @@
             <img
               class="img-fluid rounded-circle avatar"
               src="https://disqus.com/api/users/avatars/{{
-                userStatus?.lastKnownNames?.userName ||
-                  comment.commentBody.author.userName
+                userStatus?.lastKnownNames?.userName || comment.commentBody.author.userName
               }}.jpg"
-              [alt]="
-                userStatus?.lastKnownNames?.userName ||
-                comment.commentBody.author.userName
-              "
+              [alt]="userStatus?.lastKnownNames?.userName || comment.commentBody.author.userName"
             />
           </div>
           <div
@@ -203,19 +158,11 @@
             [fgColor]="watchedForum?.visualData?.foregroundColor"
           >
             <div class="meta-row user">
-              <span
-                *ngIf="
-                  customNameDisplayed && userStatus?.customName;
-                  else fallbackName
-                "
-              >
+              <span *ngIf="customNameDisplayed && userStatus?.customName; else fallbackName">
                 {{ userStatus?.customName }}
               </span>
               <ng-template #fallbackName>
-                {{
-                  userStatus?.lastKnownNames?.displayName ||
-                    comment.commentBody.author.displayName | textLimit: 25
-                }}
+                {{ userStatus?.lastKnownNames?.displayName || comment.commentBody.author.displayName | textLimit: 25 }}
               </ng-template>
               <fa-icon
                 [icon]="['fas', 'id-card']"
@@ -223,27 +170,15 @@
                 *ngIf="userStatus?.customName"
                 class="ml-1 name-switcher"
               ></fa-icon>
-              <fa-icon
-                [icon]="['fas', 'eye']"
-                *ngIf="isWatched && !isDeleted"
-                class="ml-1"
-              ></fa-icon>
-              <fa-icon
-                [icon]="['fas', 'trash']"
-                *ngIf="isDeleted"
-                class="ml-1"
-              ></fa-icon>
+              <fa-icon [icon]="['fas', 'eye']" *ngIf="isWatched && !isDeleted" class="ml-1"></fa-icon>
+              <fa-icon [icon]="['fas', 'trash']" *ngIf="isDeleted" class="ml-1"></fa-icon>
             </div>
             <div class="meta-row">
               <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
               {{ comment.commentBody.time | date: "MM-dd HH:mm" }}
               <span *ngIf="pasteMatch"
-                ><fa-icon
-                  [icon]="['fas', 'comments']"
-                  *ngIf="isDeleted"
-                  class="ml-1"
-                ></fa-icon
-                >NL: {{ similarity | number }}</span
+                ><fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ml-1"></fa-icon>NL:
+                {{ similarity | number }}</span
               >
             </div>
           </div>
@@ -273,11 +208,19 @@
           (action)="displayHeatmap()"
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
-        [visualData]="watchedForum?.visualData"
-        [invert]="true"
-        faIcon="comments"
-        (action)="displayChronology()"
-      ></regor-rounded-button-fontawesome>
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
+          *ngIf="showBtnChronology"
+          faIcon="comments"
+          (action)="displayChronology()"
+        ></regor-rounded-button-fontawesome>
+        <regor-rounded-button-fontawesome
+          [visualData]="watchedForum?.visualData"
+          [invert]="true"
+          *ngIf="showBtnHistory"
+          faIcon="history"
+          (action)="displayHistory()"
+        ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
           [visualData]="watchedForum?.visualData"
           [invert]="true"

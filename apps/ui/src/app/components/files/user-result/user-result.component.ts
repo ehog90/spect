@@ -2,12 +2,11 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
 import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
-import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
 import { GlyphService } from '@services/glyph.service';
+import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
-import { BsModalService } from 'ngx-bootstrap';
 
 import { UserFileComponent } from '../user-file/user-file.component';
 
@@ -16,8 +15,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
   templateUrl: './user-result.component.html',
   styleUrls: ['./user-result.component.scss']
 })
-export class UserResultComponent extends ComponentWithUserStatus
-  implements OnInit, OnDestroy {
+export class UserResultComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
   // #region Properties (7)
 
   @Input()
@@ -41,7 +39,7 @@ export class UserResultComponent extends ComponentWithUserStatus
 
   constructor(
     userStatusHelperService: UserStatusService,
-    private bsModalService: BsModalService,
+    private modalWindowService: ModalWindowService,
     public glyphService: GlyphService,
     private router: Router
   ) {
@@ -54,9 +52,7 @@ export class UserResultComponent extends ComponentWithUserStatus
 
   public get forumsWithGlyphs(): string[] {
     if (this.userForumActivity) {
-      return this.userForumActivity.mostCommonForums.filter((x) =>
-        this.glyphService.forumHasGlyph(x)
-      );
+      return this.userForumActivity.mostCommonForums.filter(x => this.glyphService.forumHasGlyph(x));
     }
     return [];
   }
@@ -66,17 +62,11 @@ export class UserResultComponent extends ComponentWithUserStatus
   // #region Public Methods (6)
 
   public displayHeatmap() {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: 'modal-lg full-dialog-transparent',
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const hetmapDialog = modalRef.addComponent<HeatmapDialogComponent>(
-      HeatmapDialogComponent
+    this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
+      HeatmapDialogComponent,
+      { userData: this.userStatus },
+      'modal-lg full-dialog-transparent'
     );
-    hetmapDialog.userData = this.userStatus;
   }
 
   public ngOnDestroy() {
@@ -100,34 +90,26 @@ export class UserResultComponent extends ComponentWithUserStatus
   }
 
   public openImagesDialog() {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
+    const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
+      MediaContainerComponent,
       {
-        class: 'modal-lg full-dialog-solid',
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const mediaContainer = modalRef.addComponent<MediaContainerComponent>(
-      MediaContainerComponent
+        displayedInDialog: true,
+        userId: this.userStatus.userId
+      },
+      'modal-lg full-dialog-solid'
     );
-    mediaContainer.displayedInDialog = true;
-    mediaContainer.userId = this.userStatus.userId;
     mediaContainer.initView();
   }
 
   public openUserFileDialog() {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
+    const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
+      UserFileComponent,
       {
-        class: 'modal-lg full-dialog-solid',
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const userFiles = modalRef.addComponent<UserFileComponent>(
-      UserFileComponent
+        displayedInDialog: true,
+        userId: this.userId
+      },
+      'modal-lg full-dialog-solid'
     );
-    userFiles.displayedInDialog = true;
-    userFiles.userId = this.userId;
     userFiles.init();
   }
 

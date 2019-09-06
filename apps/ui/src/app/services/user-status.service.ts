@@ -12,7 +12,7 @@ import { UserDataService } from './data/user-data.service';
 })
 export class UserStatusService {
   // #region Properties (5)
-
+  
   private static readonly _fetchedForumActivities = new Subject<
     IUserForumActivity
   >();

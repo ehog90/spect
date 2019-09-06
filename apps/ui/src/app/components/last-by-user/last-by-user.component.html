@@ -1,0 +1,5 @@
+<regor-user-header [userId]="userId"></regor-user-header>
+<div class="mt-1 mt-md-2">
+  <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+  <regor-comment *ngFor="let comment of comments" [comment]="comment" [showBtnHistory]="false"></regor-comment>
+</div>

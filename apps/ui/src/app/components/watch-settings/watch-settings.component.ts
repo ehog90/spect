@@ -7,13 +7,14 @@ import { createMonitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
+import { ModalWindowService } from '@services/modal-window.service';
 import { BsModalService } from 'ngx-bootstrap';
 import { flatMap, take } from 'rxjs/operators';
 
 @Component({
-  selector: "regor-watch-settings",
-  templateUrl: "./watch-settings.component.html",
-  styleUrls: ["./watch-settings.component.scss"]
+  selector: 'regor-watch-settings',
+  templateUrl: './watch-settings.component.html',
+  styleUrls: ['./watch-settings.component.scss']
 })
 export class WatchSettingsComponent implements OnInit {
   // #region Properties (4)
@@ -26,10 +27,10 @@ export class WatchSettingsComponent implements OnInit {
   // #endregion Properties (4)
 
   // #region Constructors (1)
-
   constructor(
     private backendService: BackendService,
     private userDataService: UserDataService,
+    private modalWindowService: ModalWindowService,
     private bsModalService: BsModalService,
     private essentialDataService: EssentialDataService
   ) {}
@@ -43,20 +44,15 @@ export class WatchSettingsComponent implements OnInit {
       () => {
         this.getAllForums();
       },
-      (_) => {}
+      _ => {}
     );
   }
 
   public addWatchRule() {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-opaque",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const watchRuleCmp = modalRef.addComponent<WatchRuleComponent>(
-      WatchRuleComponent
+    const watchRuleCmp = this.modalWindowService.showModalWindow<WatchRuleComponent>(
+      WatchRuleComponent,
+      {},
+      'modal-lg full-dialog-opaque'
     );
     watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
   }
@@ -66,33 +62,34 @@ export class WatchSettingsComponent implements OnInit {
       () => {
         this.getAllForums();
       },
-      (_) => {}
+      _ => {}
     );
   }
 
   public deleteWatchRule(watchRule: IWatchRule) {
-    if (confirm("Biztos?")) {
-      this.backendService
-        .deleteWatchRule(watchRule.slug)
-        .subscribe(() => this.getWatchRules());
+    if (confirm('Biztos?')) {
+      this.backendService.deleteWatchRule(watchRule.slug).subscribe(() => this.getWatchRules());
     }
   }
 
   public editForum(watchedForum: IWatchedForum | null = null) {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-opaque",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
+    this.modalWindowService.showModalWindow<ForumEditorDialogComponent>(
+      ForumEditorDialogComponent,
+      {},
+      'modal-lg full-dialog-opaque'
+    );
+    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
+      class: 'modal-lg full-dialog-opaque',
+      animated: false
+    }).content as FullScreenDialogWrapperComponent;
     const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
       ForumEditorDialogComponent,
-      "Figyelt Fórum Hozzáadása"
+      {},
+      'Figyelt Fórum Hozzáadása'
     );
     if (watchedForum) {
       forumDialog.watchedForum = watchedForum;
-      modalRef.headerText = "Figyelt Fórum Szerkesztése";
+      modalRef.headerText = 'Figyelt Fórum Szerkesztése';
     }
     forumDialog.save
       .pipe(
@@ -105,16 +102,17 @@ export class WatchSettingsComponent implements OnInit {
   }
 
   public editWatchRule(watchRule: IWatchRule) {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: "modal-lg full-dialog-opaque-light",
-        animated: false
-      }
-    ).content as FullScreenDialogWrapperComponent;
-    const watchRuleCmp = modalRef.addComponent<WatchRuleComponent>(
-      WatchRuleComponent
-    );
+    const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
+      class: 'modal-lg full-dialog-opaque-light',
+      animated: false
+    }).content as FullScreenDialogWrapperComponent;
+    const watchRuleCmp = modalRef.addComponent<WatchRuleComponent>(WatchRuleComponent, {
+      isInEditMode: true,
+      name: watchRule.name,
+      matchKeywords: watchRule.matchRules,
+      ignoredKeywords: watchRule.ignoreRules,
+      saveComments: watchRule.saveComments
+    });
     watchRuleCmp.isInEditMode = true;
     watchRuleCmp.name = watchRule.name;
     watchRuleCmp.matchKeywords = watchRule.matchRules;
@@ -124,21 +122,15 @@ export class WatchSettingsComponent implements OnInit {
   }
 
   public getAllForums() {
-    this.essentialDataService
-      .getEssentialData()
-      .subscribe((f) => (this.watchedForums = f.watchedForums));
+    this.essentialDataService.getEssentialData().subscribe(f => (this.watchedForums = f.watchedForums));
   }
 
   public getAllUsers() {
-    this.userDataService
-      .getWatchedUsers()
-      .subscribe((users) => (this.allUsers = users));
+    this.userDataService.getWatchedUsers().subscribe(users => (this.allUsers = users));
   }
 
   public getWatchRules() {
-    this.backendService
-      .getWatchRules()
-      .subscribe((wr) => (this.watchRules = wr));
+    this.backendService.getWatchRules().subscribe(wr => (this.watchRules = wr));
   }
 
   public ngOnInit() {
@@ -155,15 +147,15 @@ export class WatchSettingsComponent implements OnInit {
       () => {
         this.getAllForums();
       },
-      (_) => {}
+      _ => {}
     );
   }
   public removeUser(id: string) {
     this.userDataService.unwatchUser(id).subscribe(
-      (x) => {
+      x => {
         this.getAllUsers();
       },
-      (_) => {}
+      _ => {}
     );
   }
 

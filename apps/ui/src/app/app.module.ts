@@ -74,6 +74,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { MessagingService } from '@services/messaging.service';
+import { ModalWindowService } from '@services/modal-window.service';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { ServiceWorkerService } from '@services/service-worker.service';
 import { StringService } from '@services/string.service';
@@ -93,6 +94,7 @@ import { ToastrModule } from 'ngx-toastr';
 import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
+import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
 import {
   ThreadSearchTypeaheadComponent,
@@ -158,7 +160,8 @@ library.add(fas);
     ThreadsComponent,
     ThreadSearchTypeaheadComponent,
     VoteViewComponent,
-    ThreadViewComponent
+    ThreadViewComponent,
+    LastByUserComponent
   ],
   imports: [
     CommonModule,
@@ -200,7 +203,9 @@ library.add(fas);
     UserDataService,
     CommentDataService,
     EssentialDataService,
-    ThreadDataService
+    ThreadDataService,
+    CommentDataService,
+    ModalWindowService
   ],
   entryComponents: [
     WatchRuleComponent,
@@ -210,7 +215,8 @@ library.add(fas);
     CommentResultDialogComponent,
     ForumEditorDialogComponent,
     FullScreenDialogWrapperComponent,
-    MediaContainerComponent
+    MediaContainerComponent,
+    LastByUserComponent
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]
