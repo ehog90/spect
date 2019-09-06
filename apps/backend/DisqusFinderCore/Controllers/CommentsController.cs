@@ -35,6 +35,13 @@ namespace DisqusFinderCore.Controllers
             return new OkObjectResult(result);
         }
 
+        [HttpGet("last-by-user/{userId}")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetLastCommentsForUser([FromRoute] string userId)
+        {
+            var result = await _mongoDao.GetLastCommentsForUser(userId);
+            return new OkObjectResult(result);
+        }
+
         [HttpGet("recent")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments([FromQuery] int lastSec = 60)
         {
@@ -69,6 +76,7 @@ namespace DisqusFinderCore.Controllers
                     response.Body.Flush();
                 }
             }
+
             response.Body.Flush();
         }
     }
