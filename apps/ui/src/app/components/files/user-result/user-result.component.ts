@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
 import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
+import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
@@ -111,6 +112,15 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
       'modal-lg full-dialog-solid'
     );
     userFiles.init();
+  }
+
+  public displayHistory() {
+    const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
+      LastByUserComponent,
+      { userId: this.userStatus.userId },
+      'modal-lg full-dialog-solid',
+      'Felhasználó legutóbbi kommentjei'
+    );
   }
 
   // #endregion Public Methods (6)
