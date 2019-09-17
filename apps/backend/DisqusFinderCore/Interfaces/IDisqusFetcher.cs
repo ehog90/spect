@@ -16,5 +16,9 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<DisqusThread>> GetLastThreadsForWatchedForum(TimeSpan timeSpan,
             WatchedForum watchedForum);
+
+        Task<List<DisqusUser>> GetAllUsersFromForum(string forumId);
+        
+        Task BanFromNemzethyLopotok(DisqusUserWithPercentile disqusUser, string forumId);
     }
 }

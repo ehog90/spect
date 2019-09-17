@@ -17,6 +17,32 @@ namespace DisqusFinderCore.Entities.Intermediate
             return new CommentChronology {Comment = comment, Children = chronologies, Level = level};
         }
 
+        public Dictionary<string, int> GetParticipatedUsers()
+        {
+            var userId = Comment.CommentBody.Author.UserId;
+            var childrenUsers = Children.Select(c => c.GetParticipatedUsers()).SelectMany(x => x).Aggregate(
+                new Dictionary<string, int>(),
+                (acc, curr) =>
+                {
+                    if (acc.ContainsKey(curr.Key))
+                    {
+                        acc[curr.Key] += curr.Value;
+                        return acc;
+                    }
+
+                    acc[curr.Key] = curr.Value;
+                    return acc;
+                });
+            if (childrenUsers.ContainsKey(userId))
+            {
+                childrenUsers[userId] += 1;
+                return childrenUsers;
+            }
+
+            childrenUsers[userId] = 1;
+            return childrenUsers;
+        }
+
         public static List<CommentChronology> InitTree(List<Comment> comments)
         {
             comments = comments.OrderByDescending(x => x.CommentBody.Time).ToList();
@@ -40,5 +66,7 @@ namespace DisqusFinderCore.Entities.Intermediate
     {
         public IEnumerable<CommentChronology> Chronology { get; set; }
         public SavedThread Thread { get; set; }
+
+        public Dictionary<string, int> ParticipatedUsers { get; set; }
     }
 }

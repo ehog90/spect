@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -39,6 +40,7 @@ namespace DisqusFinderCore.Controllers
             {
                 return new BadRequestResult();
             }
+
             var result = await _mongoDao.GetLastThreadsAsync(TimeSpan.FromHours(hours));
             return new OkObjectResult(result);
         }
@@ -54,7 +56,8 @@ namespace DisqusFinderCore.Controllers
 
             var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created);
             var chronology = CommentChronology.InitTree(comments);
-            return new CommentChronologyView {Chronology = chronology, Thread = result};
+            return new CommentChronologyView
+                {Chronology = chronology, Thread = result, ParticipatedUsers = chronology.GetParticipatedUsers()};
         }
     }
 }
