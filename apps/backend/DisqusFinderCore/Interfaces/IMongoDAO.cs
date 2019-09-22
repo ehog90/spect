@@ -60,7 +60,9 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
 
-        Task<List<Comment>> GetLastCommentsForUser(string userId);
+        Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
+        
+        Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursoredAsync(string userId);
 
         [Obsolete]
         IEnumerable<Comment> GetAllComments();

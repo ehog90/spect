@@ -992,11 +992,18 @@ namespace DisqusFinderCore.Services
             return await result.ToListAsync();
         }
 
-        public async Task<List<Comment>> GetLastCommentsForUser(string userId)
+        public async Task<List<Comment>> GetLastCommentsForUserAsync(string userId)
         {
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             return (await _savedCommentsTtl.FindAsync(x => x.CommentBody.Author.UserId == userId,
                 new FindOptions<Comment> {Sort = sort})).ToList();
+        }
+
+        public async Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursoredAsync(string userId)
+        {
+            var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            return await _savedCommentsTtl.FindAsync(x => x.CommentBody.Author.UserId == userId,
+                new FindOptions<Comment> {Sort = sort});
         }
 
         public async Task<List<ExtendedUserData>> SearchUsersAsync(string keyword, bool ignoreHistoricNames = false,

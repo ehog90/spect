@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Enums;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
@@ -38,8 +39,16 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("last-by-user/{userId}")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetLastCommentsForUser([FromRoute] string userId)
         {
-            var result = await _mongoDao.GetLastCommentsForUser(userId);
+            var result = await _mongoDao.GetLastCommentsForUserAsync(userId);
             return new OkObjectResult(result);
+        }
+
+        [HttpGet("last-by-user-sse/{userId}")]
+        public async Task GetLastCommentsForUserSse([FromRoute] string userId)
+        {
+            var cursor = await _mongoDao.GetLastCommentsForUserCursoredAsync(userId);
+            var response = _httpContextAccessor.HttpContext.Response;
+            await response.EventStream(cursor, comment => comment);
         }
 
         [HttpGet("recent")]

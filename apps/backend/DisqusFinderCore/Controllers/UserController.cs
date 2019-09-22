@@ -169,7 +169,7 @@ namespace DisqusFinderCore.Controllers
         {
             var cursor = await _mongoDao.BulkFindUsersCursoredAsync(u.ToHashSet());
             var response = _httpContextAccessor.HttpContext.Response;
-            await response.StreamSse(cursor, userData => userData);
+            await response.EventStream(cursor, userData => userData);
         }
 
 

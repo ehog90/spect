@@ -23,7 +23,8 @@ namespace DisqusFinderCore.Extensions
         }
 
 
-        public static async Task StreamSse<T>(this HttpResponse response, IAsyncCursor<T> cursor, Func<T, object> func)
+        public static async Task EventStream<T>(this HttpResponse response, IAsyncCursor<T> cursor,
+            Func<T, object> mapper)
         {
             response.Headers.Add("Content-Type", "text/event-stream");
             var settings = new JsonSerializerSettings();
@@ -36,7 +37,7 @@ namespace DisqusFinderCore.Extensions
                 foreach (var data in cursorBatch)
                 {
                     await response.WriteAsync("data:" + JsonConvert.SerializeObject(
-                                                  func(data),
+                                                  mapper(data),
                                                   _serializerSettings) + "\n\n");
                     response.Body.Flush();
                 }
