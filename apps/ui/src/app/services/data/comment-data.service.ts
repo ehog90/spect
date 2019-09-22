@@ -120,6 +120,10 @@ export class CommentDataService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
+  public getLastCommentsByUserEventStream(userId: string): Observable<IComment> {
+    return this.serverSentEvents.serverSendEventsFetch(`/api/comments/last-by-user-sse/${userId}`);
+  }
+
   public searchCommentsEventStream(
     where: CommentsDataSource,
     searchString: string,
