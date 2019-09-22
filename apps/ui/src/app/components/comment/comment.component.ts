@@ -37,6 +37,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   @Input() public pasteMaster = false;
   @Input() public pasteMatch = false;
   @Input() public showActions = true;
+  @Input() public showHeader = true;
   @Input() public similarity = 0;
   @Input() public showBtnHistory = true;
   @Input() public showBtnChronology = true;

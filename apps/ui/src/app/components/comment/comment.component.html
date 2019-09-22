@@ -3,6 +3,7 @@
     regorForumColoring
     [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
     class="card-header d-flex align-items-center flex-row justify-content-between"
+    *ngIf="showHeader"
     (click)="expanded = !expanded"
   >
     <div class="mb-0" regorForumColoring [fgColor]="watchedForum?.visualData?.foregroundColor">

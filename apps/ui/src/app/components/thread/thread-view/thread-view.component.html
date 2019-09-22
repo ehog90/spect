@@ -10,7 +10,7 @@
 <div *ngIf="!streamMonitor.isActive && currentChronology != null" class="mt-1 mt-md-2">
   <ng-template #chronologyTree let-chronologies>
     <div *ngFor="let chronology of chronologies">
-      <regor-comment [comment]="chronology.comment" [showBtnChronology]="false"></regor-comment>
+      <regor-comment [comment]="chronology.comment" [showBtnChronology]="false" [showHeader]="false"></regor-comment>
       <div class="thread-subpart border-left border-primary pl-2 pl-lg-3" *ngIf="chronology.children.length > 0">
         <ng-container *ngTemplateOutlet="chronologyTree; context: { $implicit: chronology.children }"></ng-container>
       </div>
