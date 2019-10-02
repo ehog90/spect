@@ -75,11 +75,6 @@ export class WatchSettingsComponent implements OnInit {
   }
 
   public editForum(watchedForum: IWatchedForum | null = null) {
-    this.modalWindowService.showModalWindow<ForumEditorDialogComponent>(
-      ForumEditorDialogComponent,
-      {},
-      "modal-lg full-dialog-opaque"
-    );
     const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
       class: "modal-lg full-dialog-opaque",
       animated: false

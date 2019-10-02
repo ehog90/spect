@@ -20,7 +20,8 @@ export class GlyphService {
     'vadhajtasok-hu': true,
     'kolozsvariszalonnaeshir-telenbeszolunk': true,
     'channel-zahadum': true,
-    'ujzahadum-blogspot-com': true
+    'ujzahadum-blogspot-com': true,
+    'preshaz-1': true
   };
 
   // #endregion Properties (1)
