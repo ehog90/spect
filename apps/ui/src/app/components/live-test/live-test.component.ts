@@ -14,15 +14,11 @@ import { IComment, IVote } from './../../interfaces';
   styleUrls: ['./live-test.component.scss'],
   animations: [
     trigger('fadeIn', [
-      transition(':enter', [
-        style({ opacity: '0' }),
-        animate('.5s ease-out', style({ opacity: '1' }))
-      ])
+      transition(':enter', [style({ opacity: '0' }), animate('.5s ease-out', style({ opacity: '1' }))])
     ])
   ]
 })
-export class LiveTestComponent extends ObservableComponent
-  implements OnInit, OnDestroy {
+export class LiveTestComponent extends ObservableComponent implements OnInit, OnDestroy {
   // #region Properties (5)
 
   private connection: signalR.HubConnection;
@@ -50,33 +46,27 @@ export class LiveTestComponent extends ObservableComponent
   }
 
   public async ngOnInit() {
-    this.connection = new signalR.HubConnectionBuilder()
-      .withUrl('/api/comment-events')
-      .build();
+    this.connection = new signalR.HubConnectionBuilder().withUrl('/api/comment-events').build();
     await this.connection.start();
     this.toastrService.info('Csatlakoztatva', 'Élő adatok');
-    this.connection.on('Comment', (args) => {
+    this.connection.on('Comment', args => {
       this.incomingComments.next(args);
     });
-    this.connection.on('Vote', (args) => {
+    this.connection.on('Vote', args => {
       this.incomingVotes.next(args);
     });
-    const commentsSubscription = this.incomingComments
-      .pipe(distinctUntilChanged())
-      .subscribe((comment) => {
-        this.comments.unshift(comment);
-        if (this.comments.length === 100) {
-          this.comments.pop();
-        }
-      });
-    const votesSubscription = this.incomingVotes
-      .pipe(distinctUntilChanged())
-      .subscribe((vote) => {
-        this.votes.unshift(vote);
-        if (this.votes.length === 100) {
-          this.votes.pop();
-        }
-      });
+    const commentsSubscription = this.incomingComments.pipe(distinctUntilChanged()).subscribe(comment => {
+      this.comments.unshift(comment);
+      if (this.comments.length === 250) {
+        this.comments.pop();
+      }
+    });
+    const votesSubscription = this.incomingVotes.pipe(distinctUntilChanged()).subscribe(vote => {
+      this.votes.unshift(vote);
+      if (this.votes.length === 250) {
+        this.votes.pop();
+      }
+    });
     this.addSubscription(commentsSubscription, votesSubscription);
   }
 

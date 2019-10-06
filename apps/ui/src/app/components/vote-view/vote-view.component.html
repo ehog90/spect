@@ -1,39 +1,23 @@
-<div
-  class="card bg-dark mb-3"
-  regorForumColoring
-  [brColor]="watchedForum?.visualData?.backgroundColor"
->
-  <div
-    regorForumColoring
-    [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
-    class="card-header d-flex align-items-center flex-row justify-content-between"
-  >
+<div class="mb-1">
+  <regor-loading-decorator [streamMonitor]="streamMonitor">
     <div
-      class="mb-0"
-      regorForumColoring
-      [fgColor]="watchedForum?.visualData?.foregroundColor"
+      class="mb-1"
+      [class.text-danger]="vote?.vote == -1"
+      [class.text-success]="vote?.vote == 1"
+      [class.text-white]="vote?.vote == 0"
     >
-      <h5 class="title d-flex align-items-center">
-          <regor-forum-glyph
-          class="mr-1"
-          *ngIf="
-            glyphService.forumHasGlyph(vote.forumId);
-            else fallbackForum
-          "
-          [showFallback]="false"
-          [forumId]="vote.forumId"
-        ></regor-forum-glyph>
-        <ng-template #fallbackForum>
-            <span class="fallback-forum mr-2"> {{ watchedForum?.name }}</span>
-          </ng-template>
+      <h5>
+        <span class="mr-1">
+          <fa-icon *ngIf="vote?.vote == 1" [icon]="['fas', 'chevron-circle-up']"></fa-icon>
+          <fa-icon *ngIf="vote?.vote == 0" [icon]="['fas', 'chevron-circle-up']"></fa-icon>
+          <fa-icon *ngIf="vote?.vote == -1" [icon]="['fas', 'chevron-circle-down']"></fa-icon>
+        </span>
+        {{ userData?.lastKnownNames?.displayName }}
       </h5>
     </div>
-  </div>
-  <div style="overflow: hidden">
-    <div
-      class="card-body"
-      regorForumColoring
-      [visualData]="watchedForum?.visualData"
-    ></div>
-  </div>
+    <regor-comment [comment]="comment" *ngIf="comment"></regor-comment>
+    <div class="alert alert-danger" *ngIf="!comment">
+      A komment nem található.
+    </div>
+  </regor-loading-decorator>
 </div>

@@ -68,6 +68,10 @@ export class CommentDataService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
+  public getCommentById(commentId: string): Observable<IComment> {
+    return this.http.get<IComment>(`/api/comments/${commentId}`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+  }
+
   public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
     return this.http
       .get<IComment[]>(

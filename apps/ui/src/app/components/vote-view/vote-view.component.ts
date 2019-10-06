@@ -1,14 +1,15 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
+import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { StringService } from '@services/string.service';
-import { UserManagementService } from '@services/user-management.service';
 import { UserStatusService } from '@services/user-status.service';
-import { find } from 'lodash';
-import { map } from 'rxjs/operators';
+import { forkJoin } from 'rxjs';
 
-import { IVote, IWatchedForum } from './../../interfaces';
+import { IComment, IUser, IVote } from './../../interfaces';
 
 @Component({
   selector: 'regor-vote-view',
@@ -20,7 +21,11 @@ export class VoteViewComponent implements OnInit {
 
   @Input()
   public vote: IVote;
-  public watchedForum: IWatchedForum;
+
+  public comment: IComment;
+
+  public streamMonitor = createMonitor();
+  public userData: IUser;
 
   // #endregion Properties (2)
 
@@ -29,10 +34,11 @@ export class VoteViewComponent implements OnInit {
   constructor(
     public backendService: BackendService,
     public glyphService: GlyphService,
-    private userManagementService: UserManagementService,
+    private commentDataService: CommentDataService,
     userStatusHelperService: UserStatusService,
     private essentialDataService: EssentialDataService,
-    public stringService: StringService
+    public stringService: StringService,
+    public userDataService: UserDataService
   ) {}
 
   // #endregion Constructors (1)
@@ -40,15 +46,14 @@ export class VoteViewComponent implements OnInit {
   // #region Public Methods (1)
 
   public ngOnInit() {
-    this.essentialDataService
-      .getEssentialData()
-      .pipe(
-        map((x) =>
-          find(x.watchedForums, (f) => f.disqusID === this.vote.forumId)
-        )
-      )
-      .subscribe((x) => {
-        this.watchedForum = x;
+    const userInfoObservable = this.userDataService.getUserData(this.vote.voterUserId, false, false, false);
+    const commentObservable = this.commentDataService.getCommentById(this.vote.commentId);
+
+    forkJoin([userInfoObservable, commentObservable])
+      .pipe(monitor(this.streamMonitor))
+      .subscribe(([userData, comment]) => {
+        this.comment = comment;
+        this.userData = userData;
       });
   }
 
