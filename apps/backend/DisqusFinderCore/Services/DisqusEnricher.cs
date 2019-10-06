@@ -14,16 +14,13 @@ namespace DisqusFinderCore.Services
 {
     public class DisqusEnricher : IDisqusEnricher
     {
-        private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusFetcher _disqusFetcher;
         private IDisqusEnricher _disqusEnricherImplementation;
 
-        public DisqusEnricher(IMongoDao mongoDao, ILatestCommentCacheService latestCommentCacheService,
-            ILoggingService loggingService, IDisqusFetcher disqusFetcher)
+        public DisqusEnricher(IMongoDao mongoDao, IDisqusFetcher disqusFetcher)
         {
             _mongoDao = mongoDao;
-            _latestCommentCacheService = latestCommentCacheService;
             _disqusFetcher = disqusFetcher;
         }
 
@@ -41,9 +38,13 @@ namespace DisqusFinderCore.Services
             {
                 var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(threadId);
                 savedThread = threadInfoFromDisqus.ToSavedThread();
+                savedThread.LastPush = comment.CommentBody.Time;
                 await _mongoDao.SaveThreadAsync(savedThread);
             }
-
+            else
+            {
+                await _mongoDao.UpdateThreadLastPushAsync(threadId, comment.CommentBody.Time);
+            }
             comment.ThreadBody = savedThread.ToSavedThreadBody();
             return comment;
         }

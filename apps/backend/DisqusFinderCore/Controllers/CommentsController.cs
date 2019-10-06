@@ -25,6 +25,13 @@ namespace DisqusFinderCore.Controllers
             _httpContextAccessor = httpContextAccessor;
         }
 
+        [HttpGet("{commentId}")]
+        public async Task<ActionResult<IEnumerable<Comment>>> getCommentById([FromRoute] string commentId)
+        {
+            var result = await _mongoDao.GetCommentAsync(commentId);
+            return new OkObjectResult(result);
+        }
+
 
         [HttpGet("search/{where}")]
         public async Task<ActionResult<IEnumerable<Comment>>> SearchComments([FromRoute] CommentsDataSource where,

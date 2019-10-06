@@ -8,7 +8,7 @@ namespace DisqusFinderCore.Extensions
         {
             return new DisqusVote
             {
-                CommentId = messageBodyOriginal.recipient_post_id,
+                CommentId = messageBodyOriginal.vote.recipient_post_id,
                 ThreadId = messageBodyOriginal.thread_id,
                 Vote = messageBodyOriginal.vote.vote,
                 VoteId = messageBodyOriginal.vote.id,

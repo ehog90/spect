@@ -67,13 +67,13 @@ namespace DisqusFinderCore.Services
 
         public async Task PushStream(ThreadBody threadBody, WatchedForum watchedForum)
         {
-            /*if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
+            if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
             {
                 var liveStreamInstance = new LiveStreamInstance(threadBody, watchedForum);
                 OpenedStreams.Add(threadBody.ThreadId, liveStreamInstance);
                 await liveStreamInstance.Connect();
                 RegisterListeners(liveStreamInstance);
-            }*/
+            }
         }
 
         public async Task PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum)
@@ -178,17 +178,17 @@ namespace DisqusFinderCore.Services
         {
             var threadCount = 0;
             var allWatchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
-            foreach (var watchedForum in allWatchedForums)
-            {
-                var threads =
-                    await _disqusFetcher.GetLastThreadsForWatchedForum(timeSpan, watchedForum);
-                foreach (var thread in threads)
-                {
-                    await PushStream(thread.ToSavedThreadBody(), watchedForum);
-                    ++threadCount;
-                }
-            }
+            var lastActiveThreads = await _mongoDao.GetLastActiveThreadsAsync(timeSpan);
+            var threadsFromActiveWatchedForums =
+                lastActiveThreads.Where(x => allWatchedForums.Exists(y => y.DisqusID == x.ForumId));
 
+            foreach (var thread in threadsFromActiveWatchedForums)
+            {
+                await PushStream(thread.ToSavedThreadBody(),
+                    allWatchedForums.FirstOrDefault(f => f.DisqusID == thread.ForumId));
+                ++threadCount;
+            }
+            
             Console.WriteLine(
                 $"[LiveStreamService] [Alive streams: {threadCount}]");
         }

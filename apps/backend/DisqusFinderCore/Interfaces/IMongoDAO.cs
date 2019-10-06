@@ -182,13 +182,19 @@ namespace DisqusFinderCore.Interfaces
         Task MigrateMediaAsync();
 
         Task SaveThreadAsync(SavedThread savedThread);
+        
+        Task UpdateThreadLastPushAsync(string threadId, DateTime dateTime);
 
         Task<SavedThread> GetThreadAsync(string threadId);
 
         Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100);
 
         Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from);
+        
+        Task<Comment> GetCommentAsync(string commentId);
 
         Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan);
+        
+        Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan);
     }
 }

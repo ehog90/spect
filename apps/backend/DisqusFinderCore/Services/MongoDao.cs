@@ -950,6 +950,14 @@ namespace DisqusFinderCore.Services
             await _threads.InsertOneAsync(savedThread);
         }
 
+        public async Task UpdateThreadLastPushAsync(string threadId, DateTime lastPush)
+        {
+            var filter = Builders<SavedThread>.Filter.Eq(s => s.ThreadId, threadId);
+            var update = Builders<SavedThread>.Update
+                .Set(x => x.LastPush, lastPush);
+            await _threads.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = false});
+        }
+
         public async Task<SavedThread> GetThreadAsync(string threadId)
         {
             return await _threads.Find(t => t.ThreadId == threadId).SingleOrDefaultAsync();
@@ -975,6 +983,16 @@ namespace DisqusFinderCore.Services
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
             var sort = Builders<SavedThread>.Sort.Ascending(x => x.ForumId).Descending(x => x.Created);
+            var result =
+                await _threads.FindAsync(gte, new FindOptions<SavedThread> {Sort = sort});
+            return await result.ToListAsync();
+        }
+
+        public async Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan)
+        {
+            var gte =
+                Builders<SavedThread>.Filter.Gte(x => x.LastPush, DateTime.Now - timeSpan);
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.LastPush);
             var result =
                 await _threads.FindAsync(gte, new FindOptions<SavedThread> {Sort = sort});
             return await result.ToListAsync();
@@ -1143,6 +1161,11 @@ namespace DisqusFinderCore.Services
             }
 
             return new List<FullExtendedUserData> {user};
+        }
+
+        public async Task<Comment> GetCommentAsync(string commentId)
+        {
+            return await _savedCommentsAll.Find(x => x.CommentBody.DisqusId == commentId).SingleOrDefaultAsync();
         }
     }
 }

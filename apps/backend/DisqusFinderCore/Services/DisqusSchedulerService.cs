@@ -43,14 +43,14 @@ namespace DisqusFinderCore.Services
             regularTimer.Subscribe(RegularCommentChecking);
         }
 
-        private void RegularCommentChecking(long _)
+        private async void RegularCommentChecking(long _)
         {
             if (!_configService.CommentCheckingEnabled)
             {
                 return;
             }
             //Thread thread = new Thread(() => CommentChecking(RegularCheckingInterval.TotalSeconds));
-            CommentChecking(RegularCheckingInterval.TotalSeconds);
+            await CommentChecking(RegularCheckingInterval.TotalSeconds);
         }
 
         public async Task GetCommentsForCustomPeriod(TimeSpan timeSpan)
@@ -76,7 +76,7 @@ namespace DisqusFinderCore.Services
                 }
 
                 var uniqueThreads = allComments.DistinctBy(x => x.ThreadBody.ThreadId).Select(x => x.ThreadBody);
-                _liveStreamService.PushStream(uniqueThreads, forum);
+                await _liveStreamService.PushStream(uniqueThreads, forum);
                 await _latestCommentCacheService.AddComments(new CommentsAndForum(allComments, forum));
             }
         }

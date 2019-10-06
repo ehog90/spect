@@ -109,7 +109,7 @@ namespace DisqusFinderCore.Services
             try
             {
                 if (_webSocketConnection != null)
-                    await _webSocketConnection.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty,
+                    await _webSocketConnection?.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty,
                         CancellationToken.None);
             }
             catch (Exception e)
