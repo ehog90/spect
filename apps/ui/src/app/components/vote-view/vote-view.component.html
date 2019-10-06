@@ -17,7 +17,8 @@
     </div>
     <regor-comment [comment]="comment" *ngIf="comment"></regor-comment>
     <div class="alert alert-danger" *ngIf="!comment">
-      A komment nem található.
+      <h5><regor-forum-glyph [forumId]="vote?.forumId"></regor-forum-glyph></h5>
+      A komment nincs mentve.
     </div>
   </regor-loading-decorator>
 </div>

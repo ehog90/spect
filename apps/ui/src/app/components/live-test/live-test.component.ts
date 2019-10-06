@@ -46,7 +46,7 @@ export class LiveTestComponent extends ObservableComponent implements OnInit, On
   }
 
   public async ngOnInit() {
-    this.connection = new signalR.HubConnectionBuilder().withUrl('/api/comment-events').build();
+    this.connection = new signalR.HubConnectionBuilder().withUrl('api/comment-events').build();
     await this.connection.start();
     this.toastrService.info('Csatlakoztatva', 'Élő adatok');
     this.connection.on('Comment', args => {
