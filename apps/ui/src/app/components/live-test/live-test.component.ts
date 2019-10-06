@@ -2,6 +2,7 @@ import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import * as signalR from '@aspnet/signalr';
 import { ObservableComponent } from '@components-base/observable.component';
+import { environment } from 'environments/environment';
 import { ToastrService } from 'ngx-toastr';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged } from 'rxjs/operators';
@@ -20,6 +21,10 @@ import { IComment, IVote } from './../../interfaces';
 })
 export class LiveTestComponent extends ObservableComponent implements OnInit, OnDestroy {
   // #region Properties (5)
+
+  public get signalREndpoint(): string {
+    return environment.production ? 'api/comment-events' : 'http://localhost:5003/api/comment-events';
+  }
 
   private connection: signalR.HubConnection;
   private incomingComments = new Subject<IComment>();
@@ -46,7 +51,7 @@ export class LiveTestComponent extends ObservableComponent implements OnInit, On
   }
 
   public async ngOnInit() {
-    this.connection = new signalR.HubConnectionBuilder().withUrl('api/comment-events').build();
+    this.connection = new signalR.HubConnectionBuilder().withUrl(this.signalREndpoint).build();
     await this.connection.start();
     this.toastrService.info('Csatlakoztatva', 'Élő adatok');
     this.connection.on('Comment', args => {

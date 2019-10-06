@@ -8,7 +8,6 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
-import { ServiceWorkerModule } from '@angular/service-worker';
 import { AccordionComponent } from '@components/accordion/accordion.component';
 import { ActiveUserComponent } from '@components/active-user/active-user.component';
 import { BenchmarkChartComponent } from '@components/benchmark-chart/benchmark-chart.component';
@@ -183,10 +182,10 @@ library.add(fas);
     AngularFireModule.initializeApp(environment.firebase),
     AngularFireDatabaseModule,
     AngularFireAuthModule,
-    NgxWebstorageModule.forRoot(),
-    ServiceWorkerModule.register('./ngsw-worker.js', {
+    NgxWebstorageModule.forRoot()
+    /* ServiceWorkerModule.register('./ngsw-worker.js', {
       enabled: environment.production
-    })
+    })*/
   ],
   providers: [
     BackendService,
