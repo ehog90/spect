@@ -1,5 +1,9 @@
 <div class="mb-1">
-  <regor-loading-decorator [streamMonitor]="streamMonitor">
+  <div *ngIf="streamMonitor.isActive; else voteContent" class="loader text-center text-primary">
+    <fa-icon [icon]="['fas', 'spinner']" [spin]="true"></fa-icon>
+  </div>
+
+  <ng-template #voteContent>
     <div
       class="mb-1"
       [class.text-danger]="vote?.vote == -1"
@@ -9,7 +13,7 @@
       <h5>
         <span class="mr-1">
           <fa-icon *ngIf="vote?.vote == 1" [icon]="['fas', 'chevron-circle-up']"></fa-icon>
-          <fa-icon *ngIf="vote?.vote == 0" [icon]="['fas', 'chevron-circle-up']"></fa-icon>
+          <fa-icon *ngIf="vote?.vote == 0" [icon]="['fas', 'chevron-circle-left']"></fa-icon>
           <fa-icon *ngIf="vote?.vote == -1" [icon]="['fas', 'chevron-circle-down']"></fa-icon>
         </span>
         {{ userData?.lastKnownNames?.displayName }}
@@ -20,5 +24,5 @@
       <h5><regor-forum-glyph [forumId]="vote?.forumId"></regor-forum-glyph></h5>
       A komment nincs mentve.
     </div>
-  </regor-loading-decorator>
+  </ng-template>
 </div>

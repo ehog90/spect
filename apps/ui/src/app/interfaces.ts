@@ -258,3 +258,10 @@ export interface IChronologyView {
   thread: IThread;
   chronology: ICommentChronology[];
 }
+
+export type EventType = 'comment' | 'vote';
+
+export interface ILiveEvent {
+  type: EventType;
+  event: IComment | IVote;
+}

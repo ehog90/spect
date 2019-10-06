@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
@@ -27,8 +27,8 @@ import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-v
   styleUrls: ['./comment.component.scss'],
   animations: accordionAnimations(200)
 })
-export class CommentComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
-  // #region Properties (12)
+export class CommentComponent extends ComponentWithUserStatus implements OnInit, OnDestroy, OnChanges {
+  // #region Properties (15)
 
   @Input() public comment: IComment;
   @Input() public expanded = true;
@@ -37,17 +37,17 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   @Input() public pasteMaster = false;
   @Input() public pasteMatch = false;
   @Input() public showActions = true;
+  @Input() public showBtnChronology = true;
+  @Input() public showBtnHistory = true;
   @Input() public showHeader = true;
   @Input() public similarity = 0;
-  @Input() public showBtnHistory = true;
-  @Input() public showBtnChronology = true;
   @Output() public chevronAction = new EventEmitter();
 
   public commentMessage: string | null;
   public customNameDisplayed = true;
   public watchedForum: IWatchedForum;
 
-  // #endregion Properties (12)
+  // #endregion Properties (15)
 
   // #region Constructors (1)
 
@@ -66,7 +66,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (12)
+  // #region Public Methods (14)
 
   public addUserToWatchList() {
     this.userManagementService
@@ -98,6 +98,15 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
     });
   }
 
+  public displayHistory() {
+    const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
+      LastByUserComponent,
+      { userId: this.comment.commentBody.author.userId },
+      'modal-lg full-dialog-solid',
+      'Felhasználó legutóbbi kommentjei'
+    );
+  }
+
   public displayMedia(media: IMedia) {
     const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
       MediaModalViewComponent,
@@ -109,6 +118,12 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
 
   public isMediaSupported(media: ILegacyMedia): boolean {
     return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
+  }
+
+  public ngOnChanges(changes: import('@angular/core').SimpleChanges): void {
+    if (changes.highlights) {
+      this.formatHighlight();
+    }
   }
 
   public ngOnDestroy(): void {
@@ -157,15 +172,6 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
     userFiles.init();
   }
 
-  public displayHistory() {
-    const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
-      LastByUserComponent,
-      { userId: this.comment.commentBody.author.userId },
-      'modal-lg full-dialog-solid',
-      'Felhasználó legutóbbi kommentjei'
-    );
-  }
-
   public removeUserFromWatchList(): void {
     this.userManagementService
       .removeUserFromWatchList(this.comment.commentBody.author.userId)
@@ -175,7 +181,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       });
   }
 
-  // #endregion Public Methods (12)
+  // #endregion Public Methods (14)
 
   // #region Private Methods (1)
 
@@ -197,11 +203,13 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
         .orElse('');
 
       for (const highlight of this.highlights) {
-        const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
-        highlightedMessage = highlightedMessage.replace(
-          regexToReplace,
-          '<span class="highlight" ' + highlightStyle + '>$&</span>'
-        );
+        if (highlight) {
+          const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
+          highlightedMessage = highlightedMessage.replace(
+            regexToReplace,
+            '<span class="highlight" ' + highlightStyle + '>$&</span>'
+          );
+        }
       }
     }
     if (this.comment.images) {
