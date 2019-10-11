@@ -21,43 +21,28 @@
           aria-expanded="false"
           aria-controls="top-bar"
         >
-          <svg
-            class="hamburger"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 64 64"
-          >
+          <svg class="hamburger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
             <path d="M3.5 13.5h57v4h-57zM3.5 46.5h57v4h-57z" />
             <g><path d="M3.5 30h57v4h-57z" /></g>
           </svg>
         </button>
-        <a
-          class="navbar-brand d-flex align-items-center"
-          (click)="$event.stopPropagation(); openStartPage()"
-        >
+        <a class="navbar-brand d-flex align-items-center" (click)="$event.stopPropagation(); openStartPage()">
           <regor-spect-logo id="logo" class="d-xl-block"></regor-spect-logo>
         </a>
       </div>
     </div>
   </nav>
   <nav id="sidebar">
-    <div
-      class="sidebar-header d-flex align-items-center justify-content-between"
-    >
+    <div class="sidebar-header d-flex align-items-center justify-content-between">
       <regor-spect-logo></regor-spect-logo>
       <button id="dismiss">
-        <fa-icon
-          [icon]="['fas', 'times-circle']"
-          class="mr-1 mr-md-2"
-        ></fa-icon>
+        <fa-icon [icon]="['fas', 'times-circle']" class="mr-1 mr-md-2"></fa-icon>
       </button>
     </div>
     <ul class="list components">
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']">
-          <fa-icon
-            class="mr-1 mr-md-2"
-            [icon]="['fas', 'comment-dots']"
-          ></fa-icon>
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'comment-dots']"></fa-icon>
           Említések
         </a>
       </li>
@@ -69,10 +54,7 @@
       </li>
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['forum-stat', 'all']">
-          <fa-icon
-            class="mr-1 mr-md-2"
-            [icon]="['fas', 'chart-line']"
-          ></fa-icon>
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'chart-line']"></fa-icon>
           Statisztikák
         </a>
       </li>
@@ -101,14 +83,8 @@
         </a>
       </li>
       <li>
-        <a
-          [routerLinkActive]="['active']"
-          [routerLink]="['recent-active-users']"
-        >
-          <fa-icon
-            [icon]="['fas', 'comment-dots']"
-            class="mr-1 mr-md-2"
-          ></fa-icon>
+        <a [routerLinkActive]="['active']" [routerLink]="['recent-active-users']">
+          <fa-icon [icon]="['fas', 'comment-dots']" class="mr-1 mr-md-2"></fa-icon>
           Éppen aktív felhasználók
         </a>
       </li>
@@ -127,11 +103,7 @@
             placeholder="Keresés..."
           />
           <span class="input-group-append" *ngIf="searchString">
-            <span
-              class="input-group-text text-lg-center search"
-              (click)="searchString = ''"
-              *ngIf="searchString"
-            >
+            <span class="input-group-text text-lg-center search" *ngIf="searchString">
               <fa-icon [icon]="['fas', 'trash']"></fa-icon>
             </span>
           </span>
@@ -139,30 +111,25 @@
       </li>
       <li>
         <a
+          (click)="querySearch(searchString, 'user-files')"
           [routerLinkActive]="['active']"
-          [routerLink]="[
-            'search',
-            'user-files',
-            { searchString: searchString }
-          ]"
+          [routerLink]="['search', 'user-files']"
         >
           <fa-icon [icon]="['fas', 'users']" class="mr-1 mr-md-2"></fa-icon>
           Akták
         </a>
       </li>
       <li>
-        <a
-          [routerLinkActive]="['active']"
-          [routerLink]="['search', 'TTL', { searchString: searchString }]"
-        >
+        <a (click)="querySearch(searchString, 'TTL')" [routerLinkActive]="['active']" [routerLink]="['search', 'TTL']">
           <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon>
           Kommentbuffer
         </a>
       </li>
       <li>
         <a
+          (click)="querySearch(searchString, 'PERMANENT')"
           [routerLinkActive]="['active']"
-          [routerLink]="['search', 'PERMANENT', { searchString: searchString }]"
+          [routerLink]="['search', 'PERMANENT']"
         >
           <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon>
           Mentettek
@@ -173,21 +140,13 @@
       <li>
         <a [routerLinkActive]="['active']" [routerLink]="['settings']">
           <fa-icon [icon]="['fas', 'cog']" class="mr-1 mr-md-2"></fa-icon>
-          <fa-icon
-            class="mr-1 mr-md-2"
-            [icon]="['fas', 'bell']"
-            *ngIf="firebaseStatus == 'OK'"
-          ></fa-icon>
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'bell']" *ngIf="firebaseStatus == 'OK'"></fa-icon>
           <fa-icon
             class="mr-1 mr-md-2"
             [icon]="['fas', 'bell-slash']"
             *ngIf="firebaseStatus == 'EXPIRED' || firebaseStatus == 'UNKNOWN'"
           ></fa-icon>
-          <fa-icon
-            class="mr-1 mr-md-2"
-            [icon]="['fas', 'times-octagon']"
-            *ngIf="firebaseStatus == 'ERROR'"
-          ></fa-icon>
+          <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'times-octagon']" *ngIf="firebaseStatus == 'ERROR'"></fa-icon>
           Beállítások
         </a>
       </li>

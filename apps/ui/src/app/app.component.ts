@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { SearchQueryService } from '@services/search-query.service';
 
 import { BackendService } from './services/backend.service';
 import { MessagingService } from './services/messaging.service';
 import { ServiceWorkerService } from './services/service-worker.service';
 import { ThemeService } from './services/theme.service';
+import { SearchTypes } from './types';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 declare const $: any;
@@ -51,7 +53,8 @@ export class AppComponent implements OnInit {
     private swService: ServiceWorkerService,
     public themeSwitcher: ThemeService,
     private router: Router,
-    private backendService: BackendService
+    private backendService: BackendService,
+    private searchQueryService: SearchQueryService
   ) {}
 
   // #endregion Constructors (1)
@@ -59,9 +62,7 @@ export class AppComponent implements OnInit {
   // #region Public Accessors (1)
 
   public get otherThemes() {
-    return this.themes.filter(
-      (x) => x.name !== this.themeSwitcher.getFirstActiveStyle()
-    );
+    return this.themes.filter(x => x.name !== this.themeSwitcher.getFirstActiveStyle());
   }
 
   // #endregion Public Accessors (1)
@@ -86,8 +87,8 @@ export class AppComponent implements OnInit {
           return;
         }
         this.backendService.touchFirebaseRegistration(token).subscribe(
-          (result) => (this.firebaseStatus = 'OK'),
-          (error) => {
+          result => (this.firebaseStatus = 'OK'),
+          error => {
             if (error.status === 404) {
               this.firebaseStatus = 'EXPIRED';
             } else {
@@ -120,6 +121,10 @@ export class AppComponent implements OnInit {
     $('.collapse.in').toggleClass('in');
     $('a[aria-expanded=true]').attr('aria-expanded', 'false');
     $('#logo').addClass('d-none');
+  }
+
+  public querySearch(searchString: string, whereToSearch: SearchTypes) {
+    this.searchQueryService.lastQuery.next({ searchString, users: [], whereToSearch });
   }
 
   // #endregion Public Methods (4)

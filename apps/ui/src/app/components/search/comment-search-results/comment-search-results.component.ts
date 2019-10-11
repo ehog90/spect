@@ -1,31 +1,29 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IComment, ISearchCriteria } from '@app/interfaces';
-import { CommentsDataSource } from '@app/types';
+import { SearchTypes } from '@app/types';
 import { ObservableComponent } from '@components-base/observable.component';
 import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
-import { merge, Subscription } from 'rxjs';
+import { SearchQueryService } from '@services/search-query.service';
+import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
-
-import { SearchComponent } from '../search/search.component';
 
 @Component({
   selector: 'regor-comment-search-results',
   templateUrl: './comment-search-results.component.html',
   styleUrls: ['./comment-search-results.component.scss']
 })
-export class CommentSearchResultsComponent extends ObservableComponent
-  implements OnInit {
+export class CommentSearchResultsComponent extends ObservableComponent implements OnInit {
   // #region Properties (5)
 
   public commentsSearchSubscription: Subscription | null;
   public results: IComment[] | null;
-  public searchCriteria: ISearchCriteria = { searchString: '' };
+  public searchCriteria: ISearchCriteria = { searchString: '', users: [], whereToSearch: 'TTL' };
   public streamMonitor = createMonitor();
-  public whereToSearch: string;
+  public whereToSearch: SearchTypes;
 
   // #endregion Properties (5)
 
@@ -35,7 +33,8 @@ export class CommentSearchResultsComponent extends ObservableComponent
     private commentDataService: CommentDataService,
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    public localPersistenceService: LocalPersistenceService
+    public localPersistenceService: LocalPersistenceService,
+    private searchQueryService: SearchQueryService
   ) {
     super();
   }
@@ -65,14 +64,11 @@ export class CommentSearchResultsComponent extends ObservableComponent
 
   public ngOnInit() {
     const paramsSubscription = this.activatedRoute.params.subscribe(() => {
-      this.whereToSearch = this.activatedRoute.snapshot.routeConfig.path;
+      this.whereToSearch = this.activatedRoute.snapshot.routeConfig.path as SearchTypes;
     });
-    const routeSubscription = merge(
-      SearchComponent.searchRequested,
-      this.activatedRoute.params
-    )
-      .pipe(filter((x) => !!x && x.searchString))
-      .subscribe((searchCriteria) => {
+    const routeSubscription = this.searchQueryService.lastQuery
+      .pipe(filter(cr => !!cr.searchString || cr.users.length > 0))
+      .subscribe(searchCriteria => {
         this.querySearch(searchCriteria as ISearchCriteria);
       });
     this.addSubscription(routeSubscription, paramsSubscription);
@@ -80,7 +76,8 @@ export class CommentSearchResultsComponent extends ObservableComponent
 
   public searchForKeyword(searchString: string) {
     this.localPersistenceService.addKeyword(searchString);
-    this.router.navigate(['search', this.whereToSearch, { searchString }]);
+    this.router.navigate(['search', this.whereToSearch]);
+    this.searchQueryService.lastQuery.next({ whereToSearch: this.whereToSearch, searchString, users: [] });
   }
 
   // #endregion Public Methods (2)
@@ -89,17 +86,12 @@ export class CommentSearchResultsComponent extends ObservableComponent
 
   private querySearch(searchCriteria: ISearchCriteria) {
     this.searchCriteria = searchCriteria;
-    maybe(this.commentsSearchSubscription).do((x) => x.unsubscribe());
+    maybe(this.commentsSearchSubscription).do(x => x.unsubscribe());
     this.results = [];
     this.commentsSearchSubscription = this.commentDataService
-      .searchCommentsEventStream(
-        this.whereToSearch as CommentsDataSource,
-        this.searchCriteria.searchString,
-        searchCriteria.from ? new Date(Number(searchCriteria.from)) : null,
-        searchCriteria.to ? new Date(Number(searchCriteria.to)) : null
-      )
+      .searchCommentsEventStream(searchCriteria.whereToSearch as any, searchCriteria.searchString, searchCriteria.users)
       .pipe(monitor(this.streamMonitor))
-      .subscribe((result) => {
+      .subscribe(result => {
         this.results.push(result);
       });
   }

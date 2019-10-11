@@ -74,6 +74,7 @@ import { GlyphService } from '@services/glyph.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { MessagingService } from '@services/messaging.service';
 import { ModalWindowService } from '@services/modal-window.service';
+import { SearchQueryService } from '@services/search-query.service';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { ServiceWorkerService } from '@services/service-worker.service';
 import { StringService } from '@services/string.service';
@@ -204,7 +205,8 @@ library.add(fas);
     EssentialDataService,
     ThreadDataService,
     CommentDataService,
-    ModalWindowService
+    ModalWindowService,
+    SearchQueryService
   ],
   entryComponents: [
     WatchRuleComponent,

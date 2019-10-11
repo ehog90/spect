@@ -131,13 +131,11 @@ export class CommentDataService {
   public searchCommentsEventStream(
     where: CommentsDataSource,
     searchString: string,
-    from: Date | null = null,
-    to: Date | null = null
+    userIds: string[]
   ): Observable<IComment> {
     const searchParams = new URLSearchParams();
     maybe(searchString).do(ss => searchParams.append('searchString', ss));
-    maybe(from).do(f => searchParams.append('from', f.toString()));
-    maybe(to).do(t => searchParams.append('from', t.toString()));
+    userIds.forEach(userId => searchParams.append('userIds', userId));
     return this.serverSentEvents.serverSendEventsFetch(`/api/comments/search-sse/${where}?${searchParams.toString()}`);
   }
 

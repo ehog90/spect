@@ -1,19 +1,17 @@
-<div class="input-group search-area">
-  <input
-    type="text"
-    [typeaheadAsync]="true"
-    [typeahead]="onTyping(searchString)"
-    [typeaheadOptionsLimit]="10"
-    [typeaheadWaitMs]="500"
-    [typeaheadMinLength]="2"
-    (typeaheadOnSelect)="typeaheadOnSelect($event)"
-    [typeaheadItemTemplate]="userTemplate"
-    class="form-control form-control-lg empty spect-input"
-    [(ngModel)]="searchString"
-    [ngClass]="{ empty: true }"
-    [placeholder]="placeholder"
-  />
-</div>
+<input
+  type="search"
+  [typeaheadAsync]="true"
+  [typeahead]="onTyping(searchString)"
+  [typeaheadOptionsLimit]="10"
+  [typeaheadWaitMs]="500"
+  [typeaheadMinLength]="2"
+  (typeaheadOnSelect)="typeaheadOnSelect($event)"
+  [typeaheadItemTemplate]="userTemplate"
+  class="form-control form-control-lg empty spect-input"
+  [(ngModel)]="searchString"
+  [ngClass]="{ empty: true }"
+  [placeholder]="placeholder"
+/>
 
 <ng-template #userTemplate let-model="item" let-index="index">
   <div class="d-flex align-items-center">
@@ -21,18 +19,14 @@
       <img
         *ngIf="model.status !== 'DELETED'"
         class="rounded-circle mr-2 avatar"
-        src="https://disqus.com/api/users/avatars/{{
-          model.lastKnownNames.userName
-        }}.jpg"
+        src="https://disqus.com/api/users/avatars/{{ model.lastKnownNames.userName }}.jpg"
         [alt]="model.lastKnownNames.userName"
       />
     </div>
     <div>
-      {{ model.lastKnownNames.displayName }} ({{
-        model.lastKnownNames.userName
-      }})
+      {{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})
       <span class="ml-2" *ngIf="model.status === 'DELETED'">
-          <fa-icon [icon]="['fas', 'trash']" class="ml-1"></fa-icon>
+        <fa-icon [icon]="['fas', 'trash']" class="ml-1"></fa-icon>
       </span>
     </div>
   </div>

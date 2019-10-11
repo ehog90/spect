@@ -1,3 +1,5 @@
+import { SearchTypes } from './types';
+
 export interface IComment {
   forumId: string;
   threadBody: ICommentThread;
@@ -227,6 +229,8 @@ export interface ISearchCriteria {
   to?: number;
   disableRange?: boolean;
   searchString: string;
+  users: string[];
+  whereToSearch: SearchTypes;
 }
 
 export interface IEssentialData {

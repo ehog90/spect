@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ISearchCriteria } from '@app/interfaces';
+import { ISearchCriteria, IUser } from '@app/interfaces';
+import { SearchTypes } from '@app/types';
 import { ObservableComponent } from '@components-base/observable.component';
 import { LocalPersistenceService } from '@services/local-persistence.service';
-import { Subject } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
-
-type SearchTypes = 'TTL' | 'PERMANENT' | 'user-files';
+import { SearchQueryService } from '@services/search-query.service';
+import { uniqBy } from 'lodash';
+import { shareReplay, take } from 'rxjs/operators';
 
 @Component({
   selector: 'regor-search',
@@ -14,70 +14,61 @@ type SearchTypes = 'TTL' | 'PERMANENT' | 'user-files';
   styleUrls: ['./search.component.scss']
 })
 export class SearchComponent extends ObservableComponent implements OnInit {
+  // #region Properties (5)
 
-  // #endregion Properties (6)
+  private earliestDate = new Date();
+  private lastDate = new Date();
+
+  public searchString = '';
+  public selectedUsers: IUser[] = [];
+  public whereToSearch: SearchTypes;
+
+  // #endregion Properties (5)
 
   // #region Constructors (1)
 
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    private localPersistenceService: LocalPersistenceService
+    private localPersistenceService: LocalPersistenceService,
+    private searchQueryService: SearchQueryService
   ) {
     super();
   }
 
-  public static searchRequested = new Subject<ISearchCriteria | null>();
-  // #region Properties (6)
-
-  private earliestDate = new Date();
-  private lastDate = new Date();
-
-  public searchString = '';
-  public userSearchSubject = new Subject<String>();
-  public whereToSearch: SearchTypes;
-
   // #endregion Constructors (1)
 
-  // #region Public Methods (5)
+  // #region Public Accessors (2)
+
+  public get filteredToUsers() {
+    return this.selectedUsers.length !== 0;
+  }
+
+  public get selectedUserIds() {
+    return this.selectedUsers.map(u => u.userId);
+  }
+
+  // #endregion Public Accessors (2)
+
+  // #region Public Methods (7)
 
   public clear() {
     this.searchString = '';
+    this.selectedUsers = [];
     this.search();
-    SearchComponent.searchRequested.next(null);
+    this.searchQueryService.lastQuery.next(null);
   }
 
   public ngOnInit() {
     this.earliestDate.setDate(this.earliestDate.getDate() - 7);
-
-    const userSearchSubjectSubscription = this.userSearchSubject
-      .pipe(debounceTime(500))
-      .subscribe((x) => {
-        this.search();
-      });
-
-    const activatedRouteSubscription = this.activatedRoute.url.subscribe(
-      (_) => {
-        const childRoute = this.activatedRoute.snapshot.children[0];
-        const childRouteParams = childRoute.params as ISearchCriteria;
-        this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
-        this.searchString = childRouteParams.searchString;
-        console.log(childRouteParams);
-        if (
-          childRouteParams.from &&
-          childRouteParams.to &&
-          !childRouteParams.disableRange
-        ) {
-        } else {
-          const newRouteParams = { ...childRouteParams };
-          this.router.navigate(['search', this.whereToSearch, newRouteParams]);
-        }
-      }
-    );
-    this.addSubscription(
-      activatedRouteSubscription,
-      userSearchSubjectSubscription
-    );
+    const activatedRouteSubscription = this.activatedRoute.url.subscribe(_ => {
+      const childRoute = this.activatedRoute.snapshot.children[0];
+      this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
+    });
+    const searchStringSubscription = this.searchQueryService.lastQuery.subscribe(v => {
+      this.searchString = v.searchString;
+    });
+    this.addSubscription(searchStringSubscription, activatedRouteSubscription);
   }
 
   public onKeyDown(event) {
@@ -86,33 +77,42 @@ export class SearchComponent extends ObservableComponent implements OnInit {
     }
   }
 
+  public removeUser(user: IUser) {
+    this.selectedUsers = this.selectedUsers.filter(u => u.userId !== user.userId);
+  }
+
   public search() {
-    if (!this.searchString) {
-      return;
-    }
     if (this.whereToSearch !== 'user-files') {
       this.localPersistenceService.addKeyword(this.searchString);
     }
-
     const searchCriteria: ISearchCriteria = {
-      searchString: this.searchString
+      searchString: this.searchString,
+      users: this.selectedUserIds,
+      disableRange: true,
+      whereToSearch: this.whereToSearch
     };
-    searchCriteria.disableRange = true;
-    SearchComponent.searchRequested.next(searchCriteria);
-    this.router.navigate(['search', this.whereToSearch, searchCriteria]);
+    console.log(searchCriteria);
+    this.searchQueryService.lastQuery.next(searchCriteria);
+    this.router.navigate(['search', this.whereToSearch]);
   }
 
   public switchSource(source: string) {
-    if (this.searchString) {
-      this.router.navigate([
-        'search',
-        source,
-        { searchString: this.searchString }
-      ]);
-    } else {
-      this.router.navigate(['search', source]);
-    }
+    this.searchQueryService.lastQuery
+      .pipe(
+        shareReplay(),
+        take(1)
+      )
+      .subscribe(v => {
+        this.searchString = v.searchString;
+        this.whereToSearch = v.whereToSearch;
+        this.searchQueryService.lastQuery.next(v);
+      });
+    this.router.navigate(['search', source]);
   }
 
-  // #endregion Public Methods (5)
+  public userSelected(user: IUser) {
+    this.selectedUsers = uniqBy([...this.selectedUsers, user], u => u.userId);
+  }
+
+  // #endregion Public Methods (7)
 }

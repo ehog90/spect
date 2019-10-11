@@ -8,18 +8,16 @@ import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
+import { SearchQueryService } from '@services/search-query.service';
 import { BsModalService } from 'ngx-bootstrap';
-import { merge, Subscription } from 'rxjs';
-
-import { SearchComponent } from '../search/search.component';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'regor-user-search-results',
   templateUrl: './user-search-results.component.html',
   styleUrls: ['./user-search-results.component.scss']
 })
-export class UserSearchResultsComponent extends ObservableComponent
-  implements OnInit, OnDestroy {
+export class UserSearchResultsComponent extends ObservableComponent implements OnInit, OnDestroy {
   // #region Properties (5)
 
   public lastCheckedUsers: IUserNameWithId[];
@@ -36,7 +34,8 @@ export class UserSearchResultsComponent extends ObservableComponent
     private userDataService: UserDataService,
     private activatedRoute: ActivatedRoute,
     private bsModalService: BsModalService,
-    public localPersistenceService: LocalPersistenceService
+    public localPersistenceService: LocalPersistenceService,
+    private searchQueryService: SearchQueryService
   ) {
     super();
   }
@@ -45,14 +44,9 @@ export class UserSearchResultsComponent extends ObservableComponent
   // #region Public Methods (2)
 
   public ngOnInit() {
-    const routeSubscription = merge(
-      SearchComponent.searchRequested,
-      this.activatedRoute.params
-    ).subscribe((searchCriteria: ISearchCriteria) => {
+    const routeSubscription = this.searchQueryService.lastQuery.subscribe((searchCriteria: ISearchCriteria) => {
       if (searchCriteria.searchString) {
-        this.querySearch(
-          searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, '')
-        );
+        this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
       } else {
         this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       }
@@ -74,7 +68,7 @@ export class UserSearchResultsComponent extends ObservableComponent
   private querySearch(searchString: string) {
     this.searchString = searchString;
     this.results = null;
-    maybe(this.searchSubscription).do((x) => x.unsubscribe());
+    maybe(this.searchSubscription).do(x => x.unsubscribe());
     this.searchSubscription = this.userDataService
       .searchUserFromCache(this.searchString)
       .pipe(
@@ -82,12 +76,12 @@ export class UserSearchResultsComponent extends ObservableComponent
         indexedDbPreload('user-search', searchString, 60)
       )
       .subscribe(
-        (results) => {
+        results => {
           if (results == null) {
             return;
           }
           this.results = results.map(
-            (x) =>
+            x =>
               ({
                 userId: x.userId,
                 userName: x.lastKnownNames.userName,

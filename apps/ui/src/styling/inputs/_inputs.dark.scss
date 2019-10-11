@@ -1,9 +1,13 @@
 @import "../styling/scrollbar/scrollbar.nontheme";
+
 .input-group {
-  & > textarea,
-  & > input[type="text"] {
+
+  textarea,
+  input[type="text"],
+  input[type="search"] {
     &.spect-input {
       background-color: theme-color("primary");
+
       &.spect-input-light {
         background-color: lighten(theme-color("primary"), 10%);
 
@@ -11,33 +15,42 @@
           background-color: lighten(theme-color("primary"), 15%);
         }
       }
+
       &:focus {
         background-color: lighten(theme-color("primary"), 10%);
       }
+
       &::placeholder {
         color: theme-color("dark");
       }
+
       &:-ms-input-placeholder {
         color: theme-color("dark");
       }
+
       &::-ms-input-placeholder {
         color: theme-color("dark");
       }
     }
   }
-  & > .input-group-append > span {
+
+  .input-group-append>span {
     background-color: theme-color("primary") !important;
   }
-  & > .input-group-append, & > .input-group-prepend {
+
+  .input-group-append,
+  .input-group-prepend {
     .input-group-text {
       background-color: theme-color("primary");
       color: theme-color("dark");
     }
   }
-  &>.spect-input-light ~ .input-group-append   > span {
+
+  .spect-input-light~.input-group-append>span {
     background-color: lighten(theme-color("primary"), 10%) !important;
   }
 }
+
 div {
   &.search-area {
     @include primary-coloured-scrollbar(0.6rem)
