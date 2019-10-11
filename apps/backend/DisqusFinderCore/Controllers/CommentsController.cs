@@ -68,13 +68,13 @@ namespace DisqusFinderCore.Controllers
 
         [HttpGet("search-sse/{where}")]
         public async Task SearchCommentsSse([FromRoute] CommentsDataSource where,
-            [FromQuery] string searchString, [FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null,
+            [FromQuery] string searchString, [FromQuery] List<string> userIds,
             int limit = 100)
         {
             var response = _httpContextAccessor.HttpContext.Response;
             response.Headers.Add("Content-Type", "text/event-stream");
             var cursor = await _mongoDao.SearchCommentsInCursored(where,
-                searchString.ToSearchCriteria(), from, to, limit, batchSize: 1);
+                searchString.ToSearchCriteria(), userIds, null, null, limit, batchSize: 1);
             var alreadySent = new HashSet<string>();
             int id = 0;
             while (await cursor.MoveNextAsync())

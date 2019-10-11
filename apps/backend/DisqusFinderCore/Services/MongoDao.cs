@@ -81,7 +81,7 @@ namespace DisqusFinderCore.Services
             int limit = 100,
             int offset = 0)
         {
-            var cursor = await GetCommentSearchCursor(dataSource, searchCriteria, from, to,
+            var cursor = await GetCommentSearchCursor(dataSource, searchCriteria, new List<string>(), from, to,
                 limit, offset);
             var list = await cursor.ToListAsync();
             if (dataSource == CommentsDataSource.SELECTIVE_PERMANENT)
@@ -93,13 +93,14 @@ namespace DisqusFinderCore.Services
         public async Task<IAsyncCursor<Comment>> SearchCommentsInCursored(
             CommentsDataSource dataSource,
             SearchCriteria searchCriteria,
+            List<string> userIds,
             DateTime? from = null,
             DateTime? to = null,
             int limit = 100,
             int offset = 0,
             int batchSize = 0)
         {
-            return await GetCommentSearchCursor(dataSource, searchCriteria, from, to,
+            return await GetCommentSearchCursor(dataSource, searchCriteria, userIds, from, to,
                 limit, offset, batchSize);
         }
 
@@ -1078,6 +1079,7 @@ namespace DisqusFinderCore.Services
 
         private async Task<IAsyncCursor<Comment>> GetCommentSearchCursor(CommentsDataSource dataSource,
             SearchCriteria searchCriteria,
+            List<string> userIds,
             DateTime? from = null,
             DateTime? to = null,
             int limit = 100,
@@ -1114,6 +1116,12 @@ namespace DisqusFinderCore.Services
                 filter = Builders<Comment>.Filter.And(filter,
                     Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from),
                     Builders<Comment>.Filter.Lte(x => x.CommentBody.Time, toRoundUp));
+            }
+
+            if (userIds.Count > 0)
+            {
+                filter = Builders<Comment>.Filter.And(filter,
+                    Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds));
             }
 
             IMongoCollection<Comment> sourceCollection;

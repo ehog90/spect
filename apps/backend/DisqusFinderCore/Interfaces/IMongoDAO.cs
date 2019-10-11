@@ -33,6 +33,7 @@ namespace DisqusFinderCore.Interfaces
         Task<IAsyncCursor<Comment>> SearchCommentsInCursored(
             CommentsDataSource dataSource,
             SearchCriteria searchCriteria,
+            List<string> userIds,
             DateTime? from = null,
             DateTime? to = null,
             int limit = 100,
