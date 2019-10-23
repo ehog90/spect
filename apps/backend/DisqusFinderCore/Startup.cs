@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.OpenApi.Models;
 using Newtonsoft.Json.Converters;
 using Swashbuckle.AspNetCore.Swagger;
 
@@ -53,8 +54,7 @@ namespace DisqusFinderCore
             services.AddHostedService<SignalrHostedService>();
             services.AddSwaggerGen(c =>
             {
-                c.OperationFilter<SwaggerOperationNameFilter>();
-                c.SwaggerDoc("v1", new Info {Title = "Disqus Finder API", Version = "v1"});
+                c.SwaggerDoc("v1", new OpenApiInfo  {Title = "Disqus Finder API", Version = "v1"});
             });
             services.AddCors(options =>
             {
