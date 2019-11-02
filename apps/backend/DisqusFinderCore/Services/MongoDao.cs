@@ -36,6 +36,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<SavedThread> _threads;
+        private readonly IMongoCollection<SavedVote> _votes;
 
         public MongoDao()
         {
@@ -57,6 +58,7 @@ namespace DisqusFinderCore.Services
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
+            _votes = database.GetCollection<SavedVote>("votes");
         }
 
         public IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
@@ -1175,5 +1177,31 @@ namespace DisqusFinderCore.Services
         {
             return await _savedCommentsAll.Find(x => x.CommentBody.DisqusId == commentId).SingleOrDefaultAsync();
         }
+
+        public async Task AppendVoteAsync(DisqusVote vote)
+        {
+            var filter = Builders<SavedVote>.Filter.And(
+                Builders<SavedVote>.Filter.Eq(v => v.CommentDisqusId, vote.CommentId),
+                Builders<SavedVote>.Filter.Eq(v => v.UserDisqusId, vote.RecipientUserId));
+            UpdateDefinition<SavedVote> update;
+            if (vote.Vote != 0)
+            {
+                update = Builders<SavedVote>.Update
+                    .Set($"v.{vote.VoterUserId}", new SavedVoteEntry {Vote = vote.Vote,  Time = DateTime.Now});
+            }
+            else
+            {
+                update = Builders<SavedVote>.Update
+                    .Unset($"v.{vote.VoterUserId}");
+            }
+
+            await _votes.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
+        }
+        
+        public async Task<SavedVote> GetVoteStatisticsForCommentAsync(string commendDisqusId)
+        {
+            return await _votes.Find(v => v.CommentDisqusId == commendDisqusId).SingleOrDefaultAsync();
+        }
     }
+    
 }

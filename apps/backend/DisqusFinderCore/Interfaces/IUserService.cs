@@ -9,9 +9,9 @@ namespace DisqusFinderCore.Interfaces
     {
         SortedSet<string> WatchedUsers { get; }
         List<BasicUserData> UsersCache { get; }
-        void UpdateWatchedUsers();
         Task PushNewComments(CommentsAndForum commentsAndForum);
         Task CheckOutdatedUsers(bool includeAllOutdated = false);
         void UpdateWatchedUsersAsync();
+        Task UpsertUser(string userId);
     }
 }

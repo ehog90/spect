@@ -71,7 +71,7 @@ namespace DisqusFinderCore.Services
             foreach (var watchedUserId in allNeedToCheck) await UpsertUser(watchedUserId);
         }
 
-        private async Task UpsertUser(string userId)
+        public async Task UpsertUser(string userId)
         {
             var userData = await _userStatusService.GetStatusForUser(userId);
             await _mongoDao.UpsertUserAsync(userId, userData.Item2, userData.Item1);

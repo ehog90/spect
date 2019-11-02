@@ -197,5 +197,9 @@ namespace DisqusFinderCore.Interfaces
         Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan);
         
         Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan);
+
+        Task AppendVoteAsync(DisqusVote vote);
+
+        Task<SavedVote> GetVoteStatisticsForCommentAsync(string commendDisqusId);
     }
 }

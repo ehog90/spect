@@ -51,6 +51,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IServiceTest, ServiceTest>();
             services.AddSingleton<ILiveStreamService, LiveStreamService>();
             services.AddSingleton<IDisqusFetcher, DisqusFetcher>();
+            services.AddSingleton<IVoteService, VoteService>();
             services.AddHostedService<SignalrHostedService>();
             services.AddSwaggerGen(c =>
             {

@@ -34,6 +34,7 @@ namespace DisqusFinderCore.Services
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IMongoDao _mongoDao;
         private readonly IServiceTest _serviceTest;
+        private readonly IVoteService _voteService;
         private readonly Timer _restartTimer = new Timer();
 
 
@@ -41,13 +42,14 @@ namespace DisqusFinderCore.Services
             ILatestCommentCacheService latestCommentCacheService,
             IMongoDao mongoDao,
             IDisqusEnricher disqusEnricher,
-            IDisqusFetcher disqusFetcher)
+            IDisqusFetcher disqusFetcher, IVoteService voteService)
         {
             _latestCommentCacheService = latestCommentCacheService;
             _serviceTest = serviceTest;
             _disqusFetcher = disqusFetcher;
             _mongoDao = mongoDao;
             _disqusEnricher = disqusEnricher;
+            _voteService = voteService;
             _restartTimer.Elapsed += OnRestartImerTicked;
             Init();
         }
@@ -134,6 +136,7 @@ namespace DisqusFinderCore.Services
         {
             if (SignalrHostedService.HubContext?.Clients != null)
                 await SignalrHostedService.HubContext.Clients.All.Vote(voteEvent.Vote);
+            _voteService.HandleVote(voteEvent.Vote);
         }
 
         private async void OnTypingReceived(object sender, StreamTypingEvent typingEvent)
