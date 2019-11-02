@@ -76,7 +76,7 @@ namespace DisqusFinderCore.Services
                 }
 
                 var uniqueThreads = allComments.DistinctBy(x => x.ThreadBody.ThreadId).Select(x => x.ThreadBody);
-                await _liveStreamService.PushStream(uniqueThreads, forum);
+                 _liveStreamService.PushStream(uniqueThreads, forum);
                 await _latestCommentCacheService.AddComments(new CommentsAndForum(allComments, forum));
             }
         }

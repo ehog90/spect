@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Timers;
 using DisqusFinderCore.Entities.Mongo;
@@ -65,20 +66,22 @@ namespace DisqusFinderCore.Services
 
         public event EventHandler<Comment> CommentReceived;
 
-        public async Task PushStream(ThreadBody threadBody, WatchedForum watchedForum)
+        [MethodImpl(MethodImplOptions.Synchronized)]
+        public void PushStream(ThreadBody threadBody, WatchedForum watchedForum)
         {
             if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
             {
                 var liveStreamInstance = new LiveStreamInstance(threadBody, watchedForum);
-                OpenedStreams.Add(threadBody.ThreadId, liveStreamInstance);
-                await liveStreamInstance.Connect();
+                OpenedStreams.Add(threadBody.ThreadId, liveStreamInstance); 
+                liveStreamInstance.Connect();
                 RegisterListeners(liveStreamInstance);
             }
         }
 
-        public async Task PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum)
+        [MethodImpl(MethodImplOptions.Synchronized)]
+        public void PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum)
         {
-            foreach (var threadBody in threadBodies) await PushStream(threadBody, watchedForum);
+            foreach (var threadBody in threadBodies) PushStream(threadBody, watchedForum);
         }
 
         private async void OnRestartImerTicked(object sender, ElapsedEventArgs e)
@@ -184,7 +187,7 @@ namespace DisqusFinderCore.Services
 
             foreach (var thread in threadsFromActiveWatchedForums)
             {
-                await PushStream(thread.ToSavedThreadBody(),
+                 PushStream(thread.ToSavedThreadBody(),
                     allWatchedForums.FirstOrDefault(f => f.DisqusID == thread.ForumId));
                 ++threadCount;
             }
