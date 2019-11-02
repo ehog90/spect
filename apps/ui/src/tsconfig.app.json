@@ -1,16 +1,12 @@
 {
   "extends": "../tsconfig.json",
-  "angularCompilerOptions":
-  {
+  "angularCompilerOptions": {
     "enableIvy": false
   },
   "compilerOptions": {
     "outDir": "../out-tsc/app",
     "baseUrl": "./",
-    "types": [],
+    "types": []
   },
-  "exclude": [
-    "test.ts",
-    "**/*.spec.ts"
-  ]
+  "exclude": ["test.ts", "**/*.spec.ts"]
 }

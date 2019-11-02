@@ -30,8 +30,6 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
   @Input()
   public user: IUserNameWithId;
   @Input()
-  public userI: string;
-  @Input()
   public userStatus: IUser;
 
   // #endregion Properties (7)

@@ -269,3 +269,13 @@ export interface ILiveEvent {
   type: EventType;
   event: IComment | IVote;
 }
+
+export interface IVotesForComment {
+  commentDisqusId: string;
+  userDisqusId: string;
+  votes: { [key: string]: IVoteEntry };
+}
+export interface IVoteEntry {
+  time: string | Date;
+  vote: number;
+}

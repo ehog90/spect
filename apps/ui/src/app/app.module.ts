@@ -70,6 +70,7 @@ import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { UserDataService } from '@services/data/user-data.service';
+import { VoteService } from '@services/data/vote.service';
 import { GlyphService } from '@services/glyph.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { MessagingService } from '@services/messaging.service';
@@ -94,6 +95,7 @@ import { ToastrModule } from 'ngx-toastr';
 import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
+import { CommentVoteViewComponent } from './components/comment-vote-view/comment-vote-view.component';
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
 import {
@@ -101,6 +103,7 @@ import {
 } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
+import { UserEntryComponent } from './components/user-entry/user-entry.component';
 
 library.add(fas);
 
@@ -161,7 +164,9 @@ library.add(fas);
     ThreadSearchTypeaheadComponent,
     VoteViewComponent,
     ThreadViewComponent,
-    LastByUserComponent
+    LastByUserComponent,
+    CommentVoteViewComponent,
+    UserEntryComponent
   ],
   imports: [
     CommonModule,
@@ -206,7 +211,8 @@ library.add(fas);
     ThreadDataService,
     CommentDataService,
     ModalWindowService,
-    SearchQueryService
+    SearchQueryService,
+    VoteService
   ],
   entryComponents: [
     WatchRuleComponent,
@@ -217,7 +223,8 @@ library.add(fas);
     ForumEditorDialogComponent,
     FullScreenDialogWrapperComponent,
     MediaContainerComponent,
-    LastByUserComponent
+    LastByUserComponent,
+    CommentVoteViewComponent
   ],
   schemas: [NO_ERRORS_SCHEMA],
   bootstrap: [AppComponent]

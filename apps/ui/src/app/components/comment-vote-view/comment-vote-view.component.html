@@ -1,0 +1,16 @@
+<regor-loading-decorator [streamMonitor]="streamMonitor">
+  <div class="row">
+    <div class="col-md-6 col-12">
+      <h5>Upvote-ok:</h5>
+      <div class="mb-2" *ngFor="let vote of upVotes">
+        <regor-user-entry [userId]="vote.userDisqusId"></regor-user-entry>
+      </div>
+    </div>
+    <div class="col-md-6 col-12">
+      <h5>Downvote-ok:</h5>
+      <div class="mb-2" *ngFor="let vote of downVotes">
+        <regor-user-entry [userId]="vote.userDisqusId"></regor-user-entry>
+      </div>
+    </div>
+  </div>
+</regor-loading-decorator>

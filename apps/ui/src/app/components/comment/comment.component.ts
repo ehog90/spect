@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } 
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
+import { CommentVoteViewComponent } from '@components/comment-vote-view/comment-vote-view.component';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { accordionAnimations } from '@constants/animations';
 import { maybe } from '@maybe/maybe';
@@ -170,6 +171,17 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       'modal-lg full-dialog-solid'
     );
     userFiles.init();
+  }
+
+  public openVotesDialog() {
+    const userFiles = this.modalWindowService.showModalWindow<CommentVoteViewComponent>(
+      CommentVoteViewComponent,
+      {
+        commentDisqusId: this.comment.commentBody.disqusId
+      },
+      'modal-lg full-dialog',
+      'Reakciók'
+    );
   }
 
   public removeUserFromWatchList(): void {

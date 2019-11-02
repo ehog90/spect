@@ -230,26 +230,9 @@
         ></regor-rounded-button-fontawesome>
         <regor-rounded-button-fontawesome
           [visualData]="watchedForum?.visualData"
-          [streamMonitor]="userStatusStreamMonitor"
           [invert]="true"
-          *ngIf="isWatched && !isDeleted"
-          faIcon="eye-slash"
-          (action)="removeUserFromWatchList()"
-        ></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome
-          [visualData]="watchedForum?.visualData"
-          [streamMonitor]="userStatusStreamMonitor"
-          [invert]="true"
-          *ngIf="!isWatched && !isDeleted"
-          faIcon="eye"
-          (action)="addUserToWatchList()"
-        ></regor-rounded-button-fontawesome>
-        <regor-rounded-button-fontawesome
-          [visualData]="watchedForum?.visualData"
-          [streamMonitor]="userStatusStreamMonitor"
-          [invert]="true"
-          faIcon="ban"
-          (action)="blockUser()"
+          faIcon="thumbs-up"
+          (action)="openVotesDialog()"
         ></regor-rounded-button-fontawesome>
       </div>
       <div
