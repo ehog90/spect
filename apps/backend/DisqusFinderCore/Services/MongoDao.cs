@@ -149,6 +149,7 @@ namespace DisqusFinderCore.Services
             var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
             var filter = Builders<CommentWithMatch>.Filter
                 .And(
+                    Builders<CommentWithMatch>.Filter.Gt(x => x.MatchInformation.MatchType, MatchType.USER),
                     Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
                     Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds)
                 );
@@ -156,11 +157,14 @@ namespace DisqusFinderCore.Services
             return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
         }
 
-        public async Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAllAsync(string userId)
+        public async Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAllAsync(string userId, TimeSpan timeSpan, int limit)
         {
+            var oldestPossible = DateTime.Now.Subtract(timeSpan);
             var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
-            var filter = Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds);
-            return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
+            var userIdFilter = Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds);
+            var timeFilter = Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, oldestPossible);
+            var filter = Builders<CommentWithMatch>.Filter.And(userIdFilter, timeFilter);
+            return _savedComments.Find(filter).Limit(limit).SortByDescending(x => x.CommentBody.Time).ToCursor();
         }
 
         public IAsyncCursor<Comment> GetAllCommentsMatchesAsync(IEnumerable<string> keywords, bool containsAll = false)
