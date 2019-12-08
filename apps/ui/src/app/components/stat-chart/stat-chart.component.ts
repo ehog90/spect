@@ -62,21 +62,21 @@ export class StatChartComponent extends ObservableComponent
       persistenceService.chartHours = 24;
     }
     this.addSubscription(
-      this.themeService.themeChanged.subscribe((t) => {
+      this.themeService.themeChanged.subscribe(t => {
         this.drawChart();
       }),
       this.resolutionChanged
         .pipe(
           debounceTime(100),
-          map((value) => Number(value))
+          map(value => Number(value))
         )
-        .subscribe((value) => {
+        .subscribe(value => {
           this.displaySeries(value !== 1, value, false);
           this.resolution = value;
         })
     );
     this.addSubscription(
-      this.resolutionInput.subscribe((input) => {
+      this.resolutionInput.subscribe(input => {
         this.dirtyResolution = input;
       })
     );
@@ -98,27 +98,27 @@ export class StatChartComponent extends ObservableComponent
       });
     }
     if (!isNormalized) {
-      this.originalSeries.forEach((os) =>
+      this.originalSeries.forEach(os =>
         this.statChart.addSeries(os, true, false)
       );
     } else {
       this.originalSeries
-        .map((s) => ({
+        .map(s => ({
           name: s.name,
           visible: !find(
             this.persistenceService.hiddenForums,
-            (hf) => hf.name === s.name
+            hf => hf.name === s.name
           ),
           color: s.color,
           data: chunk(s.data, chunkSize).map(
-            (x) =>
+            x =>
               [
                 head(x)[0],
                 reduce(x, (sum, y) => (sum += y[1]), 0) / x.length
               ] as any
           )
         }))
-        .forEach((os) => this.statChart.addSeries(os as any, true, false));
+        .forEach(os => this.statChart.addSeries(os as any, true, false));
     }
   }
 
@@ -132,11 +132,11 @@ export class StatChartComponent extends ObservableComponent
     if (Object.keys(changes).length === 1 && changes.type) {
       this.statChart.ref.options.chart.type = changes.type.currentValue;
       this.statChart.ref.redraw(false);
-      this.statChart.ref.series.forEach((s) => s.update({} as any, true));
+      this.statChart.ref.series.forEach(s => s.update({} as any, true));
       return;
     }
     this.originalSeries = [];
-    maybe(this.dataLoadedSubscription).do((x) => x.unsubscribe());
+    maybe(this.dataLoadedSubscription).do(x => x.unsubscribe());
     this.dataLoadedSubscription = forkJoin(
       statEndpointToCall,
       this.essentialDataService.getEssentialData()
@@ -156,7 +156,7 @@ export class StatChartComponent extends ObservableComponent
   private drawChart() {
     this.originalSeries = [];
     this.chartData = {};
-    this.forumData.forEach((watchedForum) => {
+    this.forumData.forEach(watchedForum => {
       this.chartData[watchedForum.disqusID] = [];
     });
     this.dataLoaded.next(this.statData.watchRule);
@@ -164,9 +164,9 @@ export class StatChartComponent extends ObservableComponent
     if (this.watchRule) {
       this.title = this.watchRule.name;
     }
-    this.statData.statistics.forEach((rawData) => {
+    this.statData.statistics.forEach(rawData => {
       const time = Date.parse(rawData.time);
-      this.forumData.forEach((watchedForum) => {
+      this.forumData.forEach(watchedForum => {
         if (!rawData.entries[watchedForum.disqusID]) {
           this.chartData[watchedForum.disqusID].push([time, 0]);
         } else {
@@ -246,17 +246,17 @@ export class StatChartComponent extends ObservableComponent
         series: {
           animation: false,
           events: {
-            hide: (e) => {
+            hide: e => {
               const forum = find(
                 this.forumData,
-                (f) => f.name === e.target.name
+                f => f.name === e.target.name
               ) as IWatchedForum;
               this.persistenceService.addNewHiddenForum(forum);
             },
-            show: (e) => {
+            show: e => {
               const forum = find(
                 this.forumData,
-                (f) => f.name === e.target.name
+                f => f.name === e.target.name
               ) as IWatchedForum;
               this.persistenceService.removeHiddenforum(forum);
             }
@@ -267,8 +267,11 @@ export class StatChartComponent extends ObservableComponent
         enabled: false
       }
     } as any);
-    Object.keys(this.chartData).forEach((key) => {
-      const watchedForumData = find(this.forumData, (x) => x.disqusID === key);
+    Object.keys(this.chartData).forEach(key => {
+      const watchedForumData = find(
+        this.forumData,
+        x => x.disqusID === key && x.deactivated !== true
+      );
       if (watchedForumData) {
         this.originalSeries.push({
           key,
