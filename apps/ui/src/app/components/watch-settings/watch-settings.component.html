@@ -2,28 +2,47 @@
 
 <regor-accordion footer="none">
   <regor-accordion-title>
-    <fa-icon [icon]="['fas', 'users']" class="mr-1"></fa-icon> Figyelt felhasználók
+    <fa-icon [icon]="['fas', 'users']" class="mr-1"></fa-icon> Figyelt
+    felhasználók
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
       <span *ngIf="allUsers.length == 0">Nincs figyelt felhasználó.</span>
-      <span class="badge badge-pill badge-primary mr-1" *ngFor="let user of allUsers">
-        <span>{{ user.lastKnownNames.displayName }} ({{ user.lastKnownNames.userName }}} - {{ user.userId }})</span>
-        <span (click)="removeUser(user.userId)"><fa-icon [icon]="['fas', 'trash']" class="ml-1"></fa-icon></span>
+      <span
+        class="badge badge-pill badge-primary mr-1"
+        *ngFor="let user of allUsers"
+      >
+        <span
+          >{{ user.lastKnownNames.displayName }} ({{
+            user.lastKnownNames.userName
+          }}} - {{ user.userId }})</span
+        >
+        <span (click)="removeUser(user.userId)"
+          ><fa-icon [icon]="['fas', 'trash']" class="ml-1"></fa-icon
+        ></span>
       </span>
     </div>
   </regor-accordion-content>
 </regor-accordion>
-<regor-accordion>
+<regor-accordion id="accordion-watched-forums">
   <regor-accordion-title>
     <fa-icon [icon]="['fas', 'star']" class="mr-1"></fa-icon> Figyelt fórumok
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
-      <span class="text-primary" *ngIf="watchedForums.length == 0">Nincs figyelt fórum.</span>
+      <span class="text-primary" *ngIf="watchedForums.length == 0"
+        >Nincs figyelt fórum.</span
+      >
       <div class="row">
-        <div class="col-12 col-md-6 col-lg-4" *ngFor="let forum of watchedForums">
-          <div class="card bg-dark mb-1" regorForumColoring [brColor]="forum.visualData.backgroundColor">
+        <div
+          class="col-12 col-md-6 col-lg-4"
+          *ngFor="let forum of watchedForums"
+        >
+          <div
+            class="card bg-dark mb-1"
+            regorForumColoring
+            [brColor]="forum.visualData.backgroundColor"
+          >
             <div
               class="card-header d-flex"
               regorForumColoring
@@ -41,7 +60,11 @@
               </h5>
               ({{ forum.disqusID }})
             </div>
-            <div class="card-body" regorForumColoring [bgColorOpaque]="forum.visualData.backgroundColor">
+            <div
+              class="card-body"
+              regorForumColoring
+              [bgColorOpaque]="forum.visualData.backgroundColor"
+            >
               <button
                 (click)="removeForum(forum.disqusID)"
                 class="btn btn-sm mr-2"
@@ -61,7 +84,8 @@
                 [fgColor]="forum.visualData.backgroundColor"
                 [bgColorOpaque]="forum.visualData.foregroundColor"
               >
-                <fa-icon [icon]="['fas', 'toggle-off']" class="mr-1"></fa-icon>Deaktiválás
+                <fa-icon [icon]="['fas', 'toggle-off']" class="mr-1"></fa-icon
+                >Deaktiválás
               </button>
               <button
                 *ngIf="forum.deactivated"
@@ -72,7 +96,8 @@
                 [fgColor]="forum.visualData.backgroundColor"
                 [bgColorOpaque]="forum.visualData.foregroundColor"
               >
-                <fa-icon [icon]="['fas', 'toggle-on']" class="mr-1"></fa-icon>Aktiválás
+                <fa-icon [icon]="['fas', 'toggle-on']" class="mr-1"></fa-icon
+                >Aktiválás
               </button>
               <button
                 regorForumColoring
@@ -82,7 +107,8 @@
                 (click)="editForum(forum)"
                 class="btn btn-primary btn-sm"
               >
-                <fa-icon [icon]="['fas', 'edit']" class="mr-1"></fa-icon>Szerkesztés
+                <fa-icon [icon]="['fas', 'edit']" class="mr-1"></fa-icon
+                >Szerkesztés
               </button>
             </div>
           </div>
@@ -91,18 +117,25 @@
     </div>
   </regor-accordion-content>
   <regor-accordion-footer>
-    <button class="btn btn-primary" (click)="editForum()">
+    <button
+      id="new-watched-forum"
+      class="btn btn-primary"
+      (click)="editForum()"
+    >
       Új figyelt fórum...
     </button>
   </regor-accordion-footer>
 </regor-accordion>
 <regor-accordion>
   <regor-accordion-title>
-    <fa-icon [icon]="['fas', 'keyboard']" class="mr-1"></fa-icon> Kulcsszavas figyelés
+    <fa-icon [icon]="['fas', 'keyboard']" class="mr-1"></fa-icon> Kulcsszavas
+    figyelés
   </regor-accordion-title>
   <regor-accordion-content>
     <div>
-      <span *ngIf="watchRules.length == 0">Nincs mentett figyelési szabály.</span>
+      <span *ngIf="watchRules.length == 0"
+        >Nincs mentett figyelési szabály.</span
+      >
     </div>
     <div *ngFor="let watchRule of watchRules" class="watch-rule-container">
       <h5 class="text-primary">
@@ -116,16 +149,18 @@
       </h5>
       <div class="text-primary">
         Tartalmazott kulcsszavak:
-        <span class="badge badge-pill badge-primary ml-1 mb-1" *ngFor="let keyword of watchRule.matchRules">{{
-          keyword
-        }}</span
+        <span
+          class="badge badge-pill badge-primary ml-1 mb-1"
+          *ngFor="let keyword of watchRule.matchRules"
+          >{{ keyword }}</span
         ><i *ngIf="watchRule.matchRules.length == 0">nincsenek.</i>
       </div>
       <div class="text-primary">
         Ignorált kulcsszavak:
-        <span class="badge badge-pill badge-primary ml-1 mb-1" *ngFor="let keyword of watchRule.ignoreRules">{{
-          keyword
-        }}</span
+        <span
+          class="badge badge-pill badge-primary ml-1 mb-1"
+          *ngFor="let keyword of watchRule.ignoreRules"
+          >{{ keyword }}</span
         ><i *ngIf="watchRule.ignoreRules.length == 0">nincsenek.</i>
       </div>
       <div class="text-primary">

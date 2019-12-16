@@ -18,7 +18,12 @@
             "tsConfig": "src/tsconfig.app.json",
             "extractCss": true,
             "polyfills": "src/polyfills.ts",
-            "assets": ["src/assets", "src/public", "src/firebase-messaging-sw.js", "src/manifest.json"],
+            "assets": [
+              "src/assets",
+              "src/public",
+              "src/firebase-messaging-sw.js",
+              "src/manifest.json"
+            ],
             "styles": [
               "src/assets/webfont/stylesheet.css",
               "src/assets/forums-font/css/forums.css",
@@ -74,7 +79,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "disqus-finder-ui:build"
+            "browserTarget": "disqus-finder-ui:build",
+            "proxyConfig": "./proxy.conf.json"
           },
           "configurations": {
             "production": {

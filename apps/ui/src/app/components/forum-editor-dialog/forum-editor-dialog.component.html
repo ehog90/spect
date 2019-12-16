@@ -1,12 +1,19 @@
 <form name="forumForm" #forumForm>
-  <div class="card bg-dark mb-1" regorForumColoring [brColor]="watchedForum.visualData.backgroundColor">
+  <div
+    class="card bg-dark mb-1"
+    regorForumColoring
+    [brColor]="watchedForum.visualData.backgroundColor"
+  >
     <div
       class="card-header d-flex"
       regorForumColoring
       [bgColor]="watchedForum.visualData.backgroundColor"
       [fgColor]="watchedForum.visualData.foregroundColor"
     >
-      <div class="d-flex" *ngIf="watchedForum.name && watchedForum.disqusID; else fallback">
+      <div
+        class="d-flex"
+        *ngIf="watchedForum.name && watchedForum.disqusID; else fallback"
+      >
         <h5 class="mr-2">{{ watchedForum.name }}</h5>
         ({{ watchedForum.disqusID }})
       </div>
@@ -14,11 +21,17 @@
         <h5 class="mr-2">Elnevezés és Disqus-azonosító</h5>
       </ng-template>
     </div>
-    <div class="card-body" regorForumColoring [bgColorOpaque]="watchedForum.visualData.backgroundColor">
+    <div
+      class="card-body"
+      regorForumColoring
+      [bgColorOpaque]="watchedForum.visualData.backgroundColor"
+    >
       <div class="row">
         <div class="col-sm-12 col-md-6 col-lg-3">
           <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-            <label for="disqusId" class="bg-white p-1">Fórum Disqus-azonosítója: </label>
+            <label for="disqusId" class="bg-white p-1"
+              >Fórum Disqus-azonosítója:
+            </label>
             <input
               type="text"
               class="form-control"
@@ -50,7 +63,9 @@
         </div>
         <div class="col-sm-12 col-md-6 col-lg-3">
           <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-            <label for="backgroundColor" class="bg-white p-1">Háttérszín: </label>
+            <label for="backgroundColor" class="bg-white p-1"
+              >Háttérszín:
+            </label>
             <input
               type="color"
               class="ml-2"
@@ -80,6 +95,7 @@
   <div class="row mt-2">
     <div class="col">
       <button
+        id="save-forum-details"
         class="btn btn-primary"
         (click)="save.emit(watchedForum); bsModalRef.hide()"
         [disabled]="!(watchedForum.name && watchedForum.disqusID)"
