@@ -21,12 +21,18 @@ export class UserDataService {
   ) {}
 
   // #endregion Constructors (1)
-
   // #region Public Methods (16)
 
-  public addCustomNameToUser(userId: string, customName: string): Observable<IUser> {
+  public addCustomNameToUser(
+    userId: string,
+    customName: string
+  ): Observable<IUser> {
     return this.http
-      .put<IUser>(`/api/users/${userId}/custom-name`, {}, { params: { customName } })
+      .put<IUser>(
+        `/api/users/${userId}/custom-name`,
+        {},
+        { params: { customName } }
+      )
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
@@ -51,7 +57,9 @@ export class UserDataService {
   public getBulkUserInfoAsync(userIds: string[]): Observable<IUser> {
     const searchParams = new URLSearchParams();
     userIds.forEach(u => searchParams.append('u', u));
-    return this.serverSentEvents.serverSendEventsFetch(`/api/users/bulk-find-users-sse?${searchParams.toString()}`);
+    return this.serverSentEvents.serverSendEventsFetch(
+      `/api/users/bulk-find-users-sse?${searchParams.toString()}`
+    );
   }
 
   public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
@@ -97,7 +105,9 @@ export class UserDataService {
   }
 
   public getWatchedUsers(): Observable<IUser[]> {
-    return this.http.get<IUser[]>(`/api/users/all-watched`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+    return this.http
+      .get<IUser[]>(`/api/users/all-watched`)
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public removeCustomNameFromUser(userId: string): Observable<IUser> {
@@ -107,7 +117,9 @@ export class UserDataService {
   }
 
   public removeLabelFromUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(`/api/users/${userId}/label`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+    return this.http
+      .delete<IUser>(`/api/users/${userId}/label`)
+      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
   public searchUser(keyword: string, limit = 100): Observable<IUser[]> {
@@ -121,7 +133,10 @@ export class UserDataService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  public searchUserFromCache(keyword: string, limit = 100): Observable<ICachedUser[]> {
+  public searchUserFromCache(
+    keyword: string,
+    limit = 100
+  ): Observable<ICachedUser[]> {
     return this.http
       .get<ICachedUser[]>('/api/users/search-users-cache', {
         params: {

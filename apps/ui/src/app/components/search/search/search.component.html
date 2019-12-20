@@ -33,7 +33,10 @@
     </button>
   </div>
   <div class="col-12">
-    <div class="input-group search-area mb-1 mb-md-2" *ngIf="whereToSearch !== 'user-files'">
+    <div
+      class="input-group search-area mb-1 mb-md-2"
+      *ngIf="whereToSearch !== 'user-files'"
+    >
       <div class="d-flex">
         <span
           class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
@@ -41,16 +44,22 @@
         >
           <img
             class="img-fluid rounded-circle avatar mr-1"
-            src="https://disqus.com/api/users/avatars/{{ user?.lastKnownNames?.userName }}.jpg"
+            [regorProfilePicture]="user?.lastKnownNames?.userName"
+            pictureTarget="SRC"
             [alt]="user?.lastKnownNames?.userName"
           />
-          <span class="badge-text mr-2"> {{ user.lastKnownNames.displayName }}</span>
+          <span class="badge-text mr-2">
+            {{ user.lastKnownNames.displayName }}</span
+          >
           <span class="badge-text pointer" (click)="removeUser(user)">
             <fa-icon [icon]="['fas', 'trash']"></fa-icon>
           </span>
         </span>
       </div>
-      <regor-user-search-typeahead class="d-flex" (userSelected)="userSelected($event)"></regor-user-search-typeahead>
+      <regor-user-search-typeahead
+        class="d-flex"
+        (userSelected)="userSelected($event)"
+      ></regor-user-search-typeahead>
     </div>
     <div class="input-group search-area">
       <ng-template [ngIf]="whereToSearch !== 'user-files'">
@@ -58,7 +67,9 @@
           rows="3"
           class="form-control spect-input form-control-lg empty"
           (keyup.control.enter)="search()"
-          [placeholder]="filteredToUsers ? 'Felhasználók összes kommentjei' : 'Keresés'"
+          [placeholder]="
+            filteredToUsers ? 'Felhasználók összes kommentjei' : 'Keresés'
+          "
           [(ngModel)]="searchString"
         ></textarea>
       </ng-template>

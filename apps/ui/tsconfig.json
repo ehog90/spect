@@ -1,7 +1,6 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
     "declaration": false,
@@ -26,7 +25,7 @@
       "@rx/*": ["app/rx-extensions/*"],
       "@services/*": ["app/services/*"],
       "@strategies/*": ["app/strategies/*"],
-      "@app/*": ["app/*"],
+      "@app/*": ["app/*"]
     }
   }
 }

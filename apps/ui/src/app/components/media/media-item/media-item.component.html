@@ -41,16 +41,12 @@
         <span></span>
       </ng-template>
       <a [routerLink]="['/media-view', savedMedia.lastUserId]">
-          <img
+        <img
           class="rounded-circle small-avatar border-primary border"
-          [src]="
-            'https://disqus.com/api/users/avatars/' +
-            savedMedia.lastUserName +
-            '.jpg'
-          "
+          [regorProfilePicture]="savedMedia.lastUserName"
+          pictureTarget="SRC"
         />
       </a>
-
     </div>
   </div>
   <div

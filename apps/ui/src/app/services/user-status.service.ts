@@ -12,15 +12,13 @@ import { UserDataService } from './data/user-data.service';
 })
 export class UserStatusService {
   // #region Properties (5)
-  
-  private static readonly _fetchedForumActivities = new Subject<
-    IUserForumActivity
-  >();
-  private static readonly _fetchedUserStatuses = new Subject<IUser>();
-  private static readonly _forumActivityQueryUserIds = new Subject<string>();
-  private static readonly _statusQueryUserIds = new Subject<string>();
 
   private static chunkSize = 20;
+
+  public readonly fetchedForumActivities = new Subject<IUserForumActivity>();
+  public readonly fetchedUserStatuses = new Subject<IUser>();
+  public readonly forumActivityQueryUserIds = new Subject<string>();
+  public readonly statusQueryUserIds = new Subject<string>();
 
   // #endregion Properties (5)
 
@@ -50,36 +48,16 @@ export class UserStatusService {
 
   // #endregion Constructors (1)
 
-  // #region Public Accessors (4)
-
-  public get fetchedForumActivities(): Subject<IUserForumActivity> {
-    return UserStatusService._fetchedForumActivities;
-  }
-
-  public get fetchedUserStatuses(): Subject<IUser> {
-    return UserStatusService._fetchedUserStatuses;
-  }
-
-  public get forumActivityQueryUserIds(): Subject<string> {
-    return UserStatusService._forumActivityQueryUserIds;
-  }
-
-  public get statusQueryUserIds(): Subject<string> {
-    return UserStatusService._statusQueryUserIds;
-  }
-
-  // #endregion Public Accessors (4)
-
   // #region Public Methods (2)
 
   public getUserForumActivity(userIds: string[]) {
     const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
     const requests = merge(
-      chunkedUserIds.map((x) => this.backendService.getBulkUserForumActivity(x))
+      chunkedUserIds.map(x => this.backendService.getBulkUserForumActivity(x))
     );
-    requests.subscribe((fas) => {
-      fas.forEach((fa) => {
-        fa.forEach((x) => this.fetchedForumActivities.next(x));
+    requests.subscribe(fas => {
+      fas.forEach(fa => {
+        fa.forEach(x => this.fetchedForumActivities.next(x));
       });
     });
   }
@@ -87,10 +65,10 @@ export class UserStatusService {
   public getUserStatus(userIds: string[]) {
     const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
     const requests = merge(
-      chunkedUserIds.map((x) => this.userDataService.getBulkUserInfoAsync(x))
+      chunkedUserIds.map(x => this.userDataService.getBulkUserInfoAsync(x))
     );
-    requests.subscribe((userInfos) => {
-      userInfos.forEach((userInfo) => {
+    requests.subscribe(userInfos => {
+      userInfos.forEach(userInfo => {
         this.fetchedUserStatuses.next(userInfo);
       });
     });

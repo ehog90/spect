@@ -1,10 +1,7 @@
 <div
   class="recent-active-user d-flex mr-1 mb-1 align-content-end justify-content-end"
-  [style.background-image]="
-    'url(https://disqus.com/api/users/avatars/' +
-    data.lastKnownAs.userName +
-    '.jpg)'
-  "
+  [regorProfilePicture]="data.lastKnownAs.userName"
+  pictureTarget="BG"
   [tooltip]="data.lastKnownAs.displayName"
   [class.border-primary]="isWatched"
   [class.watched]="isWatched"

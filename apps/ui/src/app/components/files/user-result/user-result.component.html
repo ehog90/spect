@@ -5,14 +5,17 @@
       [class.box-shadow-green-dark]="userStatus?.status == 'ALIVE'"
       [class.box-shadow-red-dark]="userStatus?.status == 'DELETED'"
     >
-      <div class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between">
+      <div
+        class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
+      >
         <div
           class="data d-flex align-items-center flex-row flex-grow-1"
           [class.text-secondary]="userStatusStreamMonitor.isActive"
         >
           <img
             class="img-fluid rounded-circle avatar mr-2"
-            src="https://disqus.com/api/users/avatars/{{ userStatus?.lastKnownNames?.userName }}.jpg"
+            [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+            pictureTarget="SRC"
             [alt]="userStatus?.lastKnownNames?.displayName"
             [class.d-none]="userStatus?.status === 'DELETED'"
           />
@@ -33,14 +36,31 @@
                 class="ml-1 mr-1"
                 *ngIf="userStatus?.watched && userStatus?.status != 'DELETED'"
               ></fa-icon>
-              <fa-icon icon="trash" class="ml-1 mr-1" *ngIf="userStatus?.status == 'DELETED'"></fa-icon>
-              <fa-icon icon="tag" [tooltip]="userStatus?.label" class="ml-1 mr-1" *ngIf="userStatus?.label"></fa-icon>
+              <fa-icon
+                icon="trash"
+                class="ml-1 mr-1"
+                *ngIf="userStatus?.status == 'DELETED'"
+              ></fa-icon>
+              <fa-icon
+                icon="tag"
+                [tooltip]="userStatus?.label"
+                class="ml-1 mr-1"
+                *ngIf="userStatus?.label"
+              ></fa-icon>
             </div>
-            <div class="meta d-flex flex-row align-items-center justify-content-between">
+            <div
+              class="meta d-flex flex-row align-items-center justify-content-between"
+            >
               <div>
-                <span class="secondary-info text-secondary" [class.d-none]="!userStatus?.lastSeen">
+                <span
+                  class="secondary-info text-secondary"
+                  [class.d-none]="!userStatus?.lastSeen"
+                >
                   {{ userStatus?.lastSeen | date: "MM-dd HH:mm:ss" }}&nbsp;
-                  <span class="ml-1" *ngIf="userForumActivity && forumsWithGlyphs.length > 0">
+                  <span
+                    class="ml-1"
+                    *ngIf="userForumActivity && forumsWithGlyphs.length > 0"
+                  >
                     <regor-forum-glyph
                       class="ml-1"
                       *ngFor="let forum of forumsWithGlyphs"
@@ -53,7 +73,9 @@
             </div>
           </div>
         </div>
-        <div class="data d-flex flex-row mt-1 mt-md-0 align-items-center justify-content-end">
+        <div
+          class="data d-flex flex-row mt-1 mt-md-0 align-items-center justify-content-end"
+        >
           <div
             class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
           >
@@ -74,7 +96,10 @@
                 class="mr-1"
                 (action)="displayHistory()"
               ></regor-rounded-button-fontawesome>
-              <regor-rounded-button-fontawesome faIcon="file" (action)="openFiles()"></regor-rounded-button-fontawesome>
+              <regor-rounded-button-fontawesome
+                faIcon="file"
+                (action)="openFiles()"
+              ></regor-rounded-button-fontawesome>
             </div>
           </div>
         </div>

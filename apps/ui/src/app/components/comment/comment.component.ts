@@ -28,7 +28,8 @@ import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-v
   styleUrls: ['./comment.component.scss'],
   animations: accordionAnimations(200)
 })
-export class CommentComponent extends ComponentWithUserStatus implements OnInit, OnDestroy, OnChanges {
+export class CommentComponent extends ComponentWithUserStatus
+  implements OnInit, OnDestroy, OnChanges {
   // #region Properties (15)
 
   @Input() public comment: IComment;
@@ -94,13 +95,18 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public displayHeatmap() {
-    this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
-      userData: this.userStatus
-    });
+    this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
+      HeatmapDialogComponent,
+      {
+        userData: this.userStatus
+      }
+    );
   }
 
   public displayHistory() {
-    const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
+    const lastByUserComponent = this.modalWindowService.showModalWindow<
+      LastByUserComponent
+    >(
       LastByUserComponent,
       { userId: this.comment.commentBody.author.userId },
       'modal-lg full-dialog-solid',
@@ -109,16 +115,18 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public displayMedia(media: IMedia) {
-    const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
-      MediaModalViewComponent,
-      {},
-      'modal-lg full-dialog-opaque'
-    );
+    const imageDialog = this.modalWindowService.showModalWindow<
+      MediaModalViewComponent
+    >(MediaModalViewComponent, {}, 'modal-lg full-dialog-opaque');
     imageDialog.setMedia(media, this.comment.images);
   }
 
   public isMediaSupported(media: ILegacyMedia): boolean {
-    return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
+    return (
+      media.disqusMediaType === '1' ||
+      media.disqusMediaType === '2' ||
+      media.disqusMediaType === '3'
+    );
   }
 
   public ngOnChanges(changes: import('@angular/core').SimpleChanges): void {
@@ -134,7 +142,11 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   public ngOnInit(): void {
     this.essentialDataService
       .getEssentialData()
-      .pipe(map(x => find(x.watchedForums, f => f.disqusID === this.comment.forumId)))
+      .pipe(
+        map(x =>
+          find(x.watchedForums, f => f.disqusID === this.comment.forumId)
+        )
+      )
       .subscribe(x => {
         this.watchedForum = x;
         if (this.comment) {
@@ -146,11 +158,16 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public async openFiles(): Promise<any> {
-    await this.router.navigate(['user-file', this.comment.commentBody.author.userId]);
+    await this.router.navigate([
+      'user-file',
+      this.comment.commentBody.author.userId
+    ]);
   }
 
   public openImages(): void {
-    const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
+    const mediaContainer = this.modalWindowService.showModalWindow<
+      MediaContainerComponent
+    >(
       MediaContainerComponent,
       {
         displayedInDialog: true,
@@ -162,7 +179,9 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public openUserFileDialog() {
-    const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
+    const userFiles = this.modalWindowService.showModalWindow<
+      UserFileComponent
+    >(
       UserFileComponent,
       {
         displayedInDialog: true,
@@ -174,7 +193,9 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
   }
 
   public openVotesDialog() {
-    const userFiles = this.modalWindowService.showModalWindow<CommentVoteViewComponent>(
+    const userFiles = this.modalWindowService.showModalWindow<
+      CommentVoteViewComponent
+    >(
       CommentVoteViewComponent,
       {
         commentDisqusId: this.comment.commentBody.disqusId
@@ -202,21 +223,33 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
     let highlightedMessage = this.comment.commentBody.message.formatted;
     const linkStyle = maybe(this.watchedForum)
       .map(wf => wf.visualData)
-      .map(wd => `style="color: ${wd.foregroundColor}; font-weight: bold; text-decoration: underline"`)
+      .map(
+        wd =>
+          `style="color: ${wd.foregroundColor}; font-weight: bold; text-decoration: underline"`
+      )
       .orElse('');
 
     const linkRegexToReplace = new RegExp('<a ', 'gi');
-    highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
+    highlightedMessage = highlightedMessage.replace(
+      linkRegexToReplace,
+      '<a ' + linkStyle
+    );
 
     if (this.highlights) {
       const highlightStyle = maybe(this.watchedForum)
         .map(wf => wf.visualData)
-        .map(wd => `style="background-color: ${wd.foregroundColor}; color: ${wd.backgroundColor}"`)
+        .map(
+          wd =>
+            `style="background-color: ${wd.foregroundColor}; color: ${wd.backgroundColor}"`
+        )
         .orElse('');
 
       for (const highlight of this.highlights) {
         if (highlight) {
-          const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
+          const regexToReplace = new RegExp(
+            `${highlight}(?![^<]*?<\\/a>)`,
+            'gi'
+          );
           highlightedMessage = highlightedMessage.replace(
             regexToReplace,
             '<span class="highlight" ' + highlightStyle + '>$&</span>'
@@ -226,14 +259,20 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
     }
     if (this.comment.images) {
       for (const image of this.comment.images) {
-        const regexToReplace = new RegExp(`<a(.*)${image.resolvedUrl}(.*)</a>`, 'gi');
+        const regexToReplace = new RegExp(
+          `<a(.*)${image.resolvedUrl}(.*)</a>`,
+          'gi'
+        );
         highlightedMessage = highlightedMessage.replace(regexToReplace, '');
       }
     }
     if (this.comment.unsavedMedia) {
       for (const media of this.comment.unsavedMedia) {
         if (this.isMediaSupported(media)) {
-          const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
+          const regexToReplace = new RegExp(
+            `<a(.*)${media.resolvedUrl}(.*)</a>`,
+            'gi'
+          );
           highlightedMessage = highlightedMessage.replace(regexToReplace, '');
         }
       }

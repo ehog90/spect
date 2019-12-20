@@ -36,7 +36,7 @@ export class BackendService {
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (25)
+  // #region Public Methods (23)
 
   public activateWatchedForum(forumId: string): Observable<any> {
     this.essentialDataService.invalidateEssentialData();
@@ -87,6 +87,7 @@ export class BackendService {
         `/api/comment-dump/user/${userId}`
     );
   }
+
   public getAggregatedHeatmapForLabel(
     label: string
   ): Observable<IUserActivity> {
@@ -242,5 +243,5 @@ export class BackendService {
       .pipe(defaultHttpErrorHandlingToastr(this.toastr));
   }
 
-  // #endregion Public Methods (25)
+  // #endregion Public Methods (23)
 }
