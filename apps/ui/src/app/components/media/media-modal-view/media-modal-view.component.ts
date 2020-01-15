@@ -53,7 +53,7 @@ export class MediaModalViewComponent {
     this.commentDataService
       .getCommentsForSavedMedia(this.currentMedia.name)
       .pipe(monitor(this.streamMonitor))
-      .subscribe((x) => (this.mediaComments = x));
+      .subscribe(x => (this.mediaComments = x));
   }
 
   // #endregion Public Accessors (3)
@@ -79,20 +79,20 @@ export class MediaModalViewComponent {
       this.currentMedia.name,
       false
     );
-    link.download = 'regospect_' + this.currentMedia.name;
+    link.download = 'spect_' + this.currentMedia.name;
     document.body.appendChild(link);
     link.click();
   }
 
   public selectMedia(media: IMedia) {
-    this.index = findIndex(this.images, (x) => x.name === media.name);
+    this.index = findIndex(this.images, x => x.name === media.name);
     this.setSubArrays();
     this.imageView = true;
   }
 
   public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
     this.images = allEntries;
-    this.index = findIndex(this.images, (x) => x.name === currentMedia.name);
+    this.index = findIndex(this.images, x => x.name === currentMedia.name);
     this.setSubArrays();
   }
 

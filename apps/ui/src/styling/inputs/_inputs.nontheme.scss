@@ -3,7 +3,9 @@
   textarea,
   input[type="text"],
   input[type="search"] {
-    &.spect-input {
+
+    &.spect-input,
+      {
       border: none;
 
       &:focus {}

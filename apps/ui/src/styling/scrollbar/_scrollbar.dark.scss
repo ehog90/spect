@@ -12,7 +12,7 @@
 ::-webkit-scrollbar-thumb:hover {
   background: lighten(theme-color("dark"), 20%);
 }
+
 ::-webkit-resizer {
   background: lighten(theme-color("dark"), 20%);
-  border-bottom-right-radius: 100%;
 }

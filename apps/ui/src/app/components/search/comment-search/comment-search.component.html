@@ -1,0 +1,13 @@
+<h1 class="text-primary">Kommentek keresése</h1>
+<div class="input-group search-area">
+  <textarea
+    rows="3"
+    class="form-control spect-input spect-input-darker form-control-lg empty"
+    [(ngModel)]="searchString"
+  ></textarea>
+  <span class="input-group-append">
+    <span class="input-group-text text-lg-center search h6" (click)="search()">
+      <fa-icon [icon]="['fas', 'search']"></fa-icon>
+    </span>
+  </span>
+</div>

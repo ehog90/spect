@@ -17,6 +17,14 @@
         }
       }
 
+      &.spect-input-darker {
+        background-color: darken(theme-color("primary"), 5%);
+
+        &:focus {
+          background-color: darken(theme-color("primary"), 5%);
+        }
+      }
+
       &:focus {
         background-color: lighten(theme-color("primary"), 10%);
         color: theme-color("dark");

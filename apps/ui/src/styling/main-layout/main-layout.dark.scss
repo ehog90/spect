@@ -8,7 +8,7 @@ svg.logo {
 nav {
   &.navbar {
     &.fixed-top {
-      box-shadow: 0 0 .75rem darken(black, 10%);
+      box-shadow: 0 0 0.75rem darken(black, 10%);
     }
   }
 }
@@ -55,7 +55,6 @@ nav {
 }
 
 @media (min-width: 1200px) {
-
   #sidebar {
     $shadow-size: 0.2rem;
     @include menu-scrollbar(lighten(theme-color("dark"), 25%), $shadow-size);

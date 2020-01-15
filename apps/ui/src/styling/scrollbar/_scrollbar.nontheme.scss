@@ -14,21 +14,25 @@
     width: $shadow-size;
     height: $shadow-size;
   }
+
   &::-webkit-scrollbar-corner {
     background-color: transparent;
   }
+
   &::-webkit-scrollbar-track {
     background: darken($color, 10%);
   }
+
   &::-webkit-scrollbar-thumb {
     background: darken($color, 20%);
   }
+
   &::-webkit-scrollbar-thumb:hover {
     background: darken($color, 25%);
   }
+
   &::-webkit-resizer {
     background: darken($color, 25%);
-    border-bottom-right-radius: 100%;
   }
 }
 
@@ -37,6 +41,7 @@
     width: $size;
     height: $size;
   }
+
   ::-webkit-scrollbar-corner {
     background-color: transparent;
   }
@@ -52,9 +57,9 @@
   ::-webkit-scrollbar-thumb:hover {
     background: darken(theme-color("primary"), 25%);
   }
+
   ::-webkit-resizer {
     background: darken(theme-color("primary"), 25%);
-    border-bottom-right-radius: 100%;
   }
 }
 
@@ -79,9 +84,9 @@
   ::-webkit-scrollbar-thumb:hover {
     background: lighten(theme-color("dark"), 20%);
   }
+
   ::-webkit-resizer {
     background: lighten(theme-color("dark"), 20%);
-    border-bottom-right-radius: 100%;
   }
 
 }
@@ -107,9 +112,8 @@
   ::-webkit-scrollbar-thumb:hover {
     background: lighten(theme-color("dark"), 20%);
   }
+
   ::-webkit-resizer {
     background: lighten(theme-color("dark"), 20%);
-    border-bottom-right-radius: 100%;
   }
-
 }
