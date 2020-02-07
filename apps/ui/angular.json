@@ -27,24 +27,20 @@
             "styles": [
               "src/assets/webfont/stylesheet.css",
               "src/assets/forums-font/css/forums.css",
-              {
+              {"inject":false,
                 "input": "src/styling/dark-style.scss",
-                "lazy": true,
                 "bundleName": "dark-style"
               },
-              {
+              {"inject":false,
                 "input": "src/styling/light-style.scss",
-                "lazy": true,
                 "bundleName": "light-style"
               },
-              {
+              {"inject":false,
                 "input": "src/styling/light-green-style.scss",
-                "lazy": true,
                 "bundleName": "light-green-style"
               },
-              {
+              {"inject":false,
                 "input": "src/styling/444ish-style.scss",
-                "lazy": true,
                 "bundleName": "444ish-style"
               }
             ],
@@ -56,6 +52,12 @@
           },
           "configurations": {
             "production": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
