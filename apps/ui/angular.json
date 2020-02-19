@@ -158,7 +158,7 @@
   "schematics": {
     "@schematics/angular:component": {
       "prefix": "regor",
-      "styleext": "scss"
+      "style": "scss"
     },
     "@schematics/angular:directive": {
       "prefix": "regor"
