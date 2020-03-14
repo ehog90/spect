@@ -4,7 +4,6 @@ import { maybe } from '@maybe/maybe';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
-import { find } from 'lodash';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -36,9 +35,9 @@ export class ForumGlyphComponent {
 
   public get forumName(): Observable<string> {
     return this.essentialDataService.getEssentialData().pipe(
-      map((x) =>
-        maybe(find(x.watchedForums, (f) => f.disqusID === this.forumId))
-          .map((f) => f.name)
+      map(x =>
+        maybe(x.watchedForums.find(f => f.disqusID === this.forumId))
+          .map(f => f.name)
           .orElse(this.forumId)
       )
     );

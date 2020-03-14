@@ -10,14 +10,16 @@ span.fa-rounded-button {
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  font-size: $toolbar-height * 0.6;
+  font-size: $toolbar-height * 0.5;
   display: flex;
   align-items: center;
   justify-content: center;
+  line-height: 1;
 
   &:focus {
     outline: 0;
   }
+
   &:hover {
     opacity: 0.7;
   }

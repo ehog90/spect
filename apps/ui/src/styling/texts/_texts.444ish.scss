@@ -1,8 +1,11 @@
 .spect-text-on-pic {
   opacity: 0.8;
-  &.top, &.bottom {
+
+  &.top,
+  &.bottom {
     font-size: .9rem;
-    background-color: rgba(0,0,0,.2)
+    background-color: rgba(0, 0, 0, .2)
   }
+
   color: theme-color("primary");
 }

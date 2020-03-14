@@ -14,7 +14,6 @@ import { ModalWindowService } from '@services/modal-window.service';
 import { StringService } from '@services/string.service';
 import { UserManagementService } from '@services/user-management.service';
 import { UserStatusService } from '@services/user-status.service';
-import { find } from 'lodash';
 import { map } from 'rxjs/operators';
 
 import { UserFileComponent } from '../files/user-file/user-file.component';
@@ -32,7 +31,10 @@ export class CommentComponent extends ComponentWithUserStatus
   implements OnInit, OnDestroy, OnChanges {
   // #region Properties (15)
 
+  @Output() public chevronAction = new EventEmitter();
   @Input() public comment: IComment;
+  public commentMessage: string | null;
+  public customNameDisplayed = true;
   @Input() public expanded = true;
   @Input() public highlights: Array<string> | null;
   @Input() public pasteCount = 0;
@@ -43,10 +45,6 @@ export class CommentComponent extends ComponentWithUserStatus
   @Input() public showBtnHistory = true;
   @Input() public showHeader = true;
   @Input() public similarity = 0;
-  @Output() public chevronAction = new EventEmitter();
-
-  public commentMessage: string | null;
-  public customNameDisplayed = true;
   public watchedForum: IWatchedForum;
 
   // #endregion Properties (15)
@@ -68,7 +66,7 @@ export class CommentComponent extends ComponentWithUserStatus
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (14)
+  // #region Public Methods (15)
 
   public addUserToWatchList() {
     this.userManagementService
@@ -143,9 +141,7 @@ export class CommentComponent extends ComponentWithUserStatus
     this.essentialDataService
       .getEssentialData()
       .pipe(
-        map(x =>
-          find(x.watchedForums, f => f.disqusID === this.comment.forumId)
-        )
+        map(x => x.watchedForums.find(f => f.disqusID === this.comment.forumId))
       )
       .subscribe(x => {
         this.watchedForum = x;
@@ -214,7 +210,7 @@ export class CommentComponent extends ComponentWithUserStatus
       });
   }
 
-  // #endregion Public Methods (14)
+  // #endregion Public Methods (15)
 
   // #region Private Methods (1)
 
@@ -276,10 +272,6 @@ export class CommentComponent extends ComponentWithUserStatus
           highlightedMessage = highlightedMessage.replace(regexToReplace, '');
         }
       }
-      /*const youtubeRegex = new RegExp(
-        "<a(.*)http(s?):\\/\\/(.*)youtube.com(.*)</a>",
-        "gi"
-      );*/
     }
     this.commentMessage = highlightedMessage;
   }

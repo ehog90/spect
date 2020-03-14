@@ -43,9 +43,9 @@ export interface IDayData {
 }
 
 @Component({
-  selector: "regor-heatmap",
-  templateUrl: "./heatmap.component.html",
-  styleUrls: ["./heatmap.component.scss"]
+  selector: 'regor-heatmap',
+  templateUrl: './heatmap.component.html',
+  styleUrls: ['./heatmap.component.scss']
 })
 export class HeatmapComponent extends ObservableComponent
   implements AfterViewInit, OnInit {
@@ -93,11 +93,11 @@ export class HeatmapComponent extends ObservableComponent
   public viewSwitchVisible = false;
   @Output()
   public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
-  @ViewChild("heatmapCanvas", { static: true })
+  @ViewChild('heatmapCanvas', { static: true })
   public heatmapCanvas!: ElementRef;
-  @ViewChild("heatmapContainer", { static: true })
+  @ViewChild('heatmapContainer', { static: true })
   public heatmapContainer!: ElementRef;
-  @ViewChild("heatmapSvg", { static: true })
+  @ViewChild('heatmapSvg', { static: true })
   public heatmapSvg!: ElementRef;
 
   public activeForums: IWatchedForum[] = [];
@@ -123,12 +123,12 @@ export class HeatmapComponent extends ObservableComponent
 
   // #region Public Methods (10)
 
-  @HostListener("window:gestureend", ["$event"])
+  @HostListener('window:gestureend', ['$event'])
   public onGestureEnd(event) {
     this.zoomChanged.next(event);
   }
 
-  @HostListener("window:resize", ['$event'])
+  @HostListener('window:resize', ['$event'])
   public onResize(event) {
     this.zoomChanged.next(event);
   }
@@ -179,7 +179,7 @@ export class HeatmapComponent extends ObservableComponent
     this.drawGridLinesAndWorkdaysCanvas(canvasContext);
 
     this.userActivity.dailyActivity.forEach((dayEntry, dayIndex) => {
-      this.mapDataToHeatmap(dayEntry, forumId).forEach((value) => {
+      this.mapDataToHeatmap(dayEntry, forumId).forEach(value => {
         canvasContext.fillStyle = this.colorCalc(value.entry);
         canvasContext.fillRect(
           this.hourAxisSize + dayIndex * this.gridBlockSize,
@@ -237,28 +237,28 @@ export class HeatmapComponent extends ObservableComponent
       .append('rect')
       .attr('width', this.gridBlockSize)
       .attr('height', this.gridBlockSize)
-      .attr('x', (value) => (!this.animations ? 0 : random(200, -200)))
-      .attr('y', (value) =>
+      .attr('x', value => (!this.animations ? 0 : random(200, -200)))
+      .attr('y', value =>
         !this.animations ? this.gridBlockSize * value.index : 0
       )
-      .style('opacity', (value) =>
+      .style('opacity', value =>
         !this.animations ? (!value.entry ? 0.5 : 1) : 0
       )
-      .attr('fill', (value) => this.colorCalc(value.entry))
-      .on('click', (value) => this.clickOnTile(value))
-      .on('mouseover', (value) => this.mouseOverTile(value))
-      .on('mouseout', (_) => this.mouseOverTile(null))
-      .attr('class', (value) => (!value.entry ? 'empty-entry' : 'entry'));
+      .attr('fill', value => this.colorCalc(value.entry))
+      .on('click', value => this.clickOnTile(value))
+      .on('mouseover', value => this.mouseOverTile(value))
+      .on('mouseout', _ => this.mouseOverTile(null))
+      .attr('class', value => (!value.entry ? 'empty-entry' : 'entry'));
 
     if (this.animations) {
       hourEntries
         .transition()
         .ease(animation)
         .duration(this.animationDuration)
-        .attr('x', (value) => 0)
-        .attr('y', (value) => this.gridBlockSize * value.index)
-        .style('opacity', (value) => (!value.entry ? 0.5 : 1))
-        .duration((value) => 100 + value.entry * this.animationDuration);
+        .attr('x', value => 0)
+        .attr('y', value => this.gridBlockSize * value.index)
+        .style('opacity', value => (!value.entry ? 0.5 : 1))
+        .duration(value => 100 + value.entry * this.animationDuration);
     }
 
     if (this.displayCounts) {
@@ -268,13 +268,13 @@ export class HeatmapComponent extends ObservableComponent
         .enter()
         .append('text')
         .attr('class', 'hour-label')
-        .attr('y', (value) =>
+        .attr('y', value =>
           !this.animations ? 12 + this.gridBlockSize * value.index : 0
         )
         .style('opacity', !this.animations ? 1 : 0)
-        .attr('x', (value) => (value.entry < 10 ? 4 : 2))
+        .attr('x', value => (value.entry < 10 ? 4 : 2))
         .attr('pointer-events', 'none')
-        .text((value) => {
+        .text(value => {
           return !value.entry ? '' : value.entry;
         });
 
@@ -283,10 +283,10 @@ export class HeatmapComponent extends ObservableComponent
           .transition()
           .ease(animation)
           .duration(this.animationDuration)
-          .attr('y', (value) => 12 + this.gridBlockSize * value.index)
+          .attr('y', value => 12 + this.gridBlockSize * value.index)
           .attr('pointer-events', 'none')
           .style('opacity', 1)
-          .duration((value) => 100 + value.entry * this.animationDuration);
+          .duration(value => 100 + value.entry * this.animationDuration);
       }
     }
   }
@@ -295,7 +295,7 @@ export class HeatmapComponent extends ObservableComponent
     let activitySource = this.fromUserProfile
       ? this.userDataService.getUserData(this.userId, true, true, false).pipe(
           indexedDbPreload('user-data-heatmap', this.userId, 120),
-          map((x) => x.hourlyStatistics)
+          map(x => x.hourlyStatistics)
         )
       : this.backendService.getUserActivityForHeatmap(this.userId);
     if (this.activity && this.fromUserProfile) {
@@ -307,10 +307,10 @@ export class HeatmapComponent extends ObservableComponent
         this.userActivity = activity;
         this.setGridConstraints();
         this.activeForums = this.userActivity.activeForums
-          .map((x) =>
-            find(essentialData.watchedForums, (y) => y.disqusID === x.forumId)
+          .map(x =>
+            find(essentialData.watchedForums, y => y.disqusID === x.forumId)
           )
-          .filter((x) => !!x);
+          .filter(x => !!x);
         if (this.userActivity.allComments) {
           this.hueMap = this.generateHueMap(this.userActivity.dailyActivity);
           this.drawHeatmap();
@@ -327,7 +327,7 @@ export class HeatmapComponent extends ObservableComponent
   public ngOnInit() {
     this.setGridFixedConstraints();
     this.addSubscription(
-      this.zoomChanged.pipe(debounceTime(100)).subscribe((_) => {
+      this.zoomChanged.pipe(debounceTime(100)).subscribe(_ => {
         if (!this.useSvg) {
           this.drawHeatmapCanvas(this.currentForum);
         }
@@ -493,10 +493,7 @@ export class HeatmapComponent extends ObservableComponent
       .enter()
       .append('rect')
       .attr('y', this.dateAxisSize)
-      .attr(
-        'x',
-        (value) => this.hourAxisSize + this.gridBlockSize * value.index
-      )
+      .attr('x', value => this.hourAxisSize + this.gridBlockSize * value.index)
       .attr('width', this.gridBlockSize)
       .attr('height', this.gridAreaHeightWithoutAxisHeight)
       .attr('pointer-events', 'none')
@@ -510,10 +507,10 @@ export class HeatmapComponent extends ObservableComponent
         .enter()
         .append('line')
         .attr('x1', 0)
-        .attr('y1', (value) => this.dateAxisSize + this.gridBlockSize * value)
+        .attr('y1', value => this.dateAxisSize + this.gridBlockSize * value)
         .attr('x2', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-        .attr('y2', (value) => this.dateAxisSize + this.gridBlockSize * value)
-        .attr('class', (value) =>
+        .attr('y2', value => this.dateAxisSize + this.gridBlockSize * value)
+        .attr('class', value =>
           value % 6 !== 0 ? 'grid-line' : 'grid-line primary'
         );
 
@@ -523,9 +520,9 @@ export class HeatmapComponent extends ObservableComponent
         .data(range(0, this.userActivity.dailyActivity.length))
         .enter()
         .append('line')
-        .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize)
+        .attr('x1', value => this.hourAxisSize + value * this.gridBlockSize)
         .attr('y1', 0)
-        .attr('x2', (value) => this.hourAxisSize + value * this.gridBlockSize)
+        .attr('x2', value => this.hourAxisSize + value * this.gridBlockSize)
         .attr('y2', this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize)
         .attr('class', 'grid-line');
 
@@ -570,7 +567,7 @@ export class HeatmapComponent extends ObservableComponent
   private drawGridLinesAndWorkdaysCanvas(context: CanvasRenderingContext2D) {
     // Weekends
     context.fillStyle = '#25292f';
-    this.mapWeekends(this.userActivity.dailyActivity).forEach((value) => {
+    this.mapWeekends(this.userActivity.dailyActivity).forEach(value => {
       context.fillRect(
         this.hourAxisSize + this.gridBlockSize * value.index,
         this.dateAxisSize,
@@ -653,20 +650,18 @@ export class HeatmapComponent extends ObservableComponent
 
   private generateHueMap(userDailyActivity: IUserDailyActivity[]): any {
     const uniqValues = uniq(
-      flatMap(userDailyActivity.map((x) => x.hourlyComments))
+      flatMap(userDailyActivity.map(x => x.hourlyComments))
     )
       .sort((a, b) => a - b)
       .splice(1);
-    let logarithicValues = uniqValues.map((x) =>
-      x === 1 ? 0.5 : Math.log2(x)
-    );
+    let logarithicValues = uniqValues.map(x => (x === 1 ? 0.5 : Math.log2(x)));
     const max = this.fixedColorScale
       ? Math.log2(this.maxValue)
       : logarithicValues[logarithicValues.length - 1];
     if (this.fixedColorScale) {
-      logarithicValues = logarithicValues.map((x) => (x > max ? max : x));
+      logarithicValues = logarithicValues.map(x => (x > max ? max : x));
     }
-    const colorValues = logarithicValues.map((x) => {
+    const colorValues = logarithicValues.map(x => {
       let colorRange = max - logarithicValues[0];
       colorRange = colorRange === 0 ? 1 : colorRange;
       const currentValue = x - logarithicValues[0];
@@ -683,10 +678,10 @@ export class HeatmapComponent extends ObservableComponent
           (x, i) =>
             ({ entry: x, index: i, time: new Date(date).setHours(i) } as any)
         )
-        .filter((x) => x.entry > 0);
+        .filter(x => x.entry > 0);
     }
     return data.hourlyCommentsByForum
-      .map((x) => x[forumId] || 0)
+      .map(x => x[forumId] || 0)
       .map(
         (x, i) =>
           ({
@@ -696,19 +691,19 @@ export class HeatmapComponent extends ObservableComponent
             forumId
           } as any)
       )
-      .filter((x) => x.entry > 0);
+      .filter(x => x.entry > 0);
   }
 
   private mapWeekdays(activity: IUserDailyActivity[]): IDayData[] {
     return activity
       .map((x, index) => ({ dayOfWeek: x.dayOfWeek, index }))
-      .filter((x) => !(x.dayOfWeek === 6 || x.dayOfWeek === 0));
+      .filter(x => !(x.dayOfWeek === 6 || x.dayOfWeek === 0));
   }
 
   private mapWeekends(activity: IUserDailyActivity[]): IDayData[] {
     return activity
       .map((x, index) => ({ dayOfWeek: x.dayOfWeek, index }))
-      .filter((x) => x.dayOfWeek === 6 || x.dayOfWeek === 0);
+      .filter(x => x.dayOfWeek === 6 || x.dayOfWeek === 0);
   }
 
   private mouseOverTile(value: IHeatMapEntry | null) {

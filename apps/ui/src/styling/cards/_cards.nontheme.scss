@@ -2,18 +2,23 @@
 
 .card {
   border: 0;
+
   .card-header {
     padding: $padding-topbottom $padding-leftright;
+
     h5 {
       margin: {
         bottom: 0;
       }
-      font-weight: 600;
+
+      font-weight: 400;
     }
   }
+
   .card-body {
     padding: $padding-topbottom $padding-leftright;
   }
+
   .card-footer {
     padding: $padding-topbottom $padding-leftright;
   }
@@ -23,9 +28,11 @@
       padding: $padding-topbottom $padding-leftright;
       border-bottom: 0;
     }
+
     .card-body {
       padding: $padding-topbottom $padding-leftright;
     }
+
     .card-footer {
       padding: $padding-topbottom $padding-leftright;
       border-top: 0;

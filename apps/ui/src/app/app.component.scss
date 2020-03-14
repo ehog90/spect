@@ -16,33 +16,43 @@ div.container-fluid {
   padding-left: 0;
   padding-right: 0;
 }
+
 ::ng-deep regor-spect-logo#logo svg.logo {
   width: $logo-width;
 }
-::ng-deep .sidebar-header > regor-spect-logo svg.logo {
+
+::ng-deep .sidebar-header>regor-spect-logo svg.logo {
   width: $sidebar-width * 0.8;
 }
+
 ::ng-deep svg.logo {
   width: $logo-width;
+
   .st1 {
     fill: #da121a;
   }
+
   .st2 {
     fill: #fcdd09;
   }
+
   .st3 {
     fill: #078930;
   }
+
   .st4 {
     fill: #261209;
   }
 }
+
 nav {
   &.navbar {
     cursor: pointer;
     height: $navbar-height;
+
     &.fixed-top {
       z-index: 1051;
+
       button {
         border: 0;
         background-color: transparent;
@@ -65,8 +75,8 @@ nav {
   transition: left 0.4s $theme-switch-trasition,
     background 0.4s $theme-switch-trasition;
 
-  & > .sidebar-header {
-    & > button {
+  &>.sidebar-header {
+    &>button {
       outline: none;
       background-color: transparent;
       border: none;
@@ -114,35 +124,44 @@ nav {
       margin-bottom: 0;
     }
 
-    & > p {
-      font-weight: 400;
+    &>p {
+      font-weight: 600;
+      text-transform: uppercase;
+      font-style: italic;
       padding-bottom: $generic-padding;
       margin: 0;
     }
-    & > li {
-      & > a {
+
+    &>li {
+      &>a {
         padding: $sidebar-item-padding;
-        font-size: 1.1em;
+        font-size: 1em;
         display: block;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-style: italic;
 
         @include media-breakpoint-down(sm) {
           padding: $sidebar-item-padding * 0.8;
-          font-size: 1em;
+          font-size: .9em;
         }
 
         &:hover {
           text-decoration: none;
         }
       }
+
       &.active {
-        & > a,
-        & > a[aria-expanded="true"] {
+
+        &>a,
+        &>a[aria-expanded="true"] {
           font-weight: bold;
         }
       }
     }
   }
 }
+
 .overlay {
   display: none;
   position: fixed;
@@ -157,6 +176,7 @@ nav {
     opacity: 1;
   }
 }
+
 #content {
   padding: 6rem $generic-padding $generic-padding;
   width: 100%;
@@ -192,12 +212,15 @@ nav {
     z-index: 1000;
     transition: left 0.4s $theme-switch-trasition,
       background 0.4s $theme-switch-trasition;
-    & > .sidebar-header {
+
+    &>.sidebar-header {
       display: none !important;
     }
   }
+
   .overlay {
     display: none;
+
     &.active {
       display: none;
     }
@@ -228,14 +251,18 @@ svg {
     height: 2rem;
   }
 }
+
 @media (max-width: 768px) {
   $smaller-by: 0.8;
+
   ::ng-deep regor-spect-logo#logo svg.logo {
     width: $logo-width * $smaller-by;
   }
+
   nav {
     &.navbar {
       height: 4rem;
+
       &.fixed-top {
         svg.logo {
           width: $logo-width * $smaller-by;

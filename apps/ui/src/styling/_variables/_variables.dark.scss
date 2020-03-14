@@ -3,18 +3,29 @@
 @import "~bootstrap/scss/mixins";
 //@import "~bootstrap/scss/bootstrap";
 
-$theme-colors: (
-  "primary": #ffc107,
+$theme-colors: ("primary": #ffc107,
   "info": $info,
   "dark": #3c4248,
-  "secondary": #afafaf
-);
+  "secondary": #afafaf);
 
-$font-family-sans-serif: "titillium", -apple-system, BlinkMacSystemFont,
-  "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
-  "Segoe UI Emoji", "Segoe UI Symbol";
-$font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas,
-  "Liberation Mono", "Courier New", monospace;
+$font-family-sans-serif: "taro",
+-apple-system,
+BlinkMacSystemFont,
+"Segoe UI",
+Roboto,
+"Helvetica Neue",
+Arial,
+sans-serif,
+"Apple Color Emoji",
+"Segoe UI Emoji",
+"Segoe UI Symbol";
+$font-family-monospace: SFMono-Regular,
+Menlo,
+Monaco,
+Consolas,
+"Liberation Mono",
+"Courier New",
+monospace;
 $font-family-base: $font-family-sans-serif;
 $headings-font-weight: 300;
 

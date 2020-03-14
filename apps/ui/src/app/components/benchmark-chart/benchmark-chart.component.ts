@@ -5,9 +5,9 @@ import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
 
 @Component({
-  selector: "regor-benchmark-chart",
-  templateUrl: "./benchmark-chart.component.html",
-  styleUrls: ["./benchmark-chart.component.scss"]
+  selector: 'regor-benchmark-chart',
+  templateUrl: './benchmark-chart.component.html',
+  styleUrls: ['./benchmark-chart.component.scss']
 })
 export class BenchmarkChartComponent extends ObservableComponent
   implements OnChanges {
@@ -17,7 +17,7 @@ export class BenchmarkChartComponent extends ObservableComponent
   public benchmarkHistory: IUserBenchmark[];
 
   public chart: Chart;
-  
+
   // #endregion Properties (2)
 
   // #region Constructors (1)
@@ -25,7 +25,7 @@ export class BenchmarkChartComponent extends ObservableComponent
   constructor(private themeService: ThemeService) {
     super();
     this.addSubscription(
-      this.themeService.themeChanged.subscribe((t) => {
+      this.themeService.themeChanged.subscribe(t => {
         this.drawChart();
       })
     );
@@ -41,9 +41,9 @@ export class BenchmarkChartComponent extends ObservableComponent
         timezoneOffset: new Date().getTimezoneOffset()
       },
       chart: {
-        backgroundColor: "transparent",
+        backgroundColor: 'transparent',
         animation: false,
-        type: "line"
+        type: 'line'
       },
       title: {
         text: ''
@@ -192,13 +192,13 @@ export class BenchmarkChartComponent extends ObservableComponent
       }
     } as any);
     const reputation = this.benchmarkHistory.map(
-      (x) => [Date.parse(x.at as string), x.reputation] as any
+      x => [Date.parse(x.at as string), x.reputation] as any
     );
     const upvotes = this.benchmarkHistory.map(
-      (x) => [Date.parse(x.at as string), x.likes] as any
+      x => [Date.parse(x.at as string), x.likes] as any
     );
     const posts = this.benchmarkHistory.map(
-      (x) => [Date.parse(x.at as string), x.posts] as any
+      x => [Date.parse(x.at as string), x.posts] as any
     );
     this.chart.addSeries(
       {

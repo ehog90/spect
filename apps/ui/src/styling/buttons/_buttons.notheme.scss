@@ -1,6 +1,27 @@
 button {
   white-space: nowrap;
+
+  & regor-forum-glyph {
+    vertical-align: sub;
+  }
+
+  & .fa-icon {
+    vertical-align: sub;
+  }
+
   &.btn-sm {
     margin: 0.1em;
+    height: 2.3rem;
+    padding: .5rem .5rem;
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  button {
+    &.btn-sm {
+      margin: 0.1em;
+      height: 1.9rem;
+      padding: .4rem .4rem;
+    }
   }
 }

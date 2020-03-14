@@ -9,5 +9,7 @@
   "typescriptHero.imports.organizeSortsByFirstSpecifier": true,
   "prettier.printWidth": 180,
   "prettier.semi": false,
-  "prettier.tabWidth": 3
+  "prettier.tabWidth": 3,
+  "prettier.quoteProps": "preserve",
+  "prettier.singleQuote": true
 }

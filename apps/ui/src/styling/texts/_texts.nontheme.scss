@@ -5,3 +5,13 @@
 .pointer {
   cursor: pointer;
 }
+
+h2 {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-style: italic;
+
+  @include media-breakpoint-down(sm) {
+    font-size: 1.8rem;
+  }
+}

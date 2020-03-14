@@ -44,23 +44,22 @@ export class LastActiveUsersComponent implements OnInit {
       .pipe(monitor(this.streamMonitor))
       .subscribe(([essentialData, activeUsers]) => {
         let act: IForumAndRecentActivity[] = essentialData.watchedForums
-          .map((forum) => {
+          .map(forum => {
             const a = JSON.parse(JSON.stringify(activeUsers));
             const activity = a.filter(
-              (x) =>
-                x.comments.filter((y) => y.forumId === forum.disqusID).length >
-                0
+              x =>
+                x.comments.filter(y => y.forumId === forum.disqusID).length > 0
             );
             activity.forEach(
-              (x) =>
+              x =>
                 (x.comments = x.comments.filter(
-                  (y) => y.forumId === forum.disqusID
+                  y => y.forumId === forum.disqusID
                 ))
             );
             return { forum, activity };
           })
-          .filter((x) => x.activity.length > 0);
-        act = sortBy(act, (x) => x.activity.length).reverse();
+          .filter(x => x.activity.length > 0);
+        act = sortBy(act, x => x.activity.length).reverse();
         this.forumsAndActivity = act;
         this.recentActiveUsersData = activeUsers;
         this.forums = essentialData.watchedForums;

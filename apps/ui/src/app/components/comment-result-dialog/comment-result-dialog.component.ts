@@ -52,10 +52,9 @@ export class CommentResultDialogComponent {
             time,
             forumId
           );
-    backendSource.pipe(monitor(this.streamMonitor)).subscribe((comments) => {
+    backendSource.pipe(monitor(this.streamMonitor)).subscribe(comments => {
       this.comments = comments;
     });
   }
-
   // #endregion Public Methods (1)
 }
