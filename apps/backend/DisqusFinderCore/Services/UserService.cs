@@ -33,8 +33,8 @@ namespace DisqusFinderCore.Services
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
             timerAll.Subscribe(_ => CheckUsersStatus(true));
-           // var timerForUsersCache = Observable.Interval(TimeSpan.FromHours(6)).StartWith(-1);
-          //  timerForUsersCache.Subscribe(_ => UpdateUsersCache());
+            var timerForUsersCache = Observable.Interval(TimeSpan.FromHours(6)).StartWith(-1);
+            timerForUsersCache.Subscribe(_ => UpdateUsersCache());
         }
 
         public SortedSet<string> WatchedUsers { get; private set; }
@@ -64,11 +64,11 @@ namespace DisqusFinderCore.Services
 
         public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
         {
-            var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync()).ToHashSet();
+            /*var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync()).ToHashSet();
             var outdatedUserIds = (await _mongoDao.GetOutdatedUsersAsync()).Select(x => x.UserId).ToHashSet();
             var allNeedToCheck =
                 includeAllOutdated ? allWatchedUserIds.CreateUnion(outdatedUserIds) : allWatchedUserIds;
-            foreach (var watchedUserId in allNeedToCheck) await UpsertUser(watchedUserId);
+            foreach (var watchedUserId in allNeedToCheck) await UpsertUser(watchedUserId);*/
         }
 
         public async Task UpsertUser(string userId)
