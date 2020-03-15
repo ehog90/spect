@@ -37,6 +37,8 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<SavedThread> _threads;
         private readonly IMongoCollection<SavedVote> _votes;
+        private readonly IMongoCollection<SpectPreference> _preferences;
+
 
         public MongoDao()
         {
@@ -59,6 +61,7 @@ namespace DisqusFinderCore.Services
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
             _votes = database.GetCollection<SavedVote>("votes");
+            _preferences = database.GetCollection<SpectPreference>("preferences");
         }
 
         public IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
@@ -157,7 +160,8 @@ namespace DisqusFinderCore.Services
             return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
         }
 
-        public async Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAllAsync(string userId, TimeSpan timeSpan, int limit)
+        public async Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAllAsync(string userId, TimeSpan timeSpan,
+            int limit)
         {
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
             var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
@@ -1191,7 +1195,7 @@ namespace DisqusFinderCore.Services
             if (vote.Vote != 0)
             {
                 update = Builders<SavedVote>.Update
-                    .Set($"v.{vote.VoterUserId}", new SavedVoteEntry {Vote = vote.Vote,  Time = DateTime.Now});
+                    .Set($"v.{vote.VoterUserId}", new SavedVoteEntry {Vote = vote.Vote, Time = DateTime.Now});
             }
             else
             {
@@ -1201,11 +1205,27 @@ namespace DisqusFinderCore.Services
 
             await _votes.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
         }
-        
+
         public async Task<SavedVote> GetVoteStatisticsForCommentAsync(string commendDisqusId)
         {
             return await _votes.Find(v => v.CommentDisqusId == commendDisqusId).SingleOrDefaultAsync();
         }
+
+        public async Task<SpectPreference> GetPreferenceAsync(string key)
+        {
+            return await _preferences.Find(p => p.Key == key).SingleOrDefaultAsync();
+        }
+
+        public async Task SavePreferenceAsync(string key, string value)
+        {
+            var filter = Builders<SpectPreference>.Filter.Eq(p => p.Key, key);
+            var update = Builders<SpectPreference>.Update.Set(p => p.Key, key).Set(p => p.Value, value);
+            await _preferences.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
+        }
+
+        public async Task<List<SpectPreference>> GetAllPreferencesAsync()
+        {
+            return await _preferences.Find(x => true).SortBy(x => x.Key).ToListAsync();
+        }
     }
-    
 }

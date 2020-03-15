@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using DisqusFinderCore.ActionFilters;
-using DisqusFinderCore.DisqusFinder;
 using DisqusFinderCore.Hubs;
 using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Services;
@@ -38,7 +37,6 @@ namespace DisqusFinderCore
             services.AddSingleton<IDisqusSchedulerService, DisqusSchedulerService>();
             services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
             services.AddSingleton<IMongoDao, MongoDao>();
-            services.AddSingleton<IPasteInspectorService, PasteInspectorService>();
             services.AddSingleton<IFirebaseService, FirebaseService>();
             services.AddSingleton<IUserService, UserService>();
             services.AddSingleton<IMediaHandlerService, MediaHandlerService>();

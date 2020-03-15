@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
@@ -14,6 +15,7 @@ namespace DisqusFinderCore.Services
     public class CommentManagerService : ICommentManagerService
     {
         private static readonly int MAX_OWN_COMMENTS = 3000;
+        private static readonly string PASTE_LOOKUP_PREF = "PASTE_LOOKUP";
         private readonly IFirebaseService _firebaseService;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
@@ -95,8 +97,16 @@ namespace DisqusFinderCore.Services
         }
 
 
-        private void DetectAndSavePastes(CommentsAndForum commentsAndForum)
+        private async void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
+            var preference = await _mongoDao.GetPreferenceAsync(PASTE_LOOKUP_PREF);
+            var isPasteSavingEnabled = preference?.Value == "TRUE";
+            if (!isPasteSavingEnabled)
+            {
+                Console.WriteLine(
+                    $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Paste checking disabled");
+                return;
+            }
             Console.WriteLine(
                 $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
 
