@@ -33,8 +33,8 @@ namespace DisqusFinderCore.Services
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
             timerAll.Subscribe(_ => CheckUsersStatus(true));
-            var timerForUsersCache = Observable.Interval(TimeSpan.FromHours(6)).StartWith(-1);
-            timerForUsersCache.Subscribe(_ => UpdateUsersCache());
+           // var timerForUsersCache = Observable.Interval(TimeSpan.FromHours(6)).StartWith(-1);
+          //  timerForUsersCache.Subscribe(_ => UpdateUsersCache());
         }
 
         public SortedSet<string> WatchedUsers { get; private set; }
