@@ -900,24 +900,6 @@ namespace DisqusFinderCore.Services
             return allWatchedProfiles;
         }
 
-        public SortedSet<string> GetWatchedUserIdsIncludeLabelled()
-        {
-            var watchedUsers = GetWatchedUsers();
-            var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
-            var labelledQuery = Builders<ExtendedUserData>.Filter.And(
-                Builders<ExtendedUserData>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
-                Builders<ExtendedUserData>.Filter.In(x => x.Label, labels)
-            );
-            var labelledUsers = _usersBase.Find(labelledQuery).ToEnumerable();
-            var allWatchedProfiles = new SortedSet<string>();
-
-            foreach (var watchedUser in watchedUsers) allWatchedProfiles.Add(watchedUser.UserId);
-
-            foreach (var labelledUser in labelledUsers) allWatchedProfiles.Add(labelledUser.UserId);
-
-            return allWatchedProfiles;
-        }
-
         public async Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(IEnumerable<string> userIds)
         {
             var query = Builders<ExtendedUserData>.Filter.In(x => x.UserId, userIds);

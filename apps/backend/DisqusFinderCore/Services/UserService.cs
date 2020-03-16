@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
@@ -26,24 +27,19 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
             _configService = configService;
             _userStatusService = userStatusService;
-            UpdateWatchedUsers();
-
+            UpdateWatchedUsersAsync();
             var timerOutdated = Observable.Interval(TimeSpan.FromHours(2)).StartWith(-1);
             timerOutdated.Subscribe(_ => CheckUsersStatus(false));
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
             timerAll.Subscribe(_ => CheckUsersStatus(true));
             var timerForUsersCache = Observable.Interval(TimeSpan.FromHours(6)).StartWith(-1);
-            timerForUsersCache.Subscribe(_ => UpdateUsersCache());
+            timerForUsersCache.Subscribe(async _ => await UpdateUsersCache());
         }
 
         public SortedSet<string> WatchedUsers { get; private set; }
         public List<BasicUserData> UsersCache { get; private set; }
-
-        public void UpdateWatchedUsers()
-        {
-            WatchedUsers = _mongoDao.GetWatchedUserIdsIncludeLabelled();
-        }
+        
 
         public async void UpdateWatchedUsersAsync()
         {
@@ -56,19 +52,35 @@ namespace DisqusFinderCore.Services
             foreach (var commentsByUser in newCommentsByUser)
             {
                 if (!await _mongoDao.IsUserSavedAsync(commentsByUser.Key)) await UpsertUser(commentsByUser.Key);
-
                 var commentsByTime = commentsByUser.OrderBy(x => x.CommentBody.Time);
-                foreach (var comment in commentsByTime) await _mongoDao.UpdateUserStatisticsAsync(comment);
+                var commentBlock = new ActionBlock<Comment>(
+                    async comment => { await _mongoDao.UpdateUserStatisticsAsync(comment); },
+                    new ExecutionDataflowBlockOptions
+                    {
+                        MaxDegreeOfParallelism = 3
+                    });
+                commentBlock.PostAll(commentsByTime);
+                await commentBlock.Completion;
             }
         }
 
         public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
         {
-            /*var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync()).ToHashSet();
+            var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync()).ToHashSet();
             var outdatedUserIds = (await _mongoDao.GetOutdatedUsersAsync()).Select(x => x.UserId).ToHashSet();
             var allNeedToCheck =
                 includeAllOutdated ? allWatchedUserIds.CreateUnion(outdatedUserIds) : allWatchedUserIds;
-            foreach (var watchedUserId in allNeedToCheck) await UpsertUser(watchedUserId);*/
+            var checkUserBlock = new ActionBlock<string>(
+                async userId =>
+                {
+                    await UpsertUser(userId);
+                },
+                new ExecutionDataflowBlockOptions
+                {
+                    MaxDegreeOfParallelism = 3
+                });
+            checkUserBlock.PostAll(allNeedToCheck);
+            await checkUserBlock.Completion;
         }
 
         public async Task UpsertUser(string userId)

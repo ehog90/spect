@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using F23.StringSimilarity;
 using MongoDB.Bson;
@@ -112,7 +114,7 @@ namespace DisqusFinderCore.Services
 
             var d = new NormalizedLevenshtein();
             var similarComments = new List<Tuple<Comment, ObjectId, double>>();
-            Parallel.ForEach(_latestOwnComments, (ownComment, state) =>
+            var levenshteinBlock = new ActionBlock<Comment>(ownComment =>
             {
                 foreach (var savedComment in commentsAndForum.Comments)
                     if (OwnIds.REGOR_ID != savedComment.CommentBody.Author.UserId)
@@ -122,7 +124,9 @@ namespace DisqusFinderCore.Services
                         if (distance > 0.8)
                             similarComments.Add(Tuple.Create(savedComment, ownComment.Id, distance));
                     }
-            });
+            }, new ExecutionDataflowBlockOptions{MaxDegreeOfParallelism = 2});
+            levenshteinBlock.PostAll(_latestOwnComments);
+            await levenshteinBlock.Completion;
             foreach (var similarity in similarComments)
             {
                 var withSimilarity = new CommentWithPaste(similarity.Item1, similarity.Item2, similarity.Item3);
