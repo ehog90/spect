@@ -59,8 +59,7 @@ namespace DisqusFinderCore.Services
                     {
                         MaxDegreeOfParallelism = 3
                     });
-                commentBlock.PostAll(commentsByTime);
-                await commentBlock.Completion;
+                await commentBlock.PostAllAndWait(commentsByTime);
             }
         }
 
@@ -79,8 +78,7 @@ namespace DisqusFinderCore.Services
                 {
                     MaxDegreeOfParallelism = 3
                 });
-            checkUserBlock.PostAll(allNeedToCheck);
-            await checkUserBlock.Completion;
+            await checkUserBlock.PostAllAndWait(allNeedToCheck);
         }
 
         public async Task UpsertUser(string userId)

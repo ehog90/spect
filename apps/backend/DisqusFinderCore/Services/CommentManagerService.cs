@@ -125,8 +125,7 @@ namespace DisqusFinderCore.Services
                             similarComments.Add(Tuple.Create(savedComment, ownComment.Id, distance));
                     }
             }, new ExecutionDataflowBlockOptions{MaxDegreeOfParallelism = 2});
-            levenshteinBlock.PostAll(_latestOwnComments);
-            await levenshteinBlock.Completion;
+            await  levenshteinBlock.PostAllAndWait(_latestOwnComments);
             foreach (var similarity in similarComments)
             {
                 var withSimilarity = new CommentWithPaste(similarity.Item1, similarity.Item2, similarity.Item3);
