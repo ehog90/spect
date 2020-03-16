@@ -201,6 +201,8 @@ namespace DisqusFinderCore.Interfaces
         Task<SavedVote> GetVoteStatisticsForCommentAsync(string commendDisqusId);
 
         Task<SpectPreference> GetPreferenceAsync(string key);
+        
+        SpectPreference GetPreference(string key);
         Task SavePreferenceAsync(string key, string value);
         Task<List<SpectPreference>> GetAllPreferencesAsync();
     }

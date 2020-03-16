@@ -9,8 +9,6 @@ namespace DisqusFinderCore.Interfaces
     public interface ILiveStreamService
     {
         LiveStreamRuntimeStatistics GetRuntimeStatistics();
-        void PushStream(ThreadBody threadBody, WatchedForum watchedForum);
-        void PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum);
-        event EventHandler<Comment> CommentReceived;
+        Task PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum);
     }
 }

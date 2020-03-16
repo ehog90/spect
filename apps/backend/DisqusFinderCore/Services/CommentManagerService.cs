@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 using DisqusFinderCore.Constants;
@@ -22,17 +21,18 @@ namespace DisqusFinderCore.Services
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
         private readonly IUserService _userService;
-
+        private readonly IPreferenceService _preferenceService;
         private readonly List<Comment> _latestOwnComments;
-
+        
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
-            IFirebaseService firebaseService, IUserService userService)
+            IFirebaseService firebaseService, IUserService userService, IPreferenceService preferenceService)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
             _userService = userService;
+            _preferenceService = preferenceService;
             _latestOwnComments = mongoDao.GetOwnComments().ToList();
         }
 
@@ -101,9 +101,8 @@ namespace DisqusFinderCore.Services
 
         private async void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
-            var preference = await _mongoDao.GetPreferenceAsync(PASTE_LOOKUP_PREF);
-            var isPasteSavingEnabled = preference?.Value == "TRUE";
-            if (!isPasteSavingEnabled)
+            var pasteCheckingEnabled = _preferenceService.GetPreference(PASTE_LOOKUP_PREF)?.Value == "TRUE";
+            if (!pasteCheckingEnabled)
             {
                 Console.WriteLine(
                     $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Paste checking disabled");

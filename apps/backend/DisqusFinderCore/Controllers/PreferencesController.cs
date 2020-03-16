@@ -9,29 +9,29 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/preferences")]
     public class PreferencesController : Controller
     {
-        private IMongoDao _mongoDao;
+        private IPreferenceService _preferenceService;
 
-        public PreferencesController(IMongoDao mongoDao)
+        public PreferencesController(IPreferenceService preferenceService)
         {
-            _mongoDao = mongoDao;
+            _preferenceService = preferenceService;
         }
 
         [HttpGet("")]
         public async Task<SpectPreference> GetPreference([FromQuery] string key)
         {
-            return await _mongoDao.GetPreferenceAsync(key);
+            return await _preferenceService.GetPreferenceAsync(key);
         }
 
         [HttpPut("")]
         public async Task SetPreference([FromQuery] string key, [FromQuery] string value)
         {
-            await _mongoDao.SavePreferenceAsync(key, value);
+            await _preferenceService.ChangePreferenceAsync(key, value);
         }
         
         [HttpGet("all")]
         public async Task<List<SpectPreference>> GetAllPreferences()
         {
-            return await _mongoDao.GetAllPreferencesAsync();
+            return await _preferenceService.GetAllPreferencesAsync();
         }
     }
 }

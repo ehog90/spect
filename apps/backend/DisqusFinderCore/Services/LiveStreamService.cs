@@ -27,30 +27,36 @@ namespace DisqusFinderCore.Services
             new ConcurrentDictionary<string, LiveStreamInstance>();
 
         private static readonly DateTime RunningSince = DateTime.Now;
+        private static readonly string LIVE_DATA_PREF = "LIVE_DATA";
         private static double _allMessagesReceived;
         private static double _allMessagesReceivedInKb;
         private readonly IDisqusEnricher _disqusEnricher;
-        private readonly IDisqusFetcher _disqusFetcher;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IMongoDao _mongoDao;
         private readonly IServiceTest _serviceTest;
         private readonly IVoteService _voteService;
         private readonly Timer _restartTimer = new Timer();
+        private readonly IPreferenceService _preferenceService;
+
+        private bool _liveDataEnabled;
+        
+        
 
 
         public LiveStreamService(IServiceTest serviceTest,
             ILatestCommentCacheService latestCommentCacheService,
             IMongoDao mongoDao,
             IDisqusEnricher disqusEnricher,
-            IDisqusFetcher disqusFetcher, IVoteService voteService)
+            IPreferenceService preferenceService, IVoteService voteService)
         {
+            _preferenceService = preferenceService;
             _latestCommentCacheService = latestCommentCacheService;
             _serviceTest = serviceTest;
-            _disqusFetcher = disqusFetcher;
             _mongoDao = mongoDao;
             _disqusEnricher = disqusEnricher;
             _voteService = voteService;
             _restartTimer.Elapsed += OnRestartImerTicked;
+            
             Init();
         }
 
@@ -65,25 +71,24 @@ namespace DisqusFinderCore.Services
                 AllMessagesReceivedInKb = _allMessagesReceivedInKb, RunningSince = RunningSince
             };
         }
-
-        public event EventHandler<Comment> CommentReceived;
-
-        [MethodImpl(MethodImplOptions.Synchronized)]
-        public void PushStream(ThreadBody threadBody, WatchedForum watchedForum)
+        public async Task PushStream(ThreadBody threadBody, WatchedForum watchedForum)
         {
+            if (!_liveDataEnabled)
+            {
+                return;
+            }
             if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
             {
                 var liveStreamInstance = new LiveStreamInstance(threadBody, watchedForum);
-                OpenedStreams.Add(threadBody.ThreadId, liveStreamInstance); 
-                liveStreamInstance.Connect();
+                OpenedStreams.Add(threadBody.ThreadId, liveStreamInstance);
+                await liveStreamInstance.Connect();
                 RegisterListeners(liveStreamInstance);
             }
         }
 
-        [MethodImpl(MethodImplOptions.Synchronized)]
-        public void PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum)
+        public async Task PushStream(IEnumerable<ThreadBody> threadBodies, WatchedForum watchedForum)
         {
-            foreach (var threadBody in threadBodies) PushStream(threadBody, watchedForum);
+            foreach (var threadBody in threadBodies) await PushStream(threadBody, watchedForum);
         }
 
         private async void OnRestartImerTicked(object sender, ElapsedEventArgs e)
@@ -96,8 +101,9 @@ namespace DisqusFinderCore.Services
         {
             CheckNewThreads(TimeSpan.FromHours(6));
             var interval = Observable.Interval(TimeSpan.FromMinutes(1)).StartWith(-1);
-            interval.Subscribe(x =>
+            interval.Subscribe(async x =>
             {
+                await CheckServiceStatus();
                 CloseAllIfNoInternetConnection();
                 CheckTimeOutedSockets();
             });
@@ -129,14 +135,13 @@ namespace DisqusFinderCore.Services
             if (SignalrHostedService.HubContext?.Clients != null)
                 await SignalrHostedService.HubContext.Clients.All.Comment(commentEvent.Comment);
             await _latestCommentCacheService.AddComment(enrichedComment, commentEvent.WatchedForum);
-            CommentReceived?.Invoke(this, enrichedComment);
         }
 
         private async void OnVoteReceived(object sender, StreamVoteEvent voteEvent)
         {
             if (SignalrHostedService.HubContext?.Clients != null)
                 await SignalrHostedService.HubContext.Clients.All.Vote(voteEvent.Vote);
-            _voteService.HandleVote(voteEvent.Vote);
+            await _voteService.HandleVote(voteEvent.Vote);
         }
 
         private async void OnTypingReceived(object sender, StreamTypingEvent typingEvent)
@@ -144,19 +149,32 @@ namespace DisqusFinderCore.Services
             //  await SignalrHostedService.HubContext.Clients.All.Typing(typing);
         }
 
+        private async Task CheckServiceStatus()
+        {
+            _liveDataEnabled = _preferenceService.GetBinaricPreference(LIVE_DATA_PREF);
+            if (!_liveDataEnabled)
+            {
+                await CloseAll();
+            }
+        }
+
         private async void CloseAllIfNoInternetConnection()
         {
             var internetConnectionIsAlive = await _serviceTest.TestInternetConnection();
             if (!internetConnectionIsAlive)
             {
-                foreach (var instance in OpenedStreams.Values.ToList())
-                {
-                    await instance.Terminate();
-                    UnregisterListeners(instance);
-                }
-
-                OpenedStreams.Clear();
+                await CloseAll();
             }
+        }
+
+        private async Task CloseAll()
+        {
+            foreach (var instance in OpenedStreams.Values.ToList())
+            {
+                await instance.Terminate();
+                UnregisterListeners(instance);
+            }
+            OpenedStreams.Clear();
         }
 
         private async void CheckTimeOutedSockets()
@@ -182,6 +200,10 @@ namespace DisqusFinderCore.Services
 
         private async void CheckNewThreads(TimeSpan timeSpan)
         {
+            if (!_liveDataEnabled)
+            {
+                return;
+            }
             var threadCount = 0;
             var allWatchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
             var lastActiveThreads = await _mongoDao.GetLastActiveThreadsAsync(timeSpan);
@@ -190,11 +212,11 @@ namespace DisqusFinderCore.Services
 
             foreach (var thread in threadsFromActiveWatchedForums)
             {
-                 PushStream(thread.ToSavedThreadBody(),
+                await PushStream(thread.ToSavedThreadBody(),
                     allWatchedForums.FirstOrDefault(f => f.DisqusID == thread.ForumId));
                 ++threadCount;
             }
-            
+
             Console.WriteLine(
                 $"[LiveStreamService] [Alive streams: {threadCount}]");
         }

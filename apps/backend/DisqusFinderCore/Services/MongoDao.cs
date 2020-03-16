@@ -1197,7 +1197,11 @@ namespace DisqusFinderCore.Services
         {
             return await _preferences.Find(p => p.Key == key).SingleOrDefaultAsync();
         }
-
+        
+        public SpectPreference GetPreference(string key)
+        {
+            return _preferences.Find(p => p.Key == key).SingleOrDefault();
+        }
         public async Task SavePreferenceAsync(string key, string value)
         {
             var filter = Builders<SpectPreference>.Filter.Eq(p => p.Key, key);
