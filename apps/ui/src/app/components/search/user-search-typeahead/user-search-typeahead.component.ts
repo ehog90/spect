@@ -3,6 +3,17 @@ import { ICachedUser, IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
 import { TypeaheadMatch } from 'ngx-bootstrap';
 import { Observable } from 'rxjs';
+import { mergeMap } from 'rxjs/operators';
+
+interface DataSourceType {
+  // #region Properties (3)
+
+  id: number;
+  name: string;
+  region: string;
+
+  // #endregion Properties (3)
+}
 
 @Component({
   selector: 'regor-user-search-typeahead',
@@ -10,13 +21,16 @@ import { Observable } from 'rxjs';
   styleUrls: ['./user-search-typeahead.component.scss']
 })
 export class UserSearchTypeaheadComponent implements OnInit {
-  // #region Properties (3)
+  // #region Properties (6)
 
+  public asyncSelected: string;
+  public dataSource: Observable<DataSourceType[]>;
+  public keyword = '';
   @Input() public placeholder = 'Felhasználó keresése';
-  public searchString = '';
+  public userDataSource: Observable<ICachedUser[]>;
   @Output() public userSelected = new EventEmitter<IUser>();
 
-  // #endregion Properties (3)
+  // #endregion Properties (6)
 
   // #region Constructors (1)
 
@@ -26,7 +40,15 @@ export class UserSearchTypeaheadComponent implements OnInit {
 
   // #region Public Methods (3)
 
-  public ngOnInit() {}
+  public ngOnInit() {
+    this.userDataSource = new Observable((observer: any) => {
+      observer.next(this.keyword);
+    }).pipe(
+      mergeMap((keyword: string) =>
+        this.userDataService.searchUserFromCache(keyword, 10)
+      )
+    );
+  }
 
   public onTyping(searchString: string): Observable<ICachedUser[]> {
     return this.userDataService.searchUserFromCache(searchString, 10);
@@ -34,7 +56,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
 
   public typeaheadOnSelect(e: TypeaheadMatch): void {
     this.userSelected.emit(e.item);
-    this.searchString = null;
+    this.keyword = null;
   }
 
   // #endregion Public Methods (3)

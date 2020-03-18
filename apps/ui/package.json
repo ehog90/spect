@@ -47,7 +47,7 @@
     "jquery": "^3.4.0",
     "lodash": "^4.17.15",
     "moment-timezone": "^0.5.28",
-    "ngx-bootstrap": "^5.5.0",
+    "ngx-bootstrap": "^5.4.0",
     "ngx-indexed-db": "^2.2.6",
     "ngx-toastr": "^11.3.3",
     "ngx-webstorage": "^4.0.1",

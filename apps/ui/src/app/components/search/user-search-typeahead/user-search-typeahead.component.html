@@ -1,15 +1,14 @@
 <input
   type="search"
   [typeaheadAsync]="true"
-  [typeahead]="onTyping(searchString)"
+  [isAnimated]="true"
+  [typeahead]="userDataSource"
   [typeaheadOptionsLimit]="10"
   [typeaheadWaitMs]="500"
-  [typeaheadMinLength]="2"
   (typeaheadOnSelect)="typeaheadOnSelect($event)"
   [typeaheadItemTemplate]="userTemplate"
   class="form-control form-control-lg empty spect-input"
-  [(ngModel)]="searchString"
-  [ngClass]="{ empty: true }"
+  [(ngModel)]="keyword"
   [placeholder]="placeholder"
 />
 
