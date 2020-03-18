@@ -1,19 +1,16 @@
 ﻿using System;
 using System.IO;
+using System.Text.Json.Serialization;
 using DisqusFinderCore.ActionFilters;
 using DisqusFinderCore.Hubs;
 using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Services;
-using DisqusFinderCore.Swagger;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
-using Newtonsoft.Json.Converters;
-using Swashbuckle.AspNetCore.Swagger;
 
 namespace DisqusFinderCore
 {
@@ -31,8 +28,10 @@ namespace DisqusFinderCore
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddMvc(options => { options.Filters.Add(typeof(ValidateModelStateAttribute)); })
-                .AddJsonOptions(options => { options.SerializerSettings.Converters.Add(new StringEnumConverter()); });
+            services.AddMvc(options => { options.Filters.Add(typeof(ValidateModelStateAttribute));
+                    options.EnableEndpointRouting = false;
+                })
+                .AddJsonOptions(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
             services.AddSignalR();
             services.AddSingleton<IDisqusSchedulerService, DisqusSchedulerService>();
             services.AddSingleton<IDisqusEnricher, DisqusEnricher>();

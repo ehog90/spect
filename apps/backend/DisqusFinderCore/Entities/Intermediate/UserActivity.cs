@@ -5,8 +5,6 @@ using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Utils;
-using Microsoft.AspNetCore.Mvc.Formatters.Xml;
-using Microsoft.EntityFrameworkCore.Internal;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {

@@ -58,37 +58,34 @@ namespace DisqusFinderCore.Services
                                     var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
                                         originalImage.Height, THUMBNAIL_SIZE);
 
-                                    using (var newImage = originalImage.Clone())
+                                    using var thumbnail = originalImage.Clone(context => { });
+                                    if (thumbnailResize)
                                     {
-                                        if (thumbnailResize) newImage.Mutate(x => x.Resize(width, height));
-
-                                        var extension = imageFormat.FileExtensions.First();
-                                        var newFileName = CalculateMd5(binaryResult);
-                                        var savedMediaInfo = new MediaWithComments
-                                        {
-                                            Author = commentDatAndForum.CommentBody.Author,
-                                            MediaInfo = savedCommentMedia,
-                                            Name = $"{newFileName}.{extension}",
-                                            LastTime = commentDatAndForum.CommentBody.Time,
-                                            LastForum = commentDatAndForum.ForumId,
-                                            IsAnimated = originalImage.Frames.Count() > 1,
-                                            Extension = extension,
-                                            Size = binaryResult.Length
-                                        };
-                                        dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum));
-                                        savedMediae.Add(savedMediaInfo);
-                                        var thumbnailOutStream = new FileStream(
-                                            $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
-                                            FileMode.CreateNew);
-
-
-                                        await File.WriteAllBytesAsync(
-                                            $"{FullImagesDir}/{newFileName}.{extension}",
-                                            binaryResult);
-
-
-                                        newImage.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
+                                        thumbnail.Mutate(x => x.Resize(width, height));
                                     }
+
+                                    var extension = imageFormat.FileExtensions.First();
+                                    var newFileName = CalculateMd5(binaryResult);
+                                    var savedMediaInfo = new MediaWithComments
+                                    {
+                                        Author = commentDatAndForum.CommentBody.Author,
+                                        MediaInfo = savedCommentMedia,
+                                        Name = $"{newFileName}.{extension}",
+                                        LastTime = commentDatAndForum.CommentBody.Time,
+                                        LastForum = commentDatAndForum.ForumId,
+                                        IsAnimated = originalImage.Frames.Count() > 1,
+                                        Extension = extension,
+                                        Size = binaryResult.Length
+                                    };
+                                    dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum));
+                                    savedMediae.Add(savedMediaInfo);
+                                    var thumbnailOutStream = new FileStream(
+                                        $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
+                                        FileMode.CreateNew);
+                                    await File.WriteAllBytesAsync(
+                                        $"{FullImagesDir}/{newFileName}.{extension}",
+                                        binaryResult);
+                                    thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
                                 }
                             }
                         }

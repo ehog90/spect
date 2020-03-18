@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Mongo;
-using Microsoft.EntityFrameworkCore.Internal;
 using MongoDB.Driver;
 
 namespace DisqusFinderCore.Extensions
