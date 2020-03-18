@@ -109,11 +109,6 @@ namespace DisqusFinderCore.Services
                 limit, offset, batchSize);
         }
 
-        public IEnumerable<Comment> GetAllComments()
-        {
-            return _savedCommentsTtl.Find(x => true).ToEnumerable();
-        }
-
         public Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(TimeSpan timeSpan)
         {
             var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
@@ -433,11 +428,25 @@ namespace DisqusFinderCore.Services
             _watchRules.DeleteOne(x => x.Slug == slug);
         }
 
-        public void SaveCommentToRegorings(Comment comment)
+        public async Task SaveCommentToRegoringsAsync(Comment comment)
         {
             try
             {
-                _regorings.InsertOne(comment);
+                await _regorings.InsertOneAsync(comment);
+            }
+            catch (Exception e)
+            {
+                // ignored
+            }
+        }
+        
+        
+        public async Task SaveCommentAsync(Comment comment)
+        {
+            try
+            {
+                await _savedCommentsTtl.InsertOneAsync(comment);
+                await _savedCommentsAll.InsertOneAsync(comment);
             }
             catch (Exception e)
             {
@@ -445,13 +454,11 @@ namespace DisqusFinderCore.Services
             }
         }
 
-
-        public void SaveComment(Comment comment)
+        public async Task SaveMatchedCommentAsync(CommentWithMatch commentWithMatch)
         {
             try
             {
-                _savedCommentsTtl.InsertOne(comment);
-                _savedCommentsAll.InsertOne(comment);
+                await _savedComments.InsertOneAsync(commentWithMatch);
             }
             catch (Exception e)
             {
@@ -459,23 +466,11 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public void SaveMatchedComment(CommentWithMatch commentWithMatch)
+        public async Task SaveCommentWithSimilarityAsync(CommentWithPaste commentWithPaste)
         {
             try
             {
-                _savedComments.InsertOne(commentWithMatch);
-            }
-            catch (Exception e)
-            {
-                // ignored
-            }
-        }
-
-        public void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste)
-        {
-            try
-            {
-                _similarities.InsertOne(commentWithPaste);
+                await _similarities.InsertOneAsync(commentWithPaste);
             }
             catch (Exception e)
             {
@@ -512,8 +507,8 @@ namespace DisqusFinderCore.Services
                 _statisticsTtl.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
             }
         }
-
-        public void PushForumStat(StatisticsEntry statisticsEntry)
+        
+        public async Task PushForumStatAsync(StatisticsEntry statisticsEntry)
         {
             var filterDefinitions = new List<FilterDefinition<StatisticsEntry>>();
             filterDefinitions.Add(new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.Time, statisticsEntry.Time));
@@ -532,8 +527,8 @@ namespace DisqusFinderCore.Services
             }
 
             var allUpdateDefs = new UpdateDefinitionBuilder<StatisticsEntry>().Combine(updateDefinitions);
-            _statistics.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
-            _statisticsTtl.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
+            await _statistics.UpdateOneAsync(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
+            await _statisticsTtl.UpdateOneAsync(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
         }
 
         public void AddSavedMedia(MediaWithComments mediaWithComments, Comment comment)
@@ -1115,21 +1110,13 @@ namespace DisqusFinderCore.Services
                 filter = Builders<Comment>.Filter.And(filter,
                     Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds));
             }
-
-            IMongoCollection<Comment> sourceCollection;
-            switch (dataSource)
+            
+            var sourceCollection = dataSource switch
             {
-                case CommentsDataSource.TTL:
-                    sourceCollection = _savedCommentsTtl;
-                    break;
-                case CommentsDataSource.PERMANENT:
-                    sourceCollection = _savedCommentsAll;
-                    break;
-                default:
-                    sourceCollection = _savedCommentsBase;
-                    break;
-            }
-
+                CommentsDataSource.TTL => _savedCommentsTtl,
+                CommentsDataSource.PERMANENT => _savedCommentsAll,
+                _ => _savedCommentsBase
+            };
             var findOptions = new FindOptions<Comment>();
             if (limit != 0) findOptions.Limit = limit;
             if (offset != 0) findOptions.Skip = offset;

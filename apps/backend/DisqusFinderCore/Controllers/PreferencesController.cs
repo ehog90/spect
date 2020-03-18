@@ -31,7 +31,8 @@ namespace DisqusFinderCore.Controllers
         [HttpGet("all")]
         public async Task<List<SpectPreference>> GetAllPreferences()
         {
-            return await _preferenceService.GetAllPreferencesAsync();
+            var prefs = await _preferenceService.GetAllPreferencesAsync();
+            return prefs;
         }
     }
 }

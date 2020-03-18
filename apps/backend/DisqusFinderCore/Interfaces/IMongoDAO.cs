@@ -65,9 +65,6 @@ namespace DisqusFinderCore.Interfaces
         
         Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursoredAsync(string userId);
 
-        [Obsolete]
-        IEnumerable<Comment> GetAllComments();
-
         Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(TimeSpan timeSpan);
 
         [Obsolete]
@@ -100,20 +97,15 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         void RemoveWatchRule(string slug);
 
-        [Obsolete]
-        void SaveMatchedComment(CommentWithMatch commentWithMatch);
+        Task SaveMatchedCommentAsync(CommentWithMatch commentWithMatch);
 
-        [Obsolete]
-        void SaveComment(Comment comment);
+        Task SaveCommentAsync(Comment comment);
 
-        [Obsolete]
-        void SaveCommentToRegorings(Comment comment);
+        Task SaveCommentToRegoringsAsync(Comment comment);
 
-        [Obsolete]
-        void SaveCommentWithSimilarity(CommentWithPaste commentWithPaste);
+        Task SaveCommentWithSimilarityAsync(CommentWithPaste commentWithPaste);
 
-        [Obsolete]
-        void PushForumStat(StatisticsEntry statisticsEntry);
+        Task PushForumStatAsync(StatisticsEntry statisticsEntry);
 
         Task EnrichStatsWithEmptyEntriesAsync();
 

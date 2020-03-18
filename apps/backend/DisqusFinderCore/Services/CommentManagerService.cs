@@ -23,7 +23,7 @@ namespace DisqusFinderCore.Services
         private readonly IUserService _userService;
         private readonly IPreferenceService _preferenceService;
         private readonly List<Comment> _latestOwnComments;
-        
+
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
             IFirebaseService firebaseService, IUserService userService, IPreferenceService preferenceService)
@@ -53,11 +53,9 @@ namespace DisqusFinderCore.Services
             foreach (var commentData in commentsData.Comments)
             {
                 var disqusComment = commentData;
-                _mongoDao.SaveComment(disqusComment);
+                await _mongoDao.SaveCommentAsync(disqusComment);
                 if (disqusComment.IsRegorable()) regorings.Add(disqusComment);
-
                 if (disqusComment.IsAuthorOneOfThese(allWatchedProfiles)) fromWatchedUsers.Add(disqusComment);
-
                 if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
                 {
                     if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
@@ -75,27 +73,43 @@ namespace DisqusFinderCore.Services
                             }));
             }
 
-            PushStatistics(commentsData, statTime);
+            await PushStatistics(commentsData, statTime);
             await _userService.PushNewComments(commentsData);
 
-            foreach (var commentWithMatch in ruleMatchesToSave)
+            var matchesBlock = new ActionBlock<CommentWithMatch>(async commentWithMatch =>
+            {
                 if (commentWithMatch.MatchInformation.MatchType == MatchType.WATCH_RULE)
-                    _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.WATCH_RULE,
+                    await _mongoDao.PushForumStatAsync(new StatisticsEntry(StatisticsType.WATCH_RULE,
                         commentWithMatch.MatchInformation.MatchId, commentWithMatch));
+            });
+            await matchesBlock.PostAllAndWait(ruleMatchesToSave);
 
-            foreach (var regoring in regorings) _mongoDao.SaveCommentToRegorings(regoring);
-            foreach (var rm in ruleMatchesToSave) _mongoDao.SaveMatchedComment(rm);
-            foreach (var su in fromWatchedUsers)
-                _mongoDao.SaveMatchedComment(
+            var regoringsBlock = new ActionBlock<Comment>(async regoring =>
+            {
+                await _mongoDao.SaveCommentToRegoringsAsync(regoring);
+            });
+            await regoringsBlock.PostAllAndWait(regorings);
+            
+            var ruleMatchesBlock = new ActionBlock<CommentWithMatch>(async rm => 
+                { await _mongoDao.SaveMatchedCommentAsync(rm); });
+            await ruleMatchesBlock.PostAllAndWait(ruleMatchesToSave);
+            
+            var fromWatchedUsersBlock = new ActionBlock<Comment>(async su =>
+            {
+                await _mongoDao.SaveMatchedCommentAsync(
                     CommentWithMatch.FromSavedComment(su, new MatchInformation {MatchType = MatchType.USER}));
+            });
+
+            await fromWatchedUsersBlock.PostAllAndWait(fromWatchedUsers);
             _firebaseService.Notify(regorings, "r");
             DetectAndSavePastes(commentsData);
         }
 
-        private void PushStatistics(CommentsAndForum commentsAndForum, DateTime statTime)
+        private async Task PushStatistics(CommentsAndForum commentsAndForum, DateTime statTime)
         {
             foreach (var comment in commentsAndForum.Comments)
-                _mongoDao.PushForumStat(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty, comment));
+                await _mongoDao.PushForumStatAsync(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty,
+                    comment));
         }
 
 
@@ -108,6 +122,7 @@ namespace DisqusFinderCore.Services
                     $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Paste checking disabled");
                 return;
             }
+
             Console.WriteLine(
                 $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
 
@@ -123,12 +138,12 @@ namespace DisqusFinderCore.Services
                         if (distance > 0.8)
                             similarComments.Add(Tuple.Create(savedComment, ownComment.Id, distance));
                     }
-            }, new ExecutionDataflowBlockOptions{MaxDegreeOfParallelism = 2});
-            await  levenshteinBlock.PostAllAndWait(_latestOwnComments);
+            }, new ExecutionDataflowBlockOptions {MaxDegreeOfParallelism = 2});
+            await levenshteinBlock.PostAllAndWait(_latestOwnComments);
             foreach (var similarity in similarComments)
             {
                 var withSimilarity = new CommentWithPaste(similarity.Item1, similarity.Item2, similarity.Item3);
-                _mongoDao.SaveCommentWithSimilarity(withSimilarity);
+                await _mongoDao.SaveCommentWithSimilarityAsync(withSimilarity);
             }
 
             _firebaseService.Notify(similarComments.Select(x => x.Item1).ToList(), "p");
