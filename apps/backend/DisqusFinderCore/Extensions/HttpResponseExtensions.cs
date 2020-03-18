@@ -36,12 +36,13 @@ namespace DisqusFinderCore.Extensions
                 var cursorBatch = cursor.Current;
                 foreach (var data in cursorBatch)
                 {
-                    await response.WriteAsync("data:" + JsonConvert.SerializeObject(
+                    await response.WriteAsync("data: " + JsonConvert.SerializeObject(
                                                   mapper(data),
                                                   _serializerSettings) + "\n\n");
-                    response.Body.Flush();
+                    await response.Body.FlushAsync();
                 }
             }
+            await response.Body.FlushAsync();
         }
     }
 }

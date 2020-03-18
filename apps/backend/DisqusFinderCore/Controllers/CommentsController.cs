@@ -73,6 +73,7 @@ namespace DisqusFinderCore.Controllers
         {
             var response = _httpContextAccessor.HttpContext.Response;
             response.Headers.Add("Content-Type", "text/event-stream");
+            response.Headers.Add("Connection", "keep-alive");
             var cursor = await _mongoDao.SearchCommentsInCursored(where,
                 searchString.ToSearchCriteria(), userIds, null, null, limit, batchSize: 1);
             var alreadySent = new HashSet<string>();
@@ -82,18 +83,17 @@ namespace DisqusFinderCore.Controllers
                 var cursorBatch = cursor.Current;
                 foreach (var comment in cursorBatch)
                 {
-                    await response.WriteAsync("data:" + JsonConvert.SerializeObject(comment,
+                    await response.WriteAsync("data: " + JsonConvert.SerializeObject(comment,
                                                   new JsonSerializerSettings
                                                   {
                                                       ContractResolver =
                                                           new CamelCasePropertyNamesContractResolver()
                                                   }) + "\n\n");
                     alreadySent.Add(comment.CommentBody.DisqusId);
-                    response.Body.Flush();
+                    await response.Body.FlushAsync();
                 }
             }
-
-            response.Body.Flush();
+            await response.Body.FlushAsync();
         }
     }
 }
