@@ -3,32 +3,32 @@ import { IComment } from '@app/interfaces';
 import { createMonitor } from '@rx/stream-monitor';
 
 @Component({
-  selector: 'regor-comments-with-pagination',
-  templateUrl: './comments-with-pagination.component.html',
-  styleUrls: ['./comments-with-pagination.component.scss']
+   selector: 'regor-comments-with-pagination',
+   templateUrl: './comments-with-pagination.component.html',
+   styleUrls: ['./comments-with-pagination.component.scss']
 })
 export class CommentsWithPaginationComponent implements OnInit {
-  // #region Properties (7)
+   // #region Properties (7)
 
-  @Input() public comments: IComment[] = [];
-  @Input() public hasMoreResults = false;
-  @Input() public highlights: string[] | null;
-  @Input() public limit = 0;
-  @Output() public nextPage = new EventEmitter();
-  @Input() public offset = 0;
-  @Input() public streamMonitor = createMonitor();
+   @Input() public comments: IComment[] = [];
+   @Input() public hasMoreResults = false;
+   @Input() public highlights: string[] | null;
+   @Input() public limit = 0;
+   @Output() public nextPage = new EventEmitter();
+   @Input() public offset = 0;
+   @Input() public streamMonitor = createMonitor();
 
-  // #endregion Properties (7)
+   // #endregion Properties (7)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor() {}
+   constructor() {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (1)
+   // #region Public Methods (1)
 
-  public ngOnInit() {}
+   public ngOnInit() {}
 
-  // #endregion Public Methods (1)
+   // #endregion Public Methods (1)
 }

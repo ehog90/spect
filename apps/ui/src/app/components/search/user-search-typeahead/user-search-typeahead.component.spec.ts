@@ -3,23 +3,22 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserSearchTypeaheadComponent } from './user-search-typeahead.component';
 
 describe('UserSearchTypeaheadComponent', () => {
-  let component: UserSearchTypeaheadComponent;
-  let fixture: ComponentFixture<UserSearchTypeaheadComponent>;
+   let component: UserSearchTypeaheadComponent;
+   let fixture: ComponentFixture<UserSearchTypeaheadComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ UserSearchTypeaheadComponent ]
-    })
-    .compileComponents();
-  }));
+   beforeEach(async(() => {
+      TestBed.configureTestingModule({
+         declarations: [UserSearchTypeaheadComponent]
+      }).compileComponents();
+   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(UserSearchTypeaheadComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+   beforeEach(() => {
+      fixture = TestBed.createComponent(UserSearchTypeaheadComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+   it('should create', () => {
+      expect(component).toBeTruthy();
+   });
 });

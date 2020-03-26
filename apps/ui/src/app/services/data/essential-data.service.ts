@@ -7,36 +7,36 @@ import { Observable } from 'rxjs';
 import { shareReplay } from 'rxjs/operators';
 
 @Injectable({
-  providedIn: 'root'
+   providedIn: 'root'
 })
 export class EssentialDataService {
-  // #region Properties (2)
+   // #region Properties (2)
 
-  private essentialData: Observable<IEssentialData> | null;
+   private essentialData: Observable<IEssentialData> | null;
 
-  // #endregion Properties (2)
+   // #endregion Properties (2)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(private http: HttpClient, private toastr: ToastrService) {}
+   constructor(private http: HttpClient, private toastr: ToastrService) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (1)
+   // #region Public Methods (1)
 
-  public invalidateEssentialData() {
-    this.essentialData = null;
-  }
+   public invalidateEssentialData() {
+      this.essentialData = null;
+   }
 
-  public getEssentialData(): Observable<IEssentialData> {
-    if (!this.essentialData) {
-      this.essentialData = this.http
-        .get<IEssentialData>(`/api/essential/all`)
-        .pipe(defaultHttpErrorHandlingToastr(this.toastr))
-        .pipe(shareReplay(1));
-    }
-    return this.essentialData;
-  }
+   public getEssentialData(): Observable<IEssentialData> {
+      if (!this.essentialData) {
+         this.essentialData = this.http
+            .get<IEssentialData>(`/api/essential/all`)
+            .pipe(defaultHttpErrorHandlingToastr(this.toastr))
+            .pipe(shareReplay(1));
+      }
+      return this.essentialData;
+   }
 
-  // #endregion Public Methods (1)
+   // #endregion Public Methods (1)
 }

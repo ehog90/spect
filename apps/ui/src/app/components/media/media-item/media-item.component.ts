@@ -4,34 +4,31 @@ import { BackendService } from '@services/backend.service';
 import { GlyphService } from '@services/glyph.service';
 
 @Component({
-  selector: 'regor-media-item',
-  templateUrl: './media-item.component.html',
-  styleUrls: ['./media-item.component.scss']
+   selector: 'regor-media-item',
+   templateUrl: './media-item.component.html',
+   styleUrls: ['./media-item.component.scss']
 })
 export class MediaItemComponent implements OnInit {
-  // #region Properties (3)
+   // #region Properties (3)
 
-  @Input()
-  public hideDetails = false;
-  @Input()
-  public savedMedia: IMedia;
-  @Output()
-  public click = new EventEmitter();
+   @Input()
+   public hideDetails = false;
+   @Input()
+   public savedMedia: IMedia;
+   @Output()
+   public click = new EventEmitter();
 
-  // #endregion Properties (3)
+   // #endregion Properties (3)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    public backendService: BackendService,
-    public glyphService: GlyphService
-  ) {}
+   constructor(public backendService: BackendService, public glyphService: GlyphService) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (1)
+   // #region Public Methods (1)
 
-  public ngOnInit() {}
+   public ngOnInit() {}
 
-  // #endregion Public Methods (1)
+   // #endregion Public Methods (1)
 }

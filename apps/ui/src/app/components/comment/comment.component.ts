@@ -22,259 +22,215 @@ import { MediaContainerComponent } from '../media/media-container/media-containe
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
 
 @Component({
-  selector: 'regor-comment',
-  templateUrl: './comment.component.html',
-  styleUrls: ['./comment.component.scss'],
-  animations: accordionAnimations(200)
+   selector: 'regor-comment',
+   templateUrl: './comment.component.html',
+   styleUrls: ['./comment.component.scss'],
+   animations: accordionAnimations(200)
 })
-export class CommentComponent extends ComponentWithUserStatus
-  implements OnInit, OnDestroy, OnChanges {
-  // #region Properties (15)
+export class CommentComponent extends ComponentWithUserStatus implements OnInit, OnDestroy, OnChanges {
+   // #region Properties (15)
 
-  @Output() public chevronAction = new EventEmitter();
-  @Input() public comment: IComment;
-  public commentMessage: string | null;
-  public customNameDisplayed = true;
-  @Input() public expanded = true;
-  @Input() public highlights: Array<string> | null;
-  @Input() public pasteCount = 0;
-  @Input() public pasteMaster = false;
-  @Input() public pasteMatch = false;
-  @Input() public showActions = true;
-  @Input() public showBtnChronology = true;
-  @Input() public showBtnHistory = true;
-  @Input() public showHeader = true;
-  @Input() public similarity = 0;
-  public watchedForum: IWatchedForum;
+   @Output() public chevronAction = new EventEmitter();
+   @Input() public comment: IComment;
+   public commentMessage: string | null;
+   public customNameDisplayed = true;
+   @Input() public expanded = true;
+   @Input() public highlights: Array<string> | null;
+   @Input() public pasteCount = 0;
+   @Input() public pasteMaster = false;
+   @Input() public pasteMatch = false;
+   @Input() public showActions = true;
+   @Input() public showBtnChronology = true;
+   @Input() public showBtnHistory = true;
+   @Input() public showHeader = true;
+   @Input() public similarity = 0;
+   public watchedForum: IWatchedForum;
 
-  // #endregion Properties (15)
+   // #endregion Properties (15)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    public backendService: BackendService,
-    private essentialDataService: EssentialDataService,
-    private router: Router,
-    public glyphService: GlyphService,
-    private userManagementService: UserManagementService,
-    userStatusHelperService: UserStatusService,
-    public stringService: StringService,
-    private modalWindowService: ModalWindowService
-  ) {
-    super(userStatusHelperService);
-  }
+   constructor(
+      public backendService: BackendService,
+      private essentialDataService: EssentialDataService,
+      private router: Router,
+      public glyphService: GlyphService,
+      private userManagementService: UserManagementService,
+      userStatusHelperService: UserStatusService,
+      public stringService: StringService,
+      private modalWindowService: ModalWindowService
+   ) {
+      super(userStatusHelperService);
+   }
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (15)
+   // #region Public Methods (15)
 
-  public addUserToWatchList() {
-    this.userManagementService
-      .addUserToWatchList(this.comment.commentBody.author.userId)
-      .pipe(monitor(this.userStatusStreamMonitor))
-      .subscribe(_ => {
-        this.queryUserStatus();
+   public addUserToWatchList() {
+      this.userManagementService
+         .addUserToWatchList(this.comment.commentBody.author.userId)
+         .pipe(monitor(this.userStatusStreamMonitor))
+         .subscribe(_ => {
+            this.queryUserStatus();
+         });
+   }
+
+   public blockUser(): void {
+      this.userManagementService
+         .blockUser(this.userId)
+         .pipe(monitor(this.userStatusStreamMonitor))
+         .subscribe(_ => {
+            this.queryUserStatus();
+         });
+   }
+
+   public displayChronology() {
+      this.router.navigate(['thread-view'], {
+         queryParams: { threadId: this.comment.threadBody.threadId }
       });
-  }
+   }
 
-  public blockUser(): void {
-    this.userManagementService
-      .blockUser(this.userId)
-      .pipe(monitor(this.userStatusStreamMonitor))
-      .subscribe(_ => {
-        this.queryUserStatus();
+   public displayHeatmap() {
+      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
+         userData: this.userStatus
       });
-  }
+   }
 
-  public displayChronology() {
-    this.router.navigate(['thread-view'], {
-      queryParams: { threadId: this.comment.threadBody.threadId }
-    });
-  }
+   public displayHistory() {
+      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
+         LastByUserComponent,
+         { userId: this.comment.commentBody.author.userId },
+         'modal-lg full-dialog-solid',
+         'Felhasználó legutóbbi kommentjei'
+      );
+   }
 
-  public displayHeatmap() {
-    this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
-      HeatmapDialogComponent,
-      {
-        userData: this.userStatus
+   public displayMedia(media: IMedia) {
+      const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(MediaModalViewComponent, {}, 'modal-lg full-dialog-opaque');
+      imageDialog.setMedia(media, this.comment.images);
+   }
+
+   public isMediaSupported(media: ILegacyMedia): boolean {
+      return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
+   }
+
+   public ngOnChanges(changes: import('@angular/core').SimpleChanges): void {
+      if (changes.highlights) {
+         this.formatHighlight();
       }
-    );
-  }
+   }
 
-  public displayHistory() {
-    const lastByUserComponent = this.modalWindowService.showModalWindow<
-      LastByUserComponent
-    >(
-      LastByUserComponent,
-      { userId: this.comment.commentBody.author.userId },
-      'modal-lg full-dialog-solid',
-      'Felhasználó legutóbbi kommentjei'
-    );
-  }
+   public ngOnDestroy(): void {
+      super.ngOnDestroy();
+   }
 
-  public displayMedia(media: IMedia) {
-    const imageDialog = this.modalWindowService.showModalWindow<
-      MediaModalViewComponent
-    >(MediaModalViewComponent, {}, 'modal-lg full-dialog-opaque');
-    imageDialog.setMedia(media, this.comment.images);
-  }
+   public ngOnInit(): void {
+      this.essentialDataService
+         .getEssentialData()
+         .pipe(map(x => x.watchedForums.find(f => f.disqusID === this.comment.forumId)))
+         .subscribe(x => {
+            this.watchedForum = x;
+            if (this.comment) {
+               this.formatHighlight();
+            }
+         });
+      this.userId = this.comment.commentBody.author.userId;
+      super.ngOnInit();
+   }
 
-  public isMediaSupported(media: ILegacyMedia): boolean {
-    return (
-      media.disqusMediaType === '1' ||
-      media.disqusMediaType === '2' ||
-      media.disqusMediaType === '3'
-    );
-  }
+   public async openFiles(): Promise<any> {
+      await this.router.navigate(['user-file', this.comment.commentBody.author.userId]);
+   }
 
-  public ngOnChanges(changes: import('@angular/core').SimpleChanges): void {
-    if (changes.highlights) {
-      this.formatHighlight();
-    }
-  }
+   public openImages(): void {
+      const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
+         MediaContainerComponent,
+         {
+            displayedInDialog: true,
+            userId: this.userStatus.userId
+         },
+         'modal-lg full-dialog-solid'
+      );
+      mediaContainer.initView();
+   }
 
-  public ngOnDestroy(): void {
-    super.ngOnDestroy();
-  }
+   public openUserFileDialog() {
+      const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
+         UserFileComponent,
+         {
+            displayedInDialog: true,
+            userId: this.comment.commentBody.author.userId
+         },
+         'modal-lg full-dialog-solid'
+      );
+      userFiles.init();
+   }
 
-  public ngOnInit(): void {
-    this.essentialDataService
-      .getEssentialData()
-      .pipe(
-        map(x => x.watchedForums.find(f => f.disqusID === this.comment.forumId))
-      )
-      .subscribe(x => {
-        this.watchedForum = x;
-        if (this.comment) {
-          this.formatHighlight();
-        }
-      });
-    this.userId = this.comment.commentBody.author.userId;
-    super.ngOnInit();
-  }
+   public openVotesDialog() {
+      const userFiles = this.modalWindowService.showModalWindow<CommentVoteViewComponent>(
+         CommentVoteViewComponent,
+         {
+            commentDisqusId: this.comment.commentBody.disqusId
+         },
+         'modal-lg full-dialog',
+         'Reakciók'
+      );
+   }
 
-  public async openFiles(): Promise<any> {
-    await this.router.navigate([
-      'user-file',
-      this.comment.commentBody.author.userId
-    ]);
-  }
+   public removeUserFromWatchList(): void {
+      this.userManagementService
+         .removeUserFromWatchList(this.comment.commentBody.author.userId)
+         .pipe(monitor(this.userStatusStreamMonitor))
+         .subscribe(_ => {
+            this.queryUserStatus();
+         });
+   }
 
-  public openImages(): void {
-    const mediaContainer = this.modalWindowService.showModalWindow<
-      MediaContainerComponent
-    >(
-      MediaContainerComponent,
-      {
-        displayedInDialog: true,
-        userId: this.userStatus.userId
-      },
-      'modal-lg full-dialog-solid'
-    );
-    mediaContainer.initView();
-  }
+   // #endregion Public Methods (15)
 
-  public openUserFileDialog() {
-    const userFiles = this.modalWindowService.showModalWindow<
-      UserFileComponent
-    >(
-      UserFileComponent,
-      {
-        displayedInDialog: true,
-        userId: this.comment.commentBody.author.userId
-      },
-      'modal-lg full-dialog-solid'
-    );
-    userFiles.init();
-  }
+   // #region Private Methods (1)
 
-  public openVotesDialog() {
-    const userFiles = this.modalWindowService.showModalWindow<
-      CommentVoteViewComponent
-    >(
-      CommentVoteViewComponent,
-      {
-        commentDisqusId: this.comment.commentBody.disqusId
-      },
-      'modal-lg full-dialog',
-      'Reakciók'
-    );
-  }
+   // TODO: Ugly, refactor this
+   private formatHighlight() {
+      let highlightedMessage = this.comment.commentBody.message.formatted;
+      const linkStyle = maybe(this.watchedForum)
+         .map(wf => wf.visualData)
+         .map(wd => `style="color: ${wd.foregroundColor}; font-weight: bold; text-decoration: underline"`)
+         .orElse('');
 
-  public removeUserFromWatchList(): void {
-    this.userManagementService
-      .removeUserFromWatchList(this.comment.commentBody.author.userId)
-      .pipe(monitor(this.userStatusStreamMonitor))
-      .subscribe(_ => {
-        this.queryUserStatus();
-      });
-  }
+      const linkRegexToReplace = new RegExp('<a ', 'gi');
+      highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
 
-  // #endregion Public Methods (15)
+      if (this.highlights) {
+         const highlightStyle = maybe(this.watchedForum)
+            .map(wf => wf.visualData)
+            .map(wd => `style="background-color: ${wd.foregroundColor}; color: ${wd.backgroundColor}"`)
+            .orElse('');
 
-  // #region Private Methods (1)
-
-  // TODO: Ugly, refactor this
-  private formatHighlight() {
-    let highlightedMessage = this.comment.commentBody.message.formatted;
-    const linkStyle = maybe(this.watchedForum)
-      .map(wf => wf.visualData)
-      .map(
-        wd =>
-          `style="color: ${wd.foregroundColor}; font-weight: bold; text-decoration: underline"`
-      )
-      .orElse('');
-
-    const linkRegexToReplace = new RegExp('<a ', 'gi');
-    highlightedMessage = highlightedMessage.replace(
-      linkRegexToReplace,
-      '<a ' + linkStyle
-    );
-
-    if (this.highlights) {
-      const highlightStyle = maybe(this.watchedForum)
-        .map(wf => wf.visualData)
-        .map(
-          wd =>
-            `style="background-color: ${wd.foregroundColor}; color: ${wd.backgroundColor}"`
-        )
-        .orElse('');
-
-      for (const highlight of this.highlights) {
-        if (highlight) {
-          const regexToReplace = new RegExp(
-            `${highlight}(?![^<]*?<\\/a>)`,
-            'gi'
-          );
-          highlightedMessage = highlightedMessage.replace(
-            regexToReplace,
-            '<span class="highlight" ' + highlightStyle + '>$&</span>'
-          );
-        }
+         for (const highlight of this.highlights) {
+            if (highlight) {
+               const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
+               highlightedMessage = highlightedMessage.replace(regexToReplace, '<span class="highlight" ' + highlightStyle + '>$&</span>');
+            }
+         }
       }
-    }
-    if (this.comment.images) {
-      for (const image of this.comment.images) {
-        const regexToReplace = new RegExp(
-          `<a(.*)${image.resolvedUrl}(.*)</a>`,
-          'gi'
-        );
-        highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+      if (this.comment.images) {
+         for (const image of this.comment.images) {
+            const regexToReplace = new RegExp(`<a(.*)${image.resolvedUrl}(.*)</a>`, 'gi');
+            highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+         }
       }
-    }
-    if (this.comment.unsavedMedia) {
-      for (const media of this.comment.unsavedMedia) {
-        if (this.isMediaSupported(media)) {
-          const regexToReplace = new RegExp(
-            `<a(.*)${media.resolvedUrl}(.*)</a>`,
-            'gi'
-          );
-          highlightedMessage = highlightedMessage.replace(regexToReplace, '');
-        }
+      if (this.comment.unsavedMedia) {
+         for (const media of this.comment.unsavedMedia) {
+            if (this.isMediaSupported(media)) {
+               const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
+               highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+            }
+         }
       }
-    }
-    this.commentMessage = highlightedMessage;
-  }
+      this.commentMessage = highlightedMessage;
+   }
 
-  // #endregion Private Methods (1)
+   // #endregion Private Methods (1)
 }

@@ -1,19 +1,19 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'regor-spect-logo',
-  templateUrl: './spect-logo.component.html'
+   selector: 'regor-spect-logo',
+   templateUrl: './spect-logo.component.html'
 })
 export class SpectLogoComponent implements OnInit {
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor() {}
+   constructor() {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (1)
+   // #region Public Methods (1)
 
-  public ngOnInit() {}
+   public ngOnInit() {}
 
-  // #endregion Public Methods (1)
+   // #endregion Public Methods (1)
 }

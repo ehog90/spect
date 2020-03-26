@@ -8,156 +8,116 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+   providedIn: 'root'
 })
 export class UserDataService {
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    private http: HttpClient,
-    private serverSentEvents: ServerSentEventsService,
-    private timezoneService: TimezoneService,
-    private toastr: ToastrService
-  ) {}
+   constructor(private http: HttpClient, private serverSentEvents: ServerSentEventsService, private timezoneService: TimezoneService, private toastr: ToastrService) {}
 
-  // #endregion Constructors (1)
-  // #region Public Methods (16)
+   // #endregion Constructors (1)
+   // #region Public Methods (16)
 
-  public addCustomNameToUser(
-    userId: string,
-    customName: string
-  ): Observable<IUser> {
-    return this.http
-      .put<IUser>(
-        `/api/users/${userId}/custom-name`,
-        {},
-        { params: { customName } }
-      )
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public addCustomNameToUser(userId: string, customName: string): Observable<IUser> {
+      return this.http.put<IUser>(`/api/users/${userId}/custom-name`, {}, { params: { customName } }).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public addLabelToUser(userId: string, label: string): Observable<IUser> {
-    return this.http
-      .put<IUser>(`/api/users/${userId}/label`, {}, { params: { label } })
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public addLabelToUser(userId: string, label: string): Observable<IUser> {
+      return this.http.put<IUser>(`/api/users/${userId}/label`, {}, { params: { label } }).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public blockUser(userId: string): Observable<IUser> {
-    return this.http.put<IUser>(`/api/users/${userId}/block`, {});
-  }
+   public blockUser(userId: string): Observable<IUser> {
+      return this.http.put<IUser>(`/api/users/${userId}/block`, {});
+   }
 
-  public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
-    return this.http
-      .post<IUser[]>(`/api/users/bulk-find-users`, {
-        userIds
-      })
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
+      return this.http
+         .post<IUser[]>(`/api/users/bulk-find-users`, {
+            userIds
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public getBulkUserInfoAsync(userIds: string[]): Observable<IUser> {
-    const searchParams = new URLSearchParams();
-    userIds.forEach(u => searchParams.append('u', u));
-    return this.serverSentEvents.serverSendEventsFetch(
-      `/api/users/bulk-find-users-sse?${searchParams.toString()}`
-    );
-  }
+   public getBulkUserInfoAsync(userIds: string[]): Observable<IUser> {
+      const searchParams = new URLSearchParams();
+      userIds.forEach(u => searchParams.append('u', u));
+      return this.serverSentEvents.serverSendEventsFetch(`/api/users/bulk-find-users-sse?${searchParams.toString()}`);
+   }
 
-  public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
-    return this.http
-      .get<IRecentActiveEntry[]>(`/api/recent-active-users`)
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
+      return this.http.get<IRecentActiveEntry[]>(`/api/recent-active-users`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public getUserData(
-    userId: string,
-    includeHourlyStat = false,
-    includeForumActivity = false,
-    includeBenchmarkHistory = false
-  ): Observable<IUser> {
-    const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
-    return this.http.get<IUser>(`/api/users/${userId}`, {
-      params: {
-        includeHourlyStat,
-        includeForumActivity,
-        includeBenchmarkHistory,
-        ianaTimeZoneId
-      } as any
-    });
-  }
+   public getUserData(userId: string, includeHourlyStat = false, includeForumActivity = false, includeBenchmarkHistory = false): Observable<IUser> {
+      const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
+      return this.http.get<IUser>(`/api/users/${userId}`, {
+         params: {
+            includeHourlyStat,
+            includeForumActivity,
+            includeBenchmarkHistory,
+            ianaTimeZoneId
+         } as any
+      });
+   }
 
-  public getUsersUnderLabel(
-    label: string,
-    excludedUserId: string | null = null,
-    includeHourlyStat = false,
-    includeForumActivity = false,
-    includeBenchmarkHistory = false
-  ): Observable<IUser[]> {
-    return this.http
-      .get<IUser[]>(`/api/users/labels/${label}/`, {
-        params: {
-          excludedUserId,
-          includeHourlyStat,
-          includeForumActivity,
-          includeBenchmarkHistory
-        } as any
-      })
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public getUsersUnderLabel(label: string, excludedUserId: string | null = null, includeHourlyStat = false, includeForumActivity = false, includeBenchmarkHistory = false): Observable<IUser[]> {
+      return this.http
+         .get<IUser[]>(`/api/users/labels/${label}/`, {
+            params: {
+               excludedUserId,
+               includeHourlyStat,
+               includeForumActivity,
+               includeBenchmarkHistory
+            } as any
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public getWatchedUsers(): Observable<IUser[]> {
-    return this.http
-      .get<IUser[]>(`/api/users/all-watched`)
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public getWatchedUsers(): Observable<IUser[]> {
+      return this.http.get<IUser[]>(`/api/users/all-watched`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public removeCustomNameFromUser(userId: string): Observable<IUser> {
-    return this.http
-      .delete<IUser>(`/api/users/${userId}/custom-name`)
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public removeCustomNameFromUser(userId: string): Observable<IUser> {
+      return this.http.delete<IUser>(`/api/users/${userId}/custom-name`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public removeLabelFromUser(userId: string): Observable<IUser> {
-    return this.http
-      .delete<IUser>(`/api/users/${userId}/label`)
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public removeLabelFromUser(userId: string): Observable<IUser> {
+      return this.http.delete<IUser>(`/api/users/${userId}/label`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public searchUser(keyword: string, limit = 100): Observable<IUser[]> {
-    return this.http
-      .get<IUser[]>('/api/users/search-users', {
-        params: {
-          keyword,
-          limit
-        } as any
-      })
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public searchUser(keyword: string, limit = 100): Observable<IUser[]> {
+      return this.http
+         .get<IUser[]>('/api/users/search-users', {
+            params: {
+               keyword,
+               limit
+            } as any
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public searchUserFromCache(
-    keyword: string,
-    limit = 100
-  ): Observable<ICachedUser[]> {
-    return this.http
-      .get<ICachedUser[]>('/api/users/search-users-cache', {
-        params: {
-          keyword,
-          limit
-        } as any
-      })
-      .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-  }
+   public searchUserFromCache(keyword: string, limit = 100): Observable<ICachedUser[]> {
+      return this.http
+         .get<ICachedUser[]>('/api/users/search-users-cache', {
+            params: {
+               keyword,
+               limit
+            } as any
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
-  public unblockUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(`/api/users/${userId}/unblock`, {});
-  }
+   public unblockUser(userId: string): Observable<IUser> {
+      return this.http.delete<IUser>(`/api/users/${userId}/unblock`, {});
+   }
 
-  public unwatchUser(userId: string): Observable<IUser> {
-    return this.http.delete<IUser>(`/api/users/${userId}/unwatch`);
-  }
+   public unwatchUser(userId: string): Observable<IUser> {
+      return this.http.delete<IUser>(`/api/users/${userId}/unwatch`);
+   }
 
-  public watchUser(userId: string): Observable<IUser> {
-    return this.http.put<IUser>(`/api/users/${userId}/watch`, {});
-  }
+   public watchUser(userId: string): Observable<IUser> {
+      return this.http.put<IUser>(`/api/users/${userId}/watch`, {});
+   }
 
-  // #endregion Public Methods (16)
+   // #endregion Public Methods (16)
 }

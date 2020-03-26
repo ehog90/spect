@@ -6,106 +6,95 @@ import { BsModalRef } from 'ngx-bootstrap';
 import { Subject } from 'rxjs';
 
 @Component({
-  selector: 'regor-watch-rule',
-  templateUrl: './watch-rule.component.html',
-  styleUrls: ['./watch-rule.component.scss']
+   selector: 'regor-watch-rule',
+   templateUrl: './watch-rule.component.html',
+   styleUrls: ['./watch-rule.component.scss']
 })
 export class WatchRuleComponent {
-  // #region Properties (10)
+   // #region Properties (10)
 
-  @ViewChild('ignoreRuleInput', { static: true })
-  public ignoreRuleInput: ElementRef;
-  public ignoredKeywords: string[] = [];
-  public ignoredKeywordsSubject = new Subject<string>();
-  public isInEditMode = false;
-  public matchKeywords: string[] = [];
-  public matchKeywordsSubject = new Subject<string>();
-  @ViewChild('matchRuleInput', { static: true })
-  public matchRuleInput: ElementRef;
-  public name: string;
-  public saveComments = true;
-  public savedSubject = new Subject<boolean>();
+   @ViewChild('ignoreRuleInput', { static: true })
+   public ignoreRuleInput: ElementRef;
+   public ignoredKeywords: string[] = [];
+   public ignoredKeywordsSubject = new Subject<string>();
+   public isInEditMode = false;
+   public matchKeywords: string[] = [];
+   public matchKeywordsSubject = new Subject<string>();
+   @ViewChild('matchRuleInput', { static: true })
+   public matchRuleInput: ElementRef;
+   public name: string;
+   public saveComments = true;
+   public savedSubject = new Subject<boolean>();
 
-  // #endregion Properties (10)
+   // #endregion Properties (10)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    public modalRef: BsModalRef,
-    private backendService: BackendService
-  ) {
-    this.matchKeywordsSubject.subscribe((value) => this.addMatchKeyword(value));
-    this.ignoredKeywordsSubject.subscribe((value) =>
-      this.addIgnoreKeyword(value)
-    );
-  }
+   constructor(public modalRef: BsModalRef, private backendService: BackendService) {
+      this.matchKeywordsSubject.subscribe(value => this.addMatchKeyword(value));
+      this.ignoredKeywordsSubject.subscribe(value => this.addIgnoreKeyword(value));
+   }
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Accessors (1)
+   // #region Public Accessors (1)
 
-  public get isValid(): boolean {
-    return (
-      this.name &&
-      (this.ignoredKeywords.length > 0 || this.matchKeywords.length > 0)
-    );
-  }
+   public get isValid(): boolean {
+      return this.name && (this.ignoredKeywords.length > 0 || this.matchKeywords.length > 0);
+   }
 
-  // #endregion Public Accessors (1)
+   // #endregion Public Accessors (1)
 
-  // #region Public Methods (3)
+   // #region Public Methods (3)
 
-  public removeIgnoreKeyword(kw: string) {
-    this.ignoredKeywords = remove(this.ignoredKeywords, (x) => x !== kw);
-  }
+   public removeIgnoreKeyword(kw: string) {
+      this.ignoredKeywords = remove(this.ignoredKeywords, x => x !== kw);
+   }
 
-  public removeMatchKeyword(kw: string) {
-    this.matchKeywords = remove(this.matchKeywords, (x) => x !== kw);
-  }
+   public removeMatchKeyword(kw: string) {
+      this.matchKeywords = remove(this.matchKeywords, x => x !== kw);
+   }
 
-  public saveRule() {
-    const watchRule: IWatchRule = {
-      saveComments: this.saveComments,
-      name: this.name,
-      ignoreRules: this.ignoredKeywords,
-      matchRules: this.matchKeywords
-    };
-    this.backendService.addOrUpdateWatchRule(watchRule).subscribe((x) => {
-      this.modalRef.hide();
-      this.savedSubject.next(true);
-    });
-  }
+   public saveRule() {
+      const watchRule: IWatchRule = {
+         saveComments: this.saveComments,
+         name: this.name,
+         ignoreRules: this.ignoredKeywords,
+         matchRules: this.matchKeywords
+      };
+      this.backendService.addOrUpdateWatchRule(watchRule).subscribe(x => {
+         this.modalRef.hide();
+         this.savedSubject.next(true);
+      });
+   }
 
-  // #endregion Public Methods (3)
+   // #endregion Public Methods (3)
 
-  // #region Private Methods (2)
+   // #region Private Methods (2)
 
-  private addIgnoreKeyword(value: string) {
-    if (value && value.length > 1) {
-      if (value[value.length - 1] === ',') {
-        const toInsert = value.substr(0, value.length - 1).toLowerCase();
-        this.ignoredKeywords.push(toInsert);
-        this.ignoredKeywords = uniq(this.ignoredKeywords).sort();
-        this.ignoreRuleInput.nativeElement.reputation = '';
-        this.matchKeywords = remove(this.matchKeywords, (x) => x !== toInsert);
+   private addIgnoreKeyword(value: string) {
+      if (value && value.length > 1) {
+         if (value[value.length - 1] === ',') {
+            const toInsert = value.substr(0, value.length - 1).toLowerCase();
+            this.ignoredKeywords.push(toInsert);
+            this.ignoredKeywords = uniq(this.ignoredKeywords).sort();
+            this.ignoreRuleInput.nativeElement.reputation = '';
+            this.matchKeywords = remove(this.matchKeywords, x => x !== toInsert);
+         }
       }
-    }
-  }
+   }
 
-  private addMatchKeyword(value: string) {
-    if (value && value.length > 1) {
-      if (value[value.length - 1] === ',') {
-        const toInsert = value.substr(0, value.length - 1).toLowerCase();
-        this.matchKeywords.push(toInsert);
-        this.matchKeywords = uniq(this.matchKeywords).sort();
-        this.matchRuleInput.nativeElement.reputation = '';
-        this.ignoredKeywords = remove(
-          this.ignoredKeywords,
-          (x) => x !== toInsert
-        );
+   private addMatchKeyword(value: string) {
+      if (value && value.length > 1) {
+         if (value[value.length - 1] === ',') {
+            const toInsert = value.substr(0, value.length - 1).toLowerCase();
+            this.matchKeywords.push(toInsert);
+            this.matchKeywords = uniq(this.matchKeywords).sort();
+            this.matchRuleInput.nativeElement.reputation = '';
+            this.ignoredKeywords = remove(this.ignoredKeywords, x => x !== toInsert);
+         }
       }
-    }
-  }
+   }
 
-  // #endregion Private Methods (2)
+   // #endregion Private Methods (2)
 }

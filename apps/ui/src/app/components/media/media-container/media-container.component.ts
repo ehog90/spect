@@ -13,143 +13,119 @@ import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.co
 
 type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
 @Component({
-  selector: 'regor-media-container',
-  templateUrl: './media-container.component.html',
-  styleUrls: ['./media-container.component.scss'],
-  animations: [tileStaggeringAnimations]
+   selector: 'regor-media-container',
+   templateUrl: './media-container.component.html',
+   styleUrls: ['./media-container.component.scss'],
+   animations: [tileStaggeringAnimations]
 })
 export class MediaContainerComponent implements OnInit, OnChanges {
-  // #region Properties (9)
+   // #region Properties (9)
 
-  private _savedMedia: IMedia[] = [];
-  private mediaSubscription!: Subscription;
+   private _savedMedia: IMedia[] = [];
+   private mediaSubscription!: Subscription;
 
-  @Input()
-  public displayedInDialog;
-  public hasMore = true;
-  @Input()
-  public limit = 250;
-  @Input()
-  public offset = 0;
-  public picturesToDisplay: PicturesToDisplay = 'ALL';
-  public streamMonitor = createMonitor();
-  @Input()
-  public userId!: string;
+   @Input()
+   public displayedInDialog;
+   public hasMore = true;
+   @Input()
+   public limit = 250;
+   @Input()
+   public offset = 0;
+   public picturesToDisplay: PicturesToDisplay = 'ALL';
+   public streamMonitor = createMonitor();
+   @Input()
+   public userId!: string;
 
-  // #endregion Properties (9)
+   // #endregion Properties (9)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    private backendService: BackendService,
-    private bsModalService: BsModalService,
-    private router: Router
-  ) {}
+   constructor(private backendService: BackendService, private bsModalService: BsModalService, private router: Router) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Accessors (2)
+   // #region Public Accessors (2)
 
-  public get savedMedia(): IMedia[] {
-    switch (this.picturesToDisplay) {
-      case 'ALL':
-        return this._savedMedia;
-      case 'GIF':
-        return this._savedMedia.filter((x) => x.isAnimated);
-      case 'STILL':
-      default:
-        return this._savedMedia.filter((x) => !x.isAnimated);
-    }
-  }
-
-  public set savedMedia(value: IMedia[]) {
-    this._savedMedia = value;
-  }
-
-  // #endregion Public Accessors (2)
-
-  // #region Public Methods (7)
-
-  public displayMedia(media: IMedia, entries: IMedia[]) {
-    const modalRef = this.bsModalService.show(
-      FullScreenDialogWrapperComponent,
-      {
-        class: 'modal-lg full-dialog-opaque',
-        animated: false
+   public get savedMedia(): IMedia[] {
+      switch (this.picturesToDisplay) {
+         case 'ALL':
+            return this._savedMedia;
+         case 'GIF':
+            return this._savedMedia.filter(x => x.isAnimated);
+         case 'STILL':
+         default:
+            return this._savedMedia.filter(x => !x.isAnimated);
       }
-    ).content as FullScreenDialogWrapperComponent;
-    const imageDialog = modalRef.addComponent<MediaModalViewComponent>(
-      MediaModalViewComponent, {}
-    );
-    imageDialog.setMedia(media, entries);
-  }
+   }
 
-  public initView() {
-    this.clearMediaItems();
-    this.mediaSubscription = this.source(0)
-      .pipe(monitor(this.streamMonitor))
-      .subscribe(
-        (savedMedia) => this.addSavedMedia(savedMedia),
-        () => {},
-        () => this.mediaFetchCompleted(0)
-      );
-  }
+   public set savedMedia(value: IMedia[]) {
+      this._savedMedia = value;
+   }
 
-  public ngOnChanges() {
-    this.initView();
-  }
+   // #endregion Public Accessors (2)
 
-  public ngOnInit() {}
+   // #region Public Methods (7)
 
-  public paginate(direction: number /*-1 or 1 */) {
-    this.clearMediaItems();
-    maybe(this.mediaSubscription).do((ms) => ms.unsubscribe());
-    this.mediaSubscription = this.source(direction)
-      .pipe(monitor(this.streamMonitor))
-      .subscribe(
-        (savedMedia) => this.addSavedMedia(savedMedia),
-        () => {},
-        () => this.mediaFetchCompleted(direction)
-      );
-  }
+   public displayMedia(media: IMedia, entries: IMedia[]) {
+      const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
+         class: 'modal-lg full-dialog-opaque',
+         animated: false
+      }).content as FullScreenDialogWrapperComponent;
+      const imageDialog = modalRef.addComponent<MediaModalViewComponent>(MediaModalViewComponent, {});
+      imageDialog.setMedia(media, entries);
+   }
 
-  public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
-    this.picturesToDisplay = picturesToDisplay;
-  }
+   public initView() {
+      this.clearMediaItems();
+      this.mediaSubscription = this.source(0)
+         .pipe(monitor(this.streamMonitor))
+         .subscribe(savedMedia => this.addSavedMedia(savedMedia), () => {}, () => this.mediaFetchCompleted(0));
+   }
 
-  public userSelected(user: IUser) {
-    this.router.navigate(['media-view', user.userId]);
-  }
+   public ngOnChanges() {
+      this.initView();
+   }
 
-  // #endregion Public Methods (7)
+   public ngOnInit() {}
 
-  // #region Private Methods (4)
+   public paginate(direction: number /*-1 or 1 */) {
+      this.clearMediaItems();
+      maybe(this.mediaSubscription).do(ms => ms.unsubscribe());
+      this.mediaSubscription = this.source(direction)
+         .pipe(monitor(this.streamMonitor))
+         .subscribe(savedMedia => this.addSavedMedia(savedMedia), () => {}, () => this.mediaFetchCompleted(direction));
+   }
 
-  private addSavedMedia(media: IMedia) {
-    this.savedMedia.push(media);
-  }
+   public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
+      this.picturesToDisplay = picturesToDisplay;
+   }
 
-  private clearMediaItems() {
-    this.savedMedia = [];
-  }
+   public userSelected(user: IUser) {
+      this.router.navigate(['media-view', user.userId]);
+   }
 
-  private mediaFetchCompleted(direction: number) {
-    this.hasMore = this.savedMedia.length === this.limit;
-    this.offset += direction * this.limit;
-  }
+   // #endregion Public Methods (7)
 
-  private source(amount: number = 0): Observable<IMedia> {
-    return this.userId
-      ? this.backendService.getSavedMediaByUserIdSse(
-          this.userId,
-          this.limit,
-          this.offset + amount * this.limit
-        )
-      : this.backendService.getSavedMediaLastDaySse(
-          this.limit,
-          this.offset + amount * this.limit
-        );
-  }
+   // #region Private Methods (4)
 
-  // #endregion Private Methods (4)
+   private addSavedMedia(media: IMedia) {
+      this.savedMedia.push(media);
+   }
+
+   private clearMediaItems() {
+      this.savedMedia = [];
+   }
+
+   private mediaFetchCompleted(direction: number) {
+      this.hasMore = this.savedMedia.length === this.limit;
+      this.offset += direction * this.limit;
+   }
+
+   private source(amount: number = 0): Observable<IMedia> {
+      return this.userId
+         ? this.backendService.getSavedMediaByUserIdSse(this.userId, this.limit, this.offset + amount * this.limit)
+         : this.backendService.getSavedMediaLastDaySse(this.limit, this.offset + amount * this.limit);
+   }
+
+   // #endregion Private Methods (4)
 }

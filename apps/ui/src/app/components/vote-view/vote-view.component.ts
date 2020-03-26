@@ -10,55 +10,42 @@ import { forkJoin } from 'rxjs';
 import { IComment, IUser, IVote } from './../../interfaces';
 
 @Component({
-  selector: "regor-vote-view",
-  templateUrl: "./vote-view.component.html",
-  styleUrls: ["./vote-view.component.scss"]
+   selector: 'regor-vote-view',
+   templateUrl: './vote-view.component.html',
+   styleUrls: ['./vote-view.component.scss']
 })
 export class VoteViewComponent implements OnInit {
-  // #region Properties (2)
+   // #region Properties (2)
 
-  @Input()
-  public vote: IVote;
+   @Input()
+   public vote: IVote;
 
-  public comment: IComment;
+   public comment: IComment;
 
-  public streamMonitor = createMonitor();
-  public userData: IUser;
+   public streamMonitor = createMonitor();
+   public userData: IUser;
 
-  // #endregion Properties (2)
+   // #endregion Properties (2)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    public backendService: BackendService,
-    public glyphService: GlyphService,
-    private commentDataService: CommentDataService,
-    public stringService: StringService,
-    public userDataService: UserDataService
-  ) {}
+   constructor(public backendService: BackendService, public glyphService: GlyphService, private commentDataService: CommentDataService, public stringService: StringService, public userDataService: UserDataService) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (1)
+   // #region Public Methods (1)
 
-  public ngOnInit() {
-    const userInfoObservable = this.userDataService.getUserData(
-      this.vote.voterUserId,
-      false,
-      false,
-      false
-    );
-    const commentObservable = this.commentDataService.getCommentById(
-      this.vote.commentId
-    );
+   public ngOnInit() {
+      const userInfoObservable = this.userDataService.getUserData(this.vote.voterUserId, false, false, false);
+      const commentObservable = this.commentDataService.getCommentById(this.vote.commentId);
 
-    forkJoin([userInfoObservable, commentObservable])
-      .pipe(monitor(this.streamMonitor))
-      .subscribe(([userData, comment]) => {
-        this.comment = comment;
-        this.userData = userData;
-      });
-  }
+      forkJoin([userInfoObservable, commentObservable])
+         .pipe(monitor(this.streamMonitor))
+         .subscribe(([userData, comment]) => {
+            this.comment = comment;
+            this.userData = userData;
+         });
+   }
 
-  // #endregion Public Methods (1)
+   // #endregion Public Methods (1)
 }

@@ -6,58 +6,54 @@ import { Observable } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 
 interface DataSourceType {
-  // #region Properties (3)
+   // #region Properties (3)
 
-  id: number;
-  name: string;
-  region: string;
+   id: number;
+   name: string;
+   region: string;
 
-  // #endregion Properties (3)
+   // #endregion Properties (3)
 }
 
 @Component({
-  selector: 'regor-user-search-typeahead',
-  templateUrl: './user-search-typeahead.component.html',
-  styleUrls: ['./user-search-typeahead.component.scss']
+   selector: 'regor-user-search-typeahead',
+   templateUrl: './user-search-typeahead.component.html',
+   styleUrls: ['./user-search-typeahead.component.scss']
 })
 export class UserSearchTypeaheadComponent implements OnInit {
-  // #region Properties (6)
+   // #region Properties (6)
 
-  public asyncSelected: string;
-  public dataSource: Observable<DataSourceType[]>;
-  public keyword = '';
-  @Input() public placeholder = 'Felhasználó keresése';
-  public userDataSource: Observable<ICachedUser[]>;
-  @Output() public userSelected = new EventEmitter<IUser>();
+   public asyncSelected: string;
+   public dataSource: Observable<DataSourceType[]>;
+   public keyword = '';
+   @Input() public placeholder = 'Felhasználó keresése';
+   public userDataSource: Observable<ICachedUser[]>;
+   @Output() public userSelected = new EventEmitter<IUser>();
 
-  // #endregion Properties (6)
+   // #endregion Properties (6)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(private userDataService: UserDataService) {}
+   constructor(private userDataService: UserDataService) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (3)
+   // #region Public Methods (3)
 
-  public ngOnInit() {
-    this.userDataSource = new Observable((observer: any) => {
-      observer.next(this.keyword);
-    }).pipe(
-      mergeMap((keyword: string) =>
-        this.userDataService.searchUserFromCache(keyword, 10)
-      )
-    );
-  }
+   public ngOnInit() {
+      this.userDataSource = new Observable((observer: any) => {
+         observer.next(this.keyword);
+      }).pipe(mergeMap((keyword: string) => this.userDataService.searchUserFromCache(keyword, 10)));
+   }
 
-  public onTyping(searchString: string): Observable<ICachedUser[]> {
-    return this.userDataService.searchUserFromCache(searchString, 10);
-  }
+   public onTyping(searchString: string): Observable<ICachedUser[]> {
+      return this.userDataService.searchUserFromCache(searchString, 10);
+   }
 
-  public typeaheadOnSelect(e: TypeaheadMatch): void {
-    this.userSelected.emit(e.item);
-    this.keyword = null;
-  }
+   public typeaheadOnSelect(e: TypeaheadMatch): void {
+      this.userSelected.emit(e.item);
+      this.keyword = null;
+   }
 
-  // #endregion Public Methods (3)
+   // #endregion Public Methods (3)
 }

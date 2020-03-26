@@ -15,7 +15,8 @@
     "generate-interfaces": "npm run get-sw && node ./swagger-gen.js && npm run generate-barrels",
     "get-sw": "wget http://localhost:5003/api/sw/v1/sw.json -d swagger.json",
     "stats": "ng build --prod --stats-json && webpack-bundle-analyzer ./dist/stats.json",
-    "deploy": "node ssh-deployment"
+    "deploy": "node ssh-deployment",
+    "fix-lint": "npx tslint -c tslint.conf.js -p ./ --fix"
   },
   "private": true,
   "dependencies": {
@@ -101,6 +102,7 @@
     "tslint": "^5.20.1",
     "tslint-config-prettier": "^1.18.0",
     "tslint-lines-between-decorator-and-class": "^1.0.1",
+    "tslint-plugin-prettier": "^2.3.0",
     "typescript": "^3.7.5",
     "webpack-bundle-analyzer": "^3.6.1"
   }

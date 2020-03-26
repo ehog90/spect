@@ -18,51 +18,51 @@ import { ThreadsComponent } from '@components/thread/threads/threads.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'latest/all', pathMatch: 'full' },
-  {
-    path: 'latest',
-    component: LatestRegoringsComponent,
-    children: [
-      {
-        path: ':forumId',
-        component: LatestRegoringsChildComponent
-      }
-    ]
-  },
-  { path: 'watch-settings', component: WatchSettingsComponent },
-  {
-    path: 'recent-active-users',
-    component: LastActiveUsersComponent
-  },
-  { path: 'settings', component: SettingsComponent },
-  { path: 'media-view/:userId', component: MediaViewComponent },
-  { path: 'threads', component: ThreadsComponent },
-  { path: 'thread-view', component: ThreadViewComponent },
-  { path: 'live-test', component: LiveTestComponent },
-  {
-    path: 'forum-stat/:slug',
-    component: ForumStatComponent
-  },
-  { path: 'pastes', component: PastesComponent },
-  {
-    path: 'search',
-    component: SearchComponent,
-    children: [
-      {
-        path: 'user-files',
-        component: UserSearchResultsComponent
-      },
-      { path: 'TTL', component: CommentSearchResultsComponent },
-      {
-        path: 'PERMANENT',
-        component: CommentSearchResultsComponent
-      }
-    ]
-  },
-  {
-    path: 'comment-search',
-    component: CommentSearchComponent
-  },
-  { path: 'user-file/:userId', component: UserFileComponent },
-  { path: 'playground', component: PlaygroundComponent }
+   { path: '', redirectTo: 'latest/all', pathMatch: 'full' },
+   {
+      path: 'latest',
+      component: LatestRegoringsComponent,
+      children: [
+         {
+            path: ':forumId',
+            component: LatestRegoringsChildComponent
+         }
+      ]
+   },
+   { path: 'watch-settings', component: WatchSettingsComponent },
+   {
+      path: 'recent-active-users',
+      component: LastActiveUsersComponent
+   },
+   { path: 'settings', component: SettingsComponent },
+   { path: 'media-view/:userId', component: MediaViewComponent },
+   { path: 'threads', component: ThreadsComponent },
+   { path: 'thread-view', component: ThreadViewComponent },
+   { path: 'live-test', component: LiveTestComponent },
+   {
+      path: 'forum-stat/:slug',
+      component: ForumStatComponent
+   },
+   { path: 'pastes', component: PastesComponent },
+   {
+      path: 'search',
+      component: SearchComponent,
+      children: [
+         {
+            path: 'user-files',
+            component: UserSearchResultsComponent
+         },
+         { path: 'TTL', component: CommentSearchResultsComponent },
+         {
+            path: 'PERMANENT',
+            component: CommentSearchResultsComponent
+         }
+      ]
+   },
+   {
+      path: 'comment-search',
+      component: CommentSearchComponent
+   },
+   { path: 'user-file/:userId', component: UserFileComponent },
+   { path: 'playground', component: PlaygroundComponent }
 ];

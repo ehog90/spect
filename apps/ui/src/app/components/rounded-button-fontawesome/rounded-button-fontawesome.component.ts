@@ -5,33 +5,33 @@ import { IStreamMonitor } from '@rx/stream-monitor';
 declare const window;
 
 @Component({
-  selector: 'regor-rounded-button-fontawesome',
-  templateUrl: './rounded-button-fontawesome.component.html',
-  styleUrls: ['./rounded-button-fontawesome.component.scss']
+   selector: 'regor-rounded-button-fontawesome',
+   templateUrl: './rounded-button-fontawesome.component.html',
+   styleUrls: ['./rounded-button-fontawesome.component.scss']
 })
 export class RoundedButtonFontawesomeComponent {
-  // #region Properties (7)
+   // #region Properties (7)
 
-  @Output()
-  public action = new EventEmitter();
-  @Input()
-  public faIcon = 'comment';
-  @Input()
-  public href: string;
-  @Input() public invert = false;
-  @Input()
-  public streamMonitor: IStreamMonitor;
-  @Input()
-  public tooltip: string;
-  @Input() public visualData: IVisualData;
+   @Output()
+   public action = new EventEmitter();
+   @Input()
+   public faIcon = 'comment';
+   @Input()
+   public href: string;
+   @Input() public invert = false;
+   @Input()
+   public streamMonitor: IStreamMonitor;
+   @Input()
+   public tooltip: string;
+   @Input() public visualData: IVisualData;
 
-  // #endregion Properties (7)
+   // #endregion Properties (7)
 
-  // #region Public Methods (1)
+   // #region Public Methods (1)
 
-  public openHref() {
-    window.open(this.href, '_blank');
-  }
+   public openHref() {
+      window.open(this.href, '_blank');
+   }
 
-  // #endregion Public Methods (1)
+   // #endregion Public Methods (1)
 }

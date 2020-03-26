@@ -1,9 +1,9 @@
 export enum ChartType {
-  Line = "line",
-  Area = "area"
+   Line = 'line',
+   Area = 'area'
 }
 export enum CommentsDataSource {
-  TTL = "TTL",
-  Permanent = "PERMANENT"
+   TTL = 'TTL',
+   Permanent = 'PERMANENT'
 }
-export type SearchTypes = "TTL" | "PERMANENT" | "user-files";
+export type SearchTypes = 'TTL' | 'PERMANENT' | 'user-files';

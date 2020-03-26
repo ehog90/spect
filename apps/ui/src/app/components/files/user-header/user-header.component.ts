@@ -3,49 +3,47 @@ import { IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
 
 @Component({
-  selector: 'regor-user-header',
-  templateUrl: './user-header.component.html',
-  styleUrls: ['./user-header.component.scss']
+   selector: 'regor-user-header',
+   templateUrl: './user-header.component.html',
+   styleUrls: ['./user-header.component.scss']
 })
 export class UserHeaderComponent implements OnChanges {
-  // #region Properties (3)
+   // #region Properties (3)
 
-  @Output()
-  public headerClick = new EventEmitter();
-  @Input()
-  public userId: string | null;
-  @Input()
-  public userStatus: IUser | null;
+   @Output()
+   public headerClick = new EventEmitter();
+   @Input()
+   public userId: string | null;
+   @Input()
+   public userStatus: IUser | null;
 
-  // #endregion Properties (3)
+   // #endregion Properties (3)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(public userDataService: UserDataService) {}
+   constructor(public userDataService: UserDataService) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Accessors (2)
+   // #region Public Accessors (2)
 
-  public get isDeleted() {
-    return this.userStatus ? this.userStatus.status === 'DELETED' : false;
-  }
+   public get isDeleted() {
+      return this.userStatus ? this.userStatus.status === 'DELETED' : false;
+   }
 
-  public get isWatched() {
-    return this.userStatus ? this.userStatus.watched : false;
-  }
+   public get isWatched() {
+      return this.userStatus ? this.userStatus.watched : false;
+   }
 
-  // #endregion Public Accessors (2)
+   // #endregion Public Accessors (2)
 
-  // #region Public Methods (1)
+   // #region Public Methods (1)
 
-  public ngOnChanges(changes: SimpleChanges): void {
-    if (this.userId) {
-      this.userDataService
-        .getUserData(this.userId, false, false, false)
-        .subscribe((x) => (this.userStatus = x));
-    }
-  }
+   public ngOnChanges(changes: SimpleChanges): void {
+      if (this.userId) {
+         this.userDataService.getUserData(this.userId, false, false, false).subscribe(x => (this.userStatus = x));
+      }
+   }
 
-  // #endregion Public Methods (1)
+   // #endregion Public Methods (1)
 }

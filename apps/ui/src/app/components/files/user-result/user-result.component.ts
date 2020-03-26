@@ -12,114 +12,100 @@ import { UserStatusService } from '@services/user-status.service';
 import { UserFileComponent } from '../user-file/user-file.component';
 
 @Component({
-  selector: 'regor-user-result',
-  templateUrl: './user-result.component.html',
-  styleUrls: ['./user-result.component.scss']
+   selector: 'regor-user-result',
+   templateUrl: './user-result.component.html',
+   styleUrls: ['./user-result.component.scss']
 })
 export class UserResultComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
-  // #region Properties (7)
+   // #region Properties (7)
 
-  @Input()
-  public allowRefresh = false;
-  @Input()
-  public extraContent = false;
-  @Input()
-  public hideProps = false;
-  @Input()
-  public showStatsButton = true;
-  @Input()
-  public user: IUserNameWithId;
-  @Input()
-  public userStatus: IUser;
+   @Input()
+   public allowRefresh = false;
+   @Input()
+   public extraContent = false;
+   @Input()
+   public hideProps = false;
+   @Input()
+   public showStatsButton = true;
+   @Input()
+   public user: IUserNameWithId;
+   @Input()
+   public userStatus: IUser;
 
-  // #endregion Properties (7)
+   // #endregion Properties (7)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    userStatusHelperService: UserStatusService,
-    private modalWindowService: ModalWindowService,
-    public glyphService: GlyphService,
-    private router: Router
-  ) {
-    super(userStatusHelperService);
-  }
+   constructor(userStatusHelperService: UserStatusService, private modalWindowService: ModalWindowService, public glyphService: GlyphService, private router: Router) {
+      super(userStatusHelperService);
+   }
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Accessors (1)
+   // #region Public Accessors (1)
 
-  public get forumsWithGlyphs(): string[] {
-    if (this.userForumActivity) {
-      return this.userForumActivity.mostCommonForums.filter(x => this.glyphService.forumHasGlyph(x));
-    }
-    return [];
-  }
+   public get forumsWithGlyphs(): string[] {
+      if (this.userForumActivity) {
+         return this.userForumActivity.mostCommonForums.filter(x => this.glyphService.forumHasGlyph(x));
+      }
+      return [];
+   }
 
-  // #endregion Public Accessors (1)
+   // #endregion Public Accessors (1)
 
-  // #region Public Methods (6)
+   // #region Public Methods (6)
 
-  public displayHeatmap() {
-    this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
-      HeatmapDialogComponent,
-      { userData: this.userStatus },
-      'modal-lg full-dialog-transparent'
-    );
-  }
+   public displayHeatmap() {
+      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, { userData: this.userStatus }, 'modal-lg full-dialog-transparent');
+   }
 
-  public ngOnDestroy() {
-    super.ngOnDestroy();
-  }
+   public ngOnDestroy() {
+      super.ngOnDestroy();
+   }
 
-  public ngOnInit() {
-    this.fetchUserForumActivity = true;
-    if (this.userStatus) {
-      this.userId = this.userStatus.userId;
-    } else if (this.user) {
-      this.userId = this.user.userId;
-    }
-    if (this.userId || this.allowRefresh) {
-      super.ngOnInit();
-    }
-  }
+   public ngOnInit() {
+      this.fetchUserForumActivity = true;
+      if (this.userStatus) {
+         this.userId = this.userStatus.userId;
+      } else if (this.user) {
+         this.userId = this.user.userId;
+      }
+      if (this.userId || this.allowRefresh) {
+         super.ngOnInit();
+      }
+   }
 
-  public openFiles() {
-    this.router.navigate(['user-file', this.userStatus.userId]);
-  }
+   public openFiles() {
+      this.router.navigate(['user-file', this.userStatus.userId]);
+   }
 
-  public openImagesDialog() {
-    const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
-      MediaContainerComponent,
-      {
-        displayedInDialog: true,
-        userId: this.userStatus.userId
-      },
-      'modal-lg full-dialog-solid'
-    );
-    mediaContainer.initView();
-  }
+   public openImagesDialog() {
+      const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
+         MediaContainerComponent,
+         {
+            displayedInDialog: true,
+            userId: this.userStatus.userId
+         },
+         'modal-lg full-dialog-solid'
+      );
+      mediaContainer.initView();
+   }
 
-  public openUserFileDialog() {
-    const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
-      UserFileComponent,
-      {
-        displayedInDialog: true,
-        userId: this.userId
-      },
-      'modal-lg full-dialog-solid'
-    );
-    userFiles.init();
-  }
+   public openUserFileDialog() {
+      const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
+         UserFileComponent,
+         {
+            displayedInDialog: true,
+            userId: this.userId
+         },
+         'modal-lg full-dialog-solid'
+      );
+      userFiles.init();
+   }
 
-  public displayHistory() {
-    const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
-      LastByUserComponent,
-      { userId: this.userStatus.userId },
-      'modal-lg full-dialog-solid',
-      'Felhasználó legutóbbi kommentjei'
-    );
-  }
+   public displayHistory() {
+      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(LastByUserComponent, { userId: this.userStatus.userId }, 'modal-lg full-dialog-solid', 'Felhasználó legutóbbi kommentjei');
+   }
 
-  // #endregion Public Methods (6)
+   // #endregion Public Methods (6)
 }

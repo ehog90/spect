@@ -1,4 +1,1 @@
-
-
-describe("DisqusReputationStylingDirective", () => {
-});
+describe('DisqusReputationStylingDirective', () => {});

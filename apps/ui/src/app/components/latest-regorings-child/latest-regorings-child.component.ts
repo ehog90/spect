@@ -7,75 +7,70 @@ import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
 @Component({
-  selector: 'regor-latest-regorings-child',
-  templateUrl: './latest-regorings-child.component.html',
-  styleUrls: ['./latest-regorings-child.component.scss']
+   selector: 'regor-latest-regorings-child',
+   templateUrl: './latest-regorings-child.component.html',
+   styleUrls: ['./latest-regorings-child.component.scss']
 })
 export class LatestRegoringsChildComponent implements OnInit {
-  // #region Properties (7)
+   // #region Properties (7)
 
-  public forumId: string = null;
-  public hasMoreResults = false;
-  public latestRegorings: IComment[] = null;
-  public limit = 100;
-  public offset = 0;
-  // TODO: Create a backend service for this.
-  public regorHighlights = [];
-  public streamMonitor = createMonitor();
+   public forumId: string = null;
+   public hasMoreResults = false;
+   public latestRegorings: IComment[] = null;
+   public limit = 100;
+   public offset = 0;
+   // TODO: Create a backend service for this.
+   public regorHighlights = [];
+   public streamMonitor = createMonitor();
 
-  // #endregion Properties (7)
+   // #endregion Properties (7)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    private backendService: BackendService,
-    private essentialDataService: EssentialDataService,
-    private commentDataService: CommentDataService,
-    private activatedRoute: ActivatedRoute
-  ) {}
+   constructor(private backendService: BackendService, private essentialDataService: EssentialDataService, private commentDataService: CommentDataService, private activatedRoute: ActivatedRoute) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (4)
+   // #region Public Methods (4)
 
-  public getRegorings() {
-    return this.commentDataService
-      .getLastRegorings(this.forumId, this.limit, this.offset)
-      .pipe(monitor(this.streamMonitor))
-      .subscribe((regorings) => {
-        if (this.latestRegorings == null) {
-          this.latestRegorings = [];
-        }
-        this.hasMoreResults = regorings.length === this.limit;
-        this.latestRegorings.push(...regorings);
+   public getRegorings() {
+      return this.commentDataService
+         .getLastRegorings(this.forumId, this.limit, this.offset)
+         .pipe(monitor(this.streamMonitor))
+         .subscribe(regorings => {
+            if (this.latestRegorings == null) {
+               this.latestRegorings = [];
+            }
+            this.hasMoreResults = regorings.length === this.limit;
+            this.latestRegorings.push(...regorings);
+         });
+   }
+
+   public incrementOffset() {
+      this.offset += this.limit;
+   }
+
+   public ngOnInit() {
+      this.activatedRoute.params.subscribe(params => {
+         this.hasMoreResults = true;
+         this.offset = 0;
+         this.latestRegorings = null;
+         this.forumId = params.forumId;
+         this.essentialDataService
+            .getEssentialData()
+            .pipe(monitor(this.streamMonitor))
+            .subscribe(essentialData => {
+               this.regorHighlights = essentialData.regorAllTokens;
+               this.getRegorings();
+            });
       });
-  }
+   }
 
-  public incrementOffset() {
-    this.offset += this.limit;
-  }
-
-  public ngOnInit() {
-    this.activatedRoute.params.subscribe((params) => {
-      this.hasMoreResults = true;
+   public resetAndUpdate() {
+      this.latestRegorings = [];
       this.offset = 0;
-      this.latestRegorings = null;
-      this.forumId = params.forumId;
-      this.essentialDataService
-        .getEssentialData()
-        .pipe(monitor(this.streamMonitor))
-        .subscribe((essentialData) => {
-          this.regorHighlights = essentialData.regorAllTokens;
-          this.getRegorings();
-        });
-    });
-  }
+      this.getRegorings();
+   }
 
-  public resetAndUpdate() {
-    this.latestRegorings = [];
-    this.offset = 0;
-    this.getRegorings();
-  }
-
-  // #endregion Public Methods (4)
+   // #endregion Public Methods (4)
 }

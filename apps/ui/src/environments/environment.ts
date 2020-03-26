@@ -4,13 +4,13 @@
 // The list of which env maps to which file can be found in `.angular-cli.json`.
 
 export const environment = {
-  production: false,
-  firebase: {
-    apiKey: 'AIzaSyBG4pD7EOyUeKV3o-GYwNydrHH6EvFw8oE',
-    authDomain: 'regospy.firebaseapp.com',
-    databaseURL: 'https://regospy.firebaseio.com',
-    projectId: 'regospy',
-    storageBucket: '',
-    messagingSenderId: '532425915591'
-  }
+   production: false,
+   firebase: {
+      apiKey: 'AIzaSyBG4pD7EOyUeKV3o-GYwNydrHH6EvFw8oE',
+      authDomain: 'regospy.firebaseapp.com',
+      databaseURL: 'https://regospy.firebaseio.com',
+      projectId: 'regospy',
+      storageBucket: '',
+      messagingSenderId: '532425915591'
+   }
 };

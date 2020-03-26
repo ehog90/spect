@@ -9,60 +9,57 @@ import { take } from 'rxjs/operators';
 
 @Injectable()
 export class MessagingService {
-  // #region Properties (2)
+   // #region Properties (2)
 
-  public currentMessage = new BehaviorSubject(null);
-  public messaging: firebase.messaging.Messaging | null;
+   public currentMessage = new BehaviorSubject(null);
+   public messaging: firebase.messaging.Messaging | null;
 
-  // #endregion Properties (2)
+   // #endregion Properties (2)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    private db: AngularFireDatabase,
-    private afAuth: AngularFireAuth
-  ) {
-    try {
-      this.messaging = firebase.messaging();
-    } catch (e) {
-      this.messaging = null;
-    }
-  }
-
-  // #endregion Constructors (1)
-
-  // #region Public Methods (3)
-
-  public async getPermission() {
-    await this.messaging.requestPermission();
-    return this.messaging.getToken();
-  }
-
-  public async getPermissionAndUpdate(): Promise<string | null> {
-    for (let i = 0; i < 5; ++i) {
+   constructor(private db: AngularFireDatabase, private afAuth: AngularFireAuth) {
       try {
-        const token = await this.getPermission();
-        await this.updateToken(token);
-        console.log('FCM token: ', token);
-        return Promise.resolve(token);
-      } catch (exc) {
-        console.error('FCM error');
-        console.error(exc);
+         this.messaging = firebase.messaging();
+      } catch (e) {
+         this.messaging = null;
       }
-    }
-    return Promise.resolve(null);
-  }
+   }
 
-  public async updateToken(token) {
-    const user = await this.afAuth.authState.pipe(take(1)).toPromise();
-    if (!user) {
-      return;
-    }
-    const data = { [user.uid]: token };
-    console.log('data is');
-    console.log(data);
-    await this.db.object('fcmTokens/').update(data);
-  }
+   // #endregion Constructors (1)
 
-  // #endregion Public Methods (3)
+   // #region Public Methods (3)
+
+   public async getPermission() {
+      await this.messaging.requestPermission();
+      return this.messaging.getToken();
+   }
+
+   public async getPermissionAndUpdate(): Promise<string | null> {
+      for (let i = 0; i < 5; ++i) {
+         try {
+            const token = await this.getPermission();
+            await this.updateToken(token);
+            console.log('FCM token: ', token);
+            return Promise.resolve(token);
+         } catch (exc) {
+            console.error('FCM error');
+            console.error(exc);
+         }
+      }
+      return Promise.resolve(null);
+   }
+
+   public async updateToken(token) {
+      const user = await this.afAuth.authState.pipe(take(1)).toPromise();
+      if (!user) {
+         return;
+      }
+      const data = { [user.uid]: token };
+      console.log('data is');
+      console.log(data);
+      await this.db.object('fcmTokens/').update(data);
+   }
+
+   // #endregion Public Methods (3)
 }

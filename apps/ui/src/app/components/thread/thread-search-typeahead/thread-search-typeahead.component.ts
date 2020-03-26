@@ -5,37 +5,37 @@ import { TypeaheadMatch } from 'ngx-bootstrap';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'regor-thread-search-typeahead',
-  templateUrl: './thread-search-typeahead.component.html',
-  styleUrls: ['./thread-search-typeahead.component.scss']
+   selector: 'regor-thread-search-typeahead',
+   templateUrl: './thread-search-typeahead.component.html',
+   styleUrls: ['./thread-search-typeahead.component.scss']
 })
 export class ThreadSearchTypeaheadComponent implements OnInit {
-  // #region Properties (3)
+   // #region Properties (3)
 
-  @Input() public placeholder = 'Thread keresése';
-  public searchString = '';
-  @Output() public threadSelected = new EventEmitter<IThread>();
+   @Input() public placeholder = 'Thread keresése';
+   public searchString = '';
+   @Output() public threadSelected = new EventEmitter<IThread>();
 
-  // #endregion Properties (3)
+   // #endregion Properties (3)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(private threadDataService: ThreadDataService) {}
+   constructor(private threadDataService: ThreadDataService) {}
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (3)
+   // #region Public Methods (3)
 
-  public ngOnInit() {}
+   public ngOnInit() {}
 
-  public onTyping(searchString: string): Observable<IThread[]> {
-    return this.threadDataService.searchThread(searchString);
-  }
+   public onTyping(searchString: string): Observable<IThread[]> {
+      return this.threadDataService.searchThread(searchString);
+   }
 
-  public typeaheadOnSelect(e: TypeaheadMatch): void {
-    this.threadSelected.emit(e.item);
-    this.searchString = null;
-  }
+   public typeaheadOnSelect(e: TypeaheadMatch): void {
+      this.threadSelected.emit(e.item);
+      this.searchString = null;
+   }
 
-  // #endregion Public Methods (3)
+   // #endregion Public Methods (3)
 }

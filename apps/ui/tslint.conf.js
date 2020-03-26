@@ -1,6 +1,17 @@
-{
-  "extends": ["tslint:recommended", "tslint-config-prettier"],
+const path = require("path");
+
+
+module.exports = {
+  "extends": [
+    "tslint:recommended",
+    "tslint-plugin-prettier",
+    "tslint-config-prettier"
+  ],
   "rules": {
+    prettier: [
+      true, path.join(__dirname,
+        "prettier.conf.js")
+    ],
     "array-type": false,
     "arrow-parens": false,
     "deprecation": {
@@ -9,12 +20,28 @@
     "component-class-suffix": true,
     "contextual-lifecycle": true,
     "directive-class-suffix": true,
-    "directive-selector": [true, "attribute", "regor", "camelCase"],
-    "component-selector": [true, "element", "regor", "kebab-case"],
-    "import-blacklist": [true, "rxjs/Rx"],
+    "directive-selector": [
+      true,
+      "attribute",
+      "regor",
+      "camelCase"
+    ],
+    "component-selector": [
+      true,
+      "element",
+      "regor",
+      "kebab-case"
+    ],
+    "import-blacklist": [
+      true,
+      "rxjs/Rx"
+    ],
     "interface-name": false,
     "max-classes-per-file": false,
-    "max-line-length": [true, 140],
+    "max-line-length": [
+      true,
+      140
+    ],
     "member-access": false,
     "member-ordering": [
       true,
@@ -28,18 +55,33 @@
       }
     ],
     "no-consecutive-blank-lines": false,
-    "no-console": [true, "debug", "info", "time", "timeEnd", "trace"],
+    "no-console": [
+      true,
+      "debug",
+      "info",
+      "time",
+      "timeEnd",
+      "trace"
+    ],
     "no-empty": false,
-    "no-inferrable-types": [true, "ignore-params"],
+    "no-inferrable-types": [
+      true,
+      "ignore-params"
+    ],
     "no-non-null-assertion": true,
     "no-redundant-jsdoc": true,
     "no-switch-case-fall-through": true,
-    "no-use-before-declare": true,
     "no-var-requires": false,
-    "object-literal-key-quotes": [true, "as-needed"],
+    "object-literal-key-quotes": [
+      true,
+      "as-needed"
+    ],
     "object-literal-sort-keys": false,
     "ordered-imports": false,
-    "quotemark": [true, "single"],
+    "quotemark": [
+      true,
+      "single"
+    ],
     "trailing-comma": false,
     "no-conflicting-lifecycle": true,
     "no-host-metadata-property": true,
@@ -54,5 +96,7 @@
     "use-lifecycle-interface": true,
     "use-pipe-transform-interface": true
   },
-  "rulesDirectory": ["codelyzer"]
+  "rulesDirectory": [
+    "codelyzer"
+  ]
 }

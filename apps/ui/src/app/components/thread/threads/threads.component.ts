@@ -6,43 +6,40 @@ import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
 
 @Component({
-  selector: 'regor-threads',
-  templateUrl: './threads.component.html',
-  styleUrls: ['./threads.component.scss']
+   selector: 'regor-threads',
+   templateUrl: './threads.component.html',
+   styleUrls: ['./threads.component.scss']
 })
 export class ThreadsComponent extends ObservableComponent implements OnInit {
-  // #region Properties (2)
+   // #region Properties (2)
 
-  public lastThreads: IThread[] = [];
-  public streamMonitor = createMonitor();
+   public lastThreads: IThread[] = [];
+   public streamMonitor = createMonitor();
 
-  // #endregion Properties (2)
+   // #endregion Properties (2)
 
-  // #region Constructors (1)
+   // #region Constructors (1)
 
-  constructor(
-    private router: Router,
-    private threadDataService: ThreadDataService
-  ) {
-    super();
-  }
+   constructor(private router: Router, private threadDataService: ThreadDataService) {
+      super();
+   }
 
-  // #endregion Constructors (1)
+   // #endregion Constructors (1)
 
-  // #region Public Methods (2)
+   // #region Public Methods (2)
 
-  public navigateToThread(thread: IThread) {
-    this.router.navigate(['thread-view'], {
-      queryParams: { threadId: thread.threadId }
-    });
-  }
+   public navigateToThread(thread: IThread) {
+      this.router.navigate(['thread-view'], {
+         queryParams: { threadId: thread.threadId }
+      });
+   }
 
-  public ngOnInit() {
-    this.threadDataService
-      .getLastThreads()
-      .pipe(monitor(this.streamMonitor))
-      .subscribe((t) => (this.lastThreads = t));
-  }
+   public ngOnInit() {
+      this.threadDataService
+         .getLastThreads()
+         .pipe(monitor(this.streamMonitor))
+         .subscribe(t => (this.lastThreads = t));
+   }
 
-  // #endregion Public Methods (2)
+   // #endregion Public Methods (2)
 }
