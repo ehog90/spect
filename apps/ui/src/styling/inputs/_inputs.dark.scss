@@ -1,59 +1,75 @@
 @import "../styling/scrollbar/scrollbar.nontheme";
 
-textarea,
-input[type="text"],
-input[type="search"] {
-  &.spect-input {
-    background-color: theme-color("primary");
 
-    &.spect-input-light {
-      background-color: lighten(theme-color("primary"), 10%);
+.input-group {
 
-      &:focus {
-        background-color: lighten(theme-color("primary"), 15%);
+  textarea,
+  input[type="text"],
+  input[type="search"] {
+    &.spect-input {
+      background-color: theme-color("primary");
+
+      &.spect-input-inverse {
+        background-color: theme-color("dark");
+        color: theme-color("primary");
+
+        &::placeholder {
+          color: theme-color("primary");
+        }
+
+        &:focus {
+          color: theme-color("primary");
+          background-color: lighten(theme-color("dark"), 1%);
+        }
       }
-    }
 
-    &.spect-input-darker {
-      background-color: darken(theme-color("primary"), 5%);
-
-      &:focus {
+      &.spect-input-darker {
         background-color: darken(theme-color("primary"), 5%);
+
+        &:focus {
+          background-color: darken(theme-color("primary"), 5%);
+        }
       }
-    }
 
-    &:focus {
-      background-color: lighten(theme-color("primary"), 10%);
-    }
+      &:focus {
+        background-color: lighten(theme-color("primary"), 10%);
+      }
 
-    &::placeholder {
-      color: theme-color("dark");
-    }
+      &::placeholder {
+        color: theme-color("dark");
+      }
 
-    &:-ms-input-placeholder {
-      color: theme-color("dark");
-    }
+      &:-ms-input-placeholder {
+        color: theme-color("dark");
+      }
 
-    &::-ms-input-placeholder {
-      color: theme-color("dark");
+      &::-ms-input-placeholder {
+        color: theme-color("dark");
+      }
     }
   }
+
+  .input-group-append,
+  .input-group-prepend {
+    &.spect-input-inverse {
+      color: theme-color("primary");
+
+      &>.input-group-text {
+        background-color: theme-color("dark");
+        color: theme-color("primary");
+      }
+    }
+  }
+
 }
 
 .input-group-append>span {
   background-color: theme-color("primary") !important;
 }
 
-.input-group-append,
-.input-group-prepend {
-  .input-group-text {
-    background-color: theme-color("primary");
-    color: theme-color("dark");
-  }
-}
 
 .spect-input-light~.input-group-append>span {
-  background-color: lighten(theme-color("primary"), 10%) !important;
+  background-color: theme-color("primary");
 }
 
 div {

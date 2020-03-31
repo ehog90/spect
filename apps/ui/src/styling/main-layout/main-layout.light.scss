@@ -5,6 +5,7 @@ svg.logo {
     fill: theme-color("dark");
   }
 }
+
 nav {
   &.navbar {
     &.fixed-top {
@@ -12,6 +13,7 @@ nav {
     }
   }
 }
+
 #sidebar {
   $shadow-size: 0.2rem;
   @include menu-scrollbar(theme-color("primary"), $shadow-size);
@@ -19,28 +21,33 @@ nav {
   color: theme-color("dark");
   box-shadow: $shadow-size $shadow-size $shadow-size rgba(0, 0, 0, 0.2);
 
-  & > .sidebar-header {
-    & > button {
+  &>.sidebar-header {
+    &>button {
       color: lighten(theme-color("dark"), 10%);
     }
   }
 
   & ul.components {
     border-bottom: 1px solid theme-color("dark");
-    & > p {
+
+    &>p {
       color: theme-color("dark");
     }
-    & > li {
-      & > a {
+
+    &>li {
+      &>a {
         color: theme-color("dark");
+
         &:hover {
           color: theme-color("primary");
           background: lighten(theme-color("dark"), 7%);
         }
       }
+
       &.active {
-        & > a,
-        & > a[aria-expanded="true"] {
+
+        &>a,
+        &>a[aria-expanded="true"] {
           color: theme-color("primary");
           background: theme-color("dark");
         }
@@ -48,6 +55,7 @@ nav {
     }
   }
 }
+
 .overlay {
   background: rgba(0, 0, 0, 0.7);
 }
@@ -61,11 +69,13 @@ nav {
 
     & ul.components {
       border-bottom: 1px solid lighten(theme-color("dark"), 10%);
-      & > p {
+
+      &>p {
         color: theme-color("primary");
       }
-      & > li {
-        & > a {
+
+      &>li {
+        &>a {
           color: theme-color("primary");
         }
       }
@@ -83,8 +93,4 @@ svg {
 
 input[type="text"] {
   background-color: lighten(theme-color("primary"), 10%);
-}
-
-.input-group-append > span {
-  background-color: lighten(theme-color("primary"), 10%) !important;
 }
