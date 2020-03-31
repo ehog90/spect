@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
@@ -99,37 +100,42 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("search-v2-sse/{contains}")]
-        public async Task SearchCommentsV2Sse([FromQuery] List<string> userIds, [FromQuery] List<string> texts,
+        public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] List<string> userIds,
+            [FromQuery] List<string> texts,
             [FromQuery] int limit = 100, [FromQuery] int offset = 100,
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
         {
             var response = _httpContextAccessor.HttpContext.Response;
             response.Headers.Add("Content-Type", "text/event-stream");
             response.Headers.Add("Connection", "keep-alive");
-            var cursor = await _mongoDao.SearchCommentsCursored(CommentsDataSource.TTL, contains, userIds,
+            var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, CommentsDataSource.TTL, contains,
+                userIds,
                 texts, limit, offset);
             var alreadySent = new HashSet<string>();
-            var results = await FlushSearchResults(response, CommentsDataSource.TTL, contains, userIds, texts, limit,
+            var results = await FlushSearchResults(cancellationToken, response, CommentsDataSource.TTL, contains,
+                userIds, texts, limit,
                 offset);
             if (results < limit)
             {
-                results += await FlushSearchResults(response, CommentsDataSource.PERMANENT, contains, userIds, texts,
+                results += await FlushSearchResults(cancellationToken, response, CommentsDataSource.PERMANENT, contains,
+                    userIds, texts,
                     limit - results, offset + results);
             }
 
-            await response.Body.FlushAsync();
+            await response.Body.FlushAsync(cancellationToken);
         }
 
-        private async Task<int> FlushSearchResults(HttpResponse response, CommentsDataSource dataSource,
+        private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
+            CommentsDataSource dataSource,
             CommentSearchTextContains contains,
             List<string> userIds, List<string> texts,
             int limit = 100, int offset = 100)
         {
-            var cursor = await _mongoDao.SearchCommentsCursored(dataSource, contains, userIds,
+            var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, dataSource, contains, userIds,
                 texts, limit, offset);
             var alreadySent = new HashSet<string>();
             var results = 0;
-            while (await cursor.MoveNextAsync())
+            while (await cursor.MoveNextAsync(cancellationToken))
             {
                 var cursorBatch = cursor.Current;
                 foreach (var comment in cursorBatch)
@@ -140,9 +146,9 @@ namespace DisqusFinderCore.Controllers
                         {
                             ContractResolver =
                                 new CamelCasePropertyNamesContractResolver()
-                        }) + "\n\n");
+                        }) + "\n\n", cancellationToken);
                     alreadySent.Add(comment.CommentBody.DisqusId);
-                    await response.Body.FlushAsync();
+                    await response.Body.FlushAsync(cancellationToken);
                 }
             }
 

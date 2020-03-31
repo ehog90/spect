@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
@@ -65,18 +66,29 @@ namespace DisqusFinderCore.Services
             _preferences = database.GetCollection<SpectPreference>("preferences");
         }
 
-        public IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
+        public async Task<IEnumerable<Comment>> GetLatestRegoringsAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan, string forumId = null, int limit = 100,
             int offset = 0)
         {
             var dateLimit = DateTime.Now.Subtract(timeSpan);
+            var options = new FindOptions<Comment>();
+            options.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            if (limit != 0)
+            {
+                options.Limit = limit;
+            }
+
+            if (offset != 0)
+            {
+                options.Skip = offset;
+            }
+
             var query = forumId == null
-                ? _regorings.Find(x => x.CommentBody.Time > dateLimit)
-                : _regorings.Find(x => x.ForumId == forumId && x.CommentBody.Time > dateLimit);
-            if (limit != 0) query = query.Limit(limit);
+                ? _regorings.FindAsync(x => x.CommentBody.Time > dateLimit, options, cancellationToken)
+                : _regorings.FindAsync(x => x.ForumId == forumId && x.CommentBody.Time > dateLimit,
+                    options, cancellationToken);
 
-            if (offset != 0) query = query.Skip(offset);
-
-            return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
+            return (await query).ToList();
         }
 
         public async Task<IEnumerable<Comment>> SearchCommentsIn(
@@ -111,6 +123,7 @@ namespace DisqusFinderCore.Services
         }
 
         public async Task<IAsyncCursor<Comment>> SearchCommentsCursored(
+            CancellationToken cancellationToken,
             CommentsDataSource commentsDataSource,
             CommentSearchTextContains contains,
             List<string> userIds,
@@ -150,7 +163,7 @@ namespace DisqusFinderCore.Services
             findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             var dataSource = commentsDataSource == CommentsDataSource.TTL ? _savedCommentsTtl : _savedCommentsAll;
             return await dataSource.FindAsync(filter,
-                findOptions);
+                findOptions, cancellationToken);
         }
 
 
@@ -343,16 +356,18 @@ namespace DisqusFinderCore.Services
                            x.Time > oldestPossible).ToEnumerable().OrderBy(x => x.Time));
         }
 
-        public async Task<List<MediaWithComments>> GetSavedMediaAsync(TimeSpan timeSpan, int limit = 0, int offset = 0)
+        public async Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan, int limit = 0, int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
             var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            return (await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions)).ToList();
+            return (await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions, cancellationToken))
+                .ToList();
         }
 
-        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(TimeSpan timeSpan, int limit = 0,
+        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(CancellationToken cancellationToken, TimeSpan timeSpan, int limit = 0,
             int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
@@ -360,10 +375,10 @@ namespace DisqusFinderCore.Services
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
             findOptions.BatchSize = 1;
-            return await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions);
+            return await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions, cancellationToken);
         }
 
-        public async Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(string userId, int limit = 0,
+        public async Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId, int limit = 0,
             int offset = 0)
         {
             var filter =
@@ -371,10 +386,10 @@ namespace DisqusFinderCore.Services
             var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            return (await _savedMedia.FindAsync(filter, findOptions)).ToList();
+            return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken)).ToList();
         }
 
-        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(string userId,
+        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(CancellationToken cancellationToken, string userId,
             int limit = 0,
             int offset = 0)
         {
@@ -384,7 +399,7 @@ namespace DisqusFinderCore.Services
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
             findOptions.BatchSize = 1;
-            return await _savedMedia.FindAsync(filter, findOptions);
+            return await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
         }
 
         public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)

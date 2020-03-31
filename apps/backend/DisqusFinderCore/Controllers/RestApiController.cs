@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Mongo;
@@ -19,11 +20,11 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("last-regorings")]
-        public IEnumerable<Comment> GetLastRegorings([FromQuery] long days = 14, [FromQuery] string forumId = null,
+        public async Task<IEnumerable<Comment>> GetLastRegorings(CancellationToken cancellationToken, [FromQuery] long days = 14, [FromQuery] string forumId = null,
             [FromQuery] int limit = 0, [FromQuery] int offset = 0)
         {
             var timeSpan = TimeSpan.FromDays(days);
-            return _mongoDao.GetLatestRegorings(timeSpan, forumId, limit, offset);
+            return await _mongoDao.GetLatestRegoringsAsync(cancellationToken, timeSpan, forumId, limit, offset);
         }
 
         [HttpGet("last-regorings/{userId}")]

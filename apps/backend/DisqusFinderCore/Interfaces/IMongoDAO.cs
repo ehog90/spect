@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Enums;
@@ -12,8 +13,8 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IMongoDao
     {
-        [Obsolete]
-        IEnumerable<Comment> GetLatestRegorings(TimeSpan timeSpan, string forumId = null, int limit = 100,
+        Task<IEnumerable<Comment>> GetLatestRegoringsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            string forumId = null, int limit = 100,
             int offset = 0);
 
         Task<IEnumerable<Comment>>
@@ -43,6 +44,7 @@ namespace DisqusFinderCore.Interfaces
         );
 
         Task<IAsyncCursor<Comment>> SearchCommentsCursored(
+            CancellationToken cancellationToken,
             CommentsDataSource commentsDataSource,
             CommentSearchTextContains contains,
             List<string> userIds,
@@ -84,14 +86,18 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         FirebaseCheckResponse TouchFirebaseRegistration(string regId);
 
-        Task<List<MediaWithComments>> GetSavedMediaAsync(TimeSpan timeSpan, int limit = 0, int offset = 0);
+        Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            int limit = 0, int offset = 0);
 
-        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(TimeSpan timeSpan, int limit = 0,
+        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan, int limit = 0,
             int offset = 0);
 
-        Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(string userId, int limit = 0, int offset = 0);
+        Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId,
+            int limit = 0, int offset = 0);
 
-        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(string userId, int limit = 0,
+        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(CancellationToken cancellationToken,
+            string userId, int limit = 0,
             int offset = 0);
 
         Task<MediaWithComments> GetSavedMediaByIdAsync(string name);
