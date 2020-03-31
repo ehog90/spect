@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Entities.RestRequests;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Http;
@@ -84,16 +85,68 @@ namespace DisqusFinderCore.Controllers
                 foreach (var comment in cursorBatch)
                 {
                     await response.WriteAsync("data: " + JsonConvert.SerializeObject(comment,
-                                                  new JsonSerializerSettings
-                                                  {
-                                                      ContractResolver =
-                                                          new CamelCasePropertyNamesContractResolver()
-                                                  }) + "\n\n");
+                        new JsonSerializerSettings
+                        {
+                            ContractResolver =
+                                new CamelCasePropertyNamesContractResolver()
+                        }) + "\n\n");
                     alreadySent.Add(comment.CommentBody.DisqusId);
                     await response.Body.FlushAsync();
                 }
             }
+
             await response.Body.FlushAsync();
+        }
+
+        [HttpGet("search-v2-sse/{contains}")]
+        public async Task SearchCommentsV2Sse([FromQuery] List<string> userIds, [FromQuery] List<string> texts,
+            [FromQuery] int limit = 100, [FromQuery] int offset = 100,
+            [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
+        {
+            var response = _httpContextAccessor.HttpContext.Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+            response.Headers.Add("Connection", "keep-alive");
+            var cursor = await _mongoDao.SearchCommentsCursored(CommentsDataSource.TTL, contains, userIds,
+                texts, limit, offset);
+            var alreadySent = new HashSet<string>();
+            var results = await FlushSearchResults(response, CommentsDataSource.TTL, contains, userIds, texts, limit,
+                offset);
+            if (results < limit)
+            {
+                results += await FlushSearchResults(response, CommentsDataSource.PERMANENT, contains, userIds, texts,
+                    limit - results, offset + results);
+            }
+
+            await response.Body.FlushAsync();
+        }
+
+        private async Task<int> FlushSearchResults(HttpResponse response, CommentsDataSource dataSource,
+            CommentSearchTextContains contains,
+            List<string> userIds, List<string> texts,
+            int limit = 100, int offset = 100)
+        {
+            var cursor = await _mongoDao.SearchCommentsCursored(dataSource, contains, userIds,
+                texts, limit, offset);
+            var alreadySent = new HashSet<string>();
+            var results = 0;
+            while (await cursor.MoveNextAsync())
+            {
+                var cursorBatch = cursor.Current;
+                foreach (var comment in cursorBatch)
+                {
+                    ++results;
+                    await response.WriteAsync("data: " + JsonConvert.SerializeObject(comment,
+                        new JsonSerializerSettings
+                        {
+                            ContractResolver =
+                                new CamelCasePropertyNamesContractResolver()
+                        }) + "\n\n");
+                    alreadySent.Add(comment.CommentBody.DisqusId);
+                    await response.Body.FlushAsync();
+                }
+            }
+
+            return results;
         }
     }
 }

@@ -14,36 +14,35 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
         }
 
-        public async Task ChangePreferenceAsync(string key, string value)
+        public async Task ChangePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value)
         {
-            await _mongoDao.SavePreferenceAsync(key, value);
-        }
-        
-        public async Task ChangeBinaricPreferenceAsync(string key, bool value)
-        {
-            await _mongoDao.SavePreferenceAsync(key, value ? "TRUE" : "FALSE");
-        }
-        
-        public async Task<SpectPreference> GetPreferenceAsync(string key)
-        {
-           return await _mongoDao.GetPreferenceAsync(key);
-        }
-        
-        public async Task<bool> GetBinaricPreferenceAsync(string key)
-        {
-            return (await _mongoDao.GetPreferenceAsync(key))?.Value == "TRUE";
+            await _mongoDao.SavePreferenceAsync(preferenceType, value);
         }
 
-        public SpectPreference GetPreference(string key)
+        public async Task ChangeBinaricPreferenceAsync(SpectPreference.PreferenceType preferenceType, bool value)
         {
-            return _mongoDao.GetPreference(key);
-        }
-        
-        public bool GetBinaricPreference(string key)
-        {
-            return _mongoDao.GetPreference(key)?.Value == "TRUE";
+            await _mongoDao.SavePreferenceAsync(preferenceType, value ? "TRUE" : "FALSE");
         }
 
+        public async Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType)
+        {
+            return await _mongoDao.GetPreferenceAsync(preferenceType);
+        }
+
+        public async Task<bool> GetBinaricPreferenceAsync(SpectPreference.PreferenceType preferenceType)
+        {
+            return (await _mongoDao.GetPreferenceAsync(preferenceType))?.Value == "TRUE";
+        }
+
+        public SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType)
+        {
+            return _mongoDao.GetPreference(preferenceType);
+        }
+
+        public bool GetBinaricPreference(SpectPreference.PreferenceType preferenceType)
+        {
+            return _mongoDao.GetPreference(preferenceType)?.Value == "TRUE";
+        }
 
 
         public async Task<List<SpectPreference>> GetAllPreferencesAsync()

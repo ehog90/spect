@@ -5,8 +5,10 @@ using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
@@ -42,61 +44,60 @@ namespace DisqusFinderCore.Services
                 var savedMediae = new List<MediaWithComments>();
                 var savedCommentMediae = commentDatAndForum.UnsavedMedia as LegacyMedia[] ??
                                          commentDatAndForum.UnsavedMedia.ToArray();
-                var imageTypes = savedCommentMediae.Where(x =>
+                var images = savedCommentMediae.Where(x =>
                     x.DisqusMediaType == "1" || x.DisqusMediaType == "2");
                 commentDatAndForum.UnsavedMedia = savedCommentMediae.Where(x => x.DisqusMediaType == "3");
-                foreach (var savedCommentMedia in imageTypes)
-                    try
-                    {
-                        using (var disqusMediaResult = await HttpClient.GetAsync(savedCommentMedia.ResolvedUrl))
-                        {
-                            if (disqusMediaResult.IsSuccessStatusCode)
-                            {
-                                var binaryResult = await disqusMediaResult.Content.ReadAsByteArrayAsync();
-                                using (var originalImage = Image.Load(binaryResult, out var imageFormat))
-                                {
-                                    var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
-                                        originalImage.Height, THUMBNAIL_SIZE);
+                var saveImageBlock = new ActionBlock<LegacyMedia>(async savedCommentMedia =>
+                {
+                     try
+                     {
+                         using var disqusMediaResult = await HttpClient.GetAsync(savedCommentMedia.ResolvedUrl);
+                         if (disqusMediaResult.IsSuccessStatusCode)
+                         {
+                             var binaryResult = await disqusMediaResult.Content.ReadAsByteArrayAsync();
+                             using var originalImage = Image.Load(binaryResult, out var imageFormat);
+                             var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
+                                 originalImage.Height, THUMBNAIL_SIZE);
+                             using var thumbnail = originalImage.Clone(context => { });
+                             if (thumbnailResize)
+                             {
+                                 thumbnail.Mutate(x => x.Resize(width, height));
+                             }
 
-                                    using var thumbnail = originalImage.Clone(context => { });
-                                    if (thumbnailResize)
-                                    {
-                                        thumbnail.Mutate(x => x.Resize(width, height));
-                                    }
-
-                                    var extension = imageFormat.FileExtensions.First();
-                                    var newFileName = CalculateMd5(binaryResult);
-                                    var savedMediaInfo = new MediaWithComments
-                                    {
-                                        Author = commentDatAndForum.CommentBody.Author,
-                                        MediaInfo = savedCommentMedia,
-                                        Name = $"{newFileName}.{extension}",
-                                        LastTime = commentDatAndForum.CommentBody.Time,
-                                        LastForum = commentDatAndForum.ForumId,
-                                        IsAnimated = originalImage.Frames.Count() > 1,
-                                        Extension = extension,
-                                        Size = binaryResult.Length
-                                    };
-                                    dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum));
-                                    savedMediae.Add(savedMediaInfo);
-                                    var thumbnailOutStream = new FileStream(
-                                        $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
-                                        FileMode.CreateNew);
-                                    await File.WriteAllBytesAsync(
-                                        $"{FullImagesDir}/{newFileName}.{extension}",
-                                        binaryResult);
-                                    thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception exception)
-                    {
-                        Console.Error.WriteLine(exception);
-                    }
-
+                             var extension = imageFormat.FileExtensions.First();
+                             var newFileName = CalculateMd5(binaryResult);
+                             var savedMediaInfo = new MediaWithComments
+                             {
+                                 Author = commentDatAndForum.CommentBody.Author,
+                                 MediaInfo = savedCommentMedia,
+                                 Name = $"{newFileName}.{extension}",
+                                 LastTime = commentDatAndForum.CommentBody.Time,
+                                 LastForum = commentDatAndForum.ForumId,
+                                 IsAnimated = originalImage.Frames.Count() > 1,
+                                 Extension = extension,
+                                 Size = binaryResult.Length
+                             };
+                             dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum));
+                             savedMediae.Add(savedMediaInfo);
+                             var thumbnailOutStream = new FileStream(
+                                 $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
+                                 FileMode.CreateNew);
+                             await File.WriteAllBytesAsync(
+                                 $"{FullImagesDir}/{newFileName}.{extension}",
+                                 binaryResult);
+                             thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
+                         }
+                     }
+                     catch (Exception exception)
+                     {
+                         Console.Error.WriteLine(exception);
+                     }
+                });
+                await saveImageBlock.PostAllAndWait(images);
+                var savedMediaBlock = new ActionBlock<Tuple<MediaWithComments, Comment>>(async data =>
+                    await _mongoDao.AddSavedMediaAsync(data.Item1, data.Item2));
+                await savedMediaBlock.PostAllAndWait(dataToSave);
                 commentDatAndForum.Images = savedMediae;
-                foreach (var data in dataToSave) _mongoDao.AddSavedMedia(data.Item1, data.Item2);
             }
 
             Console.WriteLine(

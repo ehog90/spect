@@ -16,7 +16,6 @@ namespace DisqusFinderCore.Services
     public class CommentManagerService : ICommentManagerService
     {
         private static readonly int MAX_OWN_COMMENTS = 3000;
-        private static readonly string PASTE_LOOKUP_PREF = "PASTE_LOOKUP";
         private readonly IFirebaseService _firebaseService;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
@@ -115,7 +114,7 @@ namespace DisqusFinderCore.Services
 
         private async void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
-            var pasteCheckingEnabled = _preferenceService.GetPreference(PASTE_LOOKUP_PREF)?.Value == "TRUE";
+            var pasteCheckingEnabled = _preferenceService.GetPreference(SpectPreference.PreferenceType.PASTE_LOOKUP)?.Value == "TRUE";
             if (!pasteCheckingEnabled)
             {
                 Console.WriteLine(

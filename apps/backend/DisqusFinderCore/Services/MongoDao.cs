@@ -7,6 +7,7 @@ using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Entities.RestRequests;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using MongoDB.Bson;
@@ -108,6 +109,50 @@ namespace DisqusFinderCore.Services
             return await GetCommentSearchCursor(dataSource, searchCriteria, userIds, from, to,
                 limit, offset, batchSize);
         }
+
+        public async Task<IAsyncCursor<Comment>> SearchCommentsCursored(
+            CommentsDataSource commentsDataSource,
+            CommentSearchTextContains contains,
+            List<string> userIds,
+            List<string> texts,
+            int limit = 100,
+            int offset = 0,
+            int batchSize = 0)
+        {
+            var userSearchFilter = Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds);
+            var textSearchFilters = texts.Select(text =>
+                Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{text}/is"));
+            var textFilter = contains == CommentSearchTextContains.AND
+                ? Builders<Comment>.Filter.And(textSearchFilters)
+                : Builders<Comment>.Filter.Or(textSearchFilters);
+            FilterDefinition<Comment> filter;
+            if (!texts.Any() && userIds.Any())
+            {
+                filter = userSearchFilter;
+            }
+            else if (texts.Any() && !userIds.Any())
+            {
+                filter = textFilter;
+            }
+            else if (texts.Any() && userIds.Any())
+            {
+                filter = Builders<Comment>.Filter.And(userSearchFilter, textFilter);
+            }
+            else
+            {
+                throw new Exception("Invalid filter");
+            }
+
+            var findOptions = new FindOptions<Comment>();
+            if (limit != 0) findOptions.Limit = limit;
+            if (offset != 0) findOptions.Skip = offset;
+            if (batchSize != 0) findOptions.BatchSize = batchSize;
+            findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            var dataSource = commentsDataSource == CommentsDataSource.TTL ? _savedCommentsTtl : _savedCommentsAll;
+            return await dataSource.FindAsync(filter,
+                findOptions);
+        }
+
 
         public Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(TimeSpan timeSpan)
         {
@@ -439,8 +484,8 @@ namespace DisqusFinderCore.Services
                 // ignored
             }
         }
-        
-        
+
+
         public async Task SaveCommentAsync(Comment comment)
         {
             try
@@ -507,7 +552,7 @@ namespace DisqusFinderCore.Services
                 _statisticsTtl.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
             }
         }
-        
+
         public async Task PushForumStatAsync(StatisticsEntry statisticsEntry)
         {
             var filterDefinitions = new List<FilterDefinition<StatisticsEntry>>();
@@ -549,6 +594,26 @@ namespace DisqusFinderCore.Services
                 .Set(x => x.LastForum, mediaWithComments.LastForum)
                 .Set(x => x.Size, mediaWithComments.Size);
             _savedMedia.UpdateOne(filter, update, new UpdateOptions {IsUpsert = true});
+        }
+
+        public async Task AddSavedMediaAsync(MediaWithComments mediaWithComments, Comment comment)
+        {
+            var newSavedComment = comment.Clone();
+            newSavedComment.Id = ObjectId.Empty;
+            var filter = Builders<MediaWithComments>.Filter.Eq(s => s.Name, mediaWithComments.Name);
+            var update = Builders<MediaWithComments>.Update
+                .AddToSet(p => p.Comments, newSavedComment)
+                .AddToSet(m => m.UsersPostedThis, comment.CommentBody.Author.UserId)
+                .Set(x => x.LastTime, mediaWithComments.LastTime)
+                .Set(x => x.IsAnimated, mediaWithComments.IsAnimated)
+                .Set(x => x.Author, mediaWithComments.Author)
+                .Set(x => x.Extension, mediaWithComments.Extension)
+                .Set(x => x.Name, mediaWithComments.Name)
+                .Set(x => x.Extension, mediaWithComments.Extension)
+                .Set(x => x.MediaInfo, mediaWithComments.MediaInfo)
+                .Set(x => x.LastForum, mediaWithComments.LastForum)
+                .Set(x => x.Size, mediaWithComments.Size);
+            await _savedMedia.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
         }
 
         public IEnumerable<RecentActiveEntry> GetRecentActiveUsers()
@@ -1110,7 +1175,7 @@ namespace DisqusFinderCore.Services
                 filter = Builders<Comment>.Filter.And(filter,
                     Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds));
             }
-            
+
             var sourceCollection = dataSource switch
             {
                 CommentsDataSource.TTL => _savedCommentsTtl,
@@ -1180,19 +1245,20 @@ namespace DisqusFinderCore.Services
             return await _votes.Find(v => v.CommentDisqusId == commendDisqusId).SingleOrDefaultAsync();
         }
 
-        public async Task<SpectPreference> GetPreferenceAsync(string key)
+        public async Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType)
         {
-            return await _preferences.Find(p => p.Key == key).SingleOrDefaultAsync();
+            return await _preferences.Find(p => p.Key == preferenceType).SingleOrDefaultAsync();
         }
-        
-        public SpectPreference GetPreference(string key)
+
+        public SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType)
         {
-            return _preferences.Find(p => p.Key == key).SingleOrDefault();
+            return _preferences.Find(p => p.Key == preferenceType).SingleOrDefault();
         }
-        public async Task SavePreferenceAsync(string key, string value)
+
+        public async Task SavePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value)
         {
-            var filter = Builders<SpectPreference>.Filter.Eq(p => p.Key, key);
-            var update = Builders<SpectPreference>.Update.Set(p => p.Key, key).Set(p => p.Value, value);
+            var filter = Builders<SpectPreference>.Filter.Eq(p => p.Key, preferenceType);
+            var update = Builders<SpectPreference>.Update.Set(p => p.Key, preferenceType).Set(p => p.Value, value);
             await _preferences.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
         }
 

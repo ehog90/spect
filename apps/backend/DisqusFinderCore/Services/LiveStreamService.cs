@@ -27,7 +27,6 @@ namespace DisqusFinderCore.Services
             new ConcurrentDictionary<string, LiveStreamInstance>();
 
         private static readonly DateTime RunningSince = DateTime.Now;
-        private static readonly string LIVE_DATA_PREF = "LIVE_DATA";
         private static double _allMessagesReceived;
         private static double _allMessagesReceivedInKb;
         private readonly IDisqusEnricher _disqusEnricher;
@@ -151,7 +150,7 @@ namespace DisqusFinderCore.Services
 
         private async Task CheckServiceStatus()
         {
-            _liveDataEnabled = _preferenceService.GetBinaricPreference(LIVE_DATA_PREF);
+            _liveDataEnabled = _preferenceService.GetBinaricPreference(SpectPreference.PreferenceType.LIVE_DATA);
             if (!_liveDataEnabled)
             {
                 await CloseAll();

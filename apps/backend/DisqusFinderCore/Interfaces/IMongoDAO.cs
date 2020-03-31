@@ -5,6 +5,7 @@ using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Entities.RestRequests;
 using MongoDB.Driver;
 
 namespace DisqusFinderCore.Interfaces
@@ -41,6 +42,16 @@ namespace DisqusFinderCore.Interfaces
             int batchSize = 0
         );
 
+        Task<IAsyncCursor<Comment>> SearchCommentsCursored(
+            CommentsDataSource commentsDataSource,
+            CommentSearchTextContains contains,
+            List<string> userIds,
+            List<string> texts,
+            int limit = 100,
+            int offset = 0,
+            int batchSize = 0
+        );
+
         [Obsolete]
         IEnumerable<Comment> GetRegoringsByUser(string userId);
 
@@ -62,7 +73,7 @@ namespace DisqusFinderCore.Interfaces
         IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
 
         Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
-        
+
         Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursoredAsync(string userId);
 
         Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(TimeSpan timeSpan);
@@ -109,8 +120,7 @@ namespace DisqusFinderCore.Interfaces
 
         Task EnrichStatsWithEmptyEntriesAsync();
 
-        [Obsolete]
-        void AddSavedMedia(MediaWithComments mediaWithComments, Comment comment);
+        Task AddSavedMediaAsync(MediaWithComments mediaWithComments, Comment comment);
 
         [Obsolete]
         IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
@@ -155,7 +165,7 @@ namespace DisqusFinderCore.Interfaces
 
         Task<IAsyncCursor<ExtendedUserData>> GetAllUsersAsync();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
-        
+
 
         Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(IEnumerable<string> userIds);
         Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(IEnumerable<string> userIds);
@@ -173,7 +183,7 @@ namespace DisqusFinderCore.Interfaces
         Task MigrateMediaAsync();
 
         Task SaveThreadAsync(SavedThread savedThread);
-        
+
         Task UpdateThreadLastPushAsync(string threadId, DateTime dateTime);
 
         Task<SavedThread> GetThreadAsync(string threadId);
@@ -181,21 +191,21 @@ namespace DisqusFinderCore.Interfaces
         Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100);
 
         Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from);
-        
+
         Task<Comment> GetCommentAsync(string commentId);
 
         Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan);
-        
+
         Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan);
 
         Task AppendVoteAsync(DisqusVote vote);
 
         Task<SavedVote> GetVoteStatisticsForCommentAsync(string commendDisqusId);
 
-        Task<SpectPreference> GetPreferenceAsync(string key);
-        
-        SpectPreference GetPreference(string key);
-        Task SavePreferenceAsync(string key, string value);
+        Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType);
+
+        SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType);
+        Task SavePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value);
         Task<List<SpectPreference>> GetAllPreferencesAsync();
     }
 }

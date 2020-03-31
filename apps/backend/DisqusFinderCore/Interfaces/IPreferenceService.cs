@@ -7,12 +7,12 @@ namespace DisqusFinderCore.Interfaces
 {
     public interface IPreferenceService
     {
-        Task ChangePreferenceAsync(string key, string value);
-        Task ChangeBinaricPreferenceAsync(string key, bool value);
-        Task<SpectPreference> GetPreferenceAsync(string key);
-        SpectPreference GetPreference(string key);
+        Task ChangePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value);
+        Task ChangeBinaricPreferenceAsync(SpectPreference.PreferenceType preferenceType, bool value);
+        Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType);
+        SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType);
         Task<List<SpectPreference>> GetAllPreferencesAsync();
-        Task<bool> GetBinaricPreferenceAsync(string key);
-        bool GetBinaricPreference(string key);
+        Task<bool> GetBinaricPreferenceAsync(SpectPreference.PreferenceType preferenceType);
+        bool GetBinaricPreference(SpectPreference.PreferenceType preferenceType);
     }
 }
