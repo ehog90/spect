@@ -28,7 +28,13 @@ export class MediaModalViewComponent {
 
    // #region Constructors (1)
 
-   constructor(public modalRef: BsModalRef, public backendService: BackendService, private commentDataService: CommentDataService, private toastr: ToastrService, private changeDetection: ChangeDetectorRef) {}
+   constructor(
+      public modalRef: BsModalRef,
+      public backendService: BackendService,
+      private commentDataService: CommentDataService,
+      private toastr: ToastrService,
+      private changeDetection: ChangeDetectorRef
+   ) {}
 
    // #endregion Constructors (1)
 

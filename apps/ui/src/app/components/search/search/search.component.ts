@@ -27,7 +27,12 @@ export class SearchComponent extends ObservableComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private activatedRoute: ActivatedRoute, private router: Router, private localPersistenceService: LocalPersistenceService, private searchQueryService: SearchQueryService) {
+   constructor(
+      private activatedRoute: ActivatedRoute,
+      private router: Router,
+      private localPersistenceService: LocalPersistenceService,
+      private searchQueryService: SearchQueryService
+   ) {
       super();
    }
 

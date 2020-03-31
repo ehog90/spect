@@ -1,64 +1,61 @@
 @import "../styling/scrollbar/scrollbar.nontheme";
 
-.input-group {
+textarea,
+input[type="text"],
+input[type="search"] {
+  &.spect-input {
+    background-color: theme-color("primary");
+    color: theme-color("dark");
 
-  textarea,
-  input[type="text"],
-  input[type="search"] {
-    &.spect-input {
-      background-color: theme-color("primary");
-      color: theme-color("dark");
-
-      &.spect-input-light {
-        background-color: lighten(theme-color("primary"), 10%);
-
-        &:focus {
-          background-color: lighten(theme-color("primary"), 15%);
-        }
-      }
-
-      &.spect-input-darker {
-        background-color: darken(theme-color("primary"), 5%);
-
-        &:focus {
-          background-color: darken(theme-color("primary"), 5%);
-        }
-      }
+    &.spect-input-light {
+      background-color: lighten(theme-color("primary"), 10%);
 
       &:focus {
-        background-color: lighten(theme-color("primary"), 10%);
-        color: theme-color("dark");
-      }
-
-      &::placeholder {
-        color: theme-color("dark");
-      }
-
-      &:-ms-input-placeholder {
-        color: theme-color("dark");
-      }
-
-      &::-ms-input-placeholder {
-        color: theme-color("dark");
+        background-color: lighten(theme-color("primary"), 15%);
       }
     }
-  }
 
-  .input-group-append>span {
-    background-color: theme-color("primary") !important;
-  }
+    &.spect-input-darker {
+      background-color: darken(theme-color("primary"), 5%);
 
-  .input-group-append,
-  .input-group-prepend {
-    .input-group-text {
-      background-color: theme-color("primary");
+      &:focus {
+        background-color: darken(theme-color("primary"), 5%);
+      }
+    }
+
+    &:focus {
+      background-color: lighten(theme-color("primary"), 10%);
+      color: theme-color("dark");
+    }
+
+    &::placeholder {
+      color: theme-color("dark");
+    }
+
+    &:-ms-input-placeholder {
+      color: theme-color("dark");
+    }
+
+    &::-ms-input-placeholder {
       color: theme-color("dark");
     }
   }
+}
 
-  .spect-input-light~.input-group-append>span {
-    background-color: lighten(theme-color("primary"), 10%) !important;
+.input-group-append>span {
+  background-color: theme-color("primary") !important;
+}
+
+.input-group-append,
+.input-group-prepend {
+  .input-group-text {
+    background-color: theme-color("primary");
+    color: theme-color("dark");
   }
+}
+
+.spect-input-light~.input-group-append>span {
+  background-color: lighten(theme-color("primary"), 10%) !important;
 }
 
 div {

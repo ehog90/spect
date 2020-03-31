@@ -372,7 +372,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
 
    private drawAxesCanvas(context: CanvasRenderingContext2D) {
       context.fillStyle = '#191c1e';
-      context.font = "12px 'titillium'";
+      context.font = '12px \'titillium\'';
       // Date axis header
       context.fillRect(0, 0, this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize, this.dateAxisSize);
       if (this.displayDateAxis) {

@@ -32,7 +32,10 @@ export class CommentResultDialogComponent {
    public displayComments(userIdOrLabel: string, time: number, source: CommentsSource, forumId?: string) {
       this.time = time;
       this.userId = source === 'USER' ? userIdOrLabel : null;
-      const backendSource = source === 'USER' ? this.commentDataService.getCommentsForUserAndHour(userIdOrLabel, time, forumId) : this.commentDataService.getCommentsForLabelUsersAndHour(userIdOrLabel, time, forumId);
+      const backendSource =
+         source === 'USER'
+            ? this.commentDataService.getCommentsForUserAndHour(userIdOrLabel, time, forumId)
+            : this.commentDataService.getCommentsForLabelUsersAndHour(userIdOrLabel, time, forumId);
       backendSource.pipe(monitor(this.streamMonitor)).subscribe(comments => {
          this.comments = comments;
       });

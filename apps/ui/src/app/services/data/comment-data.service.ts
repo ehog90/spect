@@ -119,5 +119,14 @@ export class CommentDataService {
       return this.serverSentEvents.serverSendEventsFetch(`/api/comments/search-sse/${where}?${searchParams.toString()}`);
    }
 
+   public searchCommentsV2EventStream(userIds: string[], texts: string[], contains: 'AND' | 'OR' = 'AND', limit: number = 100, offset: number = 0): Observable<IComment> {
+      const searchParams = new URLSearchParams();
+      texts.forEach(text => searchParams.append('texts', text));
+      userIds.forEach(userId => searchParams.append('userIds', userId));
+      searchParams.append('limit', limit.toString());
+      searchParams.append('offset', offset.toString());
+      return this.serverSentEvents.serverSendEventsFetch(`/api/comments/search-v2-sse/${contains}?${searchParams.toString()}`);
+   }
+
    // #endregion Public Methods (9)
 }

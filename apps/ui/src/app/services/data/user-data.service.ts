@@ -60,7 +60,13 @@ export class UserDataService {
       });
    }
 
-   public getUsersUnderLabel(label: string, excludedUserId: string | null = null, includeHourlyStat = false, includeForumActivity = false, includeBenchmarkHistory = false): Observable<IUser[]> {
+   public getUsersUnderLabel(
+      label: string,
+      excludedUserId: string | null = null,
+      includeHourlyStat = false,
+      includeForumActivity = false,
+      includeBenchmarkHistory = false
+   ): Observable<IUser[]> {
       return this.http
          .get<IUser[]>(`/api/users/labels/${label}/`, {
             params: {

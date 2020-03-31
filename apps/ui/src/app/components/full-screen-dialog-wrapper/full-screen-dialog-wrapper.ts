@@ -28,7 +28,13 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent implem
 
    // #region Constructors (1)
 
-   constructor(public bsModalRef: BsModalRef, public bsModalService: BsModalService, private location: PlatformLocation, private router: Router, private componentFactoryResolver: ComponentFactoryResolver) {
+   constructor(
+      public bsModalRef: BsModalRef,
+      public bsModalService: BsModalService,
+      private location: PlatformLocation,
+      private router: Router,
+      private componentFactoryResolver: ComponentFactoryResolver
+   ) {
       super();
    }
 

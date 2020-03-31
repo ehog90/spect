@@ -104,7 +104,12 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
    }
 
    public displayHistory() {
-      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(LastByUserComponent, { userId: this.userStatus.userId }, 'modal-lg full-dialog-solid', 'Felhasználó legutóbbi kommentjei');
+      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
+         LastByUserComponent,
+         { userId: this.userStatus.userId },
+         'modal-lg full-dialog-solid',
+         'Felhasználó legutóbbi kommentjei'
+      );
    }
 
    // #endregion Public Methods (6)

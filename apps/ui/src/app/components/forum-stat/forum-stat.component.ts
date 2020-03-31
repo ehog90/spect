@@ -34,7 +34,12 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
 
    // #region Constructors (1)
 
-   constructor(private activatedRoute: ActivatedRoute, private backendService: BackendService, private commentDataService: CommentDataService, public persistenceService: LocalPersistenceService) {
+   constructor(
+      private activatedRoute: ActivatedRoute,
+      private backendService: BackendService,
+      private commentDataService: CommentDataService,
+      public persistenceService: LocalPersistenceService
+   ) {
       super();
       this.backendService.getWatchRules().subscribe(wr => (this.watchRules = wr));
    }

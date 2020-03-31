@@ -29,6 +29,8 @@ export class UserSearchTypeaheadComponent implements OnInit {
    @Input() public placeholder = 'Felhasználó keresése';
    public userDataSource: Observable<ICachedUser[]>;
    @Output() public userSelected = new EventEmitter<IUser>();
+   @Input() public showDismissButton = false;
+   @Output() public dismiss = new EventEmitter();
 
    // #endregion Properties (6)
 

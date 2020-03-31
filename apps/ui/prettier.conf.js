@@ -1,5 +1,5 @@
 module.exports = {
-    printWidth: 220,
+    printWidth: 180,
     tabWidth: 3,
     singleQuote: true,
 };

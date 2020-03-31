@@ -29,7 +29,13 @@ export class VoteViewComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(public backendService: BackendService, public glyphService: GlyphService, private commentDataService: CommentDataService, public stringService: StringService, public userDataService: UserDataService) {}
+   constructor(
+      public backendService: BackendService,
+      public glyphService: GlyphService,
+      private commentDataService: CommentDataService,
+      public stringService: StringService,
+      public userDataService: UserDataService
+   ) {}
 
    // #endregion Constructors (1)
 

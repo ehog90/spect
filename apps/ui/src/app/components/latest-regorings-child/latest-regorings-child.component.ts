@@ -27,7 +27,12 @@ export class LatestRegoringsChildComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private backendService: BackendService, private essentialDataService: EssentialDataService, private commentDataService: CommentDataService, private activatedRoute: ActivatedRoute) {}
+   constructor(
+      private backendService: BackendService,
+      private essentialDataService: EssentialDataService,
+      private commentDataService: CommentDataService,
+      private activatedRoute: ActivatedRoute
+   ) {}
 
    // #endregion Constructors (1)
 

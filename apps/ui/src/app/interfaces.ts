@@ -8,6 +8,11 @@ export interface IComment {
    commentBody: ICommentBody;
 }
 
+export interface ICommentSearchQuery {
+   userIds: string[];
+   texts: string[];
+}
+
 export interface IVote {
    forumId: string;
    commentId: string;
@@ -217,6 +222,10 @@ export interface IUser {
    status: 'DELETED' | 'ALIVE';
    updated: Date | string;
    benchmark: IUserBenchmark;
+}
+
+export interface ITExtToSearch {
+   text: string;
 }
 
 export interface IUserForumActivity {

@@ -17,7 +17,13 @@ declare const window: Window;
 export class BackendService {
    // #region Constructors (1)
 
-   constructor(private http: HttpClient, private serverSentEvents: ServerSentEventsService, private timezoneService: TimezoneService, private essentialDataService: EssentialDataService, private toastr: ToastrService) {}
+   constructor(
+      private http: HttpClient,
+      private serverSentEvents: ServerSentEventsService,
+      private timezoneService: TimezoneService,
+      private essentialDataService: EssentialDataService,
+      private toastr: ToastrService
+   ) {}
 
    // #endregion Constructors (1)
 

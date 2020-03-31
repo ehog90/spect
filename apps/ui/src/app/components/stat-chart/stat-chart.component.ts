@@ -47,7 +47,12 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
 
    // #region Constructors (1)
 
-   constructor(private backendService: BackendService, private essentialDataService: EssentialDataService, private themeService: ThemeService, private persistenceService: LocalPersistenceService) {
+   constructor(
+      private backendService: BackendService,
+      private essentialDataService: EssentialDataService,
+      private themeService: ThemeService,
+      private persistenceService: LocalPersistenceService
+   ) {
       super();
       if (!this.resolution) {
          this.resolution = 30;
