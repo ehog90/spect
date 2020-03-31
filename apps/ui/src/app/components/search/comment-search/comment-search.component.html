@@ -36,6 +36,14 @@
           placeholder="Keresendő szöveg"
           [(ngModel)]="text.text"></textarea>
         <div class="input-group-append">
+          <span class="input-group-text"><span class="font-weight-bold"
+              (click)="uppercase(text)">A</span></span>
+          <span class="input-group-text"><span class="font-weight-bold"
+              (click)="lowercase(text)">a</span></span>
+          <span class="input-group-text">
+            <fa-icon icon="level-down-alt"
+              (click)="textToDownward(text)"></fa-icon>
+          </span>
           <span class="input-group-text">
             <fa-icon icon="trash"
               (click)="removeText(i)"></fa-icon>

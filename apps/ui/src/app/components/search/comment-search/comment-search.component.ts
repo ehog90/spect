@@ -107,4 +107,16 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
    public removeText(index: number) {
       this.textsToSearch.splice(index, 1);
    }
+
+   public textToDownward(entry: ITExtToSearch) {
+      entry.text = entry.text.split('').join('\n');
+   }
+
+   public uppercase(entry: ITExtToSearch) {
+      entry.text = entry.text.toLocaleUpperCase();
+   }
+
+   public lowercase(entry: ITExtToSearch) {
+      entry.text = entry.text.toLocaleLowerCase();
+   }
 }
