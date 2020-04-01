@@ -130,7 +130,7 @@ namespace DisqusFinderCore.Services
             List<string> texts,
             int limit = 100,
             int offset = 0,
-            int batchSize = 0)
+            int batchSize = 1)
         {
             var userSearchFilter = Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds);
             var textSearchFilters = texts.Select(text =>

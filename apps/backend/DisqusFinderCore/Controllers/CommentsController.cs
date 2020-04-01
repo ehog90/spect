@@ -108,21 +108,17 @@ namespace DisqusFinderCore.Controllers
             var response = _httpContextAccessor.HttpContext.Response;
             response.Headers.Add("Content-Type", "text/event-stream");
             response.Headers.Add("Connection", "keep-alive");
-            var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, CommentsDataSource.TTL, contains,
-                userIds,
-                texts, limit, offset);
-            var alreadySent = new HashSet<string>();
             var results = await FlushSearchResults(cancellationToken, response, CommentsDataSource.TTL, contains,
                 userIds, texts, limit,
                 offset);
             if (results < limit)
             {
-                results += await FlushSearchResults(cancellationToken, response, CommentsDataSource.PERMANENT, contains,
+                await FlushSearchResults(cancellationToken, response, CommentsDataSource.PERMANENT, contains,
                     userIds, texts,
                     limit - results, offset + results);
             }
 
-            await response.Body.FlushAsync(cancellationToken);
+            await response.Body.FlushAsync(cancellationTokeadd);
         }
 
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
@@ -146,12 +142,11 @@ namespace DisqusFinderCore.Controllers
                         {
                             ContractResolver =
                                 new CamelCasePropertyNamesContractResolver()
-                        }) + "\n\n", cancellationToken);
+                        }) + "\n\n");
                     alreadySent.Add(comment.CommentBody.DisqusId);
                     await response.Body.FlushAsync(cancellationToken);
                 }
             }
-
             return results;
         }
     }
