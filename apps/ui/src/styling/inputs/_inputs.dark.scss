@@ -63,6 +63,19 @@
 
 }
 
+
+input[type=range] {
+  background: lighten(theme-color("dark"), 10%);
+
+  &::-webkit-slider-thumb {
+    background: theme-color("primary")
+  }
+
+  &::-moz-range-thumb {
+    background: theme-color("primary")
+  }
+}
+
 .input-group-append>span {
   background-color: theme-color("primary") !important;
 }

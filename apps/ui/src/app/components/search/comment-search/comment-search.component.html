@@ -1,4 +1,17 @@
 <h2 class="text-primary">Kommentek keresése</h2>
+<div class="row mb-1 d-flex align-items-center">
+  <div class="col-12 col-md-2">
+    <span class="text-primary">Első {{limit}} találat</span>
+  </div>
+  <div class="col-12 col-md-10">
+    <input type="range"
+      #resolutionRange
+      min="10"
+      max="1000"
+      [(ngModel)]="limit"
+      step="1" />
+  </div>
+</div>
 <div class="row">
   <div class="col-12">
     <button class="btn btn-primary mr-1 mr-md-2 mt-1"
@@ -120,12 +133,12 @@
       class="mr-1 mr-md-2"></fa-icon> Nincs találat.
   </h5>
   <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
-    *ngIf="!streamMonitor.isActive && results?.length >= 100">
+    *ngIf="!streamMonitor.isActive && results?.length >= limit">
     <fa-icon [icon]="['fas', 'exclamation-triangle']"
-      class="mr-1 mr-md-2"></fa-icon> 100+ találat, finomítsd.
+      class="mr-1 mr-md-2"></fa-icon> {{limit}}+ találat, finomítsd.
   </h5>
   <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
-    *ngIf="!streamMonitor.isActive && results?.length > 0 && results?.length < 100">
+    *ngIf="!streamMonitor.isActive && results?.length > 0 && results?.length < limit">
     <fa-icon [icon]="['fas', 'comments']"
       class="mr-1 mr-md-2"></fa-icon> {{ results?.length }} találat
   </h5>

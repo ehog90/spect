@@ -19,11 +19,12 @@ import { ITExtToSearch } from './../../../interfaces';
 export class CommentSearchComponent extends ObservableComponent implements OnInit {
    public showUserSearchTypeahead = false;
    public selectedUsers: IUser[] = [];
-   public textsToSearch: ITExtToSearch[] = [{ text: '' }];
+   public textsToSearch: ITExtToSearch[] = [{ text: '' }];Ł
    public streamMonitor = createMonitor();
    public commentSearchSubscription: Subscription | null = null;
    public results: IComment[] | null = null;
    public contains: 'AND' | 'OR' = 'AND';
+   public limit = 100;
 
    public get filteredDownToUsers() {
       return this.selectedUsers && this.selectedUsers.length > 0;
@@ -75,7 +76,7 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
       this.results = [];
       maybe(this.commentSearchSubscription).do(s => s.unsubscribe());
       const searchSubscription = this.commentDataService
-         .searchCommentsV2EventStream(this.selectedUsers.map(x => x.userId), this.textsToSearch.map(x => x.text), this.contains)
+         .searchCommentsV2EventStream(this.selectedUsers.map(x => x.userId), this.textsToSearch.map(x => x.text), this.contains, this.limit)
          .pipe(monitor(this.streamMonitor))
          .subscribe(result => this.results.push(result));
       this.commentSearchSubscription = searchSubscription;
