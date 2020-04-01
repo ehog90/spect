@@ -133,8 +133,7 @@ namespace DisqusFinderCore.Services
             if (batchSize != 0) findOptions.BatchSize = batchSize;
             findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             var dataSource = commentsDataSource == CommentsDataSource.TTL ? _savedCommentsTtl : _savedCommentsAll;
-            return await dataSource.FindAsync(filter,
-                findOptions, cancellationToken);
+            return await dataSource.FindAsync(filter, findOptions, cancellationToken);
         }
 
         public Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken,
@@ -435,7 +434,7 @@ namespace DisqusFinderCore.Services
             return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken)).ToList();
         }
 
-        public Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(
+        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(
             CancellationToken cancellationToken, string userId,
             int limit = 0,
             int offset = 0, int batchSize = 1)
@@ -446,7 +445,7 @@ namespace DisqusFinderCore.Services
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
             findOptions.BatchSize = batchSize;
-            return _savedMedia.FindAsync(filter, findOptions, cancellationToken);
+            return await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
         }
 
         public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)
@@ -454,7 +453,8 @@ namespace DisqusFinderCore.Services
             return await _savedMedia.Find(x => x.Name == name).SingleOrDefaultAsync();
         }
 
-        public async Task<List<CommentWithMatch>> GetCommentsForWatchRuleAsync(CancellationToken cancellationToken, string slug,
+        public async Task<List<CommentWithMatch>> GetCommentsForWatchRuleAsync(CancellationToken cancellationToken,
+            string slug,
             TimeSpan timeSpan, int limit)
         {
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
