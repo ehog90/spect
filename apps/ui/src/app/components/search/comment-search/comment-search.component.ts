@@ -19,7 +19,8 @@ import { ITExtToSearch } from './../../../interfaces';
 export class CommentSearchComponent extends ObservableComponent implements OnInit {
    public showUserSearchTypeahead = false;
    public selectedUsers: IUser[] = [];
-   public textsToSearch: ITExtToSearch[] = [{ text: '' }];Ł
+   public textsToSearch: ITExtToSearch[] = [{ text: '' }];
+   Ł;
    public streamMonitor = createMonitor();
    public commentSearchSubscription: Subscription | null = null;
    public results: IComment[] | null = null;
@@ -58,7 +59,6 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
    public get canAddNewText() {
       return this.textsToSearch.length === 0 || this.textsToSearch[this.textsToSearch.length - 1].text !== '';
    }
-
    constructor(private commentDataService: CommentDataService, private searchQueryService: SearchQueryService) {
       super();
    }

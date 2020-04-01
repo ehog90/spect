@@ -8,7 +8,6 @@ import { LiveTestComponent } from '@components/live-test/live-test.component';
 import { MediaViewComponent } from '@components/media/media-view/media-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import { CommentSearchResultsComponent } from '@components/search/comment-search-results/comment-search-results.component';
 import { CommentSearchComponent } from '@components/search/comment-search/comment-search.component';
 import { SearchComponent } from '@components/search/search/search.component';
 import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
@@ -51,11 +50,6 @@ export const routes: Routes = [
          {
             path: 'user-files',
             component: UserSearchResultsComponent
-         },
-         { path: 'TTL', component: CommentSearchResultsComponent },
-         {
-            path: 'PERMANENT',
-            component: CommentSearchResultsComponent
          }
       ]
    },
