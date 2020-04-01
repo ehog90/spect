@@ -112,13 +112,6 @@ export class CommentDataService {
       return this.serverSentEvents.serverSendEventsFetch(`/api/comments/last-by-user-sse/${userId}`);
    }
 
-   public searchCommentsEventStream(where: CommentsDataSource, searchString: string, userIds: string[]): Observable<IComment> {
-      const searchParams = new URLSearchParams();
-      maybe(searchString).do(ss => searchParams.append('searchString', ss));
-      userIds.forEach(userId => searchParams.append('userIds', userId));
-      return this.serverSentEvents.serverSendEventsFetch(`/api/comments/search-sse/${where}?${searchParams.toString()}`);
-   }
-
    public searchCommentsV2EventStream(userIds: string[], texts: string[], contains: 'AND' | 'OR' = 'AND', limit: number = 100, offset: number = 0): Observable<IComment> {
       const searchParams = new URLSearchParams();
       texts.forEach(text => searchParams.append('texts', text));
