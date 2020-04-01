@@ -119,6 +119,7 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
       }
       this.originalSeries = [];
       maybe(this.dataLoadedSubscription).do(x => x.unsubscribe());
+
       this.dataLoadedSubscription = forkJoin(statEndpointToCall, this.essentialDataService.getEssentialData())
          .pipe(monitor(this.streamMonitor))
          .subscribe(([statData, essentialData]) => {
@@ -126,6 +127,7 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
             this.forumData = essentialData.watchedForums;
             this.drawChart();
          });
+      this.addSubscription(this.dataLoadedSubscription);
    }
 
    // #endregion Public Methods (2)
