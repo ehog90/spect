@@ -17,31 +17,14 @@ namespace DisqusFinderCore.Interfaces
             string forumId = null, int limit = 100,
             int offset = 0);
 
-        Task<IEnumerable<Comment>>
-            GetCommentsFromWatchedUserCursorAsync(string userId, int limit = 100, int offset = 0);
+        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAsync(CancellationToken cancellationToken,
+            string userId);
 
-        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAsync(string userId);
-        Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAllAsync(string userId, TimeSpan timeSpan, int limit);
+        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAllAsync(CancellationToken cancellationToken,
+            string userId, TimeSpan timeSpan, int limit);
+
         IAsyncCursor<Comment> GetAllCommentsMatchesAsync(IEnumerable<string> keywords, bool containsAll = false);
 
-        Task<IEnumerable<Comment>> SearchCommentsIn(
-            CommentsDataSource dataSource,
-            SearchCriteria searchCriteria,
-            DateTime? from = null,
-            DateTime? to = null,
-            int limit = 100,
-            int offset = 0);
-
-        Task<IAsyncCursor<Comment>> SearchCommentsInCursored(
-            CommentsDataSource dataSource,
-            SearchCriteria searchCriteria,
-            List<string> userIds,
-            DateTime? from = null,
-            DateTime? to = null,
-            int limit = 100,
-            int offset = 0,
-            int batchSize = 0
-        );
 
         Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
@@ -51,68 +34,61 @@ namespace DisqusFinderCore.Interfaces
             List<string> texts,
             int limit = 100,
             int offset = 0,
-            int batchSize = 0
+            int batchSize = 1
         );
-        
+
         Task<List<Comment>> GetRegoringsByUserAsync(CancellationToken cancellationToken, string userId);
-        
+
         Task<List<Comment>> GetOwnCommentsAsync(CancellationToken cancellationToken);
 
         List<Comment> GetOwnComments(CancellationToken cancellationToken);
 
-        Task<IEnumerable<CommentWithPastes>> GetPastesAsync(int limit = 100);
+        Task<IEnumerable<CommentWithPastes>> GetPastesAsync(CancellationToken cancellationToken, int limit = 100);
 
         Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             StatisticsType statisticsType = StatisticsType.OVERALL,
             string slug = "");
 
-        Task<List<WatchRule>> GetWatchRulesAsync();
+        Task<List<WatchRule>> GetWatchRulesAsync(CancellationToken cancellationToken);
 
-        [Obsolete]
-        IEnumerable<FirebaseRegistration> GetFirebaseRegistrations();
+        Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken);
 
-        [Obsolete]
-        IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit);
+        Task<List<CommentWithMatch>> GetCommentsForWatchRuleAsync(CancellationToken cancellationToken, string slug,
+            TimeSpan timeSpan, int limit);
 
         Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
 
         Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursoredAsync(string userId);
 
-        Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(TimeSpan timeSpan);
+        Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 
-        [Obsolete]
-        FirebaseRegistration GetFirebaseRegistration(string regId);
+        Task<FirebaseRegistration> GetFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 
-        [Obsolete]
-        FirebaseCheckResponse TouchFirebaseRegistration(string regId);
+        Task<FirebaseCheckResponse> TouchFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 
         Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             int limit = 0, int offset = 0);
 
         Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan, int limit = 0,
-            int offset = 0);
+            int offset = 0, int batchSize = 1);
 
         Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId,
             int limit = 0, int offset = 0);
 
         Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(CancellationToken cancellationToken,
             string userId, int limit = 0,
-            int offset = 0);
+            int offset = 0, int batchSize = 1);
 
         Task<MediaWithComments> GetSavedMediaByIdAsync(string name);
 
-        [Obsolete]
-        void UpsertFirebaseRegistration(FirebaseRegistration registration);
+        Task UpsertFirebaseRegistrationAsync(CancellationToken cancellationToken, FirebaseRegistration registration);
 
-        [Obsolete]
-        void RemoveFirebaseRegistration(string regId);
+        Task RemoveFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 
-        [Obsolete]
-        void AddOrReplaceWatchRule(WatchRule watchRule);
+        Task AddOrReplaceWatchRuleAsync(CancellationToken cancellationToken, WatchRule watchRule);
 
-        [Obsolete]
-        void RemoveWatchRule(string slug);
+        Task RemoveWatchRuleAsync(CancellationToken cancellationToken, string slug);
 
         Task SaveMatchedCommentAsync(CommentWithMatch commentWithMatch);
 
@@ -124,12 +100,12 @@ namespace DisqusFinderCore.Interfaces
 
         Task PushForumStatAsync(StatisticsEntry statisticsEntry);
 
-        Task EnrichStatsWithEmptyEntriesAsync();
+        Task EnrichStatsWithEmptyEntriesAsync(CancellationToken cancellationToken);
 
-        Task AddSavedMediaAsync(MediaWithComments mediaWithComments, Comment comment);
+        Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
+            Comment comment);
 
-        [Obsolete]
-        IEnumerable<RecentActiveEntry> GetRecentActiveUsers();
+        Task<List<RecentActiveEntry>> GetRecentActiveUsersAsync(CancellationToken cancellationToken);
 
         Task<IEnumerable<WatchedForum>> GetAllWatchedForumsAsync();
 
@@ -165,9 +141,7 @@ namespace DisqusFinderCore.Interfaces
         Task<FullExtendedUserData> AddCustomNameToUserAsync(string userId, string customName);
         Task<FullExtendedUserData> RemoveLabelFromUserAsync(string userId);
         Task<FullExtendedUserData> RemoveCustomNameFromUserAsync(string userId);
-
-        [Obsolete]
-        List<ExtendedUserData> GetWatchedUsers();
+        Task<List<ExtendedUserData>> GetWatchedUsersAsync(CancellationToken cancellationToken);
 
         Task<IAsyncCursor<ExtendedUserData>> GetAllUsersAsync();
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
@@ -184,7 +158,7 @@ namespace DisqusFinderCore.Interfaces
 
         Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabelAsync(string label);
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(IEnumerable<string> userIds);
-        Task<List<Comment>> QueryAllCommentsAsync(TimeSpan timeSpan);
+        Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
         Task<ExtendedUserData> GetUserAsync(string userId);
         Task MigrateMediaAsync();
 

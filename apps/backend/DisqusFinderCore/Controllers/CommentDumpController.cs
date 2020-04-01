@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
@@ -20,19 +21,22 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("user/{userId}")]
-        public async Task<FileContentResult> DownloadUserComments([FromRoute] string userId)
+        public async Task<FileContentResult> DownloadUserComments(CancellationToken cancellationToken,
+            [FromRoute] string userId)
         {
-            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAsync(userId);
+            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAsync(cancellationToken, userId);
             var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
         }
 
         [HttpGet("user/{userId}/all")]
-        public async Task<FileContentResult> DownloadUserCommentsAll([FromRoute] string userId,
+        public async Task<FileContentResult> DownloadUserCommentsAll(CancellationToken cancellationToken,
+            [FromRoute] string userId,
             [FromQuery] int daysBack = 7, [FromQuery] int limit = 1000)
         {
-            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAllAsync(userId, TimeSpan.FromDays(daysBack), limit);
+            var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAllAsync(cancellationToken, userId,
+                TimeSpan.FromDays(daysBack), limit);
             var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
                 $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");

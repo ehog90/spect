@@ -33,17 +33,7 @@ namespace DisqusFinderCore.Controllers
             var result = await _mongoDao.GetCommentAsync(commentId);
             return new OkObjectResult(result);
         }
-
-
-        [HttpGet("search/{where}")]
-        public async Task<ActionResult<IEnumerable<Comment>>> SearchComments([FromRoute] CommentsDataSource where,
-            [FromQuery] string searchString, [FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null,
-            int limit = 100)
-        {
-            var result = await _mongoDao.SearchCommentsIn(where,
-                searchString.ToSearchCriteria(), from, to, limit);
-            return new OkObjectResult(result);
-        }
+        
 
         [HttpGet("last-by-user/{userId}")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetLastCommentsForUser([FromRoute] string userId)
@@ -61,42 +51,11 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("recent")]
-        public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments([FromQuery] int lastSec = 60)
+        public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments(CancellationToken cancellationToken, [FromQuery] int lastSec = 60)
         {
             lastSec = lastSec > 60 ? 60 : lastSec < 0 ? 60 : lastSec;
-            var result = await _mongoDao.QueryAllCommentsAsync(TimeSpan.FromSeconds(lastSec));
+            var result = await _mongoDao.QueryAllCommentsAsync(cancellationToken, TimeSpan.FromSeconds(lastSec));
             return new OkObjectResult(result);
-        }
-
-        [HttpGet("search-sse/{where}")]
-        public async Task SearchCommentsSse([FromRoute] CommentsDataSource where,
-            [FromQuery] string searchString, [FromQuery] List<string> userIds,
-            int limit = 100)
-        {
-            var response = _httpContextAccessor.HttpContext.Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
-            response.Headers.Add("Connection", "keep-alive");
-            var cursor = await _mongoDao.SearchCommentsInCursored(where,
-                searchString.ToSearchCriteria(), userIds, null, null, limit, batchSize: 1);
-            var alreadySent = new HashSet<string>();
-            int id = 0;
-            while (await cursor.MoveNextAsync())
-            {
-                var cursorBatch = cursor.Current;
-                foreach (var comment in cursorBatch)
-                {
-                    await response.WriteAsync("data: " + JsonConvert.SerializeObject(comment,
-                        new JsonSerializerSettings
-                        {
-                            ContractResolver =
-                                new CamelCasePropertyNamesContractResolver()
-                        }) + "\n\n");
-                    alreadySent.Add(comment.CommentBody.DisqusId);
-                    await response.Body.FlushAsync();
-                }
-            }
-
-            await response.Body.FlushAsync();
         }
 
         [HttpGet("search-v2-sse/{contains}")]

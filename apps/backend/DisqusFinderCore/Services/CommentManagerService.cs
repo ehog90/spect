@@ -22,7 +22,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDao _mongoDao;
         private readonly IUserService _userService;
         private readonly IPreferenceService _preferenceService;
-        private List<Comment> _latestOwnComments;
+        private readonly List<Comment> _latestOwnComments;
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
@@ -49,7 +49,7 @@ namespace DisqusFinderCore.Services
             var allWatchedProfiles = _userService.WatchedUsers;
             Console.WriteLine(
                 $"[CommentManagerService] All watched users {allWatchedProfiles.Count}");
-            var watchRules = await _mongoDao.GetWatchRulesAsync();
+            var watchRules = await _mongoDao.GetWatchRulesAsync(CancellationToken.None);
             var ruleMatchesToSave = new List<CommentWithMatch>();
             foreach (var commentData in commentsData.Comments)
             {
@@ -104,7 +104,7 @@ namespace DisqusFinderCore.Services
             });
 
             await fromWatchedUsersBlock.PostAllAndWait(fromWatchedUsers);
-            _firebaseService.Notify(regorings, "r");
+            _firebaseService.NotifyAsync(regorings, "r");
             DetectAndSavePastes(commentsData);
         }
 
@@ -150,7 +150,7 @@ namespace DisqusFinderCore.Services
                 await _mongoDao.SaveCommentWithSimilarityAsync(withSimilarity);
             }
 
-            _firebaseService.Notify(similarComments.Select(x => x.Item1).ToList(), "p");
+            _firebaseService.NotifyAsync(similarComments.Select(x => x.Item1).ToList(), "p");
             Console.WriteLine(
                 $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] string similarity checking finished, similarities found: {similarComments.Count}");
         }

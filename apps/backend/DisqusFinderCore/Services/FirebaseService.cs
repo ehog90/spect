@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Threading;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Firebase;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
@@ -25,19 +27,19 @@ namespace DisqusFinderCore.Services
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
 
-        public void Notify(List<Comment> comments, string type)
+        public async Task NotifyAsync(List<Comment> comments, string type)
         {
             if (comments.Count == 1)
-                Notify(comments[0], type == "r" ? "r" : "p");
-            else if (comments.Count > 1) NotifyMulti(comments.Count, type == "r" ? "mr" : "mp");
+                await NotifyAsync(comments[0], type == "r" ? "r" : "p");
+            else if (comments.Count > 1) await NotifyMultiAsync(comments.Count, type == "r" ? "mr" : "mp");
         }
 
 
         //TODO: refactor these.
-        public async void Notify(Comment comment, string type)
+        public async Task NotifyAsync(Comment comment, string type)
         {
             var watchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
-            var sendTo = _mongoDao.GetFirebaseRegistrations()
+            var sendTo = (await _mongoDao.GetFirebaseRegistrationsAsync(CancellationToken.None))
                 .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
             var user = await _mongoDao.GetUserAsync(comment.CommentBody.Author.UserId);
             var isBlocked = user?.Blocked ?? false;
@@ -57,9 +59,9 @@ namespace DisqusFinderCore.Services
             SendMessage(message, "regorings");
         }
 
-        private void NotifyMulti(int count, string type)
+        private async Task NotifyMultiAsync(int count, string type)
         {
-            var sendTo = _mongoDao.GetFirebaseRegistrations()
+            var sendTo = (await _mongoDao.GetFirebaseRegistrationsAsync(CancellationToken.None))
                 .Where(x => type == "mr" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
             var notif = new FirebaseNotification
             {

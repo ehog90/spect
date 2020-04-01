@@ -63,41 +63,5 @@ namespace DisqusFinderCore.Services
 
             return userActivity;
         }
-
-
-        public async Task<UserActivity> GetActivityForUser(string userId, string ianaTimeZoneId)
-        {
-            var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
-            var allUserInfoByDate = (await _mongoDao.GetAllCommentsFromWatchedUserAsync(userId)).ToList();
-            foreach (var comment in allUserInfoByDate)
-                comment.CommentBody.Time = TimeZoneInfo.ConvertTimeFromUtc(comment.CommentBody.Time, timeZoneInfo);
-
-            var userActivity = new UserActivity(userId, ianaTimeZoneId);
-            if (allUserInfoByDate.Any())
-            {
-                var lastDate = allUserInfoByDate.First().CommentBody.Time.Date;
-                var minDate = allUserInfoByDate.Last().CommentBody.Time.Date;
-                var groupedByDate = allUserInfoByDate.GroupBy(x => x.CommentBody.Time.Date).ToList();
-                var date = minDate;
-                do
-                {
-                    var onThisDay = groupedByDate.FirstOrDefault(x => x.Key.Date == date.Date);
-                    if (onThisDay != null)
-                    {
-                        var dailyActivity = new DailyActivity(date);
-                        dailyActivity.AddComments(onThisDay);
-                        userActivity.DailyActivity.Insert(0, dailyActivity);
-                    }
-                    else
-                    {
-                        userActivity.DailyActivity.Insert(0, new DailyActivity(date));
-                    }
-
-                    date = date.AddDays(1);
-                } while (date.Date <= lastDate.Date);
-            }
-
-            return userActivity;
-        }
     }
 }

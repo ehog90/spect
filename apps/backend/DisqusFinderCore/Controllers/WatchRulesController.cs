@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
@@ -18,22 +19,22 @@ namespace DisqusFinderCore.Controllers
 
 
         [HttpGet("")]
-        public async Task<List<WatchRule>> GetWatchRules([FromQuery] int limit = 100)
+        public async Task<List<WatchRule>> GetWatchRules(CancellationToken cancellationToken)
         {
-            return await _mongoDao.GetWatchRulesAsync();
+            return await _mongoDao.GetWatchRulesAsync(cancellationToken);
         }
 
 
         [HttpPost("")]
-        public void AddOrModifyWatchRule([FromBody] WatchRule watchRule)
+        public async Task AddOrModifyWatchRule(CancellationToken cancellationToken, [FromBody] WatchRule watchRule)
         {
-            _mongoDao.AddOrReplaceWatchRule(watchRule);
+            await _mongoDao.AddOrReplaceWatchRuleAsync(cancellationToken, watchRule);
         }
 
         [HttpDelete("")]
-        public void RemoveWatchRule([FromQuery] string slug)
+        public async Task RemoveWatchRule(CancellationToken cancellationToken, [FromQuery] string slug)
         {
-            _mongoDao.RemoveWatchRule(slug);
+            await _mongoDao.RemoveWatchRuleAsync(cancellationToken, slug);
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -88,38 +89,8 @@ namespace DisqusFinderCore.Services
                 : _regorings.FindAsync(x => x.ForumId == forumId && x.CommentBody.Time > dateLimit,
                     options, cancellationToken);
 
-            return (await query).ToList();
-        }
-
-        public async Task<IEnumerable<Comment>> SearchCommentsIn(
-            CommentsDataSource dataSource,
-            SearchCriteria searchCriteria,
-            DateTime? from = null,
-            DateTime? to = null,
-            int limit = 100,
-            int offset = 0)
-        {
-            var cursor = await GetCommentSearchCursor(dataSource, searchCriteria, new List<string>(), from, to,
-                limit, offset);
-            var list = await cursor.ToListAsync();
-            if (dataSource == CommentsDataSource.SELECTIVE_PERMANENT)
-                return list.GroupBy(x => x.CommentBody.DisqusId).Select(x => x.First()).ToList();
-
-            return list;
-        }
-
-        public async Task<IAsyncCursor<Comment>> SearchCommentsInCursored(
-            CommentsDataSource dataSource,
-            SearchCriteria searchCriteria,
-            List<string> userIds,
-            DateTime? from = null,
-            DateTime? to = null,
-            int limit = 100,
-            int offset = 0,
-            int batchSize = 0)
-        {
-            return await GetCommentSearchCursor(dataSource, searchCriteria, userIds, from, to,
-                limit, offset, batchSize);
+            var queryResult = await query;
+            return await queryResult.ToListAsync(cancellationToken);
         }
 
         public async Task<IAsyncCursor<Comment>> SearchCommentsCursored(
@@ -166,41 +137,16 @@ namespace DisqusFinderCore.Services
                 findOptions, cancellationToken);
         }
 
-
-        public Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(TimeSpan timeSpan)
+        public Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan)
         {
             var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
-            return _savedCommentsTtl.FindAsync(filter, new FindOptions<Comment> {BatchSize = 5});
+            var findOptions = new FindOptions<Comment> {BatchSize = 5};
+            return _savedCommentsTtl.FindAsync(filter, findOptions, cancellationToken);
         }
 
-        public Comment GetCommentsByThreadId(string threadId)
-        {
-            return _savedCommentsTtl.Find(x => x.ThreadBody.ThreadId == threadId).FirstOrDefault() ??
-                   _regorings.Find(x => x.ThreadBody.ThreadId == threadId).FirstOrDefault() ??
-                   _savedComments.Find(x => x.ThreadBody.ThreadId == threadId).FirstOrDefault();
-        }
-
-        public async Task<IEnumerable<Comment>> GetCommentsFromWatchedUserCursorAsync(string userId, int limit = 100,
-            int offset = 0)
-        {
-            var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
-            var filter = Builders<CommentWithMatch>.Filter
-                .And(
-                    Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
-                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds)
-                );
-
-            var query = _savedComments
-                .Find(filter);
-
-            if (limit != 0) query = query.Limit(limit);
-
-            if (offset != 0) query = query.Skip(offset);
-
-            return query.SortByDescending(x => x.CommentBody.Time).ToEnumerable();
-        }
-
-        public async Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAsync(string userId)
+        public async Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAsync(
+            CancellationToken cancellationToken, string userId)
         {
             var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
             var filter = Builders<CommentWithMatch>.Filter
@@ -209,11 +155,14 @@ namespace DisqusFinderCore.Services
                     Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
                     Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds)
                 );
-
-            return _savedComments.Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
+            var options = new FindOptions<CommentWithMatch>();
+            var sort = Builders<CommentWithMatch>.Sort.Descending(x => x.CommentBody.Time);
+            var query = _savedComments.FindAsync(filter, options, cancellationToken);
+            return await query;
         }
 
-        public async Task<IAsyncCursor<Comment>> GetAllCommentsFromWatchedUserAllAsync(string userId, TimeSpan timeSpan,
+        public async Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAllAsync(
+            CancellationToken cancellationToken, string userId, TimeSpan timeSpan,
             int limit)
         {
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
@@ -221,8 +170,11 @@ namespace DisqusFinderCore.Services
             var userIdFilter = Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds);
             var timeFilter = Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, oldestPossible);
             var filter = Builders<CommentWithMatch>.Filter.And(userIdFilter, timeFilter);
-
-            return _savedComments.Find(filter).Limit(limit).SortByDescending(x => x.CommentBody.Time).ToCursor();
+            var options = new FindOptions<CommentWithMatch>();
+            var sort = Builders<CommentWithMatch>.Sort.Descending(x => x.CommentBody.Time);
+            options.Sort = sort;
+            options.Limit = limit;
+            return await _savedComments.FindAsync(filter, options, cancellationToken);
         }
 
         public IAsyncCursor<Comment> GetAllCommentsMatchesAsync(IEnumerable<string> keywords, bool containsAll = false)
@@ -247,7 +199,8 @@ namespace DisqusFinderCore.Services
             return query.ToList();
         }
 
-        public async Task<IEnumerable<CommentWithPastes>> GetPastesAsync(int limit = 100)
+        public async Task<IEnumerable<CommentWithPastes>> GetPastesAsync(CancellationToken cancellationToken,
+            int limit = 100)
         {
             var groups = _similarities.Find(x => true).SortByDescending(x => x.CommentBody.Time).Limit(limit)
                 .ToEnumerable().GroupBy(x => x.SimilarTo).ToList();
@@ -255,10 +208,21 @@ namespace DisqusFinderCore.Services
             var originalCommentsQuery = Builders<Comment>.Filter.In(x => x.Id, groups.Select(x => x.Key));
             var originalCommentsQueryOtherSource =
                 Builders<CommentWithMatch>.Filter.In(x => x.Id, groups.Select(x => x.Key));
-            var originalComments =
-                await _savedCommentsAll.Find(originalCommentsQuery).Limit(groups.Count).ToListAsync();
+
+            var originalCommentOptions = new FindOptions<Comment>();
+            originalCommentOptions.Limit = limit;
+
+            var originalCommentsRes =
+                await _savedCommentsAll.FindAsync(originalCommentsQuery, originalCommentOptions, cancellationToken);
+            var originalComments = await originalCommentsRes.ToListAsync(cancellationToken);
+
+            var originalCommentsFromOtherSourceSettings = new FindOptions<CommentWithMatch> {Limit = groups.Count};
+
+            var originalCommentsFromOtherSourceRes = await _savedComments.FindAsync(originalCommentsQueryOtherSource,
+                originalCommentsFromOtherSourceSettings, cancellationToken);
+
             var originalCommentsFromOtherSource =
-                await _savedComments.Find(originalCommentsQueryOtherSource).Limit(groups.Count).ToListAsync();
+                await originalCommentsFromOtherSourceRes.ToListAsync(cancellationToken);
 
             var allOriginalComments = new List<Comment>(originalComments);
             allOriginalComments.AddRange(originalCommentsFromOtherSource);
@@ -415,7 +379,7 @@ namespace DisqusFinderCore.Services
             return query.ToList();
         }
 
-        
+
         public async Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan,
             StatisticsType forumStatType = StatisticsType.OVERALL, string slug = "")
@@ -447,16 +411,16 @@ namespace DisqusFinderCore.Services
                 .ToList();
         }
 
-        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(
+        public Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(
             CancellationToken cancellationToken, TimeSpan timeSpan, int limit = 0,
-            int offset = 0)
+            int offset = 0, int batchSize = 1)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
             var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            findOptions.BatchSize = 1;
-            return await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions, cancellationToken);
+            findOptions.BatchSize = batchSize;
+            return _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions, cancellationToken);
         }
 
         public async Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken,
@@ -471,18 +435,18 @@ namespace DisqusFinderCore.Services
             return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken)).ToList();
         }
 
-        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(
+        public Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(
             CancellationToken cancellationToken, string userId,
             int limit = 0,
-            int offset = 0)
+            int offset = 0, int batchSize = 1)
         {
             var filter =
                 Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
             var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            findOptions.BatchSize = 1;
-            return await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
+            findOptions.BatchSize = batchSize;
+            return _savedMedia.FindAsync(filter, findOptions, cancellationToken);
         }
 
         public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)
@@ -490,44 +454,53 @@ namespace DisqusFinderCore.Services
             return await _savedMedia.Find(x => x.Name == name).SingleOrDefaultAsync();
         }
 
-        public async Task<List<WatchRule>> GetWatchRulesAsync()
-        {
-            var sorting = Builders<WatchRule>.Sort.Ascending(x => x.Name);
-            var findOptions = new FindOptions<WatchRule> {Sort = sorting};
-            return (await _watchRules.FindAsync(x => true, findOptions)).ToList();
-        }
-
-        public IEnumerable<Comment> GetCommentsForWatchRule(string slug, TimeSpan timeSpan, int limit)
+        public async Task<List<CommentWithMatch>> GetCommentsForWatchRuleAsync(CancellationToken cancellationToken, string slug,
+            TimeSpan timeSpan, int limit)
         {
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
             var watchRule = _watchRules.Find(x => x.Slug == slug).SingleOrDefault();
             if (watchRule == null) throw new Exception("Watch rule not found!");
 
-            return _savedComments
-                .Find(x => x.MatchInformation.MatchType == MatchType.WATCH_RULE &&
-                           x.MatchInformation.MatchId == watchRule.Id && x.CommentBody.Time > oldestPossible)
-                .SortByDescending(x => x.CommentBody.Time)
-                .Limit(limit).ToEnumerable();
+            var options = new FindOptions<CommentWithMatch>();
+            var sort = Builders<CommentWithMatch>.Sort.Descending(x => x.CommentBody.Time);
+            options.Sort = sort;
+            options.Limit = limit;
+
+
+            var res = await _savedComments.FindAsync(x => x.MatchInformation.MatchType == MatchType.WATCH_RULE &&
+                                                          x.MatchInformation.MatchId == watchRule.Id &&
+                                                          x.CommentBody.Time > oldestPossible, options,
+                cancellationToken);
+            return await res.ToListAsync(cancellationToken);
         }
 
-        public IEnumerable<FirebaseRegistration> GetFirebaseRegistrations()
+        public async Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken)
         {
-            return _firebaseRegistrations.Find(x => true).SortByDescending(x => x.LastSeen).ToEnumerable();
+            var options = new FindOptions<FirebaseRegistration>();
+            var sort = Builders<FirebaseRegistration>.Sort.Descending(x => x.LastSeen);
+            options.Sort = sort;
+            var query =
+                await _firebaseRegistrations.FindAsync(x => true, options, cancellationToken);
+            return query.ToList();
         }
 
-        public FirebaseRegistration GetFirebaseRegistration(string regId)
+        public async Task<FirebaseRegistration> GetFirebaseRegistrationAsync(CancellationToken cancellationToken,
+            string regId)
         {
-            return _firebaseRegistrations.Find(x => x.RegistrationId == regId).SingleOrDefault();
+            return (await _firebaseRegistrations.FindAsync(x => x.RegistrationId == regId,
+                cancellationToken: cancellationToken)).SingleOrDefault();
         }
 
-        public void UpsertFirebaseRegistration(FirebaseRegistration registration)
+        public async Task UpsertFirebaseRegistrationAsync(CancellationToken cancellationToken,
+            FirebaseRegistration registration)
         {
             try
             {
                 var filter =
                     Builders<FirebaseRegistration>.Filter.Eq(r => r.RegistrationId, registration.RegistrationId);
-                var options = new UpdateOptions {IsUpsert = true};
-                _firebaseRegistrations.ReplaceOne(filter, options: options, replacement: registration);
+                var options = new ReplaceOptions {IsUpsert = true};
+                await _firebaseRegistrations.ReplaceOneAsync(filter, options: options, replacement: registration,
+                    cancellationToken: cancellationToken);
             }
             catch (Exception exception)
             {
@@ -535,40 +508,44 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public FirebaseCheckResponse TouchFirebaseRegistration(string regId)
+        public async Task<FirebaseCheckResponse> TouchFirebaseRegistrationAsync(CancellationToken cancellationToken,
+            string regId)
         {
-            var registration = GetFirebaseRegistration(regId);
+            var registration = await GetFirebaseRegistrationAsync(cancellationToken, regId);
             if (registration != null)
             {
                 var oldTime = registration.LastSeen;
                 registration.LastSeen = DateTime.Now;
                 var filter =
                     Builders<FirebaseRegistration>.Filter.Eq(r => r.RegistrationId, registration.RegistrationId);
-                var options = new UpdateOptions {IsUpsert = true};
-                _firebaseRegistrations.ReplaceOne(filter, options: options, replacement: registration);
+                var options = new ReplaceOptions() {IsUpsert = true};
+                await _firebaseRegistrations.ReplaceOneAsync(filter, options: options, replacement: registration,
+                    cancellationToken: cancellationToken);
                 return new FirebaseCheckResponse {Exists = true, LastTouch = oldTime};
             }
 
             return new FirebaseCheckResponse {Exists = false, LastTouch = null};
         }
 
-        public void RemoveFirebaseRegistration(string regId)
+        public async Task RemoveFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId)
         {
-            _firebaseRegistrations.DeleteOne(x => x.RegistrationId == regId);
+            await _firebaseRegistrations.DeleteOneAsync(x => x.RegistrationId == regId,
+                cancellationToken);
         }
 
 
-        public void AddOrReplaceWatchRule(WatchRule watchRule)
+        public async Task AddOrReplaceWatchRuleAsync(CancellationToken cancellationToken, WatchRule watchRule)
         {
             var filter = Builders<WatchRule>.Filter.Eq(s => s.Name, watchRule.Name);
-            var options = new UpdateOptions {IsUpsert = true};
-            _watchRules.ReplaceOne(filter, options: options, replacement: watchRule);
+            var options = new ReplaceOptions {IsUpsert = true};
+            await _watchRules.ReplaceOneAsync(filter, options: options, replacement: watchRule,
+                cancellationToken: cancellationToken);
         }
 
 
-        public void RemoveWatchRule(string slug)
+        public async Task RemoveWatchRuleAsync(CancellationToken cancellationToken, string slug)
         {
-            _watchRules.DeleteOne(x => x.Slug == slug);
+            await _watchRules.DeleteOneAsync(x => x.Slug == slug, cancellationToken);
         }
 
         public async Task SaveCommentToRegoringsAsync(Comment comment)
@@ -621,9 +598,9 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public async Task EnrichStatsWithEmptyEntriesAsync()
+        public async Task EnrichStatsWithEmptyEntriesAsync(CancellationToken cancellationToken)
         {
-            var watchRules = GetWatchRules().ToList();
+            var watchRules = await GetWatchRulesAsync(cancellationToken);
             watchRules.Add(null);
             var forums = await GetActiveWatchedForumsAsync();
             var time = DateTime.Now.RemoveSecondsAndMilliseconds();
@@ -674,7 +651,8 @@ namespace DisqusFinderCore.Services
             await _statisticsTtl.UpdateOneAsync(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
         }
 
-        public void AddSavedMedia(MediaWithComments mediaWithComments, Comment comment)
+        public async Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
+            Comment comment)
         {
             var newSavedComment = comment.Clone();
             newSavedComment.Id = ObjectId.Empty;
@@ -691,30 +669,11 @@ namespace DisqusFinderCore.Services
                 .Set(x => x.MediaInfo, mediaWithComments.MediaInfo)
                 .Set(x => x.LastForum, mediaWithComments.LastForum)
                 .Set(x => x.Size, mediaWithComments.Size);
-            _savedMedia.UpdateOne(filter, update, new UpdateOptions {IsUpsert = true});
+            UpdateOptions options = new UpdateOptions {IsUpsert = true};
+            await _savedMedia.UpdateOneAsync(filter, update, options, cancellationToken);
         }
 
-        public async Task AddSavedMediaAsync(MediaWithComments mediaWithComments, Comment comment)
-        {
-            var newSavedComment = comment.Clone();
-            newSavedComment.Id = ObjectId.Empty;
-            var filter = Builders<MediaWithComments>.Filter.Eq(s => s.Name, mediaWithComments.Name);
-            var update = Builders<MediaWithComments>.Update
-                .AddToSet(p => p.Comments, newSavedComment)
-                .AddToSet(m => m.UsersPostedThis, comment.CommentBody.Author.UserId)
-                .Set(x => x.LastTime, mediaWithComments.LastTime)
-                .Set(x => x.IsAnimated, mediaWithComments.IsAnimated)
-                .Set(x => x.Author, mediaWithComments.Author)
-                .Set(x => x.Extension, mediaWithComments.Extension)
-                .Set(x => x.Name, mediaWithComments.Name)
-                .Set(x => x.Extension, mediaWithComments.Extension)
-                .Set(x => x.MediaInfo, mediaWithComments.MediaInfo)
-                .Set(x => x.LastForum, mediaWithComments.LastForum)
-                .Set(x => x.Size, mediaWithComments.Size);
-            await _savedMedia.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
-        }
-
-        public IEnumerable<RecentActiveEntry> GetRecentActiveUsers()
+        public async Task<List<RecentActiveEntry>> GetRecentActiveUsersAsync(CancellationToken cancellationToken)
         {
             var aggregationPipeline = new[]
             {
@@ -790,7 +749,9 @@ namespace DisqusFinderCore.Services
                     }
                 }
             };
-            return _savedCommentsTtl.Aggregate<RecentActiveEntry>(aggregationPipeline).ToEnumerable();
+            var query = await _savedCommentsTtl.AggregateAsync<RecentActiveEntry>(aggregationPipeline,
+                cancellationToken: cancellationToken);
+            return await query.ToListAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<WatchedForum>> GetAllWatchedForumsAsync()
@@ -1031,13 +992,14 @@ namespace DisqusFinderCore.Services
         }
 
 
-        public List<ExtendedUserData> GetWatchedUsers()
+        public async Task<List<ExtendedUserData>> GetWatchedUsersAsync(CancellationToken cancellationToken)
         {
             var query = Builders<ExtendedUserData>.Filter.And(
                 Builders<ExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
                 Builders<ExtendedUserData>.Filter.Eq(x => x.Watched, true)
             );
-            return _usersBase.Find(query).ToList();
+            var find = await _usersBase.FindAsync(query, cancellationToken: cancellationToken);
+            return await find.ToListAsync(cancellationToken);
         }
 
         public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync()
@@ -1204,11 +1166,14 @@ namespace DisqusFinderCore.Services
             return await _usersForumActivity.Find(query).ToListAsync();
         }
 
-        public async Task<List<Comment>> QueryAllCommentsAsync(TimeSpan timeSpan)
+        public async Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan)
         {
             var query = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - timeSpan);
-            return (await _savedCommentsAll.FindAsync(query)).ToEnumerable().OrderByDescending(x => x.CommentBody.Time)
-                .ToList();
+            var options = new FindOptions<Comment>();
+            var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            options.Sort = sort;
+            var res = await _savedCommentsAll.FindAsync(query, options, cancellationToken);
+            return await res.ToListAsync(cancellationToken);
         }
 
         public Task<IAsyncCursor<ExtendedUserData>> GetAllUsersAsync()
@@ -1216,15 +1181,13 @@ namespace DisqusFinderCore.Services
             return _usersBase.Find(x => true).ToCursorAsync();
         }
 
-        public IEnumerable<Comment> GetAllComments(TimeSpan timeSpan)
+        public async Task<List<WatchRule>> GetWatchRulesAsync(CancellationToken cancellationToken)
         {
-            var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
-            return _savedCommentsTtl.Find(filter).ToEnumerable();
-        }
-
-        public IEnumerable<WatchRule> GetWatchRules()
-        {
-            return _watchRules.Find(x => true).ToEnumerable().OrderBy(x => x.Name);
+            var options = new FindOptions<WatchRule>();
+            var sort = Builders<WatchRule>.Sort.Ascending(x => x.Name);
+            options.Sort = sort;
+            var res = await _watchRules.FindAsync(x => true, options, cancellationToken);
+            return await res.ToListAsync(cancellationToken);
         }
 
         private async Task<IAsyncCursor<Comment>> GetCommentSearchCursor(CommentsDataSource dataSource,

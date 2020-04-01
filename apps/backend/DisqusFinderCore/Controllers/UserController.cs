@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities.Intermediate;
@@ -198,9 +199,9 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("all-watched")]
-        public ActionResult<IEnumerable<ExtendedUser>> GetWatchedUsers()
+        public async Task<ActionResult<IEnumerable<ExtendedUser>>> GetWatchedUsers(CancellationToken cancellationToken)
         {
-            var result = _mongoDao.GetWatchedUsers();
+            var result = await _mongoDao.GetWatchedUsersAsync(cancellationToken);
             return new OkObjectResult(result);
         }
 

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -82,7 +83,7 @@ namespace DisqusFinderCore.Services
         private async Task CommentChecking(double checkingInterval)
         {
             var watchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
-            await _mongoDao.EnrichStatsWithEmptyEntriesAsync();
+            await _mongoDao.EnrichStatsWithEmptyEntriesAsync(CancellationToken.None);
             var interval = checkingInterval * 1000 / watchedForums.Count;
             Observable
                 .Interval(TimeSpan.FromMilliseconds(interval))

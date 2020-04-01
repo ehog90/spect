@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -14,33 +16,35 @@ namespace DisqusFinderCore.Controllers
         {
             _mongoDao = mongoDao;
         }
-        
+
         [HttpPut("")]
-        public void UpdateFirebaseRegistration([FromBody] FirebaseRegistration registration)
+        public async Task UpdateFirebaseRegistration(CancellationToken cancellationToken,
+            [FromBody] FirebaseRegistration registration)
         {
             registration.LastSeen = DateTime.Now;
-            _mongoDao.UpsertFirebaseRegistration(registration);
+            await _mongoDao.UpsertFirebaseRegistrationAsync(cancellationToken, registration);
         }
 
         [HttpPut("{regId}")]
-        public ActionResult<FirebaseCheckResponse> TouchFirebaseRegistration([FromRoute] string regId)
+        public async Task<ActionResult<FirebaseCheckResponse>> TouchFirebaseRegistration(
+            CancellationToken cancellationToken, [FromRoute] string regId)
         {
-            var registration = _mongoDao.TouchFirebaseRegistration(regId);
+            var registration = await _mongoDao.TouchFirebaseRegistrationAsync(cancellationToken, regId);
             if (registration.Exists) return new OkObjectResult(registration);
-
             return new NotFoundObjectResult(registration);
         }
 
         [HttpGet("{regId}")]
-        public FirebaseRegistration GetFirebaseRegistration([FromRoute] string regId)
+        public async Task<FirebaseRegistration> GetFirebaseRegistration(CancellationToken cancellationToken,
+            [FromRoute] string regId)
         {
-            return _mongoDao.GetFirebaseRegistration(regId);
+            return await _mongoDao.GetFirebaseRegistrationAsync(cancellationToken, regId);
         }
-        
+
         [HttpDelete("{regId}")]
-        public void RemoveFirebaseRegistration([FromRoute] string regId)
+        public async Task RemoveFirebaseRegistration(CancellationToken cancellationToken, [FromRoute] string regId)
         {
-            _mongoDao.RemoveFirebaseRegistration(regId);
+            await _mongoDao.RemoveFirebaseRegistrationAsync(cancellationToken, regId);
         }
     }
 }

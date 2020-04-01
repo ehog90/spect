@@ -22,7 +22,7 @@ namespace DisqusFinderCore.Controllers
         
 
         [HttpGet("firebase/comment")]
-        public void TestFirebaseComment([FromQuery] string message, [FromQuery] int count = 1, [FromQuery] string userId = null)
+        public async void TestFirebaseComment([FromQuery] string message, [FromQuery] int count = 1, [FromQuery] string userId = null)
         {
             MessageBody messageBody = new MessageBody();
             messageBody.Raw = message;
@@ -58,8 +58,8 @@ namespace DisqusFinderCore.Controllers
             {
                 comments.Add(comment);
             }
-            _firebaseService.Notify(comments, "r");
-            _firebaseService.Notify(comments, "p");
+            await _firebaseService.NotifyAsync(comments, "r");
+            await _firebaseService.NotifyAsync(comments, "p");
         }
     }
 }

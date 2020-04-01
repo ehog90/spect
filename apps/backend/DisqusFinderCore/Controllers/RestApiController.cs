@@ -35,15 +35,6 @@ namespace DisqusFinderCore.Controllers
             return await _mongoDao.GetRegoringsByUserAsync(cancellationToken, userId);
         }
 
-        [Obsolete]
-        [HttpGet("watched-user-comments/{userId}")]
-        public async Task<IEnumerable<Comment>> GetLastUserComments([FromRoute] string userId,
-            [FromQuery] int limit = 100,
-            [FromQuery] int offset = 0)
-        {
-            return await _mongoDao.GetCommentsFromWatchedUserCursorAsync(userId, limit, offset);
-        }
-
         [HttpGet("own-comments")]
         public async Task<List<Comment>> GetOwnComments(CancellationToken cancellationToken)
         {
@@ -51,23 +42,25 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("pastes")]
-        public async Task<IEnumerable<CommentWithPastes>> GetPastes([FromQuery] int limit = 100)
+        public async Task<IEnumerable<CommentWithPastes>> GetPastes(CancellationToken cancellationToken,
+            [FromQuery] int limit = 100)
         {
-            return await _mongoDao.GetPastesAsync(limit);
+            return await _mongoDao.GetPastesAsync(cancellationToken, limit);
         }
 
         [HttpGet("saved-comments/watch-rule/{slug}")]
-        public IEnumerable<Comment> GetSavedCommentsForWatchRule([FromRoute] string slug,
+        public async Task<List<CommentWithMatch>> GetSavedCommentsForWatchRule(CancellationToken cancellationToken,
+            [FromRoute] string slug,
             [FromQuery] int days = 14, [FromQuery] int limit = 200)
         {
             var timeSpan = TimeSpan.FromDays(days);
-            return _mongoDao.GetCommentsForWatchRule(slug, timeSpan, limit);
+            return await _mongoDao.GetCommentsForWatchRuleAsync(cancellationToken, slug, timeSpan, limit);
         }
 
         [HttpGet("recent-active-users")]
-        public IEnumerable<RecentActiveEntry> RecentActiveUsers()
+        public async Task<List<RecentActiveEntry>> RecentActiveUsers(CancellationToken cancellationToken)
         {
-            return _mongoDao.GetRecentActiveUsers();
+            return await _mongoDao.GetRecentActiveUsersAsync(cancellationToken);
         }
     }
 }

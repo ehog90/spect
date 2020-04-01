@@ -27,6 +27,7 @@ namespace DisqusFinderCore.Extensions
             Func<T, object> mapper)
         {
             response.Headers.Add("Content-Type", "text/event-stream");
+            response.Headers.Add("Connection", "keep-alive");
             var settings = new JsonSerializerSettings();
             settings.ContractResolver = new CamelCasePropertyNamesContractResolver();
             settings.Converters = new List<JsonConverter> {new StringEnumConverter()};
@@ -37,11 +38,12 @@ namespace DisqusFinderCore.Extensions
                 foreach (var data in cursorBatch)
                 {
                     await response.WriteAsync("data: " + JsonConvert.SerializeObject(
-                                                  mapper(data),
-                                                  _serializerSettings) + "\n\n");
+                        mapper(data),
+                        _serializerSettings) + "\n\n");
                     await response.Body.FlushAsync();
                 }
             }
+
             await response.Body.FlushAsync();
         }
     }

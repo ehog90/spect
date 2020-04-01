@@ -1,10 +1,11 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Interfaces
 {
     public interface IFirebaseService
     {
-        void Notify(List<Comment> comments, string type);
+        Task NotifyAsync(List<Comment> comments, string type);
     }
 }
