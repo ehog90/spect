@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 using DisqusFinderCore.Constants;
@@ -21,7 +22,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDao _mongoDao;
         private readonly IUserService _userService;
         private readonly IPreferenceService _preferenceService;
-        private readonly List<Comment> _latestOwnComments;
+        private List<Comment> _latestOwnComments;
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
@@ -32,7 +33,8 @@ namespace DisqusFinderCore.Services
             _firebaseService = firebaseService;
             _userService = userService;
             _preferenceService = preferenceService;
-            _latestOwnComments = mongoDao.GetOwnComments().ToList();
+
+            _latestOwnComments = _mongoDao.GetOwnComments(CancellationToken.None);
         }
 
 
@@ -88,11 +90,13 @@ namespace DisqusFinderCore.Services
                 await _mongoDao.SaveCommentToRegoringsAsync(regoring);
             });
             await regoringsBlock.PostAllAndWait(regorings);
-            
-            var ruleMatchesBlock = new ActionBlock<CommentWithMatch>(async rm => 
-                { await _mongoDao.SaveMatchedCommentAsync(rm); });
+
+            var ruleMatchesBlock = new ActionBlock<CommentWithMatch>(async rm =>
+            {
+                await _mongoDao.SaveMatchedCommentAsync(rm);
+            });
             await ruleMatchesBlock.PostAllAndWait(ruleMatchesToSave);
-            
+
             var fromWatchedUsersBlock = new ActionBlock<Comment>(async su =>
             {
                 await _mongoDao.SaveMatchedCommentAsync(
@@ -114,7 +118,8 @@ namespace DisqusFinderCore.Services
 
         private async void DetectAndSavePastes(CommentsAndForum commentsAndForum)
         {
-            var pasteCheckingEnabled = _preferenceService.GetPreference(SpectPreference.PreferenceType.PASTE_LOOKUP)?.Value == "TRUE";
+            var pasteCheckingEnabled =
+                _preferenceService.GetPreference(SpectPreference.PreferenceType.PASTE_LOOKUP)?.Value == "TRUE";
             if (!pasteCheckingEnabled)
             {
                 Console.WriteLine(

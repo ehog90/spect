@@ -20,7 +20,8 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("last-regorings")]
-        public async Task<IEnumerable<Comment>> GetLastRegorings(CancellationToken cancellationToken, [FromQuery] long days = 14, [FromQuery] string forumId = null,
+        public async Task<IEnumerable<Comment>> GetLastRegorings(CancellationToken cancellationToken,
+            [FromQuery] long days = 14, [FromQuery] string forumId = null,
             [FromQuery] int limit = 0, [FromQuery] int offset = 0)
         {
             var timeSpan = TimeSpan.FromDays(days);
@@ -28,24 +29,25 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("last-regorings/{userId}")]
-        public IEnumerable<Comment> GetRegoringsByUserId([FromRoute] string userId)
+        public async Task<List<Comment>> GetRegoringsByUserId(CancellationToken cancellationToken,
+            [FromRoute] string userId)
         {
-            return _mongoDao.GetRegoringsByUser(userId);
+            return await _mongoDao.GetRegoringsByUserAsync(cancellationToken, userId);
         }
 
         [Obsolete]
         [HttpGet("watched-user-comments/{userId}")]
-        public async Task<IEnumerable<Comment>> GetLastUserComments([FromRoute] string userId, [FromQuery] int limit = 100,
+        public async Task<IEnumerable<Comment>> GetLastUserComments([FromRoute] string userId,
+            [FromQuery] int limit = 100,
             [FromQuery] int offset = 0)
         {
             return await _mongoDao.GetCommentsFromWatchedUserCursorAsync(userId, limit, offset);
         }
 
-        [Obsolete]
         [HttpGet("own-comments")]
-        public IEnumerable<Comment> GetOwnComments()
+        public async Task<List<Comment>> GetOwnComments(CancellationToken cancellationToken)
         {
-            return _mongoDao.GetOwnComments();
+            return await _mongoDao.GetOwnCommentsAsync(cancellationToken);
         }
 
         [HttpGet("pastes")]

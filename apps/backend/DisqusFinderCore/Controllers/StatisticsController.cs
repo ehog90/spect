@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
@@ -15,19 +17,22 @@ namespace DisqusFinderCore.Controllers
         {
             _mongoDao = mongoDao;
         }
-        
+
         [HttpGet("overall")]
-        public WatchRuleAndStat GetForumStatistics([FromQuery] int hours = 24)
+        public async Task<WatchRuleAndStat> GetForumStatistics(CancellationToken cancellationToken,
+            [FromQuery] int hours = 24)
         {
             var timeSpan = TimeSpan.FromHours(hours);
-            return _mongoDao.GetForumStatistics(timeSpan);
+            return await _mongoDao.GetForumStatisticsAsync(cancellationToken, timeSpan);
         }
 
         [HttpGet("by-slug/{slug}")]
-        public WatchRuleAndStat GetForumStatisticsBySlug([FromRoute] string slug, [FromQuery] int hours = 24)
+        public async Task<WatchRuleAndStat> GetForumStatisticsBySlug(CancellationToken cancellationToken,
+            [FromRoute] string slug, [FromQuery] int hours = 24)
         {
             var timeSpan = TimeSpan.FromHours(hours);
-            return _mongoDao.GetForumStatistics(timeSpan, StatisticsType.WATCH_RULE, slug);
+            return await _mongoDao.GetForumStatisticsAsync(cancellationToken, timeSpan, StatisticsType.WATCH_RULE,
+                slug);
         }
     }
 }

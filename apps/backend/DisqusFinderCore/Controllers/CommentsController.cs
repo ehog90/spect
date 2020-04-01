@@ -118,7 +118,7 @@ namespace DisqusFinderCore.Controllers
                     limit - results, offset + results);
             }
 
-            await response.Body.FlushAsync(cancellationTokeadd);
+            await response.Body.FlushAsync(cancellationToken);
         }
 
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,

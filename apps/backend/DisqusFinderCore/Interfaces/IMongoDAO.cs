@@ -53,17 +53,17 @@ namespace DisqusFinderCore.Interfaces
             int offset = 0,
             int batchSize = 0
         );
+        
+        Task<List<Comment>> GetRegoringsByUserAsync(CancellationToken cancellationToken, string userId);
+        
+        Task<List<Comment>> GetOwnCommentsAsync(CancellationToken cancellationToken);
 
-        [Obsolete]
-        IEnumerable<Comment> GetRegoringsByUser(string userId);
-
-        [Obsolete]
-        IEnumerable<Comment> GetOwnComments();
+        List<Comment> GetOwnComments(CancellationToken cancellationToken);
 
         Task<IEnumerable<CommentWithPastes>> GetPastesAsync(int limit = 100);
 
-        [Obsolete]
-        WatchRuleAndStat GetForumStatistics(TimeSpan timeSpan, StatisticsType statisticsType = StatisticsType.OVERALL,
+        Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            StatisticsType statisticsType = StatisticsType.OVERALL,
             string slug = "");
 
         Task<List<WatchRule>> GetWatchRulesAsync();
