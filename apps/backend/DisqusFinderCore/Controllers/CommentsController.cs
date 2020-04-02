@@ -60,7 +60,7 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("search-v2-sse/{contains}")]
-        public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] ISet<string> userIds,
+        public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] HashSet<string> userIds,
             [FromQuery] List<string> texts,
             [FromQuery] int limit = 100, [FromQuery] int offset = 100,
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
@@ -82,7 +82,7 @@ namespace DisqusFinderCore.Controllers
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
             CommentsDataSource dataSource,
             CommentSearchTextContains contains,
-            ISet<string> userIds, List<string> texts,
+            HashSet<string> userIds, List<string> texts,
             int limit = 100, int offset = 100)
         {
             var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, dataSource, contains, userIds,

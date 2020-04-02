@@ -45,7 +45,7 @@ namespace DisqusFinderCore.Services
                     request.AddQueryParameter("forum", watchedForum.DisqusID);
                     request.AddQueryParameter("limit", "100");
                     if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-                    var response = await _client.ExecuteTaskAsync<DisqusResponse<IEnumerable<DisqusComment>>>(request);
+                    var response = await _client.ExecuteAsync<DisqusResponse<List<DisqusComment>>>(request);
                     if (response.IsSuccessful)
                     {
                         var responseData = response.Data;
@@ -90,7 +90,7 @@ namespace DisqusFinderCore.Services
                     request.AddQueryParameter("forum", watchedForum.DisqusID);
                     request.AddQueryParameter("limit", "10");
                     if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-                    var response = await _client.ExecuteTaskAsync<DisqusResponse<IEnumerable<DisqusThread>>>(request);
+                    var response = await _client.ExecuteAsync<DisqusResponse<List<DisqusThread>>>(request);
                     if (response.IsSuccessful)
                     {
                         var responseData = response.Data;
@@ -190,7 +190,7 @@ namespace DisqusFinderCore.Services
             request.AddParameter("user", $"username:{disqusUser.User.UserName}");
             request.AddParameter("notes", $"spectban: top {percentile}%, src: {forumId}");
             request.Timeout = 30000;
-            var result =  await _client.ExecuteTaskAsync(request);
+            var result = await _client.ExecuteAsync(request);
             return;
         }
     }

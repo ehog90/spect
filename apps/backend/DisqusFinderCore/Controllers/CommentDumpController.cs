@@ -43,7 +43,7 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("keywords")]
-        public FileContentResult DownloadContainsAllKeywords([FromQuery] ISet<string> keywords,
+        public FileContentResult DownloadContainsAllKeywords([FromQuery] HashSet<string> keywords,
             [FromQuery] bool containsAll = false)
         {
             var cursor = _mongoDao.GetAllCommentsMatchesAsync(keywords, containsAll);

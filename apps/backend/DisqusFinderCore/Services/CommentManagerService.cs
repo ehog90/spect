@@ -104,7 +104,7 @@ namespace DisqusFinderCore.Services
             });
 
             await fromWatchedUsersBlock.PostAllAndWait(fromWatchedUsers);
-            _firebaseService.NotifyAsync(regorings, "r");
+            await _firebaseService.NotifyAsync(regorings, "r");
             DetectAndSavePastes(commentsData);
         }
 
@@ -150,7 +150,7 @@ namespace DisqusFinderCore.Services
                 await _mongoDao.SaveCommentWithSimilarityAsync(withSimilarity);
             }
 
-            _firebaseService.NotifyAsync(similarComments.Select(x => x.Item1).ToList(), "p");
+            await _firebaseService.NotifyAsync(similarComments.Select(x => x.Item1).ToList(), "p");
             Console.WriteLine(
                 $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] string similarity checking finished, similarities found: {similarComments.Count}");
         }

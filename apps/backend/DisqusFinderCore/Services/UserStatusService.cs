@@ -27,7 +27,7 @@ namespace DisqusFinderCore.Services
             request.AddQueryParameter("user", userId);
             try
             {
-                var response = await _client.ExecuteTaskAsync<dynamic>(request);
+                var response = await _client.ExecuteAsync<dynamic>(request);
                 if (response.StatusCode == HttpStatusCode.BadRequest && response.Data["code"] == 2)
                     if (response.Data["response"] is string responseMessage &&
                         responseMessage.Contains("Unable to find user"))
