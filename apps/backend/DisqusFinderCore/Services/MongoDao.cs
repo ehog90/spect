@@ -97,6 +97,7 @@ namespace DisqusFinderCore.Services
             CommentsDataSource commentsDataSource,
             CommentSearchTextContains contains,
             ISet<string> userIds,
+            ISet<string> forumIds,
             List<string> texts,
             int limit = 100,
             int offset = 0,
@@ -124,6 +125,12 @@ namespace DisqusFinderCore.Services
             else
             {
                 throw new Exception("Invalid filter");
+            }
+
+            if (forumIds.Any())
+            {
+                var forumFilter = Builders<Comment>.Filter.In(x => x.ForumId, forumIds);
+                filter = Builders<Comment>.Filter.And(forumFilter, filter);
             }
 
             var findOptions = new FindOptions<Comment>();
@@ -1198,7 +1205,7 @@ namespace DisqusFinderCore.Services
             var res = await _watchRules.FindAsync(x => true, options, cancellationToken);
             return await res.ToListAsync(cancellationToken);
         }
-        
+
 
         private async Task<List<ExtendedUserData>> GetWatchedUsersAsync()
         {

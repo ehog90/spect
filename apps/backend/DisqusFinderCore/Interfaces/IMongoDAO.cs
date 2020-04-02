@@ -31,6 +31,7 @@ namespace DisqusFinderCore.Interfaces
             CommentsDataSource commentsDataSource,
             CommentSearchTextContains contains,
             ISet<string> userIds,
+            ISet<string> forumIds,
             List<string> texts,
             int limit = 100,
             int offset = 0,
