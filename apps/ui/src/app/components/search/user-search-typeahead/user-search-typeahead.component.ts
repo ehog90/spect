@@ -24,6 +24,8 @@ export class UserSearchTypeaheadComponent implements OnInit {
    // #region Properties (6)
 
    public asyncSelected: string;
+   public loading = false;
+   public noResult = false;
    public dataSource: Observable<DataSourceType[]>;
    public keyword = '';
    @Input() public placeholder = 'Felhasználó keresése';
@@ -55,6 +57,15 @@ export class UserSearchTypeaheadComponent implements OnInit {
    public typeaheadOnSelect(e: TypeaheadMatch): void {
       this.userSelected.emit(e.item);
       this.keyword = null;
+   }
+
+   public changeTypeaheadLoading(loading: boolean): void {
+      this.loading = loading;
+      this.noResult = false;
+   }
+
+   public typeaheadNoResults(noResult: boolean): void {
+      this.noResult = noResult;
    }
 
    // #endregion Public Methods (3)

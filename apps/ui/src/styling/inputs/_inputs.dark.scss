@@ -76,12 +76,14 @@ input[type=range] {
   }
 }
 
-.input-group-append>span {
+.input-group-append>span,
+.input-group-prepend>span {
   background-color: theme-color("primary") !important;
 }
 
 
-.spect-input-light~.input-group-append>span {
+.spect-input-light~.input-group-append>span,
+.spect-input-light~.input-group-prepend>span {
   background-color: theme-color("primary");
 }
 

@@ -102,6 +102,7 @@ import { UserEntryComponent } from './components/user-entry/user-entry.component
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { InputContainerComponent } from './components/input/input-container/input-container.component';
+import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 
 library.add(fas);
 
@@ -166,7 +167,8 @@ library.add(fas);
       UserEntryComponent,
       ProfilePictureDirective,
       CommentSearchComponent,
-      InputContainerComponent
+      InputContainerComponent,
+      ForumSearchTypeaheadComponent
    ],
    imports: [
       CommonModule,

@@ -138,6 +138,7 @@ export class CommentDataService {
 
    public searchCommentsV2EventStream(
       userIds: string[],
+      forumIds: string[],
       texts: string[],
       contains: 'AND' | 'OR' = 'AND',
       limit: number = 100,
@@ -146,6 +147,7 @@ export class CommentDataService {
       const searchParams = new URLSearchParams();
       texts.forEach(text => searchParams.append('texts', text));
       userIds.forEach(userId => searchParams.append('userIds', userId));
+      forumIds.forEach(forumId => searchParams.append('forumIds', forumId));
       searchParams.append('limit', limit.toString());
       searchParams.append('offset', offset.toString());
       return this.serverSentEvents.serverSendEventsFetch(

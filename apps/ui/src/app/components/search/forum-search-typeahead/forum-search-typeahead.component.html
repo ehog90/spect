@@ -1,0 +1,42 @@
+<div class="input-group">
+   <div class="input-group-prepend">
+      <span class="input-group-text">
+         <fa-icon icon="globe" *ngIf="!loading && !noResult"></fa-icon>
+         <fa-icon icon="frown" *ngIf="noResult"></fa-icon>
+         <fa-icon [icon]="['fas', 'spinner']" [spin]="true" *ngIf="loading"></fa-icon>
+      </span>
+   </div>
+   <input
+      type="search"
+      [typeaheadAsync]="true"
+      [isAnimated]="true"
+      [typeahead]="forumDataSource"
+      [typeaheadOptionsLimit]="10"
+      [typeaheadWaitMs]="500"
+      (typeaheadLoading)="changeTypeaheadLoading($event)"
+      (typeaheadNoResults)="typeaheadNoResults($event)"
+      (typeaheadOnSelect)="typeaheadOnSelect($event)"
+      [typeaheadItemTemplate]="forumTemplate"
+      class="form-control form-control-lg empty spect-input"
+      [(ngModel)]="keyword"
+      [placeholder]="placeholder"
+   />
+   <div class="input-group-append" *ngIf="showDismissButton">
+      <span class="input-group-text">
+         <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
+      </span>
+   </div>
+</div>
+<ng-template #forumTemplate let-model="item" let-index="index">
+   <div class="d-flex align-items-center">
+      <div class="mr-2">
+         <regor-forum-glyph [showFallback]="false" [forumId]="model.disqusID"></regor-forum-glyph>
+      </div>
+      <div>
+         {{ model.name }} ({{ model.disqusID }})
+         <span class="ml-2" *ngIf="model.deactivated">
+            <fa-icon [icon]="['fas', 'trash']" class="ml-1"></fa-icon>
+         </span>
+      </div>
+   </div>
+</ng-template>
