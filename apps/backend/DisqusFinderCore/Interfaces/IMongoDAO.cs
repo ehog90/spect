@@ -23,14 +23,14 @@ namespace DisqusFinderCore.Interfaces
         Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAllAsync(CancellationToken cancellationToken,
             string userId, TimeSpan timeSpan, int limit);
 
-        IAsyncCursor<Comment> GetAllCommentsMatchesAsync(IEnumerable<string> keywords, bool containsAll = false);
+        IAsyncCursor<Comment> GetAllCommentsMatchesAsync(ISet<string> keywords, bool containsAll = false);
 
 
         Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
             CommentsDataSource commentsDataSource,
             CommentSearchTextContains contains,
-            List<string> userIds,
+            ISet<string> userIds,
             List<string> texts,
             int limit = 100,
             int offset = 0,
@@ -107,7 +107,7 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<RecentActiveEntry>> GetRecentActiveUsersAsync(CancellationToken cancellationToken);
 
-        Task<IEnumerable<WatchedForum>> GetAllWatchedForumsAsync();
+        Task<List<WatchedForum>> GetAllWatchedForumsAsync();
 
         Task<List<WatchedForum>> GetActiveWatchedForumsAsync();
 
@@ -120,12 +120,11 @@ namespace DisqusFinderCore.Interfaces
         Task ActivateWatchedForumAsync(string disqusId);
 
         Task DeactivateWatchedForumAsync(string disqusId);
-
-        [Obsolete]
-        Task<IEnumerable<Comment>> GetUserCommentsForHourAsync(IEnumerable<string> userIds, DateTime dateTime,
+        
+        Task<List<Comment>> GetUserCommentsForHourAsync(CancellationToken cancellationToken, ISet<string> userIds, DateTime dateTime,
             string forumId = null);
 
-        Task<IEnumerable<Comment>> GetUserCommentsForHourFromAllCommentsAsync(IEnumerable<string> userIds,
+        Task<List<Comment>> GetUserCommentsForHourFromAllCommentsAsync(CancellationToken cancellationToken, ISet<string> userIds,
             DateTime dateTime,
             string forumId = null);
 
@@ -147,8 +146,8 @@ namespace DisqusFinderCore.Interfaces
         Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
 
 
-        Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(IEnumerable<string> userIds);
-        Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(IEnumerable<string> userIds);
+        Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(ISet<string> userIds);
+        Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(ISet<string> userIds);
 
         Task<List<ExtendedUserData>> SearchUsersAsync(string keywords, bool ignoreHistoricNames = false,
             int limit = 100);
@@ -157,7 +156,7 @@ namespace DisqusFinderCore.Interfaces
         FullExtendedUserData FindUser(string userId);
 
         Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabelAsync(string label);
-        Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(IEnumerable<string> userIds);
+        Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds);
         Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
         Task<ExtendedUserData> GetUserAsync(string userId);
         Task MigrateMediaAsync();

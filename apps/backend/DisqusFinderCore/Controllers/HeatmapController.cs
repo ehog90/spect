@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
@@ -62,11 +63,11 @@ namespace DisqusFinderCore.Controllers
         {
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
-            var data = await _dataEnricher.GetCommentsForUserAndHour(new[] {userId}, date, ianaTimeZoneId,
+            var data = await _dataEnricher.GetCommentsForUserAndHour(new HashSet<string> {userId}, date, ianaTimeZoneId,
                 forumId);
             return new OkObjectResult(data);
         }
-        
+
         [HttpGet("label/{label}/comments/{epoch}")]
         public async Task<ActionResult<UserActivity>> GetLabelledUsersCommentsForHour([FromRoute] string label,
             [FromRoute] long epoch, [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
@@ -74,7 +75,7 @@ namespace DisqusFinderCore.Controllers
         {
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
-            var users = (await _mongoDao.GetUsersUnderLabelAsync(label)).Select(x => x.UserId);
+            var users = (await _mongoDao.GetUsersUnderLabelAsync(label)).Select(x => x.UserId).ToHashSet();
             var data = await _dataEnricher.GetCommentsForUserAndHour(users, date, ianaTimeZoneId,
                 forumId);
             return new OkObjectResult(data);

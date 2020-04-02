@@ -12,7 +12,7 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/comment-dump")]
     public class CommentDumpController : Controller
     {
-        private IMongoDao _mongoDao;
+        public readonly IMongoDao _mongoDao;
 
 
         public CommentDumpController(IMongoDao mongoDao)
@@ -27,7 +27,7 @@ namespace DisqusFinderCore.Controllers
             var cursor = await _mongoDao.GetAllCommentsFromWatchedUserAsync(cancellationToken, userId);
             var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
-                $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
+                $"spect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
         }
 
         [HttpGet("user/{userId}/all")]
@@ -39,17 +39,17 @@ namespace DisqusFinderCore.Controllers
                 TimeSpan.FromDays(daysBack), limit);
             var content = cursor.FormatForFile(false);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
-                $"regospect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
+                $"spect-user-results_{content.Item2?.UserName ?? userId}-{DateTime.Now}.txt");
         }
 
         [HttpGet("keywords")]
-        public FileContentResult DownloadContainsAllKeywords([FromQuery] IEnumerable<string> keywords,
+        public FileContentResult DownloadContainsAllKeywords([FromQuery] ISet<string> keywords,
             [FromQuery] bool containsAll = false)
         {
             var cursor = _mongoDao.GetAllCommentsMatchesAsync(keywords, containsAll);
             var content = cursor.FormatForFile(true, keywords);
             return File(Encoding.UTF8.GetBytes(content.Item1), "application/text",
-                $"regospect-comment-results_kw-{DateTime.Now}.txt");
+                $"spect-comment-results_kw-{DateTime.Now}.txt");
         }
     }
 }

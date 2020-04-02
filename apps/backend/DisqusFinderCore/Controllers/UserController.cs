@@ -166,11 +166,11 @@ namespace DisqusFinderCore.Controllers
 
         [HttpGet("bulk-find-users-sse")]
         public async Task BulkFindUsersSse(
-            [FromQuery] IEnumerable<string> u)
+            CancellationToken cancellationToken, [FromQuery] IEnumerable<string> u)
         {
             var cursor = await _mongoDao.BulkFindUsersCursoredAsync(u.ToHashSet());
             var response = _httpContextAccessor.HttpContext.Response;
-            await response.EventStream(cursor, userData => userData);
+            await response.EventStream(cancellationToken, cursor, userData => userData);
         }
 
 

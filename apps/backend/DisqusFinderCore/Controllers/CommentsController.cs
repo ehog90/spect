@@ -28,12 +28,12 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("{commentId}")]
-        public async Task<ActionResult<IEnumerable<Comment>>> getCommentById([FromRoute] string commentId)
+        public async Task<ActionResult<IEnumerable<Comment>>> GetCommentById([FromRoute] string commentId)
         {
             var result = await _mongoDao.GetCommentAsync(commentId);
             return new OkObjectResult(result);
         }
-        
+
 
         [HttpGet("last-by-user/{userId}")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetLastCommentsForUser([FromRoute] string userId)
@@ -43,15 +43,16 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("last-by-user-sse/{userId}")]
-        public async Task GetLastCommentsForUserSse([FromRoute] string userId)
+        public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId)
         {
             var cursor = await _mongoDao.GetLastCommentsForUserCursoredAsync(userId);
             var response = _httpContextAccessor.HttpContext.Response;
-            await response.EventStream(cursor, comment => comment);
+            await response.EventStream(cancellationToken, cursor, comment => comment);
         }
 
         [HttpGet("recent")]
-        public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments(CancellationToken cancellationToken, [FromQuery] int lastSec = 60)
+        public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments(CancellationToken cancellationToken,
+            [FromQuery] int lastSec = 60)
         {
             lastSec = lastSec > 60 ? 60 : lastSec < 0 ? 60 : lastSec;
             var result = await _mongoDao.QueryAllCommentsAsync(cancellationToken, TimeSpan.FromSeconds(lastSec));
@@ -59,14 +60,12 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("search-v2-sse/{contains}")]
-        public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] List<string> userIds,
+        public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] ISet<string> userIds,
             [FromQuery] List<string> texts,
             [FromQuery] int limit = 100, [FromQuery] int offset = 100,
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
         {
             var response = _httpContextAccessor.HttpContext.Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
-            response.Headers.Add("Connection", "keep-alive");
             var results = await FlushSearchResults(cancellationToken, response, CommentsDataSource.TTL, contains,
                 userIds, texts, limit,
                 offset);
@@ -83,30 +82,12 @@ namespace DisqusFinderCore.Controllers
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
             CommentsDataSource dataSource,
             CommentSearchTextContains contains,
-            List<string> userIds, List<string> texts,
+            ISet<string> userIds, List<string> texts,
             int limit = 100, int offset = 100)
         {
             var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, dataSource, contains, userIds,
                 texts, limit, offset);
-            var alreadySent = new HashSet<string>();
-            var results = 0;
-            while (await cursor.MoveNextAsync(cancellationToken))
-            {
-                var cursorBatch = cursor.Current;
-                foreach (var comment in cursorBatch)
-                {
-                    ++results;
-                    await response.WriteAsync("data: " + JsonConvert.SerializeObject(comment,
-                        new JsonSerializerSettings
-                        {
-                            ContractResolver =
-                                new CamelCasePropertyNamesContractResolver()
-                        }) + "\n\n");
-                    alreadySent.Add(comment.CommentBody.DisqusId);
-                    await response.Body.FlushAsync(cancellationToken);
-                }
-            }
-            return results;
+            return await response.EventStream(cancellationToken, cursor, comment => comment);
         }
     }
 }

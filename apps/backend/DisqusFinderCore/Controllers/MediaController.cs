@@ -47,7 +47,7 @@ namespace DisqusFinderCore.Controllers
             var cursor =
                 await _mongoDao.GetSavedMediaCursoredAsync(cancellationToken, TimeSpan.FromDays(1), limit, offset);
             var response = _httpContextAccessor.HttpContext.Response;
-            await response.EventStream(cursor, BasicMediaInfo.FromMediaObject);
+            await response.EventStream(cancellationToken, cursor, BasicMediaInfo.FromMediaObject);
         }
 
 
@@ -73,7 +73,7 @@ namespace DisqusFinderCore.Controllers
         {
             var cursor = await _mongoDao.GetSavedMediaByUserIdCursoredAsync(cancellationToken, userId, limit, offset);
             var response = _httpContextAccessor.HttpContext.Response;
-            await response.EventStream(cursor, BasicMediaInfo.FromMediaObject);
+            await response.EventStream(cancellationToken, cursor, BasicMediaInfo.FromMediaObject);
         }
 
         [HttpGet("{mediaName}/comments")]

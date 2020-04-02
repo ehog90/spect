@@ -10,7 +10,7 @@ namespace DisqusFinderCore.Interfaces
     {
         UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId);
 
-        Task<IEnumerable<Comment>> GetCommentsForUserAndHour(IEnumerable<string> userIds, DateTime dateTime,
+        Task<List<Comment>> GetCommentsForUserAndHour(ISet<string> userIds, DateTime dateTime,
             string ianaTimeZoneId, string forumId = null);
     }
 }
