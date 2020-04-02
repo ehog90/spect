@@ -18,7 +18,7 @@ export class CommentVoteViewComponent implements OnInit {
 
    constructor(private voteService: VoteService) {}
 
-   ngOnInit() {
+   public ngOnInit() {
       this.upVotes = [];
       this.downVotes = [];
       this.voteService

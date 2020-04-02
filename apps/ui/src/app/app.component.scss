@@ -21,28 +21,8 @@ div.container-fluid {
   width: $logo-width;
 }
 
-::ng-deep .sidebar-header>regor-spect-logo svg.logo {
+::ng-deep .sidebar-header> regor-spect-logo svg.logo {
   width: $sidebar-width * 0.8;
-}
-
-::ng-deep svg.logo {
-  width: $logo-width;
-
-  .st1 {
-    fill: #da121a;
-  }
-
-  .st2 {
-    fill: #fcdd09;
-  }
-
-  .st3 {
-    fill: #078930;
-  }
-
-  .st4 {
-    fill: #261209;
-  }
 }
 
 nav {

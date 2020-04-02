@@ -4,7 +4,7 @@ import { IComment, IUser, IUserActivity, IWatchedForum } from '@app/interfaces';
 import { ObservableComponent } from '@components-base/observable.component';
 import {
    CommentResultDialogComponent,
-   CommentsSource,
+   CommentsSource
 } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
@@ -108,7 +108,10 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    }
 
    public init() {
-      forkJoin(this.essentialDataService.getEssentialData(), this.userDataService.getUserData(this.userId, true, true, true))
+      forkJoin(
+         this.essentialDataService.getEssentialData(),
+         this.userDataService.getUserData(this.userId, true, true, true)
+      )
          .pipe(monitor(this.mainStreamMonitor))
          .subscribe(([essentialData, userStatus]) => {
             this.labelActivity = null;
@@ -160,7 +163,12 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
          {},
          'modal-lg full-dialog-solid'
       );
-      commentsComponent.displayComments(source === 'USER' ? this.userId : this.label, value.time, source, value.forumId);
+      commentsComponent.displayComments(
+         source === 'USER' ? this.userId : this.label,
+         value.time,
+         source,
+         value.forumId
+      );
    }
 
    public removeCustomName() {
@@ -195,7 +203,10 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
 
    public saveCustomName() {
       this.userDataService.addCustomNameToUser(this.userStatus.userId, this.customName).subscribe(() => {
-         this.toastrService.info(`"${this.customName}" beállítva, mint egyedi név.`, this.userStatus.lastKnownNames.displayName);
+         this.toastrService.info(
+            `"${this.customName}" beállítva, mint egyedi név.`,
+            this.userStatus.lastKnownNames.displayName
+         );
       });
    }
 

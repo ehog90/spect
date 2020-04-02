@@ -18,7 +18,7 @@ module.exports = {
       'import-blacklist': [true, 'rxjs/Rx'],
       'interface-name': false,
       'max-classes-per-file': false,
-      'member-access': false,
+      'member-access': [true, 'check-accessor'],
       'member-ordering': [
          true,
          {

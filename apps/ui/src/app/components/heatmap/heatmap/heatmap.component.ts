@@ -58,12 +58,15 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    private hourAxisSize: number;
    private zoomChanged = new Subject<any>();
 
+   public activeForums: IWatchedForum[] = [];
    @Input()
    public activity: IUserActivity;
    @Input()
    public animationDuration = 100;
    @Input()
    public animations = true;
+   public currentForum: string | null;
+   public currentTile: IHeatMapEntry | null = null;
    @Input()
    public displayControls = true;
    @Input()
@@ -80,31 +83,27 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    public fromUserProfile = true;
    @Input()
    public gridBlockSize = 16;
-   @Input()
-   public maxValue = 120;
-   @Input()
-   public showGridLines = true;
-   @Input()
-   public useSvg = true;
-   @Input()
-   public userId: string;
-   @Input()
-   public viewSwitchVisible = false;
-   @Output()
-   public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
    @ViewChild('heatmapCanvas', { static: true })
    public heatmapCanvas!: ElementRef;
    @ViewChild('heatmapContainer', { static: true })
    public heatmapContainer!: ElementRef;
+   @Output()
+   public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
    @ViewChild('heatmapSvg', { static: true })
    public heatmapSvg!: ElementRef;
-
-   public activeForums: IWatchedForum[] = [];
-   public currentForum: string | null;
-   public currentTile: IHeatMapEntry | null = null;
    public hueMap: any;
+   @Input()
+   public maxValue = 120;
+   @Input()
+   public showGridLines = true;
    public streamMonitor = createMonitor();
+   @Input()
+   public useSvg = true;
    public userActivity?: IUserActivity;
+   @Input()
+   public userId: string;
+   @Input()
+   public viewSwitchVisible = false;
 
    // #endregion Properties (33)
 
@@ -121,16 +120,6 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    // #endregion Constructors (1)
 
    // #region Public Methods (10)
-
-   @HostListener('window:gestureend', ['$event'])
-   public onGestureEnd(event) {
-      this.zoomChanged.next(event);
-   }
-
-   @HostListener('window:resize', ['$event'])
-   public onResize(event) {
-      this.zoomChanged.next(event);
-   }
 
    public colorCalc(commentCount: number): string {
       if (commentCount) {
@@ -310,6 +299,16 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
             }
          })
       );
+   }
+
+   @HostListener('window:gestureend', ['$event'])
+   public onGestureEnd(event) {
+      this.zoomChanged.next(event);
+   }
+
+   @HostListener('window:resize', ['$event'])
+   public onResize(event) {
+      this.zoomChanged.next(event);
    }
 
    public switchToSvg() {

@@ -26,6 +26,8 @@ Consolas,
 monospace;
 $font-family-base: $font-family-sans-serif;
 $headings-font-weight: 300;
+$logo-text-color: theme-color("dark");
+$logo-inverse-text-color: theme-color("primary");
 
 $body-bg: theme-color("dark");
 

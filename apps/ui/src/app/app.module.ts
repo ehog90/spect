@@ -101,6 +101,7 @@ import { ThreadViewComponent } from './components/thread/thread-view/thread-view
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
+import { InputContainerComponent } from './components/input/input-container/input-container.component';
 
 library.add(fas);
 
@@ -164,7 +165,8 @@ library.add(fas);
       CommentVoteViewComponent,
       UserEntryComponent,
       ProfilePictureDirective,
-      CommentSearchComponent
+      CommentSearchComponent,
+      InputContainerComponent
    ],
    imports: [
       CommonModule,

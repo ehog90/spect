@@ -24,7 +24,7 @@ export class ThemeService {
          primary: '#cc4b00',
          bg: '#fafafa'
       },
-      'light-green-style': {
+      'covid19-style': {
          chartMain: '#3e5800',
          chartLegendBg: '#3e5800',
          chartLegendFg: '#eeeeee',
@@ -76,11 +76,7 @@ export class ThemeService {
    }
 
    public getStylesheetResources(): HTMLLinkElement[] {
-      const nodes = document.getElementsByTagName('link');
-      const elements: HTMLLinkElement[] = [];
-      for (let i = 0; i < nodes.length; ++i) {
-         elements.push(nodes[i]);
-      }
+      const elements = Array.from(document.getElementsByTagName('link'));
       return elements.filter(e => e.rel === 'stylesheet' && e.title);
    }
 

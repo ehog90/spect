@@ -4,9 +4,9 @@
 //@import "~bootstrap/scss/bootstrap";
 
 $theme-colors: ( //"primary": #f82e93,
-  "primary": #3e5800,
+  "primary": lighten(#d24d57, 5%),
   "info": $info,
-  "dark": rgb(250, 250, 250),
+  "dark": #222,
 );
 $font-family-sans-serif: "taro",
 -apple-system,
@@ -28,8 +28,10 @@ Consolas,
 monospace;
 $font-family-base: $font-family-sans-serif;
 $headings-font-weight: 300;
+$logo-text-color: white;
+$logo-inverse-text-color: theme-color("primary");
 
-$body-bg: white;
+$body-bg: theme-color("dark");
 
 $padding-leftright: 0.6rem;
 $padding-topbottom: 0.6rem;

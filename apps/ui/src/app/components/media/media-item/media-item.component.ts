@@ -16,7 +16,7 @@ export class MediaItemComponent implements OnInit {
    @Input()
    public savedMedia: IMedia;
    @Output()
-   public click = new EventEmitter();
+   public mediaSelected = new EventEmitter<IMedia>();
 
    // #endregion Properties (3)
 

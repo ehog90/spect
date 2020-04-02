@@ -21,6 +21,7 @@ export class AppComponent implements OnInit {
 
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
+
    public themes = [
       {
          foregroundColor: '#ffc107',
@@ -33,9 +34,9 @@ export class AppComponent implements OnInit {
          name: 'light-style'
       },
       {
-         foregroundColor: '#3e5800',
-         backgroundColor: '#eeeeee',
-         name: 'light-green-style'
+         foregroundColor: '#222',
+         backgroundColor: '#d24d57',
+         name: 'covid19-style'
       },
       {
          foregroundColor: '#222222',

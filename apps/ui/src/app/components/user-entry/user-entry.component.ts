@@ -18,7 +18,7 @@ export class UserEntryComponent extends ComponentWithUserStatus implements OnIni
       super(userStatusHelperService);
    }
 
-   ngOnInit() {
+   public ngOnInit() {
       super.ngOnInit();
    }
 }

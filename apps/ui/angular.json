@@ -1,168 +1,163 @@
 {
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
-  "newProjectRoot": "projects",
-  "projects": {
-    "disqus-finder-ui": {
-      "root": "",
-      "sourceRoot": "src",
-      "projectType": "application",
-      "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-angular:browser",
-          "options": {
-            "aot": true,
-            "outputPath": "dist",
-            "index": "src/index.html",
-            "main": "src/main.ts",
-            "tsConfig": "src/tsconfig.app.json",
-            "extractCss": true,
-            "polyfills": "src/polyfills.ts",
-            "assets": [
-              "src/assets",
-              "src/public",
-              "src/firebase-messaging-sw.js",
-              "src/manifest.json"
-            ],
-            "styles": [
-              "src/assets/taro-webfont/stylesheet.css",
-              "src/assets/webfont/stylesheet.css",
-              "src/assets/forums-font/css/forums.css",
-              {
-                "inject": false,
-                "input": "src/styling/dark-style.scss",
-                "bundleName": "dark-style"
-              },
-              {
-                "inject": false,
-                "input": "src/styling/light-style.scss",
-                "bundleName": "light-style"
-              },
-              {
-                "inject": false,
-                "input": "src/styling/light-green-style.scss",
-                "bundleName": "light-green-style"
-              },
-              {
-                "inject": false,
-                "input": "src/styling/444ish-style.scss",
-                "bundleName": "444ish-style"
-              }
-            ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.slim.js",
-              "node_modules/popper.js/dist/umd/popper.js",
-              "node_modules/bootstrap/dist/js/bootstrap.js"
-            ]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb"
-                }
-              ],
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "serviceWorker": true,
-              "ngswConfigPath": "./ngsw-config.json",
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
-                }
-              ]
+   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+   "version": 1,
+   "newProjectRoot": "projects",
+   "projects": {
+      "disqus-finder-ui": {
+         "root": "",
+         "sourceRoot": "src",
+         "projectType": "application",
+         "architect": {
+            "build": {
+               "builder": "@angular-devkit/build-angular:browser",
+               "options": {
+                  "aot": true,
+                  "outputPath": "dist",
+                  "index": "src/index.html",
+                  "main": "src/main.ts",
+                  "tsConfig": "src/tsconfig.app.json",
+                  "extractCss": true,
+                  "polyfills": "src/polyfills.ts",
+                  "assets": ["src/assets", "src/public", "src/firebase-messaging-sw.js", "src/manifest.json"],
+                  "styles": [
+                     "src/assets/taro-webfont/stylesheet.css",
+                     "src/assets/webfont/stylesheet.css",
+                     "src/assets/forums-font/css/forums.css",
+                     {
+                        "inject": false,
+                        "input": "src/styling/dark-style.scss",
+                        "bundleName": "dark-style"
+                     },
+                     {
+                        "inject": false,
+                        "input": "src/styling/light-style.scss",
+                        "bundleName": "light-style"
+                     },
+                     {
+                        "inject": false,
+                        "input": "src/styling/covid19-style.scss",
+                        "bundleName": "covid19-style"
+                     },
+                     {
+                        "inject": false,
+                        "input": "src/styling/444ish-style.scss",
+                        "bundleName": "444ish-style"
+                     }
+                  ],
+                  "scripts": [
+                     "node_modules/jquery/dist/jquery.slim.js",
+                     "node_modules/popper.js/dist/umd/popper.js",
+                     "node_modules/bootstrap/dist/js/bootstrap.js"
+                  ]
+               },
+               "configurations": {
+                  "production": {
+                     "budgets": [
+                        {
+                           "type": "anyComponentStyle",
+                           "maximumWarning": "6kb"
+                        }
+                     ],
+                     "optimization": true,
+                     "outputHashing": "all",
+                     "sourceMap": false,
+                     "extractCss": true,
+                     "namedChunks": false,
+                     "aot": true,
+                     "extractLicenses": true,
+                     "vendorChunk": false,
+                     "buildOptimizer": true,
+                     "serviceWorker": true,
+                     "ngswConfigPath": "./ngsw-config.json",
+                     "fileReplacements": [
+                        {
+                           "replace": "src/environments/environment.ts",
+                           "with": "src/environments/environment.prod.ts"
+                        }
+                     ]
+                  }
+               }
+            },
+            "serve": {
+               "builder": "@angular-devkit/build-angular:dev-server",
+               "options": {
+                  "browserTarget": "disqus-finder-ui:build",
+                  "proxyConfig": "./proxy.conf.json"
+               },
+               "configurations": {
+                  "production": {
+                     "browserTarget": "disqus-finder-ui:build:production"
+                  }
+               }
+            },
+            "extract-i18n": {
+               "builder": "@angular-devkit/build-angular:extract-i18n",
+               "options": {
+                  "browserTarget": "disqus-finder-ui:build"
+               }
+            },
+            "test": {
+               "builder": "@angular-devkit/build-angular:karma",
+               "options": {
+                  "main": "src/test.ts",
+                  "karmaConfig": "./karma.conf.js",
+                  "polyfills": "src/polyfills.ts",
+                  "tsConfig": "src/tsconfig.spec.json",
+                  "scripts": ["node_modules/bootstrap/dist/js/bootstrap.js"],
+                  "styles": [
+                     "src/assets/webfont/stylesheet.css",
+                     "src/assets/forums-font/css/forums.css",
+                     "src/main.scss",
+                     "node_modules/font-awesome/css/font-awesome.css"
+                  ],
+                  "assets": [
+                     "src/assets",
+                     "src/public",
+                     "src/firebase-messaging-sw.js",
+                     "src/manifest.json",
+                     "src/manifest.json"
+                  ]
+               }
+            },
+            "lint": {
+               "builder": "@angular-devkit/build-angular:tslint",
+               "options": {
+                  "tsConfig": ["src/tsconfig.app.json", "src/tsconfig.spec.json"],
+                  "exclude": ["**/node_modules/**"]
+               }
             }
-          }
-        },
-        "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "browserTarget": "disqus-finder-ui:build",
-            "proxyConfig": "./proxy.conf.json"
-          },
-          "configurations": {
-            "production": {
-              "browserTarget": "disqus-finder-ui:build:production"
+         }
+      },
+      "disqus-finder-ui-e2e": {
+         "root": "",
+         "sourceRoot": "",
+         "projectType": "application",
+         "architect": {
+            "e2e": {
+               "builder": "@angular-devkit/build-angular:protractor",
+               "options": {
+                  "protractorConfig": "./protractor.conf.js",
+                  "devServerTarget": "disqus-finder-ui:serve"
+               }
+            },
+            "lint": {
+               "builder": "@angular-devkit/build-angular:tslint",
+               "options": {
+                  "tsConfig": ["e2e/tsconfig.e2e.json"],
+                  "exclude": ["**/node_modules/**"]
+               }
             }
-          }
-        },
-        "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
-          "options": {
-            "browserTarget": "disqus-finder-ui:build"
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "src/test.ts",
-            "karmaConfig": "./karma.conf.js",
-            "polyfills": "src/polyfills.ts",
-            "tsConfig": "src/tsconfig.spec.json",
-            "scripts": ["node_modules/bootstrap/dist/js/bootstrap.js"],
-            "styles": [
-              "src/assets/webfont/stylesheet.css",
-              "src/assets/forums-font/css/forums.css",
-              "src/main.scss",
-              "node_modules/font-awesome/css/font-awesome.css"
-            ],
-            "assets": [
-              "src/assets",
-              "src/public",
-              "src/firebase-messaging-sw.js",
-              "src/manifest.json",
-              "src/manifest.json"
-            ]
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["src/tsconfig.app.json", "src/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
+         }
       }
-    },
-    "disqus-finder-ui-e2e": {
-      "root": "",
-      "sourceRoot": "",
-      "projectType": "application",
-      "architect": {
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "./protractor.conf.js",
-            "devServerTarget": "disqus-finder-ui:serve"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["e2e/tsconfig.e2e.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
+   },
+   "defaultProject": "disqus-finder-ui",
+   "schematics": {
+      "@schematics/angular:component": {
+         "prefix": "regor",
+         "style": "scss"
+      },
+      "@schematics/angular:directive": {
+         "prefix": "regor"
       }
-    }
-  },
-  "defaultProject": "disqus-finder-ui",
-  "schematics": {
-    "@schematics/angular:component": {
-      "prefix": "regor",
-      "style": "scss"
-    },
-    "@schematics/angular:directive": {
-      "prefix": "regor"
-    }
-  }
+   }
 }
