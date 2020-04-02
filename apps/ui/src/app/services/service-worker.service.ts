@@ -35,7 +35,10 @@ export class ServiceWorkerService {
       }
       const registrations = await navigator.serviceWorker.getRegistrations();
       for (const registration of registrations) {
-         if (registration.active.scriptURL === this.scope + ServiceWorkerService.firebaseServiceLocation && registration.active.state === 'activated') {
+         if (
+            registration.active.scriptURL === this.scope + ServiceWorkerService.firebaseServiceLocation &&
+            registration.active.state === 'activated'
+         ) {
             return Promise.resolve(true);
          }
       }

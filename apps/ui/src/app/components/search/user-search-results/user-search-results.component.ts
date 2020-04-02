@@ -44,13 +44,15 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
    // #region Public Methods (2)
 
    public ngOnInit() {
-      const routeSubscription = this.searchQueryService.lastQuery.subscribe((searchCriteria: ISearchCriteria) => {
-         if (searchCriteria.searchString) {
-            this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
-         } else {
-            this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+      const routeSubscription = this.searchQueryService.lastQuery.subscribe(
+         (searchCriteria: ISearchCriteria) => {
+            if (searchCriteria.searchString) {
+               this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
+            } else {
+               this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
+            }
          }
-      });
+      );
       this.addSubscription(routeSubscription);
    }
 

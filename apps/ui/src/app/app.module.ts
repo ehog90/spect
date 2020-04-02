@@ -37,9 +37,7 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import {
-   RoundedButtonFontawesomeComponent,
-} from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import { SearchComponent } from '@components/search/search/search.component';
 import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
@@ -98,9 +96,7 @@ import { CommentVoteViewComponent } from './components/comment-vote-view/comment
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
-import {
-   ThreadSearchTypeaheadComponent,
-} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import { ThreadSearchTypeaheadComponent } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';

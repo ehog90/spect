@@ -60,7 +60,12 @@ export const answerFadingAnimations = [
 
 export const tileStaggeringAnimations = trigger('tileStagger', [
    transition('* => *', [
-      query(':leave', [stagger(5, [animate('300ms', style({ opacity: 0, transform: 'rotateY(90deg)' }))])], { optional: true }),
-      query(':enter', [style({ opacity: 0, transform: 'rotateY(90deg)' }), stagger(5, [animate('300ms', style({ opacity: 1, transform: 'rotateY(0deg)' }))])])
+      query(':leave', [stagger(5, [animate('300ms', style({ opacity: 0, transform: 'rotateY(90deg)' }))])], {
+         optional: true
+      }),
+      query(':enter', [
+         style({ opacity: 0, transform: 'rotateY(90deg)' }),
+         stagger(5, [animate('300ms', style({ opacity: 1, transform: 'rotateY(0deg)' }))])
+      ])
    ])
 ]);

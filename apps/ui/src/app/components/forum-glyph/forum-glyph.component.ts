@@ -23,7 +23,11 @@ export class ForumGlyphComponent {
 
    // #region Constructors (1)
 
-   constructor(public glyphService: GlyphService, private essentialDataService: EssentialDataService, private backendService: BackendService) {}
+   constructor(
+      public glyphService: GlyphService,
+      private essentialDataService: EssentialDataService,
+      private backendService: BackendService
+   ) {}
 
    // #endregion Constructors (1)
 

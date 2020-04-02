@@ -13,7 +13,11 @@ import { UserDataService } from './data/user-data.service';
 export class UserManagementService {
    // #region Constructors (1)
 
-   constructor(private backendService: BackendService, private userDataService: UserDataService, private toastr: ToastrService) {}
+   constructor(
+      private backendService: BackendService,
+      private userDataService: UserDataService,
+      private toastr: ToastrService
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -22,10 +26,17 @@ export class UserManagementService {
    public addUserToWatchList(userId: string): Observable<IUser> {
       return this.userDataService.watchUser(userId).pipe(
          catchError(error => {
-            this.toastr.error(error.status === 500 ? 'A falhasználó már a figyeltek között szerepel!' : this.formatError(error), 'Figyelési listához adás sikertelen!');
+            this.toastr.error(
+               error.status === 500
+                  ? 'A falhasználó már a figyeltek között szerepel!'
+                  : this.formatError(error),
+               'Figyelési listához adás sikertelen!'
+            );
             return throwError(error);
          }),
-         tap(result => this.toastr.success('Felhasználó a figyeltekhez adva!', result.lastKnownNames.displayName))
+         tap(result =>
+            this.toastr.success('Felhasználó a figyeltekhez adva!', result.lastKnownNames.displayName)
+         )
       );
    }
 
@@ -35,7 +46,9 @@ export class UserManagementService {
             this.toastr.error(this.formatError(error), 'Blokkolás sikertelen!');
             return throwError(error);
          }),
-         tap(result => this.toastr.success('Felhasználó blokkolva!', result ? result.lastKnownNames.displayName : ''))
+         tap(result =>
+            this.toastr.success('Felhasználó blokkolva!', result ? result.lastKnownNames.displayName : '')
+         )
       );
    }
 
@@ -45,7 +58,12 @@ export class UserManagementService {
             this.toastr.error(this.formatError(error), 'Figyelési listáról törlés sikertelen!');
             return throwError(error);
          }),
-         tap(result => this.toastr.success('Felhasználó eltávolítva a figyelési listáról!', result ? result.lastKnownNames.displayName : ''))
+         tap(result =>
+            this.toastr.success(
+               'Felhasználó eltávolítva a figyelési listáról!',
+               result ? result.lastKnownNames.displayName : ''
+            )
+         )
       );
    }
 

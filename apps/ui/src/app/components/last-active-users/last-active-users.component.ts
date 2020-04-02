@@ -26,7 +26,11 @@ export class LastActiveUsersComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private essentialDataService: EssentialDataService, private router: Router, private userDataService: UserDataService) {}
+   constructor(
+      private essentialDataService: EssentialDataService,
+      private router: Router,
+      private userDataService: UserDataService
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -39,7 +43,9 @@ export class LastActiveUsersComponent implements OnInit {
             let act: IForumAndRecentActivity[] = essentialData.watchedForums
                .map(forum => {
                   const a = JSON.parse(JSON.stringify(activeUsers));
-                  const activity = a.filter(x => x.comments.filter(y => y.forumId === forum.disqusID).length > 0);
+                  const activity = a.filter(
+                     x => x.comments.filter(y => y.forumId === forum.disqusID).length > 0
+                  );
                   activity.forEach(x => (x.comments = x.comments.filter(y => y.forumId === forum.disqusID)));
                   return { forum, activity };
                })

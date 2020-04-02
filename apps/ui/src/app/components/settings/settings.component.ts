@@ -101,7 +101,9 @@ export class SettingsComponent implements OnInit {
    }
 
    public saveNotificationSettings() {
-      this.backendService.putFirebaseRegistration(this.fcmSettings).subscribe(() => alert('Beállítások mentve'), () => alert('Hiba a mentéskor!'));
+      this.backendService
+         .putFirebaseRegistration(this.fcmSettings)
+         .subscribe(() => alert('Beállítások mentve'), () => alert('Hiba a mentéskor!'));
    }
 
    // #endregion Public Methods (6)

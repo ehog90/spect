@@ -11,10 +11,17 @@ import { Observable } from 'rxjs';
    providedIn: 'root'
 })
 export class ThreadDataService {
-   constructor(private http: HttpClient, private serverSentEvents: ServerSentEventsService, private timezoneService: TimezoneService, private toastr: ToastrService) {}
+   constructor(
+      private http: HttpClient,
+      private serverSentEvents: ServerSentEventsService,
+      private timezoneService: TimezoneService,
+      private toastr: ToastrService
+   ) {}
 
    public getThreadCronology(threadId: string): Observable<IChronologyView> {
-      return this.http.get<IChronologyView>(`/api/threads/chronology/${threadId}`).pipe(defaultHttpErrorHandlingToastr(this.toastr));
+      return this.http
+         .get<IChronologyView>(`/api/threads/chronology/${threadId}`)
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public searchThread(searchString: string, limit = 10): Observable<IThread[]> {

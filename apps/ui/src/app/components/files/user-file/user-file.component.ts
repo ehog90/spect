@@ -2,7 +2,10 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IComment, IUser, IUserActivity, IWatchedForum } from '@app/interfaces';
 import { ObservableComponent } from '@components-base/observable.component';
-import { CommentResultDialogComponent, CommentsSource } from '@components/comment-result-dialog/comment-result-dialog.component';
+import {
+   CommentResultDialogComponent,
+   CommentsSource,
+} from '@components/comment-result-dialog/comment-result-dialog.component';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -152,7 +155,11 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    }
 
    public onUsersHeatmapEntryClick(value: any, source: CommentsSource) {
-      const commentsComponent = this.modalWindowService.showModalWindow<CommentResultDialogComponent>(CommentResultDialogComponent, {}, 'modal-lg full-dialog-solid');
+      const commentsComponent = this.modalWindowService.showModalWindow<CommentResultDialogComponent>(
+         CommentResultDialogComponent,
+         {},
+         'modal-lg full-dialog-solid'
+      );
       commentsComponent.displayComments(source === 'USER' ? this.userId : this.label, value.time, source, value.forumId);
    }
 

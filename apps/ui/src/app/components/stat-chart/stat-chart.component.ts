@@ -100,7 +100,9 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
                name: s.name,
                visible: !find(this.persistenceService.hiddenForums, hf => hf.name === s.name),
                color: s.color,
-               data: chunk(s.data, chunkSize).map(x => [head(x)[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length] as any)
+               data: chunk(s.data, chunkSize).map(
+                  x => [head(x)[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length] as any
+               )
             }))
             .forEach(os => this.statChart.addSeries(os as any, true, false));
       }
@@ -109,7 +111,9 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
    public ngOnChanges(changes: SimpleChanges) {
       this.resolutionChanged.next(this.resolution);
       this.resolutionInput.next(this.resolution);
-      const statEndpointToCall = this.allStats ? this.backendService.getForumOverallStatistics(this.hours) : this.backendService.getForumStatistics(this.slug, this.hours);
+      const statEndpointToCall = this.allStats
+         ? this.backendService.getForumOverallStatistics(this.hours)
+         : this.backendService.getForumStatistics(this.slug, this.hours);
 
       if (Object.keys(changes).length === 1 && changes.type) {
          this.statChart.ref.options.chart.type = changes.type.currentValue;

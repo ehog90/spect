@@ -41,7 +41,9 @@ export class ForumSelectorComponent implements OnInit {
    // #region Public Methods (1)
 
    public ngOnInit() {
-      this.essentialDataService.getEssentialData().subscribe(essentialData => (this.forums = essentialData.watchedForums));
+      this.essentialDataService
+         .getEssentialData()
+         .subscribe(essentialData => (this.forums = essentialData.watchedForums));
    }
 
    // #endregion Public Methods (1)

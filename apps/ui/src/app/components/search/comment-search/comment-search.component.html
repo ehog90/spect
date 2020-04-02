@@ -17,14 +17,21 @@
          <fa-icon icon="plus" class="mr-1"></fa-icon>
          <fa-icon icon="file" class="mr-2"></fa-icon> Új szövegrészlet
       </button>
-      <button class="btn btn-primary mr-1 mr-md-2 mt-1" (click)="search()" [disabled]="!validForSearch"><fa-icon icon="search" class="mr-2"></fa-icon> Keresés</button>
+      <button class="btn btn-primary mr-1 mr-md-2 mt-1" (click)="search()" [disabled]="!validForSearch">
+         <fa-icon icon="search" class="mr-2"></fa-icon> Keresés
+      </button>
    </div>
 </div>
 <div class="row" *ngIf="filteredDownToText">
    <div class="col-12">
       <div class="mt-2">
          <div class="input-group search-area mb-1" *ngFor="let text of textsToSearch; index as i">
-            <textarea rows="3" class="form-control spect-input form-control-lg empty" placeholder="Keresendő szöveg" [(ngModel)]="text.text"></textarea>
+            <textarea
+               rows="3"
+               class="form-control spect-input form-control-lg empty"
+               placeholder="Keresendő szöveg"
+               [(ngModel)]="text.text"
+            ></textarea>
             <div class="input-group-append">
                <span class="input-group-text"><span class="font-weight-bold" (click)="uppercase(text)">A</span></span>
                <span class="input-group-text"><span class="font-weight-bold" (click)="lowercase(text)">a</span></span>
@@ -42,10 +49,20 @@
 <div class="row" *ngIf="multipleTexts">
    <div class="col-12">
       <div class="mb-2">
-         <button class="btn btn-sm mr-1 mr-md-2" [class.btn-primary]="contains == 'OR'" [class.btn-secondary]="contains == 'AND'" (click)="contains = 'OR'">
+         <button
+            class="btn btn-sm mr-1 mr-md-2"
+            [class.btn-primary]="contains == 'OR'"
+            [class.btn-secondary]="contains == 'AND'"
+            (click)="contains = 'OR'"
+         >
             <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik szöveg
          </button>
-         <button class="btn btn-sm mr-1 mr-md-2" (click)="contains = 'AND'" [class.btn-primary]="contains == 'AND'" [class.btn-secondary]="contains == 'OR'">
+         <button
+            class="btn btn-sm mr-1 mr-md-2"
+            (click)="contains = 'AND'"
+            [class.btn-primary]="contains == 'AND'"
+            [class.btn-secondary]="contains == 'OR'"
+         >
             <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik szöveg
          </button>
       </div>
@@ -55,7 +72,10 @@
    <div class="col-12">
       <div class="mt-2">
          <div class="d-flex">
-            <span class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2" *ngFor="let user of selectedUsers">
+            <span
+               class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
+               *ngFor="let user of selectedUsers"
+            >
                <img
                   class="img-fluid rounded-circle avatar mr-1"
                   [regorProfilePicture]="user?.lastKnownNames?.userName"
@@ -74,14 +94,20 @@
 <div class="row">
    <div class="col-12">
       <div [class.mt-2]="!filteredDownToUsers">
-         <regor-user-search-typeahead [showDismissButton]="true" *ngIf="showUserSearchTypeahead" (dismiss)="onUserSearchDismiss()" (userSelected)="userSelected($event)">
+         <regor-user-search-typeahead
+            [showDismissButton]="true"
+            *ngIf="showUserSearchTypeahead"
+            (dismiss)="onUserSearchDismiss()"
+            (userSelected)="userSelected($event)"
+         >
          </regor-user-search-typeahead>
       </div>
    </div>
 </div>
 <div>
    <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="streamMonitor.isActive">
-      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="mr-1 mr-md-2"></fa-icon> {{ results?.length }} találat, és még nincs vége&#8230;
+      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="mr-1 mr-md-2"></fa-icon> {{ results?.length }} találat, és még nincs
+      vége&#8230;
    </h5>
    <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="!streamMonitor.isActive && results?.length === 0">
       <fa-icon [icon]="['fas', 'exclamation-triangle']" class="mr-1 mr-md-2"></fa-icon> Nincs találat.
@@ -94,4 +120,8 @@
    </h5>
    <regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="rawTexts"></regor-comment>
 </div>
-<regor-loading-decorator *ngIf="streamMonitor.isActive" class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<regor-loading-decorator
+   *ngIf="streamMonitor.isActive"
+   class="mt-1 mb-1 mt-md-5 mb-md-5"
+   [streamMonitor]="streamMonitor"
+></regor-loading-decorator>

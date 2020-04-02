@@ -1,5 +1,13 @@
 import { PlatformLocation } from '@angular/common';
-import { Component, ComponentFactoryResolver, HostListener, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import {
+   Component,
+   ComponentFactoryResolver,
+   HostListener,
+   OnDestroy,
+   OnInit,
+   ViewChild,
+   ViewContainerRef
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { ObservableComponent } from '@components-base/observable.component';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap';

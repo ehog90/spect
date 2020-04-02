@@ -36,7 +36,12 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
 
    // #region Constructors (1)
 
-   constructor(userStatusHelperService: UserStatusService, private modalWindowService: ModalWindowService, public glyphService: GlyphService, private router: Router) {
+   constructor(
+      userStatusHelperService: UserStatusService,
+      private modalWindowService: ModalWindowService,
+      public glyphService: GlyphService,
+      private router: Router
+   ) {
       super(userStatusHelperService);
    }
 
@@ -56,7 +61,11 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
    // #region Public Methods (6)
 
    public displayHeatmap() {
-      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, { userData: this.userStatus }, 'modal-lg full-dialog-transparent');
+      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
+         HeatmapDialogComponent,
+         { userData: this.userStatus },
+         'modal-lg full-dialog-transparent'
+      );
    }
 
    public ngOnDestroy() {

@@ -51,7 +51,11 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public addWatchRule() {
-      const watchRuleCmp = this.modalWindowService.showModalWindow<WatchRuleComponent>(WatchRuleComponent, {}, 'modal-lg full-dialog-opaque');
+      const watchRuleCmp = this.modalWindowService.showModalWindow<WatchRuleComponent>(
+         WatchRuleComponent,
+         {},
+         'modal-lg full-dialog-opaque'
+      );
       watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
    }
 
@@ -75,7 +79,11 @@ export class WatchSettingsComponent implements OnInit {
          class: 'modal-lg full-dialog-opaque',
          animated: false
       }).content as FullScreenDialogWrapperComponent;
-      const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(ForumEditorDialogComponent, {}, 'Figyelt Fórum Hozzáadása');
+      const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
+         ForumEditorDialogComponent,
+         {},
+         'Figyelt Fórum Hozzáadása'
+      );
       if (watchedForum) {
          forumDialog.watchedForum = watchedForum;
          modalRef.headerText = 'Figyelt Fórum Szerkesztése';

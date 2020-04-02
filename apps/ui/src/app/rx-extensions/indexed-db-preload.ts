@@ -7,7 +7,11 @@ interface IIndexedDbEntry<T> {
    key: any;
    at: number;
 }
-export function indexedDbPreload<T>(topic: string, key: string | number, ttl: number): OperatorFunction<T, T> {
+export function indexedDbPreload<T>(
+   topic: string,
+   key: string | number,
+   ttl: number
+): OperatorFunction<T, T> {
    return (source$: Observable<T>): Observable<T> => {
       return new Observable<T>(observer => {
          const db = new NgxIndexedDB('RX_IND_DB_' + topic.toUpperCase(), 1);

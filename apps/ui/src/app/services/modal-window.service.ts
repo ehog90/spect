@@ -8,7 +8,12 @@ import { BsModalService } from 'ngx-bootstrap';
 export class ModalWindowService {
    constructor(private bsModalService: BsModalService) {}
 
-   public showModalWindow<T>(component: any, parameters: Partial<T>, wrapperClass: string = 'modal-lg full-dialog-transparent', header: string | null = null): T {
+   public showModalWindow<T>(
+      component: any,
+      parameters: Partial<T>,
+      wrapperClass: string = 'modal-lg full-dialog-transparent',
+      header: string | null = null
+   ): T {
       const wrapperRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
          class: wrapperClass,
          animated: false

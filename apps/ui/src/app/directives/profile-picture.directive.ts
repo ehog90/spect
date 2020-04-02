@@ -27,9 +27,17 @@ export class ProfilePictureDirective implements OnChanges {
          return;
       }
       if (this.pictureTarget === 'SRC') {
-         this.renderer.setAttribute(this.element.nativeElement, 'src', 'https://disqus.com/api/users/avatars/' + this.userName + '.jpg');
+         this.renderer.setAttribute(
+            this.element.nativeElement,
+            'src',
+            'https://disqus.com/api/users/avatars/' + this.userName + '.jpg'
+         );
       } else {
-         this.renderer.setStyle(this.element.nativeElement, 'background-image', 'url(https://disqus.com/api/users/avatars/' + this.userName + '.jpg)');
+         this.renderer.setStyle(
+            this.element.nativeElement,
+            'background-image',
+            'url(https://disqus.com/api/users/avatars/' + this.userName + '.jpg)'
+         );
       }
    }
 

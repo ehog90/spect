@@ -38,14 +38,16 @@ export class ThreadViewComponent extends ObservableComponent implements OnInit {
    }
 
    public ngOnInit() {
-      const routeSubscription = this.activatedRoute.queryParams.pipe(map(qp => qp.threadId)).subscribe(threadId =>
-         maybe(threadId)
-            .do(t => {
-               this.threadId = threadId;
-               this.showThreadChronology(t);
-            })
-            .orElseDo(() => this.cleanChronology())
-      );
+      const routeSubscription = this.activatedRoute.queryParams
+         .pipe(map(qp => qp.threadId))
+         .subscribe(threadId =>
+            maybe(threadId)
+               .do(t => {
+                  this.threadId = threadId;
+                  this.showThreadChronology(t);
+               })
+               .orElseDo(() => this.cleanChronology())
+         );
       this.addSubscription(routeSubscription);
    }
 

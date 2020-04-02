@@ -41,7 +41,9 @@ export class UserHeaderComponent implements OnChanges {
 
    public ngOnChanges(changes: SimpleChanges): void {
       if (this.userId) {
-         this.userDataService.getUserData(this.userId, false, false, false).subscribe(x => (this.userStatus = x));
+         this.userDataService
+            .getUserData(this.userId, false, false, false)
+            .subscribe(x => (this.userStatus = x));
       }
    }
 

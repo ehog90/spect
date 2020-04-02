@@ -107,7 +107,11 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
    }
 
    public displayMedia(media: IMedia) {
-      const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(MediaModalViewComponent, {}, 'modal-lg full-dialog-opaque');
+      const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
+         MediaModalViewComponent,
+         {},
+         'modal-lg full-dialog-opaque'
+      );
       imageDialog.setMedia(media, this.comment.images);
    }
 
@@ -211,7 +215,10 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
          for (const highlight of this.highlights) {
             if (highlight) {
                const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
-               highlightedMessage = highlightedMessage.replace(regexToReplace, '<span class="highlight" ' + highlightStyle + '>$&</span>');
+               highlightedMessage = highlightedMessage.replace(
+                  regexToReplace,
+                  '<span class="highlight" ' + highlightStyle + '>$&</span>'
+               );
             }
          }
       }

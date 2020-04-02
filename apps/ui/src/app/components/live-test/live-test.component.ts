@@ -13,7 +13,11 @@ import { EventType, IComment, ILiveEvent, IVote } from './../../interfaces';
    selector: 'regor-live-test',
    templateUrl: './live-test.component.html',
    styleUrls: ['./live-test.component.scss'],
-   animations: [trigger('fadeIn', [transition(':enter', [style({ opacity: '0' }), animate('.5s ease-out', style({ opacity: '1' }))])])]
+   animations: [
+      trigger('fadeIn', [
+         transition(':enter', [style({ opacity: '0' }), animate('.5s ease-out', style({ opacity: '1' }))])
+      ])
+   ]
 })
 export class LiveTestComponent extends ObservableComponent implements OnInit, OnDestroy {
    // #region Properties (5)
@@ -119,8 +123,12 @@ export class LiveTestComponent extends ObservableComponent implements OnInit, On
       this.connection.on('Vote', args => {
          this.incomingVotes.next(args);
       });
-      const commentsSubscription = this.incomingComments.pipe(distinctUntilChanged()).subscribe(event => this.pushEvent({ type: 'comment', event }));
-      const votesSubscription = this.incomingVotes.pipe(distinctUntilChanged()).subscribe(event => this.pushEvent({ type: 'vote', event }));
+      const commentsSubscription = this.incomingComments
+         .pipe(distinctUntilChanged())
+         .subscribe(event => this.pushEvent({ type: 'comment', event }));
+      const votesSubscription = this.incomingVotes
+         .pipe(distinctUntilChanged())
+         .subscribe(event => this.pushEvent({ type: 'vote', event }));
 
       this.addSubscription(commentsSubscription, votesSubscription);
    }

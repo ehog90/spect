@@ -40,7 +40,11 @@ export class MediaContainerComponent implements OnInit, OnChanges {
 
    // #region Constructors (1)
 
-   constructor(private backendService: BackendService, private bsModalService: BsModalService, private router: Router) {}
+   constructor(
+      private backendService: BackendService,
+      private bsModalService: BsModalService,
+      private router: Router
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -79,7 +83,11 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.clearMediaItems();
       this.mediaSubscription = this.source(0)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(savedMedia => this.addSavedMedia(savedMedia), () => {}, () => this.mediaFetchCompleted(0));
+         .subscribe(
+            savedMedia => this.addSavedMedia(savedMedia),
+            () => {},
+            () => this.mediaFetchCompleted(0)
+         );
    }
 
    public ngOnChanges() {
@@ -93,7 +101,11 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       maybe(this.mediaSubscription).do(ms => ms.unsubscribe());
       this.mediaSubscription = this.source(direction)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(savedMedia => this.addSavedMedia(savedMedia), () => {}, () => this.mediaFetchCompleted(direction));
+         .subscribe(
+            savedMedia => this.addSavedMedia(savedMedia),
+            () => {},
+            () => this.mediaFetchCompleted(direction)
+         );
    }
 
    public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
@@ -123,7 +135,11 @@ export class MediaContainerComponent implements OnInit, OnChanges {
 
    private source(amount: number = 0): Observable<IMedia> {
       return this.userId
-         ? this.backendService.getSavedMediaByUserIdSse(this.userId, this.limit, this.offset + amount * this.limit)
+         ? this.backendService.getSavedMediaByUserIdSse(
+              this.userId,
+              this.limit,
+              this.offset + amount * this.limit
+           )
          : this.backendService.getSavedMediaLastDaySse(this.limit, this.offset + amount * this.limit);
    }
 

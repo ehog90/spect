@@ -67,7 +67,8 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
    }
 
    public changeChartType() {
-      this.persistenceService.chartType = this.persistenceService.chartType === ChartType.Area ? ChartType.Line : ChartType.Area;
+      this.persistenceService.chartType =
+         this.persistenceService.chartType === ChartType.Area ? ChartType.Line : ChartType.Area;
    }
 
    public loadLastComments() {
@@ -83,8 +84,12 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
    }
 
    public ngAfterContentInit() {
-      const dataLoadedSubscription = this.statChartComponent.dataLoaded.subscribe(x => maybe(x).do(watchRule => (this.highlights = watchRule.matchRules)));
-      const watchRuleDataLoaded = this.statChartComponent.dataLoaded.subscribe(watchRule => (this.selectedWatchRule = watchRule));
+      const dataLoadedSubscription = this.statChartComponent.dataLoaded.subscribe(x =>
+         maybe(x).do(watchRule => (this.highlights = watchRule.matchRules))
+      );
+      const watchRuleDataLoaded = this.statChartComponent.dataLoaded.subscribe(
+         watchRule => (this.selectedWatchRule = watchRule)
+      );
       const routeParamsSubscription = this.activatedRoute.params.subscribe(params => {
          this.watchRuleSlug = params.slug;
          this.comments = [];
