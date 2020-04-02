@@ -1,168 +1,176 @@
 <h2 class="text-primary">Kommentek keresése</h2>
-<div class="row mb-1 d-flex align-items-center">
-   <div class="col-12 col-md-2">
-      <span class="text-primary">Első {{ limit }} találat</span>
+<!-- Text -->
+<div class="card bg-dark text-primary mt-3">
+   <div class="card-header">
+      <h5><fa-icon icon="file" class="mr-2"></fa-icon>Szövegrészletek</h5>
    </div>
-   <div class="col-12 col-md-10">
-      <input type="range" min="10" max="1000" [(ngModel)]="limit" step="10" />
+   <div class="card-body">
+      <div class="row">
+         <div class="col-12">
+            <button
+               class="btn btn-primary btn-sm mr-1 mr-md-2 mt-1"
+               (click)="addText()"
+               [disabled]="!canAddNewText"
+            >
+               <fa-icon icon="plus" class="mr-1"></fa-icon>
+               <fa-icon icon="file" class="mr-2"></fa-icon> Új szövegrészlet
+            </button>
+            <button
+               *ngIf="multipleTexts"
+               class="btn btn-sm mr-1 mr-md-2"
+               [class.btn-primary]="contains == 'OR'"
+               [class.btn-secondary]="contains == 'AND'"
+               (click)="contains = 'OR'"
+            >
+               <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik szöveg
+            </button>
+            <button
+               *ngIf="multipleTexts"
+               class="btn btn-sm mr-1 mr-md-2"
+               (click)="contains = 'AND'"
+               [class.btn-primary]="contains == 'AND'"
+               [class.btn-secondary]="contains == 'OR'"
+            >
+               <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik szöveg
+            </button>
+         </div>
+      </div>
+      <div class="row mt-2" *ngIf="filteredDownToText">
+         <div class="col-12">
+            <div class="input-group search-area mb-1" *ngFor="let text of textsToSearch; index as i">
+               <textarea
+                  rows="3"
+                  class="form-control spect-input form-control-md empty"
+                  placeholder="Keresendő szöveg"
+                  [(ngModel)]="text.text"
+               ></textarea>
+               <div class="input-group-append">
+                  <span class="input-group-text"
+                     ><span class="font-weight-bold" (click)="uppercase(text)">A</span></span
+                  >
+                  <span class="input-group-text"
+                     ><span class="font-weight-bold" (click)="lowercase(text)">a</span></span
+                  >
+                  <span class="input-group-text">
+                     <fa-icon icon="level-down-alt" (click)="textToDownward(text)"></fa-icon>
+                  </span>
+                  <span class="input-group-text">
+                     <fa-icon icon="trash" (click)="removeText(i)"></fa-icon>
+                  </span>
+               </div>
+            </div>
+         </div>
+      </div>
    </div>
 </div>
+
 <div class="row">
-   <div class="col-12">
+   <div class="col-12 col-md-6 col-xl-4 d-flex">
+      <!-- Forums -->
+      <div class="card bg-dark text-primary mt-3 w-100">
+         <div class="card-header">
+            <h5><fa-icon icon="globe" class="mr-2"></fa-icon>Fórumok</h5>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               <div class="col-12">
+                  <div class="mt-1">
+                     <regor-forum-search-typeahead (forumSelected)="forumSelected($event)" [sizeClass]="'md'">
+                     </regor-forum-search-typeahead>
+                  </div>
+               </div>
+            </div>
+            <div class="row mt-2">
+               <div class="col-12">
+                  <div class="d-flex">
+                     <span
+                        class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2 p-2"
+                        *ngFor="let forum of selectedForums"
+                     >
+                        <regor-forum-glyph
+                           [showFallback]="false"
+                           [forumId]="forum.disqusID"
+                           class="mr-2"
+                        ></regor-forum-glyph>
+                        <span class="badge-text mr-2"> {{ forum.name }}</span>
+                        <span class="badge-text pointer" (click)="removeForum(forum)">
+                           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                        </span>
+                     </span>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+   <div class="col-12 col-md-6 col-xl-4 d-flex">
+      <!-- Users -->
+      <div class="card bg-dark text-primary mt-3 w-100">
+         <div class="card-header">
+            <h5><fa-icon icon="user" class="mr-2"></fa-icon>Felhasználók</h5>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               <div class="col-12">
+                  <div class="mt-1">
+                     <regor-user-search-typeahead (userSelected)="userSelected($event)" [sizeClass]="'md'">
+                     </regor-user-search-typeahead>
+                  </div>
+               </div>
+            </div>
+            <div class="row mt-2" *ngIf="filteredDownToUsers">
+               <div class="col-12">
+                  <div class="d-flex">
+                     <span
+                        class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
+                        *ngFor="let user of selectedUsers"
+                     >
+                        <img
+                           class="img-fluid rounded-circle avatar mr-1"
+                           [regorProfilePicture]="user?.lastKnownNames?.userName"
+                           pictureTarget="SRC"
+                           [alt]="user?.lastKnownNames?.userName"
+                        />
+                        <span class="badge-text mr-2"> {{ user.lastKnownNames.displayName }}</span>
+                        <span class="badge-text pointer" (click)="removeUser(user)">
+                           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                        </span>
+                     </span>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+   <div class="col-12 col-xl-4 d-flex">
+      <!-- Limit -->
+      <div class="card bg-dark text-primary mt-3 w-100">
+         <div class="card-header">
+            <h5><fa-icon icon="ruler" class="mr-2"></fa-icon>Keresési limit: {{ limit }}</h5>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               <div class="col-12">
+                  <input type="range" min="10" max="1000" [(ngModel)]="limit" step="10" />
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<!-- Search button -->
+<div class="card bg-dark text-primary mt-3 w-100">
+   <div class="card-header d-flex justify-content-center">
       <button
-         class="btn btn-primary mr-1 mr-md-2 mt-1"
-         [disabled]="showUserSearchTypeahead"
-         (click)="requestUserSearch()"
+         class="btn btn-primary btn-md mr-1 mr-md-2 mt-1"
+         (click)="search()"
+         [disabled]="!validForSearch"
       >
-         <fa-icon icon="plus" class="mr-1"></fa-icon>
-         <fa-icon icon="user" class="mr-2"></fa-icon> Új felhasználó
-      </button>
-      <button
-         class="btn btn-primary mr-1 mr-md-2 mt-1"
-         [disabled]="showForumSearchTypeahead"
-         (click)="requestForumSearch()"
-      >
-         <fa-icon icon="plus" class="mr-1"></fa-icon>
-         <fa-icon icon="globe" class="mr-2"></fa-icon> Fórumra szűr
-      </button>
-      <button class="btn btn-primary mr-1 mr-md-2 mt-1" (click)="addText()" [disabled]="!canAddNewText">
-         <fa-icon icon="plus" class="mr-1"></fa-icon>
-         <fa-icon icon="file" class="mr-2"></fa-icon> Új szövegrészlet
-      </button>
-      <button class="btn btn-primary mr-1 mr-md-2 mt-1" (click)="search()" [disabled]="!validForSearch">
          <fa-icon icon="search" class="mr-2"></fa-icon> Keresés
       </button>
    </div>
 </div>
-<div class="row" *ngIf="filteredDownToText">
-   <div class="col-12">
-      <div class="mt-2">
-         <div class="input-group search-area mb-1" *ngFor="let text of textsToSearch; index as i">
-            <textarea
-               rows="3"
-               class="form-control spect-input form-control-lg empty"
-               placeholder="Keresendő szöveg"
-               [(ngModel)]="text.text"
-            ></textarea>
-            <div class="input-group-append">
-               <span class="input-group-text"
-                  ><span class="font-weight-bold" (click)="uppercase(text)">A</span></span
-               >
-               <span class="input-group-text"
-                  ><span class="font-weight-bold" (click)="lowercase(text)">a</span></span
-               >
-               <span class="input-group-text">
-                  <fa-icon icon="level-down-alt" (click)="textToDownward(text)"></fa-icon>
-               </span>
-               <span class="input-group-text">
-                  <fa-icon icon="trash" (click)="removeText(i)"></fa-icon>
-               </span>
-            </div>
-         </div>
-      </div>
-   </div>
-</div>
-<div class="row" *ngIf="multipleTexts">
-   <div class="col-12">
-      <div class="mb-2">
-         <button
-            class="btn btn-sm mr-1 mr-md-2"
-            [class.btn-primary]="contains == 'OR'"
-            [class.btn-secondary]="contains == 'AND'"
-            (click)="contains = 'OR'"
-         >
-            <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik szöveg
-         </button>
-         <button
-            class="btn btn-sm mr-1 mr-md-2"
-            (click)="contains = 'AND'"
-            [class.btn-primary]="contains == 'AND'"
-            [class.btn-secondary]="contains == 'OR'"
-         >
-            <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik szöveg
-         </button>
-      </div>
-   </div>
-</div>
-<div class="card bg-dark text-primary mt-3" *ngIf="showForumSearchTypeahead || filteredDownToForums">
-   <div class="card-header">
-      <h5><fa-icon icon="globe" class="mr-2"></fa-icon>Fórumok</h5>
-   </div>
-   <div class="card-body">
-      <div class="row" *ngIf="showForumSearchTypeahead">
-         <div class="col-12">
-            <div class="mt-1">
-               <regor-forum-search-typeahead
-                  [showDismissButton]="true"
-                  (dismiss)="onForumSearchDismiss()"
-                  (forumSelected)="forumSelected($event)"
-               >
-               </regor-forum-search-typeahead>
-            </div>
-         </div>
-      </div>
-      <div class="row mt-2" *ngIf="filteredDownToForums">
-         <div class="col-12">
-            <div class="d-flex">
-               <span
-                  class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2 p-2"
-                  *ngFor="let forum of selectedForums"
-               >
-                  <regor-forum-glyph
-                     [showFallback]="false"
-                     [forumId]="forum.disqusID"
-                     class="mr-2"
-                  ></regor-forum-glyph>
-                  <span class="badge-text mr-2"> {{ forum.name }}</span>
-                  <span class="badge-text pointer" (click)="removeForum(forum)">
-                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-                  </span>
-               </span>
-            </div>
-         </div>
-      </div>
-   </div>
-</div>
-<div class="card bg-dark text-primary mt-3" *ngIf="showUserSearchTypeahead || filteredDownToUsers">
-   <div class="card-header">
-      <h5><fa-icon icon="user" class="mr-2"></fa-icon>Felhasználók</h5>
-   </div>
-   <div class="card-body">
-      <div class="row" *ngIf="showUserSearchTypeahead">
-         <div class="col-12">
-            <div class="mt-1">
-               <regor-user-search-typeahead
-                  [showDismissButton]="true"
-                  (dismiss)="onUserSearchDismiss()"
-                  (userSelected)="userSelected($event)"
-               >
-               </regor-user-search-typeahead>
-            </div>
-         </div>
-      </div>
-      <div class="row mt-2" *ngIf="filteredDownToUsers">
-         <div class="col-12">
-            <div class="d-flex">
-               <span
-                  class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
-                  *ngFor="let user of selectedUsers"
-               >
-                  <img
-                     class="img-fluid rounded-circle avatar mr-1"
-                     [regorProfilePicture]="user?.lastKnownNames?.userName"
-                     pictureTarget="SRC"
-                     [alt]="user?.lastKnownNames?.userName"
-                  />
-                  <span class="badge-text mr-2"> {{ user.lastKnownNames.displayName }}</span>
-                  <span class="badge-text pointer" (click)="removeUser(user)">
-                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-                  </span>
-               </span>
-            </div>
-         </div>
-      </div>
-   </div>
-</div>
+<!-- Results-->
 <div>
    <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="streamMonitor.isActive">
       <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="mr-1 mr-md-2"></fa-icon>

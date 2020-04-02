@@ -21,20 +21,21 @@ interface DataSourceType {
    styleUrls: ['./user-search-typeahead.component.scss']
 })
 export class UserSearchTypeaheadComponent implements OnInit {
-   // #region Properties (6)
+   // #region Properties (10)
 
    public asyncSelected: string;
+   public dataSource: Observable<DataSourceType[]>;
+   @Output() public dismiss = new EventEmitter();
+   public keyword = '';
    public loading = false;
    public noResult = false;
-   public dataSource: Observable<DataSourceType[]>;
-   public keyword = '';
    @Input() public placeholder = 'Felhasználó keresése';
+   @Input() public showDismissButton = false;
+   @Input() public sizeClass: 'md' | 'lg' = 'lg';
    public userDataSource: Observable<ICachedUser[]>;
    @Output() public userSelected = new EventEmitter<IUser>();
-   @Input() public showDismissButton = false;
-   @Output() public dismiss = new EventEmitter();
 
-   // #endregion Properties (6)
+   // #endregion Properties (10)
 
    // #region Constructors (1)
 
@@ -42,7 +43,12 @@ export class UserSearchTypeaheadComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (3)
+   // #region Public Methods (5)
+
+   public changeTypeaheadLoading(loading: boolean): void {
+      this.loading = loading;
+      this.noResult = false;
+   }
 
    public ngOnInit() {
       this.userDataSource = new Observable((observer: any) => {
@@ -54,19 +60,14 @@ export class UserSearchTypeaheadComponent implements OnInit {
       return this.userDataService.searchUserFromCache(searchString, 10);
    }
 
+   public typeaheadNoResults(noResult: boolean): void {
+      this.noResult = noResult;
+   }
+
    public typeaheadOnSelect(e: TypeaheadMatch): void {
       this.userSelected.emit(e.item);
       this.keyword = null;
    }
 
-   public changeTypeaheadLoading(loading: boolean): void {
-      this.loading = loading;
-      this.noResult = false;
-   }
-
-   public typeaheadNoResults(noResult: boolean): void {
-      this.noResult = noResult;
-   }
-
-   // #endregion Public Methods (3)
+   // #endregion Public Methods (5)
 }

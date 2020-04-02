@@ -25,8 +25,6 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
    public results: IComment[] | null = null;
    public selectedUsers: IUser[] = [];
    public selectedForums: IWatchedForum[] = [];
-   public showUserSearchTypeahead = false;
-   public showForumSearchTypeahead = false;
    public streamMonitor = createMonitor();
    public textsToSearch: ITExtToSearch[] = [{ text: '' }];
    public Ł;
@@ -46,7 +44,18 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
 
    // #region Public Accessors (7)
 
+   public get soloTextBoxEmpty() {
+      if (this.textsToSearch.length === 1 && !this.textsToSearch[0].text) {
+         return true;
+      }
+      return false;
+   }
+
    public get allTextAreFilled() {
+      if (this.soloTextBoxEmpty) {
+         return true;
+      }
+
       for (const text of this.textsToSearch) {
          if (!text.text) {
             return false;
@@ -80,7 +89,11 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
    }
 
    public get validForSearch() {
-      return (this.textsToSearch.length > 0 || this.selectedUsers.length > 0) && this.allTextAreFilled;
+      if (this.soloTextBoxEmpty) {
+         return this.selectedUsers.length > 0 && this.allTextAreFilled;
+      } else {
+         return (this.textsToSearch.length > 0 || this.selectedUsers.length > 0) && this.allTextAreFilled;
+      }
    }
 
    // #endregion Public Accessors (7)
@@ -110,13 +123,6 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
       this.addSubscription(queryStringSubscription);
    }
 
-   public onUserSearchDismiss() {
-      this.showUserSearchTypeahead = false;
-   }
-   public onForumSearchDismiss() {
-      this.showForumSearchTypeahead = false;
-   }
-
    public removeText(index: number) {
       this.textsToSearch.splice(index, 1);
    }
@@ -126,14 +132,6 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
    }
    public removeForum(forum: IWatchedForum) {
       this.selectedForums = this.selectedForums.filter(f => f.disqusID !== forum.disqusID);
-   }
-
-   public requestUserSearch() {
-      this.showUserSearchTypeahead = true;
-   }
-
-   public requestForumSearch() {
-      this.showForumSearchTypeahead = true;
    }
 
    public search() {
@@ -163,11 +161,9 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
 
    public userSelected(user: IUser) {
       this.selectedUsers = uniqBy([...this.selectedUsers, user], u => u.userId);
-      this.onUserSearchDismiss();
    }
    public forumSelected(user: IWatchedForum) {
       this.selectedForums = uniqBy([...this.selectedForums, user], f => f.disqusID);
-      this.onForumSearchDismiss();
    }
 
    // #endregion Public Methods (12)

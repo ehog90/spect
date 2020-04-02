@@ -1,4 +1,8 @@
-<div class="input-group">
+<div
+   class="input-group"
+   [class.input-group-md]="sizeClass == 'md'"
+   [class.input-group-lg]="sizeClass == 'lg'"
+>
    <div class="input-group-prepend">
       <span class="input-group-text">
          <fa-icon icon="user" *ngIf="!loading && !noResult"></fa-icon>
@@ -17,7 +21,7 @@
       (typeaheadNoResults)="typeaheadNoResults($event)"
       (typeaheadOnSelect)="typeaheadOnSelect($event)"
       [typeaheadItemTemplate]="userTemplate"
-      class="form-control form-control-lg empty spect-input"
+      class="form-control empty spect-input"
       [(ngModel)]="keyword"
       [placeholder]="placeholder"
    />

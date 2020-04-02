@@ -16,6 +16,7 @@ export class ForumSearchTypeaheadComponent implements OnInit {
    public loading = false;
    public noResult = false;
    public keyword = '';
+   @Input() public sizeClass: 'md' | 'lg' = 'lg';
    @Input() public placeholder = 'Fórum keresése';
    public forumDataSource: Observable<IWatchedForum[]>;
    @Output() public forumSelected = new EventEmitter<IWatchedForum>();
