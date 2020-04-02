@@ -84,72 +84,82 @@
       </div>
    </div>
 </div>
-<div class="row" *ngIf="filteredDownToForums">
-   <div class="col-12">
-      <div class="mt-3">
-         <div class="d-flex">
-            <span
-               class="badge badge-pill badge-secondary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2 p-2"
-               *ngFor="let forum of selectedForums"
-            >
-               <regor-forum-glyph
-                  [showFallback]="false"
-                  [forumId]="forum.disqusID"
-                  class="mr-2"
-               ></regor-forum-glyph>
-               <span class="badge-text mr-2"> {{ forum.name }}</span>
-               <span class="badge-text pointer" (click)="removeForum(forum)">
-                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+<div class="card bg-dark text-primary mt-3" *ngIf="showForumSearchTypeahead || filteredDownToForums">
+   <div class="card-header">
+      <h5><fa-icon icon="globe" class="mr-2"></fa-icon>Fórumok</h5>
+   </div>
+   <div class="card-body">
+      <div class="row" *ngIf="showForumSearchTypeahead">
+         <div class="col-12">
+            <div class="mt-1">
+               <regor-forum-search-typeahead
+                  [showDismissButton]="true"
+                  (dismiss)="onForumSearchDismiss()"
+                  (forumSelected)="forumSelected($event)"
+               >
+               </regor-forum-search-typeahead>
+            </div>
+         </div>
+      </div>
+      <div class="row mt-2" *ngIf="filteredDownToForums">
+         <div class="col-12">
+            <div class="d-flex">
+               <span
+                  class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2 p-2"
+                  *ngFor="let forum of selectedForums"
+               >
+                  <regor-forum-glyph
+                     [showFallback]="false"
+                     [forumId]="forum.disqusID"
+                     class="mr-2"
+                  ></regor-forum-glyph>
+                  <span class="badge-text mr-2"> {{ forum.name }}</span>
+                  <span class="badge-text pointer" (click)="removeForum(forum)">
+                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                  </span>
                </span>
-            </span>
+            </div>
          </div>
       </div>
    </div>
 </div>
-<div class="row" *ngIf="showForumSearchTypeahead">
-   <div class="col-12">
-      <div class="mt-1">
-         <regor-forum-search-typeahead
-            [showDismissButton]="true"
-            (dismiss)="onForumSearchDismiss()"
-            (forumSelected)="forumSelected($event)"
-         >
-         </regor-forum-search-typeahead>
-      </div>
+<div class="card bg-dark text-primary mt-3" *ngIf="showUserSearchTypeahead || filteredDownToUsers">
+   <div class="card-header">
+      <h5><fa-icon icon="user" class="mr-2"></fa-icon>Felhasználók</h5>
    </div>
-</div>
-<div class="row" *ngIf="filteredDownToUsers">
-   <div class="col-12">
-      <div class="mt-1">
-         <div class="d-flex">
-            <span
-               class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
-               *ngFor="let user of selectedUsers"
-            >
-               <img
-                  class="img-fluid rounded-circle avatar mr-1"
-                  [regorProfilePicture]="user?.lastKnownNames?.userName"
-                  pictureTarget="SRC"
-                  [alt]="user?.lastKnownNames?.userName"
-               />
-               <span class="badge-text mr-2"> {{ user.lastKnownNames.displayName }}</span>
-               <span class="badge-text pointer" (click)="removeUser(user)">
-                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-               </span>
-            </span>
+   <div class="card-body">
+      <div class="row" *ngIf="showUserSearchTypeahead">
+         <div class="col-12">
+            <div class="mt-1">
+               <regor-user-search-typeahead
+                  [showDismissButton]="true"
+                  (dismiss)="onUserSearchDismiss()"
+                  (userSelected)="userSelected($event)"
+               >
+               </regor-user-search-typeahead>
+            </div>
          </div>
       </div>
-   </div>
-</div>
-<div class="row" *ngIf="showUserSearchTypeahead">
-   <div class="col-12">
-      <div class="mt-2">
-         <regor-user-search-typeahead
-            [showDismissButton]="true"
-            (dismiss)="onUserSearchDismiss()"
-            (userSelected)="userSelected($event)"
-         >
-         </regor-user-search-typeahead>
+      <div class="row mt-2" *ngIf="filteredDownToUsers">
+         <div class="col-12">
+            <div class="d-flex">
+               <span
+                  class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
+                  *ngFor="let user of selectedUsers"
+               >
+                  <img
+                     class="img-fluid rounded-circle avatar mr-1"
+                     [regorProfilePicture]="user?.lastKnownNames?.userName"
+                     pictureTarget="SRC"
+                     [alt]="user?.lastKnownNames?.userName"
+                  />
+                  <span class="badge-text mr-2"> {{ user.lastKnownNames.displayName }}</span>
+                  <span class="badge-text pointer" (click)="removeUser(user)">
+                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                  </span>
+               </span>
+            </div>
+         </div>
       </div>
    </div>
 </div>
