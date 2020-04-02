@@ -27,10 +27,7 @@ namespace DisqusFinderCore.Extensions
         public static async Task<int> EventStream<T>(this HttpResponse response, CancellationToken cancellationToken,
             IAsyncCursor<T> cursor,
             Func<T, object> mapper)
-        {
-            response.Headers.Add("Content-Type", "text/event-stream");
-            response.Headers.Add("Connection", "keep-alive");
-
+        { 
             int count = 0;
             while (await cursor.MoveNextAsync(cancellationToken))
             {
@@ -44,8 +41,6 @@ namespace DisqusFinderCore.Extensions
                     await response.Body.FlushAsync(cancellationToken);
                 }
             }
-
-            await response.Body.FlushAsync(cancellationToken);
             return count;
         }
     }

@@ -47,6 +47,8 @@ namespace DisqusFinderCore.Controllers
         {
             var cursor = await _mongoDao.GetLastCommentsForUserCursoredAsync(userId);
             var response = _httpContextAccessor.HttpContext.Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+            response.Headers.Add("Connection", "keep-alive");
             await response.EventStream(cancellationToken, cursor, comment => comment);
         }
 
@@ -67,6 +69,8 @@ namespace DisqusFinderCore.Controllers
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
         {
             var response = _httpContextAccessor.HttpContext.Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+            response.Headers.Add("Connection", "keep-alive");
             var results = await FlushSearchResults(cancellationToken, response, CommentsDataSource.TTL, contains,
                 userIds, forumIds, texts, limit,
                 offset);
@@ -89,7 +93,8 @@ namespace DisqusFinderCore.Controllers
             var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, dataSource, contains, userIds,
                 forumIds,
                 texts, limit, offset);
-            return await response.EventStream(cancellationToken, cursor, comment => comment);
+            var count = await response.EventStream(cancellationToken, cursor, comment => comment);
+            return count;
         }
     }
 }
