@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { TypeaheadMatch } from 'ngx-bootstrap';
+import { deburr } from 'lodash';
+import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
 import { map, mergeMap } from 'rxjs/operators';
 
@@ -12,18 +13,20 @@ import { EssentialDataService } from './../../../services/data/essential-data.se
    styleUrls: ['./forum-search-typeahead.component.scss']
 })
 export class ForumSearchTypeaheadComponent implements OnInit {
+   // #region Properties (10)
+
    public asyncSelected: string;
-   public loading = false;
-   public noResult = false;
-   public keyword = '';
-   @Input() public sizeClass: 'md' | 'lg' = 'lg';
-   @Input() public placeholder = 'Fórum keresése';
+   @Output() public dismiss = new EventEmitter();
    public forumDataSource: Observable<IWatchedForum[]>;
    @Output() public forumSelected = new EventEmitter<IWatchedForum>();
+   public keyword = '';
+   public loading = false;
+   public noResult = false;
+   @Input() public placeholder = 'Fórum keresése';
    @Input() public showDismissButton = false;
-   @Output() public dismiss = new EventEmitter();
+   @Input() public sizeClass: 'md' | 'lg' = 'lg';
 
-   // #endregion Properties (6)
+   // #endregion Properties (10)
 
    // #region Constructors (1)
 
@@ -31,19 +34,32 @@ export class ForumSearchTypeaheadComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (3)
+   // #region Public Accessors (1)
+
+   public get deburredKeyword(): string {
+      return deburr(this.keyword.toLocaleLowerCase());
+   }
+
+   // #endregion Public Accessors (1)
+
+   // #region Public Methods (4)
+
+   public changeTypeaheadLoading(loading: boolean): void {
+      this.loading = loading;
+      this.noResult = false;
+   }
 
    public ngOnInit() {
       this.forumDataSource = new Observable((observer: any) => {
          observer.next(this.keyword);
       }).pipe(
          mergeMap(() => this.eds.getEssentialData()),
-         map(ed =>
-            ed.watchedForums.filter(
-               x => x.name.toLocaleLowerCase().indexOf(this.keyword.toLocaleLowerCase()) > -1
-            )
-         )
+         map(ed => ed.watchedForums.filter(x => this.filterForum(x, this.deburredKeyword)))
       );
+   }
+
+   public typeaheadNoResults(noResult: boolean): void {
+      this.noResult = noResult;
    }
 
    public typeaheadOnSelect(e: TypeaheadMatch): void {
@@ -51,12 +67,13 @@ export class ForumSearchTypeaheadComponent implements OnInit {
       this.keyword = null;
    }
 
-   public changeTypeaheadLoading(loading: boolean): void {
-      this.loading = loading;
-      this.noResult = false;
+   // #endregion Public Methods (4)
+
+   // #region Private Methods (1)
+
+   private filterForum(forum: IWatchedForum, keyword: string) {
+      return deburr(forum.name.toLocaleLowerCase()).indexOf(keyword) > -1;
    }
 
-   public typeaheadNoResults(noResult: boolean): void {
-      this.noResult = noResult;
-   }
+   // #endregion Private Methods (1)
 }

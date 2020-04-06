@@ -37,7 +37,9 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import {
+   RoundedButtonFontawesomeComponent,
+} from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import { SearchComponent } from '@components/search/search/search.component';
 import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
@@ -82,27 +84,29 @@ import { UserManagementService } from '@services/user-management.service';
 import { UserStatusService } from '@services/user-status.service';
 import { ChartModule } from 'angular-highcharts';
 import { environment } from 'environments/environment';
-import { TypeaheadModule } from 'ngx-bootstrap';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { ClipboardModule } from 'ngx-clipboard';
 import { ToastrModule } from 'ngx-toastr';
 import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
 import { CommentVoteViewComponent } from './components/comment-vote-view/comment-vote-view.component';
+import { InputContainerComponent } from './components/input/input-container/input-container.component';
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
-import { ThreadSearchTypeaheadComponent } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
+import {
+   ThreadSearchTypeaheadComponent,
+} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
-import { InputContainerComponent } from './components/input/input-container/input-container.component';
-import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 
 library.add(fas);
 

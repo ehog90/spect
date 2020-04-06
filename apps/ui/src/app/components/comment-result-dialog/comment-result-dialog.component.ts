@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { BsModalRef } from 'ngx-bootstrap';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 
 export type CommentsSource = 'USER' | 'LABEL';
 

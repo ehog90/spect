@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ICachedUser, IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
-import { TypeaheadMatch } from 'ngx-bootstrap';
+import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 

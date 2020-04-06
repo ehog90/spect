@@ -9,7 +9,7 @@ import { createMonitor, monitor } from '@rx/stream-monitor';
 import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { SearchQueryService } from '@services/search-query.service';
-import { BsModalService } from 'ngx-bootstrap';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 
 @Component({

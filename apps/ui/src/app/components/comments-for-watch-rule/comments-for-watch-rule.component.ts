@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { IComment, IWatchRule } from '@app/interfaces';
-import { BsModalRef } from 'ngx-bootstrap';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 
 @Component({
    selector: 'regor-comments-for-watch-rule',

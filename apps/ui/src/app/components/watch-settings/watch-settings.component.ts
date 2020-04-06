@@ -9,7 +9,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
-import { BsModalService } from 'ngx-bootstrap';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { flatMap, take } from 'rxjs/operators';
 
 @Component({

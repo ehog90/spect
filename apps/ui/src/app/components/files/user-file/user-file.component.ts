@@ -4,7 +4,7 @@ import { IComment, IUser, IUserActivity, IWatchedForum } from '@app/interfaces';
 import { ObservableComponent } from '@components-base/observable.component';
 import {
    CommentResultDialogComponent,
-   CommentsSource
+   CommentsSource,
 } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
@@ -13,7 +13,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
-import { BsModalService } from 'ngx-bootstrap';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from 'rxjs';
 import { concatMap } from 'rxjs/operators';

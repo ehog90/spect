@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
-import { BsModalService } from 'ngx-bootstrap';
+import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Injectable({
    providedIn: 'root'

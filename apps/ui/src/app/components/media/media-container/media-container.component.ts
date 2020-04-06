@@ -6,7 +6,7 @@ import { tileStaggeringAnimations } from '@constants/animations';
 import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
-import { BsModalService } from 'ngx-bootstrap';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';

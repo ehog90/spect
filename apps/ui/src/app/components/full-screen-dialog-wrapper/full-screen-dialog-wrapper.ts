@@ -6,11 +6,11 @@ import {
    OnDestroy,
    OnInit,
    ViewChild,
-   ViewContainerRef
+   ViewContainerRef,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { ObservableComponent } from '@components-base/observable.component';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 
 type PartialComponent<T> = {
    [P in keyof T]?: T[P];
