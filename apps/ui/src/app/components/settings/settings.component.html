@@ -118,6 +118,43 @@
    </div>
 </div>
 <div class="card text-primary bg-dark mt-3">
+   <div class="card-header"><h5>Fejlesztési információk</h5></div>
+   <div class="card-body p-2">
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">
+            Build
+         </div>
+         <div class="col-12 col-md-8 d-flex align-items-center">
+            {{ buildVersion }}
+         </div>
+      </div>
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">
+            Utolsó commit hash
+         </div>
+         <div class="col-12 col-md-8 d-flex align-items-center">
+            {{ lastCommit.hash }}
+         </div>
+      </div>
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">
+            Utolsó commit leírása
+         </div>
+         <div class="col-12 col-md-8 d-flex align-items-center">
+            {{ lastCommit.subject }}
+         </div>
+      </div>
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">
+            Utolsó commit ideje
+         </div>
+         <div class="col-12 col-md-8 d-flex align-items-center">
+            {{ lastCommit.time }}
+         </div>
+      </div>
+   </div>
+</div>
+<div class="card text-primary bg-dark mt-3">
    <div class="card-header"><h5>Egyéb</h5></div>
    <div class="card-body p-2">
       <div class="row">
@@ -126,19 +163,6 @@
          </div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             {{ ianaTimeZoneId }}
-         </div>
-      </div>
-   </div>
-</div>
-<div class="card text-primary bg-dark mt-3">
-   <div class="card-header"><h5>Build</h5></div>
-   <div class="card-body p-2">
-      <div class="row">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Build
-         </div>
-         <div class="col-12 col-md-8 d-flex align-items-center">
-            {{ buildVersion }}
          </div>
       </div>
    </div>

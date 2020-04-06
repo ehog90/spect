@@ -23,6 +23,11 @@ export class SettingsComponent implements OnInit {
    public serviceWorkerRegistered = false;
    public streamMonitor = createMonitor();
    public buildVersion = '_--_-__BUILD__-_--_';
+   public lastCommit = {
+      subject: '_--_-__LAST_COMMIT_SUBJECT__-_--_',
+      hash: '_--_-__LAST_COMMIT_HASH__-_--_',
+      time: '_--_-__LAST_COMMIT_TIME__-_--_'
+   };
 
    // #endregion Properties (4)
 
