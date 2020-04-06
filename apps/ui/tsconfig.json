@@ -1,31 +1,31 @@
 {
-  "compileOnSave": false,
-  "compilerOptions": {
-    "outDir": "./dist/out-tsc",
-    "sourceMap": true,
-    "declaration": false,
-    "module": "esnext",
-    "moduleResolution": "node",
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "importHelpers": true,
-    "target": "es5",
-    "typeRoots": ["node_modules/@types"],
-    "lib": ["ES2015", "ES2016", "ES2017", "dom"],
-    "baseUrl": "src",
-    "paths": {
-      "@components/*": ["app/components/*"],
-      "@components-base/*": ["app/components-base/*"],
-      "@constants/*": ["app/constants/*"],
-      "@directives/*": ["app/directives/*"],
-      "@helpers/*": ["app/helpers/*"],
-      "@maybe/*": ["app/maybe/*"],
-      "@pipes/*": ["app/pipes/*"],
-      "@eouting/*": ["app/routing/*"],
-      "@rx/*": ["app/rx-extensions/*"],
-      "@services/*": ["app/services/*"],
-      "@strategies/*": ["app/strategies/*"],
-      "@app/*": ["app/*"]
-    }
-  }
+   "compileOnSave": false,
+   "compilerOptions": {
+      "outDir": "./dist/out-tsc",
+      "sourceMap": true,
+      "declaration": false,
+      "module": "esnext",
+      "moduleResolution": "node",
+      "emitDecoratorMetadata": true,
+      "experimentalDecorators": true,
+      "importHelpers": true,
+      "target": "es5",
+      "typeRoots": ["node_modules/@types"],
+      "lib": ["ES2015", "ES2016", "ES2017", "dom"],
+      "baseUrl": "src",
+      "paths": {
+         "@components/*": ["app/components/*"],
+         "@components-base/*": ["app/components-base/*"],
+         "@constants/*": ["app/constants/*"],
+         "@directives/*": ["app/directives/*"],
+         "@helpers/*": ["app/helpers/*"],
+         "@maybe/*": ["app/maybe/*"],
+         "@pipes/*": ["app/pipes/*"],
+         "@eouting/*": ["app/routing/*"],
+         "@rx/*": ["app/rx-extensions/*"],
+         "@services/*": ["app/services/*"],
+         "@strategies/*": ["app/strategies/*"],
+         "@app/*": ["app/*"]
+      }
+   }
 }

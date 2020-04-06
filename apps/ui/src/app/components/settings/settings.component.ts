@@ -22,6 +22,7 @@ export class SettingsComponent implements OnInit {
    public fcmToken: string;
    public serviceWorkerRegistered = false;
    public streamMonitor = createMonitor();
+   public buildVersion = '_--_-__BUILD__-_--_';
 
    // #endregion Properties (4)
 
