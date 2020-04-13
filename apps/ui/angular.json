@@ -15,7 +15,7 @@
                   "outputPath": "dist",
                   "index": "src/index.html",
                   "main": "src/main.ts",
-                  "subresourceIntegrity": true,
+                  "crossOrigin": "anonymous",
                   "tsConfig": "src/tsconfig.app.json",
                   "extractCss": true,
                   "polyfills": "src/polyfills.ts",
