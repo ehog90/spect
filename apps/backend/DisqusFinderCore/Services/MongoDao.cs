@@ -1076,6 +1076,7 @@ namespace DisqusFinderCore.Services
 
         public async Task SaveThreadAsync(SavedThread savedThread)
         {
+            savedThread.CommentCount = 1;
             await _threads.InsertOneAsync(savedThread);
         }
 
@@ -1083,7 +1084,8 @@ namespace DisqusFinderCore.Services
         {
             var filter = Builders<SavedThread>.Filter.Eq(s => s.ThreadId, threadId);
             var update = Builders<SavedThread>.Update
-                .Set(x => x.LastPush, lastPush);
+                .Set(x => x.LastPush, lastPush)
+                .Inc(x => x.CommentCount, 1);
             await _threads.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = false});
         }
 

@@ -23,6 +23,8 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("f")] public string ForumId { get; set; }
 
         [BsonElement("lp")] public DateTime LastPush { get; set; }
+        
+        [BsonElement("cc")] public int CommentCount { get; set; }
 
         public ThreadBody ToSavedThreadBody()
         {

@@ -55,6 +55,8 @@ namespace DisqusFinderCore.Services
             {
                 var disqusComment = commentData;
                 await _mongoDao.SaveCommentAsync(disqusComment);
+                await _mongoDao.UpdateThreadLastPushAsync(commentData.ThreadBody.ThreadId,
+                    commentData.CommentBody.Time);
                 if (disqusComment.IsRegorable()) regorings.Add(disqusComment);
                 if (disqusComment.IsAuthorOneOfThese(allWatchedProfiles)) fromWatchedUsers.Add(disqusComment);
                 if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())

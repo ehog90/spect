@@ -43,7 +43,7 @@ namespace DisqusFinderCore.Services
             }
             else
             {
-                await _mongoDao.UpdateThreadLastPushAsync(threadId, comment.CommentBody.Time);
+               // await _mongoDao.UpdateThreadLastPushAsync(threadId, comment.CommentBody.Time);
             }
             comment.ThreadBody = savedThread.ToSavedThreadBody();
             return comment;
