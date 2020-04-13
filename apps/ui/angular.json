@@ -24,7 +24,7 @@
                      "src/public",
                      "src/firebase-messaging-sw.js",
                      "src/manifest.json",
-                     "src/manifest.webmanifest"
+                     "src/manifest.webmanifest.json"
                   ],
                   "styles": [
                      "src/assets/taro-webfont/stylesheet.css",
@@ -123,7 +123,7 @@
                      "src/firebase-messaging-sw.js",
                      "src/manifest.json",
                      "src/manifest.json",
-                     "src/manifest.webmanifest"
+                     "src/manifest.webmanifest.json"
                   ]
                }
             },
