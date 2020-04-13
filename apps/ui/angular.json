@@ -15,11 +15,17 @@
                   "outputPath": "dist",
                   "index": "src/index.html",
                   "main": "src/main.ts",
-                  "subresourceIntegrity": true,
+                  "crossOrigin": "anonymous",
                   "tsConfig": "src/tsconfig.app.json",
                   "extractCss": true,
                   "polyfills": "src/polyfills.ts",
-                  "assets": ["src/assets", "src/public", "src/firebase-messaging-sw.js", "src/manifest.json"],
+                  "assets": [
+                     "src/assets",
+                     "src/public",
+                     "src/firebase-messaging-sw.js",
+                     "src/manifest.json",
+                     "src/manifest.webmanifest"
+                  ],
                   "styles": [
                      "src/assets/taro-webfont/stylesheet.css",
                      "src/assets/webfont/stylesheet.css",
@@ -69,7 +75,7 @@
                      "vendorChunk": false,
                      "buildOptimizer": true,
                      "serviceWorker": true,
-                     "ngswConfigPath": "./ngsw-config.json",
+                     "ngswConfigPath": "ngsw-config.json",
                      "fileReplacements": [
                         {
                            "replace": "src/environments/environment.ts",
@@ -116,7 +122,8 @@
                      "src/public",
                      "src/firebase-messaging-sw.js",
                      "src/manifest.json",
-                     "src/manifest.json"
+                     "src/manifest.json",
+                     "src/manifest.webmanifest"
                   ]
                }
             },

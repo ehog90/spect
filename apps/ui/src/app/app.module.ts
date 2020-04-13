@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
+import { ServiceWorkerModule } from '@angular/service-worker';
 import { AccordionComponent } from '@components/accordion/accordion.component';
 import { ActiveUserComponent } from '@components/active-user/active-user.component';
 import { BenchmarkChartComponent } from '@components/benchmark-chart/benchmark-chart.component';
@@ -54,7 +55,7 @@ import { DisqusReputationStylingDirective } from '@directives/disqus-reputation-
 import { ForumColoringDirective } from '@directives/forum-coloring.directive';
 import { MenuItemDirective } from '@directives/menu-item.directive';
 import { routes } from '@eouting/routes';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { LoadingBarHttpClientModule } from '@ngx-loading-bar/http-client';
@@ -194,10 +195,8 @@ library.add(fas);
       AngularFireModule.initializeApp(environment.firebase),
       AngularFireDatabaseModule,
       AngularFireAuthModule,
-      NgxWebstorageModule.forRoot()
-      /* ServiceWorkerModule.register('./ngsw-worker.js', {
-      enabled: environment.production
-    })*/
+      NgxWebstorageModule.forRoot(),
+      ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
    ],
    providers: [
       BackendService,
@@ -235,4 +234,8 @@ library.add(fas);
    schemas: [NO_ERRORS_SCHEMA],
    bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule {
+   constructor(library: FaIconLibrary) {
+      library.addIconPacks(fas);
+   }
+}
