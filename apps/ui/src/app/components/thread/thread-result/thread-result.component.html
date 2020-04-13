@@ -1,0 +1,38 @@
+<div
+   class="card bg-dark text-primary h-100"
+   regorForumColoring
+   [brColor]="watchedForum?.visualData?.backgroundColor"
+>
+   <div
+      class="card-header"
+      regorForumColoring
+      [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
+      regorForumColoring
+      [fgColor]="watchedForum?.visualData?.foregroundColor"
+   >
+      <h5 (click)="navigateToThread(thread)" class="pointer">
+         <b><regor-forum-glyph class="pr-1" [forumId]="thread.forumId"></regor-forum-glyph></b>
+         {{ thread.cleanTitle }}
+      </h5>
+      <div class="mt-1 font-italic">
+         <span class="mr-1">
+            <a
+               regorForumColoring
+               [fgColor]="watchedForum?.visualData?.foregroundColor"
+               [href]="'https://dereferer.me/?' + thread.link"
+               (click)="$event.stopPropagation()"
+               target="_blank"
+            >
+               <fa-icon icon="comments" class="mr-1"></fa-icon> {{ thread.commentCount }} komment</a
+            >
+         </span>
+         <span>
+            <fa-icon icon="calendar" class="mr-1"></fa-icon>
+            {{ thread.created | date: 'yyyy.MM.dd. HH:mm' }}
+         </span>
+      </div>
+   </div>
+   <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
+      {{ thread.message || 'Nincs leírás.' }}
+   </div>
+</div>

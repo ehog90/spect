@@ -1,34 +1,18 @@
 <h2 class="text-primary">Thread-ek</h2>
 <div class="mb-2">
-  <regor-thread-search-typeahead
-    (threadSelected)="navigateToThread($event)"
-  ></regor-thread-search-typeahead>
+   <regor-thread-search-typeahead (threadSelected)="navigateToThread($event)"></regor-thread-search-typeahead>
 </div>
 
 <h4 class="text-primary mb-1 mt-1 mb-md-2 mt-md-2">
-  Thread-ek az elmúlt 24 órában
+   Thread-ek az elmúlt 24 órában
 </h4>
 
-<div class="mt-1 mt-md-2 text-primary">
-  <div
-    (click)="navigateToThread(thread)"
-    class="d-flex align-items-center pointer"
-    *ngFor="let thread of lastThreads"
-  >
-    <div class="mb-2 mb-md-1">
-      <b
-        ><regor-forum-glyph
-          class="pr-1 mr-1 border-right border-dark"
-          [forumId]="thread.forumId"
-        ></regor-forum-glyph
-      ></b>
-      <b class="mr-1">{{ thread.created | date: "yyyy-mm-dd HH:mm" }}</b>
-      {{ thread.cleanTitle }}
-    </div>
-  </div>
+<div class="row">
+   <div class="col-12 col-xl-6 d-flex" *ngFor="let thread of lastThreads">
+      <div class="w-100 mt-2 mb-1">
+         <regor-thread-result [thread]="thread"></regor-thread-result>
+      </div>
+   </div>
 </div>
 
-<regor-loading-decorator
-  class="mt-2 mb-2"
-  [streamMonitor]="streamMonitor"
-></regor-loading-decorator>
+<regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor"></regor-loading-decorator>

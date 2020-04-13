@@ -259,6 +259,8 @@ export interface IThread {
    slug: string;
    threadId: string;
    title: string;
+   commentCount: number;
+   message: string;
 }
 
 export interface ICommentChronology {

@@ -5,6 +5,8 @@ import { ObservableComponent } from '@components-base/observable.component';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
 
+import { GlyphService } from './../../../services/glyph.service';
+
 @Component({
    selector: 'regor-threads',
    templateUrl: './threads.component.html',
@@ -20,7 +22,11 @@ export class ThreadsComponent extends ObservableComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private router: Router, private threadDataService: ThreadDataService) {
+   constructor(
+      private router: Router,
+      private threadDataService: ThreadDataService,
+      public glyphService: GlyphService
+   ) {
       super();
    }
 
