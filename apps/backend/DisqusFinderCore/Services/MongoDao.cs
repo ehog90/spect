@@ -1113,7 +1113,7 @@ namespace DisqusFinderCore.Services
         {
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
-            var sort = Builders<SavedThread>.Sort.Ascending(x => x.ForumId).Descending(x => x.Created);
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
             var result =
                 await _threads.FindAsync(gte, new FindOptions<SavedThread> {Sort = sort});
             return await result.ToListAsync();

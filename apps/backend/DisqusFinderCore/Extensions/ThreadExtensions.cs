@@ -11,7 +11,8 @@ namespace DisqusFinderCore.Extensions
             {
                 CleanTitle = disqusThread.CleanTitle, Created = disqusThread.CreatedAt,
                 ForumId = disqusThread.ForumID, Link = disqusThread.Link, SignedLink = disqusThread.SignedLink,
-                Slug = disqusThread.Slug, ThreadId = disqusThread.Id, Title = disqusThread.Title
+                Slug = disqusThread.Slug, ThreadId = disqusThread.Id, Title = disqusThread.Title,
+                Message = disqusThread.RawMessage
             };
         }
     }

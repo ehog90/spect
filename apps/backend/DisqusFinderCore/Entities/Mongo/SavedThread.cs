@@ -14,6 +14,8 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("sL")] public string SignedLink { get; set; }
 
+        [BsonElement("me")] public string Message { get; set; }
+
         [BsonElement("l")] public string Link { get; set; }
 
         [BsonElement("t")] public DateTime Created { get; set; }
@@ -23,7 +25,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("f")] public string ForumId { get; set; }
 
         [BsonElement("lp")] public DateTime LastPush { get; set; }
-        
+
         [BsonElement("cc")] public int CommentCount { get; set; }
 
         public ThreadBody ToSavedThreadBody()
