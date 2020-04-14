@@ -1,6 +1,11 @@
-
 .btn-secondary {
-  color: white;
+  color: lighten(theme-color("primary"), 30%);
   background: darken(theme-color("secondary"), 10%);
-  border-color:  darken(theme-color("secondary"), 10%);
+  border-color: darken(theme-color("secondary"), 10%);
+}
+
+.btn-primary-dimmed {
+  color: lighten(theme-color("primary"), 30%);
+  background: darken(theme-color("primary"), 18%);
+  border-color: darken(theme-color("primary"), 18%);
 }
