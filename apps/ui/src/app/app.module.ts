@@ -22,7 +22,6 @@ import { UserHeaderComponent } from '@components/files/user-header/user-header.c
 import { UserResultComponent } from '@components/files/user-result/user-result.component';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { ForumGlyphComponent } from '@components/forum-glyph/forum-glyph.component';
-import { ForumSelectorComponent } from '@components/forum-selector/forum-selector.component';
 import { ForumStatComponent } from '@components/forum-stat/forum-stat.component';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
@@ -101,6 +100,7 @@ import { LastByUserComponent } from './components/last-by-user/last-by-user.comp
 import { LiveTestComponent } from './components/live-test/live-test.component';
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
+import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
 import {
    ThreadSearchTypeaheadComponent,
 } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
@@ -108,7 +108,6 @@ import { ThreadViewComponent } from './components/thread/thread-view/thread-view
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
-import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
 
 library.add(fas);
 
@@ -157,7 +156,6 @@ library.add(fas);
       KeywordDisplayPipe,
       BenchmarkChartComponent,
       CommentResultDialogComponent,
-      ForumSelectorComponent,
       UserSearchTypeaheadComponent,
       FullScreenDialogWrapperComponent,
       SpectLogoComponent,

@@ -1,11 +1,11 @@
 <h2 class="text-primary">Legutóbbi említések</h2>
-<regor-accordion footer="none">
-  <regor-accordion-title>
-      <fa-icon [icon]="['fas', 'star']" class="mr-1"></fa-icon
-        > Szűkítés fórumra
-  </regor-accordion-title>
-  <regor-accordion-content>
-    <regor-forum-selector (forumSelect)="forumSelectionChanged($event)"></regor-forum-selector>
-  </regor-accordion-content>
-</regor-accordion>
+<div class="row mb-2">
+   <div class="col-12">
+      <regor-forum-search-typeahead
+         (forumSelected)="forumSelected($event)"
+         (allForumSelected)="allForumSelected()"
+         [showAllForumsButton]="true"
+      ></regor-forum-search-typeahead>
+   </div>
+</div>
 <router-outlet></router-outlet>

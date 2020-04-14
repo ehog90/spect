@@ -25,9 +25,12 @@
       [(ngModel)]="keyword"
       [placeholder]="placeholder"
    />
-   <div class="input-group-append" *ngIf="showDismissButton">
-      <span class="input-group-text">
+   <div class="input-group-append" *ngIf="showDismissButton || showAllForumsButton">
+      <span class="input-group-text" *ngIf="showDismissButton">
          <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
+      </span>
+      <span class="input-group-text" *ngIf="showAllForumsButton" (click)="allForumSelected.next()">
+         Összes
       </span>
    </div>
 </div>

@@ -1,6 +1,7 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { ForumSelectorComponent } from '@components/forum-selector/forum-selector.component';
+
+import { IWatchedForum } from './../../interfaces';
 
 @Component({
    selector: 'regor-latest-regorings',
@@ -9,9 +10,6 @@ import { ForumSelectorComponent } from '@components/forum-selector/forum-selecto
 })
 export class LatestRegoringsComponent {
    // #region Properties (1)
-
-   @ViewChild('forumSelector', { static: true })
-   public forumSelector: ForumSelectorComponent;
 
    // #endregion Properties (1)
 
@@ -25,6 +23,14 @@ export class LatestRegoringsComponent {
 
    public forumSelectionChanged(forumId: string) {
       this.router.navigate(['latest', forumId]);
+   }
+
+   public forumSelected(forum: IWatchedForum) {
+      this.router.navigate(['latest', forum.disqusID]);
+   }
+
+   public allForumSelected() {
+      this.router.navigate(['latest', 'all']);
    }
 
    // #endregion Public Methods (1)

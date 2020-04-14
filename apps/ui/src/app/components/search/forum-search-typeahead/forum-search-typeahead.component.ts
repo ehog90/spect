@@ -19,11 +19,13 @@ export class ForumSearchTypeaheadComponent implements OnInit {
    @Output() public dismiss = new EventEmitter();
    public forumDataSource: Observable<IWatchedForum[]>;
    @Output() public forumSelected = new EventEmitter<IWatchedForum>();
+   @Output() public allForumSelected = new EventEmitter();
    public keyword = '';
    public loading = false;
    public noResult = false;
    @Input() public placeholder = 'Fórum keresése';
    @Input() public showDismissButton = false;
+   @Input() public showAllForumsButton = false;
    @Input() public sizeClass: 'md' | 'lg' = 'lg';
 
    // #endregion Properties (10)
