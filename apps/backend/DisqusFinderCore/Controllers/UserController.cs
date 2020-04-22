@@ -240,5 +240,12 @@ namespace DisqusFinderCore.Controllers
             var result = await _mongoDao.BulkFetchUserForumActivitiesAsync(bulkUserInfoRequest.UserIds.ToHashSet());
             return new OkObjectResult(result);
         }
+        
+        [HttpGet("recent-user-activity")]
+        public async Task<List<RecentUserActivity>> GetRecentUserActivity(CancellationToken cancellationToken)
+        {
+            var comments = await _mongoDao.GetRecentCommentsAsync(cancellationToken);
+            return comments.GetRecentAciivityEntries();
+        }
     }
 }

@@ -6,19 +6,17 @@ using Newtonsoft.Json;
 
 namespace DisqusFinderCore.Entities.Mongo
 {
-    [BsonIgnoreExtraElements]
-    public class RecentActiveEntry
+    public class RecentUserActivityUserEntry
     {
-        [BsonElement("userId")] public string UserId { get; set; }
-        
-        [BsonElement("lastComment")] public DateTime LastComment { get; set; }
-        
-        [BsonElement("comments")] public IEnumerable<Comment> Comments { get; set; }
-        
-        [BsonElement("knownAs")] 
-        [JsonIgnore]
-        public IEnumerable<AuthorBody> KnownAs { get; set; }
+        public string UserId { get; set; }
+        public DateTime LastTime { get; set; }
 
-        public AuthorBody LastKnownAs => KnownAs.FirstOrDefault();
+        public int Count { get; set; }
+    }
+
+    public class RecentUserActivity
+    {
+        public string ForumId { get; set; }
+        public List<RecentUserActivityUserEntry> Activity { get; set; }
     }
 }

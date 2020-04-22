@@ -44,6 +44,8 @@ namespace DisqusFinderCore.Interfaces
 
         List<Comment> GetOwnComments(CancellationToken cancellationToken);
 
+        Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken);
+
         Task<IEnumerable<CommentWithPastes>> GetPastesAsync(CancellationToken cancellationToken, int limit = 100);
 
         Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
@@ -105,9 +107,6 @@ namespace DisqusFinderCore.Interfaces
 
         Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment);
-
-        Task<List<RecentActiveEntry>> GetRecentActiveUsersAsync(CancellationToken cancellationToken);
-
         Task<List<WatchedForum>> GetAllWatchedForumsAsync();
 
         Task<List<WatchedForum>> GetActiveWatchedForumsAsync();
@@ -121,11 +120,13 @@ namespace DisqusFinderCore.Interfaces
         Task ActivateWatchedForumAsync(string disqusId);
 
         Task DeactivateWatchedForumAsync(string disqusId);
-        
-        Task<List<Comment>> GetUserCommentsForHourAsync(CancellationToken cancellationToken, ISet<string> userIds, DateTime dateTime,
+
+        Task<List<Comment>> GetUserCommentsForHourAsync(CancellationToken cancellationToken, ISet<string> userIds,
+            DateTime dateTime,
             string forumId = null);
 
-        Task<List<Comment>> GetUserCommentsForHourFromAllCommentsAsync(CancellationToken cancellationToken, ISet<string> userIds,
+        Task<List<Comment>> GetUserCommentsForHourFromAllCommentsAsync(CancellationToken cancellationToken,
+            ISet<string> userIds,
             DateTime dateTime,
             string forumId = null);
 

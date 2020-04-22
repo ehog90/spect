@@ -84,6 +84,44 @@ namespace DisqusFinderCore.Controllers
             await response.Body.FlushAsync(cancellationToken);
         }
 
+        [HttpGet("last-regorings")]
+        public async Task<IEnumerable<Comment>> GetLastRegorings(CancellationToken cancellationToken,
+            [FromQuery] long days = 14, [FromQuery] string forumId = null,
+            [FromQuery] int limit = 0, [FromQuery] int offset = 0)
+        {
+            var timeSpan = TimeSpan.FromDays(days);
+            return await _mongoDao.GetLatestRegoringsAsync(cancellationToken, timeSpan, forumId, limit, offset);
+        }
+
+        [HttpGet("last-regorings/{userId}")]
+        public async Task<List<Comment>> GetRegoringsByUserId(CancellationToken cancellationToken,
+            [FromRoute] string userId)
+        {
+            return await _mongoDao.GetRegoringsByUserAsync(cancellationToken, userId);
+        }
+
+        [HttpGet("own-comments")]
+        public async Task<List<Comment>> GetOwnComments(CancellationToken cancellationToken)
+        {
+            return await _mongoDao.GetOwnCommentsAsync(cancellationToken);
+        }
+
+        [HttpGet("by-watch-rule/{slug}")]
+        public async Task<List<CommentWithMatch>> GetSavedCommentsForWatchRule(CancellationToken cancellationToken,
+            [FromRoute] string slug,
+            [FromQuery] int days = 14, [FromQuery] int limit = 200)
+        {
+            var timeSpan = TimeSpan.FromDays(days);
+            return await _mongoDao.GetCommentsForWatchRuleAsync(cancellationToken, slug, timeSpan, limit);
+        }
+        
+        [HttpGet("pastes")]
+        public async Task<IEnumerable<CommentWithPastes>> GetPastes(CancellationToken cancellationToken,
+            [FromQuery] int limit = 100)
+        {
+            return await _mongoDao.GetPastesAsync(cancellationToken, limit);
+        }
+
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
             CommentsDataSource dataSource,
             CommentSearchTextContains contains,

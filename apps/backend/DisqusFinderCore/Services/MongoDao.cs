@@ -678,87 +678,16 @@ namespace DisqusFinderCore.Services
             UpdateOptions options = new UpdateOptions {IsUpsert = true};
             await _savedMedia.UpdateOneAsync(filter, update, options, cancellationToken);
         }
-
-        public async Task<List<RecentActiveEntry>> GetRecentActiveUsersAsync(CancellationToken cancellationToken)
+        public async Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken)
         {
-            var aggregationPipeline = new[]
-            {
-                new BsonDocument
-                {
-                    {
-                        "$sort", new BsonDocument("comment.time", -1)
-                    }
-                },
-                new BsonDocument
-                {
-                    {
-                        "$match",
-                        new BsonDocument
-                        {
-                            {
-                                "comment.time",
-                                new BsonDocument {{"$gt", new BsonDateTime(DateTime.Now.AddMinutes(-10))}}
-                            }
-                        }
-                    }
-                },
-                new BsonDocument
-                {
-                    {
-                        "$group", new BsonDocument
-                        {
-                            {"_id", "$comment.author.userId"},
-                            {
-                                "comments", new BsonDocument
-                                {
-                                    {
-                                        "$push", new BsonDocument
-                                        {
-                                            {"forum", "$forum"},
-                                            {"comment", "$comment"}
-                                        }
-                                    }
-                                }
-                            },
-                            {
-                                "knownAs", new BsonDocument
-                                {
-                                    {"$addToSet", "$comment.author"}
-                                }
-                            },
-                            {"lastComment", new BsonDocument {{"$max", "$comment.time"}}}
-                        }
-                    }
-                },
-                new BsonDocument
-                {
-                    {
-                        "$project",
-                        new BsonDocument
-                        {
-                            {"userId", "$_id"},
-                            {"comments", 1},
-                            {"knownAs", 1},
-                            {"_id", 0},
-                            {"lastComment", 1}
-                        }
-                    }
-                },
-                new BsonDocument
-                {
-                    {
-                        "$sort",
-                        new BsonDocument
-                        {
-                            {"lastComment", -1}
-                        }
-                    }
-                }
-            };
-            var query = await _savedCommentsTtl.AggregateAsync<RecentActiveEntry>(aggregationPipeline,
-                cancellationToken: cancellationToken);
+            var timeFilter =
+                Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - TimeSpan.FromMinutes(10));
+            var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            var options = new FindOptions<Comment>{Sort = sort};
+            var query = await _savedCommentsTtl.FindAsync(timeFilter, options, cancellationToken);
             return await query.ToListAsync(cancellationToken);
         }
+
 
         public async Task<List<WatchedForum>> GetAllWatchedForumsAsync()
         {
