@@ -1,5 +1,4 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { IRecentActiveEntry } from '@app/interfaces';
 import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
 import { UserStatusService } from '@services/user-status.service';
 
@@ -11,7 +10,11 @@ import { UserStatusService } from '@services/user-status.service';
 export class ActiveUserComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
    // #region Properties (1)
 
-   @Input() public data: IRecentActiveEntry;
+   @Input()
+   public badgeText: number | string | null;
+
+   @Input()
+   public userId: string;
 
    // #endregion Properties (1)
 
@@ -30,7 +33,7 @@ export class ActiveUserComponent extends ComponentWithUserStatus implements OnIn
    }
 
    public ngOnInit() {
-      this.userId = this.data.userId;
+      this.userId = this.userId;
       super.ngOnInit();
    }
 

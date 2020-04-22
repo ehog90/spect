@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ICachedUser, IRecentActiveEntry, IUser } from '@app/interfaces';
+import { ICachedUser, IRecentUserActivity, IUser } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -55,9 +55,9 @@ export class UserDataService {
       );
    }
 
-   public getRecentActiveUsers(): Observable<IRecentActiveEntry[]> {
+   public getRecentUserActivity(): Observable<IRecentUserActivity[]> {
       return this.http
-         .get<IRecentActiveEntry[]>(`/api/recent-active-users`)
+         .get<IRecentUserActivity[]>(`/api/users/recent-user-activity`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 

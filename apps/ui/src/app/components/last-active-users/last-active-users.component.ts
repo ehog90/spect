@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { IForumAndRecentActivity, IRecentActiveEntry, IWatchedForum } from '@app/interfaces';
+import { IRecentUserActivityUserEntry, IWatchedForum } from '@app/interfaces';
 import { tileStaggeringAnimations } from '@constants/animations';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
-import { sortBy } from 'lodash';
+import { first } from 'ix/iterable';
 import { forkJoin } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
    selector: 'regor-last-active-users',
@@ -18,8 +19,7 @@ export class LastActiveUsersComponent implements OnInit {
    // #region Properties (4)
 
    public forums: IWatchedForum[] = [];
-   public forumsAndActivity: IForumAndRecentActivity[] = [];
-   public recentActiveUsersData: IRecentActiveEntry[] = [];
+   public forumsAndActivity: [IWatchedForum, IRecentUserActivityUserEntry[]][] = [];
    public streamMonitor = createMonitor();
 
    // #endregion Properties (4)
@@ -37,23 +37,18 @@ export class LastActiveUsersComponent implements OnInit {
    // #region Public Methods (3)
 
    public getRecentActiveUsers() {
-      forkJoin(this.essentialDataService.getEssentialData(), this.userDataService.getRecentActiveUsers())
-         .pipe(monitor(this.streamMonitor))
-         .subscribe(([essentialData, activeUsers]) => {
-            let act: IForumAndRecentActivity[] = essentialData.watchedForums
-               .map(forum => {
-                  const a = JSON.parse(JSON.stringify(activeUsers));
-                  const activity = a.filter(
-                     x => x.comments.filter(y => y.forumId === forum.disqusID).length > 0
-                  );
-                  activity.forEach(x => (x.comments = x.comments.filter(y => y.forumId === forum.disqusID)));
-                  return { forum, activity };
-               })
-               .filter(x => x.activity.length > 0);
-            act = sortBy(act, x => x.activity.length).reverse();
-            this.forumsAndActivity = act;
-            this.recentActiveUsersData = activeUsers;
-            this.forums = essentialData.watchedForums;
+      forkJoin([this.essentialDataService.getEssentialData(), this.userDataService.getRecentUserActivity()])
+         .pipe(
+            monitor(this.streamMonitor),
+            map(([essentialData, userActivity]) => {
+               return userActivity.map<[IWatchedForum, IRecentUserActivityUserEntry[]]>(a => [
+                  first(essentialData.watchedForums, f => f.disqusID === a.forumId),
+                  a.activity
+               ]);
+            })
+         )
+         .subscribe(data => {
+            this.forumsAndActivity = data;
          });
    }
 

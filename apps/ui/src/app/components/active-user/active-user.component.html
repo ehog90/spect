@@ -1,19 +1,15 @@
 <div
-  class="recent-active-user d-flex mr-1 mb-1 align-content-end justify-content-end"
-  [regorProfilePicture]="data.lastKnownAs.userName"
-  pictureTarget="BG"
-  [tooltip]="data.lastKnownAs.displayName"
-  [class.border-primary]="isWatched"
-  [class.watched]="isWatched"
+   class="recent-active-user d-flex mr-1 mb-1 align-content-end justify-content-end"
+   [regorProfilePicture]="userStatus?.lastKnownNames.userName"
+   pictureTarget="BG"
+   [tooltip]="userStatus?.lastKnownNames.displayName"
+   [class.border-primary]="isWatched"
+   [class.watched]="isWatched"
 >
-  <div
-    *ngIf="data.comments.length > 1"
-    class="counter align-self-end d-flex justify-content-center align-items-center"
-    [class.bg-secondary]="!isWatched"
-    [class.bg-primary]="isWatched"
-    [class.text-dark]="isWatched"
-    [class.text-white]="!isWatched"
-  >
-    {{ data.comments.length }}
-  </div>
+   <div
+      *ngIf="badgeText"
+      class="counter align-self-end d-flex justify-content-center align-items-center bg-primary text-dark"
+   >
+      {{ badgeText }}
+   </div>
 </div>

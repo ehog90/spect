@@ -124,16 +124,15 @@ export interface IMedia {
    lastUserName: string;
 }
 
-export interface IRecentActiveEntry {
+export interface IRecentUserActivityUserEntry {
    userId: string;
-   lastComment: Date | string;
-   comments: IComment[] | null;
-   lastKnownAs: IAuthor;
+   lastTime: Date | string;
+   count: number;
 }
 
-export interface IForumAndRecentActivity {
-   forum: IWatchedForum;
-   activity: IRecentActiveEntry[];
+export interface IRecentUserActivity {
+   forumId: string;
+   activity: IRecentUserActivityUserEntry[];
 }
 
 export interface IUserActivity {

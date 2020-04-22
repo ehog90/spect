@@ -60,7 +60,7 @@ export class CommentDataService {
 
    public getCommentsForWatchRule(slug: string): Observable<IComment[]> {
       return this.http
-         .get<IComment[]>(`/api/saved-comments/watch-rule/${slug}`)
+         .get<IComment[]>(`/api/comments/by-watch-rule/${slug}`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
@@ -81,7 +81,7 @@ export class CommentDataService {
    public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(
-            '/api/last-regorings',
+            '/api/comments/last-regorings',
             forumId !== 'all'
                ? {
                     params: {
@@ -104,7 +104,7 @@ export class CommentDataService {
 
    public getPastes(): Observable<ICommentWithPastes[]> {
       return this.http
-         .get<ICommentWithPastes[]>(`/api/pastes`, {})
+         .get<ICommentWithPastes[]>(`/api/comments/pastes`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
