@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ICachedUser, IUser } from '@app/interfaces';
+import { IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
 import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
@@ -32,7 +32,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
    @Input() public placeholder = 'Felhasználó keresése';
    @Input() public showDismissButton = false;
    @Input() public sizeClass: 'md' | 'lg' = 'lg';
-   public userDataSource: Observable<ICachedUser[]>;
+   public userDataSource: Observable<IUser[]>;
    @Output() public userSelected = new EventEmitter<IUser>();
 
    // #endregion Properties (10)
@@ -53,11 +53,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
    public ngOnInit() {
       this.userDataSource = new Observable((observer: any) => {
          observer.next(this.keyword);
-      }).pipe(mergeMap((keyword: string) => this.userDataService.searchUserFromCache(keyword, 10)));
-   }
-
-   public onTyping(searchString: string): Observable<ICachedUser[]> {
-      return this.userDataService.searchUserFromCache(searchString, 10);
+      }).pipe(mergeMap((keyword: string) => this.userDataService.searchUser(keyword, 5)));
    }
 
    public typeaheadNoResults(noResult: boolean): void {

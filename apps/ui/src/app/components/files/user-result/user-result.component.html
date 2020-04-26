@@ -1,112 +1,102 @@
 <div class="row mb-2">
-  <div class="col-12">
-    <div
-      class="card bg-dark text-primary"
-      [class.box-shadow-green-dark]="userStatus?.status == 'ALIVE'"
-      [class.box-shadow-red-dark]="userStatus?.status == 'DELETED'"
-    >
+   <div class="col-12">
       <div
-        class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
+         class="card bg-dark text-primary"
+         [class.box-shadow-green-dark]="userStatus?.status == 'ALIVE'"
+         [class.box-shadow-red-dark]="userStatus?.status == 'DELETED'"
       >
-        <div
-          class="data d-flex align-items-center flex-row flex-grow-1"
-          [class.text-secondary]="userStatusStreamMonitor.isActive"
-        >
-          <img
-            class="img-fluid rounded-circle avatar mr-2"
-            [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
-            pictureTarget="SRC"
-            [alt]="userStatus?.lastKnownNames?.displayName"
-            [class.d-none]="userStatus?.status === 'DELETED'"
-          />
-          <div class="flex-grow-1">
+         <div
+            class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
+         >
             <div
-              (click)="openFiles()"
-              class="mb-0 mb-md-1 user-header"
-              [class.text-secondary]="userStatusStreamMonitor.isActive"
+               class="data d-flex align-items-center flex-row flex-grow-1"
+               [class.text-secondary]="userStatusStreamMonitor.isActive"
             >
-              {{
-                userStatus?.customName ||
-                  userStatus?.lastKnownNames?.displayName ||
-                  user?.customName ||
-                  user?.displayName
-              }}
-              <fa-icon
-                icon="eye"
-                class="ml-1 mr-1"
-                *ngIf="userStatus?.watched && userStatus?.status != 'DELETED'"
-              ></fa-icon>
-              <fa-icon
-                icon="trash"
-                class="ml-1 mr-1"
-                *ngIf="userStatus?.status == 'DELETED'"
-              ></fa-icon>
-              <fa-icon
-                icon="tag"
-                [tooltip]="userStatus?.label"
-                class="ml-1 mr-1"
-                *ngIf="userStatus?.label"
-              ></fa-icon>
-            </div>
-            <div
-              class="meta d-flex flex-row align-items-center justify-content-between"
-            >
-              <div>
-                <span
-                  class="secondary-info text-secondary"
-                  [class.d-none]="!userStatus?.lastSeen"
-                >
-                  {{ userStatus?.lastSeen | date: "MM-dd HH:mm:ss" }}&nbsp;
-                  <span
-                    class="ml-1"
-                    *ngIf="userForumActivity && forumsWithGlyphs.length > 0"
+               <img
+                  class="img-fluid rounded-circle avatar mr-2"
+                  [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+                  pictureTarget="SRC"
+                  [alt]="userStatus?.lastKnownNames?.displayName"
+                  [class.d-none]="userStatus?.status === 'DELETED'"
+               />
+               <div class="flex-grow-1">
+                  <div
+                     (click)="openFiles()"
+                     class="mb-0 mb-md-1 user-header"
+                     [class.text-secondary]="userStatusStreamMonitor.isActive"
                   >
-                    <regor-forum-glyph
-                      class="ml-1"
-                      *ngFor="let forum of forumsWithGlyphs"
-                      [showFallback]="false"
-                      [forumId]="forum"
-                    ></regor-forum-glyph>
-                  </span>
-                </span>
-              </div>
+                     {{
+                        userStatus?.customName ||
+                           userStatus?.lastKnownNames?.displayName ||
+                           user?.customName ||
+                           user?.displayName
+                     }}
+                     <fa-icon
+                        icon="eye"
+                        class="ml-1 mr-1"
+                        *ngIf="userStatus?.watched && userStatus?.status != 'DELETED'"
+                     ></fa-icon>
+                     <fa-icon
+                        icon="skull-crossbones"
+                        class="ml-1 mr-1"
+                        *ngIf="userStatus?.status == 'DELETED'"
+                     ></fa-icon>
+                     <fa-icon
+                        icon="tag"
+                        [tooltip]="userStatus?.label"
+                        class="ml-1 mr-1"
+                        *ngIf="userStatus?.label"
+                     ></fa-icon>
+                  </div>
+                  <div class="meta d-flex flex-row align-items-center justify-content-between">
+                     <div>
+                        <span class="secondary-info text-secondary" [class.d-none]="!userStatus?.lastSeen">
+                           {{ userStatus?.lastSeen | date: 'MM-dd HH:mm:ss' }}&nbsp;
+                           <span class="ml-1" *ngIf="userForumActivity && forumsWithGlyphs.length > 0">
+                              <regor-forum-glyph
+                                 class="ml-1"
+                                 *ngFor="let forum of forumsWithGlyphs"
+                                 [showFallback]="false"
+                                 [forumId]="forum"
+                              ></regor-forum-glyph>
+                           </span>
+                        </span>
+                     </div>
+                  </div>
+               </div>
             </div>
-          </div>
-        </div>
-        <div
-          class="data d-flex flex-row mt-1 mt-md-0 align-items-center justify-content-end"
-        >
-          <div
-            class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
-          >
-            <div class="ml-2 mt-1 mt-md-0 d-flex">
-              <regor-rounded-button-fontawesome
-                class="mr-1"
-                *ngIf="showStatsButton"
-                faIcon="chart-line"
-                (action)="displayHeatmap()"
-              ></regor-rounded-button-fontawesome>
-              <regor-rounded-button-fontawesome
-                class="mr-1"
-                faIcon="images"
-                (action)="openImagesDialog()"
-              ></regor-rounded-button-fontawesome>
-              <regor-rounded-button-fontawesome
-                faIcon="history"
-                class="mr-1"
-                (action)="displayHistory()"
-              ></regor-rounded-button-fontawesome>
-              <regor-rounded-button-fontawesome
-                faIcon="file"
-                (action)="openFiles()"
-              ></regor-rounded-button-fontawesome>
+            <div class="data d-flex flex-row mt-1 mt-md-0 align-items-center justify-content-end">
+               <div
+                  class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
+               >
+                  <div class="ml-2 mt-1 mt-md-0 d-flex">
+                     <regor-rounded-button-fontawesome
+                        class="mr-1"
+                        *ngIf="showStatsButton"
+                        faIcon="chart-line"
+                        (action)="displayHeatmap()"
+                     ></regor-rounded-button-fontawesome>
+                     <regor-rounded-button-fontawesome
+                        class="mr-1"
+                        faIcon="images"
+                        (action)="openImagesDialog()"
+                     ></regor-rounded-button-fontawesome>
+                     <regor-rounded-button-fontawesome
+                        faIcon="history"
+                        class="mr-1"
+                        (action)="displayHistory()"
+                     ></regor-rounded-button-fontawesome>
+                     <regor-rounded-button-fontawesome
+                        faIcon="file"
+                        (action)="openFiles()"
+                     ></regor-rounded-button-fontawesome>
+                  </div>
+               </div>
             </div>
-          </div>
-        </div>
+         </div>
+         <div *ngIf="extraContent" class="card-body">
+            <ng-content></ng-content>
+         </div>
       </div>
-      <div *ngIf="extraContent" class="card-body">
-        <ng-content></ng-content>
-      </div>
-    </div>
-  </div>
+   </div>
 </div>

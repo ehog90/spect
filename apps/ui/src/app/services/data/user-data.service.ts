@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ICachedUser, IRecentUserActivity, IUser } from '@app/interfaces';
+import { IRecentUserActivity, IUser } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -118,17 +118,6 @@ export class UserDataService {
    public searchUser(keyword: string, limit = 100): Observable<IUser[]> {
       return this.http
          .get<IUser[]>('/api/users/search-users', {
-            params: {
-               keyword,
-               limit
-            } as any
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public searchUserFromCache(keyword: string, limit = 100): Observable<ICachedUser[]> {
-      return this.http
-         .get<ICachedUser[]>('/api/users/search-users-cache', {
             params: {
                keyword,
                limit

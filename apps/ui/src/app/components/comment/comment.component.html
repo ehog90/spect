@@ -176,8 +176,7 @@
                         *ngIf="userStatus?.customName"
                         class="ml-1 name-switcher"
                      ></fa-icon>
-                     <fa-icon [icon]="['fas', 'eye']" *ngIf="isWatched && !isDeleted" class="ml-1"></fa-icon>
-                     <fa-icon [icon]="['fas', 'trash']" *ngIf="isDeleted" class="ml-1"></fa-icon>
+                     <fa-icon [icon]="['fas', 'skull-crossbones']" *ngIf="isDeleted" class="ml-1"></fa-icon>
                   </div>
                   <div class="meta-row">
                      <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
@@ -263,5 +262,10 @@
             ></regor-rounded-button-fontawesome>
          </div>
       </div>
+      <!--<div class="row">
+         <div class="col-12">
+            <div>blah</div>
+         </div>
+      </div>-->
    </div>
 </div>

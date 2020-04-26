@@ -1,44 +1,34 @@
 <div
-  *ngIf="userStatus"
-  class="card-header"
-  [class.deleted]="isDeleted"
-  [class.alive]="!isDeleted"
-  [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
-  [pictureEnabled]="!isDeleted"
-  pictureTarget="BG"
+   *ngIf="userStatus"
+   class="card-header"
+   [class.deleted]="isDeleted"
+   [class.alive]="!isDeleted"
+   [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+   [pictureEnabled]="!isDeleted"
+   pictureTarget="BG"
 >
-  <div class="d-flex flex-column align-items-center p-1 p-md-2">
-    <img
-      class="img-fluid rounded-circle avatar"
-      *ngIf="!isDeleted"
-      [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
-      pictureTarget="SRC"
-      [alt]="userStatus?.lastKnownNames?.displayName"
-    />
-    <h5 class="spect-text-on-pic mt-1 mb-1" *ngIf="userStatus?.customName">
-      <a (click)="headerClick.emit(true)">{{ userStatus?.customName }}</a>
-    </h5>
-    <h5
-      class="spect-text-on-pic mt-1 mb-1"
-      [class.smaller]="userStatus?.customName"
-    >
-      <a (click)="headerClick.emit(true)">{{
-        userStatus?.lastKnownNames?.displayName
-      }}</a>
-    </h5>
-    <p
-      class="spect-text-on-pic mb-1 mt-1 font-italic font-weight-light"
-      *ngIf="userStatus?.about"
-    >
-      {{ userStatus?.about }}
-    </p>
-    <span
-      class="badge badge-pill spect-badge-outer watched"
-      *ngIf="isWatched && !isDeleted"
-      ><fa-icon [icon]="['fas', 'eye']" class="mr-1"></fa-icon>FIGYELVE</span
-    >
-    <span class="badge badge-pill spect-badge-outer watched" *ngIf="isDeleted"
-      ><fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>TÖRÖLT</span
-    >
-  </div>
+   <div class="d-flex flex-column align-items-center p-1 p-md-2">
+      <img
+         class="img-fluid rounded-circle avatar"
+         *ngIf="!isDeleted"
+         [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+         pictureTarget="SRC"
+         [alt]="userStatus?.lastKnownNames?.displayName"
+      />
+      <h5 class="spect-text-on-pic mt-1 mb-1" *ngIf="userStatus?.customName">
+         <a (click)="headerClick.emit(true)">{{ userStatus?.customName }}</a>
+      </h5>
+      <h5 class="spect-text-on-pic mt-1 mb-1" [class.smaller]="userStatus?.customName">
+         <a (click)="headerClick.emit(true)">{{ userStatus?.lastKnownNames?.displayName }}</a>
+      </h5>
+      <p class="spect-text-on-pic mb-1 mt-1 font-italic font-weight-light" *ngIf="userStatus?.about">
+         {{ userStatus?.about }}
+      </p>
+      <span class="badge badge-pill spect-badge-outer watched" *ngIf="isWatched && !isDeleted"
+         ><fa-icon [icon]="['fas', 'eye']" class="mr-1"></fa-icon>FIGYELVE</span
+      >
+      <span class="badge badge-pill spect-badge-outer watched" *ngIf="isDeleted"
+         ><fa-icon [icon]="['fas', 'skull-crossbones']" class="mr-1"></fa-icon>TÖRÖLT</span
+      >
+   </div>
 </div>

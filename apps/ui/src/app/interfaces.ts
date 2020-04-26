@@ -198,13 +198,6 @@ export interface IActivityByForum {
    displayName: string;
 }
 
-export interface ICachedUser {
-   userId: string;
-   lastKnownNames: IUserName;
-   keywords: string[];
-   status: 'DELETED' | 'ALIVE';
-}
-
 export interface IUser {
    activityByForum: { [key: string]: IActivityByForum[] };
    benchmarkHistory: IUserBenchmark[];
