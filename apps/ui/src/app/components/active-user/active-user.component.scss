@@ -1,5 +1,3 @@
-
-
 div {
   &.recent-active-user {
     width: 100%;
@@ -9,10 +7,6 @@ div {
     background-repeat: no-repeat;
     cursor: pointer;
     border: 0.1rem solid white;
-
-    &.watched {
-      border-width: 0.2rem solid;
-    }
 
     &>.counter {
       border-radius: 50% 50%;

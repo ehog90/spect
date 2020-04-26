@@ -91,12 +91,6 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
 
    // #region Public Methods (15)
 
-   public addUserToWatchList() {
-      this.userManagementService.addUserToWatchList(this.userStatus.userId).subscribe(_ => {
-         this.queryUserStatus();
-      });
-   }
-
    public async blockUser() {
       this.userManagementService.blockUser(this.userStatus.userId).subscribe(_ => {
          this.queryUserStatus();
@@ -189,12 +183,6 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
             this.init();
             this.profilesUnderLabel = null;
          });
-   }
-
-   public async removeUserFromWatchList() {
-      this.userManagementService.removeUserFromWatchList(this.userStatus.userId).subscribe(_ => {
-         this.queryUserStatus();
-      });
    }
 
    public resetUserComments() {

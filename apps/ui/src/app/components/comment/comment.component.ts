@@ -6,7 +6,6 @@ import { CommentVoteViewComponent } from '@components/comment-vote-view/comment-
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { accordionAnimations } from '@constants/animations';
 import { maybe } from '@maybe/maybe';
-import { monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
@@ -66,24 +65,6 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
    // #endregion Constructors (1)
 
    // #region Public Methods (15)
-
-   public addUserToWatchList() {
-      this.userManagementService
-         .addUserToWatchList(this.comment.commentBody.author.userId)
-         .pipe(monitor(this.userStatusStreamMonitor))
-         .subscribe(_ => {
-            this.queryUserStatus();
-         });
-   }
-
-   public blockUser(): void {
-      this.userManagementService
-         .blockUser(this.userId)
-         .pipe(monitor(this.userStatusStreamMonitor))
-         .subscribe(_ => {
-            this.queryUserStatus();
-         });
-   }
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
@@ -180,15 +161,6 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
          'modal-lg full-dialog',
          'Reakciók'
       );
-   }
-
-   public removeUserFromWatchList(): void {
-      this.userManagementService
-         .removeUserFromWatchList(this.comment.commentBody.author.userId)
-         .pipe(monitor(this.userStatusStreamMonitor))
-         .subscribe(_ => {
-            this.queryUserStatus();
-         });
    }
 
    // #endregion Public Methods (15)

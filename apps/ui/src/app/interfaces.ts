@@ -203,7 +203,6 @@ export interface IUser {
    benchmarkHistory: IUserBenchmark[];
    hourlyStatistics: IUserActivity;
    userId: string;
-   watched: boolean;
    blocked: boolean;
    lastKnownNames: IUserName;
    label: null | string;

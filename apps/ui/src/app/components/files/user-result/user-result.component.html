@@ -32,11 +32,6 @@
                            user?.displayName
                      }}
                      <fa-icon
-                        icon="eye"
-                        class="ml-1 mr-1"
-                        *ngIf="userStatus?.watched && userStatus?.status != 'DELETED'"
-                     ></fa-icon>
-                     <fa-icon
                         icon="skull-crossbones"
                         class="ml-1 mr-1"
                         *ngIf="userStatus?.status == 'DELETED'"

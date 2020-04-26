@@ -121,17 +121,11 @@ export class WatchSettingsComponent implements OnInit {
    public getAllForums() {
       this.essentialDataService.getEssentialData().subscribe(f => (this.watchedForums = f.watchedForums));
    }
-
-   public getAllUsers() {
-      this.userDataService.getWatchedUsers().subscribe(users => (this.allUsers = users));
-   }
-
    public getWatchRules() {
       this.backendService.getWatchRules().subscribe(wr => (this.watchRules = wr));
    }
 
    public ngOnInit() {
-      this.getAllUsers();
       this.getAllForums();
       this.getWatchRules();
    }
@@ -143,14 +137,6 @@ export class WatchSettingsComponent implements OnInit {
       this.backendService.deleteWatchedForum(id).subscribe(
          () => {
             this.getAllForums();
-         },
-         _ => {}
-      );
-   }
-   public removeUser(id: string) {
-      this.userDataService.unwatchUser(id).subscribe(
-         x => {
-            this.getAllUsers();
          },
          _ => {}
       );

@@ -23,23 +23,6 @@ export class UserManagementService {
 
    // #region Public Methods (4)
 
-   public addUserToWatchList(userId: string): Observable<IUser> {
-      return this.userDataService.watchUser(userId).pipe(
-         catchError(error => {
-            this.toastr.error(
-               error.status === 500
-                  ? 'A falhasználó már a figyeltek között szerepel!'
-                  : this.formatError(error),
-               'Figyelési listához adás sikertelen!'
-            );
-            return throwError(error);
-         }),
-         tap(result =>
-            this.toastr.success('Felhasználó a figyeltekhez adva!', result.lastKnownNames.displayName)
-         )
-      );
-   }
-
    public blockUser(userId: string): Observable<IUser> {
       return this.userDataService.blockUser(userId).pipe(
          catchError(error => {
@@ -48,21 +31,6 @@ export class UserManagementService {
          }),
          tap(result =>
             this.toastr.success('Felhasználó blokkolva!', result ? result.lastKnownNames.displayName : '')
-         )
-      );
-   }
-
-   public removeUserFromWatchList(userId: string): Observable<IUser> {
-      return this.userDataService.unwatchUser(userId).pipe(
-         catchError(error => {
-            this.toastr.error(this.formatError(error), 'Figyelési listáról törlés sikertelen!');
-            return throwError(error);
-         }),
-         tap(result =>
-            this.toastr.success(
-               'Felhasználó eltávolítva a figyelési listáról!',
-               result ? result.lastKnownNames.displayName : ''
-            )
          )
       );
    }

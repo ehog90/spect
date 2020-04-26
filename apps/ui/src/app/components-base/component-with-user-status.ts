@@ -20,13 +20,6 @@ export abstract class ComponentWithUserStatus extends ObservableComponent implem
       return false;
    }
 
-   public get isWatched() {
-      if (this.userStatus) {
-         return this.userStatus.watched;
-      }
-      return false;
-   }
-
    protected userId: string;
 
    protected constructor(private userStatusHelperService: UserStatusService) {

@@ -31,10 +31,6 @@ export class UserHeaderComponent implements OnChanges {
       return this.userStatus ? this.userStatus.status === 'DELETED' : false;
    }
 
-   public get isWatched() {
-      return this.userStatus ? this.userStatus.watched : false;
-   }
-
    // #endregion Public Accessors (2)
 
    // #region Public Methods (1)

@@ -24,9 +24,6 @@
       <p class="spect-text-on-pic mb-1 mt-1 font-italic font-weight-light" *ngIf="userStatus?.about">
          {{ userStatus?.about }}
       </p>
-      <span class="badge badge-pill spect-badge-outer watched" *ngIf="isWatched && !isDeleted"
-         ><fa-icon [icon]="['fas', 'eye']" class="mr-1"></fa-icon>FIGYELVE</span
-      >
       <span class="badge badge-pill spect-badge-outer watched" *ngIf="isDeleted"
          ><fa-icon [icon]="['fas', 'skull-crossbones']" class="mr-1"></fa-icon>TÖRÖLT</span
       >

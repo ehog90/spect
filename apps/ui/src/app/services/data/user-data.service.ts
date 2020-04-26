@@ -97,12 +97,6 @@ export class UserDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getWatchedUsers(): Observable<IUser[]> {
-      return this.http
-         .get<IUser[]>(`/api/users/all-watched`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
    public removeCustomNameFromUser(userId: string): Observable<IUser> {
       return this.http
          .delete<IUser>(`/api/users/${userId}/custom-name`)
