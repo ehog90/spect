@@ -1102,19 +1102,28 @@ namespace DisqusFinderCore.Services
             bool ignoreHistoricNames = false,
             int limit = 100)
         {
-            var query = ignoreHistoricNames
-                ? Builders<ExtendedUserData>
+            FilterDefinition<ExtendedUserData> query;
+            if (ignoreHistoricNames)
+            {
+                query = Builders<ExtendedUserData>
                     .Filter.Or(
                         Builders<ExtendedUserData>.Filter.Regex(x => x.LastKnownNames.DisplayName,
                             new BsonRegularExpression($"/{keyword}/i")),
                         Builders<ExtendedUserData>.Filter.Regex(x => x.LastKnownNames.UserName,
+                            new BsonRegularExpression($"/{keyword}/i")),
+                        Builders<ExtendedUserData>.Filter.Regex(x => x.CustomName,
                             new BsonRegularExpression($"/{keyword}/i"))
-                    )
-                : Builders<ExtendedUserData>
+                    );
+            }
+            else
+            {
+                query = Builders<ExtendedUserData>
                     .Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
-            var sorting = Builders<ExtendedUserData>.Sort.Descending(x => x.LastSeen);
-            var options = new FindOptions<ExtendedUserData> {Limit = limit, Sort = sorting};
-            var results = await _usersBase.FindAsync(query, options, cancellationToken);
+            }
+
+            SortDefinition<ExtendedUserData> sorting = Builders<ExtendedUserData>.Sort.Descending(x => x.LastSeen);
+            FindOptions<ExtendedUserData> options = new FindOptions<ExtendedUserData> {Limit = limit, Sort = sorting};
+            IAsyncCursor<ExtendedUserData> results = await _usersBase.FindAsync(query, options, cancellationToken);
             return await results.ToListAsync(cancellationToken);
         }
 
