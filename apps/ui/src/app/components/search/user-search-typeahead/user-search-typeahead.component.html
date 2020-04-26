@@ -43,10 +43,21 @@
          />
       </div>
       <div>
-         {{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})
-         <span class="ml-2" *ngIf="model.status === 'DELETED'">
-            <fa-icon [icon]="['fas', 'skull-crossbones']" class="ml-1"></fa-icon>
-         </span>
+         <div>
+            <span *ngIf="model.customName">{{ model.customName }}</span>
+            <span *ngIf="!model.customName">
+               {{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})</span
+            >
+            <span class="ml-2" *ngIf="model.status === 'DELETED'">
+               <fa-icon [icon]="['fas', 'skull-crossbones']" class="ml-1"></fa-icon>
+            </span>
+         </div>
+         <div class="details">
+            <span class="badge badge-pill badge-dark text-primary mr-1">{{ model.userId }}</span>
+            <span class="badge badge-pill badge-dark text-primary" *ngIf="model.customName"
+               >{{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})</span
+            >
+         </div>
       </div>
    </div>
 </ng-template>
