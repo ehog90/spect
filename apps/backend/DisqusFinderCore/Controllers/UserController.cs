@@ -84,7 +84,6 @@ namespace DisqusFinderCore.Controllers
             }
 
             var result = await _mongoDao.WatchUserAsync(userId);
-            _userService.UpdateWatchedUsersAsync();
             return MapToObject(result);
         }
 
@@ -97,7 +96,6 @@ namespace DisqusFinderCore.Controllers
             }
 
             var result = await _mongoDao.UnwatchUserAsync(userId);
-            _userService.UpdateWatchedUsersAsync();
             return MapToObject(result);
         }
 
@@ -181,10 +179,23 @@ namespace DisqusFinderCore.Controllers
             [FromQuery] string keyword, [FromQuery] int limit = 10, [FromQuery] bool ignoreHistoricNames = true)
         {
             limit = limit.ValidateBetween(0, 100);
+            if (string.IsNullOrEmpty(keyword))
+            {
+                return new NoContentResult();
+            }
+
             var results = await _mongoDao.SearchUsersAsync(keyword, cancellationToken, ignoreHistoricNames);
             return new OkObjectResult(results.Take(limit)
                 .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length))
                 .ThenByDescending(x => x.LastSeen));
+        }
+
+        [HttpGet("upsert-user/{userId}")]
+        public async Task<ExtendedUserData> UpsertUser(CancellationToken cancellationToken,
+            [FromRoute] string userId)
+        {
+            await _userService.UpsertUser(userId);
+            return await _mongoDao.GetUserAsync(userId);
         }
 
         [HttpGet("all-watched")]

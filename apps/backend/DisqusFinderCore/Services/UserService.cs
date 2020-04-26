@@ -27,22 +27,22 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
             _configService = configService;
             _userStatusService = userStatusService;
-            UpdateWatchedUsersAsync();
+
+        }
+
+        public UserService(IConfigService configService, IMongoDao mongoDao, IUserStatusService userStatusService)
+        {
+            _configService = configService;
+            _mongoDao = mongoDao;
+            _userStatusService = userStatusService;
+
             var timerOutdated = Observable.Interval(TimeSpan.FromHours(2)).StartWith(-1);
             timerOutdated.Subscribe(_ => CheckUsersStatus(false));
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
             timerAll.Subscribe(_ => CheckUsersStatus(true));
         }
-
-        public SortedSet<string> WatchedUsers { get; private set; }
-        public List<BasicUserData> UsersCache { get; private set; }
-
-
-        public async void UpdateWatchedUsersAsync()
-        {
-            WatchedUsers = await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync();
-        }
+        
 
         public async Task PushNewComments(CommentsAndForum commentsAndForum)
         {

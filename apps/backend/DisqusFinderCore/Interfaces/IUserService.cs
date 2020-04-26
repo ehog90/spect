@@ -9,6 +9,6 @@ namespace DisqusFinderCore.Interfaces
     {
         Task PushNewComments(CommentsAndForum commentsAndForum);
         Task CheckOutdatedUsers(bool includeAllOutdated = false);
-        void UpdateWatchedUsersAsync();
+        Task UpsertUser(string userId);
     }
 }
