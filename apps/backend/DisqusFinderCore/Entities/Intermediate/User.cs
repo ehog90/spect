@@ -25,7 +25,6 @@ namespace DisqusFinderCore.Entities.Intermediate
         {
             ExtendedUser extendedUser = new ExtendedUser();
             extendedUser.UserId = fullExtendedUserData.UserId;
-            extendedUser.Watched = fullExtendedUserData.Watched;
             extendedUser.LastKnownNames = fullExtendedUserData.LastKnownNames;
             extendedUser.Status = fullExtendedUserData.Status;
             extendedUser.Updated = fullExtendedUserData.Updated;

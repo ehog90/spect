@@ -17,12 +17,6 @@ namespace DisqusFinderCore.Interfaces
             string forumId = null, int limit = 100,
             int offset = 0);
 
-        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAsync(CancellationToken cancellationToken,
-            string userId);
-
-        Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAllAsync(CancellationToken cancellationToken,
-            string userId, TimeSpan timeSpan, int limit);
-
         IAsyncCursor<Comment> GetAllCommentsMatchesAsync(ISet<string> keywords, bool containsAll = false);
 
 
@@ -138,18 +132,12 @@ namespace DisqusFinderCore.Interfaces
         Task<bool> IsUserSavedAsync(string userId);
         Task UpdateUserStatisticsAsync(Comment comment);
         Task UpsertUserAsync(string userId, DisqusUser disqusUser, EntityStatus status);
-        Task<FullExtendedUserData> WatchUserAsync(string userId);
-        Task<FullExtendedUserData> UnwatchUserAsync(string userId);
         Task<FullExtendedUserData> BlockUserAsync(string userId);
         Task<FullExtendedUserData> UnblockUserAsync(string userId);
         Task<FullExtendedUserData> AddLabelToUserAsync(string userId, string label);
         Task<FullExtendedUserData> AddCustomNameToUserAsync(string userId, string customName);
         Task<FullExtendedUserData> RemoveLabelFromUserAsync(string userId);
         Task<FullExtendedUserData> RemoveCustomNameFromUserAsync(string userId);
-        Task<List<ExtendedUserData>> GetWatchedUsersAsync(CancellationToken cancellationToken);
-
-        Task<IAsyncCursor<ExtendedUserData>> GetAllUsersAsync();
-        Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync();
 
 
         Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(ISet<string> userIds);

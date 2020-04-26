@@ -46,7 +46,6 @@ namespace DisqusFinderCore.Entities.Mongo
     [BsonIgnoreExtraElements]
     public class ExtendedUserData : BasicUserData
     {
-        [BsonElement("watched")] public bool Watched { get; set; }
         [BsonElement("blocked")] public bool Blocked { get; set; }
         [BsonElement("label")] public string Label { get; set; }
         [BsonElement("cn")] public string CustomName { get; set; }

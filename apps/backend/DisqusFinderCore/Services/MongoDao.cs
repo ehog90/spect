@@ -150,38 +150,6 @@ namespace DisqusFinderCore.Services
             return _savedCommentsTtl.FindAsync(filter, findOptions, cancellationToken);
         }
 
-        public async Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAsync(
-            CancellationToken cancellationToken, string userId)
-        {
-            var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
-            var filter = Builders<CommentWithMatch>.Filter
-                .And(
-                    Builders<CommentWithMatch>.Filter.Gt(x => x.MatchInformation.MatchType, MatchType.USER),
-                    Builders<CommentWithMatch>.Filter.Eq(x => x.MatchInformation.MatchType, MatchType.USER),
-                    Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds)
-                );
-            var options = new FindOptions<CommentWithMatch>();
-            var sort = Builders<CommentWithMatch>.Sort.Descending(x => x.CommentBody.Time);
-            var query = _savedComments.FindAsync(filter, options, cancellationToken);
-            return await query;
-        }
-
-        public async Task<IAsyncCursor<CommentWithMatch>> GetAllCommentsFromWatchedUserAllAsync(
-            CancellationToken cancellationToken, string userId, TimeSpan timeSpan,
-            int limit)
-        {
-            var oldestPossible = DateTime.Now.Subtract(timeSpan);
-            var allUserIds = (await GetAllUsersRelatedTo(userId)).Select(x => x.UserId).ToHashSet();
-            var userIdFilter = Builders<CommentWithMatch>.Filter.In(x => x.CommentBody.Author.UserId, allUserIds);
-            var timeFilter = Builders<CommentWithMatch>.Filter.Gte(x => x.CommentBody.Time, oldestPossible);
-            var filter = Builders<CommentWithMatch>.Filter.And(userIdFilter, timeFilter);
-            var options = new FindOptions<CommentWithMatch>();
-            var sort = Builders<CommentWithMatch>.Sort.Descending(x => x.CommentBody.Time);
-            options.Sort = sort;
-            options.Limit = limit;
-            return await _savedComments.FindAsync(filter, options, cancellationToken);
-        }
-
         public IAsyncCursor<Comment> GetAllCommentsMatchesAsync(ISet<string> keywords, bool containsAll = false)
         {
             var filterDefinitions = keywords.Select(x =>
@@ -872,24 +840,6 @@ namespace DisqusFinderCore.Services
             }
         }
 
-        public async Task<FullExtendedUserData> WatchUserAsync(string userId)
-        {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
-                .Set(x => x.Watched, true);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).SingleOrDefault();
-        }
-
-        public async Task<FullExtendedUserData> UnwatchUserAsync(string userId)
-        {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
-                .Set(x => x.Watched, false);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
-            return _users.Find(filter).SingleOrDefault();
-        }
-
         public async Task<FullExtendedUserData> BlockUserAsync(string userId)
         {
             var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
@@ -948,35 +898,6 @@ namespace DisqusFinderCore.Services
                 .Unset(x => x.Label);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
-        }
-
-
-        public async Task<List<ExtendedUserData>> GetWatchedUsersAsync(CancellationToken cancellationToken)
-        {
-            var query = Builders<ExtendedUserData>.Filter.And(
-                Builders<ExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<ExtendedUserData>.Filter.Eq(x => x.Watched, true)
-            );
-            var find = await _usersBase.FindAsync(query, cancellationToken: cancellationToken);
-            return await find.ToListAsync(cancellationToken);
-        }
-
-        public async Task<SortedSet<string>> GetWatchedUserIdsIncludeLabelledAsync()
-        {
-            var watchedUsers = await GetWatchedUsersAsync();
-            var labels = watchedUsers.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => x.Label);
-            var labelledQuery = Builders<ExtendedUserData>.Filter.And(
-                Builders<ExtendedUserData>.Filter.Eq(x => x.Status, EntityStatus.ALIVE),
-                Builders<ExtendedUserData>.Filter.In(x => x.Label, labels)
-            );
-            var labelledUsers = (await _usersBase.FindAsync(labelledQuery)).ToEnumerable();
-            var allWatchedProfiles = new SortedSet<string>();
-
-            foreach (var watchedUser in watchedUsers) allWatchedProfiles.Add(watchedUser.UserId);
-
-            foreach (var labelledUser in labelledUsers) allWatchedProfiles.Add(labelledUser.UserId);
-
-            return allWatchedProfiles;
         }
 
         public async Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(ISet<string> userIds)
@@ -1150,11 +1071,6 @@ namespace DisqusFinderCore.Services
             return await res.ToListAsync(cancellationToken);
         }
 
-        public Task<IAsyncCursor<ExtendedUserData>> GetAllUsersAsync()
-        {
-            return _usersBase.Find(x => true).ToCursorAsync();
-        }
-
         public async Task<List<WatchRule>> GetWatchRulesAsync(CancellationToken cancellationToken)
         {
             var options = new FindOptions<WatchRule>();
@@ -1163,31 +1079,7 @@ namespace DisqusFinderCore.Services
             var res = await _watchRules.FindAsync(x => true, options, cancellationToken);
             return await res.ToListAsync(cancellationToken);
         }
-
-
-        private async Task<List<ExtendedUserData>> GetWatchedUsersAsync()
-        {
-            var query = Builders<ExtendedUserData>.Filter.And(
-                Builders<ExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<ExtendedUserData>.Filter.Eq(x => x.Watched, true)
-            );
-            return (await _usersBase.FindAsync(query)).ToList();
-        }
-
-
-        public async Task<IEnumerable<FullExtendedUserData>> GetAllUsersRelatedTo(string userId)
-        {
-            var user = FindUser(userId);
-            if (user == null) return new List<FullExtendedUserData>();
-
-            if (!string.IsNullOrEmpty(user.Label))
-            {
-                var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.Label, user.Label);
-                return await _users.Find(filter).ToListAsync();
-            }
-
-            return new List<FullExtendedUserData> {user};
-        }
+        
 
         public async Task<Comment> GetCommentAsync(string commentId)
         {

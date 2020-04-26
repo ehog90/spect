@@ -75,30 +75,6 @@ namespace DisqusFinderCore.Controllers
             return new OkObjectResult(extendedUser.CalculateActivityMetrics());
         }
 
-        [HttpPut("{userId}/watch")]
-        public async Task<ActionResult<ExtendedUser>> WatchUser([FromRoute] string userId)
-        {
-            if (userId == OwnIds.REGOR_ID)
-            {
-                return BadRequest("Can't change watch/block status for own profile");
-            }
-
-            var result = await _mongoDao.WatchUserAsync(userId);
-            return MapToObject(result);
-        }
-
-        [HttpDelete("{userId}/unwatch")]
-        public async Task<ActionResult<ExtendedUser>> UnwatchUser([FromRoute] string userId)
-        {
-            if (userId == OwnIds.REGOR_ID)
-            {
-                return BadRequest("Can't change watch/block status for own profile");
-            }
-
-            var result = await _mongoDao.UnwatchUserAsync(userId);
-            return MapToObject(result);
-        }
-
 
         [HttpPut("{userId}/block")]
         public async Task<ActionResult<ExtendedUser>> BlockUser([FromRoute] string userId)
@@ -198,12 +174,6 @@ namespace DisqusFinderCore.Controllers
             return await _mongoDao.GetUserAsync(userId);
         }
 
-        [HttpGet("all-watched")]
-        public async Task<ActionResult<IEnumerable<ExtendedUser>>> GetWatchedUsers(CancellationToken cancellationToken)
-        {
-            var result = await _mongoDao.GetWatchedUsersAsync(cancellationToken);
-            return new OkObjectResult(result);
-        }
 
         [HttpGet("labels/{label}")]
         public async Task<ActionResult<IEnumerable<ExtendedUser>>> GetProfilesUnderLabel(
