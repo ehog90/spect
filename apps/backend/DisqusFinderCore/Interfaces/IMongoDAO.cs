@@ -107,6 +107,7 @@ namespace DisqusFinderCore.Interfaces
 
         Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment);
+
         Task<List<WatchedForum>> GetAllWatchedForumsAsync();
 
         Task<List<WatchedForum>> GetActiveWatchedForumsAsync();
@@ -131,6 +132,9 @@ namespace DisqusFinderCore.Interfaces
             string forumId = null);
 
         Task<List<FullExtendedUserData>> GetOutdatedUsersAsync();
+
+        Task<IAsyncCursor<FullExtendedUserData>> GetOutdatedUsersCursoredAsync();
+
         Task<bool> IsUserSavedAsync(string userId);
         Task UpdateUserStatisticsAsync(Comment comment);
         Task UpsertUserAsync(string userId, DisqusUser disqusUser, EntityStatus status);
@@ -151,7 +155,8 @@ namespace DisqusFinderCore.Interfaces
         Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(ISet<string> userIds);
         Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(ISet<string> userIds);
 
-        Task<List<ExtendedUserData>> SearchUsersAsync(string keywords, bool ignoreHistoricNames = false,
+        Task<List<ExtendedUserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
+            bool ignoreHistoricNames = false,
             int limit = 100);
 
         [Obsolete]

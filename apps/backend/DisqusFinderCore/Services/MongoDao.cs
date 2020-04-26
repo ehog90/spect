@@ -678,12 +678,13 @@ namespace DisqusFinderCore.Services
             UpdateOptions options = new UpdateOptions {IsUpsert = true};
             await _savedMedia.UpdateOneAsync(filter, update, options, cancellationToken);
         }
+
         public async Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken)
         {
             var timeFilter =
                 Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - TimeSpan.FromMinutes(10));
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
-            var options = new FindOptions<Comment>{Sort = sort};
+            var options = new FindOptions<Comment> {Sort = sort};
             var query = await _savedCommentsTtl.FindAsync(timeFilter, options, cancellationToken);
             return await query.ToListAsync(cancellationToken);
         }
@@ -792,6 +793,19 @@ namespace DisqusFinderCore.Services
                 )
             );
             return await _users.Find(query).ToListAsync();
+        }
+
+        public async Task<IAsyncCursor<FullExtendedUserData>> GetOutdatedUsersCursoredAsync()
+        {
+            var query = Builders<FullExtendedUserData>.Filter.And(
+                Builders<FullExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<FullExtendedUserData>.Filter.Or(
+                    Builders<FullExtendedUserData>.Filter.Exists(x => x.Updated, false),
+                    Builders<FullExtendedUserData>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
+                )
+            );
+            var options = new FindOptions<FullExtendedUserData> {BatchSize = 100};
+            return await _users.FindAsync(query, options);
         }
 
         public async Task<bool> IsUserSavedAsync(string userId)
@@ -1084,7 +1098,8 @@ namespace DisqusFinderCore.Services
                 new FindOptions<Comment> {Sort = sort});
         }
 
-        public async Task<List<ExtendedUserData>> SearchUsersAsync(string keyword, bool ignoreHistoricNames = false,
+        public async Task<List<ExtendedUserData>> SearchUsersAsync(string keyword, CancellationToken cancellationToken,
+            bool ignoreHistoricNames = false,
             int limit = 100)
         {
             var query = ignoreHistoricNames
@@ -1097,7 +1112,10 @@ namespace DisqusFinderCore.Services
                     )
                 : Builders<ExtendedUserData>
                     .Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
-            return await _usersBase.Find(query).Limit(limit).ToListAsync();
+            var sorting = Builders<ExtendedUserData>.Sort.Descending(x => x.LastSeen);
+            var options = new FindOptions<ExtendedUserData> {Limit = limit, Sort = sorting};
+            var results = await _usersBase.FindAsync(query, options, cancellationToken);
+            return await results.ToListAsync(cancellationToken);
         }
 
         public async Task<ExtendedUserData> GetUserAsync(string userId)

@@ -177,27 +177,14 @@ namespace DisqusFinderCore.Controllers
 
 
         [HttpGet("search-users")]
-        public async Task<ActionResult<IEnumerable<ExtendedUser>>> SearchUsers(
-            [FromQuery] string keyword, [FromQuery] int limit = 100)
+        public async Task<ActionResult<IEnumerable<ExtendedUser>>> SearchUsers(CancellationToken cancellationToken,
+            [FromQuery] string keyword, [FromQuery] int limit = 10, [FromQuery] bool ignoreHistoricNames = true)
         {
             limit = limit.ValidateBetween(0, 100);
-            var results = await _mongoDao.SearchUsersAsync(keyword);
+            var results = await _mongoDao.SearchUsersAsync(keyword, cancellationToken, ignoreHistoricNames);
             return new OkObjectResult(results.Take(limit)
                 .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length))
                 .ThenByDescending(x => x.LastSeen));
-        }
-
-        [HttpGet("search-users-cache")]
-        public ActionResult<IEnumerable<BasicUserData>> SearchUsersFromCache(
-            [FromQuery] string keyword, [FromQuery] int limit = 100)
-        {
-            limit = limit.ValidateBetween(0, 100);
-            if (_userService.UsersCache == null || _userService.UsersCache.Count == 0)
-            {
-                return new NoContentResult();
-            }
-
-            return new OkObjectResult(_userService.UsersCache.SearchUsers(keyword, limit));
         }
 
         [HttpGet("all-watched")]
@@ -240,7 +227,7 @@ namespace DisqusFinderCore.Controllers
             var result = await _mongoDao.BulkFetchUserForumActivitiesAsync(bulkUserInfoRequest.UserIds.ToHashSet());
             return new OkObjectResult(result);
         }
-        
+
         [HttpGet("recent-user-activity")]
         public async Task<List<RecentUserActivity>> GetRecentUserActivity(CancellationToken cancellationToken)
         {

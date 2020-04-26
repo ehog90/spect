@@ -33,13 +33,11 @@ namespace DisqusFinderCore.Services
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
             timerAll.Subscribe(_ => CheckUsersStatus(true));
-            var timerForUsersCache = Observable.Interval(TimeSpan.FromHours(6)).StartWith(-1);
-            timerForUsersCache.Subscribe(async _ => await UpdateUsersCache());
         }
 
         public SortedSet<string> WatchedUsers { get; private set; }
         public List<BasicUserData> UsersCache { get; private set; }
-        
+
 
         public async void UpdateWatchedUsersAsync()
         {
@@ -65,20 +63,19 @@ namespace DisqusFinderCore.Services
 
         public async Task CheckOutdatedUsers(bool includeAllOutdated = false)
         {
-            var allWatchedUserIds = (await _mongoDao.GetWatchedUserIdsIncludeLabelledAsync()).ToHashSet();
-            var outdatedUserIds = (await _mongoDao.GetOutdatedUsersAsync()).Select(x => x.UserId).ToHashSet();
-            var allNeedToCheck =
-                includeAllOutdated ? allWatchedUserIds.CreateUnion(outdatedUserIds) : allWatchedUserIds;
-            var checkUserBlock = new ActionBlock<string>(
-                async userId =>
-                {
-                    await UpsertUser(userId);
-                },
-                new ExecutionDataflowBlockOptions
-                {
-                    MaxDegreeOfParallelism = 3
-                });
-            await checkUserBlock.PostAllAndWait(allNeedToCheck);
+            var outdatedUsersCursor = await _mongoDao.GetOutdatedUsersCursoredAsync();
+            while (await outdatedUsersCursor.MoveNextAsync())
+            {
+                var checkUserBlock = new ActionBlock<string>(
+                    async userId => { await UpsertUser(userId); },
+                    new ExecutionDataflowBlockOptions
+                    {
+                        MaxDegreeOfParallelism = 3
+                    });
+                var cursorBatch = outdatedUsersCursor.Current;
+                var ids = cursorBatch.Select(x => x.UserId).ToHashSet();
+                await checkUserBlock.PostAllAndWait(ids);
+            }
         }
 
         public async Task UpsertUser(string userId)
@@ -86,14 +83,6 @@ namespace DisqusFinderCore.Services
             var userData = await _userStatusService.GetStatusForUser(userId);
             await _mongoDao.UpsertUserAsync(userId, userData.Item2, userData.Item1);
         }
-
-        public async Task UpdateUsersCache()
-        {
-            var usersCursor = await _mongoDao.GetAllUsersAsync();
-            UsersCache = await usersCursor.GetCacheableData();
-            Console.WriteLine("[UserService] User cache updated");
-        }
-
 
         private void CheckUsersStatus(bool includeAllOutdated)
         {

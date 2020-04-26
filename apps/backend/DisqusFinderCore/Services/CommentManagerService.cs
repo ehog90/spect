@@ -45,10 +45,6 @@ namespace DisqusFinderCore.Services
             var statTime = DateTime.Now;
             await _mediaHandlerService.ProcessMediaForComments(commentsData);
             var regorings = new List<Comment>();
-            var fromWatchedUsers = new List<Comment>();
-            var allWatchedProfiles = _userService.WatchedUsers;
-            Console.WriteLine(
-                $"[CommentManagerService] All watched users {allWatchedProfiles.Count}");
             var watchRules = await _mongoDao.GetWatchRulesAsync(CancellationToken.None);
             var ruleMatchesToSave = new List<CommentWithMatch>();
             foreach (var commentData in commentsData.Comments)
@@ -58,7 +54,6 @@ namespace DisqusFinderCore.Services
                 await _mongoDao.UpdateThreadLastPushAsync(commentData.ThreadBody.ThreadId,
                     commentData.CommentBody.Time);
                 if (disqusComment.IsRegorable()) regorings.Add(disqusComment);
-                if (disqusComment.IsAuthorOneOfThese(allWatchedProfiles)) fromWatchedUsers.Add(disqusComment);
                 if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
                 {
                     if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
@@ -99,13 +94,6 @@ namespace DisqusFinderCore.Services
             });
             await ruleMatchesBlock.PostAllAndWait(ruleMatchesToSave);
 
-            var fromWatchedUsersBlock = new ActionBlock<Comment>(async su =>
-            {
-                await _mongoDao.SaveMatchedCommentAsync(
-                    CommentWithMatch.FromSavedComment(su, new MatchInformation {MatchType = MatchType.USER}));
-            });
-
-            await fromWatchedUsersBlock.PostAllAndWait(fromWatchedUsers);
             await _firebaseService.NotifyAsync(regorings, "r");
             DetectAndSavePastes(commentsData);
         }
