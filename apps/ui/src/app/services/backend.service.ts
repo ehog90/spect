@@ -13,7 +13,7 @@ import {
    IUserForumActivity,
    IWatchedForum,
    IWatchRule,
-   IWatchRuleAndStat
+   IWatchRuleAndStat,
 } from '../interfaces';
 import { IMedia } from './../interfaces';
 import { EssentialDataService } from './data/essential-data.service';
@@ -60,7 +60,7 @@ export class BackendService {
 
    public deleteFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
       return this.http
-         .delete<IFirebaseEntity>(`/api/firebase-registration/${regId}`)
+         .delete<IFirebaseEntity>(`/api/firebase/registration/${regId}`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
@@ -104,7 +104,7 @@ export class BackendService {
 
    public getFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
       return this.http
-         .get<IFirebaseEntity>(`/api/firebase-registration/${regId}`)
+         .get<IFirebaseEntity>(`/api/firebase/registration/${regId}`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
@@ -190,7 +190,7 @@ export class BackendService {
 
    public putFirebaseRegistration(firebaseEntity: IFirebaseEntity): Observable<IFirebaseEntity> {
       return this.http
-         .put<any>(`/api/firebase-registration`, firebaseEntity)
+         .put<any>(`/api/firebase/registration`, firebaseEntity)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
@@ -203,7 +203,7 @@ export class BackendService {
 
    public touchFirebaseRegistration(regId: string): Observable<IFirebaseCheckingResult> {
       return this.http
-         .put<IFirebaseCheckingResult>(`/api/firebase-registration/${regId}`, {})
+         .put<IFirebaseCheckingResult>(`/api/firebase/registration/${regId}`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 

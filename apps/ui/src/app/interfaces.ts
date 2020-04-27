@@ -96,14 +96,14 @@ export interface IFirebaseCheckingResult {
 }
 
 export interface IFirebaseEntity {
-   regId: string;
+   registrationId: string;
    lastSeen?: Date;
-   props: IFirebaseSettings;
+   properties: IFirebaseSettings;
 }
 
 export interface IFirebaseSettings {
-   notifRegoring: boolean;
-   notifPastes: boolean;
+   notifyRegoring: boolean;
+   notifyPastes: boolean;
 }
 
 export interface IMediaByForum {

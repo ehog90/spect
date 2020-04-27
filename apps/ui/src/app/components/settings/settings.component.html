@@ -52,24 +52,24 @@
          <div class="col-12 col-md-8">
             <button
                class="btn btn-sm"
-               [class.btn-success]="fcmSettings.props.notifRegoring"
-               (click)="fcmSettings.props.notifRegoring = !fcmSettings.props.notifRegoring"
-               [class.btn-danger]="!fcmSettings.props.notifRegoring"
+               [class.btn-success]="fcmSettings.properties.notifyRegoring"
+               (click)="toggleRegoringNotifications()"
+               [class.btn-danger]="!fcmSettings.properties.notifyRegoring"
             >
                <fa-icon
-                  [icon]="['fas', fcmSettings.props.notifRegoring ? 'check-circle' : 'times-circle']"
+                  [icon]="['fas', fcmSettings.properties.notifyRegoring ? 'check-circle' : 'times-circle']"
                   class="mr-1"
                ></fa-icon>
                Említések
             </button>
             <button
                class="btn btn-sm"
-               [class.btn-success]="fcmSettings.props.notifPastes"
-               (click)="fcmSettings.props.notifPastes = !fcmSettings.props.notifPastes"
-               [class.btn-danger]="!fcmSettings.props.notifPastes"
+               [class.btn-success]="fcmSettings.properties.notifyPastes"
+               (click)="togglePasteNotifications()"
+               [class.btn-danger]="!fcmSettings.properties.notifyPastes"
             >
                <fa-icon
-                  [icon]="['fas', fcmSettings.props.notifPastes ? 'check-circle' : 'times-circle']"
+                  [icon]="['fas', fcmSettings.properties.notifyPastes ? 'check-circle' : 'times-circle']"
                   class="mr-1"
                ></fa-icon>
                Paszták

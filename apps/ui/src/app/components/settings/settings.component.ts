@@ -82,10 +82,10 @@ export class SettingsComponent implements OnInit {
                this.fcmToken = fcmToken;
                return fcmToken
                   ? this.backendService.putFirebaseRegistration({
-                       regId: fcmToken,
-                       props: {
-                          notifRegoring: true,
-                          notifPastes: false
+                       registrationId: fcmToken,
+                       properties: {
+                          notifyRegoring: true,
+                          notifyPastes: false
                        }
                     })
                   : of(null);
@@ -104,6 +104,14 @@ export class SettingsComponent implements OnInit {
             this.fcmSettings = await this.backendService.getFirebaseRegistration(this.fcmToken).toPromise();
          }
       }
+   }
+
+   public toggleRegoringNotifications() {
+      this.fcmSettings.properties.notifyRegoring = !this.fcmSettings.properties.notifyRegoring;
+   }
+
+   public togglePasteNotifications() {
+      this.fcmSettings.properties.notifyPastes = !this.fcmSettings.properties.notifyPastes;
    }
 
    public saveNotificationSettings() {
