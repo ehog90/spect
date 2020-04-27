@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DisqusFinderCore.Controllers
 {
-    [Route("/api/firebase-registration")]
+    [Route("/api/firebase")]
     public class FirebaseController : Controller
     {
         private readonly IMongoDao _mongoDao;
@@ -17,7 +17,7 @@ namespace DisqusFinderCore.Controllers
             _mongoDao = mongoDao;
         }
 
-        [HttpPut("")]
+        [HttpPut("registration")]
         public async Task UpdateFirebaseRegistration(CancellationToken cancellationToken,
             [FromBody] FirebaseRegistration registration)
         {
@@ -25,7 +25,7 @@ namespace DisqusFinderCore.Controllers
             await _mongoDao.UpsertFirebaseRegistrationAsync(cancellationToken, registration);
         }
 
-        [HttpPut("{regId}")]
+        [HttpPut("registration/{regId}")]
         public async Task<ActionResult<FirebaseCheckResponse>> TouchFirebaseRegistration(
             CancellationToken cancellationToken, [FromRoute] string regId)
         {
@@ -34,14 +34,14 @@ namespace DisqusFinderCore.Controllers
             return new NotFoundObjectResult(registration);
         }
 
-        [HttpGet("{regId}")]
+        [HttpGet("registration/{regId}")]
         public async Task<FirebaseRegistration> GetFirebaseRegistration(CancellationToken cancellationToken,
             [FromRoute] string regId)
         {
             return await _mongoDao.GetFirebaseRegistrationAsync(cancellationToken, regId);
         }
 
-        [HttpDelete("{regId}")]
+        [HttpDelete("registration/{regId}")]
         public async Task RemoveFirebaseRegistration(CancellationToken cancellationToken, [FromRoute] string regId)
         {
             await _mongoDao.RemoveFirebaseRegistrationAsync(cancellationToken, regId);
