@@ -973,13 +973,14 @@ namespace DisqusFinderCore.Services
             return await result.ToListAsync();
         }
 
-        public async Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan)
+        public async Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan, int limit = 100)
         {
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
+            var findOptions = new FindOptions<SavedThread> {Sort = sort, Limit = limit};
             var result =
-                await _threads.FindAsync(gte, new FindOptions<SavedThread> {Sort = sort});
+                await _threads.FindAsync(gte, findOptions);
             return await result.ToListAsync();
         }
 
@@ -1079,7 +1080,7 @@ namespace DisqusFinderCore.Services
             var res = await _watchRules.FindAsync(x => true, options, cancellationToken);
             return await res.ToListAsync(cancellationToken);
         }
-        
+
 
         public async Task<Comment> GetCommentAsync(string commentId)
         {

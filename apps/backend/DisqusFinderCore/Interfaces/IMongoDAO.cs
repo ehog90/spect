@@ -168,7 +168,7 @@ namespace DisqusFinderCore.Interfaces
 
         Task<Comment> GetCommentAsync(string commentId);
 
-        Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan);
+        Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan, int limit = 100);
 
         Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan);
 

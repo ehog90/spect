@@ -34,14 +34,15 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("")]
-        public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreads([FromQuery] int hours)
+        public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreads([FromQuery] int hours,
+            [FromQuery] int limit = 100)
         {
             if (hours > 48 || hours < 1)
             {
                 return new BadRequestResult();
             }
 
-            var result = await _mongoDao.GetLastThreadsAsync(TimeSpan.FromHours(hours));
+            var result = await _mongoDao.GetLastThreadsAsync(TimeSpan.FromHours(hours), limit);
             return new OkObjectResult(result);
         }
 
