@@ -8,7 +8,7 @@ describe('LoadingDecoratorComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [LoadingDecoratorComponent]
+         declarations: [LoadingDecoratorComponent],
       }).compileComponents();
    }));
 

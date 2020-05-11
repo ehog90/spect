@@ -5,7 +5,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 @Component({
    selector: 'regor-heatmap-dialog',
    templateUrl: './heatmap-dialog.component.html',
-   styleUrls: ['./heatmap-dialog.component.scss']
+   styleUrls: ['./heatmap-dialog.component.scss'],
 })
 export class HeatmapDialogComponent implements OnInit {
    // #region Properties (1)

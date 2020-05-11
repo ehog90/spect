@@ -8,7 +8,7 @@ describe('PasteViewComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [PasteViewComponent]
+         declarations: [PasteViewComponent],
       }).compileComponents();
    }));
 

@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 @Component({
    selector: 'regor-thread-search-typeahead',
    templateUrl: './thread-search-typeahead.component.html',
-   styleUrls: ['./thread-search-typeahead.component.scss']
+   styleUrls: ['./thread-search-typeahead.component.scss'],
 })
 export class ThreadSearchTypeaheadComponent implements OnInit {
    // #region Properties (3)

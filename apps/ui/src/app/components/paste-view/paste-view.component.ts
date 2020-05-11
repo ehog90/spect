@@ -1,13 +1,12 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { ICommentWithPastes } from '@app/interfaces';
-import { maybe } from '@app/maybe/maybe';
+import { ICommentWithPastes, ISavedCommentWithSimilarity } from '@app/interfaces';
 import { accordionAnimations } from '@constants/animations';
 
 @Component({
    selector: 'regor-paste-view',
    templateUrl: './paste-view.component.html',
    styleUrls: ['./paste-view.component.scss'],
-   animations: accordionAnimations(500)
+   animations: accordionAnimations(500),
 })
 export class PasteViewComponent implements OnInit {
    // #region Properties (2)
@@ -16,15 +15,19 @@ export class PasteViewComponent implements OnInit {
    public paste: ICommentWithPastes;
    public pastesVisible = false;
 
+   public get similarComments(): ISavedCommentWithSimilarity[] | null {
+      return this.paste?.similarComments;
+   }
+
    // #endregion Properties (2)
 
    // #region Public Accessors (1)
 
    public get avgSimilarity() {
-      return maybe(this.paste)
-         .map(p => p.similarComments)
-         .map(c => c.reduce((curr, prev) => (curr += prev.similarity), 0) / c.length)
-         .orElse(0);
+      return (
+         (this.similarComments?.reduce((curr, prev) => (curr += prev.similarity), 0) ?? 0) /
+         this.similarComments.length
+      );
    }
 
    // #endregion Public Accessors (1)

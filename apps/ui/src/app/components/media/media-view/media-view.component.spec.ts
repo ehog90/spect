@@ -8,7 +8,7 @@ describe('MediaViewComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [MediaViewComponent]
+         declarations: [MediaViewComponent],
       }).compileComponents();
    }));
 

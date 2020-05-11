@@ -3,7 +3,7 @@ import { Component, Input, OnInit } from '@angular/core';
 @Component({
    selector: 'regor-spect-logo',
    templateUrl: './spect-logo.component.html',
-   styleUrls: ['./spect-logo.component.scss']
+   styleUrls: ['./spect-logo.component.scss'],
 })
 export class SpectLogoComponent implements OnInit {
    @Input()

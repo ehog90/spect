@@ -19,7 +19,6 @@
          "@constants/*": ["app/constants/*"],
          "@directives/*": ["app/directives/*"],
          "@helpers/*": ["app/helpers/*"],
-         "@maybe/*": ["app/maybe/*"],
          "@pipes/*": ["app/pipes/*"],
          "@eouting/*": ["app/routing/*"],
          "@rx/*": ["app/rx-extensions/*"],

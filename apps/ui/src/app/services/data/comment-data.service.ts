@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { IComment, ICommentWithPastes } from '@app/interfaces';
 import { CommentsDataSource } from '@app/types';
-import { maybe } from '@maybe/maybe';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -10,7 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class CommentDataService {
    // #region Constructors (1)
@@ -33,10 +32,12 @@ export class CommentDataService {
    ): Observable<IComment[]> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       const params = { ianaTimeZoneId } as any;
-      maybe(forumId).do(p => (params.forumId = p));
+      if (forumId) {
+         params.forumId = forumId;
+      }
       return this.http
          .get<IComment[]>(`/api/heatmap/label/${label}/comments/${date}`, {
-            params
+            params,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -50,10 +51,12 @@ export class CommentDataService {
    public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<IComment[]> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       const params = { ianaTimeZoneId } as any;
-      maybe(forumId).do(p => (params.forumId = p));
+      if (forumId) {
+         params.forumId = forumId;
+      }
       return this.http
          .get<IComment[]>(`/api/heatmap/user/${userId}/comments/${date}`, {
-            params
+            params,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -67,7 +70,7 @@ export class CommentDataService {
    public getLastComments(seconds: number = 60): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(`/api/comments/recent`, {
-            params: { seconds: seconds.toString() }
+            params: { seconds: seconds.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -88,15 +91,15 @@ export class CommentDataService {
                        forumId,
                        limit: limit.toString(),
                        offset: offset.toString(),
-                       t: Date.now().toString()
-                    }
+                       t: Date.now().toString(),
+                    },
                  }
                : {
                     params: {
                        limit: limit.toString(),
                        offset: offset.toString(),
-                       t: Date.now().toString()
-                    }
+                       t: Date.now().toString(),
+                    },
                  }
          )
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
@@ -121,7 +124,7 @@ export class CommentDataService {
       }
       return this.http
          .get<IComment[]>(`/api/comments/search/${where}`, {
-            params
+            params,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -145,9 +148,9 @@ export class CommentDataService {
       offset: number = 0
    ): Observable<IComment> {
       const searchParams = new URLSearchParams();
-      texts.forEach(text => searchParams.append('texts', text));
-      userIds.forEach(userId => searchParams.append('userIds', userId));
-      forumIds.forEach(forumId => searchParams.append('forumIds', forumId));
+      texts.forEach((text) => searchParams.append('texts', text));
+      userIds.forEach((userId) => searchParams.append('userIds', userId));
+      forumIds.forEach((forumId) => searchParams.append('forumIds', forumId));
       searchParams.append('limit', limit.toString());
       searchParams.append('offset', offset.toString());
       return this.serverSentEvents.serverSendEventsFetch(

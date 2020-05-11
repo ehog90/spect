@@ -18,10 +18,10 @@ interface DataSourceType {
 @Component({
    selector: 'regor-user-search-typeahead',
    templateUrl: './user-search-typeahead.component.html',
-   styleUrls: ['./user-search-typeahead.component.scss']
+   styleUrls: ['./user-search-typeahead.component.scss'],
 })
 export class UserSearchTypeaheadComponent implements OnInit {
-   // #region Properties (10)
+   // #region Properties (11)
 
    public asyncSelected: string;
    public dataSource: Observable<DataSourceType[]>;
@@ -35,7 +35,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
    public userDataSource: Observable<IUser[]>;
    @Output() public userSelected = new EventEmitter<IUser>();
 
-   // #endregion Properties (10)
+   // #endregion Properties (11)
 
    // #region Constructors (1)
 
@@ -43,7 +43,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (5)
+   // #region Public Methods (4)
 
    public changeTypeaheadLoading(loading: boolean): void {
       this.loading = loading;
@@ -65,5 +65,5 @@ export class UserSearchTypeaheadComponent implements OnInit {
       this.keyword = null;
    }
 
-   // #endregion Public Methods (5)
+   // #endregion Public Methods (4)
 }

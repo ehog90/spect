@@ -3,7 +3,6 @@ import { ActivatedRoute } from '@angular/router';
 import { ISearchCriteria, IUserNameWithId } from '@app/interfaces';
 import { ObservableComponent } from '@components-base/observable.component';
 import { CommentResultDialogComponent } from '@components/comment-result-dialog/comment-result-dialog.component';
-import { maybe } from '@maybe/maybe';
 import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { UserDataService } from '@services/data/user-data.service';
@@ -15,7 +14,7 @@ import { Subscription } from 'rxjs';
 @Component({
    selector: 'regor-user-search-results',
    templateUrl: './user-search-results.component.html',
-   styleUrls: ['./user-search-results.component.scss']
+   styleUrls: ['./user-search-results.component.scss'],
 })
 export class UserSearchResultsComponent extends ObservableComponent implements OnInit, OnDestroy {
    // #region Properties (5)
@@ -58,7 +57,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
 
    public onHeatmapEntryClick(value: any) {
       const modalRef = this.bsModalService.show(CommentResultDialogComponent, {
-         class: 'modal-lg  full-dialog'
+         class: 'modal-lg  full-dialog',
       }).content as CommentResultDialogComponent;
       modalRef.displayComments(value.userId, value.time, value.forumId);
    }
@@ -70,24 +69,21 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
    private querySearch(searchString: string) {
       this.searchString = searchString;
       this.results = null;
-      maybe(this.searchSubscription).do(x => x.unsubscribe());
+      this.searchSubscription?.unsubscribe();
       this.searchSubscription = this.userDataService
          .searchUser(this.searchString, 10)
-         .pipe(
-            monitor(this.streamMonitor),
-            indexedDbPreload('user-search', searchString, 60)
-         )
+         .pipe(monitor(this.streamMonitor), indexedDbPreload('user-search', searchString, 60))
          .subscribe(
-            results => {
+            (results) => {
                if (results == null) {
                   return;
                }
                this.results = results.map(
-                  x =>
+                  (x) =>
                      ({
                         userId: x.userId,
                         userName: x.lastKnownNames.userName,
-                        displayName: x.lastKnownNames.displayName
+                        displayName: x.lastKnownNames.displayName,
                      } as any)
                );
                this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;

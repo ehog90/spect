@@ -8,7 +8,7 @@ describe('CommentResultDialogComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [CommentResultDialogComponent]
+         declarations: [CommentResultDialogComponent],
       }).compileComponents();
    }));
 

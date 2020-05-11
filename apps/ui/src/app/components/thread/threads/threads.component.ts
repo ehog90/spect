@@ -10,7 +10,7 @@ import { GlyphService } from './../../../services/glyph.service';
 @Component({
    selector: 'regor-threads',
    templateUrl: './threads.component.html',
-   styleUrls: ['./threads.component.scss']
+   styleUrls: ['./threads.component.scss'],
 })
 export class ThreadsComponent extends ObservableComponent implements OnInit {
    // #region Properties (2)
@@ -36,7 +36,7 @@ export class ThreadsComponent extends ObservableComponent implements OnInit {
 
    public navigateToThread(thread: IThread) {
       this.router.navigate(['thread-view'], {
-         queryParams: { threadId: thread.threadId }
+         queryParams: { threadId: thread.threadId },
       });
    }
 
@@ -44,7 +44,7 @@ export class ThreadsComponent extends ObservableComponent implements OnInit {
       this.threadDataService
          .getLastThreads()
          .pipe(monitor(this.streamMonitor))
-         .subscribe(t => (this.lastThreads = t));
+         .subscribe((t) => (this.lastThreads = t));
    }
 
    // #endregion Public Methods (2)

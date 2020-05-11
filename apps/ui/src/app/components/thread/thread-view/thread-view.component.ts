@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
 import { ObservableComponent } from '@components-base/observable.component';
-import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
@@ -11,7 +10,7 @@ import { map } from 'rxjs/operators';
 @Component({
    selector: 'regor-thread-view',
    templateUrl: './thread-view.component.html',
-   styleUrls: ['./thread-view.component.scss']
+   styleUrls: ['./thread-view.component.scss'],
 })
 export class ThreadViewComponent extends ObservableComponent implements OnInit {
    // #region Properties (3)
@@ -39,24 +38,24 @@ export class ThreadViewComponent extends ObservableComponent implements OnInit {
 
    public ngOnInit() {
       const routeSubscription = this.activatedRoute.queryParams
-         .pipe(map(qp => qp.threadId))
-         .subscribe(threadId =>
-            maybe(threadId)
-               .do(t => {
-                  this.threadId = threadId;
-                  this.showThreadChronology(t);
-               })
-               .orElseDo(() => this.cleanChronology())
-         );
+         .pipe(map((qp) => qp.threadId))
+         .subscribe((threadId) => {
+            if (threadId) {
+               this.threadId = threadId;
+               this.showThreadChronology(threadId);
+            } else {
+               this.cleanChronology();
+            }
+         });
       this.addSubscription(routeSubscription);
    }
 
    public showThreadChronology(threadId: string) {
-      maybe(this.chronologyQuery).do(s => s.unsubscribe());
+      this.chronologyQuery?.unsubscribe();
       this.chronologyQuery = this.threadDataService
          .getThreadCronology(threadId)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(c => (this.currentChronology = c));
+         .subscribe((c) => (this.currentChronology = c));
    }
 
    // #endregion Public Methods (3)

@@ -8,7 +8,7 @@ describe('RoundedButtonFontawesomeComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [RoundedButtonFontawesomeComponent]
+         declarations: [RoundedButtonFontawesomeComponent],
       }).compileComponents();
    }));
 

@@ -8,7 +8,7 @@ describe('UserFileComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [UserFileComponent]
+         declarations: [UserFileComponent],
       }).compileComponents();
    }));
 

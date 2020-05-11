@@ -8,7 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class UserDataService {
    // #region Constructors (1)
@@ -42,14 +42,14 @@ export class UserDataService {
    public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
       return this.http
          .post<IUser[]>(`/api/users/bulk-find-users`, {
-            userIds
+            userIds,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public getBulkUserInfoAsync(userIds: string[]): Observable<IUser> {
       const searchParams = new URLSearchParams();
-      userIds.forEach(u => searchParams.append('u', u));
+      userIds.forEach((u) => searchParams.append('u', u));
       return this.serverSentEvents.serverSendEventsFetch(
          `/api/users/bulk-find-users-sse?${searchParams.toString()}`
       );
@@ -73,8 +73,8 @@ export class UserDataService {
             includeHourlyStat,
             includeForumActivity,
             includeBenchmarkHistory,
-            ianaTimeZoneId
-         } as any
+            ianaTimeZoneId,
+         } as any,
       });
    }
 
@@ -91,8 +91,8 @@ export class UserDataService {
                excludedUserId,
                includeHourlyStat,
                includeForumActivity,
-               includeBenchmarkHistory
-            } as any
+               includeBenchmarkHistory,
+            } as any,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -114,8 +114,8 @@ export class UserDataService {
          .get<IUser[]>('/api/users/search-users', {
             params: {
                keyword,
-               limit
-            } as any
+               limit,
+            } as any,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }

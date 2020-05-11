@@ -5,7 +5,7 @@ import { uniq, uniqBy } from 'lodash';
 import { LocalStorage } from 'ngx-webstorage';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class LocalPersistenceService {
    // #region Properties (7)
@@ -45,7 +45,7 @@ export class LocalPersistenceService {
       if (!this.keywords) {
          this.keywords = [];
       }
-      this.keywords = this.keywords.filter(x => x !== keyword);
+      this.keywords = this.keywords.filter((x) => x !== keyword);
       this.keywords.unshift(keyword);
       this.keywords = uniq(this.keywords);
       if (this.keywords.length > LocalPersistenceService.maxKeywords) {
@@ -58,16 +58,16 @@ export class LocalPersistenceService {
          this.hiddenForums = [];
       }
       this.hiddenForums.push(forum);
-      this.hiddenForums = uniqBy(this.hiddenForums, x => x.disqusID);
+      this.hiddenForums = uniqBy(this.hiddenForums, (x) => x.disqusID);
    }
 
    public addNewLastCheckedUser(user: IUserNameWithId) {
       if (!this.lastCheckedUsers) {
          this.lastCheckedUsers = [];
       }
-      this.lastCheckedUsers = this.lastCheckedUsers.filter(x => x.userId !== user.userId);
+      this.lastCheckedUsers = this.lastCheckedUsers.filter((x) => x.userId !== user.userId);
       this.lastCheckedUsers.unshift(user);
-      this.lastCheckedUsers = uniqBy(this.lastCheckedUsers, x => x.userId);
+      this.lastCheckedUsers = uniqBy(this.lastCheckedUsers, (x) => x.userId);
       if (this.lastCheckedUsers.length > LocalPersistenceService.maxUserList) {
          this.lastCheckedUsers.pop();
       }
@@ -82,11 +82,11 @@ export class LocalPersistenceService {
    }
 
    public removeHiddenforum(forum: IWatchedForum) {
-      this.hiddenForums = this.hiddenForums.filter(x => x.disqusID !== forum.disqusID);
+      this.hiddenForums = this.hiddenForums.filter((x) => x.disqusID !== forum.disqusID);
    }
 
    public removeKeyword(keyword: string) {
-      this.keywords = this.keywords.filter(x => x !== keyword);
+      this.keywords = this.keywords.filter((x) => x !== keyword);
    }
 
    // #endregion Public Methods (7)

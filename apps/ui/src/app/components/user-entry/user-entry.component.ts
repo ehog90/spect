@@ -6,7 +6,7 @@ import { UserStatusService } from '@services/user-status.service';
 @Component({
    selector: 'regor-user-entry',
    templateUrl: './user-entry.component.html',
-   styleUrls: ['./user-entry.component.scss']
+   styleUrls: ['./user-entry.component.scss'],
 })
 export class UserEntryComponent extends ComponentWithUserStatus implements OnInit {
    @Input()

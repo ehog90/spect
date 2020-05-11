@@ -5,7 +5,7 @@ import { ServiceWorkerService } from './service-worker.service';
 describe('ServiceWorkerService', () => {
    beforeEach(() => {
       TestBed.configureTestingModule({
-         providers: [ServiceWorkerService]
+         providers: [ServiceWorkerService],
       });
    });
 

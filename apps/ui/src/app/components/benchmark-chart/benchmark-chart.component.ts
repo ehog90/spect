@@ -7,7 +7,7 @@ import { Chart } from 'angular-highcharts';
 @Component({
    selector: 'regor-benchmark-chart',
    templateUrl: './benchmark-chart.component.html',
-   styleUrls: ['./benchmark-chart.component.scss']
+   styleUrls: ['./benchmark-chart.component.scss'],
 })
 export class BenchmarkChartComponent extends ObservableComponent implements OnChanges {
    // #region Properties (2)
@@ -24,7 +24,7 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
    constructor(private themeService: ThemeService) {
       super();
       this.addSubscription(
-         this.themeService.themeChanged.subscribe(t => {
+         this.themeService.themeChanged.subscribe((t) => {
             this.drawChart();
          })
       );
@@ -37,15 +37,15 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
    public drawChart() {
       this.chart = new Chart({
          time: {
-            timezoneOffset: new Date().getTimezoneOffset()
+            timezoneOffset: new Date().getTimezoneOffset(),
          },
          chart: {
             backgroundColor: 'transparent',
             animation: false,
-            type: 'line'
+            type: 'line',
          },
          title: {
-            text: ''
+            text: '',
          },
          yAxis: [
             {
@@ -58,13 +58,13 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
                title: {
                   text: 'Elfogadottság',
                   style: {
-                     color: this.themeService.colors.chartMain
-                  }
+                     color: this.themeService.colors.chartMain,
+                  },
                },
                labels: {
                   style: {
-                     color: this.themeService.colors.chartMain
-                  }
+                     color: this.themeService.colors.chartMain,
+                  },
                },
                plotBands: [
                   {
@@ -74,9 +74,9 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
                      label: {
                         text: 'Magas',
                         style: {
-                           color: 'white'
-                        }
-                     }
+                           color: 'white',
+                        },
+                     },
                   },
                   {
                      from: 0.5,
@@ -85,9 +85,9 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
                      label: {
                         text: 'Atlagos',
                         style: {
-                           color: 'white'
-                        }
-                     }
+                           color: 'white',
+                        },
+                     },
                   },
                   {
                      from: -999,
@@ -96,11 +96,11 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
                      label: {
                         text: 'Troll',
                         style: {
-                           color: 'white'
-                        }
-                     }
-                  }
-               ]
+                           color: 'white',
+                        },
+                     },
+                  },
+               ],
             },
             {
                lineWidth: 1,
@@ -113,14 +113,14 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
                title: {
                   text: 'Upvote-ok',
                   style: {
-                     color: this.themeService.colors.chartMain
-                  }
+                     color: this.themeService.colors.chartMain,
+                  },
                },
                labels: {
                   style: {
-                     color: this.themeService.colors.chartMain
-                  }
-               }
+                     color: this.themeService.colors.chartMain,
+                  },
+               },
             },
             {
                lineWidth: 1,
@@ -133,15 +133,15 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
                title: {
                   text: 'Kommentek',
                   style: {
-                     color: this.themeService.colors.chartMain
-                  }
+                     color: this.themeService.colors.chartMain,
+                  },
                },
                labels: {
                   style: {
-                     color: this.themeService.colors.chartMain
-                  }
-               }
-            }
+                     color: this.themeService.colors.chartMain,
+                  },
+               },
+            },
          ],
          xAxis: {
             tickColor: this.themeService.colors.chartMain,
@@ -152,54 +152,54 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
             title: {
                text: 'Idő',
                style: {
-                  color: this.themeService.colors.chartMain
-               }
+                  color: this.themeService.colors.chartMain,
+               },
             },
             labels: {
                style: {
-                  color: this.themeService.colors.chartMain
-               }
-            }
+                  color: this.themeService.colors.chartMain,
+               },
+            },
          },
          subtitle: {
             style: {
                color: this.themeService.colors.chartMain,
-               font: 'bold 12px "Trebuchet MS", Verdana, sans-serif'
-            }
+               font: 'bold 12px "Trebuchet MS", Verdana, sans-serif',
+            },
          },
 
          legend: {
             backgroundColor: this.themeService.colors.chartLegendBg,
             itemStyle: {
                font: '9pt Trebuchet MS, Verdana, sans-serif',
-               color: this.themeService.colors.chartLegendFg
+               color: this.themeService.colors.chartLegendFg,
             },
             itemHoverStyle: {
-               color: this.themeService.colors.chartLegendFg
-            }
+               color: this.themeService.colors.chartLegendFg,
+            },
          },
          plotOptions: {
             line: {
-               lineWidth: 1.5
+               lineWidth: 1.5,
             },
             series: {
-               animation: false
-            }
+               animation: false,
+            },
          },
          credits: {
-            enabled: false
-         }
+            enabled: false,
+         },
       } as any);
-      const reputation = this.benchmarkHistory.map(x => [Date.parse(x.at as string), x.reputation] as any);
-      const upvotes = this.benchmarkHistory.map(x => [Date.parse(x.at as string), x.likes] as any);
-      const posts = this.benchmarkHistory.map(x => [Date.parse(x.at as string), x.posts] as any);
+      const reputation = this.benchmarkHistory.map((x) => [Date.parse(x.at as string), x.reputation] as any);
+      const upvotes = this.benchmarkHistory.map((x) => [Date.parse(x.at as string), x.likes] as any);
+      const posts = this.benchmarkHistory.map((x) => [Date.parse(x.at as string), x.posts] as any);
       this.chart.addSeries(
          {
             name: 'Elfogadottság',
             color: '#f3f3f3',
             type: 'line',
             yAxis: 0,
-            data: reputation
+            data: reputation,
          },
          true,
          false
@@ -211,7 +211,7 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
             type: 'line',
             dashStyle: 'ShortDot',
             yAxis: 1,
-            data: upvotes
+            data: upvotes,
          },
          true,
          false
@@ -223,7 +223,7 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
             type: 'line',
             dashStyle: 'LongDash',
             yAxis: 2,
-            data: posts
+            data: posts,
          },
          true,
          false

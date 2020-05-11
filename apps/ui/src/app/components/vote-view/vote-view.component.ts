@@ -11,7 +11,7 @@ import { IComment, IUser, IVote } from './../../interfaces';
 @Component({
    selector: 'regor-vote-view',
    templateUrl: './vote-view.component.html',
-   styleUrls: ['./vote-view.component.scss']
+   styleUrls: ['./vote-view.component.scss'],
 })
 export class VoteViewComponent implements OnInit {
    // #region Properties (2)

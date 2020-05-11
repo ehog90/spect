@@ -3,7 +3,6 @@ import { ActivatedRoute } from '@angular/router';
 import { IComment, IWatchRule } from '@app/interfaces';
 import { ChartType } from '@app/types';
 import { ObservableComponent } from '@components-base/observable.component';
-import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -14,7 +13,7 @@ import { StatChartComponent } from '../stat-chart/stat-chart.component';
 @Component({
    selector: 'regor-forum-stat',
    templateUrl: './forum-stat.component.html',
-   styleUrls: ['./forum-stat.component.scss']
+   styleUrls: ['./forum-stat.component.scss'],
 })
 export class ForumStatComponent extends ObservableComponent implements AfterContentInit {
    // #region Properties (9)
@@ -41,7 +40,7 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
       public persistenceService: LocalPersistenceService
    ) {
       super();
-      this.backendService.getWatchRules().subscribe(wr => (this.watchRules = wr));
+      this.backendService.getWatchRules().subscribe((wr) => (this.watchRules = wr));
    }
 
    // #endregion Constructors (1)
@@ -76,7 +75,7 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
       this.commentDataService
          .getCommentsForWatchRule(this.watchRuleSlug)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(comments => {
+         .subscribe((comments) => {
             this.comments = comments;
             this.commentsLoaded = true;
             this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
@@ -84,13 +83,13 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
    }
 
    public ngAfterContentInit() {
-      const dataLoadedSubscription = this.statChartComponent.dataLoaded.subscribe(x =>
-         maybe(x).do(watchRule => (this.highlights = watchRule.matchRules))
+      const dataLoadedSubscription = this.statChartComponent.dataLoaded.subscribe(
+         (watchRule) => (this.highlights = watchRule?.matchRules)
       );
       const watchRuleDataLoaded = this.statChartComponent.dataLoaded.subscribe(
-         watchRule => (this.selectedWatchRule = watchRule)
+         (watchRule) => (this.selectedWatchRule = watchRule)
       );
-      const routeParamsSubscription = this.activatedRoute.params.subscribe(params => {
+      const routeParamsSubscription = this.activatedRoute.params.subscribe((params) => {
          this.watchRuleSlug = params.slug;
          this.comments = [];
          this.commentsLoaded = false;

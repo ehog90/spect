@@ -8,7 +8,7 @@ describe('ForumEditorDialogComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [ForumEditorDialogComponent]
+         declarations: [ForumEditorDialogComponent],
       }).compileComponents();
    }));
 

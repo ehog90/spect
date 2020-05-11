@@ -5,7 +5,7 @@ import { GlyphService } from './glyph.service';
 describe('GlyphService', () => {
    beforeEach(() => {
       TestBed.configureTestingModule({
-         providers: [GlyphService]
+         providers: [GlyphService],
       });
    });
 

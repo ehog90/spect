@@ -3,23 +3,22 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThreadResultComponent } from './thread-result.component';
 
 describe('ThreadResultComponent', () => {
-  let component: ThreadResultComponent;
-  let fixture: ComponentFixture<ThreadResultComponent>;
+   let component: ThreadResultComponent;
+   let fixture: ComponentFixture<ThreadResultComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ThreadResultComponent ]
-    })
-    .compileComponents();
-  }));
+   beforeEach(async(() => {
+      TestBed.configureTestingModule({
+         declarations: [ThreadResultComponent],
+      }).compileComponents();
+   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ThreadResultComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+   beforeEach(() => {
+      fixture = TestBed.createComponent(ThreadResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+   it('should create', () => {
+      expect(component).toBeTruthy();
+   });
 });

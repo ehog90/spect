@@ -11,15 +11,11 @@ export class ObservableComponent implements OnDestroy {
    // #region Public Methods (2)
 
    public addSubscription(...subscriptions: Subscription[]) {
-      subscriptions.forEach(s => this.subscriptions.push(s));
+      subscriptions.forEach((s) => this.subscriptions.push(s));
    }
 
    public ngOnDestroy(): void {
-      this.subscriptions.forEach(s => {
-         try {
-            s.unsubscribe();
-         } catch (exc) {}
-      });
+      this.subscriptions.forEach((s) => s?.unsubscribe());
    }
 
    // #endregion Public Methods (2)

@@ -5,7 +5,7 @@ import { MessagingService } from './messaging.service';
 describe('MessagingService', () => {
    beforeEach(() => {
       TestBed.configureTestingModule({
-         providers: [MessagingService]
+         providers: [MessagingService],
       });
    });
    it('should be created', inject([MessagingService], (service: MessagingService) => {

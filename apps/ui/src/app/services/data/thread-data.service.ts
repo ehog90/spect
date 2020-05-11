@@ -8,7 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class ThreadDataService {
    constructor(
@@ -27,7 +27,7 @@ export class ThreadDataService {
    public searchThread(searchString: string, limit = 10): Observable<IThread[]> {
       return this.http
          .get<IThread[]>(`/api/threads/search`, {
-            params: { searchString, limit: limit.toString() }
+            params: { searchString, limit: limit.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -35,9 +35,8 @@ export class ThreadDataService {
    public getLastThreads(hours = 24, limit = 100): Observable<IThread[]> {
       return this.http
          .get<IThread[]>(`/api/threads`, {
-            params: { hours: hours.toString(), limit: limit.toString() }
+            params: { hours: hours.toString(), limit: limit.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
-   
 }

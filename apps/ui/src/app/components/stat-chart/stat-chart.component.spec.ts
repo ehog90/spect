@@ -8,7 +8,7 @@ describe('StatChartComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [StatChartComponent]
+         declarations: [StatChartComponent],
       }).compileComponents();
    }));
 

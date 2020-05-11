@@ -8,7 +8,7 @@ describe('LatestRegoringsChildComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [LatestRegoringsChildComponent]
+         declarations: [LatestRegoringsChildComponent],
       }).compileComponents();
    }));
 

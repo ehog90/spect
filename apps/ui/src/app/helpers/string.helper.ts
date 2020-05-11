@@ -27,4 +27,3 @@ export function getThreadUrl(threadBody: ICommentThread, forumId: string): strin
 export function dereferLink(link: string): string {
    return 'https://dereferer.me/?' + link;
 }
-

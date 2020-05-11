@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 @Component({
    selector: 'regor-cache-display',
    templateUrl: './cache-display.component.html',
-   styleUrls: ['./cache-display.component.scss']
+   styleUrls: ['./cache-display.component.scss'],
 })
 export class CacheDisplayComponent {
    // #region Properties (1)

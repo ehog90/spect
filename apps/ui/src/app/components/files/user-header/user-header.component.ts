@@ -5,7 +5,7 @@ import { UserDataService } from '@services/data/user-data.service';
 @Component({
    selector: 'regor-user-header',
    templateUrl: './user-header.component.html',
-   styleUrls: ['./user-header.component.scss']
+   styleUrls: ['./user-header.component.scss'],
 })
 export class UserHeaderComponent implements OnChanges {
    // #region Properties (3)
@@ -39,7 +39,7 @@ export class UserHeaderComponent implements OnChanges {
       if (this.userId) {
          this.userDataService
             .getUserData(this.userId, false, false, false)
-            .subscribe(x => (this.userStatus = x));
+            .subscribe((x) => (this.userStatus = x));
       }
    }
 

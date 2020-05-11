@@ -5,7 +5,7 @@ import { BackendService } from './backend.service';
 describe('BackendService', () => {
    beforeEach(() => {
       TestBed.configureTestingModule({
-         providers: [BackendService]
+         providers: [BackendService],
       });
    });
 

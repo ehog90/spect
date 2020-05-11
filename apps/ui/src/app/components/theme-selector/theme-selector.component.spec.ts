@@ -8,7 +8,7 @@ describe('ThemeSelectorComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [ThemeSelectorComponent]
+         declarations: [ThemeSelectorComponent],
       }).compileComponents();
    }));
 

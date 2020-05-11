@@ -21,7 +21,7 @@ import { concatMap } from 'rxjs/operators';
 @Component({
    selector: 'regor-user-file',
    templateUrl: './user-file.component.html',
-   styleUrls: ['./user-file.component.scss']
+   styleUrls: ['./user-file.component.scss'],
 })
 export class UserFileComponent extends ObservableComponent implements OnInit, OnDestroy {
    // #region Properties (11)
@@ -92,7 +92,7 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    // #region Public Methods (15)
 
    public async blockUser() {
-      this.userManagementService.blockUser(this.userStatus.userId).subscribe(_ => {
+      this.userManagementService.blockUser(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });
    }
@@ -114,9 +114,9 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
                this.userDataService
                   .getUsersUnderLabel(userStatus.label, this.userId, true, true, false)
                   .pipe(monitor(this.labelStreamMonitor))
-                  .subscribe(x => (this.profilesUnderLabel = x));
+                  .subscribe((x) => (this.profilesUnderLabel = x));
             }
-            essentialData.watchedForums.forEach(forum => {
+            essentialData.watchedForums.forEach((forum) => {
                this.forumData[forum.disqusID] = forum;
             });
             if (this.userStatus) {
@@ -124,13 +124,13 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
                   userName: this.userStatus.lastKnownNames.userName,
                   displayName: this.userStatus.lastKnownNames.displayName,
                   userId: this.userStatus.userId,
-                  customName: this.userStatus.customName
+                  customName: this.userStatus.customName,
                });
                if (this.userStatus.label) {
                   this.backendService
                      .getAggregatedHeatmapForLabel(this.userStatus.label)
                      .pipe()
-                     .subscribe(activity => (this.labelActivity = activity));
+                     .subscribe((activity) => (this.labelActivity = activity));
                }
             }
             this.comments = null;
@@ -141,7 +141,7 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
 
    public ngOnInit() {
       if (!this.displayedInDialog) {
-         const routeSubscription = this.activatedRoute.params.subscribe(params => {
+         const routeSubscription = this.activatedRoute.params.subscribe((params) => {
             if (params.userId) {
                this.userId = params.userId;
                this.init();
@@ -176,7 +176,9 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
       this.userDataService
          .removeLabelFromUser(this.userStatus.userId)
          .pipe(
-            concatMap(x => this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)),
+            concatMap((x) =>
+               this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)
+            ),
             monitor(this.labelStreamMonitor)
          )
          .subscribe(() => {
@@ -202,7 +204,9 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
       this.userDataService
          .addLabelToUser(this.userStatus.userId, this.label)
          .pipe(
-            concatMap(x => this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)),
+            concatMap((x) =>
+               this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)
+            ),
             monitor(this.labelStreamMonitor)
          )
          .subscribe(() => {
@@ -211,7 +215,7 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    }
 
    public async unblockUser() {
-      this.userManagementService.unblockUser(this.userStatus.userId).subscribe(_ => {
+      this.userManagementService.unblockUser(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });
    }
@@ -225,7 +229,7 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    // #region Protected Methods (1)
 
    protected queryUserStatus(): void {
-      this.userDataService.getUserData(this.userId, true, true, true).subscribe(x => (this.userStatus = x));
+      this.userDataService.getUserData(this.userId, true, true, true).subscribe((x) => (this.userStatus = x));
    }
 
    // #endregion Protected Methods (1)

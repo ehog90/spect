@@ -11,7 +11,7 @@ import { shareReplay, take } from 'rxjs/operators';
 @Component({
    selector: 'regor-search',
    templateUrl: './search.component.html',
-   styleUrls: ['./search.component.scss']
+   styleUrls: ['./search.component.scss'],
 })
 export class SearchComponent extends ObservableComponent implements OnInit {
    // #region Properties (5)
@@ -45,7 +45,7 @@ export class SearchComponent extends ObservableComponent implements OnInit {
    }
 
    public get selectedUserIds() {
-      return this.selectedUsers.map(u => u.userId);
+      return this.selectedUsers.map((u) => u.userId);
    }
 
    // #endregion Public Accessors (2)
@@ -61,11 +61,11 @@ export class SearchComponent extends ObservableComponent implements OnInit {
 
    public ngOnInit() {
       this.earliestDate.setDate(this.earliestDate.getDate() - 7);
-      const activatedRouteSubscription = this.activatedRoute.url.subscribe(_ => {
+      const activatedRouteSubscription = this.activatedRoute.url.subscribe((_) => {
          const childRoute = this.activatedRoute.snapshot.children[0];
          this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
       });
-      const searchStringSubscription = this.searchQueryService.lastQuery.subscribe(v => {
+      const searchStringSubscription = this.searchQueryService.lastQuery.subscribe((v) => {
          this.searchString = v.searchString;
       });
       this.addSubscription(searchStringSubscription, activatedRouteSubscription);
@@ -78,7 +78,7 @@ export class SearchComponent extends ObservableComponent implements OnInit {
    }
 
    public removeUser(user: IUser) {
-      this.selectedUsers = this.selectedUsers.filter(u => u.userId !== user.userId);
+      this.selectedUsers = this.selectedUsers.filter((u) => u.userId !== user.userId);
    }
 
    public search() {
@@ -89,7 +89,7 @@ export class SearchComponent extends ObservableComponent implements OnInit {
          searchString: this.searchString,
          users: this.selectedUserIds,
          disableRange: true,
-         whereToSearch: this.whereToSearch
+         whereToSearch: this.whereToSearch,
       };
       console.log(searchCriteria);
       this.searchQueryService.lastQuery.next(searchCriteria);
@@ -97,21 +97,16 @@ export class SearchComponent extends ObservableComponent implements OnInit {
    }
 
    public switchSource(source: string) {
-      this.searchQueryService.lastQuery
-         .pipe(
-            shareReplay(),
-            take(1)
-         )
-         .subscribe(v => {
-            this.searchString = v.searchString;
-            this.whereToSearch = v.whereToSearch;
-            this.searchQueryService.lastQuery.next(v);
-         });
+      this.searchQueryService.lastQuery.pipe(shareReplay(), take(1)).subscribe((v) => {
+         this.searchString = v.searchString;
+         this.whereToSearch = v.whereToSearch;
+         this.searchQueryService.lastQuery.next(v);
+      });
       this.router.navigate(['search', source]);
    }
 
    public userSelected(user: IUser) {
-      this.selectedUsers = uniqBy([...this.selectedUsers, user], u => u.userId);
+      this.selectedUsers = uniqBy([...this.selectedUsers, user], (u) => u.userId);
    }
 
    // #endregion Public Methods (7)

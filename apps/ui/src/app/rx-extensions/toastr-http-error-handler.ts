@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
    return (source$: Observable<T>): Observable<T> => {
-      return new Observable<T>(observer => {
+      return new Observable<T>((observer) => {
          const wrapper = {
             next: (value: T) => {
                observer.next(value);
@@ -18,7 +18,7 @@ export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
             },
             complete: () => {
                observer.complete();
-            }
+            },
          };
          return source$.subscribe(wrapper);
       });

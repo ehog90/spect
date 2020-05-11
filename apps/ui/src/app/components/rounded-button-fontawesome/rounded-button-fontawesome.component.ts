@@ -7,7 +7,7 @@ declare const window;
 @Component({
    selector: 'regor-rounded-button-fontawesome',
    templateUrl: './rounded-button-fontawesome.component.html',
-   styleUrls: ['./rounded-button-fontawesome.component.scss']
+   styleUrls: ['./rounded-button-fontawesome.component.scss'],
 })
 export class RoundedButtonFontawesomeComponent {
    // #region Properties (7)

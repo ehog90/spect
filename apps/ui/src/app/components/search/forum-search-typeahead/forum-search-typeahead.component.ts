@@ -10,7 +10,7 @@ import { EssentialDataService } from './../../../services/data/essential-data.se
 @Component({
    selector: 'regor-forum-search-typeahead',
    templateUrl: './forum-search-typeahead.component.html',
-   styleUrls: ['./forum-search-typeahead.component.scss']
+   styleUrls: ['./forum-search-typeahead.component.scss'],
 })
 export class ForumSearchTypeaheadComponent implements OnInit {
    // #region Properties (10)
@@ -56,7 +56,7 @@ export class ForumSearchTypeaheadComponent implements OnInit {
          observer.next(this.keyword);
       }).pipe(
          mergeMap(() => this.eds.getEssentialData()),
-         map(ed => ed.watchedForums.filter(x => this.filterForum(x, this.deburredKeyword)))
+         map((ed) => ed.watchedForums.filter((x) => this.filterForum(x, this.deburredKeyword)))
       );
    }
 

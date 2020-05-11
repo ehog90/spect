@@ -8,7 +8,7 @@ describe('ThreadViewComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [ThreadViewComponent]
+         declarations: [ThreadViewComponent],
       }).compileComponents();
    }));
 

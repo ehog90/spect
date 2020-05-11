@@ -11,6 +11,6 @@ export const environment = {
       databaseURL: 'https://regospy.firebaseio.com',
       projectId: 'regospy',
       storageBucket: '',
-      messagingSenderId: '532425915591'
-   }
+      messagingSenderId: '532425915591',
+   },
 };

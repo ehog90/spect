@@ -9,7 +9,7 @@ export type CommentsSource = 'USER' | 'LABEL';
 @Component({
    selector: 'regor-comment-result-dialog',
    templateUrl: './comment-result-dialog.component.html',
-   styleUrls: ['./comment-result-dialog.component.scss']
+   styleUrls: ['./comment-result-dialog.component.scss'],
 })
 export class CommentResultDialogComponent {
    // #region Properties (4)
@@ -36,7 +36,7 @@ export class CommentResultDialogComponent {
          source === 'USER'
             ? this.commentDataService.getCommentsForUserAndHour(userIdOrLabel, time, forumId)
             : this.commentDataService.getCommentsForLabelUsersAndHour(userIdOrLabel, time, forumId);
-      backendSource.pipe(monitor(this.streamMonitor)).subscribe(comments => {
+      backendSource.pipe(monitor(this.streamMonitor)).subscribe((comments) => {
          this.comments = comments;
       });
    }

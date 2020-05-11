@@ -3,7 +3,7 @@ import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog
 import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class ModalWindowService {
    constructor(private bsModalService: BsModalService) {}
@@ -16,7 +16,7 @@ export class ModalWindowService {
    ): T {
       const wrapperRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
          class: wrapperClass,
-         animated: false
+         animated: false,
       }).content as FullScreenDialogWrapperComponent;
       return wrapperRef.addComponent<T>(component as T, parameters, header);
    }

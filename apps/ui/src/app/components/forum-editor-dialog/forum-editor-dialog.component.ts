@@ -6,7 +6,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 @Component({
    selector: 'regor-forum-editor-dialog',
    templateUrl: './forum-editor-dialog.component.html',
-   styleUrls: ['./forum-editor-dialog.component.scss']
+   styleUrls: ['./forum-editor-dialog.component.scss'],
 })
 export class ForumEditorDialogComponent implements OnInit {
    // #region Properties (2)
@@ -24,8 +24,8 @@ export class ForumEditorDialogComponent implements OnInit {
          disqusID: '',
          visualData: {
             backgroundColor: '#333333',
-            foregroundColor: '#FF9900'
-         }
+            foregroundColor: '#FF9900',
+         },
       };
    }
 

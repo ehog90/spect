@@ -15,7 +15,7 @@ import { flatMap, take } from 'rxjs/operators';
 @Component({
    selector: 'regor-watch-settings',
    templateUrl: './watch-settings.component.html',
-   styleUrls: ['./watch-settings.component.scss']
+   styleUrls: ['./watch-settings.component.scss'],
 })
 export class WatchSettingsComponent implements OnInit {
    // #region Properties (4)
@@ -46,7 +46,7 @@ export class WatchSettingsComponent implements OnInit {
          () => {
             this.getAllForums();
          },
-         _ => {}
+         (_) => {}
       );
    }
 
@@ -64,7 +64,7 @@ export class WatchSettingsComponent implements OnInit {
          () => {
             this.getAllForums();
          },
-         _ => {}
+         (_) => {}
       );
    }
 
@@ -77,7 +77,7 @@ export class WatchSettingsComponent implements OnInit {
    public editForum(watchedForum: IWatchedForum | null = null) {
       const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
          class: 'modal-lg full-dialog-opaque',
-         animated: false
+         animated: false,
       }).content as FullScreenDialogWrapperComponent;
       const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
          ForumEditorDialogComponent,
@@ -101,14 +101,14 @@ export class WatchSettingsComponent implements OnInit {
    public editWatchRule(watchRule: IWatchRule) {
       const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
          class: 'modal-lg full-dialog-opaque-light',
-         animated: false
+         animated: false,
       }).content as FullScreenDialogWrapperComponent;
       const watchRuleCmp = modalRef.addComponent<WatchRuleComponent>(WatchRuleComponent, {
          isInEditMode: true,
          name: watchRule.name,
          matchKeywords: watchRule.matchRules,
          ignoredKeywords: watchRule.ignoreRules,
-         saveComments: watchRule.saveComments
+         saveComments: watchRule.saveComments,
       });
       watchRuleCmp.isInEditMode = true;
       watchRuleCmp.name = watchRule.name;
@@ -119,10 +119,10 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public getAllForums() {
-      this.essentialDataService.getEssentialData().subscribe(f => (this.watchedForums = f.watchedForums));
+      this.essentialDataService.getEssentialData().subscribe((f) => (this.watchedForums = f.watchedForums));
    }
    public getWatchRules() {
-      this.backendService.getWatchRules().subscribe(wr => (this.watchRules = wr));
+      this.backendService.getWatchRules().subscribe((wr) => (this.watchRules = wr));
    }
 
    public ngOnInit() {
@@ -138,7 +138,7 @@ export class WatchSettingsComponent implements OnInit {
          () => {
             this.getAllForums();
          },
-         _ => {}
+         (_) => {}
       );
    }
 

@@ -8,7 +8,7 @@ import { BackendService } from './backend.service';
 import { UserDataService } from './data/user-data.service';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class UserStatusService {
    // #region Properties (5)
@@ -45,19 +45,19 @@ export class UserStatusService {
 
    public getUserForumActivity(userIds: string[]) {
       const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
-      const requests = merge(chunkedUserIds.map(x => this.backendService.getBulkUserForumActivity(x)));
-      requests.subscribe(fas => {
-         fas.forEach(fa => {
-            fa.forEach(x => this.fetchedForumActivities.next(x));
+      const requests = merge(chunkedUserIds.map((x) => this.backendService.getBulkUserForumActivity(x)));
+      requests.subscribe((fas) => {
+         fas.forEach((fa) => {
+            fa.forEach((x) => this.fetchedForumActivities.next(x));
          });
       });
    }
 
    public getUserStatus(userIds: string[]) {
       const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
-      const requests = merge(chunkedUserIds.map(x => this.userDataService.getBulkUserInfoAsync(x)));
-      requests.subscribe(userInfos => {
-         userInfos.forEach(userInfo => {
+      const requests = merge(chunkedUserIds.map((x) => this.userDataService.getBulkUserInfoAsync(x)));
+      requests.subscribe((userInfos) => {
+         userInfos.forEach((userInfo) => {
             this.fetchedUserStatuses.next(userInfo);
          });
       });

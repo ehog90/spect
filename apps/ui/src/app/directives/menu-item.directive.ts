@@ -3,7 +3,7 @@ import { Directive, HostListener } from '@angular/core';
 declare const $: any;
 
 @Directive({
-   selector: '[regorMenuItem]'
+   selector: '[regorMenuItem]',
 })
 export class MenuItemDirective {
    // #region Constructors (1)

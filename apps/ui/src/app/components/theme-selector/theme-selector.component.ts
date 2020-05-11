@@ -3,7 +3,7 @@ import { Component, Input, OnInit } from '@angular/core';
 @Component({
    selector: 'regor-theme-selector',
    templateUrl: './theme-selector.component.html',
-   styleUrls: ['./theme-selector.component.scss']
+   styleUrls: ['./theme-selector.component.scss'],
 })
 export class ThemeSelectorComponent implements OnInit {
    // #region Properties (3)

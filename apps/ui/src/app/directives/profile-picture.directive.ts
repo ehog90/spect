@@ -1,7 +1,7 @@
 import { Directive, ElementRef, Input, OnChanges, Renderer2 } from '@angular/core';
 
 @Directive({
-   selector: '[regorProfilePicture]'
+   selector: '[regorProfilePicture]',
 })
 export class ProfilePictureDirective implements OnChanges {
    // #region Properties (1)

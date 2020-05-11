@@ -19,7 +19,7 @@ type PartialComponent<T> = {
 @Component({
    selector: 'regor-full-screen-dialog-wrapper',
    templateUrl: './full-screen-dialog-wrapper.component.html',
-   styleUrls: ['./full-screen-dialog-wrapper.component.scss']
+   styleUrls: ['./full-screen-dialog-wrapper.component.scss'],
 })
 export class FullScreenDialogWrapperComponent extends ObservableComponent implements OnInit, OnDestroy {
    // #region Properties (4)
@@ -81,7 +81,7 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent implem
       this.viewIndex = FullScreenDialogWrapperComponent.AllViews;
       this.location.pushState(this.viewIndex, 'modal_' + Date.now, null);
 
-      const routerChangesSubscription = this.router.events.subscribe(c => {
+      const routerChangesSubscription = this.router.events.subscribe((c) => {
          for (let i = 1; i <= this.bsModalService.getModalsCount(); i++) {
             this.bsModalService.hide(i);
          }

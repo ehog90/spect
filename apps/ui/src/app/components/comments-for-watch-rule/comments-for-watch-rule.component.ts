@@ -5,7 +5,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 @Component({
    selector: 'regor-comments-for-watch-rule',
    templateUrl: './comments-for-watch-rule.component.html',
-   styleUrls: ['./comments-for-watch-rule.component.scss']
+   styleUrls: ['./comments-for-watch-rule.component.scss'],
 })
 export class CommentsForWatchRuleComponent implements OnInit {
    // #region Properties (2)

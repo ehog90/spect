@@ -8,7 +8,7 @@ import { Subject } from 'rxjs';
 @Component({
    selector: 'regor-watch-rule',
    templateUrl: './watch-rule.component.html',
-   styleUrls: ['./watch-rule.component.scss']
+   styleUrls: ['./watch-rule.component.scss'],
 })
 export class WatchRuleComponent {
    // #region Properties (10)
@@ -31,8 +31,8 @@ export class WatchRuleComponent {
    // #region Constructors (1)
 
    constructor(public modalRef: BsModalRef, private backendService: BackendService) {
-      this.matchKeywordsSubject.subscribe(value => this.addMatchKeyword(value));
-      this.ignoredKeywordsSubject.subscribe(value => this.addIgnoreKeyword(value));
+      this.matchKeywordsSubject.subscribe((value) => this.addMatchKeyword(value));
+      this.ignoredKeywordsSubject.subscribe((value) => this.addIgnoreKeyword(value));
    }
 
    // #endregion Constructors (1)
@@ -48,11 +48,11 @@ export class WatchRuleComponent {
    // #region Public Methods (3)
 
    public removeIgnoreKeyword(kw: string) {
-      this.ignoredKeywords = remove(this.ignoredKeywords, x => x !== kw);
+      this.ignoredKeywords = remove(this.ignoredKeywords, (x) => x !== kw);
    }
 
    public removeMatchKeyword(kw: string) {
-      this.matchKeywords = remove(this.matchKeywords, x => x !== kw);
+      this.matchKeywords = remove(this.matchKeywords, (x) => x !== kw);
    }
 
    public saveRule() {
@@ -60,9 +60,9 @@ export class WatchRuleComponent {
          saveComments: this.saveComments,
          name: this.name,
          ignoreRules: this.ignoredKeywords,
-         matchRules: this.matchKeywords
+         matchRules: this.matchKeywords,
       };
-      this.backendService.addOrUpdateWatchRule(watchRule).subscribe(x => {
+      this.backendService.addOrUpdateWatchRule(watchRule).subscribe((x) => {
          this.modalRef.hide();
          this.savedSubject.next(true);
       });
@@ -79,7 +79,7 @@ export class WatchRuleComponent {
             this.ignoredKeywords.push(toInsert);
             this.ignoredKeywords = uniq(this.ignoredKeywords).sort();
             this.ignoreRuleInput.nativeElement.reputation = '';
-            this.matchKeywords = remove(this.matchKeywords, x => x !== toInsert);
+            this.matchKeywords = remove(this.matchKeywords, (x) => x !== toInsert);
          }
       }
    }
@@ -91,7 +91,7 @@ export class WatchRuleComponent {
             this.matchKeywords.push(toInsert);
             this.matchKeywords = uniq(this.matchKeywords).sort();
             this.matchRuleInput.nativeElement.reputation = '';
-            this.ignoredKeywords = remove(this.ignoredKeywords, x => x !== toInsert);
+            this.ignoredKeywords = remove(this.ignoredKeywords, (x) => x !== toInsert);
          }
       }
    }

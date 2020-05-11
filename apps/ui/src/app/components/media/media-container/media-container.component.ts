@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { IMedia, IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
-import { maybe } from '@maybe/maybe';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -16,7 +15,7 @@ type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
    selector: 'regor-media-container',
    templateUrl: './media-container.component.html',
    styleUrls: ['./media-container.component.scss'],
-   animations: [tileStaggeringAnimations]
+   animations: [tileStaggeringAnimations],
 })
 export class MediaContainerComponent implements OnInit, OnChanges {
    // #region Properties (9)
@@ -55,10 +54,10 @@ export class MediaContainerComponent implements OnInit, OnChanges {
          case 'ALL':
             return this._savedMedia;
          case 'GIF':
-            return this._savedMedia.filter(x => x.isAnimated);
+            return this._savedMedia.filter((x) => x.isAnimated);
          case 'STILL':
          default:
-            return this._savedMedia.filter(x => !x.isAnimated);
+            return this._savedMedia.filter((x) => !x.isAnimated);
       }
    }
 
@@ -73,7 +72,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
    public displayMedia(media: IMedia, entries: IMedia[]) {
       const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
          class: 'modal-lg full-dialog-opaque',
-         animated: false
+         animated: false,
       }).content as FullScreenDialogWrapperComponent;
       const imageDialog = modalRef.addComponent<MediaModalViewComponent>(MediaModalViewComponent, {});
       imageDialog.setMedia(media, entries);
@@ -84,7 +83,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.mediaSubscription = this.source(0)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            savedMedia => this.addSavedMedia(savedMedia),
+            (savedMedia) => this.addSavedMedia(savedMedia),
             () => {},
             () => this.mediaFetchCompleted(0)
          );
@@ -98,11 +97,11 @@ export class MediaContainerComponent implements OnInit, OnChanges {
 
    public paginate(direction: number /*-1 or 1 */) {
       this.clearMediaItems();
-      maybe(this.mediaSubscription).do(ms => ms.unsubscribe());
+      this.mediaSubscription?.unsubscribe();
       this.mediaSubscription = this.source(direction)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            savedMedia => this.addSavedMedia(savedMedia),
+            (savedMedia) => this.addSavedMedia(savedMedia),
             () => {},
             () => this.mediaFetchCompleted(direction)
          );

@@ -5,7 +5,7 @@ import { UserStatusService } from '@services/user-status.service';
 @Component({
    selector: 'regor-active-user',
    templateUrl: './active-user.component.html',
-   styleUrls: ['./active-user.component.scss']
+   styleUrls: ['./active-user.component.scss'],
 })
 export class ActiveUserComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
    // #region Properties (1)

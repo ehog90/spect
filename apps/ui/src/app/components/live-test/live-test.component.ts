@@ -15,9 +15,9 @@ import { EventType, IComment, ILiveEvent, IVote } from './../../interfaces';
    styleUrls: ['./live-test.component.scss'],
    animations: [
       trigger('fadeIn', [
-         transition(':enter', [style({ opacity: '0' }), animate('.5s ease-out', style({ opacity: '1' }))])
-      ])
-   ]
+         transition(':enter', [style({ opacity: '0' }), animate('.5s ease-out', style({ opacity: '1' }))]),
+      ]),
+   ],
 })
 export class LiveTestComponent extends ObservableComponent implements OnInit, OnDestroy {
    // #region Properties (5)
@@ -56,12 +56,12 @@ export class LiveTestComponent extends ObservableComponent implements OnInit, On
    }
 
    public get displayedEvents(): ILiveEvent[] {
-      const typeFiltered = this.events.filter(event => this.displayedEventTypes.indexOf(event.type) !== -1);
+      const typeFiltered = this.events.filter((event) => this.displayedEventTypes.indexOf(event.type) !== -1);
 
       if (!this.filter) {
          return typeFiltered;
       } else {
-         const filtered = typeFiltered.filter(event => {
+         const filtered = typeFiltered.filter((event) => {
             if (event.type === 'comment') {
                const comment = event.event as IComment;
                const message = comment.commentBody.message.raw;
@@ -87,7 +87,7 @@ export class LiveTestComponent extends ObservableComponent implements OnInit, On
 
    public disableEvent(event: EventType) {
       if (this.displayedEventTypes.indexOf(event) !== -1) {
-         this.displayedEventTypes = this.displayedEventTypes.filter(e => e !== event);
+         this.displayedEventTypes = this.displayedEventTypes.filter((e) => e !== event);
       }
    }
 
@@ -117,18 +117,18 @@ export class LiveTestComponent extends ObservableComponent implements OnInit, On
       this.connection = new signalR.HubConnectionBuilder().withUrl(this.signalREndpoint).build();
       await this.connection.start();
       this.toastrService.info('Csatlakoztatva', 'Élő adatok');
-      this.connection.on('Comment', args => {
+      this.connection.on('Comment', (args) => {
          this.incomingComments.next(args);
       });
-      this.connection.on('Vote', args => {
+      this.connection.on('Vote', (args) => {
          this.incomingVotes.next(args);
       });
       const commentsSubscription = this.incomingComments
          .pipe(distinctUntilChanged())
-         .subscribe(event => this.pushEvent({ type: 'comment', event }));
+         .subscribe((event) => this.pushEvent({ type: 'comment', event }));
       const votesSubscription = this.incomingVotes
          .pipe(distinctUntilChanged())
-         .subscribe(event => this.pushEvent({ type: 'vote', event }));
+         .subscribe((event) => this.pushEvent({ type: 'vote', event }));
 
       this.addSubscription(commentsSubscription, votesSubscription);
    }

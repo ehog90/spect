@@ -3,7 +3,7 @@
 import { getTestBed } from '@angular/core/testing';
 import {
    platformBrowserDynamicTesting,
-   BrowserDynamicTestingModule
+   BrowserDynamicTestingModule,
 } from '@angular/platform-browser-dynamic/testing';
 import 'zone.js/dist/zone-testing';
 

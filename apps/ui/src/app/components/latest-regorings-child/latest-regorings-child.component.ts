@@ -8,7 +8,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 @Component({
    selector: 'regor-latest-regorings-child',
    templateUrl: './latest-regorings-child.component.html',
-   styleUrls: ['./latest-regorings-child.component.scss']
+   styleUrls: ['./latest-regorings-child.component.scss'],
 })
 export class LatestRegoringsChildComponent implements OnInit {
    // #region Properties (7)
@@ -40,7 +40,7 @@ export class LatestRegoringsChildComponent implements OnInit {
       return this.commentDataService
          .getLastRegorings(this.forumId, this.limit, this.offset)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(regorings => {
+         .subscribe((regorings) => {
             if (this.latestRegorings == null) {
                this.latestRegorings = [];
             }
@@ -54,7 +54,7 @@ export class LatestRegoringsChildComponent implements OnInit {
    }
 
    public ngOnInit() {
-      this.activatedRoute.params.subscribe(params => {
+      this.activatedRoute.params.subscribe((params) => {
          this.hasMoreResults = true;
          this.offset = 0;
          this.latestRegorings = null;
@@ -62,7 +62,7 @@ export class LatestRegoringsChildComponent implements OnInit {
          this.essentialDataService
             .getEssentialData()
             .pipe(monitor(this.streamMonitor))
-            .subscribe(essentialData => {
+            .subscribe((essentialData) => {
                this.regorHighlights = essentialData.regorAllTokens;
                this.getRegorings();
             });

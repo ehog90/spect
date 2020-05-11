@@ -8,7 +8,7 @@ describe('CommentVoteViewComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [CommentVoteViewComponent]
+         declarations: [CommentVoteViewComponent],
       }).compileComponents();
    }));
 

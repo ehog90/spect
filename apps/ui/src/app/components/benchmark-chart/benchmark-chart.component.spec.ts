@@ -8,7 +8,7 @@ describe('BenchmarkChartComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [BenchmarkChartComponent]
+         declarations: [BenchmarkChartComponent],
       }).compileComponents();
    }));
 

@@ -10,7 +10,7 @@ import { GlyphService } from './../../../services/glyph.service';
 @Component({
    selector: 'regor-thread-result',
    templateUrl: './thread-result.component.html',
-   styleUrls: ['./thread-result.component.scss']
+   styleUrls: ['./thread-result.component.scss'],
 })
 export class ThreadResultComponent implements OnInit {
    @Input()
@@ -36,15 +36,15 @@ export class ThreadResultComponent implements OnInit {
    public ngOnInit(): void {
       this.essentialDataService
          .getEssentialData()
-         .pipe(map(x => x.watchedForums.find(f => f.disqusID === this.thread.forumId)))
-         .subscribe(x => {
+         .pipe(map((x) => x.watchedForums.find((f) => f.disqusID === this.thread.forumId)))
+         .subscribe((x) => {
             this.watchedForum = x;
             console.log(x);
          });
    }
    public navigateToThread(thread: IThread) {
       this.router.navigate(['thread-view'], {
-         queryParams: { threadId: thread.threadId }
+         queryParams: { threadId: thread.threadId },
       });
    }
 }

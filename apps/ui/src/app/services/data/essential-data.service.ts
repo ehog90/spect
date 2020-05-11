@@ -4,10 +4,12 @@ import { IEssentialData } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
-import { shareReplay } from 'rxjs/operators';
+import { map, shareReplay } from 'rxjs/operators';
+
+import { IWatchedForum } from './../../interfaces';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class EssentialDataService {
    // #region Properties (2)
@@ -36,6 +38,16 @@ export class EssentialDataService {
             .pipe(shareReplay(1));
       }
       return this.essentialData;
+   }
+
+   public getWatchedForums(): Observable<IWatchedForum[]> {
+      return this.getEssentialData().pipe(map((essentialData) => essentialData.watchedForums));
+   }
+
+   public getForumInfo(forumId: string): Observable<IWatchedForum | null> {
+      return this.getWatchedForums().pipe(
+         map((forums) => forums?.find((forum) => forumId === forum?.disqusID)?.[0] || null)
+      );
    }
 
    // #endregion Public Methods (1)

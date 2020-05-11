@@ -2,7 +2,7 @@ import { Injectable, NgZone } from '@angular/core';
 import { Observable, timer } from 'rxjs';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class ServerSentEventsService {
    // #region Constructors (1)
@@ -14,16 +14,16 @@ export class ServerSentEventsService {
    // #region Public Methods (1)
 
    public serverSendEventsFetch<T>(url: string): Observable<T> {
-      return new Observable(observer => {
+      return new Observable((observer) => {
          const eventSource = new EventSource(url);
          const timerObservable = timer(50, 50);
-         const timerSubscription = timerObservable.subscribe(_ => {
+         const timerSubscription = timerObservable.subscribe((_) => {
             if (eventSource.readyState === 2) {
                timerSubscription.unsubscribe();
                observer.complete();
             }
          });
-         eventSource.onmessage = x => {
+         eventSource.onmessage = (x) => {
             this.zone.runOutsideAngular(() => {
                const data = JSON.parse(x.data);
                observer.next(data);
@@ -33,7 +33,7 @@ export class ServerSentEventsService {
                this.zone.runOutsideAngular(() => observer.complete());
             }
          };
-         eventSource.onerror = error => {
+         eventSource.onerror = (error) => {
             eventSource.close();
             this.zone.runOutsideAngular(() => {
                if (eventSource.readyState !== 2) {

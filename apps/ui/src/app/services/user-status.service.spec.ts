@@ -5,7 +5,7 @@ import { UserStatusService } from './user-status.service';
 describe('UserStatusService', () => {
    beforeEach(() => {
       TestBed.configureTestingModule({
-         providers: [UserStatusService]
+         providers: [UserStatusService],
       });
    });
 

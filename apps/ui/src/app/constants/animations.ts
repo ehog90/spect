@@ -6,34 +6,34 @@ export function accordionAnimations(time: number) {
          state(
             'collapsed',
             style({
-               height: '0px'
+               height: '0px',
             })
          ),
          state(
             'expanded',
             style({
-               height: AUTO_STYLE
+               height: AUTO_STYLE,
             })
          ),
          transition('expanded <=> collapsed', animate(`${time}ms ease-in`)),
-         transition('collapsed => expanded', animate(`${time}ms ease-out`))
+         transition('collapsed => expanded', animate(`${time}ms ease-out`)),
       ]),
       trigger('chevronDir', [
          state(
             'collapsed',
             style({
-               transform: 'rotate(180deg)'
+               transform: 'rotate(180deg)',
             })
          ),
          state(
             'expanded',
             style({
-               transform: AUTO_STYLE
+               transform: AUTO_STYLE,
             })
          ),
          transition('expanded <=> collapsed', animate(`${time}ms ease-in`)),
-         transition('collapsed => expanded', animate(`${time}ms ease-out`))
-      ])
+         transition('collapsed => expanded', animate(`${time}ms ease-out`)),
+      ]),
    ];
 }
 
@@ -43,29 +43,29 @@ export const answerFadingAnimations = [
          'collapsed',
          style({
             height: '0px',
-            'padding-bottom': '0'
+            'padding-bottom': '0',
          })
       ),
       state(
          'expanded',
          style({
             height: AUTO_STYLE,
-            'padding-bottom': '3px'
+            'padding-bottom': '3px',
          })
       ),
       transition('expanded <=> collapsed', animate('500ms ease-in')),
-      transition('collapsed => expanded', animate('500ms ease-out'))
-   ])
+      transition('collapsed => expanded', animate('500ms ease-out')),
+   ]),
 ];
 
 export const tileStaggeringAnimations = trigger('tileStagger', [
    transition('* => *', [
       query(':leave', [stagger(5, [animate('300ms', style({ opacity: 0, transform: 'rotateY(90deg)' }))])], {
-         optional: true
+         optional: true,
       }),
       query(':enter', [
          style({ opacity: 0, transform: 'rotateY(90deg)' }),
-         stagger(5, [animate('300ms', style({ opacity: 1, transform: 'rotateY(0deg)' }))])
-      ])
-   ])
+         stagger(5, [animate('300ms', style({ opacity: 1, transform: 'rotateY(0deg)' }))]),
+      ]),
+   ]),
 ]);

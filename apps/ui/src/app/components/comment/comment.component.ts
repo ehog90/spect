@@ -6,7 +6,6 @@ import { CommentVoteViewComponent } from '@components/comment-vote-view/comment-
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { accordionAnimations } from '@constants/animations';
 import { dereferLink, getDiscussionUrlFromComment, getDiscussionUrlWithCommentAnchor } from '@helpers/string.helper';
-import { maybe } from '@maybe/maybe';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
@@ -18,12 +17,13 @@ import { UserFileComponent } from '../files/user-file/user-file.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
 import { MediaContainerComponent } from '../media/media-container/media-container.component';
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
+import { IVisualData } from './../../interfaces';
 
 @Component({
    selector: 'regor-comment',
    templateUrl: './comment.component.html',
    styleUrls: ['./comment.component.scss'],
-   animations: accordionAnimations(200)
+   animations: accordionAnimations(200),
 })
 export class CommentComponent extends ComponentWithUserStatus implements OnInit, OnDestroy, OnChanges {
    // #region Properties (15)
@@ -42,7 +42,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
    @Input() public showBtnHistory = true;
    @Input() public showHeader = true;
    @Input() public similarity = 0;
-   public watchedForum: IWatchedForum;
+   public watchedForum: IWatchedForum | null;
 
    // #endregion Properties (15)
 
@@ -75,19 +75,23 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       return getDiscussionUrlWithCommentAnchor(this.comment);
    }
 
+   public get visualData(): IVisualData {
+      return this.watchedForum?.visualData ?? { foregroundColor: 'initial', backgroundColor: 'initial' };
+   }
+
    // #endregion Public Accessors (3)
 
    // #region Public Methods (12)
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
-         queryParams: { threadId: this.comment.threadBody.threadId }
+         queryParams: { threadId: this.comment.threadBody.threadId },
       });
    }
 
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
-         userData: this.userStatus
+         userData: this.userStatus,
       });
    }
 
@@ -126,8 +130,8 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
    public ngOnInit(): void {
       this.essentialDataService
          .getEssentialData()
-         .pipe(map(x => x.watchedForums.find(f => f.disqusID === this.comment.forumId)))
-         .subscribe(x => {
+         .pipe(map((x) => x.watchedForums.find((f) => f.disqusID === this.comment.forumId)))
+         .subscribe((x) => {
             this.watchedForum = x;
             if (this.comment) {
                this.formatHighlight();
@@ -146,7 +150,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
          MediaContainerComponent,
          {
             displayedInDialog: true,
-            userId: this.userStatus.userId
+            userId: this.userStatus.userId,
          },
          'modal-lg full-dialog-solid'
       );
@@ -158,7 +162,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
          UserFileComponent,
          {
             displayedInDialog: true,
-            userId: this.comment.commentBody.author.userId
+            userId: this.comment.commentBody.author.userId,
          },
          'modal-lg full-dialog-solid'
       );
@@ -169,7 +173,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       const userFiles = this.modalWindowService.showModalWindow<CommentVoteViewComponent>(
          CommentVoteViewComponent,
          {
-            commentDisqusId: this.comment.commentBody.disqusId
+            commentDisqusId: this.comment.commentBody.disqusId,
          },
          'modal-lg full-dialog',
          'Reakciók'
@@ -183,20 +187,12 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
    // TODO: Ugly, refactor this
    private formatHighlight() {
       let highlightedMessage = this.comment.commentBody.message.formatted;
-      const linkStyle = maybe(this.watchedForum)
-         .map(wf => wf.visualData)
-         .map(wd => `style="color: ${wd.foregroundColor}; font-weight: bold; text-decoration: underline"`)
-         .orElse('');
-
+      const linkStyle = `style="color: ${this.visualData.foregroundColor}; font-weight: bold; text-decoration: underline"`;
       const linkRegexToReplace = new RegExp('<a ', 'gi');
       highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
 
       if (this.highlights) {
-         const highlightStyle = maybe(this.watchedForum)
-            .map(wf => wf.visualData)
-            .map(wd => `style="background-color: ${wd.foregroundColor}; color: ${wd.backgroundColor}"`)
-            .orElse('');
-
+         const highlightStyle = `style="background-color: ${this.visualData.foregroundColor}; color: ${this.visualData.backgroundColor}"`;
          for (const highlight of this.highlights) {
             if (highlight) {
                const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');

@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class VoteService {
    constructor(private http: HttpClient, private toastr: ToastrService) {}
@@ -15,10 +15,10 @@ export class VoteService {
    public getVotesForComment(commentDisqusId: string): Observable<IVotesForComment | null> {
       return this.http
          .get<IVotesForComment>(`/api/votes/${commentDisqusId}`, {
-            observe: 'response'
+            observe: 'response',
          })
          .pipe(
-            map(r => (r.status === 204 ? null : r.body)),
+            map((r) => (r.status === 204 ? null : r.body)),
             defaultHttpErrorHandlingToastr(this.toastr)
          );
    }

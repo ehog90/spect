@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class GlyphService {
    // #region Properties (1)
@@ -21,7 +21,7 @@ export class GlyphService {
       'kolozsvariszalonnaeshir-telenbeszolunk': true,
       'channel-zahadum': true,
       'ujzahadum-blogspot-com': true,
-      'preshaz-1': true
+      'preshaz-1': true,
    };
 
    // #endregion Properties (1)

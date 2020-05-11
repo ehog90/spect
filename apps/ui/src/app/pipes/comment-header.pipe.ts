@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-   name: 'commentHeader'
+   name: 'commentHeader',
 })
 export class CommentHeaderPipe implements PipeTransform {
    // #region Public Methods (1)

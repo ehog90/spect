@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import * as moment from 'moment-timezone';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class TimezoneService {
    // #region Constructors (1)

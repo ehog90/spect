@@ -8,7 +8,7 @@ describe('CommentsForWatchRuleComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [CommentsForWatchRuleComponent]
+         declarations: [CommentsForWatchRuleComponent],
       }).compileComponents();
    }));
 

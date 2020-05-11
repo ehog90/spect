@@ -5,7 +5,7 @@ import { accordionAnimations } from '@constants/animations';
    selector: 'regor-accordion',
    templateUrl: './accordion.component.html',
    styleUrls: ['./accordion.component.scss'],
-   animations: accordionAnimations(200)
+   animations: accordionAnimations(200),
 })
 export class AccordionComponent implements OnInit {
    // #region Properties (6)

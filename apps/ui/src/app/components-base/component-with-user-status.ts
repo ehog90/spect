@@ -29,10 +29,10 @@ export abstract class ComponentWithUserStatus extends ObservableComponent implem
       this.addSubscription(
          this.userStatusHelperService.fetchedUserStatuses
             .pipe(
-               filter(x => x.userId === this.userId),
+               filter((x) => x.userId === this.userId),
                monitor(this.userStatusStreamMonitor)
             )
-            .subscribe(result => {
+            .subscribe((result) => {
                this.userStatus = result;
                this.userStatusStreamMonitor.isActive = false;
             })
@@ -42,10 +42,10 @@ export abstract class ComponentWithUserStatus extends ObservableComponent implem
          this.addSubscription(
             this.userStatusHelperService.fetchedForumActivities
                .pipe(
-                  filter(x => x.userId === this.userId),
+                  filter((x) => x.userId === this.userId),
                   monitor(this.userForumActivityStreamMonitor)
                )
-               .subscribe(result => {
+               .subscribe((result) => {
                   this.userForumActivity = result;
                   this.userForumActivityStreamMonitor.isActive = false;
                })

@@ -13,7 +13,7 @@ import { flatMap } from 'rxjs/operators';
 @Component({
    selector: 'regor-settings',
    templateUrl: './settings.component.html',
-   styleUrls: ['./settings.component.scss']
+   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent implements OnInit {
    // #region Properties (4)
@@ -26,7 +26,7 @@ export class SettingsComponent implements OnInit {
    public lastCommit = {
       subject: '_--_-__LAST_COMMIT_SUBJECT__-_--_',
       hash: '_--_-__LAST_COMMIT_HASH__-_--_',
-      time: '_--_-__LAST_COMMIT_TIME__-_--_'
+      time: '_--_-__LAST_COMMIT_TIME__-_--_',
    };
 
    // #endregion Properties (4)
@@ -78,19 +78,19 @@ export class SettingsComponent implements OnInit {
 
       getFcm
          .pipe(
-            flatMap(fcmToken => {
+            flatMap((fcmToken) => {
                this.fcmToken = fcmToken;
                return fcmToken
                   ? this.backendService.putFirebaseRegistration({
                        registrationId: fcmToken,
                        properties: {
                           notifyRegoring: true,
-                          notifyPastes: false
-                       }
+                          notifyPastes: false,
+                       },
                     })
                   : of(null);
             }),
-            flatMap(result => from(this.checkRegistrationStatus())),
+            flatMap((result) => from(this.checkRegistrationStatus())),
             monitor(this.streamMonitor)
          )
          .subscribe();
@@ -115,9 +115,10 @@ export class SettingsComponent implements OnInit {
    }
 
    public saveNotificationSettings() {
-      this.backendService
-         .putFirebaseRegistration(this.fcmSettings)
-         .subscribe(() => alert('Beállítások mentve'), () => alert('Hiba a mentéskor!'));
+      this.backendService.putFirebaseRegistration(this.fcmSettings).subscribe(
+         () => alert('Beállítások mentve'),
+         () => alert('Hiba a mentéskor!')
+      );
    }
 
    // #endregion Public Methods (6)

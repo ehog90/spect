@@ -10,7 +10,7 @@ import { ToastrService } from 'ngx-toastr';
 @Component({
    selector: 'regor-media-modal-view',
    templateUrl: './media-modal-view.component.html',
-   styleUrls: ['./media-modal-view.component.scss']
+   styleUrls: ['./media-modal-view.component.scss'],
 })
 export class MediaModalViewComponent {
    // #region Properties (7)
@@ -53,7 +53,7 @@ export class MediaModalViewComponent {
       this.commentDataService
          .getCommentsForSavedMedia(this.currentMedia.name)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(x => (this.mediaComments = x));
+         .subscribe((x) => (this.mediaComments = x));
    }
 
    // #endregion Public Accessors (3)
@@ -69,7 +69,7 @@ export class MediaModalViewComponent {
 
    public displayCopySuccessMessage(url: string) {
       this.toastr.success(url, 'Kép elérési út a vágólapra másolva!', {
-         tapToDismiss: true
+         tapToDismiss: true,
       });
    }
 
@@ -82,14 +82,14 @@ export class MediaModalViewComponent {
    }
 
    public selectMedia(media: IMedia) {
-      this.index = findIndex(this.images, x => x.name === media.name);
+      this.index = findIndex(this.images, (x) => x.name === media.name);
       this.setSubArrays();
       this.imageView = true;
    }
 
    public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
       this.images = allEntries;
-      this.index = findIndex(this.images, x => x.name === currentMedia.name);
+      this.index = findIndex(this.images, (x) => x.name === currentMedia.name);
       this.setSubArrays();
    }
 

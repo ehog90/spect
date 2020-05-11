@@ -37,9 +37,7 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import {
-   RoundedButtonFontawesomeComponent,
-} from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import { SearchComponent } from '@components/search/search/search.component';
 import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
@@ -101,9 +99,7 @@ import { MainScreenComponent } from './components/main-screen/main-screen.compon
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
-import {
-   ThreadSearchTypeaheadComponent,
-} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import { ThreadSearchTypeaheadComponent } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
@@ -174,7 +170,7 @@ library.add(fas);
       InputContainerComponent,
       ForumSearchTypeaheadComponent,
       ThreadResultComponent,
-      MainScreenComponent
+      MainScreenComponent,
    ],
    imports: [
       CommonModule,
@@ -197,7 +193,7 @@ library.add(fas);
       AngularFireDatabaseModule,
       AngularFireAuthModule,
       NgxWebstorageModule.forRoot(),
-      ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
+      ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
    ],
    providers: [
       BackendService,
@@ -217,7 +213,7 @@ library.add(fas);
       CommentDataService,
       ModalWindowService,
       SearchQueryService,
-      VoteService
+      VoteService,
    ],
    entryComponents: [
       WatchRuleComponent,
@@ -229,10 +225,10 @@ library.add(fas);
       FullScreenDialogWrapperComponent,
       MediaContainerComponent,
       LastByUserComponent,
-      CommentVoteViewComponent
+      CommentVoteViewComponent,
    ],
    schemas: [NO_ERRORS_SCHEMA],
-   bootstrap: [AppComponent]
+   bootstrap: [AppComponent],
 })
 export class AppModule {
    constructor(library: FaIconLibrary) {

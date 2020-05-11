@@ -5,7 +5,7 @@ import { createMonitor } from '@rx/stream-monitor';
 @Component({
    selector: 'regor-comments-with-pagination',
    templateUrl: './comments-with-pagination.component.html',
-   styleUrls: ['./comments-with-pagination.component.scss']
+   styleUrls: ['./comments-with-pagination.component.scss'],
 })
 export class CommentsWithPaginationComponent implements OnInit {
    // #region Properties (7)

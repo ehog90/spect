@@ -8,7 +8,7 @@ import { ThreadDataService } from './../../services/data/thread-data.service';
 @Component({
    selector: 'regor-main-screen',
    templateUrl: './main-screen.component.html',
-   styleUrls: ['./main-screen.component.scss']
+   styleUrls: ['./main-screen.component.scss'],
 })
 export class MainScreenComponent implements OnInit {
    public lastRegorings: IComment[] = [];
@@ -26,11 +26,11 @@ export class MainScreenComponent implements OnInit {
       this.commentsDataService
          .getLastRegorings('all', this.maxResults)
          .pipe(monitor(this.regoringsMonitor))
-         .subscribe(regorings => (this.lastRegorings = regorings));
+         .subscribe((regorings) => (this.lastRegorings = regorings));
 
       this.threadDataService
          .getLastThreads(24, this.maxResults)
          .pipe(monitor(this.threadsMonitor))
-         .subscribe(threads => (this.lastThreads = threads));
+         .subscribe((threads) => (this.lastThreads = threads));
    }
 }

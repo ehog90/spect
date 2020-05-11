@@ -13,7 +13,7 @@ import { map } from 'rxjs/operators';
    selector: 'regor-last-active-users',
    templateUrl: './last-active-users.component.html',
    styleUrls: ['./last-active-users.component.scss'],
-   animations: [tileStaggeringAnimations]
+   animations: [tileStaggeringAnimations],
 })
 export class LastActiveUsersComponent implements OnInit {
    // #region Properties (4)
@@ -41,13 +41,13 @@ export class LastActiveUsersComponent implements OnInit {
          .pipe(
             monitor(this.streamMonitor),
             map(([essentialData, userActivity]) => {
-               return userActivity.map<[IWatchedForum, IRecentUserActivityUserEntry[]]>(a => [
-                  first(essentialData.watchedForums, f => f.disqusID === a.forumId),
-                  a.activity
+               return userActivity.map<[IWatchedForum, IRecentUserActivityUserEntry[]]>((a) => [
+                  first(essentialData.watchedForums, (f) => f.disqusID === a.forumId),
+                  a.activity,
                ]);
             })
          )
-         .subscribe(data => {
+         .subscribe((data) => {
             this.forumsAndActivity = data;
          });
    }

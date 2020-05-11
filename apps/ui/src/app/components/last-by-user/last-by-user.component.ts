@@ -7,7 +7,7 @@ import { CommentDataService } from '@services/data/comment-data.service';
 @Component({
    selector: 'regor-last-by-user',
    templateUrl: './last-by-user.component.html',
-   styleUrls: ['./last-by-user.component.scss']
+   styleUrls: ['./last-by-user.component.scss'],
 })
 export class LastByUserComponent extends ObservableComponent implements OnInit {
    // #region Properties (3)
@@ -34,7 +34,7 @@ export class LastByUserComponent extends ObservableComponent implements OnInit {
       this.commentDataService
          .getLastCommentsByUserEventStream(this.userId)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(c => this.comments.push(c));
+         .subscribe((c) => this.comments.push(c));
    }
 
    // #endregion Public Methods (1)

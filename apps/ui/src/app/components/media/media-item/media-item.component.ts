@@ -6,7 +6,7 @@ import { GlyphService } from '@services/glyph.service';
 @Component({
    selector: 'regor-media-item',
    templateUrl: './media-item.component.html',
-   styleUrls: ['./media-item.component.scss']
+   styleUrls: ['./media-item.component.scss'],
 })
 export class MediaItemComponent implements OnInit {
    // #region Properties (3)

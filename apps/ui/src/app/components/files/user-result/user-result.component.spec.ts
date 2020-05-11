@@ -8,7 +8,7 @@ describe('UserResultComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [UserResultComponent]
+         declarations: [UserResultComponent],
       }).compileComponents();
    }));
 

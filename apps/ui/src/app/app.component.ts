@@ -14,7 +14,7 @@ declare const $: any;
 @Component({
    selector: 'regor-root',
    templateUrl: './app.component.html',
-   styleUrls: ['./app.component.scss']
+   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit {
    // #region Properties (3)
@@ -26,23 +26,23 @@ export class AppComponent implements OnInit {
       {
          foregroundColor: '#ffc107',
          backgroundColor: '#3c4248',
-         name: 'dark-style'
+         name: 'dark-style',
       },
       {
          foregroundColor: '#cc4b00',
          backgroundColor: '#fafafa',
-         name: 'light-style'
+         name: 'light-style',
       },
       {
          foregroundColor: '#222',
          backgroundColor: '#d24d57',
-         name: 'covid19-style'
+         name: 'covid19-style',
       },
       {
          foregroundColor: '#222222',
          backgroundColor: '#ffff73',
-         name: '444ish-style'
-      }
+         name: '444ish-style',
+      },
    ];
 
    // #endregion Properties (3)
@@ -63,7 +63,7 @@ export class AppComponent implements OnInit {
    // #region Public Accessors (1)
 
    public get otherThemes() {
-      return this.themes.filter(x => x.name !== this.themeSwitcher.getFirstActiveStyle());
+      return this.themes.filter((x) => x.name !== this.themeSwitcher.getFirstActiveStyle());
    }
 
    // #endregion Public Accessors (1)
@@ -73,7 +73,7 @@ export class AppComponent implements OnInit {
    public async ngOnInit() {
       const _this = this;
       // TODO: Refactor
-      $('#dismiss, .overlay, ul.components>li>a').on('click', function() {
+      $('#dismiss, .overlay, ul.components>li>a').on('click', function () {
          $('#sidebar').removeClass('active');
          $('.overlay').removeClass('active');
          $('#logo').removeClass('d-none');
@@ -88,8 +88,8 @@ export class AppComponent implements OnInit {
                return;
             }
             this.backendService.touchFirebaseRegistration(token).subscribe(
-               result => (this.firebaseStatus = 'OK'),
-               error => {
+               (result) => (this.firebaseStatus = 'OK'),
+               (error) => {
                   if (error.status === 404) {
                      this.firebaseStatus = 'EXPIRED';
                   } else {

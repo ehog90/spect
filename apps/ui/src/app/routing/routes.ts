@@ -26,14 +26,14 @@ export const routes: Routes = [
       children: [
          {
             path: ':forumId',
-            component: LatestRegoringsChildComponent
-         }
-      ]
+            component: LatestRegoringsChildComponent,
+         },
+      ],
    },
    { path: 'watch-settings', component: WatchSettingsComponent },
    {
       path: 'recent-active-users',
-      component: LastActiveUsersComponent
+      component: LastActiveUsersComponent,
    },
    { path: 'settings', component: SettingsComponent },
    { path: 'media-view/:userId', component: MediaViewComponent },
@@ -42,7 +42,7 @@ export const routes: Routes = [
    { path: 'live-test', component: LiveTestComponent },
    {
       path: 'forum-stat/:slug',
-      component: ForumStatComponent
+      component: ForumStatComponent,
    },
    { path: 'pastes', component: PastesComponent },
    {
@@ -51,14 +51,14 @@ export const routes: Routes = [
       children: [
          {
             path: 'user-files',
-            component: UserSearchResultsComponent
-         }
-      ]
+            component: UserSearchResultsComponent,
+         },
+      ],
    },
    {
       path: 'comment-search',
-      component: CommentSearchComponent
+      component: CommentSearchComponent,
    },
    { path: 'user-file/:userId', component: UserFileComponent },
-   { path: 'playground', component: PlaygroundComponent }
+   { path: 'playground', component: PlaygroundComponent },
 ];

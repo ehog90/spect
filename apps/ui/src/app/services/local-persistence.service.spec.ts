@@ -5,7 +5,7 @@ import { LocalPersistenceService } from './local-persistence.service';
 describe('LocalPersistenceService', () => {
    beforeEach(() => {
       TestBed.configureTestingModule({
-         providers: [LocalPersistenceService]
+         providers: [LocalPersistenceService],
       });
    });
 

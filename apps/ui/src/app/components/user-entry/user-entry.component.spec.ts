@@ -8,7 +8,7 @@ describe('UserEntryComponent', () => {
 
    beforeEach(async(() => {
       TestBed.configureTestingModule({
-         declarations: [UserEntryComponent]
+         declarations: [UserEntryComponent],
       }).compileComponents();
    }));
 

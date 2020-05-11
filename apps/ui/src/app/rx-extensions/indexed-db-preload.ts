@@ -13,14 +13,14 @@ export function indexedDbPreload<T>(
    ttl: number
 ): OperatorFunction<T, T> {
    return (source$: Observable<T>): Observable<T> => {
-      return new Observable<T>(observer => {
+      return new Observable<T>((observer) => {
          const db = new NgxIndexedDB('RX_IND_DB_' + topic.toUpperCase(), 1);
-         db.openDatabase(1, async evt => {
+         db.openDatabase(1, async (evt) => {
             const objectStore = evt.currentTarget.result.createObjectStore(topic, {
-               keyPath: 'at'
+               keyPath: 'at',
             });
             objectStore.createIndex('key', 'key', { unique: true });
-         }).then(async evt => {
+         }).then(async (evt) => {
             const currentTime = Date.now();
             const allData = (await db.getAll(topic)) as IIndexedDbEntry<T>[];
             for (const dataRow of allData) {
@@ -34,7 +34,7 @@ export function indexedDbPreload<T>(
                   next: (value: T) => {
                      db.add(topic, { at: currentTime, key, value })
                         .then(() => {})
-                        .catch(indexedDbError => observer.error(indexedDbError));
+                        .catch((indexedDbError) => observer.error(indexedDbError));
                      observer.next(value);
                   },
                   error: (error: any) => {
@@ -42,7 +42,7 @@ export function indexedDbPreload<T>(
                   },
                   complete: () => {
                      observer.complete();
-                  }
+                  },
                });
             } else {
                observer.next(data.value);

@@ -67,7 +67,7 @@ export class BackendService {
    public deleteWatchRule(slug: string): Observable<any> {
       return this.http
          .delete<any>(`/api/watch-rules`, {
-            params: { slug }
+            params: { slug },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -89,7 +89,7 @@ export class BackendService {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       return this.http
          .get<IUserActivity>(`/api/heatmap/label/${label}`, {
-            params: { ianaTimeZoneId }
+            params: { ianaTimeZoneId },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -97,7 +97,7 @@ export class BackendService {
    public getBulkUserForumActivity(userIds: string[]): Observable<IUserForumActivity[]> {
       return this.http
          .post<IUserForumActivity[]>(`/api/users/bulk-fetch-activities`, {
-            userIds
+            userIds,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -111,7 +111,7 @@ export class BackendService {
    public getForumOverallStatistics(hours: number = 24): Observable<IWatchRuleAndStat> {
       return this.http
          .get<IWatchRuleAndStat>(`/api/forum-stats/overall`, {
-            params: { hours: hours + '' }
+            params: { hours: hours + '' },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -119,7 +119,7 @@ export class BackendService {
    public getForumStatistics(slug: string, hours: number = 24): Observable<IWatchRuleAndStat> {
       return this.http
          .get<IWatchRuleAndStat>(`/api/forum-stats/by-slug/${slug}`, {
-            params: { hours: hours + '' }
+            params: { hours: hours + '' },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -127,7 +127,7 @@ export class BackendService {
    public getSavedMediaByUserId(userId: string, limit: number, offset: number): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/v2/by-user/${userId}`, {
-            params: { limit: limit.toString(), offset: offset.toString() }
+            params: { limit: limit.toString(), offset: offset.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -144,7 +144,7 @@ export class BackendService {
    public getSavedMediaLastDay(limit: number, offset: number): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/v2/all/last-day`, {
-            params: { limit: limit.toString(), offset: offset.toString() }
+            params: { limit: limit.toString(), offset: offset.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -166,7 +166,7 @@ export class BackendService {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       return this.http
          .get<IUserActivity>(`/api/heatmap/user/${userId}`, {
-            params: { ianaTimeZoneId }
+            params: { ianaTimeZoneId },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -182,8 +182,8 @@ export class BackendService {
          .get<IComment[]>(`/api/watched-user-comments/${id}`, {
             params: {
                limit: limit + '',
-               offset: offset + ''
-            }
+               offset: offset + '',
+            },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }

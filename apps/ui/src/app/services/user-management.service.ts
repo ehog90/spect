@@ -8,7 +8,7 @@ import { BackendService } from './backend.service';
 import { UserDataService } from './data/user-data.service';
 
 @Injectable({
-   providedIn: 'root'
+   providedIn: 'root',
 })
 export class UserManagementService {
    // #region Constructors (1)
@@ -25,11 +25,11 @@ export class UserManagementService {
 
    public blockUser(userId: string): Observable<IUser> {
       return this.userDataService.blockUser(userId).pipe(
-         catchError(error => {
+         catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás sikertelen!');
             return throwError(error);
          }),
-         tap(result =>
+         tap((result) =>
             this.toastr.success('Felhasználó blokkolva!', result ? result.lastKnownNames.displayName : '')
          )
       );
@@ -37,11 +37,11 @@ export class UserManagementService {
 
    public unblockUser(userId: string): Observable<IUser> {
       return this.userDataService.unblockUser(userId).pipe(
-         catchError(error => {
+         catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás feloldása sikertelen!');
             return throwError(error);
          }),
-         tap(result => this.toastr.success('Blokkolás feloldva!', result.lastKnownNames.displayName))
+         tap((result) => this.toastr.success('Blokkolás feloldva!', result.lastKnownNames.displayName))
       );
    }
 

@@ -14,7 +14,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
 @Component({
    selector: 'regor-user-result',
    templateUrl: './user-result.component.html',
-   styleUrls: ['./user-result.component.scss']
+   styleUrls: ['./user-result.component.scss'],
 })
 export class UserResultComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
    // #region Properties (7)
@@ -51,7 +51,7 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
 
    public get forumsWithGlyphs(): string[] {
       if (this.userForumActivity) {
-         return this.userForumActivity.mostCommonForums.filter(x => this.glyphService.forumHasGlyph(x));
+         return this.userForumActivity.mostCommonForums.filter((x) => this.glyphService.forumHasGlyph(x));
       }
       return [];
    }
@@ -93,7 +93,7 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
          MediaContainerComponent,
          {
             displayedInDialog: true,
-            userId: this.userStatus.userId
+            userId: this.userStatus.userId,
          },
          'modal-lg full-dialog-solid'
       );
@@ -105,7 +105,7 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
          UserFileComponent,
          {
             displayedInDialog: true,
-            userId: this.userId
+            userId: this.userId,
          },
          'modal-lg full-dialog-solid'
       );

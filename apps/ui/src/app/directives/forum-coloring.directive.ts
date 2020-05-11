@@ -2,7 +2,7 @@ import { Directive, ElementRef, Input } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
 
 @Directive({
-   selector: '[regorForumColoring]'
+   selector: '[regorForumColoring]',
 })
 export class ForumColoringDirective {
    // #region Constructors (1)

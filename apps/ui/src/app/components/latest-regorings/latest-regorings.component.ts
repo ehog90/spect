@@ -6,7 +6,7 @@ import { IWatchedForum } from './../../interfaces';
 @Component({
    selector: 'regor-latest-regorings',
    templateUrl: './latest-regorings.component.html',
-   styleUrls: ['./latest-regorings.component.scss']
+   styleUrls: ['./latest-regorings.component.scss'],
 })
 export class LatestRegoringsComponent {
    // #region Properties (1)
