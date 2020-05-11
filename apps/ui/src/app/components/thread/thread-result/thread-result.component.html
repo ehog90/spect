@@ -14,34 +14,31 @@
          <b><regor-forum-glyph class="pr-1" [forumId]="thread.forumId"></regor-forum-glyph></b>
          {{ thread.cleanTitle }}
       </h5>
-      <div class="mt-1 font-italic">
-         <a
-            class="mr-2"
-            regorForumColoring
-            [fgColor]="watchedForum?.visualData?.foregroundColor"
-            [href]="discussionUrl"
-            (click)="$event.stopPropagation()"
-            target="_blank"
-         >
-            <fa-icon icon="comments" class="mr-1"></fa-icon>{{ thread.commentCount }} komment</a
-         >
-         <a
-            class="mr-2"
-            regorForumColoring
-            [fgColor]="watchedForum?.visualData?.foregroundColor"
-            [href]="dereferedPageLink"
-            (click)="$event.stopPropagation()"
-            target="_blank"
-         >
-            <fa-icon icon="external-link-square-alt" lass="mr-1"></fa-icon
-         ></a>
-         <span>
-            <fa-icon icon="calendar" class="mr-1"></fa-icon>
-            {{ thread.created | date: 'yyyy.MM.dd. HH:mm' }}
-         </span>
-      </div>
    </div>
-   <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
-      {{ thread.message || 'Nincs leírás.' }}
+   <div class="card-body font-italic" regorForumColoring [visualData]="watchedForum?.visualData">
+      <a
+         class="mr-2"
+         regorForumColoring
+         [fgColor]="watchedForum?.visualData?.foregroundColor"
+         [href]="discussionUrl"
+         (click)="$event.stopPropagation()"
+         target="_blank"
+      >
+         <fa-icon icon="comments" class="mr-1"></fa-icon>{{ thread.commentCount }} komment</a
+      >
+      <a
+         class="mr-2"
+         regorForumColoring
+         [fgColor]="watchedForum?.visualData?.foregroundColor"
+         [href]="dereferedPageLink"
+         (click)="$event.stopPropagation()"
+         target="_blank"
+      >
+         <fa-icon icon="external-link-square-alt" lass="mr-1"></fa-icon
+      ></a>
+      <span>
+         <fa-icon icon="calendar" class="mr-1"></fa-icon>
+         {{ thread.created | date: 'yyyy.MM.dd. HH:mm' }}
+      </span>
    </div>
 </div>

@@ -15,6 +15,7 @@ export class MainScreenComponent implements OnInit {
    public lastThreads: IThread[] = [];
    public regoringsMonitor = createMonitor();
    public threadsMonitor = createMonitor();
+   public maxResults = 8;
 
    constructor(
       private commentsDataService: CommentDataService,
@@ -23,12 +24,12 @@ export class MainScreenComponent implements OnInit {
 
    public ngOnInit(): void {
       this.commentsDataService
-         .getLastRegorings('all', 5)
-         .pipe(monitor(this.threadsMonitor))
+         .getLastRegorings('all', this.maxResults)
+         .pipe(monitor(this.regoringsMonitor))
          .subscribe(regorings => (this.lastRegorings = regorings));
 
       this.threadDataService
-         .getLastThreads(24, 5)
+         .getLastThreads(24, this.maxResults)
          .pipe(monitor(this.threadsMonitor))
          .subscribe(threads => (this.lastThreads = threads));
    }

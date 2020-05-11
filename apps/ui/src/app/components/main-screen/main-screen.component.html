@@ -1,20 +1,34 @@
 <div class="row">
    <div class="col-12 col-lg-6">
-      <div class="d-flex justify-content-between align-items-center pb-2 pb-md-3 pt-2 pt-md-3">
-         <h3 class="text-primary m-0">Legutóbbi említések</h3>
-         <button class="btn btn-primary btn-sm" [routerLink]="['../latest', 'all']">Összes</button>
+      <div class="card bg-dark">
+         <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+               <h3 class="text-primary m-0">Említések</h3>
+               <button class="btn btn-primary btn-sm" [routerLink]="['../latest', 'all']">Összes</button>
+            </div>
+         </div>
+         <div class="card-body">
+            <regor-loading-decorator [streamMonitor]="regoringsMonitor">
+               <regor-comment *ngFor="let comment of lastRegorings" [comment]="comment"></regor-comment>
+            </regor-loading-decorator>
+         </div>
       </div>
-      <regor-loading-decorator [streamMonitor]="regoringsMonitor">
-         <regor-comment *ngFor="let comment of lastRegorings" [comment]="comment"></regor-comment>
-      </regor-loading-decorator>
    </div>
    <div class="col-12 col-lg-6">
-      <div class="d-flex justify-content-between align-items-center pb-2 pb-md-3 pt-2 pt-md-3">
-         <h3 class="text-primary m-0">Aktív threadek</h3>
-         <button class="btn btn-primary btn-sm" [routerLink]="['../threads']">Összes</button>
-      </div>
-      <div *ngFor="let thread of lastThreads" class="mb-3">
-         <regor-thread-result [thread]="thread"></regor-thread-result>
+      <div class="card bg-dark">
+         <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+               <h3 class="text-primary m-0">Aktív threadek</h3>
+               <button class="btn btn-primary btn-sm" [routerLink]="['../threads']">Összes</button>
+            </div>
+         </div>
+         <div class="card-body">
+            <regor-loading-decorator [streamMonitor]="threadsMonitor">
+               <div *ngFor="let thread of lastThreads" class="mb-3">
+                  <regor-thread-result [thread]="thread"></regor-thread-result>
+               </div>
+            </regor-loading-decorator>
+         </div>
       </div>
    </div>
 </div>
