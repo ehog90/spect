@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { createMonitor, monitor } from '@rx/stream-monitor';
+import { EssentialDataService } from '@services/data/essential-data.service';
 
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
@@ -16,13 +17,16 @@ export class MainScreenComponent implements OnInit {
    public regoringsMonitor = createMonitor();
    public threadsMonitor = createMonitor();
    public maxResults = 8;
+   public regorTokens: string[] = [];
 
    constructor(
       private commentsDataService: CommentDataService,
-      private threadDataService: ThreadDataService
+      private threadDataService: ThreadDataService,
+      private essentialDataService: EssentialDataService
    ) {}
 
    public ngOnInit(): void {
+      this.essentialDataService.getRegorTokens().subscribe((tokens) => (this.regorTokens = tokens));
       this.commentsDataService
          .getLastRegorings('all', this.maxResults)
          .pipe(monitor(this.regoringsMonitor))

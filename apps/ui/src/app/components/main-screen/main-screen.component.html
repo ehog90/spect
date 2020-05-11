@@ -9,7 +9,11 @@
          </div>
          <div class="card-body">
             <regor-loading-decorator [streamMonitor]="regoringsMonitor">
-               <regor-comment *ngFor="let comment of lastRegorings" [comment]="comment"></regor-comment>
+               <regor-comment
+                  *ngFor="let comment of lastRegorings"
+                  [comment]="comment"
+                  [highlights]="regorTokens"
+               ></regor-comment>
             </regor-loading-decorator>
          </div>
       </div>

@@ -50,5 +50,9 @@ export class EssentialDataService {
       );
    }
 
+   public getRegorTokens(): Observable<string[]> {
+      return this.getEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
+   }
+
    // #endregion Public Methods (1)
 }
