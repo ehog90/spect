@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { map } from 'rxjs/operators';
 
 import { IThread, IWatchedForum } from './../../../interfaces';
@@ -21,6 +22,16 @@ export class ThreadResultComponent implements OnInit {
       public essentialDataService: EssentialDataService,
       private router: Router
    ) {}
+
+   public get dereferedPageLink() {
+      return dereferLink(this.thread.link);
+   }
+
+   public get discussionUrl(): string {
+      return this.thread != null && this.watchedForum != null
+         ? getDiscussionUrl(this.watchedForum.disqusID, this.thread.slug)
+         : '';
+   }
 
    public ngOnInit(): void {
       this.essentialDataService

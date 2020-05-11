@@ -4,7 +4,6 @@ import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
-import { StringService } from '@services/string.service';
 import { forkJoin } from 'rxjs';
 
 import { IComment, IUser, IVote } from './../../interfaces';
@@ -33,7 +32,6 @@ export class VoteViewComponent implements OnInit {
       public backendService: BackendService,
       public glyphService: GlyphService,
       private commentDataService: CommentDataService,
-      public stringService: StringService,
       public userDataService: UserDataService
    ) {}
 

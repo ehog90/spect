@@ -5,13 +5,12 @@ import { ComponentWithUserStatus } from '@components-base/component-with-user-st
 import { CommentVoteViewComponent } from '@components/comment-vote-view/comment-vote-view.component';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { accordionAnimations } from '@constants/animations';
+import { dereferLink, getDiscussionUrlFromComment, getDiscussionUrlWithCommentAnchor } from '@helpers/string.helper';
 import { maybe } from '@maybe/maybe';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
-import { StringService } from '@services/string.service';
-import { UserManagementService } from '@services/user-management.service';
 import { UserStatusService } from '@services/user-status.service';
 import { map } from 'rxjs/operators';
 
@@ -54,9 +53,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       private essentialDataService: EssentialDataService,
       private router: Router,
       public glyphService: GlyphService,
-      private userManagementService: UserManagementService,
       userStatusHelperService: UserStatusService,
-      public stringService: StringService,
       private modalWindowService: ModalWindowService
    ) {
       super(userStatusHelperService);
@@ -64,7 +61,23 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (15)
+   // #region Public Accessors (3)
+
+   public get dereferedPageLink() {
+      return dereferLink(this.comment.threadBody.link);
+   }
+
+   public get discussionUrl(): string {
+      return getDiscussionUrlFromComment(this.comment);
+   }
+
+   public get discussionUrlWithAnchor(): string {
+      return getDiscussionUrlWithCommentAnchor(this.comment);
+   }
+
+   // #endregion Public Accessors (3)
+
+   // #region Public Methods (12)
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
@@ -79,7 +92,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
    }
 
    public displayHistory() {
-      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
+      this.modalWindowService.showModalWindow<LastByUserComponent>(
          LastByUserComponent,
          { userId: this.comment.commentBody.author.userId },
          'modal-lg full-dialog-solid',
@@ -163,7 +176,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       );
    }
 
-   // #endregion Public Methods (15)
+   // #endregion Public Methods (12)
 
    // #region Private Methods (1)
 

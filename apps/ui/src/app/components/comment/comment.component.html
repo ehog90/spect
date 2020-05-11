@@ -18,13 +18,23 @@
                <span class="fallback-forum mr-2"> {{ watchedForum?.name }}</span>
             </ng-template>
             <a
+               class="mr-2"
                regorForumColoring
                [fgColor]="watchedForum?.visualData?.foregroundColor"
-               [href]="'https://dereferer.me/?' + comment.threadBody.link"
+               [href]="discussionUrl"
                (click)="$event.stopPropagation()"
                target="_blank"
                [innerHTML]="comment.threadBody.name | commentHeader"
             ></a>
+            <a
+               [href]="dereferedPageLink"
+               (click)="$event.stopPropagation()"
+               target="_blank"
+               regorForumColoring
+               [fgColor]="watchedForum?.visualData?.foregroundColor"
+            >
+               <fa-icon icon="external-link-square-alt"></fa-icon>
+            </a>
          </h5>
       </div>
 
@@ -230,7 +240,7 @@
                [visualData]="watchedForum?.visualData"
                [invert]="true"
                faIcon="comment"
-               [href]="stringService.getDiscussionUrl(comment)"
+               [href]="discussionUrlWithAnchor"
             ></regor-rounded-button-fontawesome>
             <regor-rounded-button-fontawesome
                [visualData]="watchedForum?.visualData"

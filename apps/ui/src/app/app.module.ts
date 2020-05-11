@@ -77,7 +77,6 @@ import { ModalWindowService } from '@services/modal-window.service';
 import { SearchQueryService } from '@services/search-query.service';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { ServiceWorkerService } from '@services/service-worker.service';
-import { StringService } from '@services/string.service';
 import { ThemeService } from '@services/theme.service';
 import { TimezoneService } from '@services/timezone.service';
 import { UserManagementService } from '@services/user-management.service';
@@ -98,6 +97,7 @@ import { CommentVoteViewComponent } from './components/comment-vote-view/comment
 import { InputContainerComponent } from './components/input/input-container/input-container.component';
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
+import { MainScreenComponent } from './components/main-screen/main-screen.component';
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
@@ -108,7 +108,6 @@ import { ThreadViewComponent } from './components/thread/thread-view/thread-view
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
-import { MainScreenComponent } from './components/main-screen/main-screen.component';
 
 library.add(fas);
 
@@ -208,7 +207,6 @@ library.add(fas);
       UserStatusService,
       LocalPersistenceService,
       GlyphService,
-      StringService,
       TimezoneService,
       ThemeService,
       ServerSentEventsService,
