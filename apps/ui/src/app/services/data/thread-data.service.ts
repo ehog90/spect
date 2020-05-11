@@ -32,11 +32,12 @@ export class ThreadDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastThreads(hours = 24): Observable<IThread[]> {
+   public getLastThreads(hours = 24, limit = 100): Observable<IThread[]> {
       return this.http
          .get<IThread[]>(`/api/threads`, {
-            params: { hours: hours.toString() }
+            params: { hours: hours.toString(), limit: limit.toString() }
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
+   
 }

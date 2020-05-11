@@ -104,7 +104,7 @@ export class AppComponent implements OnInit {
    }
 
    public openStartPage() {
-      this.router.navigate(['latest', 'all']);
+      this.router.navigate(['']);
    }
 
    public switchTheme() {

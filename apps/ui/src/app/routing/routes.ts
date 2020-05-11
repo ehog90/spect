@@ -5,6 +5,7 @@ import { LastActiveUsersComponent } from '@components/last-active-users/last-act
 import { LatestRegoringsChildComponent } from '@components/latest-regorings-child/latest-regorings-child.component';
 import { LatestRegoringsComponent } from '@components/latest-regorings/latest-regorings.component';
 import { LiveTestComponent } from '@components/live-test/live-test.component';
+import { MainScreenComponent } from '@components/main-screen/main-screen.component';
 import { MediaViewComponent } from '@components/media/media-view/media-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
@@ -17,7 +18,8 @@ import { ThreadsComponent } from '@components/thread/threads/threads.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 
 export const routes: Routes = [
-   { path: '', redirectTo: 'latest/all', pathMatch: 'full' },
+   { path: '', redirectTo: 'main', pathMatch: 'full' },
+   { path: 'main', component: MainScreenComponent },
    {
       path: 'latest',
       component: LatestRegoringsComponent,

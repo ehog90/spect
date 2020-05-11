@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
@@ -28,7 +27,6 @@ export class LatestRegoringsChildComponent implements OnInit {
    // #region Constructors (1)
 
    constructor(
-      private backendService: BackendService,
       private essentialDataService: EssentialDataService,
       private commentDataService: CommentDataService,
       private activatedRoute: ActivatedRoute
