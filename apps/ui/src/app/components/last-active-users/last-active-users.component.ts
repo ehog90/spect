@@ -5,7 +5,6 @@ import { tileStaggeringAnimations } from '@constants/animations';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
-import { first } from 'ix/iterable';
 import { forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -37,12 +36,12 @@ export class LastActiveUsersComponent implements OnInit {
    // #region Public Methods (3)
 
    public getRecentActiveUsers() {
-      forkJoin([this.essentialDataService.getEssentialData(), this.userDataService.getRecentUserActivity()])
+      forkJoin([this.essentialDataService.getWatchedForums(), this.userDataService.getRecentUserActivity()])
          .pipe(
             monitor(this.streamMonitor),
-            map(([essentialData, userActivity]) => {
+            map(([watchedForums, userActivity]) => {
                return userActivity.map<[IWatchedForum, IRecentUserActivityUserEntry[]]>((a) => [
-                  first(essentialData.watchedForums, (f) => f.disqusID === a.forumId),
+                  watchedForums.find((forum) => forum.disqusID === a.forumId),
                   a.activity,
                ]);
             })

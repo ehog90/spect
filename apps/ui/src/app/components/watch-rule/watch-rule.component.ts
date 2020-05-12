@@ -22,7 +22,7 @@ export class WatchRuleComponent {
    public matchKeywordsSubject = new Subject<string>();
    @ViewChild('matchRuleInput', { static: true })
    public matchRuleInput: ElementRef;
-   public name: string;
+   public name = '';
    public saveComments = true;
    public savedSubject = new Subject<boolean>();
 
@@ -40,7 +40,7 @@ export class WatchRuleComponent {
    // #region Public Accessors (1)
 
    public get isValid(): boolean {
-      return this.name && (this.ignoredKeywords.length > 0 || this.matchKeywords.length > 0);
+      return this.name != null && (this.ignoredKeywords.length > 0 || this.matchKeywords.length > 0);
    }
 
    // #endregion Public Accessors (1)
@@ -57,6 +57,7 @@ export class WatchRuleComponent {
 
    public saveRule() {
       const watchRule: IWatchRule = {
+         slug: null,
          saveComments: this.saveComments,
          name: this.name,
          ignoreRules: this.ignoredKeywords,

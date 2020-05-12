@@ -6,7 +6,6 @@ import { WatchRuleComponent } from '@components/watch-rule/watch-rule.component'
 import { createMonitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -30,7 +29,6 @@ export class WatchSettingsComponent implements OnInit {
    // #region Constructors (1)
    constructor(
       private backendService: BackendService,
-      private userDataService: UserDataService,
       private modalWindowService: ModalWindowService,
       private bsModalService: BsModalService,
       public glyphService: GlyphService,
@@ -69,7 +67,7 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public deleteWatchRule(watchRule: IWatchRule) {
-      if (confirm('Biztos?')) {
+      if (watchRule.slug && confirm('Biztos?')) {
          this.backendService.deleteWatchRule(watchRule.slug).subscribe(() => this.getWatchRules());
       }
    }

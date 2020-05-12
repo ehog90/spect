@@ -10,7 +10,7 @@
       regorForumColoring
       [fgColor]="watchedForum?.visualData?.foregroundColor"
    >
-      <h5 (click)="navigateToThread(thread)" class="pointer">
+      <h5 (click)="navigateToThread(thread)" class="pointer" [tooltip]="thread.cleanTitle">
          <b><regor-forum-glyph class="pr-1" [forumId]="thread.forumId"></regor-forum-glyph></b>
          {{ thread.cleanTitle }}
       </h5>

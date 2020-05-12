@@ -46,12 +46,16 @@ export class EssentialDataService {
 
    public getForumInfo(forumId: string): Observable<IWatchedForum | null> {
       return this.getWatchedForums().pipe(
-         map((forums) => forums?.find((forum) => forumId === forum?.disqusID)?.[0] || null)
+         map((forums) => forums?.find((forum) => forumId === forum.disqusID))
       );
    }
 
    public getRegorTokens(): Observable<string[]> {
       return this.getEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
+   }
+
+   public getRegorAllTokens(): Observable<string[]> {
+      return this.getEssentialData().pipe(map((essentialData) => essentialData.regorAllTokens));
    }
 
    // #endregion Public Methods (1)

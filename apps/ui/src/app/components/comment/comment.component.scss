@@ -3,6 +3,22 @@
 @import "~bootstrap/scss/variables";
 @import "~bootstrap/scss/mixins";
 
+
+div {
+  &.text-and-glyphs {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &>h5 {
+      &>a {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+}
+
 $highlight-border-radius: 0.1rem;
 $avatar-padding: 0.15rem;
 

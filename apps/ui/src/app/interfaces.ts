@@ -79,9 +79,9 @@ export interface ICommentWithPastes {
 
 export interface IWatchRule {
    name: string;
-   slug?: string;
    saveComments: boolean;
    matchRules: string[];
+   slug: string | null;
    ignoreRules: string[];
 }
 

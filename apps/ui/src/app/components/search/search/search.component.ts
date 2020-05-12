@@ -63,10 +63,12 @@ export class SearchComponent extends ObservableComponent implements OnInit {
       this.earliestDate.setDate(this.earliestDate.getDate() - 7);
       const activatedRouteSubscription = this.activatedRoute.url.subscribe((_) => {
          const childRoute = this.activatedRoute.snapshot.children[0];
-         this.whereToSearch = childRoute.routeConfig.path as SearchTypes;
+         this.whereToSearch = childRoute?.routeConfig?.path as SearchTypes;
       });
       const searchStringSubscription = this.searchQueryService.lastQuery.subscribe((v) => {
-         this.searchString = v.searchString;
+         if (v) {
+            this.searchString = v.searchString;
+         }
       });
       this.addSubscription(searchStringSubscription, activatedRouteSubscription);
    }
@@ -98,9 +100,11 @@ export class SearchComponent extends ObservableComponent implements OnInit {
 
    public switchSource(source: string) {
       this.searchQueryService.lastQuery.pipe(shareReplay(), take(1)).subscribe((v) => {
-         this.searchString = v.searchString;
-         this.whereToSearch = v.whereToSearch;
-         this.searchQueryService.lastQuery.next(v);
+         if (v) {
+            this.searchString = v.searchString;
+            this.whereToSearch = v.whereToSearch;
+            this.searchQueryService.lastQuery.next(v);
+         }
       });
       this.router.navigate(['search', source]);
    }

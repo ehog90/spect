@@ -1,3 +1,16 @@
 span.fallback-forum {
    font-weight: 300;
 }
+
+div {
+   &.card-header {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+
+      &>h5 {
+         overflow: hidden;
+         text-overflow: ellipsis;
+      }
+   }
+}

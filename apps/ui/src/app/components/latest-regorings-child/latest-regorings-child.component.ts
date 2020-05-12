@@ -13,13 +13,13 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 export class LatestRegoringsChildComponent implements OnInit {
    // #region Properties (7)
 
-   public forumId: string = null;
+   public forumId: string | null = null;
    public hasMoreResults = false;
-   public latestRegorings: IComment[] = null;
+   public latestRegorings: IComment[] | null = null;
    public limit = 100;
    public offset = 0;
    // TODO: Create a backend service for this.
-   public regorHighlights = [];
+   public regorHighlights: string[] | null = [];
    public streamMonitor = createMonitor();
 
    // #endregion Properties (7)
@@ -37,6 +37,9 @@ export class LatestRegoringsChildComponent implements OnInit {
    // #region Public Methods (4)
 
    public getRegorings() {
+      if (!this.forumId) {
+         return;
+      }
       return this.commentDataService
          .getLastRegorings(this.forumId, this.limit, this.offset)
          .pipe(monitor(this.streamMonitor))
@@ -60,10 +63,10 @@ export class LatestRegoringsChildComponent implements OnInit {
          this.latestRegorings = null;
          this.forumId = params.forumId;
          this.essentialDataService
-            .getEssentialData()
+            .getRegorAllTokens()
             .pipe(monitor(this.streamMonitor))
-            .subscribe((essentialData) => {
-               this.regorHighlights = essentialData.regorAllTokens;
+            .subscribe((regorAllTokens) => {
+               this.regorHighlights = regorAllTokens;
                this.getRegorings();
             });
       });

@@ -6,7 +6,11 @@
       *ngIf="showHeader"
       (click)="expanded = !expanded"
    >
-      <div class="mb-0" regorForumColoring [fgColor]="watchedForum?.visualData?.foregroundColor">
+      <div
+         class="text-and-glyphs mb-0"
+         regorForumColoring
+         [fgColor]="watchedForum?.visualData?.foregroundColor"
+      >
          <h5 class="title d-flex align-items-center" [class.strike]="watchedForum?.deactivated">
             <regor-forum-glyph
                class="mr-1"
@@ -27,6 +31,7 @@
                [innerHTML]="comment.threadBody.name | commentHeader"
             ></a>
             <a
+               class="mr-2"
                [href]="dereferedPageLink"
                (click)="$event.stopPropagation()"
                target="_blank"
@@ -47,7 +52,7 @@
          <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
       </span>
    </div>
-   <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden">
+   <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden;">
       <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
          <div *ngIf="!userStatus?.blocked; else blockContent">
             <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>

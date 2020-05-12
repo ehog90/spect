@@ -31,8 +31,8 @@ export class MessagingService {
    // #region Public Methods (3)
 
    public async getPermission() {
-      await this.messaging.requestPermission();
-      return this.messaging.getToken();
+      await Notification.requestPermission();
+      return this.messaging?.getToken();
    }
 
    public async getPermissionAndUpdate(): Promise<string | null> {
@@ -41,7 +41,7 @@ export class MessagingService {
             const token = await this.getPermission();
             await this.updateToken(token);
             console.log('FCM token: ', token);
-            return Promise.resolve(token);
+            return Promise.resolve(token ?? null);
          } catch (exc) {
             console.error('FCM error');
             console.error(exc);

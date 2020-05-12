@@ -26,7 +26,7 @@ export class PasteViewComponent implements OnInit {
    public get avgSimilarity() {
       return (
          (this.similarComments?.reduce((curr, prev) => (curr += prev.similarity), 0) ?? 0) /
-         this.similarComments.length
+         (this.similarComments?.length ?? 1)
       );
    }
 

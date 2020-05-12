@@ -62,7 +62,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
 
    public typeaheadOnSelect(e: TypeaheadMatch): void {
       this.userSelected.emit(e.item);
-      this.keyword = null;
+      this.keyword = '';
    }
 
    // #endregion Public Methods (4)

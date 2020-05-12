@@ -18,6 +18,8 @@ export class SizePipe implements PipeTransform {
       } else if (value / 1024 > 0.8) {
          unit = 'K';
          size = value / 1024;
+      } else {
+         size = 0;
       }
       return unit !== 'M' ? Math.round(size) + unit : Math.round(size * 100) / 100 + unit;
    }

@@ -19,7 +19,7 @@ export class SettingsComponent implements OnInit {
    // #region Properties (4)
 
    public fcmSettings: IFirebaseEntity | null;
-   public fcmToken: string;
+   public fcmToken: string | null = null;
    public serviceWorkerRegistered = false;
    public streamMonitor = createMonitor();
    public buildVersion = '_--_-__BUILD__-_--_';
@@ -65,17 +65,18 @@ export class SettingsComponent implements OnInit {
    }
 
    public async disablePushNotifications() {
-      const token = this.fcmToken;
-      this.fcmToken = null;
-      await this.backendService.deleteFirebaseRegistration(token).toPromise();
-      await this.swService.unRegisterFirebaseService();
-      await this.checkRegistrationStatus();
-      location.reload();
+      if (this.fcmToken != null) {
+         const token = this.fcmToken;
+         this.fcmToken = null;
+         await this.backendService.deleteFirebaseRegistration(token).toPromise();
+         await this.swService.unRegisterFirebaseService();
+         await this.checkRegistrationStatus();
+         location.reload();
+      }
    }
 
    public async enablePushNotifications() {
       const getFcm = from(this.messagingService.getPermissionAndUpdate());
-
       getFcm
          .pipe(
             flatMap((fcmToken) => {
@@ -90,7 +91,7 @@ export class SettingsComponent implements OnInit {
                     })
                   : of(null);
             }),
-            flatMap((result) => from(this.checkRegistrationStatus())),
+            flatMap((_) => from(this.checkRegistrationStatus())),
             monitor(this.streamMonitor)
          )
          .subscribe();
@@ -107,18 +108,24 @@ export class SettingsComponent implements OnInit {
    }
 
    public toggleRegoringNotifications() {
-      this.fcmSettings.properties.notifyRegoring = !this.fcmSettings.properties.notifyRegoring;
+      if (this.fcmSettings) {
+         this.fcmSettings.properties.notifyRegoring = !this.fcmSettings.properties.notifyRegoring;
+      }
    }
 
    public togglePasteNotifications() {
-      this.fcmSettings.properties.notifyPastes = !this.fcmSettings.properties.notifyPastes;
+      if (this.fcmSettings) {
+         this.fcmSettings.properties.notifyPastes = !this.fcmSettings.properties.notifyPastes;
+      }
    }
 
    public saveNotificationSettings() {
-      this.backendService.putFirebaseRegistration(this.fcmSettings).subscribe(
-         () => alert('Beállítások mentve'),
-         () => alert('Hiba a mentéskor!')
-      );
+      if (this.fcmSettings) {
+         this.backendService.putFirebaseRegistration(this.fcmSettings).subscribe(
+            () => alert('Beállítások mentve'),
+            () => alert('Hiba a mentéskor!')
+         );
+      }
    }
 
    // #endregion Public Methods (6)
@@ -126,11 +133,13 @@ export class SettingsComponent implements OnInit {
    // #region Private Methods (1)
 
    private async checkRegistrationStatus() {
-      this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
-      if (this.serviceWorkerRegistered) {
-         this.fcmSettings = await this.backendService.getFirebaseRegistration(this.fcmToken).toPromise();
-      } else {
-         this.fcmSettings = null;
+      if (this.fcmToken) {
+         this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
+         if (this.serviceWorkerRegistered) {
+            this.fcmSettings = await this.backendService.getFirebaseRegistration(this.fcmToken).toPromise();
+         } else {
+            this.fcmSettings = null;
+         }
       }
    }
 

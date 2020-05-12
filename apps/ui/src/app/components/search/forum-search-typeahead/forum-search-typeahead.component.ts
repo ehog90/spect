@@ -66,7 +66,7 @@ export class ForumSearchTypeaheadComponent implements OnInit {
 
    public typeaheadOnSelect(e: TypeaheadMatch): void {
       this.forumSelected.emit(e.item);
-      this.keyword = null;
+      this.keyword = '';
    }
 
    // #endregion Public Methods (4)

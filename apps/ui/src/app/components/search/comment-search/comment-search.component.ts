@@ -8,7 +8,7 @@ import { uniqBy } from 'lodash';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
-import { ITExtToSearch, IWatchedForum } from './../../../interfaces';
+import { ISearchCriteria, ITExtToSearch, IWatchedForum } from './../../../interfaces';
 
 @Component({
    selector: 'regor-comment-search',
@@ -113,13 +113,17 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
 
    public ngOnInit() {
       const queryStringSubscription = this.searchQueryService.lastQuery
-         .pipe(filter((x) => !!x.searchString))
-         .subscribe((v) => {
-            this.textsToSearch = [];
-            this.textsToSearch.push({ text: v.searchString });
-            this.search();
-         });
+         .pipe(filter((x) => !!x?.searchString))
+         .subscribe(this.initiateSearch);
       this.addSubscription(queryStringSubscription);
+   }
+
+   private initiateSearch(search: ISearchCriteria | null) {
+      this.textsToSearch = [];
+      if (search) {
+         this.textsToSearch.push({ text: search.searchString });
+         this.search();
+      }
    }
 
    public removeText(index: number) {
@@ -145,7 +149,7 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
             this.limit
          )
          .pipe(monitor(this.streamMonitor))
-         .subscribe((result) => this.results.push(result));
+         .subscribe((result) => this.results?.push(result));
       this.commentSearchSubscription = searchSubscription;
       this.addSubscription(searchSubscription);
    }

@@ -36,12 +36,13 @@ export class ServiceWorkerService {
       const registrations = await navigator.serviceWorker.getRegistrations();
       for (const registration of registrations) {
          if (
-            registration.active.scriptURL === this.scope + ServiceWorkerService.firebaseServiceLocation &&
+            registration?.active?.scriptURL === this.scope + ServiceWorkerService.firebaseServiceLocation &&
             registration.active.state === 'activated'
          ) {
             return Promise.resolve(true);
          }
       }
+      return Promise.resolve(false);
    }
 
    public async unRegisterFirebaseService() {
@@ -51,7 +52,7 @@ export class ServiceWorkerService {
       const registrations = await navigator.serviceWorker.getRegistrations();
       for (const registration of registrations) {
          await registration.unregister();
-         if (registration.active.scriptURL.startsWith(this.scope)) {
+         if (registration.active?.scriptURL.startsWith(this.scope)) {
             await registration.unregister();
          }
       }

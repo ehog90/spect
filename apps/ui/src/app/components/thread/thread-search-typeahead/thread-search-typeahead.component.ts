@@ -34,7 +34,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
 
    public typeaheadOnSelect(e: TypeaheadMatch): void {
       this.threadSelected.emit(e.item);
-      this.searchString = null;
+      this.searchString = '';
    }
 
    // #endregion Public Methods (3)
