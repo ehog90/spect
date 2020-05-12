@@ -17,7 +17,7 @@ import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { BaseType, easeBackInOut, select, Selection } from 'd3';
-import { find, flatMap, random, range, uniq, zipObject } from 'lodash';
+import { flatMap, random, range, uniq, zipObject } from 'lodash';
 import { forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 
@@ -99,7 +99,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    public streamMonitor = createMonitor();
    @Input()
    public useSvg = true;
-   public userActivity?: IUserActivity;
+   public userActivity: IUserActivity | null;
    @Input()
    public userId: string;
    @Input()
@@ -131,7 +131,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       return '';
    }
 
-   public drawHeatmap(forumId?: string) {
+   public drawHeatmap(forumId: string | null = null) {
       this.currentForum = forumId;
       if (this.useSvg) {
          this.drawHeatmapSvg(forumId);
@@ -140,7 +140,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       }
    }
 
-   public drawHeatmapCanvas(forumId?: string) {
+   public drawHeatmapCanvas(forumId: string | null) {
       const canvasContext: CanvasRenderingContext2D = select(this.heatmapCanvas.nativeElement)
          .node()
          .getContext('2d');
@@ -158,6 +158,10 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
 
       this.drawAxesCanvas(canvasContext);
       this.drawGridLinesAndWorkdaysCanvas(canvasContext);
+
+      if (!this.userActivity) {
+         return;
+      }
 
       this.userActivity.dailyActivity.forEach((dayEntry, dayIndex) => {
          this.mapDataToHeatmap(dayEntry, forumId).forEach((value) => {
@@ -183,9 +187,12 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       });
    }
 
-   public drawHeatmapSvg(forumId?: string) {
+   public drawHeatmapSvg(forumId: string | null) {
+      if (!this.userActivity) {
+         return;
+      }
       const animation = easeBackInOut;
-      const mainCanvas: Selection<BaseType, any, HTMLElement, any> = select(this.heatmapSvg.nativeElement)
+      const mainCanvas: any = select(this.heatmapSvg.nativeElement)
          .attr('width', this.fullGridWidth + this.extraPadding)
          .attr('height', this.fullGridHeight + this.extraPadding);
 
@@ -269,13 +276,13 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       if (this.activity && this.fromUserProfile) {
          activitySource = of(this.activity);
       }
-      forkJoin(activitySource, this.essentialDataService.getEssentialData())
+      forkJoin([activitySource, this.essentialDataService.getWatchedForums()])
          .pipe(monitor(this.streamMonitor))
-         .subscribe(([activity, essentialData]) => {
+         .subscribe(([activity, watchedForums]) => {
             this.userActivity = activity;
             this.setGridConstraints();
             this.activeForums = this.userActivity.activeForums
-               .map((x) => find(essentialData.watchedForums, (y) => y.disqusID === x.forumId))
+               .map((x) => watchedForums.find((y) => y.disqusID === x.forumId) as IWatchedForum)
                .filter((x) => !!x);
             if (this.userActivity.allComments) {
                this.hueMap = this.generateHueMap(this.userActivity.dailyActivity);
@@ -327,6 +334,10 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    }
 
    private drawAxes(mainCanvas: Selection<BaseType, any, HTMLElement, any>) {
+      if (!this.userActivity) {
+         return;
+      }
+
       // Date axis header
       mainCanvas
          .append('rect')
@@ -386,16 +397,19 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
             .data(this.userActivity.dailyActivity[0].hourlyComments)
             .enter()
             .append('text')
-            .attr('y', (value, index) => 12 + this.dateAxisSize + this.gridBlockSize * index)
-            .attr('x', (value, index) => (index < 10 ? 3 : 1))
+            .attr('y', (_, index) => 12 + this.dateAxisSize + this.gridBlockSize * index)
+            .attr('x', (_, index) => (index < 10 ? 3 : 1))
             .attr('width', this.hourAxisSize)
             .attr('height', this.gridBlockSize)
-            .text((value, index) => index + 'h')
+            .text((_, index) => index + 'h')
             .attr('class', 'axis-text');
       }
    }
 
    private drawAxesCanvas(context: CanvasRenderingContext2D) {
+      if (!this.userActivity) {
+         return;
+      }
       context.fillStyle = '#191c1e';
       context.font = "12px 'titillium'";
       // Date axis header
@@ -436,6 +450,10 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    }
 
    private drawGridLinesAndWorkdays(mainCanvas: Selection<BaseType, any, HTMLElement, any>) {
+      if (!this.userActivity) {
+         return;
+      }
+
       // Business hours
       mainCanvas
          .append('rect')
@@ -522,6 +540,10 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    }
 
    private drawGridLinesAndWorkdaysCanvas(context: CanvasRenderingContext2D) {
+      if (!this.userActivity) {
+         return;
+      }
+
       // Weekends
       context.fillStyle = '#25292f';
       this.mapWeekends(this.userActivity.dailyActivity).forEach((value) => {
@@ -652,6 +674,10 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    }
 
    private setGridConstraints() {
+      if (!this.userActivity) {
+         return;
+      }
+
       this.gridAreaWidthWithoutAxisHeight = this.gridBlockSize * this.userActivity.dailyActivity.length;
       this.fullGridWidth = this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize;
    }

@@ -17,7 +17,7 @@ export class CommentResultDialogComponent {
    public comments: IComment[];
    public streamMonitor = createMonitor();
    public time: number;
-   public userId!: string;
+   public userId: string | null = null;
 
    // #endregion Properties (4)
 

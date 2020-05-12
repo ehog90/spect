@@ -62,10 +62,7 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent implem
       const factory = this.componentFactoryResolver.resolveComponentFactory(component);
       this.headerText = headerText;
       const componentInstance = this.viewContainer.createComponent(factory).instance as T;
-      // tslint:disable-next-line:forin
-      for (const key in initialConfig) {
-         componentInstance[key] = initialConfig[key];
-      }
+      Object.assign(componentInstance, initialConfig);
       return componentInstance;
    }
 
@@ -79,8 +76,7 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent implem
    public ngOnInit() {
       FullScreenDialogWrapperComponent.AllViews += 1;
       this.viewIndex = FullScreenDialogWrapperComponent.AllViews;
-      this.location.pushState(this.viewIndex, 'modal_' + Date.now, null);
-
+      // this.location.pushState(this.viewIndex, 'modal_' + Date.now, null);
       const routerChangesSubscription = this.router.events.subscribe((c) => {
          for (let i = 1; i <= this.bsModalService.getModalsCount(); i++) {
             this.bsModalService.hide(i);

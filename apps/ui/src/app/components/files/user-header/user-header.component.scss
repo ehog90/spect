@@ -2,6 +2,26 @@
 @import "~bootstrap/scss/variables";
 @import "~bootstrap/scss/mixins";
 
+$h2-font-size-base: 1.7rem;
+$h2-font-size-base-smaller: $h2-font-size-base * 0.7;
+
+$h2-font-size-small: $h2-font-size-base * 0.7;
+$h2-font-size-small-smaller: $h2-font-size-base-smaller * 0.8;
+
+
+$h2-font-size-large: $h2-font-size-base * 1.3;
+$h2-font-size-large-smaller: $h2-font-size-base-smaller * 1.3;
+
+
+$h5-font-size-base: 1rem;
+$h5-font-size-smaller: $h5-font-size-base * 0.7;
+$h5-font-size-large: $h5-font-size-base * 1.3;
+
+$avatar-size-base: 3.5rem;
+$avatar-size-smaller: $avatar-size-base * 0.7;
+$avatar-size-large: $avatar-size-base * 1.1;
+
+
 div {
   &.card-header {
     padding: 0 !important;
@@ -27,19 +47,48 @@ div {
     background-size: cover;
     background-position: center;
 
-    h5 {
-      font-size: 1.7rem;
+    h2 {
+      font-weight: 600;
+      font-size: $h2-font-size-base;
       text-align: center;
+      text-transform: uppercase;
+      font-style: italic;
 
       &.smaller {
-        font-size: 1.2rem;
+        font-size: $h2-font-size-base-smaller;
+      }
+
+      @include media-breakpoint-down(sm) {
+        font-size: $h2-font-size-small;
+
+        &.smaller {
+          font-size: $h2-font-size-small-smaller;
+        }
+      }
+
+      @include media-breakpoint-up(lg) {
+        font-size: $h2-font-size-large;
+
+        &.smaller {
+          font-size: $h2-font-size-large-smaller;
+        }
       }
     }
 
-    p {
-      font-weight: 100;
-      font-size: 1.1rem;
+    h5 {
+      font-weight: 400;
+      font-size: $h5-font-size-base;
       text-align: center;
+      text-transform: uppercase;
+      font-style: italic;
+
+      @include media-breakpoint-down(sm) {
+        font-size: $h5-font-size-smaller;
+      }
+
+      @include media-breakpoint-up(lg) {
+        font-size: $h5-font-size-large;
+      }
     }
   }
 }
@@ -47,8 +96,18 @@ div {
 img {
   &.avatar {
     margin-right: 0.5rem;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: $avatar-size-base;
+    height: $avatar-size-base;
+
+    @include media-breakpoint-down(sm) {
+      width: $avatar-size-smaller;
+      height: $avatar-size-smaller;
+    }
+
+    @include media-breakpoint-up(lg) {
+      width: $avatar-size-large;
+      height: $avatar-size-large;
+    }
   }
 }
 

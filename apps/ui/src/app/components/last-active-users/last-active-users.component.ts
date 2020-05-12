@@ -18,7 +18,7 @@ export class LastActiveUsersComponent implements OnInit {
    // #region Properties (4)
 
    public forums: IWatchedForum[] = [];
-   public forumsAndActivity: [IWatchedForum, IRecentUserActivityUserEntry[]][] = [];
+   public forumsAndActivity: [IWatchedForum | null, IRecentUserActivityUserEntry[]][] = [];
    public streamMonitor = createMonitor();
 
    // #endregion Properties (4)
@@ -31,7 +31,7 @@ export class LastActiveUsersComponent implements OnInit {
       private userDataService: UserDataService
    ) {}
 
-   // #endregion Constructors (1)
+   // #endregion Constructors (1)s
 
    // #region Public Methods (3)
 
@@ -40,8 +40,8 @@ export class LastActiveUsersComponent implements OnInit {
          .pipe(
             monitor(this.streamMonitor),
             map(([watchedForums, userActivity]) => {
-               return userActivity.map<[IWatchedForum, IRecentUserActivityUserEntry[]]>((a) => [
-                  watchedForums.find((forum) => forum.disqusID === a.forumId),
+               return userActivity.map<[IWatchedForum | null, IRecentUserActivityUserEntry[]]>((a) => [
+                  watchedForums.find((forum) => forum.disqusID === a.forumId) ?? null,
                   a.activity,
                ]);
             })

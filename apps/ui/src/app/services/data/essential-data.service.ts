@@ -46,7 +46,7 @@ export class EssentialDataService {
 
    public getForumInfo(forumId: string): Observable<IWatchedForum | null> {
       return this.getWatchedForums().pipe(
-         map((forums) => forums?.find((forum) => forumId === forum.disqusID))
+         map((forums) => forums?.find((forum) => forumId === forum.disqusID) ?? null)
       );
    }
 

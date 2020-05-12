@@ -10,7 +10,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 export class HeatmapDialogComponent implements OnInit {
    // #region Properties (1)
 
-   public userData: IUser;
+   public userData: IUser | null;
 
    // #endregion Properties (1)
 

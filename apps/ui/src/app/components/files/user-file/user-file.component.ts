@@ -61,14 +61,14 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
 
    // #region Public Accessors (4)
 
-   public get customName() {
+   public get customName(): string | null {
       if (this.userStatus) {
          return this.userStatus.customName;
       }
       return null;
    }
 
-   public set customName(value) {
+   public set customName(value: string | null) {
       if (this.userStatus) {
          this.userStatus.customName = value;
       }
@@ -92,31 +92,37 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    // #region Public Methods (15)
 
    public async blockUser() {
+      if (!this.userStatus) {
+         return;
+      }
       this.userManagementService.blockUser(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });
    }
 
    public downloadSavedComments() {
+      if (!this.userStatus) {
+         return;
+      }
       this.backendService.downloadFiles(this.userStatus.userId);
    }
 
    public init() {
-      forkJoin(
-         this.essentialDataService.getEssentialData(),
-         this.userDataService.getUserData(this.userId, true, true, true)
-      )
+      forkJoin([
+         this.essentialDataService.getWatchedForums(),
+         this.userDataService.getUserData(this.userId, true, true, true),
+      ])
          .pipe(monitor(this.mainStreamMonitor))
-         .subscribe(([essentialData, userStatus]) => {
+         .subscribe(([watchedForums, userStatus]) => {
             this.labelActivity = null;
             this.userStatus = userStatus;
-            if (this.userStatus.label) {
+            if (userStatus.label) {
                this.userDataService
                   .getUsersUnderLabel(userStatus.label, this.userId, true, true, false)
                   .pipe(monitor(this.labelStreamMonitor))
                   .subscribe((x) => (this.profilesUnderLabel = x));
             }
-            essentialData.watchedForums.forEach((forum) => {
+            watchedForums.forEach((forum) => {
                this.forumData[forum.disqusID] = forum;
             });
             if (this.userStatus) {
@@ -158,7 +164,7 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
          'modal-lg full-dialog-solid'
       );
       commentsComponent.displayComments(
-         source === 'USER' ? this.userId : this.label,
+         source === 'USER' ? (this.userId as string) : (this.label as string),
          value.time,
          source,
          value.forumId
@@ -166,18 +172,24 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    }
 
    public removeCustomName() {
+      if (!this.userStatus) {
+         return;
+      }
       this.userDataService.removeCustomNameFromUser(this.userStatus.userId).subscribe(() => {
-         this.toastrService.info(`Egyedi név törölve.`, this.userStatus.lastKnownNames.displayName);
+         this.toastrService.info(`Egyedi név törölve.`, this.userStatus?.lastKnownNames.displayName);
          this.customName = null;
       });
    }
 
    public removeLabel() {
+      if (!this.userStatus) {
+         return;
+      }
       this.userDataService
          .removeLabelFromUser(this.userStatus.userId)
          .pipe(
             concatMap((x) =>
-               this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)
+               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false)
             ),
             monitor(this.labelStreamMonitor)
          )
@@ -192,20 +204,26 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    }
 
    public saveCustomName() {
+      if (!this.userStatus || !this.customName) {
+         return;
+      }
       this.userDataService.addCustomNameToUser(this.userStatus.userId, this.customName).subscribe(() => {
          this.toastrService.info(
             `"${this.customName}" beállítva, mint egyedi név.`,
-            this.userStatus.lastKnownNames.displayName
+            this.userStatus?.lastKnownNames.displayName
          );
       });
    }
 
    public saveLabel() {
+      if (!this.userStatus || !this.label) {
+         return;
+      }
       this.userDataService
          .addLabelToUser(this.userStatus.userId, this.label)
          .pipe(
             concatMap((x) =>
-               this.userDataService.getUsersUnderLabel(x.label, this.userId, true, false, false)
+               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false)
             ),
             monitor(this.labelStreamMonitor)
          )
@@ -215,6 +233,9 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
    }
 
    public async unblockUser() {
+      if (!this.userStatus) {
+         return;
+      }
       this.userManagementService.unblockUser(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });

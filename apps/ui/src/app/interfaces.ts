@@ -186,7 +186,7 @@ export interface IUserName {
 
 export interface IUserNameWithId extends IUserName {
    userId: string;
-   customName: string;
+   customName: string | null;
 }
 
 // TODO: Extend this.
@@ -206,7 +206,7 @@ export interface IUser {
    blocked: boolean;
    lastKnownNames: IUserName;
    label: null | string;
-   customName: string;
+   customName: null | string;
    about: null | string;
    joinDate: Date | string;
    lastSeen: Date | string;
