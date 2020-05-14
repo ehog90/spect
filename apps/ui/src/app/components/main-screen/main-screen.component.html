@@ -27,11 +27,33 @@
             </div>
          </div>
          <div class="card-body">
-            <regor-loading-decorator [streamMonitor]="threadsMonitor">
-               <div *ngFor="let thread of lastThreads" class="mb-3">
-                  <regor-thread-result [thread]="thread"></regor-thread-result>
+            <div class="row mb-2">
+               <div class="col-12">
+                  <input
+                     type="range"
+                     #hoursRange
+                     min="1"
+                     max="48"
+                     [value]="hours"
+                     step="1"
+                     (change)="hoursChanged.next(hoursRange.value)"
+                  />
                </div>
-            </regor-loading-decorator>
+            </div>
+            <div class="row mb-2">
+               <div class="col-12 text-primary">
+                  Legtöbbet kommentelt az utolsó <b>{{ hours }}</b> órában
+               </div>
+            </div>
+            <div class="row">
+               <div class="col-12">
+                  <regor-loading-decorator [streamMonitor]="threadsMonitor">
+                     <div *ngFor="let thread of lastThreads" class="mb-3">
+                        <regor-thread-result [thread]="thread"></regor-thread-result>
+                     </div>
+                  </regor-loading-decorator>
+               </div>
+            </div>
          </div>
       </div>
    </div>
