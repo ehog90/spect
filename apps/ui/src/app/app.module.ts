@@ -37,7 +37,9 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import {
+   RoundedButtonFontawesomeComponent,
+} from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import { SearchComponent } from '@components/search/search/search.component';
 import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
@@ -84,6 +86,7 @@ import { environment } from 'environments/environment';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';
+import { PopoverModule } from 'ngx-bootstrap/popover';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { ClipboardModule } from 'ngx-clipboard';
@@ -99,7 +102,9 @@ import { MainScreenComponent } from './components/main-screen/main-screen.compon
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
-import { ThreadSearchTypeaheadComponent } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import {
+   ThreadSearchTypeaheadComponent,
+} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
@@ -182,6 +187,7 @@ library.add(fas);
       BsDropdownModule.forRoot(),
       ToastrModule.forRoot(),
       TypeaheadModule.forRoot(),
+      PopoverModule.forRoot(),
       ClipboardModule,
       FontAwesomeModule,
       BrowserAnimationsModule,

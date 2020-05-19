@@ -3,6 +3,24 @@
 @import "~bootstrap/scss/variables";
 @import "~bootstrap/scss/mixins";
 
+::ng-deep .toolbar-tooltip-container {
+  background-color: transparent;
+  max-width: 24rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+
+  .popover-arrow {
+    display: none;
+  }
+}
+
+.toolbar-menu {
+  font-size: 1.5rem;
+  line-height: 1;
+  ;
+}
 
 div {
   &.text-and-glyphs {

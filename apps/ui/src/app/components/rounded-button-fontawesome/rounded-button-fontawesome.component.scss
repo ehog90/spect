@@ -1,32 +1,33 @@
-@import "../../../styling/_variables/variables.nontheme";
-@import "~bootstrap/scss/functions";
-@import "~bootstrap/scss/variables";
-@import "~bootstrap/scss/mixins";
+@import '../../../styling/_variables/variables.nontheme';
+@import '~bootstrap/scss/functions';
+@import '~bootstrap/scss/variables';
+@import '~bootstrap/scss/mixins';
 
 span.fa-rounded-button {
-  width: $toolbar-height;
-  height: $toolbar-height;
+   width: $rounded-button-size;
+   height: $rounded-button-size;
 
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: $toolbar-height * 0.5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
+   border: none;
+   border-radius: 50%;
+   cursor: pointer;
+   font-size: $rounded-button-size * 0.5;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   line-height: 1;
 
-  &:focus {
-    outline: 0;
-  }
+   &:focus {
+      outline: 0;
+   }
 
-  &:hover {
-    opacity: 0.7;
-  }
+   &:hover {
+      opacity: 0.7;
+   }
 
-  @include media-breakpoint-down(sm) {
-    width: 0.85 * $toolbar-height;
-    height: 0.85 * $toolbar-height;
-    font-size: 0.85 * $toolbar-height * 0.6;
-  }
+   @include media-breakpoint-down(sm) {
+      width: 0.85 * $rounded-button-size;
+
+      height: 0.85 * $rounded-button-size;
+      font-size: 0.85 * $rounded-button-size * 0.6;
+   }
 }

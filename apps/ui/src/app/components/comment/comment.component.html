@@ -135,8 +135,8 @@
    </div>
    <div class="card-footer" regorForumColoring [bgColorOpaque]="watchedForum?.visualData?.backgroundColor">
       <div class="row">
-         <div class="col-12 col-sm-8 d-flex align-items-center">
-            <div class="commenter-data d-flex flex-row align-items-center mb-2 mb-sm-0" *ngIf="pasteMaster">
+         <div class="col-12 justify-content-between d-flex align-items-center">
+            <div class="commenter-data d-flex flex-row align-items-center" *ngIf="pasteMaster">
                <div
                   class="meta d-inline-flex flex-column align-items-stretch"
                   regorForumColoring
@@ -154,7 +154,7 @@
                </div>
             </div>
             <div
-               class="commenter-data d-flex flex-row align-items-center mb-2 mb-sm-0"
+               class="commenter-data d-flex flex-row align-items-center"
                *ngIf="!pasteMaster && !userStatus?.blocked"
             >
                <div
@@ -203,84 +203,89 @@
                   </div>
                </div>
             </div>
-         </div>
-
-         <div
-            class="comment-toolbar col-12 col-sm-4 d-flex align-items-center justify-content-start justify-content-sm-end mt-1 mt-sm-0"
-            *ngIf="showActions && !userStatus?.blocked"
-         >
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               faIcon="file"
-               (action)="openUserFileDialog()"
-            ></regor-rounded-button-fontawesome>
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               faIcon="images"
-               (action)="openImages()"
-            ></regor-rounded-button-fontawesome>
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               faIcon="chart-line"
-               (action)="displayHeatmap()"
-            ></regor-rounded-button-fontawesome>
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               *ngIf="showBtnChronology"
-               faIcon="comments"
-               (action)="displayChronology()"
-            ></regor-rounded-button-fontawesome>
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               *ngIf="showBtnHistory"
-               faIcon="history"
-               (action)="displayHistory()"
-            ></regor-rounded-button-fontawesome>
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               faIcon="comment"
-               [href]="discussionUrlWithAnchor"
-            ></regor-rounded-button-fontawesome>
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               faIcon="thumbs-up"
-               (action)="openVotesDialog()"
-            ></regor-rounded-button-fontawesome>
-         </div>
-         <div
-            class="comment-toolbar col-12 col-sm-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
-            *ngIf="showActions && userStatus?.blocked"
-         >
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               faIcon="file"
-               (action)="openFiles()"
-            ></regor-rounded-button-fontawesome>
-         </div>
-         <div
-            class="comment-toolbar col-4 d-flex justify-content-start justify-content-sm-end mt-1 mt-sm-0"
-            *ngIf="pasteMaster"
-         >
-            <regor-rounded-button-fontawesome
-               [visualData]="watchedForum?.visualData"
-               [invert]="true"
-               faIcon="star"
-               (action)="chevronAction.emit()"
-            ></regor-rounded-button-fontawesome>
+            <ng-template #actions>
+               <div
+                  class="d-flex align-items-center pl-3 pr-2 pt-3 pb-3 rounded"
+                  *ngIf="showActions && !userStatus?.blocked"
+                  regorForumColoring
+                  [bgColor]="watchedForum?.visualData?.foregroundColor"
+               >
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     faIcon="file"
+                     (action)="pop.hide(); openUserFileDialog()"
+                  ></regor-rounded-button-fontawesome>
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     faIcon="images"
+                     (action)="pop.hide(); openImages()"
+                  ></regor-rounded-button-fontawesome>
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     faIcon="chart-line"
+                     (action)="pop.hide(); displayHeatmap()"
+                  ></regor-rounded-button-fontawesome>
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     *ngIf="showBtnChronology"
+                     faIcon="comments"
+                     (action)="pop.hide(); displayChronology()"
+                  ></regor-rounded-button-fontawesome>
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     *ngIf="showBtnHistory"
+                     faIcon="history"
+                     (action)="pop.hide(); displayHistory()"
+                  ></regor-rounded-button-fontawesome>
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     faIcon="comment"
+                     [href]="discussionUrlWithAnchor"
+                  ></regor-rounded-button-fontawesome>
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     faIcon="thumbs-up"
+                     (action)="pop.hide(); openVotesDialog()"
+                  ></regor-rounded-button-fontawesome>
+                  <fa-icon
+                     class="ml-2"
+                     icon="chevron-right"
+                     regorForumColoring
+                     [fgColor]="watchedForum?.visualData?.backgroundColor"
+                  ></fa-icon>
+               </div>
+               <div class="d-flex align-items-center p-2 rounded" *ngIf="showActions && userStatus?.blocked">
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     faIcon="file"
+                     (action)="openFiles()"
+                  ></regor-rounded-button-fontawesome>
+               </div>
+               <div class="d-flex align-items-center p-2 rounded" *ngIf="pasteMaster">
+                  <regor-rounded-button-fontawesome
+                     [visualData]="watchedForum?.visualData"
+                     faIcon="star"
+                     (action)="chevronAction.emit()"
+                  ></regor-rounded-button-fontawesome>
+               </div>
+            </ng-template>
+            <div class="toolbar-menu d-flex">
+               <a
+                  #pop="bs-popover"
+                  [popover]="actions"
+                  tabindex="1"
+                  placement="left"
+                  containerClass="toolbar-tooltip-container"
+               >
+                  <fa-icon
+                     icon="bars"
+                     class="pointer"
+                     regorForumColoring
+                     [fgColor]="watchedForum?.visualData?.foregroundColor"
+                  ></fa-icon>
+               </a>
+            </div>
          </div>
       </div>
-      <!--<div class="row">
-         <div class="col-12">
-            <div>blah</div>
-         </div>
-      </div>-->
    </div>
 </div>
