@@ -15,9 +15,7 @@ import {
    IWatchRule,
    IWatchRuleAndStat,
 } from '../interfaces';
-import { IMedia } from './../interfaces';
 import { EssentialDataService } from './data/essential-data.service';
-import { ServerSentEventsService } from './server-sent-events.service';
 import { TimezoneService } from './timezone.service';
 
 declare const window: Window;
@@ -28,7 +26,6 @@ export class BackendService {
 
    constructor(
       private http: HttpClient,
-      private serverSentEvents: ServerSentEventsService,
       private timezoneService: TimezoneService,
       private essentialDataService: EssentialDataService,
       private toastr: ToastrService
@@ -122,40 +119,6 @@ export class BackendService {
             params: { hours: hours + '' },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getSavedMediaByUserId(userId: string, limit: number, offset: number): Observable<IMedia[]> {
-      return this.http
-         .get<IMedia[]>(`/api/media/v2/by-user/${userId}`, {
-            params: { limit: limit.toString(), offset: offset.toString() },
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getSavedMediaByUserIdSse(userId: string, limit: number, offset: number): Observable<IMedia> {
-      const searchParams = new URLSearchParams();
-      searchParams.append('limit', limit.toString());
-      searchParams.append('offset', offset.toString());
-      return this.serverSentEvents.serverSendEventsFetch(
-         `/api/media/v2/by-user-sse/${userId}?${searchParams.toString()}`
-      );
-   }
-
-   public getSavedMediaLastDay(limit: number, offset: number): Observable<IMedia[]> {
-      return this.http
-         .get<IMedia[]>(`/api/media/v2/all/last-day`, {
-            params: { limit: limit.toString(), offset: offset.toString() },
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getSavedMediaLastDaySse(limit: number, offset: number): Observable<IMedia> {
-      const searchParams = new URLSearchParams();
-      searchParams.append('limit', limit.toString());
-      searchParams.append('offset', offset.toString());
-      return this.serverSentEvents.serverSendEventsFetch(
-         `/api/media/v2/all/last-day-sse?${searchParams.toString()}`
-      );
    }
 
    public getSavedMediaSrc(name: string, isThumb = true): string {

@@ -154,7 +154,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
          },
          'modal-lg full-dialog-solid'
       );
-      mediaContainer.initView();
+      mediaContainer.displayView();
    }
 
    public openUserFileDialog() {

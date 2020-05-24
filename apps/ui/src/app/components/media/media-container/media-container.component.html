@@ -17,16 +17,16 @@
       <button
          [disabled]="streamMonitor.isActive"
          class="btn btn-sm btn-primary"
-         [class.btn-primary-dimmed]="picturesToDisplay !== 'ALL'"
-         (click)="setPicturesToDisplay('ALL')"
+         [class.btn-primary-dimmed]="imageKind !== 'ALL'"
+         (click)="setImageKind('ALL')"
       >
          Összes
       </button>
       <button
          [disabled]="streamMonitor.isActive"
          class="btn btn-sm btn-primary ml-1"
-         [class.btn-primary-dimmed]="picturesToDisplay !== 'STILL'"
-         (click)="setPicturesToDisplay('STILL')"
+         [class.btn-primary-dimmed]="imageKind !== 'STATIC'"
+         (click)="setImageKind('STATIC')"
       >
          <fa-icon [icon]="['fas', 'images']" class="mr-1"></fa-icon>
          Állóképek
@@ -34,8 +34,8 @@
       <button
          [disabled]="streamMonitor.isActive"
          class="btn btn-sm btn-primary ml-1"
-         [class.btn-primary-dimmed]="picturesToDisplay !== 'GIF'"
-         (click)="setPicturesToDisplay('GIF')"
+         [class.btn-primary-dimmed]="imageKind !== 'ANIMATED'"
+         (click)="setImageKind('ANIMATED')"
       >
          <fa-icon [icon]="['fas', 'play']" class="mr-1"></fa-icon>
          Mozgóképek (GIF)

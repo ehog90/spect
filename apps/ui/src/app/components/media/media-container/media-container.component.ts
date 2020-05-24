@@ -4,13 +4,12 @@ import { IMedia, IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
+import { ImageKind, MediaDataService } from './../../../services/data/media-data.service';
 
-type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
 @Component({
    selector: 'regor-media-container',
    templateUrl: './media-container.component.html',
@@ -20,17 +19,17 @@ type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
 export class MediaContainerComponent implements OnInit, OnChanges {
    // #region Properties (9)
 
-   private _savedMedia: IMedia[] = [];
    private mediaSubscription!: Subscription;
+   private savedMedia: IMedia[] = [];
 
    @Input()
    public displayedInDialog;
    public hasMore = true;
+   public imageKind: ImageKind = 'ALL';
    @Input()
    public limit = 250;
    @Input()
    public offset = 0;
-   public picturesToDisplay: PicturesToDisplay = 'ALL';
    public streamMonitor = createMonitor();
    @Input()
    public userId!: string;
@@ -40,32 +39,12 @@ export class MediaContainerComponent implements OnInit, OnChanges {
    // #region Constructors (1)
 
    constructor(
-      private backendService: BackendService,
+      private mediaDataService: MediaDataService,
       private bsModalService: BsModalService,
       private router: Router
    ) {}
 
    // #endregion Constructors (1)
-
-   // #region Public Accessors (2)
-
-   public get savedMedia(): IMedia[] {
-      switch (this.picturesToDisplay) {
-         case 'ALL':
-            return this._savedMedia;
-         case 'GIF':
-            return this._savedMedia.filter((x) => x.isAnimated);
-         case 'STILL':
-         default:
-            return this._savedMedia.filter((x) => !x.isAnimated);
-      }
-   }
-
-   public set savedMedia(value: IMedia[]) {
-      this._savedMedia = value;
-   }
-
-   // #endregion Public Accessors (2)
 
    // #region Public Methods (7)
 
@@ -78,19 +57,19 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       imageDialog.setMedia(media, entries);
    }
 
-   public initView() {
+   public displayView() {
       this.clearMediaItems();
       this.mediaSubscription = this.source(0)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            (savedMedia) => this.addSavedMedia(savedMedia),
+            (savedMedia) => (this.savedMedia = savedMedia),
             () => {},
             () => this.mediaFetchCompleted(0)
          );
    }
 
    public ngOnChanges() {
-      this.initView();
+      this.displayView();
    }
 
    public ngOnInit() {}
@@ -101,14 +80,15 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.mediaSubscription = this.source(direction)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            (savedMedia) => this.addSavedMedia(savedMedia),
+            (savedMedia) => (this.savedMedia = savedMedia),
             () => {},
             () => this.mediaFetchCompleted(direction)
          );
    }
 
-   public setPicturesToDisplay(picturesToDisplay: PicturesToDisplay) {
-      this.picturesToDisplay = picturesToDisplay;
+   public setImageKind(imageKind: ImageKind) {
+      this.imageKind = imageKind;
+      this.displayView();
    }
 
    public userSelected(user: IUser) {
@@ -117,11 +97,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
 
    // #endregion Public Methods (7)
 
-   // #region Private Methods (4)
-
-   private addSavedMedia(media: IMedia) {
-      this.savedMedia.push(media);
-   }
+   // #region Private Methods (3)
 
    private clearMediaItems() {
       this.savedMedia = [];
@@ -132,15 +108,20 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.offset += direction * this.limit;
    }
 
-   private source(amount: number = 0): Observable<IMedia> {
+   private source(amount: number = 0): Observable<IMedia[]> {
       return this.userId
-         ? this.backendService.getSavedMediaByUserIdSse(
+         ? this.mediaDataService.getSavedMediaByUserId(
               this.userId,
+              this.imageKind,
               this.limit,
               this.offset + amount * this.limit
            )
-         : this.backendService.getSavedMediaLastDaySse(this.limit, this.offset + amount * this.limit);
+         : this.mediaDataService.getSavedMediaLastDay(
+              this.imageKind,
+              this.limit,
+              this.offset + amount * this.limit
+           );
    }
 
-   // #endregion Private Methods (4)
+   // #endregion Private Methods (3)
 }

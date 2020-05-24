@@ -97,7 +97,7 @@ export class UserResultComponent extends ComponentWithUserStatus implements OnIn
          },
          'modal-lg full-dialog-solid'
       );
-      mediaContainer.initView();
+      mediaContainer.displayView();
    }
 
    public openUserFileDialog() {
