@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.RestRequests;
+using DisqusFinderCore.Enums;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using MongoDB.Bson;
@@ -374,52 +376,48 @@ namespace DisqusFinderCore.Services
         }
 
         public async Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken,
-            TimeSpan timeSpan, int limit = 0, int offset = 0)
+            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, int limit = 0, int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
             var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
+            var filter = Builders<MediaWithComments>.Filter
+                .Gte(x => x.LastTime, earliestDate);
+            filter = imageKind switch
+            {
+                ImageKind.ALL => filter,
+                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
+                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
+                _ => filter
+            };
             findOptions.Sort = sort;
-            return (await _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions, cancellationToken))
+            return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken))
                 .ToList();
         }
 
-        public Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(
-            CancellationToken cancellationToken, TimeSpan timeSpan, int limit = 0,
-            int offset = 0, int batchSize = 1)
-        {
-            var earliestDate = DateTime.Now.Subtract(timeSpan);
-            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
-            findOptions.Sort = sort;
-            findOptions.BatchSize = batchSize;
-            return _savedMedia.FindAsync(x => x.LastTime >= earliestDate, findOptions, cancellationToken);
-        }
-
         public async Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken,
-            string userId, int limit = 0,
+            string userId, ImageKind imageKind = ImageKind.ALL, int limit = 0,
             int offset = 0)
         {
             var filter =
                 Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
+            filter = imageKind switch
+            {
+                ImageKind.ALL => filter,
+                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
+                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
+                _ => filter
+            };
             var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             findOptions.Sort = sort;
-            return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken)).ToList();
-        }
 
-        public async Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(
-            CancellationToken cancellationToken, string userId,
-            int limit = 0,
-            int offset = 0, int batchSize = 1)
-        {
-            var filter =
-                Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
-            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
-            findOptions.Sort = sort;
-            findOptions.BatchSize = batchSize;
-            return await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
+
+            return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken)).ToList();
         }
 
         public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)

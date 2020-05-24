@@ -7,6 +7,7 @@ using DisqusFinderCore.Entities.Enums;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.RestRequests;
+using DisqusFinderCore.Enums;
 using MongoDB.Driver;
 
 namespace DisqusFinderCore.Interfaces
@@ -64,18 +65,13 @@ namespace DisqusFinderCore.Interfaces
         Task<FirebaseCheckResponse> TouchFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 
         Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            ImageKind imageKind = ImageKind.ALL,
             int limit = 0, int offset = 0);
-
-        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaCursoredAsync(CancellationToken cancellationToken,
-            TimeSpan timeSpan, int limit = 0,
-            int offset = 0, int batchSize = 1);
 
         Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId,
+            ImageKind imageKind = ImageKind.ALL,
             int limit = 0, int offset = 0);
 
-        Task<IAsyncCursor<MediaWithComments>> GetSavedMediaByUserIdCursoredAsync(CancellationToken cancellationToken,
-            string userId, int limit = 0,
-            int offset = 0, int batchSize = 1);
 
         Task<MediaWithComments> GetSavedMediaByIdAsync(string name);
 
