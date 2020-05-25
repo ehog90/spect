@@ -1,13 +1,37 @@
 <h2 class="text-primary" *ngIf="!userId">
    Feltöltött képek az elmúlt 24 órában
 </h2>
-<div class="row mt-2 mb-2" *ngIf="!displayedInDialog">
-   <div class="col-12">
+<div class="row mt-2 mb-2">
+   <div class="col-12 col-md-6 mb-1 mb-md-0" *ngIf="!displayedInDialog">
       <div class="input-group search-area">
          <regor-user-search-typeahead
             (userSelected)="userSelected($event)"
             placeholder="Felhasználó képeinek keresése"
          ></regor-user-search-typeahead>
+      </div>
+   </div>
+   <div
+      class="col-12 d-flex align-items-center"
+      [class.col-md-6]="!displayedInDialog"
+      [class.col-md-12]="displayedInDialog"
+   >
+      <div class="input-group search-area" *ngIf="!forum">
+         <regor-forum-search-typeahead (forumSelected)="forumSelected($event)"></regor-forum-search-typeahead>
+      </div>
+      <div class="d-flex" *ngIf="forum">
+         <span
+            class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-md-2 mr-md-2 p-2"
+         >
+            <regor-forum-glyph
+               [showFallback]="false"
+               [forumId]="forum.disqusID"
+               class="mr-2"
+            ></regor-forum-glyph>
+            <span class="badge-text mr-2"> {{ forum.name }}</span>
+            <span class="badge-text pointer" (click)="removeForum()">
+               <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+            </span>
+         </span>
       </div>
    </div>
 </div>

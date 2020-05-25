@@ -8,6 +8,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
+import { IWatchedForum } from './../../../interfaces';
 import { ImageKind, MediaDataService } from './../../../services/data/media-data.service';
 
 @Component({
@@ -21,6 +22,9 @@ export class MediaContainerComponent implements OnInit, OnChanges {
 
    private mediaSubscription!: Subscription;
    private savedMedia: IMedia[] = [];
+   private get forumId() {
+      return this.forum?.disqusID ?? 'ALL';
+   }
 
    @Input()
    public displayedInDialog;
@@ -33,6 +37,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
    public streamMonitor = createMonitor();
    @Input()
    public userId!: string;
+   public forum: IWatchedForum | null = null;
 
    // #endregion Properties (9)
 
@@ -95,6 +100,16 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.router.navigate(['media-view', user.userId]);
    }
 
+   public forumSelected(forum: IWatchedForum) {
+      this.forum = forum;
+      this.displayView();
+   }
+
+   public removeForum() {
+      this.forum = null;
+      this.displayView();
+   }
+
    // #endregion Public Methods (7)
 
    // #region Private Methods (3)
@@ -113,11 +128,13 @@ export class MediaContainerComponent implements OnInit, OnChanges {
          ? this.mediaDataService.getSavedMediaByUserId(
               this.userId,
               this.imageKind,
+              this.forumId,
               this.limit,
               this.offset + amount * this.limit
            )
          : this.mediaDataService.getSavedMediaLastDay(
               this.imageKind,
+              this.forumId,
               this.limit,
               this.offset + amount * this.limit
            );

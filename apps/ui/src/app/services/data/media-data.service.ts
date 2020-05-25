@@ -15,20 +15,26 @@ export class MediaDataService {
    public getSavedMediaByUserId(
       userId: string,
       imageKind: ImageKind,
+      forumId: string,
       limit: number,
       offset: number
    ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/by-user/${userId}`, {
-            params: { limit: limit.toString(), offset: offset.toString(), imageKind },
+            params: { limit: limit.toString(), offset: offset.toString(), imageKind, forumId },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getSavedMediaLastDay(imageKind: ImageKind, limit: number, offset: number): Observable<IMedia[]> {
+   public getSavedMediaLastDay(
+      imageKind: ImageKind,
+      forumId: string,
+      limit: number,
+      offset: number
+   ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/all/last-day`, {
-            params: { limit: limit.toString(), offset: offset.toString(), imageKind },
+            params: { limit: limit.toString(), offset: offset.toString(), imageKind, forumId },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
