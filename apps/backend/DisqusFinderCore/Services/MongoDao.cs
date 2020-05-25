@@ -376,16 +376,18 @@ namespace DisqusFinderCore.Services
         }
 
         public async Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken,
-            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, int limit = 0, int offset = 0)
+            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
+            int offset = 0)
         {
             var earliestDate = DateTime.Now.Subtract(timeSpan);
             var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             var filter = Builders<MediaWithComments>.Filter
                 .Gte(x => x.LastTime, earliestDate);
+            
+            
             filter = imageKind switch
             {
-                ImageKind.ALL => filter,
                 ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
                     Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
                 ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
@@ -398,14 +400,13 @@ namespace DisqusFinderCore.Services
         }
 
         public async Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken,
-            string userId, ImageKind imageKind = ImageKind.ALL, int limit = 0,
+            string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
             int offset = 0)
         {
             var filter =
                 Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
             filter = imageKind switch
             {
-                ImageKind.ALL => filter,
                 ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
                     Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
                 ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,

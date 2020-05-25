@@ -29,20 +29,31 @@ namespace DisqusFinderCore.Controllers
         public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaLastDay(CancellationToken cancellationToken,
             [FromQuery] int limit = 200,
             [FromQuery] int offset = 0,
+            [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL)
         {
-            return (await _mongoDao.GetSavedMediaAsync(cancellationToken, TimeSpan.FromDays(1), imageKind, limit,
+            var results =  (await _mongoDao.GetSavedMediaAsync(cancellationToken, TimeSpan.FromDays(1), imageKind, forumId,
+                    limit,
                     offset))
                 .Select(BasicMediaInfo.FromMediaObject);
+            
+            //Temporary solution
+            return forumId switch
+            {
+                "ALL" => results,
+                _ => results.Where(r => r.LastForum == forumId)
+            };
         }
 
         [HttpGet("by-user/{userId}")]
         public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaByUserIdV2(CancellationToken cancellationToken,
             [FromRoute] string userId,
+            [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL,
             [FromQuery] int limit = 200, [FromQuery] int offset = 0)
         {
-            return (await _mongoDao.GetSavedMediaByUserIdAsync(cancellationToken, userId, imageKind, limit, offset))
+            return (await _mongoDao.GetSavedMediaByUserIdAsync(cancellationToken, userId, imageKind, forumId, limit,
+                    offset))
                 .Select(BasicMediaInfo.FromMediaObject);
         }
 

@@ -65,11 +65,11 @@ namespace DisqusFinderCore.Interfaces
         Task<FirebaseCheckResponse> TouchFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 
         Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
-            ImageKind imageKind = ImageKind.ALL,
+            ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, int offset = 0);
 
         Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId,
-            ImageKind imageKind = ImageKind.ALL,
+            ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, int offset = 0);
 
 
