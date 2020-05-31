@@ -384,8 +384,8 @@ namespace DisqusFinderCore.Services
             var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
             var filter = Builders<MediaWithComments>.Filter
                 .Gte(x => x.LastTime, earliestDate);
-            
-            
+
+
             filter = imageKind switch
             {
                 ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
@@ -861,6 +861,12 @@ namespace DisqusFinderCore.Services
         {
             var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
+        }
+
+        public async Task<IAsyncCursor<FullExtendedUserData>> GetAllUSersCursoredAsync(
+            CancellationToken cancellationToken)
+        {
+            return await _users.FindAsync(x => true, cancellationToken: cancellationToken);
         }
 
         public async Task<FullExtendedUserData> AddLabelToUserAsync(string userId, string label)

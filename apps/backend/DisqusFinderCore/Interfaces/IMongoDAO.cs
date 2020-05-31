@@ -146,6 +146,8 @@ namespace DisqusFinderCore.Interfaces
         [Obsolete]
         FullExtendedUserData FindUser(string userId);
 
+        Task<IAsyncCursor<FullExtendedUserData>> GetAllUSersCursoredAsync(CancellationToken cancellationToken);
+
         Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabelAsync(string label);
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds);
         Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);

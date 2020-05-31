@@ -10,5 +10,6 @@ namespace DisqusFinderCore.Interfaces
         Task PushNewComments(CommentsAndForum commentsAndForum);
         Task CheckOutdatedUsers(bool includeAllOutdated = false);
         Task UpsertUser(string userId);
+        HashSet<string> SearchUsers(string prefix);
     }
 }

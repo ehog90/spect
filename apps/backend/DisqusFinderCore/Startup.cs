@@ -2,6 +2,7 @@
 using System.IO;
 using System.Text.Json.Serialization;
 using DisqusFinderCore.ActionFilters;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Hubs;
 using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Services;
@@ -50,6 +51,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IDisqusFetcher, DisqusFetcher>();
             services.AddSingleton<IVoteService, VoteService>();
             services.AddSingleton<IPreferenceService, PreferenceService>();
+            services.AddSingleton<IUserNameCache, UserNameCache>();
             services.AddHostedService<SignalrHostedService>();
             services.AddSwaggerGen(c =>
             {

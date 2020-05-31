@@ -17,32 +17,31 @@ namespace DisqusFinderCore.Services
         private readonly IConfigService _configService;
         private readonly IMongoDao _mongoDao;
         private readonly IUserStatusService _userStatusService;
+        private readonly IUserNameCache _userNameCache;
 
         public UserService(
             IMongoDao mongoDao,
             IConfigService configService,
-            IUserStatusService userStatusService
+            IUserStatusService userStatusService,
+            IUserNameCache userNameCache
         )
         {
             _mongoDao = mongoDao;
             _configService = configService;
             _userStatusService = userStatusService;
-
-        }
-
-        public UserService(IConfigService configService, IMongoDao mongoDao, IUserStatusService userStatusService)
-        {
-            _configService = configService;
-            _mongoDao = mongoDao;
-            _userStatusService = userStatusService;
+            _userNameCache = userNameCache;
 
             var timerOutdated = Observable.Interval(TimeSpan.FromHours(2)).StartWith(-1);
             timerOutdated.Subscribe(_ => CheckUsersStatus(false));
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
-            timerAll.Subscribe(_ => CheckUsersStatus(true));
+            timerAll.Subscribe(_ =>
+            {
+                CheckUsersStatus(true);
+                PopulateUserNameCache();
+            });
+            PopulateUserNameCache();
         }
-        
 
         public async Task PushNewComments(CommentsAndForum commentsAndForum)
         {
@@ -84,6 +83,11 @@ namespace DisqusFinderCore.Services
             await _mongoDao.UpsertUserAsync(userId, userData.Item2, userData.Item1);
         }
 
+        public HashSet<string> SearchUsers(string prefix)
+        {
+            return _userNameCache.SearchUsers(prefix);
+        }
+
         private void CheckUsersStatus(bool includeAllOutdated)
         {
             new Thread(async () =>
@@ -95,6 +99,21 @@ namespace DisqusFinderCore.Services
                     Console.WriteLine(
                         $"[UserService] Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
                 }
+            }).Start();
+        }
+
+        private void PopulateUserNameCache()
+        {
+            new Thread(async () =>
+            {
+                _userNameCache.Empty();
+                var cursor = await _mongoDao.GetAllUSersCursoredAsync(CancellationToken.None);
+                while (await cursor.MoveNextAsync())
+                {
+                    _userNameCache.Include(cursor.Current);
+                }
+
+                _userNameCache.Release();
             }).Start();
         }
     }

@@ -11,6 +11,7 @@ using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration.UserSecrets;
 
 namespace DisqusFinderCore.Controllers
 {
@@ -214,6 +215,17 @@ namespace DisqusFinderCore.Controllers
         {
             var comments = await _mongoDao.GetRecentCommentsAsync(cancellationToken);
             return comments.GetRecentAciivityEntries();
+        }
+
+        [HttpGet("search-users-cache")]
+        public List<ExtendedUserData> SearchUsersCache([FromQuery] string prefix)
+        {
+            var results = _userService.SearchUsers(prefix);
+
+            return results.Select(async userId => await _mongoDao.GetUserAsync(userId))
+                .Select(r => r.Result)
+                .OrderByDescending(r => r.LastSeen)
+                .ToList();
         }
     }
 }
