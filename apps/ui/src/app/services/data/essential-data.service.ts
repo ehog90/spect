@@ -49,7 +49,7 @@ export class EssentialDataService {
    }
 
    public getWatchedForums(): Observable<IWatchedForum[]> {
-      return this.forceGetEssentialData().pipe(map((essentialData) => essentialData.watchedForums));
+      return this.getEssentialData().pipe(map((essentialData) => essentialData.watchedForums));
    }
 
    public getForumInfo(forumId: string): Observable<IWatchedForum | null> {
@@ -59,11 +59,11 @@ export class EssentialDataService {
    }
 
    public getRegorTokens(): Observable<string[]> {
-      return this.forceGetEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
+      return this.getEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
    }
 
    public getRegorAllTokens(): Observable<string[]> {
-      return this.forceGetEssentialData().pipe(map((essentialData) => essentialData.regorAllTokens));
+      return this.getEssentialData().pipe(map((essentialData) => essentialData.regorAllTokens));
    }
 
    // #endregion Public Methods (1)

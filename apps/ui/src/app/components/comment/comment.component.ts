@@ -129,7 +129,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
 
    public ngOnInit(): void {
       this.essentialDataService
-         .forceGetEssentialData()
+         .getEssentialData()
          .pipe(map((x) => x.watchedForums.find((f) => f.disqusID === this.comment.forumId)))
          .subscribe((x) => {
             this.watchedForum = x;
