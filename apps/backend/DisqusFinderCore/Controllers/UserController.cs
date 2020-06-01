@@ -218,13 +218,14 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("search-users-cache")]
-        public List<ExtendedUserData> SearchUsersCache([FromQuery] string prefix)
+        public List<ExtendedUserData> SearchUsersCache([FromQuery] string keyword, [FromQuery] int limit = 10)
         {
-            var results = _userService.SearchUsers(prefix);
+            var results = _userService.SearchUsers(keyword);
 
             return results.Select(async userId => await _mongoDao.GetUserAsync(userId))
                 .Select(r => r.Result)
                 .OrderByDescending(r => r.LastSeen)
+                .Take(limit)
                 .ToList();
         }
     }

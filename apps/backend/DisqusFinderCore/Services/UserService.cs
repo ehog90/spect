@@ -107,7 +107,7 @@ namespace DisqusFinderCore.Services
             new Thread(async () =>
             {
                 _userNameCache.Empty();
-                var cursor = await _mongoDao.GetAllUSersCursoredAsync(CancellationToken.None);
+                var cursor = await _mongoDao.GetAllUsersCursoredAsync(CancellationToken.None);
                 while (await cursor.MoveNextAsync())
                 {
                     _userNameCache.Include(cursor.Current);

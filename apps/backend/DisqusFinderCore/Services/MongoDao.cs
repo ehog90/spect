@@ -863,7 +863,7 @@ namespace DisqusFinderCore.Services
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<IAsyncCursor<FullExtendedUserData>> GetAllUSersCursoredAsync(
+        public async Task<IAsyncCursor<FullExtendedUserData>> GetAllUsersCursoredAsync(
             CancellationToken cancellationToken)
         {
             return await _users.FindAsync(x => true, cancellationToken: cancellationToken);
@@ -933,7 +933,7 @@ namespace DisqusFinderCore.Services
             };
             var cursor = await _savedMedia.Find(filter, options).ToCursorAsync();
 
-            while (cursor.MoveNext())
+            while (await cursor.MoveNextAsync())
                 foreach (var savedMedia in cursor.Current)
                 {
                     var sq = Builders<MediaWithComments>.Filter.Eq(x => x.Name, savedMedia.Name);
