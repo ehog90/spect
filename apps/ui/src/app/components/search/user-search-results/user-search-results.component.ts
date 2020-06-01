@@ -71,7 +71,7 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
       this.results = null;
       this.searchSubscription?.unsubscribe();
       this.searchSubscription = this.userDataService
-         .searchUser(this.searchString, 10)
+         .searchUserCache(this.searchString, 10)
          .pipe(monitor(this.streamMonitor), indexedDbPreload('user-search', searchString, 60))
          .subscribe(
             (results) => {

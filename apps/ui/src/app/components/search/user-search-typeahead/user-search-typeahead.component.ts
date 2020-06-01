@@ -53,7 +53,7 @@ export class UserSearchTypeaheadComponent implements OnInit {
    public ngOnInit() {
       this.userDataSource = new Observable((observer: any) => {
          observer.next(this.keyword);
-      }).pipe(mergeMap((keyword: string) => this.userDataService.searchUser(keyword, 5)));
+      }).pipe(mergeMap((keyword: string) => this.userDataService.searchUserCache(keyword, 5)));
    }
 
    public typeaheadNoResults(noResult: boolean): void {

@@ -120,6 +120,17 @@ export class UserDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public searchUserCache(keyword: string, limit = 100): Observable<IUser[]> {
+      return this.http
+         .get<IUser[]>('/api/users/search-users-cache', {
+            params: {
+               keyword,
+               limit,
+            } as any,
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public unblockUser(userId: string): Observable<IUser> {
       return this.http.delete<IUser>(`/api/users/${userId}/unblock`, {});
    }
