@@ -239,6 +239,7 @@ export interface IEssentialData {
    regorExcludedTokens: string[];
    regorAllTokens: string[];
    watchedForums: IWatchedForum[];
+   userNameCacheUpdating: boolean;
 }
 
 export interface IThread {

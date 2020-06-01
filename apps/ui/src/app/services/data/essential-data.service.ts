@@ -40,8 +40,16 @@ export class EssentialDataService {
       return this.essentialData;
    }
 
+   public forceGetEssentialData(): Observable<IEssentialData> {
+      this.essentialData = this.http
+         .get<IEssentialData>(`/api/essential/all`)
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr))
+         .pipe(shareReplay(1));
+      return this.essentialData;
+   }
+
    public getWatchedForums(): Observable<IWatchedForum[]> {
-      return this.getEssentialData().pipe(map((essentialData) => essentialData.watchedForums));
+      return this.forceGetEssentialData().pipe(map((essentialData) => essentialData.watchedForums));
    }
 
    public getForumInfo(forumId: string): Observable<IWatchedForum | null> {
@@ -51,11 +59,11 @@ export class EssentialDataService {
    }
 
    public getRegorTokens(): Observable<string[]> {
-      return this.getEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
+      return this.forceGetEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
    }
 
    public getRegorAllTokens(): Observable<string[]> {
-      return this.getEssentialData().pipe(map((essentialData) => essentialData.regorAllTokens));
+      return this.forceGetEssentialData().pipe(map((essentialData) => essentialData.regorAllTokens));
    }
 
    // #endregion Public Methods (1)

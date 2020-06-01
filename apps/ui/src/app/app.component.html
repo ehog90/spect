@@ -6,7 +6,7 @@
             class="header-main d-flex justify-content-between"
             (click)="toggleSidebar()"
             data-toggle="collapse"
-            style="width: 100%"
+            style="width: 100%;"
             data-target="#top-bar"
             aria-expanded="false"
             aria-controls="top-bar"
@@ -160,6 +160,7 @@
       </ul>
    </nav>
    <div id="content">
+      <regor-announcement></regor-announcement>
       <router-outlet></router-outlet>
    </div>
 </div>

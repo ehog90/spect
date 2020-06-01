@@ -55,7 +55,7 @@ export class ForumSearchTypeaheadComponent implements OnInit {
       this.forumDataSource = new Observable((observer: any) => {
          observer.next(this.keyword);
       }).pipe(
-         mergeMap(() => this.eds.getEssentialData()),
+         mergeMap(() => this.eds.forceGetEssentialData()),
          map((ed) => ed.watchedForums.filter((x) => this.filterForum(x, this.deburredKeyword)))
       );
    }

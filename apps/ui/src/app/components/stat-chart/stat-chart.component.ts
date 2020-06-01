@@ -122,7 +122,10 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
       }
       this.originalSeries = [];
       this.dataLoadedSubscription?.unsubscribe();
-      this.dataLoadedSubscription = forkJoin(statEndpointToCall, this.essentialDataService.getEssentialData())
+      this.dataLoadedSubscription = forkJoin(
+         statEndpointToCall,
+         this.essentialDataService.forceGetEssentialData()
+      )
          .pipe(monitor(this.streamMonitor))
          .subscribe(([statData, essentialData]) => {
             this.statData = statData;

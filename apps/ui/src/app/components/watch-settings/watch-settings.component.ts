@@ -117,7 +117,9 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public getAllForums() {
-      this.essentialDataService.getEssentialData().subscribe((f) => (this.watchedForums = f.watchedForums));
+      this.essentialDataService
+         .forceGetEssentialData()
+         .subscribe((f) => (this.watchedForums = f.watchedForums));
    }
    public getWatchRules() {
       this.backendService.getWatchRules().subscribe((wr) => (this.watchRules = wr));
