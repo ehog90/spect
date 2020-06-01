@@ -866,7 +866,8 @@ namespace DisqusFinderCore.Services
         public async Task<IAsyncCursor<FullExtendedUserData>> GetAllUsersCursoredAsync(
             CancellationToken cancellationToken)
         {
-            return await _users.FindAsync(x => true, cancellationToken: cancellationToken);
+            return await _users.FindAsync(x => true, new FindOptions<FullExtendedUserData> {BatchSize = 100},
+                cancellationToken);
         }
 
         public async Task<FullExtendedUserData> AddLabelToUserAsync(string userId, string label)
