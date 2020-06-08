@@ -1,38 +1,59 @@
 div.heatmap-holder {
-  @include  menu-scrollbar(theme-color("dark"), .5rem);
-  svg.heatmap {
-    .hour-label {
-      fill: darken(theme-color("dark"), 100%);
-      font-weight: bold;
-    }
-    .axis {
-      fill: darken(theme-color("dark"), 15%);
-    }
-    .business-hours {
-      fill: rgba(black, 0.2);
-    }
-    .weekend {
-      fill: rgba(black, 0.1);
-    }
-    .border-line {
-      stroke: darken(theme-color("dark"), 40%);
-    }
-    .grid-line {
-      stroke: darken(theme-color("dark"), 40%);
-      stroke-width: 0.6;
-      &.primary {
-        stroke: darken(theme-color("dark"), 60%);
-        stroke-width: 0.8;
+   @include menu-scrollbar(theme-color('dark'), 0.5rem);
+
+   svg.heatmap {
+      .hour-label {
+         fill: darken(theme-color('dark'), 100%);
+         font-weight: bold;
       }
-    }
-    .axis-text {
-      fill: darken(theme-color("dark"), 100%);
-      font-weight: bold;
-      font-size: 0.7rem;
-      text-align: center;
-    }
-    .entry {
-      cursor: pointer;
-    }
-  }
+
+      .axis {
+         fill: darken(theme-color('dark'), 15%);
+      }
+
+      .business-hours {
+         fill: rgba(black, 0.2);
+      }
+
+      .weekend {
+         fill: rgba(black, 0.1);
+      }
+
+      .border-line {
+         stroke: darken(theme-color('dark'), 40%);
+      }
+
+      .grid-line {
+         stroke: darken(theme-color('dark'), 40%);
+         stroke-width: 0.6;
+
+         &.primary {
+            stroke: darken(theme-color('dark'), 60%);
+            stroke-width: 0.8;
+         }
+      }
+
+      .header-background {
+         fill: darken(theme-color('dark'), 15%);
+
+         &.alternate {
+            fill: theme-color('primary');
+         }
+      }
+
+      .axis-text {
+         fill: darken(theme-color('dark'), 100%);
+         font-weight: bold;
+         font-size: 0.7rem;
+         text-align: center;
+
+         &.alternate {
+            fill: theme-color('dark');
+         }
+      }
+
+      .entry {
+         cursor: pointer;
+      }
+   }
 }

@@ -350,6 +350,30 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
          .attr('class', 'axis');
 
       if (this.displayDateAxis) {
+         // Alternating date backgrounds
+
+         mainCanvas
+            .selectAll('svg')
+            .data(range(0, this.userActivity.dailyActivity.length))
+            .enter()
+            .append('polygon')
+            .attr(
+               'points',
+               (value) =>
+                  `${this.hourAxisSize + value * this.gridBlockSize + this.dateAxisSize},0 ${
+                     this.hourAxisSize + (value + 1) * this.gridBlockSize + this.dateAxisSize
+                  },0 ${this.hourAxisSize + (value + 1) * this.gridBlockSize},${this.dateAxisSize} ${
+                     this.hourAxisSize + value * this.gridBlockSize
+                  },${this.dateAxisSize}`
+            )
+            .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize + this.dateAxisSize)
+            .attr('y1', 0)
+            .attr('x2', (value) => this.hourAxisSize + value * this.gridBlockSize)
+            .attr('y2', this.dateAxisSize)
+            .attr('class', (_, index) =>
+               index % 2 === 0 ? 'header-background alternate' : 'header-background'
+            );
+
          // Date
          mainCanvas
             .selectAll('svg')
@@ -363,10 +387,10 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
             .attr(
                'transform',
                (_, index) =>
-                  `translate(0, 13) rotate(-45 ${31 + this.hourAxisSize + this.gridBlockSize * index} 3)`
+                  `translate(0, 13) rotate(-45 ${38 + this.hourAxisSize + this.gridBlockSize * index} 8)`
             )
-            .text((value: IUserDailyActivity) => moment(new Date(value.date)).format('YY.MM.DD'))
-            .attr('class', 'axis-text');
+            .text((value: IUserDailyActivity) => moment(new Date(value.date)).format('YYYY.MM.DD'))
+            .attr('class', (_, index) => (index % 2 === 0 ? 'axis-text alternate' : 'axis-text'));
       }
 
       if (this.displayHourAxis) {
@@ -476,19 +500,6 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
             .attr('x2', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
             .attr('y2', (value) => this.dateAxisSize + this.gridBlockSize * value)
             .attr('class', (value) => (value % 6 !== 0 ? 'grid-line' : 'grid-line primary'));
-
-         // Date lines in header
-
-         mainCanvas
-            .selectAll('svg')
-            .data(range(0, this.userActivity.dailyActivity.length))
-            .enter()
-            .append('line')
-            .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize + this.dateAxisSize)
-            .attr('y1', 0)
-            .attr('x2', (value) => this.hourAxisSize + value * this.gridBlockSize)
-            .attr('y2', this.dateAxisSize)
-            .attr('class', 'grid-line');
 
          // Date lines
          mainCanvas
@@ -684,9 +695,9 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    }
 
    private setGridFixedConstraints() {
-      this.extraPaddingRight = 35;
+      this.extraPaddingRight = 55;
       this.hourAxisSize = this.displayDateAxis ? this.gridBlockSize * 1.5 : 0;
-      this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 3 : 0;
+      this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 3.3 : 0;
       this.gridAreaHeightWithoutAxisHeight = this.gridBlockSize * 24;
       this.fullGridHeight = this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize;
       this.heatmapContainer.nativeElement.style.height = this.fullGridHeight + this.extraPadding + 'px';
