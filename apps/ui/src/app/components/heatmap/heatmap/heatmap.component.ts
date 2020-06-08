@@ -18,6 +18,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { BaseType, easeBackInOut, select, Selection } from 'd3';
 import { flatMap, random, range, uniq, zipObject } from 'lodash';
+import * as moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 
@@ -52,6 +53,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
 
    private dateAxisSize: number;
    private fullGridHeight: number;
+   private extraPaddingRight: number;
    private fullGridWidth: number;
    private gridAreaHeightWithoutAxisHeight: number;
    private gridAreaWidthWithoutAxisHeight: number;
@@ -193,7 +195,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
       }
       const animation = easeBackInOut;
       const mainCanvas: any = select(this.heatmapSvg.nativeElement)
-         .attr('width', this.fullGridWidth + this.extraPadding)
+         .attr('width', this.fullGridWidth + this.extraPadding + this.extraPaddingRight)
          .attr('height', this.fullGridHeight + this.extraPadding);
 
       mainCanvas.selectAll('*').remove();
@@ -343,12 +345,12 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
          .append('rect')
          .attr('x', 0)
          .attr('y', 0)
-         .attr('width', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
+         .attr('width', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize + this.extraPaddingRight)
          .attr('height', this.dateAxisSize)
          .attr('class', 'axis');
 
       if (this.displayDateAxis) {
-         // Months
+         // Date
          mainCanvas
             .selectAll('svg')
             .data(this.userActivity.dailyActivity)
@@ -358,26 +360,12 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
                return 2 + this.hourAxisSize + this.gridBlockSize * index;
             })
             .attr('y', 13)
-            .text((value: IUserDailyActivity) => {
-               const month = new Date(value.date).getMonth() + 1;
-               return month < 10 ? '0' + month : month;
-            })
-            .attr('class', 'axis-text');
-
-         // Days
-         mainCanvas
-            .selectAll('svg')
-            .data(this.userActivity.dailyActivity)
-            .enter()
-            .append('text')
-            .attr('x', (value, index) => {
-               return 2 + this.hourAxisSize + this.gridBlockSize * index;
-            })
-            .attr('y', 26)
-            .text((value: IUserDailyActivity) => {
-               const month = new Date(value.date).getDate();
-               return month < 10 ? '0' + month : month;
-            })
+            .attr(
+               'transform',
+               (_, index) =>
+                  `translate(0, 13) rotate(-45 ${31 + this.hourAxisSize + this.gridBlockSize * index} 3)`
+            )
+            .text((value: IUserDailyActivity) => moment(new Date(value.date)).format('YY.MM.DD'))
             .attr('class', 'axis-text');
       }
 
@@ -489,6 +477,19 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
             .attr('y2', (value) => this.dateAxisSize + this.gridBlockSize * value)
             .attr('class', (value) => (value % 6 !== 0 ? 'grid-line' : 'grid-line primary'));
 
+         // Date lines in header
+
+         mainCanvas
+            .selectAll('svg')
+            .data(range(0, this.userActivity.dailyActivity.length))
+            .enter()
+            .append('line')
+            .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize + this.dateAxisSize)
+            .attr('y1', 0)
+            .attr('x2', (value) => this.hourAxisSize + value * this.gridBlockSize)
+            .attr('y2', this.dateAxisSize)
+            .attr('class', 'grid-line');
+
          // Date lines
          mainCanvas
             .selectAll('svg')
@@ -496,7 +497,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
             .enter()
             .append('line')
             .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize)
-            .attr('y1', 0)
+            .attr('y1', this.dateAxisSize)
             .attr('x2', (value) => this.hourAxisSize + value * this.gridBlockSize)
             .attr('y2', this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize)
             .attr('class', 'grid-line');
@@ -523,7 +524,7 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
          mainCanvas
             .append('line')
             .attr('x1', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
-            .attr('y1', 0)
+            .attr('y1', this.dateAxisSize)
             .attr('x2', this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize)
             .attr('y2', this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight)
             .attr('class', 'border-line');
@@ -683,8 +684,9 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
    }
 
    private setGridFixedConstraints() {
+      this.extraPaddingRight = 35;
       this.hourAxisSize = this.displayDateAxis ? this.gridBlockSize * 1.5 : 0;
-      this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 1.8 : 0;
+      this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 3 : 0;
       this.gridAreaHeightWithoutAxisHeight = this.gridBlockSize * 24;
       this.fullGridHeight = this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize;
       this.heatmapContainer.nativeElement.style.height = this.fullGridHeight + this.extraPadding + 'px';

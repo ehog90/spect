@@ -1,95 +1,94 @@
-
-@import "../../../../styling/loaders/rasta-loader.nontheme";
-@import "~bootstrap/scss/functions";
-@import "~bootstrap/scss/variables";
-@import "~bootstrap/scss/mixins";
+@import '../../../../styling/loaders/rasta-loader.nontheme';
+@import '~bootstrap/scss/functions';
+@import '~bootstrap/scss/variables';
+@import '~bootstrap/scss/mixins';
 
 $scroll-size: 0.5rem;
 div {
-  &.heatmap-holder {
-    overflow-x: scroll;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: $scroll-size* 0.3;
-  }
-  &.daily {
-    &.weekend {
-      background-color: lighten(theme-color("dark"), 10%);
+   &.heatmap-holder {
+      overflow-x: scroll;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: $scroll-size * 0.3;
+   }
+   &.daily {
+      &.weekend {
+         background-color: lighten(theme-color('dark'), 10%);
+         & > .date {
+            background-color: lighten(theme-color('dark'), 3%);
+         }
+         > .hour-entry {
+         }
+      }
       & > .date {
-        background-color: lighten(theme-color("dark"), 3%);
+         font-size: 0.7rem;
+         height: 2rem;
+         background-color: darken(theme-color('dark'), 10%);
+         color: theme-color('primary');
+         cursor: pointer;
       }
-      > .hour-entry {
-      }
-    }
-    & > .date {
-      font-size: 0.7rem;
-      height: 2rem;
-      background-color: darken(theme-color("dark"), 10%);
-      color: theme-color("primary");
-      cursor: pointer;
-    }
-    margin-bottom: 1rem;
-    & > .hour-entry {
-      width: 1rem;
-      height: 1rem;
-      font-size: 0.7rem;
+      margin-bottom: 1rem;
+      & > .hour-entry {
+         width: 1rem;
+         height: 1rem;
+         font-size: 0.7rem;
 
-      &.zero {
-        opacity: 0.5;
-      }
+         &.zero {
+            opacity: 0.5;
+         }
 
-      &.axis {
-        width: 1.5rem;
-        margin-right: 0.1rem;
-        background-color: darken(theme-color("dark"), 20%);
-        color: theme-color("primary");
-        &.top {
-          height: 2rem;
-        }
+         &.axis {
+            width: 1.5rem;
+            margin-right: 0.1rem;
+            background-color: darken(theme-color('dark'), 20%);
+            color: theme-color('primary');
+            &.top {
+               height: 2rem;
+            }
+         }
       }
-    }
-  }
+   }
 }
 
 svg.heatmap {
-  &.hidden {
-    height: 0 !important;
-  }
-  .hour-label {
-    font-size: 0.7rem;
-    fill: darken(theme-color("dark"), 10%);
-    cursor: pointer;
-  }
-  .axis {
-    fill: darken(theme-color("dark"), 15%);
-  }
-  .business-hours {
-    fill: #191c1eaa
-  }
-  .weekend {
-    fill: #191c1eaa;
-  }
-  .border-line {
-    stroke: lighten(theme-color("dark"), 25%);
-  }
-  .grid-line {
-    stroke: lighten(theme-color("dark"), 5%);
-    stroke-width: 0.6;
-    &.primary {
-      stroke: lighten(theme-color("dark"), 20%);
-      stroke-width: 0.8;
-    }
-  }
-  .axis-text {
-    fill: lighten(theme-color("dark"), 25%);
-    font-size: 0.7rem;
-    text-align: center;
-  }
-  .empty-entry {
-    opacity: 0.5;
-    fill: hsl(210, 100%, 50%);
-  }
-  .entry {
-    cursor: pointer;
-  }
+   &.hidden {
+      height: 0 !important;
+   }
+   .hour-label {
+      font-size: 0.7rem;
+      fill: darken(theme-color('dark'), 10%);
+      cursor: pointer;
+   }
+   .axis {
+      fill: darken(theme-color('dark'), 15%);
+   }
+   .business-hours {
+      fill: #191c1eaa;
+   }
+   .weekend {
+      fill: #191c1eaa;
+   }
+   .border-line {
+      stroke: lighten(theme-color('dark'), 25%);
+   }
+   .grid-line {
+      stroke: lighten(theme-color('dark'), 5%);
+      stroke-width: 0.6;
+      &.primary {
+         stroke: lighten(theme-color('dark'), 20%);
+         stroke-width: 0.8;
+      }
+   }
+   .axis-text {
+      fill: lighten(theme-color('dark'), 25%);
+      font-size: 0.7rem;
+      text-align: center;
+   }
+   .empty-entry {
+      opacity: 0.5;
+      fill: hsl(210, 100%, 50%);
+   }
+   .entry {
+      cursor: pointer;
+   }
 }
