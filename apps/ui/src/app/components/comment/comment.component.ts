@@ -104,6 +104,10 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       );
    }
 
+   public navigateToComment(anchor: boolean = false) {
+      window.open(anchor ? this.discussionUrlWithAnchor : this.discussionUrl, '_blank');
+   }
+
    public displayMedia(media: IMedia) {
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,

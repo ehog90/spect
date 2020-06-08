@@ -240,7 +240,7 @@
                   <regor-rounded-button-fontawesome
                      [visualData]="watchedForum?.visualData"
                      faIcon="comment"
-                     [href]="discussionUrlWithAnchor"
+                     (action)="navigateToComment(); pop.hide()"
                   ></regor-rounded-button-fontawesome>
                   <regor-rounded-button-fontawesome
                      [visualData]="watchedForum?.visualData"
