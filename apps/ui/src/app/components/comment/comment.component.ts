@@ -104,7 +104,7 @@ export class CommentComponent extends ComponentWithUserStatus implements OnInit,
       );
    }
 
-   public navigateToComment(anchor: boolean = false) {
+   public navigateToComment(anchor: boolean = true) {
       window.open(anchor ? this.discussionUrlWithAnchor : this.discussionUrl, '_blank');
    }
 
