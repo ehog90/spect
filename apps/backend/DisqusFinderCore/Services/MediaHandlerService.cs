@@ -21,15 +21,19 @@ namespace DisqusFinderCore.Services
     {
         private static readonly string FullImagesDir = "./downloaded-media/full-images";
         private static readonly string ThumbnailsDir = "./downloaded-media/thumbnails";
-        private static readonly HttpClient HttpClient = new HttpClient();
-        private static readonly int THUMBNAIL_SIZE = 200;
-        private static readonly int SAVED_SIZE = 500;
+        private readonly HttpClient _httpClient;
+        private static readonly int ThumbnailSize = 200;
+        private static readonly int SavedSize = 500;
         private static readonly JpegEncoder ThumbnailJpegEncoder = new JpegEncoder();
         private readonly IMongoDao _mongoDao;
 
         public MediaHandlerService(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
+            _httpClient = new HttpClient();
+            _httpClient.MaxResponseContentBufferSize = 20_971_520;
+            _httpClient.Timeout = TimeSpan.FromSeconds(30);
+
             ThumbnailJpegEncoder.Quality = 45;
             Directory.CreateDirectory(FullImagesDir);
             Directory.CreateDirectory(ThumbnailsDir);
@@ -52,13 +56,13 @@ namespace DisqusFinderCore.Services
                 {
                     try
                     {
-                        using var disqusMediaResult = await HttpClient.GetAsync(savedCommentMedia.ResolvedUrl);
+                        using var disqusMediaResult = await _httpClient.GetAsync(savedCommentMedia.ResolvedUrl);
                         if (disqusMediaResult.IsSuccessStatusCode)
                         {
                             var binaryResult = await disqusMediaResult.Content.ReadAsByteArrayAsync();
                             using var originalImage = Image.Load(binaryResult, out var imageFormat);
                             var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
-                                originalImage.Height, THUMBNAIL_SIZE);
+                                originalImage.Height, ThumbnailSize);
                             using var thumbnail = originalImage.Clone(context => { });
                             if (thumbnailResize)
                             {
