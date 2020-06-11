@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Entities.RestRequests;
 using DisqusFinderCore.Enums;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
@@ -17,12 +18,12 @@ namespace DisqusFinderCore.Controllers
     public class MediaController : Controller
     {
         private readonly IMongoDao _mongoDao;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IMediaHandlerService _mediaHandlerService;
 
-        public MediaController(IMongoDao mongoDao, IHttpContextAccessor httpContextAccessor)
+        public MediaController(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService)
         {
             _mongoDao = mongoDao;
-            _httpContextAccessor = httpContextAccessor;
+            _mediaHandlerService = mediaHandlerService;
         }
 
         [HttpGet("all/last-day")]
@@ -32,11 +33,12 @@ namespace DisqusFinderCore.Controllers
             [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL)
         {
-            var results =  (await _mongoDao.GetSavedMediaAsync(cancellationToken, TimeSpan.FromDays(1), imageKind, forumId,
+            var results = (await _mongoDao.GetSavedMediaAsync(cancellationToken, TimeSpan.FromDays(1), imageKind,
+                    forumId,
                     limit,
                     offset))
                 .Select(BasicMediaInfo.FromMediaObject);
-            
+
             //Temporary solution
             return forumId switch
             {
@@ -67,6 +69,17 @@ namespace DisqusFinderCore.Controllers
             }
 
             return new OkObjectResult(media.Comments.OrderByDescending(x => x.CommentBody.Time));
+        }
+
+        [HttpPost("bulk-delete")]
+        public async Task BulkDeleteMedia([FromBody] BulkDeleteMediaRequest bulkDeleteMediaRequest,
+            CancellationToken cancellationToken)
+        {
+            foreach (var mediaName in bulkDeleteMediaRequest.MediaNames)
+            {
+                _mediaHandlerService.UnlinkMedia(mediaName);
+                await _mongoDao.RemoveSavedMediaAsync(mediaName, cancellationToken);
+            }
         }
     }
 }

@@ -8,5 +8,7 @@ namespace DisqusFinderCore.Interfaces
     public interface IMediaHandlerService
     {
         Task<CommentsAndForum> ProcessMediaForComments(CommentsAndForum commentsAndForum);
+
+        public void UnlinkMedia(string name);
     }
 }

@@ -75,6 +75,8 @@ namespace DisqusFinderCore.Interfaces
 
         Task<MediaWithComments> GetSavedMediaByIdAsync(string name);
 
+        Task RemoveSavedMediaAsync(string name, CancellationToken cancellationToken);
+
         Task UpsertFirebaseRegistrationAsync(CancellationToken cancellationToken, FirebaseRegistration registration);
 
         Task RemoveFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);

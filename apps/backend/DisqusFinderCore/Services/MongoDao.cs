@@ -399,6 +399,11 @@ namespace DisqusFinderCore.Services
                 .ToList();
         }
 
+        public async Task RemoveSavedMediaAsync(string name, CancellationToken cancellationToken)
+        {
+            await _savedMedia.DeleteOneAsync(media => media.Name == name, cancellationToken);
+        }
+
         public async Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken,
             string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
             int offset = 0)

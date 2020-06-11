@@ -30,9 +30,8 @@ namespace DisqusFinderCore.Services
         public MediaHandlerService(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
-            _httpClient = new HttpClient();
-            _httpClient.MaxResponseContentBufferSize = 20_971_520;
-            _httpClient.Timeout = TimeSpan.FromSeconds(30);
+            _httpClient = new HttpClient
+                {MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30)};
 
             ThumbnailJpegEncoder.Quality = 45;
             Directory.CreateDirectory(FullImagesDir);
@@ -137,10 +136,21 @@ namespace DisqusFinderCore.Services
 
         private static string CalculateMd5(byte[] bytes)
         {
-            using (var md5 = MD5.Create())
+            using var md5 = MD5.Create();
+            var hash = md5.ComputeHash(bytes);
+            return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+        }
+
+        public void UnlinkMedia(string name)
+        {
+            try
             {
-                var hash = md5.ComputeHash(bytes);
-                return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                File.Delete($"{ThumbnailsDir}/{name}.jpg");
+                File.Delete($"{FullImagesDir}/{name}");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
             }
         }
     }
