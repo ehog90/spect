@@ -94,6 +94,7 @@ import { ToastrModule } from 'ngx-toastr';
 import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
+import { AnnouncementComponent } from './components/announcement/announcement.component';
 import { CommentVoteViewComponent } from './components/comment-vote-view/comment-vote-view.component';
 import { InputContainerComponent } from './components/input/input-container/input-container.component';
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
@@ -110,7 +111,6 @@ import { UserEntryComponent } from './components/user-entry/user-entry.component
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
-import { AnnouncementComponent } from './components/announcement/announcement.component';
 
 library.add(fas);
 

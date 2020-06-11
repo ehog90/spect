@@ -1,14 +1,15 @@
 import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { IMedia, IUser } from '@app/interfaces';
+import { IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
+import { toSelectableedMedia } from '@helpers/media.helper';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
-import { IWatchedForum } from './../../../interfaces';
+import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
 import { ImageKind, MediaDataService } from './../../../services/data/media-data.service';
 
 @Component({
@@ -18,28 +19,26 @@ import { ImageKind, MediaDataService } from './../../../services/data/media-data
    animations: [tileStaggeringAnimations],
 })
 export class MediaContainerComponent implements OnInit, OnChanges {
-   // #region Properties (9)
+   // #region Properties (12)
 
    private mediaSubscription!: Subscription;
-   private savedMedia: IMedia[] = [];
-   private get forumId() {
-      return this.forum?.disqusID ?? 'ALL';
-   }
-
    @Input()
    public displayedInDialog;
+   public forum: IWatchedForum | null = null;
    public hasMore = true;
    public imageKind: ImageKind = 'ALL';
    @Input()
    public limit = 250;
    @Input()
    public offset = 0;
+   public savedMedia: ISelectableMedia[] = [];
+   public selectableImages = false;
    public streamMonitor = createMonitor();
+   public deleteStreamMonitor = createMonitor();
    @Input()
    public userId!: string;
-   public forum: IWatchedForum | null = null;
 
-   // #endregion Properties (9)
+   // #endregion Properties (12)
 
    // #region Constructors (1)
 
@@ -51,7 +50,23 @@ export class MediaContainerComponent implements OnInit, OnChanges {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (7)
+   // #region Public Accessors (1)
+
+   public get selectedMedia() {
+      return this.savedMedia.filter((m) => m.selected === true);
+   }
+
+   // #endregion Public Accessors (1)
+
+   // #region Private Accessors (1)
+
+   private get forumId() {
+      return this.forum?.disqusID ?? 'ALL';
+   }
+
+   // #endregion Private Accessors (1)
+
+   // #region Public Methods (10)
 
    public displayMedia(media: IMedia, entries: IMedia[]) {
       const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
@@ -67,10 +82,15 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.mediaSubscription = this.source(0)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            (savedMedia) => (this.savedMedia = savedMedia),
+            (savedMedia) => (this.savedMedia = savedMedia.map(toSelectableedMedia)),
             () => {},
             () => this.mediaFetchCompleted(0)
          );
+   }
+
+   public forumSelected(forum: IWatchedForum) {
+      this.forum = forum;
+      this.displayView();
    }
 
    public ngOnChanges() {
@@ -85,24 +105,10 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.mediaSubscription = this.source(direction)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            (savedMedia) => (this.savedMedia = savedMedia),
+            (savedMedia) => (this.savedMedia = savedMedia.map(toSelectableedMedia)),
             () => {},
             () => this.mediaFetchCompleted(direction)
          );
-   }
-
-   public setImageKind(imageKind: ImageKind) {
-      this.imageKind = imageKind;
-      this.displayView();
-   }
-
-   public userSelected(user: IUser) {
-      this.router.navigate(['media-view', user.userId]);
-   }
-
-   public forumSelected(forum: IWatchedForum) {
-      this.forum = forum;
-      this.displayView();
    }
 
    public removeForum() {
@@ -110,7 +116,33 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.displayView();
    }
 
-   // #endregion Public Methods (7)
+   public setImageKind(imageKind: ImageKind) {
+      this.imageKind = imageKind;
+      this.displayView();
+   }
+
+   public toggleImageSlection() {
+      this.selectableImages = !this.selectableImages;
+   }
+
+   public userSelected(user: IUser) {
+      this.router.navigate(['media-view', user.userId]);
+   }
+
+   public deleteImages() {
+      this.mediaDataService
+         .bulkDeleteMedia(this.selectedMedia.map((x) => x.media.name))
+         .pipe(monitor(this.deleteStreamMonitor))
+         .subscribe(
+            () => {
+               this.selectableImages = false;
+               this.displayView();
+            },
+            () => {}
+         );
+   }
+
+   // #endregion Public Methods (10)
 
    // #region Private Methods (3)
 

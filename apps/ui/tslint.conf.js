@@ -7,7 +7,7 @@ module.exports = {
       'array-type': false,
       'arrow-parens': false,
       deprecation: {
-         severity: 'warn'
+         severity: 'warn',
       },
       'component-class-suffix': true,
       'contextual-lifecycle': true,
@@ -22,8 +22,8 @@ module.exports = {
       'member-ordering': [
          true,
          {
-            order: ['static-field', 'instance-field', 'static-method', 'instance-method']
-         }
+            order: ['static-field', 'instance-field', 'static-method', 'instance-method'],
+         },
       ],
       'no-consecutive-blank-lines': false,
       'no-console': [true, 'debug', 'info', 'time', 'timeEnd', 'trace'],
@@ -49,7 +49,7 @@ module.exports = {
       'template-banana-in-box': true,
       'template-no-negated-async': true,
       'use-lifecycle-interface': true,
-      'use-pipe-transform-interface': true
+      'use-pipe-transform-interface': true,
    },
-   rulesDirectory: ['codelyzer']
+   rulesDirectory: ['codelyzer'],
 };

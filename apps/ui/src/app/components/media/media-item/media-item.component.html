@@ -1,12 +1,12 @@
 <div
    class="media-outer"
-   (click)="mediaSelected.next(savedMedia)"
+   (click)="selectable ? toggleSelection() : displayAction.next(savedMedia)"
    [ngStyle]="{
       'background-image': 'url(' + backendService.getSavedMediaSrc(savedMedia.name) + '.jpg)'
    }"
 >
    <div
-      *ngIf="!hideDetails"
+      *ngIf="!hideDetails && !selectable"
       class="media-inner text-primary d-flex align-items-start justify-content-between flex-column"
    >
       <div class="spect-text-on-pic top p-1 d-flex w-100 justify-content-between flex-row">
@@ -39,7 +39,33 @@
          </a>
       </div>
    </div>
-   <div *ngIf="hideDetails" class="media-inner d-flex align-items-center justify-content-center flex-column">
+   <div
+      *ngIf="hideDetails && !selectable"
+      class="media-inner d-flex align-items-center justify-content-center flex-column"
+   >
       <div *ngIf="savedMedia.isAnimated">GIF</div>
+   </div>
+   <div *ngIf="selectable" class="media-inner d-flex align-items-center justify-content-between flex-column">
+      <div class="d-flex flex-grow-1 align-items-center">
+         <h2 class="m-0 text-primary cursor-pointer">
+            <fa-icon icon="check-square" *ngIf="selected"></fa-icon
+            ><fa-icon icon="square" *ngIf="!selected"></fa-icon>
+         </h2>
+      </div>
+      <div
+         class="meta spect-text-on-pic bottom p-1 d-flex w-100 justify-content-end align-items-center flex-row"
+      >
+         <span class="mr-2" *ngIf="savedMedia.commentsCount > 1"> {{ savedMedia.commentsCount }}x </span>
+         <span class="mr-2" *ngIf="savedMedia.isAnimated">
+            <fa-icon [icon]="['fas', 'running']"></fa-icon
+         ></span>
+         <a [routerLink]="['/media-view', savedMedia.lastUserId]">
+            <img
+               class="rounded-circle small-avatar border-primary border"
+               [regorProfilePicture]="savedMedia.lastUserName"
+               pictureTarget="SRC"
+            />
+         </a>
+      </div>
    </div>
 </div>

@@ -37,6 +37,26 @@
 </div>
 <regor-user-header [userId]="userId" *ngIf="userId"></regor-user-header>
 <div class="row">
+   <div class="col-12 mt-2 d-flex align-items-center">
+      <button class="btn btn-sm btn-primary" (click)="toggleImageSlection()">
+         <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>
+         {{ selectableImages ? 'Kiválasztás törlése' : 'Kiválasztás törléshez' }}
+      </button>
+      <button
+         class="btn btn-sm btn-primary ml-1"
+         *ngIf="selectableImages && selectedMedia.length > 0"
+         (click)="deleteImages()"
+      >
+         <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>
+         {{ selectedMedia.length }} törlése
+      </button>
+      <fa-icon
+         *ngIf="deleteStreamMonitor.isActive"
+         [icon]="['fas', 'spinner']"
+         [spin]="true"
+         class="text-primary mr-1 ml-md-2"
+      ></fa-icon>
+   </div>
    <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
       <button
          [disabled]="streamMonitor.isActive"
@@ -100,10 +120,12 @@
 </div>
 <div class="mt-2" *ngIf="!streamMonitor.isActive">
    <div class="image-grid" [@tileStagger]="savedMedia.length">
-      <div *ngFor="let media of savedMedia">
+      <div *ngFor="let mediaWithSelecion of savedMedia">
          <regor-media-item
-            [savedMedia]="media"
-            (mediaSelected)="displayMedia(media, savedMedia)"
+            [selectable]="selectableImages"
+            [savedMedia]="mediaWithSelecion.media"
+            (displayAction)="displayMedia(mediaWithSelecion.media, savedMedia)"
+            (selectedAction)="mediaWithSelecion.selected = $event"
          ></regor-media-item>
       </div>
    </div>

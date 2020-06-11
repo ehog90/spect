@@ -39,6 +39,12 @@ export class MediaDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public bulkDeleteMedia(mediaNames: string[]): Observable<any> {
+      return this.http
+         .post<any>(`/api/media/bulk-delete`, { mediaNames })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public getSavedMediaSrc(name: string, isThumb = true): string {
       return `/media/${isThumb ? 'thumbnails' : 'full-images'}/${name}`;
    }

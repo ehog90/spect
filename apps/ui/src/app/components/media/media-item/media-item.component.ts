@@ -12,11 +12,17 @@ export class MediaItemComponent implements OnInit {
    // #region Properties (3)
 
    @Input()
+   public selectable = false;
+   @Input()
+   public selected = false;
+   @Input()
    public hideDetails = false;
    @Input()
    public savedMedia: IMedia;
    @Output()
-   public mediaSelected = new EventEmitter<IMedia>();
+   public displayAction = new EventEmitter<IMedia>();
+   @Output()
+   public selectedAction = new EventEmitter<boolean>();
 
    // #endregion Properties (3)
 
@@ -30,5 +36,9 @@ export class MediaItemComponent implements OnInit {
 
    public ngOnInit() {}
 
+   public toggleSelection() {
+      this.selected = !this.selected;
+      this.selectedAction.emit(this.selected);
+   }
    // #endregion Public Methods (1)
 }

@@ -124,6 +124,11 @@ export interface IMedia {
    lastUserName: string;
 }
 
+export interface ISelectableMedia {
+   media: IMedia;
+   selected: boolean;
+}
+
 export interface IRecentUserActivityUserEntry {
    userId: string;
    lastTime: Date | string;
