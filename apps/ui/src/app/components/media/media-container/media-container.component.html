@@ -119,12 +119,12 @@
    </div>
 </div>
 <div class="mt-2" *ngIf="!streamMonitor.isActive">
-   <div class="image-grid" [@tileStagger]="savedMedia.length">
-      <div *ngFor="let mediaWithSelecion of savedMedia">
+   <div class="image-grid" [@tileStagger]="media.length">
+      <div *ngFor="let mediaWithSelecion of media">
          <regor-media-item
             [selectable]="selectableImages"
             [savedMedia]="mediaWithSelecion.media"
-            (displayAction)="displayMedia(mediaWithSelecion.media, savedMedia)"
+            (displayAction)="displayMedia(mediaWithSelecion.media, mediaWithoutSelection)"
             (selectedAction)="mediaWithSelecion.selected = $event"
          ></regor-media-item>
       </div>

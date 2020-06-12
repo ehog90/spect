@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
-import { toSelectableedMedia } from '@helpers/media.helper';
+import { extractMediaName, filterSelectedMedia, toRawMedia, toSelectableedMedia } from '@helpers/media.helper';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
@@ -22,6 +22,8 @@ export class MediaContainerComponent implements OnInit, OnChanges {
    // #region Properties (12)
 
    private mediaSubscription!: Subscription;
+
+   public deleteStreamMonitor = createMonitor();
    @Input()
    public displayedInDialog;
    public forum: IWatchedForum | null = null;
@@ -29,12 +31,11 @@ export class MediaContainerComponent implements OnInit, OnChanges {
    public imageKind: ImageKind = 'ALL';
    @Input()
    public limit = 250;
+   public media: ISelectableMedia[] = [];
    @Input()
    public offset = 0;
-   public savedMedia: ISelectableMedia[] = [];
    public selectableImages = false;
    public streamMonitor = createMonitor();
-   public deleteStreamMonitor = createMonitor();
    @Input()
    public userId!: string;
 
@@ -53,7 +54,11 @@ export class MediaContainerComponent implements OnInit, OnChanges {
    // #region Public Accessors (1)
 
    public get selectedMedia() {
-      return this.savedMedia.filter((m) => m.selected === true);
+      return this.media.filter(filterSelectedMedia);
+   }
+
+   public get mediaWithoutSelection(): IMedia[] {
+      return this.media.map(toRawMedia);
    }
 
    // #endregion Public Accessors (1)
@@ -66,7 +71,20 @@ export class MediaContainerComponent implements OnInit, OnChanges {
 
    // #endregion Private Accessors (1)
 
-   // #region Public Methods (10)
+   // #region Public Methods (11)
+
+   public deleteImages() {
+      this.mediaDataService
+         .bulkDeleteMedia(this.selectedMedia.map(extractMediaName))
+         .pipe(monitor(this.deleteStreamMonitor))
+         .subscribe(
+            () => {
+               this.selectableImages = false;
+               this.displayView();
+            },
+            () => {}
+         );
+   }
 
    public displayMedia(media: IMedia, entries: IMedia[]) {
       const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
@@ -82,7 +100,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.mediaSubscription = this.source(0)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            (savedMedia) => (this.savedMedia = savedMedia.map(toSelectableedMedia)),
+            (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
             () => this.mediaFetchCompleted(0)
          );
@@ -105,7 +123,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.mediaSubscription = this.source(direction)
          .pipe(monitor(this.streamMonitor))
          .subscribe(
-            (savedMedia) => (this.savedMedia = savedMedia.map(toSelectableedMedia)),
+            (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
             () => this.mediaFetchCompleted(direction)
          );
@@ -129,29 +147,16 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.router.navigate(['media-view', user.userId]);
    }
 
-   public deleteImages() {
-      this.mediaDataService
-         .bulkDeleteMedia(this.selectedMedia.map((x) => x.media.name))
-         .pipe(monitor(this.deleteStreamMonitor))
-         .subscribe(
-            () => {
-               this.selectableImages = false;
-               this.displayView();
-            },
-            () => {}
-         );
-   }
-
-   // #endregion Public Methods (10)
+   // #endregion Public Methods (11)
 
    // #region Private Methods (3)
 
    private clearMediaItems() {
-      this.savedMedia = [];
+      this.media = [];
    }
 
    private mediaFetchCompleted(direction: number) {
-      this.hasMore = this.savedMedia.length === this.limit;
+      this.hasMore = this.media.length === this.limit;
       this.offset += direction * this.limit;
    }
 
