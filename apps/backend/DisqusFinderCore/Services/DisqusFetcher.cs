@@ -179,14 +179,14 @@ namespace DisqusFinderCore.Services
             });
         }
 
-        public async Task BanFromNemzethyLopotok(DisqusUserWithPercentile disqusUser, string forumId)
+        public async Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId)
         {
             var request = new RestRequest("/api/3.0/blacklists/add.json", Method.POST);
             var percentile = 100 - disqusUser.Percentile;
             request.AddParameter("api_key", API_KEY_OWN);
             request.AddParameter("api_secret", API_SECRET);
             request.AddParameter("access_token", ACCESS_TOKEN);
-            request.AddParameter("forum", "feregorszag");
+            request.AddParameter("forum", "eszhaz");
             request.AddParameter("user", $"username:{disqusUser.User.UserName}");
             request.AddParameter("notes", $"spectban: top {percentile}%, src: {forumId}");
             request.Timeout = 30000;

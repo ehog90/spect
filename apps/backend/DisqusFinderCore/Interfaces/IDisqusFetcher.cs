@@ -19,6 +19,6 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<DisqusUser>> GetAllUsersFromForum(string forumId);
         
-        Task BanFromNemzethyLopotok(DisqusUserWithPercentile disqusUser, string forumId);
+        Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);
     }
 }

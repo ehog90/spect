@@ -26,7 +26,7 @@ namespace DisqusFinderCore.Controllers
             return (await _disqusFetcher.GetAllUsersFromForum(forumId)).CalculatePercentile();
         }
 
-        [HttpGet("ban-top-percentile-from-nl/{forumId}")]
+        [HttpGet("ban-top-percentile-from-eszhaz/{forumId}")]
         public async Task<List<DisqusUserWithPercentile>> BanTopPercentileFromForum([FromRoute] string forumId,
             [FromQuery] int topPercentile = 60)
         {
@@ -34,7 +34,7 @@ namespace DisqusFinderCore.Controllers
                 .Where(u => u.Percentile > 100 - topPercentile).ToList();
             foreach (var disqusUserWithPercentile in users)
             {
-                await _disqusFetcher.BanFromNemzethyLopotok(disqusUserWithPercentile, forumId);
+                await _disqusFetcher.BanFromEszhaz(disqusUserWithPercentile, forumId);
             }
 
             return users;
