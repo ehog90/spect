@@ -1,4 +1,4 @@
-import { OnInit } from '@angular/core';
+import { OnInit, Directive } from '@angular/core';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { UserStatusService } from '@services/user-status.service';
 import { filter } from 'rxjs/operators';
@@ -6,6 +6,7 @@ import { filter } from 'rxjs/operators';
 import { IUser, IUserForumActivity } from '../interfaces';
 import { ObservableComponent } from './observable.component';
 
+@Directive()
 export abstract class ComponentWithUserStatus extends ObservableComponent implements OnInit {
    public userStatus: IUser | null;
    public userForumActivity: IUserForumActivity | null;
