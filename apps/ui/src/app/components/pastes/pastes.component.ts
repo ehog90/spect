@@ -1,17 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { ICommentWithPastes } from '@app/interfaces';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
-
-import { ObservableComponent } from './../../components-base/observable.component';
 
 @Component({
    selector: 'regor-pastes',
    templateUrl: './pastes.component.html',
    styleUrls: ['./pastes.component.scss'],
 })
-export class PastesComponent extends ObservableComponent implements OnInit {
+export class PastesComponent extends WithAutoDispose() implements OnInit {
    // #region Properties (2)
 
    public pastes: ICommentWithPastes[] = [];
@@ -35,12 +34,10 @@ export class PastesComponent extends ObservableComponent implements OnInit {
 
       this.pastesSubscription = this.commentDataService
          .getPastes()
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
          .subscribe((pastes) => {
             this.pastes = pastes.filter((x) => !!x.originalComment);
          });
-
-      this.addSubscription(this.pastesSubscription);
    }
 
    public ngOnInit() {

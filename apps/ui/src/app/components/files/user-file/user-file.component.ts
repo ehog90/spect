@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IComment, IUser, IUserActivity, IWatchedForum } from '@app/interfaces';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import {
    CommentResultDialogComponent,
    CommentsSource,
@@ -23,7 +23,7 @@ import { concatMap } from 'rxjs/operators';
    templateUrl: './user-file.component.html',
    styleUrls: ['./user-file.component.scss'],
 })
-export class UserFileComponent extends ObservableComponent implements OnInit, OnDestroy {
+export class UserFileComponent extends WithAutoDispose() implements OnInit, OnDestroy {
    // #region Properties (11)
 
    public commentStreamMonitor = createMonitor();
@@ -147,13 +147,12 @@ export class UserFileComponent extends ObservableComponent implements OnInit, On
 
    public ngOnInit() {
       if (!this.displayedInDialog) {
-         const routeSubscription = this.activatedRoute.params.subscribe((params) => {
+         this.activatedRoute.params.pipe(this.addAsDisposable()).subscribe((params) => {
             if (params.userId) {
                this.userId = params.userId;
                this.init();
             }
          });
-         this.addSubscription(routeSubscription);
       }
    }
 

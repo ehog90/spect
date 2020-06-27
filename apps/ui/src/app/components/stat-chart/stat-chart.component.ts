@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IWatchedForum, IWatchRule, IWatchRuleAndStat } from '@app/interfaces';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
-import { ObservableComponent } from '@components-base/observable.component';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -18,7 +18,7 @@ import { debounceTime, map } from 'rxjs/operators';
    templateUrl: './stat-chart.component.html',
    styleUrls: ['./stat-chart.component.scss'],
 })
-export class StatChartComponent extends ObservableComponent implements OnChanges {
+export class StatChartComponent extends WithAutoDispose() implements OnChanges {
    // #region Properties (18)
 
    private chartData = {};
@@ -59,10 +59,9 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
       if (!persistenceService.chartHours) {
          persistenceService.chartHours = 24;
       }
-      this.addSubscription(
-         this.themeService.themeChanged.subscribe((t) => {
-            this.drawChart();
-         }),
+      this.themeService.themeChanged.pipe(this.addAsDisposable()).subscribe((t) => {
+         this.drawChart();
+      }),
          this.resolutionChanged
             .pipe(
                debounceTime(100),
@@ -71,13 +70,10 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
             .subscribe((value) => {
                this.displaySeries(value !== 1, value, false);
                this.resolution = value;
-            })
-      );
-      this.addSubscription(
-         this.resolutionInput.subscribe((input) => {
-            this.dirtyResolution = input;
-         })
-      );
+            });
+      this.resolutionInput.pipe(this.addAsDisposable()).subscribe((input) => {
+         this.dirtyResolution = input;
+      });
    }
 
    // #endregion Constructors (1)
@@ -126,13 +122,12 @@ export class StatChartComponent extends ObservableComponent implements OnChanges
          statEndpointToCall,
          this.essentialDataService.getEssentialData(),
       ])
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
          .subscribe(([statData, essentialData]) => {
             this.statData = statData;
             this.forumData = essentialData.watchedForums;
             this.drawChart();
          });
-      this.addSubscription(this.dataLoadedSubscription);
    }
 
    // #endregion Public Methods (2)

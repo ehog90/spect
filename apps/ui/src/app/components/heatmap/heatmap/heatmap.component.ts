@@ -10,7 +10,7 @@ import {
    ViewChild,
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
@@ -48,7 +48,7 @@ export interface IDayData {
    templateUrl: './heatmap.component.html',
    styleUrls: ['./heatmap.component.scss'],
 })
-export class HeatmapComponent extends ObservableComponent implements AfterViewInit, OnInit {
+export class HeatmapComponent extends WithAutoDispose() implements AfterViewInit, OnInit {
    // #region Properties (33)
 
    private dateAxisSize: number;
@@ -301,13 +301,11 @@ export class HeatmapComponent extends ObservableComponent implements AfterViewIn
 
    public ngOnInit() {
       this.setGridFixedConstraints();
-      this.addSubscription(
-         this.zoomChanged.pipe(debounceTime(100)).subscribe((_) => {
-            if (!this.useSvg) {
-               this.drawHeatmapCanvas(this.currentForum);
-            }
-         })
-      );
+      this.zoomChanged.pipe(debounceTime(100), this.addAsDisposable()).subscribe((_) => {
+         if (!this.useSvg) {
+            this.drawHeatmapCanvas(this.currentForum);
+         }
+      });
    }
 
    @HostListener('window:gestureend', ['$event'])

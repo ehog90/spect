@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
+import { WithUserStatus } from '@app/mixins/with-user-status';
 import { createMonitor } from '@rx/stream-monitor';
 import { UserStatusService } from '@services/user-status.service';
 
@@ -8,7 +8,7 @@ import { UserStatusService } from '@services/user-status.service';
    templateUrl: './user-entry.component.html',
    styleUrls: ['./user-entry.component.scss'],
 })
-export class UserEntryComponent extends ComponentWithUserStatus implements OnInit {
+export class UserEntryComponent extends WithUserStatus() implements OnInit {
    @Input()
    public userId: string;
 

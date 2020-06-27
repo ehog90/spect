@@ -9,7 +9,7 @@ import {
    ViewContainerRef,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 
 type PartialComponent<T> = {
@@ -21,7 +21,7 @@ type PartialComponent<T> = {
    templateUrl: './full-screen-dialog-wrapper.component.html',
    styleUrls: ['./full-screen-dialog-wrapper.component.scss'],
 })
-export class FullScreenDialogWrapperComponent extends ObservableComponent implements OnInit, OnDestroy {
+export class FullScreenDialogWrapperComponent extends WithAutoDispose() implements OnInit, OnDestroy {
    // #region Properties (4)
 
    public static AllViews = 0;
@@ -77,12 +77,11 @@ export class FullScreenDialogWrapperComponent extends ObservableComponent implem
       FullScreenDialogWrapperComponent.AllViews += 1;
       this.viewIndex = FullScreenDialogWrapperComponent.AllViews;
       // this.location.pushState(this.viewIndex, 'modal_' + Date.now, null);
-      const routerChangesSubscription = this.router.events.subscribe((c) => {
+      this.router.events.pipe(this.addAsDisposable()).subscribe((c) => {
          for (let i = 1; i <= this.bsModalService.getModalsCount(); i++) {
             this.bsModalService.hide(i);
          }
       });
-      this.addSubscription(routerChangesSubscription);
    }
 
    // #endregion Public Methods (5)

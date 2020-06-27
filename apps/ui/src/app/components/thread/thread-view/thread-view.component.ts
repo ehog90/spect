@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
@@ -12,7 +12,7 @@ import { map } from 'rxjs/operators';
    templateUrl: './thread-view.component.html',
    styleUrls: ['./thread-view.component.scss'],
 })
-export class ThreadViewComponent extends ObservableComponent implements OnInit {
+export class ThreadViewComponent extends WithAutoDispose() implements OnInit {
    // #region Properties (3)
 
    public chronologyQuery: Subscription;
@@ -37,8 +37,11 @@ export class ThreadViewComponent extends ObservableComponent implements OnInit {
    }
 
    public ngOnInit() {
-      const routeSubscription = this.activatedRoute.queryParams
-         .pipe(map((qp) => qp.threadId))
+      this.activatedRoute.queryParams
+         .pipe(
+            map((qp) => qp.threadId),
+            this.addAsDisposable()
+         )
          .subscribe((threadId) => {
             if (threadId) {
                this.threadId = threadId;
@@ -47,7 +50,6 @@ export class ThreadViewComponent extends ObservableComponent implements OnInit {
                this.cleanChronology();
             }
          });
-      this.addSubscription(routeSubscription);
    }
 
    public showThreadChronology(threadId: string) {

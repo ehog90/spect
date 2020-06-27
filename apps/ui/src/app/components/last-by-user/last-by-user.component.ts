@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { IComment } from '@app/interfaces';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 
@@ -9,7 +9,7 @@ import { CommentDataService } from '@services/data/comment-data.service';
    templateUrl: './last-by-user.component.html',
    styleUrls: ['./last-by-user.component.scss'],
 })
-export class LastByUserComponent extends ObservableComponent implements OnInit {
+export class LastByUserComponent extends WithAutoDispose() implements OnInit {
    // #region Properties (3)
 
    public comments: IComment[] = [];
@@ -33,7 +33,7 @@ export class LastByUserComponent extends ObservableComponent implements OnInit {
       this.comments = [];
       this.commentDataService
          .getLastCommentsByUserEventStream(this.userId)
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
          .subscribe((c) => this.comments.push(c));
    }
 

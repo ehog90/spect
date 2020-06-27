@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
-import { ComponentWithUserStatus } from '@components-base/component-with-user-status';
+import { WithUserStatus } from '@app/mixins/with-user-status';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
@@ -16,7 +16,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
    templateUrl: './user-result.component.html',
    styleUrls: ['./user-result.component.scss'],
 })
-export class UserResultComponent extends ComponentWithUserStatus implements OnInit, OnDestroy {
+export class UserResultComponent extends WithUserStatus() implements OnInit, OnDestroy {
    // #region Properties (7)
 
    @Input()

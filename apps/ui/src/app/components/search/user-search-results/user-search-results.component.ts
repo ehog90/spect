@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ISearchCriteria, IUserNameWithId } from '@app/interfaces';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { CommentResultDialogComponent } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
@@ -16,7 +16,7 @@ import { Subscription } from 'rxjs';
    templateUrl: './user-search-results.component.html',
    styleUrls: ['./user-search-results.component.scss'],
 })
-export class UserSearchResultsComponent extends ObservableComponent implements OnInit, OnDestroy {
+export class UserSearchResultsComponent extends WithAutoDispose() implements OnInit, OnDestroy {
    // #region Properties (5)
 
    public lastCheckedUsers: IUserNameWithId[];
@@ -43,16 +43,15 @@ export class UserSearchResultsComponent extends ObservableComponent implements O
    // #region Public Methods (2)
 
    public ngOnInit() {
-      const routeSubscription = this.searchQueryService.lastQuery.subscribe(
-         (searchCriteria: ISearchCriteria) => {
+      this.searchQueryService.lastQuery
+         .pipe(this.addAsDisposable())
+         .subscribe((searchCriteria: ISearchCriteria) => {
             if (searchCriteria.searchString) {
                this.querySearch(searchCriteria.searchString.replace(/(\r\n\t|\n|\r\t)/gm, ''));
             } else {
                this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
             }
-         }
-      );
-      this.addSubscription(routeSubscription);
+         });
    }
 
    public onHeatmapEntryClick(value: any) {

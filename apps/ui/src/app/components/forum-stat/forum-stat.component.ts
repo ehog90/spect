@@ -1,8 +1,8 @@
 import { AfterContentInit, Component, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment, IWatchRule } from '@app/interfaces';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
-import { ObservableComponent } from '@components-base/observable.component';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -15,7 +15,7 @@ import { StatChartComponent } from '../stat-chart/stat-chart.component';
    templateUrl: './forum-stat.component.html',
    styleUrls: ['./forum-stat.component.scss'],
 })
-export class ForumStatComponent extends ObservableComponent implements AfterContentInit {
+export class ForumStatComponent extends WithAutoDispose() implements AfterContentInit {
    // #region Properties (9)
 
    public comments: IComment[] = [];
@@ -83,18 +83,17 @@ export class ForumStatComponent extends ObservableComponent implements AfterCont
    }
 
    public ngAfterContentInit() {
-      const dataLoadedSubscription = this.statChartComponent.dataLoaded.subscribe(
-         (watchRule) => (this.highlights = watchRule?.matchRules)
-      );
-      const watchRuleDataLoaded = this.statChartComponent.dataLoaded.subscribe(
-         (watchRule) => (this.selectedWatchRule = watchRule)
-      );
-      const routeParamsSubscription = this.activatedRoute.params.subscribe((params) => {
+      this.statChartComponent.dataLoaded
+         .pipe(this.addAsDisposable())
+         .subscribe((watchRule) => (this.highlights = watchRule?.matchRules));
+      this.statChartComponent.dataLoaded
+         .pipe(this.addAsDisposable())
+         .subscribe((watchRule) => (this.selectedWatchRule = watchRule));
+      this.activatedRoute.params.pipe(this.addAsDisposable()).subscribe((params) => {
          this.watchRuleSlug = params.slug;
          this.comments = [];
          this.commentsLoaded = false;
       });
-      this.addSubscription(watchRuleDataLoaded, routeParamsSubscription, dataLoadedSubscription);
    }
 
    // #endregion Public Methods (4)

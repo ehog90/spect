@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalStorage } from 'ngx-webstorage';
@@ -15,7 +15,7 @@ import { ThreadDataService } from './../../services/data/thread-data.service';
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
 })
-export class MainScreenComponent extends ObservableComponent implements OnInit {
+export class MainScreenComponent extends WithAutoDispose() implements OnInit {
    public lastRegorings: IComment[] = [];
    public lastThreads: IThread[] = [];
    public regoringsMonitor = createMonitor();
@@ -38,11 +38,10 @@ export class MainScreenComponent extends ObservableComponent implements OnInit {
       if (!this.hours) {
          this.hours = 24;
       }
-      const hoursSubscription = this.hoursChanged.pipe(debounceTime(500)).subscribe((hours) => {
+      this.hoursChanged.pipe(debounceTime(500), this.addAsDisposable()).subscribe((hours) => {
          this.hours = hours;
          this.loadThreads();
       });
-      this.addSubscription(hoursSubscription);
       this.essentialDataService.getRegorTokens().subscribe((tokens) => (this.regorTokens = tokens));
       this.loadComments();
       this.loadThreads();

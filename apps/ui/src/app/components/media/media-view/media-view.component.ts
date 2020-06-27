@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { tileStaggeringAnimations } from '@constants/animations';
 
 type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
@@ -11,7 +11,7 @@ type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
    styleUrls: ['./media-view.component.scss'],
    animations: [tileStaggeringAnimations],
 })
-export class MediaViewComponent extends ObservableComponent implements OnInit {
+export class MediaViewComponent extends WithAutoDispose() implements OnInit {
    // #region Properties (1)
 
    public userId!: string;
@@ -29,10 +29,9 @@ export class MediaViewComponent extends ObservableComponent implements OnInit {
    // #region Public Methods (1)
 
    public ngOnInit() {
-      const routeSubscription = this.activatedRoute.params.subscribe((x) => {
+      this.activatedRoute.params.pipe(this.addAsDisposable()).subscribe((x) => {
          this.userId = x?.userId === 'all' ? null : x?.userId;
       });
-      this.addSubscription(routeSubscription);
    }
 
    // #endregion Public Methods (1)

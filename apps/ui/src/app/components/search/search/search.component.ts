@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ISearchCriteria, IUser } from '@app/interfaces';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { SearchTypes } from '@app/types';
-import { ObservableComponent } from '@components-base/observable.component';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { SearchQueryService } from '@services/search-query.service';
 import { uniqBy } from 'lodash';
@@ -13,7 +13,7 @@ import { shareReplay, take } from 'rxjs/operators';
    templateUrl: './search.component.html',
    styleUrls: ['./search.component.scss'],
 })
-export class SearchComponent extends ObservableComponent implements OnInit {
+export class SearchComponent extends WithAutoDispose() implements OnInit {
    // #region Properties (5)
 
    private earliestDate = new Date();
@@ -61,16 +61,15 @@ export class SearchComponent extends ObservableComponent implements OnInit {
 
    public ngOnInit() {
       this.earliestDate.setDate(this.earliestDate.getDate() - 7);
-      const activatedRouteSubscription = this.activatedRoute.url.subscribe((_) => {
+      this.activatedRoute.url.pipe(this.addAsDisposable()).subscribe((_) => {
          const childRoute = this.activatedRoute.snapshot.children[0];
          this.whereToSearch = childRoute?.routeConfig?.path as SearchTypes;
       });
-      const searchStringSubscription = this.searchQueryService.lastQuery.subscribe((v) => {
+      this.searchQueryService.lastQuery.pipe(this.addAsDisposable()).subscribe((v) => {
          if (v) {
             this.searchString = v.searchString;
          }
       });
-      this.addSubscription(searchStringSubscription, activatedRouteSubscription);
    }
 
    public onKeyDown(event) {
@@ -93,7 +92,6 @@ export class SearchComponent extends ObservableComponent implements OnInit {
          disableRange: true,
          whereToSearch: this.whereToSearch,
       };
-      console.log(searchCriteria);
       this.searchQueryService.lastQuery.next(searchCriteria);
       this.router.navigate(['search', this.whereToSearch]);
    }

@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
 
@@ -9,7 +9,7 @@ import { Chart } from 'angular-highcharts';
    templateUrl: './benchmark-chart.component.html',
    styleUrls: ['./benchmark-chart.component.scss'],
 })
-export class BenchmarkChartComponent extends ObservableComponent implements OnChanges {
+export class BenchmarkChartComponent extends WithAutoDispose() implements OnChanges {
    // #region Properties (2)
 
    @Input()
@@ -23,11 +23,9 @@ export class BenchmarkChartComponent extends ObservableComponent implements OnCh
 
    constructor(private themeService: ThemeService) {
       super();
-      this.addSubscription(
-         this.themeService.themeChanged.subscribe((t) => {
-            this.drawChart();
-         })
-      );
+      this.themeService.themeChanged.pipe(this.addAsDisposable()).subscribe((t) => {
+         this.drawChart();
+      });
    }
 
    // #endregion Constructors (1)

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { IComment, IUser } from '@app/interfaces';
-import { ObservableComponent } from '@components-base/observable.component';
+import { WithAutoDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { SearchQueryService } from '@services/search-query.service';
@@ -15,7 +15,7 @@ import { ISearchCriteria, ITExtToSearch, IWatchedForum } from './../../../interf
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
 })
-export class CommentSearchComponent extends ObservableComponent implements OnInit {
+export class CommentSearchComponent extends WithAutoDispose() implements OnInit {
    // #region Properties (9)
 
    public commentSearchSubscription: Subscription | null = null;
@@ -112,10 +112,12 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
    }
 
    public ngOnInit() {
-      const queryStringSubscription = this.searchQueryService.lastQuery
-         .pipe(filter((x) => !!x?.searchString))
+      this.searchQueryService.lastQuery
+         .pipe(
+            filter((x) => !!x?.searchString),
+            this.addAsDisposable()
+         )
          .subscribe(this.initiateSearch);
-      this.addSubscription(queryStringSubscription);
    }
 
    private initiateSearch(search: ISearchCriteria | null) {
@@ -148,10 +150,9 @@ export class CommentSearchComponent extends ObservableComponent implements OnIni
             this.contains,
             this.limit
          )
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
          .subscribe((result) => this.results?.push(result));
       this.commentSearchSubscription = searchSubscription;
-      this.addSubscription(searchSubscription);
    }
 
    public textToDownward(entry: ITExtToSearch) {

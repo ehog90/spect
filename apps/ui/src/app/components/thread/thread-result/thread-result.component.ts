@@ -34,7 +34,6 @@ export class ThreadResultComponent implements OnInit {
 
    public ngOnInit(): void {
       this.essentialDataService.getForumInfo(this.thread.forumId).subscribe((x) => {
-         console.log(this.thread.forumId, x);
          this.watchedForum = x;
       });
    }
