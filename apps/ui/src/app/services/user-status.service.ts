@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { chunk, uniq } from 'lodash';
+import { from, toArray, toSet } from 'ix/iterable';
+import { buffer } from 'ix/iterable/operators';
 import { merge, Subject } from 'rxjs';
 import { bufferTime } from 'rxjs/operators';
 
@@ -13,7 +14,7 @@ import { UserDataService } from './data/user-data.service';
 export class UserStatusService {
    // #region Properties (5)
 
-   private static chunkSize = 20;
+   private chunkSize = 20;
 
    public readonly fetchedForumActivities = new Subject<IUserForumActivity>();
    public readonly fetchedUserStatuses = new Subject<IUser>();
@@ -26,16 +27,10 @@ export class UserStatusService {
 
    constructor(private backendService: BackendService, private userDataService: UserDataService) {
       this.statusQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
-         if (userIds.length > 0) {
-            const dedupedUserIds = uniq(userIds);
-            this.getUserStatus(dedupedUserIds);
-         }
+         this.getUserStatus(toSet(userIds));
       });
       this.forumActivityQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
-         if (userIds.length > 0) {
-            const dedupedUserIds = uniq(userIds);
-            this.getUserForumActivity(dedupedUserIds);
-         }
+         this.getUserForumActivity(toSet(userIds));
       });
    }
 
@@ -43,8 +38,8 @@ export class UserStatusService {
 
    // #region Public Methods (2)
 
-   public getUserForumActivity(userIds: string[]) {
-      const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
+   public getUserForumActivity(userIds: Set<string>) {
+      const chunkedUserIds = from(userIds).pipe(buffer(this.chunkSize)).pipe(toArray);
       const requests = merge(chunkedUserIds.map((x) => this.backendService.getBulkUserForumActivity(x)));
       requests.subscribe((fas) => {
          fas.forEach((fa) => {
@@ -53,8 +48,8 @@ export class UserStatusService {
       });
    }
 
-   public getUserStatus(userIds: string[]) {
-      const chunkedUserIds = chunk(userIds, UserStatusService.chunkSize);
+   public getUserStatus(userIds: Set<string>) {
+      const chunkedUserIds = from(userIds).pipe(buffer(this.chunkSize)).pipe(toArray);
       const requests = merge(chunkedUserIds.map((x) => this.userDataService.getBulkUserInfoAsync(x)));
       requests.subscribe((userInfos) => {
          userInfos.forEach((userInfo) => {

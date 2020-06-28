@@ -72,7 +72,7 @@
     "@types/chai": "^4.2.11",
     "@types/cucumber": "^6.0.0",
     "@types/d3": "^5.7.2",
-    "@types/highcharts": "^5.0.44",
+    "@types/highcharts": "^7.0.0",
     "@types/jasmine": "^3.5.10",
     "@types/jasminewd2": "^2.0.8",
     "@types/moment": "^2.13.0",

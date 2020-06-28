@@ -9,7 +9,9 @@ import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
 import { LocalStorage } from 'angular-web-storage';
-import { chunk, find, head, reduce, sortBy } from 'lodash';
+import { find, from, toArray } from 'ix/iterable';
+import { buffer, map as iterableMap } from 'ix/iterable/operators';
+import { reduce, sortBy } from 'lodash';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
@@ -94,11 +96,16 @@ export class StatChartComponent extends Mixin(WithDispose) implements OnChanges 
          this.originalSeries
             .map((s) => ({
                name: s.name,
-               visible: !find(this.persistenceService.hiddenForums, (hf) => hf.name === s.name),
+               visible:
+                  this.persistenceService?.hiddenForums?.filter((hf) => hf.name === s.name)?.length === 0 ??
+                  true,
                color: s.color,
-               data: chunk(s.data, chunkSize).map(
-                  (x) => [head(x)[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length] as any
-               ),
+               data: from(s.data)
+                  .pipe(
+                     buffer(chunkSize),
+                     iterableMap((x) => [x?.[0]?.[0], reduce(x, (sum, y) => (sum += y[1]), 0) / x.length])
+                  )
+                  .pipe(toArray),
             }))
             .forEach((os) => this.statChart.addSeries(os as any, true, false));
       }

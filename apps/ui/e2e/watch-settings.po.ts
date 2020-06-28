@@ -1,11 +1,12 @@
-import { random } from 'lodash';
 import { browser, by } from 'protractor';
+
+import { randomIntBetween } from '../src/app/helpers/number.helper';
 
 export class WatchSettingsPage {
    private randomVal: string;
 
    constructor() {
-      this.randomVal = 'e2e_' + random(10000, 99999).toString();
+      this.randomVal = 'e2e_' + randomIntBetween(10000, 99999).toString();
    }
 
    public async sleep(n: number) {

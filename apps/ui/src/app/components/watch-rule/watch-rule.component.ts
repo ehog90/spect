@@ -1,7 +1,8 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { IWatchRule } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
-import { remove, uniq } from 'lodash';
+import { from, toArray } from 'ix/iterable';
+import { distinct, filter, orderBy } from 'ix/iterable/operators';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
 
@@ -48,11 +49,15 @@ export class WatchRuleComponent {
    // #region Public Methods (3)
 
    public removeIgnoreKeyword(kw: string) {
-      this.ignoredKeywords = remove(this.ignoredKeywords, (x) => x !== kw);
+      this.ignoredKeywords = from(this.ignoredKeywords)
+         .pipe(filter((x) => x !== kw))
+         .pipe(toArray);
    }
 
    public removeMatchKeyword(kw: string) {
-      this.matchKeywords = remove(this.matchKeywords, (x) => x !== kw);
+      this.matchKeywords = from(this.matchKeywords)
+         .pipe(filter((x) => x !== kw))
+         .pipe(toArray);
    }
 
    public saveRule() {
@@ -78,9 +83,17 @@ export class WatchRuleComponent {
          if (value[value.length - 1] === ',') {
             const toInsert = value.substr(0, value.length - 1).toLowerCase();
             this.ignoredKeywords.push(toInsert);
-            this.ignoredKeywords = uniq(this.ignoredKeywords).sort();
+            this.ignoredKeywords = from(this.ignoredKeywords)
+               .pipe(
+                  distinct((x) => x),
+                  orderBy((x) => x)
+               )
+               .pipe(toArray);
+
             this.ignoreRuleInput.nativeElement.reputation = '';
-            this.matchKeywords = remove(this.matchKeywords, (x) => x !== toInsert);
+            this.matchKeywords = from(this.matchKeywords)
+               .pipe(filter((x) => x !== toInsert))
+               .pipe(toArray);
          }
       }
    }
@@ -90,9 +103,16 @@ export class WatchRuleComponent {
          if (value[value.length - 1] === ',') {
             const toInsert = value.substr(0, value.length - 1).toLowerCase();
             this.matchKeywords.push(toInsert);
-            this.matchKeywords = uniq(this.matchKeywords).sort();
+            this.matchKeywords = from(this.matchKeywords)
+               .pipe(
+                  distinct((x) => x),
+                  orderBy((x) => x)
+               )
+               .pipe(toArray);
             this.matchRuleInput.nativeElement.reputation = '';
-            this.ignoredKeywords = remove(this.ignoredKeywords, (x) => x !== toInsert);
+            this.ignoredKeywords = from(this.ignoredKeywords)
+               .pipe(filter((x) => x !== toInsert))
+               .pipe(toArray);
          }
       }
    }

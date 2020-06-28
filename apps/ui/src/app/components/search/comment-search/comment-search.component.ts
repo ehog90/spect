@@ -4,7 +4,8 @@ import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { SearchQueryService } from '@services/search-query.service';
-import { uniqBy } from 'lodash';
+import { from, toArray } from 'ix/iterable';
+import { distinct } from 'ix/iterable/operators';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer/dist/mixins';
@@ -165,10 +166,14 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    }
 
    public userSelected(user: IUser) {
-      this.selectedUsers = uniqBy([...this.selectedUsers, user], (u) => u.userId);
+      this.selectedUsers = from([...this.selectedUsers, user])
+         .pipe(distinct((u) => u.userId))
+         .pipe(toArray);
    }
-   public forumSelected(user: IWatchedForum) {
-      this.selectedForums = uniqBy([...this.selectedForums, user], (f) => f.disqusID);
+   public forumSelected(forum: IWatchedForum) {
+      this.selectedForums = from([...this.selectedForums, forum])
+         .pipe(distinct((f) => f.disqusID))
+         .pipe(toArray);
    }
 
    // #endregion Public Methods (12)

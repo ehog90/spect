@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { IUserNameWithId, IWatchedForum } from '@app/interfaces';
 import { ChartType } from '@app/types';
-import { uniq, uniqBy } from 'lodash';
+import { from, toArray } from 'ix/iterable';
+import { distinct } from 'ix/iterable/operators';
 import { LocalStorage } from 'ngx-webstorage';
 
 @Injectable({
@@ -47,7 +48,9 @@ export class LocalPersistenceService {
       }
       this.keywords = this.keywords.filter((x) => x !== keyword);
       this.keywords.unshift(keyword);
-      this.keywords = uniq(this.keywords);
+      this.keywords = from(this.keywords)
+         .pipe(distinct((x) => x))
+         .pipe(toArray);
       if (this.keywords.length > LocalPersistenceService.maxKeywords) {
          this.keywords.pop();
       }
@@ -58,7 +61,9 @@ export class LocalPersistenceService {
          this.hiddenForums = [];
       }
       this.hiddenForums.push(forum);
-      this.hiddenForums = uniqBy(this.hiddenForums, (x) => x.disqusID);
+      this.hiddenForums = from(this.hiddenForums)
+         .pipe(distinct((x) => x.disqusID))
+         .pipe(toArray);
    }
 
    public addNewLastCheckedUser(user: IUserNameWithId) {
@@ -67,7 +72,9 @@ export class LocalPersistenceService {
       }
       this.lastCheckedUsers = this.lastCheckedUsers.filter((x) => x.userId !== user.userId);
       this.lastCheckedUsers.unshift(user);
-      this.lastCheckedUsers = uniqBy(this.lastCheckedUsers, (x) => x.userId);
+      this.lastCheckedUsers = from(this.lastCheckedUsers)
+         .pipe(distinct((x) => x.userId))
+         .pipe(toArray);
       if (this.lastCheckedUsers.length > LocalPersistenceService.maxUserList) {
          this.lastCheckedUsers.pop();
       }

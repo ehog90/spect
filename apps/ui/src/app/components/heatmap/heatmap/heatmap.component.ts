@@ -17,11 +17,21 @@ import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { BaseType, easeBackInOut, select, Selection } from 'd3';
-import { flatMap, random, range, uniq, zipObject } from 'lodash';
+import { from, range, toArray } from 'ix/iterable';
+import {
+   distinct,
+   flatMap as iterableFlatMap,
+   map as iterableMap,
+   orderBy,
+   skip as iterableSkip,
+} from 'ix/iterable/operators';
 import * as moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
+
+import { randomIntBetween } from '../../../helpers/number.helper';
+import { zipToObject } from '../../../helpers/object.helper';
 
 export interface IHeatMapEntry {
    // #region Properties (5)
@@ -221,7 +231,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          .append('rect')
          .attr('width', this.gridBlockSize)
          .attr('height', this.gridBlockSize)
-         .attr('x', (value) => (!this.animations ? 0 : random(200, -200)))
+         .attr('x', (value) => (!this.animations ? 0 : randomIntBetween(200, -200)))
          .attr('y', (value) => (!this.animations ? this.gridBlockSize * value.index : 0))
          .style('opacity', (value) => (!this.animations ? (!value.entry ? 0.5 : 1) : 0))
          .attr('fill', (value) => this.colorCalc(value.entry))
@@ -353,7 +363,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
 
          mainCanvas
             .selectAll('svg')
-            .data(range(0, this.userActivity.dailyActivity.length))
+            .data(range(0, this.userActivity.dailyActivity.length).pipe(toArray))
             .enter()
             .append('polygon')
             .attr(
@@ -491,7 +501,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          // Hour lines
          mainCanvas
             .selectAll('svg')
-            .data(range(0, 24))
+            .data(range(0, 24).pipe(toArray))
             .enter()
             .append('line')
             .attr('x1', 0)
@@ -503,7 +513,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          // Date lines
          mainCanvas
             .selectAll('svg')
-            .data(range(0, this.userActivity.dailyActivity.length))
+            .data(range(0, this.userActivity.dailyActivity.length).pipe(toArray))
             .enter()
             .append('line')
             .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize)
@@ -628,10 +638,18 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
    }
 
    private generateHueMap(userDailyActivity: IUserDailyActivity[]): any {
-      const uniqValues = uniq(flatMap(userDailyActivity.map((x) => x.hourlyComments)))
-         .sort((a, b) => a - b)
-         .splice(1);
-      let logarithicValues = uniqValues.map((x) => (x === 1 ? 0.5 : Math.log2(x)));
+      let uniqValues = from(userDailyActivity).pipe(
+         iterableMap((x) => x.hourlyComments),
+         iterableFlatMap((x) => x),
+         orderBy((x) => x),
+         distinct((x) => x),
+         iterableSkip(1)
+      );
+
+      let logarithicValues = uniqValues
+         .pipe(iterableMap((x) => (x === 1 ? 0.5 : Math.log2(x))))
+         .pipe(toArray);
+
       const max = this.fixedColorScale
          ? Math.log2(this.maxValue)
          : logarithicValues[logarithicValues.length - 1];
@@ -644,7 +662,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          const currentValue = x - logarithicValues[0];
          return 210 - Math.round((currentValue / colorRange) * 210);
       });
-      return zipObject(uniqValues, colorValues);
+      return zipToObject(uniqValues.pipe(toArray), colorValues);
    }
 
    private mapDataToHeatmap(data: IUserDailyActivity, forumId): IHeatMapEntry[] {

@@ -5,7 +5,8 @@ import { WithDispose } from '@app/mixins/with-dispose';
 import { SearchTypes } from '@app/types';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { SearchQueryService } from '@services/search-query.service';
-import { uniqBy } from 'lodash';
+import { from, toArray } from 'ix/iterable';
+import { distinct } from 'ix/iterable/operators';
 import { shareReplay, take } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
@@ -109,7 +110,9 @@ export class SearchComponent extends Mixin(WithDispose) implements OnInit {
    }
 
    public userSelected(user: IUser) {
-      this.selectedUsers = uniqBy([...this.selectedUsers, user], (u) => u.userId);
+      this.selectedUsers = from([...this.selectedUsers, user])
+         .pipe(distinct((u) => u.userId))
+         .pipe(toArray);
    }
 
    // #endregion Public Methods (7)
