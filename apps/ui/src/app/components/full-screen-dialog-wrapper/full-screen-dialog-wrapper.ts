@@ -9,8 +9,9 @@ import {
    ViewContainerRef,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { Mixin } from 'ts-mixer';
 
 type PartialComponent<T> = {
    [P in keyof T]?: T[P];
@@ -21,7 +22,7 @@ type PartialComponent<T> = {
    templateUrl: './full-screen-dialog-wrapper.component.html',
    styleUrls: ['./full-screen-dialog-wrapper.component.scss'],
 })
-export class FullScreenDialogWrapperComponent extends WithAutoDispose() implements OnInit, OnDestroy {
+export class FullScreenDialogWrapperComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
    // #region Properties (4)
 
    public static AllViews = 0;

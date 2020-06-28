@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ISearchCriteria, IUserNameWithId } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { CommentResultDialogComponent } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
@@ -10,13 +10,14 @@ import { LocalPersistenceService } from '@services/local-persistence.service';
 import { SearchQueryService } from '@services/search-query.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-user-search-results',
    templateUrl: './user-search-results.component.html',
    styleUrls: ['./user-search-results.component.scss'],
 })
-export class UserSearchResultsComponent extends WithAutoDispose() implements OnInit, OnDestroy {
+export class UserSearchResultsComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
    // #region Properties (5)
 
    public lastCheckedUsers: IUserNameWithId[];

@@ -1,13 +1,14 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-active-user',
    templateUrl: './active-user.component.html',
    styleUrls: ['./active-user.component.scss'],
 })
-export class ActiveUserComponent extends WithUserStatus() implements OnInit, OnDestroy {
+export class ActiveUserComponent extends Mixin(WithUserStatus) implements OnInit, OnDestroy {
    // #region Properties (1)
 
    @Input()

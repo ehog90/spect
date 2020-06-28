@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalStorage } from 'ngx-webstorage';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
 
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
@@ -15,7 +16,7 @@ import { ThreadDataService } from './../../services/data/thread-data.service';
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
 })
-export class MainScreenComponent extends WithAutoDispose() implements OnInit {
+export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public lastRegorings: IComment[] = [];
    public lastThreads: IThread[] = [];
    public regoringsMonitor = createMonitor();

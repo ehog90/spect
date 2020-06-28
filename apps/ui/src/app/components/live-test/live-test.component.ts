@@ -1,11 +1,12 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import * as signalR from '@aspnet/signalr';
 import { environment } from 'environments/environment';
 import { ToastrService } from 'ngx-toastr';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
 
 import { EventType, IComment, ILiveEvent, IVote } from './../../interfaces';
 
@@ -19,7 +20,7 @@ import { EventType, IComment, ILiveEvent, IVote } from './../../interfaces';
       ]),
    ],
 })
-export class LiveTestComponent extends WithAutoDispose() implements OnInit, OnDestroy {
+export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
    // #region Properties (5)
 
    private connection: signalR.HubConnection;

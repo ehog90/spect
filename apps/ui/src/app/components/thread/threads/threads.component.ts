@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IThread } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
+import { Mixin } from 'ts-mixer';
 
 import { GlyphService } from './../../../services/glyph.service';
 
@@ -12,7 +13,7 @@ import { GlyphService } from './../../../services/glyph.service';
    templateUrl: './threads.component.html',
    styleUrls: ['./threads.component.scss'],
 })
-export class ThreadsComponent extends WithAutoDispose() implements OnInit {
+export class ThreadsComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (2)
 
    public lastThreads: IThread[] = [];

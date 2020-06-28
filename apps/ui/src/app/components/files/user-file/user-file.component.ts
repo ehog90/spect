@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IComment, IUser, IUserActivity, IWatchedForum } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import {
    CommentResultDialogComponent,
    CommentsSource,
@@ -17,13 +17,14 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from 'rxjs';
 import { concatMap } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-user-file',
    templateUrl: './user-file.component.html',
    styleUrls: ['./user-file.component.scss'],
 })
-export class UserFileComponent extends WithAutoDispose() implements OnInit, OnDestroy {
+export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
    // #region Properties (11)
 
    public commentStreamMonitor = createMonitor();

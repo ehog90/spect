@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { IComment, IUser } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { SearchQueryService } from '@services/search-query.service';
 import { uniqBy } from 'lodash';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer/dist/mixins';
 
 import { ISearchCriteria, ITExtToSearch, IWatchedForum } from './../../../interfaces';
 
@@ -15,7 +16,7 @@ import { ISearchCriteria, ITExtToSearch, IWatchedForum } from './../../../interf
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
 })
-export class CommentSearchComponent extends WithAutoDispose() implements OnInit {
+export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (9)
 
    public commentSearchSubscription: Subscription | null = null;

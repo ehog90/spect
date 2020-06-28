@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { tileStaggeringAnimations } from '@constants/animations';
+import { Mixin } from 'ts-mixer';
 
 type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
 
@@ -11,7 +12,7 @@ type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
    styleUrls: ['./media-view.component.scss'],
    animations: [tileStaggeringAnimations],
 })
-export class MediaViewComponent extends WithAutoDispose() implements OnInit {
+export class MediaViewComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (1)
 
    public userId!: string;

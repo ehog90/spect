@@ -1,16 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { ICommentWithPastes } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-pastes',
    templateUrl: './pastes.component.html',
    styleUrls: ['./pastes.component.scss'],
 })
-export class PastesComponent extends WithAutoDispose() implements OnInit {
+export class PastesComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (2)
 
    public pastes: ICommentWithPastes[] = [];

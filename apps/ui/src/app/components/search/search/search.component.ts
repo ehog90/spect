@@ -1,19 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ISearchCriteria, IUser } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { SearchTypes } from '@app/types';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { SearchQueryService } from '@services/search-query.service';
 import { uniqBy } from 'lodash';
 import { shareReplay, take } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-search',
    templateUrl: './search.component.html',
    styleUrls: ['./search.component.scss'],
 })
-export class SearchComponent extends WithAutoDispose() implements OnInit {
+export class SearchComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (5)
 
    private earliestDate = new Date();

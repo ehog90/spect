@@ -1,15 +1,16 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { IComment } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-last-by-user',
    templateUrl: './last-by-user.component.html',
    styleUrls: ['./last-by-user.component.scss'],
 })
-export class LastByUserComponent extends WithAutoDispose() implements OnInit {
+export class LastByUserComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (3)
 
    public comments: IComment[] = [];

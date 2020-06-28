@@ -10,7 +10,7 @@ import {
    ViewChild,
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
@@ -21,6 +21,7 @@ import { flatMap, random, range, uniq, zipObject } from 'lodash';
 import * as moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
 
 export interface IHeatMapEntry {
    // #region Properties (5)
@@ -48,7 +49,7 @@ export interface IDayData {
    templateUrl: './heatmap.component.html',
    styleUrls: ['./heatmap.component.scss'],
 })
-export class HeatmapComponent extends WithAutoDispose() implements AfterViewInit, OnInit {
+export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewInit, OnInit {
    // #region Properties (33)
 
    private dateAxisSize: number;

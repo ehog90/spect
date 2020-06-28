@@ -1,12 +1,13 @@
 import { AfterContentInit, Component, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment, IWatchRule } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
+import { Mixin } from 'ts-mixer';
 
 import { StatChartComponent } from '../stat-chart/stat-chart.component';
 
@@ -15,7 +16,7 @@ import { StatChartComponent } from '../stat-chart/stat-chart.component';
    templateUrl: './forum-stat.component.html',
    styleUrls: ['./forum-stat.component.scss'],
 })
-export class ForumStatComponent extends WithAutoDispose() implements AfterContentInit {
+export class ForumStatComponent extends Mixin(WithDispose) implements AfterContentInit {
    // #region Properties (9)
 
    public comments: IComment[] = [];

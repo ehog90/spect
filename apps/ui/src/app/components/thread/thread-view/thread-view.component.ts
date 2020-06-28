@@ -1,18 +1,19 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-thread-view',
    templateUrl: './thread-view.component.html',
    styleUrls: ['./thread-view.component.scss'],
 })
-export class ThreadViewComponent extends WithAutoDispose() implements OnInit {
+export class ThreadViewComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (3)
 
    public chronologyQuery: Subscription;

@@ -8,6 +8,7 @@ import { MediaContainerComponent } from '@components/media/media-container/media
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
+import { Mixin } from 'ts-mixer';
 
 import { UserFileComponent } from '../user-file/user-file.component';
 
@@ -16,7 +17,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
    templateUrl: './user-result.component.html',
    styleUrls: ['./user-result.component.scss'],
 })
-export class UserResultComponent extends WithUserStatus() implements OnInit, OnDestroy {
+export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit, OnDestroy {
    // #region Properties (7)
 
    @Input()

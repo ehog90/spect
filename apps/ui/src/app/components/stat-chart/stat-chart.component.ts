@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IWatchedForum, IWatchRule, IWatchRuleAndStat } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
@@ -12,13 +12,14 @@ import { LocalStorage } from 'angular-web-storage';
 import { chunk, find, head, reduce, sortBy } from 'lodash';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-stat-chart',
    templateUrl: './stat-chart.component.html',
    styleUrls: ['./stat-chart.component.scss'],
 })
-export class StatChartComponent extends WithAutoDispose() implements OnChanges {
+export class StatChartComponent extends Mixin(WithDispose) implements OnChanges {
    // #region Properties (18)
 
    private chartData = {};

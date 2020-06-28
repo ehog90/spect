@@ -1,15 +1,16 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
-import { WithAutoDispose } from '@app/mixins/with-dispose';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
+import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-benchmark-chart',
    templateUrl: './benchmark-chart.component.html',
    styleUrls: ['./benchmark-chart.component.scss'],
 })
-export class BenchmarkChartComponent extends WithAutoDispose() implements OnChanges {
+export class BenchmarkChartComponent extends Mixin(WithDispose) implements OnChanges {
    // #region Properties (2)
 
    @Input()
