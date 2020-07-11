@@ -1,4 +1,4 @@
-import { Observable, OperatorFunction } from 'rxjs';
+import { Observable, OperatorFunction, PartialObserver } from 'rxjs';
 
 export interface IStreamMonitor {
    isActive: boolean;
@@ -16,7 +16,7 @@ export function monitor<T>(streamMonitor: IStreamMonitor): OperatorFunction<T, T
          streamMonitor.error = null;
          streamMonitor.pumps = 0;
 
-         const wrapper = {
+         const wrapper: PartialObserver<T> = {
             next: (value: T) => {
                streamMonitor.pumps += 1;
                observer.next(value);
