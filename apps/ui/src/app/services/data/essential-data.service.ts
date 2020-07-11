@@ -6,7 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 
-import { IWatchedForum } from './../../interfaces';
+import { IMentionToken, IWatchedForum } from './../../interfaces';
 
 @Injectable({
    providedIn: 'root',
@@ -58,11 +58,11 @@ export class EssentialDataService {
       );
    }
 
-   public getRegorTokens(): Observable<string[]> {
+   public getRegorTokens(): Observable<IMentionToken[]> {
       return this.getEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
    }
 
-   public getRegorAllTokens(): Observable<string[]> {
+   public getRegorAllTokens(): Observable<IMentionToken[]> {
       return this.getEssentialData().pipe(map((essentialData) => essentialData.regorAllTokens));
    }
 

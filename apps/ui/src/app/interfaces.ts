@@ -239,12 +239,17 @@ export interface ISearchCriteria {
 }
 
 export interface IEssentialData {
-   regorTokens: string[];
-   regorDoxTokens: string[];
+   regorTokens: IMentionToken[];
+   regorDoxTokens: IMentionToken[];
    regorExcludedTokens: string[];
-   regorAllTokens: string[];
+   regorAllTokens: IMentionToken[];
    watchedForums: IWatchedForum[];
    userNameCacheUpdating: boolean;
+}
+
+export interface IMentionToken {
+   token: string;
+   tokenKind: 'CONTAINS' | 'WORD';
 }
 
 export interface IThread {

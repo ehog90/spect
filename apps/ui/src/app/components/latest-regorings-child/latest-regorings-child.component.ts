@@ -66,7 +66,7 @@ export class LatestRegoringsChildComponent implements OnInit {
             .getRegorAllTokens()
             .pipe(monitor(this.streamMonitor))
             .subscribe((regorAllTokens) => {
-               this.regorHighlights = regorAllTokens;
+               this.regorHighlights = regorAllTokens.map((x) => x.token);
                this.getRegorings();
             });
       });

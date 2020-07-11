@@ -43,7 +43,9 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
          this.hours = hours;
          this.loadThreads();
       });
-      this.essentialDataService.getRegorTokens().subscribe((tokens) => (this.regorTokens = tokens));
+      this.essentialDataService
+         .getRegorTokens()
+         .subscribe((tokens) => (this.regorTokens = tokens.map((t) => t.token)));
       this.loadComments();
       this.loadThreads();
    }
