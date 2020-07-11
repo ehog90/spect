@@ -1,34 +1,29 @@
-﻿using System.Linq;
-using DisqusFinderCore.Entities;
+﻿using System;
+using System.Linq;
+using System.Text.RegularExpressions;
 using DisqusFinderCore.Entities.Intermediate;
+using DisqusFinderCore.Entities.RestRequests;
+using DisqusFinderCore.StaticData;
 using DisqusFinderCore.Utils;
 
 namespace DisqusFinderCore.Extensions
 {
     public static class StringExtensions
     {
-        public static readonly string[] SimpleRegoringTokens =
-        {
-            "regor", "r3gor", "r3g0r", "регор", "reg*r", "búzgor", "robur",
-            "regospy", "regospect", "grepor", "redzs", "reddzs", "redzsi", "pedor"
-        };
-
-        public static readonly string[] RegorDoxTokens =
-        {
-            "ujj bence", "bence ujj", "ehog90", "ehog.hu", "körösfői u.", "körösfői utca", "ujj consulting",
-            "korosfoi u.", "korosfoi uca", "ujjbence", "benceujj", "66LPP", "bence.ujj", "ujj.bence"
-        };
-
-        public static readonly string[] RegorAllWatchedTokens = SimpleRegoringTokens.Concat(RegorDoxTokens).ToArray();
-
-        public static readonly string[] RegorExcludeTokens = {"gregor"};
-
-
         public static bool IsRegorable(this string stringToCheck)
         {
             var lowerCased = stringToCheck.ToLowerInvariant();
-            return !RegorExcludeTokens.AsParallel().Any(s => lowerCased.Contains(s)) &&
-                   RegorAllWatchedTokens.Any(s => lowerCased.Contains(s));
+
+            return !MentionData.ExcludeTokens.AsParallel().Any(s => lowerCased.Contains(s)) &&
+                   MentionData.AllTokens.Any(s =>
+                   {
+                       return s.TokenKind switch
+                       {
+                           TokenKind.WORD => Regex.IsMatch(lowerCased, @"\b" + s.Token + @"\b"),
+                           TokenKind.CONTAINS => lowerCased.Contains(s.Token),
+                           _ => lowerCased.Contains(s.Token)
+                       };
+                   });
         }
 
         public static string ToSlug(this string stringToSlug)
