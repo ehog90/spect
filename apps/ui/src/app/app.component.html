@@ -1,4 +1,7 @@
-<ngx-loading-bar [includeSpinner]="false"></ngx-loading-bar>
+<ngx-loading-bar
+   [includeSpinner]="false"
+   [color]="themeService.firstActiveStyle.backgroundColor"
+></ngx-loading-bar>
 <div class="wrapper">
    <nav class="navbar fixed-top bg-primary text-dark">
       <div class="container-fluid">
@@ -147,12 +150,12 @@
          <li>
             <div class="d-flex">
                <regor-theme-selector
-                  *ngFor="let theme of otherThemes"
+                  *ngFor="let theme of themeService.unselectedThemes"
                   class="mr-1"
                   [backgroundColor]="theme.backgroundColor"
                   [foregroundColor]="theme.foregroundColor"
                   [name]="theme.name"
-                  (click)="themeSwitcher.switchStyle(theme.name)"
+                  (click)="themeService.switchStyle(theme.name)"
                >
                </regor-theme-selector>
             </div>

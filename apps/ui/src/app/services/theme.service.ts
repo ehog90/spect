@@ -2,45 +2,35 @@ import { Injectable } from '@angular/core';
 import { LocalStorage } from 'ngx-webstorage';
 import { Subject } from 'rxjs';
 
+import { ITheme } from './../interfaces';
+
 @Injectable({
    providedIn: 'root',
 })
 export class ThemeService {
    // #region Properties (3)
 
-   private static colorMap = {
-      'dark-style': {
+   @LocalStorage()
+   private theme: string | null;
+
+   public readonly allThemes: ITheme[] = [
+      {
          chartMain: '#ffc107',
          chartLegendBg: 'transparent',
          chartLegendFg: '#ffc107',
-         primary: '#ffc107',
-         bg: '#3c4248',
+         foregroundColor: '#ffc107',
+         backgroundColor: '#3c4248',
+         name: 'dark-style',
       },
-      'light-style': {
+      {
          chartMain: '#cc4b00',
          chartLegendBg: '#cc4b00',
          chartLegendFg: '#fafafa',
-         primary: '#cc4b00',
-         bg: '#fafafa',
+         foregroundColor: '#cc4b00',
+         backgroundColor: '#fafafa',
+         name: 'light-style',
       },
-      'covid19-style': {
-         chartMain: '#3e5800',
-         chartLegendBg: '#3e5800',
-         chartLegendFg: '#eeeeee',
-         primary: '#3e5800',
-         bg: '#eeeeee',
-      },
-      '444ish-style': {
-         chartMain: '#ffff73',
-         chartLegendBg: 'transparent',
-         chartLegendFg: '#ffff73',
-         primary: '#ffff73',
-         bg: '#222222',
-      },
-   };
-
-   @LocalStorage()
-   private theme: string | null;
+   ];
 
    public themeChanged = new Subject<string>();
 
@@ -54,38 +44,41 @@ export class ThemeService {
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (1)
+   // #region Public Accessors (5)
+
+   public get activeStyles(): HTMLLinkElement[] {
+      return this.stylesheetResources.filter((s) => !s.disabled);
+   }
 
    public get colors() {
-      const color = this.getFirstActiveStyle() ?? 'dark-style';
-      return ThemeService.colorMap[color];
+      const theme = this.firstActiveStyle;
+      return this.allThemes.filter((t) => t.name == theme.name)?.[0];
    }
 
-   // #endregion Public Accessors (1)
-
-   // #region Public Methods (5)
-
-   public getActiveStyles(): HTMLLinkElement[] {
-      return this.getStylesheetResources().filter((s) => !s.disabled);
+   public get firstActiveStyle(): ITheme {
+      const themeName = this.activeStyles.length > 0 ? this.activeStyles[0].title : 'dark-style';
+      return this.allThemes.filter((t) => t.name == themeName)?.[0];
    }
 
-   public getFirstActiveStyle(): string | null {
-      const active = this.getActiveStyles();
-      return active.length > 0 ? active[0].title : null;
-   }
-
-   public getStylesheetResources(): HTMLLinkElement[] {
+   public get stylesheetResources(): HTMLLinkElement[] {
       const elements = Array.from(document.getElementsByTagName('link'));
       return elements.filter((e) => e.rel === 'stylesheet' && e.title);
    }
+
+   public get unselectedThemes() {
+      const theme = this.firstActiveStyle;
+      return this.allThemes.filter((t) => t.name !== theme.name);
+   }
+
+   // #endregion Public Accessors (5)
+
+   // #region Public Methods (2)
 
    public switchStyle(name: string) {
       if (!this.containsStyle(name)) {
          return;
       }
-      this.getStylesheetResources()
-         .filter((s) => s.title)
-         .map((s) => (s.disabled = s.title !== name));
+      this.stylesheetResources.filter((s) => s.title).map((s) => (s.disabled = s.title !== name));
       this.themeChanged.next(name);
       this.theme = name;
    }
@@ -95,12 +88,12 @@ export class ThemeService {
       this.switchStyle(theme);
    }
 
-   // #endregion Public Methods (5)
+   // #endregion Public Methods (2)
 
    // #region Private Methods (1)
 
    private containsStyle(name: string) {
-      return this.getStylesheetResources().filter((s) => s.title === name).length > 0;
+      return this.stylesheetResources.filter((s) => s.title === name).length > 0;
    }
 
    // #endregion Private Methods (1)

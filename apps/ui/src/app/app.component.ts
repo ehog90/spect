@@ -22,29 +22,6 @@ export class AppComponent implements OnInit {
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
 
-   public themes = [
-      {
-         foregroundColor: '#ffc107',
-         backgroundColor: '#3c4248',
-         name: 'dark-style',
-      },
-      {
-         foregroundColor: '#cc4b00',
-         backgroundColor: '#fafafa',
-         name: 'light-style',
-      },
-      {
-         foregroundColor: '#222',
-         backgroundColor: '#d24d57',
-         name: 'covid19-style',
-      },
-      {
-         foregroundColor: '#222222',
-         backgroundColor: '#ffff73',
-         name: '444ish-style',
-      },
-   ];
-
    // #endregion Properties (3)
 
    // #region Constructors (1)
@@ -52,7 +29,7 @@ export class AppComponent implements OnInit {
    constructor(
       private messagingService: MessagingService,
       private swService: ServiceWorkerService,
-      public themeSwitcher: ThemeService,
+      public themeService: ThemeService,
       private router: Router,
       private backendService: BackendService,
       private searchQueryService: SearchQueryService
@@ -61,10 +38,6 @@ export class AppComponent implements OnInit {
    // #endregion Constructors (1)
 
    // #region Public Accessors (1)
-
-   public get otherThemes() {
-      return this.themes.filter((x) => x.name !== this.themeSwitcher.getFirstActiveStyle());
-   }
 
    // #endregion Public Accessors (1)
 
@@ -108,10 +81,10 @@ export class AppComponent implements OnInit {
    }
 
    public switchTheme() {
-      if (this.themeSwitcher.getFirstActiveStyle() === 'dark-style') {
-         this.themeSwitcher.switchStyle('light-style');
+      if (this.themeService.firstActiveStyle.name === 'dark-style') {
+         this.themeService.switchStyle('light-style');
       } else {
-         this.themeSwitcher.switchStyle('dark-style');
+         this.themeService.switchStyle('dark-style');
       }
    }
 

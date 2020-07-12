@@ -1,5 +1,14 @@
 import { SearchTypes } from './types';
 
+export interface ITheme {
+   chartMain: string;
+   chartLegendBg: string;
+   chartLegendFg: string;
+   foregroundColor: string;
+   backgroundColor: string;
+   name: string;
+}
+
 export interface IComment {
    forumId: string;
    threadBody: ICommentThread;

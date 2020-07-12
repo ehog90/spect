@@ -39,16 +39,6 @@
                         "inject": false,
                         "input": "src/styling/light-style.scss",
                         "bundleName": "light-style"
-                     },
-                     {
-                        "inject": false,
-                        "input": "src/styling/covid19-style.scss",
-                        "bundleName": "covid19-style"
-                     },
-                     {
-                        "inject": false,
-                        "input": "src/styling/444ish-style.scss",
-                        "bundleName": "444ish-style"
                      }
                   ],
                   "scripts": [
