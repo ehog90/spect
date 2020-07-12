@@ -36,13 +36,21 @@
                      max="48"
                      [value]="hours"
                      step="1"
+                     (input)="hoursChanged.next(hoursRange.value)"
                      (change)="hoursChanged.next(hoursRange.value)"
                   />
                </div>
             </div>
             <div class="row mb-2">
                <div class="col-12 text-primary">
-                  Legtöbbet kommentelt az utolsó <b>{{ hours }}</b> órában
+                  <span *ngIf="hours == dirtyHours; else dirtyHoursRef">
+                     Legtöbbet kommentelt az utolsó <b>{{ hours }}</b> órában
+                  </span>
+                  <ng-template #dirtyHoursRef>
+                     <span class="text-secondary"
+                        >Legtöbbet kommentelt az utolsó <b>{{ dirtyHours }}</b> órában</span
+                     >
+                  </ng-template>
                </div>
             </div>
             <div class="row">

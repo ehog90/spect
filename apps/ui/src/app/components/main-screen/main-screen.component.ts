@@ -24,6 +24,7 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public maxResults = 8;
    @LocalStorage()
    public hours!: number;
+   public dirtyHours!: number;
    public regorTokens: string[] = [];
    public hoursChanged = new Subject<number>();
 
@@ -37,11 +38,16 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
 
    public ngOnInit(): void {
       if (!this.hours) {
-         this.hours = 24;
+         this.hours = this.dirtyHours = 24;
+      } else {
+         this.dirtyHours = this.hours;
       }
       this.hoursChanged.pipe(debounceTime(500), this.addAsDisposable()).subscribe((hours) => {
-         this.hours = hours;
+         this.hours = this.dirtyHours = hours;
          this.loadThreads();
+      });
+      this.hoursChanged.pipe(this.addAsDisposable()).subscribe((hours) => {
+         this.dirtyHours = hours;
       });
       this.essentialDataService
          .getRegorTokens()
