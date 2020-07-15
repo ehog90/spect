@@ -1,0 +1,6 @@
+{
+   "/api": {
+      "target": "http://spect.regor:5003",
+      "secure": false
+   }
+}

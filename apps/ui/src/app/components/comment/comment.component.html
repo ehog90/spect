@@ -52,6 +52,14 @@
          <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
       </span>
    </div>
+   <div
+      *ngIf="hasExcessiveLineBreaks && !expanded"
+      class="card-body"
+      regorForumColoring
+      [visualData]="watchedForum?.visualData"
+   >
+      <div><fa-icon icon="water" class="mr-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
+   </div>
    <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden;">
       <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
          <div *ngIf="!userStatus?.blocked; else blockContent">

@@ -19,6 +19,7 @@ import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog
 import { MediaContainerComponent } from '../media/media-container/media-container.component';
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
 import { IVisualData } from './../../interfaces';
+import { ComponentChanges } from './../../utils/component-change';
 
 @Component({
    selector: 'regor-comment',
@@ -27,7 +28,7 @@ import { IVisualData } from './../../interfaces';
    animations: accordionAnimations(200),
 })
 export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, OnDestroy, OnChanges {
-   // #region Properties (15)
+   // #region Properties (16)
 
    @Output() public chevronAction = new EventEmitter();
    @Input() public comment: IComment;
@@ -35,6 +36,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
    public customNameDisplayed = true;
    @Input() public expanded = true;
    @Input() public highlights: Array<string> | null;
+   public lineBreaks: number;
    @Input() public pasteCount = 0;
    @Input() public pasteMaster = false;
    @Input() public pasteMatch = false;
@@ -45,7 +47,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
    @Input() public similarity = 0;
    public watchedForum: IWatchedForum | null;
 
-   // #endregion Properties (15)
+   // #endregion Properties (16)
 
    // #region Constructors (1)
 
@@ -62,7 +64,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (3)
+   // #region Public Accessors (4)
 
    public get dereferedPageLink() {
       return dereferLink(this.comment.threadBody.link);
@@ -80,9 +82,13 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       return this.watchedForum?.visualData ?? { foregroundColor: 'initial', backgroundColor: 'initial' };
    }
 
-   // #endregion Public Accessors (3)
+   public get hasExcessiveLineBreaks() {
+      return this.lineBreaks > 10;
+   }
 
-   // #region Public Methods (12)
+   // #endregion Public Accessors (4)
+
+   // #region Public Methods (13)
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
@@ -105,10 +111,6 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       );
    }
 
-   public navigateToComment(anchor: boolean = true) {
-      window.open(anchor ? this.discussionUrlWithAnchor : this.discussionUrl, '_blank');
-   }
-
    public displayMedia(media: IMedia) {
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
@@ -122,9 +124,16 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
    }
 
-   public ngOnChanges(changes: import('@angular/core').SimpleChanges): void {
+   public navigateToComment(anchor: boolean = true) {
+      window.open(anchor ? this.discussionUrlWithAnchor : this.discussionUrl, '_blank');
+   }
+
+   public ngOnChanges(changes: ComponentChanges<CommentComponent>): void {
       if (changes.highlights) {
          this.formatHighlight();
+      }
+      if (changes.comment) {
+         this.lineBreaks = changes.comment?.currentValue?.commentBody.message.raw.split(/\r\n|\r|\n/).length;
       }
    }
 
@@ -143,6 +152,9 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
             }
          });
       this.userId = this.comment.commentBody.author.userId;
+      if (this.hasExcessiveLineBreaks) {
+         this.expanded = false;
+      }
       super.ngOnInit();
    }
 
@@ -185,7 +197,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       );
    }
 
-   // #endregion Public Methods (12)
+   // #endregion Public Methods (13)
 
    // #region Private Methods (1)
 
