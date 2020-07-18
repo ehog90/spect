@@ -141,6 +141,8 @@ namespace DisqusFinderCore.Interfaces
         Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(ISet<string> userIds);
         Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(ISet<string> userIds);
 
+        Task<ExtendedUserData> FindUserAsync(string userId);
+
         Task<List<ExtendedUserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100);

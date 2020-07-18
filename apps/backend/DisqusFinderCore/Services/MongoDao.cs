@@ -867,6 +867,12 @@ namespace DisqusFinderCore.Services
             var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
         }
+        
+        public async Task<ExtendedUserData> FindUserAsync(string userId)
+        {
+            var filter = Builders<ExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            return _usersBase.Find(filter).SingleOrDefault();
+        }
 
         public async Task<IAsyncCursor<FullExtendedUserData>> GetAllUsersCursoredAsync(
             CancellationToken cancellationToken)
