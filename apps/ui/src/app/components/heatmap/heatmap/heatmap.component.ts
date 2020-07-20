@@ -136,7 +136,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
 
    public colorCalc(commentCount: number): string {
       if (commentCount) {
-         const hue = this.hueMap[commentCount];
+         const hue = this.hueMap[commentCount] ?? 0;
          const saturation = 100;
          const lightness = 50;
          return `hsl(${hue},${saturation}%,${lightness}%)`;
