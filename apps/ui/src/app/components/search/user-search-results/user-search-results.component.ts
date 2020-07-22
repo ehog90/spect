@@ -3,7 +3,6 @@ import { ActivatedRoute } from '@angular/router';
 import { ISearchCriteria, IUserNameWithId } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { CommentResultDialogComponent } from '@components/comment-result-dialog/comment-result-dialog.component';
-import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
@@ -72,7 +71,7 @@ export class UserSearchResultsComponent extends Mixin(WithDispose) implements On
       this.searchSubscription?.unsubscribe();
       this.searchSubscription = this.userDataService
          .searchUserCache(this.searchString, 10)
-         .pipe(monitor(this.streamMonitor), indexedDbPreload('user-search', searchString, 60))
+         .pipe(monitor(this.streamMonitor))
          .subscribe(
             (results) => {
                if (results == null) {

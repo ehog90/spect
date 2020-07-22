@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
-import { indexedDbPreload } from '@rx/indexed-db-preload';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -281,10 +280,9 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
 
    public loadHeatmap() {
       let activitySource = this.fromUserProfile
-         ? this.userDataService.getUserData(this.userId, true, true, false).pipe(
-              indexedDbPreload('user-data-heatmap', this.userId, 120),
-              map((x) => x.hourlyStatistics)
-           )
+         ? this.userDataService
+              .getUserData(this.userId, true, true, false)
+              .pipe(map((x) => x.hourlyStatistics))
          : this.backendService.getUserActivityForHeatmap(this.userId);
       if (this.activity && this.fromUserProfile) {
          activitySource = of(this.activity);
