@@ -11,6 +11,18 @@
             "build": {
                "builder": "@angular-devkit/build-angular:browser",
                "options": {
+                  "allowedCommonJsDependencies": [
+                     "@firebase/app",
+                     "@firebase/util",
+                     "@firebase/component",
+                     "@firebase/auth",
+                     "@firebase/database",
+                     "moment-timezone",
+                     "highcharts",
+                     "ts-mixer",
+                     "lodash",
+                     "firebase/app"
+                  ],
                   "aot": true,
                   "outputPath": "dist",
                   "index": "src/index.html",
