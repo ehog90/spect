@@ -42,4 +42,8 @@ export class WatchSettingsPage {
    public isDialogPresent() {
       return browser.element(by.css('regor-forum-editor-dialog')).isPresent();
    }
+
+   public getFullScreenDialogWrapper() {
+      return browser.element(by.css('regor-full-screen-dialog-wrapper'));
+   }
 }
