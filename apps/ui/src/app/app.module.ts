@@ -110,6 +110,7 @@ import { UserEntryComponent } from './components/user-entry/user-entry.component
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
+import { UserBadgeComponent } from './components/user-badge/user-badge.component';
 
 library.add(fas);
 
@@ -178,6 +179,7 @@ library.add(fas);
       ThreadResultComponent,
       MainScreenComponent,
       AnnouncementComponent,
+      UserBadgeComponent,
    ],
    imports: [
       CommonModule,

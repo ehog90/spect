@@ -121,21 +121,12 @@
             <div class="row mt-2" *ngIf="filteredDownToUsers">
                <div class="col-12">
                   <div class="d-flex">
-                     <span
-                        class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
+                     <regor-user-badge
                         *ngFor="let user of selectedUsers"
-                     >
-                        <img
-                           class="img-fluid rounded-circle avatar mr-1"
-                           [regorProfilePicture]="user?.lastKnownNames?.userName"
-                           pictureTarget="SRC"
-                           [alt]="user?.lastKnownNames?.userName"
-                        />
-                        <span class="badge-text mr-2"> {{ user.lastKnownNames.displayName }}</span>
-                        <span class="badge-text pointer" (click)="removeUser(user)">
-                           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-                        </span>
-                     </span>
+                        [user]="user"
+                        (remove)="removeUser($event)"
+                        class="mb-1 mr-1 mb-md-2 mr-md-2"
+                     ></regor-user-badge>
                   </div>
                </div>
             </div>
