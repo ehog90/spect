@@ -94,7 +94,6 @@ import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
-import { CommentVoteViewComponent } from './components/comment-vote-view/comment-vote-view.component';
 import { InputContainerComponent } from './components/input/input-container/input-container.component';
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
@@ -106,11 +105,12 @@ import {
    ThreadSearchTypeaheadComponent,
 } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
+import { UserBadgeComponent } from './components/user-badge/user-badge.component';
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
-import { UserBadgeComponent } from './components/user-badge/user-badge.component';
+import { TopCommentsComponent } from './components/top-comments/top-comments.component';
 
 library.add(fas);
 
@@ -170,7 +170,6 @@ library.add(fas);
       VoteViewComponent,
       ThreadViewComponent,
       LastByUserComponent,
-      CommentVoteViewComponent,
       UserEntryComponent,
       ProfilePictureDirective,
       CommentSearchComponent,
@@ -180,6 +179,7 @@ library.add(fas);
       MainScreenComponent,
       AnnouncementComponent,
       UserBadgeComponent,
+      TopCommentsComponent,
    ],
    imports: [
       CommonModule,
@@ -236,7 +236,6 @@ library.add(fas);
       FullScreenDialogWrapperComponent,
       MediaContainerComponent,
       LastByUserComponent,
-      CommentVoteViewComponent,
    ],
    schemas: [NO_ERRORS_SCHEMA],
    bootstrap: [AppComponent],

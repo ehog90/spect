@@ -81,6 +81,14 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public getMostUpvotedComments(hours: number = 24, limit: number = 24): Observable<IComment[]> {
+      return this.http
+         .get<IComment[]>(`/api/votes/most-upvoted`, {
+            params: { limit: limit.toString(), hours: hours.toString() },
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(

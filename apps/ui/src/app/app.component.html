@@ -9,7 +9,7 @@
             class="header-main d-flex justify-content-between"
             (click)="toggleSidebar()"
             data-toggle="collapse"
-            style="width: 100%;"
+            style="width: 100%"
             data-target="#top-bar"
             aria-expanded="false"
             aria-controls="top-bar"
@@ -48,6 +48,11 @@
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']">
                <fa-icon class="mr-1 mr-md-2" [icon]="['fas', 'comment-dots']"></fa-icon> Említések
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['top-comments']">
+               <fa-icon [icon]="['fas', 'thumbs-up']" class="mr-1 mr-md-2"></fa-icon> Topkommentek
             </a>
          </li>
          <li>

@@ -1,0 +1,30 @@
+<h2 class="text-primary">Topkommentek</h2>
+<div class="row mb-4">
+   <div class="col-12">
+      <input
+         type="range"
+         #hoursRange
+         min="1"
+         max="48"
+         [value]="hours"
+         step="1"
+         (input)="hoursChanged.next(hoursRange.value)"
+         (change)="hoursChanged.next(hoursRange.value)"
+      />
+   </div>
+   <div class="col-12 text-primary">
+      <span *ngIf="hours == dirtyHours; else dirtyHoursRef">
+         Legtöbbet upvote-olt kommentek az elmúlt <b>{{ hours }}</b> órában
+      </span>
+      <ng-template #dirtyHoursRef>
+         <span class="text-secondary"
+            >Legtöbbet upvote-olt kommentek az elmúlt <b>{{ dirtyHours }}</b> órában</span
+         >
+      </ng-template>
+   </div>
+</div>
+<div>
+   <regor-loading-decorator [streamMonitor]="streamMonitor">
+      <regor-comment *ngFor="let comment of comments" [comment]="comment"></regor-comment>
+   </regor-loading-decorator>
+</div>

@@ -23,6 +23,16 @@
 }
 
 div {
+  &.votes {
+    font-size: 1.2rem;
+    opacity: 0.8;
+
+
+    @include media-breakpoint-down(sm) {
+      font-size: 0.8rem;
+    }
+  }
+
   &.text-and-glyphs {
     overflow: hidden;
     white-space: nowrap;

@@ -2,7 +2,6 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } 
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
-import { CommentVoteViewComponent } from '@components/comment-vote-view/comment-vote-view.component';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { accordionAnimations } from '@constants/animations';
 import { dereferLink, getDiscussionUrlFromComment, getDiscussionUrlWithCommentAnchor } from '@helpers/string.helper';
@@ -64,7 +63,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (4)
+   // #region Public Accessors (5)
 
    public get dereferedPageLink() {
       return dereferLink(this.comment.threadBody.link);
@@ -78,17 +77,17 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       return getDiscussionUrlWithCommentAnchor(this.comment);
    }
 
-   public get visualData(): IVisualData {
-      return this.watchedForum?.visualData ?? { foregroundColor: 'initial', backgroundColor: 'initial' };
-   }
-
    public get hasExcessiveLineBreaks() {
       return this.lineBreaks > 10;
    }
 
-   // #endregion Public Accessors (4)
+   public get visualData(): IVisualData {
+      return this.watchedForum?.visualData ?? { foregroundColor: 'initial', backgroundColor: 'initial' };
+   }
 
-   // #region Public Methods (13)
+   // #endregion Public Accessors (5)
+
+   // #region Public Methods (12)
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
@@ -186,18 +185,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       userFiles.init();
    }
 
-   public openVotesDialog() {
-      const userFiles = this.modalWindowService.showModalWindow<CommentVoteViewComponent>(
-         CommentVoteViewComponent,
-         {
-            commentDisqusId: this.comment.commentBody.disqusId,
-         },
-         'modal-lg full-dialog',
-         'Reakciók'
-      );
-   }
-
-   // #endregion Public Methods (13)
+   // #endregion Public Methods (12)
 
    // #region Private Methods (1)
 

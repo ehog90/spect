@@ -60,7 +60,7 @@
    >
       <div><fa-icon icon="water" class="mr-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
    </div>
-   <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden;">
+   <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden">
       <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
          <div *ngIf="!userStatus?.blocked; else blockContent">
             <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
@@ -250,11 +250,6 @@
                      faIcon="comment"
                      (action)="navigateToComment(); pop.hide()"
                   ></regor-rounded-button-fontawesome>
-                  <regor-rounded-button-fontawesome
-                     [visualData]="watchedForum?.visualData"
-                     faIcon="thumbs-up"
-                     (action)="pop.hide(); openVotesDialog()"
-                  ></regor-rounded-button-fontawesome>
                   <fa-icon
                      class="ml-2"
                      icon="chevron-right"
@@ -278,6 +273,25 @@
                </div>
             </ng-template>
             <div class="toolbar-menu d-flex">
+               <div class="votes d-flex align-items-center mr-2">
+                  <div
+                     regorForumColoring
+                     [bgColor]="watchedForum?.visualData?.foregroundColor"
+                     [fgColor]="watchedForum?.visualData?.backgroundColor"
+                     class="badge badge-pill"
+                  >
+                     <span>
+                        <fa-icon icon="thumbs-up" class="mr-1"></fa-icon>
+                        {{ comment?.votes?.upvotes.length || 0 }}
+                     </span>
+                     |
+                     <span class="ml-1">
+                        <fa-icon icon="thumbs-down" class="mr-1"> </fa-icon>
+                        {{ comment?.votes?.downvotes.length || 0 }}
+                     </span>
+                  </div>
+               </div>
+
                <a
                   #pop="bs-popover"
                   [popover]="actions"

@@ -17,6 +17,8 @@ import { ThreadViewComponent } from '@components/thread/thread-view/thread-view.
 import { ThreadsComponent } from '@components/thread/threads/threads.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 
+import { TopCommentsComponent } from './../components/top-comments/top-comments.component';
+
 export const routes: Routes = [
    { path: '', redirectTo: 'main', pathMatch: 'full' },
    { path: 'main', component: MainScreenComponent },
@@ -40,6 +42,7 @@ export const routes: Routes = [
    { path: 'threads', component: ThreadsComponent },
    { path: 'thread-view', component: ThreadViewComponent },
    { path: 'live-test', component: LiveTestComponent },
+   { path: 'top-comments', component: TopCommentsComponent },
    {
       path: 'forum-stat/:slug',
       component: ForumStatComponent,

@@ -15,6 +15,12 @@ export interface IComment {
    unsavedMedia: ILegacyMedia[];
    images: IMedia[] | null;
    commentBody: ICommentBody;
+   votes: IVoteData;
+}
+
+export interface IVoteData {
+   upvotes: string[];
+   downvotes: string[];
 }
 
 export interface ICommentSearchQuery {
