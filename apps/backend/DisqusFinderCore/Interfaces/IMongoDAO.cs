@@ -176,12 +176,11 @@ namespace DisqusFinderCore.Interfaces
 
         Task AppendVoteAsync(DisqusVote vote);
 
-        Task<SavedVote> GetVoteStatisticsForCommentAsync(string commendDisqusId);
-
         Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType);
 
         SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType);
         Task SavePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value);
         Task<List<SpectPreference>> GetAllPreferencesAsync();
+        Task<List<Comment>> GetMostUpvotedCommentsAsync(TimeSpan timeSpan, int limit = 100);
     }
 }

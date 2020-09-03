@@ -100,6 +100,13 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("title")] public string Title { get; set; }
     }
 
+    [BsonIgnoreExtraElements]
+    public class VoteData
+    {
+        [BsonElement("up")] public HashSet<string> Upvotes { get; set; }
+        [BsonElement("down")] public HashSet<string> Downvotes { get; set; }
+    }
+
 
     [BsonIgnoreExtraElements]
     public class Comment
@@ -120,7 +127,8 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("nsMedia")] public IEnumerable<LegacyMedia> UnsavedMedia { get; set; }
 
         [BsonElement("images")] public IEnumerable<MediaWithComments> Images { get; set; }
-
+        [BsonElement("votes")] public VoteData Votes { get; set; }
+        
         public string ToRawString(int index = 0)
         {
             var builder = new StringBuilder();

@@ -40,7 +40,6 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<SavedThread> _threads;
-        private readonly IMongoCollection<SavedVote> _votes;
         private readonly IMongoCollection<SpectPreference> _preferences;
 
 
@@ -64,7 +63,6 @@ namespace DisqusFinderCore.Services
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
-            _votes = database.GetCollection<SavedVote>("votes");
             _preferences = database.GetCollection<SpectPreference>("preferences");
         }
 
@@ -867,7 +865,7 @@ namespace DisqusFinderCore.Services
             var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
         }
-        
+
         public async Task<ExtendedUserData> FindUserAsync(string userId)
         {
             var filter = Builders<ExtendedUserData>.Filter.Eq(x => x.UserId, userId);
@@ -1106,27 +1104,31 @@ namespace DisqusFinderCore.Services
 
         public async Task AppendVoteAsync(DisqusVote vote)
         {
-            var filter = Builders<SavedVote>.Filter.And(
-                Builders<SavedVote>.Filter.Eq(v => v.CommentDisqusId, vote.CommentId),
-                Builders<SavedVote>.Filter.Eq(v => v.UserDisqusId, vote.RecipientUserId));
-            UpdateDefinition<SavedVote> update;
-            if (vote.Vote != 0)
+            var commentQuery = await _savedCommentsAll
+                .FindAsync(c => c.CommentBody.DisqusId == vote.CommentId);
+            var comment = await commentQuery.SingleOrDefaultAsync();
+            if (comment != null)
             {
-                update = Builders<SavedVote>.Update
-                    .Set($"v.{vote.VoterUserId}", new SavedVoteEntry {Vote = vote.Vote, Time = DateTime.Now});
-            }
-            else
-            {
-                update = Builders<SavedVote>.Update
-                    .Unset($"v.{vote.VoterUserId}");
-            }
+                var commentFilter = Builders<Comment>.Filter.Eq(c => c.CommentBody.DisqusId, vote.CommentId);
+                var updateVote = Builders<Comment>.Update
+                    .Pull(c => c.Votes.Upvotes, vote.VoterUserId)
+                    .Pull(c => c.Votes.Downvotes, vote.VoterUserId);
+                if (vote.Vote == 1)
+                {
+                    updateVote = Builders<Comment>.Update
+                        .Pull(c => c.Votes.Downvotes, vote.VoterUserId)
+                        .AddToSet(c => c.Votes.Upvotes, vote.VoterUserId);
+                }
+                else if (vote.Vote == -1)
+                {
+                    updateVote = Builders<Comment>.Update
+                        .Pull(c => c.Votes.Upvotes, vote.VoterUserId)
+                        .AddToSet(c => c.Votes.Downvotes, vote.VoterUserId);
+                }
 
-            await _votes.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
-        }
-
-        public async Task<SavedVote> GetVoteStatisticsForCommentAsync(string commendDisqusId)
-        {
-            return await _votes.Find(v => v.CommentDisqusId == commendDisqusId).SingleOrDefaultAsync();
+                await _savedCommentsAll.UpdateOneAsync(commentFilter, updateVote);
+                await _savedCommentsTtl.UpdateOneAsync(commentFilter, updateVote);
+            }
         }
 
         public async Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType)
@@ -1149,6 +1151,15 @@ namespace DisqusFinderCore.Services
         public async Task<List<SpectPreference>> GetAllPreferencesAsync()
         {
             return await _preferences.Find(x => true).SortBy(x => x.Key).ToListAsync();
+        }
+
+        public async Task<List<Comment>> GetMostUpvotedCommentsAsync(TimeSpan timeSpan, int limit = 100)
+        {
+            // TODO: refactor
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Gt(c => c.CommentBody.Time, DateTime.Now - timeSpan));
+            var results = await (await _savedCommentsAll.FindAsync(filter)).ToListAsync();
+            return results.OrderByDescending(c => c.Votes.Upvotes.Count).Take(limit).ToList();
         }
     }
 }
