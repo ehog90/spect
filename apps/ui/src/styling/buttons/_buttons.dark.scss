@@ -9,3 +9,22 @@
   background: darken(theme-color("primary"), 18%);
   border-color: darken(theme-color("primary"), 18%);
 }
+
+a {
+  &.navigator {
+    font-size: 2.5rem;
+    cursor: pointer;
+
+    &:hover {
+      color: darken(theme-color("primary"), 10%);
+    }
+
+    &.disabled {
+      color: theme-color("dark");
+
+      &:hover {
+        color: theme-color("dark");
+      }
+    }
+  }
+}
