@@ -181,6 +181,8 @@ namespace DisqusFinderCore.Interfaces
         SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType);
         Task SavePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value);
         Task<List<SpectPreference>> GetAllPreferencesAsync();
-        Task<List<Comment>> GetMostUpvotedCommentsAsync(TimeSpan timeSpan, int limit = 100);
+
+        Task<List<Comment>> GetMostUpvotedCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            int limit = 100);
     }
 }

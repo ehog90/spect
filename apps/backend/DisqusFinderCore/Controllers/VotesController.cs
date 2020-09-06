@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
@@ -19,10 +20,10 @@ namespace DisqusFinderCore.Controllers
 
 
         [HttpGet("most-upvoted")]
-        public async Task<List<Comment>> GetVoteStatisticsForComment([FromQuery] int hours = 24, [FromQuery] int limit = 100)
+        public async Task<List<Comment>> GetVoteStatisticsForComment(CancellationToken cancellationToken,
+            [FromQuery] int hours = 24, [FromQuery] int limit = 100)
         {
-            return await _mongoDao.GetMostUpvotedCommentsAsync(TimeSpan.FromHours(hours), limit);
+            return await _mongoDao.GetMostUpvotedCommentsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);
         }
-        
     }
 }

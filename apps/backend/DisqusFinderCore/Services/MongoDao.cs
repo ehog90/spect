@@ -1153,13 +1153,45 @@ namespace DisqusFinderCore.Services
             return await _preferences.Find(x => true).SortBy(x => x.Key).ToListAsync();
         }
 
-        public async Task<List<Comment>> GetMostUpvotedCommentsAsync(TimeSpan timeSpan, int limit = 100)
+        public async Task<List<Comment>> GetMostUpvotedCommentsAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan, int limit = 100)
         {
-            // TODO: refactor
-            var filter = Builders<Comment>.Filter.And(
-                Builders<Comment>.Filter.Gt(c => c.CommentBody.Time, DateTime.Now - timeSpan));
-            var results = await (await _savedCommentsAll.FindAsync(filter)).ToListAsync();
-            return results.OrderByDescending(c => c.Votes.Upvotes.Count).Take(limit).ToList();
+            var aggregationPipeline = new[]
+            {
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"comment.time", new BsonDocument {{"$gte", DateTime.Now - timeSpan}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$addFields", new BsonDocument
+                        {
+                            {"upvoteCnt", new BsonDocument {{"$size", "$votes.up"}}},
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$sort", new BsonDocument("upvoteCnt", -1)
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$limit", limit
+                    }
+                }
+            };
+            var query = await _savedCommentsAll.AggregateAsync<Comment>(aggregationPipeline,
+                cancellationToken: cancellationToken);
+            return await query.ToListAsync(cancellationToken);
         }
     }
 }
