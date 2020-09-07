@@ -23,17 +23,19 @@ namespace DisqusFinderCore.Services
         private readonly IUserService _userService;
         private readonly IPreferenceService _preferenceService;
         private readonly List<Comment> _latestOwnComments;
+        private readonly IDisqusFetcher _disqusFetcher;
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
-            IFirebaseService firebaseService, IUserService userService, IPreferenceService preferenceService)
+            IFirebaseService firebaseService, IUserService userService, IPreferenceService preferenceService,
+            IDisqusFetcher disqusFetcher)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
             _userService = userService;
             _preferenceService = preferenceService;
-
+            _disqusFetcher = disqusFetcher;
             _latestOwnComments = _mongoDao.GetOwnComments(CancellationToken.None);
         }
 
@@ -59,6 +61,12 @@ namespace DisqusFinderCore.Services
                     if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
 
                     _latestOwnComments.Insert(0, disqusComment);
+                }
+
+                if (disqusComment.IsAuthorOf("236314054") && 
+                    disqusComment.CommentBody.Message.Raw.ToLowerInvariant().Contains("körömkefe"))
+                {
+                    await _disqusFetcher.VoteComment(disqusComment, true);
                 }
 
                 foreach (var watchRule in watchRules)

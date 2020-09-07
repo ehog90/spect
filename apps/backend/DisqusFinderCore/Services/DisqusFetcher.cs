@@ -190,8 +190,19 @@ namespace DisqusFinderCore.Services
             request.AddParameter("user", $"username:{disqusUser.User.UserName}");
             request.AddParameter("notes", $"spectban: top {percentile}%, src: {forumId}");
             request.Timeout = 30000;
-            var result = await _client.ExecuteAsync(request);
-            return;
+            await _client.ExecuteAsync(request);
+        }
+        
+        public async Task VoteComment(Comment comment, bool isDownVote = false)
+        {
+            var request = new RestRequest("/api/3.0/posts/vote.json", Method.POST);
+            request.AddParameter("api_key", API_KEY_OWN);
+            request.AddParameter("api_secret", API_SECRET);
+            request.AddParameter("access_token", ACCESS_TOKEN);
+            request.AddParameter("vote", isDownVote ? -1 : 1);
+            request.AddParameter("post", comment.CommentBody.DisqusId);
+            request.Timeout = 30000;
+            await _client.ExecuteAsync(request);
         }
     }
 }

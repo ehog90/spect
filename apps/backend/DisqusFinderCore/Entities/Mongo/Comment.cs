@@ -158,11 +158,11 @@ namespace DisqusFinderCore.Entities.Mongo
                    watchRule.MatchRules.Any(s => lowerCased.Contains(s));
         }
 
-        public bool IsAuthorOneOfThese(IEnumerable<string> userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
-
+        public bool IsAuthorOf(IEnumerable<string> userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
+        public bool IsAuthorOf(params string[] userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
         public bool IsMine()
         {
-            return IsAuthorOneOfThese(new[] {OwnIds.REGOR_ID});
+            return IsAuthorOf(new[] {OwnIds.REGOR_ID});
         }
 
         public bool IsEligibleToCheckPastes()
