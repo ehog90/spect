@@ -15,13 +15,13 @@ namespace DisqusFinderCore.Services
     public class DisqusEnricher : IDisqusEnricher
     {
         private readonly IMongoDao _mongoDao;
-        private readonly IDisqusFetcher _disqusFetcher;
+        private readonly IDisqusClient _disqusClient;
         private IDisqusEnricher _disqusEnricherImplementation;
 
-        public DisqusEnricher(IMongoDao mongoDao, IDisqusFetcher disqusFetcher)
+        public DisqusEnricher(IMongoDao mongoDao, IDisqusClient disqusClient)
         {
             _mongoDao = mongoDao;
-            _disqusFetcher = disqusFetcher;
+            _disqusClient = disqusClient;
         }
 
         public async Task<Comment> EnrichWithThread(DisqusComment disqusComment)
@@ -36,7 +36,7 @@ namespace DisqusFinderCore.Services
             var savedThread = await _mongoDao.GetThreadAsync(threadId);
             if (savedThread == null)
             {
-                var threadInfoFromDisqus = await _disqusFetcher.GetThreadInfoFromDisqus(threadId);
+                var threadInfoFromDisqus = await _disqusClient.GetThreadInfoFromDisqus(threadId);
                 savedThread = threadInfoFromDisqus.ToSavedThread();
                 savedThread.LastPush = comment.CommentBody.Time;
                 await _mongoDao.SaveThreadAsync(savedThread);

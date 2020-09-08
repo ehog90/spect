@@ -1193,5 +1193,89 @@ namespace DisqusFinderCore.Services
                 cancellationToken: cancellationToken);
             return await query.ToListAsync(cancellationToken);
         }
+
+        public async Task<List<TrollInformation>> GetTopTrollsAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan)
+        {
+            var pipe = new[]
+            {
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"comment.time", new BsonDocument {{"$gte", DateTime.Now - timeSpan}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$group", new BsonDocument
+                        {
+                            {"_id", "$comment.author.userId"},
+                            {"upvotes", new BsonDocument {{"$sum", new BsonDocument {{"$size", "$votes.up"}}}}},
+                            {"downvotes", new BsonDocument {{"$sum", new BsonDocument {{"$size", "$votes.down"}}}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"upvotes", new BsonDocument {{"$gt", 0}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"downvotes", new BsonDocument {{"$gt", 0}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$addFields", new BsonDocument
+                        {
+                            {"allVotes", new BsonDocument {{"$add", new BsonArray {"$upvotes", "$downvotes"}}}},
+                            {"voteRatio", new BsonDocument {{"$divide", new BsonArray {"$upvotes", "$downvotes"}}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"allVotes", new BsonDocument {{"$gt", 10}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"voteRatio", new BsonDocument {{"$lt", 1.5}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$sort", new BsonDocument("voteRatio", 1)
+                    }
+                },
+            };
+
+            var aggregation =
+                await _savedCommentsAll.AggregateAsync<TrollInformation>(pipe, cancellationToken: cancellationToken);
+            return await aggregation.ToListAsync(cancellationToken);
+        }
     }
 }

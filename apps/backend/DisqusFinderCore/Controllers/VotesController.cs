@@ -25,5 +25,12 @@ namespace DisqusFinderCore.Controllers
         {
             return await _mongoDao.GetMostUpvotedCommentsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);
         }
+        
+        [HttpGet("top-trolls")]
+        public async Task<List<TrollInformation>> GetTopTrolls(CancellationToken cancellationToken,
+            [FromQuery] int hours = 6)
+        {
+            return await _mongoDao.GetTopTrollsAsync(cancellationToken, TimeSpan.FromHours(hours));
+        }
     }
 }

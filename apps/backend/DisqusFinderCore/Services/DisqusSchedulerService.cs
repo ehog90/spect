@@ -14,7 +14,7 @@ namespace DisqusFinderCore.Services
     public class DisqusSchedulerService : IDisqusSchedulerService
     {
         private readonly IDisqusEnricher _disqusEnricher;
-        private readonly IDisqusFetcher _disqusFetcher;
+        private readonly IDisqusClient _disqusClient;
         private readonly IMongoDao _mongoDao;
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IConfigService _configService;
@@ -27,7 +27,7 @@ namespace DisqusFinderCore.Services
             IMongoDao mongoDao,
             ILatestCommentCacheService latestCommentCacheService,
             ILiveStreamService liveStreamService,
-            IDisqusFetcher disqusFetcher,
+            IDisqusClient disqusClient,
             IConfigService configService)
         {
             Console.WriteLine("Disqus Finder service started.");
@@ -36,7 +36,7 @@ namespace DisqusFinderCore.Services
             _latestCommentCacheService = latestCommentCacheService;
             _mongoDao = mongoDao;
             _configService = configService;
-            _disqusFetcher = disqusFetcher;
+            _disqusClient = disqusClient;
 
             var regularTimer = Observable.Interval(RegularCheckingInterval).StartWith(-1L);
             regularTimer.Subscribe(RegularCommentChecking);
@@ -60,7 +60,7 @@ namespace DisqusFinderCore.Services
                 Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments for custom period");
                 var allComments = new List<Comment>();
                 var resultsFromForum =
-                    await _disqusFetcher.GetLastCommentsForWatchedForum(timeSpan, forum);
+                    await _disqusClient.GetLastCommentsForWatchedForum(timeSpan, forum);
                 foreach (var disqusComment in resultsFromForum.Comments)
                 {
                     try
@@ -94,7 +94,7 @@ namespace DisqusFinderCore.Services
                     Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments");
                     var allComments = new List<Comment>();
                     var resultsFromForum =
-                        await _disqusFetcher.GetLastCommentsForWatchedForum(TimeSpan.FromSeconds(90), forum);
+                        await _disqusClient.GetLastCommentsForWatchedForum(TimeSpan.FromSeconds(90), forum);
                     foreach (var disqusComment in resultsFromForum.Comments)
                     {
                         try

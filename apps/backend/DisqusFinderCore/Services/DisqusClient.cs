@@ -11,19 +11,46 @@ using RestSharp;
 
 namespace DisqusFinderCore.Services
 {
-    public class DisqusFetcher : IDisqusFetcher
+    public class DisqusCredential
     {
-        private static readonly string API_KEY = "E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F";
-        private static readonly string API_KEY_OWN = "uR8bt5wR28qwBVXZ2zRtGAHxpwyxeb3z7Me8L52C1lTBDQ7v79o6dYmKVSqvPO7R";
-        private static readonly string ACCESS_TOKEN = "6a053018bd3a48c197ffc8d3d4596267";
+        public string ApiKey { get; }
+        public string AccessToken { get; }
+        public string Secret { get; }
 
-        private static readonly string API_SECRET =
-            "XAUxyRtU3TODBOGMkHs5E84sI5LQ31lzR9NyhOCKowYHmjo5U0B1tJJpT363flGk";
+        public DisqusCredential(string apiKey)
+        {
+            ApiKey = apiKey;
+        }
+
+        public DisqusCredential(string apiKey, string accessToken, string secret)
+        {
+            ApiKey = apiKey;
+            AccessToken = accessToken;
+            Secret = secret;
+        }
+    }
+
+
+    public class DisqusClient : IDisqusClient
+    {
+        private static readonly DisqusCredential GENERAL_ACCESS =
+            new DisqusCredential("E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F");
+
+        private static readonly DisqusCredential REGOR = new DisqusCredential(
+            "uR8bt5wR28qwBVXZ2zRtGAHxpwyxeb3z7Me8L52C1lTBDQ7v79o6dYmKVSqvPO7R",
+            "6a053018bd3a48c197ffc8d3d4596267",
+            "XAUxyRtU3TODBOGMkHs5E84sI5LQ31lzR9NyhOCKowYHmjo5U0B1tJJpT363flGk");
+
+        private static readonly DisqusCredential REGOROBOT = new DisqusCredential(
+            "yyRlfc3M5723J4FTh4CpO5qHlgG8vRElQj10idzGvx0ApUBYV30VWwWUIOXYDi3d",
+            "d2bda441884b49e4890f4227a1a59a3c",
+            "j2xYTxATFvooM1zqYQiN7ZpZqL2u4A0JutVOjOkpR8m6u06jrHuwxRG1yglcjMPu");
+
 
         private readonly RestClient _client;
         private readonly ILoggingService _loggingService;
 
-        public DisqusFetcher(ILoggingService loggingService)
+        public DisqusClient(ILoggingService loggingService)
         {
             _client = new RestClient("https://disqus.com") {Encoding = Encoding.UTF8};
             _loggingService = loggingService;
@@ -41,7 +68,7 @@ namespace DisqusFinderCore.Services
                 do
                 {
                     var request = new RestRequest("/api/3.0/forums/listPosts.json", Method.GET);
-                    request.AddQueryParameter("api_key", API_KEY);
+                    request.AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey);
                     request.AddQueryParameter("forum", watchedForum.DisqusID);
                     request.AddQueryParameter("limit", "100");
                     if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
@@ -86,7 +113,7 @@ namespace DisqusFinderCore.Services
                 do
                 {
                     var request = new RestRequest("/api/3.0/forums/listThreads.json", Method.GET);
-                    request.AddQueryParameter("api_key", API_KEY);
+                    request.AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey);
                     request.AddQueryParameter("forum", watchedForum.DisqusID);
                     request.AddQueryParameter("limit", "10");
                     if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
@@ -125,7 +152,7 @@ namespace DisqusFinderCore.Services
             {
                 var request = new RestRequest("/api/3.0/threads/details.json", Method.GET);
                 request.Timeout = 10000;
-                request.AddQueryParameter("api_key", API_KEY);
+                request.AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey);
                 request.AddQueryParameter("thread", threadId);
                 try
                 {
@@ -152,7 +179,7 @@ namespace DisqusFinderCore.Services
                     do
                     {
                         var request = new RestRequest("/api/3.0/forums/listMostActiveUsers.json", Method.GET);
-                        request.AddQueryParameter("api_key", API_KEY);
+                        request.AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey);
                         request.AddQueryParameter("limit", "100");
                         request.AddQueryParameter("forum", forumId);
                         request.Timeout = 30000;
@@ -183,24 +210,35 @@ namespace DisqusFinderCore.Services
         {
             var request = new RestRequest("/api/3.0/blacklists/add.json", Method.POST);
             var percentile = 100 - disqusUser.Percentile;
-            request.AddParameter("api_key", API_KEY_OWN);
-            request.AddParameter("api_secret", API_SECRET);
-            request.AddParameter("access_token", ACCESS_TOKEN);
+            request.AddParameter("api_key", REGOR.ApiKey);
+            request.AddParameter("api_secret", REGOR.Secret);
+            request.AddParameter("access_token", REGOR.AccessToken);
             request.AddParameter("forum", "eszhaz");
             request.AddParameter("user", $"username:{disqusUser.User.UserName}");
             request.AddParameter("notes", $"spectban: top {percentile}%, src: {forumId}");
             request.Timeout = 30000;
             await _client.ExecuteAsync(request);
         }
-        
+
         public async Task VoteComment(Comment comment, bool isDownVote = false)
         {
             var request = new RestRequest("/api/3.0/posts/vote.json", Method.POST);
-            request.AddParameter("api_key", API_KEY_OWN);
-            request.AddParameter("api_secret", API_SECRET);
-            request.AddParameter("access_token", ACCESS_TOKEN);
+            request.AddParameter("api_key", REGOR.ApiKey);
+            request.AddParameter("api_secret", REGOR.Secret);
+            request.AddParameter("access_token", REGOR.AccessToken);
             request.AddParameter("vote", isDownVote ? -1 : 1);
             request.AddParameter("post", comment.CommentBody.DisqusId);
+            request.Timeout = 30000;
+            await _client.ExecuteAsync(request);
+        }
+
+        public async Task BlockUser(string userId)
+        {
+            var request = new RestRequest("/api/3.0/users/block/create.json", Method.POST);
+            request.AddParameter("api_key", REGOR.ApiKey);
+            request.AddParameter("api_secret", REGOR.Secret);
+            request.AddParameter("access_token", REGOR.AccessToken);
+            request.AddParameter("user", userId);
             request.Timeout = 30000;
             await _client.ExecuteAsync(request);
         }

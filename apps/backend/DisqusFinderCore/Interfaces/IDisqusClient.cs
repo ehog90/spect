@@ -7,7 +7,7 @@ using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Interfaces
 {
-    public interface IDisqusFetcher
+    public interface IDisqusClient
     {
         Task<DisqusThread> GetThreadInfoFromDisqus(string threadId);
 
@@ -22,5 +22,7 @@ namespace DisqusFinderCore.Interfaces
         Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);
 
         Task VoteComment(Comment comment, bool isDownVote = false);
+
+        Task BlockUser(string userId);
     }
 }

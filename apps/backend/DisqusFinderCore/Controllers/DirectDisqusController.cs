@@ -13,28 +13,28 @@ namespace DisqusFinderCore.Controllers
     [Route("/api/direct-disqus")]
     public class DirectDisqusController : Controller
     {
-        private readonly IDisqusFetcher _disqusFetcher;
+        private readonly IDisqusClient _disqusClient;
 
-        public DirectDisqusController(IDisqusFetcher disqusFetcher)
+        public DirectDisqusController(IDisqusClient disqusClient)
         {
-            _disqusFetcher = disqusFetcher;
+            _disqusClient = disqusClient;
         }
 
         [HttpGet("forum-users/{forumId}")]
         public async Task<List<DisqusUserWithPercentile>> GetForumUsers([FromRoute] string forumId)
         {
-            return (await _disqusFetcher.GetAllUsersFromForum(forumId)).CalculatePercentile();
+            return (await _disqusClient.GetAllUsersFromForum(forumId)).CalculatePercentile();
         }
 
         [HttpGet("ban-top-percentile-from-eszhaz/{forumId}")]
         public async Task<List<DisqusUserWithPercentile>> BanTopPercentileFromForum([FromRoute] string forumId,
             [FromQuery] int topPercentile = 60)
         {
-            var users = (await _disqusFetcher.GetAllUsersFromForum(forumId)).CalculatePercentile()
+            var users = (await _disqusClient.GetAllUsersFromForum(forumId)).CalculatePercentile()
                 .Where(u => u.Percentile > 100 - topPercentile).ToList();
             foreach (var disqusUserWithPercentile in users)
             {
-                await _disqusFetcher.BanFromEszhaz(disqusUserWithPercentile, forumId);
+                await _disqusClient.BanFromEszhaz(disqusUserWithPercentile, forumId);
             }
 
             return users;

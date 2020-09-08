@@ -184,5 +184,8 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<Comment>> GetMostUpvotedCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             int limit = 100);
+
+        Task<List<TrollInformation>> GetTopTrollsAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan);
     }
 }

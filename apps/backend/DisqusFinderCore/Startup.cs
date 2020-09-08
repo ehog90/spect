@@ -48,7 +48,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IUserStatusService, UserStatusService>();
             services.AddSingleton<IServiceTest, ServiceTest>();
             services.AddSingleton<ILiveStreamService, LiveStreamService>();
-            services.AddSingleton<IDisqusFetcher, DisqusFetcher>();
+            services.AddSingleton<IDisqusClient, DisqusClient>();
             services.AddSingleton<IVoteService, VoteService>();
             services.AddSingleton<IPreferenceService, PreferenceService>();
             services.AddSingleton<IUserNameCache, UserNameCache>();
