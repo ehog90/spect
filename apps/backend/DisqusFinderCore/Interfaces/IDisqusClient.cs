@@ -24,5 +24,7 @@ namespace DisqusFinderCore.Interfaces
         Task VoteComment(Comment comment, bool isDownVote = false);
 
         Task BlockUser(string userId);
+
+        Task ReplyToComment(string parentId, string threadId, string message);
     }
 }

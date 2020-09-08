@@ -128,7 +128,7 @@ namespace DisqusFinderCore.Entities.Mongo
 
         [BsonElement("images")] public IEnumerable<MediaWithComments> Images { get; set; }
         [BsonElement("votes")] public VoteData Votes { get; set; }
-        
+
         public string ToRawString(int index = 0)
         {
             var builder = new StringBuilder();
@@ -160,9 +160,10 @@ namespace DisqusFinderCore.Entities.Mongo
 
         public bool IsAuthorOf(IEnumerable<string> userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
         public bool IsAuthorOf(params string[] userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
+
         public bool IsMine()
         {
-            return IsAuthorOf(new[] {OwnIds.REGOR_ID});
+            return IsAuthorOf(new[] {OwnIds.REGOR_ID, OwnIds.REGOBOT_ID});
         }
 
         public bool IsEligibleToCheckPastes()

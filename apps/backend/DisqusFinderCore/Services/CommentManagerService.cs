@@ -63,11 +63,17 @@ namespace DisqusFinderCore.Services
                     _latestOwnComments.Insert(0, disqusComment);
                 }
 
-                if (disqusComment.IsAuthorOf("236314054") && 
-                    disqusComment.CommentBody.Message.Raw.ToLowerInvariant().Contains("körömkefe"))
+                if (disqusComment.IsAuthorOf("236314054") &&
+                    (
+                        disqusComment.IsRegorable() ||
+                        disqusComment.CommentBody.Message.Raw.ToSlug().Contains("koromkefe") ||
+                        disqusComment.CommentBody.Message.Raw.ToSlug().Contains("kormei")))
                 {
-                    await _disqusClient.VoteComment(disqusComment, true);
+                    await _disqusClient.ReplyToComment(disqusComment.CommentBody.DisqusId,
+                        disqusComment.ThreadBody.ThreadId,
+                        $"Jinkském. \n\nSzeretnélek tájékoztatni, hogy a segged állapota: fáj. \n\nKérem gondoskodjon a megfelelő óvintézkedésekről. \n\nTájékoztatás időpontja: {DateTime.Now}");
                 }
+
 
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))

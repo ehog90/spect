@@ -242,5 +242,19 @@ namespace DisqusFinderCore.Services
             request.Timeout = 30000;
             await _client.ExecuteAsync(request);
         }
+        
+        public async Task ReplyToComment(string parentId, string threadId, string message)
+        {
+            var request = new RestRequest("/api/3.0/posts/create.json", Method.POST);
+            request.AddParameter("api_key", REGOROBOT.ApiKey);
+            request.AddParameter("api_secret", REGOROBOT.Secret);
+            request.AddParameter("access_token", REGOROBOT.AccessToken);
+            request.AddParameter("thread", threadId);
+            request.AddParameter("parent", parentId);
+            request.AddParameter("rating", "");
+            request.AddParameter("message", message);
+            request.Timeout = 30000;
+            await _client.ExecuteAsync(request);
+        }
     }
 }

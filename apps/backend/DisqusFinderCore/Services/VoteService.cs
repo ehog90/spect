@@ -27,7 +27,7 @@ namespace DisqusFinderCore.Services
         {
             Console.WriteLine($"[VoteService] Checking for trolls");
             var trolls =
-                (await _mongoDao.GetTopTrollsAsync(CancellationToken.None, TimeSpan.FromHours(6))).Where(t =>
+                (await _mongoDao.GetTopTrollsAsync(CancellationToken.None, TimeSpan.FromHours(100))).Where(t =>
                     t.UserId != OwnIds.REGOR_ID).ToList();
             foreach (var troll in trolls)
             {
