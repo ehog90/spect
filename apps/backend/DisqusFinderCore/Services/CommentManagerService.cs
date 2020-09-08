@@ -74,7 +74,10 @@ namespace DisqusFinderCore.Services
                         $"Jinkském. \n\nSzeretnélek tájékoztatni, hogy a segged állapota: fáj. \n\nKérem gondoskodjon a megfelelő óvintézkedésekről. \n\nTájékoztatás időpontja: {DateTime.Now}");
                 }
 
-
+                if (disqusComment.IsContainsEsz())
+                {
+                    await _disqusClient.VoteComment(disqusComment);
+                }
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))
                         ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,

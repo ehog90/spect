@@ -25,6 +25,12 @@ namespace DisqusFinderCore.Extensions
                        };
                    });
         }
+        
+        public static bool IsContainsEsz(this string stringToCheck)
+        {
+            var lowerCased = stringToCheck.ToLowerInvariant();
+            return lowerCased.Contains("é\ns\nz");
+        }
 
         public static string ToSlug(this string stringToSlug)
         {
