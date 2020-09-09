@@ -1250,6 +1250,24 @@ namespace DisqusFinderCore.Services
                 new BsonDocument
                 {
                     {
+                        "$match", new BsonDocument
+                        {
+                            {"allVotes", new BsonDocument {{"$gt", 25}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            {"voteRatio", new BsonDocument {{"$lt", 1}}}
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
                         "$sort", new BsonDocument("voteRatio", 1)
                     }
                 },

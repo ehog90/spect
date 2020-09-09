@@ -71,7 +71,7 @@ namespace DisqusFinderCore.Services
                 {
                     await _disqusClient.ReplyToComment(disqusComment.CommentBody.DisqusId,
                         disqusComment.ThreadBody.ThreadId,
-                        $"Jinkském. \n\nSzeretnélek tájékoztatni, hogy a segged állapota: fáj. \n\nKérem gondoskodjon a megfelelő óvintézkedésekről. \n\nTájékoztatás időpontja: {DateTime.Now}");
+                        $"Jinkském. \n\nSzeretnélek tájékoztatni, hogy a segged állapota: fáj. \n\nKérlek, gondoskodj a megfelelő óvintézkedésekről, és szerezz be elég popikrémet. \n\nA Tájékoztatás időpontja: {DateTime.Now}");
                 }
 
                 if (disqusComment.IsContainsEsz())
