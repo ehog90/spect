@@ -63,21 +63,29 @@ namespace DisqusFinderCore.Services
                     _latestOwnComments.Insert(0, disqusComment);
                 }
 
-                if (disqusComment.IsAuthorOf("236314054") &&
-                    (
-                        disqusComment.IsRegorable() ||
-                        disqusComment.CommentBody.Message.Raw.ToSlug().Contains("koromkefe") ||
-                        disqusComment.CommentBody.Message.Raw.ToSlug().Contains("kormei")))
+                if (disqusComment.IsAuthorOf("348112727"))
                 {
-                    await _disqusClient.ReplyToComment(disqusComment.CommentBody.DisqusId,
-                        disqusComment.ThreadBody.ThreadId,
-                        $"Jinkském. \n\nSzeretnélek tájékoztatni, hogy a segged állapota: fáj. \n\nKérlek, gondoskodj a megfelelő óvintézkedésekről, és szerezz be elég popikrémet. \n\nA Tájékoztatás időpontja: {DateTime.Now}");
+                    var slug = disqusComment.CommentBody.Message.Raw.ToSlug();
+                    await _disqusClient.VoteComment(disqusComment);
+                    if (
+                        disqusComment.IsRegorable() ||
+                        slug.Contains("koszos-kezu") ||
+                        slug.Contains("koszos-kormu") ||
+                        slug.Contains("koromkefe") ||
+                        slug.Contains("kormei") ||
+                        slug.Contains("tudjukki"))
+                    {
+                        await _disqusClient.ReplyToComment(disqusComment.CommentBody.DisqusId,
+                            disqusComment.ThreadBody.ThreadId,
+                            $"Jinkském. \n\nSzeretnélek tájékoztatni, hogy a segged állapota: fáj. \n\nKérlek, gondoskodj a megfelelő óvintézkedésekről, és szerezz be elég popikrémet. \n\nA Tájékoztatás időpontja: {DateTime.Now}");
+                    }
                 }
 
-                if (disqusComment.IsContainsEsz())
+                if (disqusComment.IsContainsVerticallyAndUpperCase("ész"))
                 {
                     await _disqusClient.VoteComment(disqusComment);
                 }
+
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))
                         ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,

@@ -151,7 +151,7 @@ namespace DisqusFinderCore.Entities.Mongo
         public Comment Clone() => (Comment) MemberwiseClone();
         public bool IsRegorable() => CommentBody.Message.Raw.IsRegorable();
         
-        public bool IsContainsEsz() => CommentBody.Message.Raw.IsContainsEsz();
+        public bool IsContainsVerticallyAndUpperCase(string str) => CommentBody.Message.Raw.IsContainsVerticallyAndUpperCase(str);
 
         public bool MatchesRule(WatchRule watchRule)
         {

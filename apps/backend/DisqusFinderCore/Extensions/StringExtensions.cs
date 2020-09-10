@@ -25,16 +25,21 @@ namespace DisqusFinderCore.Extensions
                        };
                    });
         }
-        
-        public static bool IsContainsEsz(this string stringToCheck)
+
+        public static bool IsContainsVerticallyAndUpperCase(this string stringToCheck, string check)
         {
-            var lowerCased = stringToCheck.ToLowerInvariant();
-            return lowerCased.Contains("é\ns\nz");
+            var checkStr = check.ToVerticalAndUpperCase();
+            return stringToCheck.Contains(checkStr);
         }
 
         public static string ToSlug(this string stringToSlug)
         {
             return UrlSlugger.ToUrlSlug(stringToSlug);
+        }
+        
+        public static string ToVerticalAndUpperCase(this string stringToVerticalAndUppercase)
+        {
+            return string.Join("\n", stringToVerticalAndUppercase.ToUpperInvariant().ToCharArray());
         }
 
         public static SearchCriteria ToSearchCriteria(this string searchString)
