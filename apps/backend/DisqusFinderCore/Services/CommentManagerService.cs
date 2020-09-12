@@ -62,24 +62,7 @@ namespace DisqusFinderCore.Services
 
                     _latestOwnComments.Insert(0, disqusComment);
                 }
-
-                if (disqusComment.IsAuthorOf("348112727"))
-                {
-                    var slug = disqusComment.CommentBody.Message.Raw.ToSlug();
-                    await _disqusClient.VoteComment(disqusComment);
-                    if (
-                        disqusComment.IsRegorable() ||
-                        slug.Contains("koszos-kezu") ||
-                        slug.Contains("koszos-kormu") ||
-                        slug.Contains("koromkefe") ||
-                        slug.Contains("kormei") ||
-                        slug.Contains("tudjukki"))
-                    {
-                        await _disqusClient.ReplyToComment(disqusComment.CommentBody.DisqusId,
-                            disqusComment.ThreadBody.ThreadId,
-                            $"Jinkském. \n\nSzeretnélek tájékoztatni, hogy a segged állapota: fáj. \n\nKérlek, gondoskodj a megfelelő óvintézkedésekről, és szerezz be elég popikrémet. \n\nA Tájékoztatás időpontja: {DateTime.Now}");
-                    }
-                }
+                
 
                 if (disqusComment.IsContainsVerticallyAndUpperCase("ész"))
                 {
