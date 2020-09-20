@@ -3,6 +3,8 @@ import { IComment } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
+import { LocalStorage } from 'ngx-webstorage';
+import { Subscription } from 'rxjs';
 import { Mixin } from 'ts-mixer';
 
 @Component({
@@ -17,6 +19,10 @@ export class LastByUserComponent extends Mixin(WithDispose) implements OnInit {
    public streamMonitor = createMonitor();
    @Input()
    public userId: string;
+   @LocalStorage()
+   public limit!: number;
+
+   private querySubscription: Subscription;
 
    // #endregion Properties (3)
 
@@ -31,9 +37,16 @@ export class LastByUserComponent extends Mixin(WithDispose) implements OnInit {
    // #region Public Methods (1)
 
    public ngOnInit() {
+      if (!this.limit) {
+         this.limit = 100;
+      }
+   }
+
+   public loadComments() {
       this.comments = [];
-      this.commentDataService
-         .getLastCommentsByUserEventStream(this.userId)
+      this.querySubscription?.unsubscribe();
+      this.querySubscription = this.commentDataService
+         .getLastCommentsByUserEventStream(this.userId, this.limit)
          .pipe(monitor(this.streamMonitor), this.addAsDisposable())
          .subscribe((c) => this.comments.push(c));
    }

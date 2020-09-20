@@ -143,8 +143,10 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastCommentsByUserEventStream(userId: string): Observable<IComment> {
-      return this.serverSentEvents.serverSendEventsFetch(`/api/comments/last-by-user-sse/${userId}`);
+   public getLastCommentsByUserEventStream(userId: string, limit = 100): Observable<IComment> {
+      return this.serverSentEvents.serverSendEventsFetch(
+         `/api/comments/last-by-user-sse/${userId}?limit=${limit}`
+      );
    }
 
    public searchCommentsV2EventStream(

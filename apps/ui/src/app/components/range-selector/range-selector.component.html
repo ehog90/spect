@@ -1,0 +1,16 @@
+<input
+   type="range"
+   #range
+   [min]="min"
+   [max]="max"
+   [value]="value"
+   [step]="step"
+   (input)="rangeChanged$.next(range.value)"
+   (change)="rangeChanged$.next(range.value)"
+/>
+<div *ngIf="dirtyValue == value" class="mb-1 mt-1">
+   <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }"> </ng-container>
+</div>
+<div *ngIf="dirtyValue != value" class="mb-1 mt-1">
+   <ng-container *ngTemplateOutlet="textTemplateDirty; context: { $implicit: dirtyValue }"> </ng-container>
+</div>

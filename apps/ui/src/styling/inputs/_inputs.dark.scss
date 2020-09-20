@@ -1,94 +1,89 @@
-@import "../styling/scrollbar/scrollbar.nontheme";
-
+@import '../scrollbar/scrollbar.nontheme';
 
 .input-group {
+   textarea,
+   input[type='text'],
+   input[type='search'] {
+      &.spect-input {
+         background-color: theme-color('primary');
 
-  textarea,
-  input[type="text"],
-  input[type="search"] {
-    &.spect-input {
-      background-color: theme-color("primary");
+         &.spect-input-inverse {
+            background-color: theme-color('dark');
+            color: theme-color('primary');
 
+            &::placeholder {
+               color: theme-color('primary');
+            }
+
+            &:focus {
+               color: theme-color('primary');
+               background-color: lighten(theme-color('dark'), 1%);
+            }
+         }
+
+         &.spect-input-darker {
+            background-color: darken(theme-color('primary'), 5%);
+
+            &:focus {
+               background-color: darken(theme-color('primary'), 5%);
+            }
+         }
+
+         &:focus {
+            background-color: lighten(theme-color('primary'), 10%);
+         }
+
+         &::placeholder {
+            color: theme-color('dark');
+         }
+
+         &:-ms-input-placeholder {
+            color: theme-color('dark');
+         }
+
+         &::-ms-input-placeholder {
+            color: theme-color('dark');
+         }
+      }
+   }
+
+   .input-group-append,
+   .input-group-prepend {
       &.spect-input-inverse {
-        background-color: theme-color("dark");
-        color: theme-color("primary");
+         color: theme-color('primary');
 
-        &::placeholder {
-          color: theme-color("primary");
-        }
-
-        &:focus {
-          color: theme-color("primary");
-          background-color: lighten(theme-color("dark"), 1%);
-        }
+         & > .input-group-text {
+            background-color: theme-color('dark');
+            color: theme-color('primary');
+         }
       }
-
-      &.spect-input-darker {
-        background-color: darken(theme-color("primary"), 5%);
-
-        &:focus {
-          background-color: darken(theme-color("primary"), 5%);
-        }
-      }
-
-      &:focus {
-        background-color: lighten(theme-color("primary"), 10%);
-      }
-
-      &::placeholder {
-        color: theme-color("dark");
-      }
-
-      &:-ms-input-placeholder {
-        color: theme-color("dark");
-      }
-
-      &::-ms-input-placeholder {
-        color: theme-color("dark");
-      }
-    }
-  }
-
-  .input-group-append,
-  .input-group-prepend {
-    &.spect-input-inverse {
-      color: theme-color("primary");
-
-      &>.input-group-text {
-        background-color: theme-color("dark");
-        color: theme-color("primary");
-      }
-    }
-  }
-
+   }
 }
 
+input[type='range'] {
+   background: lighten(theme-color('dark'), 10%);
 
-input[type=range] {
-  background: lighten(theme-color("dark"), 10%);
+   &::-webkit-slider-thumb {
+      background: theme-color('primary');
+   }
 
-  &::-webkit-slider-thumb {
-    background: theme-color("primary")
-  }
-
-  &::-moz-range-thumb {
-    background: theme-color("primary")
-  }
+   &::-moz-range-thumb {
+      background: theme-color('primary');
+   }
 }
 
-.input-group-append>span,
-.input-group-prepend>span {
-  background-color: theme-color("primary") !important;
+.input-group-append > span,
+.input-group-prepend > span {
+   background-color: theme-color('primary') !important;
 }
 
-
-.spect-input-light~.input-group-append>span,
-.spect-input-light~.input-group-prepend>span {
-  background-color: theme-color("primary");
+.spect-input-light ~ .input-group-append > span,
+.spect-input-light ~ .input-group-prepend > span {
+   background-color: theme-color('primary');
 }
 
 div {
-  &.search-area {
-    @include primary-coloured-scrollbar(0.6rem)
-  }
+   &.search-area {
+      @include primary-coloured-scrollbar(0.6rem);
+   }
 }
