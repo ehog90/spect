@@ -29,11 +29,20 @@ namespace DisqusFinderCore
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddMvc(options => { options.Filters.Add(typeof(ValidateModelStateAttribute));
+            services.AddMvc(options =>
+                {
+                    options.Filters.Add(typeof(ValidateModelStateAttribute));
                     options.EnableEndpointRouting = false;
                 })
-                .AddJsonOptions(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
-            services.AddSignalR();
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                });
+            services.AddSignalR().AddJsonProtocol(options =>
+            {
+                options.PayloadSerializerOptions.Converters
+                    .Add(new JsonStringEnumConverter());
+            });
             services.AddSingleton<IDisqusSchedulerService, DisqusSchedulerService>();
             services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
             services.AddSingleton<IMongoDao, MongoDao>();
@@ -55,7 +64,7 @@ namespace DisqusFinderCore
             services.AddHostedService<SignalrHostedService>();
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo  {Title = "Disqus Finder API", Version = "v1"});
+                c.SwaggerDoc("v1", new OpenApiInfo {Title = "Disqus Finder API", Version = "v1"});
             });
             services.AddCors(options =>
             {

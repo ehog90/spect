@@ -6,6 +6,7 @@ using System.Reactive.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Timers;
+using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.Stream;
 using DisqusFinderCore.Interfaces;
@@ -38,8 +39,6 @@ namespace DisqusFinderCore.Services
         private readonly IPreferenceService _preferenceService;
 
         private bool _liveDataEnabled;
-        
-        
 
 
         public LiveStreamService(IServiceTest serviceTest,
@@ -55,7 +54,7 @@ namespace DisqusFinderCore.Services
             _disqusEnricher = disqusEnricher;
             _voteService = voteService;
             _restartTimer.Elapsed += OnRestartImerTicked;
-            
+
             Init();
         }
 
@@ -70,12 +69,14 @@ namespace DisqusFinderCore.Services
                 AllMessagesReceivedInKb = _allMessagesReceivedInKb, RunningSince = RunningSince
             };
         }
+
         public async Task PushStream(ThreadBody threadBody, WatchedForum watchedForum)
         {
             if (!_liveDataEnabled)
             {
                 return;
             }
+
             if (!OpenedStreams.ContainsKey(threadBody.ThreadId))
             {
                 var liveStreamInstance = new LiveStreamInstance(threadBody, watchedForum);
@@ -132,14 +133,21 @@ namespace DisqusFinderCore.Services
         {
             var enrichedComment = await _disqusEnricher.EnrichWithThread(commentEvent.Comment, commentEvent.ThreadId);
             if (SignalrHostedService.HubContext?.Clients != null)
-                await SignalrHostedService.HubContext.Clients.All.Comment(commentEvent.Comment);
+            {
+               // await SignalrHostedService.HubContext.Clients.All.Comment(commentEvent.Comment);
+                await SignalrHostedService.HubContext.Clients.All.LiveTick(LiveTickEvent.Of(commentEvent));
+            }
+
             await _latestCommentCacheService.AddComment(enrichedComment, commentEvent.WatchedForum);
         }
 
         private async void OnVoteReceived(object sender, StreamVoteEvent voteEvent)
         {
             if (SignalrHostedService.HubContext?.Clients != null)
-                await SignalrHostedService.HubContext.Clients.All.Vote(voteEvent.Vote);
+            {
+               // await SignalrHostedService.HubContext.Clients.All.Vote(voteEvent.Vote);
+                await SignalrHostedService.HubContext.Clients.All.LiveTick(LiveTickEvent.Of(voteEvent));
+            }
             await _voteService.HandleVote(voteEvent.Vote);
         }
 
@@ -173,6 +181,7 @@ namespace DisqusFinderCore.Services
                 await instance.Terminate();
                 UnregisterListeners(instance);
             }
+
             OpenedStreams.Clear();
         }
 
@@ -203,6 +212,7 @@ namespace DisqusFinderCore.Services
             {
                 return;
             }
+
             var threadCount = 0;
             var allWatchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
             var lastActiveThreads = await _mongoDao.GetLastActiveThreadsAsync(timeSpan);
