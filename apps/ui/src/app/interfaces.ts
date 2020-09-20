@@ -307,3 +307,9 @@ export interface IVoteEntry {
    time: string | Date;
    vote: number;
 }
+export interface ILiveTick {
+   readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE';
+   readonly voteDirection: number | null;
+   readonly commentId: string;
+   readonly threadId: string;
+}
