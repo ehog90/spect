@@ -3,8 +3,6 @@ import { IComment } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalStorage } from 'ngx-webstorage';
-import { Subject } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
 import { WithDispose } from './../../mixins/with-dispose';
@@ -16,13 +14,11 @@ import { WithDispose } from './../../mixins/with-dispose';
 })
 export class TopCommentsComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (3)
-   public dirtyHours!: number;
    @LocalStorage()
    public hours!: number;
    public limit = 100;
    public streamMonitor = createMonitor();
    public comments: IComment[] = [];
-   public hoursChanged = new Subject<number>();
 
    // #endregion Properties (3)
 
@@ -38,18 +34,8 @@ export class TopCommentsComponent extends Mixin(WithDispose) implements OnInit {
 
    public ngOnInit(): void {
       if (!this.hours) {
-         this.hours = this.dirtyHours = 24;
-      } else {
-         this.dirtyHours = this.hours;
+         this.hours = 24;
       }
-      this.hoursChanged.pipe(debounceTime(500), this.addAsDisposable()).subscribe((hours) => {
-         this.hours = this.dirtyHours = hours;
-         this.loadTopComments();
-      });
-      this.hoursChanged.pipe(this.addAsDisposable()).subscribe((hours) => {
-         this.dirtyHours = hours;
-      });
-      this.loadTopComments();
    }
 
    public loadTopComments() {

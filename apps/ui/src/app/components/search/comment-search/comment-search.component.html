@@ -142,7 +142,12 @@
          <div class="card-body">
             <div class="row">
                <div class="col-12">
-                  <input type="range" min="10" max="1000" [(ngModel)]="limit" step="10" />
+                  <regor-range-selector
+                     [min]="10"
+                     [max]="1000"
+                     [(value)]="limit"
+                     [step]="10"
+                  ></regor-range-selector>
                </div>
             </div>
          </div>

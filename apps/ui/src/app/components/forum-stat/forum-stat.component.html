@@ -4,9 +4,7 @@
    <div class="card-body">
       <div class="row">
          <div class="col-12 col-md-6">
-            <button *ngIf="streamMonitor.isActive" class="btn btn-secondary">
-               Töltés...
-            </button>
+            <button *ngIf="streamMonitor.isActive" class="btn btn-secondary">Töltés...</button>
             <div class="btn-group" dropdown>
                <button *ngIf="!streamMonitor.isActive" dropdownToggle type="button" class="btn btn-primary">
                   <span>

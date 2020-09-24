@@ -1,24 +1,23 @@
 <h2 class="text-primary">Topkommentek</h2>
 <div class="row mb-4">
    <div class="col-12">
-      <input
-         type="range"
-         #hoursRange
-         min="1"
-         max="48"
-         [value]="hours"
-         step="1"
-         (input)="hoursChanged.next(hoursRange.value)"
-         (change)="hoursChanged.next(hoursRange.value)"
-      />
-   </div>
-   <div class="col-12 text-primary">
-      <span *ngIf="hours == dirtyHours; else dirtyHoursRef">
-         Legtöbbet upvote-olt kommentek az elmúlt <b>{{ hours }}</b> órában
-      </span>
-      <ng-template #dirtyHoursRef>
+      <regor-range-selector
+         [(value)]="hours"
+         [min]="1"
+         [max]="48"
+         [textTemplateStable]="textTemplateStable"
+         [textTemplateDirty]="textTemplateDirty"
+         (rangeChanged)="loadTopComments()"
+      ></regor-range-selector>
+
+      <ng-template let-value #textTemplateStable>
+         <span class="text-primary">
+            Legtöbbet upvote-olt kommentek az elmúlt <b>{{ value }}</b> órában
+         </span>
+      </ng-template>
+      <ng-template let-dirtyValue #textTemplateDirty>
          <span class="text-secondary"
-            >Legtöbbet upvote-olt kommentek az elmúlt <b>{{ dirtyHours }}</b> órában</span
+            >Legtöbbet upvote-olt kommentek az elmúlt <b>{{ dirtyValue }}</b> órában</span
          >
       </ng-template>
    </div>

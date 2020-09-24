@@ -10,6 +10,7 @@ import { LocalPersistenceService } from '@services/local-persistence.service';
 import { Mixin } from 'ts-mixer';
 
 import { StatChartComponent } from '../stat-chart/stat-chart.component';
+import { RangeSelectorState } from './../range-selector/range-selector.component';
 
 @Component({
    selector: 'regor-forum-stat',
@@ -29,6 +30,7 @@ export class ForumStatComponent extends Mixin(WithDispose) implements AfterConte
    public streamMonitor = createMonitor();
    public watchRuleSlug: string;
    public watchRules: IWatchRule[] = [];
+   public resolutionRangeState: RangeSelectorState = 'STABLE';
 
    // #endregion Properties (9)
 

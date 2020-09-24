@@ -3,7 +3,6 @@ import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalStorage } from 'ngx-webstorage';
-import { Subject } from 'rxjs';
 import { Mixin } from 'ts-mixer';
 
 import { IComment, IThread } from './../../interfaces';
@@ -24,7 +23,6 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    @LocalStorage()
    public hours!: number;
    public regorTokens: string[] = [];
-   public hoursChanged = new Subject<number>();
 
    constructor(
       private commentsDataService: CommentDataService,

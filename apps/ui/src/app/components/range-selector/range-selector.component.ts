@@ -16,6 +16,10 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    @Output()
    public valueChange = new EventEmitter<number>();
    @Input()
+   public state: RangeSelectorState = 'STABLE';
+   @Output()
+   public stateChange = new EventEmitter<RangeSelectorState>();
+   @Input()
    public dirtyValue: number;
    @Input()
    public step = 1;
@@ -23,6 +27,8 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    public min = 1;
    @Input()
    public max = 100;
+   @Input()
+   public throttling = 250;
 
    @Output()
    public rangeChanged = new EventEmitter<number>();
@@ -39,17 +45,21 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    public ngOnInit(): void {
       this.dirtyValue = this.value;
       this.rangeChanged.emit(this.value);
-      this.rangeChanged$.pipe(debounceTime(500), this.addAsDisposable()).subscribe((value) => {
+      this.rangeChanged$.pipe(debounceTime(250), this.addAsDisposable()).subscribe((value) => {
          this.value = this.dirtyValue = value;
          this.valueChange.emit(value);
+         this.stateChange.emit('STABLE');
          this.rangeChanged.emit(value);
       });
       this.rangeChanged$.pipe(this.addAsDisposable()).subscribe((value) => {
          this.dirtyValue = value;
+         this.stateChange.emit('DIRTY');
          this.rangeChangedDirty.emit(value);
       });
    }
 }
+
+export type RangeSelectorState = 'STABLE' | 'DIRTY';
 
 export interface IRangeSelectorStableContext {
    value: number;
