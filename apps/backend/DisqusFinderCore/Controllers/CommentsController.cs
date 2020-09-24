@@ -52,6 +52,7 @@ namespace DisqusFinderCore.Controllers
             response.AddSseHeaders();
             await SearchComments(cancellationToken, response, CommentSearchTextContains.AND, userIds,
                 new HashSet<string>(), texts, limit);
+            await response.Body.FlushAsync(cancellationToken);
         }
 
         [HttpGet("recent")]
