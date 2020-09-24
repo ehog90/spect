@@ -56,8 +56,6 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
 
-        Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursoredAsync(string userId);
-
         Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 
         Task<FirebaseRegistration> GetFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);

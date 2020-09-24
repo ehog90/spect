@@ -145,8 +145,7 @@ namespace DisqusFinderCore.Controllers
         {
             var cursor = await _mongoDao.BulkFindUsersCursoredAsync(u.ToHashSet());
             var response = _httpContextAccessor.HttpContext.Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
-            response.Headers.Add("Connection", "keep-alive");
+            response.AddSseHeaders();
             await response.EventStream(cancellationToken, cursor, userData => userData);
         }
 

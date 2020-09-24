@@ -7,6 +7,7 @@ using MongoDB.Driver;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Serialization;
+using HttpResponse = Microsoft.AspNetCore.Http.HttpResponse;
 
 namespace DisqusFinderCore.Extensions
 {
@@ -42,6 +43,12 @@ namespace DisqusFinderCore.Extensions
                 }
             }
             return count;
+        }
+
+        public static void AddSseHeaders(this HttpResponse httpResponse)
+        {
+            httpResponse.Headers.Add("Content-Type", "text/event-stream");
+            httpResponse.Headers.Add("Connection", "keep-alive");
         }
     }
 }

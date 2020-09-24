@@ -1028,13 +1028,6 @@ namespace DisqusFinderCore.Services
                 new FindOptions<Comment> {Sort = sort})).ToList();
         }
 
-        public async Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursoredAsync(string userId)
-        {
-            var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
-            return await _savedCommentsTtl.FindAsync(x => x.CommentBody.Author.UserId == userId,
-                new FindOptions<Comment> {Sort = sort});
-        }
-
         public async Task<List<ExtendedUserData>> SearchUsersAsync(string keyword, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100)

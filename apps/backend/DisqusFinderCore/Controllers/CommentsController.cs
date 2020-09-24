@@ -43,13 +43,15 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("last-by-user-sse/{userId}")]
-        public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId)
+        public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId,
+            [FromQuery] int limit = 100)
         {
-            var cursor = await _mongoDao.GetLastCommentsForUserCursoredAsync(userId);
             var response = _httpContextAccessor.HttpContext.Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
-            response.Headers.Add("Connection", "keep-alive");
-            await response.EventStream(cancellationToken, cursor, comment => comment);
+            var userIds = new HashSet<string> {userId};
+            var texts = new List<string> {null};
+            response.AddSseHeaders();
+            await SearchComments(cancellationToken, response, CommentSearchTextContains.AND, userIds,
+                new HashSet<string>(), texts, limit);
         }
 
         [HttpGet("recent")]
@@ -69,18 +71,10 @@ namespace DisqusFinderCore.Controllers
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
         {
             var response = _httpContextAccessor.HttpContext.Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
-            response.Headers.Add("Connection", "keep-alive");
-            var results = await FlushSearchResults(cancellationToken, response, CommentsDataSource.TTL, contains,
+            response.AddSseHeaders();
+            await SearchComments(cancellationToken, response, contains,
                 userIds, forumIds, texts, limit,
                 offset);
-            if (results < limit)
-            {
-                await FlushSearchResults(cancellationToken, response, CommentsDataSource.PERMANENT, contains,
-                    userIds, forumIds, texts,
-                    limit - results, offset + results);
-            }
-
             await response.Body.FlushAsync(cancellationToken);
         }
 
@@ -114,7 +108,7 @@ namespace DisqusFinderCore.Controllers
             var timeSpan = TimeSpan.FromDays(days);
             return await _mongoDao.GetCommentsForWatchRuleAsync(cancellationToken, slug, timeSpan, limit);
         }
-        
+
         [HttpGet("pastes")]
         public async Task<IEnumerable<CommentWithPastes>> GetPastes(CancellationToken cancellationToken,
             [FromQuery] int limit = 100)
@@ -133,6 +127,22 @@ namespace DisqusFinderCore.Controllers
                 texts, limit, offset);
             var count = await response.EventStream(cancellationToken, cursor, comment => comment);
             return count;
+        }
+
+        private async Task SearchComments(CancellationToken cancellationToken, HttpResponse response,
+            CommentSearchTextContains contains,
+            HashSet<string> userIds, HashSet<string> forumIds, List<string> texts,
+            int limit = 100, int offset = 100)
+        {
+            var results = await FlushSearchResults(cancellationToken, response, CommentsDataSource.TTL, contains,
+                userIds, forumIds, texts, limit,
+                offset);
+            if (results < limit)
+            {
+                await FlushSearchResults(cancellationToken, response, CommentsDataSource.PERMANENT, contains,
+                    userIds, forumIds, texts,
+                    limit - results, offset + results);
+            }
         }
     }
 }
