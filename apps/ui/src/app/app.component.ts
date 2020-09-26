@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { SearchQueryService } from '@services/search-query.service';
 
 import { BackendService } from './services/backend.service';
+import { LiveDataService } from './services/live-data.service';
 import { MessagingService } from './services/messaging.service';
 import { ServiceWorkerService } from './services/service-worker.service';
 import { ThemeService } from './services/theme.service';
@@ -17,12 +18,12 @@ declare const $: any;
    styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit {
-   // #region Properties (3)
+   // #region Properties (2)
 
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
 
-   // #endregion Properties (3)
+   // #endregion Properties (2)
 
    // #region Constructors (1)
 
@@ -30,6 +31,7 @@ export class AppComponent implements OnInit {
       private messagingService: MessagingService,
       private swService: ServiceWorkerService,
       public themeService: ThemeService,
+      public liveDataService: LiveDataService,
       private router: Router,
       private backendService: BackendService,
       private searchQueryService: SearchQueryService
@@ -37,11 +39,7 @@ export class AppComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (1)
-
-   // #endregion Public Accessors (1)
-
-   // #region Public Methods (4)
+   // #region Public Methods (5)
 
    public async ngOnInit() {
       const _this = this;
@@ -80,6 +78,10 @@ export class AppComponent implements OnInit {
       this.router.navigate(['']);
    }
 
+   public querySearch(searchString: string, whereToSearch: SearchTypes) {
+      this.searchQueryService.lastQuery.next({ searchString, users: [], whereToSearch });
+   }
+
    public switchTheme() {
       if (this.themeService.firstActiveStyle.name === 'dark-style') {
          this.themeService.switchStyle('light-style');
@@ -97,9 +99,5 @@ export class AppComponent implements OnInit {
       $('#logo').addClass('d-none');
    }
 
-   public querySearch(searchString: string, whereToSearch: SearchTypes) {
-      this.searchQueryService.lastQuery.next({ searchString, users: [], whereToSearch });
-   }
-
-   // #endregion Public Methods (4)
+   // #endregion Public Methods (5)
 }

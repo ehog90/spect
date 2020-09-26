@@ -293,7 +293,7 @@ export interface IChronologyView {
 
 export type EventType = 'comment' | 'vote';
 
-export interface ILiveEvent {
+export interface ILiveCommentEvent {
    type: EventType;
    event: IComment | IVote;
 }
@@ -307,7 +307,7 @@ export interface IVoteEntry {
    time: string | Date;
    vote: number;
 }
-export interface ILiveTick {
+export interface ITickEvent {
    readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE';
    readonly voteDirection: number | null;
    readonly commentId: string;

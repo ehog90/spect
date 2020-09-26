@@ -53,7 +53,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
          this.watchedForum = x;
       });
 
-      this.liveDataService.liveTickEvents
+      this.liveDataService.tickEvents
          .pipe(
             this.addAsDisposable(),
             filter((l) => l.threadId === this.thread.threadId)

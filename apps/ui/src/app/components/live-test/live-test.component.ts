@@ -1,14 +1,13 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { WithDispose } from '@app/mixins/with-dispose';
-import * as signalR from '@aspnet/signalr';
 import { environment } from 'environments/environment';
 import { ToastrService } from 'ngx-toastr';
-import { Subject } from 'rxjs';
 import { distinctUntilChanged } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
-import { EventType, IComment, ILiveEvent, IVote } from './../../interfaces';
+import { EventType, IComment, ILiveCommentEvent } from './../../interfaces';
+import { LiveDataService } from './../../services/live-data.service';
 
 @Component({
    selector: 'regor-live-test',
@@ -22,14 +21,10 @@ import { EventType, IComment, ILiveEvent, IVote } from './../../interfaces';
 })
 export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
    // #region Properties (5)
-
-   private connection: signalR.HubConnection;
-   private incomingComments = new Subject<IComment>();
-   private incomingVotes = new Subject<IVote>();
    private _filter = '';
 
    public displayedEventTypes: EventType[] = ['vote', 'comment'];
-   public events: ILiveEvent[] = [];
+   public events: ILiveCommentEvent[] = [];
    public get filter() {
       return this._filter;
    }
@@ -44,7 +39,7 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
 
    // #region Constructors (1)
 
-   constructor(private toastrService: ToastrService) {
+   constructor(private toastrService: ToastrService, private liveDataService: LiveDataService) {
       super();
    }
 
@@ -56,7 +51,7 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
       return this.displayedEventTypes.indexOf('comment') !== -1;
    }
 
-   public get displayedEvents(): ILiveEvent[] {
+   public get displayedEvents(): ILiveCommentEvent[] {
       const typeFiltered = this.events.filter((event) => this.displayedEventTypes.indexOf(event.type) !== -1);
 
       if (!this.filter) {
@@ -110,29 +105,23 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
    }
 
    public async ngOnDestroy() {
-      await this.connection.stop();
+      await this.liveDataService.stopLiveVotes();
+      await this.liveDataService.stopLiveComments();
       this.toastrService.info('Kapcsolat bontva', 'Élő adatok');
    }
 
    public async ngOnInit() {
-      this.connection = new signalR.HubConnectionBuilder().withUrl(this.signalREndpoint).build();
-      await this.connection.start();
-      this.toastrService.info('Csatlakoztatva', 'Élő adatok');
-      this.connection.on('Comment', (args) => {
-         this.incomingComments.next(args);
-      });
-      this.connection.on('Vote', (args) => {
-         this.incomingVotes.next(args);
-      });
-      this.incomingComments
+      this.liveDataService.startLiveVotes();
+      this.liveDataService.startLiveComments();
+      this.liveDataService.commentEvents
          .pipe(distinctUntilChanged(), this.addAsDisposable())
          .subscribe((event) => this.pushEvent({ type: 'comment', event }));
-      this.incomingVotes
+      this.liveDataService.voteEvents
          .pipe(distinctUntilChanged(), this.addAsDisposable())
          .subscribe((event) => this.pushEvent({ type: 'vote', event }));
    }
 
-   public pushEvent(event: ILiveEvent) {
+   public pushEvent(event: ILiveCommentEvent) {
       this.events.unshift(event);
       if (this.events.length === 250) {
          this.events.pop();
