@@ -127,7 +127,7 @@ namespace DisqusFinderCore.Entities.Mongo
         [BsonElement("nsMedia")] public IEnumerable<LegacyMedia> UnsavedMedia { get; set; }
 
         [BsonElement("images")] public IEnumerable<MediaWithComments> Images { get; set; }
-        [BsonElement("votes")] public VoteData Votes { get; set; }
+        [BsonElement("votes")] public VoteData VotesData { get; set; }
 
         public string ToRawString(int index = 0)
         {

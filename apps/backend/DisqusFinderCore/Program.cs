@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore;
+﻿using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace DisqusFinderCore
@@ -8,7 +9,20 @@ namespace DisqusFinderCore
     {
         public static void Main(string[] args)
         {
-            CreateHostBuilder(args).Build().Run();
+            var host = CreateHostBuilder(args).Build();
+            
+            var services = host.Services;
+
+            services.GetRequiredService<ILiveStreamService>();
+            services.GetRequiredService<IDisqusSchedulerService>();
+            services.GetRequiredService<IUserService>();
+            services.GetRequiredService<IMediaHandlerService>();
+            services.GetRequiredService<ILatestCommentCacheService>();
+            services.GetRequiredService<ICommentManagerService>();
+            services.GetRequiredService<ILoggingService>();
+            
+            
+            host.Run();
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>

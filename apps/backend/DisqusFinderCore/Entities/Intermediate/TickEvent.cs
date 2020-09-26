@@ -2,16 +2,16 @@ using DisqusFinderCore.Entities.Stream;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {
-    public enum LiveTickEventType
+    public enum TickEventType
     {
         COMMENT,
         TYPING,
         VOTE
     }
 
-    public class LiveTickEvent
+    public class TickEvent
     {
-        public LiveTickEventType EventType { get; set; }
+        public TickEventType EventType { get; set; }
 
         public int? VoteDirection { get; set; }
 
@@ -19,21 +19,21 @@ namespace DisqusFinderCore.Entities.Intermediate
 
         public string CommentId { get; set; }
 
-        public static LiveTickEvent Of(StreamVoteEvent streamVoteEvent)
+        public static TickEvent Of(StreamVoteEvent streamVoteEvent)
         {
-            return new LiveTickEvent
+            return new TickEvent
             {
                 VoteDirection = streamVoteEvent.Vote.Vote, CommentId = streamVoteEvent.Vote.CommentId,
-                EventType = LiveTickEventType.VOTE, ThreadId = streamVoteEvent.Vote.ThreadId
+                EventType = TickEventType.VOTE, ThreadId = streamVoteEvent.Vote.ThreadId
             };
         }
 
-        public static LiveTickEvent Of(StreamCommentEvent streamCommentEvent)
+        public static TickEvent Of(StreamCommentEvent streamCommentEvent)
         {
-            return new LiveTickEvent
+            return new TickEvent
             {
                 VoteDirection = null, CommentId = streamCommentEvent.Comment.CommentBody.DisqusId,
-                EventType = LiveTickEventType.COMMENT, ThreadId = streamCommentEvent.Comment.ThreadBody.ThreadId
+                EventType = TickEventType.COMMENT, ThreadId = streamCommentEvent.Comment.ThreadBody.ThreadId
             };
         }
     }

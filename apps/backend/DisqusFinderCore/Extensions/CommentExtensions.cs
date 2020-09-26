@@ -53,7 +53,7 @@ namespace DisqusFinderCore.Extensions
                 ForumId = disqusComment.ForumId,
                 ThreadBody = null,
                 UnsavedMedia = mediaContent,
-                Votes = new VoteData{Upvotes = new HashSet<string>(), Downvotes = new HashSet<string>()}
+                VotesData = new VoteData{Upvotes = new HashSet<string>(), Downvotes = new HashSet<string>()}
             };
         }
 
@@ -105,7 +105,7 @@ namespace DisqusFinderCore.Extensions
                 ParentCommentId = postOriginal.parent_post?.id,
                 ThreadBody = new ThreadBody {ThreadId = messageBodyOriginal.thread_id},
                 UnsavedMedia = mediaContent,
-                Votes = new VoteData{Upvotes = new HashSet<string>(), Downvotes = new HashSet<string>()}
+                VotesData = new VoteData{Upvotes = new HashSet<string>(), Downvotes = new HashSet<string>()}
             };
         }
 

@@ -1104,19 +1104,19 @@ namespace DisqusFinderCore.Services
             {
                 var commentFilter = Builders<Comment>.Filter.Eq(c => c.CommentBody.DisqusId, vote.CommentId);
                 var updateVote = Builders<Comment>.Update
-                    .Pull(c => c.Votes.Upvotes, vote.VoterUserId)
-                    .Pull(c => c.Votes.Downvotes, vote.VoterUserId);
+                    .Pull(c => c.VotesData.Upvotes, vote.VoterUserId)
+                    .Pull(c => c.VotesData.Downvotes, vote.VoterUserId);
                 if (vote.Vote == 1)
                 {
                     updateVote = Builders<Comment>.Update
-                        .Pull(c => c.Votes.Downvotes, vote.VoterUserId)
-                        .AddToSet(c => c.Votes.Upvotes, vote.VoterUserId);
+                        .Pull(c => c.VotesData.Downvotes, vote.VoterUserId)
+                        .AddToSet(c => c.VotesData.Upvotes, vote.VoterUserId);
                 }
                 else if (vote.Vote == -1)
                 {
                     updateVote = Builders<Comment>.Update
-                        .Pull(c => c.Votes.Upvotes, vote.VoterUserId)
-                        .AddToSet(c => c.Votes.Downvotes, vote.VoterUserId);
+                        .Pull(c => c.VotesData.Upvotes, vote.VoterUserId)
+                        .AddToSet(c => c.VotesData.Downvotes, vote.VoterUserId);
                 }
 
                 await _savedCommentsAll.UpdateOneAsync(commentFilter, updateVote);

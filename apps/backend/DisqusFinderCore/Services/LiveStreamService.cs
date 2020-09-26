@@ -3,13 +3,15 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Timers;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.Stream;
 using DisqusFinderCore.Interfaces;
+using DisqusFinderCore.Interfaces.SignalRHubs;
+using DisqusFinderCore.SignalRHubs;
+using Microsoft.AspNetCore.SignalR;
 using NumberGenerate;
 
 namespace DisqusFinderCore.Services
@@ -37,7 +39,9 @@ namespace DisqusFinderCore.Services
         private readonly IVoteService _voteService;
         private readonly Timer _restartTimer = new Timer();
         private readonly IPreferenceService _preferenceService;
-
+        private readonly IHubContext<CommentEventsHub, ICommentEventsHub> _commentEventsHub;
+        private readonly IHubContext<TickEventsHub, ITickEventsHub> _tickEventsHub;
+        private readonly IHubContext<VoteEventsHub, IVoteEventsHub> _voteEventsHub;
         private bool _liveDataEnabled;
 
 
@@ -45,7 +49,11 @@ namespace DisqusFinderCore.Services
             ILatestCommentCacheService latestCommentCacheService,
             IMongoDao mongoDao,
             IDisqusEnricher disqusEnricher,
-            IPreferenceService preferenceService, IVoteService voteService)
+            IPreferenceService preferenceService, 
+            IHubContext<CommentEventsHub, ICommentEventsHub> commentEventsHub,
+            IHubContext<TickEventsHub, ITickEventsHub> tickEventsHub,
+            IHubContext<VoteEventsHub, IVoteEventsHub> voteEventsHub,
+            IVoteService voteService)
         {
             _preferenceService = preferenceService;
             _latestCommentCacheService = latestCommentCacheService;
@@ -53,6 +61,9 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
             _disqusEnricher = disqusEnricher;
             _voteService = voteService;
+            _commentEventsHub = commentEventsHub;
+            _tickEventsHub = tickEventsHub;
+            _voteEventsHub = voteEventsHub;
             _restartTimer.Elapsed += OnRestartImerTicked;
 
             Init();
@@ -132,22 +143,15 @@ namespace DisqusFinderCore.Services
         private async void OnCommentReceived(object sender, StreamCommentEvent commentEvent)
         {
             var enrichedComment = await _disqusEnricher.EnrichWithThread(commentEvent.Comment, commentEvent.ThreadId);
-            if (SignalrHostedService.HubContext?.Clients != null)
-            {
-               // await SignalrHostedService.HubContext.Clients.All.Comment(commentEvent.Comment);
-                await SignalrHostedService.HubContext.Clients.All.LiveTick(LiveTickEvent.Of(commentEvent));
-            }
-
+            await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(commentEvent))!;
+            await _commentEventsHub?.Clients?.All.Comment(commentEvent.Comment)!;
             await _latestCommentCacheService.AddComment(enrichedComment, commentEvent.WatchedForum);
         }
 
         private async void OnVoteReceived(object sender, StreamVoteEvent voteEvent)
         {
-            if (SignalrHostedService.HubContext?.Clients != null)
-            {
-               // await SignalrHostedService.HubContext.Clients.All.Vote(voteEvent.Vote);
-                await SignalrHostedService.HubContext.Clients.All.LiveTick(LiveTickEvent.Of(voteEvent));
-            }
+            await _tickEventsHub.Clients?.All.LiveTick(TickEvent.Of(voteEvent))!;
+            await _voteEventsHub.Clients?.All.Vote(voteEvent.Vote)!;
             await _voteService.HandleVote(voteEvent.Vote);
         }
 
