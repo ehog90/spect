@@ -112,6 +112,7 @@ import { ProfilePictureDirective } from './directives/profile-picture.directive'
 import { MediaDataService } from './services/data/media-data.service';
 import { TopCommentsComponent } from './components/top-comments/top-comments.component';
 import { RangeSelectorComponent } from './components/range-selector/range-selector.component';
+import { LiveStatInfoboxComponent } from './components/live-stat-infobox/live-stat-infobox.component';
 
 library.add(fas);
 
@@ -182,6 +183,7 @@ library.add(fas);
       UserBadgeComponent,
       TopCommentsComponent,
       RangeSelectorComponent,
+      LiveStatInfoboxComponent,
    ],
    imports: [
       CommonModule,
