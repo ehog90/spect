@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { SearchQueryService } from '@services/search-query.service';
 
@@ -23,6 +23,19 @@ export class AppComponent implements OnInit {
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
 
+   @HostListener('document:visibilitychange', ['$event'])
+   public visibilitychange() {
+      this.handleVisibilityChanges();
+   }
+
+   public handleVisibilityChanges() {
+      if (document.hidden) {
+         this.liveDataService.stopTicks();
+      } else {
+         this.liveDataService.startTicks();
+      }
+   }
+
    // #endregion Properties (2)
 
    // #region Constructors (1)
@@ -42,6 +55,7 @@ export class AppComponent implements OnInit {
    // #region Public Methods (5)
 
    public async ngOnInit() {
+      this.liveDataService.startTicks();
       const _this = this;
       // TODO: Refactor
       $('#dismiss, .overlay, ul.components>li>a').on('click', function () {
