@@ -1,46 +1,57 @@
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, TemplateRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
 import { WithDispose } from './../../mixins/with-dispose';
+import { ComponentChanges } from './../../utils/component-change';
 
 @Component({
    selector: 'regor-range-selector',
    templateUrl: './range-selector.component.html',
    styleUrls: ['./range-selector.component.scss'],
 })
-export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit {
+export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
+   // #region Properties (14)
+
    @Input()
-   public value: number;
+   public dirtyValue: number;
+   @Input()
+   public max = 100;
+   @Input()
+   public min = 1;
    @Output()
-   public valueChange = new EventEmitter<number>();
+   public rangeChanged = new EventEmitter<number>();
+   public rangeChanged$ = new Subject<number>();
+   @Output()
+   public rangeChangedDirty = new EventEmitter<number>();
    @Input()
    public state: RangeSelectorState = 'STABLE';
    @Output()
    public stateChange = new EventEmitter<RangeSelectorState>();
    @Input()
-   public dirtyValue: number;
-   @Input()
    public step = 1;
    @Input()
-   public min = 1;
-   @Input()
-   public max = 100;
-   @Input()
-   public throttling = 250;
-
-   @Output()
-   public rangeChanged = new EventEmitter<number>();
-   @Output()
-   public rangeChangedDirty = new EventEmitter<number>();
-
+   public textTemplateDirty: TemplateRef<IRangeSelectorDirtyContext>;
    @Input()
    public textTemplateStable: TemplateRef<IRangeSelectorStableContext>;
    @Input()
-   public textTemplateDirty: TemplateRef<IRangeSelectorDirtyContext>;
+   public throttling = 250;
+   @Input()
+   public value: number;
+   @Output()
+   public valueChange = new EventEmitter<number>();
 
-   public rangeChanged$ = new Subject<number>();
+   // #endregion Properties (14)
+
+   // #region Public Methods (2)
+
+   public ngOnChanges(changes: ComponentChanges<RangeSelectorComponent>): void {
+      if (changes?.value?.currentValue) {
+         this.dirtyValue = changes.value.currentValue;
+         this.rangeChanged.emit(changes.value.currentValue);
+      }
+   }
 
    public ngOnInit(): void {
       this.dirtyValue = this.value;
@@ -57,13 +68,23 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
          this.rangeChangedDirty.emit(value);
       });
    }
+
+   // #endregion Public Methods (2)
 }
 
 export type RangeSelectorState = 'STABLE' | 'DIRTY';
 
 export interface IRangeSelectorStableContext {
+   // #region Properties (1)
+
    value: number;
+
+   // #endregion Properties (1)
 }
 export interface IRangeSelectorDirtyContext {
+   // #region Properties (1)
+
    dirtyValue: number;
+
+   // #endregion Properties (1)
 }

@@ -23,6 +23,12 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    @LocalStorage()
    public hours!: number;
    public regorTokens: string[] = [];
+   @LocalStorage()
+   public isEnabledForToday = false;
+
+   public get todayHour() {
+      return new Date().getHours() + 1;
+   }
 
    constructor(
       private commentsDataService: CommentDataService,
@@ -35,6 +41,9 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public ngOnInit(): void {
       if (!this.hours) {
          this.hours = 24;
+      }
+      if (this.isEnabledForToday) {
+         this.hours = this.todayHour;
       }
       this.essentialDataService
          .getRegorTokens()
@@ -54,5 +63,10 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
          .getLastThreads(this.hours, this.maxResults)
          .pipe(monitor(this.threadsMonitor))
          .subscribe((threads) => (this.lastThreads = threads));
+   }
+
+   public enableTodayThreads() {
+      this.isEnabledForToday = true;
+      this.hours = this.todayHour;
    }
 }

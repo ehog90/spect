@@ -38,14 +38,24 @@
                      (rangeChanged)="loadThreads()"
                   ></regor-range-selector>
                   <ng-template let-value #textTemplateStable>
-                     <span class="text-primary">
-                        Legtöbbet kommentelt az utolsó <b>{{ value }}</b> órában
-                     </span>
+                     <div class="text-primary d-flex align-items-center w-100">
+                        <span class="mr-auto font-weight-light">
+                           Legtöbb komment az elmúlt <b>{{ value }}</b> órában
+                        </span>
+                        <button class="btn btn-primary btn-sm ml-auto" (click)="enableTodayThreads()">
+                           <fa-icon icon="clock" class="mr-1"></fa-icon>Ma
+                        </button>
+                     </div>
                   </ng-template>
                   <ng-template let-dirtyValue #textTemplateDirty>
-                     <span class="text-secondary"
-                        >Legtöbbet kommentelt az utolsó <b>{{ dirtyValue }}</b> órában</span
-                     >
+                     <div class="text-secondary d-flex align-items-center w-100">
+                        <span class="mr-auto font-weight-light">
+                           Legtöbb komment az elmúlt <b>{{ dirtyValue }}</b> órában
+                        </span>
+                        <button class="btn btn-primary btn-sm ml-1 ml-auto" (click)="enableTodayThreads()">
+                           <fa-icon icon="clock" class="mr-1"></fa-icon>Ma
+                        </button>
+                     </div>
                   </ng-template>
                </div>
             </div>
