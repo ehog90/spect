@@ -59,7 +59,6 @@ namespace DisqusFinderCore.Services
                 if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
                 {
                     if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
-
                     _latestOwnComments.Insert(0, disqusComment);
                 }
                 

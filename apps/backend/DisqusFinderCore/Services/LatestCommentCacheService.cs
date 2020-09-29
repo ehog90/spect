@@ -37,7 +37,11 @@ namespace DisqusFinderCore.Services
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}]" +
                 $" Received {commentsAndForum.Comments.Count} comments from Disqus Scheduler");
             var (news, dupes) = GetNewAndDupeComments(commentsAndForum.Comments);
-            foreach (var comment in news) SavedCommentsTime[comment.CommentBody.DisqusId] = comment.CommentBody.Time;
+            foreach (var comment in news)
+            {
+                AppendSavedComment(comment);
+            }
+
             await _commentManagerService.PushNewComments(new CommentsAndForum(news, commentsAndForum.WatchedForum));
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for" +
@@ -56,9 +60,15 @@ namespace DisqusFinderCore.Services
             var isThisCommentNew = IsThisCommentNew(comment);
             if (isThisCommentNew)
             {
+                AppendSavedComment(comment);
                 await _commentManagerService.PushNewComments(new CommentsAndForum(new List<Comment> {comment},
                     watchedForum));
             }
+        }
+
+        private void AppendSavedComment(Comment comment)
+        {
+            SavedCommentsTime[comment.CommentBody.DisqusId] = comment.CommentBody.Time;
         }
 
         private bool IsThisCommentNew(Comment comment)
