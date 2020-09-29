@@ -36,7 +36,7 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    @Input()
    public textTemplateStable: TemplateRef<IRangeSelectorStableContext>;
    @Input()
-   public throttling = 250;
+   public throttling = 500;
    @Input()
    public value: number;
    @Output()
@@ -56,7 +56,7 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    public ngOnInit(): void {
       this.dirtyValue = this.value;
       this.rangeChanged.emit(this.value);
-      this.rangeChanged$.pipe(debounceTime(250), this.addAsDisposable()).subscribe((value) => {
+      this.rangeChanged$.pipe(debounceTime(this.throttling), this.addAsDisposable()).subscribe((value) => {
          this.value = this.dirtyValue = value;
          this.valueChange.emit(value);
          this.stateChange.emit('STABLE');
