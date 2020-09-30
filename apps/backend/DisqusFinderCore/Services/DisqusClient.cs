@@ -42,9 +42,9 @@ namespace DisqusFinderCore.Services
             "XAUxyRtU3TODBOGMkHs5E84sI5LQ31lzR9NyhOCKowYHmjo5U0B1tJJpT363flGk");
 
         private static readonly DisqusCredential REGOROBOT = new DisqusCredential(
-            "yyRlfc3M5723J4FTh4CpO5qHlgG8vRElQj10idzGvx0ApUBYV30VWwWUIOXYDi3d",
-            "d2bda441884b49e4890f4227a1a59a3c",
-            "j2xYTxATFvooM1zqYQiN7ZpZqL2u4A0JutVOjOkpR8m6u06jrHuwxRG1yglcjMPu");
+            "tH1w3zcT5gOrv3pP1jiV5DIgv1GOwl4LN3nuYMAqGcuAeKHgymF6Fydo1RUtpA9y",
+            "c1221c660ab248d5ae9c3bf30c451e0c",
+            "g9uvmLTrQXJ9TygTExVNaW6OCnawVTFZptDpiigltfQ1Zmp8s9ybkhs7NpcCnSJ4");
 
 
         private readonly RestClient _client;
@@ -223,9 +223,9 @@ namespace DisqusFinderCore.Services
         public async Task VoteComment(Comment comment, bool isDownVote = false)
         {
             var request = new RestRequest("/api/3.0/posts/vote.json", Method.POST);
-            request.AddParameter("api_key", REGOR.ApiKey);
-            request.AddParameter("api_secret", REGOR.Secret);
-            request.AddParameter("access_token", REGOR.AccessToken);
+            request.AddParameter("api_key", REGOROBOT.ApiKey);
+            request.AddParameter("api_secret", REGOROBOT.Secret);
+            request.AddParameter("access_token", REGOROBOT.AccessToken);
             request.AddParameter("vote", isDownVote ? -1 : 1);
             request.AddParameter("post", comment.CommentBody.DisqusId);
             request.Timeout = 30000;

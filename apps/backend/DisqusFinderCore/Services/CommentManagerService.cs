@@ -67,6 +67,11 @@ namespace DisqusFinderCore.Services
                 {
                     await _disqusClient.VoteComment(disqusComment);
                 }
+                
+                if (disqusComment.ForumId == "preshaz-1")
+                {
+                    await _disqusClient.VoteComment(disqusComment, true);
+                }
 
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))
