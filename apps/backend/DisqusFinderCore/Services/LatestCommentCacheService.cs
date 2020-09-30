@@ -41,7 +41,7 @@ namespace DisqusFinderCore.Services
             {
                 AppendSavedComment(comment);
             }
-
+            await _commentManagerService.PushDupeComments(new CommentsAndForum(dupes, commentsAndForum.WatchedForum));
             await _commentManagerService.PushNewComments(new CommentsAndForum(news, commentsAndForum.WatchedForum));
             Console.WriteLine(
                 $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for" +

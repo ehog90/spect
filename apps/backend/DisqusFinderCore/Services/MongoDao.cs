@@ -1270,5 +1270,20 @@ namespace DisqusFinderCore.Services
                 await _savedCommentsAll.AggregateAsync<TrollInformation>(pipe, cancellationToken: cancellationToken);
             return await aggregation.ToListAsync(cancellationToken);
         }
+
+        public async Task EnrichCommentWithMedia(CancellationToken cancellationToken,
+            Comment comment)
+        {
+            var updateDefinition = Builders<Comment>.Update.Combine(
+                Builders<Comment>.Update.Set(c => c.Images, comment.Images),
+                Builders<Comment>.Update.Set(c => c.UnsavedMedia, comment.UnsavedMedia)
+            );
+
+            await _savedCommentsAll.FindOneAndUpdateAsync(c => c.CommentBody.DisqusId == comment.CommentBody.DisqusId,
+                updateDefinition, cancellationToken: cancellationToken);
+
+            await _savedCommentsTtl.FindOneAndUpdateAsync(c => c.CommentBody.DisqusId == comment.CommentBody.DisqusId,
+                updateDefinition, cancellationToken: cancellationToken);
+        }
     }
 }

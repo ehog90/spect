@@ -185,5 +185,8 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<TrollInformation>> GetTopTrollsAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan);
+        
+        Task EnrichCommentWithMedia(CancellationToken cancellationToken,
+            Comment comment);
     }
 }

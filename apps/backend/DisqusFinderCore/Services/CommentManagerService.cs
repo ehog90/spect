@@ -61,7 +61,7 @@ namespace DisqusFinderCore.Services
                     if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
                     _latestOwnComments.Insert(0, disqusComment);
                 }
-                
+
 
                 if (disqusComment.IsContainsVerticallyAndUpperCase("ész"))
                 {
@@ -103,6 +103,16 @@ namespace DisqusFinderCore.Services
 
             await _firebaseService.NotifyAsync(regorings, "r");
             DetectAndSavePastes(commentsData);
+        }
+
+        public async Task PushDupeComments(CommentsAndForum commentsData)
+        {
+            foreach (var comment in commentsData.Comments)
+            {
+                await _mongoDao.EnrichCommentWithMedia(CancellationToken.None, comment);
+            }
+
+            await _mediaHandlerService.ProcessMediaForComments(commentsData);
         }
 
         private async Task PushStatistics(CommentsAndForum commentsAndForum, DateTime statTime)
