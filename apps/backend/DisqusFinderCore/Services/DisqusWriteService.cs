@@ -40,7 +40,7 @@ namespace DisqusFinderCore.Services
                 {
                     foreach (var robot in allRobots)
                     {
-                        await _disqusClient.ReportComment(comment, robot);
+                     //   await _disqusClient.ReportComment(comment, robot);
                     }
                 }
             }

@@ -67,7 +67,7 @@ namespace DisqusFinderCore.Services
                     var allRobots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
                     foreach (var robot in allRobots)
                     {
-                        await _disqusClient.ReportComment(disqusComment, robot);
+                     //   await _disqusClient.ReportComment(disqusComment, robot);
                     }
                 }
 
@@ -79,6 +79,8 @@ namespace DisqusFinderCore.Services
                                 MatchType = MatchType.WATCH_RULE,
                                 MatchId = watchRule.Id
                             }));
+                
+                Tuple.c
             }
 
             await PushStatistics(commentsData, statTime);
