@@ -1,3 +1,4 @@
+using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Services;
 
 namespace DisqusFinderCore.Constants

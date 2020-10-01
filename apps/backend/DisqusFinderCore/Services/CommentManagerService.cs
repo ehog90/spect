@@ -62,10 +62,14 @@ namespace DisqusFinderCore.Services
                     _latestOwnComments.Insert(0, disqusComment);
                 }
 
-                if (disqusComment.ForumId == "preshaz-1" || disqusComment.IsAuthorOf("339582551"))
+                /*if (disqusComment.ForumId == "preshaz-1" || disqusComment.IsAuthorOf("339582551"))
                 {
-                    await _disqusClient.ReportComment(disqusComment, BuiltInUsers.KAZUSZ_BELA);
-                }
+                    var allRobots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
+                    foreach (var robot in allRobots)
+                    {
+                        await _disqusClient.ReportComment(disqusComment, robot);
+                    }
+                }*/
 
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))

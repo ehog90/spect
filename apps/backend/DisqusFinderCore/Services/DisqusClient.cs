@@ -11,26 +11,6 @@ using RestSharp;
 
 namespace DisqusFinderCore.Services
 {
-    public class DisqusCredential
-    {
-        public string ApiKey { get; }
-        public string AccessToken { get; }
-        public string Secret { get; }
-
-        public DisqusCredential(string apiKey)
-        {
-            ApiKey = apiKey;
-        }
-
-        public DisqusCredential(string apiKey, string accessToken, string secret)
-        {
-            ApiKey = apiKey;
-            AccessToken = accessToken;
-            Secret = secret;
-        }
-    }
-
-
     public class DisqusClient : IDisqusClient
     {
         private static readonly DisqusCredential GENERAL_ACCESS =

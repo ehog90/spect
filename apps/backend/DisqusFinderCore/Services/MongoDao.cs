@@ -41,7 +41,7 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<SavedThread> _threads;
         private readonly IMongoCollection<SpectPreference> _preferences;
-
+        private readonly IMongoCollection<DisqusCredential> _robots;
 
         public MongoDao()
         {
@@ -64,6 +64,7 @@ namespace DisqusFinderCore.Services
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
             _preferences = database.GetCollection<SpectPreference>("preferences");
+            _robots = database.GetCollection<DisqusCredential>("robots");
         }
 
         public async Task<IEnumerable<Comment>> GetLatestRegoringsAsync(CancellationToken cancellationToken,
@@ -1284,6 +1285,22 @@ namespace DisqusFinderCore.Services
 
             await _savedCommentsTtl.FindOneAndUpdateAsync(c => c.CommentBody.DisqusId == comment.CommentBody.DisqusId,
                 updateDefinition, cancellationToken: cancellationToken);
+        }
+
+        public async Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken)
+        {
+            var findAsync = await _robots.FindAsync(x => true, cancellationToken: cancellationToken);
+            return await findAsync.ToListAsync(cancellationToken);
+        }
+
+        public async Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential)
+        {
+            await _robots.InsertOneAsync(credential, new InsertOneOptions(), cancellationToken);
+        }
+
+        public async Task RemoveRobotAsync(CancellationToken cancellationToken, string apiKey)
+        {
+            await _robots.DeleteOneAsync(c => c.ApiKey == apiKey, cancellationToken);
         }
     }
 }

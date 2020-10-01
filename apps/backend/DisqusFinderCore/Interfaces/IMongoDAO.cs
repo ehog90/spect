@@ -185,8 +185,12 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<TrollInformation>> GetTopTrollsAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan);
-        
+
         Task EnrichCommentWithMedia(CancellationToken cancellationToken,
             Comment comment);
+
+        Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken);
+        Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential);
+        Task RemoveRobotAsync(CancellationToken cancellationToken, string apiKey);
     }
 }
