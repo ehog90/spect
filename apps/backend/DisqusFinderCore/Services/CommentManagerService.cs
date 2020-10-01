@@ -62,15 +62,9 @@ namespace DisqusFinderCore.Services
                     _latestOwnComments.Insert(0, disqusComment);
                 }
 
-
-                if (disqusComment.IsContainsVerticallyAndUpperCase("ész"))
+                if (disqusComment.ForumId == "preshaz-1" || disqusComment.IsAuthorOf("339582551"))
                 {
-                    await _disqusClient.VoteComment(disqusComment);
-                }
-                
-                if (disqusComment.ForumId == "preshaz-1")
-                {
-                    await _disqusClient.VoteComment(disqusComment, true);
+                    await _disqusClient.ReportComment(disqusComment, BuiltInUsers.KAZUSZ_BELA);
                 }
 
                 foreach (var watchRule in watchRules)

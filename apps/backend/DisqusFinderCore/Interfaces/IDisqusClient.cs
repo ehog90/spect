@@ -4,9 +4,28 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Services;
 
 namespace DisqusFinderCore.Interfaces
 {
+    public enum VoteDirection
+    {
+        UP,
+        DOWN,
+        REMOVE
+    }
+
+    public enum ReportReason
+    {
+        HARASSMENT,
+        SPAM,
+        INAPPROPRIATE_CONTENT,
+        THREAT,
+        IMPERSONATION,
+        PRIVATE_INFORMATION,
+        DISAGREE,
+    }
+
     public interface IDisqusClient
     {
         Task<DisqusThread> GetThreadInfoFromDisqus(string threadId);
@@ -18,13 +37,15 @@ namespace DisqusFinderCore.Interfaces
             WatchedForum watchedForum);
 
         Task<List<DisqusUser>> GetAllUsersFromForum(string forumId);
-        
+
         Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);
 
-        Task VoteComment(Comment comment, bool isDownVote = false);
+        Task VoteComment(Comment comment, VoteDirection voteDirection, DisqusCredential disqusCredential);
 
-        Task BlockUser(string userId);
+        Task BlockUser(string userId, DisqusCredential disqusCredential);
 
-        Task ReplyToComment(string parentId, string threadId, string message);
+        Task ReportComment(Comment comment, DisqusCredential disqusCredential, ReportReason reportReason = ReportReason.SPAM);
+
+        Task ReplyToComment(string parentId, string threadId, string message, DisqusCredential disqusCredential);
     }
 }

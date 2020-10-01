@@ -36,7 +36,7 @@ namespace DisqusFinderCore.Services
         private readonly ILatestCommentCacheService _latestCommentCacheService;
         private readonly IMongoDao _mongoDao;
         private readonly IServiceTest _serviceTest;
-        private readonly IVoteService _voteService;
+        private readonly IDisqusWriteService _disqusWriteService;
         private readonly Timer _restartTimer = new Timer();
         private readonly IPreferenceService _preferenceService;
         private readonly IHubContext<CommentEventsHub, ICommentEventsHub> _commentEventsHub;
@@ -53,14 +53,14 @@ namespace DisqusFinderCore.Services
             IHubContext<CommentEventsHub, ICommentEventsHub> commentEventsHub,
             IHubContext<TickEventsHub, ITickEventsHub> tickEventsHub,
             IHubContext<VoteEventsHub, IVoteEventsHub> voteEventsHub,
-            IVoteService voteService)
+            IDisqusWriteService disqusWriteService)
         {
             _preferenceService = preferenceService;
             _latestCommentCacheService = latestCommentCacheService;
             _serviceTest = serviceTest;
             _mongoDao = mongoDao;
             _disqusEnricher = disqusEnricher;
-            _voteService = voteService;
+            _disqusWriteService = disqusWriteService;
             _commentEventsHub = commentEventsHub;
             _tickEventsHub = tickEventsHub;
             _voteEventsHub = voteEventsHub;
@@ -152,7 +152,7 @@ namespace DisqusFinderCore.Services
         {
             await _tickEventsHub.Clients?.All.LiveTick(TickEvent.Of(voteEvent))!;
             await _voteEventsHub.Clients?.All.Vote(voteEvent.Vote)!;
-            await _voteService.HandleVote(voteEvent.Vote);
+            await _disqusWriteService.HandleVote(voteEvent.Vote);
         }
 
         private async void OnTypingReceived(object sender, StreamTypingEvent typingEvent)

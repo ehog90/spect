@@ -36,15 +36,15 @@ namespace DisqusFinderCore.Services
         private static readonly DisqusCredential GENERAL_ACCESS =
             new DisqusCredential("E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F");
 
-        private static readonly DisqusCredential REGOR = new DisqusCredential(
+        public static readonly DisqusCredential REGOR = new DisqusCredential(
             "uR8bt5wR28qwBVXZ2zRtGAHxpwyxeb3z7Me8L52C1lTBDQ7v79o6dYmKVSqvPO7R",
             "6a053018bd3a48c197ffc8d3d4596267",
             "XAUxyRtU3TODBOGMkHs5E84sI5LQ31lzR9NyhOCKowYHmjo5U0B1tJJpT363flGk");
 
-        private static readonly DisqusCredential REGOROBOT = new DisqusCredential(
-            "tH1w3zcT5gOrv3pP1jiV5DIgv1GOwl4LN3nuYMAqGcuAeKHgymF6Fydo1RUtpA9y",
-            "c1221c660ab248d5ae9c3bf30c451e0c",
-            "g9uvmLTrQXJ9TygTExVNaW6OCnawVTFZptDpiigltfQ1Zmp8s9ybkhs7NpcCnSJ4");
+        public static readonly DisqusCredential REGOROBOT = new DisqusCredential(
+            "LmeBi1LG6aZP8qUbkge3bmnDRDVRILCxCLvgAA6S7fDvYbo23nfA7NPlrA5nA3Fi",
+            "b2cc4473878e4d03b723addf264cafaa",
+            "ldEpGhhApCjC7wbJQvGWaSRaAfxX1A2xb8j6tDX64OxQqVLXEZHRB1Dq39h58iqY");
 
 
         private readonly RestClient _client;
@@ -220,35 +220,70 @@ namespace DisqusFinderCore.Services
             await _client.ExecuteAsync(request);
         }
 
-        public async Task VoteComment(Comment comment, bool isDownVote = false)
+        public async Task VoteComment(Comment comment, VoteDirection voteDirection, DisqusCredential disqusCredential)
         {
+            var vote = voteDirection switch
+            {
+                VoteDirection.UP => 1,
+                VoteDirection.DOWN => -1,
+                VoteDirection.REMOVE => 0,
+                _ => 0
+            };
+
             var request = new RestRequest("/api/3.0/posts/vote.json", Method.POST);
-            request.AddParameter("api_key", REGOROBOT.ApiKey);
-            request.AddParameter("api_secret", REGOROBOT.Secret);
-            request.AddParameter("access_token", REGOROBOT.AccessToken);
-            request.AddParameter("vote", isDownVote ? -1 : 1);
+            request.AddParameter("api_key", disqusCredential.ApiKey);
+            request.AddParameter("api_secret", disqusCredential.Secret);
+            request.AddParameter("access_token", disqusCredential.AccessToken);
+            request.AddParameter("vote", vote);
             request.AddParameter("post", comment.CommentBody.DisqusId);
             request.Timeout = 30000;
             await _client.ExecuteAsync(request);
         }
 
-        public async Task BlockUser(string userId)
+        public async Task ReportComment(Comment comment, DisqusCredential disqusCredential,
+            ReportReason reportReason = ReportReason.SPAM)
+        {
+            // Not sure how this serialize enums.
+            var reason = reportReason switch
+            {
+                ReportReason.HARASSMENT => 0,
+                ReportReason.SPAM => 1,
+                ReportReason.INAPPROPRIATE_CONTENT => 2,
+                ReportReason.THREAT => 3,
+                ReportReason.IMPERSONATION => 4,
+                ReportReason.PRIVATE_INFORMATION => 5,
+                ReportReason.DISAGREE => 6,
+                _ => 0
+            };
+
+            var request = new RestRequest("/api/3.0/posts/report.json", Method.POST);
+            request.AddParameter("api_key", disqusCredential.ApiKey);
+            request.AddParameter("api_secret", disqusCredential.Secret);
+            request.AddParameter("access_token", disqusCredential.AccessToken);
+            request.AddParameter("reason", reason);
+            request.AddParameter("post", comment.CommentBody.DisqusId);
+            request.Timeout = 30000;
+            await _client.ExecuteAsync(request);
+        }
+
+        public async Task BlockUser(string userId, DisqusCredential disqusCredential)
         {
             var request = new RestRequest("/api/3.0/users/block/create.json", Method.POST);
-            request.AddParameter("api_key", REGOR.ApiKey);
-            request.AddParameter("api_secret", REGOR.Secret);
-            request.AddParameter("access_token", REGOR.AccessToken);
+            request.AddParameter("api_key", disqusCredential.ApiKey);
+            request.AddParameter("api_secret", disqusCredential.Secret);
+            request.AddParameter("access_token", disqusCredential.AccessToken);
             request.AddParameter("user", userId);
             request.Timeout = 30000;
             await _client.ExecuteAsync(request);
         }
-        
-        public async Task ReplyToComment(string parentId, string threadId, string message)
+
+        public async Task ReplyToComment(string parentId, string threadId, string message,
+            DisqusCredential disqusCredential)
         {
             var request = new RestRequest("/api/3.0/posts/create.json", Method.POST);
-            request.AddParameter("api_key", REGOROBOT.ApiKey);
-            request.AddParameter("api_secret", REGOROBOT.Secret);
-            request.AddParameter("access_token", REGOROBOT.AccessToken);
+            request.AddParameter("api_key", disqusCredential.ApiKey);
+            request.AddParameter("api_secret", disqusCredential.Secret);
+            request.AddParameter("access_token", disqusCredential.AccessToken);
             request.AddParameter("thread", threadId);
             request.AddParameter("parent", parentId);
             request.AddParameter("rating", "");

@@ -10,12 +10,12 @@ using DisqusFinderCore.Interfaces;
 
 namespace DisqusFinderCore.Services
 {
-    public class VoteService : IVoteService
+    public class DisqusWriteService : IDisqusWriteService
     {
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusClient _disqusClient;
 
-        public VoteService(IMongoDao mongoDao, IUserService userService, IDisqusClient disqusClient)
+        public DisqusWriteService(IMongoDao mongoDao, IUserService userService, IDisqusClient disqusClient)
         {
             _mongoDao = mongoDao;
             _disqusClient = disqusClient;
@@ -25,16 +25,16 @@ namespace DisqusFinderCore.Services
 
         private async void BlockTrolls(long _)
         {
-            Console.WriteLine($"[VoteService] Checking for trolls");
+            Console.WriteLine($"[DisqusWriteService] Checking for trolls");
             var trolls =
                 (await _mongoDao.GetTopTrollsAsync(CancellationToken.None, TimeSpan.FromHours(100))).Where(t =>
                     t.UserId != OwnIds.REGOR_ID).ToList();
             foreach (var troll in trolls)
             {
-                await _disqusClient.BlockUser(troll.UserId);
+                await _disqusClient.BlockUser(troll.UserId, BuiltInUsers.REGOR);
             }
 
-            Console.WriteLine($"[VoteService] All trolls are blocked.");
+            Console.WriteLine($"[DisqusWriteService] All trolls are blocked.");
         }
 
 
