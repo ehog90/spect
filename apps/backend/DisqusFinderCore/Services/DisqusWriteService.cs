@@ -29,9 +29,20 @@ namespace DisqusFinderCore.Services
             var trolls =
                 (await _mongoDao.GetTopTrollsAsync(CancellationToken.None, TimeSpan.FromHours(100))).Where(t =>
                     t.UserId != OwnIds.REGOR_ID).ToList();
+            var allRobots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
             foreach (var troll in trolls)
             {
                 await _disqusClient.BlockUser(troll.UserId, BuiltInUsers.REGOR);
+                var comments =
+                    await _mongoDao.GetLastCommentsForUserAsync(CancellationToken.None, troll.UserId,
+                        TimeSpan.FromHours(3));
+                foreach (var comment in comments)
+                {
+                    foreach (var robot in allRobots)
+                    {
+                        await _disqusClient.ReportComment(comment, robot);
+                    }
+                }
             }
 
             Console.WriteLine($"[DisqusWriteService] All trolls are blocked.");

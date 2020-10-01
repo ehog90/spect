@@ -55,6 +55,8 @@ namespace DisqusFinderCore.Interfaces
             TimeSpan timeSpan, int limit);
 
         Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
+        
+        Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId, TimeSpan timeSpan);
 
         Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 

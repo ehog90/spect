@@ -1029,6 +1029,20 @@ namespace DisqusFinderCore.Services
                 new FindOptions<Comment> {Sort = sort})).ToList();
         }
 
+        public async Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId,
+            TimeSpan timeSpan)
+        {
+            var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            var filterForUserId = Builders<Comment>.Filter
+                .Eq(x => x.CommentBody.Author.UserId, userId);
+            var filterForTime = Builders<Comment>.Filter
+                .Gte(x => x.CommentBody.Time, DateTime.Now - timeSpan);
+            var filter = Builders<Comment>.Filter.And(filterForTime, filterForUserId);
+            var result = await _savedCommentsTtl.FindAsync(filter, new FindOptions<Comment> {Sort = sort},
+                cancellationToken);
+            return await result.ToListAsync(cancellationToken);
+        }
+
         public async Task<List<ExtendedUserData>> SearchUsersAsync(string keyword, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100)
