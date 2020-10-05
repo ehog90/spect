@@ -1316,5 +1316,30 @@ namespace DisqusFinderCore.Services
         {
             await _robots.DeleteOneAsync(c => c.ApiKey == apiKey, cancellationToken);
         }
+
+        public async Task<FullExtendedUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId)
+        {
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
+                .Set(x => x.Flagbot, true);
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false}, cancellationToken);
+            return _users.Find(filter).SingleOrDefault();
+        }
+
+        public async Task<FullExtendedUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId)
+        {
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullExtendedUserData>.Update
+                .Set(x => x.Flagbot, false);
+            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false}, cancellationToken);
+            return _users.Find(filter).SingleOrDefault();
+        }
+
+        public async Task<List<FullExtendedUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken)
+        {
+            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.Flagbot, true);
+            var results = await _users.FindAsync(filter, cancellationToken: cancellationToken);
+            return await results.ToListAsync(cancellationToken);
+        }
     }
 }

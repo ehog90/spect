@@ -29,6 +29,7 @@ namespace DisqusFinderCore.Entities.Intermediate
             extendedUser.Status = fullExtendedUserData.Status;
             extendedUser.Updated = fullExtendedUserData.Updated;
             extendedUser.Blocked = fullExtendedUserData.Blocked;
+            extendedUser.Flagbot = fullExtendedUserData.Flagbot;
             extendedUser.Benchmark = fullExtendedUserData.Benchmark;
             extendedUser.Label = fullExtendedUserData.Label;
             extendedUser.About = fullExtendedUserData.About;

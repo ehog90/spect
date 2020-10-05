@@ -62,14 +62,14 @@ namespace DisqusFinderCore.Services
                     _latestOwnComments.Insert(0, disqusComment);
                 }
 
-                if (disqusComment.ForumId == "vadhajtasok-hu")
+               /* if (disqusComment.CommentBody.Author.UserId == "345831349")
                 {
                     var allRobots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
                     foreach (var robot in allRobots)
                     {
-                     //   await _disqusClient.ReportComment(disqusComment, robot);
+                        await _disqusClient.ReportComment(disqusComment, robot);
                     }
-                }
+                }*/
 
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))
@@ -79,8 +79,6 @@ namespace DisqusFinderCore.Services
                                 MatchType = MatchType.WATCH_RULE,
                                 MatchId = watchRule.Id
                             }));
-                
-                Tuple.c
             }
 
             await PushStatistics(commentsData, statTime);

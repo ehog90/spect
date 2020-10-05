@@ -55,8 +55,9 @@ namespace DisqusFinderCore.Interfaces
             TimeSpan timeSpan, int limit);
 
         Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
-        
-        Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId, TimeSpan timeSpan);
+
+        Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId,
+            TimeSpan timeSpan);
 
         Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 
@@ -194,5 +195,8 @@ namespace DisqusFinderCore.Interfaces
         Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken);
         Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential);
         Task RemoveRobotAsync(CancellationToken cancellationToken, string apiKey);
+        Task<FullExtendedUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId);
+        Task<FullExtendedUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId);
+        Task<List<FullExtendedUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken);
     }
 }

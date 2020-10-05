@@ -40,9 +40,13 @@ namespace DisqusFinderCore.Interfaces
 
         Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);
 
+        Task UnBanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);
+
         Task VoteComment(Comment comment, VoteDirection voteDirection, DisqusCredential disqusCredential);
 
         Task BlockUser(string userId, DisqusCredential disqusCredential);
+        
+        Task UnBlockUser(string userId, DisqusCredential disqusCredential);
 
         Task ReportComment(Comment comment, DisqusCredential disqusCredential, ReportReason reportReason = ReportReason.SPAM);
 

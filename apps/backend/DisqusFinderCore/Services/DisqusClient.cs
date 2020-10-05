@@ -200,6 +200,19 @@ namespace DisqusFinderCore.Services
             await _client.ExecuteAsync(request);
         }
 
+        public async Task UnBanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId)
+        {
+            var request = new RestRequest("/api/3.0/blacklists/remove.json", Method.POST);
+            var percentile = 100 - disqusUser.Percentile;
+            request.AddParameter("api_key", REGOR.ApiKey);
+            request.AddParameter("api_secret", REGOR.Secret);
+            request.AddParameter("access_token", REGOR.AccessToken);
+            request.AddParameter("forum", "eszhaz");
+            request.AddParameter("user", $"username:{disqusUser.User.UserName}");
+            request.Timeout = 30000;
+            await _client.ExecuteAsync(request);
+        }
+
         public async Task VoteComment(Comment comment, VoteDirection voteDirection, DisqusCredential disqusCredential)
         {
             var vote = voteDirection switch
@@ -249,6 +262,17 @@ namespace DisqusFinderCore.Services
         public async Task BlockUser(string userId, DisqusCredential disqusCredential)
         {
             var request = new RestRequest("/api/3.0/users/block/create.json", Method.POST);
+            request.AddParameter("api_key", disqusCredential.ApiKey);
+            request.AddParameter("api_secret", disqusCredential.Secret);
+            request.AddParameter("access_token", disqusCredential.AccessToken);
+            request.AddParameter("user", userId);
+            request.Timeout = 30000;
+            await _client.ExecuteAsync(request);
+        }
+
+        public async Task UnBlockUser(string userId, DisqusCredential disqusCredential)
+        {
+            var request = new RestRequest("/api/3.0/users/block/delete.json", Method.POST);
             request.AddParameter("api_key", disqusCredential.ApiKey);
             request.AddParameter("api_secret", disqusCredential.Secret);
             request.AddParameter("access_token", disqusCredential.AccessToken);

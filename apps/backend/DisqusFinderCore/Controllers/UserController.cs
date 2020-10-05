@@ -41,6 +41,14 @@ namespace DisqusFinderCore.Controllers
                 includeForumActivity: includeForumActivity, includeBenchmarkHistory: includeBenchmarkHistory,
                 includeHourlyStat: includeHourlyStat));
         }
+        
+        private ExtendedUser MapUserObject(FullExtendedUserData result, bool includeForumActivity = false,
+            bool includeBenchmarkHistory = false, bool includeHourlyStat = false)
+        {
+            return ExtendedUser.FromMongoObject(result,
+                includeForumActivity: includeForumActivity, includeBenchmarkHistory: includeBenchmarkHistory,
+                includeHourlyStat: includeHourlyStat);
+        }
 
         [HttpGet("{userId}")]
         public ActionResult<ExtendedUser> GetForumStatistics([FromRoute] string userId,
@@ -99,6 +107,39 @@ namespace DisqusFinderCore.Controllers
 
             var result = await _mongoDao.UnblockUserAsync(userId);
             return MapToObject(result);
+        }
+
+        [HttpPut("{userId}/flagbot")]
+        public async Task<ActionResult<ExtendedUser>> FlagbotUser([FromRoute] string userId,
+            CancellationToken cancellationToken)
+        {
+            if (userId == OwnIds.REGOR_ID)
+            {
+                return BadRequest("Can't change watch/block status for own profile");
+            }
+
+            var result = await _mongoDao.FlagbotUserAsync(cancellationToken, userId);
+            return MapToObject(result);
+        }
+
+        [HttpDelete("{userId}/unflagbot")]
+        public async Task<ActionResult<ExtendedUser>> UnflagbotUser([FromRoute] string userId,
+            CancellationToken cancellationToken)
+        {
+            if (userId == OwnIds.REGOR_ID)
+            {
+                return BadRequest("Can't change watch/block status for own profile");
+            }
+
+            var result = await _mongoDao.UnflagbotUserAsync(cancellationToken, userId);
+            return MapToObject(result);
+        }
+
+        [HttpGet("flagbotted")]
+        public async Task<List<ExtendedUser>> GetFlagbottedUsers(CancellationToken cancellationToken)
+        {
+            var result = await _mongoDao.GetFlagbottedUsersAsync(cancellationToken);
+            return result.Select(x => MapUserObject(x)).ToList();
         }
 
         [HttpPut("{userId}/label")]
