@@ -3,25 +3,6 @@
       <div class="card bg-dark">
          <div class="card-header">
             <div class="d-flex justify-content-between align-items-center">
-               <h3 class="text-primary m-0">Említések</h3>
-               <button class="btn btn-primary btn-sm" [routerLink]="['../latest', 'all']">Összes</button>
-            </div>
-         </div>
-         <div class="card-body">
-            <regor-loading-decorator [streamMonitor]="regoringsMonitor">
-               <regor-comment
-                  *ngFor="let comment of lastRegorings"
-                  [comment]="comment"
-                  [highlights]="regorTokens"
-               ></regor-comment>
-            </regor-loading-decorator>
-         </div>
-      </div>
-   </div>
-   <div class="col-12 col-lg-6">
-      <div class="card bg-dark">
-         <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center">
                <h3 class="text-primary m-0">Aktív threadek</h3>
                <button class="btn btn-primary btn-sm" [routerLink]="['../threads']">Összes</button>
             </div>
@@ -68,6 +49,25 @@
                   </regor-loading-decorator>
                </div>
             </div>
+         </div>
+      </div>
+   </div>
+   <div class="col-12 col-lg-6">
+      <div class="card bg-dark">
+         <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+               <h3 class="text-primary m-0">Említések</h3>
+               <button class="btn btn-primary btn-sm" [routerLink]="['../latest', 'all']">Összes</button>
+            </div>
+         </div>
+         <div class="card-body">
+            <regor-loading-decorator [streamMonitor]="regoringsMonitor">
+               <regor-comment
+                  *ngFor="let comment of lastRegorings"
+                  [comment]="comment"
+                  [highlights]="regorTokens"
+               ></regor-comment>
+            </regor-loading-decorator>
          </div>
       </div>
    </div>
