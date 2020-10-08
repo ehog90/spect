@@ -15,7 +15,7 @@ export interface IComment {
    unsavedMedia: ILegacyMedia[];
    images: IMedia[] | null;
    commentBody: ICommentBody;
-   votes: IVoteData;
+   votesData: IVoteData;
 }
 
 export interface IVoteData {
