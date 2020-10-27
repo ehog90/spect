@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
@@ -17,6 +18,7 @@ namespace DisqusFinderCore.Services
     public class CommentManagerService : ICommentManagerService
     {
         private static readonly int MAX_OWN_COMMENTS = 3000;
+        private static readonly TimeSpan FLAGBOTTED_USERS_RECHECK_INTERVAL = TimeSpan.FromMinutes(10);
         private readonly IFirebaseService _firebaseService;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
@@ -24,6 +26,8 @@ namespace DisqusFinderCore.Services
         private readonly IPreferenceService _preferenceService;
         private readonly List<Comment> _latestOwnComments;
         private readonly IDisqusClient _disqusClient;
+        private List<string> _flagbottedUsers = new List<string>();
+        private List<DisqusCredential> _robots = new List<DisqusCredential>();
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
@@ -37,6 +41,19 @@ namespace DisqusFinderCore.Services
             _preferenceService = preferenceService;
             _disqusClient = disqusClient;
             _latestOwnComments = _mongoDao.GetOwnComments(CancellationToken.None);
+            var flagbotsTimer = Observable.Interval(FLAGBOTTED_USERS_RECHECK_INTERVAL).StartWith(-1L);
+            flagbotsTimer.Subscribe(RecheckFlagbottedUsers);
+        }
+
+        private async void RecheckFlagbottedUsers(long _)
+        {
+            Console.WriteLine(
+                $"[CommentManagerService] Load robot and flagbot data");
+            _flagbottedUsers = (await _mongoDao.GetFlagbottedUsersAsync(CancellationToken.None)).Select(x => x.UserId)
+                .ToList();
+            _robots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
+            Console.WriteLine(
+                $"[CommentManagerService] Robot and flagbot data loaded.");
         }
 
 
@@ -62,14 +79,13 @@ namespace DisqusFinderCore.Services
                     _latestOwnComments.Insert(0, disqusComment);
                 }
 
-               /* if (disqusComment.CommentBody.Author.UserId == "345831349")
+                if (disqusComment.IsAuthorOf(_flagbottedUsers))
                 {
-                    var allRobots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
-                    foreach (var robot in allRobots)
+                    foreach (var robot in _robots)
                     {
                         await _disqusClient.ReportComment(disqusComment, robot);
                     }
-                }*/
+                }
 
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))

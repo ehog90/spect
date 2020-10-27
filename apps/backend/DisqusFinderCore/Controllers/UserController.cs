@@ -115,7 +115,7 @@ namespace DisqusFinderCore.Controllers
         {
             if (userId == OwnIds.REGOR_ID)
             {
-                return BadRequest("Can't change watch/block status for own profile");
+                return BadRequest("Can't set flagbot for own profile");
             }
 
             var result = await _mongoDao.FlagbotUserAsync(cancellationToken, userId);
@@ -128,7 +128,7 @@ namespace DisqusFinderCore.Controllers
         {
             if (userId == OwnIds.REGOR_ID)
             {
-                return BadRequest("Can't change watch/block status for own profile");
+                return BadRequest("Can't unset flagbot for own profile");
             }
 
             var result = await _mongoDao.UnflagbotUserAsync(cancellationToken, userId);
