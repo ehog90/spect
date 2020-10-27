@@ -233,6 +233,7 @@ export interface IUser {
    status: 'DELETED' | 'ALIVE';
    updated: Date | string;
    benchmark: IUserBenchmark;
+   flagbot: boolean | null;
 }
 
 export interface ITExtToSearch {

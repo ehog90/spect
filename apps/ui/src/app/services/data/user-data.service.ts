@@ -143,5 +143,13 @@ export class UserDataService {
       return this.http.put<IUser>(`/api/users/${userId}/watch`, {});
    }
 
+   public flagbotUser(userId: string): Observable<IUser> {
+      return this.http.put<IUser>(`/api/users/${userId}/flagbot`, {});
+   }
+
+   public unflagbotUser(userId: string): Observable<IUser> {
+      return this.http.delete<IUser>(`/api/users/${userId}/unflagbot`, {});
+   }
+
    // #endregion Public Methods (16)
 }

@@ -90,13 +90,22 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
 
    // #endregion Public Accessors (4)
 
-   // #region Public Methods (15)
+   // #region Public Methods (13)
 
    public async blockUser() {
       if (!this.userStatus) {
          return;
       }
       this.userManagementService.blockUser(this.userStatus.userId).subscribe((_) => {
+         this.queryUserStatus();
+      });
+   }
+
+   public async flagbotUser() {
+      if (!this.userStatus) {
+         return;
+      }
+      this.userManagementService.flagbotUser(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });
    }
@@ -241,11 +250,20 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       });
    }
 
+   public async unflagbotUser() {
+      if (!this.userStatus) {
+         return;
+      }
+      this.userManagementService.unFlagbotUser(this.userStatus.userId).subscribe((_) => {
+         this.queryUserStatus();
+      });
+   }
+
    public userSelected(user: IUser) {
       this.router.navigate(['user-file', user.userId]);
    }
 
-   // #endregion Public Methods (15)
+   // #endregion Public Methods (13)
 
    // #region Protected Methods (1)
 

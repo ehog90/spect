@@ -45,6 +45,28 @@ export class UserManagementService {
       );
    }
 
+   public flagbotUser(userId: string): Observable<IUser> {
+      return this.userDataService.flagbotUser(userId).pipe(
+         catchError((error) => {
+            this.toastr.error(this.formatError(error), 'Flagbot beállítása sikertelen!');
+            return throwError(error);
+         }),
+         tap((result) =>
+            this.toastr.success('Flagbotok beállítva!', result ? result.lastKnownNames.displayName : '')
+         )
+      );
+   }
+
+   public unFlagbotUser(userId: string): Observable<IUser> {
+      return this.userDataService.unflagbotUser(userId).pipe(
+         catchError((error) => {
+            this.toastr.error(this.formatError(error), 'Flagbot levétele sikertelen!');
+            return throwError(error);
+         }),
+         tap((result) => this.toastr.success('Flagbotok levéve!', result.lastKnownNames.displayName))
+      );
+   }
+
    // #endregion Public Methods (4)
 
    // #region Private Methods (1)

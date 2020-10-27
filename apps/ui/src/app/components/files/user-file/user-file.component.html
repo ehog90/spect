@@ -162,6 +162,22 @@
                >
                   <fa-icon [icon]="['fas', 'ban']"></fa-icon> Blokkolás
                </button>
+               <button
+                  *ngIf="!userStatus?.flagbot"
+                  class="btn btn-sm btn-primary"
+                  (click)="flagbotUser()"
+                  [disabled]=""
+               >
+                  <fa-icon [icon]="['fas', 'flag']"></fa-icon> Flagbotok bekapcsolása
+               </button>
+               <button
+                  *ngIf="userStatus?.flagbot"
+                  class="btn btn-sm btn-primary"
+                  (click)="unflagbotUser()"
+                  [disabled]=""
+               >
+                  <fa-icon [icon]="['fas', 'flag']"></fa-icon> Flagbotok levétele
+               </button>
             </div>
          </div>
       </regor-accordion-content>
@@ -176,14 +192,6 @@
       <regor-accordion-content>
          <div class="row">
             <div class="col-12">
-               <button
-                  *ngIf="userStatus?.watched"
-                  class="btn btn-sm btn-primary"
-                  (click)="downloadSavedComments()"
-                  [disabled]=""
-               >
-                  <fa-icon class="mr-1" [icon]="['fas', 'download']"></fa-icon>Mentett kommentek letöltése
-               </button>
                <button
                   class="btn btn-sm btn-primary"
                   [routerLink]="['/media-view', userStatus?.userId, { expand: true }]"
