@@ -61,7 +61,7 @@
       <div><fa-icon icon="water" class="mr-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
    </div>
    <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden">
-      <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
+      <div class="card-body font-weight-normal" regorForumColoring [visualData]="watchedForum?.visualData">
          <div *ngIf="!userStatus?.blocked; else blockContent">
             <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
             <div
@@ -150,9 +150,9 @@
                   regorForumColoring
                   [fgColor]="watchedForum?.visualData?.foregroundColor"
                >
-                  <div class="meta-row user">
-                     <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
-                     {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                  <div class="meta-row user font-weight-light">
+                     <fa-icon [icon]="['fas', 'clock']"></fa-icon>
+                     {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
                   </div>
                   <div class="meta-row">
                      <fa-icon [icon]="['fas', 'bars']"></fa-icon>
@@ -201,9 +201,9 @@
                      ></fa-icon>
                      <fa-icon [icon]="['fas', 'skull-crossbones']" *ngIf="isDeleted" class="ml-1"></fa-icon>
                   </div>
-                  <div class="meta-row">
-                     <fa-icon [icon]="['fas', 'calendar']"></fa-icon>
-                     {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                  <div class="meta-row font-weight-normal">
+                     <fa-icon [icon]="['fas', 'clock']"></fa-icon>
+                     {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
                      <span *ngIf="pasteMatch"
                         ><fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ml-1"></fa-icon>NL:
                         {{ similarity | number }}</span

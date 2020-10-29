@@ -10,6 +10,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
+import * as moment from 'moment';
 import { map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
@@ -83,6 +84,10 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
 
    public get visualData(): IVisualData {
       return this.watchedForum?.visualData ?? { foregroundColor: 'initial', backgroundColor: 'initial' };
+   }
+
+   public get timeAgo() {
+      return moment(this.comment?.commentBody?.time).fromNow();
    }
 
    // #endregion Public Accessors (5)

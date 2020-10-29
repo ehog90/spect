@@ -82,6 +82,7 @@ import { UserManagementService } from '@services/user-management.service';
 import { UserStatusService } from '@services/user-status.service';
 import { ChartModule } from 'angular-highcharts';
 import { environment } from 'environments/environment';
+import * as moment from 'moment';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';
@@ -96,8 +97,10 @@ import { AppComponent } from './app.component';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
 import { InputContainerComponent } from './components/input/input-container/input-container.component';
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
+import { LiveStatInfoboxComponent } from './components/live-stat-infobox/live-stat-infobox.component';
 import { LiveTestComponent } from './components/live-test/live-test.component';
 import { MainScreenComponent } from './components/main-screen/main-screen.component';
+import { RangeSelectorComponent } from './components/range-selector/range-selector.component';
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
@@ -105,16 +108,15 @@ import {
    ThreadSearchTypeaheadComponent,
 } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
+import { TopCommentsComponent } from './components/top-comments/top-comments.component';
 import { UserBadgeComponent } from './components/user-badge/user-badge.component';
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
-import { TopCommentsComponent } from './components/top-comments/top-comments.component';
-import { RangeSelectorComponent } from './components/range-selector/range-selector.component';
-import { LiveStatInfoboxComponent } from './components/live-stat-infobox/live-stat-infobox.component';
 
 library.add(fas);
+moment.locale('hu');
 
 @NgModule({
    declarations: [

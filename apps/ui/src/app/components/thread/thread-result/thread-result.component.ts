@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
+import * as moment from 'moment';
 import { filter } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
@@ -15,20 +16,23 @@ import { LiveDataService } from './../../../services/live-data.service';
    styleUrls: ['./thread-result.component.scss'],
 })
 export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit {
+   // #region Properties (9)
+
+   private commentTimer: NodeJS.Timeout;
+   private commentsFromLive = 0;
+   private downvoteTimer: NodeJS.Timeout;
+   private upvoteTimer: NodeJS.Timeout;
+
+   public comment = false;
+   public downvote = false;
    @Input()
    public thread: IThread;
-   public watchedForum: IWatchedForum | null;
-   private commentsFromLive = 0;
    public upvote = false;
-   private upvoteTimer: NodeJS.Timeout;
-   public downvote = false;
-   private downvoteTimer: NodeJS.Timeout;
-   public comment = false;
-   private commentTimer: NodeJS.Timeout;
+   public watchedForum: IWatchedForum | null;
 
-   public get commentCount() {
-      return this.thread.commentCount + this.commentsFromLive;
-   }
+   // #endregion Properties (9)
+
+   // #region Constructors (1)
 
    constructor(
       public readonly glyphService: GlyphService,
@@ -36,6 +40,14 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
       public readonly liveDataService: LiveDataService
    ) {
       super();
+   }
+
+   // #endregion Constructors (1)
+
+   // #region Public Accessors (3)
+
+   public get commentCount() {
+      return this.thread.commentCount + this.commentsFromLive;
    }
 
    public get dereferedPageLink() {
@@ -47,6 +59,14 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
          ? getDiscussionUrl(this.watchedForum.disqusID, this.thread.slug)
          : '';
    }
+
+   public get timeAgo() {
+      return moment(this.thread.created).fromNow();
+   }
+
+   // #endregion Public Accessors (3)
+
+   // #region Public Methods (1)
 
    public ngOnInit(): void {
       this.essentialDataService.getForumInfo(this.thread.forumId).subscribe((x) => {
@@ -77,4 +97,6 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
             }
          });
    }
+
+   // #endregion Public Methods (1)
 }

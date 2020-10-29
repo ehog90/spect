@@ -122,9 +122,6 @@ h5.title {
   cursor: pointer;
 }
 
-.card-body {
-  font-weight: 400;
-}
 
 .btn-sm {
   padding: 0.2rem;
@@ -178,15 +175,12 @@ h5.title {
     &>.meta-row {
       &.user {
         font-size: $toolbar-height * 0.42;
-        font-weight: bold;
-
         @include media-breakpoint-down(sm) {
           font-size: $toolbar-height * 0.35;
         }
       }
 
       font-size: $toolbar-height * 0.35;
-      font-weight: bold;
 
       @include media-breakpoint-down(sm) {
         font-size: $toolbar-height * 0.28;

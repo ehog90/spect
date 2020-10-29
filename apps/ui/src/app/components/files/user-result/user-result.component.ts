@@ -8,6 +8,7 @@ import { MediaContainerComponent } from '@components/media/media-container/media
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
+import * as moment from 'moment';
 import { Mixin } from 'ts-mixer';
 
 import { UserFileComponent } from '../user-file/user-file.component';
@@ -18,7 +19,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
    styleUrls: ['./user-result.component.scss'],
 })
 export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit, OnDestroy {
-   // #region Properties (7)
+   // #region Properties (6)
 
    @Input()
    public allowRefresh = false;
@@ -33,7 +34,7 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
    @Input()
    public userStatus: IUser;
 
-   // #endregion Properties (7)
+   // #endregion Properties (6)
 
    // #region Constructors (1)
 
@@ -50,22 +51,28 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
 
    // #region Public Accessors (1)
 
-   public get forumsWithGlyphs(): string[] {
-      if (this.userForumActivity) {
-         return this.userForumActivity.mostCommonForums.filter((x) => this.glyphService.forumHasGlyph(x));
-      }
-      return [];
+   public get lastSeenAgo() {
+      return moment(this.userStatus?.lastSeen).fromNow();
    }
 
    // #endregion Public Accessors (1)
 
-   // #region Public Methods (6)
+   // #region Public Methods (7)
 
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
          HeatmapDialogComponent,
          { userData: this.userStatus },
          'modal-lg full-dialog-transparent'
+      );
+   }
+
+   public displayHistory() {
+      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
+         LastByUserComponent,
+         { userId: this.userStatus.userId },
+         'modal-lg full-dialog-solid',
+         'Felhasználó legutóbbi kommentjei'
       );
    }
 
@@ -113,14 +120,5 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
       userFiles.init();
    }
 
-   public displayHistory() {
-      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
-         LastByUserComponent,
-         { userId: this.userStatus.userId },
-         'modal-lg full-dialog-solid',
-         'Felhasználó legutóbbi kommentjei'
-      );
-   }
-
-   // #endregion Public Methods (6)
+   // #endregion Public Methods (7)
 }
