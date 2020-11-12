@@ -1,4 +1,4 @@
-import { Directive } from '@angular/core';
+import { Directive, OnInit } from '@angular/core';
 import { filter } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
@@ -8,7 +8,8 @@ import { UserStatusService } from './../services/user-status.service';
 import { WithDispose } from './with-dispose';
 
 @Directive()
-export class WithUserStatus extends Mixin(WithDispose) {
+// tslint:disable-next-line: directive-class-suffix
+export class WithUserStatus extends Mixin(WithDispose) implements OnInit {
    public userStatus: IUser | null;
    public userForumActivity: IUserForumActivity | null;
    public userStatusStreamMonitor = createMonitor();
@@ -55,7 +56,6 @@ export class WithUserStatus extends Mixin(WithDispose) {
    }
 
    protected queryUserStatus(): void {
-      console.info('USER STATUS QUERY', this.userId);
       this.userStatusHelperService.statusQueryUserIds.next(this.userId);
    }
    protected queryUserForumActivity(): void {

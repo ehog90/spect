@@ -36,9 +36,7 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import {
-   RoundedButtonFontawesomeComponent,
-} from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import { SearchComponent } from '@components/search/search/search.component';
 import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
@@ -104,9 +102,7 @@ import { RangeSelectorComponent } from './components/range-selector/range-select
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
-import {
-   ThreadSearchTypeaheadComponent,
-} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import { ThreadSearchTypeaheadComponent } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { TopCommentsComponent } from './components/top-comments/top-comments.component';
 import { UserBadgeComponent } from './components/user-badge/user-badge.component';
@@ -191,7 +187,7 @@ moment.locale('hu');
       CommonModule,
       LoadingBarHttpClientModule,
       TooltipModule.forRoot(),
-      RouterModule.forRoot(routes, { useHash: true }),
+      RouterModule.forRoot(routes, { useHash: true, relativeLinkResolution: 'legacy' }),
       AccordionModule.forRoot(),
       ModalModule.forRoot(),
       BsDropdownModule.forRoot(),
@@ -247,7 +243,7 @@ moment.locale('hu');
    bootstrap: [AppComponent],
 })
 export class AppModule {
-   constructor(library: FaIconLibrary) {
-      library.addIconPacks(fas);
+   constructor(faIconLib: FaIconLibrary) {
+      faIconLib.addIconPacks(fas);
    }
 }

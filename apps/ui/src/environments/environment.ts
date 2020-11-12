@@ -10,7 +10,8 @@ export const environment = {
       authDomain: 'regospy.firebaseapp.com',
       databaseURL: 'https://regospy.firebaseio.com',
       projectId: 'regospy',
-      storageBucket: '',
+      storageBucket: 'regospy.appspot.com',
       messagingSenderId: '532425915591',
+      appId: '1:532425915591:web:becabcb9e5500992db12e2',
    },
 };

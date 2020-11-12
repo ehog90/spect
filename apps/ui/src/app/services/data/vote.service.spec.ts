@@ -6,7 +6,7 @@ describe('VoteService', () => {
    beforeEach(() => TestBed.configureTestingModule({}));
 
    it('should be created', () => {
-      const service: VoteService = TestBed.get(VoteService);
+      const service: VoteService = TestBed.inject(VoteService);
       expect(service).toBeTruthy();
    });
 });

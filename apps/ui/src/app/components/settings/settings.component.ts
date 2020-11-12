@@ -8,7 +8,7 @@ import { ServiceWorkerService } from '@services/service-worker.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastrService } from 'ngx-toastr';
 import { from, of } from 'rxjs';
-import { flatMap } from 'rxjs/operators';
+import { mergeMap } from 'rxjs/operators';
 
 @Component({
    selector: 'regor-settings',
@@ -79,7 +79,7 @@ export class SettingsComponent implements OnInit {
       const getFcm = from(this.messagingService.getPermissionAndUpdate());
       getFcm
          .pipe(
-            flatMap((fcmToken) => {
+            mergeMap((fcmToken) => {
                this.fcmToken = fcmToken;
                return fcmToken
                   ? this.backendService.putFirebaseRegistration({
@@ -91,7 +91,7 @@ export class SettingsComponent implements OnInit {
                     })
                   : of(null);
             }),
-            flatMap((_) => from(this.checkRegistrationStatus())),
+            mergeMap((_) => from(this.checkRegistrationStatus())),
             monitor(this.streamMonitor)
          )
          .subscribe();

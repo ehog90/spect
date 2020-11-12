@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ForumEditorDialogComponent } from './forum-editor-dialog.component';
 
@@ -6,11 +6,13 @@ describe('ForumEditorDialogComponent', () => {
    let component: ForumEditorDialogComponent;
    let fixture: ComponentFixture<ForumEditorDialogComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [ForumEditorDialogComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [ForumEditorDialogComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ForumEditorDialogComponent);

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MediaModalViewComponent } from './media-modal-view.component';
 
@@ -6,11 +6,13 @@ describe('MediaModalViewComponent', () => {
    let component: MediaModalViewComponent;
    let fixture: ComponentFixture<MediaModalViewComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [MediaModalViewComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [MediaModalViewComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(MediaModalViewComponent);

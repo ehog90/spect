@@ -6,7 +6,7 @@ describe('EssentialDataService', () => {
    beforeEach(() => TestBed.configureTestingModule({}));
 
    it('should be created', () => {
-      const service: EssentialDataService = TestBed.get(EssentialDataService);
+      const service: EssentialDataService = TestBed.inject(EssentialDataService);
       expect(service).toBeTruthy();
    });
 });

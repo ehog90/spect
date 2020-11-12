@@ -6,7 +6,7 @@ describe('CommentDataService', () => {
    beforeEach(() => TestBed.configureTestingModule({}));
 
    it('should be created', () => {
-      const service: CommentDataService = TestBed.get(CommentDataService);
+      const service: CommentDataService = TestBed.inject(CommentDataService);
       expect(service).toBeTruthy();
    });
 });

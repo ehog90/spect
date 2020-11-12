@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ForumSearchTypeaheadComponent } from './forum-search-typeahead.component';
 
@@ -6,11 +6,13 @@ describe('ForumSearchTypeaheadComponent', () => {
    let component: ForumSearchTypeaheadComponent;
    let fixture: ComponentFixture<ForumSearchTypeaheadComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [ForumSearchTypeaheadComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [ForumSearchTypeaheadComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ForumSearchTypeaheadComponent);

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SpectLogoComponent } from './spect-logo.component';
 
@@ -6,11 +6,13 @@ describe('SpectLogoComponent', () => {
    let component: SpectLogoComponent;
    let fixture: ComponentFixture<SpectLogoComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [SpectLogoComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [SpectLogoComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(SpectLogoComponent);

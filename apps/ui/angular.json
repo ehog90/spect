@@ -29,7 +29,6 @@
                   "main": "src/main.ts",
                   "crossOrigin": "anonymous",
                   "tsConfig": "src/tsconfig.app.json",
-                  "extractCss": true,
                   "polyfills": "src/polyfills.ts",
                   "assets": [
                      "src/assets",
@@ -70,7 +69,6 @@
                      "optimization": true,
                      "outputHashing": "all",
                      "sourceMap": false,
-                     "extractCss": true,
                      "namedChunks": false,
                      "aot": true,
                      "extractLicenses": true,

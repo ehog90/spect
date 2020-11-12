@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { FullScreenDialogWrapperComponent } from './full-screen-dialog-wrapper';
 
@@ -6,11 +6,13 @@ describe('FileDialogWrapperComponent', () => {
    let component: FullScreenDialogWrapperComponent;
    let fixture: ComponentFixture<FullScreenDialogWrapperComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [FullScreenDialogWrapperComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [FullScreenDialogWrapperComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(FullScreenDialogWrapperComponent);

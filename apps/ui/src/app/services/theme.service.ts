@@ -52,12 +52,12 @@ export class ThemeService {
 
    public get colors() {
       const theme = this.firstActiveStyle;
-      return this.allThemes.filter((t) => t.name == theme.name)?.[0];
+      return this.allThemes.filter((t) => t.name === theme.name)?.[0];
    }
 
    public get firstActiveStyle(): ITheme {
       const themeName = this.activeStyles.length > 0 ? this.activeStyles[0].title : 'dark-style';
-      return this.allThemes.filter((t) => t.name == themeName)?.[0];
+      return this.allThemes.filter((t) => t.name === themeName)?.[0];
    }
 
    public get stylesheetResources(): HTMLLinkElement[] {

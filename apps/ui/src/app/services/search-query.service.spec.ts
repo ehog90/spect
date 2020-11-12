@@ -6,7 +6,7 @@ describe('SearchQueryService', () => {
    beforeEach(() => TestBed.configureTestingModule({}));
 
    it('should be created', () => {
-      const service: SearchQueryService = TestBed.get(SearchQueryService);
+      const service: SearchQueryService = TestBed.inject(SearchQueryService);
       expect(service).toBeTruthy();
    });
 });

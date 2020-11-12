@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ThreadResultComponent } from './thread-result.component';
 
@@ -6,11 +6,13 @@ describe('ThreadResultComponent', () => {
    let component: ThreadResultComponent;
    let fixture: ComponentFixture<ThreadResultComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [ThreadResultComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [ThreadResultComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ThreadResultComponent);

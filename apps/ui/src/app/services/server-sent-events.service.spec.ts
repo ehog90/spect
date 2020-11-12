@@ -6,7 +6,7 @@ describe('ServerSentEventsService', () => {
    beforeEach(() => TestBed.configureTestingModule({}));
 
    it('should be created', () => {
-      const service: ServerSentEventsService = TestBed.get(ServerSentEventsService);
+      const service: ServerSentEventsService = TestBed.inject(ServerSentEventsService);
       expect(service).toBeTruthy();
    });
 });

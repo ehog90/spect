@@ -4,7 +4,11 @@ import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { accordionAnimations } from '@constants/animations';
-import { dereferLink, getDiscussionUrlFromComment, getDiscussionUrlWithCommentAnchor } from '@helpers/string.helper';
+import {
+   dereferLink,
+   getDiscussionUrlFromComment,
+   getDiscussionUrlWithCommentAnchor,
+} from '@helpers/string.helper';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';

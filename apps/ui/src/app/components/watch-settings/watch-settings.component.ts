@@ -9,7 +9,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { flatMap, take } from 'rxjs/operators';
+import { mergeMap, take } from 'rxjs/operators';
 
 @Component({
    selector: 'regor-watch-settings',
@@ -89,7 +89,7 @@ export class WatchSettingsComponent implements OnInit {
       forumDialog.save
          .pipe(
             take(1),
-            flatMap((x: any) => this.backendService.putWatchedForum(x))
+            mergeMap((x: any) => this.backendService.putWatchedForum(x))
          )
          .subscribe(() => {
             this.getAllForums();

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { CommentsWithPaginationComponent } from './comments-with-pagination.component';
 
@@ -6,11 +6,13 @@ describe('CommentsWithPaginationComponent', () => {
    let component: CommentsWithPaginationComponent;
    let fixture: ComponentFixture<CommentsWithPaginationComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [CommentsWithPaginationComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [CommentsWithPaginationComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(CommentsWithPaginationComponent);

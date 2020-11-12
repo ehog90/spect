@@ -58,7 +58,7 @@ export class AppComponent implements OnInit {
       this.liveDataService.startTicks();
       const _this = this;
       // TODO: Refactor
-      $('#dismiss, .overlay, ul.components>li>a').on('click', function () {
+      $('#dismiss, .overlay, ul.components>li>a').on('click', () => {
          $('#sidebar').removeClass('active');
          $('.overlay').removeClass('active');
          $('#logo').removeClass('d-none');

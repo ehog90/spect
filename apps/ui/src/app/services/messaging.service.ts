@@ -1,9 +1,7 @@
-import '@firebase/messaging';
-
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/auth';
 import { AngularFireDatabase } from '@angular/fire/database';
-import { firebase } from '@firebase/app';
+import { AngularFireMessaging } from '@angular/fire/messaging';
 import { BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 
@@ -12,19 +10,16 @@ export class MessagingService {
    // #region Properties (2)
 
    public currentMessage = new BehaviorSubject(null);
-   public messaging: firebase.messaging.Messaging | null;
 
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(private db: AngularFireDatabase, private afAuth: AngularFireAuth) {
-      try {
-         this.messaging = firebase.messaging();
-      } catch (e) {
-         this.messaging = null;
-      }
-   }
+   constructor(
+      private db: AngularFireDatabase,
+      private afAuth: AngularFireAuth,
+      private messaging: AngularFireMessaging
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -32,7 +27,7 @@ export class MessagingService {
 
    public async getPermission() {
       await Notification.requestPermission();
-      return this.messaging?.getToken();
+      return await this.messaging.getToken.toPromise();
    }
 
    public async getPermissionAndUpdate(): Promise<string | null> {

@@ -84,12 +84,12 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
                clearTimeout(this.upvoteTimer);
                this.comment = true;
                this.commentTimer = setTimeout(() => (this.comment = false), 300);
-            } else if ('VOTE' == l.eventType) {
-               if (l.voteDirection == 1) {
+            } else if ('VOTE' === l.eventType) {
+               if (l.voteDirection === 1) {
                   clearTimeout(this.upvoteTimer);
                   this.upvote = true;
                   this.upvoteTimer = setTimeout(() => (this.upvote = false), 300);
-               } else if (l.voteDirection == -1) {
+               } else if (l.voteDirection === -1) {
                   clearTimeout(this.downvoteTimer);
                   this.downvote = true;
                   this.downvoteTimer = setTimeout(() => (this.downvote = false), 300);

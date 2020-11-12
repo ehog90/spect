@@ -3,7 +3,12 @@ import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
-import { extractMediaName, filterSelectedMedia, toRawMedia, toSelectableedMedia } from '@helpers/media.helper';
+import {
+   extractMediaName,
+   filterSelectedMedia,
+   toRawMedia,
+   toSelectableedMedia,
+} from '@helpers/media.helper';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';

@@ -6,7 +6,7 @@ describe('ThreadDataService', () => {
    beforeEach(() => TestBed.configureTestingModule({}));
 
    it('should be created', () => {
-      const service: ThreadDataService = TestBed.get(ThreadDataService);
+      const service: ThreadDataService = TestBed.inject(ThreadDataService);
       expect(service).toBeTruthy();
    });
 });

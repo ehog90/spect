@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ForumGlyphComponent } from './forum-glyph.component';
 
@@ -6,11 +6,13 @@ describe('ForumGlyphComponent', () => {
    let component: ForumGlyphComponent;
    let fixture: ComponentFixture<ForumGlyphComponent>;
 
-   beforeEach(async(() => {
-      TestBed.configureTestingModule({
-         declarations: [ForumGlyphComponent],
-      }).compileComponents();
-   }));
+   beforeEach(
+      waitForAsync(() => {
+         TestBed.configureTestingModule({
+            declarations: [ForumGlyphComponent],
+         }).compileComponents();
+      })
+   );
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ForumGlyphComponent);

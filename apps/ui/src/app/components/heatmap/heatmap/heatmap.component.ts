@@ -430,7 +430,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          return;
       }
       context.fillStyle = '#191c1e';
-      context.font = "12px 'titillium'";
+      context.font = `12px 'titillium'`;
       // Date axis header
       context.fillRect(0, 0, this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize, this.dateAxisSize);
       if (this.displayDateAxis) {
@@ -636,7 +636,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
    }
 
    private generateHueMap(userDailyActivity: IUserDailyActivity[]): any {
-      let uniqValues = from(userDailyActivity).pipe(
+      const uniqValues = from(userDailyActivity).pipe(
          iterableMap((x) => x.hourlyComments),
          iterableFlatMap((x) => x),
          orderBy((x) => x),
