@@ -87,6 +87,11 @@ namespace DisqusFinderCore.Services
                     }
                 }
 
+                if (disqusComment.ContainsVerticallyAndUpperCase("ész"))
+                {
+                    await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
+                }
+
                 foreach (var watchRule in watchRules)
                     if (disqusComment.MatchesRule(watchRule))
                         ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
