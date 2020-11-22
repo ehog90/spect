@@ -44,7 +44,11 @@ export class AppComponent implements OnInit {
 
    // #endregion Public Accessors (1)
 
-   // #region Public Methods (6)
+   // #region Public Methods (8)
+
+   public clearSearchString() {
+      this.searchString = null;
+   }
 
    public handleVisibilityChanges() {
       if (document.hidden) {
@@ -52,10 +56,6 @@ export class AppComponent implements OnInit {
       } else {
          this.liveDataService.startTicks();
       }
-   }
-
-   public clearSearchString() {
-      this.searchString = null;
    }
 
    public async ngOnInit() {
@@ -96,6 +96,10 @@ export class AppComponent implements OnInit {
       this.router.navigate(['']);
    }
 
+   public searchInComments() {
+      this.router.navigate(['comment-search'], { queryParams: this.searchQueryParams });
+   }
+
    public switchTheme() {
       if (this.themeService.firstActiveStyle.name === 'dark-style') {
          this.themeService.switchStyle('light-style');
@@ -118,5 +122,5 @@ export class AppComponent implements OnInit {
       this.handleVisibilityChanges();
    }
 
-   // #endregion Public Methods (6)
+   // #endregion Public Methods (8)
 }

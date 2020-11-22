@@ -107,6 +107,7 @@
                   type="text"
                   class="form-control form-control-lg spect-input spect-input-light"
                   [(ngModel)]="searchString"
+                  (keyup.enter)="searchInComments()"
                   placeholder="Keresés..."
                />
                <span class="input-group-append" *ngIf="searchString">
