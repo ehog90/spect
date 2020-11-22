@@ -1,13 +1,11 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { SearchQueryService } from '@services/search-query.service';
 
 import { BackendService } from './services/backend.service';
 import { LiveDataService } from './services/live-data.service';
 import { MessagingService } from './services/messaging.service';
 import { ServiceWorkerService } from './services/service-worker.service';
 import { ThemeService } from './services/theme.service';
-import { SearchTypes } from './types';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 declare const $: any;
@@ -23,19 +21,6 @@ export class AppComponent implements OnInit {
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
 
-   @HostListener('document:visibilitychange', ['$event'])
-   public visibilitychange() {
-      this.handleVisibilityChanges();
-   }
-
-   public handleVisibilityChanges() {
-      if (document.hidden) {
-         this.liveDataService.stopTicks();
-      } else {
-         this.liveDataService.startTicks();
-      }
-   }
-
    // #endregion Properties (2)
 
    // #region Constructors (1)
@@ -46,13 +31,32 @@ export class AppComponent implements OnInit {
       public themeService: ThemeService,
       public liveDataService: LiveDataService,
       private router: Router,
-      private backendService: BackendService,
-      private searchQueryService: SearchQueryService
+      private backendService: BackendService
    ) {}
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (5)
+   // #region Public Accessors (1)
+
+   public get searchQueryParams() {
+      return this.searchString ? { s: this.searchString } : {};
+   }
+
+   // #endregion Public Accessors (1)
+
+   // #region Public Methods (6)
+
+   public handleVisibilityChanges() {
+      if (document.hidden) {
+         this.liveDataService.stopTicks();
+      } else {
+         this.liveDataService.startTicks();
+      }
+   }
+
+   public clearSearchString() {
+      this.searchString = null;
+   }
 
    public async ngOnInit() {
       this.liveDataService.startTicks();
@@ -92,10 +96,6 @@ export class AppComponent implements OnInit {
       this.router.navigate(['']);
    }
 
-   public querySearch(searchString: string, whereToSearch: SearchTypes) {
-      this.searchQueryService.lastQuery.next({ searchString, users: [], whereToSearch });
-   }
-
    public switchTheme() {
       if (this.themeService.firstActiveStyle.name === 'dark-style') {
          this.themeService.switchStyle('light-style');
@@ -113,5 +113,10 @@ export class AppComponent implements OnInit {
       $('#logo').addClass('d-none');
    }
 
-   // #endregion Public Methods (5)
+   @HostListener('document:visibilitychange', ['$event'])
+   public visibilitychange() {
+      this.handleVisibilityChanges();
+   }
+
+   // #endregion Public Methods (6)
 }

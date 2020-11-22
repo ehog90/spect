@@ -102,7 +102,7 @@
       <ul class="list components">
          <p><fa-icon [icon]="['fas', 'search']" class="mr-1 mr-md-2"></fa-icon> Keresés</p>
          <li>
-            <div class="input-group">
+            <div class="input-group spec spect-input">
                <input
                   type="text"
                   class="form-control form-control-lg spect-input spect-input-light"
@@ -110,7 +110,11 @@
                   placeholder="Keresés..."
                />
                <span class="input-group-append" *ngIf="searchString">
-                  <span class="input-group-text text-lg-center search" *ngIf="searchString">
+                  <span
+                     class="input-group-text text-lg-center search"
+                     *ngIf="searchString"
+                     (click)="clearSearchString()"
+                  >
                      <fa-icon [icon]="['fas', 'trash']"></fa-icon>
                   </span>
                </span>
@@ -118,18 +122,18 @@
          </li>
          <li>
             <a
-               (click)="querySearch(searchString, 'PERMANENT')"
                [routerLinkActive]="['active']"
                [routerLink]="['comment-search']"
+               [queryParams]="searchQueryParams"
             >
                <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon> Kommentek
             </a>
          </li>
          <li>
             <a
-               (click)="querySearch(searchString, 'user-files')"
                [routerLinkActive]="['active']"
-               [routerLink]="['search', 'user-files']"
+               [routerLink]="['user-search']"
+               [queryParams]="searchQueryParams"
             >
                <fa-icon [icon]="['fas', 'users']" class="mr-1 mr-md-2"></fa-icon> Akták
             </a>

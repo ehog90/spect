@@ -42,6 +42,15 @@ input[type='search'] {
    }
 }
 
+.spect-input {
+      .input-group-prepend, .input-group-append {
+      > .input-group-text {
+              background-color: darken(theme-color('primary'), 8%);
+              color: theme-color('dark')
+      }
+   }
+}
+
 input[type='range'] {
    background: darken(theme-color('primary'), 30%);
 
@@ -51,29 +60,5 @@ input[type='range'] {
 
    &::-moz-range-thumb {
       background: lighten(theme-color('primary'), 10%);
-   }
-}
-
-.input-group-append > span,
-.input-group-prepend > span {
-   background-color: theme-color('primary') !important;
-}
-
-.input-group-append,
-.input-group-prepend {
-   .input-group-text {
-      background-color: theme-color('primary');
-      color: theme-color('dark');
-   }
-}
-
-.spect-input-light ~ .input-group-append > span,
-.spect-input-light ~ .input-group-prepend > span {
-   background-color: theme-color('primary');
-}
-
-div {
-   &.search-area {
-      @include primary-coloured-scrollbar(0.6rem);
    }
 }

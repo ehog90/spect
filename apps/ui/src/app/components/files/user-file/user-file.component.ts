@@ -6,6 +6,7 @@ import {
    CommentResultDialogComponent,
    CommentsSource,
 } from '@components/comment-result-dialog/comment-result-dialog.component';
+import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -13,7 +14,6 @@ import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from 'rxjs';
 import { concatMap } from 'rxjs/operators';
@@ -49,7 +49,6 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       private userDataService: UserDataService,
       private essentialDataService: EssentialDataService,
       private activatedRoute: ActivatedRoute,
-      private bsModalService: BsModalService,
       private modalWindowService: ModalWindowService,
       private router: Router,
       private toastrService: ToastrService,
@@ -90,7 +89,7 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
 
    // #endregion Public Accessors (4)
 
-   // #region Public Methods (13)
+   // #region Public Methods (16)
 
    public async blockUser() {
       if (!this.userStatus) {
@@ -99,6 +98,20 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       this.userManagementService.blockUser(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });
+   }
+
+   public displayHeatmap(label = false) {
+      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
+         userData: this.userStatus,
+         activity: label ? this.labelActivity : undefined,
+      });
+   }
+
+   public downloadSavedComments() {
+      if (!this.userStatus) {
+         return;
+      }
+      this.backendService.downloadFiles(this.userStatus.userId);
    }
 
    public async flagbotUser() {
@@ -110,17 +123,10 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       });
    }
 
-   public downloadSavedComments() {
-      if (!this.userStatus) {
-         return;
-      }
-      this.backendService.downloadFiles(this.userStatus.userId);
-   }
-
    public init() {
       forkJoin([
          this.essentialDataService.getWatchedForums(),
-         this.userDataService.getUserData(this.userId, true, true, true),
+         this.userDataService.getUserData(this.userId, false, true, true),
       ])
          .pipe(monitor(this.mainStreamMonitor))
          .subscribe(([watchedForums, userStatus]) => {
@@ -128,7 +134,7 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
             this.userStatus = userStatus;
             if (userStatus.label) {
                this.userDataService
-                  .getUsersUnderLabel(userStatus.label, this.userId, true, true, false)
+                  .getUsersUnderLabel(userStatus.label, this.userId, false, true, false)
                   .pipe(monitor(this.labelStreamMonitor))
                   .subscribe((x) => (this.profilesUnderLabel = x));
             }
@@ -263,7 +269,7 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       this.router.navigate(['user-file', user.userId]);
    }
 
-   // #endregion Public Methods (13)
+   // #endregion Public Methods (16)
 
    // #region Protected Methods (1)
 

@@ -10,8 +10,7 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
 import { CommentSearchComponent } from '@components/search/comment-search/comment-search.component';
-import { SearchComponent } from '@components/search/search/search.component';
-import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
+import { UserSearchComponent } from '@components/search/user-search/user-search.component';
 import { SettingsComponent } from '@components/settings/settings.component';
 import { ThreadViewComponent } from '@components/thread/thread-view/thread-view.component';
 import { ThreadsComponent } from '@components/thread/threads/threads.component';
@@ -49,18 +48,12 @@ export const routes: Routes = [
    },
    { path: 'pastes', component: PastesComponent },
    {
-      path: 'search',
-      component: SearchComponent,
-      children: [
-         {
-            path: 'user-files',
-            component: UserSearchResultsComponent,
-         },
-      ],
-   },
-   {
       path: 'comment-search',
       component: CommentSearchComponent,
+   },
+   {
+      path: 'user-search',
+      component: UserSearchComponent,
    },
    { path: 'user-file/:userId', component: UserFileComponent },
    { path: 'playground', component: PlaygroundComponent },

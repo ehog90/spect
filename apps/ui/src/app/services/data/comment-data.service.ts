@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { IComment, ICommentWithPastes } from '@app/interfaces';
-import { CommentsDataSource } from '@app/types';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -116,24 +115,6 @@ export class CommentDataService {
    public getPastes(): Observable<ICommentWithPastes[]> {
       return this.http
          .get<ICommentWithPastes[]>(`/api/comments/pastes`, {})
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public searchComments(
-      where: CommentsDataSource,
-      searchString: string,
-      from: Date | null = null,
-      to: Date | null = null
-   ): Observable<IComment[]> {
-      const params: any = { searchString };
-      if (from && to) {
-         params.from = from.toDateString();
-         params.to = to.toDateString();
-      }
-      return this.http
-         .get<IComment[]>(`/api/comments/search/${where}`, {
-            params,
-         })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 

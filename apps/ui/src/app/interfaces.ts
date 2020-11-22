@@ -1,5 +1,3 @@
-import { SearchTypes } from './types';
-
 export interface ITheme {
    chartMain: string;
    chartLegendBg: string;
@@ -236,22 +234,13 @@ export interface IUser {
    flagbot: boolean | null;
 }
 
-export interface ITExtToSearch {
+export interface ITextToSearch {
    text: string;
 }
 
 export interface IUserForumActivity {
    userId: string;
    mostCommonForums: string[];
-}
-
-export interface ISearchCriteria {
-   from?: number;
-   to?: number;
-   disableRange?: boolean;
-   searchString: string;
-   users: string[];
-   whereToSearch: SearchTypes;
 }
 
 export interface IEssentialData {

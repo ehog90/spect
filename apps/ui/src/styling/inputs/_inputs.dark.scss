@@ -46,16 +46,13 @@
          }
       }
    }
+}
 
-   .input-group-append,
-   .input-group-prepend {
-      &.spect-input-inverse {
-         color: theme-color('primary');
-
-         & > .input-group-text {
-            background-color: theme-color('dark');
-            color: theme-color('primary');
-         }
+.spect-input {
+      .input-group-prepend, .input-group-append {
+      > .input-group-text {
+            background-color: darken(theme-color('primary'), 8%);
+            color: theme-color('dark')
       }
    }
 }
@@ -69,21 +66,5 @@ input[type='range'] {
 
    &::-moz-range-thumb {
       background: theme-color('primary');
-   }
-}
-
-.input-group-append > span,
-.input-group-prepend > span {
-   background-color: theme-color('primary') !important;
-}
-
-.spect-input-light ~ .input-group-append > span,
-.spect-input-light ~ .input-group-prepend > span {
-   background-color: theme-color('primary');
-}
-
-div {
-   &.search-area {
-      @include primary-coloured-scrollbar(0.6rem);
    }
 }

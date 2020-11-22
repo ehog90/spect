@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { IUser } from '@app/interfaces';
+import { IUser, IUserActivity } from '@app/interfaces';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 
 @Component({
@@ -8,11 +8,12 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
    styleUrls: ['./heatmap-dialog.component.scss'],
 })
 export class HeatmapDialogComponent implements OnInit {
-   // #region Properties (1)
+   // #region Properties (2)
 
+   public activity: IUserActivity | null;
    public userData: IUser | null;
 
-   // #endregion Properties (1)
+   // #endregion Properties (2)
 
    // #region Constructors (1)
 

@@ -1,3 +1,8 @@
 <div class="bg-dark pt-1 pb-1">
-   <regor-heatmap [userId]="userData.userId" *ngIf="userData"></regor-heatmap>
+   <regor-heatmap
+      [userId]="userData.userId"
+      *ngIf="userData"
+      [activity]="activity"
+      [animations]="false"
+   ></regor-heatmap>
 </div>

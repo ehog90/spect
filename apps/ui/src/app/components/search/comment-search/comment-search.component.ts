@@ -1,16 +1,16 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { IComment, IUser } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { SearchQueryService } from '@services/search-query.service';
 import { from, toArray } from 'ix/iterable';
 import { distinct } from 'ix/iterable/operators';
 import { Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer/dist/mixins';
 
-import { ISearchCriteria, ITExtToSearch, IWatchedForum } from './../../../interfaces';
+import { ITextToSearch, IWatchedForum } from './../../../interfaces';
 
 @Component({
    selector: 'regor-comment-search',
@@ -27,17 +27,14 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    public selectedUsers: IUser[] = [];
    public selectedForums: IWatchedForum[] = [];
    public streamMonitor = createMonitor();
-   public textsToSearch: ITExtToSearch[] = [{ text: '' }];
+   public textsToSearch: ITextToSearch[] = [{ text: '' }];
    public Ł;
 
    // #endregion Properties (9)
 
    // #region Constructors (1)
 
-   constructor(
-      private commentDataService: CommentDataService,
-      private searchQueryService: SearchQueryService
-   ) {
+   constructor(private commentDataService: CommentDataService, private activatedRoute: ActivatedRoute) {
       super();
    }
 
@@ -109,25 +106,21 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
 
    public clear() {}
 
-   public lowercase(entry: ITExtToSearch) {
+   public lowercase(entry: ITextToSearch) {
       entry.text = entry.text.toLocaleLowerCase();
    }
 
    public ngOnInit() {
-      this.searchQueryService.lastQuery
+      this.activatedRoute.queryParamMap
          .pipe(
-            filter((x) => !!x?.searchString),
+            map((x) => x.get('s')),
+            filter((x) => !!x),
             this.addAsDisposable()
          )
-         .subscribe(this.initiateSearch);
-   }
-
-   private initiateSearch(search: ISearchCriteria | null) {
-      this.textsToSearch = [];
-      if (search) {
-         this.textsToSearch.push({ text: search.searchString });
-         this.search();
-      }
+         .subscribe((text) => {
+            this.textsToSearch = [{ text }];
+            this.search();
+         });
    }
 
    public removeText(index: number) {
@@ -157,11 +150,11 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
       this.commentSearchSubscription = searchSubscription;
    }
 
-   public textToDownward(entry: ITExtToSearch) {
+   public textToDownward(entry: ITextToSearch) {
       entry.text = entry.text.split('').join('\n');
    }
 
-   public uppercase(entry: ITExtToSearch) {
+   public uppercase(entry: ITextToSearch) {
       entry.text = entry.text.toLocaleUpperCase();
    }
 

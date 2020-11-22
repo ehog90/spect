@@ -36,9 +36,9 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
-import { SearchComponent } from '@components/search/search/search.component';
-import { UserSearchResultsComponent } from '@components/search/user-search-results/user-search-results.component';
+import {
+   RoundedButtonFontawesomeComponent,
+} from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
 import { SettingsComponent } from '@components/settings/settings.component';
 import { SpectLogoComponent } from '@components/spect-logo/spect-logo.component';
@@ -71,7 +71,6 @@ import { GlyphService } from '@services/glyph.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { MessagingService } from '@services/messaging.service';
 import { ModalWindowService } from '@services/modal-window.service';
-import { SearchQueryService } from '@services/search-query.service';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { ServiceWorkerService } from '@services/service-worker.service';
 import { ThemeService } from '@services/theme.service';
@@ -101,8 +100,11 @@ import { MainScreenComponent } from './components/main-screen/main-screen.compon
 import { RangeSelectorComponent } from './components/range-selector/range-selector.component';
 import { CommentSearchComponent } from './components/search/comment-search/comment-search.component';
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
+import { UserSearchComponent } from './components/search/user-search/user-search.component';
 import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
-import { ThreadSearchTypeaheadComponent } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import {
+   ThreadSearchTypeaheadComponent,
+} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { TopCommentsComponent } from './components/top-comments/top-comments.component';
 import { UserBadgeComponent } from './components/user-badge/user-badge.component';
@@ -139,8 +141,6 @@ moment.locale('hu');
       CacheDisplayComponent,
       TextLimitPipe,
       RoundedButtonFontawesomeComponent,
-      SearchComponent,
-      UserSearchResultsComponent,
       MediaViewComponent,
       MediaModalViewComponent,
       ForumGlyphComponent,
@@ -182,6 +182,7 @@ moment.locale('hu');
       TopCommentsComponent,
       RangeSelectorComponent,
       LiveStatInfoboxComponent,
+      UserSearchComponent,
    ],
    imports: [
       CommonModule,
@@ -224,7 +225,6 @@ moment.locale('hu');
       ThreadDataService,
       CommentDataService,
       ModalWindowService,
-      SearchQueryService,
       MediaDataService,
       VoteService,
    ],

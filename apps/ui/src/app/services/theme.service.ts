@@ -62,7 +62,7 @@ export class ThemeService {
 
    public get stylesheetResources(): HTMLLinkElement[] {
       const elements = Array.from(document.getElementsByTagName('link'));
-      return elements.filter((e) => e.rel === 'stylesheet' && e.title);
+      return elements.filter((e) => e.rel.indexOf('stylesheet') !== -1 && e.title);
    }
 
    public get unselectedThemes() {

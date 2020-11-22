@@ -1,7 +1,7 @@
 <regor-loading-decorator [streamMonitor]="mainStreamMonitor"></regor-loading-decorator>
 <div *ngIf="!mainStreamMonitor.isActive && userStatus">
    <div class="mt-0 mb-3" *ngIf="!displayedInDialog">
-      <div class="input-group search-area">
+      <div class="input-group spect-input">
          <regor-user-search-typeahead
             (userSelected)="userSelected($event)"
             placeholder="Felhasználó keresése"
@@ -15,31 +15,22 @@
       ></regor-user-header>
    </div>
    <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
-      <div class="card-header text-primary"><h5>Kommentelési gyakoriság</h5></div>
+      <div class="card-header text-primary"><h5>Hőtérképek</h5></div>
       <div class="card-body">
+         <button class="btn btn-sm btn-primary" (click)="displayHeatmap()">
+            <fa-icon [icon]="['fas', 'chart-bar']"></fa-icon> Ez a felhasználó
+         </button>
+         <button class="btn btn-sm btn-primary" (click)="displayHeatmap(true)" *ngIf="labelActivity != null">
+            <fa-icon [icon]="['fas', 'chart-bar']"></fa-icon> Címke
+         </button>
+         <!--
          <regor-heatmap
             displayControls="true"
             (heatmapEntryClick)="onUsersHeatmapEntryClick($event, 'USER')"
             [userId]="userStatus.userId"
             [activity]="userStatus?.hourlyStatistics"
          ></regor-heatmap>
-      </div>
-   </div>
-   <div
-      class="card bg-dark mb-3"
-      *ngIf="!mainStreamMonitor.isActive && userStatus != null && labelActivity != null"
-   >
-      <div class="card-header text-primary">
-         <h5>Kommentelési gyakoriság (címke összes felhasználója)</h5>
-      </div>
-      <div class="card-body">
-         <regor-heatmap
-            displayControls="true"
-            (heatmapEntryClick)="onUsersHeatmapEntryClick($event, 'LABEL')"
-            [fromUserProfile]="true"
-            [userId]="userStatus.userId"
-            [activity]="labelActivity"
-         ></regor-heatmap>
+         -->
       </div>
    </div>
    <regor-accordion
@@ -145,7 +136,7 @@
       <regor-accordion-title> <h5>Műveletek</h5> </regor-accordion-title>
       <regor-accordion-content>
          <div class="row">
-            <div class="col-12">
+            <div class="col-12 col-md-6">
                <button
                   *ngIf="userStatus?.blocked"
                   class="btn btn-sm btn-primary"
@@ -178,45 +169,21 @@
                >
                   <fa-icon [icon]="['fas', 'flag']"></fa-icon> Flagbotok levétele
                </button>
-            </div>
-         </div>
-      </regor-accordion-content>
-   </regor-accordion>
-   <regor-accordion
-      [isTextPrimary]="true"
-      [expanded]="true"
-      footer="none"
-      *ngIf="!mainStreamMonitor.isActive && userStatus != null"
-   >
-      <regor-accordion-title> <h5>Egyebek</h5> </regor-accordion-title>
-      <regor-accordion-content>
-         <div class="row">
-            <div class="col-12">
                <button
                   class="btn btn-sm btn-primary"
                   [routerLink]="['/media-view', userStatus?.userId, { expand: true }]"
                >
-                  <fa-icon class="mr-1" [icon]="['fas', 'images']"></fa-icon> Feltöltött képek
+                  <fa-icon class="mr-1" [icon]="['fas', 'images']"></fa-icon> Feltöltött képek megtekintése
                </button>
             </div>
-         </div>
-      </regor-accordion-content>
-   </regor-accordion>
-   <regor-accordion
-      [isTextPrimary]="true"
-      [expanded]="true"
-      footer="none"
-      *ngIf="!mainStreamMonitor.isActive && userStatus != null"
-   >
-      <regor-accordion-title> <h5>Egyedi név</h5> </regor-accordion-title>
-      <regor-accordion-content>
-         <div class="row">
-            <div class="col-12">
-               <div class="input-group">
+            <div class="col-12 col-md-6">
+               <regor-common-input></regor-common-input>
+               <div class="input-group spect-input">
+                  <span class="input-group-prepend"> <div class="input-group-text">Egyedi név</div></span>
                   <input
                      type="text"
                      [(ngModel)]="customName"
-                     placeholder="Egyedi hozzáadása"
+                     placeholder="Egyedi név beállítása"
                      class="form-control spect-input"
                   />
                   <span class="input-group-append">
@@ -241,6 +208,9 @@
             <div class="col-12">
                <regor-loading-decorator [streamMonitor]="labelStreamMonitor">
                   <div class="input-group spect-input">
+                     <div class="input-group-prepend">
+                        <div class="input-group-text">Címke</div>
+                     </div>
                      <input
                         [(ngModel)]="label"
                         type="text"

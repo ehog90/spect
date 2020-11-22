@@ -1,9 +1,7 @@
-<h2 class="text-primary" *ngIf="!userId">
-   Feltöltött képek az elmúlt 24 órában
-</h2>
+<h2 class="text-primary" *ngIf="!userId">Feltöltött képek az elmúlt 24 órában</h2>
 <div class="row mt-2 mb-2">
    <div class="col-12 col-md-6 mb-1 mb-md-0" *ngIf="!displayedInDialog">
-      <div class="input-group search-area">
+      <div class="input-group spect-input">
          <regor-user-search-typeahead
             (userSelected)="userSelected($event)"
             placeholder="Felhasználó képeinek keresése"
@@ -15,7 +13,7 @@
       [class.col-md-6]="!displayedInDialog"
       [class.col-md-12]="displayedInDialog"
    >
-      <div class="input-group search-area" *ngIf="!forum">
+      <div class="input-group spect-input" *ngIf="!forum">
          <regor-forum-search-typeahead (forumSelected)="forumSelected($event)"></regor-forum-search-typeahead>
       </div>
       <div class="d-flex" *ngIf="forum">
