@@ -275,13 +275,15 @@
             <div class="toolbar-menu d-flex">
                <div class="votes d-flex align-items-center mr-2">
                   <regor-vote-glyph
-                     class="mr-2"
+                     [class.mr-2]="comment?.votesData?.downvotes.length > 0"
+                     *ngIf="comment?.votesData?.upvotes.length > 0"
                      [visualData]="watchedForum?.visualData"
                      [voteDirection]="1"
                      [votes]="comment?.votesData?.upvotes.length"
                   ></regor-vote-glyph>
                   <regor-vote-glyph
                      [voteDirection]="-1"
+                     *ngIf="comment?.votesData?.downvotes.length > 0"
                      [visualData]="watchedForum?.visualData"
                      [votes]="comment?.votesData?.downvotes.length"
                   ></regor-vote-glyph>
