@@ -274,22 +274,17 @@
             </ng-template>
             <div class="toolbar-menu d-flex">
                <div class="votes d-flex align-items-center mr-2">
-                  <div
-                     regorForumColoring
-                     [bgColor]="watchedForum?.visualData?.foregroundColor"
-                     [fgColor]="watchedForum?.visualData?.backgroundColor"
-                     class="badge badge-pill"
-                  >
-                     <span>
-                        <fa-icon icon="thumbs-up" class="mr-1"></fa-icon>
-                        {{ comment?.votesData?.upvotes.length || 0 }}
-                     </span>
-                     |
-                     <span class="ml-1">
-                        <fa-icon icon="thumbs-down" class="mr-1"> </fa-icon>
-                        {{ comment?.votesData?.downvotes.length || 0 }}
-                     </span>
-                  </div>
+                  <regor-vote-glyph
+                     class="mr-2"
+                     [visualData]="watchedForum?.visualData"
+                     [voteDirection]="1"
+                     [votes]="comment?.votesData?.upvotes.length"
+                  ></regor-vote-glyph>
+                  <regor-vote-glyph
+                     [voteDirection]="-1"
+                     [visualData]="watchedForum?.visualData"
+                     [votes]="comment?.votesData?.downvotes.length"
+                  ></regor-vote-glyph>
                </div>
 
                <a
