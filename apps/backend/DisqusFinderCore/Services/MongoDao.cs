@@ -1341,5 +1341,30 @@ namespace DisqusFinderCore.Services
             var results = await _users.FindAsync(filter, cancellationToken: cancellationToken);
             return await results.ToListAsync(cancellationToken);
         }
+
+        public async Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
+            CancellationToken cancellationToken, string answerUserId, int limit = 1000)
+        {
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Eq(x => x.CommentBody.Author.UserId, answerUserId),
+                Builders<Comment>.Filter.Ne(x => x.ParentCommentId, null));
+            var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            var answersCursor = await
+                _savedCommentsAll.FindAsync(filter, new FindOptions<Comment> {Sort = sort}, cancellationToken);
+            var questionsAndAnswers = new List<QuestionAndAnswer>();
+            while (await answersCursor.MoveNextAsync(cancellationToken))
+                foreach (var answer in answersCursor.Current)
+                {
+                    var question =
+                        await (await _savedCommentsAll.FindAsync(c => c.CommentBody.DisqusId == answer.ParentCommentId,
+                                cancellationToken: cancellationToken)
+                            ).SingleOrDefaultAsync(cancellationToken);
+                    if (question != null)
+                    {
+                        questionsAndAnswers.Add(new QuestionAndAnswer(question, answer));
+                    }
+                }
+            return questionsAndAnswers;
+        }
     }
 }

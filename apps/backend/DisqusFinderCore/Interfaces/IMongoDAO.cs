@@ -198,5 +198,8 @@ namespace DisqusFinderCore.Interfaces
         Task<FullExtendedUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId);
         Task<FullExtendedUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId);
         Task<List<FullExtendedUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken);
+
+        Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
+            CancellationToken cancellationToken, string answerUserId, int limit = 1000);
     }
 }
