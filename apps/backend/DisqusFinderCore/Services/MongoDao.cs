@@ -1350,7 +1350,7 @@ namespace DisqusFinderCore.Services
                 Builders<Comment>.Filter.Ne(x => x.ParentCommentId, null));
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             var answersCursor = await
-                _savedCommentsAll.FindAsync(filter, new FindOptions<Comment> {Sort = sort}, cancellationToken);
+                _savedCommentsAll.FindAsync(filter, new FindOptions<Comment> {Sort = sort, Limit = limit}, cancellationToken);
             var questionsAndAnswers = new List<QuestionAndAnswer>();
             while (await answersCursor.MoveNextAsync(cancellationToken))
                 foreach (var answer in answersCursor.Current)

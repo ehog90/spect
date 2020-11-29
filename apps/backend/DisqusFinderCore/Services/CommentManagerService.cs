@@ -11,6 +11,7 @@ using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
 using F23.StringSimilarity;
+using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 
 namespace DisqusFinderCore.Services
@@ -26,13 +27,14 @@ namespace DisqusFinderCore.Services
         private readonly IPreferenceService _preferenceService;
         private readonly List<Comment> _latestOwnComments;
         private readonly IDisqusClient _disqusClient;
+        private readonly ILogger<CommentManagerService> _logger;
         private List<string> _flagbottedUsers = new List<string>();
         private List<DisqusCredential> _robots = new List<DisqusCredential>();
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
             IFirebaseService firebaseService, IUserService userService, IPreferenceService preferenceService,
-            IDisqusClient disqusClient)
+            IDisqusClient disqusClient, ILogger<CommentManagerService> logger)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
@@ -41,26 +43,24 @@ namespace DisqusFinderCore.Services
             _preferenceService = preferenceService;
             _disqusClient = disqusClient;
             _latestOwnComments = _mongoDao.GetOwnComments(CancellationToken.None);
+            _logger = logger;
             var flagbotsTimer = Observable.Interval(FLAGBOTTED_USERS_RECHECK_INTERVAL).StartWith(-1L);
             flagbotsTimer.Subscribe(RecheckFlagbottedUsers);
         }
 
         private async void RecheckFlagbottedUsers(long _)
         {
-            Console.WriteLine(
-                $"[CommentManagerService] Load robot and flagbot data");
+            _logger.LogInformation("Loading robot and flagbot data");
             _flagbottedUsers = (await _mongoDao.GetFlagbottedUsersAsync(CancellationToken.None)).Select(x => x.UserId)
                 .ToList();
             _robots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
-            Console.WriteLine(
-                $"[CommentManagerService] Robot and flagbot data loaded.");
+            _logger.LogInformation("Robot and flagbot data loaded.");
         }
 
 
         public async Task PushNewComments(CommentsAndForum commentsData)
         {
-            Console.WriteLine(
-                $"[CommentManagerService] Received {commentsData.Comments.Count} comments from comment buffer");
+            _logger.LogInformation($"Received {commentsData.Comments.Count} comments from comment buffer");
             var statTime = DateTime.Now;
             await _mediaHandlerService.ProcessMediaForComments(commentsData);
             var regorings = new List<Comment>();
@@ -153,13 +153,12 @@ namespace DisqusFinderCore.Services
                 _preferenceService.GetPreference(SpectPreference.PreferenceType.PASTE_LOOKUP)?.Value == "TRUE";
             if (!pasteCheckingEnabled)
             {
-                Console.WriteLine(
-                    $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Paste checking disabled");
+                _logger.LogWarning($"[{commentsAndForum.WatchedForum.Name}] Paste checking disabled");
                 return;
             }
 
-            Console.WriteLine(
-                $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
+            _logger.LogInformation(
+                $"[{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
 
             var d = new NormalizedLevenshtein();
             var similarComments = new List<Tuple<Comment, ObjectId, double>>();
@@ -182,8 +181,8 @@ namespace DisqusFinderCore.Services
             }
 
             await _firebaseService.NotifyAsync(similarComments.Select(x => x.Item1).ToList(), "p");
-            Console.WriteLine(
-                $"[CommentManagerService] [{commentsAndForum.WatchedForum.Name}] string similarity checking finished, similarities found: {similarComments.Count}");
+            _logger.LogInformation(
+                $"[{commentsAndForum.WatchedForum.Name}] string similarity checking finished, similarities found: {similarComments.Count}");
         }
     }
 }

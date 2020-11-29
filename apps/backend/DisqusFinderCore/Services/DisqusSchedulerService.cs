@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 using MoreLinq;
 
 namespace DisqusFinderCore.Services
@@ -20,6 +21,7 @@ namespace DisqusFinderCore.Services
         private readonly IConfigService _configService;
         private readonly ILiveStreamService _liveStreamService;
         private static readonly TimeSpan RegularCheckingInterval = TimeSpan.FromSeconds(60);
+        private readonly ILogger<DisqusSchedulerService> _logger;
 
 
         public DisqusSchedulerService(
@@ -28,18 +30,21 @@ namespace DisqusFinderCore.Services
             ILatestCommentCacheService latestCommentCacheService,
             ILiveStreamService liveStreamService,
             IDisqusClient disqusClient,
-            IConfigService configService)
+            IConfigService configService,
+            ILogger<DisqusSchedulerService> logger
+        )
         {
-            Console.WriteLine("Disqus Finder service started.");
             _disqusEnricher = disqusEnricher;
             _liveStreamService = liveStreamService;
             _latestCommentCacheService = latestCommentCacheService;
             _mongoDao = mongoDao;
             _configService = configService;
             _disqusClient = disqusClient;
+            _logger = logger;
 
             var regularTimer = Observable.Interval(RegularCheckingInterval).StartWith(-1L);
             regularTimer.Subscribe(RegularCommentChecking);
+            _logger.LogInformation("Disqus Finder service started.");
         }
 
         private async void RegularCommentChecking(long _)
@@ -57,7 +62,7 @@ namespace DisqusFinderCore.Services
             var watchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
             foreach (var forum in watchedForums)
             {
-                Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments for custom period");
+                _logger.LogInformation($"[{forum.Name}] Obtaining comments for custom period");
                 var allComments = new List<Comment>();
                 var resultsFromForum =
                     await _disqusClient.GetLastCommentsForWatchedForum(timeSpan, forum);
@@ -70,7 +75,7 @@ namespace DisqusFinderCore.Services
                     }
                     catch (Exception)
                     {
-                        Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
+                        _logger.LogError("Error when processing a comment");
                     }
                 }
 
@@ -91,7 +96,7 @@ namespace DisqusFinderCore.Services
                 .Zip(watchedForums.ToObservable(), (_, forum) => forum)
                 .Subscribe(async forum =>
                 {
-                    Console.WriteLine($"[DisqusSchedulerService] [{forum.Name}] Obtaining comments");
+                    _logger.LogInformation($"[{forum.Name}] Obtaining comments");
                     var allComments = new List<Comment>();
                     var resultsFromForum =
                         await _disqusClient.GetLastCommentsForWatchedForum(TimeSpan.FromSeconds(90), forum);
@@ -104,7 +109,7 @@ namespace DisqusFinderCore.Services
                         }
                         catch (Exception exception)
                         {
-                            Console.Error.WriteLine("[DisqusSchedulerService] Error when processing a comment");
+                            _logger.LogError("Error when processing a comment");
                         }
                     }
 

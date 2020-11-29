@@ -12,6 +12,7 @@ using DisqusFinderCore.Interfaces;
 using DisqusFinderCore.Interfaces.SignalRHubs;
 using DisqusFinderCore.SignalRHubs;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging;
 using NumberGenerate;
 
 namespace DisqusFinderCore.Services
@@ -39,6 +40,7 @@ namespace DisqusFinderCore.Services
         private readonly IDisqusWriteService _disqusWriteService;
         private readonly Timer _restartTimer = new Timer();
         private readonly IPreferenceService _preferenceService;
+        private readonly ILogger<LiveStreamService> _logger;
         private readonly IHubContext<CommentEventsHub, ICommentEventsHub> _commentEventsHub;
         private readonly IHubContext<TickEventsHub, ITickEventsHub> _tickEventsHub;
         private readonly IHubContext<VoteEventsHub, IVoteEventsHub> _voteEventsHub;
@@ -49,11 +51,11 @@ namespace DisqusFinderCore.Services
             ILatestCommentCacheService latestCommentCacheService,
             IMongoDao mongoDao,
             IDisqusEnricher disqusEnricher,
-            IPreferenceService preferenceService, 
+            IPreferenceService preferenceService,
             IHubContext<CommentEventsHub, ICommentEventsHub> commentEventsHub,
             IHubContext<TickEventsHub, ITickEventsHub> tickEventsHub,
             IHubContext<VoteEventsHub, IVoteEventsHub> voteEventsHub,
-            IDisqusWriteService disqusWriteService)
+            IDisqusWriteService disqusWriteService, ILogger<LiveStreamService> logger)
         {
             _preferenceService = preferenceService;
             _latestCommentCacheService = latestCommentCacheService;
@@ -61,9 +63,11 @@ namespace DisqusFinderCore.Services
             _mongoDao = mongoDao;
             _disqusEnricher = disqusEnricher;
             _disqusWriteService = disqusWriteService;
+            _logger = logger;
             _commentEventsHub = commentEventsHub;
             _tickEventsHub = tickEventsHub;
             _voteEventsHub = voteEventsHub;
+
             _restartTimer.Elapsed += OnRestartImerTicked;
 
             Init();
@@ -130,7 +134,7 @@ namespace DisqusFinderCore.Services
             _restartTimer.Interval = timeout;
             _restartTimer.AutoReset = false;
             _restartTimer.Start();
-            Console.WriteLine($"[LiveStreamService] [Restart Timer set up: {TimeSpan.FromMilliseconds(timeout)}]");
+            _logger.LogInformation($"[Restart Timer set up: {TimeSpan.FromMilliseconds(timeout)}");
         }
 
 
@@ -230,8 +234,7 @@ namespace DisqusFinderCore.Services
                 ++threadCount;
             }
 
-            Console.WriteLine(
-                $"[LiveStreamService] [Alive streams: {threadCount}]");
+            _logger.LogInformation($"[Alive streams: {threadCount}]");
         }
 
         private void UnregisterListeners(LiveStreamInstance instance)

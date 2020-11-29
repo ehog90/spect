@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using DisqusFinderCore.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace DisqusFinderCore.Controllers
 {
@@ -12,26 +13,29 @@ namespace DisqusFinderCore.Controllers
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusSchedulerService _disqusScheduler;
         private readonly IConfigService _configService;
+        private readonly ILogger<MigrationController> _logger;
 
-        public MigrationController(IMongoDao mongoDao, IDisqusSchedulerService disqusScheduler, IConfigService configService)
+        public MigrationController(IMongoDao mongoDao, IDisqusSchedulerService disqusScheduler,
+            IConfigService configService, ILogger<MigrationController> logger)
         {
             _mongoDao = mongoDao;
             _disqusScheduler = disqusScheduler;
             _configService = configService;
+            _logger = logger;
         }
 
-    
+
         [HttpGet("migrate-media-users")]
         public async Task TransformMediaUsers()
         {
             await _mongoDao.MigrateMediaAsync();
         }
-        
+
         [HttpGet("backfill-comments")]
         public async Task<ActionResult<object>> LoadCommentsFor([FromQuery] int hours = 24)
         {
             TimeSpan safePeriod = TimeSpan.FromSeconds(90);
-            Console.WriteLine("Disabling comment checking...");
+            _logger.LogWarning("Disabling comment checking...");
             TimeSpan initPeriod = safePeriod;
             _configService.CommentCheckingEnabled = false;
             await Task.Delay(safePeriod);
@@ -41,7 +45,7 @@ namespace DisqusFinderCore.Controllers
             do
             {
                 var commentCheckingWatch = Stopwatch.StartNew();
-                Console.WriteLine("Fetching comments...");
+                _logger.LogInformation("Fetching comments...");
                 await _disqusScheduler.GetCommentsForCustomPeriod(timeToFetch);
                 commentCheckingWatch.Stop();
                 allTime = allTime + commentCheckingWatch.Elapsed;

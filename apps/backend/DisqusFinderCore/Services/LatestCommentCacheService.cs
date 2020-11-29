@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace DisqusFinderCore.Services
 {
@@ -16,11 +17,14 @@ namespace DisqusFinderCore.Services
         private static readonly TimeSpan Timeout = TimeSpan.FromHours(6);
         private readonly ICommentManagerService _commentManagerService;
         private readonly IMongoDao _mongoDao;
+        private readonly ILogger<LatestCommentCacheService> _logger;
 
-        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao)
+        public LatestCommentCacheService(ICommentManagerService commentManagerService, IMongoDao mongoDao,
+            ILogger<LatestCommentCacheService> logger)
         {
             _commentManagerService = commentManagerService;
             _mongoDao = mongoDao;
+            _logger = logger;
             SavedCommentsTime = new ConcurrentDictionary<string, DateTime>();
             LatestThreads = new ConcurrentDictionary<String, Tuple<ThreadBody, DateTime>>();
             Init();
@@ -33,20 +37,19 @@ namespace DisqusFinderCore.Services
         // This is used for regular comment checking
         public async Task AddComments(CommentsAndForum commentsAndForum)
         {
-            Console.WriteLine(
-                $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}]" +
-                $" Received {commentsAndForum.Comments.Count} comments from Disqus Scheduler");
+            _logger.LogInformation($"[{commentsAndForum.WatchedForum.Name}]" +
+                                   $" Received {commentsAndForum.Comments.Count} comments from Disqus Scheduler");
             var (news, dupes) = GetNewAndDupeComments(commentsAndForum.Comments);
             foreach (var comment in news)
             {
                 AppendSavedComment(comment);
             }
+
             await _commentManagerService.PushDupeComments(new CommentsAndForum(dupes, commentsAndForum.WatchedForum));
             await _commentManagerService.PushNewComments(new CommentsAndForum(news, commentsAndForum.WatchedForum));
-            Console.WriteLine(
-                $"[LatestCommentCacheService] [{commentsAndForum.WatchedForum.Name}] Dupe checking completed for" +
-                $" incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count}" +
-                $" comments. Dupes: {dupes.Count}, New: {news.Count}");
+            _logger.LogInformation($"[{commentsAndForum.WatchedForum.Name}] Dupe checking completed for" +
+                                   $" incoming comments from {commentsAndForum.WatchedForum.Name}: {commentsAndForum.Comments.Count}" +
+                                   $" comments. Dupes: {dupes.Count}, New: {news.Count}");
         }
 
         //This is used for live streams
@@ -54,9 +57,7 @@ namespace DisqusFinderCore.Services
         {
             var commentMsg = comment.CommentBody.Message.Raw.Replace(Environment.NewLine, " ");
             commentMsg = commentMsg.Length > 30 ? commentMsg.Substring(0, 30) : commentMsg;
-
-            Console.WriteLine(
-                $"[LatestCommentCacheService] [Streamed comment received from {watchedForum.Name} : {commentMsg}]");
+            _logger.LogInformation($"[Streamed comment received from {watchedForum.Name} : {commentMsg}]");
             var isThisCommentNew = IsThisCommentNew(comment);
             if (isThisCommentNew)
             {
@@ -111,7 +112,7 @@ namespace DisqusFinderCore.Services
 
             var timer = Observable.Interval(TimeSpan.FromSeconds(30));
             timer.Subscribe(OnTimerTicked);
-            Console.WriteLine($"[LatestCommentCacheService] Pre-loaded {SavedCommentsTime.Count} comments");
+            _logger.LogInformation($"Pre-loaded {SavedCommentsTime.Count} comments");
         }
 
         private void AppendThreadToDictionary(Comment comment)
@@ -131,8 +132,8 @@ namespace DisqusFinderCore.Services
             {
                 LatestThreads.Remove(dictKey);
             }
-
-            Console.WriteLine($"[LatestCommentCacheService] Removed {timeouted.Length} comments");
+            
+            _logger.LogInformation($"Removed {timeouted.Length} comments");
         }
     }
 }

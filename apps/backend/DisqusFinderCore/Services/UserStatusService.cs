@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 using RestSharp;
 
 namespace DisqusFinderCore.Services
@@ -13,9 +14,11 @@ namespace DisqusFinderCore.Services
     {
         private static readonly string API_KEY = "E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F";
         private readonly RestClient _client;
+        private readonly ILogger<UserStatusService> _logger;
 
-        public UserStatusService()
+        public UserStatusService(ILogger<UserStatusService> logger)
         {
+            _logger = logger;
             _client = new RestClient("https://disqus.com") {Encoding = Encoding.UTF8};
         }
 
@@ -39,7 +42,7 @@ namespace DisqusFinderCore.Services
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                _logger.LogError(e.ToString());
             }
 
             return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.ALIVE, null);

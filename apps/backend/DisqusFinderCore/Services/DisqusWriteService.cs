@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Constants;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace DisqusFinderCore.Services
 {
@@ -14,18 +15,21 @@ namespace DisqusFinderCore.Services
     {
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusClient _disqusClient;
+        private readonly ILogger<DisqusWriteService> _logger;
 
-        public DisqusWriteService(IMongoDao mongoDao, IUserService userService, IDisqusClient disqusClient)
+        public DisqusWriteService(IMongoDao mongoDao, IUserService userService, IDisqusClient disqusClient,
+            ILogger<DisqusWriteService> logger)
         {
             _mongoDao = mongoDao;
             _disqusClient = disqusClient;
+            _logger = logger;
             var regularTimer = Observable.Interval(TimeSpan.FromHours(3)).StartWith(-1L);
             regularTimer.Subscribe(BlockTrolls);
         }
 
         private async void BlockTrolls(long _)
         {
-            Console.WriteLine($"[DisqusWriteService] Checking for trolls");
+            _logger.LogInformation("Checking for trolls");
             var trolls =
                 (await _mongoDao.GetTopTrollsAsync(CancellationToken.None, TimeSpan.FromHours(100))).Where(t =>
                     t.UserId != OwnIds.REGOR_ID).ToList();
@@ -40,12 +44,11 @@ namespace DisqusFinderCore.Services
                 {
                     foreach (var robot in allRobots)
                     {
-                     //   await _disqusClient.ReportComment(comment, robot);
+                        //   await _disqusClient.ReportComment(comment, robot);
                     }
                 }
             }
-
-            Console.WriteLine($"[DisqusWriteService] All trolls are blocked.");
+            _logger.LogInformation("All trolls are blocked.");
         }
 
 

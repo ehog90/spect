@@ -87,6 +87,6 @@ namespace DisqusFinderCore.Entities.Mongo
         public Dictionary<string, Dictionary<string, UserActivityByForum>> ActivityByForum { get; set; }
 
         [BsonElement("hs")] public Dictionary<long, Dictionary<string, int>> HourlyStatistics { get; set; }
-        [BsonElement("bh")] public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
+        [BsonElement("bh")] public List<UserBenchmark> BenchmarkHistory { get; set; }
     }
 }

@@ -9,6 +9,7 @@ using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace DisqusFinderCore.Services
 {
@@ -18,18 +19,21 @@ namespace DisqusFinderCore.Services
         private readonly IMongoDao _mongoDao;
         private readonly IUserStatusService _userStatusService;
         private readonly IUserNameCache _userNameCache;
+        private readonly ILogger<UserService> _logger;
 
         public UserService(
             IMongoDao mongoDao,
             IConfigService configService,
             IUserStatusService userStatusService,
-            IUserNameCache userNameCache
+            IUserNameCache userNameCache,
+            ILogger<UserService> logger
         )
         {
             _mongoDao = mongoDao;
             _configService = configService;
             _userStatusService = userStatusService;
             _userNameCache = userNameCache;
+            _logger = logger;
 
             var timerOutdated = Observable.Interval(TimeSpan.FromHours(2)).StartWith(-1);
             timerOutdated.Subscribe(_ => CheckUsersStatus(false));
@@ -94,10 +98,9 @@ namespace DisqusFinderCore.Services
             {
                 if (_configService.CommentCheckingEnabled)
                 {
-                    Console.WriteLine($"[UserService] Checking users (Outdated: {includeAllOutdated})...");
+                    _logger.LogInformation($"Checking users (Outdated: {includeAllOutdated})...");
                     await CheckOutdatedUsers(includeAllOutdated);
-                    Console.WriteLine(
-                        $"[UserService] Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
+                    _logger.LogInformation($"Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
                 }
             }).Start();
         }

@@ -8,6 +8,7 @@ using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Entities.Stream;
 using DisqusFinderCore.Extensions;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
 
 namespace DisqusFinderCore.Services
@@ -29,6 +30,7 @@ namespace DisqusFinderCore.Services
         private double _allReceivedInKb;
         private DateTime _lastActivity = DateTime.Now;
         private ClientWebSocket _webSocketConnection;
+
 
         public LiveStreamInstance(ThreadBody threadBody, WatchedForum watchedForum)
         {

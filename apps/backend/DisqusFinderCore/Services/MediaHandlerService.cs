@@ -11,6 +11,7 @@ using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
@@ -26,12 +27,14 @@ namespace DisqusFinderCore.Services
         private static readonly int SavedSize = 500;
         private static readonly JpegEncoder ThumbnailJpegEncoder = new JpegEncoder();
         private readonly IMongoDao _mongoDao;
+        private readonly ILogger<MediaHandlerService> _logger;
 
-        public MediaHandlerService(IMongoDao mongoDao)
+        public MediaHandlerService(IMongoDao mongoDao, ILogger<MediaHandlerService> logger)
         {
             _mongoDao = mongoDao;
             _httpClient = new HttpClient
                 {MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30)};
+            _logger = logger;
 
             ThumbnailJpegEncoder.Quality = 45;
             Directory.CreateDirectory(FullImagesDir);
@@ -40,8 +43,8 @@ namespace DisqusFinderCore.Services
 
         public async Task<CommentsAndForum> ProcessMediaForComments(CommentsAndForum commentsAndForum)
         {
-            Console.WriteLine(
-                $"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing started for {commentsAndForum.Comments.Count} comments");
+            _logger.LogInformation(
+                $"[{commentsAndForum.WatchedForum.Name}] processing started for {commentsAndForum.Comments.Count} comments");
             foreach (var commentDatAndForum in commentsAndForum.Comments)
             {
                 var dataToSave = new List<Tuple<MediaWithComments, Comment>>();
@@ -94,7 +97,7 @@ namespace DisqusFinderCore.Services
                     }
                     catch (Exception exception)
                     {
-                        Console.Error.WriteLine(exception);
+                        _logger.LogError(exception.ToString());
                     }
                 });
                 await saveImageBlock.PostAllAndWait(images);
@@ -104,8 +107,8 @@ namespace DisqusFinderCore.Services
                 commentDatAndForum.Images = savedMediae;
             }
 
-            Console.WriteLine(
-                $"[MediaHandlerService] [{commentsAndForum.WatchedForum.Name}] processing finished for {commentsAndForum.Comments.Count} comments");
+            _logger.LogInformation(
+                $"[{commentsAndForum.WatchedForum.Name}] processing finished for {commentsAndForum.Comments.Count} comments");
             return commentsAndForum;
         }
 
@@ -150,7 +153,7 @@ namespace DisqusFinderCore.Services
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                _logger.LogError(e.ToString());
             }
         }
     }

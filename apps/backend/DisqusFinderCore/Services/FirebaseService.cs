@@ -9,6 +9,7 @@ using DisqusFinderCore.Entities.Firebase;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace DisqusFinderCore.Services
 {
@@ -19,10 +20,12 @@ namespace DisqusFinderCore.Services
 
         private readonly HttpClient _httpClient = new HttpClient();
         private readonly IMongoDao _mongoDao;
+        private readonly ILogger<FirebaseService> _logger;
 
-        public FirebaseService(IMongoDao mongoDao)
+        public FirebaseService(IMongoDao mongoDao, ILogger<FirebaseService> logger)
         {
             _mongoDao = mongoDao;
+            _logger = logger;
             _httpClient.BaseAddress = new Uri("https://fcm.googleapis.com/");
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
@@ -86,12 +89,12 @@ namespace DisqusFinderCore.Services
         {
             try
             {
+                _logger.LogInformation($"Firebase message successfully sent to clients ({topic}).");
                 await _httpClient.PostJsonAsync<object>("fcm/send", message, new[] {AuthHeader});
-                Console.WriteLine($"Firebase message successfully sent to clients ({topic}).");
             }
             catch (Exception e)
             {
-                Console.WriteLine($"Error during sending the firebase message ({topic}) to clients: {e}");
+                _logger.LogError($"Error during sending the firebase message ({topic}) to clients: {e}");
             }
         }
     }
