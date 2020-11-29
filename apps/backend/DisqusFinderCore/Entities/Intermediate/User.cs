@@ -33,6 +33,7 @@ namespace DisqusFinderCore.Entities.Intermediate
             extendedUser.Benchmark = fullExtendedUserData.Benchmark;
             extendedUser.Label = fullExtendedUserData.Label;
             extendedUser.About = fullExtendedUserData.About;
+            extendedUser.LifeIndex = fullExtendedUserData.LifeIndex;
             extendedUser.JoinDate = fullExtendedUserData.JoinDate;
             extendedUser.LastSeen = fullExtendedUserData.LastSeen;
             extendedUser.CustomName = fullExtendedUserData.CustomName;

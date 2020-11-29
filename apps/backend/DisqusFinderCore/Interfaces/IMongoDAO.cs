@@ -201,5 +201,7 @@ namespace DisqusFinderCore.Interfaces
 
         Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
             CancellationToken cancellationToken, string answerUserId, int limit = 1000);
+
+        Task AppendLifeIndexToUser(CancellationToken cancellationToken, string userId, double lifeIndex);
     }
 }
