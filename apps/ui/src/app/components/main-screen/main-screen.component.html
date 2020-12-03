@@ -16,25 +16,34 @@
                      [max]="48"
                      [textTemplateStable]="textTemplateStable"
                      [textTemplateDirty]="textTemplateDirty"
+                     [disabled]="enabledForToday"
                      (rangeChanged)="loadThreads()"
                   ></regor-range-selector>
                   <ng-template let-value #textTemplateStable>
                      <div class="text-primary d-flex align-items-center w-100">
-                        <span class="mr-auto font-weight-light">
+                        <span class="mr-auto font-weight-light" *ngIf="!enabledForToday">
                            Legtöbb komment az elmúlt <b>{{ value }}</b> órában
                         </span>
-                        <button class="btn btn-primary btn-sm ml-auto" (click)="enableTodayThreads()">
-                           <fa-icon icon="clock" class="mr-1"></fa-icon>Ma
+                        <span class="mr-auto font-weight-light" *ngIf="enabledForToday">
+                           Legtöbbet kommentelt a mai napon
+                        </span>
+                        <button class="btn btn-primary btn-sm ml-auto" (click)="toggleTodayThreads()">
+                           <fa-icon icon="clock" class="mr-1"></fa-icon
+                           >{{ enabledForToday ? 'Egyéni' : 'Ma' }}
                         </button>
                      </div>
                   </ng-template>
                   <ng-template let-dirtyValue #textTemplateDirty>
                      <div class="text-secondary d-flex align-items-center w-100">
-                        <span class="mr-auto font-weight-light">
+                        <span class="mr-auto font-weight-light" *ngIf="!enabledForToday">
                            Legtöbb komment az elmúlt <b>{{ dirtyValue }}</b> órában
                         </span>
-                        <button class="btn btn-primary btn-sm ml-1 ml-auto" (click)="enableTodayThreads()">
-                           <fa-icon icon="clock" class="mr-1"></fa-icon>Ma
+                        <span class="mr-auto font-weight-light" *ngIf="enabledForToday">
+                           Legtöbbet kommentelt a mai napon
+                        </span>
+                        <button class="btn btn-primary btn-sm ml-auto" (click)="toggleTodayThreads()">
+                           <fa-icon icon="clock" class="mr-1"></fa-icon
+                           >{{ enabledForToday ? 'Egyéni' : 'Ma' }}
                         </button>
                      </div>
                   </ng-template>

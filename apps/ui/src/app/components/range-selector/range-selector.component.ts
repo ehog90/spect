@@ -39,6 +39,8 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    public throttling = 500;
    @Input()
    public value: number;
+   @Input()
+   public disabled = false;
    @Output()
    public valueChange = new EventEmitter<number>();
 

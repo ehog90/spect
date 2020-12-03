@@ -39,4 +39,12 @@ export class ThreadDataService {
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
+
+   public getThreadsForToday(limit = 100): Observable<IThread[]> {
+      return this.http
+         .get<IThread[]>(`/api/threads/today`, {
+            params: { limit: limit.toString() },
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 }

@@ -63,10 +63,27 @@ input[type='range'] {
    &::-webkit-slider-thumb {
       background: theme-color('primary');
       border: 0.15rem solid theme-color('dark');
+      &:disabled {
+         background: theme-color('dark');
+      }
    }
 
    &::-moz-range-thumb {
       background: theme-color('primary');
       border: 0.15rem solid theme-color('dark');
+      &:disabled {
+         background: theme-color('dark');
+      }
+   }
+
+   &:disabled {
+      opacity: 20%;
+      &::-moz-range-thumb {
+         background: theme-color('dark');
+         background: lighten(theme-color('dark'),50%);
+      }
+      &::-webkit-slider-thumb {
+         background: lighten(theme-color('dark'),50%);
+      }
    }
 }

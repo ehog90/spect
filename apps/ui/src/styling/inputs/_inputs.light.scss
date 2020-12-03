@@ -63,4 +63,15 @@ input[type='range'] {
       background: lighten(theme-color('primary'), 10%);
       border: 0.15rem solid theme-color('dark');
    }
+
+   &:disabled {
+      opacity: 20%;
+      &::-moz-range-thumb {
+         background: theme-color('dark');
+         background: darken(theme-color('dark'),50%);
+      }
+      &::-webkit-slider-thumb {
+         background: darken(theme-color('dark'),50%);
+      }
+   }
 }

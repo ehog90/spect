@@ -3,6 +3,7 @@ import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalStorage } from 'ngx-webstorage';
+import { Observable } from 'rxjs';
 import { Mixin } from 'ts-mixer';
 
 import { IComment, IThread } from './../../interfaces';
@@ -24,10 +25,12 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public hours!: number;
    public regorTokens: string[] = [];
    @LocalStorage()
-   public isEnabledForToday = false;
+   public enabledForToday;
 
-   public get todayHour() {
-      return new Date().getHours() + 1;
+   public get threadsDataSource(): Observable<IThread[]> {
+      return this.enabledForToday
+         ? this.threadDataService.getThreadsForToday(this.maxResults)
+         : this.threadDataService.getLastThreads(this.hours, this.maxResults);
    }
 
    constructor(
@@ -41,9 +44,6 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public ngOnInit(): void {
       if (!this.hours) {
          this.hours = 24;
-      }
-      if (this.isEnabledForToday) {
-         this.hours = this.todayHour;
       }
       this.essentialDataService
          .getRegorTokens()
@@ -59,14 +59,17 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    }
 
    public loadThreads() {
-      this.threadDataService
-         .getLastThreads(this.hours, this.maxResults)
+      this.threadsDataSource
          .pipe(monitor(this.threadsMonitor))
          .subscribe((threads) => (this.lastThreads = threads));
    }
 
-   public enableTodayThreads() {
-      this.isEnabledForToday = true;
-      this.hours = this.todayHour;
+   private toggleToday() {
+      this.enabledForToday = !this.enabledForToday;
+   }
+
+   public toggleTodayThreads() {
+      this.toggleToday();
+      this.loadThreads();
    }
 }
