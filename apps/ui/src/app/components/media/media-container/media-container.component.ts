@@ -1,17 +1,14 @@
 import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
-import {
-   extractMediaName,
-   filterSelectedMedia,
-   toRawMedia,
-   toSelectableedMedia,
-} from '@helpers/media.helper';
+import { extractMediaName, filterSelectedMedia, toRawMedia, toSelectableedMedia } from '@helpers/media.helper';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
+import { Mixin } from 'ts-mixer';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
@@ -23,7 +20,7 @@ import { ImageKind, MediaDataService } from './../../../services/data/media-data
    styleUrls: ['./media-container.component.scss'],
    animations: [tileStaggeringAnimations],
 })
-export class MediaContainerComponent implements OnInit, OnChanges {
+export class MediaContainerComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
    // #region Properties (12)
 
    private mediaSubscription!: Subscription;
@@ -52,7 +49,9 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       private mediaDataService: MediaDataService,
       private bsModalService: BsModalService,
       private router: Router
-   ) {}
+   ) {
+      super();
+   }
 
    // #endregion Constructors (1)
 
@@ -103,7 +102,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
    public displayView() {
       this.clearMediaItems();
       this.mediaSubscription = this.source(0)
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
@@ -126,7 +125,7 @@ export class MediaContainerComponent implements OnInit, OnChanges {
       this.clearMediaItems();
       this.mediaSubscription?.unsubscribe();
       this.mediaSubscription = this.source(direction)
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
