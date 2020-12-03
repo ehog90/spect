@@ -59,7 +59,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
             services.AddSingleton<IPreferenceService, PreferenceService>();
             services.AddSingleton<IUserNameCache, UserNameCache>();
-            services.AddSingleton<ILifeIndexService, LifeIndexService>();
+            services.AddHostedService<LifeIndexHostedService>();
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo {Title = "Disqus Finder API", Version = "v1"});

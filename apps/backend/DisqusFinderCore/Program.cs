@@ -21,7 +21,6 @@ namespace DisqusFinderCore
             services.GetRequiredService<ILatestCommentCacheService>();
             services.GetRequiredService<ICommentManagerService>();
             services.GetRequiredService<ILoggingService>();
-            services.GetRequiredService<ILifeIndexService>();
 
             host.Run();
         }
