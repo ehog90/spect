@@ -62,9 +62,11 @@ input[type='range'] {
 
    &::-webkit-slider-thumb {
       background: theme-color('primary');
+      border: 0.15rem solid theme-color('dark');
    }
 
    &::-moz-range-thumb {
       background: theme-color('primary');
+      border: 0.15rem solid theme-color('dark');
    }
 }
