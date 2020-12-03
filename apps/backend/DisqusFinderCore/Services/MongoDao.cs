@@ -989,15 +989,27 @@ namespace DisqusFinderCore.Services
             return await result.ToListAsync();
         }
 
-        public async Task<List<SavedThread>> GetLastThreadsAsync(TimeSpan timeSpan, int limit = 100)
+        public async Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            int limit = 100)
         {
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
             var findOptions = new FindOptions<SavedThread> {Sort = sort, Limit = limit};
             var result =
-                await _threads.FindAsync(gte, findOptions);
-            return await result.ToListAsync();
+                await _threads.FindAsync(gte, findOptions, cancellationToken);
+            return await result.ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<SavedThread>> GetLastThreadsTodayAsync(CancellationToken cancellationToken, int limit)
+        {
+            var gte =
+                Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Today);
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
+            var findOptions = new FindOptions<SavedThread> {Sort = sort, Limit = limit};
+            var result =
+                await _threads.FindAsync(gte, findOptions, cancellationToken);
+            return await result.ToListAsync(cancellationToken);
         }
 
         public async Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan)
@@ -1350,7 +1362,8 @@ namespace DisqusFinderCore.Services
                 Builders<Comment>.Filter.Ne(x => x.ParentCommentId, null));
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             var answersCursor = await
-                _savedCommentsAll.FindAsync(filter, new FindOptions<Comment> {Sort = sort, Limit = limit}, cancellationToken);
+                _savedCommentsAll.FindAsync(filter, new FindOptions<Comment> {Sort = sort, Limit = limit},
+                    cancellationToken);
             var questionsAndAnswers = new List<QuestionAndAnswer>();
             while (await answersCursor.MoveNextAsync(cancellationToken))
                 foreach (var answer in answersCursor.Current)
@@ -1364,9 +1377,10 @@ namespace DisqusFinderCore.Services
                         questionsAndAnswers.Add(new QuestionAndAnswer(question, answer));
                     }
                 }
+
             return questionsAndAnswers;
         }
-        
+
         public async Task AppendLifeIndexToUser(CancellationToken cancellationToken, string userId, double lifeIndex)
         {
             var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);

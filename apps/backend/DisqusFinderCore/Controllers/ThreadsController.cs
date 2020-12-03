@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Threading;
 using System.Threading.Tasks;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
@@ -34,7 +35,8 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("")]
-        public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreads([FromQuery] int hours,
+        public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreads(CancellationToken cancellationToken,
+            [FromQuery] int hours,
             [FromQuery] int limit = 100)
         {
             if (hours > 48 || hours < 1)
@@ -42,7 +44,15 @@ namespace DisqusFinderCore.Controllers
                 return new BadRequestResult();
             }
 
-            var result = await _mongoDao.GetLastThreadsAsync(TimeSpan.FromHours(hours), limit);
+            var result = await _mongoDao.GetLastThreadsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);
+            return new OkObjectResult(result);
+        }
+
+        [HttpGet("today")]
+        public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreadsToday(CancellationToken cancellationToken,
+            [FromQuery] int limit = 100)
+        {
+            var result = await _mongoDao.GetLastThreadsTodayAsync(cancellationToken, limit);
             return new OkObjectResult(result);
         }
 
