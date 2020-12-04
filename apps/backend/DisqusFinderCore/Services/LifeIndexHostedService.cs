@@ -6,54 +6,25 @@ using System.Threading.Tasks.Dataflow;
 using DisqusFinderCore.Entities.Mongo;
 using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using NCrontab;
 
 namespace DisqusFinderCore.Services
 {
-    public class LifeIndexHostedService : IHostedService
+    public class LifeIndexHostedService : HostedCronService
     {
-        private readonly CrontabSchedule _schedule;
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<LifeIndexHostedService> _logger;
-        private DateTime _nextRun;
-        private readonly string Schedule = "0 0 * * 6";
 
-        public LifeIndexHostedService(IMongoDao mongoDao, ILogger<LifeIndexHostedService> logger)
+        public LifeIndexHostedService(IMongoDao mongoDao, ILogger<LifeIndexHostedService> logger) : base("0 0 * * 6")
         {
             _mongoDao = mongoDao;
             _logger = logger;
-            _schedule = CrontabSchedule.Parse(Schedule, new CrontabSchedule.ParseOptions {IncludingSeconds = false});
-            _nextRun = _schedule.GetNextOccurrence(DateTime.Now);
         }
 
-        public async Task StartAsync(CancellationToken cancellationToken)
-        {
-            var timer = Observable.Interval(TimeSpan.FromSeconds(1));
-            timer.Subscribe(OnTick);
-        }
 
-        public async void OnTick(long _)
+        protected override async void OnExecute(DateTime execTime)
         {
-            var now = DateTime.Now;
-            var nextRun = _schedule.GetNextOccurrence(now);
-            if (now > _nextRun)
-            {
-                _logger.LogInformation($"Life index calculation started (next execution time is: {nextRun}");
-                await UpdateLifeIndexes();
-                _logger.LogInformation($"Life index calculation finished (next execution time is: {nextRun}");
-                _nextRun = _schedule.GetNextOccurrence(DateTime.Now);
-            }
-        }
-
-        public Task StopAsync(CancellationToken cancellationToken)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        private async Task UpdateLifeIndexes()
-        {
+            _logger.LogInformation($"Life index calculation started (next execution time is: {execTime}");
             var usersCursor = await _mongoDao.GetAllUsersCursoredAsync(CancellationToken.None);
             while (await usersCursor.MoveNextAsync())
             {
@@ -73,6 +44,12 @@ namespace DisqusFinderCore.Services
                     });
                 await userBlock.PostAllAndWait(userBatch);
             }
+            _logger.LogInformation($"Life index calculation finished (next execution time is: {execTime}");
+        }
+
+        protected override void OnInfo(DateTime execTime)
+        {
+            _logger.LogInformation($"Next life index calculation is scheduled at: {execTime}");
         }
     }
 }
