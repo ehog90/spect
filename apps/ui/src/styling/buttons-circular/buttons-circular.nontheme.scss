@@ -5,6 +5,7 @@ span.fa-rounded-button {
     background-color: lighten(theme-color("dark"), 20%);
     color: lighten(theme-color("dark"), 60%);
   }
+
   &.default {
     background-color: theme-color("primary");
   }
