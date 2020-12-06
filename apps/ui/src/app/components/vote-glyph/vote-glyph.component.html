@@ -2,62 +2,66 @@
 <svg
    version="1.1"
    id="Layer_1"
-   focusable="false"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:xlink="http://www.w3.org/1999/xlink"
    x="0px"
    y="0px"
-   viewBox="0 0 700 512"
-   style="enable-background: new 0 0 700 512"
+   viewBox="0 0 200 120"
+   enable-background="new 0 0 200 120"
    xml:space="preserve"
    *ngIf="voteDirection == 1"
 >
    <text
-      [attr.transform]="'matrix(1 0 0 1 ' + textShiftUpvotes + ' 426.7736)'"
-      class="fill-primary-text"
       [attr.fill]="visualData?.foregroundColor"
+      x="100"
+      y="85"
+      text-anchor="middle"
+      class="fill-primary-text"
+      font-size="75px"
    >
       {{ votes }}
    </text>
-   <path
-      class="fill-primary"
-      [attr.fill]="visualData?.foregroundColor"
-      d="M684.7,285.7c9.9-12.9,15.3-29.7,15.3-50.2c0-37.7-32.1-72.6-72.7-72.6h-70.1c8.7-17.4,20.7-38.9,20.7-69.8
-		C577.9,34.7,554.6,0,495,0c-30,0-41.1,37.9-46.8,67.2c-3.4,17.5-6.6,34.1-16.5,44c-19.4,19.4-47.1,61.5-68.4,82.3h41.4v1.4
-		c16.9-20.7,33.3-44.8,49.6-61.1C484.8,103.3,474.7,52.3,495,32c50.9,0,50.9,35.5,50.9,61.1c0,42.2-30.5,61.1-30.5,101.8h112
-		c22.7,0,40.6,20.4,40.7,40.7c0.1,20.4-8,36.4-24,40.7l0,0c16,11.6,16,59.6-5.6,70.7c13.5,22.8,1.4,53.2-15,62
-		c8.3,52.5-19,70.6-57.2,71c-3.3,0-37.2,0-40.7,0c-45.2,0-86.1-15.6-120.9-27.5v33.9C438.3,498,480.4,512,525.5,512
-		c5.5,0,37.7,0,41,0c59.3,0,92.3-35.9,90.3-89.8c15.1-17.7,22.5-43.3,18.2-67.1C687.5,335.6,690.2,308,684.7,285.7z"
-   />
+   <g>
+      <path
+         d="M111.7,6.9c-3.6-7.2-13.8-7.2-17.4,0L85.3,25h35.5L111.7,6.9z"
+         [attr.fill]="visualData?.foregroundColor"
+      />
+      <path
+         d="M45.5,104.5c-3.2,6.5,1.5,14,8.7,14h97.6c7.2,0,11.9-7.6,8.7-14l-4.7-9.5H50.3L45.5,104.5z"
+         [attr.fill]="visualData?.foregroundColor"
+      />
+   </g>
 </svg>
 <svg
    version="1.1"
    id="Layer_1"
-   focusable="false"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:xlink="http://www.w3.org/1999/xlink"
    x="0px"
    y="0px"
-   viewBox="0 0 700 512"
-   style="enable-background: new 0 0 700 512"
+   viewBox="0 0 200 120"
+   enable-background="new 0 0 200 120"
    xml:space="preserve"
    *ngIf="voteDirection == -1"
 >
    <text
-      [attr.transform]="'matrix(1 0 0 1 ' + textShiftDownvotes + ' 282.4466)'"
-      class="fill-primary-text"
+      x="100"
+      y="85"
+      text-anchor="middle"
+      font-size="75px"
       [attr.fill]="visualData?.foregroundColor"
+      class="fill-primary-text"
    >
       {{ votes }}
    </text>
-   <path
-      class="fill-primary"
-      [attr.fill]="visualData?.foregroundColor"
-      d="M15.3,226.3C5.4,239.2,0,256,0,276.5c0,37.7,32.1,72.6,72.7,72.6h70.1c-8.7,17.4-20.7,38.9-20.7,69.8
-		c0,58.4,23.3,93.1,82.9,93.1c30,0,41.1-37.9,46.8-67.2c3.4-17.5,6.6-34.1,16.5-44c19.4-19.4,47.1-61.5,68.4-82.3h-41.4v-1.4
-		c-16.9,20.7-33.3,44.8-49.6,61.1c-30.5,30.5-20.4,81.5-40.7,101.8c-50.9,0-50.9-35.5-50.9-61.1c0-42.2,30.5-61.1,30.5-101.8h-112
-		c-22.7,0-40.6-20.4-40.7-40.7c-0.1-20.4,8-36.4,24-40.7l0,0c-16-11.6-16-59.6,5.6-70.7c-13.5-22.8-1.4-53.2,15-62
-		c-8.3-52.5,19-70.6,57.2-71c3.3,0,37.2,0,40.7,0c45.2,0,86.1,15.6,120.9,27.5V25.6C261.7,14,219.6,0,174.5,0c-5.5,0-37.7,0-41,0
-		C74.2,0,41.2,35.9,43.2,89.8c-15.1,17.7-22.5,43.3-18.2,67.1C12.5,176.4,9.8,204,15.3,226.3z"
-   />
+   <g>
+      <path
+         d="M160.5,15.5c3.2-6.5-1.5-14-8.7-14H54.2c-7.2,0-11.9,7.6-8.7,14l4.7,9.5h105.5L160.5,15.5z"
+         [attr.fill]="visualData?.foregroundColor"
+      />
+      <path
+         d="M94.3,113.1c3.6,7.2,13.8,7.2,17.4,0l9.1-18.1H85.3L94.3,113.1z"
+         [attr.fill]="visualData?.foregroundColor"
+      />
+   </g>
 </svg>

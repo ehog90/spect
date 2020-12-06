@@ -17,20 +17,6 @@ export class VoteGlyphComponent implements OnInit {
    @Input()
    public visualData: IVisualData;
 
-   public get textShiftDownvotes() {
-      return 100;
-   }
-
-   public get textShiftUpvotes() {
-      return 0 + this.calculateUpvoteShift();
-   }
-
-   private calculateUpvoteShift() {
-      if (this.votes < 10) return 400;
-      if (this.votes < 100) return 200;
-      return 0;
-   }
-
    // #region Constructors (1)
 
    constructor() {}
