@@ -1,4 +1,5 @@
 using System;
+using DisqusFinderCore.Entities.Mongo;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace DisqusFinderCore.Entities
@@ -24,20 +25,19 @@ namespace DisqusFinderCore.Entities
 
         [BsonIgnore] public string Id { get; set; }
 
-
-        public static DisqusUser FromDynamic(dynamic dynamicData)
+        public static DisqusUser FromDetailed(DisqusDetailedUser detailedUser)
         {
             return new DisqusUser
             {
-                Reputation = dynamicData["reputation"],
-                ReputationLabel = dynamicData["reputationLabel"],
-                UserName = dynamicData["username"],
-                DisplayName = dynamicData["name"],
-                About = dynamicData["about"],
-                JoinDate = DateTime.Parse(dynamicData["joinedAt"]),
-                PostNumber = dynamicData["numPosts"],
-                LikesNumber = dynamicData["numLikesReceived"],
-                Id = dynamicData["id"]
+                Reputation = detailedUser.Reputation,
+                ReputationLabel = detailedUser.ReputationLabel,
+                UserName = detailedUser.Username,
+                DisplayName = detailedUser.Name,
+                About = detailedUser.About,
+                JoinDate = detailedUser.JoinedAt,
+                PostNumber = detailedUser.NumPosts,
+                LikesNumber = detailedUser.NumLikesReceived,
+                Id = detailedUser.Id,
             };
         }
     }

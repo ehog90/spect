@@ -99,7 +99,7 @@ namespace DisqusFinderCore.Services
                             }
                             catch (Exception exception)
                             {
-                                if (exception.Message.Contains("Exception exception"))
+                                if (exception.Message.Contains("already exists"))
                                 {
                                     _logger.LogWarning($"{newFileName}: Media is already saved.");
                                 }

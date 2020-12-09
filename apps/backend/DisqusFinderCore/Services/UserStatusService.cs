@@ -28,16 +28,17 @@ namespace DisqusFinderCore.Services
             request.Timeout = 10000;
             request.AddQueryParameter("api_key", API_KEY);
             request.AddQueryParameter("user", userId);
+            IRestResponse<DisqusResponse<DisqusDetailedUser>> response;
             try
             {
-                var response = await _client.ExecuteAsync<dynamic>(request);
-                if (response.StatusCode == HttpStatusCode.BadRequest && response.Data["code"] == 2)
-                    if (response.Data["response"] is string responseMessage &&
-                        responseMessage.Contains("Unable to find user"))
-                        return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.DELETED, null);
+                response = await _client.ExecuteAsync<DisqusResponse<DisqusDetailedUser>>(request);
+                var rawContent = response.Content;
 
+                if (response.StatusCode == HttpStatusCode.BadRequest)
+                    if (rawContent.Contains($"Unable to find user '{userId}'"))
+                        return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.DELETED, null);
                 if (response.Data != null)
-                    return Tuple.Create(EntityStatus.ALIVE, DisqusUser.FromDynamic(response.Data["response"]));
+                    return Tuple.Create(EntityStatus.ALIVE, DisqusUser.FromDetailed(response.Data.Response));
                 return Tuple.Create<EntityStatus, DisqusUser>(EntityStatus.ALIVE, null);
             }
             catch (Exception e)
