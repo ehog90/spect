@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 using DisqusFinderCore.Entities;
 using DisqusFinderCore.Entities.Intermediate;
 using DisqusFinderCore.Entities.Mongo;
+using DisqusFinderCore.Extensions;
 using DisqusFinderCore.Interfaces;
+using Microsoft.Extensions.Logging;
 using RestSharp;
 
 namespace DisqusFinderCore.Services
@@ -28,12 +30,12 @@ namespace DisqusFinderCore.Services
 
 
         private readonly RestClient _client;
-        private readonly ILoggingService _loggingService;
+        private readonly ILogger<DisqusClient> _logger;
 
-        public DisqusClient(ILoggingService loggingService)
+        public DisqusClient(ILogger<DisqusClient> logger)
         {
             _client = new RestClient("https://disqus.com") {Encoding = Encoding.UTF8};
-            _loggingService = loggingService;
+            _logger = logger;
         }
 
         public async Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan,
@@ -52,7 +54,8 @@ namespace DisqusFinderCore.Services
                     request.AddQueryParameter("forum", watchedForum.DisqusID);
                     request.AddQueryParameter("limit", "100");
                     if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-                    var response = await _client.ExecuteAsync<DisqusResponse<List<DisqusComment>>>(request);
+                    var response =
+                        await _client.ExecuteWithRetryAsync<DisqusResponse<List<DisqusComment>>>(request);
                     if (response.IsSuccessful)
                     {
                         var responseData = response.Data;
@@ -67,7 +70,8 @@ namespace DisqusFinderCore.Services
                     }
                     else
                     {
-                        _loggingService.LogDisqusApiError(response.StatusCode, watchedForum);
+                        _logger.LogWarning(
+                            $"Comment fetching failed ({watchedForum}): {response.StatusCode}, {request.Resource}");
                         cursor = null;
                     }
                 } while (cursor != null && cursor.HasNext && lastComment >= oldestPossible);
@@ -97,7 +101,8 @@ namespace DisqusFinderCore.Services
                     request.AddQueryParameter("forum", watchedForum.DisqusID);
                     request.AddQueryParameter("limit", "10");
                     if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-                    var response = await _client.ExecuteAsync<DisqusResponse<List<DisqusThread>>>(request);
+                    var response =
+                        await _client.ExecuteWithRetryAsync<DisqusResponse<List<DisqusThread>>>(request);
                     if (response.IsSuccessful)
                     {
                         var responseData = response.Data;
@@ -112,7 +117,8 @@ namespace DisqusFinderCore.Services
                     }
                     else
                     {
-                        _loggingService.LogDisqusApiError(response.StatusCode, watchedForum);
+                        _logger.LogWarning(
+                            $"Comment fetching failed ({watchedForum}): {response.StatusCode}, {request.Resource}");
                         cursor = null;
                     }
                 } while (cursor != null && cursor.HasNext && lastComment >= oldestPossible);
@@ -128,7 +134,7 @@ namespace DisqusFinderCore.Services
 
         public async Task<DisqusThread> GetThreadInfoFromDisqus(string threadId)
         {
-            return await Task.Run(() =>
+            return await Task.Run(async () =>
             {
                 var request = new RestRequest("/api/3.0/threads/details.json", Method.GET);
                 request.Timeout = 10000;
@@ -136,7 +142,8 @@ namespace DisqusFinderCore.Services
                 request.AddQueryParameter("thread", threadId);
                 try
                 {
-                    var response = _client.Execute<DisqusResponse<DisqusThread>>(request);
+                    var response =
+                        await _client.ExecuteWithRetryAsync<DisqusResponse<DisqusThread>>(request);
                     return response.Data.Response;
                 }
                 catch (Exception e)
@@ -150,7 +157,7 @@ namespace DisqusFinderCore.Services
 
         public async Task<List<DisqusUser>> GetAllUsersFromForum(string forumId)
         {
-            return await Task.Run(() =>
+            return await Task.Run(async () =>
             {
                 DisqusCursor cursor = null;
                 var users = new List<DisqusUser>();
@@ -163,7 +170,7 @@ namespace DisqusFinderCore.Services
                         request.AddQueryParameter("limit", "100");
                         request.AddQueryParameter("forum", forumId);
                         request.Timeout = 30000;
-                        var response = _client.Execute<DisqusResponse<List<DisqusUser>>>(request);
+                        var response = await _client.ExecuteWithRetryAsync<DisqusResponse<List<DisqusUser>>>(request);
                         if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
                         if (response.IsSuccessful)
                         {

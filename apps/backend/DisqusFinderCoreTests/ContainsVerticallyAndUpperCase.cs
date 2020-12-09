@@ -11,7 +11,7 @@ namespace DisqusFinderCoreTests
         public void TestTransform()
         {
             var str = "egész";
-            Assert.Equal(str.ToVerticalAndUpperCase(), "E\nG\nÉ\nS\nZ");
+            Assert.Equal("E\nG\nÉ\nS\nZ", str.ToVerticalAndUpperCase());
         }
         
         [Fact]
