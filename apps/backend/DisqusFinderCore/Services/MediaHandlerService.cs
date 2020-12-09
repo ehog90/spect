@@ -20,8 +20,9 @@ namespace DisqusFinderCore.Services
 {
     public class MediaHandlerService : IMediaHandlerService
     {
-        private static readonly string FullImagesDir = "./downloaded-media/full-images";
-        private static readonly string ThumbnailsDir = "./downloaded-media/thumbnails";
+        private static readonly string MediaBaseDir = "downloaded-media";
+        private static readonly string FullImagesDir = Path.Combine(MediaBaseDir, "full-images");
+        private static readonly string ThumbnailsDir = Path.Combine(MediaBaseDir, "thumbnails");
         private readonly HttpClient _httpClient;
         private static readonly int ThumbnailSize = 200;
         private static readonly int SavedSize = 500;
@@ -86,13 +87,27 @@ namespace DisqusFinderCore.Services
                             };
                             dataToSave.Add(Tuple.Create(savedMediaInfo, commentDatAndForum));
                             savedMediae.Add(savedMediaInfo);
-                            var thumbnailOutStream = new FileStream(
-                                $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
-                                FileMode.CreateNew);
-                            await File.WriteAllBytesAsync(
-                                $"{FullImagesDir}/{newFileName}.{extension}",
-                                binaryResult);
-                            thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
+                            try
+                            {
+                                var thumbnailOutStream = new FileStream(
+                                    $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
+                                    FileMode.CreateNew);
+                                await File.WriteAllBytesAsync(
+                                    $"{FullImagesDir}/{newFileName}.{extension}",
+                                    binaryResult);
+                                thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
+                            }
+                            catch (Exception exception)
+                            {
+                                if (exception.Message.Contains("Exception exception"))
+                                {
+                                    _logger.LogWarning($"{newFileName}: Media is already saved.");
+                                }
+                                else
+                                {
+                                    _logger.LogError(exception.ToString());
+                                }
+                            }
                         }
                     }
                     catch (Exception exception)
@@ -102,7 +117,20 @@ namespace DisqusFinderCore.Services
                 });
                 await saveImageBlock.PostAllAndWait(images);
                 var savedMediaBlock = new ActionBlock<Tuple<MediaWithComments, Comment>>(async data =>
-                    await _mongoDao.AddSavedMediaAsync(CancellationToken.None, data.Item1, data.Item2));
+                {
+                    try
+                    {
+                        await _mongoDao.AddSavedMediaAsync(CancellationToken.None, data.Item1, data.Item2);
+                    }
+                    catch (Exception exception)
+                    {
+                        if (exception.Message.Contains("duplicate key error index"))
+                        {
+                            _logger.LogWarning($"{data.Item1.Name}: Media is already saved to the database.");
+                        }
+                    }
+ 
+                });
                 await savedMediaBlock.PostAllAndWait(dataToSave);
                 commentDatAndForum.Images = savedMediae;
             }

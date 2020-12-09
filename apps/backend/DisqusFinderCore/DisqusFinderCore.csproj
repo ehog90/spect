@@ -6,7 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Folder Include="Builders" />
-    <Folder Include="downloaded-media" />
     <Folder Include="wwwroot\" />
   </ItemGroup>
   <ItemGroup>
