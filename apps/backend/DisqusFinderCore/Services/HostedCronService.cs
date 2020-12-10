@@ -39,11 +39,11 @@ namespace DisqusFinderCore.Services
         private void OnTick(long _)
         {
             var now = DateTime.Now;
-            var nextRun = _schedule.GetNextOccurrence(now);
             if (now > NextExecution)
             {
-                OnExecute(nextRun);
+                OnExecute(NextExecution);
             }
+            NextExecution = _schedule.GetNextOccurrence(now);
         }
 
         private void OnInfoTick(long _)
