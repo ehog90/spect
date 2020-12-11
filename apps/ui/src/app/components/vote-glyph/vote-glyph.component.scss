@@ -1,5 +1,7 @@
 svg {
-   width: 2.2rem;
+   height: 1.32rem;
+   margin-right: -0.5rem;
+   margin-left: -0.5rem;
 
    .fill-primary-text {
       font-family: 'taro', sans-serif;
@@ -7,6 +9,6 @@ svg {
    }
 
    .fill-opaque {
-      opacity: 0.25;
+      opacity: 0.20;
    }
 }
