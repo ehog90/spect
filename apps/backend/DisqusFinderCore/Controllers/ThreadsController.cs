@@ -39,7 +39,7 @@ namespace DisqusFinderCore.Controllers
             [FromQuery] int hours,
             [FromQuery] int limit = 100)
         {
-            if (hours > 48 || hours < 1)
+            if (hours > 168 || hours < 1)
             {
                 return new BadRequestResult();
             }
