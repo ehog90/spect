@@ -36,6 +36,9 @@ export class LocalPersistenceService {
       if (!this.chartHours) {
          this.chartHours = 24;
       }
+      if (!this.hiddenForums) {
+         this.hiddenForums = [];
+      }
    }
 
    // #endregion Constructors (1)
