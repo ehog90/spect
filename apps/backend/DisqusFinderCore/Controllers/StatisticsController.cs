@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DisqusFinderCore.Controllers
 {
     [Route("/api/forum-stats")]
+    [Obsolete]
     public class StatisticsController : Controller
     {
         private readonly IMongoDao _mongoDao;

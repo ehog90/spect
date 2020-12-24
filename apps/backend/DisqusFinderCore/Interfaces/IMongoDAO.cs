@@ -47,6 +47,9 @@ namespace DisqusFinderCore.Interfaces
             StatisticsType statisticsType = StatisticsType.OVERALL,
             string slug = "");
 
+        Task<List<StatisticsEntry>> GetForumStatisticsAsyncV2(CancellationToken cancellationToken,
+            TimeSpan timeSpan, string slug = "");
+
         Task<List<WatchRule>> GetWatchRulesAsync(CancellationToken cancellationToken);
 
         Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken);

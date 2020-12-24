@@ -374,6 +374,38 @@ namespace DisqusFinderCore.Services
             return new WatchRuleAndStat(watchRule, results.ToList().OrderBy(x => x.Time));
         }
 
+        public async Task<List<StatisticsEntry>> GetForumStatisticsAsyncV2(CancellationToken cancellationToken,
+            TimeSpan timeSpan, string slug = "")
+        {
+            var oldestPossible = DateTime.Now.Subtract(timeSpan);
+            var options = new FindOptions<StatisticsEntry>
+                {Sort = Builders<StatisticsEntry>.Sort.Ascending(x => x.Time)};
+            if (slug == "")
+            {
+                var filter = Builders<StatisticsEntry>.Filter.And(
+                    Builders<StatisticsEntry>.Filter.Eq(x => x.StatType, StatisticsType.OVERALL),
+                    Builders<StatisticsEntry>.Filter.Gte(x => x.Time, oldestPossible)
+                );
+                var results = await _statisticsTtl.FindAsync(filter, options, cancellationToken);
+                return await results.ToListAsync(cancellationToken);
+            }
+            else
+            {
+                var watchRule =
+                    await (await _watchRules.FindAsync(x => x.Slug == slug, cancellationToken: cancellationToken))
+                        .SingleOrDefaultAsync(cancellationToken);
+                if (watchRule == null) throw new Exception("Watch rule not found!");
+                var filter = Builders<StatisticsEntry>.Filter.And(
+                    Builders<StatisticsEntry>.Filter.Eq(x => x.StatType, StatisticsType.WATCH_RULE),
+                    Builders<StatisticsEntry>.Filter.Eq(x => x.WatchRuleId, watchRule.Id),
+                    Builders<StatisticsEntry>.Filter.Gte(x => x.Time, oldestPossible)
+                );
+                var results = await _statisticsTtl.FindAsync(filter, options, cancellationToken);
+                return await results.ToListAsync(cancellationToken);
+            }
+        }
+
+
         public async Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
             int offset = 0)
