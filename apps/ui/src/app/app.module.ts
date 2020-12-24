@@ -113,6 +113,7 @@ import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
 import { VoteGlyphComponent } from './components/vote-glyph/vote-glyph.component';
+import { ForumHighchartsComponent } from './components/forum-highcharts/forum-highcharts.component';
 
 library.add(fas);
 moment.locale('hu');
@@ -185,6 +186,7 @@ moment.locale('hu');
       LiveStatInfoboxComponent,
       UserSearchComponent,
       VoteGlyphComponent,
+      ForumHighchartsComponent,
    ],
    imports: [
       CommonModule,
