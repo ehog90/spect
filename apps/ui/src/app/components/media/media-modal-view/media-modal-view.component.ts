@@ -3,7 +3,7 @@ import { IComment, IMedia } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { findIndex, from, toArray } from 'ix/iterable';
+import { from, toArray } from 'ix/iterable';
 import { slice as iterableSlice, take } from 'ix/iterable/operators';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
@@ -83,14 +83,14 @@ export class MediaModalViewComponent {
    }
 
    public selectMedia(media: IMedia) {
-      this.index = findIndex(this.images, (x) => x.name === media.name) - 1;
+      this.index = this.images.findIndex((x) => x.name === media.name) - 1;
       this.setSubArrays();
       this.imageView = true;
    }
 
    public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
       this.images = allEntries;
-      this.index = findIndex(this.images, (x) => x.name === currentMedia.name) - 1;
+      this.index = this.images.findIndex((x) => x.name === currentMedia.name) - 1;
       this.setSubArrays();
    }
 

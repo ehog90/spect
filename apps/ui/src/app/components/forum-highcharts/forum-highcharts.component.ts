@@ -1,34 +1,71 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { IWatchedForum, IWatchRuleAndStat } from '@app/interfaces';
+import { Component, Input, OnChanges, OnInit } from '@angular/core';
+import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
+import { findFirst } from '@app/utils/array';
+import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ThemeService } from '@services/theme.service';
-import { Chart } from 'highcharts';
+import { Chart } from 'angular-highcharts';
+import { from, toArray } from 'ix/iterable';
+import { buffer, filter, map as iterableMap } from 'ix/iterable/operators';
+import { take } from 'rxjs/operators';
+import { Mixin } from 'ts-mixer';
+
+import { IHighchartsForumData } from './../../interfaces';
+import { ComponentChanges, isSoloChange } from './../../utils/component-change';
 
 @Component({
    selector: 'regor-forum-highcharts',
    templateUrl: './forum-highcharts.component.html',
    styleUrls: ['./forum-highcharts.component.scss'],
 })
-export class ForumHighchartsComponent implements OnInit {
-   // #region Properties (2)
+export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
+   // #region Properties (5)
 
    public chart: Chart;
+   @Input() public hours;
+   @Input()
+   public originalData: IHighchartsForumData[];
+   @Input()
+   public resolution = 30;
+   @Input()
    public type: ChartType = ChartType.Line;
 
-   @Input()
-   public forumData: { [key: string]: IWatchedForum } = {};
-   @Input()
-   public statistics: IWatchRuleAndStat;
-
-   // #endregion Properties (2)
+   // #endregion Properties (5)
 
    // #region Constructors (1)
 
-   constructor(private themeService: ThemeService) {}
+   constructor(private themeService: ThemeService, private persistenceService: LocalPersistenceService) {
+      super();
+   }
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (2)
+   // #region Private Accessors (1)
+
+   private get transformedData(): IHighchartsForumData[] {
+      const resolution = Number(this.resolution);
+      if (this.resolution == 1) {
+         return this.originalData;
+      }
+      const newData = this.originalData.map((s) => ({
+         ...s,
+         visible: this.persistenceService.isForumDisabled(s.key),
+         data: from(s.data)
+            .pipe(
+               buffer(resolution),
+               filter((x) => x.length === resolution),
+               iterableMap((x) => {
+                  return [x?.[0]?.[0], x?.[0]?.[1] / x.length];
+               })
+            )
+            .pipe(toArray),
+      }));
+      return newData;
+   }
+
+   // #endregion Private Accessors (1)
+
+   // #region Public Methods (3)
 
    public createChart() {
       this.chart = new Chart({
@@ -115,8 +152,8 @@ export class ForumHighchartsComponent implements OnInit {
             series: {
                animation: false,
                events: {
-                  hide: (e) => this.toggleForum(e, false),
-                  show: (e) => this.toggleForum(e, true),
+                  hide: (e) => this.toggleForum(e),
+                  show: (e) => this.toggleForum(e),
                },
             },
          },
@@ -126,15 +163,54 @@ export class ForumHighchartsComponent implements OnInit {
       });
    }
 
-   public ngOnInit(): void {
-      this.createChart();
+   public ngOnChanges(changes: ComponentChanges<ForumHighchartsComponent>): void {
+      if (changes.originalData) {
+         this.displayAllSeries(this.transformedData);
+      }
+      if (isSoloChange(changes, 'resolution')) {
+         this.displayAllSeries(this.transformedData);
+         return;
+      }
+      if (isSoloChange(changes, 'type')) {
+         this.createChart();
+         this.displayAllSeries(this.transformedData);
+         return;
+      }
    }
 
-   // #endregion Public Methods (2)
+   public ngOnInit(): void {
+      this.createChart();
+      this.themeService.themeChanged.pipe(this.addAsDisposable()).subscribe((t) => {
+         this.createChart();
+         this.displayAllSeries(this.transformedData);
+      });
+   }
 
-   // #region Private Methods (1)
+   // #endregion Public Methods (3)
 
-   private toggleForum(e: Event, enable: boolean) {}
+   // #region Private Methods (2)
 
-   // #endregion Private Methods (1)
+   private displayAllSeries(series: IHighchartsForumData[]) {
+      this.chart.ref$?.pipe(take(1)).subscribe((ref: any) => {
+         for (let {} of series) {
+            this.chart.removeSeries(0);
+         }
+         for (let serie of series) {
+            this.setVisibilityOfSerie(serie);
+            this.chart.addSeries(serie as any, true, false);
+         }
+      });
+   }
+
+   private setVisibilityOfSerie(serie: IHighchartsForumData) {
+      serie.visible = this.persistenceService.isForumDisabled(serie.key);
+   }
+
+   private toggleForum(e: Event) {
+      const forumName = (e as any).target.name;
+      const forumDataForChart = findFirst(this.originalData, (e) => e.name == forumName);
+      this.persistenceService.toggleForum(forumDataForChart.key);
+   }
+
+   // #endregion Private Methods (2)
 }

@@ -42,7 +42,6 @@ import {
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
 import { SettingsComponent } from '@components/settings/settings.component';
 import { SpectLogoComponent } from '@components/spect-logo/spect-logo.component';
-import { StatChartComponent } from '@components/stat-chart/stat-chart.component';
 import { ThemeSelectorComponent } from '@components/theme-selector/theme-selector.component';
 import { ThreadsComponent } from '@components/thread/threads/threads.component';
 import { WatchRuleComponent } from '@components/watch-rule/watch-rule.component';
@@ -92,6 +91,7 @@ import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
+import { ForumHighchartsComponent } from './components/forum-highcharts/forum-highcharts.component';
 import { InputContainerComponent } from './components/input/input-container/input-container.component';
 import { LastByUserComponent } from './components/last-by-user/last-by-user.component';
 import { LiveStatInfoboxComponent } from './components/live-stat-infobox/live-stat-infobox.component';
@@ -109,11 +109,10 @@ import { ThreadViewComponent } from './components/thread/thread-view/thread-view
 import { TopCommentsComponent } from './components/top-comments/top-comments.component';
 import { UserBadgeComponent } from './components/user-badge/user-badge.component';
 import { UserEntryComponent } from './components/user-entry/user-entry.component';
+import { VoteGlyphComponent } from './components/vote-glyph/vote-glyph.component';
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
-import { VoteGlyphComponent } from './components/vote-glyph/vote-glyph.component';
-import { ForumHighchartsComponent } from './components/forum-highcharts/forum-highcharts.component';
 
 library.add(fas);
 moment.locale('hu');
@@ -129,7 +128,6 @@ moment.locale('hu');
       PasteViewComponent,
       CommentHeaderPipe,
       WatchRuleComponent,
-      StatChartComponent,
       AccordionComponent,
       CommentsForWatchRuleComponent,
       LatestRegoringsChildComponent,

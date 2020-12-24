@@ -118,7 +118,7 @@ export class UserSearchComponent extends Mixin(WithDispose) implements OnInit {
 
    public userSelected(user: IUser) {
       this.selectedUsers = from([...this.selectedUsers, user])
-         .pipe(distinct((u) => u.userId))
+         .pipe(distinct({ keySelector: (x) => x.userId }))
          .pipe(toArray);
    }
 

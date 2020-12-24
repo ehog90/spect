@@ -640,7 +640,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          iterableMap((x) => x.hourlyComments),
          iterableFlatMap((x) => x),
          orderBy((x) => x),
-         distinct((x) => x),
+         distinct(),
          iterableSkip(1)
       );
 

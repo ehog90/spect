@@ -74,12 +74,6 @@ export interface ICommentBody {
    };
    time: Date;
 }
-
-export interface IWatchRuleAndStat {
-   statistics: IForumStat[];
-   watchRule: IWatchRule | null;
-}
-
 export interface IForumStat {
    time: string;
    entries: { [key: string]: number };
@@ -303,4 +297,12 @@ export interface ITickEvent {
    readonly voteDirection: number | null;
    readonly commentId: string;
    readonly threadId: string;
+}
+
+export interface IHighchartsForumData {
+   key: string;
+   color: string;
+   data: number[][];
+   name: string;
+   visible?: boolean;
 }

@@ -1,10 +1,11 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { IWatchRule } from '@app/interfaces';
-import { BackendService } from '@services/backend.service';
 import { from, toArray } from 'ix/iterable';
 import { distinct, filter, orderBy } from 'ix/iterable/operators';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
+
+import { WatchRuleDataService } from './../../services/data/watch-rule-data.service';
 
 @Component({
    selector: 'regor-watch-rule',
@@ -31,7 +32,7 @@ export class WatchRuleComponent {
 
    // #region Constructors (1)
 
-   constructor(public modalRef: BsModalRef, private backendService: BackendService) {
+   constructor(public modalRef: BsModalRef, private watchRuleDataService: WatchRuleDataService) {
       this.matchKeywordsSubject.subscribe((value) => this.addMatchKeyword(value));
       this.ignoredKeywordsSubject.subscribe((value) => this.addIgnoreKeyword(value));
    }
@@ -68,7 +69,7 @@ export class WatchRuleComponent {
          ignoreRules: this.ignoredKeywords,
          matchRules: this.matchKeywords,
       };
-      this.backendService.addOrUpdateWatchRule(watchRule).subscribe((x) => {
+      this.watchRuleDataService.addOrUpdateWatchRule(watchRule).subscribe((x) => {
          this.modalRef.hide();
          this.savedSubject.next(true);
       });
@@ -85,7 +86,7 @@ export class WatchRuleComponent {
             this.ignoredKeywords.push(toInsert);
             this.ignoredKeywords = from(this.ignoredKeywords)
                .pipe(
-                  distinct((x) => x),
+                  distinct(),
                   orderBy((x) => x)
                )
                .pipe(toArray);
@@ -105,7 +106,7 @@ export class WatchRuleComponent {
             this.matchKeywords.push(toInsert);
             this.matchKeywords = from(this.matchKeywords)
                .pipe(
-                  distinct((x) => x),
+                  distinct(),
                   orderBy((x) => x)
                )
                .pipe(toArray);

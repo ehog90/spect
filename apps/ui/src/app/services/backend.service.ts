@@ -5,17 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import {
-   IComment,
-   IFirebaseCheckingResult,
-   IFirebaseEntity,
-   IUserActivity,
-   IUserForumActivity,
-   IWatchedForum,
-   IWatchRule,
-   IWatchRuleAndStat,
-} from '../interfaces';
-import { EssentialDataService } from './data/essential-data.service';
+import { IComment, IUserActivity, IUserForumActivity, IWatchRule } from '../interfaces';
 import { TimezoneService } from './timezone.service';
 
 declare const window: Window;
@@ -27,54 +17,12 @@ export class BackendService {
    constructor(
       private http: HttpClient,
       private timezoneService: TimezoneService,
-      private essentialDataService: EssentialDataService,
       private toastr: ToastrService
    ) {}
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (23)
-
-   public activateWatchedForum(forumId: string): Observable<any> {
-      this.essentialDataService.invalidateEssentialData();
-      return this.http
-         .put<any>(`/api/watched-forums/${forumId}/activation`, {})
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public addOrUpdateWatchRule(watchRule: IWatchRule): Observable<any> {
-      return this.http
-         .post<any>(`/api/watch-rules`, watchRule)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public deactivateWatchedForum(forumId: string): Observable<any> {
-      this.essentialDataService.invalidateEssentialData();
-      return this.http
-         .delete<any>(`/api/watched-forums/${forumId}/activation`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public deleteFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
-      return this.http
-         .delete<IFirebaseEntity>(`/api/firebase/registration/${regId}`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public deleteWatchRule(slug: string): Observable<any> {
-      return this.http
-         .delete<any>(`/api/watch-rules`, {
-            params: { slug },
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public deleteWatchedForum(forumId: string): Observable<any> {
-      this.essentialDataService.invalidateEssentialData();
-      return this.http
-         .delete<any>(`/api/watched-forums/${forumId}`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
+   // #region Public Methods (7)
 
    public downloadFiles(userId: string): void {
       window.open(
@@ -95,28 +43,6 @@ export class BackendService {
       return this.http
          .post<IUserForumActivity[]>(`/api/users/bulk-fetch-activities`, {
             userIds,
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
-      return this.http
-         .get<IFirebaseEntity>(`/api/firebase/registration/${regId}`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getForumOverallStatistics(hours: number = 24): Observable<IWatchRuleAndStat> {
-      return this.http
-         .get<IWatchRuleAndStat>(`/api/forum-stats/overall`, {
-            params: { hours: hours + '' },
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getForumStatistics(slug: string, hours: number = 24): Observable<IWatchRuleAndStat> {
-      return this.http
-         .get<IWatchRuleAndStat>(`/api/forum-stats/by-slug/${slug}`, {
-            params: { hours: hours + '' },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -151,24 +77,5 @@ export class BackendService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public putFirebaseRegistration(firebaseEntity: IFirebaseEntity): Observable<IFirebaseEntity> {
-      return this.http
-         .put<any>(`/api/firebase/registration`, firebaseEntity)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public putWatchedForum(watchedForum: IWatchedForum): Observable<IWatchedForum> {
-      this.essentialDataService.invalidateEssentialData();
-      return this.http
-         .put<IWatchedForum>(`/api/watched-forums`, watchedForum)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public touchFirebaseRegistration(regId: string): Observable<IFirebaseCheckingResult> {
-      return this.http
-         .put<IFirebaseCheckingResult>(`/api/firebase/registration/${regId}`, {})
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   // #endregion Public Methods (23)
+   // #endregion Public Methods (7)
 }

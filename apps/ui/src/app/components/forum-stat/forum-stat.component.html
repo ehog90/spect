@@ -68,56 +68,41 @@
 </div>
 <div class="card bg-dark text-primary mt-3">
    <div class="card-header">
-      <h5>
-         Mozgóátlag:
-         <b
-            *ngIf="
-               statChartComponent?.resolution == statChartComponent?.dirtyResolution;
-               else dirtyResolution
-            "
-            >{{ statChartComponent?.resolution }} perc</b
-         >
-         <ng-template #dirtyResolution>
-            <b class="text-secondary">{{ statChartComponent?.dirtyResolution }} perc</b>
-         </ng-template>
-      </h5>
+      <h5>Mozgóátlag beállítása</h5>
    </div>
    <div class="card-body">
-      <input
-         type="range"
-         #resolutionRange
-         min="1"
-         max="60"
-         [value]="statChartComponent?.resolution"
-         step="1"
-         id="res"
-         (change)="statChartComponent.resolutionChanged.next(resolutionRange.value)"
-         (input)="statChartComponent.resolutionInput.next(resolutionRange.value)"
-      />
+      <regor-range-selector
+         [(value)]="persistenceService.chartResolution"
+         [min]="1"
+         [max]="60"
+         [step]="1"
+         [textTemplateStable]="textTemplateStable"
+         [textTemplateDirty]="textTemplateDirty"
+      ></regor-range-selector>
+      <ng-template let-value #textTemplateStable>
+         <span class="text-primary">
+            Mozgóátlag <b>{{ value }}</b> perc
+         </span>
+      </ng-template>
+      <ng-template let-dirtyValue #textTemplateDirty>
+         <span class="text-secondary"
+            >Mozgóátlag: <b>{{ dirtyValue }}</b> perc</span
+         >
+      </ng-template>
    </div>
 </div>
 <div class="card bg-dark text-primary mt-3">
    <div class="card-header">
-      <h5 *ngIf="watchRuleSlug !== 'all'; else hasWatchRule">
-         <b>{{ selectedWatchRule?.name }}</b> az elmúlt
-         {{ persistenceService.chartHours == 24 ? '24 órában' : '168 órában' }}
-      </h5>
-      <ng-template #hasWatchRule>
-         <h5>
-            <b>Összes komment</b> az elmúlt
-            {{ persistenceService.chartHours == 24 ? '24 órában' : '168 órában' }}
-         </h5>
-      </ng-template>
+      <h5>{{ chartTitle }}</h5>
    </div>
    <div class="card-body">
-      <regor-stat-chart
-         #statChartComponent
-         [allStats]="watchRuleSlug === 'all'"
+      <regor-forum-highcharts
          [type]="persistenceService.chartType"
-         [slug]="watchRuleSlug"
+         [originalData]="highchartsData"
+         [resolution]="persistenceService.chartResolution"
          [hours]="persistenceService.chartHours"
-      ></regor-stat-chart>
-      <regor-forum-highcharts></regor-forum-highcharts>
+         [type]="persistenceService.chartType"
+      ></regor-forum-highcharts>
    </div>
 </div>
 <div *ngIf="commentsLoaded">

@@ -1,14 +1,15 @@
-import { from, toArray } from 'ix/iterable';
-import { distinct } from 'ix/iterable/operators';
-
-export function addUniq<T>(array: T[], item: T, fn?: (T) => any): T[] {
+export function addUniq<T>(array: T[], item: T, fn?: (T) => boolean): T[] {
    if (!fn) {
-      fn = (itemInArray) => itemInArray;
+      fn = (x) => x == item;
    }
-   const newArray = [...array, item];
-   return from(newArray).pipe(distinct(fn)).pipe(toArray);
+   const newArray = array.filter((x) => !fn(x));
+   return [...newArray, item];
 }
 
-export function remove<T>(array: T[], item: T, fn: (T) => boolean): T[] {
-   return this.hiddenForums.filter(fn);
+export function remove<T>(array: T[], fn: (T) => boolean): T[] {
+   return array.filter((x) => !fn(x));
+}
+
+export function findFirst<T>(array: T[], fn: (item: T) => boolean): T {
+   return array.filter(fn)?.[0];
 }

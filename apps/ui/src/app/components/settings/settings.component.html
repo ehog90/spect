@@ -32,7 +32,7 @@
                </button>
             </div>
             <div class="col-12 col-md-8" *ngIf="serviceWorkerRegistered">
-               <button class="btn btn-sm btn-danger " (click)="disablePushNotifications()">
+               <button class="btn btn-sm btn-danger" (click)="disablePushNotifications()">
                   <fa-icon [icon]="['fas', 'power-off']" class="mr-1"></fa-icon>
                   Kikapcsolás
                </button>
@@ -90,9 +90,7 @@
    <div class="card-header"><h5>Lokálisan tárolt adatok</h5></div>
    <div class="card-body p-2">
       <div class="row">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Utoljára megtekintett felhasználók
-         </div>
+         <div class="col-12 col-md-4 d-flex align-items-center">Utoljára megtekintett felhasználók</div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             <button class="btn btn-sm btn-primary" (click)="clearLastCheckedUsers()">
                <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
@@ -102,52 +100,31 @@
             >
          </div>
       </div>
-      <div class="row mt-1 mt-md-2">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Komment-keresési kulcsszavak
-         </div>
-         <div class="col-12 col-md-8 d-flex align-items-center">
-            <button class="btn btn-sm btn-primary" (click)="clearKeywords()">
-               <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon> Törlés
-            </button>
-            <span *ngIf="localPersistenceService?.keywords?.length > 0" class="ml-2"
-               >{{ localPersistenceService?.keywords?.length }} kulcsszó</span
-            >
-         </div>
-      </div>
    </div>
 </div>
 <div class="card text-primary bg-dark mt-3">
    <div class="card-header"><h5>Fejlesztési információk</h5></div>
    <div class="card-body p-2">
       <div class="row">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Build
-         </div>
+         <div class="col-12 col-md-4 d-flex align-items-center">Build</div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             {{ buildVersion }}
          </div>
       </div>
       <div class="row">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Utolsó commit hash
-         </div>
+         <div class="col-12 col-md-4 d-flex align-items-center">Utolsó commit hash</div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             {{ lastCommit.hash }}
          </div>
       </div>
       <div class="row">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Utolsó commit leírása
-         </div>
+         <div class="col-12 col-md-4 d-flex align-items-center">Utolsó commit leírása</div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             {{ lastCommit.subject }}
          </div>
       </div>
       <div class="row">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Utolsó commit ideje
-         </div>
+         <div class="col-12 col-md-4 d-flex align-items-center">Utolsó commit ideje</div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             {{ lastCommit.time }}
          </div>
@@ -158,9 +135,7 @@
    <div class="card-header"><h5>Egyéb</h5></div>
    <div class="card-body p-2">
       <div class="row">
-         <div class="col-12 col-md-4 d-flex align-items-center">
-            Eszköz időzónája (IANA-azonosító)
-         </div>
+         <div class="col-12 col-md-4 d-flex align-items-center">Eszköz időzónája (IANA-azonosító)</div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             {{ ianaTimeZoneId }}
          </div>

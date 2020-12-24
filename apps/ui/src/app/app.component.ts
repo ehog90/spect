@@ -1,7 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { BackendService } from './services/backend.service';
+import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
 import { MessagingService } from './services/messaging.service';
 import { ServiceWorkerService } from './services/service-worker.service';
@@ -31,7 +31,7 @@ export class AppComponent implements OnInit {
       public themeService: ThemeService,
       public liveDataService: LiveDataService,
       private router: Router,
-      private backendService: BackendService
+      private firebaseDataService: FirebaseDataService
    ) {}
 
    // #endregion Constructors (1)
@@ -76,7 +76,7 @@ export class AppComponent implements OnInit {
                this.firebaseStatus = 'ERROR';
                return;
             }
-            this.backendService.touchFirebaseRegistration(token).subscribe(
+            this.firebaseDataService.touchFirebaseRegistration(token).subscribe(
                (result) => (this.firebaseStatus = 'OK'),
                (error) => {
                   if (error.status === 404) {

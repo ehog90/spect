@@ -6,10 +6,13 @@ import { WatchRuleComponent } from '@components/watch-rule/watch-rule.component'
 import { createMonitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { WatchRuleDataService } from '@services/data/watch-rule-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { mergeMap, take } from 'rxjs/operators';
+
+import { WatchedForumDataService } from './../../services/data/watched-forum-data.service';
 
 @Component({
    selector: 'regor-watch-settings',
@@ -27,7 +30,10 @@ export class WatchSettingsComponent implements OnInit {
    // #endregion Properties (4)
 
    // #region Constructors (1)
+
    constructor(
+      private watchedForumDataService: WatchedForumDataService,
+      private watchRuleDataService: WatchRuleDataService,
       private backendService: BackendService,
       private modalWindowService: ModalWindowService,
       private bsModalService: BsModalService,
@@ -37,10 +43,10 @@ export class WatchSettingsComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (12)
+   // #region Public Methods (10)
 
    public activateForum(id: string) {
-      this.backendService.activateWatchedForum(id).subscribe(
+      this.watchedForumDataService.activateWatchedForum(id).subscribe(
          () => {
             this.getAllForums();
          },
@@ -58,7 +64,7 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public deactivateForum(id: string) {
-      this.backendService.deactivateWatchedForum(id).subscribe(
+      this.watchedForumDataService.deactivateWatchedForum(id).subscribe(
          () => {
             this.getAllForums();
          },
@@ -68,7 +74,7 @@ export class WatchSettingsComponent implements OnInit {
 
    public deleteWatchRule(watchRule: IWatchRule) {
       if (watchRule.slug && confirm('Biztos?')) {
-         this.backendService.deleteWatchRule(watchRule.slug).subscribe(() => this.getWatchRules());
+         this.watchRuleDataService.deleteWatchRule(watchRule.slug).subscribe(() => this.getWatchRules());
       }
    }
 
@@ -89,7 +95,7 @@ export class WatchSettingsComponent implements OnInit {
       forumDialog.save
          .pipe(
             take(1),
-            mergeMap((x: any) => this.backendService.putWatchedForum(x))
+            mergeMap((x: any) => this.watchedForumDataService.putWatchedForum(x))
          )
          .subscribe(() => {
             this.getAllForums();
@@ -119,6 +125,7 @@ export class WatchSettingsComponent implements OnInit {
    public getAllForums() {
       this.essentialDataService.getEssentialData().subscribe((f) => (this.watchedForums = f.watchedForums));
    }
+
    public getWatchRules() {
       this.backendService.getWatchRules().subscribe((wr) => (this.watchRules = wr));
    }
@@ -132,7 +139,7 @@ export class WatchSettingsComponent implements OnInit {
       if (!confirm(`Biztosan törlöd ezt: ${id}?`)) {
          return;
       }
-      this.backendService.deleteWatchedForum(id).subscribe(
+      this.watchedForumDataService.deleteWatchedForum(id).subscribe(
          () => {
             this.getAllForums();
          },
@@ -140,5 +147,5 @@ export class WatchSettingsComponent implements OnInit {
       );
    }
 
-   // #endregion Public Methods (12)
+   // #endregion Public Methods (10)
 }
