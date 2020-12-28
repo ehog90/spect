@@ -83,14 +83,14 @@ export class MediaModalViewComponent {
    }
 
    public selectMedia(media: IMedia) {
-      this.index = this.images.findIndex((x) => x.name === media.name) - 1;
+      this.index = this.images.findIndex((x) => x.name === media.name);
       this.setSubArrays();
       this.imageView = true;
    }
 
    public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
       this.images = allEntries;
-      this.index = this.images.findIndex((x) => x.name === currentMedia.name) - 1;
+      this.index = this.images.findIndex((x) => x.name === currentMedia.name);
       this.setSubArrays();
    }
 
