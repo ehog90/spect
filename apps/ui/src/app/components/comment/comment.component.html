@@ -22,7 +22,7 @@
                <span class="fallback-forum mr-2"> {{ watchedForum?.name }}</span>
             </ng-template>
             <a
-               class="mr-2"
+               class="comment-header-text mr-2"
                regorForumColoring
                [fgColor]="watchedForum?.visualData?.foregroundColor"
                [href]="discussionUrl"
@@ -31,14 +31,14 @@
                [innerHTML]="comment.threadBody.name | commentHeader"
             ></a>
             <a
-               class="mr-2"
+               class="arrow-icon mr-2"
                [href]="dereferedPageLink"
                (click)="$event.stopPropagation()"
                target="_blank"
                regorForumColoring
                [fgColor]="watchedForum?.visualData?.foregroundColor"
             >
-               <fa-icon icon="external-link-square-alt"></fa-icon>
+               <fa-icon icon="external-link-square-alt" class="mr-2"></fa-icon>
             </a>
          </h5>
       </div>

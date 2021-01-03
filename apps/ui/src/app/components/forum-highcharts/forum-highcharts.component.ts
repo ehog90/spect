@@ -125,13 +125,13 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
          subtitle: {
             style: {
                color: this.themeService.colors.chartMain,
-               font: 'bold 12px "taro", sans-serif',
+               font: 'bold 12px "system-ui", sans-serif',
             },
          },
 
          legend: {
             itemStyle: {
-               font: '10pt "taro", sans-serif',
+               font: '10pt "system-ui", sans-serif',
                color: this.themeService.colors.chartMain,
             },
             itemHoverStyle: {

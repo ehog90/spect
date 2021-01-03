@@ -38,8 +38,6 @@
                      "src/manifest.webmanifest.json"
                   ],
                   "styles": [
-                     "src/assets/taro-webfont/stylesheet.css",
-                     "src/assets/webfont/stylesheet.css",
                      "src/assets/forums-font/css/forums.css",
                      {
                         "inject": false,

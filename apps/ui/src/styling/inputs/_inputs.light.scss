@@ -28,16 +28,9 @@ input[type='search'] {
          color: theme-color('dark');
       }
 
-      &::placeholder {
-         color: theme-color('dark');
-      }
 
-      &:-ms-input-placeholder {
-         color: theme-color('dark');
-      }
-
-      &::-ms-input-placeholder {
-         color: theme-color('dark');
+      @include placeholder {
+         color: lighten(theme-color('primary'), 40%);
       }
    }
 }
@@ -55,27 +48,10 @@ input[type='search'] {
 
 input[type='range'] {
    background: darken(theme-color('primary'), 5%);
-
-   &::-webkit-slider-thumb {
-      background: lighten(theme-color('primary'), 10%);
-      border: 0.15rem solid theme-color('dark');
-   }
-
-   &::-moz-range-thumb {
-      background: lighten(theme-color('primary'), 10%);
-      border: 0.15rem solid theme-color('dark');
-   }
+   @include range-thumb(lighten(theme-color('primary'), 10%), theme-color('dark'));
 
    &:disabled {
       opacity: 0.2;
-
-      &::-moz-range-thumb {
-         background: theme-color('dark');
-         background: darken(theme-color('dark'), 50%);
-      }
-
-      &::-webkit-slider-thumb {
-         background: darken(theme-color('dark'), 50%);
-      }
+      @include range-thumb(darken(theme-color('dark'), 50%), theme-color('dark'));
    }
 }

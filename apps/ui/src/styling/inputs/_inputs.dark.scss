@@ -34,16 +34,8 @@
             background-color: lighten(theme-color('primary'), 10%);
          }
 
-         &::placeholder {
-            color: theme-color('dark');
-         }
-
-         &:-ms-input-placeholder {
-            color: theme-color('dark');
-         }
-
-         &::-ms-input-placeholder {
-            color: theme-color('dark');
+         @include placeholder {
+            color: darken(theme-color('primary'), 27%);
          }
       }
    }
@@ -63,34 +55,10 @@
 input[type='range'] {
    background: lighten(theme-color('dark'), 10%);
 
-   &::-webkit-slider-thumb {
-      background: theme-color('primary');
-      border: 0.15rem solid theme-color('dark');
-
-      &:disabled {
-         background: theme-color('dark');
-      }
-   }
-
-   &::-moz-range-thumb {
-      background: theme-color('primary');
-      border: 0.15rem solid theme-color('dark');
-
-      &:disabled {
-         background: theme-color('dark');
-      }
-   }
+   @include range-thumb(theme-color('primary'), theme-color('dark'));
 
    &:disabled {
       opacity: 0.2;
-
-      &::-moz-range-thumb {
-         background: theme-color('dark');
-         background: lighten(theme-color('dark'), 50%);
-      }
-
-      &::-webkit-slider-thumb {
-         background: lighten(theme-color('dark'), 50%);
-      }
+      @include range-thumb(lighten(theme-color('dark'), 50%), theme-color('dark'));
    }
-  }
+}

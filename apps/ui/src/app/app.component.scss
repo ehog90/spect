@@ -21,7 +21,7 @@ div.container-fluid {
   width: $logo-width;
 }
 
-::ng-deep .sidebar-header> regor-spect-logo svg.logo {
+::ng-deep .sidebar-header>regor-spect-logo svg.logo {
   width: $sidebar-width * 0.8;
 }
 
@@ -107,7 +107,6 @@ nav {
     &>p {
       font-weight: 600;
       text-transform: uppercase;
-      font-style: italic;
       padding-bottom: $generic-padding;
       margin: 0;
     }
@@ -119,7 +118,6 @@ nav {
         display: block;
         font-weight: 600;
         text-transform: uppercase;
-        font-style: italic;
 
         @include media-breakpoint-down(sm) {
           padding: $sidebar-item-padding * 0.8;

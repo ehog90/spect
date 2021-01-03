@@ -168,25 +168,25 @@
 </div>
 <!-- Results-->
 <div>
-   <h5 class="text-primary mb-1 mt-1 mb-md-3 mt-md-3" *ngIf="streamMonitor.isActive">
+   <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3" *ngIf="streamMonitor.isActive">
       <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="mr-1 mr-md-2"></fa-icon>
       {{ results?.length }} találat, és még nincs vége&#8230;
    </h5>
    <h5
-      class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
+      class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
       *ngIf="!streamMonitor.isActive && results?.length === 0"
    >
       <fa-icon [icon]="['fas', 'exclamation-triangle']" class="mr-1 mr-md-2"></fa-icon> Nincs találat.
    </h5>
    <h5
-      class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
+      class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
       *ngIf="!streamMonitor.isActive && results?.length >= limit"
    >
       <fa-icon [icon]="['fas', 'exclamation-triangle']" class="mr-1 mr-md-2"></fa-icon> {{ limit }}+ találat,
       finomítsd.
    </h5>
    <h5
-      class="text-primary mb-1 mt-1 mb-md-3 mt-md-3"
+      class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
       *ngIf="!streamMonitor.isActive && results?.length > 0 && results?.length < limit"
    >
       <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon> {{ results?.length }} találat
