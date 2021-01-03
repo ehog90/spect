@@ -4,11 +4,7 @@ import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { accordionAnimations } from '@constants/animations';
-import {
-   dereferLink,
-   getDiscussionUrlFromComment,
-   getDiscussionUrlWithCommentAnchor,
-} from '@helpers/string.helper';
+import { dereferLink, getDiscussionUrlFromComment, getDiscussionUrlWithCommentAnchor } from '@helpers/string.helper';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
@@ -50,6 +46,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
    @Input() public showHeader = true;
    @Input() public similarity = 0;
    public watchedForum: IWatchedForum | null;
+   public avatarLoaded = false;
 
    // #endregion Properties (16)
 
@@ -143,6 +140,10 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       if (changes.comment) {
          this.lineBreaks = changes.comment?.currentValue?.commentBody.message.raw.split(/\r\n|\r|\n/).length;
       }
+   }
+
+   public avatarLoad() {
+      this.avatarLoaded = true;
    }
 
    public ngOnDestroy(): void {

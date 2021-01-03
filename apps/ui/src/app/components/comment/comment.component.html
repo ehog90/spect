@@ -168,14 +168,17 @@
                <div
                   *ngIf="!isDeleted"
                   class="avatar-container d-flex align-items-center justify-content-center"
+                  [class.opaq]="!avatarLoaded"
                   regorForumColoring
                   [bgColor]="watchedForum?.visualData?.foregroundColor"
                >
                   <img
-                     class="img-fluid rounded-circle avatar"
+                     class="img-fluid rounded-circle avatar border-0"
+                     loading="lazy"
+                     [class.invisible]="!avatarLoaded"
                      [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+                     (load)="avatarLoad()"
                      pictureTarget="SRC"
-                     [alt]="userStatus?.lastKnownNames?.userName || comment.commentBody.author.userName"
                   />
                </div>
                <div

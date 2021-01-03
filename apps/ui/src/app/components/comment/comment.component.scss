@@ -13,6 +13,10 @@
   width: $base-size;
 }
 
+.opaq {
+  opacity: .7;
+}
+
 ::ng-deep .toolbar-tooltip-container {
   background-color: transparent;
   max-width: 24rem;
