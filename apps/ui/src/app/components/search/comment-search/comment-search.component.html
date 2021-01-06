@@ -8,7 +8,7 @@
       <div class="row">
          <div class="col-12">
             <button
-               class="btn btn-primary btn-sm mr-1 mr-md-2 mt-1"
+               class="btn btn-primary btn-sm mr-1 mr-md-2 mb-1"
                (click)="addText()"
                [disabled]="!canAddNewText"
             >
@@ -17,7 +17,7 @@
             </button>
             <button
                *ngIf="multipleTexts"
-               class="btn btn-sm mr-1 mr-md-2"
+               class="btn btn-sm mr-1 mr-md-2 mb-1"
                [class.btn-primary]="contains == 'OR'"
                [class.btn-secondary]="contains == 'AND'"
                (click)="contains = 'OR'"
@@ -26,7 +26,7 @@
             </button>
             <button
                *ngIf="multipleTexts"
-               class="btn btn-sm mr-1 mr-md-2"
+               class="btn btn-sm mr-1 mr-md-2 mb-1"
                (click)="contains = 'AND'"
                [class.btn-primary]="contains == 'AND'"
                [class.btn-secondary]="contains == 'OR'"

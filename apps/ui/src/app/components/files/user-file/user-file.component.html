@@ -17,20 +17,16 @@
    <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
       <div class="card-header text-primary"><h5>Hőtérképek</h5></div>
       <div class="card-body">
-         <button class="btn btn-sm btn-primary" (click)="displayHeatmap()">
+         <button class="btn btn-sm btn-primary mb-1 mr-1" (click)="displayHeatmap()">
             <fa-icon [icon]="['fas', 'chart-bar']"></fa-icon> Ez a felhasználó
          </button>
-         <button class="btn btn-sm btn-primary" (click)="displayHeatmap(true)" *ngIf="labelActivity != null">
+         <button
+            class="btn btn-sm btn-primary mb-1 mr-1"
+            (click)="displayHeatmap(true)"
+            *ngIf="labelActivity != null"
+         >
             <fa-icon [icon]="['fas', 'chart-bar']"></fa-icon> Címke
          </button>
-         <!--
-         <regor-heatmap
-            displayControls="true"
-            (heatmapEntryClick)="onUsersHeatmapEntryClick($event, 'USER')"
-            [userId]="userStatus.userId"
-            [activity]="userStatus?.hourlyStatistics"
-         ></regor-heatmap>
-         -->
       </div>
    </div>
    <regor-accordion
@@ -140,10 +136,10 @@
       <regor-accordion-title> <h5>Műveletek</h5> </regor-accordion-title>
       <regor-accordion-content>
          <div class="row">
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-md-6 md-d-flex md-align-items-center">
                <button
                   *ngIf="userStatus?.blocked"
-                  class="btn btn-sm btn-primary"
+                  class="btn btn-sm btn-primary mb-1 mr-1"
                   (click)="unblockUser()"
                   [disabled]=""
                >
@@ -151,7 +147,7 @@
                </button>
                <button
                   *ngIf="!userStatus?.blocked"
-                  class="btn btn-sm btn-primary"
+                  class="btn btn-sm btn-primary mb-1 mr-1"
                   (click)="blockUser()"
                   [disabled]=""
                >
@@ -159,7 +155,7 @@
                </button>
                <button
                   *ngIf="!userStatus?.flagbot"
-                  class="btn btn-sm btn-primary"
+                  class="btn btn-sm btn-primary mb-1 mr-1"
                   (click)="flagbotUser()"
                   [disabled]=""
                >
@@ -167,14 +163,14 @@
                </button>
                <button
                   *ngIf="userStatus?.flagbot"
-                  class="btn btn-sm btn-primary"
+                  class="btn btn-sm btn-primary mb-1 mr-1"
                   (click)="unflagbotUser()"
                   [disabled]=""
                >
                   <fa-icon [icon]="['fas', 'flag']"></fa-icon> Flagbotok levétele
                </button>
                <button
-                  class="btn btn-sm btn-primary"
+                  class="btn btn-sm btn-primary mb-1 mr-1"
                   [routerLink]="['/media-view', userStatus?.userId, { expand: true }]"
                >
                   <fa-icon class="mr-1" [icon]="['fas', 'images']"></fa-icon> Feltöltött képek megtekintése
