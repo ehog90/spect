@@ -13,6 +13,7 @@
  *
  * Learn more in https://angular.io/guide/browser-support
  */
+import 'core-js/features/global-this';
 import 'zone.js/dist/zone';
 
 /***************************************************************************************************
