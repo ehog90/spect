@@ -78,7 +78,6 @@ export class CacheBuilderService {
     const userIds = [];
     for (const key of keys) {
       const correctKey = key.substr(this.prefix.length);
-      this.logger.log(correctKey);
       const usersForKey = await this.smembersAsync(correctKey);
       userIds.push(...usersForKey);
     }
