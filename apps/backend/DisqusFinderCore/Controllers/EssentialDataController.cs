@@ -9,12 +9,10 @@ namespace DisqusFinderCore.Controllers
     public class EssentialDataController : Controller
     {
         private IMongoDao _mongoDao;
-        private IUserNameCache _userNameCache;
 
-        public EssentialDataController(IMongoDao mongoDao, IUserNameCache userNameCache)
+        public EssentialDataController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
-            _userNameCache = userNameCache;
         }
 
 
@@ -23,7 +21,6 @@ namespace DisqusFinderCore.Controllers
         {
             EssentialData essentialData = new EssentialData();
             essentialData.WatchedForums = await _mongoDao.GetAllWatchedForumsAsync();
-            essentialData.UserNameCacheUpdating = _userNameCache.Updating;
             return essentialData;
         }
     }

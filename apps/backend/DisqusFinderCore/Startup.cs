@@ -58,7 +58,7 @@ namespace DisqusFinderCore
             services.AddSingleton<IDisqusClient, DisqusClient>();
             services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
             services.AddSingleton<IPreferenceService, PreferenceService>();
-            services.AddSingleton<IUserNameCache, UserNameCache>();
+            services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
             services.AddHostedService<LifeIndexHostedService>();
             services.AddHostedService<BackfillCommentsHostedService>();
             services.AddSwaggerGen(c =>

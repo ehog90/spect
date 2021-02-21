@@ -45,7 +45,7 @@ namespace DisqusFinderCore.Services
 
         public MongoDao()
         {
-            IMongoClient client = new MongoClient("mongodb://localhost:27017");
+            IMongoClient client = new MongoClient("mongodb://mongo:27017");
             var database = client.GetDatabase("disqus-finder-dotnet");
             _regorings = database.GetCollection<Comment>("regorings");
             _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
