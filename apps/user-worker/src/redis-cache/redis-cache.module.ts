@@ -6,7 +6,7 @@ import { CacheController } from './controllers/cache/cache.controller';
 
 @Module({
   imports: [
-    MongooseModule.forRoot('mongodb://mongo/disqus-finder-dotnet'),
+    MongooseModule.forRoot('mongodb://192.168.1.22/disqus-finder-dotnet'),
     MongooseModule.forFeature([
       { name: UserData.name, schema: UserDataSchema },
     ]),
