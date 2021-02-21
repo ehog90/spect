@@ -19,7 +19,7 @@ export class CacheBuilderService {
   constructor(
     @InjectModel(UserData.name) private userDataModel: Model<UserDataDocument>,
   ) {
-    this._timer = setInterval(this.onCacheRebuild.bind(this), 1000 * 1000);
+    this._timer = setInterval(this.onCacheRebuild.bind(this), 86_400_000);
     this.onCacheRebuild();
     this.redisClient = createClient({
       host: 'redis',
