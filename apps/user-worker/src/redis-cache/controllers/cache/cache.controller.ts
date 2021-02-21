@@ -5,8 +5,18 @@ import { Controller, Get, Query } from '@nestjs/common';
 export class CacheController {
   constructor(private cacheService: CacheBuilderService) {}
 
-  @Get()
+  @Get('search')
   public async findAll(@Query('searchFor') searchFor: string) {
     return await this.cacheService.searchForUsers(searchFor);
+  }
+
+  @Get('full-reload')
+  public async triggerFullReload() {
+    this.cacheService.rebuildCache();
+  }
+
+  @Get('partial-reload')
+  public async triggerPartialReload(@Query('hours') hours: number) {
+    this.cacheService.rebuildCache(hours);
   }
 }

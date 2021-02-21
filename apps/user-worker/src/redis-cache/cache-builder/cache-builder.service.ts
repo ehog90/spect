@@ -1,26 +1,21 @@
-import { UserData, UserDataDocument } from './../schemas/user-data.schema';
+import { DaoService } from './../dao/dao.service';
+import { UserDataDocument } from './../schemas/user-data.schema';
 import { Injectable, Logger } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
 import { createClient, RedisClient } from 'redis';
 import * as lodash from 'lodash';
 import { tokenizeKeywords } from 'src/utils/string-utils';
 import { promisify } from 'util';
+import { Cron } from '@nestjs/schedule';
 
 @Injectable()
 export class CacheBuilderService {
-  private _timer: NodeJS.Timer;
   private readonly logger = new Logger(CacheBuilderService.name);
   public readonly redisClient: RedisClient;
   public getAsync: (string) => Promise<string[]>;
   public smembersAsync: (string) => Promise<string[]>;
   public readonly prefix = 'spectkeyword_';
 
-  constructor(
-    @InjectModel(UserData.name) private userDataModel: Model<UserDataDocument>,
-  ) {
-    this._timer = setInterval(this.onCacheRebuild.bind(this), 86_400_000);
-    this.onCacheRebuild();
+  constructor(private dao: DaoService) {
     this.redisClient = createClient({
       host: 'redis',
       prefix: this.prefix,
@@ -33,27 +28,43 @@ export class CacheBuilderService {
     this.redisClient.on('error', this.onRedisError.bind(this));
   }
 
-  private async onCacheRebuild() {
-    this.logger.log('Updating cache...');
-    const usersCursor = this.userDataModel.find().cursor();
+  @Cron('0 */4 * * *')
+  public async rebuildCacheRegular() {
+    this.rebuildCache(4);
+  }
+
+  public async rebuildCache(hours = 0) {
+    this.logger.log(`Updating cache, hours = ${hours}`);
+    const usersCursor =
+      hours == 0
+        ? this.dao.getAllUsersCursored()
+        : this.dao.getLastUpdatedUsersCursored(hours);
+    let count = 0;
     for (
       let user = await usersCursor.next();
       user != null;
       user = await usersCursor.next()
     ) {
-      const keywords = user.kw
-        .map((kw) => tokenizeKeywords(kw))
-        .reduce((prev, curr) => [...prev, ...curr], [])
-        .filter((kw) => kw.length > 0);
-      for (const kw of keywords) {
-        try {
-          this.redisClient.sadd(kw, user.userId);
-        } catch (e) {
-          this.logger.log('Redis sadd error: ' + e);
-        }
+      this.addUserKeywordsToRedis(user);
+      ++count;
+    }
+    this.logger.log(
+      `Cache updated, user count, users: ${count}, hours: ${hours}`,
+    );
+  }
+
+  private addUserKeywordsToRedis(user: UserDataDocument) {
+    const keywords = user.kw
+      .map((kw) => tokenizeKeywords(kw))
+      .reduce((prev, curr) => [...prev, ...curr], [])
+      .filter((kw) => kw.length > 0);
+    for (const kw of keywords) {
+      try {
+        this.redisClient.sadd(kw, user.userId);
+      } catch (e) {
+        this.logger.log('Redis sadd error: ' + e);
       }
     }
-    this.logger.log('Cache updated.');
   }
 
   private onRedisError(error) {
@@ -63,10 +74,11 @@ export class CacheBuilderService {
   public async searchForKeys(searchString: string): Promise<string[]> {
     const tokens = tokenizeKeywords(searchString);
     const keys = [];
-
+    const keyGroups: string[][] = [];
     for (const token of tokens) {
       const keysForToken = await this.getAsync(`${this.prefix}${token}*`);
       keys.push(...keysForToken);
+      keyGroups.push(keysForToken);
     }
     return lodash.uniq(keys);
   }
@@ -76,11 +88,25 @@ export class CacheBuilderService {
   ): Promise<{ keys: string[]; userIds: string[] }> {
     const keys = await this.searchForKeys(searchString);
     const userIds = [];
+    const keysCount = {};
     for (const key of keys) {
       const correctKey = key.substr(this.prefix.length);
       const usersForKey = await this.smembersAsync(correctKey);
       userIds.push(...usersForKey);
+      for (const userKey of usersForKey) {
+        if (keysCount[userKey]) {
+          keysCount[userKey] = keysCount[userKey] + 1;
+        } else {
+          keysCount[userKey] = 1;
+        }
+      }
     }
-    return { userIds: lodash.uniq(userIds), keys };
+    const pairs = lodash.toPairs(keysCount);
+    const orderedPairs = lodash.orderBy(pairs, ['1'], ['desc']);
+
+    return {
+      userIds: orderedPairs.map((x) => x[0]),
+      keys,
+    };
   }
 }
