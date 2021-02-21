@@ -11,6 +11,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, options);
   SwaggerModule.setup('docs', app, document);
 
-  await app.listen(5525);
+  await app.listen(6525);
 }
 bootstrap();
