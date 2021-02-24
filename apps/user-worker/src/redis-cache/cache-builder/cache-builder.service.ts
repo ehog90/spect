@@ -11,17 +11,21 @@ import { Cron } from '@nestjs/schedule';
 export class CacheBuilderService {
   private readonly logger = new Logger(CacheBuilderService.name);
   public readonly redisClient: RedisClient;
-  public getAsync: (string) => Promise<string[]>;
+  public keysAsync: (string) => Promise<string[]>;
   public smembersAsync: (string) => Promise<string[]>;
-  public readonly prefix = 'spectkeyword_';
+  public getAsync: (string) => Promise<string>;
+  public readonly globalPrefix = 'sp_';
+  public readonly keywordPrefix = 'k_';
+  public readonly userPrefix = 'u_';
 
   constructor(private dao: DaoService) {
     this.redisClient = createClient({
       host: 'redis',
-      prefix: this.prefix,
+      prefix: this.globalPrefix,
       db: 421,
     });
-    this.getAsync = promisify(this.redisClient.keys).bind(this.redisClient);
+    this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
+    this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
     this.smembersAsync = promisify(this.redisClient.smembers).bind(
       this.redisClient,
     );
@@ -45,7 +49,7 @@ export class CacheBuilderService {
       user != null;
       user = await usersCursor.next()
     ) {
-      this.addUserKeywordsToRedis(user);
+      this.processUserData(user);
       ++count;
     }
     this.logger.log(
@@ -53,16 +57,29 @@ export class CacheBuilderService {
     );
   }
 
-  private addUserKeywordsToRedis(user: UserDataDocument) {
+  private processUserData(user: UserDataDocument) {
     const keywords = user.kw
       .map((kw) => tokenizeKeywords(kw))
       .reduce((prev, curr) => [...prev, ...curr], [])
       .filter((kw) => kw.length > 0);
     for (const kw of keywords) {
       try {
-        this.redisClient.sadd(kw, user.userId);
+        const userData = {
+          n: user.names,
+          b: user.bm,
+          a: user.about,
+          cn: user.cn,
+          li: user.li,
+          ls: user.lastSeen,
+          jd: user.joinDate,
+        };
+        this.redisClient.sadd(`${this.keywordPrefix}${kw}`, user.userId);
+        this.redisClient.set(
+          `${this.userPrefix}${user.userId}`,
+          JSON.stringify(userData),
+        );
       } catch (e) {
-        this.logger.log('Redis sadd error: ' + e);
+        this.logger.log('Redis error: ' + e);
       }
     }
   }
@@ -76,11 +93,18 @@ export class CacheBuilderService {
     const keys = [];
     const keyGroups: string[][] = [];
     for (const token of tokens) {
-      const keysForToken = await this.getAsync(`${this.prefix}${token}*`);
+      const keysForToken = await this.keysAsync(
+        `${this.globalPrefix}${this.keywordPrefix}${token}*`,
+      );
       keys.push(...keysForToken);
       keyGroups.push(keysForToken);
     }
     return lodash.uniq(keys);
+  }
+
+  public async getUser(userId: string): Promise<any> {
+    const userData = await this.getAsync(`${this.userPrefix}${userId}`);
+    return JSON.parse(userData);
   }
 
   public async searchForUsers(
@@ -90,7 +114,7 @@ export class CacheBuilderService {
     const userIds = [];
     const keysCount = {};
     for (const key of keys) {
-      const correctKey = key.substr(this.prefix.length);
+      const correctKey = key.substr(this.globalPrefix.length);
       const usersForKey = await this.smembersAsync(correctKey);
       userIds.push(...usersForKey);
       for (const userKey of usersForKey) {

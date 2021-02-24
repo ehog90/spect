@@ -3,26 +3,61 @@ import { Document } from 'mongoose';
 
 @Schema()
 export class UserNames {
-  @Prop({ path: 'd' })
-  displayName: string;
+  @Prop()
+  dn: string;
 
-  @Prop({ path: 'u' })
-  userName: string;
+  @Prop()
+  un: string;
+}
+
+export class Benchmark {
+  @Prop()
+  d: Date;
+
+  @Prop()
+  r: number;
+
+  @Prop()
+  l: string;
+
+  @Prop()
+  lc: number;
+
+  @Prop()
+  pc: number;
 }
 
 @Schema({ collection: 'users' })
 export class UserData {
-  @Prop({ path: 'userId' })
+  @Prop()
   userId: string;
 
-  @Prop({ path: 'kw' })
+  @Prop()
   kw: string[];
 
-  @Prop({ path: 'about' })
-  about: string;
+  @Prop()
+  about: string | null;
 
-  @Prop({ path: 'names', type: UserNames })
+  @Prop()
+  cn: string | null;
+
+  @Prop()
+  li: number | null;
+
+  @Prop()
+  lastSeen: Date;
+
+  @Prop()
+  joinDate: Date;
+
+  @Prop()
+  status: string;
+
+  @Prop({ type: UserNames })
   names: UserNames;
+
+  @Prop({ type: Benchmark })
+  bm: Benchmark;
 }
 
 export const UserDataSchema = SchemaFactory.createForClass(UserData);
