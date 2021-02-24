@@ -1,5 +1,7 @@
+import { IBulkUserRequest, IBulkUserResponse } from './../../../entities';
 import { CacheBuilderService } from './../../cache-builder/cache-builder.service';
-import { Controller, Get, HttpStatus, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { ApiBody } from '@nestjs/swagger';
 
 @Controller('cache')
 export class CacheController {
@@ -10,14 +12,29 @@ export class CacheController {
     return await this.cacheService.searchForUsers(searchFor);
   }
 
-  @Get('user')
-  public async getUser(@Res() res, @Query('userId') userId: string) {
-    const user = await this.cacheService.getUser(userId);
-    if (!user) {
-      res.status(HttpStatus.NOT_FOUND).send();
-    } else {
-      res.status(HttpStatus.OK).json(user);
-    }
+  @Post('user')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        userIds: {
+          type: 'array',
+          items: {
+            type: 'string',
+          },
+        },
+      },
+    },
+  })
+  public async getUser(
+    @Body() request: IBulkUserRequest,
+  ): Promise<IBulkUserResponse> {
+    const users = await Promise.all(
+      request.userIds.map(async (id) => this.cacheService.getUser(id)),
+    );
+    return {
+      users: users.filter((x) => x != null),
+    };
   }
 
   @Get('full-reload')
