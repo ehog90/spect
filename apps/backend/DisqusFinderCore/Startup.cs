@@ -96,7 +96,7 @@ namespace DisqusFinderCore
             app.UseStaticFiles(new StaticFileOptions
             {
                 FileProvider = new PhysicalFileProvider(
-                    Path.Combine(Directory.GetCurrentDirectory(), "downloaded-media")),
+                    Path.Combine(Directory.GetCurrentDirectory(), "/dm")),
                 RequestPath = "/media"
             });
             app.UseSwagger(

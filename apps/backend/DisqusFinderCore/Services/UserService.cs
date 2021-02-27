@@ -97,7 +97,7 @@ namespace DisqusFinderCore.Services
                 if (_configService.CommentCheckingEnabled)
                 {
                     _logger.LogInformation($"Checking users (Outdated: {includeAllOutdated})...");
-                    await CheckOutdatedUsers(includeAllOutdated);
+                    //await CheckOutdatedUsers(includeAllOutdated);
                     _logger.LogInformation($"Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
                 }
             }).Start();

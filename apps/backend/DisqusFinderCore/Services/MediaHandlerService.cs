@@ -20,7 +20,7 @@ namespace DisqusFinderCore.Services
 {
     public class MediaHandlerService : IMediaHandlerService
     {
-        private static readonly string MediaBaseDir = "downloaded-media";
+        private static readonly string MediaBaseDir = "/dm";
         private static readonly string FullImagesDir = Path.Combine(MediaBaseDir, "full-images");
         private static readonly string ThumbnailsDir = Path.Combine(MediaBaseDir, "thumbnails");
         private readonly HttpClient _httpClient;
@@ -129,7 +129,6 @@ namespace DisqusFinderCore.Services
                             _logger.LogWarning($"{data.Item1.Name}: Media is already saved to the database.");
                         }
                     }
- 
                 });
                 await savedMediaBlock.PostAllAndWait(dataToSave);
                 commentDatAndForum.Images = savedMediae;
