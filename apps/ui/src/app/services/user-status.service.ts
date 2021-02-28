@@ -49,11 +49,12 @@ export class UserStatusService {
    }
 
    public getUserStatus(userIds: Set<string>) {
-      const chunkedUserIds = from(userIds).pipe(buffer(this.chunkSize)).pipe(toArray);
-      const requests = merge(chunkedUserIds.map((x) => this.userDataService.getBulkUserInfoAsync(x)));
-      requests.subscribe((userInfos) => {
-         userInfos.forEach((userInfo) => {
-            this.fetchedUserStatuses.next(userInfo);
+      if (userIds.size === 0) {
+         return;
+      }
+      this.userDataService.getBulkUserInfo(toArray(userIds)).subscribe((userData) => {
+         userData.forEach((ud) => {
+            this.fetchedUserStatuses.next(ud);
          });
       });
    }
