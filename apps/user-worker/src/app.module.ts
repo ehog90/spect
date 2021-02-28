@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
-import { RedisCacheModule } from './redis-cache/redis-cache.module';
+import { RedisCacheModule } from './modules/redis-cache/redis-cache.module';
+import { MongoModule } from './modules/mongo/mongo.module';
+import { RestModule } from './modules/rest/rest.module';
 
 @Module({
-  imports: [RedisCacheModule],
+  imports: [RedisCacheModule, MongoModule, RestModule],
   providers: [],
 })
 export class AppModule {}

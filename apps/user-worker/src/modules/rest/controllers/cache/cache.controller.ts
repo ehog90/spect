@@ -1,7 +1,7 @@
-import { IBulkUserRequest, IBulkUserResponse } from './../../../entities';
-import { CacheBuilderService } from './../../cache-builder/cache-builder.service';
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiBody } from '@nestjs/swagger';
+import { IBulkUserRequest, IBulkUserResponse } from 'src/entities';
+import { CacheBuilderService } from 'src/modules/redis-cache/services/cache-builder/cache-builder.service';
 
 @Controller('cache')
 export class CacheController {

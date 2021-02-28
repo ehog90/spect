@@ -27,3 +27,8 @@ export interface IBulkUserRequest {
 export interface IBulkUserResponse {
   users: ICachedUser[];
 }
+
+export interface IUserIdAndNames {
+  names: ICachedUserNames;
+  userId: string;
+}

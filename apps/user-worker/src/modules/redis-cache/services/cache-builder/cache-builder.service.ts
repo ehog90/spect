@@ -1,11 +1,12 @@
-import { DaoService } from './../dao/dao.service';
-import { UserDataDocument } from './../schemas/user-data.schema';
+import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { UserDataDocument } from '../../../mongo/scheme/user-data.schema';
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClient } from 'redis';
 import * as lodash from 'lodash';
 import { tokenizeKeywords } from 'src/utils/string-utils';
 import { promisify } from 'util';
 import { Cron } from '@nestjs/schedule';
+import { IUserIdAndNames } from 'src/entities';
 
 @Injectable()
 export class CacheBuilderService {
@@ -20,7 +21,7 @@ export class CacheBuilderService {
 
   constructor(private dao: DaoService) {
     this.redisClient = createClient({
-      host: 'redis',
+      host: process.env.REDIS_HOST,
       prefix: this.globalPrefix,
       db: 421,
     });
@@ -55,6 +56,12 @@ export class CacheBuilderService {
     this.logger.log(
       `Cache updated, user count, users: ${count}, hours: ${hours}`,
     );
+  }
+
+  public async updateUser(userId: string): Promise<IUserIdAndNames> {
+    const userData = await this.dao.getUser(userId);
+    this.processUserData(userData);
+    return { names: userData.names, userId: userData.userId };
   }
 
   private processUserData(user: UserDataDocument) {
