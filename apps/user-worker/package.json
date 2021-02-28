@@ -1,5 +1,5 @@
 {
-  "name": "spect-redis-worker",
+  "name": "spect-user-worker",
   "version": "0.0.1",
   "description": "",
   "author": "",
@@ -8,7 +8,7 @@
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "nest build",
-    "build:docker:local": "docker-compose build spect-redis-worker",
+    "build:docker:local": "docker-compose build spect-user-worker",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:local": "nest start",
