@@ -21,6 +21,7 @@ namespace DisqusFinderCore.Services
         private readonly ILogger<UserService> _logger;
         private readonly IRedisCacheClient _redisCacheClient;
 
+
         public UserService(
             IMongoDao mongoDao,
             IConfigService configService,
@@ -39,10 +40,7 @@ namespace DisqusFinderCore.Services
             timerOutdated.Subscribe(_ => CheckUsersStatus(false));
             var timerAll = Observable.Interval(TimeSpan.FromHours(6))
                 .StartWith(-1).Delay(TimeSpan.FromMinutes(30));
-            timerAll.Subscribe(_ =>
-            {
-                CheckUsersStatus(true);
-            });
+            timerAll.Subscribe(_ => { CheckUsersStatus(true); });
         }
 
         public async Task PushNewComments(CommentsAndForum commentsAndForum)
@@ -81,8 +79,9 @@ namespace DisqusFinderCore.Services
 
         public async Task UpsertUser(string userId)
         {
-            var userData = await _userStatusService.GetStatusForUser(userId);
-            await _mongoDao.UpsertUserAsync(userId, userData.Item2, userData.Item1);
+            var (entityStatus, userData) = await _userStatusService.GetStatusForUser(userId);
+            await _mongoDao.UpsertUserAsync(userId, userData, entityStatus);
+            await _redisCacheClient.UpdateUser(userId);
         }
 
         public async Task<HashSet<string>> SearchUsers(string searchString)
@@ -97,7 +96,7 @@ namespace DisqusFinderCore.Services
                 if (_configService.CommentCheckingEnabled)
                 {
                     _logger.LogInformation($"Checking users (Outdated: {includeAllOutdated})...");
-                    //await CheckOutdatedUsers(includeAllOutdated);
+                    await CheckOutdatedUsers(includeAllOutdated);
                     _logger.LogInformation($"Users checking finished (All: ) (Outdated: {includeAllOutdated}).");
                 }
             }).Start();

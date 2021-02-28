@@ -20,16 +20,19 @@ namespace DisqusFinderCore.Controllers
     {
         private readonly IMongoDao _mongoDao;
         private readonly IUserService _userService;
+        private readonly IRedisCacheClient _redisCacheClient;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public UserController(IMongoDao mongoDao, IUserService userService, IHttpContextAccessor httpContextAccessor)
+        public UserController(IMongoDao mongoDao, IUserService userService, IRedisCacheClient redisCacheClient,
+            IHttpContextAccessor httpContextAccessor)
         {
             _mongoDao = mongoDao;
             _userService = userService;
+            _redisCacheClient = redisCacheClient;
             _httpContextAccessor = httpContextAccessor;
         }
 
-        private ActionResult<ExtendedUser> MapToObject(FullExtendedUserData result, bool includeForumActivity = false,
+        private ActionResult<User> MapToObject(FullUserData result, bool includeForumActivity = false,
             bool includeBenchmarkHistory = false, bool includeHourlyStat = false)
         {
             if (result == null)
@@ -37,21 +40,21 @@ namespace DisqusFinderCore.Controllers
                 return new NotFoundResult();
             }
 
-            return new OkObjectResult(ExtendedUser.FromMongoObject(result,
+            return new OkObjectResult(Entities.Intermediate.User.FromMongoObject(result,
                 includeForumActivity: includeForumActivity, includeBenchmarkHistory: includeBenchmarkHistory,
                 includeHourlyStat: includeHourlyStat));
         }
-        
-        private ExtendedUser MapUserObject(FullExtendedUserData result, bool includeForumActivity = false,
+
+        private User MapUserObject(FullUserData result, bool includeForumActivity = false,
             bool includeBenchmarkHistory = false, bool includeHourlyStat = false)
         {
-            return ExtendedUser.FromMongoObject(result,
+            return Entities.Intermediate.User.FromMongoObject(result,
                 includeForumActivity: includeForumActivity, includeBenchmarkHistory: includeBenchmarkHistory,
                 includeHourlyStat: includeHourlyStat);
         }
 
         [HttpGet("{userId}")]
-        public ActionResult<ExtendedUser> GetForumStatistics([FromRoute] string userId,
+        public ActionResult<User> GetForumStatistics([FromRoute] string userId,
             [FromQuery] bool includeHourlyStat = false,
             [FromQuery] bool includeForumActivity = false,
             [FromQuery] bool includeBenchmarkHistory = false,
@@ -65,7 +68,7 @@ namespace DisqusFinderCore.Controllers
             }
 
             return new OkObjectResult(
-                ExtendedUser.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat,
+                Entities.Intermediate.User.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat,
                     includeForumActivity, includeBenchmarkHistory));
         }
 
@@ -80,13 +83,13 @@ namespace DisqusFinderCore.Controllers
                 return new NotFoundResult();
             }
 
-            ExtendedUser extendedUser = ExtendedUser.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat: true);
-            return new OkObjectResult(extendedUser.CalculateActivityMetrics());
+            User user = Entities.Intermediate.User.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat: true);
+            return new OkObjectResult(user.CalculateActivityMetrics());
         }
 
 
         [HttpPut("{userId}/block")]
-        public async Task<ActionResult<ExtendedUser>> BlockUser([FromRoute] string userId)
+        public async Task<ActionResult<User>> BlockUser([FromRoute] string userId)
         {
             if (userId == OwnIds.REGOR_ID)
             {
@@ -98,7 +101,7 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpDelete("{userId}/unblock")]
-        public async Task<ActionResult<ExtendedUser>> UnblockUser([FromRoute] string userId)
+        public async Task<ActionResult<User>> UnblockUser([FromRoute] string userId)
         {
             if (userId == OwnIds.REGOR_ID)
             {
@@ -110,7 +113,7 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpPut("{userId}/flagbot")]
-        public async Task<ActionResult<ExtendedUser>> FlagbotUser([FromRoute] string userId,
+        public async Task<ActionResult<User>> FlagbotUser([FromRoute] string userId,
             CancellationToken cancellationToken)
         {
             if (userId == OwnIds.REGOR_ID)
@@ -123,7 +126,7 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpDelete("{userId}/unflagbot")]
-        public async Task<ActionResult<ExtendedUser>> UnflagbotUser([FromRoute] string userId,
+        public async Task<ActionResult<User>> UnflagbotUser([FromRoute] string userId,
             CancellationToken cancellationToken)
         {
             if (userId == OwnIds.REGOR_ID)
@@ -136,14 +139,14 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("flagbotted")]
-        public async Task<List<ExtendedUser>> GetFlagbottedUsers(CancellationToken cancellationToken)
+        public async Task<List<User>> GetFlagbottedUsers(CancellationToken cancellationToken)
         {
             var result = await _mongoDao.GetFlagbottedUsersAsync(cancellationToken);
             return result.Select(x => MapUserObject(x)).ToList();
         }
 
         [HttpPut("{userId}/label")]
-        public async Task<ActionResult<ExtendedUser>> AddLabelToUser([FromRoute] string userId,
+        public async Task<ActionResult<User>> AddLabelToUser([FromRoute] string userId,
             [FromQuery] string label)
         {
             var result = await _mongoDao.AddLabelToUserAsync(userId, label);
@@ -151,7 +154,7 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpPut("{userId}/custom-name")]
-        public async Task<ActionResult<ExtendedUser>> AddCustomNameToUser([FromRoute] string userId,
+        public async Task<ActionResult<User>> AddCustomNameToUser([FromRoute] string userId,
             [FromQuery] string customName)
         {
             var result = await _mongoDao.AddCustomNameToUserAsync(userId, customName);
@@ -159,40 +162,29 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpDelete("{userId}/custom-name")]
-        public async Task<ActionResult<ExtendedUser>> RemoveCustomNameFromUser([FromRoute] string userId)
+        public async Task<ActionResult<User>> RemoveCustomNameFromUser([FromRoute] string userId)
         {
             var result = await _mongoDao.RemoveCustomNameFromUserAsync(userId);
             return MapToObject(result);
         }
 
         [HttpDelete("{userId}/label")]
-        public async Task<ActionResult<ExtendedUser>> RemoveLabelFromUser([FromRoute] string userId)
+        public async Task<ActionResult<User>> RemoveLabelFromUser([FromRoute] string userId)
         {
             var result = await _mongoDao.RemoveLabelFromUserAsync(userId);
             return MapToObject(result);
         }
 
         [HttpPost("bulk-find-users")]
-        public async Task<ActionResult<IEnumerable<ExtendedUser>>> BulkFindUsers(
+        public async Task<ActionResult<IEnumerable<User>>> BulkFindUsers(
             [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
         {
-            var result = await _mongoDao.BulkFindUsersAsync(bulkUserInfoRequest.UserIds.ToHashSet());
+            var result = await _redisCacheClient.GetUserData(bulkUserInfoRequest.UserIds.ToHashSet());
             return new OkObjectResult(result);
         }
-
-        [HttpGet("bulk-find-users-sse")]
-        public async Task BulkFindUsersSse(
-            CancellationToken cancellationToken, [FromQuery] IEnumerable<string> u)
-        {
-            var cursor = await _mongoDao.BulkFindUsersCursoredAsync(u.ToHashSet());
-            var response = _httpContextAccessor.HttpContext.Response;
-            response.AddSseHeaders();
-            await response.EventStream(cancellationToken, cursor, userData => userData);
-        }
-
-
+        
         [HttpGet("search-users")]
-        public async Task<ActionResult<IEnumerable<ExtendedUser>>> SearchUsers(CancellationToken cancellationToken,
+        public async Task<ActionResult<IEnumerable<User>>> SearchUsers(CancellationToken cancellationToken,
             [FromQuery] string keyword, [FromQuery] int limit = 10, [FromQuery] bool ignoreHistoricNames = true)
         {
             limit = limit.ValidateBetween(0, 100);
@@ -208,7 +200,7 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("upsert-user/{userId}")]
-        public async Task<ExtendedUserData> UpsertUser(CancellationToken cancellationToken,
+        public async Task<UserData> UpsertUser(CancellationToken cancellationToken,
             [FromRoute] string userId)
         {
             await _userService.UpsertUser(userId);
@@ -217,7 +209,7 @@ namespace DisqusFinderCore.Controllers
 
 
         [HttpGet("labels/{label}")]
-        public async Task<ActionResult<IEnumerable<ExtendedUser>>> GetProfilesUnderLabel(
+        public async Task<ActionResult<IEnumerable<User>>> GetProfilesUnderLabel(
             [FromRoute] string label,
             [FromQuery] string excludedUserId = null,
             [FromQuery] bool includeHourlyStat = false,
@@ -231,7 +223,7 @@ namespace DisqusFinderCore.Controllers
                 result = result.Where(x => x.UserId != excludedUserId);
             }
 
-            return new OkObjectResult(result.Select(x => ExtendedUser.FromMongoObject(x,
+            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x,
                 includeHourlyStat: includeHourlyStat, includeForumActivity: includeForumActivity,
                 includeBenchmarkHistory: includeBenchmarkHistory)));
         }
@@ -258,12 +250,12 @@ namespace DisqusFinderCore.Controllers
         }
 
         [HttpGet("search-users-cache")]
-        public async Task<List<ExtendedUserData>> SearchUsersCache([FromQuery] string keyword, [FromQuery] int limit = 10)
+        public async Task<List<UserData>> SearchUsersCache([FromQuery] string keyword, [FromQuery] int limit = 10)
         {
-            var results =await  _userService.SearchUsers(keyword?.ToLowerInvariant() ?? "");
+            var results = await _userService.SearchUsers(keyword?.ToLowerInvariant() ?? "");
+            var users = await _redisCacheClient.GetUserData(results);
 
-            return results.Select(async userId => await _mongoDao.GetUserAsync(userId))
-                .Select(r => r.Result)
+            return users
                 .OrderByDescending(r => r?.LastSeen)
                 .Take(limit)
                 .ToList();

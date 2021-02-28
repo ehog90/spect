@@ -39,7 +39,7 @@ namespace DisqusFinderCore.Controllers
             {
                 foreach (var fullExtendedUserData in usersUnderLabel)
                 {
-                    var user = ExtendedUser.FromMongoObject(fullExtendedUserData, ianaTimeZoneId, true);
+                    var user = Entities.Intermediate.User.FromMongoObject(fullExtendedUserData, ianaTimeZoneId, true);
                     if (userActivity == null)
                     {
                         userActivity = user.HourlyStatistics;

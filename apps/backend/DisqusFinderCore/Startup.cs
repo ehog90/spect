@@ -72,11 +72,6 @@ namespace DisqusFinderCore
                         .AllowAnyMethod()
                         .AllowAnyHeader()
                         .AllowCredentials());
-                options.AddPolicy("allowProdSite",
-                    builder => builder.WithOrigins("https://regospy.ehog.hu")
-                        .AllowAnyMethod()
-                        .AllowAnyHeader()
-                        .AllowCredentials());
             });
             services.AddHttpContextAccessor();
         }

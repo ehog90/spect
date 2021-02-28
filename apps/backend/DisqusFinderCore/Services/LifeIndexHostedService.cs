@@ -29,7 +29,7 @@ namespace DisqusFinderCore.Services
             while (await usersCursor.MoveNextAsync())
             {
                 var userBatch = usersCursor.Current;
-                var userBlock = new ActionBlock<FullExtendedUserData>(
+                var userBlock = new ActionBlock<FullUserData>(
                     async user =>
                     {
                         var lifeIndex = user.CalculateLifeIndexLastMonth();

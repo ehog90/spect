@@ -4,7 +4,7 @@ namespace DisqusFinderCore.Entities.Intermediate
 {
     public class MentionStatisticsByUser
     {
-        public BasicUserData User { get; set; }
+        public MinimalUserData User { get; set; }
         public int overallMentions { get; set; }
     }
 }

@@ -34,8 +34,8 @@ namespace DisqusFinderCore.Services
         private readonly IMongoCollection<CommentWithPaste> _similarities;
         private readonly IMongoCollection<StatisticsEntry> _statistics;
         private readonly IMongoCollection<StatisticsEntry> _statisticsTtl;
-        private readonly IMongoCollection<FullExtendedUserData> _users;
-        private readonly IMongoCollection<ExtendedUserData> _usersBase;
+        private readonly IMongoCollection<FullUserData> _users;
+        private readonly IMongoCollection<UserData> _usersBase;
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<WatchRule> _watchRules;
@@ -45,7 +45,10 @@ namespace DisqusFinderCore.Services
 
         public MongoDao()
         {
-            IMongoClient client = new MongoClient("mongodb://mongo:27017");
+            var mongoHost = Environment.GetEnvironmentVariable("MONGO_HOST");
+            MongoClientSettings mongoClientSettings = new MongoClientSettings
+                {Server = new MongoServerAddress(mongoHost ?? "mongo", 27017)};
+            IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");
             _regorings = database.GetCollection<Comment>("regorings");
             _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
@@ -57,8 +60,8 @@ namespace DisqusFinderCore.Services
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
-            _users = database.GetCollection<FullExtendedUserData>("users");
-            _usersBase = database.GetCollection<ExtendedUserData>("users");
+            _users = database.GetCollection<FullUserData>("users");
+            _usersBase = database.GetCollection<UserData>("users");
             _usersForumActivity = database.GetCollection<UserForumAcivity>("users");
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
@@ -786,34 +789,22 @@ namespace DisqusFinderCore.Services
             return await res.ToListAsync(cancellationToken);
         }
 
-        public async Task<List<FullExtendedUserData>> GetOutdatedUsersAsync()
+        public async Task<IAsyncCursor<FullUserData>> GetOutdatedUsersCursoredAsync()
         {
-            var query = Builders<FullExtendedUserData>.Filter.And(
-                Builders<FullExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<FullExtendedUserData>.Filter.Or(
-                    Builders<FullExtendedUserData>.Filter.Exists(x => x.Updated, false),
-                    Builders<FullExtendedUserData>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
+            var query = Builders<FullUserData>.Filter.And(
+                Builders<FullUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
+                Builders<FullUserData>.Filter.Or(
+                    Builders<FullUserData>.Filter.Exists(x => x.Updated, false),
+                    Builders<FullUserData>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
                 )
             );
-            return await _users.Find(query).ToListAsync();
-        }
-
-        public async Task<IAsyncCursor<FullExtendedUserData>> GetOutdatedUsersCursoredAsync()
-        {
-            var query = Builders<FullExtendedUserData>.Filter.And(
-                Builders<FullExtendedUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<FullExtendedUserData>.Filter.Or(
-                    Builders<FullExtendedUserData>.Filter.Exists(x => x.Updated, false),
-                    Builders<FullExtendedUserData>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
-                )
-            );
-            var options = new FindOptions<FullExtendedUserData> {BatchSize = 100};
+            var options = new FindOptions<FullUserData> {BatchSize = 100};
             return await _users.FindAsync(query, options);
         }
 
         public async Task<bool> IsUserSavedAsync(string userId)
         {
-            var query = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             return await _users.Find(query).AnyAsync();
         }
 
@@ -821,8 +812,8 @@ namespace DisqusFinderCore.Services
         {
             var hour = ((DateTimeOffset) comment.CommentBody.Time.RemoveSecondsAndMilliseconds()).ToUnixTimeSeconds();
             var basePathForNames = $"abf.{comment.ForumId}.{comment.CommentBody.Author.HashAuthor()}";
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, comment.CommentBody.Author.UserId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, comment.CommentBody.Author.UserId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.LastKnownNames,
                     new Names
                     {
@@ -843,7 +834,7 @@ namespace DisqusFinderCore.Services
 
         public async Task UpsertUserAsync(string userId, DisqusUser disqusUser, EntityStatus status)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             if (disqusUser != null)
             {
                 var userBenchmark = new UserBenchmark
@@ -854,7 +845,7 @@ namespace DisqusFinderCore.Services
                     Likes = disqusUser.LikesNumber,
                     Posts = disqusUser.PostNumber
                 };
-                var query = Builders<FullExtendedUserData>.Update
+                var query = Builders<FullUserData>.Update
                     .Set(x => x.Status, status)
                     .Set(x => x.Updated, DateTime.Now)
                     .Set(x => x.Benchmark, userBenchmark)
@@ -868,101 +859,101 @@ namespace DisqusFinderCore.Services
             }
             else
             {
-                var query = Builders<FullExtendedUserData>.Update
+                var query = Builders<FullUserData>.Update
                     .Set(x => x.Updated, DateTime.Now)
                     .Set(x => x.Status, status);
                 await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
             }
         }
 
-        public async Task<FullExtendedUserData> BlockUserAsync(string userId)
+        public async Task<FullUserData> BlockUserAsync(string userId)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.Blocked, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<FullExtendedUserData> UnblockUserAsync(string userId)
+        public async Task<FullUserData> UnblockUserAsync(string userId)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.Blocked, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public FullExtendedUserData FindUser(string userId)
+        public FullUserData FindUser(string userId)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<ExtendedUserData> FindUserAsync(string userId)
+        public async Task<UserData> FindUserAsync(string userId)
         {
-            var filter = Builders<ExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var filter = Builders<UserData>.Filter.Eq(x => x.UserId, userId);
             return _usersBase.Find(filter).SingleOrDefault();
         }
 
-        public async Task<IAsyncCursor<FullExtendedUserData>> GetAllUsersCursoredAsync(
+        public async Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(
             CancellationToken cancellationToken)
         {
-            return await _users.FindAsync(x => true, new FindOptions<FullExtendedUserData> {BatchSize = 100},
+            return await _users.FindAsync(x => true, new FindOptions<FullUserData> {BatchSize = 100},
                 cancellationToken);
         }
 
-        public async Task<FullExtendedUserData> AddLabelToUserAsync(string userId, string label)
+        public async Task<FullUserData> AddLabelToUserAsync(string userId, string label)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.Label, label.ToLowerInvariant());
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<FullExtendedUserData> AddCustomNameToUserAsync(string userId, string customName)
+        public async Task<FullUserData> AddCustomNameToUserAsync(string userId, string customName)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.CustomName, customName);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<FullExtendedUserData> RemoveCustomNameFromUserAsync(string userId)
+        public async Task<FullUserData> RemoveCustomNameFromUserAsync(string userId)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Unset(x => x.CustomName);
             await _users.UpdateOneAsync(filter, query);
             return await _users.Find(filter).SingleOrDefaultAsync();
         }
 
-        public async Task<FullExtendedUserData> RemoveLabelFromUserAsync(string userId)
+        public async Task<FullUserData> RemoveLabelFromUserAsync(string userId)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Unset(x => x.Label);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false});
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(ISet<string> userIds)
+        public async Task<IEnumerable<UserData>> BulkFindUsersAsync(ISet<string> userIds)
         {
-            var query = Builders<ExtendedUserData>.Filter.In(x => x.UserId, userIds);
+            var query = Builders<UserData>.Filter.In(x => x.UserId, userIds);
             return await _usersBase.Find(query).ToListAsync();
         }
 
-        public async Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(ISet<string> userIds)
+        public async Task<IAsyncCursor<UserData>> BulkFindUsersCursoredAsync(ISet<string> userIds)
         {
-            var query = Builders<ExtendedUserData>.Filter.In(x => x.UserId, userIds);
-            return await _usersBase.FindAsync(query, new FindOptions<ExtendedUserData> {BatchSize = 1});
+            var query = Builders<UserData>.Filter.In(x => x.UserId, userIds);
+            return await _usersBase.FindAsync(query, new FindOptions<UserData> {BatchSize = 1});
         }
 
-        public async Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabelAsync(string label)
+        public async Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label)
         {
-            var query = Builders<FullExtendedUserData>.Filter.Eq(x => x.Label, label);
+            var query = Builders<FullUserData>.Filter.Eq(x => x.Label, label);
             return await _users.Find(query).ToListAsync();
         }
 
@@ -1087,38 +1078,38 @@ namespace DisqusFinderCore.Services
             return await result.ToListAsync(cancellationToken);
         }
 
-        public async Task<List<ExtendedUserData>> SearchUsersAsync(string keyword, CancellationToken cancellationToken,
+        public async Task<List<UserData>> SearchUsersAsync(string keyword, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100)
         {
-            FilterDefinition<ExtendedUserData> query;
+            FilterDefinition<UserData> query;
             if (ignoreHistoricNames)
             {
-                query = Builders<ExtendedUserData>
+                query = Builders<UserData>
                     .Filter.Or(
-                        Builders<ExtendedUserData>.Filter.Regex(x => x.LastKnownNames.DisplayName,
+                        Builders<UserData>.Filter.Regex(x => x.LastKnownNames.DisplayName,
                             new BsonRegularExpression($"/{keyword}/i")),
-                        Builders<ExtendedUserData>.Filter.Regex(x => x.LastKnownNames.UserName,
+                        Builders<UserData>.Filter.Regex(x => x.LastKnownNames.UserName,
                             new BsonRegularExpression($"/{keyword}/i")),
-                        Builders<ExtendedUserData>.Filter.Regex(x => x.CustomName,
+                        Builders<UserData>.Filter.Regex(x => x.CustomName,
                             new BsonRegularExpression($"/{keyword}/i"))
                     );
             }
             else
             {
-                query = Builders<ExtendedUserData>
+                query = Builders<UserData>
                     .Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
             }
 
-            SortDefinition<ExtendedUserData> sorting = Builders<ExtendedUserData>.Sort.Descending(x => x.LastSeen);
-            FindOptions<ExtendedUserData> options = new FindOptions<ExtendedUserData> {Limit = limit, Sort = sorting};
-            IAsyncCursor<ExtendedUserData> results = await _usersBase.FindAsync(query, options, cancellationToken);
+            SortDefinition<UserData> sorting = Builders<UserData>.Sort.Descending(x => x.LastSeen);
+            FindOptions<UserData> options = new FindOptions<UserData> {Limit = limit, Sort = sorting};
+            IAsyncCursor<UserData> results = await _usersBase.FindAsync(query, options, cancellationToken);
             return await results.ToListAsync(cancellationToken);
         }
 
-        public async Task<ExtendedUserData> GetUserAsync(string userId)
+        public async Task<UserData> GetUserAsync(string userId)
         {
-            var query = Builders<ExtendedUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<UserData>.Filter.Eq(x => x.UserId, userId);
             return await _usersBase.Find(query).SingleOrDefaultAsync();
         }
 
@@ -1361,27 +1352,27 @@ namespace DisqusFinderCore.Services
             await _robots.DeleteOneAsync(c => c.ApiKey == apiKey, cancellationToken);
         }
 
-        public async Task<FullExtendedUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId)
+        public async Task<FullUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.Flagbot, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false}, cancellationToken);
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<FullExtendedUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId)
+        public async Task<FullUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.Flagbot, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false}, cancellationToken);
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<List<FullExtendedUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken)
+        public async Task<List<FullUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.Flagbot, true);
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.Flagbot, true);
             var results = await _users.FindAsync(filter, cancellationToken: cancellationToken);
             return await results.ToListAsync(cancellationToken);
         }
@@ -1415,8 +1406,8 @@ namespace DisqusFinderCore.Services
 
         public async Task AppendLifeIndexToUser(CancellationToken cancellationToken, string userId, double lifeIndex)
         {
-            var filter = Builders<FullExtendedUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullExtendedUserData>.Update
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            var query = Builders<FullUserData>.Update
                 .Set(x => x.LifeIndex, lifeIndex);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false}, cancellationToken);
         }

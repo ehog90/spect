@@ -45,7 +45,8 @@ namespace DisqusFinderCore.Services
         public async Task<CommentsAndForum> ProcessMediaForComments(CommentsAndForum commentsAndForum)
         {
             _logger.LogInformation(
-                $"[{commentsAndForum.WatchedForum.Name}] processing started for {commentsAndForum.Comments.Count} comments");
+                $"[{commentsAndForum.WatchedForum.Name}] processing started " +
+                $"for {commentsAndForum.Comments.Count} comments");
             foreach (var commentDatAndForum in commentsAndForum.Comments)
             {
                 var dataToSave = new List<Tuple<MediaWithComments, Comment>>();
@@ -89,11 +90,11 @@ namespace DisqusFinderCore.Services
                             savedMediae.Add(savedMediaInfo);
                             try
                             {
-                                var thumbnailOutStream = new FileStream(
-                                    $"{ThumbnailsDir}/{newFileName}.{extension}.jpg",
-                                    FileMode.CreateNew);
+                                var thumbnailLocation = Path.Combine(ThumbnailsDir, $"{newFileName}.{extension}.jpg");
+                                var fullImageLocation = Path.Combine(FullImagesDir, $"{newFileName}.{extension}");
+                                var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
                                 await File.WriteAllBytesAsync(
-                                    $"{FullImagesDir}/{newFileName}.{extension}",
+                                    fullImageLocation,
                                     binaryResult);
                                 thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
                             }
@@ -175,8 +176,8 @@ namespace DisqusFinderCore.Services
         {
             try
             {
-                File.Delete($"{ThumbnailsDir}/{name}.jpg");
-                File.Delete($"{FullImagesDir}/{name}");
+                File.Delete(Path.Combine(ThumbnailsDir, $"{name}.jpg"));
+                File.Delete(Path.Combine(FullImagesDir, name));
             }
             catch (Exception e)
             {

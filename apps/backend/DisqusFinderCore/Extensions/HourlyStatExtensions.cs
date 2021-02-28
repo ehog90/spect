@@ -10,7 +10,7 @@ namespace DisqusFinderCore.Extensions
         private static double PhysiologicalNeedsTime = 712;
         private static int Days = 30;
 
-        public static double CalculateLifeIndexLastMonth(this FullExtendedUserData userData)
+        public static double CalculateLifeIndexLastMonth(this FullUserData userData)
         {
             var activityForUserFromUsersData = UserActivity.GetActivityForUserFromUsersData(userData.HourlyStatistics,
                 userData,

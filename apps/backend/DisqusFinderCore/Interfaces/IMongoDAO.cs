@@ -127,39 +127,37 @@ namespace DisqusFinderCore.Interfaces
             DateTime dateTime,
             string forumId = null);
 
-        Task<List<FullExtendedUserData>> GetOutdatedUsersAsync();
-
-        Task<IAsyncCursor<FullExtendedUserData>> GetOutdatedUsersCursoredAsync();
+        Task<IAsyncCursor<FullUserData>> GetOutdatedUsersCursoredAsync();
 
         Task<bool> IsUserSavedAsync(string userId);
         Task UpdateUserStatisticsAsync(Comment comment);
         Task UpsertUserAsync(string userId, DisqusUser disqusUser, EntityStatus status);
-        Task<FullExtendedUserData> BlockUserAsync(string userId);
-        Task<FullExtendedUserData> UnblockUserAsync(string userId);
-        Task<FullExtendedUserData> AddLabelToUserAsync(string userId, string label);
-        Task<FullExtendedUserData> AddCustomNameToUserAsync(string userId, string customName);
-        Task<FullExtendedUserData> RemoveLabelFromUserAsync(string userId);
-        Task<FullExtendedUserData> RemoveCustomNameFromUserAsync(string userId);
+        Task<FullUserData> BlockUserAsync(string userId);
+        Task<FullUserData> UnblockUserAsync(string userId);
+        Task<FullUserData> AddLabelToUserAsync(string userId, string label);
+        Task<FullUserData> AddCustomNameToUserAsync(string userId, string customName);
+        Task<FullUserData> RemoveLabelFromUserAsync(string userId);
+        Task<FullUserData> RemoveCustomNameFromUserAsync(string userId);
 
 
-        Task<IEnumerable<ExtendedUserData>> BulkFindUsersAsync(ISet<string> userIds);
-        Task<IAsyncCursor<ExtendedUserData>> BulkFindUsersCursoredAsync(ISet<string> userIds);
+        Task<IEnumerable<UserData>> BulkFindUsersAsync(ISet<string> userIds);
+        Task<IAsyncCursor<UserData>> BulkFindUsersCursoredAsync(ISet<string> userIds);
 
-        Task<ExtendedUserData> FindUserAsync(string userId);
+        Task<UserData> FindUserAsync(string userId);
 
-        Task<List<ExtendedUserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
+        Task<List<UserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100);
 
         [Obsolete]
-        FullExtendedUserData FindUser(string userId);
+        FullUserData FindUser(string userId);
 
-        Task<IAsyncCursor<FullExtendedUserData>> GetAllUsersCursoredAsync(CancellationToken cancellationToken);
+        Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(CancellationToken cancellationToken);
 
-        Task<IEnumerable<FullExtendedUserData>> GetUsersUnderLabelAsync(string label);
+        Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label);
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds);
         Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
-        Task<ExtendedUserData> GetUserAsync(string userId);
+        Task<UserData> GetUserAsync(string userId);
         Task MigrateMediaAsync();
 
         Task SaveThreadAsync(SavedThread savedThread);
@@ -201,9 +199,9 @@ namespace DisqusFinderCore.Interfaces
         Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken);
         Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential);
         Task RemoveRobotAsync(CancellationToken cancellationToken, string apiKey);
-        Task<FullExtendedUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId);
-        Task<FullExtendedUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId);
-        Task<List<FullExtendedUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken);
+        Task<FullUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId);
+        Task<FullUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId);
+        Task<List<FullUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken);
 
         Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
             CancellationToken cancellationToken, string answerUserId, int limit = 1000);

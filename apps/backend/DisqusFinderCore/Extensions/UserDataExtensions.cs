@@ -9,10 +9,10 @@ namespace DisqusFinderCore.Extensions
 {
     public static class UserDataExtensions
     {
-        public static async Task<List<BasicUserData>> GetCacheableData(
-            this IAsyncCursor<ExtendedUserData> cursor)
+        public static async Task<List<MinimalUserData>> GetCacheableData(
+            this IAsyncCursor<UserData> cursor)
         {
-            var userData = new List<BasicUserData>();
+            var userData = new List<MinimalUserData>();
             while (await cursor.MoveNextAsync())
                 foreach (var user in cursor.Current)
                 {
@@ -22,12 +22,12 @@ namespace DisqusFinderCore.Extensions
             return userData;
         }
 
-        public static IEnumerable<BasicUserData> SearchUsers(this List<BasicUserData> cachedUserData,
+        public static IEnumerable<MinimalUserData> SearchUsers(this List<MinimalUserData> cachedUserData,
             string searchString, int limit = 100)
         {
             if (string.IsNullOrEmpty(searchString) || string.IsNullOrWhiteSpace(searchString))
             {
-                return new List<BasicUserData>();
+                return new List<MinimalUserData>();
             }
 
             return cachedUserData.Where(x =>

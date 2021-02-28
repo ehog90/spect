@@ -4,7 +4,7 @@ using DisqusFinderCore.Entities.Mongo;
 
 namespace DisqusFinderCore.Entities.Intermediate
 {
-    public class ExtendedUser : ExtendedUserData
+    public class User : UserData
     {
         public Dictionary<string, IEnumerable<UserActivityByForum>> ActivityByForum { get; set; }
         public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
@@ -16,30 +16,30 @@ namespace DisqusFinderCore.Entities.Intermediate
             return new ActivityMetrics(HourlyStatistics);
         }
 
-        public static ExtendedUser FromMongoObject(
-            FullExtendedUserData fullExtendedUserData,
+        public static User FromMongoObject(
+            FullUserData fullUserData,
             string ianaTimeZoneId = "Europe/Budapest",
             bool includeHourlyStat = false,
             bool includeForumActivity = false,
             bool includeBenchmarkHistory = false)
         {
-            ExtendedUser extendedUser = new ExtendedUser();
-            extendedUser.UserId = fullExtendedUserData.UserId;
-            extendedUser.LastKnownNames = fullExtendedUserData.LastKnownNames;
-            extendedUser.Status = fullExtendedUserData.Status;
-            extendedUser.Updated = fullExtendedUserData.Updated;
-            extendedUser.Blocked = fullExtendedUserData.Blocked;
-            extendedUser.Flagbot = fullExtendedUserData.Flagbot;
-            extendedUser.Benchmark = fullExtendedUserData.Benchmark;
-            extendedUser.Label = fullExtendedUserData.Label;
-            extendedUser.About = fullExtendedUserData.About;
-            extendedUser.LifeIndex = fullExtendedUserData.LifeIndex;
-            extendedUser.JoinDate = fullExtendedUserData.JoinDate;
-            extendedUser.LastSeen = fullExtendedUserData.LastSeen;
-            extendedUser.CustomName = fullExtendedUserData.CustomName;
-            if (includeForumActivity && fullExtendedUserData.ActivityByForum != null)
+            User user = new User();
+            user.UserId = fullUserData.UserId;
+            user.LastKnownNames = fullUserData.LastKnownNames;
+            user.Status = fullUserData.Status;
+            user.Updated = fullUserData.Updated;
+            user.Blocked = fullUserData.Blocked;
+            user.Flagbot = fullUserData.Flagbot;
+            user.Benchmark = fullUserData.Benchmark;
+            user.Label = fullUserData.Label;
+            user.About = fullUserData.About;
+            user.LifeIndex = fullUserData.LifeIndex;
+            user.JoinDate = fullUserData.JoinDate;
+            user.LastSeen = fullUserData.LastSeen;
+            user.CustomName = fullUserData.CustomName;
+            if (includeForumActivity && fullUserData.ActivityByForum != null)
             {
-                extendedUser.ActivityByForum = fullExtendedUserData.ActivityByForum.Aggregate(
+                user.ActivityByForum = fullUserData.ActivityByForum.Aggregate(
                     new Dictionary<string, IEnumerable<UserActivityByForum>>(),
                     (dictionary, pair) =>
                     {
@@ -50,24 +50,24 @@ namespace DisqusFinderCore.Entities.Intermediate
 
             if (includeHourlyStat)
             {
-                extendedUser.HourlyStatistics =
-                    UserActivity.GetActivityForUserFromUsersData(fullExtendedUserData.HourlyStatistics, fullExtendedUserData,
+                user.HourlyStatistics =
+                    UserActivity.GetActivityForUserFromUsersData(fullUserData.HourlyStatistics, fullUserData,
                         ianaTimeZoneId);
             }
 
             if (includeBenchmarkHistory)
             {
-                if (fullExtendedUserData.BenchmarkHistory != null)
+                if (fullUserData.BenchmarkHistory != null)
                 {
-                    extendedUser.BenchmarkHistory = fullExtendedUserData.BenchmarkHistory.OrderByDescending(x => x.At);
+                    user.BenchmarkHistory = fullUserData.BenchmarkHistory.OrderByDescending(x => x.At);
                 }
                 else
                 {
-                    extendedUser.BenchmarkHistory = new List<UserBenchmark>();
+                    user.BenchmarkHistory = new List<UserBenchmark>();
                 }
             }
 
-            return extendedUser;
+            return user;
         }
     }
 }

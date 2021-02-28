@@ -11,7 +11,6 @@ namespace DisqusFinderCore.Entities.RestRequests
         public ImmutableList<WatchToken> RegorDoxTokens => MentionData.DoxTokens.ToImmutableList();
         public ImmutableList<WatchToken> RegorAllTokens => MentionData.AllTokens.ToImmutableList();
         public ISet<string> RegorExcludedTokens => MentionData.ExcludeTokens.ToImmutableSortedSet();
-        public bool UserNameCacheUpdating { get; set; }
         public List<WatchedForum> WatchedForums { get; set; }
     }
 
