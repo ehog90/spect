@@ -11,14 +11,22 @@ import { ICachedUser } from 'src/entities';
 
 @Injectable()
 export class CacheBuilderService {
+  // #region Properties (8)
+
   private readonly logger = new Logger(CacheBuilderService.name);
-  public readonly redisClient: RedisClient;
-  public keysAsync: (string) => Promise<string[]>;
-  public smembersAsync: (string) => Promise<string[]>;
-  public getAsync: (string) => Promise<string>;
+
   public readonly globalPrefix = 'sp_';
   public readonly keywordPrefix = 'k_';
+  public readonly redisClient: RedisClient;
   public readonly userPrefix = 'u_';
+
+  public getAsync: (string) => Promise<string>;
+  public keysAsync: (string) => Promise<string[]>;
+  public smembersAsync: (string) => Promise<string[]>;
+
+  // #endregion Properties (8)
+
+  // #region Constructors (1)
 
   constructor(private dao: DaoService) {
     this.redisClient = createClient({
@@ -34,9 +42,13 @@ export class CacheBuilderService {
     this.redisClient.on('error', this.onRedisError.bind(this));
   }
 
-  @Cron('0 */4 * * *')
-  public async rebuildCacheRegular() {
-    this.rebuildCache(4);
+  // #endregion Constructors (1)
+
+  // #region Public Methods (6)
+
+  public async getUser(userId: string): Promise<[string, ICachedUser]> {
+    const userData = await this.getAsync(`${this.userPrefix}${userId}`);
+    return [userId, JSON.parse(userData) as ICachedUser];
   }
 
   public async rebuildCache(hours = 0) {
@@ -59,33 +71,9 @@ export class CacheBuilderService {
     );
   }
 
-  public async updateUser(userId: string): Promise<string> {
-    const userData = await this.dao.getUser(userId);
-    this.processUserData(userData);
-    return userData.userId;
-  }
-
-  private processUserData(user: UserDataDocument) {
-    const keywords = user.kw
-      .map((kw) => tokenizeKeywords(kw))
-      .reduce((prev, curr) => [...prev, ...curr], [])
-      .filter((kw) => kw.length > 0);
-    for (const kw of keywords) {
-      try {
-        const userData = mapMongoDocumentToCachedUser(user);
-        this.redisClient.sadd(`${this.keywordPrefix}${kw}`, user.userId);
-        this.redisClient.set(
-          `${this.userPrefix}${user.userId}`,
-          JSON.stringify(userData),
-        );
-      } catch (e) {
-        this.logger.log('Redis error: ' + e);
-      }
-    }
-  }
-
-  private onRedisError(error) {
-    this.logger.log('Redis error: ' + error);
+  @Cron('0 */4 * * *')
+  public async rebuildCacheRegular() {
+    this.rebuildCache(4);
   }
 
   public async searchForKeys(searchString: string): Promise<string[]> {
@@ -100,11 +88,6 @@ export class CacheBuilderService {
       keyGroups.push(keysForToken);
     }
     return lodash.uniq(keys);
-  }
-
-  public async getUser(userId: string): Promise<[string, ICachedUser]> {
-    const userData = await this.getAsync(`${this.userPrefix}${userId}`);
-    return [userId, JSON.parse(userData) as ICachedUser];
   }
 
   public async searchForUsers(
@@ -133,4 +116,39 @@ export class CacheBuilderService {
       keys,
     };
   }
+
+  public async updateUser(userId: string): Promise<string> {
+    const userData = await this.dao.getUser(userId);
+    this.processUserData(userData);
+    return userData.userId;
+  }
+
+  // #endregion Public Methods (6)
+
+  // #region Private Methods (2)
+
+  private onRedisError(error) {
+    this.logger.log('Redis error: ' + error);
+  }
+
+  private processUserData(user: UserDataDocument) {
+    const keywords = user.kw
+      .map((kw) => tokenizeKeywords(kw))
+      .reduce((prev, curr) => [...prev, ...curr], [])
+      .filter((kw) => kw.length > 0);
+    for (const kw of keywords) {
+      try {
+        const userData = mapMongoDocumentToCachedUser(user);
+        this.redisClient.sadd(`${this.keywordPrefix}${kw}`, user.userId);
+        this.redisClient.set(
+          `${this.userPrefix}${user.userId}`,
+          JSON.stringify(userData),
+        );
+      } catch (e) {
+        this.logger.log('Redis error: ' + e);
+      }
+    }
+  }
+
+  // #endregion Private Methods (2)
 }

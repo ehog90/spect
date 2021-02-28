@@ -3,7 +3,13 @@ import { CacheBuilderService } from 'src/modules/redis-cache/services/cache-buil
 
 @Controller('user-update')
 export class UserUpdateController {
+  // #region Constructors (1)
+
   constructor(private cacheService: CacheBuilderService) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (1)
 
   @Put()
   public async triggerFullReload(
@@ -11,4 +17,6 @@ export class UserUpdateController {
   ): Promise<string> {
     return this.cacheService.updateUser(userId);
   }
+
+  // #endregion Public Methods (1)
 }

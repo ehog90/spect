@@ -6,7 +6,13 @@ import { mapCachedUserToRestResponse } from 'src/utils/mappers';
 
 @Controller('cache')
 export class CacheController {
+  // #region Constructors (1)
+
   constructor(private cacheService: CacheBuilderService) {}
+
+  // #endregion Constructors (1)
+
+  // #region Public Methods (4)
 
   @Get('search')
   public async findAll(@Query('searchFor') searchFor: string) {
@@ -49,4 +55,6 @@ export class CacheController {
   public async triggerPartialReload(@Query('hours') hours: number) {
     this.cacheService.rebuildCache(hours);
   }
+
+  // #endregion Public Methods (4)
 }
