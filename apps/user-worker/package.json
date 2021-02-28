@@ -8,7 +8,7 @@
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "nest build",
-    "build:docker:local": "docker-compose spect-redis-worker",
+    "build:docker:local": "docker-compose build spect-redis-worker",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:local": "nest start",

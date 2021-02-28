@@ -1,7 +1,4 @@
-export interface ICachedUserNames {
-  un: string;
-  dn: string;
-}
+import { IUserBasic } from './entities.rest';
 
 export interface ICachedUserBenchmark {
   d: Date;
@@ -12,23 +9,24 @@ export interface ICachedUserBenchmark {
 }
 
 export interface ICachedUser {
-  n: ICachedUserNames;
-  b: ICachedUserBenchmark;
+  b: boolean;
+  s: 'DELETED' | 'ALIVE';
+  l: string | null;
+  un: string;
+  dn: string;
   a: string;
   cn: string | null;
   li: number | null;
   ls: Date;
   jd: Date;
+  f?: boolean;
+  u: Date;
+  bm: ICachedUserBenchmark;
 }
 
 export interface IBulkUserRequest {
   userIds: string[];
 }
 export interface IBulkUserResponse {
-  users: ICachedUser[];
-}
-
-export interface IUserIdAndNames {
-  names: ICachedUserNames;
-  userId: string;
+  users: IUserBasic[];
 }

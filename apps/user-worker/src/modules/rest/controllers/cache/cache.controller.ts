@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiBody } from '@nestjs/swagger';
 import { IBulkUserRequest, IBulkUserResponse } from 'src/entities';
 import { CacheBuilderService } from 'src/modules/redis-cache/services/cache-builder/cache-builder.service';
+import { mapCachedUserToRestResponse } from 'src/utils/mappers';
 
 @Controller('cache')
 export class CacheController {
@@ -33,7 +34,9 @@ export class CacheController {
       request.userIds.map(async (id) => this.cacheService.getUser(id)),
     );
     return {
-      users: users.filter((x) => x != null),
+      users: users
+        .filter(([_, user]) => user != null)
+        .map(([id, user]) => mapCachedUserToRestResponse(id, user)),
     };
   }
 

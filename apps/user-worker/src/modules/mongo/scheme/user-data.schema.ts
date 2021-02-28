@@ -4,10 +4,10 @@ import { Document } from 'mongoose';
 @Schema()
 export class UserNames {
   @Prop()
-  dn: string;
+  d: string;
 
   @Prop()
-  un: string;
+  u: string;
 }
 
 export class Benchmark {
@@ -45,13 +45,25 @@ export class UserData {
   li: number | null;
 
   @Prop()
+  label: string | null;
+
+  @Prop()
+  blocked: boolean;
+
+  @Prop()
   lastSeen: Date;
 
   @Prop()
   joinDate: Date;
 
   @Prop()
-  status: string;
+  updated: Date;
+
+  @Prop()
+  flagbot: boolean | null;
+
+  @Prop()
+  status: 'DELETED' | 'ALIVE';
 
   @Prop({ type: UserNames })
   names: UserNames;

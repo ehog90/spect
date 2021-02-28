@@ -1,12 +1,13 @@
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { UserDataDocument } from '../../../mongo/scheme/user-data.schema';
-import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClient } from 'redis';
 import * as lodash from 'lodash';
 import { tokenizeKeywords } from 'src/utils/string-utils';
 import { promisify } from 'util';
 import { Cron } from '@nestjs/schedule';
-import { IUserIdAndNames } from 'src/entities';
+import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
+import { Injectable, Logger } from '@nestjs/common';
+import { ICachedUser } from 'src/entities';
 
 @Injectable()
 export class CacheBuilderService {
@@ -58,10 +59,10 @@ export class CacheBuilderService {
     );
   }
 
-  public async updateUser(userId: string): Promise<IUserIdAndNames> {
+  public async updateUser(userId: string): Promise<string> {
     const userData = await this.dao.getUser(userId);
     this.processUserData(userData);
-    return { names: userData.names, userId: userData.userId };
+    return userData.userId;
   }
 
   private processUserData(user: UserDataDocument) {
@@ -71,15 +72,7 @@ export class CacheBuilderService {
       .filter((kw) => kw.length > 0);
     for (const kw of keywords) {
       try {
-        const userData = {
-          n: user.names,
-          b: user.bm,
-          a: user.about,
-          cn: user.cn,
-          li: user.li,
-          ls: user.lastSeen,
-          jd: user.joinDate,
-        };
+        const userData = mapMongoDocumentToCachedUser(user);
         this.redisClient.sadd(`${this.keywordPrefix}${kw}`, user.userId);
         this.redisClient.set(
           `${this.userPrefix}${user.userId}`,
@@ -109,9 +102,9 @@ export class CacheBuilderService {
     return lodash.uniq(keys);
   }
 
-  public async getUser(userId: string): Promise<any> {
+  public async getUser(userId: string): Promise<[string, ICachedUser]> {
     const userData = await this.getAsync(`${this.userPrefix}${userId}`);
-    return JSON.parse(userData);
+    return [userId, JSON.parse(userData) as ICachedUser];
   }
 
   public async searchForUsers(
