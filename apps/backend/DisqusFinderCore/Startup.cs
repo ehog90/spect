@@ -79,6 +79,7 @@ namespace DisqusFinderCore
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            app.UseDefaultFiles();
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -86,8 +87,11 @@ namespace DisqusFinderCore
 
             app.UseCors("AllowSpecificOrigin");
             app.UseCors("allowProdSite");
-            app.UseDefaultFiles();
-            app.UseStaticFiles();
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider("/ui"),
+                RequestPath = ""
+            });
             app.UseStaticFiles(new StaticFileOptions
             {
                 FileProvider = new PhysicalFileProvider(
