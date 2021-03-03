@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net5.0</TargetFramework>
+
+        <IsPackable>false</IsPackable>
+
+        <LangVersion>8</LangVersion>
+
+        <AssemblyName>SpectBackendTests</AssemblyName>
+
+        <RootNamespace>SpectBackendTests</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Generate.Number.Net" Version="1.0.0" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.9.1" />
+        <PackageReference Include="Moq" Version="4.16.1" />
+        <PackageReference Include="morelinq" Version="3.3.2" />
+        <PackageReference Include="NCrontab" Version="3.3.1" />
+        <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="6.0.7" />
+        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="6.0.7" />
+        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="6.0.7" />
+        <PackageReference Include="System.Reactive.Linq" Version="5.0.0" />
+        <PackageReference Include="xunit" Version="2.4.1" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="2.4.3">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <DotNetCliToolReference Include="dotnet-xunit" Version="2.3.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\SpectBackend\SpectBackend.csproj" />
+    </ItemGroup>
+
+</Project>
