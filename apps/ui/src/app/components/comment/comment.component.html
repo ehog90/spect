@@ -233,7 +233,8 @@
                   ></regor-rounded-button-fontawesome>
                   <regor-rounded-button-fontawesome
                      [visualData]="watchedForum?.visualData"
-                     faIcon="chart-line"
+                     *ngIf="userStatus"
+                     faIcon="chess-board"
                      (action)="pop.hide(); displayHeatmap()"
                   ></regor-rounded-button-fontawesome>
                   <regor-rounded-button-fontawesome
