@@ -32,7 +32,6 @@ export class CacheBuilderService {
     this.redisClient = createClient({
       host: process.env.REDIS_HOST,
       prefix: this.globalPrefix,
-      db: 421,
     });
     this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);

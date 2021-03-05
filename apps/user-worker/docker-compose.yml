@@ -2,13 +2,14 @@ version: "3.3"
 services:
   spect-backend:
     container_name: spect-backend
-    build: ../SpectBackend/DisqusFinderCore
+    build: ../SpectBackend/SpectBackend
     ports: 
       - 5003:5003
     networks:
       - spect
     volumes: 
       - X:/spect-images:/dm
+      - Y:/dev/spect-ui/dist:/ui
     restart: unless-stopped
     depends_on:
       - spect-mongo
