@@ -1,5 +1,4 @@
 import { DaoService } from '../../../mongo/services/dao/dao.service';
-import { UserDataDocument } from '../../../mongo/scheme/user-data.schema';
 import { createClient, RedisClient } from 'redis';
 import * as lodash from 'lodash';
 import { tokenizeKeywords } from 'src/utils/string-utils';
@@ -8,6 +7,7 @@ import { Cron } from '@nestjs/schedule';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { Injectable, Logger } from '@nestjs/common';
 import { ICachedUser } from 'src/entities';
+import { User } from 'src/modules/mongo/entities/users';
 
 @Injectable()
 export class CacheBuilderService {
@@ -58,7 +58,7 @@ export class CacheBuilderService {
         : this.dao.getLastUpdatedUsersCursored(hours);
     let count = 0;
     for (
-      let user = await usersCursor.next();
+      let user: User = await usersCursor.next();
       user != null;
       user = await usersCursor.next()
     ) {
@@ -130,8 +130,8 @@ export class CacheBuilderService {
     this.logger.log('Redis error: ' + error);
   }
 
-  private processUserData(user: UserDataDocument) {
-    const keywords = user.kw
+  private processUserData(user: User) {
+    const keywords = user.keywords
       .map((kw) => tokenizeKeywords(kw))
       .reduce((prev, curr) => [...prev, ...curr], [])
       .filter((kw) => kw.length > 0);

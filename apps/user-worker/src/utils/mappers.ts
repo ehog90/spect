@@ -1,29 +1,27 @@
 import { ICachedUser } from 'src/entities';
 import { IUserBasic } from 'src/entities.rest';
-import { UserDataDocument } from 'src/modules/mongo/scheme/user-data.schema';
+import { User } from 'src/modules/mongo/entities/users';
 
-export function mapMongoDocumentToCachedUser(
-  user: UserDataDocument,
-): ICachedUser {
+export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
   return {
     b: user.blocked,
-    un: user.names.u,
-    dn: user.names.d,
+    un: user.userNames.userName,
+    dn: user.userNames.displayName,
     l: user.label,
     a: user.about,
-    cn: user.cn,
-    li: user.li,
+    cn: user.customName,
+    li: user.lifeIndex,
     ls: user.lastSeen,
     jd: user.joinDate,
     s: user.status,
     u: user.updated,
     f: user.flagbot,
     bm: {
-      d: user?.bm?.d,
-      r: user?.bm?.r,
-      l: user?.bm?.l,
-      lc: user?.bm?.lc,
-      pc: user?.bm?.pc,
+      d: user?.benchmark?.time,
+      r: user?.benchmark?.reputation,
+      l: user?.benchmark?.reeputationLabel,
+      lc: user?.benchmark?.likes,
+      pc: user?.benchmark?.posts,
     },
   };
 }
