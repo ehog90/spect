@@ -24,7 +24,7 @@ export class DaoService {
   public async getLatestComments(startsFrom: Date): Promise<CommentsTtl[]> {
     return await this.ttlCommentsRepository.find({
       where: {
-        comment: { time: { $gt: startsFrom } },
+        'comment.time': { $gt: startsFrom },
       },
     });
   }
