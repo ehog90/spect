@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { Subject, Subscription } from 'rxjs';
 import { LiveRoot } from 'src/interfaces/live/live-root';
 import { client, connection, IMessage } from 'websocket';
+import { LiveMessage } from './entities/live-message';
 
 export class LiveStreamEntity {
   private static readonly headers = {
@@ -15,9 +16,12 @@ export class LiveStreamEntity {
   public connection: connection;
   public lastMessage: Date = new Date();
   public working = true;
-  public messages = new Subject<LiveRoot>();
+  public messages = new Subject<LiveMessage>();
 
-  constructor(public readonly threadId: string) {}
+  constructor(
+    public readonly threadId: string,
+    public readonly forumId: string,
+  ) {}
 
   public start() {
     this.client = new client({});
@@ -65,7 +69,7 @@ export class LiveStreamEntity {
     try {
       const messageJson = JSON.parse(message.utf8Data) as LiveRoot;
       this.lastMessage = new Date();
-      this.messages.next(messageJson);
+      this.messages.next({ message: messageJson, forumId: this.forumId });
     } catch (error) {
       this.logger.log(`Error on message receive: ${error}`);
     }

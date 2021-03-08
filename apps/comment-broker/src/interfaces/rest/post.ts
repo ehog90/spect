@@ -19,9 +19,10 @@ export interface Avatar {
 }
 
 export interface Author {
-  username: string;
-  about: string;
   name: string;
+  username: string;
+  avatar: Avatar;
+  about: string;
   disable3rdPartyTrackers: boolean;
   isPowerContributor: boolean;
   joinedAt: Date;
@@ -33,7 +34,6 @@ export interface Author {
   isPrimary: boolean;
   isAnonymous: boolean;
   id: string;
-  avatar: Avatar;
 }
 
 export interface Metadata {
@@ -46,7 +46,7 @@ export interface Medium {
   resolvedUrl: string;
   thumbnailUrl: string;
   htmlHeight?: number;
-  id: number;
+  id: string;
   thumbnailWidth: number;
   title: string;
   htmlWidth?: number;
@@ -80,7 +80,7 @@ export interface DisqusPost {
   isSpam: boolean;
   isDeletedByAuthor: boolean;
   isHighlighted: boolean;
-  parent?: number;
+  parent?: string;
   isApproved: boolean;
   isDeleted: boolean;
   isFlagged: boolean;

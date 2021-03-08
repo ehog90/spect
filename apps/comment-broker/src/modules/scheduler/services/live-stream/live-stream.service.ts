@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { LiveStreamEntity } from '../../live-stream-entity';
-import { difference } from 'lodash';
+import { differenceBy } from 'lodash';
 import { LiveRoot } from 'src/interfaces/live/live-root';
 import { LiveVoteBody } from 'src/interfaces/live/live-vote';
 import { LiveTypingBody } from 'src/interfaces/live/live-typing';
@@ -9,6 +9,8 @@ import { LivePostBody } from 'src/interfaces/live/live-post';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import * as moment from 'moment';
+import { CommentDeduperService } from 'src/modules/comment-broker/comment-deduper/comment-deduper.service';
+import { LiveMessage } from '../../entities/live-message';
 
 @Injectable()
 export class LiveStreamService {
@@ -28,27 +30,9 @@ export class LiveStreamService {
     private redisCacheService: RedisCacheService,
     private dao: DaoService,
     private disqusFetcherService: DisqusFetcherService,
+    private deduperService: CommentDeduperService,
   ) {
     this.setup();
-  }
-
-  private async setup() {
-    this.logger.log(`Getting threads from Disqus...`);
-    const watchedForums = await this.dao.getActiveWatchedForums();
-    const latestThreads = await this.disqusFetcherService.getLatestThreadsForForums(
-      watchedForums.map((x) => x.disqusId),
-      moment().subtract(6, 'hours').toDate(),
-    );
-    this.logger.log(`Got ${latestThreads.length} active threads from Disqus`);
-    const latestThreadIds = latestThreads.map((t) => t.id);
-    await this.redisCacheService.addThreadsToCache(latestThreadIds);
-    this.activeThreads = this.generateThreads(latestThreadIds);
-    this.logger.log(`Threads are initialized.`);
-    this.schedulerTimer = setInterval(
-      () => this.onSchedulerTicked(),
-      this.scheduleMilliseconds,
-    );
-    this.onSchedulerTicked();
   }
 
   // #endregion Constructors (1)
@@ -61,39 +45,52 @@ export class LiveStreamService {
 
   // #endregion Private Accessors (1)
 
-  // #region Private Methods (5)
+  // #region Private Methods (8)
 
-  private onCommentReceived(comment: LivePostBody) {
-    this.logger.log(`Comment received: ${comment.id} ${comment.author.name}`);
+  private generateThread(threadId: string, forumId: string) {
+    const liveStream = new LiveStreamEntity(threadId, forumId);
+    liveStream.start();
+    liveStream.messages.subscribe((message) => this.onMessageReceived(message));
+    return liveStream;
   }
 
-  private onMessageReceived(message: LiveRoot) {
-    if (message.message_type === 'Post') {
-      this.onCommentReceived(message.message_body as LivePostBody);
+  private generateThreads(threads: { threadId: string; forumId: string }[]) {
+    return threads.map((t) => this.generateThread(t.threadId, t.forumId));
+  }
+
+  private onCommentReceived(comment: LivePostBody, forumId: string) {
+    this.logger.log(`Comment received: ${comment.id} ${comment.author.name}`);
+    this.deduperService.addCommentFromLive(comment, forumId);
+  }
+
+  private onMessageReceived(l: LiveMessage) {
+    if (l.message.message_type === 'Post') {
+      this.onCommentReceived(l.message.message_body as LivePostBody, l.forumId);
     }
-    if (message.message_type === 'typing') {
-      this.onTypingReceived(message.message_body as LiveTypingBody);
+    if (l.message.message_type === 'typing') {
+      this.onTypingReceived(l.message.message_body as LiveTypingBody);
     }
-    if (message.message_type === 'Vote') {
-      this.onVoteReceived(message.message_body as LiveVoteBody);
+    if (l.message.message_type === 'Vote') {
+      this.onVoteReceived(l.message.message_body as LiveVoteBody, l.forumId);
     }
   }
 
   private async onSchedulerTicked() {
     this.logger.log('Syncing new threads');
-    const activeThreads = await this.redisCacheService.getActiveThreads();
+    const activeThreadsInCache = await this.redisCacheService.getActiveThreads();
     // getting inactive threads from current thread ids
-    const threadIdsNotActiveAnymore = difference(
-      this.activeThreadIds,
-      activeThreads,
+    const threadIdsNotActiveAnymore = differenceBy(
+      this.activeThreads,
+      activeThreadsInCache,
+      (t) => t.threadId,
     );
     // getting new thread ids
-    const threadIdsNew = difference(activeThreads, this.activeThreadIds);
+    const threadIdsNew = differenceBy(activeThreadsInCache, this.activeThreads);
     const newThreads = this.generateThreads(threadIdsNew);
 
     // getting threads to kill
     const threadsToKill = this.activeThreads.filter(
-      (x) => threadIdsNotActiveAnymore.indexOf(x.threadId) > -1,
+      (t) => !threadIdsNotActiveAnymore.find((a) => a.threadId == t.threadId),
     );
     threadsToKill.forEach((t) => t.stop());
 
@@ -107,20 +104,29 @@ export class LiveStreamService {
     this.logger.log(`Typing received: ${typing.post}`);
   }
 
-  private onVoteReceived(vote: LiveVoteBody) {
+  private onVoteReceived(vote: LiveVoteBody, _: string) {
     this.logger.log(`Vote received: ${vote.id}`);
   }
 
-  private generateThreads(threadIds: string[]) {
-    return threadIds.map((id) => this.generateThread(id));
+  private async setup() {
+    this.logger.log(`Getting threads from Disqus...`);
+    const watchedForums = await this.dao.getActiveWatchedForums();
+    const latestThreads = await this.disqusFetcherService.getLatestThreadsForForums(
+      watchedForums.map((x) => x.disqusId),
+      moment().subtract(6, 'hours').toDate(),
+    );
+    this.logger.log(`Got ${latestThreads.length} active threads from Disqus`);
+    await this.redisCacheService.addThreadsToCache(latestThreads);
+    this.activeThreads = this.generateThreads(
+      latestThreads.map((t) => ({ forumId: t.forum, threadId: t.id })),
+    );
+    this.logger.log(`Threads are initialized.`);
+    this.schedulerTimer = setInterval(
+      () => this.onSchedulerTicked(),
+      this.scheduleMilliseconds,
+    );
+    this.onSchedulerTicked();
   }
 
-  private generateThread(threadId: string) {
-    const liveStream = new LiveStreamEntity(threadId);
-    liveStream.start();
-    liveStream.messages.subscribe((message) => this.onMessageReceived(message));
-    return liveStream;
-  }
-
-  // #endregion Private Methods (5)
+  // #endregion Private Methods (8)
 }

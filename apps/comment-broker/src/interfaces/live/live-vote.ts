@@ -5,7 +5,7 @@ export interface Post {
 export interface Vote {
   vote: number;
   recipient_user_id: string;
-  vote_prev: string;
+  vote_prev: number;
   voter_id: string;
   recipient_post_id: string;
   post: Post;

@@ -1,7 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClient } from 'redis';
 import { DisqusPost } from 'src/interfaces/rest/post';
+import { DisqusThread } from 'src/interfaces/rest/thread';
+import { DisqusComment } from 'src/interfaces/shared/comment';
 import { promisify } from 'util';
+import { CachedThread } from '../../entities/thread';
 
 @Injectable()
 export class RedisCacheService {
@@ -42,40 +45,45 @@ export class RedisCacheService {
 
   // #region Public Methods (3)
 
-  public async addCommentToCache(comment: DisqusPost) {
+  public async addCommentToCache(comment: DisqusComment) {
     await this.setexAsync(
-      `${this.commentPrefix}${comment.id}`,
+      `${this.commentPrefix}${comment.comment.disqusId}`,
       this.commentExpirationTimeoutSec,
       'TRUE',
     );
   }
 
-  public async addThreadToCache(threadId: string) {
+  public async addThreadToCache(threadId: string, forumId: string) {
     await this.setexAsync(
       `${this.threadPrefix}${threadId}`,
       this.threadExpirationTimeoutSec,
-      'TRUE',
+      forumId,
     );
   }
 
-  public async addThreadsToCache(threadIds: string[]) {
-    for (const threadId of threadIds) {
-      await this.addThreadToCache(threadId);
+  public async addThreadsToCache(threads: DisqusThread[]) {
+    for (const thread of threads) {
+      await this.addThreadToCache(thread.id, thread.forum);
     }
   }
 
-  public async getActiveThreads(): Promise<string[]> {
+  public async getActiveThreads(): Promise<CachedThread[]> {
     const redisResult = await this.keysAsync(
       `${this.globalPrefix}${this.threadPrefix}*`,
     );
-    const threadIds = redisResult.map((x) =>
-      x.substr(this.threadPrefix.length + this.globalPrefix.length),
-    );
-    return threadIds;
+    const threads: CachedThread[] = [];
+    redisResult.map(async (res) => {
+      const realId = res.substr(
+        this.threadPrefix.length + this.globalPrefix.length,
+      );
+      const forumId = await this.getAsync(res);
+      return { forumId, threadId: realId };
+    });
+    return threads;
   }
 
-  public async isCommentInCache(comment: DisqusPost) {
-    const result = await this.getAsync(`${this.commentPrefix}${comment.id}`);
+  public async isCommentInCache(commentId: string) {
+    const result = await this.getAsync(`${this.commentPrefix}${commentId}`);
     return result != null;
   }
 

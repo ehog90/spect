@@ -16,13 +16,40 @@ export interface ParentPost {
   id: string;
 }
 
+export interface Metadata {
+  create_method: string;
+  thumbnail: string;
+}
+
+export interface Medium {
+  description: string;
+  html: string;
+  htmlHeight?: any;
+  htmlWidth?: any;
+  id: string;
+  location: string;
+  mediaType: string;
+  metadata: Metadata;
+  providerName: string;
+  resolvedUrl: string;
+  resolvedUrlRedirect: string;
+  thumbnailHeight: number;
+  thumbnailURL: string;
+  thumbnailUrl: string;
+  thumbnailWidth: number;
+  title: string;
+  type: string;
+  url: string;
+  urlRedirect: string;
+}
+
 export interface Post {
   post_link: string;
   message: string;
   messages: Messages;
   approved: boolean;
   parent_post: ParentPost;
-  media: any[];
+  media: Medium[];
 }
 
 export interface LivePostBody {
