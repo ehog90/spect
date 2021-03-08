@@ -24,22 +24,25 @@ export class SchedulerService {
     private disqusFetcherService: DisqusFetcherService,
     private commentBrokerService: CommentDeduperService,
   ) {
-    this.logger.log(`Start backfilling of comments from database...`);
-    this.daoService
-      .getLatestComments(moment().subtract(30, 'minutes').toDate())
-      .then((comments) => {
-        this.logger.log(`Backfilled comments: ${comments.length}`);
-        this.schedulerTimer = setInterval(
-          () => this.onSchedulerTicked(),
-          this.scheduleMilliseconds,
-        );
-        this.onSchedulerTicked();
-      });
+    this.setup();
   }
 
   // #endregion Constructors (1)
 
   // #region Private Methods (1)
+
+  private async setup() {
+    this.logger.log(`Start backfilling of comments from database...`);
+    const comments = await this.daoService.getLatestComments(
+      moment().subtract(30, 'minutes').toDate(),
+    );
+    this.logger.log(`Backfilled comments: ${comments.length}`);
+    this.schedulerTimer = setInterval(
+      () => this.onSchedulerTicked(),
+      this.scheduleMilliseconds,
+    );
+    this.onSchedulerTicked();
+  }
 
   private async onSchedulerTicked() {
     const watchedForums = await this.daoService.getActiveWatchedForums();
@@ -51,7 +54,6 @@ export class SchedulerService {
     const waitTime = this.scheduleMilliseconds / watchedForums.length;
     watchedForums.forEach(async (forum, index) => {
       await wait(waitTime * index);
-      this.logger.log(`Obtaining comments for ${forum.name}`);
       const fromTime = moment()
         .subtract(this.safePeriod, 'milliseconds')
         .toDate();
@@ -62,7 +64,6 @@ export class SchedulerService {
       for (const comment of comments) {
         await this.commentBrokerService.addComment(comment);
       }
-      this.logger.log(`Comments for ${forum.name}: ${comments.length}`);
     });
   }
 

@@ -1,6 +1,9 @@
 import { HttpService, Injectable, Logger } from '@nestjs/common';
 import * as moment from 'moment';
-import { Cursor, DisqusPost, DisqusPostResponse } from 'src/interfaces/disqus';
+import { DisqusPost } from 'src/interfaces/rest/post';
+import { DisqusThread } from 'src/interfaces/rest/thread';
+import { Cursor, DisqusCursoredResponse } from 'src/interfaces/shared';
+import { flatMap } from 'lodash';
 
 @Injectable()
 export class DisqusFetcherService {
@@ -31,7 +34,7 @@ export class DisqusFetcherService {
       }
       try {
         const response = await this.httpService
-          .get<DisqusPostResponse>(
+          .get<DisqusCursoredResponse<DisqusPost>>(
             `${this.disqusBaseUrl}/forums/listPosts.json`,
             { params },
           )
@@ -60,5 +63,64 @@ export class DisqusFetcherService {
       latestComment.getTime() >= oldestPossible.getTime()
     );
     return comments;
+  }
+  public async getLatestThreadsFromForum(
+    forumId: string,
+    fromDate: Date,
+  ): Promise<DisqusThread[]> {
+    const threads: DisqusThread[] = [];
+    let cursor: Cursor = null;
+    let latestThread = new Date();
+    const oldestPossible = fromDate;
+    do {
+      const params: any = {
+        api_key: this.genericApiKey,
+        forum: forumId,
+        limit: 100,
+      };
+      if (cursor != null && cursor.hasNext) {
+        params.cursor = cursor.next;
+      }
+      try {
+        const response = await this.httpService
+          .get<DisqusCursoredResponse<DisqusThread>>(
+            `${this.disqusBaseUrl}/forums/listThreads.json`,
+            { params },
+          )
+          .toPromise();
+        if (response.status < 300 && response.status >= 200) {
+          const { data } = response;
+          for (const thread of data.response) {
+            latestThread = moment.utc(thread.createdAt).toDate();
+            if (latestThread.getTime() < oldestPossible.getTime()) {
+              break;
+            }
+            threads.push(thread);
+          }
+          cursor = data.cursor;
+        } else {
+          this.logger.warn(
+            `Failed to check comments from ${forumId}: ${response.status}`,
+          );
+        }
+      } catch (error) {
+        this.logger.warn(`Failed to check comments from ${forumId}`);
+      }
+    } while (
+      cursor != null &&
+      cursor.hasNext &&
+      latestThread.getTime() >= oldestPossible.getTime()
+    );
+    return threads;
+  }
+
+  public async getLatestThreadsForForums(
+    forumIds: string[],
+    fromDate: Date,
+  ): Promise<DisqusThread[]> {
+    const results = await Promise.all(
+      forumIds.map((id) => this.getLatestThreadsFromForum(id, fromDate)),
+    );
+    return flatMap(results);
   }
 }

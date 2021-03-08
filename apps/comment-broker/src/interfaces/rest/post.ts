@@ -1,12 +1,4 @@
-export interface Cursor {
-  prev?: any;
-  hasNext: boolean;
-  next: string;
-  hasPrev: boolean;
-  total?: any;
-  id: string;
-  more: boolean;
-}
+import { Cursor } from '../shared';
 
 export interface Small {
   permalink: string;
@@ -100,10 +92,4 @@ export interface DisqusPost {
   moderationLabels: string[];
   isEdited: boolean;
   sb: boolean;
-}
-
-export interface DisqusPostResponse {
-  cursor: Cursor;
-  code: number;
-  response: DisqusPost[];
 }

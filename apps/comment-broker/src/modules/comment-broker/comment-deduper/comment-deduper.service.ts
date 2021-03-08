@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { DisqusPost } from 'src/interfaces/disqus';
+import { DisqusPost } from 'src/interfaces/rest/post';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { bufferTime } from 'rxjs/operators';
 
@@ -29,6 +29,7 @@ export class CommentDeduperService {
       this.dupeCommentSubject.next(comment);
     } else {
       await this.redisCacheService.addCommentToCache(comment);
+      this.redisCacheService.addThreadToCache(comment.thread);
       this.newCommentSubject.next(comment);
     }
   }
