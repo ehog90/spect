@@ -46,17 +46,17 @@ namespace SpectBackend.Entities.Intermediate
         public static List<CommentChronology> InitTree(List<Comment> comments)
         {
             comments = comments.OrderByDescending(x => x.CommentBody.Time).ToList();
+            
             var nonParented = comments.Where(x => string.IsNullOrEmpty(x.ParentCommentId)).ToList();
             var parented = comments.Where(x => !string.IsNullOrEmpty(x.ParentCommentId)).ToList();
+            
             return nonParented.Select(x => BuildTree(parented, x, 0)).ToList();
         }
 
         private static CommentChronology BuildTree(List<Comment> comments, Comment firstComment, int level)
         {
             var children = comments.Where(x => x.ParentCommentId == firstComment.CommentBody.DisqusId).ToList();
-            var rest = comments.Where(x =>
-                x.ParentCommentId != firstComment.CommentBody.DisqusId &&
-                x.CommentBody.DisqusId != firstComment.CommentBody.DisqusId).ToList();
+            var rest = comments.Where(x => x.ParentCommentId != firstComment.CommentBody.DisqusId).ToList();
             var childNodes = children.Select(c => BuildTree(rest, c, level + 1)).ToList();
             return Create(firstComment, childNodes, level);
         }

@@ -20,7 +20,6 @@ namespace SpectBackend.Interfaces
 
         IAsyncCursor<Comment> GetAllCommentsMatchesAsync(ISet<string> keywords, bool containsAll = false);
 
-
         Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
             CommentsDataSource commentsDataSource,
@@ -34,13 +33,9 @@ namespace SpectBackend.Interfaces
         );
 
         Task<List<Comment>> GetRegoringsByUserAsync(CancellationToken cancellationToken, string userId);
-
         Task<List<Comment>> GetOwnCommentsAsync(CancellationToken cancellationToken);
-
         List<Comment> GetOwnComments(CancellationToken cancellationToken);
-
         Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken);
-
         Task<IEnumerable<CommentWithPastes>> GetPastesAsync(CancellationToken cancellationToken, int limit = 100);
 
         Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
@@ -51,7 +46,6 @@ namespace SpectBackend.Interfaces
             TimeSpan timeSpan, string slug = "");
 
         Task<List<WatchRule>> GetWatchRulesAsync(CancellationToken cancellationToken);
-
         Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken);
 
         Task<List<CommentWithMatch>> GetCommentsForWatchRuleAsync(CancellationToken cancellationToken, string slug,
@@ -62,10 +56,7 @@ namespace SpectBackend.Interfaces
         Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId,
             TimeSpan timeSpan);
 
-        Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
-
         Task<FirebaseRegistration> GetFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
-
         Task<FirebaseCheckResponse> TouchFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 
         Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
@@ -76,46 +67,28 @@ namespace SpectBackend.Interfaces
             ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, int offset = 0);
 
-
         Task<MediaWithComments> GetSavedMediaByIdAsync(string name);
-
         Task RemoveSavedMediaAsync(string name, CancellationToken cancellationToken);
-
         Task UpsertFirebaseRegistrationAsync(CancellationToken cancellationToken, FirebaseRegistration registration);
-
         Task RemoveFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
-
         Task AddOrReplaceWatchRuleAsync(CancellationToken cancellationToken, WatchRule watchRule);
-
         Task RemoveWatchRuleAsync(CancellationToken cancellationToken, string slug);
-
         Task SaveMatchedCommentAsync(CommentWithMatch commentWithMatch);
-
         Task SaveCommentAsync(Comment comment);
-
         Task SaveCommentToRegoringsAsync(Comment comment);
-
         Task SaveCommentWithSimilarityAsync(CommentWithPaste commentWithPaste);
-
         Task PushForumStatAsync(StatisticsEntry statisticsEntry);
-
         Task EnrichStatsWithEmptyEntriesAsync(CancellationToken cancellationToken);
 
         Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment);
 
         Task<List<WatchedForum>> GetAllWatchedForumsAsync();
-
         Task<List<WatchedForum>> GetActiveWatchedForumsAsync();
-
         Task<WatchedForum> GetWatchedForumAsync(string disqusId);
-
         Task AddOrModifyWatchedForumAsync(WatchedForum watchedForum);
-
         Task DeleteWatchedForumAsync(string disqusId);
-
         Task ActivateWatchedForumAsync(string disqusId);
-
         Task DeactivateWatchedForumAsync(string disqusId);
 
         Task<List<Comment>> GetUserCommentsForHourAsync(CancellationToken cancellationToken, ISet<string> userIds,
@@ -127,23 +100,12 @@ namespace SpectBackend.Interfaces
             DateTime dateTime,
             string forumId = null);
 
-        Task<IAsyncCursor<FullUserData>> GetOutdatedUsersCursoredAsync();
-
-        Task<bool> IsUserSavedAsync(string userId);
-        Task UpdateUserStatisticsAsync(Comment comment);
-        Task UpsertUserAsync(string userId, DisqusUser disqusUser, EntityStatus status);
         Task<FullUserData> BlockUserAsync(string userId);
         Task<FullUserData> UnblockUserAsync(string userId);
         Task<FullUserData> AddLabelToUserAsync(string userId, string label);
         Task<FullUserData> AddCustomNameToUserAsync(string userId, string customName);
         Task<FullUserData> RemoveLabelFromUserAsync(string userId);
         Task<FullUserData> RemoveCustomNameFromUserAsync(string userId);
-
-
-        Task<IEnumerable<UserData>> BulkFindUsersAsync(ISet<string> userIds);
-        Task<IAsyncCursor<UserData>> BulkFindUsersCursoredAsync(ISet<string> userIds);
-
-        Task<UserData> FindUserAsync(string userId);
 
         Task<List<UserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
@@ -153,36 +115,23 @@ namespace SpectBackend.Interfaces
         FullUserData FindUser(string userId);
 
         Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(CancellationToken cancellationToken);
-
         Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label);
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds);
         Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
         Task<UserData> GetUserAsync(string userId);
-        Task MigrateMediaAsync();
-
         Task SaveThreadAsync(SavedThread savedThread);
-
         Task UpdateThreadLastPushAsync(string threadId, DateTime dateTime);
-
         Task<SavedThread> GetThreadAsync(string threadId);
-
         Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100);
-
         Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from);
-
         Task<Comment> GetCommentAsync(string commentId);
 
         Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             int limit = 100);
 
         Task<List<SavedThread>> GetLastThreadsTodayAsync(CancellationToken cancellationToken, int limit);
-
-        Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan);
-
         Task AppendVoteAsync(DisqusVote vote);
-
         Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType);
-
         SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType);
         Task SavePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value);
         Task<List<SpectPreference>> GetAllPreferencesAsync();
@@ -192,9 +141,6 @@ namespace SpectBackend.Interfaces
 
         Task<List<TrollInformation>> GetTopTrollsAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan);
-
-        Task EnrichCommentWithMedia(CancellationToken cancellationToken,
-            Comment comment);
 
         Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken);
         Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential);

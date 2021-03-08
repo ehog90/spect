@@ -16,7 +16,7 @@ namespace SpectBackend.Services
 
         public RedisCacheClient()
         {
-            var redisHost = Environment.GetEnvironmentVariable("REDIS_WORKER_URL") ?? "http://redis:6525";
+            var redisHost = Environment.GetEnvironmentVariable("USER_WORKER_URL") ?? "http://redis:6525";
             _client = new RestClient(redisHost) {Encoding = Encoding.UTF8};
             _client.UseNewtonsoftJson();
         }

@@ -19,8 +19,8 @@ namespace SpectBackend.Entities.Mongo
         [BsonElement("name")] public string Name { get; set; }
 
         [BsonElement("link")] public string Link { get; set; }
-
-        [BsonElement("created")] public DateTime Created { get; set; }
+        
+        [BsonElement("created")] public DateTime? Created { get; set; }
 
         [BsonElement("slug")] public string Slug { get; set; }
     }

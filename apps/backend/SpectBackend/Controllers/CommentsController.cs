@@ -43,13 +43,13 @@ namespace SpectBackend.Controllers
         public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId,
             [FromQuery] int limit = 100)
         {
-            var response = _httpContextAccessor.HttpContext.Response;
+            var response = _httpContextAccessor?.HttpContext?.Response;
             var userIds = new HashSet<string> {userId};
             var texts = new List<string> {null};
             response.AddSseHeaders();
             await SearchComments(cancellationToken, response, CommentSearchTextContains.AND, userIds,
                 new HashSet<string>(), texts, limit);
-            await response.Body.FlushAsync(cancellationToken);
+            await response?.Body.FlushAsync(cancellationToken);
         }
 
         [HttpGet("recent")]

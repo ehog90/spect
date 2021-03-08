@@ -145,7 +145,7 @@ namespace SpectBackend.Services
             return await dataSource.FindAsync(filter, findOptions, cancellationToken);
         }
 
-        public Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken,
+        private Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan)
         {
             var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
@@ -513,7 +513,7 @@ namespace SpectBackend.Services
                 await _firebaseRegistrations.ReplaceOneAsync(filter, options: options, replacement: registration,
                     cancellationToken: cancellationToken);
             }
-            catch (Exception exception)
+            catch (Exception)
             {
                 throw new Exception("Firebase Registration not found!");
             }
@@ -565,7 +565,7 @@ namespace SpectBackend.Services
             {
                 await _regorings.InsertOneAsync(comment);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored
             }
@@ -579,7 +579,7 @@ namespace SpectBackend.Services
                 await _savedCommentsTtl.InsertOneAsync(comment);
                 await _savedCommentsAll.InsertOneAsync(comment);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored
             }
@@ -591,7 +591,7 @@ namespace SpectBackend.Services
             {
                 await _savedComments.InsertOneAsync(commentWithMatch);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored
             }
@@ -603,7 +603,7 @@ namespace SpectBackend.Services
             {
                 await _similarities.InsertOneAsync(commentWithPaste);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored
             }
@@ -788,83 +788,6 @@ namespace SpectBackend.Services
             return await res.ToListAsync(cancellationToken);
         }
 
-        public async Task<IAsyncCursor<FullUserData>> GetOutdatedUsersCursoredAsync()
-        {
-            var query = Builders<FullUserData>.Filter.And(
-                Builders<FullUserData>.Filter.Ne(x => x.Status, EntityStatus.DELETED),
-                Builders<FullUserData>.Filter.Or(
-                    Builders<FullUserData>.Filter.Exists(x => x.Updated, false),
-                    Builders<FullUserData>.Filter.Lte(x => x.Updated, DateTime.Now.AddDays(-1))
-                )
-            );
-            var options = new FindOptions<FullUserData> {BatchSize = 100};
-            return await _users.FindAsync(query, options);
-        }
-
-        public async Task<bool> IsUserSavedAsync(string userId)
-        {
-            var query = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            return await _users.Find(query).AnyAsync();
-        }
-
-        public async Task UpdateUserStatisticsAsync(Comment comment)
-        {
-            var hour = ((DateTimeOffset) comment.CommentBody.Time.RemoveSecondsAndMilliseconds()).ToUnixTimeSeconds();
-            var basePathForNames = $"abf.{comment.ForumId}.{comment.CommentBody.Author.HashAuthor()}";
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, comment.CommentBody.Author.UserId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.LastKnownNames,
-                    new Names
-                    {
-                        UserName = comment.CommentBody.Author.UserName,
-                        DisplayName = comment.CommentBody.Author.DisplayName
-                    })
-                .AddToSetEach(x => x.Keywords,
-                    new[] {comment.CommentBody.Author.UserName, comment.CommentBody.Author.DisplayName})
-                .Set($"{basePathForNames}.d", comment.CommentBody.Author.DisplayName)
-                .Set($"{basePathForNames}.u", comment.CommentBody.Author.UserName)
-                .Set($"{basePathForNames}.la", comment.CommentBody.Time)
-                .Set(x => x.LastSeen, comment.CommentBody.Time)
-                .Inc($"hs.{hour}.{comment.ForumId}", 1)
-                .Inc($"hs.{hour}._all", 1)
-                .Inc($"{basePathForNames}.c", 1);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
-        }
-
-        public async Task UpsertUserAsync(string userId, DisqusUser disqusUser, EntityStatus status)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            if (disqusUser != null)
-            {
-                var userBenchmark = new UserBenchmark
-                {
-                    Reputation = disqusUser.Reputation,
-                    At = DateTime.Now,
-                    Label = disqusUser.ReputationLabel,
-                    Likes = disqusUser.LikesNumber,
-                    Posts = disqusUser.PostNumber
-                };
-                var query = Builders<FullUserData>.Update
-                    .Set(x => x.Status, status)
-                    .Set(x => x.Updated, DateTime.Now)
-                    .Set(x => x.Benchmark, userBenchmark)
-                    .Set(x => x.About, disqusUser.About)
-                    .Set(x => x.JoinDate, disqusUser.JoinDate)
-                    .AddToSetEach(x => x.Keywords, new[] {disqusUser.UserName, disqusUser.DisplayName})
-                    .Set(x => x.LastKnownNames,
-                        new Names {UserName = disqusUser.UserName, DisplayName = disqusUser.DisplayName})
-                    .Push(x => x.BenchmarkHistory, userBenchmark);
-                await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
-            }
-            else
-            {
-                var query = Builders<FullUserData>.Update
-                    .Set(x => x.Updated, DateTime.Now)
-                    .Set(x => x.Status, status);
-                await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = true});
-            }
-        }
-
         public async Task<FullUserData> BlockUserAsync(string userId)
         {
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
@@ -888,12 +811,7 @@ namespace SpectBackend.Services
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
         }
-
-        public async Task<UserData> FindUserAsync(string userId)
-        {
-            var filter = Builders<UserData>.Filter.Eq(x => x.UserId, userId);
-            return _usersBase.Find(filter).SingleOrDefault();
-        }
+        
 
         public async Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(
             CancellationToken cancellationToken)
@@ -938,48 +856,16 @@ namespace SpectBackend.Services
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public async Task<IEnumerable<UserData>> BulkFindUsersAsync(ISet<string> userIds)
-        {
-            var query = Builders<UserData>.Filter.In(x => x.UserId, userIds);
-            return await _usersBase.Find(query).ToListAsync();
-        }
-
-        public async Task<IAsyncCursor<UserData>> BulkFindUsersCursoredAsync(ISet<string> userIds)
-        {
-            var query = Builders<UserData>.Filter.In(x => x.UserId, userIds);
-            return await _usersBase.FindAsync(query, new FindOptions<UserData> {BatchSize = 1});
-        }
-
         public async Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label)
         {
             var query = Builders<FullUserData>.Filter.Eq(x => x.Label, label);
             return await _users.Find(query).ToListAsync();
         }
 
-        public async Task MigrateMediaAsync()
-        {
-            var filter = new BsonDocument();
-            var options = new FindOptions
-            {
-                BatchSize = 10,
-                NoCursorTimeout = true
-            };
-            var cursor = await _savedMedia.Find(filter, options).ToCursorAsync();
-
-            while (await cursor.MoveNextAsync())
-                foreach (var savedMedia in cursor.Current)
-                {
-                    var sq = Builders<MediaWithComments>.Filter.Eq(x => x.Name, savedMedia.Name);
-                    var uq = Builders<MediaWithComments>.Update.AddToSetEach(x => x.UsersPostedThis,
-                        savedMedia.Comments.Select(x => x.CommentBody.Author.UserId));
-                    await _savedMedia.UpdateOneAsync(sq, uq);
-                }
-        }
-
         public async Task SaveThreadAsync(SavedThread savedThread)
         {
-            savedThread.CommentCount = 1;
-            await _threads.InsertOneAsync(savedThread);
+            await _threads.ReplaceOneAsync(x => x.ThreadId == savedThread.ThreadId, savedThread,
+                options: new ReplaceOptions {IsUpsert = true});
         }
 
         public async Task UpdateThreadLastPushAsync(string threadId, DateTime lastPush)
@@ -1034,15 +920,6 @@ namespace SpectBackend.Services
             return await result.ToListAsync(cancellationToken);
         }
 
-        public async Task<List<SavedThread>> GetLastActiveThreadsAsync(TimeSpan timeSpan)
-        {
-            var gte =
-                Builders<SavedThread>.Filter.Gte(x => x.LastPush, DateTime.Now - timeSpan);
-            var sort = Builders<SavedThread>.Sort.Descending(x => x.LastPush);
-            var result =
-                await _threads.FindAsync(gte, new FindOptions<SavedThread> {Sort = sort});
-            return await result.ToListAsync();
-        }
 
         public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from)
         {
@@ -1318,21 +1195,6 @@ namespace SpectBackend.Services
             var aggregation =
                 await _savedCommentsAll.AggregateAsync<TrollInformation>(pipe, cancellationToken: cancellationToken);
             return await aggregation.ToListAsync(cancellationToken);
-        }
-
-        public async Task EnrichCommentWithMedia(CancellationToken cancellationToken,
-            Comment comment)
-        {
-            var updateDefinition = Builders<Comment>.Update.Combine(
-                Builders<Comment>.Update.Set(c => c.Images, comment.Images),
-                Builders<Comment>.Update.Set(c => c.UnsavedMedia, comment.UnsavedMedia)
-            );
-
-            await _savedCommentsAll.FindOneAndUpdateAsync(c => c.CommentBody.DisqusId == comment.CommentBody.DisqusId,
-                updateDefinition, cancellationToken: cancellationToken);
-
-            await _savedCommentsTtl.FindOneAndUpdateAsync(c => c.CommentBody.DisqusId == comment.CommentBody.DisqusId,
-                updateDefinition, cancellationToken: cancellationToken);
         }
 
         public async Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken)

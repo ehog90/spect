@@ -14,4 +14,5 @@ FROM mcr.microsoft.com/dotnet/aspnet:5.0-alpine
 WORKDIR /app
 RUN apk add --no-cache tzdata
 COPY --from=build-env /app/out .
-ENTRYPOINT ["dotnet", "SpectBackend.dll"]
+
+CMD sleep 20 && dotnet SpectBackend.dll

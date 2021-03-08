@@ -1,0 +1,80 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using SpectBackend.Entities.Disqus;
+using SpectBackend.Entities.Intermediate;
+using SpectBackend.Entities.Mongo;
+using SpectBackend.Interfaces;
+using SpectBackend.Interfaces.SignalRHubs;
+using SpectBackend.SignalRHubs;
+using StackExchange.Redis;
+
+namespace SpectBackend.Services
+{
+    public class CommentBroker : ICommentBroker
+    {
+        private readonly string _commentsChannel = "COMMENTS";
+        private readonly string _bulkCommentsChannel = "BULK_COMMENTS";
+        private readonly string _votesChannel = "VOTES";
+        private readonly string _redisConnString;
+        private readonly ConnectionMultiplexer _redisConnection;
+
+        private readonly IDisqusEnricher _disqusEnricher;
+        private readonly ICommentManagerService _commentManagerService;
+        private readonly IHubContext<CommentEventsHub, ICommentEventsHub> _commentEventsHub;
+        private readonly IHubContext<TickEventsHub, ITickEventsHub> _tickEventsHub;
+        private readonly IHubContext<VoteEventsHub, IVoteEventsHub> _voteEventsHub;
+        private readonly ILogger<CommentBroker> _logger;
+
+        public CommentBroker(
+            IDisqusEnricher disqusEnricher,
+            ICommentManagerService commentManagerService,
+            IHubContext<CommentEventsHub, ICommentEventsHub> commentEventsHub,
+            IHubContext<TickEventsHub, ITickEventsHub> tickEventsHub,
+            IHubContext<VoteEventsHub, IVoteEventsHub> voteEventsHub,
+            ILogger<CommentBroker> logger)
+        {
+            _disqusEnricher = disqusEnricher;
+            _commentManagerService = commentManagerService;
+            _commentEventsHub = commentEventsHub;
+            _tickEventsHub = tickEventsHub;
+            _voteEventsHub = voteEventsHub;
+            _logger = logger;
+
+            _redisConnString = Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost";
+            _redisConnection = ConnectionMultiplexer.Connect(_redisConnString);
+            var subscriber = _redisConnection.GetSubscriber();
+            subscriber.Subscribe(_commentsChannel, async (channel, message) =>
+            {
+                var comment = JsonConvert.DeserializeObject<Comment>(message.ToString());
+                comment = await _disqusEnricher.EnrichWithThreadAsync(comment);
+                await _commentManagerService.PushNewComment(comment);
+                await _commentEventsHub?.Clients?.All.Comment(comment)!;
+                await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(comment))!;
+            });
+            subscriber.Subscribe(_bulkCommentsChannel, async (channel, message) =>
+            {
+                var comments = JsonConvert.DeserializeObject<List<Comment>>(message.ToString());
+                _logger.LogInformation($"Incoming bulk comments: {comments.Count}");
+                foreach (var comment in comments)
+                {
+                    var newComment = await _disqusEnricher.EnrichWithThreadAsync(comment);
+                    await _commentManagerService.PushNewComment(newComment);
+                    await _commentEventsHub?.Clients?.All.Comment(newComment)!;
+                    await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(newComment))!;
+                }
+
+                _logger.LogInformation("Bulk comments processed.");
+            });
+            subscriber.Subscribe(_votesChannel, async (channel, message) =>
+            {
+                var vote = JsonConvert.DeserializeObject<DisqusVote>(message.ToString());
+                await _voteEventsHub?.Clients?.All.Vote(vote)!;
+                await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(vote))!;
+            });
+        }
+    }
+}

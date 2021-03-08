@@ -18,14 +18,13 @@ namespace SpectBackend.Services
             _disqusClient = disqusClient;
         }
 
-        public async Task<Comment> EnrichWithThread(DisqusComment disqusComment)
+        public async Task<Comment> EnrichWithThreadAsync(Comment comment)
         {
-            var commentToSave = disqusComment.ToSavedComment();
-            commentToSave = await EnrichWithThread(commentToSave, disqusComment.ThreadId);
-            return commentToSave;
+            comment = await EnrichWithThread(comment, comment.ThreadBody.ThreadId);
+            return comment;
         }
 
-        public async Task<Comment> EnrichWithThread(Comment comment, string threadId)
+        private async Task<Comment> EnrichWithThread(Comment comment, string threadId)
         {
             var savedThread = await _mongoDao.GetThreadAsync(threadId);
             if (savedThread == null)
@@ -37,8 +36,9 @@ namespace SpectBackend.Services
             }
             else
             {
-               // await _mongoDao.UpdateThreadLastPushAsync(threadId, comment.CommentBody.Time);
+                // await _mongoDao.UpdateThreadLastPushAsync(threadId, comment.CommentBody.Time);
             }
+
             comment.ThreadBody = savedThread.ToSavedThreadBody();
             return comment;
         }

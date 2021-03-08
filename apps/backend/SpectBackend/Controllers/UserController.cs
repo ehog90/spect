@@ -18,17 +18,12 @@ namespace SpectBackend.Controllers
     public class UserController : Controller
     {
         private readonly IMongoDao _mongoDao;
-        private readonly IUserService _userService;
         private readonly IRedisCacheClient _redisCacheClient;
-        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public UserController(IMongoDao mongoDao, IUserService userService, IRedisCacheClient redisCacheClient,
-            IHttpContextAccessor httpContextAccessor)
+        public UserController(IMongoDao mongoDao, IRedisCacheClient redisCacheClient)
         {
             _mongoDao = mongoDao;
-            _userService = userService;
             _redisCacheClient = redisCacheClient;
-            _httpContextAccessor = httpContextAccessor;
         }
 
         private ActionResult<User> MapToObject(FullUserData result, bool includeForumActivity = false,
@@ -181,7 +176,7 @@ namespace SpectBackend.Controllers
             var result = await _redisCacheClient.GetUserData(bulkUserInfoRequest.UserIds.ToHashSet());
             return new OkObjectResult(result);
         }
-        
+
         [HttpGet("search-users")]
         public async Task<ActionResult<IEnumerable<User>>> SearchUsers(CancellationToken cancellationToken,
             [FromQuery] string keyword, [FromQuery] int limit = 10, [FromQuery] bool ignoreHistoricNames = true)
@@ -196,14 +191,6 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(results.Take(limit)
                 .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length))
                 .ThenByDescending(x => x.LastSeen));
-        }
-
-        [HttpGet("upsert-user/{userId}")]
-        public async Task<UserData> UpsertUser(CancellationToken cancellationToken,
-            [FromRoute] string userId)
-        {
-            await _userService.UpsertUser(userId);
-            return await _mongoDao.GetUserAsync(userId);
         }
 
 
@@ -227,12 +214,6 @@ namespace SpectBackend.Controllers
                 includeBenchmarkHistory: includeBenchmarkHistory)));
         }
 
-        [HttpGet("check-outdated")]
-        public async void CheckOutdated()
-        {
-            await _userService.CheckOutdatedUsers();
-        }
-
         [HttpPost("bulk-fetch-activities")]
         public async Task<ActionResult<IEnumerable<UserForumAcivity>>> BulkFetchUserActivities(
             [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
@@ -251,9 +232,8 @@ namespace SpectBackend.Controllers
         [HttpGet("search-users-cache")]
         public async Task<List<UserData>> SearchUsersCache([FromQuery] string keyword, [FromQuery] int limit = 10)
         {
-            var results = await _userService.SearchUsers(keyword?.ToLowerInvariant() ?? "");
+            var results = await _redisCacheClient.SearchForUsers(keyword?.ToLowerInvariant() ?? "");
             var users = await _redisCacheClient.GetUserData(results);
-
             return users
                 .OrderByDescending(r => r?.LastSeen)
                 .Take(limit)

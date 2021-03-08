@@ -1,12 +1,10 @@
 ﻿using System.Threading.Tasks;
-using SpectBackend.Entities.Intermediate;
+using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Interfaces
 {
     public interface ICommentManagerService
     {
-        Task PushNewComments(CommentsAndForum commentsData);
-        
-        Task PushDupeComments(CommentsAndForum commentsData);
+        Task PushNewComment(Comment comment);
     }
 }

@@ -9,7 +9,6 @@ using F23.StringSimilarity;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using SpectBackend.Constants;
-using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
@@ -23,7 +22,6 @@ namespace SpectBackend.Services
         private readonly IFirebaseService _firebaseService;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
-        private readonly IUserService _userService;
         private readonly IPreferenceService _preferenceService;
         private readonly List<Comment> _latestOwnComments;
         private readonly IDisqusClient _disqusClient;
@@ -33,13 +31,12 @@ namespace SpectBackend.Services
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
-            IFirebaseService firebaseService, IUserService userService, IPreferenceService preferenceService,
+            IFirebaseService firebaseService, IPreferenceService preferenceService,
             IDisqusClient disqusClient, ILogger<CommentManagerService> logger)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
-            _userService = userService;
             _preferenceService = preferenceService;
             _disqusClient = disqusClient;
             _latestOwnComments = _mongoDao.GetOwnComments(CancellationToken.None);
@@ -57,53 +54,49 @@ namespace SpectBackend.Services
             _logger.LogInformation("Robot and flagbot data loaded.");
         }
 
-
-        public async Task PushNewComments(CommentsAndForum commentsData)
+        public async Task PushNewComment(Comment comment)
         {
-            _logger.LogInformation($"Received {commentsData.Comments.Count} comments from comment buffer");
-            var statTime = DateTime.Now;
-            await _mediaHandlerService.ProcessMediaForComments(commentsData);
+            var logMessage =
+                $"[{comment.ForumId}] New comment received by {comment.CommentBody.Author.DisplayName}";
+            _logger.LogInformation(logMessage);
+            await _mediaHandlerService.ProcessMediaForComment(comment);
             var regorings = new List<Comment>();
             var watchRules = await _mongoDao.GetWatchRulesAsync(CancellationToken.None);
             var ruleMatchesToSave = new List<CommentWithMatch>();
-            foreach (var commentData in commentsData.Comments)
+            var disqusComment = comment;
+            await _mongoDao.SaveCommentAsync(disqusComment);
+            await _mongoDao.UpdateThreadLastPushAsync(comment.ThreadBody.ThreadId,
+                comment.CommentBody.Time);
+            if (disqusComment.IsRegorable()) regorings.Add(disqusComment);
+            if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
             {
-                var disqusComment = commentData;
-                await _mongoDao.SaveCommentAsync(disqusComment);
-                await _mongoDao.UpdateThreadLastPushAsync(commentData.ThreadBody.ThreadId,
-                    commentData.CommentBody.Time);
-                if (disqusComment.IsRegorable()) regorings.Add(disqusComment);
-                if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
-                {
-                    if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
-                    _latestOwnComments.Insert(0, disqusComment);
-                }
-
-                if (disqusComment.IsAuthorOf(_flagbottedUsers))
-                {
-                    foreach (var robot in _robots)
-                    {
-                        await _disqusClient.ReportComment(disqusComment, robot);
-                    }
-                }
-
-                if (disqusComment.ContainsVerticallyAndUpperCase("ész"))
-                {
-                    await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
-                }
-
-                foreach (var watchRule in watchRules)
-                    if (disqusComment.MatchesRule(watchRule))
-                        ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
-                            new MatchInformation
-                            {
-                                MatchType = MatchType.WATCH_RULE,
-                                MatchId = watchRule.Id
-                            }));
+                if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
+                _latestOwnComments.Insert(0, disqusComment);
             }
 
-            await PushStatistics(commentsData, statTime);
-            await _userService.PushNewComments(commentsData);
+            if (disqusComment.IsAuthorOf(_flagbottedUsers))
+            {
+                foreach (var robot in _robots)
+                {
+                    await _disqusClient.ReportComment(disqusComment, robot);
+                }
+            }
+
+            if (disqusComment.ContainsVerticallyAndUpperCase("ész"))
+            {
+                await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
+            }
+
+            foreach (var watchRule in watchRules)
+                if (disqusComment.MatchesRule(watchRule))
+                    ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
+                        new MatchInformation
+                        {
+                            MatchType = MatchType.WATCH_RULE,
+                            MatchId = watchRule.Id
+                        }));
+
+            await PushStatistics(comment);
 
             var matchesBlock = new ActionBlock<CommentWithMatch>(async commentWithMatch =>
             {
@@ -126,52 +119,37 @@ namespace SpectBackend.Services
             await ruleMatchesBlock.PostAllAndWait(ruleMatchesToSave);
 
             await _firebaseService.NotifyAsync(regorings, "r");
-            DetectAndSavePastes(commentsData);
+            DetectAndSavePastes(comment);
         }
 
-        public async Task PushDupeComments(CommentsAndForum commentsData)
+        private async Task PushStatistics(Comment comment)
         {
-            foreach (var comment in commentsData.Comments)
-            {
-                await _mongoDao.EnrichCommentWithMedia(CancellationToken.None, comment);
-            }
-
-            await _mediaHandlerService.ProcessMediaForComments(commentsData);
-        }
-
-        private async Task PushStatistics(CommentsAndForum commentsAndForum, DateTime statTime)
-        {
-            foreach (var comment in commentsAndForum.Comments)
-                await _mongoDao.PushForumStatAsync(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty,
-                    comment));
+            await _mongoDao.PushForumStatAsync(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty,
+                comment));
         }
 
 
-        private async void DetectAndSavePastes(CommentsAndForum commentsAndForum)
+        private async void DetectAndSavePastes(Comment comment)
         {
             var pasteCheckingEnabled =
                 _preferenceService.GetPreference(SpectPreference.PreferenceType.PASTE_LOOKUP)?.Value == "TRUE";
+
             if (!pasteCheckingEnabled)
             {
-                _logger.LogWarning($"[{commentsAndForum.WatchedForum.Name}] Paste checking disabled");
                 return;
             }
-
-            _logger.LogInformation(
-                $"[{commentsAndForum.WatchedForum.Name}] Checking pastes with normalized Levenshtein");
 
             var d = new NormalizedLevenshtein();
             var similarComments = new List<Tuple<Comment, ObjectId, double>>();
             var levenshteinBlock = new ActionBlock<Comment>(ownComment =>
             {
-                foreach (var savedComment in commentsAndForum.Comments)
-                    if (OwnIds.REGOR_ID != savedComment.CommentBody.Author.UserId)
-                    {
-                        var distance = d.Similarity(savedComment.CommentBody.Message.Raw,
-                            ownComment.CommentBody.Message.Raw);
-                        if (distance > 0.8)
-                            similarComments.Add(Tuple.Create(savedComment, ownComment.Id, distance));
-                    }
+                if (OwnIds.REGOR_ID != comment.CommentBody.Author.UserId)
+                {
+                    var distance = d.Similarity(comment.CommentBody.Message.Raw,
+                        ownComment.CommentBody.Message.Raw);
+                    if (distance > 0.8)
+                        similarComments.Add(Tuple.Create(comment, ownComment.Id, distance));
+                }
             }, new ExecutionDataflowBlockOptions {MaxDegreeOfParallelism = 2});
             await levenshteinBlock.PostAllAndWait(_latestOwnComments);
             foreach (var similarity in similarComments)
@@ -181,8 +159,6 @@ namespace SpectBackend.Services
             }
 
             await _firebaseService.NotifyAsync(similarComments.Select(x => x.Item1).ToList(), "p");
-            _logger.LogInformation(
-                $"[{commentsAndForum.WatchedForum.Name}] string similarity checking finished, similarities found: {similarComments.Count}");
         }
     }
 }

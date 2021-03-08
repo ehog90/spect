@@ -13,15 +13,10 @@ namespace SpectBackend
             var host = CreateHostBuilder(args).Build();
 
             var services = host.Services;
-
-            services.GetRequiredService<ILiveStreamService>();
-            services.GetRequiredService<IDisqusSchedulerService>();
-            services.GetRequiredService<IUserService>();
             services.GetRequiredService<IMediaHandlerService>();
-            services.GetRequiredService<ILatestCommentCacheService>();
             services.GetRequiredService<ICommentManagerService>();
-            services.GetRequiredService<ILoggingService>();
-
+            services.GetRequiredService<ICommentBroker>();
+            services.GetRequiredService<ISchedulingService>();
             host.Run();
         }
 

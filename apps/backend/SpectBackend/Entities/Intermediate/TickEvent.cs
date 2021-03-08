@@ -1,3 +1,5 @@
+using SpectBackend.Entities.Disqus;
+using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.Stream;
 
 namespace SpectBackend.Entities.Intermediate
@@ -19,21 +21,21 @@ namespace SpectBackend.Entities.Intermediate
 
         public string CommentId { get; set; }
 
-        public static TickEvent Of(StreamVoteEvent streamVoteEvent)
+        public static TickEvent Of(DisqusVote disqusVote)
         {
             return new TickEvent
             {
-                VoteDirection = streamVoteEvent.Vote.Vote, CommentId = streamVoteEvent.Vote.CommentId,
-                EventType = TickEventType.VOTE, ThreadId = streamVoteEvent.Vote.ThreadId
+                VoteDirection = disqusVote.Vote, CommentId = disqusVote.CommentId,
+                EventType = TickEventType.VOTE, ThreadId = disqusVote.ThreadId
             };
         }
 
-        public static TickEvent Of(StreamCommentEvent streamCommentEvent)
+        public static TickEvent Of(Comment comment)
         {
             return new TickEvent
             {
-                VoteDirection = null, CommentId = streamCommentEvent.Comment.CommentBody.DisqusId,
-                EventType = TickEventType.COMMENT, ThreadId = streamCommentEvent.Comment.ThreadBody.ThreadId
+                VoteDirection = null, CommentId = comment.CommentBody.DisqusId,
+                EventType = TickEventType.COMMENT, ThreadId = comment.ThreadBody.ThreadId
             };
         }
     }

@@ -16,7 +16,7 @@ namespace SpectBackend.Services
         private readonly IDisqusClient _disqusClient;
         private readonly ILogger<DisqusWriteService> _logger;
 
-        public DisqusWriteService(IMongoDao mongoDao, IUserService userService, IDisqusClient disqusClient,
+        public DisqusWriteService(IMongoDao mongoDao, IDisqusClient disqusClient,
             ILogger<DisqusWriteService> logger)
         {
             _mongoDao = mongoDao;

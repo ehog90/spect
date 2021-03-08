@@ -29,12 +29,6 @@ namespace SpectBackend.Interfaces
     {
         Task<DisqusThread> GetThreadInfoFromDisqus(string threadId);
 
-        Task<WatchedEntityCommentsResult> GetLastCommentsForWatchedForum(TimeSpan timeSpan,
-            WatchedForum watchedForum);
-
-        Task<List<DisqusThread>> GetLastThreadsForWatchedForum(TimeSpan timeSpan,
-            WatchedForum watchedForum);
-
         Task<List<DisqusUser>> GetAllUsersFromForum(string forumId);
 
         Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);

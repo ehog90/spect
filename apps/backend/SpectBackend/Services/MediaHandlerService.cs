@@ -140,6 +140,95 @@ namespace SpectBackend.Services
             return commentsAndForum;
         }
 
+        public async Task<Comment> ProcessMediaForComment(Comment comment)
+        {
+            var dataToSave = new List<Tuple<MediaWithComments, Comment>>();
+            var savedMediae = new List<MediaWithComments>();
+            var savedCommentMediae = comment.UnsavedMedia as LegacyMedia[] ??
+                                     comment.UnsavedMedia.ToArray();
+            var images = savedCommentMediae.Where(x =>
+                x.DisqusMediaType == "1" || x.DisqusMediaType == "2");
+            comment.UnsavedMedia = savedCommentMediae.Where(x => x.DisqusMediaType == "3");
+            var saveImageBlock = new ActionBlock<LegacyMedia>(async savedCommentMedia =>
+            {
+                try
+                {
+                    using var disqusMediaResult = await _httpClient.GetAsync(savedCommentMedia.ResolvedUrl);
+                    if (disqusMediaResult.IsSuccessStatusCode)
+                    {
+                        var binaryResult = await disqusMediaResult.Content.ReadAsByteArrayAsync();
+                        using var originalImage = Image.Load(binaryResult, out var imageFormat);
+                        var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
+                            originalImage.Height, ThumbnailSize);
+                        using var thumbnail = originalImage.Clone(context => { });
+                        if (thumbnailResize)
+                        {
+                            thumbnail.Mutate(x => x.Resize(width, height));
+                        }
+
+                        var extension = imageFormat.FileExtensions.First();
+                        var newFileName = CalculateMd5(binaryResult);
+                        var savedMediaInfo = new MediaWithComments
+                        {
+                            Author = comment.CommentBody.Author,
+                            MediaInfo = savedCommentMedia,
+                            Name = $"{newFileName}.{extension}",
+                            LastTime = comment.CommentBody.Time,
+                            LastForum = comment.ForumId,
+                            IsAnimated = originalImage.Frames.Count() > 1,
+                            Extension = extension,
+                            Size = binaryResult.Length
+                        };
+                        dataToSave.Add(Tuple.Create(savedMediaInfo, comment));
+                        savedMediae.Add(savedMediaInfo);
+                        try
+                        {
+                            var thumbnailLocation = Path.Combine(ThumbnailsDir, $"{newFileName}.{extension}.jpg");
+                            var fullImageLocation = Path.Combine(FullImagesDir, $"{newFileName}.{extension}");
+                            var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
+                            await File.WriteAllBytesAsync(
+                                fullImageLocation,
+                                binaryResult);
+                            thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
+                        }
+                        catch (Exception exception)
+                        {
+                            if (exception.Message.Contains("already exists"))
+                            {
+                                _logger.LogWarning($"{newFileName}: Media is already saved.");
+                            }
+                            else
+                            {
+                                _logger.LogError(exception.ToString());
+                            }
+                        }
+                    }
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogError(exception.ToString());
+                }
+            });
+            await saveImageBlock.PostAllAndWait(images);
+            var savedMediaBlock = new ActionBlock<Tuple<MediaWithComments, Comment>>(async data =>
+            {
+                try
+                {
+                    await _mongoDao.AddSavedMediaAsync(CancellationToken.None, data.Item1, data.Item2);
+                }
+                catch (Exception exception)
+                {
+                    if (exception.Message.Contains("duplicate key error index"))
+                    {
+                        _logger.LogWarning($"{data.Item1.Name}: Media is already saved to the database.");
+                    }
+                }
+            });
+            await savedMediaBlock.PostAllAndWait(dataToSave);
+            comment.Images = savedMediae;
+            return comment;
+        }
+
         private Tuple<int, int, bool> AdjustImageSize(int originalWidth, int originalHeight, int maxWidthHeight)
         {
             int width, height;
