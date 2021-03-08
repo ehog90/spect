@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClient } from 'redis';
-import { DisqusPost } from 'src/interfaces/rest/post';
 import { DisqusThread } from 'src/interfaces/rest/thread';
 import { DisqusComment } from 'src/interfaces/shared/comment';
+import { DisqusVote } from 'src/interfaces/shared/vote';
 import { promisify } from 'util';
 import { CachedThread } from '../../entities/thread';
 
@@ -15,6 +15,8 @@ export class RedisCacheService {
   public readonly commentExpirationTimeoutSec = 1800;
   public readonly commentPrefix = 'c_';
   public readonly globalPrefix = 'sp_';
+  public readonly commentsRedisSubject = 'COMMENTS';
+  public readonly votesRedisSubject = 'VOTES';
   public readonly redisClient: RedisClient;
   public readonly threadExpirationTimeoutSec = 60 * 60 * 6;
   public readonly threadPrefix = 't_';
@@ -22,7 +24,7 @@ export class RedisCacheService {
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
   public setexAsync: (key, expiration, value) => Promise<any>;
-  public ttlAsync: (string, number) => Promise<string>;
+  public publishAsync: (channel, value) => Promise<number>;
 
   // #endregion Properties (10)
 
@@ -33,10 +35,13 @@ export class RedisCacheService {
       host: process.env.REDIS_HOST ?? 'localhost',
       prefix: this.globalPrefix,
     });
-
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
     this.setexAsync = promisify(this.redisClient.setex).bind(this.redisClient);
     this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
+    this.publishAsync = promisify(this.redisClient.publish).bind(
+      this.redisClient,
+    );
+
     this.redisClient.on('error', this.onRedisError.bind(this));
     this.redisClient.on('connect', this.onRedisError.bind(this));
   }
@@ -47,7 +52,7 @@ export class RedisCacheService {
 
   public async addCommentToCache(comment: DisqusComment) {
     await this.setexAsync(
-      `${this.commentPrefix}${comment.comment.disqusId}`,
+      `${this.commentPrefix}${comment.commentBody.disqusId}`,
       this.commentExpirationTimeoutSec,
       'TRUE',
     );
@@ -93,6 +98,16 @@ export class RedisCacheService {
 
   private onRedisError(error) {
     this.logger.log('Redis error: ' + error);
+  }
+
+  public publishComment(comment: DisqusComment) {
+    const commentMsg = JSON.stringify(comment);
+    this.publishAsync(this.commentsRedisSubject, commentMsg);
+  }
+
+  public publishVote(vote: DisqusVote) {
+    const voteMsg = JSON.stringify(vote);
+    this.publishAsync(this.votesRedisSubject, voteMsg);
   }
 
   // #endregion Private Methods (1)

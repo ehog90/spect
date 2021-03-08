@@ -8,9 +8,9 @@ import { CommentsTtl } from '../../entities/comment';
 export class DaoService {
   constructor(
     @InjectRepository(WatchedForum)
-    private watchedForumsRepository: Repository<WatchedForum>,
+    private readonly watchedForumsRepository: Repository<WatchedForum>,
     @InjectRepository(CommentsTtl)
-    private ttlCommentsRepository: Repository<CommentsTtl>,
+    private readonly ttlCommentsRepository: Repository<CommentsTtl>,
   ) {}
 
   public async getAllWatchedForums(): Promise<WatchedForum[]> {
@@ -25,6 +25,14 @@ export class DaoService {
     return await this.ttlCommentsRepository.find({
       where: {
         'comment.time': { $gt: startsFrom },
+      },
+    });
+  }
+
+  public async getSavedComment(commentId): Promise<CommentsTtl> {
+    return await this.ttlCommentsRepository.findOne({
+      where: {
+        'comment.disqusId': commentId,
       },
     });
   }

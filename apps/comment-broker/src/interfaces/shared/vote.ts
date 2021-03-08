@@ -10,16 +10,16 @@ export class DisqusVote {
   public voterUserId: string;
   public forumId: string;
 
-  public static fromLivePost(post: LiveVoteBody): DisqusVote {
+  public static fromLivePost(lv: LiveVoteBody, forumId: string): DisqusVote {
     const vote = new DisqusVote();
-    vote.commentId = post.vote.recipient_post_id;
-    vote.threadId = post.thread_id;
-    vote.voteId = post.id;
-    vote.votePrev = post.vote.vote;
-    vote.votePrev = post.vote.vote_prev;
-    vote.voterUserId = post.vote.voter_id;
-    vote.recipientUserId = post.vote.recipient_post_id;
-    vote.forumId = null;
+    vote.commentId = lv.vote.recipient_post_id;
+    vote.threadId = lv.thread_id;
+    vote.voteId = lv.id;
+    vote.vote = lv.vote.vote;
+    vote.votePrev = lv.vote.vote_prev;
+    vote.voterUserId = lv.vote.voter_id;
+    vote.recipientUserId = lv.vote.recipient_post_id;
+    vote.forumId = forumId;
     return vote;
   }
 }

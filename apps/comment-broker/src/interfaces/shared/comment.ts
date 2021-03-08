@@ -2,24 +2,24 @@ import { LivePostBody } from '../live/live-post';
 import { DisqusPost } from '../rest/post';
 
 export class DisqusComment {
-  public forum: string;
-  public p?: string;
-  public comment: CommentBody;
-  public thread: ThreadBody;
-  public nsMedia: LegacyMedia[];
+  public forumId: string;
+  public parentCommentId?: string;
+  public commentBody: CommentBody;
+  public threadBody: ThreadBody;
+  public unsavedMedia: LegacyMedia[];
   public images: CommentImage[];
-  public votes: CommentVote;
+  public votesData: CommentVote;
 
   public static fromRestPost(post: DisqusPost): DisqusComment {
     const comment = new DisqusComment();
-    comment.forum = post.forum;
-    comment.p = post.parent;
-    comment.thread;
-    comment.comment = CommentBody.fromRestPost(post);
-    comment.thread = ThreadBody.fromRestPost(post);
-    comment.nsMedia = LegacyMedia.fromRestPost(post);
+    comment.forumId = post.forum;
+    comment.parentCommentId = post.parent;
+    comment.threadBody;
+    comment.commentBody = CommentBody.fromRestPost(post);
+    comment.threadBody = ThreadBody.fromRestPost(post);
+    comment.unsavedMedia = LegacyMedia.fromRestPost(post);
     comment.images = [];
-    comment.votes = CommentVote.fromRestPost(post);
+    comment.votesData = CommentVote.fromRestPost(post);
     return comment;
   }
 
@@ -28,14 +28,14 @@ export class DisqusComment {
     forumId: string,
   ): DisqusComment {
     const comment = new DisqusComment();
-    comment.forum = forumId;
-    comment.p =
+    comment.forumId = forumId;
+    comment.parentCommentId =
       post.post?.parent_post?.id == '0' ? null : post.post?.parent_post?.id;
-    comment.comment = CommentBody.fromLivePost(post);
-    comment.thread = ThreadBody.fromLivePost(post);
-    comment.nsMedia = LegacyMedia.fromLivePost(post);
+    comment.commentBody = CommentBody.fromLivePost(post);
+    comment.threadBody = ThreadBody.fromLivePost(post);
+    comment.unsavedMedia = LegacyMedia.fromLivePost(post);
     comment.images = [];
-    comment.votes = CommentVote.fromLivePost(post);
+    comment.votesData = CommentVote.fromLivePost(post);
     return comment;
   }
 }
@@ -103,20 +103,20 @@ export class CommentImage {
 }
 
 export class LegacyMedia {
-  public prN: string;
-  public rUrl: string;
-  public tUrl: string;
-  public dMt: string;
+  public providerName: string;
+  public resolvedUrl: string;
+  public thumbnailUrl: string;
+  public disqusMediaType: string;
   public id: string;
   public title: string;
 
   public static fromRestPost(post: DisqusPost): LegacyMedia[] {
     return post.media.map((m) => {
       const media = new LegacyMedia();
-      media.prN = m.providerName;
-      media.rUrl = m.resolvedUrl;
-      media.tUrl = m.thumbnailUrl;
-      media.dMt = m.mediaType;
+      media.providerName = m.providerName;
+      media.resolvedUrl = m.resolvedUrl;
+      media.thumbnailUrl = m.thumbnailUrl;
+      media.disqusMediaType = m.mediaType;
       media.id = m.id;
       media.title = m.title;
       return media;
@@ -126,10 +126,10 @@ export class LegacyMedia {
   public static fromLivePost(post: LivePostBody): LegacyMedia[] {
     return post.post.media.map((m) => {
       const media = new LegacyMedia();
-      media.prN = m.providerName;
-      media.rUrl = m.resolvedUrl;
-      media.tUrl = m.thumbnailUrl;
-      media.dMt = m.mediaType;
+      media.providerName = m.providerName;
+      media.resolvedUrl = m.resolvedUrl;
+      media.thumbnailUrl = m.thumbnailUrl;
+      media.disqusMediaType = m.mediaType;
       media.id = m.id;
       media.title = m.title;
       return media;
@@ -138,20 +138,20 @@ export class LegacyMedia {
 }
 
 export class CommentVote {
-  public up: string[];
-  public down: string[];
+  public upvotes: string[];
+  public downvotes: string[];
 
   public static fromRestPost(_: DisqusPost): CommentVote {
     const vote = new CommentVote();
-    vote.up = [];
-    vote.down = [];
+    vote.upvotes = [];
+    vote.downvotes = [];
     return vote;
   }
 
   public static fromLivePost(_: LivePostBody): CommentVote {
     const vote = new CommentVote();
-    vote.up = [];
-    vote.down = [];
+    vote.upvotes = [];
+    vote.downvotes = [];
     return vote;
   }
 }
@@ -179,13 +179,13 @@ export class CommentMessageBody {
 }
 
 export class CommentAuthorBody {
-  public username: string;
+  public userName: string;
   public displayName: string;
   public userId: string;
 
   public static fromRestPost(post: DisqusPost): CommentAuthorBody {
     const body = new CommentAuthorBody();
-    body.username = post.author?.username;
+    body.userName = post.author?.username;
     body.userId = post.author?.id;
     body.displayName = post.author?.name;
     return body;
@@ -193,7 +193,7 @@ export class CommentAuthorBody {
 
   public static fromLivePost(post: LivePostBody): CommentAuthorBody {
     const body = new CommentAuthorBody();
-    body.username = post.author?.username;
+    body.userName = post.author?.username;
     body.userId = post.author?.id;
     body.displayName = post.author?.name;
     return body;

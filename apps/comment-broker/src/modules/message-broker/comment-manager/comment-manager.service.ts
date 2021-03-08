@@ -5,16 +5,18 @@ import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/
 import { bufferTime } from 'rxjs/operators';
 import { DisqusComment } from 'src/interfaces/shared/comment';
 import { LivePostBody } from 'src/interfaces/live/live-post';
+import { DisqusVote } from 'src/interfaces/shared/vote';
 
 @Injectable()
-export class CommentDeduperService {
+export class CommentManagerService {
   // #region Properties (4)
 
   private readonly logBufferTimeMilliseconds = 10_000;
-  private readonly logger = new Logger(CommentDeduperService.name);
+  private readonly logger = new Logger(CommentManagerService.name);
 
   public dupeCommentSubject = new Subject<DisqusComment>();
   public newCommentSubject = new Subject<DisqusComment>();
+  public votesSubject = new Subject<DisqusVote>();
 
   // #endregion Properties (4)
 
@@ -32,6 +34,13 @@ export class CommentDeduperService {
       .subscribe((comments) => {
         this.logger.log(`Duplicated comments received: ${comments.length}`);
       });
+
+    this.newCommentSubject.subscribe((comment) =>
+      this.redisCacheService.publishComment(comment),
+    );
+    this.votesSubject.subscribe((vote) =>
+      this.redisCacheService.publishVote(vote),
+    );
   }
 
   // #endregion Constructors (1)
@@ -40,14 +49,16 @@ export class CommentDeduperService {
 
   public async addComment(comment: DisqusComment) {
     if (
-      await this.redisCacheService.isCommentInCache(comment.comment.disqusId)
+      await this.redisCacheService.isCommentInCache(
+        comment.commentBody.disqusId,
+      )
     ) {
       this.dupeCommentSubject.next(comment);
     } else {
       await this.redisCacheService.addCommentToCache(comment);
       this.redisCacheService.addThreadToCache(
-        comment.thread.threadId,
-        comment.forum,
+        comment.threadBody.threadId,
+        comment.forumId,
       );
       this.newCommentSubject.next(comment);
     }
@@ -61,6 +72,10 @@ export class CommentDeduperService {
   public async addCommentFromRest(restPost: DisqusPost) {
     const comment = DisqusComment.fromRestPost(restPost);
     await this.addComment(comment);
+  }
+
+  public addVote(vote: DisqusVote) {
+    this.votesSubject.next(vote);
   }
 
   // #endregion Public Methods (3)

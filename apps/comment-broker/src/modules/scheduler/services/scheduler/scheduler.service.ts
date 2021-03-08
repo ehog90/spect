@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as moment from 'moment';
-import { CommentDeduperService } from 'src/modules/comment-broker/comment-deduper/comment-deduper.service';
+import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
@@ -22,7 +22,7 @@ export class SchedulerService {
   constructor(
     private daoService: DaoService,
     private disqusFetcherService: DisqusFetcherService,
-    private deduperService: CommentDeduperService,
+    private commentManager: CommentManagerService,
   ) {
     this.setup();
   }
@@ -49,7 +49,7 @@ export class SchedulerService {
         fromTime,
       );
       for (const comment of comments) {
-        await this.deduperService.addCommentFromRest(comment);
+        await this.commentManager.addCommentFromRest(comment);
       }
     });
   }

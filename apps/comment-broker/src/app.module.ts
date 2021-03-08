@@ -4,7 +4,7 @@ import { DisqusFetcherModule } from './modules/disqus-fetcher/disqus-fetcher.mod
 import { RedisCacheModule } from './modules/redis-cache/redis-cache.module';
 import { MongoModule } from './modules/mongo/mongo.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
-import { CommentBrokerModule } from './modules/comment-broker/comment-broker.module';
+import { MessageBrokerModule } from './modules/message-broker/message-broker.module';
 import { RestModule } from './modules/rest/rest.module';
 
 @Module({
@@ -13,7 +13,7 @@ import { RestModule } from './modules/rest/rest.module';
     RedisCacheModule,
     MongoModule,
     SchedulerModule,
-    CommentBrokerModule,
+    MessageBrokerModule,
     RestModule,
   ],
   providers: [AppService],

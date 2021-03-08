@@ -1,5 +1,3 @@
-import { Cursor } from '../shared';
-
 export interface Small {
   permalink: string;
   cache: string;

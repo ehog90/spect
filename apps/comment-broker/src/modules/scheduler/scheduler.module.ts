@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CommentBrokerModule } from '../comment-broker/comment-broker.module';
+import { MessageBrokerModule } from '../message-broker/message-broker.module';
 import { DisqusFetcherModule } from '../disqus-fetcher/disqus-fetcher.module';
 import { MongoModule } from '../mongo/mongo.module';
 import { SchedulerService } from './services/scheduler/scheduler.service';
@@ -10,7 +10,7 @@ import { RedisCacheModule } from '../redis-cache/redis-cache.module';
   imports: [
     MongoModule,
     DisqusFetcherModule,
-    CommentBrokerModule,
+    MessageBrokerModule,
     RedisCacheModule,
   ],
   providers: [SchedulerService, LiveStreamService],

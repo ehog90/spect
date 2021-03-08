@@ -5,7 +5,7 @@ import { LiveStreamService } from 'src/modules/scheduler/services/live-stream/li
 export class StatusController {
   // #region Constructors (1)
 
-  constructor(private liveStreamService: LiveStreamService) {}
+  constructor(private readonly liveStreamService: LiveStreamService) {}
 
   // #endregion Constructors (1)
 

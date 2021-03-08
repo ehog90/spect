@@ -2,15 +2,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { LiveStreamEntity } from '../../live-stream-entity';
 import { differenceBy } from 'lodash';
-import { LiveRoot } from 'src/interfaces/live/live-root';
 import { LiveVoteBody } from 'src/interfaces/live/live-vote';
 import { LiveTypingBody } from 'src/interfaces/live/live-typing';
 import { LivePostBody } from 'src/interfaces/live/live-post';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import * as moment from 'moment';
-import { CommentDeduperService } from 'src/modules/comment-broker/comment-deduper/comment-deduper.service';
+import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
 import { LiveMessage } from '../../entities/live-message';
+import { DisqusVote } from 'src/interfaces/shared/vote';
 
 @Injectable()
 export class LiveStreamService {
@@ -31,7 +31,7 @@ export class LiveStreamService {
     private redisCacheService: RedisCacheService,
     private dao: DaoService,
     private disqusFetcherService: DisqusFetcherService,
-    private deduperService: CommentDeduperService,
+    private commentManager: CommentManagerService,
   ) {
     this.setup();
   }
@@ -61,7 +61,7 @@ export class LiveStreamService {
 
   private onCommentReceived(comment: LivePostBody, forumId: string) {
     this.logger.log(`Comment received: ${comment.id} ${comment.author.name}`);
-    this.deduperService.addCommentFromLive(comment, forumId);
+    this.commentManager.addCommentFromLive(comment, forumId);
   }
 
   private onMessageReceived(l: LiveMessage) {
@@ -105,8 +105,10 @@ export class LiveStreamService {
     this.logger.log(`Typing received: ${typing.post}`);
   }
 
-  private onVoteReceived(vote: LiveVoteBody, _: string) {
+  private onVoteReceived(vote: LiveVoteBody, forumId: string) {
     this.logger.log(`Vote received: ${vote.id}`);
+    const disqusVote = DisqusVote.fromLivePost(vote, forumId);
+    this.commentManager.addVote(disqusVote);
   }
 
   private async setup() {
