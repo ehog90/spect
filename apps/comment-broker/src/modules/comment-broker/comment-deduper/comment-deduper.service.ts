@@ -51,7 +51,6 @@ export class CommentDeduperService {
       );
       this.newCommentSubject.next(comment);
     }
-    console.log(comment);
   }
 
   public async addCommentFromLive(livePost: LivePostBody, forumId: string) {

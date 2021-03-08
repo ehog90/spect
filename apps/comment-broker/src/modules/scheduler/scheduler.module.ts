@@ -14,5 +14,6 @@ import { RedisCacheModule } from '../redis-cache/redis-cache.module';
     RedisCacheModule,
   ],
   providers: [SchedulerService, LiveStreamService],
+  exports: [LiveStreamService],
 })
 export class SchedulerModule {}

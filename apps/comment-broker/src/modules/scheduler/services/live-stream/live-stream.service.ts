@@ -19,8 +19,9 @@ export class LiveStreamService {
   private readonly logger = new Logger(LiveStreamService.name);
   private readonly scheduleMilliseconds = 60_000;
 
-  private activeThreads: LiveStreamEntity[] = [];
   private schedulerTimer: NodeJS.Timer;
+
+  public activeThreads: LiveStreamEntity[] = [];
 
   // #endregion Properties (4)
 
