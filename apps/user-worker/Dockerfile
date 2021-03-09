@@ -1,4 +1,4 @@
-FROM node:15.10-alpine3.13
+FROM node:15.11.0-alpine3.13
 
 WORKDIR /usr/src/app
 
@@ -10,4 +10,4 @@ COPY . .
 
 RUN npm run build
 
-CMD node dist/main
+CMD sleep 20 && node dist/main

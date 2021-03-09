@@ -14,14 +14,30 @@ services:
     depends_on:
       - spect-mongo
       - spect-user-worker
+      - spect-comment-broker
     environment: 
-      - REDIS_WORKER_URL=http://spect-user-worker:6525
+      - USER_WORKER_URL=http://spect-user-worker:6525
       - MONGO_HOST=spect-mongo
+      - REDIS_HOST=spect-redis
   spect-user-worker:
     container_name: spect-user-worker
     build: .
     ports: 
       - 6525:6525
+    networks:
+      - spect
+    restart: unless-stopped
+    environment: 
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+    depends_on:
+      - spect-redis
+      - spect-mongo
+  spect-comment-broker:
+    container_name: spect-comment-broker
+    build: ../spect-comment-broker
+    ports: 
+      - 6700:6700
     networks:
       - spect
     restart: unless-stopped

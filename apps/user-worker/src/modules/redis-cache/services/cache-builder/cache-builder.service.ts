@@ -39,6 +39,9 @@ export class CacheBuilderService {
       this.redisClient,
     );
     this.redisClient.on('error', this.onRedisError.bind(this));
+    this.redisClient.subscribe('COMMENTS', (_, message) =>
+      this.onCommentReceived(message),
+    );
   }
 
   // #endregion Constructors (1)
@@ -147,6 +150,10 @@ export class CacheBuilderService {
         this.logger.log('Redis error: ' + e);
       }
     }
+  }
+
+  private onCommentReceived(commentStr: string) {
+    this.logger.log(`Comment received: ${commentStr}`);
   }
 
   // #endregion Private Methods (2)
