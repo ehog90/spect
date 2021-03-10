@@ -19,7 +19,7 @@ export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
     bm: {
       d: user?.benchmark?.time,
       r: user?.benchmark?.reputation,
-      l: user?.benchmark?.reeputationLabel,
+      l: user?.benchmark?.reputationLabel,
       lc: user?.benchmark?.likes,
       pc: user?.benchmark?.posts,
     },

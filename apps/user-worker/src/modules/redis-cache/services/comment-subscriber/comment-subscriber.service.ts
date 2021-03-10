@@ -11,7 +11,7 @@ export class CommentSubscriberService {
 
   private readonly logger = new Logger(CommentSubscriberService.name);
 
-  public readonly incomingUsersSubject = new Subject<string>();
+  public readonly incomingCommentsSubject = new Subject<DisqusComment>();
   public readonly redisClient: RedisClient;
 
   // #endregion Properties (3)
@@ -36,7 +36,7 @@ export class CommentSubscriberService {
     this.logger.log(
       `Comment received: ${comment.commentBody.disqusId} (${comment.commentBody.author.displayName} from ${comment.forumId})`,
     );
-    this.incomingUsersSubject.next(comment.commentBody.author.userId);
+    this.incomingCommentsSubject.next(comment);
   }
 
   private onRedisConnect() {

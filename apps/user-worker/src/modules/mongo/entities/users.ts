@@ -9,7 +9,7 @@ export class Benchmark {
   reputation: number;
 
   @Column({ name: 'l' })
-  reeputationLabel: string;
+  reputationLabel: string;
 
   @Column({ name: 'lc' })
   likes: number;

@@ -1,8 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { CommentSubscriberService } from 'src/modules/redis-cache/services/comment-subscriber/comment-subscriber.service';
-import { bufferTime } from 'rxjs/operators';
-import { uniq } from 'lodash';
 import { UserFetcherService } from 'src/modules/disqus-fetcher/services/user-fetcher/user-fetcher.service';
+import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
+import { DisqusComment } from 'src/modules/redis-cache/entities/shared/comment';
+import { Cron } from '@nestjs/schedule';
+import { User } from 'src/modules/mongo/entities/users';
+import { bufferTime, map } from 'rxjs/operators';
+import { uniq } from 'lodash';
+import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 @Injectable()
 export class UserManagerService {
@@ -10,16 +15,57 @@ export class UserManagerService {
   constructor(
     private readonly commentSubscriber: CommentSubscriberService,
     private readonly userFetcher: UserFetcherService,
+    private readonly redisCacheService: RedisCacheService,
+    private readonly dao: DaoService,
   ) {
-    this.commentSubscriber.incomingUsersSubject
-      .pipe(bufferTime(60_000))
-      .subscribe((userIds) => this.onUserIdsReceived(uniq(userIds)));
+    this.commentSubscriber.incomingCommentsSubject.subscribe((c) =>
+      this.onCommentReceived(c),
+    );
+    this.commentSubscriber.incomingCommentsSubject
+      .pipe(
+        map((c) => c.commentBody.author.userId),
+        bufferTime(10 * 60 * 1000),
+      )
+      .subscribe((userIds) => this.updateUsersInRedisCache(uniq(userIds)));
+    this.checkOutdatedUsers();
   }
 
-  private async onUserIdsReceived(userIds: string[]) {
-    this.logger.log(`Processing userdata for users: ${userIds.join(',')}`);
-    for (const userId of userIds) {
+  private async isUserSaved(userId: string) {
+    return !!(await this.dao.getUser(userId));
+  }
+
+  private async onCommentReceived(comment: DisqusComment) {
+    const { userId } = comment.commentBody.author;
+    if (!(await this.isUserSaved(userId))) {
       const [status, userInfo] = await this.userFetcher.getUserInfo(userId);
+      await this.dao.upsertUser(userId, status, userInfo);
     }
+    await this.dao.updateUserStatistics(comment);
+  }
+
+  private async updateUsersInRedisCache(userIds: string[]) {
+    this.logger.log(`Updating redis cache for ${userIds.length} users...`);
+    await Promise.all(
+      userIds.map((id) => this.redisCacheService.updateUser(id)),
+    );
+  }
+
+  @Cron('0 4 * * *')
+  private async checkOutdatedUsers() {
+    const outdatedUsersCursored = this.dao.getOutdatedUsersCursored();
+    this.logger.log('Checking outdated users...');
+    let cnt = 0;
+    for (
+      let user: User = await outdatedUsersCursored.next();
+      user != null;
+      user = await outdatedUsersCursored.next()
+    ) {
+      const [status, userInfo] = await this.userFetcher.getUserInfo(
+        user.userId,
+      );
+      await this.dao.upsertUser(user.userId, status, userInfo);
+      ++cnt;
+    }
+    this.logger.log(`${cnt} outdated users updated.`);
   }
 }
