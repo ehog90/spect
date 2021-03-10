@@ -1,0 +1,18 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { CommentSubscriberService } from './comment-subscriber.service';
+
+describe('CommentSubscriberService', () => {
+  let service: CommentSubscriberService;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [CommentSubscriberService],
+    }).compile();
+
+    service = module.get<CommentSubscriberService>(CommentSubscriberService);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+});
