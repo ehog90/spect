@@ -36,4 +36,14 @@ export class DaoService {
       },
     });
   }
+
+  public async getExistingCommentsFromThese(
+    commentIds: string[],
+  ): Promise<CommentsTtl[]> {
+    return await this.ttlCommentsRepository.find({
+      where: {
+        'comment.disqusId': { $in: commentIds },
+      },
+    });
+  }
 }

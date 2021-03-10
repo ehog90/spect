@@ -118,9 +118,14 @@ export class DisqusFetcherService {
     forumIds: string[],
     fromDate: Date,
   ): Promise<DisqusThread[]> {
-    const results = await Promise.all(
-      forumIds.map((id) => this.getLatestThreadsFromForum(id, fromDate)),
-    );
-    return flatMap(results);
+    const res: DisqusThread[] = [];
+    for (const forumId of forumIds) {
+      const lastForForum = await this.getLatestThreadsFromForum(
+        forumId,
+        fromDate,
+      );
+      res.push(...lastForForum);
+    }
+    return res;
   }
 }

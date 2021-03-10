@@ -4,7 +4,14 @@ import { DisqusThread } from 'src/interfaces/rest/thread';
 import { DisqusComment } from 'src/interfaces/shared/comment';
 import { DisqusVote } from 'src/interfaces/shared/vote';
 import { promisify } from 'util';
+import { RedisKey } from '../../entities/redis-keys';
+import { RedisTopic } from '../../entities/redis-topics';
 import { CachedThread } from '../../entities/thread';
+import {
+  extractRedisKey,
+  getAllRedisKeys,
+  getRedisKey,
+} from '../../utils/redis-key.utils';
 
 @Injectable()
 export class RedisCacheService {
@@ -13,14 +20,8 @@ export class RedisCacheService {
   private readonly logger = new Logger(RedisCacheService.name);
 
   public readonly commentExpirationTimeoutSec = 1800;
-  public readonly commentPrefix = 'c_';
-  public readonly globalPrefix = 'sp_';
-  public readonly commentsRedisSubject = 'COMMENTS';
-  public readonly votesRedisSubject = 'VOTES';
   public readonly redisClient: RedisClient;
   public readonly threadExpirationTimeoutSec = 60 * 60 * 6;
-  public readonly threadPrefix = 't_';
-
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
   public setexAsync: (key, expiration, value) => Promise<any>;
@@ -33,7 +34,6 @@ export class RedisCacheService {
   constructor() {
     this.redisClient = createClient({
       host: process.env.REDIS_HOST ?? 'localhost',
-      prefix: this.globalPrefix,
     });
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
     this.setexAsync = promisify(this.redisClient.setex).bind(this.redisClient);
@@ -52,7 +52,7 @@ export class RedisCacheService {
 
   public async addCommentToCache(comment: DisqusComment) {
     await this.setexAsync(
-      `${this.commentPrefix}${comment.commentBody.disqusId}`,
+      getRedisKey(RedisKey.COMMENT, comment.commentBody.disqusId),
       this.commentExpirationTimeoutSec,
       'TRUE',
     );
@@ -60,7 +60,7 @@ export class RedisCacheService {
 
   public async addThreadToCache(threadId: string, forumId: string) {
     await this.setexAsync(
-      `${this.threadPrefix}${threadId}`,
+      getRedisKey(RedisKey.THREAD, threadId),
       this.threadExpirationTimeoutSec,
       forumId,
     );
@@ -73,22 +73,22 @@ export class RedisCacheService {
   }
 
   public async getActiveThreads(): Promise<CachedThread[]> {
-    const redisResult = await this.keysAsync(
-      `${this.globalPrefix}${this.threadPrefix}*`,
+    const redisResult = await this.keysAsync(getAllRedisKeys(RedisKey.THREAD));
+    const threads = await Promise.all(
+      redisResult.map(async (res) => {
+        extractRedisKey(RedisKey.THREAD, res);
+        const realId = extractRedisKey(RedisKey.THREAD, res);
+        const forumId = await this.getAsync(res);
+        return { forumId, threadId: realId };
+      }),
     );
-    const threads: CachedThread[] = [];
-    redisResult.map(async (res) => {
-      const realId = res.substr(
-        this.threadPrefix.length + this.globalPrefix.length,
-      );
-      const forumId = await this.getAsync(res);
-      return { forumId, threadId: realId };
-    });
     return threads;
   }
 
   public async isCommentInCache(commentId: string) {
-    const result = await this.getAsync(`${this.commentPrefix}${commentId}`);
+    const result = await this.getAsync(
+      getRedisKey(RedisKey.COMMENT, commentId),
+    );
     return result != null;
   }
 
@@ -102,12 +102,17 @@ export class RedisCacheService {
 
   public publishComment(comment: DisqusComment) {
     const commentMsg = JSON.stringify(comment);
-    this.publishAsync(this.commentsRedisSubject, commentMsg);
+    this.publishAsync(RedisTopic.COMMENTS, commentMsg);
   }
 
   public publishVote(vote: DisqusVote) {
     const voteMsg = JSON.stringify(vote);
-    this.publishAsync(this.votesRedisSubject, voteMsg);
+    this.publishAsync(RedisTopic.VOTES, voteMsg);
+  }
+
+  public publishBulkComments(comments: DisqusComment[]) {
+    const commsntsMsg = JSON.stringify(comments);
+    this.publishAsync(RedisTopic.BULK_COMMENTS, commsntsMsg);
   }
 
   // #endregion Private Methods (1)

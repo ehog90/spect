@@ -16,6 +16,7 @@ export class CommentManagerService {
 
   public dupeCommentSubject = new Subject<DisqusComment>();
   public newCommentSubject = new Subject<DisqusComment>();
+  public bulkNewComments = new Subject<DisqusComment[]>();
   public votesSubject = new Subject<DisqusVote>();
 
   // #endregion Properties (4)
@@ -41,11 +42,34 @@ export class CommentManagerService {
     this.votesSubject.subscribe((vote) =>
       this.redisCacheService.publishVote(vote),
     );
+    this.bulkNewComments.subscribe((comments) =>
+      this.redisCacheService.publishBulkComments(comments),
+    );
   }
 
   // #endregion Constructors (1)
 
   // #region Public Methods (3)
+
+  public async bulkAddComments(comments: DisqusComment[]) {
+    const newComments: DisqusComment[] = [];
+    for (const comment of comments) {
+      if (
+        !(await this.redisCacheService.isCommentInCache(
+          comment.commentBody.disqusId,
+        ))
+      ) {
+        newComments.push(comment);
+      } else {
+        await this.redisCacheService.addThreadToCache(
+          comment.threadBody.threadId,
+          comment.forumId,
+        );
+        await this.redisCacheService.addCommentToCache(comment);
+      }
+    }
+    this.bulkNewComments.next(newComments);
+  }
 
   public async addComment(comment: DisqusComment) {
     if (

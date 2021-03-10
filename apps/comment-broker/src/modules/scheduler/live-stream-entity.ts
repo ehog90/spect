@@ -41,7 +41,7 @@ export class LiveStreamEntity {
   }
 
   public stop() {
-    this.connection.close();
+    this.connection?.close();
     this.working = false;
     this.messages.complete();
   }

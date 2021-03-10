@@ -38,14 +38,6 @@ export class LiveStreamService {
 
   // #endregion Constructors (1)
 
-  // #region Private Accessors (1)
-
-  private get activeThreadIds() {
-    return this.activeThreads.map((t) => t.threadId);
-  }
-
-  // #endregion Private Accessors (1)
-
   // #region Private Methods (8)
 
   private generateThread(threadId: string, forumId: string) {
@@ -79,21 +71,21 @@ export class LiveStreamService {
   private async onSchedulerTicked() {
     this.logger.log('Syncing new threads');
     const activeThreadsInCache = await this.redisCacheService.getActiveThreads();
+
     // getting inactive threads from current thread ids
-    const threadIdsNotActiveAnymore = differenceBy(
-      this.activeThreads,
-      activeThreadsInCache,
-      (t) => t.threadId,
+    const threadsNotActiveAnymore = this.activeThreads.filter(
+      (a) => !activeThreadsInCache.find((x) => x.threadId === a.threadId),
     );
+
     // getting new thread ids
-    const threadIdsNew = differenceBy(activeThreadsInCache, this.activeThreads);
-    const newThreads = this.generateThreads(threadIdsNew);
+    const newThreadsFromCache = activeThreadsInCache.filter(
+      (a) => !this.activeThreads.find((x) => x.threadId === a.threadId),
+    );
+
+    const newThreads = this.generateThreads(newThreadsFromCache);
 
     // getting threads to kill
-    const threadsToKill = this.activeThreads.filter(
-      (t) => !threadIdsNotActiveAnymore.find((a) => a.threadId == t.threadId),
-    );
-    threadsToKill.forEach((t) => t.stop());
+    threadsNotActiveAnymore.forEach((t) => t.stop());
 
     this.activeThreads = [
       ...this.activeThreads.filter((t) => t.working),
