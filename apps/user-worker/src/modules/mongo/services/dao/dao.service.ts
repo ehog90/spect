@@ -84,7 +84,7 @@ export class DaoService {
         $set: set,
         $inc: inc,
         $addToSet: {
-          kw: [displayName, userName],
+          kw: { $each: [displayName, userName] },
         },
       },
       { upsert: true },
@@ -121,7 +121,7 @@ export class DaoService {
               u: disqusUser.username,
             },
           },
-          $addToSet: { kw: [disqusUser.username, disqusUser.name] },
+          $addToSet: { kw: { $each: [disqusUser.username, disqusUser.name] } },
           $push: { bh: bm },
         },
         { upsert: true },
