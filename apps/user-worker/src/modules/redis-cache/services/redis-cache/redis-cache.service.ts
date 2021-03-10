@@ -5,24 +5,18 @@ import { tokenizeKeywords } from 'src/utils/string-utils';
 import { promisify } from 'util';
 import { Cron } from '@nestjs/schedule';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
-import { CACHE_MANAGER, Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ICachedUser } from 'src/entities';
 import { User } from 'src/modules/mongo/entities/users';
-import { DisqusComment } from '../../entities/shared/comment';
+import { getRedisKey } from '../../utils/redis-key.utils';
+import { RedisKey } from '../../entities/redis-keys';
 
 @Injectable()
 export class RedisCacheService {
   // #region Properties (8)
 
   private readonly logger = new Logger(RedisCacheService.name);
-
-  public readonly globalPrefix = 'sp_';
-  public readonly keywordPrefix = 'k_';
   public readonly redisClient: RedisClient;
-  public readonly userPrefix = 'u_';
-  public readonly bulkCommentsRedisSubject = 'BULK_COMMENTS';
-  public readonly commentsRedisSubject = 'COMMENTS';
-  public readonly votesRedisSubject = 'VOTES';
 
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
@@ -32,13 +26,9 @@ export class RedisCacheService {
 
   // #region Constructors (1)
 
-  constructor(
-    private dao: DaoService,
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
-  ) {
+  constructor(private dao: DaoService) {
     this.redisClient = createClient({
       host: process.env.REDIS_HOST,
-      prefix: this.globalPrefix,
     });
     this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
@@ -46,10 +36,6 @@ export class RedisCacheService {
       this.redisClient,
     );
     this.redisClient.on('error', this.onRedisError.bind(this));
-    this.redisClient.on('message', (channel, message) =>
-      this.onMessageReceived(channel, message),
-    );
-    this.redisClient.subscribe(this.commentsRedisSubject);
   }
 
   // #endregion Constructors (1)
@@ -57,7 +43,7 @@ export class RedisCacheService {
   // #region Public Methods (6)
 
   public async getUser(userId: string): Promise<[string, ICachedUser]> {
-    const userData = await this.getAsync(`${this.userPrefix}${userId}`);
+    const userData = await this.getAsync(getRedisKey(RedisKey.USER, userId));
     return [userId, JSON.parse(userData) as ICachedUser];
   }
 
@@ -92,7 +78,7 @@ export class RedisCacheService {
     const keyGroups: string[][] = [];
     for (const token of tokens) {
       const keysForToken = await this.keysAsync(
-        `${this.globalPrefix}${this.keywordPrefix}${token}*`,
+        getRedisKey(RedisKey.KEYWORD, token),
       );
       keys.push(...keysForToken);
       keyGroups.push(keysForToken);
@@ -107,8 +93,7 @@ export class RedisCacheService {
     const userIds = [];
     const keysCount = {};
     for (const key of keys) {
-      const correctKey = key.substr(this.globalPrefix.length);
-      const usersForKey = await this.smembersAsync(correctKey);
+      const usersForKey = await this.smembersAsync(key);
       userIds.push(...usersForKey);
       for (const userKey of usersForKey) {
         if (keysCount[userKey]) {
@@ -149,9 +134,9 @@ export class RedisCacheService {
     for (const kw of keywords) {
       try {
         const userData = mapMongoDocumentToCachedUser(user);
-        this.redisClient.sadd(`${this.keywordPrefix}${kw}`, user.userId);
+        this.redisClient.sadd(getRedisKey(RedisKey.KEYWORD, kw), user.userId);
         this.redisClient.set(
-          `${this.userPrefix}${user.userId}`,
+          getRedisKey(RedisKey.USER, user.userId),
           JSON.stringify(userData),
         );
       } catch (e) {
@@ -160,16 +145,8 @@ export class RedisCacheService {
     }
   }
 
-  private onMessageReceived(channel: string, message: string) {
-    if (channel === this.commentsRedisSubject) {
-      this.onCommentReceived(JSON.parse(message) as DisqusComment);
-    }
-  }
-
-  private onCommentReceived(comment: DisqusComment) {
-    this.logger.log(
-      `Comment received: ${comment.commentBody.disqusId} ${comment.commentBody.author.displayName}`,
-    );
+  private onCommentReceived(commentStr: string) {
+    this.logger.log(`Comment received: ${commentStr}`);
   }
 
   // #endregion Private Methods (2)

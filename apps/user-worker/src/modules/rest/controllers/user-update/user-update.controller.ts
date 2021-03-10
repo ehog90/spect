@@ -1,11 +1,11 @@
 import { Controller, Put, Query } from '@nestjs/common';
-import { CacheBuilderService } from 'src/modules/redis-cache/services/cache-builder/cache-builder.service';
+import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 @Controller('user-update')
 export class UserUpdateController {
   // #region Constructors (1)
 
-  constructor(private cacheService: CacheBuilderService) {}
+  constructor(private cacheService: RedisCacheService) {}
 
   // #endregion Constructors (1)
 
