@@ -1,24 +1,46 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClient } from 'redis';
+import { Subject } from 'rxjs';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { RedisKey } from '../../entities/redis-keys';
 import { RedisTopic } from '../../entities/redis-topics';
 import { DisqusComment } from '../../entities/shared/comment';
-import { RedisCacheService } from '../redis-cache/redis-cache.service';
 
 @Injectable()
 export class CommentSubscriberService {
-  private readonly logger = new Logger(RedisCacheService.name);
+  // #region Properties (3)
+
+  private readonly logger = new Logger(CommentSubscriberService.name);
+
+  public readonly incomingUsersSubject = new Subject<string>();
   public readonly redisClient: RedisClient;
+
+  // #endregion Properties (3)
+
+  // #region Constructors (1)
 
   constructor(private readonly dao: DaoService) {
     this.redisClient = createClient({
-      host: process.env.REDIS_HOST,
+      host: process.env.REDIS_HOST ?? 'localhost',
     });
     this.redisClient.on('error', this.onRedisError.bind(this));
-    this.redisClient.on('message', (channel, message) =>
-      this.onRedisMessageReceived(channel, message),
+    this.redisClient.on('connect', this.onRedisConnect.bind(this));
+    this.redisClient.subscribe(RedisTopic.COMMENTS);
+    this.redisClient.on('message', this.onRedisMessageReceived.bind(this));
+  }
+
+  // #endregion Constructors (1)
+
+  // #region Private Methods (4)
+
+  private onCommentReceived(comment: DisqusComment) {
+    this.logger.log(
+      `Comment received: ${comment.commentBody.disqusId} (${comment.commentBody.author.displayName} from ${comment.forumId})`,
     );
+    this.incomingUsersSubject.next(comment.commentBody.author.userId);
+  }
+
+  private onRedisConnect() {
+    this.logger.log('Connected to redis.');
   }
 
   private onRedisError(error) {
@@ -31,9 +53,5 @@ export class CommentSubscriberService {
     }
   }
 
-  private onCommentReceived(comment: DisqusComment) {
-    this.logger.log(
-      `Comment received: ${comment.commentBody.disqusId} (${comment.commentBody.author.displayName} from ${comment.forumId})`,
-    );
-  }
+  // #endregion Private Methods (4)
 }

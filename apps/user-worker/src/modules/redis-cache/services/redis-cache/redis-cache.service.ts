@@ -13,16 +13,17 @@ import { RedisKey } from '../../entities/redis-keys';
 
 @Injectable()
 export class RedisCacheService {
-  // #region Properties (8)
+  // #region Properties (5)
 
   private readonly logger = new Logger(RedisCacheService.name);
+
   public readonly redisClient: RedisClient;
 
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
   public smembersAsync: (string) => Promise<string[]>;
 
-  // #endregion Properties (8)
+  // #endregion Properties (5)
 
   // #region Constructors (1)
 
@@ -36,6 +37,7 @@ export class RedisCacheService {
       this.redisClient,
     );
     this.redisClient.on('error', this.onRedisError.bind(this));
+    this.redisClient.on('connect', this.onRedisConnect.bind(this));
   }
 
   // #endregion Constructors (1)
@@ -120,7 +122,15 @@ export class RedisCacheService {
 
   // #endregion Public Methods (6)
 
-  // #region Private Methods (2)
+  // #region Private Methods (4)
+
+  private onCommentReceived(commentStr: string) {
+    this.logger.log(`Comment received: ${commentStr}`);
+  }
+
+  private onRedisConnect() {
+    this.logger.log('Connected to redis.');
+  }
 
   private onRedisError(error) {
     this.logger.log('Redis error: ' + error);
@@ -145,9 +155,5 @@ export class RedisCacheService {
     }
   }
 
-  private onCommentReceived(commentStr: string) {
-    this.logger.log(`Comment received: ${commentStr}`);
-  }
-
-  // #endregion Private Methods (2)
+  // #endregion Private Methods (4)
 }

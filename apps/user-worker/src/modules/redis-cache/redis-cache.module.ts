@@ -7,6 +7,6 @@ import { CommentSubscriberService } from './services/comment-subscriber/comment-
 @Module({
   imports: [ScheduleModule.forRoot(), MongoModule],
   providers: [RedisCacheService, CommentSubscriberService],
-  exports: [RedisCacheService],
+  exports: [RedisCacheService, CommentSubscriberService],
 })
 export class RedisCacheModule {}
