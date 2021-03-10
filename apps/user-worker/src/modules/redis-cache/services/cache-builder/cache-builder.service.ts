@@ -8,6 +8,8 @@ import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { Injectable, Logger } from '@nestjs/common';
 import { ICachedUser } from 'src/entities';
 import { User } from 'src/modules/mongo/entities/users';
+import { getRedisKey, searchRedisKeys } from '../../utils/redis-key.utils';
+import { RedisKey } from '../../entities/redis-keys';
 
 @Injectable()
 export class CacheBuilderService {
@@ -15,10 +17,7 @@ export class CacheBuilderService {
 
   private readonly logger = new Logger(CacheBuilderService.name);
 
-  public readonly globalPrefix = 'sp_';
-  public readonly keywordPrefix = 'k_';
   public readonly redisClient: RedisClient;
-  public readonly userPrefix = 'u_';
 
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
@@ -31,7 +30,6 @@ export class CacheBuilderService {
   constructor(private dao: DaoService) {
     this.redisClient = createClient({
       host: process.env.REDIS_HOST,
-      prefix: this.globalPrefix,
     });
     this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
@@ -49,7 +47,7 @@ export class CacheBuilderService {
   // #region Public Methods (6)
 
   public async getUser(userId: string): Promise<[string, ICachedUser]> {
-    const userData = await this.getAsync(`${this.userPrefix}${userId}`);
+    const userData = await this.getAsync(getRedisKey(RedisKey.USER, userId));
     return [userId, JSON.parse(userData) as ICachedUser];
   }
 
@@ -84,7 +82,7 @@ export class CacheBuilderService {
     const keyGroups: string[][] = [];
     for (const token of tokens) {
       const keysForToken = await this.keysAsync(
-        `${this.globalPrefix}${this.keywordPrefix}${token}*`,
+        searchRedisKeys(RedisKey.KEYWORD, token),
       );
       keys.push(...keysForToken);
       keyGroups.push(keysForToken);
@@ -99,8 +97,7 @@ export class CacheBuilderService {
     const userIds = [];
     const keysCount = {};
     for (const key of keys) {
-      const correctKey = key.substr(this.globalPrefix.length);
-      const usersForKey = await this.smembersAsync(correctKey);
+      const usersForKey = await this.smembersAsync(key);
       userIds.push(...usersForKey);
       for (const userKey of usersForKey) {
         if (keysCount[userKey]) {
@@ -141,9 +138,9 @@ export class CacheBuilderService {
     for (const kw of keywords) {
       try {
         const userData = mapMongoDocumentToCachedUser(user);
-        this.redisClient.sadd(`${this.keywordPrefix}${kw}`, user.userId);
+        this.redisClient.sadd(getRedisKey(RedisKey.KEYWORD, kw), user.userId);
         this.redisClient.set(
-          `${this.userPrefix}${user.userId}`,
+          getRedisKey(RedisKey.USER, user.userId),
           JSON.stringify(userData),
         );
       } catch (e) {
