@@ -43,7 +43,7 @@ export class RedisCacheService {
     );
 
     this.redisClient.on('error', this.onRedisError.bind(this));
-    this.redisClient.on('connect', this.onRedisError.bind(this));
+    this.redisClient.on('connect', this.onRedisConnect.bind(this));
   }
 
   // #endregion Constructors (1)
@@ -98,6 +98,10 @@ export class RedisCacheService {
 
   private onRedisError(error) {
     this.logger.log('Redis error: ' + error);
+  }
+
+  private onRedisConnect() {
+    this.logger.log('Connected to redis.');
   }
 
   public publishComment(comment: DisqusComment) {

@@ -52,7 +52,9 @@ export class LiveStreamService {
   }
 
   private onCommentReceived(comment: LivePostBody, forumId: string) {
-    this.logger.log(`Comment received: ${comment.id} ${comment.author.name}`);
+    this.logger.log(
+      `💬 Comment received: ${comment.id} (${comment.author.name} from ${forumId})`,
+    );
     this.commentManager.addCommentFromLive(comment, forumId);
   }
 
@@ -94,13 +96,17 @@ export class LiveStreamService {
   }
 
   private onTypingReceived(typing: LiveTypingBody) {
-    this.logger.log(`Typing received: ${typing.post}`);
+    this.logger.log(`⌨️ Typing received: ${typing.post}`);
   }
 
   private onVoteReceived(vote: LiveVoteBody, forumId: string) {
-    this.logger.log(`Vote received: ${vote.id}`);
     const disqusVote = DisqusVote.fromLivePost(vote, forumId);
     this.commentManager.addVote(disqusVote);
+    this.logger.log(
+      `${disqusVote.voteTypeEmoji()} Vote received: ${vote.id} (${
+        vote.voter.name
+      } from ${forumId})`,
+    );
   }
 
   private async setup() {

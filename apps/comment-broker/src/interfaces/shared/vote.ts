@@ -1,5 +1,8 @@
 import { LiveVoteBody } from '../live/live-vote';
 
+type VoteType = 'UPVOTE' | 'DOWNVOTE' | 'VOTE_REMOVAL';
+type VoteTypeEmoji = '👍' | '👎' | '🖐️';
+
 export class DisqusVote {
   public commentId: string;
   public threadId: string;
@@ -21,5 +24,29 @@ export class DisqusVote {
     vote.recipientUserId = lv.vote.recipient_post_id;
     vote.forumId = forumId;
     return vote;
+  }
+
+  public voteType(): VoteType {
+    if (this.vote === 1) {
+      return 'UPVOTE';
+    }
+    if (this.vote === -1) {
+      return 'DOWNVOTE';
+    }
+    if (this.vote === 0) {
+      return 'VOTE_REMOVAL';
+    }
+  }
+
+  public voteTypeEmoji(): VoteTypeEmoji {
+    if (this.vote === 1) {
+      return '👍';
+    }
+    if (this.vote === -1) {
+      return '👎';
+    }
+    if (this.vote === 0) {
+      return '🖐️';
+    }
   }
 }
