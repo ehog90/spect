@@ -97,9 +97,9 @@ export class DaoService {
     disqusUser: DisqusUser,
   ) {
     const updated = new Date();
-    const about = disqusUser.about;
     const joinDate = new Date(disqusUser.joinedAt);
     if (disqusUser != null) {
+      const about = disqusUser.about;
       const bm = {
         d: updated,
         r: disqusUser.reputation,
