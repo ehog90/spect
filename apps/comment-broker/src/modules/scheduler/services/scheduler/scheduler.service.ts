@@ -4,14 +4,16 @@ import { CommentManagerService } from 'src/modules/message-broker/comment-manage
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
+import { Cron } from '@nestjs/schedule';
 
 @Injectable()
 export class SchedulerService {
   // #region Properties (4)
 
+  private readonly backwardCronMs = 3 * 60 * 60 * 1000;
+  private readonly backwardMs = 60_000;
+  // 3 hours
   private readonly logger = new Logger(SchedulerService.name);
-  private readonly scheduleMilliseconds = 60_000;
-  private readonly safePeriod = this.scheduleMilliseconds * 1.3;
 
   private schedulerTimer: NodeJS.Timer;
 
@@ -29,20 +31,29 @@ export class SchedulerService {
 
   // #endregion Constructors (1)
 
+  // #region Public Methods (1)
+
+  @Cron('0 */3 * * *')
+  public async cronSafePeriod() {
+    this.checkComments(this.backwardCronMs, 1.1);
+  }
+
+  // #endregion Public Methods (1)
+
   // #region Private Methods (2)
 
-  private async onSchedulerTicked() {
+  private async checkComments(backwardMs: number, backwardMsMultiplier = 1.5) {
     const watchedForums = await this.daoService.getActiveWatchedForums();
     this.logger.log(
       `Scheduler ticked, watched forums: ${watchedForums
         .map((f) => f.name)
         .join(',')}`,
     );
-    const waitTime = this.scheduleMilliseconds / watchedForums.length;
+    const waitTime = this.backwardMs / watchedForums.length;
     watchedForums.forEach(async (forum, index) => {
       await wait(waitTime * index);
       const fromTime = moment()
-        .subtract(this.safePeriod, 'milliseconds')
+        .subtract(backwardMs * backwardMsMultiplier, 'milliseconds')
         .toDate();
       const comments = await this.disqusFetcherService.getLatestCommentFromForum(
         forum.disqusId,
@@ -61,10 +72,10 @@ export class SchedulerService {
     );
     this.logger.log(`Backfilled comments: ${comments.length}`);
     this.schedulerTimer = setInterval(
-      () => this.onSchedulerTicked(),
-      this.scheduleMilliseconds,
+      () => this.checkComments(this.backwardMs),
+      this.backwardMs,
     );
-    this.onSchedulerTicked();
+    this.checkComments(this.backwardMs);
   }
 
   // #endregion Private Methods (2)

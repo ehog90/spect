@@ -5,6 +5,7 @@ import { MongoModule } from '../mongo/mongo.module';
 import { SchedulerService } from './services/scheduler/scheduler.service';
 import { LiveStreamService } from './services/live-stream/live-stream.service';
 import { RedisCacheModule } from '../redis-cache/redis-cache.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { RedisCacheModule } from '../redis-cache/redis-cache.module';
     DisqusFetcherModule,
     MessageBrokerModule,
     RedisCacheModule,
+    ScheduleModule.forRoot(),
   ],
   providers: [SchedulerService, LiveStreamService],
   exports: [LiveStreamService],
