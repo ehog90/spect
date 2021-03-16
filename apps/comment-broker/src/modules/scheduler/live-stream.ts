@@ -3,22 +3,25 @@ import { Subject, Subscription } from 'rxjs';
 import { LiveRoot } from 'src/interfaces/live/live-root';
 import { client, connection, IMessage } from 'websocket';
 import { LiveMessage } from './entities/live-message';
+import { random } from 'lodash';
 
-export class LiveStreamEntity {
+export class LiveStream {
+  private static readonly reconnectInterval = 1000 * 60 * 15;
   private static readonly headers = {
     'User-Agent':
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36',
     Host: 'realtime.services.disqus.com',
   };
-  private readonly logger = new Logger(LiveStreamEntity.name);
   public subscription: Subscription;
   public client: client;
   public connection: connection;
   public lastMessage: Date = new Date();
   public working = true;
-  public messages = new Subject<LiveMessage>();
+  private reconnectTimer: NodeJS.Timeout;
+  private readonly logger = new Logger(`${LiveStream.name} ${this.threadId}`);
 
   constructor(
+    public readonly messages: Subject<LiveMessage>,
     public readonly threadId: string,
     public readonly forumId: string,
   ) {}
@@ -32,24 +35,40 @@ export class LiveStreamEntity {
       connection.on('close', () => this.connectionClosed());
       connection.on('message', (message) => this.messageReceived(message));
     });
+    this.connect();
+  }
+
+  public connect() {
     this.client.connect(
       `ws://realtime.services.disqus.com/ws/2/thread/${this.threadId}?`,
       undefined,
       'http://disqus.com',
-      LiveStreamEntity.headers,
+      LiveStream.headers,
     );
+    this.initializeTimer();
+    this.working = true;
+  }
+
+  public initializeTimer() {
+    const reconnectTime = LiveStream.reconnectInterval + random(0, 60_000);
+    this.logger.log(
+      `Timeout for this thread is ${reconnectTime / 1000} seconds`,
+    );
+    this.reconnectTimer = setInterval(async () => {
+      this.connection?.close();
+      this.connect();
+    }, reconnectTime);
   }
 
   public stop() {
+    clearInterval(this.reconnectTimer);
     this.connection?.close();
     this.working = false;
-    this.messages.complete();
   }
 
   private connectionFailed() {
     this.logger.error(`Connection failed for thread: ${this.threadId}`);
     this.working = false;
-    this.messages.complete();
   }
 
   private connectionError(error: Error) {
@@ -57,12 +76,10 @@ export class LiveStreamEntity {
       `Connection error for thread: ${this.threadId}, error: ${error}`,
     );
     this.working = false;
-    this.messages.complete();
   }
   private connectionClosed() {
     this.logger.warn(`Connection closed for thread: ${this.threadId}`);
     this.working = false;
-    this.messages.complete();
   }
 
   private messageReceived(message: IMessage) {

@@ -21,7 +21,7 @@ export class RedisCacheService {
 
   public readonly commentExpirationTimeoutSec = 1800;
   public readonly redisClient: RedisClient;
-  public readonly threadExpirationTimeoutSec = 60 * 60 * 6;
+  public readonly threadExpirationTimeoutSec = 60 * 60 * 15;
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
   public setexAsync: (key, expiration, value) => Promise<any>;

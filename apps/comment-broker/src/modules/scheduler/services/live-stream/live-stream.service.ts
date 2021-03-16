@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
-import { LiveStreamEntity } from '../../live-stream-entity';
-import { differenceBy } from 'lodash';
+import { LiveStream } from '../../live-stream';
 import { LiveVoteBody } from 'src/interfaces/live/live-vote';
 import { LiveTypingBody } from 'src/interfaces/live/live-typing';
 import { LivePostBody } from 'src/interfaces/live/live-post';
@@ -11,6 +10,7 @@ import * as moment from 'moment';
 import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
 import { LiveMessage } from '../../entities/live-message';
 import { DisqusVote } from 'src/interfaces/shared/vote';
+import { Subject } from 'rxjs';
 
 @Injectable()
 export class LiveStreamService {
@@ -18,10 +18,10 @@ export class LiveStreamService {
 
   private readonly logger = new Logger(LiveStreamService.name);
   private readonly scheduleMilliseconds = 60_000;
-
+  public messages = new Subject<LiveMessage>();
   private schedulerTimer: NodeJS.Timer;
 
-  public activeThreads: LiveStreamEntity[] = [];
+  public activeThreads: LiveStream[] = [];
 
   // #endregion Properties (4)
 
@@ -41,9 +41,8 @@ export class LiveStreamService {
   // #region Private Methods (8)
 
   private generateThread(threadId: string, forumId: string) {
-    const liveStream = new LiveStreamEntity(threadId, forumId);
+    const liveStream = new LiveStream(this.messages, threadId, forumId);
     liveStream.start();
-    liveStream.messages.subscribe((message) => this.onMessageReceived(message));
     return liveStream;
   }
 
@@ -110,6 +109,7 @@ export class LiveStreamService {
   }
 
   private async setup() {
+    this.messages.subscribe((message) => this.onMessageReceived(message));
     this.logger.log(`Getting threads from Disqus...`);
     const watchedForums = await this.dao.getActiveWatchedForums();
     const latestThreads = await this.disqusFetcherService.getLatestThreadsForForums(
