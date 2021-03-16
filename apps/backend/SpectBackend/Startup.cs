@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -52,7 +53,7 @@ namespace SpectBackend
             services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
             services.AddSingleton<IPreferenceService, PreferenceService>();
             services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
-            services.AddSingleton<ICommentBroker, CommentBroker>();
+            services.AddSingleton<IRedisMessageHandler, RedisMessageHandler>();
             services.AddSingleton<ISchedulingService, SchedulingService>();
             services.AddHostedService<LifeIndexHostedService>();
             services.AddSwaggerGen(c =>
@@ -73,6 +74,7 @@ namespace SpectBackend
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+
             app.UseDefaultFiles();
             if (env.IsDevelopment())
             {
@@ -81,19 +83,22 @@ namespace SpectBackend
 
             app.UseCors("AllowSpecificOrigin");
             app.UseCors("allowProdSite");
-            app.UseStaticFiles(new StaticFileOptions
+            if (!env.IsDevelopment())
             {
-                FileProvider = new PhysicalFileProvider("/ui"),
-                RequestPath = ""
-            });
-            app.UseStaticFiles(new StaticFileOptions
-            {
-                FileProvider = new PhysicalFileProvider(
-                    Path.Combine(Directory.GetCurrentDirectory(), "/dm")),
-                                               RequestPath = "/media"
-                                           });
-                                           app.UseSwagger(
-                options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
+                app.UseStaticFiles(new StaticFileOptions
+                {
+                    FileProvider = new PhysicalFileProvider("/ui"),
+                    RequestPath = ""
+                });
+                app.UseStaticFiles(new StaticFileOptions
+                {
+                    FileProvider = new PhysicalFileProvider(
+                        Path.Combine(Directory.GetCurrentDirectory(), "/dm")),
+                    RequestPath = "/media"
+                });
+                app.UseSwagger(
+                    options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
+            }
             app.UseMvc();
             app.UseSwaggerUI(c =>
             {

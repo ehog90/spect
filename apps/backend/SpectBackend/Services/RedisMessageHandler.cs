@@ -14,7 +14,7 @@ using StackExchange.Redis;
 
 namespace SpectBackend.Services
 {
-    public class CommentBroker : ICommentBroker
+    public class RedisMessageHandler : IRedisMessageHandler
     {
         private readonly string _commentsChannel = "COMMENTS";
         private readonly string _bulkCommentsChannel = "BULK_COMMENTS";
@@ -27,21 +27,24 @@ namespace SpectBackend.Services
         private readonly IHubContext<CommentEventsHub, ICommentEventsHub> _commentEventsHub;
         private readonly IHubContext<TickEventsHub, ITickEventsHub> _tickEventsHub;
         private readonly IHubContext<VoteEventsHub, IVoteEventsHub> _voteEventsHub;
-        private readonly ILogger<CommentBroker> _logger;
+        private readonly ILogger<RedisMessageHandler> _logger;
+        private readonly IMongoDao _mongoDao;
 
-        public CommentBroker(
+        public RedisMessageHandler(
             IDisqusEnricher disqusEnricher,
             ICommentManagerService commentManagerService,
             IHubContext<CommentEventsHub, ICommentEventsHub> commentEventsHub,
             IHubContext<TickEventsHub, ITickEventsHub> tickEventsHub,
             IHubContext<VoteEventsHub, IVoteEventsHub> voteEventsHub,
-            ILogger<CommentBroker> logger)
+            IMongoDao mongoDao,
+            ILogger<RedisMessageHandler> logger)
         {
             _disqusEnricher = disqusEnricher;
             _commentManagerService = commentManagerService;
             _commentEventsHub = commentEventsHub;
             _tickEventsHub = tickEventsHub;
             _voteEventsHub = voteEventsHub;
+            _mongoDao = mongoDao;
             _logger = logger;
 
             _redisConnString = Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost";
@@ -74,6 +77,7 @@ namespace SpectBackend.Services
                 var vote = JsonConvert.DeserializeObject<DisqusVote>(message.ToString());
                 await _voteEventsHub?.Clients?.All.Vote(vote)!;
                 await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(vote))!;
+                await _mongoDao.AppendVoteAsync(vote);
             });
         }
     }

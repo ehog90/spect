@@ -81,12 +81,10 @@ namespace SpectBackend.Services
                     await _disqusClient.ReportComment(disqusComment, robot);
                 }
             }
-
             if (disqusComment.ContainsVerticallyAndUpperCase("ész"))
             {
                 await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
             }
-
             foreach (var watchRule in watchRules)
                 if (disqusComment.MatchesRule(watchRule))
                     ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
@@ -97,7 +95,6 @@ namespace SpectBackend.Services
                         }));
 
             await PushStatistics(comment);
-
             var matchesBlock = new ActionBlock<CommentWithMatch>(async commentWithMatch =>
             {
                 if (commentWithMatch.MatchInformation.MatchType == MatchType.WATCH_RULE)
@@ -105,19 +102,16 @@ namespace SpectBackend.Services
                         commentWithMatch.MatchInformation.MatchId, commentWithMatch));
             });
             await matchesBlock.PostAllAndWait(ruleMatchesToSave);
-
             var regoringsBlock = new ActionBlock<Comment>(async regoring =>
             {
                 await _mongoDao.SaveCommentToRegoringsAsync(regoring);
             });
             await regoringsBlock.PostAllAndWait(regorings);
-
             var ruleMatchesBlock = new ActionBlock<CommentWithMatch>(async rm =>
             {
                 await _mongoDao.SaveMatchedCommentAsync(rm);
             });
             await ruleMatchesBlock.PostAllAndWait(ruleMatchesToSave);
-
             await _firebaseService.NotifyAsync(regorings, "r");
             DetectAndSavePastes(comment);
         }

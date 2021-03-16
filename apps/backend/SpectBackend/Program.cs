@@ -15,7 +15,7 @@ namespace SpectBackend
             var services = host.Services;
             services.GetRequiredService<IMediaHandlerService>();
             services.GetRequiredService<ICommentManagerService>();
-            services.GetRequiredService<ICommentBroker>();
+            services.GetRequiredService<IRedisMessageHandler>();
             services.GetRequiredService<ISchedulingService>();
             host.Run();
         }
