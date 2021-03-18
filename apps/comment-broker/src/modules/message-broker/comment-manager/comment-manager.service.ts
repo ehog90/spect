@@ -61,10 +61,6 @@ export class CommentManagerService {
       ) {
         newComments.push(comment);
       } else {
-        await this.redisCacheService.addThreadToCache(
-          comment.threadBody.threadId,
-          comment.forumId,
-        );
         await this.redisCacheService.addCommentToCache(comment);
       }
     }

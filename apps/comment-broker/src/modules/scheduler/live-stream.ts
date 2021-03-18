@@ -6,7 +6,7 @@ import { LiveMessage } from './entities/live-message';
 import { random } from 'lodash';
 
 export class LiveStream {
-  private static readonly reconnectInterval = 1000 * 60 * 15;
+  private static readonly reconnectInterval = 1000 * 60 * 60;
   private static readonly headers = {
     'User-Agent':
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36',
@@ -50,7 +50,8 @@ export class LiveStream {
   }
 
   public initializeTimer() {
-    const reconnectTime = LiveStream.reconnectInterval + random(0, 60_000);
+    const reconnectTime =
+      LiveStream.reconnectInterval + random(0, 1000 * 60 * 15);
     this.logger.log(
       `Timeout for this thread is ${reconnectTime / 1000} seconds`,
     );
