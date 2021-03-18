@@ -8,7 +8,7 @@ import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { Injectable, Logger } from '@nestjs/common';
 import { ICachedUser } from 'src/entities';
 import { User } from 'src/modules/mongo/entities/users';
-import { getRedisKey } from '../../utils/redis-key.utils';
+import { getRedisKey, searchRedisKeys } from '../../utils/redis-key.utils';
 import { RedisKey } from '../../entities/redis-keys';
 
 @Injectable()
@@ -80,7 +80,7 @@ export class RedisCacheService {
     const keyGroups: string[][] = [];
     for (const token of tokens) {
       const keysForToken = await this.keysAsync(
-        getRedisKey(RedisKey.KEYWORD, token),
+        searchRedisKeys(RedisKey.KEYWORD, token),
       );
       keys.push(...keysForToken);
       keyGroups.push(keysForToken);
