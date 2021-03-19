@@ -46,7 +46,7 @@ namespace SpectBackend.Services
         {
             var mongoHost = Environment.GetEnvironmentVariable("MONGO_HOST");
             MongoClientSettings mongoClientSettings = new MongoClientSettings
-                {Server = new MongoServerAddress(mongoHost ?? "mongo", 27017)};
+                {Server = new MongoServerAddress(mongoHost ?? "mongo", 27017), MaxConnectionPoolSize = 4};
             IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");
             _regorings = database.GetCollection<Comment>("regorings");
@@ -811,7 +811,7 @@ namespace SpectBackend.Services
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
         }
-        
+
 
         public async Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(
             CancellationToken cancellationToken)

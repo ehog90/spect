@@ -15,6 +15,20 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Services
 {
+    public sealed class OperativeBody
+    {
+        
+        public int GetCovidCases(int target, int spread)
+        {
+            Random r = new Random(DateTime.Now.Millisecond);
+            int randomDev = r.Next(0, spread);
+            return  (r.Next(0, 100) % 2) switch
+            {
+                0 => target + randomDev,
+                _ => target - randomDev
+            };
+        }
+    }
     public class CommentManagerService : ICommentManagerService
     {
         private static readonly int MAX_OWN_COMMENTS = 3000;
