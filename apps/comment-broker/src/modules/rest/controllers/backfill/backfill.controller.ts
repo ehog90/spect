@@ -6,6 +6,7 @@ import { CommentManagerService } from 'src/modules/message-broker/comment-manage
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
 import { chunk } from 'lodash';
+import { ApiTags } from '@nestjs/swagger';
 
 @Controller('backfill')
 export class BackfillController {
@@ -28,6 +29,7 @@ export class BackfillController {
   // #region Public Methods (1)
 
   @Get('backfill')
+  @ApiTags('backfill')
   public async backfillForHours(@Query('hours') hours: number) {
     this.logger.log(`Backfill process started for ${hours} hours`);
     const watchedForums = await this.dao.getActiveWatchedForums();

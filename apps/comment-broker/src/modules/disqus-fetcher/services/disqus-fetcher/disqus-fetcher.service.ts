@@ -36,7 +36,13 @@ export class DisqusFetcherService {
         const response = await this.httpService
           .get<DisqusCursoredResponse<DisqusPost>>(
             `${this.disqusBaseUrl}/forums/listPosts.json`,
-            { params },
+            {
+              params,
+              headers: {
+                Cookie:
+                  'disqusauth="1|bihasor|0|0|0||366422583|//a.disquscdn.com/1615402798/images/noavatar32.png|0"',
+              },
+            },
           )
           .toPromise();
         if (response.status < 300 && response.status >= 200) {

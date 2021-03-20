@@ -1,7 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { LiveStreamService } from 'src/modules/scheduler/services/live-stream/live-stream.service';
 
 @Controller('status')
+@ApiTags('status')
 export class StatusController {
   // #region Constructors (1)
 
