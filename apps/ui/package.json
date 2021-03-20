@@ -10,7 +10,7 @@
     "build": "ng build --prod",
     "prebuild:deploy": "rimraf Z:/ui/spect/*",
     "build:deploy": "ng build --prod",
-    "postbuild:deploy": "copyfiles -f dist/* Z:/ui/spect/",
+    "postbuild:deploy": "copyfiles -u1 dist/**/* Z:/ui/spect/",
     "copy-sw": "copyfiles ngsw-worker.js dist",
     "test": "ng test",
     "lint": "ng lint",
