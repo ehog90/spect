@@ -49,7 +49,7 @@ namespace SpectBackend.Controllers
             response.AddSseHeaders();
             await SearchComments(cancellationToken, response, CommentSearchTextContains.AND, userIds,
                 new HashSet<string>(), texts, limit);
-            await response?.Body.FlushAsync(cancellationToken);
+            await response?.Body.FlushAsync(cancellationToken)!;
         }
 
         [HttpGet("recent")]
@@ -68,12 +68,12 @@ namespace SpectBackend.Controllers
             [FromQuery] int limit = 100, [FromQuery] int offset = 100,
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
         {
-            var response = _httpContextAccessor.HttpContext.Response;
+            var response = _httpContextAccessor.HttpContext?.Response;
             response.AddSseHeaders();
             await SearchComments(cancellationToken, response, contains,
                 userIds, forumIds, texts, limit,
                 offset);
-            await response.Body.FlushAsync(cancellationToken);
+            await response?.Body.FlushAsync(cancellationToken)!;
         }
 
         [HttpGet("last-regorings")]
@@ -106,14 +106,7 @@ namespace SpectBackend.Controllers
             var timeSpan = TimeSpan.FromDays(days);
             return await _mongoDao.GetCommentsForWatchRuleAsync(cancellationToken, slug, timeSpan, limit);
         }
-
-        [HttpGet("pastes")]
-        public async Task<IEnumerable<CommentWithPastes>> GetPastes(CancellationToken cancellationToken,
-            [FromQuery] int limit = 100)
-        {
-            return await _mongoDao.GetPastesAsync(cancellationToken, limit);
-        }
-
+        
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
             CommentsDataSource dataSource,
             CommentSearchTextContains contains,

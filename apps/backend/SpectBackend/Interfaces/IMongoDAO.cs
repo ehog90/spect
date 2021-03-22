@@ -36,8 +36,6 @@ namespace SpectBackend.Interfaces
         Task<List<Comment>> GetOwnCommentsAsync(CancellationToken cancellationToken);
         List<Comment> GetOwnComments(CancellationToken cancellationToken);
         Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken);
-        Task<IEnumerable<CommentWithPastes>> GetPastesAsync(CancellationToken cancellationToken, int limit = 100);
-
         Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             StatisticsType statisticsType = StatisticsType.OVERALL,
             string slug = "");
@@ -76,7 +74,6 @@ namespace SpectBackend.Interfaces
         Task SaveMatchedCommentAsync(CommentWithMatch commentWithMatch);
         Task SaveCommentAsync(Comment comment);
         Task SaveCommentToRegoringsAsync(Comment comment);
-        Task SaveCommentWithSimilarityAsync(CommentWithPaste commentWithPaste);
         Task PushForumStatAsync(StatisticsEntry statisticsEntry);
         Task EnrichStatsWithEmptyEntriesAsync(CancellationToken cancellationToken);
 
@@ -110,9 +107,7 @@ namespace SpectBackend.Interfaces
         Task<List<UserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100);
-
-        [Obsolete]
-        FullUserData FindUser(string userId);
+        Task<FullUserData> FindUserAsync(string userId);
 
         Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(CancellationToken cancellationToken);
         Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label);
@@ -131,11 +126,6 @@ namespace SpectBackend.Interfaces
 
         Task<List<SavedThread>> GetLastThreadsTodayAsync(CancellationToken cancellationToken, int limit);
         Task AppendVoteAsync(DisqusVote vote);
-        Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType);
-        SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType);
-        Task SavePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value);
-        Task<List<SpectPreference>> GetAllPreferencesAsync();
-
         Task<List<Comment>> GetMostUpvotedCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             int limit = 100);
 
@@ -148,10 +138,8 @@ namespace SpectBackend.Interfaces
         Task<FullUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId);
         Task<FullUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId);
         Task<List<FullUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken);
-
         Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
             CancellationToken cancellationToken, string answerUserId, int limit = 1000);
-
         Task AppendLifeIndexToUser(CancellationToken cancellationToken, string userId, double lifeIndex);
     }
 }

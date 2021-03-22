@@ -47,13 +47,6 @@ namespace SpectBackend.Extensions
             return new MinMax<T>(min, max);
         }
 
-        public static List<BasicMediaInfoByForum> ByForum(this IEnumerable<MediaWithComments> savedMediae)
-        {
-            return savedMediae.Select(BasicMediaInfo.FromMediaObject).GroupBy(x => x.LastForum)
-                .Select(x => { return new BasicMediaInfoByForum(x.ToList(), x.Key); })
-                .OrderByDescending(x => x.SavedMediae.Count).ToList();
-        }
-        
-        
+
     }
 }

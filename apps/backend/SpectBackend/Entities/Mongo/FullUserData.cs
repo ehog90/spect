@@ -55,16 +55,7 @@ namespace SpectBackend.Entities.Mongo
         [BsonElement("lastSeen")] public DateTime LastSeen { get; set; }
         [BsonElement("updated")] public DateTime Updated { get; set; }
         [BsonElement("bm")] public UserBenchmark Benchmark { get; set; }
-
-        public MinimalUserData ExtractBasicData()
-        {
-            return new MinimalUserData
-            {
-                Keywords = Keywords, LastKnownNames = LastKnownNames,
-                UserId = UserId,
-                Status = Status
-            };
-        }
+        
     }
 
     [BsonIgnoreExtraElements]

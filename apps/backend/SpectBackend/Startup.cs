@@ -47,18 +47,15 @@ namespace SpectBackend
             services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
             services.AddSingleton<ICommentManagerService, CommentManagerService>();
             services.AddSingleton<IDataEnricher, DataEnricher>();
-            services.AddSingleton<IConfigService, ConfigService>();
-            services.AddSingleton<IServiceTest, ServiceTest>();
             services.AddSingleton<IDisqusClient, DisqusClient>();
             services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
-            services.AddSingleton<IPreferenceService, PreferenceService>();
             services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
             services.AddSingleton<IRedisMessageHandler, RedisMessageHandler>();
             services.AddSingleton<ISchedulingService, SchedulingService>();
             services.AddHostedService<LifeIndexHostedService>();
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo {Title = "Disqus Finder API", Version = "v1"});
+                c.SwaggerDoc("v1", new OpenApiInfo {Title = "Spect API", Version = "v1"});
             });
             services.AddCors(options =>
             {

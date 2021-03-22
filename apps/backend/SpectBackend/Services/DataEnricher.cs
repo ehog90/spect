@@ -35,10 +35,10 @@ namespace SpectBackend.Services
                 .Select(x => x.FirstOrDefault()).OrderByDescending(x => x.CommentBody.Time).ToList();
         }
 
-        public UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId)
+        public async Task<UserActivity> GetActivityForUserFromUsersDataAsync(string userId, string ianaTimeZoneId)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
-            var commentStats = _mongoDao.FindUser(userId).HourlyStatistics;
+            var commentStats = (await _mongoDao.FindUserAsync(userId)).HourlyStatistics;
             var byDate = commentStats.Keys.Select(key =>
                     Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.UnixToDateTime(), timeZoneInfo), commentStats[key]))
                 .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();

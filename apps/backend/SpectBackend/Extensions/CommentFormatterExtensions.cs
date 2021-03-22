@@ -34,6 +34,7 @@ namespace SpectBackend.Extensions
                     builder.Append(commentWithMatch.ToRawString(i));
                     ++i;
                 }
+
             if (generateUserStatistics)
             {
                 var userStringBuilder = new StringBuilder();
@@ -51,7 +52,7 @@ namespace SpectBackend.Extensions
                 builder.Insert(0, "");
                 builder.Insert(0, userStringBuilder);
             }
-            
+
             if (keywords != null)
             {
                 var keywordsStringBuilder = new StringBuilder();

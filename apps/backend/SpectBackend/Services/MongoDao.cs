@@ -27,10 +27,8 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
         private readonly IMongoCollection<Comment> _savedCommentsAll;
-        private readonly IMongoCollection<Comment> _savedCommentsBase;
         private readonly IMongoCollection<Comment> _savedCommentsTtl;
         private readonly IMongoCollection<MediaWithComments> _savedMedia;
-        private readonly IMongoCollection<CommentWithPaste> _similarities;
         private readonly IMongoCollection<StatisticsEntry> _statistics;
         private readonly IMongoCollection<StatisticsEntry> _statisticsTtl;
         private readonly IMongoCollection<FullUserData> _users;
@@ -39,7 +37,6 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<SavedThread> _threads;
-        private readonly IMongoCollection<SpectPreference> _preferences;
         private readonly IMongoCollection<DisqusCredential> _robots;
 
         public MongoDao()
@@ -50,12 +47,10 @@ namespace SpectBackend.Services
             IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");
             _regorings = database.GetCollection<Comment>("regorings");
-            _similarities = database.GetCollection<CommentWithPaste>("similar-comments");
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
             _statisticsTtl = database.GetCollection<StatisticsEntry>("statistics-ttl");
             _watchRules = database.GetCollection<WatchRule>("watch-rules");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
-            _savedCommentsBase = database.GetCollection<Comment>("saved-comments");
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
@@ -65,7 +60,6 @@ namespace SpectBackend.Services
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
-            _preferences = database.GetCollection<SpectPreference>("preferences");
             _robots = database.GetCollection<DisqusCredential>("robots");
         }
 
@@ -173,48 +167,6 @@ namespace SpectBackend.Services
             var query = await _regorings.FindAsync(x => x.CommentBody.Author.UserId == userId, options,
                 cancellationToken);
             return query.ToList();
-        }
-
-        public async Task<IEnumerable<CommentWithPastes>> GetPastesAsync(CancellationToken cancellationToken,
-            int limit = 100)
-        {
-            var groups = _similarities.Find(x => true).SortByDescending(x => x.CommentBody.Time).Limit(limit)
-                .ToEnumerable().GroupBy(x => x.SimilarTo).ToList();
-            // This is a temporary workaround
-            var originalCommentsQuery = Builders<Comment>.Filter.In(x => x.Id, groups.Select(x => x.Key));
-            var originalCommentsQueryOtherSource =
-                Builders<CommentWithMatch>.Filter.In(x => x.Id, groups.Select(x => x.Key));
-
-            var originalCommentOptions = new FindOptions<Comment>();
-            originalCommentOptions.Limit = limit;
-
-            var originalCommentsRes =
-                await _savedCommentsAll.FindAsync(originalCommentsQuery, originalCommentOptions, cancellationToken);
-            var originalComments = await originalCommentsRes.ToListAsync(cancellationToken);
-
-            var originalCommentsFromOtherSourceSettings = new FindOptions<CommentWithMatch> {Limit = groups.Count};
-
-            var originalCommentsFromOtherSourceRes = await _savedComments.FindAsync(originalCommentsQueryOtherSource,
-                originalCommentsFromOtherSourceSettings, cancellationToken);
-
-            var originalCommentsFromOtherSource =
-                await originalCommentsFromOtherSourceRes.ToListAsync(cancellationToken);
-
-            var allOriginalComments = new List<Comment>(originalComments);
-            allOriginalComments.AddRange(originalCommentsFromOtherSource);
-
-            return groups.Select(group =>
-            {
-                return new CommentWithPastes
-                {
-                    OriginalComment = allOriginalComments.FirstOrDefault(c => c.Id == group.Key),
-                    SimilarComments = group.OrderByDescending(x => x.CommentBody.Time)
-                };
-            }).OrderByDescending(group =>
-            {
-                var lastComment = group.SimilarComments.FirstOrDefault();
-                return lastComment?.CommentBody.Time ?? group.OriginalComment.CommentBody.Time;
-            });
         }
 
         public async Task<List<Comment>> GetOwnCommentsAsync(CancellationToken cancellationToken)
@@ -597,18 +549,6 @@ namespace SpectBackend.Services
             }
         }
 
-        public async Task SaveCommentWithSimilarityAsync(CommentWithPaste commentWithPaste)
-        {
-            try
-            {
-                await _similarities.InsertOneAsync(commentWithPaste);
-            }
-            catch (Exception)
-            {
-                // ignored
-            }
-        }
-
         public async Task EnrichStatsWithEmptyEntriesAsync(CancellationToken cancellationToken)
         {
             var watchRules = await GetWatchRulesAsync(cancellationToken);
@@ -810,6 +750,12 @@ namespace SpectBackend.Services
         {
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             return _users.Find(filter).SingleOrDefault();
+        }
+
+        public async Task<FullUserData> FindUserAsync(string userId)
+        {
+            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
+            return await (await _users.FindAsync(filter)).SingleOrDefaultAsync();
         }
 
 
@@ -1048,28 +994,6 @@ namespace SpectBackend.Services
                 await _savedCommentsAll.UpdateOneAsync(commentFilter, updateVote);
                 await _savedCommentsTtl.UpdateOneAsync(commentFilter, updateVote);
             }
-        }
-
-        public async Task<SpectPreference> GetPreferenceAsync(SpectPreference.PreferenceType preferenceType)
-        {
-            return await _preferences.Find(p => p.Key == preferenceType).SingleOrDefaultAsync();
-        }
-
-        public SpectPreference GetPreference(SpectPreference.PreferenceType preferenceType)
-        {
-            return _preferences.Find(p => p.Key == preferenceType).SingleOrDefault();
-        }
-
-        public async Task SavePreferenceAsync(SpectPreference.PreferenceType preferenceType, string value)
-        {
-            var filter = Builders<SpectPreference>.Filter.Eq(p => p.Key, preferenceType);
-            var update = Builders<SpectPreference>.Update.Set(p => p.Key, preferenceType).Set(p => p.Value, value);
-            await _preferences.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = true});
-        }
-
-        public async Task<List<SpectPreference>> GetAllPreferencesAsync()
-        {
-            return await _preferences.Find(x => true).SortBy(x => x.Key).ToListAsync();
         }
 
         public async Task<List<Comment>> GetMostUpvotedCommentsAsync(CancellationToken cancellationToken,

@@ -40,17 +40,5 @@ namespace SpectBackend.Extensions
         {
             return string.Join("\n", stringToVerticalAndUppercase.ToUpperInvariant().ToCharArray());
         }
-
-        public static SearchCriteria ToSearchCriteria(this string searchString)
-        {
-            if (searchString == null) return SearchCriteria.GetRawSearchCriteria(string.Empty);
-
-            var parts = searchString.Split(':');
-            if (parts.Length != 2) return SearchCriteria.GetRawSearchCriteria(searchString);
-
-            if (parts[0].Length == 0 || parts[1].Length == 0) return SearchCriteria.GetRawSearchCriteria(searchString);
-
-            return SearchCriteria.GetUserKeywordSearchCriteria(parts[0], parts[1]);
-        }
     }
 }

@@ -15,20 +15,6 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Services
 {
-    public sealed class OperativeBody
-    {
-        
-        public int GetCovidCases(int target, int spread)
-        {
-            Random r = new Random(DateTime.Now.Millisecond);
-            int randomDev = r.Next(0, spread);
-            return  (r.Next(0, 100) % 2) switch
-            {
-                0 => target + randomDev,
-                _ => target - randomDev
-            };
-        }
-    }
     public class CommentManagerService : ICommentManagerService
     {
         private static readonly int MAX_OWN_COMMENTS = 3000;
@@ -36,7 +22,6 @@ namespace SpectBackend.Services
         private readonly IFirebaseService _firebaseService;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
-        private readonly IPreferenceService _preferenceService;
         private readonly List<Comment> _latestOwnComments;
         private readonly IDisqusClient _disqusClient;
         private readonly ILogger<CommentManagerService> _logger;
@@ -45,13 +30,12 @@ namespace SpectBackend.Services
 
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
-            IFirebaseService firebaseService, IPreferenceService preferenceService,
+            IFirebaseService firebaseService,
             IDisqusClient disqusClient, ILogger<CommentManagerService> logger)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
-            _preferenceService = preferenceService;
             _disqusClient = disqusClient;
             _latestOwnComments = _mongoDao.GetOwnComments(CancellationToken.None);
             _logger = logger;
@@ -127,7 +111,6 @@ namespace SpectBackend.Services
             });
             await ruleMatchesBlock.PostAllAndWait(ruleMatchesToSave);
             await _firebaseService.NotifyAsync(regorings, "r");
-            DetectAndSavePastes(comment);
         }
 
         private async Task PushStatistics(Comment comment)
@@ -135,38 +118,6 @@ namespace SpectBackend.Services
             await _mongoDao.PushForumStatAsync(new StatisticsEntry(StatisticsType.OVERALL, ObjectId.Empty,
                 comment));
         }
-
-
-        private async void DetectAndSavePastes(Comment comment)
-        {
-            var pasteCheckingEnabled =
-                _preferenceService.GetPreference(SpectPreference.PreferenceType.PASTE_LOOKUP)?.Value == "TRUE";
-
-            if (!pasteCheckingEnabled)
-            {
-                return;
-            }
-
-            var d = new NormalizedLevenshtein();
-            var similarComments = new List<Tuple<Comment, ObjectId, double>>();
-            var levenshteinBlock = new ActionBlock<Comment>(ownComment =>
-            {
-                if (OwnIds.REGOR_ID != comment.CommentBody.Author.UserId)
-                {
-                    var distance = d.Similarity(comment.CommentBody.Message.Raw,
-                        ownComment.CommentBody.Message.Raw);
-                    if (distance > 0.8)
-                        similarComments.Add(Tuple.Create(comment, ownComment.Id, distance));
-                }
-            }, new ExecutionDataflowBlockOptions {MaxDegreeOfParallelism = 2});
-            await levenshteinBlock.PostAllAndWait(_latestOwnComments);
-            foreach (var similarity in similarComments)
-            {
-                var withSimilarity = new CommentWithPaste(similarity.Item1, similarity.Item2, similarity.Item3);
-                await _mongoDao.SaveCommentWithSimilarityAsync(withSimilarity);
-            }
-
-            await _firebaseService.NotifyAsync(similarComments.Select(x => x.Item1).ToList(), "p");
-        }
+        
     }
 }

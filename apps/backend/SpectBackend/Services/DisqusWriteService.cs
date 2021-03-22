@@ -42,8 +42,7 @@ namespace SpectBackend.Services
                 foreach (var comment in comments)
                 {
                     foreach (var robot in allRobots)
-                    {
-                        //   await _disqusClient.ReportComment(comment, robot);
+                    { await _disqusClient.ReportComment(comment, robot);
                     }
                 }
             }

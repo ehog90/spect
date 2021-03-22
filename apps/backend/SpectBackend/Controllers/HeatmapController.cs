@@ -22,10 +22,10 @@ namespace SpectBackend.Controllers
 
 
         [HttpGet("user/{userId}")]
-        public ActionResult<UserActivity> GetUserActivityForHeatmap([FromRoute] string userId,
+        public async Task<ActionResult<UserActivity>> GetUserActivityForHeatmap([FromRoute] string userId,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
         {
-            var data = _dataEnricher.GetActivityForUserFromUsersData(userId, ianaTimeZoneId);
+            var data = await _dataEnricher.GetActivityForUserFromUsersDataAsync(userId, ianaTimeZoneId);
             return new OkObjectResult(data);
         }
 

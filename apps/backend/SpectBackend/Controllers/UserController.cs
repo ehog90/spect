@@ -48,14 +48,14 @@ namespace SpectBackend.Controllers
         }
 
         [HttpGet("{userId}")]
-        public ActionResult<User> GetForumStatistics([FromRoute] string userId,
+        public async Task<ActionResult<User>> GetForumStatistics([FromRoute] string userId,
             [FromQuery] bool includeHourlyStat = false,
             [FromQuery] bool includeForumActivity = false,
             [FromQuery] bool includeBenchmarkHistory = false,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
 
         {
-            var result = _mongoDao.FindUser(userId);
+            var result = await _mongoDao.FindUserAsync(userId);
             if (result == null)
             {
                 return new NotFoundResult();
@@ -67,11 +67,11 @@ namespace SpectBackend.Controllers
         }
 
         [HttpGet("{userId}/metrics")]
-        public ActionResult<ActivityMetrics> GetUserMetrics([FromRoute] string userId,
+        public async Task<ActionResult<ActivityMetrics>> GetUserMetrics([FromRoute] string userId,
             [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
 
         {
-            var result = _mongoDao.FindUser(userId);
+            var result = await _mongoDao.FindUserAsync(userId);
             if (result == null)
             {
                 return new NotFoundResult();

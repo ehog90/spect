@@ -8,7 +8,7 @@ namespace SpectBackend.Interfaces
 {
     public interface IDataEnricher
     {
-        UserActivity GetActivityForUserFromUsersData(string userId, string ianaTimeZoneId);
+        Task<UserActivity> GetActivityForUserFromUsersDataAsync(string userId, string ianaTimeZoneId);
 
         Task<List<Comment>> GetCommentsForUserAndHour(ISet<string> userIds, DateTime dateTime,
             string ianaTimeZoneId, string forumId = null);

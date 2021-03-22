@@ -42,16 +42,4 @@ namespace SpectBackend.Entities.Intermediate
                 lastComment?.CommentBody.Author.UserId, lastComment?.CommentBody.Author.UserName);
         }
     }
-
-    public class BasicMediaInfoByForum
-    {
-        public List<BasicMediaInfo> SavedMediae { get; }
-        public string Forum { get; }
-
-        public BasicMediaInfoByForum(List<BasicMediaInfo> savedMediae, string forum)
-        {
-            SavedMediae = savedMediae.OrderByDescending(x => x.LastTime).ToList();
-            Forum = forum;
-        }
-    }
 }
