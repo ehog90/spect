@@ -43,7 +43,11 @@ namespace SpectBackend.Services
         {
             var mongoHost = Environment.GetEnvironmentVariable("MONGO_HOST");
             MongoClientSettings mongoClientSettings = new MongoClientSettings
-                {Server = new MongoServerAddress(mongoHost ?? "mongo", 27017), MaxConnectionPoolSize = 4};
+            {
+                Server = new MongoServerAddress(mongoHost ?? "mongo", 27017),
+                MaxConnectionPoolSize = 500,
+                MinConnectionPoolSize = 50,
+            };
             IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");
             _regorings = database.GetCollection<Comment>("regorings");
