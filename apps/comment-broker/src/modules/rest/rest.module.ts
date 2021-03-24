@@ -6,9 +6,10 @@ import { MongoModule } from '../mongo/mongo.module';
 import { DisqusFetcherModule } from '../disqus-fetcher/disqus-fetcher.module';
 import { MessageBrokerModule } from '../message-broker/message-broker.module';
 import { DisqusProbeController } from './controllers/disqus-probe/disqus-probe.controller';
+import { DefaultController } from './controllers/default/default.controller';
 
 @Module({
-  controllers: [StatusController, BackfillController, DisqusProbeController],
+  controllers: [StatusController, BackfillController, DisqusProbeController, DefaultController],
   imports: [
     SchedulerModule,
     MongoModule,
