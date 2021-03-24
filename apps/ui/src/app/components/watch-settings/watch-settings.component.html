@@ -1,6 +1,6 @@
 <h2 class="text-primary">Megfigyelés</h2>
 
-<regor-accordion id="accordion-watched-forums">
+<regor-accordion id="accordion-watched-forums" [expanded]="true">
    <regor-accordion-title>
       <fa-icon [icon]="['fas', 'star']" class="mr-1"></fa-icon> Figyelt fórumok
    </regor-accordion-title>
@@ -83,51 +83,6 @@
    <regor-accordion-footer>
       <button id="new-watched-forum" class="btn btn-primary" (click)="editForum()">
          Új figyelt fórum...
-      </button>
-   </regor-accordion-footer>
-</regor-accordion>
-<regor-accordion>
-   <regor-accordion-title>
-      <fa-icon [icon]="['fas', 'keyboard']" class="mr-1"></fa-icon> Kulcsszavas figyelés
-   </regor-accordion-title>
-   <regor-accordion-content>
-      <div>
-         <span *ngIf="watchRules.length == 0">Nincs mentett figyelési szabály.</span>
-      </div>
-      <div *ngFor="let watchRule of watchRules" class="watch-rule-container">
-         <h5 class="text-primary">
-            <span class="action ml-1" (click)="editWatchRule(watchRule)"
-               ><fa-icon [icon]="['fas', 'edit']" class="mr-1"></fa-icon
-            ></span>
-            <span class="action ml-1" (click)="deleteWatchRule(watchRule)"
-               ><fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon
-            ></span>
-            {{ watchRule.name }}
-         </h5>
-         <div class="text-primary">
-            Tartalmazott kulcsszavak:
-            <span
-               class="badge badge-pill badge-primary ml-1 mb-1"
-               *ngFor="let keyword of watchRule.matchRules"
-               >{{ keyword }}</span
-            ><i *ngIf="watchRule.matchRules.length == 0">nincsenek.</i>
-         </div>
-         <div class="text-primary">
-            Ignorált kulcsszavak:
-            <span
-               class="badge badge-pill badge-primary ml-1 mb-1"
-               *ngFor="let keyword of watchRule.ignoreRules"
-               >{{ keyword }}</span
-            ><i *ngIf="watchRule.ignoreRules.length == 0">nincsenek.</i>
-         </div>
-         <div class="text-primary">
-            Kommentek mentése: <i>{{ watchRule.saveComments ? 'igen' : 'nem' }}</i>
-         </div>
-      </div>
-   </regor-accordion-content>
-   <regor-accordion-footer>
-      <button class="btn btn-primary mx-sm-3" (click)="addWatchRule()">
-         Új szabály
       </button>
    </regor-accordion-footer>
 </regor-accordion>

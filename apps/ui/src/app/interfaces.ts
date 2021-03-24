@@ -84,14 +84,6 @@ export interface ICommentWithPastes {
    similarComments: ISavedCommentWithSimilarity[];
 }
 
-export interface IWatchRule {
-   name: string;
-   saveComments: boolean;
-   matchRules: string[];
-   slug: string | null;
-   ignoreRules: string[];
-}
-
 export interface IFirebaseCheckingResult {
    exists: boolean;
    lastSeen: Date | null;

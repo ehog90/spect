@@ -5,33 +5,6 @@
       <div class="row">
          <div class="col-12 col-md-6">
             <button *ngIf="streamMonitor.isActive" class="btn btn-secondary">Töltés...</button>
-            <div class="btn-group" dropdown>
-               <button *ngIf="!streamMonitor.isActive" dropdownToggle type="button" class="btn btn-primary">
-                  <span>
-                     <fa-icon [icon]="['fas', 'chart-line']"></fa-icon>
-                     Statisztika:
-                     <b *ngIf="selectedWatchRuleTitle" [innerHTML]="selectedWatchRuleTitle"></b>
-                     <fa-icon class="ml-1" [icon]="['fas', 'chevron-down']"></fa-icon>
-                  </span>
-               </button>
-               <ul *dropdownMenu class="dropdown-menu" role="menu">
-                  <li role="menuitem">
-                     <a class="dropdown-item" [routerLinkActive]="['active']" [routerLink]="['../all']"
-                        >Összes komment</a
-                     >
-                  </li>
-                  <li class="divider dropdown-divider"></li>
-                  <li role="menuitem">
-                     <a
-                        class="dropdown-item"
-                        *ngFor="let rule of watchRules"
-                        [routerLinkActive]="['active']"
-                        [routerLink]="['../' + rule.slug]"
-                        >{{ rule.name }}</a
-                     >
-                  </li>
-               </ul>
-            </div>
          </div>
          <div class="col-12 col-md-6 d-flex justify-content-md-end">
             <button
@@ -52,15 +25,6 @@
             >
                <fa-icon [icon]="['fas', 'pencil-alt']" class="mr-1"></fa-icon>
                Stílusváltás
-            </button>
-            <button
-               type="button"
-               class="btn btn-sm btn-primary mt-1 mt-md-0"
-               *ngIf="!streamMonitor.isActive && watchRuleSlug !== 'all'"
-               (click)="loadLastComments()"
-            >
-               <fa-icon [icon]="['fas', 'list']"></fa-icon>
-               {{ commentsLoaded ? 'Kommentek újratöltése' : 'Kommentek betöltése' }}
             </button>
          </div>
       </div>
@@ -96,13 +60,15 @@
       <h5>{{ chartTitle }}</h5>
    </div>
    <div class="card-body">
-      <regor-forum-highcharts
-         [type]="persistenceService.chartType"
-         [originalData]="highchartsData"
-         [resolution]="persistenceService.chartResolution"
-         [hours]="persistenceService.chartHours"
-         [type]="persistenceService.chartType"
-      ></regor-forum-highcharts>
+      <regor-loading-decorator [streamMonitor]="statStreamMonitor">
+         <regor-forum-highcharts
+            [type]="persistenceService.chartType"
+            [originalData]="highchartsData"
+            [resolution]="persistenceService.chartResolution"
+            [hours]="persistenceService.chartHours"
+            [type]="persistenceService.chartType"
+         ></regor-forum-highcharts>
+      </regor-loading-decorator>
    </div>
 </div>
 <div *ngIf="commentsLoaded">

@@ -1,11 +1,10 @@
 import { AfterContentInit, Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { IComment, IWatchRule } from '@app/interfaces';
+import { IComment } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
 import { findFirst } from '@app/utils/array';
 import { createMonitor, monitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { Subscription } from 'rxjs';
@@ -31,10 +30,8 @@ export class ForumStatComponent extends Mixin(WithDispose) implements AfterConte
    public highchartsData: IHighchartsForumData[] = [];
    public highlights: string[] | null;
    public resolutionRangeState: RangeSelectorState = 'STABLE';
-   public selectedWatchRule: IWatchRule;
    public streamMonitor = createMonitor();
-   public watchRuleSlug: string;
-   public watchRules: IWatchRule[] = [];
+   public statStreamMonitor = createMonitor();
 
    // #endregion Properties (11)
 
@@ -42,28 +39,18 @@ export class ForumStatComponent extends Mixin(WithDispose) implements AfterConte
 
    constructor(
       private activatedRoute: ActivatedRoute,
-      private backendService: BackendService,
-      private commentDataService: CommentDataService,
       public persistenceService: LocalPersistenceService,
       private highchartsDataService: HighchartsDataService
    ) {
       super();
-      this.backendService.getWatchRules().subscribe((wr) => (this.watchRules = wr));
    }
 
    // #endregion Constructors (1)
 
    // #region Public Accessors (1)
 
-   public get selectedWatchRuleTitle() {
-      if (this.watchRuleSlug == 'all') {
-         return 'Összes komment';
-      }
-      return findFirst(this.watchRules, (r) => r.slug == this.watchRuleSlug)?.name;
-   }
-
    public get chartTitle(): string {
-      return `${this.selectedWatchRuleTitle} az elmúlt ${this.persistenceService.chartHours} órában`;
+      return `Kommentek az elmúlt ${this.persistenceService.chartHours} órában`;
    }
 
    // #endregion Public Accessors (1)
@@ -80,21 +67,8 @@ export class ForumStatComponent extends Mixin(WithDispose) implements AfterConte
          this.persistenceService.chartType === ChartType.Area ? ChartType.Line : ChartType.Area;
    }
 
-   public loadLastComments() {
-      this.comments = [];
-      this.commentDataService
-         .getCommentsForWatchRule(this.watchRuleSlug)
-         .pipe(monitor(this.streamMonitor))
-         .subscribe((comments) => {
-            this.comments = comments;
-            this.commentsLoaded = true;
-            this.commentsTitle = 'Utolsó 100 komment az elmúlt két hétben';
-         });
-   }
-
    public ngAfterContentInit() {
       this.activatedRoute.params.pipe(this.addAsDisposable()).subscribe((params) => {
-         this.watchRuleSlug = params.slug;
          this.comments = [];
          this.commentsLoaded = false;
          this.loadHighchartsData();
@@ -108,8 +82,8 @@ export class ForumStatComponent extends Mixin(WithDispose) implements AfterConte
    private loadHighchartsData() {
       this.highchartsDataSubscrition?.unsubscribe();
       this.highchartsDataSubscrition = this.highchartsDataService
-         .getForumStatistics(this.persistenceService.chartHours, this.watchRuleSlug)
-         .pipe(this.addAsDisposable())
+         .getForumStatistics(this.persistenceService.chartHours)
+         .pipe(this.addAsDisposable(), monitor(this.statStreamMonitor))
          .subscribe((x) => (this.highchartsData = x));
    }
 

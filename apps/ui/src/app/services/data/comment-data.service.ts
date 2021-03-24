@@ -60,12 +60,6 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getCommentsForWatchRule(slug: string): Observable<IComment[]> {
-      return this.http
-         .get<IComment[]>(`/api/comments/by-watch-rule/${slug}`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
    public getLastComments(seconds: number = 60): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(`/api/comments/recent`, {

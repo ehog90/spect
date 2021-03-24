@@ -12,9 +12,9 @@ import { IHighchartsForumData } from './../../interfaces';
 export class HighchartsDataService {
    constructor(private http: HttpClient, private toastr: ToastrService) {}
 
-   public getForumStatistics(hours: number = 24, slug: string = ''): Observable<IHighchartsForumData[]> {
+   public getForumStatistics(hours: number = 24): Observable<IHighchartsForumData[]> {
       return this.http
-         .get<IHighchartsForumData[]>(`/api/highcharts/forums`, { params: { slug, hours: hours.toString() } })
+         .get<IHighchartsForumData[]>(`/api/highcharts/forums`, { params: { hours: hours.toString() } })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 }

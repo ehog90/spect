@@ -1,14 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { IUser, IWatchedForum, IWatchRule } from '@app/interfaces';
+import { IUser, IWatchedForum } from '@app/interfaces';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
-import { WatchRuleComponent } from '@components/watch-rule/watch-rule.component';
 import { createMonitor } from '@rx/stream-monitor';
-import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { WatchRuleDataService } from '@services/data/watch-rule-data.service';
 import { GlyphService } from '@services/glyph.service';
-import { ModalWindowService } from '@services/modal-window.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { mergeMap, take } from 'rxjs/operators';
 
@@ -24,7 +20,6 @@ export class WatchSettingsComponent implements OnInit {
 
    public allUsers: IUser[] = [];
    public streamMonitor = createMonitor();
-   public watchRules: IWatchRule[] = [];
    public watchedForums: IWatchedForum[] = [];
 
    // #endregion Properties (4)
@@ -33,9 +28,6 @@ export class WatchSettingsComponent implements OnInit {
 
    constructor(
       private watchedForumDataService: WatchedForumDataService,
-      private watchRuleDataService: WatchRuleDataService,
-      private backendService: BackendService,
-      private modalWindowService: ModalWindowService,
       private bsModalService: BsModalService,
       public glyphService: GlyphService,
       private essentialDataService: EssentialDataService
@@ -54,15 +46,6 @@ export class WatchSettingsComponent implements OnInit {
       );
    }
 
-   public addWatchRule() {
-      const watchRuleCmp = this.modalWindowService.showModalWindow<WatchRuleComponent>(
-         WatchRuleComponent,
-         {},
-         'modal-lg full-dialog-opaque'
-      );
-      watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
-   }
-
    public deactivateForum(id: string) {
       this.watchedForumDataService.deactivateWatchedForum(id).subscribe(
          () => {
@@ -70,12 +53,6 @@ export class WatchSettingsComponent implements OnInit {
          },
          (_) => {}
       );
-   }
-
-   public deleteWatchRule(watchRule: IWatchRule) {
-      if (watchRule.slug && confirm('Biztos?')) {
-         this.watchRuleDataService.deleteWatchRule(watchRule.slug).subscribe(() => this.getWatchRules());
-      }
    }
 
    public editForum(watchedForum: IWatchedForum | null = null) {
@@ -102,37 +79,12 @@ export class WatchSettingsComponent implements OnInit {
          });
    }
 
-   public editWatchRule(watchRule: IWatchRule) {
-      const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
-         class: 'modal-lg full-dialog-opaque-light',
-         animated: false,
-      }).content as FullScreenDialogWrapperComponent;
-      const watchRuleCmp = modalRef.addComponent<WatchRuleComponent>(WatchRuleComponent, {
-         isInEditMode: true,
-         name: watchRule.name,
-         matchKeywords: watchRule.matchRules,
-         ignoredKeywords: watchRule.ignoreRules,
-         saveComments: watchRule.saveComments,
-      });
-      watchRuleCmp.isInEditMode = true;
-      watchRuleCmp.name = watchRule.name;
-      watchRuleCmp.matchKeywords = watchRule.matchRules;
-      watchRuleCmp.ignoredKeywords = watchRule.ignoreRules;
-      watchRuleCmp.saveComments = watchRule.saveComments;
-      watchRuleCmp.savedSubject.subscribe(() => this.getWatchRules());
-   }
-
    public getAllForums() {
       this.essentialDataService.getEssentialData().subscribe((f) => (this.watchedForums = f.watchedForums));
    }
 
-   public getWatchRules() {
-      this.backendService.getWatchRules().subscribe((wr) => (this.watchRules = wr));
-   }
-
    public ngOnInit() {
       this.getAllForums();
-      this.getWatchRules();
    }
 
    public removeForum(id: string) {

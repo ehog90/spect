@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { IComment, IUserActivity, IUserForumActivity, IWatchRule } from '../interfaces';
+import { IComment, IUserActivity, IUserForumActivity } from '../interfaces';
 import { TimezoneService } from './timezone.service';
 
 declare const window: Window;
@@ -57,12 +57,6 @@ export class BackendService {
          .get<IUserActivity>(`/api/heatmap/user/${userId}`, {
             params: { ianaTimeZoneId },
          })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getWatchRules(): Observable<IWatchRule[]> {
-      return this.http
-         .get<IWatchRule[]>(`/api/watch-rules`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 

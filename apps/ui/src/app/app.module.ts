@@ -13,7 +13,6 @@ import { ActiveUserComponent } from '@components/active-user/active-user.compone
 import { BenchmarkChartComponent } from '@components/benchmark-chart/benchmark-chart.component';
 import { CommentResultDialogComponent } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { CommentComponent } from '@components/comment/comment.component';
-import { CommentsForWatchRuleComponent } from '@components/comments-for-watch-rule/comments-for-watch-rule.component';
 import { CommentsWithPaginationComponent } from '@components/comments-with-pagination/comments-with-pagination.component';
 import { CacheDisplayComponent } from '@components/files/cache-display/cache-display.component';
 import { UserFileComponent } from '@components/files/user-file/user-file.component';
@@ -36,15 +35,12 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import {
-   RoundedButtonFontawesomeComponent,
-} from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
 import { SettingsComponent } from '@components/settings/settings.component';
 import { SpectLogoComponent } from '@components/spect-logo/spect-logo.component';
 import { ThemeSelectorComponent } from '@components/theme-selector/theme-selector.component';
 import { ThreadsComponent } from '@components/thread/threads/threads.component';
-import { WatchRuleComponent } from '@components/watch-rule/watch-rule.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 import { DisqusReputationStylingDirective } from '@directives/disqus-reputation-styling.directive';
 import { ForumColoringDirective } from '@directives/forum-coloring.directive';
@@ -102,9 +98,7 @@ import { CommentSearchComponent } from './components/search/comment-search/comme
 import { ForumSearchTypeaheadComponent } from './components/search/forum-search-typeahead/forum-search-typeahead.component';
 import { UserSearchComponent } from './components/search/user-search/user-search.component';
 import { ThreadResultComponent } from './components/thread/thread-result/thread-result.component';
-import {
-   ThreadSearchTypeaheadComponent,
-} from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
+import { ThreadSearchTypeaheadComponent } from './components/thread/thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadViewComponent } from './components/thread/thread-view/thread-view.component';
 import { TopCommentsComponent } from './components/top-comments/top-comments.component';
 import { UserBadgeComponent } from './components/user-badge/user-badge.component';
@@ -127,9 +121,7 @@ moment.locale('hu');
       PastesComponent,
       PasteViewComponent,
       CommentHeaderPipe,
-      WatchRuleComponent,
       AccordionComponent,
-      CommentsForWatchRuleComponent,
       LatestRegoringsChildComponent,
       LoadingDecoratorComponent,
       SettingsComponent,
@@ -231,8 +223,6 @@ moment.locale('hu');
       VoteService,
    ],
    entryComponents: [
-      WatchRuleComponent,
-      CommentsForWatchRuleComponent,
       MediaModalViewComponent,
       HeatmapDialogComponent,
       CommentResultDialogComponent,
