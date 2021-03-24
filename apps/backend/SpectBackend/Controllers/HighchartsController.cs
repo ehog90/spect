@@ -21,12 +21,11 @@ namespace SpectBackend.Controllers
 
         [HttpGet("forums")]
         public async Task<List<HighchartsForumData>> GetStatsForAllForums(CancellationToken cancellationToken,
-            [FromQuery] int hours = 24, [FromQuery] string slug = "")
+            [FromQuery] int hours = 24)
         {
-            slug = slug == "all" ? "" : slug;
             var timeSpan = TimeSpan.FromHours(hours);
             var watchedForums = await _mongoDao.GetAllWatchedForumsAsync();
-            var results = await _mongoDao.GetForumStatisticsAsyncV2(cancellationToken, timeSpan, slug);
+            var results = await _mongoDao.GetForumStatisticsAsync(cancellationToken, timeSpan);
             return watchedForums.AsParallel().Select(f => new HighchartsForumData(f, results))
                 .OrderBy(d => d.Name)
                 .ToList();

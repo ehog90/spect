@@ -36,19 +36,10 @@ namespace SpectBackend.Interfaces
         Task<List<Comment>> GetOwnCommentsAsync(CancellationToken cancellationToken);
         List<Comment> GetOwnComments(CancellationToken cancellationToken);
         Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken);
-        Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
-            StatisticsType statisticsType = StatisticsType.OVERALL,
-            string slug = "");
+        Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 
-        Task<List<StatisticsEntry>> GetForumStatisticsAsyncV2(CancellationToken cancellationToken,
-            TimeSpan timeSpan, string slug = "");
-
-        Task<List<WatchRule>> GetWatchRulesAsync(CancellationToken cancellationToken);
         Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken);
-
-        Task<List<CommentWithMatch>> GetCommentsForWatchRuleAsync(CancellationToken cancellationToken, string slug,
-            TimeSpan timeSpan, int limit);
-
+        
         Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
 
         Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId,
@@ -69,14 +60,10 @@ namespace SpectBackend.Interfaces
         Task RemoveSavedMediaAsync(string name, CancellationToken cancellationToken);
         Task UpsertFirebaseRegistrationAsync(CancellationToken cancellationToken, FirebaseRegistration registration);
         Task RemoveFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
-        Task AddOrReplaceWatchRuleAsync(CancellationToken cancellationToken, WatchRule watchRule);
-        Task RemoveWatchRuleAsync(CancellationToken cancellationToken, string slug);
         Task SaveMatchedCommentAsync(CommentWithMatch commentWithMatch);
         Task SaveCommentAsync(Comment comment);
         Task SaveCommentToRegoringsAsync(Comment comment);
         Task PushForumStatAsync(StatisticsEntry statisticsEntry);
-        Task EnrichStatsWithEmptyEntriesAsync(CancellationToken cancellationToken);
-
         Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment);
 

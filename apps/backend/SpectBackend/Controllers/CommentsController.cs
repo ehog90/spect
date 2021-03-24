@@ -98,15 +98,6 @@ namespace SpectBackend.Controllers
             return await _mongoDao.GetOwnCommentsAsync(cancellationToken);
         }
 
-        [HttpGet("by-watch-rule/{slug}")]
-        public async Task<List<CommentWithMatch>> GetSavedCommentsForWatchRule(CancellationToken cancellationToken,
-            [FromRoute] string slug,
-            [FromQuery] int days = 14, [FromQuery] int limit = 200)
-        {
-            var timeSpan = TimeSpan.FromDays(days);
-            return await _mongoDao.GetCommentsForWatchRuleAsync(cancellationToken, slug, timeSpan, limit);
-        }
-        
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
             CommentsDataSource dataSource,
             CommentSearchTextContains contains,

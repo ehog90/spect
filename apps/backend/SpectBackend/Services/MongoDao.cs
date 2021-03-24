@@ -35,7 +35,6 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<UserData> _usersBase;
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
-        private readonly IMongoCollection<WatchRule> _watchRules;
         private readonly IMongoCollection<SavedThread> _threads;
         private readonly IMongoCollection<DisqusCredential> _robots;
 
@@ -55,7 +54,6 @@ namespace SpectBackend.Services
             _regorings = database.GetCollection<Comment>("regorings");
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
             _statisticsTtl = database.GetCollection<StatisticsEntry>("statistics-ttl");
-            _watchRules = database.GetCollection<WatchRule>("watch-rules");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
@@ -314,57 +312,20 @@ namespace SpectBackend.Services
         }
 
 
-        public async Task<WatchRuleAndStat> GetForumStatisticsAsync(CancellationToken cancellationToken,
-            TimeSpan timeSpan,
-            StatisticsType forumStatType = StatisticsType.OVERALL, string slug = "")
-        {
-            var oldestPossible = DateTime.Now.Subtract(timeSpan);
-            if (forumStatType == StatisticsType.OVERALL)
-                return new WatchRuleAndStat(null,
-                    _statisticsTtl.Find(x => x.StatType == StatisticsType.OVERALL && x.Time > oldestPossible)
-                        .ToEnumerable().OrderBy(x => x.Time));
-
-            var watchRule = _watchRules.Find(x => x.Slug == slug).SingleOrDefault();
-            if (watchRule == null) throw new Exception("Watch rule not found!");
-
-            var results = await _statisticsTtl.FindAsync(x =>
-                x.StatType == StatisticsType.WATCH_RULE && x.WatchRuleId == watchRule.Id &&
-                x.Time > oldestPossible, cancellationToken: cancellationToken);
-
-            return new WatchRuleAndStat(watchRule, results.ToList().OrderBy(x => x.Time));
-        }
-
-        public async Task<List<StatisticsEntry>> GetForumStatisticsAsyncV2(CancellationToken cancellationToken,
-            TimeSpan timeSpan, string slug = "")
+        public async Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan)
         {
             var oldestPossible = DateTime.Now.Subtract(timeSpan);
             var options = new FindOptions<StatisticsEntry>
                 {Sort = Builders<StatisticsEntry>.Sort.Ascending(x => x.Time)};
-            if (slug == "")
-            {
-                var filter = Builders<StatisticsEntry>.Filter.And(
-                    Builders<StatisticsEntry>.Filter.Eq(x => x.StatType, StatisticsType.OVERALL),
-                    Builders<StatisticsEntry>.Filter.Gte(x => x.Time, oldestPossible)
-                );
-                var results = await _statisticsTtl.FindAsync(filter, options, cancellationToken);
-                return await results.ToListAsync(cancellationToken);
-            }
-            else
-            {
-                var watchRule =
-                    await (await _watchRules.FindAsync(x => x.Slug == slug, cancellationToken: cancellationToken))
-                        .SingleOrDefaultAsync(cancellationToken);
-                if (watchRule == null) throw new Exception("Watch rule not found!");
-                var filter = Builders<StatisticsEntry>.Filter.And(
-                    Builders<StatisticsEntry>.Filter.Eq(x => x.StatType, StatisticsType.WATCH_RULE),
-                    Builders<StatisticsEntry>.Filter.Eq(x => x.WatchRuleId, watchRule.Id),
-                    Builders<StatisticsEntry>.Filter.Gte(x => x.Time, oldestPossible)
-                );
-                var results = await _statisticsTtl.FindAsync(filter, options, cancellationToken);
-                return await results.ToListAsync(cancellationToken);
-            }
+            var filter = Builders<StatisticsEntry>.Filter.And(
+                Builders<StatisticsEntry>.Filter.Eq(x => x.StatType, StatisticsType.OVERALL),
+                Builders<StatisticsEntry>.Filter.Gte(x => x.Time, oldestPossible)
+            );
+            return await (await _statisticsTtl.FindAsync(filter, options, cancellationToken)).ToListAsync(
+                cancellationToken);
         }
-
+        
 
         public async Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
@@ -420,27 +381,6 @@ namespace SpectBackend.Services
         public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)
         {
             return await _savedMedia.Find(x => x.Name == name).SingleOrDefaultAsync();
-        }
-
-        public async Task<List<CommentWithMatch>> GetCommentsForWatchRuleAsync(CancellationToken cancellationToken,
-            string slug,
-            TimeSpan timeSpan, int limit)
-        {
-            var oldestPossible = DateTime.Now.Subtract(timeSpan);
-            var watchRule = _watchRules.Find(x => x.Slug == slug).SingleOrDefault();
-            if (watchRule == null) throw new Exception("Watch rule not found!");
-
-            var options = new FindOptions<CommentWithMatch>();
-            var sort = Builders<CommentWithMatch>.Sort.Descending(x => x.CommentBody.Time);
-            options.Sort = sort;
-            options.Limit = limit;
-
-
-            var res = await _savedComments.FindAsync(x => x.MatchInformation.MatchType == MatchType.WATCH_RULE &&
-                                                          x.MatchInformation.MatchId == watchRule.Id &&
-                                                          x.CommentBody.Time > oldestPossible, options,
-                cancellationToken);
-            return await res.ToListAsync(cancellationToken);
         }
 
         public async Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken)
@@ -502,21 +442,6 @@ namespace SpectBackend.Services
                 cancellationToken);
         }
 
-
-        public async Task AddOrReplaceWatchRuleAsync(CancellationToken cancellationToken, WatchRule watchRule)
-        {
-            var filter = Builders<WatchRule>.Filter.Eq(s => s.Name, watchRule.Name);
-            var options = new ReplaceOptions {IsUpsert = true};
-            await _watchRules.ReplaceOneAsync(filter, options: options, replacement: watchRule,
-                cancellationToken: cancellationToken);
-        }
-
-
-        public async Task RemoveWatchRuleAsync(CancellationToken cancellationToken, string slug)
-        {
-            await _watchRules.DeleteOneAsync(x => x.Slug == slug, cancellationToken);
-        }
-
         public async Task SaveCommentToRegoringsAsync(Comment comment)
         {
             try
@@ -552,36 +477,6 @@ namespace SpectBackend.Services
             catch (Exception)
             {
                 // ignored
-            }
-        }
-
-        public async Task EnrichStatsWithEmptyEntriesAsync(CancellationToken cancellationToken)
-        {
-            var watchRules = await GetWatchRulesAsync(cancellationToken);
-            watchRules.Add(null);
-            var forums = await GetActiveWatchedForumsAsync();
-            var time = DateTime.Now.RemoveSecondsAndMilliseconds();
-            foreach (var watchRule in watchRules)
-            {
-                var filterDefinitions = new List<FilterDefinition<StatisticsEntry>>();
-                filterDefinitions.Add(new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.Time, time));
-                filterDefinitions.Add(
-                    new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.WatchRuleId,
-                        watchRule?.Id ?? ObjectId.Empty));
-                filterDefinitions.Add(
-                    new FilterDefinitionBuilder<StatisticsEntry>().Eq(x => x.StatType,
-                        watchRule == null ? StatisticsType.OVERALL : StatisticsType.WATCH_RULE));
-                var allFilterDefs = new FilterDefinitionBuilder<StatisticsEntry>().And(filterDefinitions);
-                var updateDefinitions = new List<UpdateDefinition<StatisticsEntry>>();
-                foreach (var watchedForum in forums)
-                {
-                    var ud = new UpdateDefinitionBuilder<StatisticsEntry>().Inc($"entries.{watchedForum.DisqusID}", 0);
-                    updateDefinitions.Add(ud);
-                }
-
-                var allUpdateDefs = new UpdateDefinitionBuilder<StatisticsEntry>().Combine(updateDefinitions);
-                _statistics.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
-                _statisticsTtl.UpdateOne(allFilterDefs, allUpdateDefs, new UpdateOptions {IsUpsert = true});
             }
         }
 
@@ -955,15 +850,6 @@ namespace SpectBackend.Services
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             options.Sort = sort;
             var res = await _savedCommentsAll.FindAsync(query, options, cancellationToken);
-            return await res.ToListAsync(cancellationToken);
-        }
-
-        public async Task<List<WatchRule>> GetWatchRulesAsync(CancellationToken cancellationToken)
-        {
-            var options = new FindOptions<WatchRule>();
-            var sort = Builders<WatchRule>.Sort.Ascending(x => x.Name);
-            options.Sort = sort;
-            var res = await _watchRules.FindAsync(x => true, options, cancellationToken);
             return await res.ToListAsync(cancellationToken);
         }
 

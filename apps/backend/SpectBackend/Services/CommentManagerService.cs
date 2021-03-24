@@ -58,7 +58,6 @@ namespace SpectBackend.Services
             _logger.LogInformation(logMessage);
             await _mediaHandlerService.ProcessMediaForComment(comment);
             var regorings = new List<Comment>();
-            var watchRules = await _mongoDao.GetWatchRulesAsync(CancellationToken.None);
             var ruleMatchesToSave = new List<CommentWithMatch>();
             var disqusComment = comment;
             await _mongoDao.SaveCommentAsync(disqusComment);
@@ -82,14 +81,6 @@ namespace SpectBackend.Services
             {
                 await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
             }
-            foreach (var watchRule in watchRules)
-                if (disqusComment.MatchesRule(watchRule))
-                    ruleMatchesToSave.Add(CommentWithMatch.FromSavedComment(disqusComment,
-                        new MatchInformation
-                        {
-                            MatchType = MatchType.WATCH_RULE,
-                            MatchId = watchRule.Id
-                        }));
 
             await PushStatistics(comment);
             var matchesBlock = new ActionBlock<CommentWithMatch>(async commentWithMatch =>

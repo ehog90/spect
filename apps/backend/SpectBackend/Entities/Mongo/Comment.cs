@@ -152,14 +152,6 @@ namespace SpectBackend.Entities.Mongo
         public bool IsRegorable() => CommentBody.Message.Raw.IsRegorable();
         
         public bool ContainsVerticallyAndUpperCase(string str) => CommentBody.Message.Raw.IsContainsVerticallyAndUpperCase(str);
-
-        public bool MatchesRule(WatchRule watchRule)
-        {
-            var lowerCased = CommentBody.Message.Raw.ToLowerInvariant();
-            return !watchRule.IgnoreRules.Any(s => lowerCased.Contains(s)) &&
-                   watchRule.MatchRules.Any(s => lowerCased.Contains(s));
-        }
-
         public bool IsAuthorOf(IEnumerable<string> userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
         public bool IsAuthorOf(params string[] userIds) => userIds.Any(u => u == CommentBody.Author.UserId);
 
