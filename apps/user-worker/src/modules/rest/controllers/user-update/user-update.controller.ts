@@ -1,7 +1,9 @@
 import { Controller, Put, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 @Controller('user-update')
+@ApiTags('user-update')
 export class UserUpdateController {
   // #region Constructors (1)
 

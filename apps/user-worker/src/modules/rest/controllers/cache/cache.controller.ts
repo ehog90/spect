@@ -1,10 +1,11 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
-import { ApiBody } from '@nestjs/swagger';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { IBulkUserRequest, IBulkUserResponse } from 'src/entities';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { mapCachedUserToRestResponse } from 'src/utils/mappers';
 
 @Controller('cache')
+@ApiTags('cache')
 export class CacheController {
   // #region Constructors (1)
 
