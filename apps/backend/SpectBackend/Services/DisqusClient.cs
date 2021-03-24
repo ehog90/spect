@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using RestSharp;
+using RestSharp.Serializers.NewtonsoftJson;
 using SpectBackend.Entities.Disqus;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
@@ -35,6 +36,7 @@ namespace SpectBackend.Services
         public DisqusClient(ILogger<DisqusClient> logger)
         {
             _client = new RestClient("https://disqus.com") {Encoding = Encoding.UTF8};
+            _client.UseNewtonsoftJson();
             _logger = logger;
         }
 

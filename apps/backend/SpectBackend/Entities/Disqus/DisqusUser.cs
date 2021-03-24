@@ -23,21 +23,5 @@ namespace SpectBackend.Entities.Disqus
         [BsonIgnore] public DateTime JoinDate { get; set; }
 
         [BsonIgnore] public string Id { get; set; }
-
-        public static DisqusUser FromDetailed(DisqusDetailedUser detailedUser)
-        {
-            return new DisqusUser
-            {
-                Reputation = detailedUser.Reputation,
-                ReputationLabel = detailedUser.ReputationLabel,
-                UserName = detailedUser.Username,
-                DisplayName = detailedUser.Name,
-                About = detailedUser.About,
-                JoinDate = detailedUser.JoinedAt,
-                PostNumber = detailedUser.NumPosts,
-                LikesNumber = detailedUser.NumLikesReceived,
-                Id = detailedUser.Id,
-            };
-        }
     }
 }
