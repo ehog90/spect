@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Newtonsoft.Json;
@@ -19,16 +18,16 @@ namespace SpectBackend.Entities.Mongo
     {
         [BsonElement("type")]
         [BsonRepresentation(BsonType.String)]
-        public StatisticsType StatType { get; }
+        public StatisticsType StatType { get; set; }
 
         [JsonIgnore]
         [BsonElement("ruleId")]
         [BsonIgnoreIfDefault]
-        public ObjectId WatchRuleId { get; }
+        public ObjectId WatchRuleId { get; set; }
 
-        [BsonElement("entries")] public Dictionary<string, int> Entries { get; }
+        [BsonElement("entries")] public Dictionary<string, int> Entries { get; set; }
 
-        [BsonElement("time")] public DateTime Time { get; }
+        [BsonElement("time")] public DateTime Time { get; set; }
         
         
         public StatisticsEntry(StatisticsType statType, ObjectId watchRuleId, Comment comment)

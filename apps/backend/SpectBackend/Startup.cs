@@ -93,13 +93,12 @@ namespace SpectBackend
                         Path.Combine(Directory.GetCurrentDirectory(), "/dm")),
                     RequestPath = "/media"
                 });
-                app.UseSwagger(
-                    options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
             }
+            app.UseSwagger(options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
             app.UseMvc();
             app.UseSwaggerUI(c =>
             {
-                c.SwaggerEndpoint("/api/sw/v1/sw.json", "Disqus finder API v1");
+                c.SwaggerEndpoint("/api/sw/v1/sw.json", "Spect API");
                 c.RoutePrefix = "docs/sw";
             });
             app.UseRouting();

@@ -34,13 +34,7 @@ namespace SpectBackend.Services
 
             return new HashSet<string>();
         }
-
-        public async Task UpdateUser(string userId)
-        {
-            var request = new RestRequest("/user-update", Method.PUT);
-            request.AddQueryParameter("userId", userId);
-            await _client.ExecuteAsync(request);
-        }
+        
 
         public async Task<List<UserData>> GetUserData(HashSet<string> userIds)
         {

@@ -5,6 +5,5 @@ namespace SpectBackend.Interfaces
 {
     public interface IDisqusWriteService
     {
-        Task HandleVote(DisqusVote disqusVote);
     }
 }

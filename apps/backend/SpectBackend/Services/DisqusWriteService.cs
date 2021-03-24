@@ -48,11 +48,6 @@ namespace SpectBackend.Services
             }
             _logger.LogInformation("All trolls are blocked.");
         }
-
-
-        public async Task HandleVote(DisqusVote disqusVote)
-        {
-            await _mongoDao.AppendVoteAsync(disqusVote);
-        }
+        
     }
 }

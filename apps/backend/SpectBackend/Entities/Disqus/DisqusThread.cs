@@ -5,6 +5,7 @@ namespace SpectBackend.Entities.Disqus
 {
     public class DisqusThread
     {
+        [JsonProperty("clean_title")]
         public string CleanTitle { get; set; }
         public string Id { get; set; }
         public string SignedLink { get; set; }

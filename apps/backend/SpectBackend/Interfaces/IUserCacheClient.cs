@@ -7,9 +7,6 @@ namespace SpectBackend.Interfaces
     public interface IRedisCacheClient
     {
         Task<HashSet<string>> SearchForUsers(string searchString);
-        
-        Task UpdateUser(string userId);
-        
         Task<List<UserData>> GetUserData(HashSet<string> userIds);
     }
 }
