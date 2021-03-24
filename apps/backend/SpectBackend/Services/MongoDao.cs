@@ -47,6 +47,8 @@ namespace SpectBackend.Services
                 Server = new MongoServerAddress(mongoHost ?? "mongo", 27017),
                 MaxConnectionPoolSize = 500,
                 MinConnectionPoolSize = 50,
+                WaitQueueTimeout = TimeSpan.FromMinutes(15),
+                WaitQueueSize = 15_000
             };
             IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");
