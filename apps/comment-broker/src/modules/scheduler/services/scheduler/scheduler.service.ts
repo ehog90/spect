@@ -5,13 +5,16 @@ import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
 import { Cron } from '@nestjs/schedule';
+import { hours, minutes } from 'src/utils/time';
+import { CommentsTtl } from 'src/modules/mongo/entities/comment';
+import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 @Injectable()
 export class SchedulerService {
   // #region Properties (4)
 
-  private readonly backwardCronMs = 3 * 60 * 60 * 1000;
-  private readonly backwardMs = 60_000;
+  private readonly backwardCronMs = hours(3, 'MS');
+  private readonly backwardMs = minutes(1, 'MS');
   // 3 hours
   private readonly logger = new Logger(SchedulerService.name);
 
@@ -25,6 +28,7 @@ export class SchedulerService {
     private daoService: DaoService,
     private disqusFetcherService: DisqusFetcherService,
     private commentManager: CommentManagerService,
+    private redisCacheService: RedisCacheService,
   ) {
     this.setup();
   }
@@ -68,9 +72,16 @@ export class SchedulerService {
   private async setup() {
     this.logger.log(`Start backfilling of comments from database...`);
     const comments = await this.daoService.getLatestComments(
-      moment().subtract(30, 'minutes').toDate(),
+      moment().subtract(5, 'hours').toDate(),
     );
-    this.logger.log(`Backfilled comments: ${comments.length}`);
+    for (let comment of comments) {
+      await this.redisCacheService.addCommentKeyToCache(
+        comment.comment.disqusId,
+      );
+    }
+
+    this.logger.log(`Backfilled comments from database: ${comments.length}`);
+
     this.schedulerTimer = setInterval(
       () => this.checkComments(this.backwardMs),
       this.backwardMs,

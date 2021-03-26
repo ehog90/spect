@@ -6,20 +6,21 @@ import { bufferTime } from 'rxjs/operators';
 import { DisqusComment } from 'src/interfaces/shared/comment';
 import { LivePostBody } from 'src/interfaces/live/live-post';
 import { DisqusVote } from 'src/interfaces/shared/vote';
+import { seconds } from 'src/utils/time';
 
 @Injectable()
 export class CommentManagerService {
-  // #region Properties (4)
+  // #region Properties (6)
 
-  private readonly logBufferTimeMilliseconds = 10_000;
+  private readonly logBufferTimeMilliseconds = seconds(10, 'MS');
   private readonly logger = new Logger(CommentManagerService.name);
 
+  public bulkNewComments = new Subject<DisqusComment[]>();
   public dupeCommentSubject = new Subject<DisqusComment>();
   public newCommentSubject = new Subject<DisqusComment>();
-  public bulkNewComments = new Subject<DisqusComment[]>();
   public votesSubject = new Subject<DisqusVote>();
 
-  // #endregion Properties (4)
+  // #endregion Properties (6)
 
   // #region Constructors (1)
 
@@ -49,37 +50,16 @@ export class CommentManagerService {
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (3)
-
-  public async bulkAddComments(comments: DisqusComment[]) {
-    const newComments: DisqusComment[] = [];
-    for (const comment of comments) {
-      if (
-        !(await this.redisCacheService.isCommentInCache(
-          comment.commentBody.disqusId,
-        ))
-      ) {
-        newComments.push(comment);
-      } else {
-        await this.redisCacheService.addCommentToCache(comment);
-      }
-    }
-    this.bulkNewComments.next(newComments);
-  }
+  // #region Public Methods (5)
 
   public async addComment(comment: DisqusComment) {
-    if (
-      await this.redisCacheService.isCommentInCache(
-        comment.commentBody.disqusId,
-      )
-    ) {
+    const isInCache = await this.redisCacheService.isCommentInCache(
+      comment.commentBody.disqusId,
+    );
+    if (isInCache) {
       this.dupeCommentSubject.next(comment);
     } else {
-      await this.redisCacheService.addCommentToCache(comment);
-      this.redisCacheService.addThreadToCache(
-        comment.threadBody.threadId,
-        comment.forumId,
-      );
+      await this.redisCacheService.addCommentWithThreadToCache(comment);
       this.newCommentSubject.next(comment);
     }
   }
@@ -98,5 +78,19 @@ export class CommentManagerService {
     this.votesSubject.next(vote);
   }
 
-  // #endregion Public Methods (3)
+  public async bulkAddComments(comments: DisqusComment[]) {
+    const newComments: DisqusComment[] = [];
+    for (const comment of comments) {
+      const isInCache = await this.redisCacheService.isCommentInCache(
+        comment.commentBody.disqusId,
+      );
+      if (!isInCache) {
+        newComments.push(comment);
+      }
+      await this.redisCacheService.addCommentWithThreadToCache(comment);
+    }
+    this.bulkNewComments.next(newComments);
+  }
+
+  // #endregion Public Methods (5)
 }

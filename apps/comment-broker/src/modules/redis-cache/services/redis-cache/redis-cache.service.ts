@@ -3,6 +3,7 @@ import { createClient, RedisClient } from 'redis';
 import { DisqusThread } from 'src/interfaces/rest/thread';
 import { DisqusComment } from 'src/interfaces/shared/comment';
 import { DisqusVote } from 'src/interfaces/shared/vote';
+import { hours } from 'src/utils/time';
 import { promisify } from 'util';
 import { RedisKey } from '../../entities/redis-keys';
 import { RedisTopic } from '../../entities/redis-topics';
@@ -19,9 +20,9 @@ export class RedisCacheService {
 
   private readonly logger = new Logger(RedisCacheService.name);
 
-  public readonly commentExpirationTimeoutSec = 1800;
+  public readonly commentExpirationTimeoutSec = hours(5, 'S');
   public readonly redisClient: RedisClient;
-  public readonly threadExpirationTimeoutSec = 60 * 60 * 5;
+  public readonly threadExpirationTimeoutSec = hours(5, 'S');
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
   public setexAsync: (key, expiration, value) => Promise<any>;
@@ -51,11 +52,20 @@ export class RedisCacheService {
   // #region Public Methods (3)
 
   public async addCommentToCache(comment: DisqusComment) {
+    await this.addCommentKeyToCache(comment.commentBody.disqusId);
+  }
+
+  public async addCommentKeyToCache(commentId: string) {
     await this.setexAsync(
-      getRedisKey(RedisKey.COMMENT, comment.commentBody.disqusId),
+      getRedisKey(RedisKey.COMMENT, commentId),
       this.commentExpirationTimeoutSec,
       'TRUE',
     );
+  }
+
+  public async addCommentWithThreadToCache(comment: DisqusComment) {
+    await this.addCommentToCache(comment);
+    await this.addThreadToCache(comment.threadBody.threadId, comment.forumId);
   }
 
   public async addThreadToCache(threadId: string, forumId: string) {

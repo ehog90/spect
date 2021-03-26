@@ -4,9 +4,8 @@ import { DisqusComment } from 'src/interfaces/shared/comment';
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { wait } from 'src/utils/wait';
-import { chunk } from 'lodash';
 import { ApiTags } from '@nestjs/swagger';
+import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 @Controller('backfill')
 export class BackfillController {
@@ -22,6 +21,7 @@ export class BackfillController {
     private readonly dao: DaoService,
     private readonly fetcherService: DisqusFetcherService,
     private readonly commentManagerService: CommentManagerService,
+    private readonly redisCacheService: RedisCacheService,
   ) {}
 
   // #endregion Constructors (1)
@@ -33,7 +33,6 @@ export class BackfillController {
   public async backfillForHours(@Query('hours') hours: number) {
     this.logger.log(`Backfill process started for ${hours} hours`);
     const watchedForums = await this.dao.getActiveWatchedForums();
-
     watchedForums.forEach(async (forum) => {
       const fromTime = moment().subtract(hours, 'hours').toDate();
       const comments = await this.fetcherService.getLatestCommentFromForum(
@@ -41,25 +40,20 @@ export class BackfillController {
         fromTime,
       );
       this.logger.log('``');
-
-      const existingComments = await this.dao.getExistingCommentsFromThese(
-        comments.map((x) => x.id),
-      );
-      const newComments = comments.filter(
-        (c) => !existingComments.find((x) => x.comment.disqusId === c.id),
-      );
       this.logger.log(
-        `Obtained comments for ${forum.name}: ${comments.length}, new: ${newComments.length}`,
+        `Obtained comments for ${forum.name}: ${comments.length}`,
       );
-      const newCommentsMapped = newComments.map((c) =>
+      const mappedComments = comments.map((c) =>
         DisqusComment.fromRestPost(c),
       );
-      const chunkedComments = chunk(newCommentsMapped, 200);
-      for (const chunked of chunkedComments) {
-        this.logger.log(`chunk handling for ${forum.name}: ${chunked.length}`);
-        this.commentManagerService.bulkAddComments(chunked);
-        await wait(10_000);
+      const dbComments = await this.dao.getLatestComments(fromTime);
+      for (let comment of dbComments) {
+        await this.redisCacheService.addCommentKeyToCache(
+          comment.comment.disqusId,
+        );
       }
+      await this.commentManagerService.bulkAddComments(mappedComments);
+      return {status: 'finished'}
     });
   }
 

@@ -4,9 +4,10 @@ import { LiveRoot } from 'src/interfaces/live/live-root';
 import { client, connection, IMessage } from 'websocket';
 import { LiveMessage } from './entities/live-message';
 import { random } from 'lodash';
+import { hours, minutes } from 'src/utils/time';
 
 export class LiveStream {
-  private static readonly reconnectInterval = 1000 * 60 * 60;
+  private static readonly reconnectInterval = hours(1, 'MS');
   private static readonly headers = {
     'User-Agent':
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36',
@@ -51,7 +52,7 @@ export class LiveStream {
 
   public initializeTimer() {
     const reconnectTime =
-      LiveStream.reconnectInterval + random(0, 1000 * 60 * 15);
+      LiveStream.reconnectInterval + random(0, minutes(15, 'MS'));
     this.logger.log(
       `Timeout for this thread is ${reconnectTime / 1000} seconds`,
     );

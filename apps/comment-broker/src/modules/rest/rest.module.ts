@@ -7,14 +7,21 @@ import { DisqusFetcherModule } from '../disqus-fetcher/disqus-fetcher.module';
 import { MessageBrokerModule } from '../message-broker/message-broker.module';
 import { DisqusProbeController } from './controllers/disqus-probe/disqus-probe.controller';
 import { DefaultController } from './controllers/default/default.controller';
+import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 
 @Module({
-  controllers: [StatusController, BackfillController, DisqusProbeController, DefaultController],
+  controllers: [
+    StatusController,
+    BackfillController,
+    DisqusProbeController,
+    DefaultController,
+  ],
   imports: [
     SchedulerModule,
     MongoModule,
     DisqusFetcherModule,
     MessageBrokerModule,
+    RedisCacheModule
   ],
 })
 export class RestModule {}

@@ -11,13 +11,14 @@ import { CommentManagerService } from 'src/modules/message-broker/comment-manage
 import { LiveMessage } from '../../entities/live-message';
 import { DisqusVote } from 'src/interfaces/shared/vote';
 import { Subject } from 'rxjs';
+import { minutes, seconds } from 'src/utils/time';
 
 @Injectable()
 export class LiveStreamService {
   // #region Properties (4)
 
   private readonly logger = new Logger(LiveStreamService.name);
-  private readonly scheduleMilliseconds = 60_000;
+  private readonly scheduleMs = minutes(1, 'MS');
   public messages = new Subject<LiveMessage>();
   private schedulerTimer: NodeJS.Timer;
 
@@ -124,7 +125,7 @@ export class LiveStreamService {
     this.logger.log(`Threads are initialized.`);
     this.schedulerTimer = setInterval(
       () => this.onSchedulerTicked(),
-      this.scheduleMilliseconds,
+      this.scheduleMs,
     );
     this.onSchedulerTicked();
   }
