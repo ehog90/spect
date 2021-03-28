@@ -2,6 +2,7 @@ import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
 import { findFirst } from '@app/utils/array';
+import { createMonitor, IStreamMonitor } from '@rx/stream-monitor';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
@@ -29,6 +30,8 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
    public resolution = 30;
    @Input()
    public type: ChartType = ChartType.Line;
+   @Input()
+   public loading = false;
 
    // #endregion Properties (5)
 
@@ -40,35 +43,13 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
 
    // #endregion Constructors (1)
 
-   // #region Private Accessors (1)
-
-   private get transformedData(): IHighchartsForumData[] {
-      const resolution = Number(this.resolution);
-      if (this.resolution == 1) {
-         return this.originalData;
-      }
-      const newData = this.originalData.map((s) => ({
-         ...s,
-         visible: this.persistenceService.isForumDisabled(s.key),
-         data: from(s.data)
-            .pipe(
-               buffer(resolution),
-               filter((x) => x.length === resolution),
-               iterableMap((x) => {
-                  return [x?.[0]?.[0], x?.[0]?.[1] / x.length];
-               })
-            )
-            .pipe(toArray),
-      }));
-      return newData;
-   }
-
-   // #endregion Private Accessors (1)
-
    // #region Public Methods (3)
 
    public createChart() {
       this.chart = new Chart({
+         lang: {
+            loading: 'Grafikon töltése...',
+         },
          time: {
             timezoneOffset: new Date().getTimezoneOffset(),
          },
@@ -138,6 +119,17 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
                color: this.themeService.colors.chartMain,
             },
          },
+         loading: {
+            style: {
+               backgroundColor: 'transparent',
+               opacity: 1,
+            },
+            labelStyle: {
+               fontSize: '14pt',
+               fontFamily: '"system-ui", sans-serif',
+               fontWeight: '200',
+            },
+         },
          tooltip: {
             enabled: false,
          },
@@ -164,31 +156,41 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
    }
 
    public ngOnChanges(changes: ComponentChanges<ForumHighchartsComponent>): void {
+      const transformedData = this.transformData();
       if (changes.originalData) {
-         this.displayAllSeries(this.transformedData);
+         this.displayAllSeries(transformedData);
       }
       if (isSoloChange(changes, 'resolution')) {
-         this.displayAllSeries(this.transformedData);
+         this.displayAllSeries(transformedData);
          return;
       }
       if (isSoloChange(changes, 'type')) {
          this.createChart();
-         this.displayAllSeries(this.transformedData);
+         this.displayAllSeries(transformedData);
          return;
+      }
+      if (changes.loading) {
+         const loading = changes.loading.currentValue;
+         this.chart?.ref$.subscribe((ref) => {
+            loading ? ref.showLoading() : ref.hideLoading();
+         });
       }
    }
 
    public ngOnInit(): void {
       this.createChart();
+      this.chart?.ref$.subscribe((ref) => {
+         this.loading ? ref.showLoading() : ref.hideLoading();
+      });
       this.themeService.themeChanged.pipe(this.addAsDisposable()).subscribe((t) => {
          this.createChart();
-         this.displayAllSeries(this.transformedData);
+         this.displayAllSeries(this.transformData());
       });
    }
 
    // #endregion Public Methods (3)
 
-   // #region Private Methods (2)
+   // #region Private Methods (4)
 
    private displayAllSeries(series: IHighchartsForumData[]) {
       this.chart.ref$?.pipe(take(1)).subscribe((ref: any) => {
@@ -202,6 +204,27 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
       });
    }
 
+   private transformData(): IHighchartsForumData[] {
+      const resolution = Number(this.resolution);
+      if (this.resolution == 1) {
+         return this.originalData;
+      }
+      const newData = this.originalData.map((s) => ({
+         ...s,
+         visible: this.persistenceService.isForumDisabled(s.key),
+         data: from(s.data)
+            .pipe(
+               buffer(resolution),
+               filter((x) => x.length === resolution),
+               iterableMap((x) => {
+                  return [x?.[0]?.[0], x?.[0]?.[1] / x.length];
+               })
+            )
+            .pipe(toArray),
+      }));
+      return newData;
+   }
+
    private setVisibilityOfSerie(serie: IHighchartsForumData) {
       serie.visible = this.persistenceService.isForumDisabled(serie.key);
    }
@@ -212,5 +235,5 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
       this.persistenceService.toggleForum(forumDataForChart.key);
    }
 
-   // #endregion Private Methods (2)
+   // #endregion Private Methods (4)
 }
