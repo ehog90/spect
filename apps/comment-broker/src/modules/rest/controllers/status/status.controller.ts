@@ -16,11 +16,8 @@ export class StatusController {
   @Get('live-streams')
   public getLiveStreams() {
     return {
-      count: this.liveStreamService.activeThreads.length,
-      threads: this.liveStreamService.activeThreads.map((t) => ({
-        threadId: t.threadId,
-        forumId: t.forumId,
-      })),
+      count: this.liveStreamService.liveStreamStore.store.length,
+      threads: this.liveStreamService.liveStreamStore.store,
     };
   }
 
