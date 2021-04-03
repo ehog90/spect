@@ -12,7 +12,6 @@ import { LiveMessage } from '../../entities/live-message';
 import { DisqusVote } from 'src/interfaces/shared/vote';
 import { Subject } from 'rxjs';
 import { minutes, seconds } from 'src/utils/time';
-import { LiveStreamStore } from '../../live-stream-store';
 
 @Injectable()
 export class LiveStreamService {
@@ -22,7 +21,7 @@ export class LiveStreamService {
   private readonly scheduleMs = minutes(1, 'MS');
   public messages = new Subject<LiveMessage>();
 
-  public liveStreamStore = new LiveStreamStore();
+  public activeThreads: LiveStream[] = [];
 
   // #endregion Properties (4)
 
@@ -73,36 +72,26 @@ export class LiveStreamService {
   private async onSchedulerTicked() {
     this.logger.log('Syncing new threads');
     const activeThreadsInCache = await this.redisCacheService.getActiveThreads();
-    const activeThreadsIdsInCache = activeThreadsInCache.map((x) => x.threadId);
-    // getting inactive threads from current thread ids
-    /*const threadsNotActiveAnymore = this.activeThreads.filter(
-      (a) => !activeThreadsInCache.find((x) => x.threadId === a.threadId),
-    );*/
 
-    const threadsNotActiveAnymore = this.liveStreamStore.getTimeoutedStreamIds(
-      activeThreadsIdsInCache,
+    // getting inactive threads from current thread ids
+    const threadsNotActiveAnymore = this.activeThreads.filter(
+      (a) => !activeThreadsInCache.find((x) => x.threadId === a.threadId),
     );
 
     // getting new thread ids
-
-    const newThreadsFromCache = this.liveStreamStore.getNewStreamIds(
-      activeThreadsIdsInCache,
-    );
-
-    /*const newThreadsFromCache = activeThreadsInCache.filter(
+    const newThreadsFromCache = activeThreadsInCache.filter(
       (a) => !this.activeThreads.find((x) => x.threadId === a.threadId),
-    );*/
-
-    const newThreadsWithForum = newThreadsFromCache.map((x) =>
-      activeThreadsInCache.find((y) => (y.threadId = x)),
     );
 
-    const newThreads = this.generateThreads(newThreadsWithForum);
+    const newThreads = this.generateThreads(newThreadsFromCache);
 
     // getting threads to kill
-    this.liveStreamStore.killNonWorkingStreams();
-    this.liveStreamStore.killStreams(threadsNotActiveAnymore);
-    this.liveStreamStore.addStreams(newThreads);
+    threadsNotActiveAnymore.forEach((t) => t.stop());
+
+    this.activeThreads = [
+      ...this.activeThreads.filter((t) => t.working),
+      ...newThreads,
+    ];
   }
 
   private onTypingReceived(typing: LiveTypingBody) {
@@ -129,12 +118,14 @@ export class LiveStreamService {
     );
     this.logger.log(`Got ${latestThreads.length} active threads from Disqus`);
     await this.redisCacheService.addThreadsToCache(latestThreads);
-    const newThreads = this.generateThreads(
+    this.activeThreads = this.generateThreads(
       latestThreads.map((t) => ({ forumId: t.forum, threadId: t.id })),
     );
-    this.liveStreamStore.addStreams(newThreads);
     this.logger.log(`Threads are initialized.`);
-    setInterval(() => this.onSchedulerTicked(), this.scheduleMs);
+    setInterval(
+      () => this.onSchedulerTicked(),
+      this.scheduleMs,
+    );
     this.onSchedulerTicked();
   }
 
