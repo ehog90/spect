@@ -74,8 +74,14 @@ export class CommentManagerService {
     await this.addComment(comment);
   }
 
-  public addVote(vote: DisqusVote) {
-    this.votesSubject.next(vote);
+  public async addVote(vote: DisqusVote) {
+    const isInCache = await this.redisCacheService.isVoteInCache(
+      vote.voteId,
+    );
+    if (!isInCache) {
+      await this.redisCacheService.addVoteKeyToCache(vote.voteId);
+      this.votesSubject.next(vote);
+    }
   }
 
   public async bulkAddComments(comments: DisqusComment[]) {

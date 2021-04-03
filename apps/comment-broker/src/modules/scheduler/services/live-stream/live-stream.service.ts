@@ -20,7 +20,6 @@ export class LiveStreamService {
   private readonly logger = new Logger(LiveStreamService.name);
   private readonly scheduleMs = minutes(1, 'MS');
   public messages = new Subject<LiveMessage>();
-  private schedulerTimer: NodeJS.Timer;
 
   public activeThreads: LiveStream[] = [];
 
@@ -123,7 +122,7 @@ export class LiveStreamService {
       latestThreads.map((t) => ({ forumId: t.forum, threadId: t.id })),
     );
     this.logger.log(`Threads are initialized.`);
-    this.schedulerTimer = setInterval(
+    setInterval(
       () => this.onSchedulerTicked(),
       this.scheduleMs,
     );

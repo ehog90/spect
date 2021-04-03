@@ -6,7 +6,6 @@ import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
 import { Cron } from '@nestjs/schedule';
 import { hours, minutes } from 'src/utils/time';
-import { CommentsTtl } from 'src/modules/mongo/entities/comment';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 @Injectable()

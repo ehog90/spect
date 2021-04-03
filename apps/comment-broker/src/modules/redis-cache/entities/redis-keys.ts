@@ -3,4 +3,5 @@ export enum RedisKey {
   USER = 'U.',
   COMMENT = 'C.',
   KEYWORD = 'K.',
+  VOTE = 'V.',
 }
