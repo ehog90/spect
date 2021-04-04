@@ -11,7 +11,9 @@ import { CommentManagerService } from 'src/modules/message-broker/comment-manage
 import { LiveMessage } from '../../entities/live-message';
 import { DisqusVote } from 'src/interfaces/shared/vote';
 import { Subject } from 'rxjs';
-import { minutes, seconds } from 'src/utils/time';
+import { minutes } from 'src/utils/time';
+import { LiveStreamStore } from '../live-stream.store';
+import { InternetTestService } from '../internet-test/internet-test.service';
 
 @Injectable()
 export class LiveStreamService {
@@ -20,18 +22,18 @@ export class LiveStreamService {
   private readonly logger = new Logger(LiveStreamService.name);
   private readonly scheduleMs = minutes(1, 'MS');
   public messages = new Subject<LiveMessage>();
-
-  public activeThreads: LiveStream[] = [];
+  public streamStore = new LiveStreamStore();
 
   // #endregion Properties (4)
 
   // #region Constructors (1)
 
   constructor(
-    private redisCacheService: RedisCacheService,
-    private dao: DaoService,
-    private disqusFetcherService: DisqusFetcherService,
-    private commentManager: CommentManagerService,
+    private readonly redisCacheService: RedisCacheService,
+    private readonly dao: DaoService,
+    private readonly disqusFetcherService: DisqusFetcherService,
+    private readonly commentManager: CommentManagerService,
+    private readonly internetTester: InternetTestService,
   ) {
     this.setup();
   }
@@ -70,28 +72,30 @@ export class LiveStreamService {
   }
 
   private async onSchedulerTicked() {
-    this.logger.log('Syncing new threads');
+    const isInternetWorking = await this.internetTester.testInternetConnection();
+    this.logger.log(
+      `Syncing new threads, internet connection is ${
+        isInternetWorking ? 'alive' : 'not alive'
+      }`,
+    );
+    if (!isInternetWorking) {
+      this.streamStore.cleanStore();
+    }
     const activeThreadsInCache = await this.redisCacheService.getActiveThreads();
+    const activeThreadIdsInCache = activeThreadsInCache.map((x) => x.threadId);
 
-    // getting inactive threads from current thread ids
-    const threadsNotActiveAnymore = this.activeThreads.filter(
-      (a) => !activeThreadsInCache.find((x) => x.threadId === a.threadId),
-    );
+    // remove timeouted threads
+    this.streamStore.removeOutdatedStreams(activeThreadIdsInCache);
+    this.streamStore.removeNonWorkingThreads();
 
-    // getting new thread ids
-    const newThreadsFromCache = activeThreadsInCache.filter(
-      (a) => !this.activeThreads.find((x) => x.threadId === a.threadId),
-    );
+    // get new thread data
+    const newThreadData = this.streamStore.getNewStreams(activeThreadsInCache);
 
-    const newThreads = this.generateThreads(newThreadsFromCache);
+    //generate new threads
+    const newThreads = this.generateThreads(newThreadData);
 
-    // getting threads to kill
-    threadsNotActiveAnymore.forEach((t) => t.stop());
-
-    this.activeThreads = [
-      ...this.activeThreads.filter((t) => t.working),
-      ...newThreads,
-    ];
+    //save new threads
+    this.streamStore.addStreams(newThreads);
   }
 
   private onTypingReceived(typing: LiveTypingBody) {
@@ -118,14 +122,12 @@ export class LiveStreamService {
     );
     this.logger.log(`Got ${latestThreads.length} active threads from Disqus`);
     await this.redisCacheService.addThreadsToCache(latestThreads);
-    this.activeThreads = this.generateThreads(
+    const newThreads = this.generateThreads(
       latestThreads.map((t) => ({ forumId: t.forum, threadId: t.id })),
     );
+    this.streamStore.addStreams(newThreads);
     this.logger.log(`Threads are initialized.`);
-    setInterval(
-      () => this.onSchedulerTicked(),
-      this.scheduleMs,
-    );
+    setInterval(() => this.onSchedulerTicked(), this.scheduleMs);
     this.onSchedulerTicked();
   }
 

@@ -6,6 +6,7 @@ import { SchedulerService } from './services/scheduler/scheduler.service';
 import { LiveStreamService } from './services/live-stream/live-stream.service';
 import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { InternetTestService } from './services/internet-test/internet-test.service';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     RedisCacheModule,
     ScheduleModule.forRoot(),
   ],
-  providers: [SchedulerService, LiveStreamService],
+  providers: [SchedulerService, LiveStreamService, InternetTestService],
   exports: [LiveStreamService],
 })
 export class SchedulerModule {}
