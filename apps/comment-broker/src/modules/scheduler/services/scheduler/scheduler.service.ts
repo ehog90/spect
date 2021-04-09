@@ -4,20 +4,17 @@ import { CommentManagerService } from 'src/modules/message-broker/comment-manage
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
-import { Cron } from '@nestjs/schedule';
-import { hours, minutes } from 'src/utils/time';
+import { minutes } from 'src/utils/time';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 @Injectable()
 export class SchedulerService {
   // #region Properties (4)
 
-  private readonly backwardCronMs = hours(3, 'MS');
   private readonly backwardMs = minutes(1, 'MS');
   // 3 hours
   private readonly logger = new Logger(SchedulerService.name);
 
-  private schedulerTimer: NodeJS.Timer;
 
   // #endregion Properties (4)
 
@@ -33,15 +30,6 @@ export class SchedulerService {
   }
 
   // #endregion Constructors (1)
-
-  // #region Public Methods (1)
-
-  @Cron('0 */3 * * *')
-  public async cronSafePeriod() {
-    this.checkComments(this.backwardCronMs, 1.1);
-  }
-
-  // #endregion Public Methods (1)
 
   // #region Private Methods (2)
 
@@ -81,7 +69,7 @@ export class SchedulerService {
 
     this.logger.log(`Backfilled comments from database: ${comments.length}`);
 
-    this.schedulerTimer = setInterval(
+    setInterval(
       () => this.checkComments(this.backwardMs),
       this.backwardMs,
     );
