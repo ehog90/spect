@@ -38,6 +38,8 @@ export class LiveStreamStore {
   public addStream(stream: LiveStream) {
     if (!this.isStreamInStore(stream.threadId)) {
       this.store[stream.threadId] = stream;
+    } else {
+      stream.stop();
     }
   }
   public addStreams(streams: LiveStream[]) {
