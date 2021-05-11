@@ -138,7 +138,6 @@ export class LiveStreamService {
     this.streamStore.addStreams(newThreads);
     this.logger.log(`Threads are initialized.`);
     setInterval(() => this.onSchedulerTicked(), this.scheduleMs);
-    this.onSchedulerTicked();
   }
 
   // #endregion Private Methods (8)
