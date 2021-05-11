@@ -51,12 +51,9 @@ export class LiveStreamService {
   private async generateThreads(
     threads: { threadId: string; forumId: string }[],
   ) {
-    const streams: LiveStream[] = [];
-    for (const t of threads) {
-      const stream = await this.generateThread(t.threadId, t.forumId);
-      streams.push(stream);
-    }
-    return streams;
+    return await Promise.all(
+      threads.map((t) => this.generateThread(t.threadId, t.forumId)),
+    );
   }
 
   private onCommentReceived(comment: LivePostBody, forumId: string) {
@@ -101,11 +98,13 @@ export class LiveStreamService {
     this.streamStore.addStreams(newThreads);
 
     // remove timeouted threads
-    this.streamStore.removeOutdatedStreams(activeThreadIdsInCache);
-    this.streamStore.removeNonWorkingThreads();
+    const outdatedStreams = this.streamStore.removeOutdatedStreams(
+      activeThreadIdsInCache,
+    );
+    const nonWorkingThreads = this.streamStore.removeNonWorkingThreads();
 
     this.logger.log(
-      `Threads successfully synced. New threads: ${newThreads.length}. `,
+      `Threads successfully synced. New threads: ${newThreads.length}, Non-working: ${nonWorkingThreads.length}, Outdated: ${outdatedStreams.length}`,
     );
   }
 
