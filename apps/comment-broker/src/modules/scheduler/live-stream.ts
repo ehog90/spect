@@ -60,18 +60,18 @@ export class LiveStream {
 
   private connectionFailed() {
     this.logger.error(`Connection failed for thread: ${this.threadId}`);
-    this.working = false;
+    this.stop();
   }
 
   private connectionError(error: Error) {
     this.logger.error(
       `Connection error for thread: ${this.threadId}, error: ${error}`,
     );
-    this.working = false;
+    this.stop();
   }
   private connectionClosed() {
     this.logger.warn(`Connection closed for thread: ${this.threadId}`);
-    this.working = false;
+    this.stop();
   }
 
   private messageReceived(message: IMessage) {
