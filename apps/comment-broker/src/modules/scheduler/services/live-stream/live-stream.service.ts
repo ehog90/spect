@@ -103,6 +103,10 @@ export class LiveStreamService {
     // remove timeouted threads
     this.streamStore.removeOutdatedStreams(activeThreadIdsInCache);
     this.streamStore.removeNonWorkingThreads();
+
+    this.logger.log(
+      `Threads successfully synced. New threads: ${newThreads.length}. `,
+    );
   }
 
   private onTypingReceived(typing: LiveTypingBody) {

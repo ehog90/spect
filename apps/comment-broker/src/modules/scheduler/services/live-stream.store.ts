@@ -46,7 +46,7 @@ export class LiveStreamStore {
     }
   }
 
-  public removeOutdatedStreams(activeThreadIds: string[]) {
+  public removeOutdatedStreams(activeThreadIds: string[]): string[] {
     const idsToDelete: string[] = [];
     for (let idInStore in this.store) {
       const exists = activeThreadIds.indexOf(idInStore) > -1;
@@ -57,9 +57,10 @@ export class LiveStreamStore {
     for (let idToDelete of idsToDelete) {
       this.removeStream(idToDelete);
     }
+    return idsToDelete;
   }
 
-  public removeNonWorkingThreads() {
+  public removeNonWorkingThreads(): string[] {
     const idsToDelete: string[] = [];
     for (let idInStore in this.store) {
       const working = this.store[idInStore].working;
@@ -70,6 +71,7 @@ export class LiveStreamStore {
     for (let idToDelete of idsToDelete) {
       this.removeStream(idToDelete);
     }
+    return idsToDelete;
   }
 
   public getNewStreams(activeThreadIds: CachedThread[]): CachedThread[] {
