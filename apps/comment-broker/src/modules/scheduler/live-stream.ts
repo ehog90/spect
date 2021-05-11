@@ -3,11 +3,8 @@ import { Subject, Subscription } from 'rxjs';
 import { LiveRoot } from 'src/interfaces/live/live-root';
 import { client, connection, IMessage } from 'websocket';
 import { LiveMessage } from './entities/live-message';
-import { random } from 'lodash';
-import { hours, minutes } from 'src/utils/time';
 
 export class LiveStream {
-  private static readonly reconnectInterval = hours(1, 'MS');
   private static readonly headers = {
     'User-Agent':
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36',
@@ -18,7 +15,6 @@ export class LiveStream {
   public connection: connection;
   public lastMessage: Date = new Date();
   public working = true;
-  private reconnectTimer: NodeJS.Timeout;
   private readonly logger = new Logger(`${LiveStream.name} ${this.threadId}`);
 
   constructor(
@@ -28,10 +24,12 @@ export class LiveStream {
   ) {}
 
   public start() {
+    this.stop();
     this.client = new client({});
     this.client.on('connectFailed', () => this.connectionFailed());
     this.client.on('connect', (connection) => {
       this.connection = connection;
+      this.working = true;
       connection.on('error', (error) => this.connectionError(error));
       connection.on('close', () => this.connectionClosed());
       connection.on('message', (message) => this.messageReceived(message));
@@ -46,24 +44,9 @@ export class LiveStream {
       'http://disqus.com',
       LiveStream.headers,
     );
-    this.initializeTimer();
-    this.working = true;
-  }
-
-  public initializeTimer() {
-    const reconnectTime =
-      LiveStream.reconnectInterval + random(0, minutes(15, 'MS'));
-    this.logger.log(
-      `Timeout for this thread is ${reconnectTime / 1000} seconds`,
-    );
-    this.reconnectTimer = setInterval(async () => {
-      this.connection?.close();
-      this.connect();
-    }, reconnectTime);
   }
 
   public stop() {
-    clearInterval(this.reconnectTimer);
     this.connection?.close();
     this.working = false;
   }
