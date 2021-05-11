@@ -23,18 +23,25 @@ export class LiveStream {
     public readonly forumId: string,
   ) {}
 
-  public start() {
+  public async start() {
     this.stop();
     this.client = new client({});
-    this.client.on('connectFailed', () => this.connectionFailed());
-    this.client.on('connect', (connection) => {
-      this.connection = connection;
-      this.working = true;
-      connection.on('error', (error) => this.connectionError(error));
-      connection.on('close', () => this.connectionClosed());
-      connection.on('message', (message) => this.messageReceived(message));
+
+    this.connection = await this.connectAsync();
+  }
+
+  private connectAsync(): Promise<connection> {
+    return new Promise((resolve, reject) => {
+      this.client.on('connectFailed', () => this.connectionFailed());
+      this.client.on('connect', (connection) => {
+        this.working = true;
+        connection.on('error', (error) => this.connectionError(error));
+        connection.on('close', () => this.connectionClosed());
+        connection.on('message', (message) => this.messageReceived(message));
+        resolve(connection);
+      });
+      this.connect();
     });
-    this.connect();
   }
 
   public connect() {

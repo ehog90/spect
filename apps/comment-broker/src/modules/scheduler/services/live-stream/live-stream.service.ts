@@ -42,14 +42,21 @@ export class LiveStreamService {
 
   // #region Private Methods (8)
 
-  private generateThread(threadId: string, forumId: string) {
+  private async generateThread(threadId: string, forumId: string) {
     const liveStream = new LiveStream(this.messages, threadId, forumId);
-    liveStream.start();
+    await liveStream.start();
     return liveStream;
   }
 
-  private generateThreads(threads: { threadId: string; forumId: string }[]) {
-    return threads.map((t) => this.generateThread(t.threadId, t.forumId));
+  private async generateThreads(
+    threads: { threadId: string; forumId: string }[],
+  ) {
+    const streams: LiveStream[] = [];
+    for (const t of threads) {
+      const stream = await this.generateThread(t.threadId, t.forumId);
+      streams.push(stream);
+    }
+    return streams;
   }
 
   private onCommentReceived(comment: LivePostBody, forumId: string) {
@@ -84,18 +91,18 @@ export class LiveStreamService {
     const activeThreadsInCache = await this.redisCacheService.getActiveThreads();
     const activeThreadIdsInCache = activeThreadsInCache.map((x) => x.threadId);
 
-    // remove timeouted threads
-    this.streamStore.removeOutdatedStreams(activeThreadIdsInCache);
-    this.streamStore.removeNonWorkingThreads();
-
     // get new thread data
     const newThreadData = this.streamStore.getNewStreams(activeThreadsInCache);
 
     //generate new threads
-    const newThreads = this.generateThreads(newThreadData);
+    const newThreads = await this.generateThreads(newThreadData);
 
     //save new threads
     this.streamStore.addStreams(newThreads);
+
+    // remove timeouted threads
+    this.streamStore.removeOutdatedStreams(activeThreadIdsInCache);
+    this.streamStore.removeNonWorkingThreads();
   }
 
   private onTypingReceived(typing: LiveTypingBody) {
@@ -122,7 +129,7 @@ export class LiveStreamService {
     );
     this.logger.log(`Got ${latestThreads.length} active threads from Disqus`);
     await this.redisCacheService.addThreadsToCache(latestThreads);
-    const newThreads = this.generateThreads(
+    const newThreads = await this.generateThreads(
       latestThreads.map((t) => ({ forumId: t.forum, threadId: t.id })),
     );
     this.streamStore.addStreams(newThreads);
