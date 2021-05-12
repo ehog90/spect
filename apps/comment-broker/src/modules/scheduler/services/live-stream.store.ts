@@ -43,20 +43,20 @@ export class LiveStreamStore {
     }
   }
   public addStreams(streams: LiveStream[]) {
-    for (let stream of streams) {
+    for (const stream of streams) {
       this.addStream(stream);
     }
   }
 
   public removeOutdatedStreams(activeThreadIds: string[]): string[] {
     const idsToDelete: string[] = [];
-    for (let idInStore in this.store) {
+    for (const idInStore in this.store) {
       const exists = activeThreadIds.indexOf(idInStore) > -1;
       if (!exists) {
         idsToDelete.push(idInStore);
       }
     }
-    for (let idToDelete of idsToDelete) {
+    for (const idToDelete of idsToDelete) {
       this.removeStream(idToDelete);
     }
     return idsToDelete;
@@ -64,13 +64,13 @@ export class LiveStreamStore {
 
   public removeNonWorkingThreads(): string[] {
     const idsToDelete: string[] = [];
-    for (let idInStore in this.store) {
+    for (const idInStore in this.store) {
       const working = this.store[idInStore].working;
       if (!working) {
         idsToDelete.push(idInStore);
       }
     }
-    for (let idToDelete of idsToDelete) {
+    for (const idToDelete of idsToDelete) {
       this.removeStream(idToDelete);
     }
     return idsToDelete;
@@ -78,7 +78,7 @@ export class LiveStreamStore {
 
   public getNewStreams(activeThreadIds: CachedThread[]): CachedThread[] {
     const newThreads: CachedThread[] = [];
-    for (let idInNew of activeThreadIds) {
+    for (const idInNew of activeThreadIds) {
       const exists = !!this.store[idInNew.threadId];
       if (!exists) {
         newThreads.push(idInNew);
@@ -88,7 +88,7 @@ export class LiveStreamStore {
   }
 
   public cleanStore() {
-    for (let key of Object.keys(this.store)) {
+    for (const key of Object.keys(this.store)) {
       this.removeStream(key);
     }
   }

@@ -21,7 +21,7 @@ import { RedisCacheModule } from '../redis-cache/redis-cache.module';
     MongoModule,
     DisqusFetcherModule,
     MessageBrokerModule,
-    RedisCacheModule
+    RedisCacheModule,
   ],
 })
 export class RestModule {}

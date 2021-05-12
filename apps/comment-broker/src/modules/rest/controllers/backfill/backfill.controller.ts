@@ -43,17 +43,15 @@ export class BackfillController {
       this.logger.log(
         `Obtained comments for ${forum.name}: ${comments.length}`,
       );
-      const mappedComments = comments.map((c) =>
-        DisqusComment.fromRestPost(c),
-      );
+      const mappedComments = comments.map((c) => DisqusComment.fromRestPost(c));
       const dbComments = await this.dao.getLatestComments(fromTime);
-      for (let comment of dbComments) {
+      for (const comment of dbComments) {
         await this.redisCacheService.addCommentKeyToCache(
           comment.comment.disqusId,
         );
       }
       await this.commentManagerService.bulkAddComments(mappedComments);
-      return {status: 'finished'}
+      return { status: 'finished' };
     });
   }
 

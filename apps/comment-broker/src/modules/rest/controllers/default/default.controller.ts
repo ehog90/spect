@@ -3,7 +3,6 @@ import { ApiExcludeEndpoint } from '@nestjs/swagger';
 
 @Controller()
 export class DefaultController {
-
   @Get()
   @ApiExcludeEndpoint(true)
   @Redirect('/docs', 301)

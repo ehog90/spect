@@ -4,19 +4,20 @@ import { CommentManagerService } from 'src/modules/message-broker/comment-manage
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
-import { minutes } from 'src/utils/time';
+import { hours, minutes } from 'src/utils/time';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
+import { Cron } from '@nestjs/schedule';
 
 @Injectable()
 export class SchedulerService {
-  // #region Properties (4)
+  // #region Properties (2)
 
   private readonly backwardMs = minutes(1, 'MS');
+  private readonly backwardCronMs = hours(6, 'MS');
   // 3 hours
   private readonly logger = new Logger(SchedulerService.name);
 
-
-  // #endregion Properties (4)
+  // #endregion Properties (2)
 
   // #region Constructors (1)
 
@@ -46,22 +47,29 @@ export class SchedulerService {
       const fromTime = moment()
         .subtract(backwardMs * backwardMsMultiplier, 'milliseconds')
         .toDate();
-      const comments = await this.disqusFetcherService.getLatestCommentFromForum(
-        forum.disqusId,
-        fromTime,
-      );
+      const comments =
+        await this.disqusFetcherService.getLatestCommentFromForum(
+          forum.disqusId,
+          fromTime,
+        );
       for (const comment of comments) {
         await this.commentManager.addCommentFromRest(comment);
       }
     });
   }
 
+  @Cron('0 */6 * * *')
+  public async cronSafePeriod() {
+      this.checkComments(this.backwardCronMs, 1.1);
+  }
+  
+
   private async setup() {
     this.logger.log(`Start backfilling of comments from database...`);
     const comments = await this.daoService.getLatestComments(
       moment().subtract(5, 'hours').toDate(),
     );
-    for (let comment of comments) {
+    for (const comment of comments) {
       await this.redisCacheService.addCommentKeyToCache(
         comment.comment.disqusId,
       );
@@ -69,10 +77,7 @@ export class SchedulerService {
 
     this.logger.log(`Backfilled comments from database: ${comments.length}`);
 
-    setInterval(
-      () => this.checkComments(this.backwardMs),
-      this.backwardMs,
-    );
+    setInterval(() => this.checkComments(this.backwardMs), this.backwardMs);
     this.checkComments(this.backwardMs);
   }
 

@@ -75,9 +75,7 @@ export class CommentManagerService {
   }
 
   public async addVote(vote: DisqusVote) {
-    const isInCache = await this.redisCacheService.isVoteInCache(
-      vote.voteId,
-    );
+    const isInCache = await this.redisCacheService.isVoteInCache(vote.voteId);
     if (!isInCache) {
       await this.redisCacheService.addVoteKeyToCache(vote.voteId);
       this.votesSubject.next(vote);

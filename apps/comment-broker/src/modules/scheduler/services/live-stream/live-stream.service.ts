@@ -76,7 +76,8 @@ export class LiveStreamService {
   }
 
   private async onSchedulerTicked() {
-    const isInternetWorking = await this.internetTester.testInternetConnection();
+    const isInternetWorking =
+      await this.internetTester.testInternetConnection();
     this.logger.log(
       `Syncing new threads, internet connection is ${
         isInternetWorking ? 'alive' : 'not alive'
@@ -85,7 +86,8 @@ export class LiveStreamService {
     if (!isInternetWorking) {
       this.streamStore.cleanStore();
     }
-    const activeThreadsInCache = await this.redisCacheService.getActiveThreads();
+    const activeThreadsInCache =
+      await this.redisCacheService.getActiveThreads();
     const activeThreadIdsInCache = activeThreadsInCache.map((x) => x.threadId);
 
     // get new thread data
@@ -126,10 +128,11 @@ export class LiveStreamService {
     this.messages.subscribe((message) => this.onMessageReceived(message));
     this.logger.log(`Getting threads from Disqus...`);
     const watchedForums = await this.dao.getActiveWatchedForums();
-    const latestThreads = await this.disqusFetcherService.getLatestThreadsForForums(
-      watchedForums.map((x) => x.disqusId),
-      moment().subtract(6, 'hours').toDate(),
-    );
+    const latestThreads =
+      await this.disqusFetcherService.getLatestThreadsForForums(
+        watchedForums.map((x) => x.disqusId),
+        moment().subtract(6, 'hours').toDate(),
+      );
     this.logger.log(`Got ${latestThreads.length} active threads from Disqus`);
     await this.redisCacheService.addThreadsToCache(latestThreads);
     const newThreads = await this.generateThreads(
