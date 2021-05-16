@@ -37,7 +37,7 @@
     "rxjs": "^7.0.0",
     "swagger-ui-express": "^4.1.6",
     "typeorm": "^0.2.32",
-    "websocket": "^1.0.34"
+    "websocket": "^1.0.29"
   },
   "devDependencies": {
     "@nestjs/cli": "^7.6.0",
