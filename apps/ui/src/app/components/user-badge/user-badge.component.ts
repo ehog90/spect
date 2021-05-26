@@ -34,6 +34,10 @@ export class UserBadgeComponent implements OnInit {
       return this.user?.lastKnownNames?.userName;
    }
 
+   public get isDeleted() {
+      return this.user?.status === 'DELETED';
+   }
+
    // #endregion Properties (1)
 
    // #region Constructors (1)

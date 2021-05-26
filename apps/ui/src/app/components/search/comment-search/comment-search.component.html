@@ -82,9 +82,19 @@
             </div>
             <div class="row mt-2">
                <div class="col-12">
-                  <div class="d-flex">
+                  <div class="d-flex flex-wrap">
                      <span
-                        class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2 p-2"
+                        class="
+                           badge badge-pill badge-primary
+                           d-flex
+                           justify-content-center
+                           align-items-center
+                           mb-1
+                           mr-1
+                           mb-md-2
+                           mr-md-2
+                           p-2
+                        "
                         *ngFor="let forum of selectedForums"
                      >
                         <regor-forum-glyph
@@ -118,9 +128,9 @@
                   </div>
                </div>
             </div>
-            <div class="row mt-2" *ngIf="filteredDownToUsers">
+            <div class="row mt-2 users" *ngIf="filteredDownToUsers">
                <div class="col-12">
-                  <div class="d-flex">
+                  <div class="d-flex flex-wrap">
                      <regor-user-badge
                         *ngFor="let user of selectedUsers"
                         [user]="user"
