@@ -6,7 +6,6 @@ import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { UserManagerService } from './services/user-manager/user-manager.service';
 import { UserManagerController } from './controllers/user-manager/user-manager.controller';
 import { CacheController } from './controllers/cache/cache.controller';
-import { UserUpdateController } from './controllers/user-update/user-update.controller';
 
 @Module({
   providers: [UserManagerService],
@@ -17,6 +16,6 @@ import { UserUpdateController } from './controllers/user-update/user-update.cont
     ScheduleModule.forRoot(),
   ],
   exports: [UserManagerService],
-  controllers: [UserManagerController, CacheController, UserUpdateController],
+  controllers: [UserManagerController, CacheController],
 })
 export class UserManagerModule {}
