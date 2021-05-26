@@ -1,4 +1,5 @@
 import { HttpService, Injectable, Logger } from '@nestjs/common';
+import { firstValueFrom } from 'rxjs';
 import { DisqusUser, DisqusUserResponse } from '../../entities/user';
 
 @Injectable()
@@ -17,11 +18,14 @@ export class UserFetcherService {
         api_key: this.genericApiKey,
         user: userId,
       };
-      const response = await this.httpService
-        .get<DisqusUserResponse>(`${this.disqusBaseUrl}/users/details.json`, {
-          params,
-        })
-        .toPromise();
+      const response = await firstValueFrom(
+        this.httpService.get<DisqusUserResponse>(
+          `${this.disqusBaseUrl}/users/details.json`,
+          {
+            params,
+          },
+        ),
+      );
       if (response.status < 300 && response.status >= 200) {
         const { data } = response;
         return ['ALIVE', data.response];
@@ -31,7 +35,13 @@ export class UserFetcherService {
         return ['ALIVE', null];
       }
     } catch (error) {
-      this.logger.warn(`Failed to obtain user information for id ${userId}`);
+      const statusMessage: string = error.response.data.response ?? '';
+      this.logger.warn(
+        `Failed to obtain user information for id ${userId}: '${statusMessage}'`,
+      );
+      if (statusMessage.indexOf(`Unable to find user '${userId}'`) !== -1) {
+        return ['DELETED', null];
+      }
     }
     return ['ALIVE', null];
   }

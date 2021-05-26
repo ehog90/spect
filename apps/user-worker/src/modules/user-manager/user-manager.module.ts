@@ -4,6 +4,7 @@ import { DisqusFetcherModule } from '../disqus-fetcher/disqus-fetcher.module';
 import { MongoModule } from '../mongo/mongo.module';
 import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { UserManagerService } from './services/user-manager/user-manager.service';
+import { UserManagerController } from './controllers/user-manager/user-manager.controller';
 
 @Module({
   providers: [UserManagerService],
@@ -14,5 +15,6 @@ import { UserManagerService } from './services/user-manager/user-manager.service
     ScheduleModule.forRoot(),
   ],
   exports: [UserManagerService],
+  controllers: [UserManagerController],
 })
 export class UserManagerModule {}
