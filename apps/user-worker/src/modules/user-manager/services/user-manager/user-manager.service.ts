@@ -45,9 +45,11 @@ export class UserManagerService {
 
   private async updateUsersInRedisCache(userIds: string[]) {
     this.logger.log(`Updating redis cache for ${userIds.length} users...`);
-    await Promise.all(
-      userIds.map((id) => this.redisCacheService.updateUser(id)),
-    );
+    await Promise.all(userIds.map((id) => this.updateUserInRedisCache(id)));
+  }
+
+  private async updateUserInRedisCache(userId) {
+    await this.redisCacheService.updateUser(userId);
   }
 
   @Cron('0 4 * * *')
@@ -64,6 +66,7 @@ export class UserManagerService {
         user.userId,
       );
       await this.dao.upsertUser(user.userId, status, userInfo);
+      await this.updateUserInRedisCache(user.userId);
       ++cnt;
     }
     this.logger.log(`${cnt} outdated users updated.`);
