@@ -5,6 +5,8 @@ import { MongoModule } from '../mongo/mongo.module';
 import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { UserManagerService } from './services/user-manager/user-manager.service';
 import { UserManagerController } from './controllers/user-manager/user-manager.controller';
+import { CacheController } from './controllers/cache/cache.controller';
+import { UserUpdateController } from './controllers/user-update/user-update.controller';
 
 @Module({
   providers: [UserManagerService],
@@ -15,6 +17,6 @@ import { UserManagerController } from './controllers/user-manager/user-manager.c
     ScheduleModule.forRoot(),
   ],
   exports: [UserManagerService],
-  controllers: [UserManagerController],
+  controllers: [UserManagerController, CacheController, UserUpdateController],
 })
 export class UserManagerModule {}
