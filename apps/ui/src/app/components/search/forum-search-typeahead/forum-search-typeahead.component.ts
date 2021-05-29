@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { deburr } from 'lodash';
+import deburr from 'lodash/deburr';
 import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
 import { map, mergeMap } from 'rxjs/operators';
