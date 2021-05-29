@@ -4,8 +4,7 @@ import { IComment, IUser } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { from, toArray } from 'ix/iterable';
-import { distinct } from 'ix/iterable/operators';
+import uniqBy from 'lodash/uniqBy';
 import { Subscription } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer/dist/mixins';
@@ -18,19 +17,18 @@ import { ITextToSearch, IWatchedForum } from './../../../interfaces';
    styleUrls: ['./comment-search.component.scss'],
 })
 export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit {
-   // #region Properties (9)
+   // #region Properties (8)
 
    public commentSearchSubscription: Subscription | null = null;
    public contains: 'AND' | 'OR' = 'AND';
    public limit = 100;
    public results: IComment[] | null = null;
-   public selectedUsers: IUser[] = [];
    public selectedForums: IWatchedForum[] = [];
+   public selectedUsers: IUser[] = [];
    public streamMonitor = createMonitor();
    public textsToSearch: ITextToSearch[] = [{ text: '' }];
-   public Ł;
 
-   // #endregion Properties (9)
+   // #endregion Properties (8)
 
    // #region Constructors (1)
 
@@ -40,14 +38,7 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (7)
-
-   public get soloTextBoxEmpty() {
-      if (this.textsToSearch.length === 1 && !this.textsToSearch[0].text) {
-         return true;
-      }
-      return false;
-   }
+   // #region Public Accessors (9)
 
    public get allTextAreFilled() {
       if (this.soloTextBoxEmpty) {
@@ -66,16 +57,16 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
       return this.textsToSearch.length === 0 || this.textsToSearch[this.textsToSearch.length - 1].text !== '';
    }
 
+   public get filteredDownToForums() {
+      return this.selectedForums && this.selectedForums.length > 0;
+   }
+
    public get filteredDownToText() {
       return this.textsToSearch && this.textsToSearch.length > 0;
    }
 
    public get filteredDownToUsers() {
       return this.selectedUsers && this.selectedUsers.length > 0;
-   }
-
-   public get filteredDownToForums() {
-      return this.selectedForums && this.selectedForums.length > 0;
    }
 
    public get multipleTexts() {
@@ -86,6 +77,13 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
       return this.textsToSearch.map((x) => x.text);
    }
 
+   public get soloTextBoxEmpty() {
+      if (this.textsToSearch.length === 1 && !this.textsToSearch[0].text) {
+         return true;
+      }
+      return false;
+   }
+
    public get validForSearch() {
       if (this.soloTextBoxEmpty) {
          return this.selectedUsers.length > 0 && this.allTextAreFilled;
@@ -94,7 +92,7 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
       }
    }
 
-   // #endregion Public Accessors (7)
+   // #endregion Public Accessors (9)
 
    // #region Public Methods (12)
 
@@ -105,6 +103,10 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    }
 
    public clear() {}
+
+   public forumSelected(forum: IWatchedForum) {
+      this.selectedForums = uniqBy([...this.selectedForums, forum], (x) => x.disqusID);
+   }
 
    public lowercase(entry: ITextToSearch) {
       entry.text = entry.text.toLocaleLowerCase();
@@ -123,15 +125,16 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
          });
    }
 
+   public removeForum(forum: IWatchedForum) {
+      this.selectedForums = this.selectedForums.filter((f) => f.disqusID !== forum.disqusID);
+   }
+
    public removeText(index: number) {
       this.textsToSearch.splice(index, 1);
    }
 
    public removeUser(user: IUser) {
       this.selectedUsers = this.selectedUsers.filter((u) => u.userId !== user.userId);
-   }
-   public removeForum(forum: IWatchedForum) {
-      this.selectedForums = this.selectedForums.filter((f) => f.disqusID !== forum.disqusID);
    }
 
    public search() {
@@ -159,14 +162,7 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    }
 
    public userSelected(user: IUser) {
-      this.selectedUsers = from([...this.selectedUsers, user])
-         .pipe(distinct({ keySelector: (x) => x.userId }))
-         .pipe(toArray);
-   }
-   public forumSelected(forum: IWatchedForum) {
-      this.selectedForums = from([...this.selectedForums, forum])
-         .pipe(distinct({ keySelector: (x) => x.disqusID }))
-         .pipe(toArray);
+      this.selectedUsers = uniqBy([...this.selectedUsers, user], (x) => x.userId);
    }
 
    // #endregion Public Methods (12)

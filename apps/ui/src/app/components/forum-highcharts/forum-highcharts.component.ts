@@ -2,12 +2,10 @@ import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
 import { findFirst } from '@app/utils/array';
-import { createMonitor, IStreamMonitor } from '@rx/stream-monitor';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
-import { from, toArray } from 'ix/iterable';
-import { buffer, filter, map as iterableMap } from 'ix/iterable/operators';
+import chunk from 'lodash/chunk';
 import { take } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
@@ -20,20 +18,20 @@ import { ComponentChanges, isSoloChange } from './../../utils/component-change';
    styleUrls: ['./forum-highcharts.component.scss'],
 })
 export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
-   // #region Properties (5)
+   // #region Properties (6)
 
    public chart: Chart;
    @Input() public hours;
+   @Input()
+   public loading = false;
    @Input()
    public originalData: IHighchartsForumData[];
    @Input()
    public resolution = 30;
    @Input()
    public type: ChartType = ChartType.Line;
-   @Input()
-   public loading = false;
 
-   // #endregion Properties (5)
+   // #endregion Properties (6)
 
    // #region Constructors (1)
 
@@ -204,27 +202,6 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
       });
    }
 
-   private transformData(): IHighchartsForumData[] {
-      const resolution = Number(this.resolution);
-      if (this.resolution == 1) {
-         return this.originalData;
-      }
-      const newData = this.originalData.map((s) => ({
-         ...s,
-         visible: this.persistenceService.isForumDisabled(s.key),
-         data: from(s.data)
-            .pipe(
-               buffer(resolution),
-               filter((x) => x.length === resolution),
-               iterableMap((x) => {
-                  return [x?.[0]?.[0], x?.[0]?.[1] / x.length];
-               })
-            )
-            .pipe(toArray),
-      }));
-      return newData;
-   }
-
    private setVisibilityOfSerie(serie: IHighchartsForumData) {
       serie.visible = this.persistenceService.isForumDisabled(serie.key);
    }
@@ -233,6 +210,23 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
       const forumName = (e as any).target.name;
       const forumDataForChart = findFirst(this.originalData, (e) => e.name == forumName);
       this.persistenceService.toggleForum(forumDataForChart.key);
+   }
+
+   private transformData(): IHighchartsForumData[] {
+      const resolution = Number(this.resolution);
+      if (this.resolution == 1) {
+         return this.originalData;
+      }
+      const newData = this.originalData.map((s) => ({
+         ...s,
+         visible: this.persistenceService.isForumDisabled(s.key),
+         data: chunk(s.data, resolution)
+            .filter((x) => x.length === resolution)
+            .map((x) => {
+               return [x?.[0]?.[0], x?.[0]?.[1] / x.length];
+            }),
+      }));
+      return newData;
    }
 
    // #endregion Private Methods (4)

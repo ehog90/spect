@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { from, toArray, toSet } from 'ix/iterable';
-import { buffer } from 'ix/iterable/operators';
+import { chunk, uniq } from 'lodash';
 import { merge, Subject } from 'rxjs';
 import { bufferTime } from 'rxjs/operators';
 
@@ -27,10 +26,10 @@ export class UserStatusService {
 
    constructor(private backendService: BackendService, private userDataService: UserDataService) {
       this.statusQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
-         this.getUserStatus(toSet(userIds));
+         this.getUserStatus(uniq(userIds));
       });
       this.forumActivityQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
-         this.getUserForumActivity(toSet(userIds));
+         this.getUserForumActivity(uniq(userIds));
       });
    }
 
@@ -38,8 +37,8 @@ export class UserStatusService {
 
    // #region Public Methods (2)
 
-   public getUserForumActivity(userIds: Set<string>) {
-      const chunkedUserIds = from(userIds).pipe(buffer(this.chunkSize)).pipe(toArray);
+   public getUserForumActivity(userIds: string[]) {
+      const chunkedUserIds = chunk(userIds, this.chunkSize);
       const requests = merge(chunkedUserIds.map((x) => this.backendService.getBulkUserForumActivity(x)));
       requests.subscribe((fas) => {
          fas.forEach((fa) => {
@@ -48,11 +47,11 @@ export class UserStatusService {
       });
    }
 
-   public getUserStatus(userIds: Set<string>) {
-      if (userIds.size === 0) {
+   public getUserStatus(userIds: string[]) {
+      if (userIds.length === 0) {
          return;
       }
-      this.userDataService.getBulkUserInfo(toArray(userIds)).subscribe((userData) => {
+      this.userDataService.getBulkUserInfo(userIds).subscribe((userData) => {
          userData.forEach((ud) => {
             this.fetchedUserStatuses.next(ud);
          });

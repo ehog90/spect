@@ -18,18 +18,18 @@ import { LiveDataService } from './../../services/live-data.service';
    ],
 })
 export class LiveStatInfoboxComponent extends Mixin(WithDispose) implements OnInit {
-   // #region Properties (3)
+   // #region Properties (7)
 
+   private _commentsTimer: any;
+   private _downvotesTimer: any;
    private _timeout = 200;
-   private _upvotesTimer: NodeJS.Timer;
-   private _downvotesTimer: NodeJS.Timer;
-   private _commentsTimer: NodeJS.Timer;
+   private _upvotesTimer: any;
 
-   public upvotesIncoming = false;
-   public downvotesIncoming = false;
    public commentsIncoming = false;
+   public downvotesIncoming = false;
+   public upvotesIncoming = false;
 
-   // #endregion Properties (3)
+   // #endregion Properties (7)
 
    // #region Constructors (1)
 

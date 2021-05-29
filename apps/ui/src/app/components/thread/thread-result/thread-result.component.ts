@@ -16,12 +16,11 @@ import { LiveDataService } from './../../../services/live-data.service';
    styleUrls: ['./thread-result.component.scss'],
 })
 export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit {
-   // #region Properties (9)
+   // #region Properties (8)
 
-   private commentTimer: NodeJS.Timeout;
    private commentsFromLive = 0;
-   private downvoteTimer: NodeJS.Timeout;
-   private upvoteTimer: NodeJS.Timeout;
+   private downvoteTimer: any;
+   private upvoteTimer: any;
 
    public comment = false;
    public downvote = false;
@@ -30,7 +29,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
    public upvote = false;
    public watchedForum: IWatchedForum | null;
 
-   // #endregion Properties (9)
+   // #endregion Properties (8)
 
    // #region Constructors (1)
 
@@ -44,7 +43,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (3)
+   // #region Public Accessors (4)
 
    public get commentCount() {
       return this.thread.commentCount + this.commentsFromLive;
@@ -64,7 +63,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
       return moment(this.thread.created).fromNow();
    }
 
-   // #endregion Public Accessors (3)
+   // #endregion Public Accessors (4)
 
    // #region Public Methods (1)
 
@@ -83,7 +82,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
                this.commentsFromLive += 1;
                clearTimeout(this.upvoteTimer);
                this.comment = true;
-               this.commentTimer = setTimeout(() => (this.comment = false), 300);
+               setTimeout(() => (this.comment = false), 300);
             } else if ('VOTE' === l.eventType) {
                if (l.voteDirection === 1) {
                   clearTimeout(this.upvoteTimer);

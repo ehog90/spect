@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { IUserNameWithId } from '@app/interfaces';
 import { ChartType } from '@app/types';
 import { addUniq, findFirst, remove } from '@app/utils/array';
-import { from, toArray } from 'ix/iterable';
-import { distinct } from 'ix/iterable/operators';
+import uniqBy from 'lodash/uniqBy';
 import { LocalStorage } from 'ngx-webstorage';
 
 @Injectable({
@@ -55,9 +54,9 @@ export class LocalPersistenceService {
       }
       this.lastCheckedUsers = this.lastCheckedUsers.filter((x) => x.userId !== user.userId);
       this.lastCheckedUsers.unshift(user);
-      this.lastCheckedUsers = from(this.lastCheckedUsers)
-         .pipe(distinct({ keySelector: (x) => x.userId }))
-         .pipe(toArray);
+
+      this.lastCheckedUsers = uniqBy(this.lastCheckedUsers, (x) => x.userId);
+
       if (this.lastCheckedUsers.length > LocalPersistenceService.maxUserList) {
          this.lastCheckedUsers.pop();
       }

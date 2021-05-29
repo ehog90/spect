@@ -3,8 +3,7 @@ import { IComment, IMedia } from '@app/interfaces';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { from, toArray } from 'ix/iterable';
-import { slice as iterableSlice, take } from 'ix/iterable/operators';
+import slice from 'lodash/slice';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
 
@@ -114,13 +113,10 @@ export class MediaModalViewComponent {
 
    private setSubArrays() {
       const count = 5;
+      const upper = this.getIndex(this.index + count + 1, true);
+      this.upperArray = slice(this.images, this.getIndex(this.index + 1, true), upper);
       const lower = this.getIndex(this.index - count, true);
-      this.upperArray = from(this.images)
-         .pipe(iterableSlice(this.getIndex(this.index + 1, true), count))
-         .pipe(toArray);
-      this.lowerArray = from(this.images)
-         .pipe(iterableSlice(lower, this.getIndex(this.index, true)), take(5))
-         .pipe(toArray);
+      this.lowerArray = slice(this.images, lower, this.getIndex(this.index, true));
    }
 
    // #endregion Private Methods (2)

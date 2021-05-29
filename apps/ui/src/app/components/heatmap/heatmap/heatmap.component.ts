@@ -16,17 +16,10 @@ import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { BaseType, easeBackInOut, select, Selection } from 'd3';
-import { from, range, toArray } from 'ix/iterable';
-import {
-   distinct,
-   flatMap as iterableFlatMap,
-   map as iterableMap,
-   orderBy,
-   skip as iterableSkip,
-} from 'ix/iterable/operators';
+import { range, uniq } from 'lodash';
 import * as moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
-import { debounceTime, map } from 'rxjs/operators';
+import { debounceTime, distinct, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
 import { randomIntBetween } from '../../../helpers/number.helper';
@@ -59,11 +52,11 @@ export interface IDayData {
    styleUrls: ['./heatmap.component.scss'],
 })
 export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewInit, OnInit {
-   // #region Properties (33)
+   // #region Properties (34)
 
    private dateAxisSize: number;
-   private fullGridHeight: number;
    private extraPaddingRight: number;
+   private fullGridHeight: number;
    private fullGridWidth: number;
    private gridAreaHeightWithoutAxisHeight: number;
    private gridAreaWidthWithoutAxisHeight: number;
@@ -117,7 +110,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
    @Input()
    public viewSwitchVisible = false;
 
-   // #endregion Properties (33)
+   // #endregion Properties (34)
 
    // #region Constructors (1)
 
@@ -361,7 +354,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
 
          mainCanvas
             .selectAll('svg')
-            .data(range(0, this.userActivity.dailyActivity.length).pipe(toArray))
+            .data(range(0, this.userActivity.dailyActivity.length))
             .enter()
             .append('polygon')
             .attr(
@@ -499,7 +492,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          // Hour lines
          mainCanvas
             .selectAll('svg')
-            .data(range(0, 24).pipe(toArray))
+            .data(range(0, 24))
             .enter()
             .append('line')
             .attr('x1', 0)
@@ -511,7 +504,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          // Date lines
          mainCanvas
             .selectAll('svg')
-            .data(range(0, this.userActivity.dailyActivity.length).pipe(toArray))
+            .data(range(0, this.userActivity.dailyActivity.length))
             .enter()
             .append('line')
             .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize)
@@ -636,17 +629,14 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
    }
 
    private generateHueMap(userDailyActivity: IUserDailyActivity[]): any {
-      const uniqValues = from(userDailyActivity).pipe(
-         iterableMap((x) => x.hourlyComments),
-         iterableFlatMap((x) => x),
-         orderBy((x) => x),
-         distinct(),
-         iterableSkip(1)
-      );
+      const sortedValues = userDailyActivity
+         .map((x) => x.hourlyComments)
+         .reduce((acc, curr) => [...acc, ...curr], [])
+         .sort((a, b) => a - b);
 
-      let logarithicValues = uniqValues
-         .pipe(iterableMap((x) => (x === 1 ? 0.5 : Math.log2(x))))
-         .pipe(toArray);
+      const [_, ...uniqValues] = uniq(sortedValues);
+
+      let logarithicValues = uniqValues.map((x) => (x === 1 ? 0.5 : Math.log2(x)));
 
       const max = this.fixedColorScale
          ? Math.log2(this.maxValue)
@@ -660,7 +650,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          const currentValue = x - logarithicValues[0];
          return 210 - Math.round((currentValue / colorRange) * 210);
       });
-      return zipToObject(uniqValues.pipe(toArray), colorValues);
+      return zipToObject(uniqValues, colorValues);
    }
 
    private mapDataToHeatmap(data: IUserDailyActivity, forumId): IHeatMapEntry[] {
