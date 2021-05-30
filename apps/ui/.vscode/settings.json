@@ -1,14 +1,8 @@
 {
-   "tslint.autoFixOnSave": true,
-   "tslint.configFile": "tslint.conf.js",
    "html.format.endWithNewline": true,
    "vsicons.presets.angular": true,
    "editor.formatOnPaste": true,
-   "typescriptHero.imports.organizeOnSave": true,
-   "typescriptHero.imports.organizeSortsByFirstSpecifier": true,
    "typescript.preferences.quoteStyle": "single",
    "editor.formatOnSave": true,
-   "prettier.useEditorConfig": true,
-   "prettier.configPath": "prettier.conf.js",
    "typescript.tsdk": "node_modules/typescript/lib"
 }

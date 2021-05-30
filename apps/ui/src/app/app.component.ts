@@ -97,7 +97,9 @@ export class AppComponent implements OnInit {
    }
 
    public searchInComments() {
-      this.router.navigate(['comment-search'], { queryParams: this.searchQueryParams });
+      this.router.navigate(['comment-search'], {
+         queryParams: this.searchQueryParams,
+      });
    }
 
    public switchTheme() {

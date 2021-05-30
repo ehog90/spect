@@ -14,7 +14,9 @@ export class HighchartsDataService {
 
    public getForumStatistics(hours: number = 24): Observable<IHighchartsForumData[]> {
       return this.http
-         .get<IHighchartsForumData[]>(`/api/highcharts/forums`, { params: { hours: hours.toString() } })
+         .get<IHighchartsForumData[]>(`/api/highcharts/forums`, {
+            params: { hours: hours.toString() },
+         })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 }

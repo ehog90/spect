@@ -39,12 +39,12 @@ export class LastActiveUsersComponent implements OnInit {
       forkJoin([this.essentialDataService.getWatchedForums(), this.userDataService.getRecentUserActivity()])
          .pipe(
             monitor(this.streamMonitor),
-            map(([watchedForums, userActivity]) => {
-               return userActivity.map<[IWatchedForum | null, IRecentUserActivityUserEntry[]]>((a) => [
+            map(([watchedForums, userActivity]) =>
+               userActivity.map<[IWatchedForum | null, IRecentUserActivityUserEntry[]]>((a) => [
                   watchedForums.find((forum) => forum.disqusID === a.forumId) ?? null,
                   a.activity,
-               ]);
-            })
+               ])
+            )
          )
          .subscribe((data) => {
             this.forumsAndActivity = data;

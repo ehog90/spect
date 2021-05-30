@@ -3,8 +3,8 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 
 export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
-   return (source$: Observable<T>): Observable<T> => {
-      return new Observable<T>((observer) => {
+   return (source$: Observable<T>): Observable<T> =>
+      new Observable<T>((observer) => {
          const wrapper = {
             next: (value: T) => {
                observer.next(value);
@@ -22,5 +22,4 @@ export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
          };
          return source$.subscribe(wrapper);
       });
-   };
 }

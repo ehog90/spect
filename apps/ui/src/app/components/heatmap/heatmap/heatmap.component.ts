@@ -255,9 +255,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             .style('opacity', !this.animations ? 1 : 0)
             .attr('x', (value) => (value.entry < 10 ? 4 : 2))
             .attr('pointer-events', 'none')
-            .text((value) => {
-               return !value.entry ? '' : value.entry;
-            });
+            .text((value) => (!value.entry ? '' : value.entry));
 
          if (this.animations) {
             textHourEntries
@@ -381,9 +379,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             .data(this.userActivity.dailyActivity)
             .enter()
             .append('text')
-            .attr('x', (value, index) => {
-               return 2 + this.hourAxisSize + this.gridBlockSize * index;
-            })
+            .attr('x', (value, index) => 2 + this.hourAxisSize + this.gridBlockSize * index)
             .attr('y', 13)
             .attr(
                'transform',

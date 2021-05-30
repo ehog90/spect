@@ -195,7 +195,7 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
          for (let {} of series) {
             this.chart.removeSeries(0);
          }
-         for (let serie of series) {
+         for (const serie of series) {
             this.setVisibilityOfSerie(serie);
             this.chart.addSeries(serie as any, true, false);
          }
@@ -222,9 +222,7 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
          visible: this.persistenceService.isForumDisabled(s.key),
          data: chunk(s.data, resolution)
             .filter((x) => x.length === resolution)
-            .map((x) => {
-               return [x?.[0]?.[0], x?.[0]?.[1] / x.length];
-            }),
+            .map((x) => [x?.[0]?.[0], x?.[0]?.[1] / x.length]),
       }));
       return newData;
    }

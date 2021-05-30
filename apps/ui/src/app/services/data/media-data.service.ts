@@ -21,7 +21,12 @@ export class MediaDataService {
    ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/by-user/${userId}`, {
-            params: { limit: limit.toString(), offset: offset.toString(), imageKind, forumId },
+            params: {
+               limit: limit.toString(),
+               offset: offset.toString(),
+               imageKind,
+               forumId,
+            },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -34,7 +39,12 @@ export class MediaDataService {
    ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/all/last-day`, {
-            params: { limit: limit.toString(), offset: offset.toString(), imageKind, forumId },
+            params: {
+               limit: limit.toString(),
+               offset: offset.toString(),
+               imageKind,
+               forumId,
+            },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }

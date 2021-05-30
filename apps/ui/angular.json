@@ -3,174 +3,182 @@
   "cli": {
     "analytics": false
   },
-   "version": 1,
-   "newProjectRoot": "projects",
-   "projects": {
-      "spect-ui": {
-         "root": "",
-         "sourceRoot": "src",
-         "projectType": "application",
-         "architect": {
-            "build": {
-               "builder": "@angular-devkit/build-angular:browser",
-               "options": {
-                  "allowedCommonJsDependencies": [
-                     "@firebase/app",
-                     "@firebase/util",
-                     "@firebase/component",
-                     "@firebase/auth",
-                     "@firebase/database",
-                     "moment-timezone",
-                     "highcharts",
-                     "ts-mixer",
-                     "lodash",
-                     "firebase/app"
-                  ],
-                  "outputPath": "dist",
-                  "index": "src/index.html",
-                  "main": "src/main.ts",
-                  "crossOrigin": "anonymous",
-                  "tsConfig": "src/tsconfig.app.json",
-                  "polyfills": "src/polyfills.ts",
-                  "assets": [
-                     "src/assets",
-                     "src/public",
-                     "src/firebase-messaging-sw.js",
-                     "src/manifest.json",
-                     "src/manifest.webmanifest.json"
-                  ],
-                  "styles": [
-                     "src/assets/forums-font/css/forums.css",
-                     {
-                        "inject": false,
-                        "input": "src/styling/dark-style.scss",
-                        "bundleName": "dark-style"
-                     },
-                     {
-                        "inject": false,
-                        "input": "src/styling/light-style.scss",
-                        "bundleName": "light-style"
-                     }
-                  ],
-                  "scripts": [
-                     "node_modules/jquery/dist/jquery.slim.js",
-                     "node_modules/popper.js/dist/umd/popper.js",
-                     "node_modules/bootstrap/dist/js/bootstrap.js"
-                  ],
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "spect-ui": {
+      "root": "",
+      "sourceRoot": "src",
+      "projectType": "application",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "allowedCommonJsDependencies": [
+              "@firebase/app",
+              "@firebase/util",
+              "@firebase/component",
+              "@firebase/auth",
+              "@firebase/database",
+              "moment-timezone",
+              "highcharts",
+              "ts-mixer",
+              "lodash",
+              "firebase/app"
+            ],
+            "outputPath": "dist",
+            "index": "src/index.html",
+            "main": "src/main.ts",
+            "crossOrigin": "anonymous",
+            "tsConfig": "src/tsconfig.app.json",
+            "polyfills": "src/polyfills.ts",
+            "assets": [
+              "src/assets",
+              "src/public",
+              "src/firebase-messaging-sw.js",
+              "src/manifest.json",
+              "src/manifest.webmanifest.json"
+            ],
+            "styles": [
+              "src/assets/forums-font/css/forums.css",
+              {
+                "inject": false,
+                "input": "src/styling/dark-style.scss",
+                "bundleName": "dark-style"
+              },
+              {
+                "inject": false,
+                "input": "src/styling/light-style.scss",
+                "bundleName": "light-style"
+              }
+            ],
+            "scripts": [
+              "node_modules/jquery/dist/jquery.slim.js",
+              "node_modules/popper.js/dist/umd/popper.js",
+              "node_modules/bootstrap/dist/js/bootstrap.js"
+            ],
             "vendorChunk": true,
             "extractLicenses": false,
             "buildOptimizer": false,
             "sourceMap": true,
             "optimization": false,
             "namedChunks": true
-               },
-               "configurations": {
-                  "production": {
-                     "budgets": [
-                        {
-                           "type": "anyComponentStyle",
-                           "maximumWarning": "6kb"
-                        }
-                     ],
-                     "optimization": true,
-                     "outputHashing": "all",
-                     "sourceMap": false,
-                     "namedChunks": false,
-                     "extractLicenses": true,
-                     "vendorChunk": false,
-                     "buildOptimizer": true,
-                     "serviceWorker": true,
-                     "ngswConfigPath": "ngsw-config.json",
-                     "fileReplacements": [
-                        {
-                           "replace": "src/environments/environment.ts",
-                           "with": "src/environments/environment.prod.ts"
-                        }
-                     ]
-                  }
-               }
-            },
-            "serve": {
-               "builder": "@angular-devkit/build-angular:dev-server",
-               "options": {
-                  "browserTarget": "spect-ui:build",
-                  "proxyConfig": "proxy.real.conf.json"
-               },
-               "configurations": {
-                  "production": {
-                     "browserTarget": "spect-ui:build:production"
-                  }
-               }
-            },
-            "extract-i18n": {
-               "builder": "@angular-devkit/build-angular:extract-i18n",
-               "options": {
-                  "browserTarget": "spect-ui:build"
-               }
-            },
-            "test": {
-               "builder": "@angular-devkit/build-angular:karma",
-               "options": {
-                  "main": "src/test.ts",
-                  "karmaConfig": "./karma.conf.js",
-                  "polyfills": "src/polyfills.ts",
-                  "tsConfig": "src/tsconfig.spec.json",
-                  "scripts": ["node_modules/bootstrap/dist/js/bootstrap.js"],
-                  "styles": [
-                     "src/assets/webfont/stylesheet.css",
-                     "src/assets/forums-font/css/forums.css",
-                     "src/main.scss",
-                     "node_modules/font-awesome/css/font-awesome.css"
-                  ],
-                  "assets": [
-                     "src/assets",
-                     "src/public",
-                     "src/firebase-messaging-sw.js",
-                     "src/manifest.json",
-                     "src/manifest.json",
-                     "src/manifest.webmanifest.json"
-                  ]
-               }
-            },
-            "lint": {
-               "builder": "@angular-devkit/build-angular:tslint",
-               "options": {
-                  "tsConfig": ["src/tsconfig.app.json", "src/tsconfig.spec.json"],
-                  "exclude": ["**/node_modules/**"]
-               }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "serviceWorker": true,
+              "ngswConfigPath": "ngsw-config.json",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ]
             }
-         }
-      },
-      "spect-ui-e2e": {
-         "root": "",
-         "sourceRoot": "",
-         "projectType": "application",
-         "architect": {
-            "e2e": {
-               "builder": "@angular-devkit/build-angular:protractor",
-               "options": {
-                  "protractorConfig": "./protractor.conf.js",
-                  "devServerTarget": "spect-ui:serve"
-               }
-            },
-            "lint": {
-               "builder": "@angular-devkit/build-angular:tslint",
-               "options": {
-                  "tsConfig": ["e2e/tsconfig.e2e.json"],
-                  "exclude": ["**/node_modules/**"]
-               }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "spect-ui:build",
+            "proxyConfig": "proxy.real.conf.json"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "spect-ui:build:production"
             }
-         }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "spect-ui:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "src/test.ts",
+            "karmaConfig": "./karma.conf.js",
+            "polyfills": "src/polyfills.ts",
+            "tsConfig": "src/tsconfig.spec.json",
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.js"
+            ],
+            "styles": [
+              "src/assets/webfont/stylesheet.css",
+              "src/assets/forums-font/css/forums.css",
+              "src/main.scss",
+              "node_modules/font-awesome/css/font-awesome.css"
+            ],
+            "assets": [
+              "src/assets",
+              "src/public",
+              "src/firebase-messaging-sw.js",
+              "src/manifest.json",
+              "src/manifest.json",
+              "src/manifest.webmanifest.json"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
+        }
       }
-   },
-   "defaultProject": "spect-ui",
-   "schematics": {
-      "@schematics/angular:component": {
-         "prefix": "regor",
-         "style": "scss"
-      },
-      "@schematics/angular:directive": {
-         "prefix": "regor"
+    },
+    "spect-ui-e2e": {
+      "root": "",
+      "sourceRoot": "",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "./protractor.conf.js",
+            "devServerTarget": "spect-ui:serve"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "e2e/tsconfig.e2e.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
       }
-   }
+    }
+  },
+  "defaultProject": "spect-ui",
+  "schematics": {
+    "@schematics/angular:component": {
+      "prefix": "regor",
+      "style": "scss"
+    },
+    "@schematics/angular:directive": {
+      "prefix": "regor"
+    }
+  }
 }

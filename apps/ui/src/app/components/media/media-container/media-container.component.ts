@@ -4,7 +4,12 @@ import { IUser } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
-import { extractMediaName, filterSelectedMedia, toRawMedia, toSelectableedMedia } from '@helpers/media.helper';
+import {
+   extractMediaName,
+   filterSelectedMedia,
+   toRawMedia,
+   toSelectableedMedia,
+} from '@helpers/media.helper';
 import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';

@@ -10,8 +10,8 @@ export function createMonitor(): IStreamMonitor {
    return { isActive: false, error: null, pumps: 0 };
 }
 export function monitor<T>(streamMonitor: IStreamMonitor): OperatorFunction<T, T> {
-   return (source$: Observable<T>): Observable<T> => {
-      return new Observable<T>((observer) => {
+   return (source$: Observable<T>): Observable<T> =>
+      new Observable<T>((observer) => {
          streamMonitor.isActive = true;
          streamMonitor.error = null;
          streamMonitor.pumps = 0;
@@ -33,5 +33,4 @@ export function monitor<T>(streamMonitor: IStreamMonitor): OperatorFunction<T, T
          };
          return source$.subscribe(wrapper);
       });
-   };
 }

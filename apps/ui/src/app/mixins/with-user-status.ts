@@ -8,7 +8,7 @@ import { UserStatusService } from './../services/user-status.service';
 import { WithDispose } from './with-dispose';
 
 @Directive()
-// tslint:disable-next-line: directive-class-suffix
+// eslint-disable-next-line @angular-eslint/directive-class-suffix
 export class WithUserStatus extends Mixin(WithDispose) implements OnInit {
    public userStatus: IUser | null;
    public userForumActivity: IUserForumActivity | null;

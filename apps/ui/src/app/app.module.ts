@@ -182,7 +182,10 @@ moment.locale('hu');
       CommonModule,
       LoadingBarHttpClientModule,
       TooltipModule.forRoot(),
-      RouterModule.forRoot(routes, { useHash: true, relativeLinkResolution: 'legacy' }),
+      RouterModule.forRoot(routes, {
+         useHash: true,
+         relativeLinkResolution: 'legacy',
+      }),
       AccordionModule.forRoot(),
       ModalModule.forRoot(),
       BsDropdownModule.forRoot(),
