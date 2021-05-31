@@ -14,6 +14,11 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              }
+            },
             "allowedCommonJsDependencies": [
               "@firebase/app",
               "@firebase/util",
@@ -30,6 +35,7 @@
             "index": "src/index.html",
             "main": "src/main.ts",
             "crossOrigin": "anonymous",
+            "inlineStyleLanguage": "scss",
             "tsConfig": "src/tsconfig.app.json",
             "polyfills": "src/polyfills.ts",
             "assets": [
@@ -56,17 +62,7 @@
               "node_modules/jquery/dist/jquery.slim.js",
               "node_modules/popper.js/dist/umd/popper.js",
               "node_modules/bootstrap/dist/js/bootstrap.js"
-            ],
-            "vendorChunk": true,
-            "extractLicenses": false,
-            "buildOptimizer": false,
-            "sourceMap": true,
-            "optimization": {
-              "styles": {
-                "inlineCritical": false
-              }
-            },
-            "namedChunks": true
+            ]
           },
           "configurations": {
             "production": {
@@ -76,14 +72,7 @@
                   "maximumWarning": "6kb"
                 }
               ],
-              "optimization": true,
               "outputHashing": "all",
-              "sourceMap": false,
-              "namedChunks": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "serviceWorker": true,
               "ngswConfigPath": "ngsw-config.json",
               "fileReplacements": [
                 {
