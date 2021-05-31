@@ -51,6 +51,7 @@ namespace SpectBackend
             services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
             services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
             services.AddSingleton<IRedisMessageHandler, RedisMessageHandler>();
+            services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>();
             services.AddHostedService<LifeIndexHostedService>();
             services.AddSwaggerGen(c =>
             {
