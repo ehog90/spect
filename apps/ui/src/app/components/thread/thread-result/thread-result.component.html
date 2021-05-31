@@ -5,39 +5,38 @@
    regorForumColoring
    [fgColor]="watchedForum?.visualData?.foregroundColor"
 >
-   <div class="h-100 w-100 position-relative d-flex justify-content-between">
-      <div class="background-text position-absolute user-select-none font-weight-light">
-         <regor-forum-glyph [forumId]="thread.forumId"></regor-forum-glyph>
-      </div>
-      <div class="position-absolute h-100 d-flex flex-column justify-content-between">
+   <div class="d-flex flex-column justify-content-between">
+      <div class="mb-2 mb-md-3">
          <div class="thread-header">
+            <regor-forum-glyph [forumId]="thread.forumId" class="mr-1"></regor-forum-glyph>
             {{ thread.cleanTitle }}
          </div>
-         <div class="thread-toolbar">
-            <a
-               class="mr-1 font-weight-bold"
-               regorForumColoring
-               [fgColor]="watchedForum?.visualData?.foregroundColor"
-               [href]="discussionUrl"
-               (click)="$event.stopPropagation()"
-               target="_blank"
-            >
-               <fa-icon icon="comments" class="mr-1"></fa-icon>{{ commentCount }}
-            </a>
-            <span>
-               <fa-icon icon="calendar" class="mr-1"></fa-icon>
-               {{ timeAgo }} | {{ thread.created | date: 'yyyy.MM.dd. HH:mm' }}
-            </span>
-            <span class="mr-1" *ngIf="upvote">
-               <fa-icon icon="thumbs-up"></fa-icon>
-            </span>
-            <span class="mr-1" *ngIf="downvote">
-               <fa-icon icon="thumbs-down"></fa-icon>
-            </span>
-            <span class="mr-1" *ngIf="comment">
-               <fa-icon icon="comment"></fa-icon>
-            </span>
-         </div>
+         <div class="thread-body mt-2 mt-mb-3" *ngIf="thread.message">{{ thread.message }}</div>
+      </div>
+      <div class="thread-toolbar">
+         <a
+            class="mr-1 font-weight-bold"
+            regorForumColoring
+            [fgColor]="watchedForum?.visualData?.foregroundColor"
+            [href]="discussionUrl"
+            (click)="$event.stopPropagation()"
+            target="_blank"
+         >
+            <fa-icon icon="comments" class="mr-1"></fa-icon>{{ commentCount }}
+         </a>
+         <span>
+            <fa-icon icon="calendar" class="mr-1"></fa-icon>
+            {{ timeAgo }} | {{ thread.created | date: 'yyyy.MM.dd. HH:mm' }}
+         </span>
+         <span class="mr-1" *ngIf="upvote">
+            <fa-icon icon="thumbs-up"></fa-icon>
+         </span>
+         <span class="mr-1" *ngIf="downvote">
+            <fa-icon icon="thumbs-down"></fa-icon>
+         </span>
+         <span class="mr-1" *ngIf="comment">
+            <fa-icon icon="comment"></fa-icon>
+         </span>
       </div>
    </div>
 </div>

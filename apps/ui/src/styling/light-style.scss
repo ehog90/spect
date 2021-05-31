@@ -1,10 +1,6 @@
-body {
-   background-color: white !important;
-}
-
 @import 'common-mixins';
-@import '~system-font-css/system-font';
 @import '_variables/variables.light';
+@import '~system-font-css/system-font';
 @import '~bootstrap/scss/bootstrap';
 @import 'scrollbar/scrollbar.light';
 @import 'scrollbar/scrollbar.nontheme';

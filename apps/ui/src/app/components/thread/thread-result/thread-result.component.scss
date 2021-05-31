@@ -8,7 +8,6 @@ span.fallback-forum {
 
 div {
    &.card-header {
-      overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
 
@@ -19,18 +18,21 @@ div {
    }
 
    &.thread-container {
-      height: 6rem;
-
-      @include media-breakpoint-down(sm) {
-         font-size: 7rem;
-      }
-
       & .thread-header {
-         font-size: 1rem;
+         font-size: 1.2rem;
          font-weight: 200;
 
          @include media-breakpoint-down(sm) {
-            font-size: 0.85rem;
+            font-size: 1.1rem;
+         }
+      }
+
+      & .thread-body {
+         font-size: 0.9rem;
+         font-weight: 200;
+
+         @include media-breakpoint-down(sm) {
+            font-size: 0.8rem;
          }
       }
 
@@ -41,11 +43,5 @@ div {
             font-size: 0.85rem;
          }
       }
-   }
-
-   &.background-text {
-      opacity: 0.2;
-      font-size: 3.5rem;
-      right: 0;
    }
 }
