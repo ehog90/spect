@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using SpectBackend.Constants;
+using SpectBackend.Entities.Disqus;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
@@ -19,13 +20,13 @@ namespace SpectBackend.Controllers
             _disqusClient = disqusClient;
         }
 
-        [HttpGet("forum-users/{forumId}")]
+        [HttpGet("forum/users/{forumId}")]
         public async Task<List<DisqusUserWithPercentile>> GetForumUsers([FromRoute] string forumId)
         {
             return (await _disqusClient.GetAllUsersFromForum(forumId)).CalculatePercentile();
         }
 
-        [HttpGet("forum-ban-and-block/add/{forumId}")]
+        [HttpPost("forum/ban-block/{forumId}")]
         public async Task<List<DisqusUserWithPercentile>> BanTopPercentileFromForumAndBlock(
             [FromRoute] string forumId,
             [FromQuery] int topPercentile = 60)
@@ -34,14 +35,14 @@ namespace SpectBackend.Controllers
                 .Where(u => u.Percentile > 100 - topPercentile).ToList();
             foreach (var disqusUserWithPercentile in users.Where(x => x.User.Id != OwnIds.REGOR_ID))
             {
-                await _disqusClient.BanFromEszhaz(disqusUserWithPercentile, forumId);
+                await _disqusClient.BanFromEszhaz(disqusUserWithPercentile.User, forumId);
                 await _disqusClient.BlockUser(disqusUserWithPercentile.User.Id, BuiltInUsers.REGOR);
             }
 
             return users;
         }
 
-        [HttpGet("forum-ban-and-block/remove/{forumId}")]
+        [HttpDelete("forum/ban-block/{forumId}")]
         public async Task<List<DisqusUserWithPercentile>> UnBanTopPercentileFromForumAndUnblock(
             [FromRoute] string forumId,
             [FromQuery] int topPercentile = 60)
@@ -50,8 +51,34 @@ namespace SpectBackend.Controllers
                 .Where(u => u.Percentile > 100 - topPercentile).ToList();
             foreach (var disqusUserWithPercentile in users.Where(x => x.User.Id != OwnIds.REGOR_ID))
             {
-                await _disqusClient.UnBanFromEszhaz(disqusUserWithPercentile, forumId);
+                await _disqusClient.UnBanFromEszhaz(disqusUserWithPercentile.User, forumId);
                 await _disqusClient.UnBlockUser(disqusUserWithPercentile.User.Id, BuiltInUsers.REGOR);
+            }
+
+            return users;
+        }
+
+        [HttpPost("forum/ban/{forumId}")]
+        public async Task<List<DisqusUser>> BanAllFrom(
+            [FromRoute] string forumId)
+        {
+            var users = await _disqusClient.GetAllUsersFromForum(forumId);
+            foreach (var user in users.Where(x => x.Id != OwnIds.REGOR_ID))
+            {
+                await _disqusClient.BanFromEszhaz(user, forumId);
+            }
+
+            return users;
+        }
+
+        [HttpDelete("forum/ban/{forumId}")]
+        public async Task<List<DisqusUser>> UnBanAllFrom(
+            [FromRoute] string forumId)
+        {
+            var users = await _disqusClient.GetAllUsersFromForum(forumId);
+            foreach (var user in users.Where(x => x.Id != OwnIds.REGOR_ID))
+            {
+                await _disqusClient.UnBanFromEszhaz(user, forumId);
             }
 
             return users;

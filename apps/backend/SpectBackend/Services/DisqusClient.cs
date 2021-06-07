@@ -101,29 +101,27 @@ namespace SpectBackend.Services
             });
         }
 
-        public async Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId)
+        public async Task BanFromEszhaz(DisqusUser disqusUser, string forumId)
         {
             var request = new RestRequest("/api/3.0/blacklists/add.json", Method.POST);
-            var percentile = 100 - disqusUser.Percentile;
             request.AddParameter("api_key", REGOR.ApiKey);
             request.AddParameter("api_secret", REGOR.Secret);
             request.AddParameter("access_token", REGOR.AccessToken);
             request.AddParameter("forum", "eszhaz");
-            request.AddParameter("user", $"username:{disqusUser.User.UserName}");
-            request.AddParameter("notes", $"spectban: top {percentile}%, src: {forumId}");
+            request.AddParameter("user", $"username:{disqusUser.UserName}");
+            request.AddParameter("notes", $"spectban: src: {forumId}");
             request.Timeout = 30000;
             await _client.ExecuteAsync(request);
         }
 
-        public async Task UnBanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId)
+        public async Task UnBanFromEszhaz(DisqusUser disqusUser, string forumId)
         {
             var request = new RestRequest("/api/3.0/blacklists/remove.json", Method.POST);
-            var percentile = 100 - disqusUser.Percentile;
             request.AddParameter("api_key", REGOR.ApiKey);
             request.AddParameter("api_secret", REGOR.Secret);
             request.AddParameter("access_token", REGOR.AccessToken);
             request.AddParameter("forum", "eszhaz");
-            request.AddParameter("user", $"username:{disqusUser.User.UserName}");
+            request.AddParameter("user", $"username:{disqusUser.UserName}");
             request.Timeout = 30000;
             await _client.ExecuteAsync(request);
         }

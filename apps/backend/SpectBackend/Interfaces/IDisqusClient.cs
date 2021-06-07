@@ -31,9 +31,9 @@ namespace SpectBackend.Interfaces
 
         Task<List<DisqusUser>> GetAllUsersFromForum(string forumId);
 
-        Task BanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);
+        Task BanFromEszhaz(DisqusUser disqusUser, string forumId);
 
-        Task UnBanFromEszhaz(DisqusUserWithPercentile disqusUser, string forumId);
+        Task UnBanFromEszhaz(DisqusUser disqusUser, string forumId);
 
         Task VoteComment(Comment comment, VoteDirection voteDirection, DisqusCredential disqusCredential);
 
