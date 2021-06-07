@@ -2,11 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import uniqBy from 'lodash/uniqBy';
 import { Subscription } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 

@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
 @Component({
    selector: 'regor-latest-regorings-child',

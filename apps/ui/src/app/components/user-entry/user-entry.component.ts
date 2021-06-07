@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
-import { createMonitor } from '@rx/stream-monitor';
 import { UserStatusService } from '@services/user-status.service';
+import { createMonitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
 @Component({

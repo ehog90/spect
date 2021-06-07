@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IThread } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
 import { GlyphService } from './../../../services/glyph.service';

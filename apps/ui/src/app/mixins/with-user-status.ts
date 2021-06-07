@@ -1,9 +1,9 @@
 import { Directive, OnInit } from '@angular/core';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
 import { IUser, IUserForumActivity } from '../interfaces';
-import { createMonitor, monitor } from '../rx-extensions/stream-monitor';
 import { UserStatusService } from './../services/user-status.service';
 import { WithDispose } from './with-dispose';
 

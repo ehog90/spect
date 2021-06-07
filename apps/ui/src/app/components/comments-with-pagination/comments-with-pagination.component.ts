@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IComment } from '@app/interfaces';
-import { createMonitor } from '@rx/stream-monitor';
-
+import { createMonitor } from 'rxjs-stream-monitor/dist/stream-monitor';
 @Component({
    selector: 'regor-comments-with-pagination',
    templateUrl: './comments-with-pagination.component.html',

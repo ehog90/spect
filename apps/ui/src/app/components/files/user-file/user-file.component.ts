@@ -7,7 +7,6 @@ import {
    CommentsSource,
 } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
@@ -16,6 +15,7 @@ import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { concatMap } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 

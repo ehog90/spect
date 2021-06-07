@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { WithDispose } from '@app/mixins/with-dispose';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalStorage } from 'ngx-webstorage';
 import { Observable } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
 import { IComment, IThread } from './../../interfaces';

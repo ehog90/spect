@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { IFirebaseEntity } from '@app/interfaces';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { MessagingService } from '@services/messaging.service';
 import { ServiceWorkerService } from '@services/service-worker.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastrService } from 'ngx-toastr';
 import { from, of } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { mergeMap } from 'rxjs/operators';
 
 import { FirebaseDataService } from './../../services/data/firebase-data.service';

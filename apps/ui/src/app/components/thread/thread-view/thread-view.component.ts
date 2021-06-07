@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 

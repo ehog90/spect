@@ -1,10 +1,10 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { forkJoin } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
 import { IComment, IUser, IVote } from './../../interfaces';
 

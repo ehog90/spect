@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { IComment, IMedia } from '@app/interfaces';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import slice from 'lodash/slice';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
 @Component({
    selector: 'regor-media-modal-view',

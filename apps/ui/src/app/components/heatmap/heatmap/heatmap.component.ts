@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
@@ -20,6 +19,7 @@ import range from 'lodash/range';
 import uniq from 'lodash/uniq';
 import * as moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { debounceTime, distinct, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 

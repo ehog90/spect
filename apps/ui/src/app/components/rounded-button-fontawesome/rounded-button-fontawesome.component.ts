@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
-import { IStreamMonitor } from '@rx/stream-monitor';
+import { StreamMonitor } from 'rxjs-stream-monitor';
 
 declare const window;
 
@@ -20,7 +20,7 @@ export class RoundedButtonFontawesomeComponent {
    public href: string;
    @Input() public invert = false;
    @Input()
-   public streamMonitor: IStreamMonitor;
+   public streamMonitor: StreamMonitor;
    @Input()
    public tooltip: string;
    @Input() public visualData: IVisualData;

@@ -61,6 +61,7 @@
     "popper.js": "^1.16.0",
     "quantize": "^1.0.2",
     "rxjs": "^6.6.6",
+    "rxjs-stream-monitor": "^1.0.0",
     "system-font-css": "^2.0.2",
     "ts-mixer": "^5.4.0",
     "tslib": "^2.1.0",

@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { IStreamMonitor } from '@rx/stream-monitor';
+import { StreamMonitor } from 'rxjs-stream-monitor';
 
 @Component({
    selector: 'regor-loading-decorator',
@@ -12,7 +12,7 @@ export class LoadingDecoratorComponent {
    @Input()
    public fullWidth = true;
    @Input()
-   public streamMonitor: IStreamMonitor;
+   public streamMonitor: StreamMonitor;
 
    // #endregion Properties (2)
 }

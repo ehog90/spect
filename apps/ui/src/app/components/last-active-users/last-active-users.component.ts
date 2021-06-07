@@ -2,10 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IRecentUserActivityUserEntry, IWatchedForum } from '@app/interfaces';
 import { tileStaggeringAnimations } from '@constants/animations';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { map } from 'rxjs/operators';
 
 @Component({

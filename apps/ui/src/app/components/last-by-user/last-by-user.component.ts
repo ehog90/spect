@@ -1,10 +1,10 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalStorage } from 'ngx-webstorage';
 import { Subscription } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
 @Component({

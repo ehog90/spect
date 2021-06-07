@@ -3,11 +3,9 @@ import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
-import { findFirst } from '@app/utils/array';
-import { createMonitor, monitor } from '@rx/stream-monitor';
-import { CommentDataService } from '@services/data/comment-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { Subscription } from 'rxjs';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
 import { IHighchartsForumData } from './../../interfaces';

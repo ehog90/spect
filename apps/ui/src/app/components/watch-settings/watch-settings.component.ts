@@ -2,10 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { IUser, IWatchedForum } from '@app/interfaces';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
-import { createMonitor } from '@rx/stream-monitor';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { GlyphService } from '@services/glyph.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { createMonitor } from 'rxjs-stream-monitor';
 import { mergeMap, take } from 'rxjs/operators';
 
 import { WatchedForumDataService } from './../../services/data/watched-forum-data.service';

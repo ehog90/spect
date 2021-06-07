@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { IComment } from '@app/interfaces';
-import { createMonitor, monitor } from '@rx/stream-monitor';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
 export type CommentsSource = 'USER' | 'LABEL';
 
