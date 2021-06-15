@@ -1,13 +1,13 @@
 FROM node:16-alpine3.13
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
-COPY package*.json ./
+COPY package.json package-lock.json tsconfig* /app/
 
 RUN npm install
 
-COPY . .
+COPY src/ /app/src/
 
 RUN npm run build
 
-CMD sleep 20 && node dist/main
+CMD node dist/main
