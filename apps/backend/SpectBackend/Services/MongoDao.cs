@@ -19,9 +19,6 @@ namespace SpectBackend.Services
 {
     public class MongoDao : IMongoDao
     {
-        private static readonly TextSearchOptions TextSearchOpts = new TextSearchOptions
-            {CaseSensitive = false, DiacriticSensitive = false, Language = "none"};
-
         private static readonly TimeSpan TtlTimeSpan = TimeSpan.FromDays(20);
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<Comment> _regorings;
@@ -44,10 +41,9 @@ namespace SpectBackend.Services
             MongoClientSettings mongoClientSettings = new MongoClientSettings
             {
                 Server = new MongoServerAddress(mongoHost ?? "mongo", 27017),
-                MaxConnectionPoolSize = 500,
-                MinConnectionPoolSize = 50,
+                MaxConnectionPoolSize = 10,
+                MinConnectionPoolSize = 5,
                 WaitQueueTimeout = TimeSpan.FromMinutes(15),
-                WaitQueueSize = 15_000
             };
             IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");

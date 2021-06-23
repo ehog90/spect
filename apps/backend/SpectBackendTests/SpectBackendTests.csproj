@@ -14,8 +14,7 @@
 
     <ItemGroup>
         <PackageReference Include="Generate.Number.Net" Version="1.0.0" />
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.9.4" />
-        <PackageReference Include="MongoDB.Driver" Version="2.12.3" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.10.0" />
         <PackageReference Include="Moq" Version="4.16.1" />
         <PackageReference Include="morelinq" Version="3.3.2" />
         <PackageReference Include="NCrontab" Version="3.3.1" />
