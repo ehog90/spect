@@ -20,6 +20,7 @@ namespace SpectBackend.Services
         private readonly string _bulkCommentsChannel = "BULK_COMMENTS";
         private readonly string _votesChannel = "VOTES";
         private readonly string _redisConnString;
+        private readonly IDatabaseAsync _db;
         private readonly ConnectionMultiplexer _redisConnection;
 
         private readonly IDisqusEnricher _disqusEnricher;
@@ -46,9 +47,10 @@ namespace SpectBackend.Services
             _voteEventsHub = voteEventsHub;
             _mongoDao = mongoDao;
             _logger = logger;
-
             _redisConnString = Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost";
             _redisConnection = ConnectionMultiplexer.Connect(_redisConnString);
+            _db = _redisConnection.GetDatabase();
+
             var subscriber = _redisConnection.GetSubscriber();
             subscriber.Subscribe(_commentsChannel, async (channel, message) =>
             {

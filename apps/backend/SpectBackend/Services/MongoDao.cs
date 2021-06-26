@@ -33,6 +33,7 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<SavedThread> _threads;
+        private readonly IMongoCollection<SavedThread> _threadsTtl;
         private readonly IMongoCollection<DisqusCredential> _robots;
 
         public MongoDao()
@@ -62,6 +63,7 @@ namespace SpectBackend.Services
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
+            _threadsTtl = database.GetCollection<SavedThread>("threads-ttl");
             _robots = database.GetCollection<DisqusCredential>("robots");
         }
 
@@ -711,6 +713,9 @@ namespace SpectBackend.Services
         {
             await _threads.ReplaceOneAsync(x => x.ThreadId == savedThread.ThreadId, savedThread,
                 options: new ReplaceOptions {IsUpsert = true});
+            
+            await _threadsTtl.ReplaceOneAsync(x => x.ThreadId == savedThread.ThreadId, savedThread,
+                options: new ReplaceOptions {IsUpsert = true});
         }
 
         public async Task UpdateThreadLastPushAsync(string threadId, DateTime lastPush)
@@ -720,11 +725,17 @@ namespace SpectBackend.Services
                 .Set(x => x.LastPush, lastPush)
                 .Inc(x => x.CommentCount, 1);
             await _threads.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = false});
+            await _threadsTtl.UpdateOneAsync(filter, update, new UpdateOptions {IsUpsert = false});
         }
 
         public async Task<SavedThread> GetThreadAsync(string threadId)
         {
             return await _threads.Find(t => t.ThreadId == threadId).SingleOrDefaultAsync();
+        }
+        
+        public async Task<SavedThread> GetThreadTtlAsync(string threadId)
+        {
+            return await _threadsTtl.Find(t => t.ThreadId == threadId).SingleOrDefaultAsync();
         }
 
         public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100)

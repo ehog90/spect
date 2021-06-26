@@ -10,7 +10,6 @@ namespace SpectBackend.Services
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusClient _disqusClient;
         private readonly IDisqusExtractorService _disqusExtractorService;
-        private IDisqusEnricher _disqusEnricherImplementation;
 
         public DisqusEnricher(IMongoDao mongoDao, IDisqusClient disqusClient,
             IDisqusExtractorService disqusExtractorService)
@@ -28,7 +27,7 @@ namespace SpectBackend.Services
 
         private async Task<Comment> EnrichWithThread(Comment comment, string threadId)
         {
-            var savedThread = await _mongoDao.GetThreadAsync(threadId);
+            var savedThread = await _mongoDao.GetThreadTtlAsync(threadId);
             if (savedThread == null)
             {
                 var threadInfoFromDisqus = await _disqusClient.GetThreadInfoFromDisqus(threadId);
@@ -38,11 +37,6 @@ namespace SpectBackend.Services
                 savedThread.Message = extractedData?.Description;
                 await _mongoDao.SaveThreadAsync(savedThread);
             }
-            else
-            {
-                // await _mongoDao.UpdateThreadLastPushAsync(threadId, comment.CommentBody.Time);
-            }
-
             comment.ThreadBody = savedThread.ToSavedThreadBody();
             return comment;
         }
