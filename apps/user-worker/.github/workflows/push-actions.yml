@@ -1,0 +1,12 @@
+name: SPECT CI/CD
+on: [push]
+jobs:
+  on-push-actions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+      - name: Install dependencies
+        run: npm install
+      - name: Lint
+        run: npm run lint
