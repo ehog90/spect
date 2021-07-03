@@ -7,7 +7,7 @@ import uniqBy from 'lodash/uniqBy';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer/dist/mixins';
+import { Mixin } from 'ts-mixer';
 
 import { ITextToSearch, IWatchedForum } from './../../../interfaces';
 
