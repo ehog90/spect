@@ -1,0 +1,16 @@
+version: "3.3"
+services:
+  spect-user-worker:
+    container_name: spect-user-worker
+    build: .
+    ports: 
+      - 6525:6525
+    networks:
+      - spect
+    restart: unless-stopped
+    environment: 
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+networks:
+  spect:
+    external: true
