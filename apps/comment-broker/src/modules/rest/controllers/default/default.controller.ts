@@ -6,5 +6,6 @@ export class DefaultController {
   @Get()
   @ApiExcludeEndpoint(true)
   @Redirect('/docs', 301)
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   public redirectToMain() {}
 }

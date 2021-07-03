@@ -60,9 +60,8 @@ export class SchedulerService {
 
   @Cron('0 */6 * * *')
   public async cronSafePeriod() {
-      this.checkComments(this.backwardCronMs, 1.1);
+    this.checkComments(this.backwardCronMs, 1.1);
   }
-  
 
   private async setup() {
     this.logger.log(`Start backfilling of comments from database...`);
