@@ -129,7 +129,7 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
             },
          },
          tooltip: {
-            enabled: false,
+            enabled: true,
          },
          plotOptions: {
             area: {
