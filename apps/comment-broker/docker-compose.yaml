@@ -11,6 +11,7 @@ services:
         environment: 
         - REDIS_HOST=spect-redis
         - MONGO_HOST=spect-mongo
+
 networks:
   spect:
     external: true
