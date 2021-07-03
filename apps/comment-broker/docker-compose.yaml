@@ -1,0 +1,18 @@
+version: "3.3"
+services:
+    spect-comment-broker:
+    container_name: spect-comment-broker
+    build: .
+    ports: 
+      - 6700:6700
+    networks:
+      - spect
+    restart: unless-stopped
+    environment: 
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+networks:
+  spect:
+    external: true
+
+
