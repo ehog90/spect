@@ -1,0 +1,44 @@
+version: "3.3"
+services:
+  spect-backend:
+    container_name: spect-backend
+    build: ./SpectBackend
+    ports: 
+      - 5003:5003
+    networks:
+      - spect
+    volumes: 
+      - /regor/spect-images:/dm
+      - /regor/ui/spect:/ui
+    restart: unless-stopped
+    depends_on:
+      - spect-mongo
+    environment: 
+      - REDIS_HOST=spect-redis
+      - USER_WORKER_URL=http://spect-user-worker:6525
+      - REDIS_WORKER_URL=http://spect-user-worker:6525
+      - MONGO_HOST=spect-mongo
+  spect-mongo:
+    container_name: spect-mongo
+    image: mongo:4.4.6
+    ports: 
+     - 27019:27017
+    networks: 
+     - spect
+    volumes: 
+     - /regor/mongodb-storage/spect.prod:/data/db
+    restart: unless-stopped
+  spect-redis:
+    container_name: spect-redis
+    image: redis:6.2.1-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: 
+      - 6380:6380
+    networks:
+      - spect
+    volumes:
+      - /regor/redis/spect:/data
+    restart: unless-stopped
+networks:
+  spect:
+    external: true
