@@ -13,7 +13,7 @@ export class SchedulerService {
   // #region Properties (2)
 
   private readonly backwardMs = minutes(1, 'MS');
-  private readonly backwardCronMs = hours(6, 'MS');
+  private readonly backwardCronMs = hours(24, 'MS');
   // 3 hours
   private readonly logger = new Logger(SchedulerService.name);
 
@@ -58,7 +58,7 @@ export class SchedulerService {
     });
   }
 
-  @Cron('0 */6 * * *')
+  @Cron('3 0 * * *')
   public async cronSafePeriod() {
     this.checkComments(this.backwardCronMs, 1.1);
   }
