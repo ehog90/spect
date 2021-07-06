@@ -1,12 +1,13 @@
 import { Controller, Get, Logger, Query } from '@nestjs/common';
-import * as moment from 'moment';
+import { ApiTags } from '@nestjs/swagger';
+import moment from 'moment';
 import { DisqusComment } from 'src/interfaces/shared/comment';
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { ApiTags } from '@nestjs/swagger';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
+@ApiTags('Comment')
 @Controller('backfill')
 export class BackfillController {
   // #region Properties (1)
@@ -29,7 +30,6 @@ export class BackfillController {
   // #region Public Methods (1)
 
   @Get('backfill')
-  @ApiTags('backfill')
   public async backfillForHours(@Query('hours') hours: number) {
     this.logger.log(`Backfill process started for ${hours} hours`);
     const watchedForums = await this.dao.getActiveWatchedForums();

@@ -1,10 +1,10 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import * as moment from 'moment';
-import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
+import moment from 'moment';
+import { DisqusFetcherService } from '../../services/disqus-fetcher/disqus-fetcher.service';
 
+@ApiTags('Disqus Probe')
 @Controller('disqus-probe')
-@ApiTags('disqus-probe')
 export class DisqusProbeController {
   // #region Constructors (1)
 

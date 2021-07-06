@@ -1,25 +1,18 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { LiveStreamService } from 'src/modules/scheduler/services/live-stream/live-stream.service';
+import { LiveStreamService } from '../../services/live-stream/live-stream.service';
 
-@Controller('status')
-@ApiTags('status')
-export class StatusController {
-  // #region Constructors (1)
-
+@Controller('comment')
+@ApiTags('Comment')
+export class CommentController {
   constructor(private readonly liveStreamService: LiveStreamService) {}
 
-  // #endregion Constructors (1)
-
-  // #region Public Methods (1)
-
   @Get('live-streams')
+  @ApiTags('Live Streams')
   public getLiveStreams() {
     return {
       count: this.liveStreamService.streamStore.streamInfo.length,
       threads: this.liveStreamService.streamStore.streamInfo,
     };
   }
-
-  // #endregion Public Methods (1)
 }

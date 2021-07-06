@@ -12,6 +12,7 @@ import {
   extractRedisKey,
   getAllRedisKeys,
   getRedisKey,
+  searchRedisKeys,
 } from '../../utils/redis-key.utils';
 
 @Injectable()
@@ -28,6 +29,7 @@ export class RedisCacheService {
   public keysAsync: (string) => Promise<string[]>;
   public setexAsync: (key, expiration, value) => Promise<any>;
   public publishAsync: (channel, value) => Promise<number>;
+  public delAsync: (string) => Promise<number>;
 
   // #endregion Properties (10)
 
@@ -38,6 +40,7 @@ export class RedisCacheService {
       host: process.env.REDIS_HOST ?? 'localhost',
     });
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
+    this.delAsync = promisify(this.redisClient.del).bind(this.redisClient);
     this.setexAsync = promisify(this.redisClient.setex).bind(this.redisClient);
     this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
     this.publishAsync = promisify(this.redisClient.publish).bind(
@@ -109,6 +112,17 @@ export class RedisCacheService {
       getRedisKey(RedisKey.COMMENT, commentId),
     );
     return result != null;
+  }
+
+  public async getCachedCommentKeys(): Promise<string[]> {
+    return await this.keysAsync(searchRedisKeys(RedisKey.COMMENT));
+  }
+
+  public async deleteCachedCommentKeys(): Promise<any> {
+    const commentKeys = await this.getCachedCommentKeys();
+    for (const commentKey of commentKeys) {
+      await this.delAsync(commentKey);
+    }
   }
 
   public async isVoteInCache(voteId: string) {
