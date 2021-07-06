@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { StatusController } from './status.controller';
+import { RedisController } from './redis.controller';
 
-describe('StatusController', () => {
-  let controller: StatusController;
+describe('RedisController', () => {
+  let controller: RedisController;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [StatusController],
+      controllers: [RedisController],
     }).compile();
 
-    controller = module.get<StatusController>(StatusController);
+    controller = module.get<RedisController>(RedisController);
   });
 
   it('should be defined', () => {

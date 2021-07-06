@@ -7,6 +7,8 @@ import { LiveStreamService } from './services/live-stream/live-stream.service';
 import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { InternetTestService } from './services/internet-test/internet-test.service';
+import { CommentController } from './controllers/comment/comment.controller';
+import { BackfillController } from './controllers/backfill/backfill.controller';
 
 @Module({
   imports: [
@@ -18,5 +20,6 @@ import { InternetTestService } from './services/internet-test/internet-test.serv
   ],
   providers: [SchedulerService, LiveStreamService, InternetTestService],
   exports: [LiveStreamService],
+  controllers: [CommentController, BackfillController],
 })
 export class SchedulerModule {}

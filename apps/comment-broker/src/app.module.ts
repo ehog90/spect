@@ -5,7 +5,6 @@ import { RedisCacheModule } from './modules/redis-cache/redis-cache.module';
 import { MongoModule } from './modules/mongo/mongo.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
 import { MessageBrokerModule } from './modules/message-broker/message-broker.module';
-import { RestModule } from './modules/rest/rest.module';
 
 @Module({
   imports: [
@@ -14,7 +13,6 @@ import { RestModule } from './modules/rest/rest.module';
     MongoModule,
     SchedulerModule,
     MessageBrokerModule,
-    RestModule,
   ],
   providers: [AppService],
 })

@@ -12,6 +12,6 @@ export function getAllRedisKeys(key: RedisKey) {
   return `${key}*`;
 }
 
-export function searchRedisKeys(key: RedisKey, search: string) {
+export function searchRedisKeys(key: RedisKey, search = '') {
   return `${key}${search}*`;
 }
