@@ -1,4 +1,6 @@
-import { HttpService, Injectable, Logger } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { Injectable, Logger } from '@nestjs/common';
+import { lastValueFrom } from 'rxjs';
 import { DisqusUser, DisqusUserResponse } from '../../entities/user';
 
 @Injectable()
@@ -17,11 +19,13 @@ export class UserFetcherService {
         api_key: this.genericApiKey,
         user: userId,
       };
-      const response = await this.httpService
-        .get<DisqusUserResponse>(`${this.disqusBaseUrl}/users/details.json`, {
+      const responseObservable = this.httpService.get<DisqusUserResponse>(
+        `${this.disqusBaseUrl}/users/details.json`,
+        {
           params,
-        })
-        .toPromise();
+        },
+      );
+      const response = await lastValueFrom(responseObservable);
       if (response.status < 300 && response.status >= 200) {
         const { data } = response;
         return ['ALIVE', data.response];
