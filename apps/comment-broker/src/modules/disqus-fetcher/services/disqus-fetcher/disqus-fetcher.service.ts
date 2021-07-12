@@ -1,9 +1,10 @@
-import { HttpService, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import * as moment from 'moment';
 import { DisqusPost } from 'src/interfaces/rest/post';
 import { DisqusThread } from 'src/interfaces/rest/thread';
 import { Cursor, DisqusCursoredResponse } from 'src/interfaces/shared';
-import { flatMap } from 'lodash';
+import { lastValueFrom } from 'rxjs';
+import { HttpService } from '@nestjs/axios';
 
 @Injectable()
 export class DisqusFetcherService {
@@ -33,18 +34,16 @@ export class DisqusFetcherService {
         params.cursor = cursor.next;
       }
       try {
-        const response = await this.httpService
-          .get<DisqusCursoredResponse<DisqusPost>>(
-            `${this.disqusBaseUrl}/forums/listPosts.json`,
-            {
-              params,
-              headers: {
-                Cookie:
-                  'disqusauth="1|bihasor|0|0|0||366422583|//a.disquscdn.com/1615402798/images/noavatar32.png|0"',
-              },
-            },
-          )
-          .toPromise();
+        const response$ = this.httpService.get<
+          DisqusCursoredResponse<DisqusPost>
+        >(`${this.disqusBaseUrl}/forums/listPosts.json`, {
+          params,
+          headers: {
+            Cookie:
+              'disqusauth="1|bihasor|0|0|0||366422583|//a.disquscdn.com/1615402798/images/noavatar32.png|0"',
+          },
+        });
+        const response = await lastValueFrom(response$);
         if (response.status < 300 && response.status >= 200) {
           const { data } = response;
           for (const comment of data.response) {
@@ -88,12 +87,10 @@ export class DisqusFetcherService {
         params.cursor = cursor.next;
       }
       try {
-        const response = await this.httpService
-          .get<DisqusCursoredResponse<DisqusThread>>(
-            `${this.disqusBaseUrl}/forums/listThreads.json`,
-            { params },
-          )
-          .toPromise();
+        const response$ = this.httpService.get<
+          DisqusCursoredResponse<DisqusThread>
+        >(`${this.disqusBaseUrl}/forums/listThreads.json`, { params });
+        const response = await lastValueFrom(response$);
         if (response.status < 300 && response.status >= 200) {
           const { data } = response;
           for (const thread of data.response) {
