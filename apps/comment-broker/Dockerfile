@@ -1,8 +1,12 @@
-FROM node:16.3.0-alpine3.13
+FROM node:16.6.0-alpine3.13
 
 WORKDIR /app
 
-RUN apk add tzdata
+RUN apk add --no-cache --virtual .gyp \
+        python3 \
+        make \
+        g++ \ 
+        tzdata
 RUN echo "Europe/Budapest" >  /etc/timezone
 RUN cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime
 RUN apk del tzdata
