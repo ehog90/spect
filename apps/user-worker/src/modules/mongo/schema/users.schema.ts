@@ -1,0 +1,77 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document } from 'mongoose';
+
+export type UserDocument = User & Document;
+export type UserStatus = 'DELETED' | 'ALIVE';
+
+export class Benchmark {
+  @Prop()
+  d: Date;
+
+  @Prop()
+  r: number;
+
+  @Prop()
+  l: string;
+
+  @Prop()
+  lc: number;
+
+  @Prop()
+  pc: number;
+}
+
+export class UserNames {
+  @Prop()
+  d: string;
+
+  @Prop()
+  u: string;
+}
+
+@Schema({ collection: 'users' })
+export class User {
+  @Prop()
+  userId: string;
+
+  @Prop()
+  about: string;
+
+  @Prop()
+  kw: string[];
+
+  @Prop()
+  cn?: string;
+
+  @Prop()
+  li?: number;
+
+  @Prop()
+  label?: string;
+
+  @Prop()
+  blocked?: boolean;
+
+  @Prop()
+  lastSeen: Date;
+
+  @Prop()
+  joinDate: Date;
+
+  @Prop()
+  updated: Date;
+
+  @Prop()
+  flagbot?: boolean;
+
+  @Prop()
+  status: UserStatus;
+
+  @Prop()
+  bm: Benchmark;
+
+  @Prop()
+  names: UserNames;
+}
+
+export const UserSchema = SchemaFactory.createForClass(User);

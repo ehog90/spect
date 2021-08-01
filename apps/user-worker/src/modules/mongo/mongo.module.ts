@@ -1,18 +1,14 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { DaoService } from './services/dao/dao.service';
-import { User } from './entities/users';
+import { MongooseModule } from '@nestjs/mongoose';
+import { User, UserSchema } from './schema/users.schema';
+
+const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'mongodb',
-      host: process.env.MONGO_HOST ?? 'localhost',
-      port: 27017,
-      entities: [User],
-      database: 'disqus-finder-dotnet',
-    }),
-    TypeOrmModule.forFeature([User]),
+    MongooseModule.forRoot(`mongodb://${mongoUrl}/disqus-finder-dotnet`),
+    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
   ],
   providers: [DaoService],
   exports: [DaoService],

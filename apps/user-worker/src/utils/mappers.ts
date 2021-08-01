@@ -1,29 +1,31 @@
 import { ICachedUser } from 'src/entities';
 import { IUserBasic } from 'src/entities.rest';
-import { User } from 'src/modules/mongo/entities/users';
+import { User } from 'src/modules/mongo/schema/users.schema';
 
 export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
   return {
     b: user.blocked,
-    un: user.userNames.userName,
-    dn: user.userNames.displayName,
+    un: user.names.u,
+    dn: user.names.d,
     l: user.label,
     a: user.about,
-    cn: user.customName,
-    li: user.lifeIndex,
+    cn: user.cn,
+    li: user.li,
     ls: user.lastSeen,
     jd: user.joinDate,
     s: user.status,
     u: user.updated,
     f: user.flagbot,
     bm: {
-      d: user?.benchmark?.time,
-      r: user?.benchmark?.reputation,
-      l: user?.benchmark?.reputationLabel,
-      lc: user?.benchmark?.likes,
-      pc: user?.benchmark?.posts,
+      d: user?.bm?.d,
+      r: user?.bm?.r,
+      l: user?.bm?.l,
+      lc: user?.bm?.lc,
+      pc: user?.bm?.pc,
     },
   };
+
+  return null;
 }
 
 export function mapCachedUserToRestResponse(

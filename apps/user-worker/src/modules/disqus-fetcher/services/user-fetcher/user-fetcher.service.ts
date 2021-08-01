@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
 import { lastValueFrom } from 'rxjs';
+import { UserStatus } from 'src/modules/mongo/schema/users.schema';
 import { DisqusUser, DisqusUserResponse } from '../../entities/user';
 
 @Injectable()

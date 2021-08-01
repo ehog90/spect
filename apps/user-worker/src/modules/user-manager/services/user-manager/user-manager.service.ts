@@ -4,10 +4,10 @@ import { UserFetcherService } from 'src/modules/disqus-fetcher/services/user-fet
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { DisqusComment } from 'src/modules/redis-cache/entities/shared/comment';
 import { Cron } from '@nestjs/schedule';
-import { User } from 'src/modules/mongo/entities/users';
 import { bufferTime, map } from 'rxjs/operators';
 import { uniq } from 'lodash';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
+import { User } from 'src/modules/mongo/schema/users.schema';
 
 @Injectable()
 export class UserManagerService {

@@ -1,50 +1,41 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { DisqusUser } from 'src/modules/disqus-fetcher/entities/user';
 import { DisqusComment } from 'src/modules/redis-cache/entities/shared/comment';
-import {
-  Cursor,
-  getMongoRepository,
-  MongoRepository,
-  Repository,
-} from 'typeorm';
-import { User } from '../../entities/users';
 import { createHash } from 'crypto';
 import * as moment from 'moment';
+import { User, UserDocument, UserStatus } from '../../schema/users.schema';
+import { Model, QueryCursor } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
 
 @Injectable()
 export class DaoService {
   // #region Properties (1)
 
-  private readonly usersMongoRepository: MongoRepository<User>;
-
   // #endregion Properties (1)
 
   // #region Constructors (1)
 
-  constructor(
-    @InjectRepository(User)
-    private usersRepository: Repository<User>,
-  ) {
-    this.usersMongoRepository = getMongoRepository(User);
-  }
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
 
   // #endregion Constructors (1)
 
   // #region Public Methods (3)
 
-  public getAllUsersCursored(): Cursor<User> {
-    return this.usersMongoRepository.createEntityCursor({});
+  public getAllUsersCursored(): QueryCursor<User> {
+    return this.userModel.find({}).lean().cursor();
   }
 
-  public getLastUpdatedUsersCursored(hours = 1): Cursor<User> {
-    return this.usersMongoRepository.createEntityCursor({
-      lastSeen: { $gte: new Date(Date.now() - 1000 * 60 * 60 * hours) },
-    });
+  public getLastUpdatedUsersCursored(hours = 1): QueryCursor<User> {
+    return this.userModel
+      .find({
+        lastSeen: { $gte: new Date(Date.now() - 1000 * 60 * 60 * hours) },
+      })
+      .lean()
+      .cursor();
   }
 
   public async getUser(userId: string): Promise<User> {
-    return await this.usersRepository.findOne({ userId });
+    return await this.userModel.findOne({ userId }).lean();
   }
 
   public async updateUserStatistics(comment: DisqusComment) {
@@ -78,7 +69,7 @@ export class DaoService {
     inc[`hs.${unixTimeMinutes}._all`] = 1;
     inc[`${basePathForNames}.c`] = 1;
 
-    await this.usersMongoRepository.updateOne(
+    await this.userModel.updateOne(
       { userId: comment.commentBody.author.userId },
       {
         $set: set,
@@ -107,7 +98,7 @@ export class DaoService {
         lc: disqusUser.numLikesReceived,
         pc: disqusUser.numPosts,
       };
-      await this.usersMongoRepository.updateOne(
+      await this.userModel.updateOne(
         { userId },
         {
           $set: {
@@ -127,7 +118,7 @@ export class DaoService {
         { upsert: true },
       );
     } else {
-      await this.usersMongoRepository.updateOne(
+      await this.userModel.updateOne(
         { userId },
         {
           $set: {
@@ -140,14 +131,17 @@ export class DaoService {
     }
   }
 
-  public getOutdatedUsersCursored(): Cursor<User> {
-    return this.usersMongoRepository.createEntityCursor({
-      status: { $ne: 'DELETED' } as any,
-      $or: [
-        { updated: { $exists: false } },
-        { updated: { $lte: moment().subtract(1, 'days').toDate() } },
-      ],
-    });
+  public getOutdatedUsersCursored(): QueryCursor<User> {
+    return this.userModel
+      .find({
+        status: { $ne: 'DELETED' } as any,
+        $or: [
+          { updated: { $exists: false } },
+          { updated: { $lte: moment().subtract(1, 'days').toDate() } },
+        ],
+      })
+      .lean()
+      .cursor();
   }
 
   // #endregion Public Methods (3)

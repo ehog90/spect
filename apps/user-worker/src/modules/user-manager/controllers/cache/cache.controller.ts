@@ -42,6 +42,7 @@ export class CacheController {
     );
     return {
       users: users
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         .filter(([_, user]) => user != null)
         .map(([id, user]) => mapCachedUserToRestResponse(id, user)),
     };

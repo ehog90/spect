@@ -7,9 +7,9 @@ import { Cron } from '@nestjs/schedule';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { Injectable, Logger } from '@nestjs/common';
 import { ICachedUser } from 'src/entities';
-import { User } from 'src/modules/mongo/entities/users';
 import { getRedisKey, searchRedisKeys } from '../../utils/redis-key.utils';
 import { RedisKey } from '../../entities/redis-keys';
+import { User } from 'src/modules/mongo/schema/users.schema';
 
 @Injectable()
 export class RedisCacheService {
@@ -137,7 +137,7 @@ export class RedisCacheService {
   }
 
   private processUserData(user: User) {
-    const keywords = user.keywords
+    const keywords = user.kw
       .map((kw) => tokenizeKeywords(kw))
       .reduce((prev, curr) => [...prev, ...curr], [])
       .filter((kw) => kw.length > 0);
