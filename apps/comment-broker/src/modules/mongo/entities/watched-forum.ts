@@ -1,4 +1,4 @@
-import { Entity, ObjectIdColumn, ObjectID, Column } from 'typeorm';
+/*import { Entity, ObjectIdColumn, ObjectID, Column } from 'typeorm';
 
 @Entity({ name: 'watched-forums' })
 export class WatchedForum {
@@ -14,3 +14,4 @@ export class WatchedForum {
   @Column()
   deactivated: boolean;
 }
+*/

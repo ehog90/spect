@@ -65,16 +65,22 @@ export class SchedulerService {
 
   private async setup() {
     this.logger.log(`Start backfilling of comments from database...`);
-    const comments = await this.daoService.getLatestComments(
+    const commentsCursor = this.daoService.getLatestComments(
       moment().subtract(5, 'hours').toDate(),
     );
-    for (const comment of comments) {
+    let processed = 0;
+    for (
+      let comment = await commentsCursor.next();
+      comment != null;
+      comment = await commentsCursor.next()
+    ) {
       await this.redisCacheService.addCommentKeyToCache(
         comment.comment.disqusId,
       );
+      ++processed;
     }
 
-    this.logger.log(`Backfilled comments from database: ${comments.length}`);
+    this.logger.log(`Backfilled comments from database: ${processed}`);
 
     setInterval(() => this.checkComments(this.backwardMs), this.backwardMs);
     this.checkComments(this.backwardMs);

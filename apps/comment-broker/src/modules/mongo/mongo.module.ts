@@ -1,19 +1,21 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { CommentsTtl } from './entities/comment';
-import { WatchedForum } from './entities/watched-forum';
+import { MongooseModule } from '@nestjs/mongoose';
+import { CommentTtlSchema } from './schema/comment.schema';
+import {
+  WatchedForum,
+  WatchedForumSchema,
+} from './schema/watched-forum.schema';
 import { DaoService } from './services/dao/dao.service';
+import { Comment } from './schema/comment.schema';
 
+const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'mongodb',
-      host: process.env.MONGO_HOST ?? 'localhost',
-      port: 27017,
-      entities: [WatchedForum, CommentsTtl],
-      database: 'disqus-finder-dotnet',
-    }),
-    TypeOrmModule.forFeature([WatchedForum, CommentsTtl]),
+    MongooseModule.forRoot(`mongodb://${mongoUrl}/disqus-finder-dotnet`),
+    MongooseModule.forFeature([
+      { name: Comment.name, schema: CommentTtlSchema },
+      { name: WatchedForum.name, schema: WatchedForumSchema },
+    ]),
   ],
   providers: [DaoService],
   exports: [DaoService],

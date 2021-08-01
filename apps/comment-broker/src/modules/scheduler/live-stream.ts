@@ -7,7 +7,7 @@ import { LiveMessage } from './entities/live-message';
 export class LiveStream {
   private static readonly headers = {
     'User-Agent':
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36',
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.107 Safari/537.36',
     Host: 'realtime.services.disqus.com',
   };
   public subscription: Subscription;
@@ -31,7 +31,7 @@ export class LiveStream {
   }
 
   private connectAsync(): Promise<connection> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       this.client.on('connectFailed', () => this.connectionFailed());
       this.client.on('connect', (connection) => {
         this.working = true;

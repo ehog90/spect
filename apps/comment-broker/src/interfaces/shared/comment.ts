@@ -141,6 +141,7 @@ export class CommentVote {
   public upvotes: string[];
   public downvotes: string[];
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   public static fromRestPost(_: DisqusPost): CommentVote {
     const vote = new CommentVote();
     vote.upvotes = [];
@@ -148,6 +149,7 @@ export class CommentVote {
     return vote;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   public static fromLivePost(_: LivePostBody): CommentVote {
     const vote = new CommentVote();
     vote.upvotes = [];
