@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { Subject, Subscription } from 'rxjs';
 import { LiveRoot } from 'src/interfaces/live/live-root';
-import { client, connection, IMessage } from 'websocket';
+import { client, connection, IUtf8Message, Message } from 'websocket';
 import { LiveMessage } from './entities/live-message';
 
 export class LiveStream {
@@ -74,11 +74,17 @@ export class LiveStream {
     this.stop();
   }
 
-  private messageReceived(message: IMessage) {
+  private isUtf8Message(message: Message): message is IUtf8Message {
+    return (message as IUtf8Message).utf8Data !== undefined;
+  }
+
+  private messageReceived(message: Message) {
     try {
-      const messageJson = JSON.parse(message.utf8Data) as LiveRoot;
-      this.lastMessage = new Date();
-      this.messages.next({ message: messageJson, forumId: this.forumId });
+      if (this.isUtf8Message(message)) {
+        const messageJson = JSON.parse(message.utf8Data) as LiveRoot;
+        this.lastMessage = new Date();
+        this.messages.next({ message: messageJson, forumId: this.forumId });
+      }
     } catch (error) {
       this.logger.log(`Error on message receive: ${error}`);
     }
