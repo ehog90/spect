@@ -36,6 +36,11 @@ export class AppComponent implements OnInit {
 
    // #endregion Constructors (1)
 
+   @HostListener('document:visibilitychange', ['$event'])
+   public visibilitychange() {
+      this.handleVisibilityChanges();
+   }
+
    // #region Public Accessors (1)
 
    public get searchQueryParams() {
@@ -117,11 +122,6 @@ export class AppComponent implements OnInit {
       $('.collapse.in').toggleClass('in');
       $('a[aria-expanded=true]').attr('aria-expanded', 'false');
       $('#logo').addClass('d-none');
-   }
-
-   @HostListener('document:visibilitychange', ['$event'])
-   public visibilitychange() {
-      this.handleVisibilityChanges();
    }
 
    // #endregion Public Methods (8)

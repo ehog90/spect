@@ -12,11 +12,11 @@ import { LiveDataService } from './../../services/live-data.service';
 export class SpectLogoComponent extends Mixin(WithDispose) implements OnInit {
    // #region Properties (2)
 
-   @ViewChild('logo')
-   private svg: ElementRef;
-
    @Input()
    public inverseColor = false;
+
+   @ViewChild('logo')
+   private svg: ElementRef;
 
    // #endregion Properties (2)
 

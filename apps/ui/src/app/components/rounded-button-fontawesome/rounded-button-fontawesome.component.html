@@ -1,27 +1,23 @@
 <span
-  class="fa-rounded-button"
-  regorForumColoring
-  [fgColor]="
-    !invert ? visualData?.foregroundColor : visualData?.backgroundColor
-  "
-  [bgColor]="
-    !invert ? visualData?.backgroundColor : visualData?.foregroundColor
-  "
-  (click)="
-    $event.stopPropagation();
-    streamMonitor
-      ? !streamMonitor?.isActive
-        ? href
-          ? openHref()
-          : action.emit()
-        : $event.stopPropagation()
-      : href
-      ? openHref()
-      : action.emit()
-  "
-  [class.default]="!streamMonitor?.isActive && !visualData"
-  [class.busy]="streamMonitor?.isActive"
+   class="fa-rounded-button"
+   regorForumColoring
+   [fgColor]="!invert ? visualData?.foregroundColor : visualData?.backgroundColor"
+   [bgColor]="!invert ? visualData?.backgroundColor : visualData?.foregroundColor"
+   (click)="
+      $event.stopPropagation();
+      streamMonitor
+         ? !streamMonitor?.isActive
+            ? href
+               ? openHref()
+               : action.emit()
+            : $event.stopPropagation()
+         : href
+         ? openHref()
+         : action.emit()
+   "
+   [class.default]="!streamMonitor?.isActive && !visualData"
+   [class.busy]="streamMonitor?.isActive"
 >
-  <fa-icon [icon]="faIcon" *ngIf="!streamMonitor?.isActive"></fa-icon>
-  <fa-icon icon="spinner" *ngIf="streamMonitor?.isActive" [spin]="true"></fa-icon>
+   <fa-icon [icon]="faIcon" *ngIf="!streamMonitor?.isActive"></fa-icon>
+   <fa-icon icon="spinner" *ngIf="streamMonitor?.isActive" [spin]="true"></fa-icon>
 </span>

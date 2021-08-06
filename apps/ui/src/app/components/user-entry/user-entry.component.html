@@ -2,8 +2,8 @@
    <div class="col-12">
       <div
          class="card bg-dark text-primary"
-         [class.box-shadow-green-dark]="userStatus?.status == 'ALIVE'"
-         [class.box-shadow-red-dark]="userStatus?.status == 'DELETED'"
+         [class.box-shadow-green-dark]="userStatus?.status === 'ALIVE'"
+         [class.box-shadow-red-dark]="userStatus?.status === 'DELETED'"
       >
          <div
             class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
@@ -28,7 +28,7 @@
                      <fa-icon
                         icon="trash"
                         class="ml-1 mr-1"
-                        *ngIf="userStatus?.status == 'DELETED'"
+                        *ngIf="userStatus?.status === 'DELETED'"
                      ></fa-icon>
                      <fa-icon
                         icon="tag"

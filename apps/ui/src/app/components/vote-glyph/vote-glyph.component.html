@@ -8,7 +8,7 @@
    viewBox="0 0 200 120"
    style="enable-background: new 0 0 200 120"
    xml:space="preserve"
-   *ngIf="voteDirection == 1"
+   *ngIf="voteDirection === 1"
 >
    <text
       [attr.fill]="visualData?.foregroundColor"
@@ -36,7 +36,7 @@
    viewBox="0 0 200 120"
    style="enable-background: new 0 0 200 120"
    xml:space="preserve"
-   *ngIf="voteDirection == -1"
+   *ngIf="voteDirection === -1"
 >
    <text
       [attr.fill]="visualData?.foregroundColor"

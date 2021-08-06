@@ -14,7 +14,7 @@
                (click)="changeChartHours()"
             >
                <fa-icon [icon]="['fas', 'calendar']" class="mr-1"></fa-icon>
-               {{ persistenceService.chartHours == 24 ? '1 hetes' : '24 órás ' }}
+               {{ persistenceService.chartHours === 24 ? '1 hetes' : '24 órás ' }}
                nézet…
             </button>
             <button

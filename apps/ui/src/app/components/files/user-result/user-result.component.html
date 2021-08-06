@@ -2,8 +2,8 @@
    <div class="col-12">
       <div
          class="card bg-dark text-primary"
-         [class.box-shadow-green-dark]="userStatus?.status == 'ALIVE'"
-         [class.box-shadow-red-dark]="userStatus?.status == 'DELETED'"
+         [class.box-shadow-green-dark]="userStatus?.status === 'ALIVE'"
+         [class.box-shadow-red-dark]="userStatus?.status === 'DELETED'"
       >
          <div
             class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
@@ -34,7 +34,7 @@
                      <fa-icon
                         icon="skull-crossbones"
                         class="ml-1 mr-1"
-                        *ngIf="userStatus?.status == 'DELETED'"
+                        *ngIf="userStatus?.status === 'DELETED'"
                      ></fa-icon>
                      <fa-icon
                         icon="tag"
@@ -64,7 +64,13 @@
             </div>
             <div class="data d-flex flex-row mt-1 mt-md-0 align-items-center justify-content-end">
                <div
-                  class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
+                  class="
+                     d-flex
+                     align-items-end align-items-md-center
+                     flex-column flex-md-row
+                     justify-content-md-end
+                     mt-1 mt-md-0
+                  "
                >
                   <div class="ml-2 mt-1 mt-md-0 d-flex">
                      <regor-rounded-button-fontawesome

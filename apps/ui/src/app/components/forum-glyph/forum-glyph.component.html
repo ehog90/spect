@@ -1,11 +1,6 @@
 <ng-template [ngIf]="true">
-  <span regorForumColoring [visualData]="visualData"
-    ><i class="forums-{{ forumId }}"></i
-  ></span>
+   <span regorForumColoring [visualData]="visualData"><i class="forums-{{ forumId }}"></i></span>
 </ng-template>
-<span
-  *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)"
-  [fgColor]="visualData?.backgroundColor"
->
-  {{forumName | async}}</span
+<span *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)" [fgColor]="visualData?.backgroundColor">
+   {{ forumName | async }}</span
 >

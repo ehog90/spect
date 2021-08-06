@@ -47,6 +47,7 @@ module.exports = {
                },
             ],
             'prefer-arrow-callback': ['error', { allowNamedFunctions: true }],
+            'prefer-arrow/prefer-arrow-functions': 'off',
             'no-underscore-dangle': 0,
          },
       },

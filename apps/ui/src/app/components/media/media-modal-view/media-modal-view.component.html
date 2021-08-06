@@ -10,14 +10,14 @@
    <div class="color-primary d-flex m-1 m-md-4">
       <a
          class="navigator mr-1 mr-md-2"
-         [class.text-secondary]="lowerArray.length == 0"
+         [class.text-secondary]="lowerArray.length === 0"
          (click)="$event.stopPropagation(); changeIndex(-1)"
       >
          <fa-icon [icon]="['fas', 'chevron-circle-left']"></fa-icon>
       </a>
       <a
          class="navigator ml-1 ml-md-2"
-         [class.text-secondary]="upperArray.length == 0"
+         [class.text-secondary]="upperArray.length === 0"
          (click)="$event.stopPropagation(); changeIndex(1)"
       >
          <fa-icon [icon]="['fas', 'chevron-circle-right']"></fa-icon>

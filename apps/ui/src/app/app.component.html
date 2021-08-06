@@ -142,17 +142,17 @@
                <fa-icon
                   class="mr-1 mr-md-2"
                   [icon]="['fas', 'bell']"
-                  *ngIf="firebaseStatus == 'OK'"
+                  *ngIf="firebaseStatus === 'OK'"
                ></fa-icon>
                <fa-icon
                   class="mr-1 mr-md-2"
                   [icon]="['fas', 'bell-slash']"
-                  *ngIf="firebaseStatus == 'EXPIRED' || firebaseStatus == 'UNKNOWN'"
+                  *ngIf="firebaseStatus === 'EXPIRED' || firebaseStatus === 'UNKNOWN'"
                ></fa-icon>
                <fa-icon
                   class="mr-1 mr-md-2"
                   [icon]="['fas', 'times-octagon']"
-                  *ngIf="firebaseStatus == 'ERROR'"
+                  *ngIf="firebaseStatus === 'ERROR'"
                ></fa-icon>
                Beállítások
             </a>

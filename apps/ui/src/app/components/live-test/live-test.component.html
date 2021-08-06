@@ -1,41 +1,48 @@
 <h2 class="text-primary">Kommentek élőben (Béta)</h2>
 <div class="row mb-1 mb-md-2">
-  <div class="col-12 col-lg-6 text-primary">
-    <span class="mr-1">
-      Események:
-    </span>
-    <button
-      class="btn  btn-primary mr-1"
-      [class.btn-secondary]="!commentsOn"
-      [class.btn-primary]="commentsOn"
-      (click)="toggleEvent('comment')"
-    >
-      Kommentek
-    </button>
-    <button
-      class="btn btn-primary mr-1"
-      [class.btn-secondary]="!votesOn"
-      [class.btn-primary]="votesOn"
-      (click)="toggleEvent('vote')"
-    >
-      Érdékelések
-    </button>
-  </div>
-  <div class="col-12 col-lg-6 text-primary mt-1 mt-md-0">
-    <div class="input-group">
-      <input type="text" class="form-control spect-input" placeholder="Add meg a szűrőt" [(ngModel)]="filter" />
-    </div>
-  </div>
-</div>
-<h3 class="text-primary" *ngIf="events.length == 0">Várakozás</h3>
-<div class="row">
-  <div class="col-12">
-    <div *ngFor="let event of displayedEvents" class="border-top pt-1 pb-1 border-primary">
-      <div *ngIf="event.type == 'comment'">
-        <h5 class="text-primary">Új komment</h5>
+   <div class="col-12 col-lg-6 text-primary">
+      <span class="mr-1"> Események: </span>
+      <button
+         class="btn btn-primary mr-1"
+         [class.btn-secondary]="!commentsOn"
+         [class.btn-primary]="commentsOn"
+         (click)="toggleEvent('comment')"
+      >
+         Kommentek
+      </button>
+      <button
+         class="btn btn-primary mr-1"
+         [class.btn-secondary]="!votesOn"
+         [class.btn-primary]="votesOn"
+         (click)="toggleEvent('vote')"
+      >
+         Érdékelések
+      </button>
+   </div>
+   <div class="col-12 col-lg-6 text-primary mt-1 mt-md-0">
+      <div class="input-group">
+         <input
+            type="text"
+            class="form-control spect-input"
+            placeholder="Add meg a szűrőt"
+            [(ngModel)]="filter"
+         />
       </div>
-      <regor-comment *ngIf="event.type == 'comment'" [comment]="event.event" [highlights]="[filter]"></regor-comment>
-      <regor-vote-view *ngIf="event.type == 'vote'" [vote]="event.event"></regor-vote-view>
-    </div>
-  </div>
+   </div>
+</div>
+<h3 class="text-primary" *ngIf="events.length === 0">Várakozás</h3>
+<div class="row">
+   <div class="col-12">
+      <div *ngFor="let event of displayedEvents" class="border-top pt-1 pb-1 border-primary">
+         <div *ngIf="event.type === 'comment'">
+            <h5 class="text-primary">Új komment</h5>
+         </div>
+         <regor-comment
+            *ngIf="event.type === 'comment'"
+            [comment]="event.event"
+            [highlights]="[filter]"
+         ></regor-comment>
+         <regor-vote-view *ngIf="event.type === 'vote'" [vote]="event.event"></regor-vote-view>
+      </div>
+   </div>
 </div>

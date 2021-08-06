@@ -18,8 +18,8 @@
             <button
                *ngIf="multipleTexts"
                class="btn btn-sm mr-1 mr-md-2 mb-1"
-               [class.btn-primary]="contains == 'OR'"
-               [class.btn-secondary]="contains == 'AND'"
+               [class.btn-primary]="contains === 'OR'"
+               [class.btn-secondary]="contains === 'AND'"
                (click)="contains = 'OR'"
             >
                <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik szöveg
@@ -28,8 +28,8 @@
                *ngIf="multipleTexts"
                class="btn btn-sm mr-1 mr-md-2 mb-1"
                (click)="contains = 'AND'"
-               [class.btn-primary]="contains == 'AND'"
-               [class.btn-secondary]="contains == 'OR'"
+               [class.btn-primary]="contains === 'AND'"
+               [class.btn-secondary]="contains === 'OR'"
             >
                <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik szöveg
             </button>

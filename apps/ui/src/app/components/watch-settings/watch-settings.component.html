@@ -6,7 +6,7 @@
    </regor-accordion-title>
    <regor-accordion-content>
       <div>
-         <span class="text-primary" *ngIf="watchedForums.length == 0">Nincs figyelt fórum.</span>
+         <span class="text-primary" *ngIf="watchedForums.length === 0">Nincs figyelt fórum.</span>
          <div class="row">
             <div class="col-12 col-md-6 col-lg-4" *ngFor="let forum of watchedForums">
                <div class="card bg-dark mb-1" regorForumColoring [brColor]="forum.visualData.backgroundColor">

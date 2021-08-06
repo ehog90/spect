@@ -1,6 +1,6 @@
 export function addUniq<T>(array: T[], item: T, fn?: (T) => boolean): T[] {
    if (!fn) {
-      fn = (x) => x == item;
+      fn = (x) => x === item;
    }
    const newArray = array.filter((x) => !fn(x));
    return [...newArray, item];

@@ -25,6 +25,7 @@ type PartialComponent<T> = {
 export class FullScreenDialogWrapperComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
    // #region Properties (4)
 
+   // eslint-disable-next-line @typescript-eslint/naming-convention
    public static AllViews = 0;
 
    @ViewChild('viewContainer', { read: ViewContainerRef, static: true })

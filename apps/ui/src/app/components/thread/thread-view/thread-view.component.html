@@ -7,7 +7,7 @@
 
 <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor"></regor-loading-decorator>
 
-<div *ngIf="!streamMonitor.isActive && currentChronology != null" class="mt-1 mt-md-2">
+<div *ngIf="!streamMonitor.isActive && currentChronology !== null" class="mt-1 mt-md-2">
    <ng-template #chronologyTree let-chronologies>
       <div *ngFor="let chronology of chronologies">
          <regor-comment

@@ -4,7 +4,16 @@
       <div class="input-group spect-input mb-1 mb-md-2">
          <div class="d-flex">
             <span
-               class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2"
+               class="
+                  badge badge-pill badge-primary
+                  d-flex
+                  justify-content-center
+                  align-items-center
+                  mb-1
+                  mr-1
+                  mb-md-2
+                  mr-md-2
+               "
                *ngFor="let user of selectedUsers"
             >
                <img
@@ -43,7 +52,7 @@
 </div>
 <div class="row mt-2">
    <div class="col-12 col-lg-6">
-      <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3 d-none d-xl-block" *ngIf="results == null">
+      <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3 d-none d-xl-block" *ngIf="results === null">
          <fa-icon [icon]="['fas', 'search']" class="mr-1 mr-md-2"></fa-icon>
          A keresési eredmények itt jelennek meg.
       </h4>

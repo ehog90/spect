@@ -3,18 +3,6 @@ import { ActivatedRouteSnapshot, DetachedRouteHandle, RouteReuseStrategy } from 
 export class CustomRouteReuseStaregy extends RouteReuseStrategy {
    public handlers: { [key: string]: DetachedRouteHandle } = {};
 
-   public static calcKey(route: ActivatedRouteSnapshot) {
-      let next = route;
-      let url = '';
-      while (next) {
-         if (next.url) {
-            url = next.url.join('/');
-         }
-         next = next.firstChild;
-      }
-      return url;
-   }
-
    public shouldDetach(route: ActivatedRouteSnapshot): boolean {
       return true;
    }
@@ -36,5 +24,17 @@ export class CustomRouteReuseStaregy extends RouteReuseStrategy {
 
    public shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean {
       return CustomRouteReuseStaregy.calcKey(curr) === CustomRouteReuseStaregy.calcKey(future);
+   }
+
+   public static calcKey(route: ActivatedRouteSnapshot) {
+      let next = route;
+      let url = '';
+      while (next) {
+         if (next.url) {
+            url = next.url.join('/');
+         }
+         next = next.firstChild;
+      }
+      return url;
    }
 }

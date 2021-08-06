@@ -82,7 +82,7 @@
                      [brColor]="watchedForum?.visualData?.backgroundColor"
                      [href]="media.resolvedUrl"
                      target="_blank"
-                     *ngIf="media.disqusMediaType == '1' || media.disqusMediaType == '2'"
+                     *ngIf="media.disqusMediaType === '1' || media.disqusMediaType === '2'"
                      [ngStyle]="{
                         'background-image': 'url(' + media.thumbnailUrl + ')'
                      }"
@@ -96,7 +96,7 @@
                      }"
                      [href]="media.resolvedUrl"
                      target="_blank"
-                     *ngIf="media.disqusMediaType == '3'"
+                     *ngIf="media.disqusMediaType === '3'"
                   >
                      <fa-icon
                         [icon]="['fas', 'play']"

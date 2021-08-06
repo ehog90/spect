@@ -1,21 +1,18 @@
 <regor-comment
-  [comment]="paste.originalComment"
-  [showActions]="false"
-  [pasteMaster]="true"
-  [pasteCount]="paste.similarComments.length"
-  (chevronAction)="pastesVisible = !pastesVisible"
-  [similarity]="avgSimilarity"
+   [comment]="paste.originalComment"
+   [showActions]="false"
+   [pasteMaster]="true"
+   [pasteCount]="paste.similarComments.length"
+   (chevronAction)="pastesVisible = !pastesVisible"
+   [similarity]="avgSimilarity"
 ></regor-comment>
-<div
-  class="paste-container ml-3 ml-md-5"
-  [@visibility]="pastesVisible ? 'expanded' : 'collapsed'"
->
-  <regor-comment
-    [comment]="comment"
-    [pasteMaster]="false"
-    [pasteMatch]="true"
-    [pasteCount]="paste.similarComments.length"
-    [similarity]="comment.similarity"
-    *ngFor="let comment of paste.similarComments"
-  ></regor-comment>
+<div class="paste-container ml-3 ml-md-5" [@visibility]="pastesVisible ? 'expanded' : 'collapsed'">
+   <regor-comment
+      [comment]="comment"
+      [pasteMaster]="false"
+      [pasteMatch]="true"
+      [pasteCount]="paste.similarComments.length"
+      [similarity]="comment.similarity"
+      *ngFor="let comment of paste.similarComments"
+   ></regor-comment>
 </div>

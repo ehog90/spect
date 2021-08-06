@@ -1,11 +1,13 @@
 <div class="bg-dark pt-1 pb-1">
    <regor-heatmap
       [userId]="userData.userId"
-      *ngIf="userData, else notAvailable"
+      *ngIf="userData; else notAvailable"
       [activity]="activity"
       [animations]="false"
    ></regor-heatmap>
    <ng-template #notAvailable>
-      <p class="text-primary m-3">A felhasználói adatok nem állnak még rendelkezésre (a cache tölt), így a hőtérkép még nem elérhető.</p>
+      <p class="text-primary m-3">
+         A felhasználói adatok nem állnak még rendelkezésre (a cache tölt), így a hőtérkép még nem elérhető.
+      </p>
    </ng-template>
 </div>

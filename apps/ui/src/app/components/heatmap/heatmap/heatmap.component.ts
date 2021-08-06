@@ -125,6 +125,16 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
 
    // #endregion Constructors (1)
 
+   @HostListener('window:gestureend', ['$event'])
+   public onGestureEnd(event) {
+      this.zoomChanged.next(event);
+   }
+
+   @HostListener('window:resize', ['$event'])
+   public onResize(event) {
+      this.zoomChanged.next(event);
+   }
+
    // #region Public Methods (10)
 
    public colorCalc(commentCount: number): string {
@@ -307,16 +317,6 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             this.drawHeatmapCanvas(this.currentForum);
          }
       });
-   }
-
-   @HostListener('window:gestureend', ['$event'])
-   public onGestureEnd(event) {
-      this.zoomChanged.next(event);
-   }
-
-   @HostListener('window:resize', ['$event'])
-   public onResize(event) {
-      this.zoomChanged.next(event);
    }
 
    public switchToSvg() {

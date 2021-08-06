@@ -170,7 +170,11 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
       if (changes.loading) {
          const loading = changes.loading.currentValue;
          this.chart?.ref$.subscribe((ref) => {
-            loading ? ref.showLoading() : ref.hideLoading();
+            if (loading) {
+               ref.showLoading();
+            } else {
+               ref.hideLoading();
+            }
          });
       }
    }
@@ -178,7 +182,11 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
    public ngOnInit(): void {
       this.createChart();
       this.chart?.ref$.subscribe((ref) => {
-         this.loading ? ref.showLoading() : ref.hideLoading();
+         if (this.loading) {
+            ref.showLoading();
+         } else {
+            ref.hideLoading();
+         }
       });
       this.themeService.themeChanged.pipe(this.addAsDisposable()).subscribe((t) => {
          this.createChart();
@@ -208,13 +216,16 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
 
    private toggleForum(e: Event) {
       const forumName = (e as any).target.name;
-      const forumDataForChart = findFirst(this.originalData, (e) => e.name == forumName);
+      const forumDataForChart = findFirst(
+         this.originalData,
+         (highchartsForumData) => highchartsForumData.name === forumName
+      );
       this.persistenceService.toggleForum(forumDataForChart.key);
    }
 
    private transformData(): IHighchartsForumData[] {
       const resolution = Number(this.resolution);
-      if (this.resolution == 1) {
+      if (this.resolution === 1) {
          return this.originalData;
       }
       const newData = this.originalData.map((s) => ({

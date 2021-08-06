@@ -1,13 +1,8 @@
 <h2 class="text-primary">Paszták</h2>
 <div class="mt-3 mb-3">
-  <button class="btn btn-sm btn-primary" (click)="getPastes()">
-    <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon>Frissítés
-  </button>
+   <button class="btn btn-sm btn-primary" (click)="getPastes()">
+      <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon>Frissítés
+   </button>
 </div>
-<regor-loading-decorator
-  [streamMonitor]="streamMonitor"
-></regor-loading-decorator>
-<regor-paste-view
-  *ngFor="let paste of pastes"
-  [paste]="paste"
-></regor-paste-view>
+<regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+<regor-paste-view *ngFor="let paste of pastes" [paste]="paste"></regor-paste-view>

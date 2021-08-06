@@ -10,11 +10,11 @@
    </div>
    <div class="mb-3">
       <regor-user-header
-         *ngIf="!mainStreamMonitor.isActive && userStatus != null"
+         *ngIf="!mainStreamMonitor.isActive && userStatus !== null"
          [userStatus]="userStatus"
       ></regor-user-header>
    </div>
-   <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
+   <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus !== null">
       <div class="card-header text-primary"><h5>Hőtérképek</h5></div>
       <div class="card-body">
          <button class="btn btn-sm btn-primary mb-1 mr-1" (click)="displayHeatmap()">
@@ -23,7 +23,7 @@
          <button
             class="btn btn-sm btn-primary mb-1 mr-1"
             (click)="displayHeatmap(true)"
-            *ngIf="labelActivity != null"
+            *ngIf="labelActivity !== null"
          >
             <fa-icon [icon]="['fas', 'chart-bar']"></fa-icon> Címke
          </button>
@@ -33,7 +33,7 @@
       [isTextPrimary]="true"
       [expanded]="true"
       footer="none"
-      *ngIf="!mainStreamMonitor.isActive && userStatus != null && userStatus?.benchmarkHistory?.length > 1"
+      *ngIf="!mainStreamMonitor.isActive && userStatus !== null && userStatus?.benchmarkHistory?.length > 1"
    >
       <regor-accordion-title>
          <h5>
@@ -60,7 +60,7 @@
       [isTextPrimary]="true"
       [expanded]="false"
       footer="none"
-      *ngIf="!mainStreamMonitor.isActive && userStatus != null"
+      *ngIf="!mainStreamMonitor.isActive && userStatus !== null"
    >
       <regor-accordion-title>
          <h5>Adatok, Ismert nickenevek</h5>
@@ -131,7 +131,7 @@
       [isTextPrimary]="true"
       [expanded]="true"
       footer="none"
-      *ngIf="!mainStreamMonitor.isActive && userStatus != null"
+      *ngIf="!mainStreamMonitor.isActive && userStatus !== null"
    >
       <regor-accordion-title> <h5>Műveletek</h5> </regor-accordion-title>
       <regor-accordion-content>
@@ -199,7 +199,7 @@
          </div>
       </regor-accordion-content>
    </regor-accordion>
-   <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus != null">
+   <div class="card bg-dark mb-3" *ngIf="!mainStreamMonitor.isActive && userStatus !== null">
       <div class="card-header text-primary">
          <h5>Címke, és társított profilok</h5>
       </div>
@@ -227,7 +227,7 @@
                      </span>
                   </div>
                   <div class="pb-2 pt-2">
-                     <div class="text-primary" *ngIf="label && profilesUnderLabel?.length == 0">
+                     <div class="text-primary" *ngIf="label && profilesUnderLabel?.length === 0">
                         Nincs másik társított profil a címke mögött.
                      </div>
                      <div *ngIf="profilesUnderLabel?.length > 0">
@@ -245,6 +245,6 @@
             </div>
          </div>
       </div>
-      <h5 class="text-primary" *ngIf="userStatus == null">Nincs információ</h5>
+      <h5 class="text-primary" *ngIf="userStatus === null">Nincs információ</h5>
    </div>
 </div>
