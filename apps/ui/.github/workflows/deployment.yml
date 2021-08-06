@@ -16,7 +16,7 @@ jobs:
       uses: easingthemes/ssh-deploy@main
       env:
         SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        ARGS: "-rltgoDzvO"
+        ARGS: "-rltgoDzvO --delete"
         SOURCE: "dist/"
         REMOTE_HOST: horadiz.us.to
         REMOTE_USER: ${{ secrets.SSH_USER }}
