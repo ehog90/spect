@@ -72,6 +72,12 @@ export class User {
 
   @Prop()
   names: UserNames;
+
+  @Prop({ type: 'object' })
+  abf: any;
+
+  @Prop({ type: 'object' })
+  hs: any;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

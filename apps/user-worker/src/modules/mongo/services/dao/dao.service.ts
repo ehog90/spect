@@ -39,6 +39,7 @@ export class DaoService {
   }
 
   public async updateUserStatistics(comment: DisqusComment) {
+    const userId = comment.commentBody.author.userId;
     const { displayName, userName } = comment.commentBody.author;
     const commentTime = new Date(comment.commentBody.time);
     const unixTimeMinutes = moment(commentTime)
@@ -70,7 +71,7 @@ export class DaoService {
     inc[`${basePathForNames}.c`] = 1;
 
     await this.userModel.updateOne(
-      { userId: comment.commentBody.author.userId },
+      { userId },
       {
         $set: set,
         $inc: inc,
