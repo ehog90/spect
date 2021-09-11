@@ -38,11 +38,11 @@
             <h5 class="text-primary">Új komment</h5>
          </div>
          <regor-comment
-            *ngIf="event.type === 'comment'"
+            *ngIf="isComment(event.type, event.event)"
             [comment]="event.event"
             [highlights]="[filter]"
          ></regor-comment>
-         <regor-vote-view *ngIf="event.type === 'vote'" [vote]="event.event"></regor-vote-view>
+         <regor-vote-view *ngIf="isVote(event.type, event.event)" [vote]="event.event"></regor-vote-view>
       </div>
    </div>
 </div>

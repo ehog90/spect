@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
 import { StreamMonitor } from 'rxjs-stream-monitor';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 
 declare const window;
 
@@ -15,7 +16,7 @@ export class RoundedButtonFontawesomeComponent {
    @Output()
    public action = new EventEmitter();
    @Input()
-   public faIcon = 'comment';
+   public faIcon: IconProp = 'comment';
    @Input()
    public href: string;
    @Input() public invert = false;

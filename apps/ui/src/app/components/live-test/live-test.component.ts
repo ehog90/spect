@@ -6,7 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { distinctUntilChanged } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
-import { EventType, IComment, ILiveCommentEvent } from './../../interfaces';
+import { EventType, IComment, ILiveCommentEvent, IVote } from './../../interfaces';
 import { LiveDataService } from './../../services/live-data.service';
 
 @Component({
@@ -25,9 +25,11 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
 
    public displayedEventTypes: EventType[] = ['vote', 'comment'];
    public events: ILiveCommentEvent[] = [];
+
    public get filter() {
       return this._filter;
    }
+
    public set filter(value: string) {
       this._filter = value;
       if (value) {
@@ -51,21 +53,27 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
       return this.displayedEventTypes.indexOf('comment') !== -1;
    }
 
+   public isComment(eventType: EventType, event: IComment | IVote): event is IComment {
+      return eventType === 'comment';
+   }
+
+   public isVote(eventType: EventType, event: IComment | IVote): event is IVote {
+      return eventType === 'vote';
+   }
+
    public get displayedEvents(): ILiveCommentEvent[] {
       const typeFiltered = this.events.filter((event) => this.displayedEventTypes.indexOf(event.type) !== -1);
 
       if (!this.filter) {
          return typeFiltered;
       } else {
-         const filtered = typeFiltered.filter((event) => {
-            if (event.type === 'comment') {
-               const comment = event.event as IComment;
-               const message = comment.commentBody.message.raw;
+         return typeFiltered.filter((event) => {
+            if (this.isComment(event.type, event.event)) {
+               const message = event.event.commentBody.message.raw;
                return message.search(this.filter) !== -1;
             }
             return true;
          });
-         return filtered;
       }
    }
 

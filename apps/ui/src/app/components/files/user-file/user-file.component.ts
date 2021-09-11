@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { IComment, IUser, IUserActivity, IWatchedForum } from '@app/interfaces';
+import { IComment, IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import {
    CommentResultDialogComponent,
@@ -121,6 +121,10 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       this.userManagementService.flagbotUser(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });
+   }
+
+   public mapUser(user: IUser): IUserNameWithId {
+      return { userId: user.userId, ...user.lastKnownNames, customName: user.customName };
    }
 
    public init() {

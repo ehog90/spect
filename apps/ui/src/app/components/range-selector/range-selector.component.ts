@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, TemplateRef } from '@angular/core';
 import { Subject } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, map } from 'rxjs/operators';
 import { Mixin } from 'ts-mixer';
 
 import { WithDispose } from './../../mixins/with-dispose';
@@ -22,7 +22,7 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    public min = 1;
    @Output()
    public rangeChanged = new EventEmitter<number>();
-   public rangeChanged$ = new Subject<number>();
+   public rangeChanged$ = new Subject<string>();
    @Output()
    public rangeChangedDirty = new EventEmitter<number>();
    @Input()
@@ -58,13 +58,15 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    public ngOnInit(): void {
       this.dirtyValue = this.value;
       this.rangeChanged.emit(this.value);
-      this.rangeChanged$.pipe(debounceTime(this.throttling), this.addAsDisposable()).subscribe((value) => {
-         this.value = this.dirtyValue = value;
-         this.valueChange.emit(value);
-         this.stateChange.emit('STABLE');
-         this.rangeChanged.emit(value);
-      });
-      this.rangeChanged$.pipe(this.addAsDisposable()).subscribe((value) => {
+      this.rangeChanged$
+         .pipe(debounceTime(this.throttling), map(Number), this.addAsDisposable())
+         .subscribe((value) => {
+            this.value = this.dirtyValue = value;
+            this.valueChange.emit(value);
+            this.stateChange.emit('STABLE');
+            this.rangeChanged.emit(value);
+         });
+      this.rangeChanged$.pipe(map(Number), this.addAsDisposable()).subscribe((value) => {
          this.dirtyValue = value;
          this.stateChange.emit('DIRTY');
          this.rangeChangedDirty.emit(value);
@@ -83,6 +85,7 @@ export interface IRangeSelectorStableContext {
 
    // #endregion Properties (1)
 }
+
 export interface IRangeSelectorDirtyContext {
    // #region Properties (1)
 

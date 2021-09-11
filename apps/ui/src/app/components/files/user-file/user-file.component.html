@@ -234,7 +234,7 @@
                         <regor-user-result
                            *ngFor="let user of profilesUnderLabel"
                            [hideProps]="true"
-                           [user]="user"
+                           [user]="mapUser(user)"
                            [extraContent]="false"
                            [showStatsButton]="true"
                         >

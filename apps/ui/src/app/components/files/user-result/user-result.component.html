@@ -42,12 +42,7 @@
                         class="ml-1 mr-1"
                         *ngIf="userStatus?.label"
                      ></fa-icon>
-                     <fa-icon
-                        icon="flag"
-                        [tooltip]="userStatus?.flagbot"
-                        class="ml-1 mr-1"
-                        *ngIf="userStatus?.flagbot"
-                     ></fa-icon>
+                     <fa-icon icon="flag" class="ml-1 mr-1" *ngIf="userStatus?.flagbot"></fa-icon>
                   </div>
                   <div class="meta d-flex flex-row align-items-center justify-content-between">
                      <div>
