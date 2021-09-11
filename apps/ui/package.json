@@ -62,7 +62,7 @@
     "rxjs-stream-monitor": "^1.2.3",
     "system-font-css": "^2.0.2",
     "ts-mixer": "^6.0.0",
-    "tslib": "^2.3.0",
+    "tslib": "^2.3.1",
     "typescript-memoize": "^1.0.1",
     "web-animations-js": "^2.3.2"
   },
