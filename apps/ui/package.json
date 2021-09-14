@@ -110,7 +110,7 @@
     "node-wget": "^0.4.3",
     "prettier": "^2.4.0",
     "protractor": "~7.0.0",
-    "protractor-cucumber-framework": "^8.2.3",
+    "protractor-cucumber-framework": "^8.2.5",
     "replace": "^1.2.1",
     "rimraf": "^3.0.2",
     "sass-lint": "^1.13.1",
