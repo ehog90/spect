@@ -44,7 +44,7 @@
 <regor-user-header [userId]="userId" *ngIf="userId"></regor-user-header>
 <div class="row">
    <div class="col-12 mt-2 d-flex align-items-center">
-      <button class="btn btn-sm btn-primary" (click)="toggleImageSlection()">
+      <button class="btn btn-sm btn-primary" (click)="toggleImageSlection()" type="button">
          <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>
          {{ selectableImages ? 'Kiválasztás törlése' : 'Kiválasztás törléshez' }}
       </button>
@@ -52,10 +52,12 @@
          class="btn btn-sm btn-primary ml-1"
          *ngIf="selectableImages && selectedMedia.length > 0"
          (click)="deleteImages()"
+         type="button"
       >
          <fa-icon [icon]="['fas', 'trash']" class="mr-1"></fa-icon>
          {{ selectedMedia.length }} törlése
       </button>
+
       <fa-icon
          *ngIf="deleteStreamMonitor.isActive"
          [icon]="['fas', 'spinner']"
@@ -69,6 +71,7 @@
          class="btn btn-sm btn-primary"
          [class.btn-primary-dimmed]="imageKind !== 'ALL'"
          (click)="setImageKind('ALL')"
+         type="button"
       >
          Összes
       </button>
@@ -77,6 +80,7 @@
          class="btn btn-sm btn-primary ml-1"
          [class.btn-primary-dimmed]="imageKind !== 'STATIC'"
          (click)="setImageKind('STATIC')"
+         type="button"
       >
          <fa-icon [icon]="['fas', 'images']" class="mr-1"></fa-icon>
          Állóképek
@@ -86,6 +90,7 @@
          class="btn btn-sm btn-primary ml-1"
          [class.btn-primary-dimmed]="imageKind !== 'ANIMATED'"
          (click)="setImageKind('ANIMATED')"
+         type="button"
       >
          <fa-icon [icon]="['fas', 'play']" class="mr-1"></fa-icon>
          Mozgóképek (GIF)
@@ -100,8 +105,9 @@
       ></fa-icon>
       <span *ngIf="offset !== 0 || hasMore">
          <button
+            type="button"
             [disabled]="streamMonitor.isActive"
-            class="btn btn-sm btn-primary"
+            class="btn btn-sm btn-primary mr-1"
             *ngIf="offset !== 0"
             (click)="paginate(-1)"
          >
@@ -109,8 +115,9 @@
             Előző {{ limit }}
          </button>
          <button
+            type="button"
             [disabled]="streamMonitor.isActive"
-            class="btn btn-sm btn-primary"
+            class="btn btn-sm btn-primary mr-1"
             (click)="paginate(1)"
             *ngIf="hasMore"
          >
@@ -118,7 +125,12 @@
             Következő {{ limit }}
          </button>
       </span>
-      <button class="btn btn-sm btn-primary ml-1" [disabled]="streamMonitor.isActive" (click)="paginate(0)">
+      <button
+         class="btn btn-sm btn-primary"
+         [disabled]="streamMonitor.isActive"
+         type="button"
+         (click)="paginate(0)"
+      >
          <fa-icon [icon]="['fas', 'sync-alt']" class="mr-1"></fa-icon>
          Frissítés
       </button>
