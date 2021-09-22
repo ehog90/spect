@@ -13,7 +13,14 @@
                [disabled]="!canAddNewText"
             >
                <fa-icon icon="plus" class="mr-1"></fa-icon>
-               <fa-icon icon="file" class="mr-2"></fa-icon> Új szövegrészlet
+               Új
+            </button>
+            <button
+               class="btn btn-primary btn-sm mr-1 mr-md-2 mb-1"
+               (click)="deburrTexts()"
+               [disabled]="!canAddNewText"
+            >
+               <fa-icon icon="remove-format" class="mr-2"></fa-icon> Ékezetek nélkül
             </button>
             <button
                *ngIf="multipleTexts"
@@ -22,7 +29,7 @@
                [class.btn-secondary]="contains === 'AND'"
                (click)="contains = 'OR'"
             >
-               <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik szöveg
+               <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik
             </button>
             <button
                *ngIf="multipleTexts"
@@ -31,7 +38,7 @@
                [class.btn-primary]="contains === 'AND'"
                [class.btn-secondary]="contains === 'OR'"
             >
-               <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik szöveg
+               <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik
             </button>
          </div>
       </div>
@@ -39,7 +46,7 @@
          <div class="col-12">
             <div class="input-group spect-input mb-1" *ngFor="let text of textsToSearch; index as i">
                <textarea
-                  rows="3"
+                  rows="2"
                   class="form-control spect-input form-control-md empty"
                   placeholder="Keresendő szöveg"
                   [(ngModel)]="text.text"

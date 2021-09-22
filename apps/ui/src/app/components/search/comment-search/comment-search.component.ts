@@ -4,6 +4,8 @@ import { IComment, IUser } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { CommentDataService } from '@services/data/comment-data.service';
 import uniqBy from 'lodash/uniqBy';
+import uniq from 'lodash/uniq';
+import deburr from 'lodash/deburr';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
@@ -100,6 +102,13 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
       if (this.canAddNewText) {
          this.textsToSearch.push({ text: '' });
       }
+   }
+
+   public deburrTexts() {
+      const original = this.textsToSearch.map((text) => text.text);
+      const deburred = original.map((text) => deburr(text));
+      const merged = uniq([...original, ...deburred]);
+      this.textsToSearch = merged.map((text) => ({ text }));
    }
 
    public clear() {}
