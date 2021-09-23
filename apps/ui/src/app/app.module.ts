@@ -107,6 +107,7 @@ import { VoteGlyphComponent } from './components/vote-glyph/vote-glyph.component
 import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
+import { ForumBadgeComponent } from './components/forum-badge/forum-badge.component';
 
 library.add(fas);
 moment.locale('hu');
@@ -177,6 +178,7 @@ moment.locale('hu');
       UserSearchComponent,
       VoteGlyphComponent,
       ForumHighchartsComponent,
+      ForumBadgeComponent,
    ],
    imports: [
       CommonModule,

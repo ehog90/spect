@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { WithUserStatus } from '@app/mixins/with-user-status';
+import { UserStatusService } from '@services/user-status.service';
+import { Mixin } from 'ts-mixer';
 
 import { IUser } from './../../interfaces';
 
@@ -6,24 +9,39 @@ import { IUser } from './../../interfaces';
    selector: 'regor-user-badge',
    templateUrl: './user-badge.component.html',
    styleUrls: ['./user-badge.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UserBadgeComponent implements OnInit {
-   // #region Properties (1)
+export class UserBadgeComponent extends Mixin(WithUserStatus) implements OnInit {
+   // #region Properties (3)
 
-   @Input()
-   public user?: IUser;
-   @Input()
-   public removeEnabled = true;
    @Output()
    public remove = new EventEmitter<IUser>();
+   @Input()
+   public removeEnabled = true;
+   @Input()
+   public userId: string;
 
-   public get displayName() {
-      return this.user?.lastKnownNames?.displayName;
+   // #endregion Properties (3)
+
+   // #region Constructors (1)
+
+   constructor(userStatusHelperService: UserStatusService) {
+      super(userStatusHelperService);
    }
 
+   // #endregion Constructors (1)
+
+   // #region Public Accessors (5)
+
    public get customName() {
-      return this.user?.customName;
+      return this.userStatus?.customName;
+   }
+
+   public get displayName() {
+      return this.userStatus?.lastKnownNames?.displayName;
+   }
+
+   public get isDeleted() {
+      return this.userStatus?.status === 'DELETED';
    }
 
    public get name() {
@@ -31,24 +49,16 @@ export class UserBadgeComponent implements OnInit {
    }
 
    public get userName() {
-      return this.user?.lastKnownNames?.userName;
+      return this.userStatus?.lastKnownNames?.userName;
    }
 
-   public get isDeleted() {
-      return this.user?.status === 'DELETED';
-   }
-
-   // #endregion Properties (1)
-
-   // #region Constructors (1)
-
-   constructor() {}
-
-   // #endregion Constructors (1)
+   // #endregion Public Accessors (5)
 
    // #region Public Methods (1)
 
-   public ngOnInit(): void {}
+   public ngOnInit(): void {
+      super.ngOnInit();
+   }
 
    // #endregion Public Methods (1)
 }

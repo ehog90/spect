@@ -9,60 +9,70 @@
          <div class="col-12">
             <button
                class="btn btn-primary btn-sm mr-1 mr-md-2 mb-1"
-               (click)="addText()"
-               [disabled]="!canAddNewText"
+               (click)="searchContext.addText()"
+               [disabled]="!searchContext.canAddNewText"
             >
                <fa-icon icon="plus" class="mr-1"></fa-icon>
                Új
             </button>
             <button
                class="btn btn-primary btn-sm mr-1 mr-md-2 mb-1"
-               (click)="deburrTexts()"
-               [disabled]="!canAddNewText"
+               (click)="searchContext.deburrTexts()"
+               [disabled]="!searchContext.canAddNewText"
             >
                <fa-icon icon="remove-format" class="mr-2"></fa-icon> Ékezetek nélkül
             </button>
             <button
-               *ngIf="multipleTexts"
+               *ngIf="searchContext.multipleTexts"
                class="btn btn-sm mr-1 mr-md-2 mb-1"
-               [class.btn-primary]="contains === 'OR'"
-               [class.btn-secondary]="contains === 'AND'"
-               (click)="contains = 'OR'"
+               [class.btn-primary]="searchContext.logicalOperator === 'OR'"
+               [class.btn-secondary]="searchContext.logicalOperator === 'AND'"
+               (click)="searchContext.logicalOperator = 'OR'"
             >
                <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik
             </button>
             <button
-               *ngIf="multipleTexts"
+               *ngIf="searchContext.multipleTexts"
                class="btn btn-sm mr-1 mr-md-2 mb-1"
-               (click)="contains = 'AND'"
-               [class.btn-primary]="contains === 'AND'"
-               [class.btn-secondary]="contains === 'OR'"
+               (click)="searchContext.logicalOperator = 'AND'"
+               [class.btn-primary]="searchContext.logicalOperator === 'AND'"
+               [class.btn-secondary]="searchContext.logicalOperator === 'OR'"
             >
                <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik
             </button>
          </div>
       </div>
-      <div class="row mt-2" *ngIf="filteredDownToText">
+      <div class="row mt-2" *ngIf="searchContext.filteredDownToText">
          <div class="col-12">
-            <div class="input-group spect-input mb-1" *ngFor="let text of textsToSearch; index as i">
+            <div
+               class="input-group spect-input mb-1"
+               *ngFor="let text of searchContext.texts; let textIndex = index; trackBy: trackById"
+            >
                <textarea
                   rows="2"
                   class="form-control spect-input form-control-md empty"
                   placeholder="Keresendő szöveg"
-                  [(ngModel)]="text.text"
+                  [(ngModel)]="searchContext.texts[textIndex]"
                ></textarea>
                <div class="input-group-append">
                   <span class="input-group-text"
-                     ><span class="font-weight-bold" (click)="uppercase(text)">A</span></span
+                     ><span class="font-weight-bold" (click)="searchContext.uppercase(textIndex)"
+                        >A</span
+                     ></span
                   >
                   <span class="input-group-text"
-                     ><span class="font-weight-bold" (click)="lowercase(text)">a</span></span
+                     ><span class="font-weight-bold" (click)="searchContext.lowercase(textIndex)"
+                        >a</span
+                     ></span
                   >
                   <span class="input-group-text">
-                     <fa-icon icon="level-down-alt" (click)="textToDownward(text)"></fa-icon>
+                     <fa-icon
+                        icon="level-down-alt"
+                        (click)="searchContext.textToDownward(textIndex)"
+                     ></fa-icon>
                   </span>
                   <span class="input-group-text">
-                     <fa-icon icon="trash" (click)="removeText(i)"></fa-icon>
+                     <fa-icon icon="trash" (click)="searchContext.removeText(textIndex)"></fa-icon>
                   </span>
                </div>
             </div>
@@ -82,7 +92,10 @@
             <div class="row">
                <div class="col-12">
                   <div class="mt-1">
-                     <regor-forum-search-typeahead (forumSelected)="forumSelected($event)" [sizeClass]="'md'">
+                     <regor-forum-search-typeahead
+                        (forumSelected)="searchContext.addForum($event.disqusID)"
+                        [sizeClass]="'md'"
+                     >
                      </regor-forum-search-typeahead>
                   </div>
                </div>
@@ -90,30 +103,15 @@
             <div class="row mt-2">
                <div class="col-12">
                   <div class="d-flex flex-wrap">
-                     <span
-                        class="
-                           badge badge-pill badge-primary
-                           d-flex
-                           justify-content-center
-                           align-items-center
-                           mb-1
-                           mr-1
-                           mb-md-2
-                           mr-md-2
-                           p-2
+                     <regor-forum-badge
+                        *ngFor="
+                           let forumId of searchContext.forumIds;
+                           let forumIndex = index;
+                           trackBy: trackByForumId
                         "
-                        *ngFor="let forum of selectedForums"
-                     >
-                        <regor-forum-glyph
-                           [showFallback]="false"
-                           [forumId]="forum.disqusID"
-                           class="mr-2"
-                        ></regor-forum-glyph>
-                        <span class="badge-text mr-2"> {{ forum.name }}</span>
-                        <span class="badge-text pointer" (click)="removeForum(forum)">
-                           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-                        </span>
-                     </span>
+                        [forumId]="forumId"
+                        (remove)="searchContext.removeForum(forumIndex)"
+                     ></regor-forum-badge>
                   </div>
                </div>
             </div>
@@ -130,18 +128,25 @@
             <div class="row">
                <div class="col-12">
                   <div class="mt-1">
-                     <regor-user-search-typeahead (userSelected)="userSelected($event)" [sizeClass]="'md'">
+                     <regor-user-search-typeahead
+                        (userSelected)="searchContext.addUser($event.userId)"
+                        [sizeClass]="'md'"
+                     >
                      </regor-user-search-typeahead>
                   </div>
                </div>
             </div>
-            <div class="row mt-2 users" *ngIf="filteredDownToUsers">
+            <div class="row mt-2 users" *ngIf="searchContext.filteredDownToUsers">
                <div class="col-12">
                   <div class="d-flex flex-wrap">
                      <regor-user-badge
-                        *ngFor="let user of selectedUsers"
-                        [user]="user"
-                        (remove)="removeUser($event)"
+                        *ngFor="
+                           let userId of searchContext.userIds;
+                           let userIndex = index;
+                           trackBy: trackByUserId
+                        "
+                        [userId]="userId"
+                        (remove)="searchContext.removeUser(userIndex)"
                         class="mb-1 mr-1 mb-md-2 mr-md-2"
                      ></regor-user-badge>
                   </div>
@@ -177,7 +182,7 @@
       <button
          class="btn btn-primary btn-md mr-1 mr-md-2 mt-1"
          (click)="search()"
-         [disabled]="!validForSearch"
+         [disabled]="!searchContext.validForSearch"
       >
          <fa-icon icon="search" class="mr-2"></fa-icon> Keresés
       </button>
@@ -208,7 +213,11 @@
    >
       <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon> {{ results?.length }} találat
    </h5>
-   <regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="rawTexts"></regor-comment>
+   <regor-comment
+      *ngFor="let comment of results"
+      [comment]="comment"
+      [highlights]="searchContext.texts"
+   ></regor-comment>
 </div>
 <regor-loading-decorator
    *ngIf="streamMonitor.isActive"

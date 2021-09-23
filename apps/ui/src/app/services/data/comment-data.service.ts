@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { ICommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment, ICommentWithPastes } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
@@ -22,7 +23,13 @@ export class CommentDataService {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (9)
+   // #region Public Methods (11)
+
+   public getCommentById(commentId: string): Observable<IComment> {
+      return this.http
+         .get<IComment>(`/api/comments/${commentId}`)
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
 
    public getCommentsForLabelUsersAndHour(
       label: string,
@@ -68,18 +75,16 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getCommentById(commentId: string): Observable<IComment> {
+   public getLastCommentsByUser(userId: string): Observable<IComment[]> {
       return this.http
-         .get<IComment>(`/api/comments/${commentId}`)
+         .get<IComment[]>(`/api/comments/last-by-user/${userId}`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getMostUpvotedComments(hours: number = 24, limit: number = 24): Observable<IComment[]> {
-      return this.http
-         .get<IComment[]>(`/api/votes/most-upvoted`, {
-            params: { limit: limit.toString(), hours: hours.toString() },
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   public getLastCommentsByUserEventStream(userId: string, limit = 100): Observable<IComment> {
+      return this.serverSentEvents.serverSendEventsFetch(
+         `/api/comments/last-by-user-sse/${userId}?limit=${limit}`
+      );
    }
 
    public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
@@ -106,42 +111,35 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public getMostUpvotedComments(hours: number = 24, limit: number = 24): Observable<IComment[]> {
+      return this.http
+         .get<IComment[]>(`/api/votes/most-upvoted`, {
+            params: { limit: limit.toString(), hours: hours.toString() },
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public getPastes(): Observable<ICommentWithPastes[]> {
       return this.http
          .get<ICommentWithPastes[]>(`/api/comments/pastes`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastCommentsByUser(userId: string): Observable<IComment[]> {
-      return this.http
-         .get<IComment[]>(`/api/comments/last-by-user/${userId}`, {})
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getLastCommentsByUserEventStream(userId: string, limit = 100): Observable<IComment> {
-      return this.serverSentEvents.serverSendEventsFetch(
-         `/api/comments/last-by-user-sse/${userId}?limit=${limit}`
-      );
-   }
-
    public searchCommentsV2EventStream(
-      userIds: string[],
-      forumIds: string[],
-      texts: string[],
-      contains: 'AND' | 'OR' = 'AND',
+      searchContext: ICommentSearchContext,
       limit: number = 100,
       offset: number = 0
    ): Observable<IComment> {
       const searchParams = new URLSearchParams();
-      texts.forEach((text) => searchParams.append('texts', text));
-      userIds.forEach((userId) => searchParams.append('userIds', userId));
-      forumIds.forEach((forumId) => searchParams.append('forumIds', forumId));
+      searchContext.texts.forEach((text) => searchParams.append('texts', text));
+      searchContext.userIds.forEach((userId) => searchParams.append('userIds', userId));
+      searchContext.forumIds.forEach((forumId) => searchParams.append('forumIds', forumId));
       searchParams.append('limit', limit.toString());
       searchParams.append('offset', offset.toString());
       return this.serverSentEvents.serverSendEventsFetch(
-         `/api/comments/search-v2-sse/${contains}?${searchParams.toString()}`
+         `/api/comments/search-v2-sse/${searchContext.logicalOperator}?${searchParams.toString()}`
       );
    }
 
-   // #endregion Public Methods (9)
+   // #endregion Public Methods (11)
 }
