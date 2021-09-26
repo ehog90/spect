@@ -1,5 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { CommentSearchContext } from './entities/comment-search-context';
 
 import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
@@ -36,15 +37,10 @@ export class AppComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   @HostListener('document:visibilitychange', ['$event'])
-   public visibilitychange() {
-      this.handleVisibilityChanges();
-   }
-
    // #region Public Accessors (1)
 
    public get searchQueryParams() {
-      return this.searchString ? { s: this.searchString } : {};
+      return this.searchString ? { s: CommentSearchContext.createSimple(this.searchString).toBase64() } : {};
    }
 
    // #endregion Public Accessors (1)
@@ -122,6 +118,12 @@ export class AppComponent implements OnInit {
       $('.collapse.in').toggleClass('in');
       $('a[aria-expanded=true]').attr('aria-expanded', 'false');
       $('#logo').addClass('d-none');
+   }
+
+   // eslint-disable-next-line @typescript-eslint/member-ordering
+   @HostListener('document:visibilitychange', ['$event'])
+   public visibilitychange() {
+      this.handleVisibilityChanges();
    }
 
    // #endregion Public Methods (8)

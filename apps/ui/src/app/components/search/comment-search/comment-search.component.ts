@@ -1,5 +1,6 @@
+import { Route } from '@angular/compiler/src/core';
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
@@ -27,7 +28,11 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
 
    // #region Constructors (1)
 
-   constructor(private commentDataService: CommentDataService, private activatedRoute: ActivatedRoute) {
+   constructor(
+      private readonly commentDataService: CommentDataService,
+      private readonly activatedRoute: ActivatedRoute,
+      private readonly router: Router
+   ) {
       super();
       this.activatedRoute.queryParamMap
          .pipe(
@@ -35,9 +40,14 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
             filter((x) => !!x),
             this.addAsDisposable()
          )
-         .subscribe((text) => {
-            this.searchContext.texts = [text];
-            this.search();
+         .subscribe((base64searchContext) => {
+            this.searchContext = CommentSearchContext.fromBase64(base64searchContext);
+            this.results = [];
+            this.commentSearchSubscription?.unsubscribe();
+            this.commentSearchSubscription = this.commentDataService
+               .searchCommentsV2EventStream(this.searchContext, this.limit)
+               .pipe(monitor(this.streamMonitor), this.addAsDisposable())
+               .subscribe((result) => this.results?.push(result));
          });
    }
 
@@ -48,12 +58,7 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    public ngOnInit() {}
 
    public search() {
-      this.results = [];
-      this.commentSearchSubscription?.unsubscribe();
-      this.commentSearchSubscription = this.commentDataService
-         .searchCommentsV2EventStream(this.searchContext, this.limit)
-         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
-         .subscribe((result) => this.results?.push(result));
+      this.router.navigate(['./comment-search'], { queryParams: { s: this.searchContext.toBase64() } });
    }
 
    public trackByForumId(index: number, str: string): string {

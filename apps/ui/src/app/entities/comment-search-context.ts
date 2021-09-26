@@ -3,6 +3,8 @@ import deburr from 'lodash/deburr';
 import uniq from 'lodash/uniq';
 
 export type TextSearchLogicalOperator = 'AND' | 'OR';
+// eslint-disable-next-line @typescript-eslint/naming-convention
+declare const Buffer;
 
 export interface ICommentSearchContext {
    // #region Properties (4)
@@ -85,7 +87,7 @@ export class CommentSearchContext implements ICommentSearchContext {
 
    // #endregion Public Accessors (8)
 
-   // #region Public Static Methods (1)
+   // #region Public Static Methods (3)
 
    public static create() {
       return new CommentSearchContext({
@@ -96,9 +98,23 @@ export class CommentSearchContext implements ICommentSearchContext {
       });
    }
 
-   // #endregion Public Static Methods (1)
+   public static createSimple(searchString: string) {
+      return new CommentSearchContext({
+         forumIds: [],
+         userIds: [],
+         texts: [searchString],
+         logicalOperator: 'AND',
+      });
+   }
 
-   // #region Public Methods (10)
+   public static fromBase64(base64string: string): CommentSearchContext {
+      const obj = JSON.parse(atob(base64string)) as ICommentSearchContext;
+      return new CommentSearchContext(obj);
+   }
+
+   // #endregion Public Static Methods (3)
+
+   // #region Public Methods (12)
 
    public addForum(forumId: string) {
       this.forumIds = uniq([...this.forumIds, forumId]);
@@ -121,33 +137,46 @@ export class CommentSearchContext implements ICommentSearchContext {
    }
 
    public lowercase(index: number) {
-      if (this.texts[index]) {
+      if (index < this.texts.length) {
          this.texts[index] = this.texts[index].toLocaleLowerCase();
       }
    }
 
    public removeForum(index: number) {
-      if (this.forumIds[index]) {
+      if (index < this.forumIds.length) {
          this.forumIds.splice(index, 1);
       }
    }
 
    public removeText(index: number) {
-      if (this.texts[index]) {
+      if (index < this.texts.length) {
          this.texts.splice(index, 1);
       }
    }
 
    public removeUser(index: number) {
-      if (this.userIds[index]) {
+      if (index < this.userIds.length) {
          this.userIds.splice(index, 1);
       }
    }
 
    public textToDownward(index: number) {
-      if (this.texts[index]) {
+      if (index < this.texts.length) {
          this.texts[index] = this.texts[index].split('').join('\n');
       }
+   }
+
+   public toBase64(): string {
+      return btoa(JSON.stringify(this.toSimpleObject()));
+   }
+
+   public toSimpleObject(): ICommentSearchContext {
+      return {
+         forumIds: this.forumIds,
+         userIds: this.userIds,
+         texts: this.texts,
+         logicalOperator: this.logicalOperator,
+      };
    }
 
    public uppercase(index: number) {
@@ -156,5 +185,5 @@ export class CommentSearchContext implements ICommentSearchContext {
       }
    }
 
-   // #endregion Public Methods (10)
+   // #endregion Public Methods (12)
 }
