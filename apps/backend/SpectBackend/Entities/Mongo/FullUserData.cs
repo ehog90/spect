@@ -47,7 +47,6 @@ namespace SpectBackend.Entities.Mongo
     {
         [BsonElement("blocked")] public bool Blocked { get; set; }
         [BsonElement("flagbot")] public bool Flagbot { get; set; }
-        [BsonElement("li")] public double LifeIndex { get; set; }
         [BsonElement("label")] public string Label { get; set; }
         [BsonElement("cn")] public string CustomName { get; set; }
         [BsonElement("about")] public string About { get; set; }

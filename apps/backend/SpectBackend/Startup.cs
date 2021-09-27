@@ -52,7 +52,6 @@ namespace SpectBackend
             services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
             services.AddSingleton<IRedisMessageHandler, RedisMessageHandler>();
             services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>();
-            services.AddHostedService<LifeIndexHostedService>();
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo {Title = "Spect API", Version = "v1"});

@@ -33,7 +33,6 @@ namespace SpectBackend.Entities.Intermediate
             user.Benchmark = fullUserData.Benchmark;
             user.Label = fullUserData.Label;
             user.About = fullUserData.About;
-            user.LifeIndex = fullUserData.LifeIndex;
             user.JoinDate = fullUserData.JoinDate;
             user.LastSeen = fullUserData.LastSeen;
             user.CustomName = fullUserData.CustomName;

@@ -1089,13 +1089,5 @@ namespace SpectBackend.Services
 
             return questionsAndAnswers;
         }
-
-        public async Task AppendLifeIndexToUser(CancellationToken cancellationToken, string userId, double lifeIndex)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.LifeIndex, lifeIndex);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions {IsUpsert = false}, cancellationToken);
-        }
     }
 }
