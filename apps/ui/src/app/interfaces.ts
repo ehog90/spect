@@ -218,7 +218,6 @@ export interface IUser {
    updated: Date | string;
    benchmark: IUserBenchmark;
    flagbot: boolean | null;
-   lifeIndex: number;
 }
 
 export interface ITextToSearch {
