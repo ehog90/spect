@@ -15,6 +15,13 @@
     "type": "git",
     "url": "git+https://github.com/ehog90/spect-entities.git"
   },
+  "exports": {
+    ".": {
+      "node": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "author": "",
   "license": "ISC",
   "bugs": {

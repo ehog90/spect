@@ -1,13 +1,14 @@
 {
-    "compilerOptions": {
-      "strict": true,
-      "skipLibCheck": true,
-      "forceConsistentCasingInFileNames": true,
-      "outDir": "./dist",
-      "module": "commonjs",
-      "target": "es2015",
-      "declaration": true,
-    },
-    "include": ["src/**/*"],
-    "exclude": ["node_modules", "dist"]
-  }
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "outDir": "./dist",
+    "rootDir": "src",
+    "module": "commonjs",
+    "target": "es2015",
+    "declaration": true
+  },
+  "include": ["src/"],
+  "exclude": ["node_modules", "dist"]
+}
