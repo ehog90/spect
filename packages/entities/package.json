@@ -8,6 +8,9 @@
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "prepare": "husky install"
   },
+  "files": [
+    "/dist"
+  ],
   "publishConfig": {
     "@ehog90:registry": "https://npm.pkg.github.com"
   },
