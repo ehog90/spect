@@ -1,6 +1,6 @@
 {
   "name": "@ehog90/spect-entities",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Entity package for spect.",
   "scripts": {
     "build": "tsc",
