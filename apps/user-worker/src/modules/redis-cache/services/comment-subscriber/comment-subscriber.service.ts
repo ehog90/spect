@@ -1,8 +1,8 @@
+import { RedisTopic } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClient } from 'redis';
 import { Subject } from 'rxjs';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { RedisTopic } from '../../entities/redis-topics';
 import { DisqusComment } from '../../entities/shared/comment';
 
 @Injectable()
