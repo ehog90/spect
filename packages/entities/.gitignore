@@ -6,3 +6,4 @@ dist
 !jest.config.js
 *.tgz
 coverage/
+package/
