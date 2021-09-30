@@ -6,10 +6,10 @@ import { promisify } from 'util';
 import { Cron } from '@nestjs/schedule';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { Injectable, Logger } from '@nestjs/common';
-import { ICachedUser } from 'src/entities';
 import { getRedisKey, searchRedisKeys } from '../../utils/redis-key.utils';
 import { RedisKey } from '../../entities/redis-keys';
 import { User } from 'src/modules/mongo/schema/users.schema';
+import { ICachedUser } from '@ehog90/spect-entities';
 
 @Injectable()
 export class RedisCacheService {
