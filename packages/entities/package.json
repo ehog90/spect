@@ -2,12 +2,13 @@
   "name": "@ehog90/spect-entities",
   "version": "1.0.2",
   "description": "Entity package for spect.",
-  "main": "index.js",
   "scripts": {
     "build": "tsc",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "prepare": "husky install"
   },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "files": [
     "/dist"
   ],
