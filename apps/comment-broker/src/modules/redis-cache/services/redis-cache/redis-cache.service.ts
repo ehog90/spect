@@ -1,13 +1,15 @@
+import {
+  DisqusComment,
+  DisqusThread,
+  DisqusVote,
+  RedisCachedThread,
+  RedisTopic,
+} from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClient } from 'redis';
-import { DisqusThread } from 'src/interfaces/rest/thread';
-import { DisqusComment } from 'src/interfaces/shared/comment';
-import { DisqusVote } from 'src/interfaces/shared/vote';
 import { hours, minutes } from 'src/utils/time';
 import { promisify } from 'util';
-import { RedisKey } from '../../entities/redis-keys';
-import { RedisTopic } from '../../entities/redis-topics';
-import { CachedThread } from '../../entities/thread';
+import { RedisKey } from '@ehog90/spect-entities';
 import {
   extractRedisKey,
   getAllRedisKeys,
@@ -94,7 +96,7 @@ export class RedisCacheService {
     }
   }
 
-  public async getActiveThreads(): Promise<CachedThread[]> {
+  public async getActiveThreads(): Promise<RedisCachedThread[]> {
     const redisResult = await this.keysAsync(getAllRedisKeys(RedisKey.THREAD));
     const threads = await Promise.all(
       redisResult.map(async (res) => {

@@ -1,12 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { DisqusPost } from 'src/interfaces/rest/post';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { bufferTime } from 'rxjs/operators';
-import { DisqusComment } from 'src/interfaces/shared/comment';
-import { LivePostBody } from 'src/interfaces/live/live-post';
-import { DisqusVote } from 'src/interfaces/shared/vote';
 import { seconds } from 'src/utils/time';
+import {
+  DisqusComment,
+  DisqusVote,
+  LivePostBody,
+  DisqusPost,
+} from '@ehog90/spect-entities';
 
 @Injectable()
 export class CommentManagerService {

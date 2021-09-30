@@ -1,4 +1,4 @@
-import { CachedThread } from 'src/modules/redis-cache/entities/thread';
+import { RedisCachedThread } from '@ehog90/spect-entities';
 import { LiveStream } from '../live-stream';
 
 export class LiveStreamStore {
@@ -76,8 +76,10 @@ export class LiveStreamStore {
     return idsToDelete;
   }
 
-  public getNewStreams(activeThreadIds: CachedThread[]): CachedThread[] {
-    const newThreads: CachedThread[] = [];
+  public getNewStreams(
+    activeThreadIds: RedisCachedThread[],
+  ): RedisCachedThread[] {
+    const newThreads: RedisCachedThread[] = [];
     for (const idInNew of activeThreadIds) {
       const exists = !!this.store[idInNew.threadId];
       if (!exists) {

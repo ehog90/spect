@@ -1,15 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { LiveStream } from '../../live-stream';
-import { LiveVoteBody } from 'src/interfaces/live/live-vote';
-import { LiveTypingBody } from 'src/interfaces/live/live-typing';
-import { LivePostBody } from 'src/interfaces/live/live-post';
+import {
+  DisqusVote,
+  LivePostBody,
+  LiveTypingBody,
+  LiveVoteBody,
+} from '@ehog90/spect-entities';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import * as moment from 'moment';
 import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
 import { LiveMessage } from '../../entities/live-message';
-import { DisqusVote } from 'src/interfaces/shared/vote';
 import { Subject } from 'rxjs';
 import { minutes } from 'src/utils/time';
 import { LiveStreamStore } from '../live-stream.store';

@@ -1,6 +1,6 @@
+import { LiveRoot } from '@ehog90/spect-entities';
 import { Logger } from '@nestjs/common';
 import { Subject, Subscription } from 'rxjs';
-import { LiveRoot } from 'src/interfaces/live/live-root';
 import { client, connection, IUtf8Message, Message } from 'websocket';
 import { LiveMessage } from './entities/live-message';
 

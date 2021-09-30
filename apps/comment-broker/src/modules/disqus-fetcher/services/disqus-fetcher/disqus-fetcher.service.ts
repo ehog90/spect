@@ -1,10 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as moment from 'moment';
-import { DisqusPost } from 'src/interfaces/rest/post';
-import { DisqusThread } from 'src/interfaces/rest/thread';
-import { Cursor, DisqusCursoredResponse } from 'src/interfaces/shared';
 import { lastValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
+import {
+  DisqusPost,
+  Cursor,
+  DisqusCursoredResponse,
+  DisqusThread,
+} from '@ehog90/spect-entities';
 
 @Injectable()
 export class DisqusFetcherService {

@@ -1,4 +1,4 @@
-import { RedisKey } from '../entities/redis-keys';
+import { RedisKey } from '@ehog90/spect-entities';
 
 export function getRedisKey(key: RedisKey, value: string) {
   return `${key}${value}`;

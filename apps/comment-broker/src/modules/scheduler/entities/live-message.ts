@@ -1,4 +1,4 @@
-import { LiveRoot } from 'src/interfaces/live/live-root';
+import { LiveRoot } from '@ehog90/spect-entities';
 
 export interface LiveMessage {
   forumId: string;
