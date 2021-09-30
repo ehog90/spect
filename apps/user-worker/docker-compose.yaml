@@ -2,7 +2,10 @@ version: "3.3"
 services:
   spect-user-worker:
     container_name: spect-user-worker
-    build: .
+    build:
+      context: .
+      args: 
+        - NPM_TOKEN_ARG=${NPM_TOKEN}
     ports: 
       - 6525:6525
     networks:
