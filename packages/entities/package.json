@@ -4,7 +4,7 @@
   "description": "Entity package for spect.",
   "scripts": {
     "build": "tsc",
-    "postbuild": "cp package.json dist/ && pushd dist",
+    "postbuild": "cp package.json dist/ && cd dist",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "prepare": "husky install"
   },
