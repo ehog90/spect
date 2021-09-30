@@ -2,10 +2,14 @@ name: SPECT CI/CD
 on: [push]
 jobs:
   on-push-actions:
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v2
+      - name: Setting up npmrc
+        run: cp .npmrc.actions .npmrc
       - name: Install dependencies
         run: npm install
       - name: Lint

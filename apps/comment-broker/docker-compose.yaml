@@ -2,7 +2,10 @@ version: "3.3"
 services:
     spect-comment-broker:
         container_name: spect-comment-broker
-        build: .
+        build:
+          context: .
+          args: 
+            - NPM_TOKEN_ARG=${NPM_TOKEN}
         ports: 
         - 6700:6700
         networks:
@@ -11,7 +14,6 @@ services:
         environment: 
         - REDIS_HOST=spect-redis
         - MONGO_HOST=spect-mongo
-
 networks:
   spect:
     external: true
