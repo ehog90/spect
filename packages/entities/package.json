@@ -1,6 +1,6 @@
 {
   "name": "@ehog90/spect-entities",
-  "version": "0.0.4",
+  "version": "1.0.0",
   "description": "Entity package for spect.",
   "main": "index.js",
   "scripts": {
