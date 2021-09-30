@@ -4,14 +4,10 @@
   "description": "Entity package for spect.",
   "scripts": {
     "build": "tsc",
+    "postbuild": "cp package.json dist/ && pushd dist",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "prepare": "husky install"
   },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "/dist"
-  ],
   "publishConfig": {
     "@ehog90:registry": "https://npm.pkg.github.com"
   },
