@@ -1,12 +1,13 @@
 {
   "name": "@ehog90/spect-entities",
-  "version": "1.0.12",
+  "version": "1.1.0",
   "description": "Entity package for spect.",
   "scripts": {
-    "build": "tsc",
-    "postbuild": "cp package.json dist/ && cd dist",
+    "prebuild": "rimraf dist/ *.tgz",
+    "build": "tsc -p tsconfig.json",
+    "postbuild": "copyfiles package.json dist/",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
-    "prepare": "husky install"
+    "husky-install": "husky install"
   },
   "publishConfig": {
     "@ehog90:registry": "https://npm.pkg.github.com"
@@ -14,13 +15,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ehog90/spect-entities.git"
-  },
-  "exports": {
-    ".": {
-      "node": "./dist/index.js",
-      "default": "./dist/index.js"
-    },
-    "./package.json": "./package.json"
   },
   "author": "",
   "license": "ISC",
@@ -31,12 +25,15 @@
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "4.29.1",
     "@typescript-eslint/parser": "4.29.1",
+    "copyfiles": "^2.4.1",
     "eslint": "7.32.0",
     "eslint-config-prettier": "8.3.0",
     "eslint-plugin-prettier": "3.4.0",
     "husky": "7.0.1",
+    "is-ci": "^3.0.0",
     "lint-staged": "11.1.2",
     "prettier": "2.3.2",
+    "rimraf": "^3.0.2",
     "rxjs": "^7.2.0",
     "typescript": "^4.3.5"
   },
