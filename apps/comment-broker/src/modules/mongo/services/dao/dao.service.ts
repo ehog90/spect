@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Model, QueryCursor } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
 import {
+  CommentDocument,
   WatchedForum,
   WatchedForumDocument,
-} from '../../schema/watched-forum.schema';
-import { InjectModel } from '@nestjs/mongoose';
-import { Comment, CommentDocument } from '../../schema/comment.schema';
+  Comment,
+} from '@ehog90/spect-entities/mongo';
 
 @Injectable()
 export class DaoService {

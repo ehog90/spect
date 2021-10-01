@@ -1,12 +1,12 @@
-import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
-import { CommentTtlSchema } from './schema/comment.schema';
 import {
+  CommentTtlSchema,
   WatchedForum,
   WatchedForumSchema,
-} from './schema/watched-forum.schema';
+  Comment,
+} from '@ehog90/spect-entities/mongo';
+import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
 import { DaoService } from './services/dao/dao.service';
-import { Comment } from './schema/comment.schema';
 
 const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
 @Module({

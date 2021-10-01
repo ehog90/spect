@@ -2,20 +2,20 @@ import {
   DisqusComment,
   DisqusThread,
   DisqusVote,
-  RedisCachedThread,
-  RedisTopic,
-} from '@ehog90/spect-entities';
-import { Injectable, Logger } from '@nestjs/common';
-import { createClient, RedisClient } from 'redis';
-import { hours, minutes } from 'src/utils/time';
-import { promisify } from 'util';
-import { RedisKey } from '@ehog90/spect-entities';
+} from '@ehog90/spect-entities/disqus';
 import {
   extractRedisKey,
   getAllRedisKeys,
   getRedisKey,
+  RedisCachedThread,
+  RedisKey,
+  RedisTopic,
   searchRedisKeys,
-} from '../../utils/redis-key.utils';
+} from '@ehog90/spect-entities/redis';
+import { Injectable, Logger } from '@nestjs/common';
+import { createClient, RedisClient } from 'redis';
+import { hours, minutes } from 'src/utils/time';
+import { promisify } from 'util';
 
 @Injectable()
 export class RedisCacheService {
