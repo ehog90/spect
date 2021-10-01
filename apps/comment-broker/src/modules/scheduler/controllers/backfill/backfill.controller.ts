@@ -53,12 +53,9 @@ export class BackfillController {
         const mappedComments = comments.map((c) =>
           DisqusComment.fromRestPost(c),
         );
-        const commentsCursor = this.dao.getLatestComments(earliestTime);
-        for (
-          let comment = await commentsCursor.next();
-          comment != null;
-          comment = await commentsCursor.next()
-        ) {
+        for await (const comment of this.dao
+          .getLatestComments(moment().subtract(5, 'hours').toDate())
+          .cursor()) {
           await this.redisCacheService.addCommentKeyToCache(
             comment.comment.disqusId,
           );

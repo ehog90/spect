@@ -64,16 +64,12 @@ export class SchedulerService {
   }
 
   private async setup() {
-    this.logger.log(`Start backfilling of comments from database...`);
-    const commentsCursor = this.daoService.getLatestComments(
-      moment().subtract(5, 'hours').toDate(),
-    );
     let processed = 0;
-    for (
-      let comment = await commentsCursor.next();
-      comment != null;
-      comment = await commentsCursor.next()
-    ) {
+    this.logger.log(`Start backfilling of comments from database...`);
+
+    for await (const comment of this.daoService
+      .getLatestComments(moment().subtract(5, 'hours').toDate())
+      .cursor()) {
       await this.redisCacheService.addCommentKeyToCache(
         comment.comment.disqusId,
       );

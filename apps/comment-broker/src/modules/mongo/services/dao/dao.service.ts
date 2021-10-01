@@ -25,16 +25,14 @@ export class DaoService {
     return await this.watchedForumModel.find({ deactivated: false }).lean();
   }
 
-  public getLatestComments(
-    startsFrom: Date,
-  ): QueryCursor<Partial<CommentDocument>> {
-    return this.commentsTtlModel
-      .find({
-        'comment.time': { $gt: startsFrom },
-      })
-      .select({ 'comment.disqusId': 1 })
-      .lean()
-      .cursor() as QueryCursor<Partial<CommentDocument>>;
+  public getLatestComments(startsFrom: Date) {
+    return this.commentsTtlModel.aggregate([
+      {
+        $match: {
+          'comment.time': { $gt: startsFrom },
+        },
+      },
+    ]);
   }
 
   public async getSavedComment(commentId): Promise<Partial<CommentDocument>> {
