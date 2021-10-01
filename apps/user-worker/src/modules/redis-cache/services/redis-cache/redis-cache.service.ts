@@ -7,8 +7,9 @@ import { Cron } from '@nestjs/schedule';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { Injectable, Logger } from '@nestjs/common';
 import { getRedisKey, searchRedisKeys } from '../../utils/redis-key.utils';
-import { User } from 'src/modules/mongo/schema/users.schema';
-import { ICachedUser, RedisKey } from '@ehog90/spect-entities';
+import { ICachedUser } from '@ehog90/spect-entities/user';
+import { RedisKey } from '@ehog90/spect-entities/redis';
+import { User } from '@ehog90/spect-entities/mongo';
 
 @Injectable()
 export class RedisCacheService {

@@ -1,5 +1,5 @@
 import { ICachedUser, IUserBasic } from '@ehog90/spect-entities';
-import { User } from 'src/modules/mongo/schema/users.schema';
+import { User } from '@ehog90/spect-entities/mongo';
 
 export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
   return {

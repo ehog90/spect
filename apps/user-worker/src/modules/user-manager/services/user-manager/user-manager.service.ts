@@ -7,7 +7,7 @@ import { Cron } from '@nestjs/schedule';
 import { bufferTime, map } from 'rxjs/operators';
 import { uniq } from 'lodash';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
-import { User } from 'src/modules/mongo/schema/users.schema';
+import { User } from '@ehog90/spect-entities/mongo';
 
 @Injectable()
 export class UserManagerService {

@@ -3,9 +3,9 @@ import { DisqusUser } from 'src/modules/disqus-fetcher/entities/user';
 import { DisqusComment } from 'src/modules/redis-cache/entities/shared/comment';
 import { createHash } from 'crypto';
 import * as moment from 'moment';
-import { User, UserDocument, UserStatus } from '../../schema/users.schema';
 import { Model, QueryCursor } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
+import { User, UserDocument, UserStatus } from '@ehog90/spect-entities/mongo';
 
 @Injectable()
 export class DaoService {
