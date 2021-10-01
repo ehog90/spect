@@ -1,8 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
+import { UserStatus } from '../user';
 
 export type UserDocument = User & Document;
-export type UserStatus = 'DELETED' | 'ALIVE';
 
 export class Benchmark {
   @Prop()

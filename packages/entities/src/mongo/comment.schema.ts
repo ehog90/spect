@@ -3,7 +3,7 @@ import { Document } from 'mongoose';
 
 export type CommentDocument = Comment & Document;
 
-export class CommentBody {
+export class CommentBodyEntity {
   @Prop()
   disqusId: string;
 
@@ -14,7 +14,7 @@ export class CommentBody {
 @Schema({ collection: 'comments-ttl' })
 export class Comment {
   @Prop()
-  comment: CommentBody;
+  comment: CommentBodyEntity;
 }
 
 export const CommentTtlSchema = SchemaFactory.createForClass(Comment);
