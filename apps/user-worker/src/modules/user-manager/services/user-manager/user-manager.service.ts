@@ -54,14 +54,10 @@ export class UserManagerService {
 
   @Cron('0 4 * * *')
   private async checkOutdatedUsers() {
-    const outdatedUsersCursored = this.dao.getOutdatedUsersCursored();
+    const outdatedUsers = this.dao.getOutdatedUsers();
     this.logger.log('Checking outdated users...');
     let cnt = 0;
-    for (
-      let user: User = await outdatedUsersCursored.next();
-      user != null;
-      user = await outdatedUsersCursored.next()
-    ) {
+    for await (const user of outdatedUsers.cursor()) {
       const [status, userInfo] = await this.userFetcher.getUserInfo(
         user.userId,
       );

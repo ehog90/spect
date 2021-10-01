@@ -51,16 +51,11 @@ export class RedisCacheService {
 
   public async rebuildCache(hours = 0) {
     this.logger.log(`Updating cache, hours = ${hours}`);
-    const usersCursor =
-      hours == 0
-        ? this.dao.getAllUsersCursored()
-        : this.dao.getLastUpdatedUsersCursored(hours);
+
+    const usersQuery =
+      hours == 0 ? this.dao.getAllUsers() : this.dao.getLastUpdatedUsers(hours);
     let count = 0;
-    for (
-      let user: User = await usersCursor.next();
-      user != null;
-      user = await usersCursor.next()
-    ) {
+    for await (const user of usersQuery.cursor()) {
       this.processUserData(user);
       ++count;
     }

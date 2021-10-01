@@ -3,35 +3,46 @@ import { DisqusUser } from 'src/modules/disqus-fetcher/entities/user';
 import { DisqusComment } from 'src/modules/redis-cache/entities/shared/comment';
 import { createHash } from 'crypto';
 import * as moment from 'moment';
-import { Model, QueryCursor } from 'mongoose';
+import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
-import { User, UserDocument, UserStatus } from '@ehog90/spect-entities/mongo';
-
+import { User, UserDocument } from '@ehog90/spect-entities/mongo';
+import { UserStatus } from '@ehog90/spect-entities/user';
 @Injectable()
 export class DaoService {
-  // #region Properties (1)
-
-  // #endregion Properties (1)
-
   // #region Constructors (1)
 
   constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (3)
+  // #region Public Methods (6)
 
-  public getAllUsersCursored(): QueryCursor<User> {
-    return this.userModel.find({}).lean().cursor();
+  public getAllUsers() {
+    return this.userModel.aggregate([]);
   }
 
-  public getLastUpdatedUsersCursored(hours = 1): QueryCursor<User> {
-    return this.userModel
-      .find({
-        lastSeen: { $gte: new Date(Date.now() - 1000 * 60 * 60 * hours) },
-      })
-      .lean()
-      .cursor();
+  public getLastUpdatedUsers(hours = 1) {
+    return this.userModel.aggregate([
+      {
+        $match: {
+          lastSeen: { $gte: new Date(Date.now() - 1000 * 60 * 60 * hours) },
+        },
+      },
+    ]);
+  }
+
+  public getOutdatedUsers() {
+    return this.userModel.aggregate([
+      {
+        $match: {
+          status: { $ne: 'DELETED' } as any,
+          $or: [
+            { updated: { $exists: false } },
+            { updated: { $lte: moment().subtract(1, 'days').toDate() } },
+          ],
+        },
+      },
+    ]);
   }
 
   public async getUser(userId: string): Promise<User> {
@@ -132,18 +143,5 @@ export class DaoService {
     }
   }
 
-  public getOutdatedUsersCursored(): QueryCursor<User> {
-    return this.userModel
-      .find({
-        status: { $ne: 'DELETED' } as any,
-        $or: [
-          { updated: { $exists: false } },
-          { updated: { $lte: moment().subtract(1, 'days').toDate() } },
-        ],
-      })
-      .lean()
-      .cursor();
-  }
-
-  // #endregion Public Methods (3)
+  // #endregion Public Methods (6)
 }

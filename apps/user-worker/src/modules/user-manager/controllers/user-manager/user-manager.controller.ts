@@ -1,4 +1,4 @@
-import { UserStatus } from '@ehog90/spect-entities/mongo';
+import { UserStatus } from '@ehog90/spect-entities/user';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { DisqusUser } from 'src/modules/disqus-fetcher/entities/user';
