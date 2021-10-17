@@ -1,41 +1,39 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
-export type ThreadDocument = Thread & Document;
-
 @Schema({ collection: 'threads' })
 export class Thread {
-  @Prop({ alias: 'tId' })
+  @Prop()
   tId: string;
 
-  @Prop({ alias: 'cT' })
-  cleanTitle: string;
+  @Prop()
+  cT: string;
 
-  @Prop({ alias: 'ti' })
-  title: string;
+  @Prop()
+  ti: string;
 
-  @Prop({ alias: 'sL' })
-  signedLink: string;
+  @Prop()
+  sL: string;
 
-  @Prop({ alias: 'mE' })
-  message: string;
+  @Prop()
+  me: string;
 
-  @Prop({ alias: 'l' })
-  link: string;
+  @Prop()
+  l: string;
 
-  @Prop({ alias: 't' })
-  created: Date;
+  @Prop()
+  t: Date;
 
-  @Prop({ alias: 's' })
-  slug: string;
+  @Prop()
+  s: string;
 
-  @Prop({ alias: 'f' })
-  forumId: string;
+  @Prop()
+  f: string;
 
-  @Prop({ alias: 'lp' })
-  lastPush: Date;
+  @Prop()
+  lp: Date;
 
-  @Prop({ alias: 'cc' })
-  commentCount: number;
+  @Prop()
+  cc: number;
 }
 
 @Schema({ collection: 'threads-ttl' })
