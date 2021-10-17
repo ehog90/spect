@@ -8,3 +8,4 @@ export * from './typing.live';
 export * from './vote.live';
 export * from './vote.shared';
 export * from './response.shared';
+export * from './thread-individual.rest';
