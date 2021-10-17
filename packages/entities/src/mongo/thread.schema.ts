@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
+export type ThreadDocument = Thread & Document;
 @Schema({ collection: 'threads' })
 export class Thread {
   @Prop()
