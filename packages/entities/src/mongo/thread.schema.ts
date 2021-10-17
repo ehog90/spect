@@ -2,38 +2,38 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 @Schema({ collection: 'threads' })
 export class Thread {
-  @Prop()
+  @Prop({ alias: 'tId' })
   tId: string;
 
-  @Prop()
-  cT: string;
+  @Prop({ alias: 'cT' })
+  cleanTitle: string;
 
-  @Prop()
-  ti: string;
+  @Prop({ alias: 'ti' })
+  title: string;
 
-  @Prop()
-  sL: string;
+  @Prop({ alias: 'sL' })
+  signedLink: string;
 
-  @Prop()
-  me: string;
+  @Prop({ alias: 'mE' })
+  message: string;
 
-  @Prop()
-  l: string;
+  @Prop({ alias: 'l' })
+  link: string;
 
-  @Prop()
-  t: Date;
+  @Prop({ alias: 't' })
+  created: Date;
 
-  @Prop()
-  s: string;
+  @Prop({ alias: 's' })
+  slug: string;
 
-  @Prop()
-  f: string;
+  @Prop({ alias: 'f' })
+  forumId: string;
 
-  @Prop()
-  lp: Date;
+  @Prop({ alias: 'lp' })
+  lastPush: Date;
 
-  @Prop()
-  cc: number;
+  @Prop({ alias: 'cc' })
+  commentCount: number;
 }
 
 @Schema({ collection: 'threads-ttl' })
