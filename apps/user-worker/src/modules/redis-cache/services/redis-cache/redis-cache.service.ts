@@ -97,7 +97,10 @@ export class RedisCacheService {
       getAllRedisKeys(RedisKey.KEYWORD),
     ];
     for (const keysToRemove of toRemove) {
-      await this.delAsync(keysToRemove);
+      const keys = await this.keysAsync(keysToRemove);
+      for (const key of keys) {
+        await this.delAsync(key);
+      }
     }
     this.logger.log('Cleaning redis keys for users completed.');
   }
