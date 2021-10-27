@@ -1,35 +1,36 @@
-import { DaoService } from '../../../mongo/services/dao/dao.service';
-import { createClient, RedisClient } from 'redis';
-import * as lodash from 'lodash';
-import { tokenizeKeywords } from 'src/utils/string-utils';
-import { promisify } from 'util';
-import { Cron } from '@nestjs/schedule';
-import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
-import { Injectable, Logger } from '@nestjs/common';
-
-import { ICachedUser } from '@ehog90/spect-entities/user';
+import { User } from '@ehog90/spect-entities/mongo';
 import {
   getAllRedisKeys,
   getRedisKey,
   RedisKey,
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
-import { User } from '@ehog90/spect-entities/mongo';
+import { ICachedUser } from '@ehog90/spect-entities/user';
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import * as lodash from 'lodash';
+import { createClient, RedisClient } from 'redis';
+import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
+import { tokenizeKeywords } from 'src/utils/string-utils';
+import { promisify } from 'util';
+import { DaoService } from '../../../mongo/services/dao/dao.service';
 
 @Injectable()
 export class RedisCacheService {
-  // #region Properties (5)
+  // #region Properties (8)
 
   private readonly logger = new Logger(RedisCacheService.name);
 
   public readonly redisClient: RedisClient;
 
+  public delAsync: (string) => Promise<unknown>;
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
+  public saddAsync: (k, v) => Promise<unknown>;
+  public setAsync: (k, v) => Promise<unknown>;
   public smembersAsync: (string) => Promise<string[]>;
-  public delAsync: (string) => Promise<unknown>;
 
-  // #endregion Properties (5)
+  // #endregion Properties (8)
 
   // #region Constructors (1)
 
@@ -40,6 +41,8 @@ export class RedisCacheService {
     this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
     this.delAsync = promisify(this.redisClient.del).bind(this.redisClient);
+    this.saddAsync = promisify(this.redisClient.sadd).bind(this.redisClient);
+    this.setAsync = promisify(this.redisClient.set).bind(this.redisClient);
     this.smembersAsync = promisify(this.redisClient.smembers).bind(
       this.redisClient,
     );
@@ -49,7 +52,22 @@ export class RedisCacheService {
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (6)
+  // #region Public Methods (7)
+
+  public async wipeUserAndKeywordsCache() {
+    this.logger.log('Wipe Users and Keywords Cache - Started');
+    const toRemove = [
+      getAllRedisKeys(RedisKey.USER),
+      getAllRedisKeys(RedisKey.KEYWORD),
+    ];
+    for (const keysToRemove of toRemove) {
+      const keys = await this.keysAsync(keysToRemove);
+      for (const key of keys) {
+        await this.delAsync(key);
+      }
+    }
+    this.logger.log('Wipe Users and Keywords Cache - Finished');
+  }
 
   public async getUser(userId: string): Promise<[string, ICachedUser]> {
     const userData = await this.getAsync(getRedisKey(RedisKey.USER, userId));
@@ -63,7 +81,7 @@ export class RedisCacheService {
       hours == 0 ? this.dao.getAllUsers() : this.dao.getLastUpdatedUsers(hours);
     let count = 0;
     for await (const user of usersQuery.cursor()) {
-      this.processUserData(user);
+      await this.processUserData(user);
       ++count;
     }
     this.logger.log(
@@ -88,21 +106,6 @@ export class RedisCacheService {
       keyGroups.push(keysForToken);
     }
     return lodash.uniq(keys);
-  }
-
-  public async cleanUsersFromCache() {
-    this.logger.log('Cleaning redis keys for users.');
-    const toRemove = [
-      getAllRedisKeys(RedisKey.USER),
-      getAllRedisKeys(RedisKey.KEYWORD),
-    ];
-    for (const keysToRemove of toRemove) {
-      const keys = await this.keysAsync(keysToRemove);
-      for (const key of keys) {
-        await this.delAsync(key);
-      }
-    }
-    this.logger.log('Cleaning redis keys for users completed.');
   }
 
   public async searchForUsers(
@@ -133,11 +136,11 @@ export class RedisCacheService {
 
   public async updateUser(userId: string): Promise<string> {
     const userData = await this.dao.getUser(userId);
-    this.processUserData(userData);
+    await this.processUserData(userData);
     return userData.userId;
   }
 
-  // #endregion Public Methods (6)
+  // #endregion Public Methods (7)
 
   // #region Private Methods (4)
 
@@ -153,16 +156,18 @@ export class RedisCacheService {
     this.logger.log('Redis error: ' + error);
   }
 
-  private processUserData(user: User) {
-    const keywords = user.kw
+  private async processUserData(user: User) {
+    const keywordSource = user.cn ? [...user.kw, user.cn] : user.kw;
+    const keywords = keywordSource
       .map((kw) => tokenizeKeywords(kw))
       .reduce((prev, curr) => [...prev, ...curr], [])
       .filter((kw) => kw.length > 0);
     for (const kw of keywords) {
       try {
+        const keywordRedisKey = getRedisKey(RedisKey.KEYWORD, kw);
         const userData = mapMongoDocumentToCachedUser(user);
-        this.redisClient.sadd(getRedisKey(RedisKey.KEYWORD, kw), user.userId);
-        this.redisClient.set(
+        await this.saddAsync(keywordRedisKey, user.userId);
+        await this.setAsync(
           getRedisKey(RedisKey.USER, user.userId),
           JSON.stringify(userData),
         );

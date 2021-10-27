@@ -11,5 +11,5 @@ export function tokenizeKeywords(str: string): string[] {
 }
 
 export function isString(str: unknown): str is string {
-  return typeof str !== 'string';
+  return typeof str === 'string';
 }

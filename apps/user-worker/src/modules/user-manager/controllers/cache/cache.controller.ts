@@ -48,19 +48,19 @@ export class CacheController {
     };
   }
 
-  @Get('full-reload')
+  @Get('rebuild/full')
   public async triggerFullReload() {
     this.cacheService.rebuildCache();
   }
 
-  @Get('partial-reload')
+  @Get('rebuild/last-hours')
   public async triggerPartialReload(@Query('hours') hours: number) {
     this.cacheService.rebuildCache(hours);
   }
 
-  @Delete('clean-User-cache')
-  public async clearUserCache() {
-    await this.cacheService.cleanUsersFromCache();
+  @Delete('wipe')
+  public async wipeUserCache() {
+    await this.cacheService.wipeUserAndKeywordsCache();
   }
 
   // #endregion Public Methods (4)
