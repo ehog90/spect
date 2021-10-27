@@ -13,68 +13,47 @@ import {
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
 import { Injectable, Logger } from '@nestjs/common';
-import { createClient, RedisClient } from 'redis';
+import { createClient } from 'redis';
+import { RedisClientType } from 'redis/dist/lib/client';
 import { hours, minutes } from 'src/utils/time';
-import { promisify } from 'util';
 
 @Injectable()
 export class RedisCacheService {
-  // #region Properties (10)
+  // #region Properties (6)
 
   private readonly logger = new Logger(RedisCacheService.name);
+  private readonly redisUrl = `redis://${
+    process.env.REDIS_HOST ?? 'localhost'
+  }`;
 
   public readonly commentExpirationTimeoutSec = hours(5, 'S');
-  public readonly voteExpirationTimeoutSec = minutes(1, 'S');
-  public readonly redisClient: RedisClient;
   public readonly threadExpirationTimeoutSec = hours(5, 'S');
-  public getAsync: (string) => Promise<string>;
-  public keysAsync: (string) => Promise<string[]>;
-  public setexAsync: (key, expiration, value) => Promise<any>;
-  public publishAsync: (channel, value) => Promise<number>;
-  public delAsync: (string) => Promise<number>;
+  public readonly voteExpirationTimeoutSec = minutes(1, 'S');
 
-  // #endregion Properties (10)
+  public redisClient: RedisClientType;
+
+  // #endregion Properties (6)
 
   // #region Constructors (1)
 
   constructor() {
-    this.redisClient = createClient({
-      host: process.env.REDIS_HOST ?? 'localhost',
-    });
-    this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
-    this.delAsync = promisify(this.redisClient.del).bind(this.redisClient);
-    this.setexAsync = promisify(this.redisClient.setex).bind(this.redisClient);
-    this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
-    this.publishAsync = promisify(this.redisClient.publish).bind(
-      this.redisClient,
-    );
-
-    this.redisClient.on('error', this.onRedisError.bind(this));
-    this.redisClient.on('connect', this.onRedisConnect.bind(this));
+    this.setupRedis();
   }
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (3)
-
-  public async addCommentToCache(comment: DisqusComment) {
-    await this.addCommentKeyToCache(comment.commentBody.disqusId);
-  }
+  // #region Public Methods (14)
 
   public async addCommentKeyToCache(commentId: string) {
-    await this.setexAsync(
+    await this.redisClient.setEx(
       getRedisKey(RedisKey.COMMENT, commentId),
       this.commentExpirationTimeoutSec,
       'TRUE',
     );
   }
 
-  public async addVoteKeyToCache(voteId: string) {
-    await this.setexAsync(
-      getRedisKey(RedisKey.VOTE, voteId),
-      this.voteExpirationTimeoutSec,
-      'TRUE',
-    );
+  public async addCommentToCache(comment: DisqusComment) {
+    await this.addCommentKeyToCache(comment.commentBody.disqusId);
   }
 
   public async addCommentWithThreadToCache(comment: DisqusComment) {
@@ -83,7 +62,7 @@ export class RedisCacheService {
   }
 
   public async addThreadToCache(threadId: string, forumId: string) {
-    await this.setexAsync(
+    await this.redisClient.setEx(
       getRedisKey(RedisKey.THREAD, threadId),
       this.threadExpirationTimeoutSec,
       forumId,
@@ -96,68 +75,89 @@ export class RedisCacheService {
     }
   }
 
+  public async addVoteKeyToCache(voteId: string) {
+    await this.redisClient.setEx(
+      getRedisKey(RedisKey.VOTE, voteId),
+      this.voteExpirationTimeoutSec,
+      'TRUE',
+    );
+  }
+
+  public async deleteCachedCommentKeys(): Promise<any> {
+    const commentKeys = await this.getCachedCommentKeys();
+    for (const commentKey of commentKeys) {
+      await this.redisClient.del(commentKey);
+    }
+  }
+
   public async getActiveThreads(): Promise<RedisCachedThread[]> {
-    const redisResult = await this.keysAsync(getAllRedisKeys(RedisKey.THREAD));
+    const redisResult = await this.redisClient.keys(
+      getAllRedisKeys(RedisKey.THREAD),
+    );
     const threads = await Promise.all(
       redisResult.map(async (res) => {
         extractRedisKey(RedisKey.THREAD, res);
         const realId = extractRedisKey(RedisKey.THREAD, res);
-        const forumId = await this.getAsync(res);
+        const forumId = await this.redisClient.get(res);
         return { forumId, threadId: realId };
       }),
     );
     return threads;
   }
 
+  public async getCachedCommentKeys(): Promise<string[]> {
+    return await this.redisClient.keys(searchRedisKeys(RedisKey.COMMENT));
+  }
+
   public async isCommentInCache(commentId: string) {
-    const result = await this.getAsync(
+    const result = await this.redisClient.get(
       getRedisKey(RedisKey.COMMENT, commentId),
     );
     return result != null;
   }
 
-  public async getCachedCommentKeys(): Promise<string[]> {
-    return await this.keysAsync(searchRedisKeys(RedisKey.COMMENT));
-  }
-
-  public async deleteCachedCommentKeys(): Promise<any> {
-    const commentKeys = await this.getCachedCommentKeys();
-    for (const commentKey of commentKeys) {
-      await this.delAsync(commentKey);
-    }
-  }
-
   public async isVoteInCache(voteId: string) {
-    const result = await this.getAsync(getRedisKey(RedisKey.VOTE, voteId));
+    const result = await this.redisClient.get(
+      getRedisKey(RedisKey.VOTE, voteId),
+    );
     return result != null;
   }
 
-  // #endregion Public Methods (3)
-
-  // #region Private Methods (1)
-
-  private onRedisError(error) {
-    this.logger.log('Redis error: ' + error);
+  public async publishBulkComments(comments: DisqusComment[]) {
+    const commsntsMsg = JSON.stringify(comments);
+    await this.redisClient.publish(RedisTopic.BULK_COMMENTS, commsntsMsg);
   }
+
+  public async publishComment(comment: DisqusComment) {
+    const commentMsg = JSON.stringify(comment);
+    await this.redisClient.publish(RedisTopic.COMMENTS, commentMsg);
+  }
+
+  public async publishVote(vote: DisqusVote) {
+    const voteMsg = JSON.stringify(vote);
+    await this.redisClient.publish(RedisTopic.VOTES, voteMsg);
+  }
+
+  // #endregion Public Methods (14)
+
+  // #region Private Methods (3)
 
   private onRedisConnect() {
-    this.logger.log('Connected to redis.');
+    this.logger.log(`Connected to redis: ${this.redisUrl}`);
   }
 
-  public publishComment(comment: DisqusComment) {
-    const commentMsg = JSON.stringify(comment);
-    this.publishAsync(RedisTopic.COMMENTS, commentMsg);
+  private onRedisError(error) {
+    this.logger.error(`Redis error: ${error} on ${this.redisUrl}`);
   }
 
-  public publishVote(vote: DisqusVote) {
-    const voteMsg = JSON.stringify(vote);
-    this.publishAsync(RedisTopic.VOTES, voteMsg);
+  private async setupRedis() {
+    this.redisClient = createClient({
+      url: this.redisUrl,
+    });
+    this.redisClient.on('error', (err) => this.onRedisError(err));
+    this.redisClient.on('connect', () => this.onRedisConnect());
+    await this.redisClient.connect();
   }
 
-  public publishBulkComments(comments: DisqusComment[]) {
-    const commsntsMsg = JSON.stringify(comments);
-    this.publishAsync(RedisTopic.BULK_COMMENTS, commsntsMsg);
-  }
-
-  // #endregion Private Methods (1)
+  // #endregion Private Methods (3)
 }
