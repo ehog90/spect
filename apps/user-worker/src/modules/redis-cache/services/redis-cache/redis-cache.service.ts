@@ -6,9 +6,14 @@ import { promisify } from 'util';
 import { Cron } from '@nestjs/schedule';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { Injectable, Logger } from '@nestjs/common';
-import { getRedisKey, searchRedisKeys } from '../../utils/redis-key.utils';
+
 import { ICachedUser } from '@ehog90/spect-entities/user';
-import { RedisKey } from '@ehog90/spect-entities/redis';
+import {
+  getAllRedisKeys,
+  getRedisKey,
+  RedisKey,
+  searchRedisKeys,
+} from '@ehog90/spect-entities/redis';
 import { User } from '@ehog90/spect-entities/mongo';
 
 @Injectable()
@@ -22,6 +27,7 @@ export class RedisCacheService {
   public getAsync: (string) => Promise<string>;
   public keysAsync: (string) => Promise<string[]>;
   public smembersAsync: (string) => Promise<string[]>;
+  public delAsync: (string) => Promise<unknown>;
 
   // #endregion Properties (5)
 
@@ -33,6 +39,7 @@ export class RedisCacheService {
     });
     this.keysAsync = promisify(this.redisClient.keys).bind(this.redisClient);
     this.getAsync = promisify(this.redisClient.get).bind(this.redisClient);
+    this.delAsync = promisify(this.redisClient.del).bind(this.redisClient);
     this.smembersAsync = promisify(this.redisClient.smembers).bind(
       this.redisClient,
     );
@@ -81,6 +88,11 @@ export class RedisCacheService {
       keyGroups.push(keysForToken);
     }
     return lodash.uniq(keys);
+  }
+
+  public async cleanUsersFromCache() {
+    const userKeysQuery = getAllRedisKeys(RedisKey.USER);
+    await this.delAsync(userKeysQuery);
   }
 
   public async searchForUsers(

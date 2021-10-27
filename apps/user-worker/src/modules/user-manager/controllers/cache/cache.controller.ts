@@ -1,5 +1,5 @@
 import { IBulkUserRequest, IBulkUserResponse } from '@ehog90/spect-entities';
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { mapCachedUserToRestResponse } from 'src/utils/mappers';
@@ -56,6 +56,11 @@ export class CacheController {
   @Get('partial-reload')
   public async triggerPartialReload(@Query('hours') hours: number) {
     this.cacheService.rebuildCache(hours);
+  }
+
+  @Delete('clean-User-cache')
+  public async clearUserCache() {
+    await this.cacheService.cleanUsersFromCache();
   }
 
   // #endregion Public Methods (4)
