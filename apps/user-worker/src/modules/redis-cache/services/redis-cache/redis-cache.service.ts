@@ -91,8 +91,15 @@ export class RedisCacheService {
   }
 
   public async cleanUsersFromCache() {
-    const userKeysQuery = getAllRedisKeys(RedisKey.USER);
-    await this.delAsync(userKeysQuery);
+    this.logger.log('Cleaning redis keys for users.');
+    const toRemove = [
+      getAllRedisKeys(RedisKey.USER),
+      getAllRedisKeys(RedisKey.KEYWORD),
+    ];
+    for (const keysToRemove of toRemove) {
+      await this.delAsync(keysToRemove);
+    }
+    this.logger.log('Cleaning redis keys for users completed.');
   }
 
   public async searchForUsers(
