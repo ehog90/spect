@@ -125,6 +125,9 @@ export class CommentSearchContext implements ICommentSearchContext {
          this.texts.push('');
       }
    }
+   public insertText(text: string) {
+      this.texts = uniq([...this.texts.filter((t) => !!t), text]);
+   }
 
    public addUser(userId: string) {
       this.userIds = uniq([...this.userIds, userId]);
@@ -134,6 +137,7 @@ export class CommentSearchContext implements ICommentSearchContext {
       const original = this.texts;
       const deburred = original.map((text) => deburr(text));
       this.texts = uniq([...original, ...deburred]);
+      this.logicalOperator = 'OR';
    }
 
    public lowercase(index: number) {

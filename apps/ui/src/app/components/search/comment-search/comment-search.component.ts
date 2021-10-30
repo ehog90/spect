@@ -73,5 +73,8 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
       return str;
    }
 
+   public insertEsz() {
+      this.searchContext.insertText('É\nS\nZ');
+   }
    // #endregion Public Methods (5)
 }
