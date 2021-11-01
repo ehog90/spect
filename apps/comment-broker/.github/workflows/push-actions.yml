@@ -1,8 +1,5 @@
-name: SPECT CI/CD
-on: 
-  push:
-    branches:
-      - '!main' 
+name: SPECT Pull Request Workflow
+on: [pull_request]
 jobs:
   on-push-actions:
     env:
@@ -11,6 +8,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v2
+      - name: Get Node version
+        id: nvm
+        run: echo ::set-output name=NODE_VERSION::$(cat .nvmrc)
+      - name: Setup Node
+        uses: actions/setup-node@v2
+        with:
+          node-version: ${{ steps.nvm.outputs.NODE_VERSION }}
       - name: Setting up npmrc
         run: cp .npmrc.actions .npmrc
       - name: Install dependencies
