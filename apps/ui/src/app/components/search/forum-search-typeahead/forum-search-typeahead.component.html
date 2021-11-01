@@ -29,7 +29,7 @@
       <span class="input-group-text" *ngIf="showDismissButton">
          <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
       </span>
-      <span class="input-group-text" *ngIf="showAllForumsButton" (click)="allForumSelected.next()">
+      <span class="input-group-text" *ngIf="showAllForumsButton" (click)="allForumSelected.next(null)">
          Összes
       </span>
    </div>

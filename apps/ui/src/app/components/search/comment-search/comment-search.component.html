@@ -52,7 +52,7 @@
                *ngFor="let text of searchContext.texts; let textIndex = index; trackBy: trackById"
             >
                <textarea
-                  rows="2"
+                  [rows]="countLines(searchContext.texts[textIndex])"
                   class="form-control spect-input form-control-md empty"
                   placeholder="Keresendő szöveg"
                   [(ngModel)]="searchContext.texts[textIndex]"

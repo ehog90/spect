@@ -4,3 +4,7 @@ export function takeChars(str: string, n: number) {
    }
    return str.substr(0, n) + '…';
 }
+
+export function countLines(str: string): number {
+   return (str.match(/\n/g) || '').length + 1;
+}

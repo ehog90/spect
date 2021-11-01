@@ -1,9 +1,9 @@
-import { Route } from '@angular/compiler/src/core';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment } from '@app/interfaces';
 import { WithDispose } from '@app/mixins/with-dispose';
+import { countLines } from '@app/utils/text';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
@@ -23,6 +23,7 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    public results: IComment[] | null = null;
    public searchContext = CommentSearchContext.create();
    public streamMonitor = createMonitor();
+   public countLines = countLines;
 
    // #endregion Properties (5)
 
@@ -76,5 +77,6 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    public insertEsz() {
       this.searchContext.insertText('É\nS\nZ');
    }
+
    // #endregion Public Methods (5)
 }
