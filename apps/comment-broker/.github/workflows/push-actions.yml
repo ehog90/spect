@@ -1,5 +1,8 @@
 name: SPECT CI/CD
-on: [push]
+on: 
+  push:
+    branches:
+      - '!main' 
 jobs:
   on-push-actions:
     env:
