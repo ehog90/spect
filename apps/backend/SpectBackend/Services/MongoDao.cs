@@ -552,7 +552,7 @@ namespace SpectBackend.Services
             return (await _watchedForums.FindAsync(x => x.DisqusID == disqusId)).FirstOrDefault();
         }
 
-        public async Task AddOrModifyWatchedForumAsync(WatchedForum watchedForum)
+        public async Task UpsertWatchedForumAsync(WatchedForum watchedForum)
         {
             var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, watchedForum.DisqusID);
             await _watchedForums.ReplaceOneAsync(filter, watchedForum, new ReplaceOptions {IsUpsert = true});

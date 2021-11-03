@@ -35,9 +35,9 @@ namespace SpectBackend.Controllers
         }
 
         [HttpPut("")]
-        public async Task AddOrModifyWatchedForum([FromBody] WatchedForum watchedForum)
+        public async Task UpsertWatchedForum([FromBody] WatchedForum watchedForum)
         {
-            await _mongoDao.AddOrModifyWatchedForumAsync(watchedForum);
+            await _mongoDao.UpsertWatchedForumAsync(watchedForum);
         }
 
         [HttpDelete("{disqusId}")]
