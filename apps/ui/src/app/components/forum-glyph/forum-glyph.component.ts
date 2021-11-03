@@ -15,6 +15,10 @@ export class ForumGlyphComponent implements OnInit {
    @Input() public showFallback = true;
    @Input() public visualData: IVisualData;
 
+   public get abbr() {
+      return this.forumInfo?.name?.substring(0, 2) ?? this.forumId.substring(0, 2) ?? '--';
+   }
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
