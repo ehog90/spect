@@ -5,7 +5,6 @@ import { WithUserStatus } from '@app/mixins/with-user-status';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
-import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
 import * as moment from 'moment';
@@ -41,7 +40,6 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
    constructor(
       userStatusHelperService: UserStatusService,
       private modalWindowService: ModalWindowService,
-      public glyphService: GlyphService,
       private router: Router
    ) {
       super(userStatusHelperService);

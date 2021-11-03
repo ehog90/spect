@@ -11,17 +11,15 @@
          regorForumColoring
          [fgColor]="watchedForum?.visualData?.foregroundColor"
       >
-         <h5 class="title d-flex align-items-center" [class.strike]="watchedForum?.deactivated">
+         <h5
+            class="title d-flex align-items-center justify-content-center"
+            [class.strike]="watchedForum?.deactivated"
+         >
             <regor-forum-glyph
-               class="mr-1"
-               *ngIf="glyphService.forumHasGlyph(comment.forumId); else fallbackForum"
-               [icon]="watchedForum?.visualData?.icon"
-               [showFallback]="false"
+               class="mr-2"
+               [showFallback]="true"
                [forumId]="comment.forumId"
             ></regor-forum-glyph>
-            <ng-template #fallbackForum>
-               <span class="fallback-forum mr-2"> {{ watchedForum?.name }}</span>
-            </ng-template>
             <a
                class="comment-header-text mr-2"
                regorForumColoring

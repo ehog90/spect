@@ -11,7 +11,6 @@ import {
 } from '@helpers/string.helper';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { GlyphService } from '@services/glyph.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
 import * as moment from 'moment';
@@ -32,8 +31,9 @@ import { ComponentChanges } from './../../utils/component-change';
    animations: accordionAnimations(200),
 })
 export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, OnDestroy, OnChanges {
-   // #region Properties (16)
+   // #region Properties (17)
 
+   public avatarLoaded = false;
    @Output() public chevronAction = new EventEmitter();
    @Input() public comment: IComment;
    public commentMessage: string | null;
@@ -50,9 +50,8 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
    @Input() public showHeader = true;
    @Input() public similarity = 0;
    public watchedForum: IWatchedForum | null;
-   public avatarLoaded = false;
 
-   // #endregion Properties (16)
+   // #endregion Properties (17)
 
    // #region Constructors (1)
 
@@ -60,7 +59,6 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       public backendService: BackendService,
       private essentialDataService: EssentialDataService,
       private router: Router,
-      public glyphService: GlyphService,
       userStatusHelperService: UserStatusService,
       private modalWindowService: ModalWindowService
    ) {
@@ -69,7 +67,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (5)
+   // #region Public Accessors (6)
 
    public get dereferedPageLink() {
       return dereferLink(this.comment.threadBody.link);
@@ -87,6 +85,10 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       return this.lineBreaks > 10;
    }
 
+   public get timeAgo() {
+      return moment(this.comment?.commentBody?.time).fromNow();
+   }
+
    public get visualData(): IVisualData {
       return (
          this.watchedForum?.visualData ?? {
@@ -96,13 +98,13 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       );
    }
 
-   public get timeAgo() {
-      return moment(this.comment?.commentBody?.time).fromNow();
+   // #endregion Public Accessors (6)
+
+   // #region Public Methods (13)
+
+   public avatarLoad() {
+      this.avatarLoaded = true;
    }
-
-   // #endregion Public Accessors (5)
-
-   // #region Public Methods (12)
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
@@ -149,10 +151,6 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       if (changes.comment) {
          this.lineBreaks = changes.comment?.currentValue?.commentBody.message.raw.split(/\r\n|\r|\n/).length;
       }
-   }
-
-   public avatarLoad() {
-      this.avatarLoaded = true;
    }
 
    public ngOnDestroy(): void {
@@ -204,7 +202,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       userFiles.init();
    }
 
-   // #endregion Public Methods (12)
+   // #endregion Public Methods (13)
 
    // #region Private Methods (1)
 

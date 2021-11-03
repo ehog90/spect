@@ -1,11 +1,6 @@
-<ng-template [ngIf]="glyphService.forumHasGlyph(forumId) && !svgIcon">
-   <span regorForumColoring [visualData]="visualData"><i class="forums-{{ forumId }}"></i></span>
-</ng-template>
-<span *ngIf="svgIcon; else fallback" class="inline-icon">
-   <svg [innerHTML]="svgIcon | safeHtml"></svg>
+<span *ngIf="forumInfo?.visualData?.icon; else fallback" class="inline-icon">
+   <svg [innerHTML]="forumInfo?.visualData?.icon | safeHtml"></svg>
 </span>
 <ng-template #fallback>
-   <span *ngIf="showFallback && !glyphService.forumHasGlyph(forumId)" [fgColor]="visualData?.backgroundColor">
-      {{ forumName | async }}</span
-   >
+   <span *ngIf="showFallback"> {{ forumInfo?.name }}</span>
 </ng-template>

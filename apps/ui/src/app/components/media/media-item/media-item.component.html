@@ -10,11 +10,7 @@
       class="media-inner text-primary d-flex align-items-start justify-content-between flex-column"
    >
       <div class="spect-text-on-pic top p-1 d-flex w-100 justify-content-between flex-row">
-         <regor-forum-glyph
-            *ngIf="glyphService.forumHasGlyph(savedMedia.lastForum); else fallbackForum"
-            [showFallback]="false"
-            [forumId]="savedMedia.lastForum"
-         ></regor-forum-glyph>
+         <regor-forum-glyph [showFallback]="false" [forumId]="savedMedia.lastForum"></regor-forum-glyph>
          <ng-template #fallbackForum>
             <span>{{ savedMedia.lastForum | textLimit: 2 }}</span>
          </ng-template>

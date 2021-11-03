@@ -74,18 +74,6 @@ h5.title {
       padding-right: 0.3rem;
    }
 
-   & regor-forum-glyph {
-      font-size: 120%;
-
-      @include media-breakpoint-down(md) {
-         font-size: 115%;
-      }
-
-      @include media-breakpoint-down(sm) {
-         font-size: 105%;
-      }
-   }
-
    @include media-breakpoint-down(md) {
       font-size: 105%;
    }
@@ -141,11 +129,11 @@ h5.title {
       margin-right: 0.2rem;
    }
 
-   padding-right: $toolbar-height /  2;
+   padding-right: $toolbar-height / 2;
 
    & > .avatar-container {
       border-radius: 50%;
-      margin-right: $toolbar-height /  8;
+      margin-right: $toolbar-height / 8;
       @include avatar-picture-container($toolbar-height * 0.9);
 
       @include media-breakpoint-down(md) {
@@ -194,7 +182,7 @@ h5.title {
 
    @include media-breakpoint-down(sm) {
       border-radius: $toolbar-height / 2.1;
-      padding-right: $toolbar-height /  2.1;
+      padding-right: $toolbar-height / 2.1;
    }
 }
 

@@ -3,7 +3,6 @@ import { IUser, IWatchedForum } from '@app/interfaces';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { GlyphService } from '@services/glyph.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { createMonitor } from 'rxjs-stream-monitor';
 import { mergeMap, take } from 'rxjs/operators';
@@ -16,26 +15,25 @@ import { WatchedForumDataService } from './../../services/data/watched-forum-dat
    styleUrls: ['./watch-settings.component.scss'],
 })
 export class WatchSettingsComponent implements OnInit {
-   // #region Properties (4)
+   // #region Properties (3)
 
    public allUsers: IUser[] = [];
    public streamMonitor = createMonitor();
    public watchedForums: IWatchedForum[] = [];
 
-   // #endregion Properties (4)
+   // #endregion Properties (3)
 
    // #region Constructors (1)
 
    constructor(
       private watchedForumDataService: WatchedForumDataService,
       private bsModalService: BsModalService,
-      public glyphService: GlyphService,
       private essentialDataService: EssentialDataService
    ) {}
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (10)
+   // #region Public Methods (6)
 
    public activateForum(id: string) {
       this.watchedForumDataService.activateWatchedForum(id).subscribe(
@@ -99,5 +97,5 @@ export class WatchSettingsComponent implements OnInit {
       );
    }
 
-   // #endregion Public Methods (10)
+   // #endregion Public Methods (6)
 }

@@ -46,7 +46,6 @@
               "src/manifest.webmanifest.json"
             ],
             "styles": [
-              "src/assets/forums-font/css/forums.css",
               {
                 "inject": false,
                 "input": "src/styling/dark-style.scss",

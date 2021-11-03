@@ -6,8 +6,6 @@ import { ThreadDataService } from '@services/data/thread-data.service';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
-import { GlyphService } from './../../../services/glyph.service';
-
 @Component({
    selector: 'regor-threads',
    templateUrl: './threads.component.html',
@@ -23,11 +21,7 @@ export class ThreadsComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(
-      private router: Router,
-      private threadDataService: ThreadDataService,
-      public glyphService: GlyphService
-   ) {
+   constructor(private router: Router, private threadDataService: ThreadDataService) {
       super();
    }
 

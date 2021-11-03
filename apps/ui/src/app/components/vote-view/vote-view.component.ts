@@ -2,7 +2,6 @@ import { Component, Input, OnInit } from '@angular/core';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { UserDataService } from '@services/data/user-data.service';
-import { GlyphService } from '@services/glyph.service';
 import { forkJoin } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
@@ -14,23 +13,20 @@ import { IComment, IUser, IVote } from './../../interfaces';
    styleUrls: ['./vote-view.component.scss'],
 })
 export class VoteViewComponent implements OnInit {
-   // #region Properties (2)
+   // #region Properties (4)
 
+   public comment: IComment;
+   public streamMonitor = createMonitor();
+   public userData: IUser;
    @Input()
    public vote: IVote;
 
-   public comment: IComment;
-
-   public streamMonitor = createMonitor();
-   public userData: IUser;
-
-   // #endregion Properties (2)
+   // #endregion Properties (4)
 
    // #region Constructors (1)
 
    constructor(
       public backendService: BackendService,
-      public glyphService: GlyphService,
       private commentDataService: CommentDataService,
       public userDataService: UserDataService
    ) {}

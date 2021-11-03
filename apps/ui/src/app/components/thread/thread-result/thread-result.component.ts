@@ -7,7 +7,6 @@ import { Mixin } from 'ts-mixer';
 import { IThread, IWatchedForum } from './../../../interfaces';
 import { WithDispose } from './../../../mixins/with-dispose';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
-import { GlyphService } from './../../../services/glyph.service';
 import { LiveDataService } from './../../../services/live-data.service';
 
 @Component({
@@ -34,7 +33,6 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
    // #region Constructors (1)
 
    constructor(
-      public readonly glyphService: GlyphService,
       public readonly essentialDataService: EssentialDataService,
       public readonly liveDataService: LiveDataService
    ) {

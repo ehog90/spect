@@ -62,7 +62,6 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
-import { GlyphService } from '@services/glyph.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import { MessagingService } from '@services/messaging.service';
 import { ModalWindowService } from '@services/modal-window.service';
@@ -214,7 +213,6 @@ moment.locale('hu');
       ServiceWorkerService,
       UserStatusService,
       LocalPersistenceService,
-      GlyphService,
       TimezoneService,
       ThemeService,
       ServerSentEventsService,

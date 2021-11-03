@@ -1,42 +1,35 @@
-import { Component, Input } from '@angular/core';
-import { IVisualData } from '@app/interfaces';
+import { Component, Input, OnInit } from '@angular/core';
+import { IVisualData, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { GlyphService } from '@services/glyph.service';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Component({
    selector: 'regor-forum-glyph',
    templateUrl: './forum-glyph.component.html',
    styleUrls: ['./forum-glyph.component.scss'],
 })
-export class ForumGlyphComponent {
-   // #region Properties (3)
+export class ForumGlyphComponent implements OnInit {
+   // #region Properties (4)
 
    @Input() public forumId: string;
+   public forumInfo?: IWatchedForum;
    @Input() public showFallback = true;
    @Input() public visualData: IVisualData;
-   @Input() public icon?: string;
 
-   public get svgIcon() {
-      return this.icon ?? this.visualData?.icon;
-   }
-
-   // #endregion Properties (3)
+   // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(public glyphService: GlyphService, private essentialDataService: EssentialDataService) {}
+   constructor(private essentialDataService: EssentialDataService) {}
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (1)
+   // #region Public Methods (1)
 
-   public get forumName(): Observable<string> {
-      return this.essentialDataService
+   public ngOnInit(): void {
+      this.essentialDataService
          .getForumInfo(this.forumId)
-         .pipe(map((forum) => forum?.name ?? this.forumId));
+         .subscribe((forumInfo) => (this.forumInfo = forumInfo));
    }
 
-   // #endregion Public Accessors (1)
+   // #endregion Public Methods (1)
 }
