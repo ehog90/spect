@@ -16,6 +16,11 @@ export class ForumGlyphComponent {
    @Input() public forumId: string;
    @Input() public showFallback = true;
    @Input() public visualData: IVisualData;
+   @Input() public icon?: string;
+
+   public get svgIcon() {
+      return this.icon ?? this.visualData?.icon;
+   }
 
    // #endregion Properties (3)
 

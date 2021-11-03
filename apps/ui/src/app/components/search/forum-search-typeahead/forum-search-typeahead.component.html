@@ -37,7 +37,11 @@
 <ng-template #forumTemplate let-model="item" let-index="index">
    <div class="d-flex align-items-center">
       <div class="mr-2">
-         <regor-forum-glyph [showFallback]="false" [forumId]="model.disqusID"></regor-forum-glyph>
+         <regor-forum-glyph
+            [showFallback]="false"
+            [forumId]="model.disqusID"
+            [icon]="model?.visualData?.icon"
+         ></regor-forum-glyph>
       </div>
       <div>
          {{ model.name }} ({{ model.disqusID }})

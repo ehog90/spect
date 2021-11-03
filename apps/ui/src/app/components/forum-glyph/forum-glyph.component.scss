@@ -1,1 +1,10 @@
-
+span.inline-icon {
+   display: inline-flex;
+   align-self: center;
+   svg {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+   }
+}

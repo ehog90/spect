@@ -25,6 +25,7 @@ export class ForumEditorDialogComponent implements OnInit {
          visualData: {
             backgroundColor: '#333333',
             foregroundColor: '#FF9900',
+            icon: null,
          },
       };
    }

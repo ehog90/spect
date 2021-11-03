@@ -75,6 +75,35 @@
                </div>
             </div>
          </div>
+         <div class="row">
+            <div class="col-sm-12 col-md-6">
+               <div class="mt-1 mb-1 mt-md-2 mb-md-2">
+                  <label for="icon" class="bg-white p-1">Ikon: </label>
+                  <textarea
+                     class="form-control spect-input"
+                     rows="10"
+                     regorForumColoring
+                     [bgColor]="watchedForum.visualData.foregroundColor"
+                     [fgColor]="watchedForum.visualData.backgroundColor"
+                     [brColor]="watchedForum.visualData.foregroundColor"
+                     [(ngModel)]="watchedForum.visualData.icon"
+                     name="icon"
+                     id="icon"
+                     required
+                  ></textarea>
+               </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+               <label for="svg-container" class="bg-white p-1">Előnézet: </label>
+               <div class="svg-container" id="svg-container">
+                  <svg
+                     regorForumColoring
+                     [fgColorSvg]="watchedForum.visualData.foregroundColor"
+                     [innerHTML]="watchedForum.visualData.icon | safeHtml"
+                  ></svg>
+               </div>
+            </div>
+         </div>
       </div>
    </div>
    <div class="row mt-2">

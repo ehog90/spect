@@ -173,6 +173,7 @@ export interface IWatchedForum {
 export interface IVisualData {
    backgroundColor: string;
    foregroundColor: string;
+   icon?: string;
 }
 
 export interface IUserBenchmark {

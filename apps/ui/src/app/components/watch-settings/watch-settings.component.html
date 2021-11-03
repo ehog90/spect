@@ -22,6 +22,8 @@
                            *ngIf="glyphService.forumHasGlyph(forum.disqusID)"
                            [showFallback]="false"
                            [forumId]="forum.disqusID"
+                           [visualData]="forum?.visualData"
+                           [icon]="forum.visualData?.icon"
                         ></regor-forum-glyph>
                         {{ forum.name }}
                      </h5>

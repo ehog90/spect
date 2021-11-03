@@ -46,6 +46,14 @@ export class ForumColoringDirective {
    }
 
    @Input()
+   public set fgColorSvg(value: string) {
+      if (!value) {
+         return;
+      }
+      this.element.nativeElement.style.fill = value;
+   }
+
+   @Input()
    public set visualData(value: IVisualData) {
       if (!value) {
          return;
