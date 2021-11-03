@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -28,6 +28,18 @@ export class ForumEditorDialogComponent implements OnInit {
             icon: null,
          },
       };
+   }
+
+   public uploadSvg(uploadElement: HTMLInputElement) {
+      const reader = new FileReader();
+      reader.onload = () => {
+         this.watchedForum.visualData.icon = reader.result.toString();
+      };
+      reader.readAsText(uploadElement.files[0]);
+   }
+
+   public removeSvg() {
+      this.watchedForum.visualData.icon = null;
    }
 
    // #endregion Constructors (1)

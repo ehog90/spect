@@ -78,19 +78,32 @@
          <div class="row">
             <div class="col-sm-12 col-md-6">
                <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-                  <label for="icon" class="bg-white p-1">Ikon: </label>
-                  <textarea
-                     class="form-control spect-input"
-                     rows="10"
-                     regorForumColoring
-                     [bgColor]="watchedForum.visualData.foregroundColor"
-                     [fgColor]="watchedForum.visualData.backgroundColor"
-                     [brColor]="watchedForum.visualData.foregroundColor"
-                     [(ngModel)]="watchedForum.visualData.icon"
-                     name="icon"
-                     id="icon"
-                     required
-                  ></textarea>
+                  <label for="svg" class="bg-white p-1">Ikon: </label>
+                  <div>
+                     <input
+                        type="file"
+                        name="svg"
+                        id="svg"
+                        regorForumColoring
+                        [bgColor]="watchedForum.visualData.foregroundColor"
+                        [fgColor]="watchedForum.visualData.backgroundColor"
+                        [brColor]="watchedForum.visualData.foregroundColor"
+                        #svgUpload
+                        (change)="uploadSvg(svgUpload)"
+                     />
+                  </div>
+                  <div class="mt-1">
+                     <button
+                        (click)="removeSvg()"
+                        regorForumColoring
+                        class="btn btn-sm"
+                        [bgColor]="watchedForum.visualData.foregroundColor"
+                        [fgColor]="watchedForum.visualData.backgroundColor"
+                        [brColor]="watchedForum.visualData.foregroundColor"
+                     >
+                        <fa-icon icon="trash" class="ml-1"></fa-icon> Ikon eltávolítása
+                     </button>
+                  </div>
                </div>
             </div>
             <div class="col-sm-12 col-md-6">
