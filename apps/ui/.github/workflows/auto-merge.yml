@@ -1,4 +1,4 @@
-name: SPECT Dependabot Minor Auto-Merge
+name: SPECT Dependabot Minor Automerge
 
 on: [pull_request_target]
 
