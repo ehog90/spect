@@ -41,7 +41,7 @@
     "@fortawesome/free-solid-svg-icons": "^5.15.4",
     "@ngx-loading-bar/core": "^5.1.2",
     "@ngx-loading-bar/http-client": "^5.1.2",
-    "@types/lodash": "^4.14.176",
+    "@types/lodash": "^4.14.177",
     "angular-highcharts": "^12.0.0",
     "angular-web-storage": "^12.0.0",
     "classlist.js": "^1.1.20150312",
