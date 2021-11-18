@@ -69,7 +69,7 @@
     "web-animations-js": "^2.3.2"
   },
   "devDependencies": {
-    "@angular-devkit/architect": "^0.1300.2",
+    "@angular-devkit/architect": "^0.1300.3",
     "@angular-devkit/build-angular": "^12.2.12",
     "@angular-eslint/builder": "12.6.1",
     "@angular-eslint/eslint-plugin": "12.6.1",
