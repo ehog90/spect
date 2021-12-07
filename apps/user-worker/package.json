@@ -35,7 +35,7 @@
     "@nestjs/schedule": "^1.0.1",
     "@nestjs/swagger": "^5.1.4",
     "lodash": "^4.17.21",
-    "mongoose": "^6.0.12",
+    "mongoose": "^6.0.15",
     "redis": "^4.0.0-rc.3",
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
