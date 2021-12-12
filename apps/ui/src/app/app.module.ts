@@ -225,15 +225,6 @@ moment.locale('hu');
       MediaDataService,
       VoteService,
    ],
-   entryComponents: [
-      MediaModalViewComponent,
-      HeatmapDialogComponent,
-      CommentResultDialogComponent,
-      ForumEditorDialogComponent,
-      FullScreenDialogWrapperComponent,
-      MediaContainerComponent,
-      LastByUserComponent,
-   ],
    schemas: [NO_ERRORS_SCHEMA],
    bootstrap: [AppComponent],
 })

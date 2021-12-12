@@ -20,17 +20,7 @@
          ></span>
       </div>
       <div
-         class="
-            meta
-            spect-text-on-pic
-            bottom
-            p-1
-            d-flex
-            w-100
-            justify-content-between
-            align-items-center
-            flex-row
-         "
+         class="meta spect-text-on-pic bottom p-1 d-flex w-100 justify-content-between align-items-center flex-row"
       >
          <span *ngIf="savedMedia.commentsCount > 1; else empty"> {{ savedMedia.commentsCount }}x </span>
          <ng-template #empty>
@@ -59,17 +49,7 @@
          </h2>
       </div>
       <div
-         class="
-            meta
-            spect-text-on-pic
-            bottom
-            p-1
-            d-flex
-            w-100
-            justify-content-end
-            align-items-center
-            flex-row
-         "
+         class="meta spect-text-on-pic bottom p-1 d-flex w-100 justify-content-end align-items-center flex-row"
       >
          <span class="mr-2" *ngIf="savedMedia.commentsCount > 1"> {{ savedMedia.commentsCount }}x </span>
          <span class="mr-2" *ngIf="savedMedia.isAnimated">

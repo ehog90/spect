@@ -5,6 +5,7 @@
       "sourceMap": true,
       "declaration": false,
       // "strictNullChecks": true,
+      "skipLibCheck": true,
       "module": "es2020",
       "moduleResolution": "node",
       "experimentalDecorators": true,
