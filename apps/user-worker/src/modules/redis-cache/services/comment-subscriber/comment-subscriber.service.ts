@@ -1,7 +1,7 @@
 import { RedisTopic } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient } from 'redis';
-import { RedisClientType } from 'redis/dist/lib/client';
+import { RedisClientType } from '@node-redis/client/dist/lib/client';
 import { Subject } from 'rxjs';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { DisqusComment } from '../../entities/shared/comment';
@@ -16,7 +16,7 @@ export class CommentSubscriberService {
   }`;
 
   public readonly incomingCommentsSubject = new Subject<DisqusComment>();
-  public redisClient: RedisClientType;
+  public redisClient: RedisClientType<any>;
 
   // #endregion Properties (3)
 

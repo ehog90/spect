@@ -10,10 +10,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import * as lodash from 'lodash';
 import { createClient } from 'redis';
-import { RedisClientType } from 'redis/dist/lib/client';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { tokenizeKeywords } from 'src/utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { RedisClientType } from '@node-redis/client/dist/lib/client';
 
 @Injectable()
 export class RedisCacheService {
@@ -24,7 +24,7 @@ export class RedisCacheService {
     process.env.REDIS_HOST ?? 'localhost'
   }`;
 
-  public redisClient: RedisClientType;
+  public redisClient: RedisClientType<any>;
 
   // #endregion Properties (2)
 
