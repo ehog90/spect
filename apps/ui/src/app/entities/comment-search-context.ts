@@ -7,29 +7,35 @@ export type TextSearchLogicalOperator = 'AND' | 'OR';
 declare const Buffer;
 
 export interface ICommentSearchContext {
-   // #region Properties (4)
+   // #region Properties (6)
 
    forumIds: string[];
+   limit: number;
    logicalOperator: TextSearchLogicalOperator;
+   offset: number;
    texts: string[];
    userIds: string[];
 
-   // #endregion Properties (4)
+   // #endregion Properties (6)
 }
 
 export class CommentSearchContext implements ICommentSearchContext {
-   // #region Properties (4)
+   // #region Properties (6)
 
    public forumIds: string[] = [];
+   public limit = 100;
    public logicalOperator: TextSearchLogicalOperator = 'AND';
+   public offset = 0;
    public texts: string[] = [];
    public userIds: string[] = [''];
 
-   // #endregion Properties (4)
+   // #endregion Properties (6)
 
    // #region Constructors (1)
 
    constructor(context: ICommentSearchContext) {
+      this.limit = context.limit;
+      this.offset = context.offset;
       this.forumIds = context.forumIds;
       this.userIds = context.userIds;
       this.texts = context.texts;
@@ -91,6 +97,8 @@ export class CommentSearchContext implements ICommentSearchContext {
 
    public static create() {
       return new CommentSearchContext({
+         offset: 0,
+         limit: 100,
          forumIds: [],
          userIds: [],
          texts: [''],
@@ -100,6 +108,8 @@ export class CommentSearchContext implements ICommentSearchContext {
 
    public static createSimple(searchString: string) {
       return new CommentSearchContext({
+         offset: 0,
+         limit: 100,
          forumIds: [],
          userIds: [],
          texts: [searchString],
@@ -114,7 +124,7 @@ export class CommentSearchContext implements ICommentSearchContext {
 
    // #endregion Public Static Methods (3)
 
-   // #region Public Methods (12)
+   // #region Public Methods (13)
 
    public addForum(forumId: string) {
       this.forumIds = uniq([...this.forumIds, forumId]);
@@ -124,9 +134,6 @@ export class CommentSearchContext implements ICommentSearchContext {
       if (this.canAddNewText) {
          this.texts.push('');
       }
-   }
-   public insertText(text: string) {
-      this.texts = uniq([...this.texts.filter((t) => !!t), text]);
    }
 
    public addUser(userId: string) {
@@ -138,6 +145,10 @@ export class CommentSearchContext implements ICommentSearchContext {
       const deburred = original.map((text) => deburr(text));
       this.texts = uniq([...original, ...deburred]);
       this.logicalOperator = 'OR';
+   }
+
+   public insertText(text: string) {
+      this.texts = uniq([...this.texts.filter((t) => !!t), text]);
    }
 
    public lowercase(index: number) {
@@ -180,6 +191,8 @@ export class CommentSearchContext implements ICommentSearchContext {
          userIds: this.userIds,
          texts: this.texts,
          logicalOperator: this.logicalOperator,
+         limit: this.limit,
+         offset: this.offset,
       };
    }
 
@@ -189,5 +202,5 @@ export class CommentSearchContext implements ICommentSearchContext {
       }
    }
 
-   // #endregion Public Methods (12)
+   // #endregion Public Methods (13)
 }
