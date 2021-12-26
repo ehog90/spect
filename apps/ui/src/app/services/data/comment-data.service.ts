@@ -126,7 +126,6 @@ export class CommentDataService {
    }
 
    public searchCommentsV2EventStream(searchContext: ICommentSearchContext): Observable<IComment> {
-      console.log('sc', searchContext);
       const searchParams = new URLSearchParams();
       searchContext.texts.forEach((text) => searchParams.append('texts', text));
       searchContext.userIds.forEach((userId) => searchParams.append('userIds', userId));
