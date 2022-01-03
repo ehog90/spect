@@ -92,7 +92,7 @@
     "chromedriver": "^96.0.0",
     "copyfiles": "^2.4.1",
     "cucumber": "^6.0.5",
-    "eslint": "^8.5.0",
+    "eslint": "^8.6.0",
     "eslint-config-prettier": "^8.3.0",
     "eslint-plugin-import": "2.25.4",
     "eslint-plugin-jsdoc": "^37.5.1",
