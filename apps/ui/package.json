@@ -31,7 +31,7 @@
     "@angular/core": "^13.1.1",
     "@angular/fire": "^7.2.0",
     "@angular/forms": "^13.1.2",
-    "@angular/platform-browser": "^13.1.1",
+    "@angular/platform-browser": "^13.1.2",
     "@angular/platform-browser-dynamic": "^13.1.2",
     "@angular/router": "^13.1.1",
     "@angular/service-worker": "^13.1.2",
