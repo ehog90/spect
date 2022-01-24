@@ -86,7 +86,7 @@
     "@types/moment": "^2.13.0",
     "@types/moment-timezone": "^0.5.30",
     "@typescript-eslint/eslint-plugin": "5.10.1",
-    "@typescript-eslint/parser": "5.10.0",
+    "@typescript-eslint/parser": "5.10.1",
     "bootstrap": "^4.6.1",
     "chai": "^4.3.4",
     "chromedriver": "^96.0.0",
