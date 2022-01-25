@@ -88,7 +88,7 @@
     "@typescript-eslint/eslint-plugin": "5.10.1",
     "@typescript-eslint/parser": "5.10.1",
     "bootstrap": "^4.6.1",
-    "chai": "^4.3.4",
+    "chai": "^4.3.5",
     "chromedriver": "^96.0.0",
     "copyfiles": "^2.4.1",
     "cucumber": "^6.0.5",
