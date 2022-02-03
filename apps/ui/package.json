@@ -43,7 +43,7 @@
     "@ngx-loading-bar/http-client": "^6.0.1",
     "@types/lodash": "^4.14.178",
     "angular-highcharts": "^13.0.1",
-    "angular-web-storage": "^12.0.0",
+    "angular-web-storage": "^13.0.0",
     "color": "^4.2.0",
     "core-js": "^3.21.0",
     "d3": "^7.3.0",
