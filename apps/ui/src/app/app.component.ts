@@ -1,11 +1,10 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
 
 import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
-import { MessagingService } from './services/messaging.service';
-import { ServiceWorkerService } from './services/service-worker.service';
 import { ThemeService } from './services/theme.service';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
@@ -27,12 +26,11 @@ export class AppComponent implements OnInit {
    // #region Constructors (1)
 
    constructor(
-      private messagingService: MessagingService,
-      private swService: ServiceWorkerService,
-      public themeService: ThemeService,
-      public liveDataService: LiveDataService,
-      private router: Router,
-      private firebaseDataService: FirebaseDataService
+      private readonly firebaseService: FirebaseService,
+      public readonly themeService: ThemeService,
+      public readonly liveDataService: LiveDataService,
+      private readonly router: Router,
+      private readonly firebaseDataService: FirebaseDataService
    ) {}
 
    // #endregion Constructors (1)
@@ -70,9 +68,9 @@ export class AppComponent implements OnInit {
          _this.searchString = '';
       });
       try {
-         const isRegistered = await this.swService.isFirebaseServiceRegistered();
+         const isRegistered = await this.firebaseService.isFirebaseServiceRegistered();
          if (isRegistered) {
-            const token = await this.messagingService.getPermissionAndUpdate();
+            const token = await this.firebaseService.getFirebasePermissionAndUpdate();
             if (!token) {
                this.firebaseStatus = 'ERROR';
                return;

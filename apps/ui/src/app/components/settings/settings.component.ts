@@ -1,11 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { IFirebaseEntity } from '@app/interfaces';
+import { FirebaseService } from '@services/firebase.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
-import { MessagingService } from '@services/messaging.service';
-import { ServiceWorkerService } from '@services/service-worker.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastrService } from 'ngx-toastr';
-import { from, of } from 'rxjs';
+import { from, lastValueFrom, of } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { mergeMap } from 'rxjs/operators';
 
@@ -35,12 +34,11 @@ export class SettingsComponent implements OnInit {
    // #region Constructors (1)
 
    constructor(
-      private firebaseDataService: FirebaseDataService,
-      private messagingService: MessagingService,
-      public swService: ServiceWorkerService,
-      public localPersistenceService: LocalPersistenceService,
-      private timezoneService: TimezoneService,
-      private toastr: ToastrService
+      private readonly firebaseDataService: FirebaseDataService,
+      public readonly firebaseService: FirebaseService,
+      public readonly localPersistenceService: LocalPersistenceService,
+      private readonly timezoneService: TimezoneService,
+      private readonly toastr: ToastrService
    ) {}
 
    // #endregion Constructors (1)
@@ -68,15 +66,15 @@ export class SettingsComponent implements OnInit {
       if (this.fcmToken != null) {
          const token = this.fcmToken;
          this.fcmToken = null;
-         await this.firebaseDataService.deleteFirebaseRegistration(token).toPromise();
-         await this.swService.unRegisterFirebaseService();
+         await lastValueFrom(this.firebaseDataService.deleteFirebaseRegistration(token));
+         await this.firebaseService.unRegisterFirebaseService();
          await this.checkRegistrationStatus();
          location.reload();
       }
    }
 
    public async enablePushNotifications() {
-      const getFcm = from(this.messagingService.getPermissionAndUpdate());
+      const getFcm = from(this.firebaseService.getFirebasePermissionAndUpdate());
       getFcm
          .pipe(
             mergeMap((fcmToken) => {
@@ -98,13 +96,13 @@ export class SettingsComponent implements OnInit {
    }
 
    public async ngOnInit() {
-      this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
+      this.serviceWorkerRegistered = await this.firebaseService.isFirebaseServiceRegistered();
       if (this.serviceWorkerRegistered) {
-         this.fcmToken = await this.messagingService.getPermissionAndUpdate();
+         this.fcmToken = await this.firebaseService.getFirebasePermissionAndUpdate();
          if (this.fcmToken) {
-            this.fcmSettings = await this.firebaseDataService
-               .getFirebaseRegistration(this.fcmToken)
-               .toPromise();
+            this.fcmSettings = await lastValueFrom(
+               this.firebaseDataService.getFirebaseRegistration(this.fcmToken)
+            );
          }
       }
    }
@@ -136,11 +134,11 @@ export class SettingsComponent implements OnInit {
 
    private async checkRegistrationStatus() {
       if (this.fcmToken) {
-         this.serviceWorkerRegistered = await this.swService.isFirebaseServiceRegistered();
+         this.serviceWorkerRegistered = await this.firebaseService.isFirebaseServiceRegistered();
          if (this.serviceWorkerRegistered) {
-            this.fcmSettings = await this.firebaseDataService
-               .getFirebaseRegistration(this.fcmToken)
-               .toPromise();
+            this.fcmSettings = await lastValueFrom(
+               this.firebaseDataService.getFirebaseRegistration(this.fcmToken)
+            );
          } else {
             this.fcmSettings = null;
          }

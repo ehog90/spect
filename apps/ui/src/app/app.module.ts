@@ -63,10 +63,8 @@ import { ThreadDataService } from '@services/data/thread-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
-import { MessagingService } from '@services/messaging.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
-import { ServiceWorkerService } from '@services/service-worker.service';
 import { ThemeService } from '@services/theme.service';
 import { TimezoneService } from '@services/timezone.service';
 import { UserManagementService } from '@services/user-management.service';
@@ -107,6 +105,7 @@ import { VoteViewComponent } from './components/vote-view/vote-view.component';
 import { ProfilePictureDirective } from './directives/profile-picture.directive';
 import { MediaDataService } from './services/data/media-data.service';
 import { ForumBadgeComponent } from './components/forum-badge/forum-badge.component';
+import { FirebaseService } from '@services/firebase.service';
 
 library.add(fas);
 moment.locale('hu');
@@ -208,9 +207,7 @@ moment.locale('hu');
    ],
    providers: [
       BackendService,
-      MessagingService,
       UserManagementService,
-      ServiceWorkerService,
       UserStatusService,
       LocalPersistenceService,
       TimezoneService,
@@ -224,6 +221,7 @@ moment.locale('hu');
       ModalWindowService,
       MediaDataService,
       VoteService,
+      FirebaseService,
    ],
    schemas: [NO_ERRORS_SCHEMA],
    bootstrap: [AppComponent],
