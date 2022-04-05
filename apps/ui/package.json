@@ -44,7 +44,7 @@
     "@types/lodash": "^4.14.181",
     "angular-highcharts": "^13.0.1",
     "angular-web-storage": "^13.0.0",
-    "color": "^4.2.1",
+    "color": "^4.2.3",
     "core-js": "^3.21.1",
     "d3": "^7.4.2",
     "firebase": "^9.6.10",
