@@ -91,7 +91,7 @@
     "chai": "^4.3.6",
     "chromedriver": "^97.0.4",
     "copyfiles": "^2.4.1",
-    "cucumber": "^6.0.5",
+    "cucumber": "^6.0.7",
     "eslint": "^8.13.0",
     "eslint-config-prettier": "^8.5.0",
     "eslint-plugin-import": "2.26.0",
