@@ -42,6 +42,20 @@ namespace SpectBackend.Controllers
             return users;
         }
 
+        [HttpPost("forum/blocking/{userId}")]
+        public async Task BlockUser(
+            [FromRoute] string userId)
+        {
+            await _disqusClient.BlockUser(userId, BuiltInUsers.REGOR);
+        }
+
+        [HttpDelete("forum/blocking/{userId}")]
+        public async Task UnblockUser(
+            [FromRoute] string userId)
+        {
+            await _disqusClient.UnBlockUser(userId, BuiltInUsers.REGOR);
+        }
+
         [HttpDelete("forum/ban-block/{forumId}")]
         public async Task<List<DisqusUserWithPercentile>> UnBanTopPercentileFromForumAndUnblock(
             [FromRoute] string forumId,
