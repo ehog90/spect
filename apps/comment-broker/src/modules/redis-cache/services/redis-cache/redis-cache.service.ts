@@ -13,8 +13,7 @@ import {
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
 import { Injectable, Logger } from '@nestjs/common';
-import { createClient } from 'redis';
-import { RedisClientType } from 'redis/dist/lib/client';
+import { createClient, RedisClientType } from 'redis';
 import { hours, minutes } from 'src/utils/time';
 
 @Injectable()
