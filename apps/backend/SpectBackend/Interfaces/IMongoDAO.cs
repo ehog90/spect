@@ -70,7 +70,7 @@ namespace SpectBackend.Interfaces
         Task<List<WatchedForum>> GetAllWatchedForumsAsync();
         Task<List<WatchedForum>> GetActiveWatchedForumsAsync();
         Task<WatchedForum> GetWatchedForumAsync(string disqusId);
-        Task AddOrModifyWatchedForumAsync(WatchedForum watchedForum);
+        Task UpsertWatchedForumAsync(WatchedForum watchedForum);
         Task DeleteWatchedForumAsync(string disqusId);
         Task ActivateWatchedForumAsync(string disqusId);
         Task DeactivateWatchedForumAsync(string disqusId);

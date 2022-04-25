@@ -25,5 +25,7 @@ namespace SpectBackend.Entities.Mongo
         [BsonElement("bgColor")] [Required] public string BackgroundColor { get; set; }
 
         [BsonElement("fgColor")] [Required] public string ForegroundColor { get; set; }
+
+        [BsonElement("icon")] public string Icon { get; set; }
     }
 }
