@@ -119,7 +119,7 @@
     "sass-lint": "^1.13.1",
     "swagger-ts-generator": "^2.0.6",
     "ts-node": "^10.7.0",
-    "typescript": "4.6.3",
+    "typescript": "4.6.4",
     "webpack-bundle-analyzer": "^4.5.0",
     "zone.js": "~0.11.5"
   },
