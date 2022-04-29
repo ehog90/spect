@@ -1,4 +1,4 @@
-FROM node:17.3.0-alpine3.13
+FROM node:18.0.0-alpine3.15
 
 ARG NPM_TOKEN_ARG
 ENV NPM_TOKEN $NPM_TOKEN_ARG
