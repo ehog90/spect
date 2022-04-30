@@ -19,9 +19,9 @@ namespace SpectBackend.Services
 
         public async Task<DisqusExtractedData> ExtractThreadDataAsync(string threadUrl)
         {
-            var request = new RestRequest("", Method.GET);
-            request.Timeout = 10000;
-            request.AddQueryParameter("url", threadUrl);
+            var request = new RestRequest("", Method.Get)
+                .AddQueryParameter("url", threadUrl)
+                .WithTimeout(10_000);
             try
             {
                 var response =
@@ -37,7 +37,9 @@ namespace SpectBackend.Services
         public DisqusExtractorService(ILogger<DisqusExtractorService> logger)
         {
             _logger = logger;
-            _client = new RestClient("https://extract.services.disqus.com") {Encoding = Encoding.UTF8};
+            var options = new RestClientOptions
+                {Encoding = Encoding.UTF8, BaseUrl = new Uri("https://extract.services.disqus.com")};
+            _client = new RestClient(options);
             _client.UseNewtonsoftJson();
         }
     }

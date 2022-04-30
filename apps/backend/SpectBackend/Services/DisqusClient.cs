@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using RestSharp;
 using RestSharp.Serializers.NewtonsoftJson;
 using SpectBackend.Entities.Disqus;
-using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
@@ -35,94 +33,89 @@ namespace SpectBackend.Services
 
         public DisqusClient(ILogger<DisqusClient> logger)
         {
-            _client = new RestClient("https://disqus.com") {Encoding = Encoding.UTF8};
+            var options = new RestClientOptions {Encoding = Encoding.UTF8, BaseUrl = new Uri("https://disqus.com")};
+            _client = new RestClient(options);
             _client.UseNewtonsoftJson();
             _logger = logger;
         }
 
         public async Task<DisqusThread> GetThreadInfoFromDisqus(string threadId)
         {
-            return await Task.Run(async () =>
+            var request = new RestRequest("/api/3.0/threads/details.json", Method.Get)
+                .AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey)
+                .AddQueryParameter("thread", threadId)
+                .WithTimeout(10_000);
+            try
             {
-                var request = new RestRequest("/api/3.0/threads/details.json", Method.GET);
-                request.Timeout = 10000;
-                request.AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey);
-                request.AddQueryParameter("thread", threadId);
-                try
-                {
-                    var response =
-                        await _client.ExecuteWithRetryAsync<DisqusResponse<DisqusThread>>(request);
-                    return response.Data.Response;
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e);
-                }
+                var response =
+                    await _client.ExecuteWithRetryAsync<DisqusResponse<DisqusThread>>(request);
+                return response.Data.Response;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
 
-                return null;
-            });
+            return null;
         }
 
         public async Task<List<DisqusUser>> GetAllUsersFromForum(string forumId)
         {
-            return await Task.Run(async () =>
+            DisqusCursor cursor = null;
+            var users = new List<DisqusUser>();
+            try
             {
-                DisqusCursor cursor = null;
-                var users = new List<DisqusUser>();
-                try
+                do
                 {
-                    do
+                    var request = new RestRequest("/api/3.0/forums/listMostActiveUsers.json", Method.Get)
+                        .AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey)
+                        .AddQueryParameter("limit", "100")
+                        .AddQueryParameter("forum", forumId)
+                        .WithTimeout(30_000);
+                    var response = await _client.ExecuteWithRetryAsync<DisqusResponse<List<DisqusUser>>>(request);
+                    if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
+                    if (response.IsSuccessful)
                     {
-                        var request = new RestRequest("/api/3.0/forums/listMostActiveUsers.json", Method.GET);
-                        request.AddQueryParameter("api_key", GENERAL_ACCESS.ApiKey);
-                        request.AddQueryParameter("limit", "100");
-                        request.AddQueryParameter("forum", forumId);
-                        request.Timeout = 30000;
-                        var response = await _client.ExecuteWithRetryAsync<DisqusResponse<List<DisqusUser>>>(request);
-                        if (cursor != null && cursor.HasNext) request.AddQueryParameter("cursor", cursor.Next);
-                        if (response.IsSuccessful)
-                        {
-                            var responseData = response.Data;
-                            users.AddRange(responseData.Response);
-                            cursor = responseData.Cursor;
-                        }
-                        else
-                        {
-                            cursor = null;
-                        }
-                    } while (cursor != null && cursor.HasNext);
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e);
-                }
+                        var responseData = response.Data;
+                        users.AddRange(responseData.Response);
+                        cursor = responseData.Cursor;
+                    }
+                    else
+                    {
+                        cursor = null;
+                    }
+                } while (cursor != null && cursor.HasNext);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
 
-                return users;
-            });
+            return users;
         }
 
         public async Task BanFromEszhaz(DisqusUser disqusUser, string forumId)
         {
-            var request = new RestRequest("/api/3.0/blacklists/add.json", Method.POST);
-            request.AddParameter("api_key", REGOR.ApiKey);
-            request.AddParameter("api_secret", REGOR.Secret);
-            request.AddParameter("access_token", REGOR.AccessToken);
-            request.AddParameter("forum", "eszhaz");
-            request.AddParameter("user", $"username:{disqusUser.UserName}");
-            request.AddParameter("notes", $"spectban: src: {forumId}");
-            request.Timeout = 30000;
+            var request = new RestRequest("/api/3.0/blacklists/add.json", Method.Post)
+                .AddParameter("api_key", REGOR.ApiKey)
+                .AddParameter("api_secret", REGOR.Secret)
+                .AddParameter("access_token", REGOR.AccessToken)
+                .AddParameter("forum", "eszhaz")
+                .AddParameter("user", $"username:{disqusUser.UserName}")
+                .AddParameter("notes", $"spectban: src: {forumId}")
+                .WithTimeout(30_000);
             await _client.ExecuteAsync(request);
         }
 
         public async Task UnBanFromEszhaz(DisqusUser disqusUser, string forumId)
         {
-            var request = new RestRequest("/api/3.0/blacklists/remove.json", Method.POST);
-            request.AddParameter("api_key", REGOR.ApiKey);
-            request.AddParameter("api_secret", REGOR.Secret);
-            request.AddParameter("access_token", REGOR.AccessToken);
-            request.AddParameter("forum", "eszhaz");
-            request.AddParameter("user", $"username:{disqusUser.UserName}");
-            request.Timeout = 30000;
+            var request = new RestRequest("/api/3.0/blacklists/remove.json", Method.Post)
+                .AddParameter("api_key", REGOR.ApiKey)
+                .AddParameter("api_secret", REGOR.Secret)
+                .AddParameter("access_token", REGOR.AccessToken)
+                .AddParameter("forum", "eszhaz")
+                .AddParameter("user", $"username:{disqusUser.UserName}")
+                .WithTimeout(30_000);
             await _client.ExecuteAsync(request);
         }
 
@@ -136,13 +129,13 @@ namespace SpectBackend.Services
                 _ => 0
             };
 
-            var request = new RestRequest("/api/3.0/posts/vote.json", Method.POST);
-            request.AddParameter("api_key", disqusCredential.ApiKey);
-            request.AddParameter("api_secret", disqusCredential.Secret);
-            request.AddParameter("access_token", disqusCredential.AccessToken);
-            request.AddParameter("vote", vote);
-            request.AddParameter("post", comment.CommentBody.DisqusId);
-            request.Timeout = 30000;
+            var request = new RestRequest("/api/3.0/posts/vote.json", Method.Post)
+                .AddParameter("api_key", disqusCredential.ApiKey)
+                .AddParameter("api_secret", disqusCredential.Secret)
+                .AddParameter("access_token", disqusCredential.AccessToken)
+                .AddParameter("vote", vote)
+                .AddParameter("post", comment.CommentBody.DisqusId)
+                .WithTimeout(30_000);
             await _client.ExecuteAsync(request);
         }
 
@@ -162,50 +155,50 @@ namespace SpectBackend.Services
                 _ => 0
             };
 
-            var request = new RestRequest("/api/3.0/posts/report.json", Method.POST);
-            request.AddParameter("api_key", disqusCredential.ApiKey);
-            request.AddParameter("api_secret", disqusCredential.Secret);
-            request.AddParameter("access_token", disqusCredential.AccessToken);
-            request.AddParameter("reason", reason);
-            request.AddParameter("post", comment.CommentBody.DisqusId);
-            request.Timeout = 30000;
+            var request = new RestRequest("/api/3.0/posts/report.json", Method.Post)
+                .AddParameter("api_key", disqusCredential.ApiKey)
+                .AddParameter("api_secret", disqusCredential.Secret)
+                .AddParameter("access_token", disqusCredential.AccessToken)
+                .AddParameter("reason", reason)
+                .AddParameter("post", comment.CommentBody.DisqusId)
+                .WithTimeout(30_000);
             await _client.ExecuteAsync(request);
         }
 
         public async Task BlockUser(string userId, DisqusCredential disqusCredential)
         {
-            var request = new RestRequest("/api/3.0/users/block/create.json", Method.POST);
-            request.AddParameter("api_key", disqusCredential.ApiKey);
-            request.AddParameter("api_secret", disqusCredential.Secret);
-            request.AddParameter("access_token", disqusCredential.AccessToken);
-            request.AddParameter("user", userId);
-            request.Timeout = 30000;
+            var request = new RestRequest("/api/3.0/users/block/create.json", Method.Post)
+                .AddParameter("api_key", disqusCredential.ApiKey)
+                .AddParameter("api_secret", disqusCredential.Secret)
+                .AddParameter("access_token", disqusCredential.AccessToken)
+                .AddParameter("user", userId)
+                .WithTimeout(30_000);
             await _client.ExecuteAsync(request);
         }
 
         public async Task UnBlockUser(string userId, DisqusCredential disqusCredential)
         {
-            var request = new RestRequest("/api/3.0/users/block/delete.json", Method.POST);
-            request.AddParameter("api_key", disqusCredential.ApiKey);
-            request.AddParameter("api_secret", disqusCredential.Secret);
-            request.AddParameter("access_token", disqusCredential.AccessToken);
-            request.AddParameter("user", userId);
-            request.Timeout = 30000;
+            var request = new RestRequest("/api/3.0/users/block/delete.json", Method.Post)
+                .AddParameter("api_key", disqusCredential.ApiKey)
+                .AddParameter("api_secret", disqusCredential.Secret)
+                .AddParameter("access_token", disqusCredential.AccessToken)
+                .AddParameter("user", userId)
+                .WithTimeout(30_000);
             await _client.ExecuteAsync(request);
         }
 
         public async Task ReplyToComment(string parentId, string threadId, string message,
             DisqusCredential disqusCredential)
         {
-            var request = new RestRequest("/api/3.0/posts/create.json", Method.POST);
-            request.AddParameter("api_key", disqusCredential.ApiKey);
-            request.AddParameter("api_secret", disqusCredential.Secret);
-            request.AddParameter("access_token", disqusCredential.AccessToken);
-            request.AddParameter("thread", threadId);
-            request.AddParameter("parent", parentId);
-            request.AddParameter("rating", "");
-            request.AddParameter("message", message);
-            request.Timeout = 30000;
+            var request = new RestRequest("/api/3.0/posts/create.json", Method.Post)
+                .AddParameter("api_key", disqusCredential.ApiKey)
+                .AddParameter("api_secret", disqusCredential.Secret)
+                .AddParameter("access_token", disqusCredential.AccessToken)
+                .AddParameter("thread", threadId)
+                .AddParameter("parent", parentId)
+                .AddParameter("rating", "")
+                .AddParameter("message", message)
+                .WithTimeout(30_000);
             await _client.ExecuteAsync(request);
         }
     }

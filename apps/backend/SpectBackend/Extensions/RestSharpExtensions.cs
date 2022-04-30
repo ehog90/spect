@@ -7,13 +7,13 @@ namespace SpectBackend.Extensions
 {
     public static class RestSharpExtensions
     {
-        public static async Task<IRestResponse<T>> ExecuteWithRetryAsync<T>(this RestClient restClient,
-            IRestRequest request,
+        public static async Task<RestResponse<T>> ExecuteWithRetryAsync<T>(this RestClient restClient,
+            RestRequest request,
             TimeSpan? waitingTime = null,
             int retryCount = 5,
             CancellationToken cancellationToken = default)
         {
-            IRestResponse<T> response;
+            RestResponse<T> response;
             var success = false;
             var time = waitingTime ?? TimeSpan.FromSeconds(5);
             do
@@ -29,6 +29,17 @@ namespace SpectBackend.Extensions
             } while (success && retryCount > 0);
 
             return response;
+        }
+
+        public static bool IsSuccessfulAndHasData<T>(this RestResponse<T> response)
+        {
+            return response.IsSuccessful && response.Data != null;
+        }
+
+        public static RestRequest WithTimeout(this RestRequest request, int timeout)
+        {
+            request.Timeout = timeout;
+            return request;
         }
     }
 }
