@@ -4,16 +4,14 @@ import { CommentManagerService } from 'src/modules/message-broker/comment-manage
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { wait } from 'src/utils/wait';
-import { hours, minutes } from 'src/utils/time';
+import { minutes } from 'src/utils/time';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
-import { Cron } from '@nestjs/schedule';
 
 @Injectable()
 export class SchedulerService {
   // #region Properties (2)
 
   private readonly backwardMs = minutes(1, 'MS');
-  private readonly backwardCronMs = hours(24, 'MS');
   // 3 hours
   private readonly logger = new Logger(SchedulerService.name);
 
@@ -56,11 +54,6 @@ export class SchedulerService {
         await this.commentManager.addCommentFromRest(comment);
       }
     });
-  }
-
-  @Cron('3 0 * * *')
-  public async cronSafePeriod() {
-    this.checkComments(this.backwardCronMs, 1.1);
   }
 
   private async setup() {
