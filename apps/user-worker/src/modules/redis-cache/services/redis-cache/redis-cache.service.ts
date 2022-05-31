@@ -9,11 +9,10 @@ import { ICachedUser } from '@ehog90/spect-entities/user';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import * as lodash from 'lodash';
-import { createClient } from 'redis';
+import { createClient, RedisClientType } from 'redis';
 import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
 import { tokenizeKeywords } from 'src/utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
-import { RedisClientType } from '@node-redis/client/dist/lib/client';
 
 @Injectable()
 export class RedisCacheService {
