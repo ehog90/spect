@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Text.Json.Serialization;
+using AspNetCore.Proxy;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -27,6 +28,7 @@ namespace SpectBackend
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddProxies();
             services.AddMvc(options =>
                 {
                     options.Filters.Add(typeof(ValidateModelStateAttribute));
@@ -54,7 +56,7 @@ namespace SpectBackend
             services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>();
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo {Title = "Spect API", Version = "v1"});
+                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Spect API", Version = "v1" });
             });
             services.AddCors(options =>
             {
@@ -70,6 +72,8 @@ namespace SpectBackend
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            var commentBrokerEndpoint = Environment.GetEnvironmentVariable("COMMENT_BROKER_URL") ??
+                                        "http://localhost:6700";
 
             app.UseDefaultFiles();
             if (env.IsDevelopment())
@@ -93,6 +97,7 @@ namespace SpectBackend
                     RequestPath = "/media"
                 });
             }
+
             app.UseSwagger(options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
             app.UseMvc();
             app.UseSwaggerUI(c =>
@@ -107,6 +112,10 @@ namespace SpectBackend
                 endpoints.MapHub<TickEventsHub>("/api/hubs/tick-events");
                 endpoints.MapHub<VoteEventsHub>("/api/hubs/vote-events");
             });
+            app.UseProxies(proxies =>
+                proxies.Map("comment-broker-backfill",
+                    proxy => proxy.UseHttp($"{commentBrokerEndpoint}/backfill/backfill"))
+            );
         }
     }
 }
