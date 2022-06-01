@@ -72,8 +72,8 @@ namespace SpectBackend
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            var commentBrokerEndpoint = Environment.GetEnvironmentVariable("COMMENT_BROKER_URL") ??
-                                        "http://localhost:6700";
+            string commentBrokerEndpoint = Environment.GetEnvironmentVariable("COMMENT_BROKER_URL") ??
+                                           "http://localhost:6700";
 
             app.UseDefaultFiles();
             if (env.IsDevelopment())
@@ -113,9 +113,11 @@ namespace SpectBackend
                 endpoints.MapHub<VoteEventsHub>("/api/hubs/vote-events");
             });
             app.UseProxies(proxies =>
+            {
                 proxies.Map("comment-broker-backfill",
-                    proxy => proxy.UseHttp($"{commentBrokerEndpoint}/backfill/backfill"))
-            );
+                    proxy => proxy.UseHttp((context, args) =>
+                        $"{commentBrokerEndpoint}/backfill/backfill{context.Request.QueryString}"));
+            });
         }
     }
 }
