@@ -8,3 +8,10 @@ export function takeChars(str: string, n: number) {
 export function countLines(str: string): number {
    return (str.match(/\n/g) || '').length + 1;
 }
+
+export function parenthesis(val: unknown): string {
+   if (!val) {
+      return '';
+   }
+   return `(${val})`;
+}

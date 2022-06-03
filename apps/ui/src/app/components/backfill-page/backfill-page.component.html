@@ -1,0 +1,38 @@
+<h3 class="text-primary">Kommentek visszatöltése</h3>
+<div class="card bg-dark text-primary mb-3">
+   <div class="card-header">
+      <h5>Visszatöltés</h5>
+   </div>
+   <div class="card-body">
+      <regor-loading-decorator [streamMonitor]="streamMonitor" *ngIf="streamMonitor.isActive">
+      </regor-loading-decorator>
+      <div *ngIf="!streamMonitor.isActive" class="row mb-2 mb-md-3">
+         <div class="col-12 col-md-4 d-flex align-items-center">Elmúlt adott óraszám</div>
+         <div class="col-12 col-md-8 d-flex align-items-center">
+            <div class="input-group spec spect-input">
+               <input
+                  type="number"
+                  class="form-control form-control-lg spect-input spect-input-light"
+                  [(ngModel)]="hours"
+               />
+               <span class="input-group-append">
+                  <span class="input-group-text text-lg-center search" (click)="initiateBackfill()">
+                     <fa-icon [icon]="['fas', 'download']" class="pl-2 pr-2"></fa-icon>
+                  </span>
+               </span>
+            </div>
+         </div>
+      </div>
+      <div class="row" *ngIf="backfillResult && !streamMonitor.isActive">
+         <div class="col-12 d-flex">
+            <regor-forum-badge
+               [hideActions]="true"
+               *ngFor="let backfilled of backfillResult.backfilled"
+               [forumId]="backfilled.forumId"
+               [textToAppend]="backfilled.count"
+            >
+            </regor-forum-badge>
+         </div>
+      </div>
+   </div>
+</div>

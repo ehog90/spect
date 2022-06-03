@@ -4,5 +4,8 @@
    "editor.formatOnPaste": true,
    "typescript.preferences.quoteStyle": "single",
    "editor.formatOnSave": true,
-   "typescript.tsdk": "node_modules/typescript/lib"
+   "typescript.tsdk": "node_modules/typescript/lib",
+   "[html]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+   }
 }

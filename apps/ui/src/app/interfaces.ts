@@ -298,3 +298,14 @@ export interface IHighchartsForumData {
    name: string;
    visible?: boolean;
 }
+
+export interface IForumAndCount {
+   forumId: string;
+   count: number;
+}
+
+export interface IBackfillResult {
+   backfilled: IForumAndCount[];
+   startTime: string | Date;
+   endTime: string | Date;
+}

@@ -15,6 +15,10 @@ export class ForumBadgeComponent extends Mixin(WithDispose) implements OnInit {
    @Input()
    public forumId: string;
    public forumName: string;
+   @Input()
+   public hideActions = false;
+   @Input()
+   public textToAppend: number | string = '';
    @Output()
    public remove = new EventEmitter();
 

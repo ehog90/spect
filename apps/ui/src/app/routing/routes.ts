@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { BackfillPageComponent } from '@components/backfill-page/backfill-page.component';
 import { UserFileComponent } from '@components/files/user-file/user-file.component';
 import { ForumStatComponent } from '@components/forum-stat/forum-stat.component';
 import { LastActiveUsersComponent } from '@components/last-active-users/last-active-users.component';
@@ -57,4 +58,5 @@ export const routes: Routes = [
    },
    { path: 'user-file/:userId', component: UserFileComponent },
    { path: 'playground', component: PlaygroundComponent },
+   { path: 'backfill', component: BackfillPageComponent },
 ];

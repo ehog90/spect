@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { IComment } from '@app/interfaces';
-import * as signalR from '@aspnet/signalr';
+import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
 
@@ -16,9 +16,9 @@ export class LiveDataService {
    private _downvotesCount = 0;
    private _upvotesCount = 0;
    private _votesCount = 0;
-   private commentEventsConnection: signalR.HubConnection;
-   private tickEventsConnection: signalR.HubConnection;
-   private voteEventsConnection: signalR.HubConnection;
+   private commentEventsConnection: HubConnection;
+   private tickEventsConnection: HubConnection;
+   private voteEventsConnection: HubConnection;
 
    public readonly commentEvents = new Subject<IComment>();
    public readonly tickEvents = new Subject<ITickEvent>();
@@ -66,9 +66,7 @@ export class LiveDataService {
 
    public async startLiveComments() {
       await this.commentEventsConnection?.stop();
-      this.commentEventsConnection = new signalR.HubConnectionBuilder()
-         .withUrl(this.commentEventsEndpoint)
-         .build();
+      this.commentEventsConnection = new HubConnectionBuilder().withUrl(this.commentEventsEndpoint).build();
       await this.commentEventsConnection.start();
       this.commentEventsConnection.on('Comment', (args) => {
          this.commentEvents.next(args);
@@ -77,7 +75,7 @@ export class LiveDataService {
 
    public async startLiveVotes() {
       await this.voteEventsConnection?.stop();
-      this.voteEventsConnection = new signalR.HubConnectionBuilder().withUrl(this.voteEventsEndpoint).build();
+      this.voteEventsConnection = new HubConnectionBuilder().withUrl(this.voteEventsEndpoint).build();
       await this.voteEventsConnection.start();
       this.voteEventsConnection.on('Vote', (args) => {
          this.voteEvents.next(args);
@@ -86,7 +84,7 @@ export class LiveDataService {
 
    public async startTicks() {
       this.tickEventsConnection?.stop();
-      this.tickEventsConnection = new signalR.HubConnectionBuilder().withUrl(this.tickEventsEndpoint).build();
+      this.tickEventsConnection = new HubConnectionBuilder().withUrl(this.tickEventsEndpoint).build();
       await this.tickEventsConnection.start();
       this.tickEventsConnection.on('LiveTick', (tickEvent: ITickEvent) => {
          switch (tickEvent.eventType) {

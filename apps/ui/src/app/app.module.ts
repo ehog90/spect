@@ -106,7 +106,9 @@ import { ProfilePictureDirective } from './directives/profile-picture.directive'
 import { MediaDataService } from './services/data/media-data.service';
 import { ForumBadgeComponent } from './components/forum-badge/forum-badge.component';
 import { FirebaseService } from '@services/firebase.service';
-
+import { BackfillPageComponent } from './components/backfill-page/backfill-page.component';
+import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
+import { ParenthesisPipe } from './pipes/parenthesis.pipe';
 library.add(fas);
 moment.locale('hu');
 
@@ -177,6 +179,8 @@ moment.locale('hu');
       VoteGlyphComponent,
       ForumHighchartsComponent,
       ForumBadgeComponent,
+      BackfillPageComponent,
+      ParenthesisPipe,
    ],
    imports: [
       CommonModule,
@@ -222,6 +226,7 @@ moment.locale('hu');
       MediaDataService,
       VoteService,
       FirebaseService,
+      CommentBackfillDataService,
    ],
    schemas: [NO_ERRORS_SCHEMA],
    bootstrap: [AppComponent],

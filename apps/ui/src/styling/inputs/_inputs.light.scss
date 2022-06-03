@@ -2,7 +2,7 @@
 
 textarea,
 input[type='text'],
-input[type='search'] {
+input[type='search'] input[type='number'] {
    &.spect-input {
       background-color: theme-color('primary');
       color: theme-color('dark');
@@ -28,7 +28,6 @@ input[type='search'] {
          color: theme-color('dark');
       }
 
-
       @include placeholder {
          color: lighten(theme-color('primary'), 40%);
       }
@@ -36,12 +35,11 @@ input[type='search'] {
 }
 
 .spect-input {
-
    .input-group-prepend,
    .input-group-append {
-      >.input-group-text {
+      > .input-group-text {
          background-color: darken(theme-color('primary'), 8%);
-         color: theme-color('dark')
+         color: theme-color('dark');
       }
    }
 }

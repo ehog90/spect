@@ -9,8 +9,8 @@
    ></fa-icon>
    <ng-template #forumData>
       <regor-forum-glyph [showFallback]="false" [forumId]="forumId" class="mr-2"></regor-forum-glyph>
-      <span class="badge-text mr-2"> {{ forumName }}</span>
-      <span class="badge-text pointer" (click)="remove.emit()">
+      <span class="badge-text mr-2"> {{ forumName }} {{ textToAppend | parenthesis }}</span>
+      <span class="badge-text pointer" *ngIf="!hideActions" (click)="remove.emit()">
          <fa-icon [icon]="['fas', 'trash']"></fa-icon>
       </span>
    </ng-template>
