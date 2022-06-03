@@ -25,7 +25,9 @@ export class BackfillStatus {
     startTime: Date,
     earliestTime: Date,
   ) {
-    this.backfilled = backfilled;
+    this.backfilled = backfilled
+      .filter((bf) => !!bf.count)
+      .sort((a, b) => b.count - a.count);
     this.startTime = startTime;
     this.earliestTime = earliestTime;
   }
