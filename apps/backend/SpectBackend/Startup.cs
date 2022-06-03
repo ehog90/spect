@@ -114,7 +114,7 @@ namespace SpectBackend
             });
             app.UseProxies(proxies =>
             {
-                proxies.Map("comment-broker-backfill",
+                proxies.Map("microservice/comment-broker-backfill",
                     proxy => proxy.UseHttp((context, args) =>
                         $"{commentBrokerEndpoint}/backfill/backfill{context.Request.QueryString}"));
             });

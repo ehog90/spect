@@ -18,6 +18,8 @@ services:
       - USER_WORKER_URL=http://spect-user-worker:6525
       - REDIS_WORKER_URL=http://spect-user-worker:6525
       - MONGO_HOST=spect-mongo
+      - MONGO_PORT=27017
+      - MEDIA_BASE_DIR=/dm
       - COMMENT_BROKER_URL=http://spect-comment-broker:6700
   spect-mongo:
     container_name: spect-mongo

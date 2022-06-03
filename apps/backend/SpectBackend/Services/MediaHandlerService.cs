@@ -20,7 +20,7 @@ namespace SpectBackend.Services
 {
     public class MediaHandlerService : IMediaHandlerService
     {
-        private static readonly string MediaBaseDir = "/dm";
+        private static readonly string MediaBaseDir = Environment.GetEnvironmentVariable("MEDIA_BASE_DIR") ?? "/dm";
         private static readonly string FullImagesDir = Path.Combine(MediaBaseDir, "full-images");
         private static readonly string ThumbnailsDir = Path.Combine(MediaBaseDir, "thumbnails");
         private readonly HttpClient _httpClient;
@@ -34,13 +34,14 @@ namespace SpectBackend.Services
         {
             _mongoDao = mongoDao;
             _httpClient = new HttpClient
-                {MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30)};
+                { MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30) };
             _logger = logger;
 
             ThumbnailJpegEncoder.Quality = 45;
             Directory.CreateDirectory(FullImagesDir);
             Directory.CreateDirectory(ThumbnailsDir);
         }
+
         public async Task<Comment> ProcessMediaForComment(Comment comment)
         {
             var dataToSave = new List<Tuple<MediaWithComments, Comment>>();
