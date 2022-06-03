@@ -2,7 +2,8 @@
 
 textarea,
 input[type='text'],
-input[type='search'] input[type='number'] {
+input[type='search'],
+input[type='number'] {
    &.spect-input {
       background-color: theme-color('primary');
       color: theme-color('dark');

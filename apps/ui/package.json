@@ -129,7 +129,7 @@
     }
   },
   "lint-staged": {
-    "src/**/*.{js,ts,css,scss,html}": [
+    "src/**/*.{js,ts,css,html}": [
       "npm run lint:fix"
     ]
   }
