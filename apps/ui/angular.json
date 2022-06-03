@@ -173,7 +173,6 @@
       }
     }
   },
-  "defaultProject": "spect-ui",
   "schematics": {
     "@schematics/angular:component": {
       "prefix": "regor",
