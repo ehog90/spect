@@ -61,7 +61,7 @@
     "husky": "^8.0.1",
     "jest": "^27.5.1",
     "lint-staged": "^12.4.3",
-    "prettier": "^2.7.0",
+    "prettier": "^2.7.1",
     "supertest": "^6.2.3",
     "ts-jest": "^27.1.5",
     "ts-loader": "^9.3.0",
