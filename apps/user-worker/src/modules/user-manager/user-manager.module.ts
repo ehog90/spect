@@ -7,10 +7,11 @@ import { MongoModule } from '../mongo/mongo.module';
 import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { CacheController } from './controllers/cache/cache.controller';
 import { UserManagerController } from './controllers/user-manager/user-manager.controller';
+import { CommentEventHandler } from './handlers/comment.handler';
 import { UserManagerService } from './services/user-manager/user-manager.service';
 
 @Module({
-  providers: [UserManagerService],
+  providers: [UserManagerService, CommentEventHandler],
   imports: [
     CqrsModule,
     MongoModule,

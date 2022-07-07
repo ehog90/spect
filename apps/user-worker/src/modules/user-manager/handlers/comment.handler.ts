@@ -1,8 +1,9 @@
-import { IEventHandler } from '@nestjs/cqrs';
+import { EventsHandler, IEventHandler } from '@nestjs/cqrs';
 
+import { CommentEvent } from '../../redis-cache/events/comment.event';
 import { UserManagerService } from '../../user-manager/services/user-manager/user-manager.service';
-import { CommentEvent } from '../events/comment.event';
 
+@EventsHandler(CommentEvent)
 export class CommentEventHandler implements IEventHandler<CommentEvent> {
   constructor(private readonly userManagerService: UserManagerService) {}
 
