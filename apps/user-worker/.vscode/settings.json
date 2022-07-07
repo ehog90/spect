@@ -1,3 +1,9 @@
 {
-    "javascript.preferences.importModuleSpecifier": "relative"
+  "files.eol": "\n",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true
+  },
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "vsicons.presets.nestjs": true,
+  "vsicons.presets.angular": false
 }

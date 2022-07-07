@@ -7,16 +7,15 @@ import {
 } from '@ehog90/spect-entities/redis';
 import { ICachedUser } from '@ehog90/spect-entities/user';
 import { Injectable, Logger } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
 import * as lodash from 'lodash';
 import { createClient, RedisClientType } from 'redis';
-import { mapMongoDocumentToCachedUser } from 'src/utils/mappers';
-import { tokenizeKeywords } from 'src/utils/string-utils';
+import { mapMongoDocumentToCachedUser } from '../../../../utils/mappers';
+import { tokenizeKeywords } from '../../../../utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 
 @Injectable()
 export class RedisCacheService {
-  // #region Properties (2)
+  // #region Properties (3)
 
   private readonly logger = new Logger(RedisCacheService.name);
   private readonly redisUrl = `redis://${
@@ -25,7 +24,7 @@ export class RedisCacheService {
 
   public redisClient: RedisClientType<any>;
 
-  // #endregion Properties (2)
+  // #endregion Properties (3)
 
   // #region Constructors (1)
 
@@ -35,7 +34,7 @@ export class RedisCacheService {
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (7)
+  // #region Public Methods (6)
 
   public async getUser(userId: string): Promise<[string, ICachedUser]> {
     const userData = await this.redisClient.get(
@@ -57,11 +56,6 @@ export class RedisCacheService {
     this.logger.log(
       `Cache updated, user count, users: ${count}, hours: ${hours}`,
     );
-  }
-
-  @Cron('0 */4 * * *')
-  public async rebuildCacheRegular() {
-    this.rebuildCache(4);
   }
 
   public async searchForKeys(searchString: string): Promise<string[]> {
@@ -125,13 +119,9 @@ export class RedisCacheService {
     this.logger.log('Wipe Users and Keywords Cache - Finished');
   }
 
-  // #endregion Public Methods (7)
+  // #endregion Public Methods (6)
 
-  // #region Private Methods (5)
-
-  private onCommentReceived(commentStr: string) {
-    this.logger.log(`Comment received: ${commentStr}`);
-  }
+  // #region Private Methods (4)
 
   private onRedisConnect() {
     this.logger.log(`Connected to redis: ${this.redisUrl}`);
@@ -171,5 +161,5 @@ export class RedisCacheService {
     await this.redisClient.connect();
   }
 
-  // #endregion Private Methods (5)
+  // #endregion Private Methods (4)
 }

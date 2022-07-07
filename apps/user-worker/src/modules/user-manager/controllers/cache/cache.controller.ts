@@ -1,15 +1,15 @@
 import { IBulkUserRequest, IBulkUserResponse } from '@ehog90/spect-entities';
 import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
-import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { mapCachedUserToRestResponse } from 'src/utils/mappers';
+import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 @Controller('cache')
 @ApiTags('cache')
 export class CacheController {
   // #region Constructors (1)
 
-  constructor(private cacheService: RedisCacheService) {}
+  constructor(private readonly cacheService: RedisCacheService) {}
 
   // #endregion Constructors (1)
 

@@ -1,9 +1,9 @@
 import { RedisTopic } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
+import { EventBus } from '@nestjs/cqrs';
 import { createClient, RedisClientType } from 'redis';
-import { Subject } from 'rxjs';
-import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
 import { DisqusComment } from '../../entities/shared/comment';
+import { CommentEvent } from '../../events/comment.event';
 
 @Injectable()
 export class CommentSubscriberService {
@@ -13,15 +13,13 @@ export class CommentSubscriberService {
   private readonly redisUrl = `redis://${
     process.env.REDIS_HOST ?? 'localhost'
   }`;
-
-  public readonly incomingCommentsSubject = new Subject<DisqusComment>();
   public redisClient: RedisClientType<any>;
 
   // #endregion Properties (3)
 
   // #region Constructors (1)
 
-  constructor(private readonly dao: DaoService) {
+  constructor(private readonly eventBus: EventBus) {
     this.setupRedis();
   }
 
@@ -47,9 +45,9 @@ export class CommentSubscriberService {
 
   private onCommentReceived(comment: DisqusComment) {
     this.logger.log(
-      `Comment received: ${comment.commentBody.disqusId} (${comment.commentBody.author.displayName} from ${comment.forumId})`,
+      `💬 Comment received: ${comment.commentBody.disqusId} (${comment.commentBody.author.displayName} from ${comment.forumId})`,
     );
-    this.incomingCommentsSubject.next(comment);
+    this.eventBus.publish(new CommentEvent(comment));
   }
 
   private onRedisConnect() {

@@ -1,10 +1,10 @@
 import { UserStatus } from '@ehog90/spect-entities/user';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { DisqusUser } from 'src/modules/disqus-fetcher/entities/user';
-import { UserFetcherService } from 'src/modules/disqus-fetcher/services/user-fetcher/user-fetcher.service';
-import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
+import { DisqusUser } from '../../../disqus-fetcher/entities/user';
+import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
+import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 @Controller('user-manager')
 @ApiTags('User Management')

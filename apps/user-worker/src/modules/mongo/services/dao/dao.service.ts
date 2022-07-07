@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { DisqusUser } from 'src/modules/disqus-fetcher/entities/user';
-import { DisqusComment } from 'src/modules/redis-cache/entities/shared/comment';
 import { createHash } from 'crypto';
 import * as moment from 'moment';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { User, UserDocument } from '@ehog90/spect-entities/mongo';
 import { UserStatus } from '@ehog90/spect-entities/user';
+import { DisqusComment } from '@ehog90/spect-entities';
+import { DisqusUser } from '../../../disqus-fetcher/entities/user';
 @Injectable()
 export class DaoService {
   // #region Constructors (1)
