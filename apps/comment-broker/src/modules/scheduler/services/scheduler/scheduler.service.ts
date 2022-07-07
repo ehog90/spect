@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as moment from 'moment';
-import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
 import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
+import { CommentManagerService } from 'src/modules/message-broker/services/comment-manager/comment-manager.service';
 import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { wait } from 'src/utils/wait';
-import { minutes } from 'src/utils/time';
 import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
+import { minutes } from 'src/utils/time';
+import { wait } from 'src/utils/wait';
 
 @Injectable()
 export class SchedulerService {

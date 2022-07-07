@@ -1,7 +1,7 @@
 import {
   difference,
-  intersection,
   differenceBy,
+  intersection,
   intersectionBy,
   ValueIteratee,
 } from 'lodash';

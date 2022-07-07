@@ -1,21 +1,22 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
-import { LiveStream } from '../../live-stream';
 import {
   DisqusVote,
   LivePostBody,
   LiveTypingBody,
   LiveVoteBody,
 } from '@ehog90/spect-entities';
-import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
+import { Injectable, Logger } from '@nestjs/common';
 import * as moment from 'moment';
-import { CommentManagerService } from 'src/modules/message-broker/comment-manager/comment-manager.service';
-import { LiveMessage } from '../../entities/live-message';
 import { Subject } from 'rxjs';
+import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
+import { CommentManagerService } from 'src/modules/message-broker/services/comment-manager/comment-manager.service';
+import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
+import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 import { minutes } from 'src/utils/time';
-import { LiveStreamStore } from '../live-stream.store';
+
+import { LiveMessage } from '../../entities/live-message';
+import { LiveStream } from '../../live-stream';
 import { InternetTestService } from '../internet-test/internet-test.service';
+import { LiveStreamStore } from '../live-stream.store';
 
 @Injectable()
 export class LiveStreamService {

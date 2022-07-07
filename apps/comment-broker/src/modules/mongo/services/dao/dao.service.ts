@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
 import {
+  Comment,
   CommentDocument,
   WatchedForum,
   WatchedForumDocument,
-  Comment,
 } from '@ehog90/spect-entities/mongo';
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class DaoService {

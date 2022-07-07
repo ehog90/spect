@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
 import { DisqusFetcherService } from './disqus-fetcher.service';
 
 describe('DisqusFetcherService', () => {

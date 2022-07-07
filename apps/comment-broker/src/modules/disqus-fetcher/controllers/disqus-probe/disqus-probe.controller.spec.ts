@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
 import { DisqusProbeController } from './disqus-probe.controller';
 
 describe('DisqusProbeController', () => {

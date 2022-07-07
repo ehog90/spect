@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
 import { RedisController } from './redis.controller';
 
 describe('RedisController', () => {

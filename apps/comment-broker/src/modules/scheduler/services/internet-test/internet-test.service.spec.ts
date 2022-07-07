@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
 import { InternetTestService } from './internet-test.service';
 
 describe('InternetTestService', () => {

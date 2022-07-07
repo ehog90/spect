@@ -1,5 +1,6 @@
 import { Controller, Delete, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+
 import { RedisCacheService } from '../../services/redis-cache/redis-cache.service';
 
 @Controller('redis')
