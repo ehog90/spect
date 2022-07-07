@@ -2,6 +2,7 @@ import { RedisTopic } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 import { createClient, RedisClientType } from 'redis';
+
 import { DisqusComment } from '../../entities/shared/comment';
 import { CommentEvent } from '../../events/comment.event';
 

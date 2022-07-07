@@ -2,6 +2,7 @@ import { UserStatus } from '@ehog90/spect-entities/user';
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
 import { lastValueFrom } from 'rxjs';
+
 import { DisqusUser, DisqusUserResponse } from '../../entities/user';
 
 @Injectable()

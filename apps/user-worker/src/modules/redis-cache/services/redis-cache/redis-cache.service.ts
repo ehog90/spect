@@ -9,6 +9,7 @@ import { ICachedUser } from '@ehog90/spect-entities/user';
 import { Injectable, Logger } from '@nestjs/common';
 import * as lodash from 'lodash';
 import { createClient, RedisClientType } from 'redis';
+
 import { mapMongoDocumentToCachedUser } from '../../../../utils/mappers';
 import { tokenizeKeywords } from '../../../../utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';

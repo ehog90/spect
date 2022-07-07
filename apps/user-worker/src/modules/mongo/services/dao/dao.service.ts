@@ -1,11 +1,12 @@
+import { DisqusComment } from '@ehog90/spect-entities';
+import { User, UserDocument } from '@ehog90/spect-entities/mongo';
+import { UserStatus } from '@ehog90/spect-entities/user';
 import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
 import { createHash } from 'crypto';
 import * as moment from 'moment';
 import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { User, UserDocument } from '@ehog90/spect-entities/mongo';
-import { UserStatus } from '@ehog90/spect-entities/user';
-import { DisqusComment } from '@ehog90/spect-entities';
+
 import { DisqusUser } from '../../../disqus-fetcher/entities/user';
 @Injectable()
 export class DaoService {
