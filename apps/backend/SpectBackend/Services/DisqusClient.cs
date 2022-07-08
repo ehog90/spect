@@ -33,7 +33,7 @@ namespace SpectBackend.Services
 
         public DisqusClient(ILogger<DisqusClient> logger)
         {
-            var options = new RestClientOptions {Encoding = Encoding.UTF8, BaseUrl = new Uri("https://disqus.com")};
+            var options = new RestClientOptions { Encoding = Encoding.UTF8, BaseUrl = new Uri("https://disqus.com") };
             _client = new RestClient(options);
             _client.UseNewtonsoftJson();
             _logger = logger;
@@ -49,7 +49,7 @@ namespace SpectBackend.Services
             {
                 var response =
                     await _client.ExecuteWithRetryAsync<DisqusResponse<DisqusThread>>(request);
-                return response.Data.Response;
+                return response.Data?.Response;
             }
             catch (Exception e)
             {
@@ -77,8 +77,11 @@ namespace SpectBackend.Services
                     if (response.IsSuccessful)
                     {
                         var responseData = response.Data;
-                        users.AddRange(responseData.Response);
-                        cursor = responseData.Cursor;
+                        if (responseData != null)
+                        {
+                            users.AddRange(responseData.Response);
+                            cursor = responseData.Cursor;
+                        }
                     }
                     else
                     {

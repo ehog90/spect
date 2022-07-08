@@ -1,6 +1,5 @@
 using SpectBackend.Entities.Disqus;
 using SpectBackend.Entities.Mongo;
-using SpectBackend.Entities.Stream;
 
 namespace SpectBackend.Entities.Intermediate
 {

@@ -32,7 +32,8 @@ namespace SpectBackend.Services
                 _mongoDao.GetUserCommentsForHourFromAllCommentsAsync(CancellationToken.None, userIds, dateTime,
                     forumId));
             return allComments.SelectMany(x => x).GroupBy(x => x.CommentBody.DisqusId)
-                .Select(x => x.FirstOrDefault()).OrderByDescending(x => x.CommentBody.Time).ToList();
+                .Select(x => x.FirstOrDefault()).Where(x => x != null).OrderByDescending(x => x?.CommentBody.Time)
+                .ToList();
         }
 
         public async Task<UserActivity> GetActivityForUserFromUsersDataAsync(string userId, string ianaTimeZoneId)
@@ -40,7 +41,8 @@ namespace SpectBackend.Services
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             var commentStats = (await _mongoDao.FindUserAsync(userId)).HourlyStatistics;
             var byDate = commentStats.Keys.Select(key =>
-                    Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.UnixToDateTime(), timeZoneInfo), commentStats[key]))
+                    Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.UnixToDateTime(), timeZoneInfo),
+                        commentStats[key]))
                 .OrderByDescending(x => x.Item1).GroupBy(x => x.Item1.Date).ToList();
             var oldestDate = byDate.Last().Key;
             var userActivity = new UserActivity(userId, ianaTimeZoneId);

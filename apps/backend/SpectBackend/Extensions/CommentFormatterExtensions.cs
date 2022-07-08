@@ -19,20 +19,23 @@ namespace SpectBackend.Extensions
             while (cursor.MoveNext())
                 foreach (var commentWithMatch in cursor.Current)
                 {
-                    var key =
-                        $"{commentWithMatch.CommentBody.Author.DisplayName} ({commentWithMatch.CommentBody.Author.UserName}, User ID: {commentWithMatch.CommentBody.Author.UserId})";
-                    if (userDictionary.ContainsKey(key))
+                    if (commentWithMatch?.CommentBody?.Author != null)
                     {
-                        userDictionary[key] += 1;
-                    }
-                    else
-                    {
-                        userDictionary[key] = 1;
-                    }
+                        var key =
+                            $"{commentWithMatch.CommentBody.Author.DisplayName} ({commentWithMatch.CommentBody.Author.UserName}, User ID: {commentWithMatch.CommentBody.Author.UserId})";
+                        if (userDictionary.ContainsKey(key))
+                        {
+                            userDictionary[key] += 1;
+                        }
+                        else
+                        {
+                            userDictionary[key] = 1;
+                        }
 
-                    if (userInfo == null) userInfo = commentWithMatch.CommentBody?.Author;
-                    builder.Append(commentWithMatch.ToRawString(i));
-                    ++i;
+                        if (userInfo == null) userInfo = commentWithMatch.CommentBody?.Author;
+                        builder.Append(commentWithMatch.ToRawString(i));
+                        ++i;
+                    }
                 }
 
             if (generateUserStatistics)

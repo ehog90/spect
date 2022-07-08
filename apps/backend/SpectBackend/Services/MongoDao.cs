@@ -44,7 +44,7 @@ namespace SpectBackend.Services
             {
                 mongoPort = Convert.ToInt32(Environment.GetEnvironmentVariable("MONGO_PORT"));
             }
-            catch (FormatException exception)
+            catch (FormatException)
             {
             }
             MongoClientSettings mongoClientSettings = new MongoClientSettings
@@ -655,24 +655,10 @@ namespace SpectBackend.Services
             return _users.Find(filter).SingleOrDefault();
         }
 
-        public FullUserData FindUser(string userId)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            return _users.Find(filter).SingleOrDefault();
-        }
-
         public async Task<FullUserData> FindUserAsync(string userId)
         {
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             return await (await _users.FindAsync(filter)).SingleOrDefaultAsync();
-        }
-
-
-        public async Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(
-            CancellationToken cancellationToken)
-        {
-            return await _users.FindAsync(x => true, new FindOptions<FullUserData> { BatchSize = 100 },
-                cancellationToken);
         }
 
         public async Task<FullUserData> AddLabelToUserAsync(string userId, string label)

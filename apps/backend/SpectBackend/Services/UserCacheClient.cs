@@ -32,19 +32,27 @@ namespace SpectBackend.Services
                 .AddQueryParameter("searchFor", searchString);
             var response =
                 await _client.ExecuteAsync<RedisUserSearchResults>(request);
-            return response.IsSuccessfulAndHasData()
-                ? new HashSet<string>(response.Data.UserIDs)
-                : new HashSet<string>();
+            if (response.Data?.UserIDs != null)
+                return response.IsSuccessfulAndHasData()
+                    ? new HashSet<string>(response.Data.UserIDs)
+                    : new HashSet<string>();
+            else
+                return new HashSet<string>();
         }
 
 
         public async Task<List<UserData>> GetUserData(HashSet<string> userIds)
         {
             var request = new RestRequest("/cache/user", Method.Post)
-                .AddJsonBody(new RedisUserRequest {UserIds = new HashSet<string>(userIds)});
+                .AddJsonBody(new RedisUserRequest { UserIds = new HashSet<string>(userIds) });
             var response =
                 await _client.ExecuteAsync<RedisUserResponse>(request);
-            return response.IsSuccessfulAndHasData() ? new List<UserData>(response.Data.Users) : new List<UserData>();
+            if (response.Data?.Users != null)
+                return response.IsSuccessfulAndHasData()
+                    ? new List<UserData>(response.Data.Users)
+                    : new List<UserData>();
+            else
+                return new List<UserData>();
         }
     }
 }

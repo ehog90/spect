@@ -95,8 +95,6 @@ namespace SpectBackend.Interfaces
             bool ignoreHistoricNames = false,
             int limit = 100);
         Task<FullUserData> FindUserAsync(string userId);
-
-        Task<IAsyncCursor<FullUserData>> GetAllUsersCursoredAsync(CancellationToken cancellationToken);
         Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label);
         Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds);
         Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);

@@ -11,7 +11,6 @@ using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
-using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
@@ -25,7 +24,6 @@ namespace SpectBackend.Services
         private static readonly string ThumbnailsDir = Path.Combine(MediaBaseDir, "thumbnails");
         private readonly HttpClient _httpClient;
         private static readonly int ThumbnailSize = 200;
-        private static readonly int SavedSize = 500;
         private static readonly JpegEncoder ThumbnailJpegEncoder = new JpegEncoder();
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<MediaHandlerService> _logger;

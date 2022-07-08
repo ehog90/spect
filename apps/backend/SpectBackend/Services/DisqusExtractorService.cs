@@ -28,7 +28,7 @@ namespace SpectBackend.Services
                     await _client.ExecuteWithRetryAsync<List<DisqusExtractedData>>(request);
                 return response.Data?.First();
             }
-            catch (Exception exception)
+            catch (Exception)
             {
                 return new DisqusExtractedData();
             }
