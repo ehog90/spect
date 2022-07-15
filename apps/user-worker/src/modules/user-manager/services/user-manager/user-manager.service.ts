@@ -33,7 +33,6 @@ export class UserManagerService {
     await this.redisCacheService.updateUser(userId);
   }
 
-  @Cron('0 4 * * *')
   private async checkOutdatedUsers() {
     const outdatedUsers = this.dao.getOutdatedUsers();
     this.logger.log('Checking outdated users...');
