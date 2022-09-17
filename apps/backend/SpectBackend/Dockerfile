@@ -15,4 +15,4 @@ WORKDIR /app
 RUN apk add --no-cache tzdata
 COPY --from=build-env /app/out .
 
-CMD sleep 20 && dotnet SpectBackend.dll
+CMD dotnet SpectBackend.dll
