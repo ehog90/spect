@@ -43,14 +43,14 @@ export const answerFadingAnimations = [
          'collapsed',
          style({
             height: '0px',
-            'padding-bottom': '0',
+            paddingBottom: '0',
          })
       ),
       state(
          'expanded',
          style({
             height: AUTO_STYLE,
-            'padding-bottom': '3px',
+            paddingBottom: '3px',
          })
       ),
       transition('expanded <=> collapsed', animate('500ms ease-in')),

@@ -1,7 +1,9 @@
+@use "sass:math";
 @import '../../../styling/_variables/variables.nontheme';
 @import '~bootstrap/scss/functions';
 @import '~bootstrap/scss/variables';
 @import '~bootstrap/scss/mixins';
+
 
 @mixin avatar-picture-container($base-size, $margin-ratio: 0.15) {
    height: $base-size * $margin-ratio + $base-size;
@@ -50,8 +52,8 @@ div {
       white-space: nowrap;
       text-overflow: ellipsis;
 
-      & > h5 {
-         & > .comment-header-text {
+      &>h5 {
+         &>.comment-header-text {
             overflow: hidden;
             text-overflow: ellipsis;
          }
@@ -129,11 +131,11 @@ h5.title {
       margin-right: 0.2rem;
    }
 
-   padding-right: $toolbar-height / 2;
+   padding-right: math.div($toolbar-height, 2);
 
-   & > .avatar-container {
+   &>.avatar-container {
       border-radius: 50%;
-      margin-right: $toolbar-height / 8;
+      margin-right: math.div($toolbar-height, 8);
       @include avatar-picture-container($toolbar-height * 0.9);
 
       @include media-breakpoint-down(md) {
@@ -144,7 +146,7 @@ h5.title {
          @include avatar-picture-container($toolbar-height * 0.8);
       }
 
-      & > img {
+      &>img {
          &.avatar {
             @include avatar-picture($toolbar-height * 0.9);
 
@@ -162,7 +164,7 @@ h5.title {
    div.meta {
       color: white;
 
-      & > .meta-row {
+      &>.meta-row {
          &.user {
             font-size: $toolbar-height * 0.39;
             font-weight: 600;
@@ -181,17 +183,17 @@ h5.title {
    }
 
    @include media-breakpoint-down(sm) {
-      border-radius: $toolbar-height / 2.1;
-      padding-right: $toolbar-height / 2.1;
+      border-radius: math.div($toolbar-height, 2.1);
+      padding-right: math.div($toolbar-height, 2.1);
    }
 }
 
 .blocked-message {
-   > h5 {
+   >h5 {
       font-size: 1.3rem;
    }
 
-   > .frown {
+   >.frown {
       font-size: 3rem;
    }
 }
@@ -201,7 +203,7 @@ div.media {
    border-radius: $toolbar-height * 1.75 + 0.1rem $toolbar-height * 1.75 + 0.1rem;
    background-color: darken(theme-color('dark'), 10%);
 
-   & > .media-item {
+   &>.media-item {
       cursor: pointer;
 
       &:not(:first-of-type) {
@@ -212,7 +214,7 @@ div.media {
          }
       }
 
-      & > a {
+      &>a {
          height: $toolbar-height * 1.75;
          width: $toolbar-height * 1.75;
          border: 0.2rem solid theme-color('primary');
@@ -221,7 +223,7 @@ div.media {
          text-decoration: none;
 
          &.youtube {
-            & > fa-icon {
+            &>fa-icon {
                font-size: $toolbar-height;
 
                @include media-breakpoint-down(sm) {
@@ -231,7 +233,7 @@ div.media {
          }
 
          &.gif {
-            & > div {
+            &>div {
                font-size: $toolbar-height * 0.6;
                background-color: rgba(0, 0, 0, 0.67);
                font-weight: 200;
@@ -269,8 +271,7 @@ regor-rounded-button-fontawesome {
    cursor: pointer;
    border-bottom: 0;
 
-   a {
-   }
+   a {}
 }
 
 .card-footer {
