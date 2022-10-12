@@ -6,13 +6,11 @@ describe('PasteViewComponent', () => {
    let component: PasteViewComponent;
    let fixture: ComponentFixture<PasteViewComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [PasteViewComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [PasteViewComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(PasteViewComponent);

@@ -6,13 +6,11 @@ describe('WatchSettingsComponent', () => {
    let component: WatchSettingsComponent;
    let fixture: ComponentFixture<WatchSettingsComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [WatchSettingsComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [WatchSettingsComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(WatchSettingsComponent);

@@ -6,13 +6,11 @@ describe('CommentsWithPaginationComponent', () => {
    let component: CommentsWithPaginationComponent;
    let fixture: ComponentFixture<CommentsWithPaginationComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [CommentsWithPaginationComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [CommentsWithPaginationComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(CommentsWithPaginationComponent);

@@ -6,13 +6,11 @@ describe('ThemeSelectorComponent', () => {
    let component: ThemeSelectorComponent;
    let fixture: ComponentFixture<ThemeSelectorComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ThemeSelectorComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ThemeSelectorComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ThemeSelectorComponent);

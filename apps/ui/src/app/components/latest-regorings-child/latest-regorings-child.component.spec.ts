@@ -6,13 +6,11 @@ describe('LatestRegoringsChildComponent', () => {
    let component: LatestRegoringsChildComponent;
    let fixture: ComponentFixture<LatestRegoringsChildComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [LatestRegoringsChildComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [LatestRegoringsChildComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(LatestRegoringsChildComponent);

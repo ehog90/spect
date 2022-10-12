@@ -6,13 +6,11 @@ describe('UserFileComponent', () => {
    let component: UserFileComponent;
    let fixture: ComponentFixture<UserFileComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [UserFileComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [UserFileComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(UserFileComponent);

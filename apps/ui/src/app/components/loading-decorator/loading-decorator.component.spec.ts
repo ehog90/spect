@@ -6,13 +6,11 @@ describe('LoadingDecoratorComponent', () => {
    let component: LoadingDecoratorComponent;
    let fixture: ComponentFixture<LoadingDecoratorComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [LoadingDecoratorComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [LoadingDecoratorComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(LoadingDecoratorComponent);

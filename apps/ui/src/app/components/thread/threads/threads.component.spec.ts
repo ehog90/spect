@@ -6,13 +6,11 @@ describe('ThreadsComponent', () => {
    let component: ThreadsComponent;
    let fixture: ComponentFixture<ThreadsComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ThreadsComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ThreadsComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ThreadsComponent);

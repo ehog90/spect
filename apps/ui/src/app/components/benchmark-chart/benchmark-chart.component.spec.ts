@@ -6,13 +6,11 @@ describe('BenchmarkChartComponent', () => {
    let component: BenchmarkChartComponent;
    let fixture: ComponentFixture<BenchmarkChartComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [BenchmarkChartComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [BenchmarkChartComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(BenchmarkChartComponent);

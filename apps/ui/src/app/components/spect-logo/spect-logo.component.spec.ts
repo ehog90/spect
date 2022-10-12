@@ -6,13 +6,11 @@ describe('SpectLogoComponent', () => {
    let component: SpectLogoComponent;
    let fixture: ComponentFixture<SpectLogoComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [SpectLogoComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [SpectLogoComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(SpectLogoComponent);

@@ -6,13 +6,11 @@ describe('ForumGlyphComponent', () => {
    let component: ForumGlyphComponent;
    let fixture: ComponentFixture<ForumGlyphComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ForumGlyphComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ForumGlyphComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ForumGlyphComponent);

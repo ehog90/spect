@@ -6,13 +6,11 @@ describe('TopCommentsComponent', () => {
    let component: TopCommentsComponent;
    let fixture: ComponentFixture<TopCommentsComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [TopCommentsComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [TopCommentsComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(TopCommentsComponent);

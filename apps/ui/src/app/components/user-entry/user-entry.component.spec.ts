@@ -6,13 +6,11 @@ describe('UserEntryComponent', () => {
    let component: UserEntryComponent;
    let fixture: ComponentFixture<UserEntryComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [UserEntryComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [UserEntryComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(UserEntryComponent);

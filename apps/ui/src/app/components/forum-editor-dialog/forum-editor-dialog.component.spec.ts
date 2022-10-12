@@ -6,13 +6,11 @@ describe('ForumEditorDialogComponent', () => {
    let component: ForumEditorDialogComponent;
    let fixture: ComponentFixture<ForumEditorDialogComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ForumEditorDialogComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ForumEditorDialogComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ForumEditorDialogComponent);

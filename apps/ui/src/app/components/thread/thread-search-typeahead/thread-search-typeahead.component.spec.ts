@@ -6,13 +6,11 @@ describe('ThreadSearchTypeaheadComponent', () => {
    let component: ThreadSearchTypeaheadComponent;
    let fixture: ComponentFixture<ThreadSearchTypeaheadComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ThreadSearchTypeaheadComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ThreadSearchTypeaheadComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ThreadSearchTypeaheadComponent);

@@ -6,13 +6,11 @@ describe('LiveTestComponent', () => {
    let component: LiveTestComponent;
    let fixture: ComponentFixture<LiveTestComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [LiveTestComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [LiveTestComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(LiveTestComponent);

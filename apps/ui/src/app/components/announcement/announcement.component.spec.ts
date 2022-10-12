@@ -6,13 +6,11 @@ describe('AnnouncementComponent', () => {
    let component: AnnouncementComponent;
    let fixture: ComponentFixture<AnnouncementComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [AnnouncementComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [AnnouncementComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(AnnouncementComponent);

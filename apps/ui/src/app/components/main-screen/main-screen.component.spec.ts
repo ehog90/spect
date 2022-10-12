@@ -6,13 +6,11 @@ describe('MainScreenComponent', () => {
    let component: MainScreenComponent;
    let fixture: ComponentFixture<MainScreenComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [MainScreenComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [MainScreenComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(MainScreenComponent);

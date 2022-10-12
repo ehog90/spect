@@ -6,13 +6,11 @@ describe('VoteViewComponent', () => {
    let component: VoteViewComponent;
    let fixture: ComponentFixture<VoteViewComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [VoteViewComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [VoteViewComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(VoteViewComponent);

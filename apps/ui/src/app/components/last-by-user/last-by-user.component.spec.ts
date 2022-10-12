@@ -6,13 +6,11 @@ describe('LastByUserComponent', () => {
    let component: LastByUserComponent;
    let fixture: ComponentFixture<LastByUserComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [LastByUserComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [LastByUserComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(LastByUserComponent);

@@ -6,13 +6,11 @@ describe('ForumStatComponent', () => {
    let component: ForumStatComponent;
    let fixture: ComponentFixture<ForumStatComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ForumStatComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ForumStatComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ForumStatComponent);

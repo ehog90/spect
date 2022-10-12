@@ -6,13 +6,11 @@ describe('ForumSearchTypeaheadComponent', () => {
    let component: ForumSearchTypeaheadComponent;
    let fixture: ComponentFixture<ForumSearchTypeaheadComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ForumSearchTypeaheadComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ForumSearchTypeaheadComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ForumSearchTypeaheadComponent);

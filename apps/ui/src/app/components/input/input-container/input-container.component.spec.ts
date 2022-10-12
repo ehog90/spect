@@ -6,13 +6,11 @@ describe('InputContainerComponent', () => {
    let component: InputContainerComponent;
    let fixture: ComponentFixture<InputContainerComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [InputContainerComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [InputContainerComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(InputContainerComponent);

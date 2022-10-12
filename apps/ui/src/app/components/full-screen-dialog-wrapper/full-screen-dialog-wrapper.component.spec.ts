@@ -6,13 +6,11 @@ describe('FileDialogWrapperComponent', () => {
    let component: FullScreenDialogWrapperComponent;
    let fixture: ComponentFixture<FullScreenDialogWrapperComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [FullScreenDialogWrapperComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [FullScreenDialogWrapperComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(FullScreenDialogWrapperComponent);

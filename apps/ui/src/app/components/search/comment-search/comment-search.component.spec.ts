@@ -6,13 +6,11 @@ describe('CommentSearchComponent', () => {
    let component: CommentSearchComponent;
    let fixture: ComponentFixture<CommentSearchComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [CommentSearchComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [CommentSearchComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(CommentSearchComponent);

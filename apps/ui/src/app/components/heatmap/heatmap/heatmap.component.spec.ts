@@ -6,13 +6,11 @@ describe('HeatmapComponent', () => {
    let component: HeatmapComponent;
    let fixture: ComponentFixture<HeatmapComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [HeatmapComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [HeatmapComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(HeatmapComponent);

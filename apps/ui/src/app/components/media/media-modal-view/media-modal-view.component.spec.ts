@@ -6,13 +6,11 @@ describe('MediaModalViewComponent', () => {
    let component: MediaModalViewComponent;
    let fixture: ComponentFixture<MediaModalViewComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [MediaModalViewComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [MediaModalViewComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(MediaModalViewComponent);

@@ -6,13 +6,11 @@ describe('HeatmapDialogComponent', () => {
    let component: HeatmapDialogComponent;
    let fixture: ComponentFixture<HeatmapDialogComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [HeatmapDialogComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [HeatmapDialogComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(HeatmapDialogComponent);

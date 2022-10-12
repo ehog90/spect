@@ -6,13 +6,11 @@ describe('CommentResultDialogComponent', () => {
    let component: CommentResultDialogComponent;
    let fixture: ComponentFixture<CommentResultDialogComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [CommentResultDialogComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [CommentResultDialogComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(CommentResultDialogComponent);

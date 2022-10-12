@@ -6,13 +6,11 @@ describe('CacheDisplayComponent', () => {
    let component: CacheDisplayComponent;
    let fixture: ComponentFixture<CacheDisplayComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [CacheDisplayComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [CacheDisplayComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(CacheDisplayComponent);

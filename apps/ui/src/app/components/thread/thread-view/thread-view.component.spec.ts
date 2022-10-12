@@ -6,13 +6,11 @@ describe('ThreadViewComponent', () => {
    let component: ThreadViewComponent;
    let fixture: ComponentFixture<ThreadViewComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ThreadViewComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ThreadViewComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ThreadViewComponent);

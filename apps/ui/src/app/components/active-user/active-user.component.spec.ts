@@ -6,13 +6,11 @@ describe('ActiveUserComponent', () => {
    let component: ActiveUserComponent;
    let fixture: ComponentFixture<ActiveUserComponent>;
 
-   beforeEach(
-      waitForAsync(() => {
-         TestBed.configureTestingModule({
-            declarations: [ActiveUserComponent],
-         }).compileComponents();
-      })
-   );
+   beforeEach(waitForAsync(() => {
+      TestBed.configureTestingModule({
+         declarations: [ActiveUserComponent],
+      }).compileComponents();
+   }));
 
    beforeEach(() => {
       fixture = TestBed.createComponent(ActiveUserComponent);
