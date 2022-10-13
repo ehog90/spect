@@ -16,12 +16,12 @@
             [class.strike]="watchedForum?.deactivated"
          >
             <regor-forum-glyph
-               class="mr-2"
+               class="me-2"
                [showFallback]="true"
                [forumId]="comment.forumId"
             ></regor-forum-glyph>
             <a
-               class="comment-header-text mr-2"
+               class="comment-header-text me-2"
                regorForumColoring
                [fgColor]="watchedForum?.visualData?.foregroundColor"
                [href]="discussionUrl"
@@ -30,14 +30,14 @@
                [innerHTML]="comment.threadBody.name | commentHeader"
             ></a>
             <a
-               class="arrow-icon mr-2"
+               class="arrow-icon me-2"
                [href]="dereferedPageLink"
                (click)="$event.stopPropagation()"
                target="_blank"
                regorForumColoring
                [fgColor]="watchedForum?.visualData?.foregroundColor"
             >
-               <fa-icon icon="external-link-square-alt" class="mr-2"></fa-icon>
+               <fa-icon icon="external-link-square-alt" class="me-2"></fa-icon>
             </a>
          </h5>
       </div>
@@ -57,7 +57,7 @@
       regorForumColoring
       [visualData]="watchedForum?.visualData"
    >
-      <div><fa-icon icon="water" class="mr-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
+      <div><fa-icon icon="water" class="me-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
    </div>
    <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden">
       <div class="card-body font-weight-normal" regorForumColoring [visualData]="watchedForum?.visualData">
@@ -132,7 +132,7 @@
                [fgColor]="watchedForum?.visualData?.foregroundColor"
                class="blocked-message d-flex align-items-center justify-content-center"
             >
-               <div class="frown mr-3">
+               <div class="frown me-3">
                   <fa-icon [icon]="['fas', 'frown-open']"></fa-icon>
                </div>
                <h5 class="display-4 m-0">Szomitej</h5>
@@ -199,23 +199,23 @@
                         [icon]="['fas', 'id-card']"
                         (click)="customNameDisplayed = !customNameDisplayed"
                         *ngIf="userStatus?.customName"
-                        class="ml-1 name-switcher"
+                        class="ms-1 name-switcher"
                      ></fa-icon>
-                     <fa-icon [icon]="['fas', 'skull-crossbones']" *ngIf="isDeleted" class="ml-1"></fa-icon>
+                     <fa-icon [icon]="['fas', 'skull-crossbones']" *ngIf="isDeleted" class="ms-1"></fa-icon>
                   </div>
                   <div class="meta-row font-weight-normal">
                      <fa-icon [icon]="['fas', 'clock']"></fa-icon>
                      {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
-                     <span *ngIf="pasteMatch"
-                        ><fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ml-1"></fa-icon>NL:
-                        {{ similarity | number }}</span
-                     >
+                     <span *ngIf="pasteMatch">
+                        <fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ms-1"></fa-icon>NL:
+                        {{ similarity | number }}
+                     </span>
                   </div>
                </div>
             </div>
             <ng-template #actions>
                <div
-                  class="d-flex align-items-center pl-3 pr-2 pt-3 pb-3 rounded"
+                  class="d-flex align-items-center ps-3 pe-2 pt-3 pb-3 rounded"
                   *ngIf="showActions && !userStatus?.blocked"
                   regorForumColoring
                   [bgColor]="watchedForum?.visualData?.foregroundColor"
@@ -254,7 +254,7 @@
                      (action)="navigateToComment(); pop.hide()"
                   ></regor-rounded-button-fontawesome>
                   <fa-icon
-                     class="ml-2"
+                     class="ms-2"
                      icon="chevron-right"
                      regorForumColoring
                      [fgColor]="watchedForum?.visualData?.backgroundColor"
@@ -276,9 +276,9 @@
                </div>
             </ng-template>
             <div class="toolbar-menu d-flex">
-               <div class="votes d-flex align-items-center mr-2">
+               <div class="votes d-flex align-items-center me-2">
                   <regor-vote-glyph
-                     [class.mr-2]="comment?.votesData?.downvotes.length > 0"
+                     [class.me-2]="comment?.votesData?.downvotes.length > 0"
                      *ngIf="comment?.votesData?.upvotes.length > 0"
                      [visualData]="watchedForum?.visualData"
                      [voteDirection]="1"
@@ -289,7 +289,8 @@
                      *ngIf="comment?.votesData?.downvotes.length > 0"
                      [visualData]="watchedForum?.visualData"
                      [votes]="comment?.votesData?.downvotes.length"
-                  ></regor-vote-glyph>
+                  >
+                  </regor-vote-glyph>
                </div>
 
                <a

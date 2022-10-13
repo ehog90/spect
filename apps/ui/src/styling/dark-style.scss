@@ -1,3 +1,7 @@
+@import '~bootstrap/scss/functions';
+@import '~bootstrap/scss/variables';
+@import '~bootstrap/scss/mixins';
+
 @import 'common-mixins';
 @import '_variables/variables.dark';
 @import '~system-font-css/system-font';
@@ -6,7 +10,6 @@
 @import 'main-layout/main-layout.dark';
 @import 'cards/cards.nontheme';
 @import 'cards/cards.dark';
-@import 'bugfix/toastr';
 @import 'scrollbar/scrollbar.dark';
 @import 'inputs/inputs.nontheme';
 @import 'inputs/inputs.dark';

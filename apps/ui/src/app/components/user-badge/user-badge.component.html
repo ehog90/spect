@@ -1,15 +1,15 @@
-<span class="main badge badge-pill badge-primary">
-   <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="lr-2 ml-2" *ngIf="!userStatus"></fa-icon>
+<span class="main badge rounded-pill bg-primary">
+   <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="lr-2 me-2" *ngIf="!userStatus"></fa-icon>
    <img
-      class="fixed img-fluid rounded-circle avatar mr-1"
+      class="fixed img-fluid rounded-circle avatar me-1"
       *ngIf="!isDeleted && userStatus"
       [regorProfilePicture]="userName"
       pictureTarget="SRC"
       [alt]="userName"
    />
-   <span class="truncated badge-text pl-1 pr-2" *ngIf="userStatus"> {{ name }}</span>
+   <span class="truncated text-dark ps-1 pe-2" *ngIf="userStatus"> {{ name }}</span>
    <span
-      class="fixed badge-text pointer"
+      class="fixed text-dark pointer"
       *ngIf="removeEnabled && userStatus"
       (click)="remove.emit(userStatus)"
    >

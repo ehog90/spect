@@ -1,9 +1,9 @@
 .badge {
-  &.badge-pill {
+  &.rounded-pill {
     &.spect-badge-outer {
-        background-color: transparent;
-        border: 0.1rem solid theme-color("primary");
-        color: theme-color("primary");
+      background-color: transparent;
+      border: 0.1rem solid $primary;
+      color: $primary;
     }
   }
 }

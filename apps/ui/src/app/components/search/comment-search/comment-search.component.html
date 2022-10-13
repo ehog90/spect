@@ -2,46 +2,46 @@
 <!-- Text -->
 <div class="card bg-dark text-primary mt-3">
    <div class="card-header">
-      <h5><fa-icon icon="file" class="mr-2"></fa-icon>Szövegrészletek</h5>
+      <h5><fa-icon icon="file" class="me-2"></fa-icon>Szövegrészletek</h5>
    </div>
    <div class="card-body">
       <div class="row">
          <div class="col-12">
             <button
-               class="btn btn-primary btn-sm mr-1 mr-md-2 mb-1"
+               class="btn btn-primary btn-sm me-1 me-md-2 mb-1"
                (click)="searchContext.addText()"
                [disabled]="!searchContext.canAddNewText"
             >
-               <fa-icon icon="plus" class="mr-1"></fa-icon>
+               <fa-icon icon="plus" class="me-1"></fa-icon>
                Új
             </button>
-            <button class="btn btn-primary btn-sm mr-1 mr-md-2 mb-1" (click)="insertEsz()">
-               <fa-icon icon="brain" class="mr-2"></fa-icon> ÉSZ
+            <button class="btn btn-primary btn-sm me-1 me-md-2 mb-1" (click)="insertEsz()">
+               <fa-icon icon="brain" class="me-2"></fa-icon> ÉSZ
             </button>
             <button
-               class="btn btn-primary btn-sm mr-1 mr-md-2 mb-1"
+               class="btn btn-primary btn-sm me-1 me-md-2 mb-1"
                (click)="searchContext.deburrTexts()"
                [disabled]="!searchContext.canAddNewText"
             >
-               <fa-icon icon="remove-format" class="mr-2"></fa-icon> Ékezetek nélkül
+               <fa-icon icon="remove-format" class="me-2"></fa-icon> Ékezetek nélkül
             </button>
             <button
                *ngIf="searchContext.multipleTexts"
-               class="btn btn-sm mr-1 mr-md-2 mb-1"
+               class="btn btn-sm me-1 me-md-2 mb-1"
                [class.btn-primary]="searchContext.logicalOperator === 'OR'"
                [class.btn-secondary]="searchContext.logicalOperator === 'AND'"
                (click)="searchContext.logicalOperator = 'OR'"
             >
-               <fa-icon icon="chevron-down" class="mr-2"></fa-icon> Valamelyik
+               <fa-icon icon="chevron-down" class="me-2"></fa-icon> Valamelyik
             </button>
             <button
                *ngIf="searchContext.multipleTexts"
-               class="btn btn-sm mr-1 mr-md-2 mb-1"
+               class="btn btn-sm me-1 me-md-2 mb-1"
                (click)="searchContext.logicalOperator = 'AND'"
                [class.btn-primary]="searchContext.logicalOperator === 'AND'"
                [class.btn-secondary]="searchContext.logicalOperator === 'OR'"
             >
-               <fa-icon icon="chevron-up" class="mr-2"></fa-icon> Mindegyik
+               <fa-icon icon="chevron-up" class="me-2"></fa-icon> Mindegyik
             </button>
          </div>
       </div>
@@ -57,27 +57,19 @@
                   placeholder="Keresendő szöveg"
                   [(ngModel)]="searchContext.texts[textIndex]"
                ></textarea>
-               <div class="input-group-append">
-                  <span class="input-group-text"
-                     ><span class="font-weight-bold" (click)="searchContext.uppercase(textIndex)"
-                        >A</span
-                     ></span
-                  >
-                  <span class="input-group-text"
-                     ><span class="font-weight-bold" (click)="searchContext.lowercase(textIndex)"
-                        >a</span
-                     ></span
-                  >
-                  <span class="input-group-text">
-                     <fa-icon
-                        icon="level-down-alt"
-                        (click)="searchContext.textToDownward(textIndex)"
-                     ></fa-icon>
-                  </span>
-                  <span class="input-group-text">
-                     <fa-icon icon="trash" (click)="searchContext.removeText(textIndex)"></fa-icon>
-                  </span>
-               </div>
+
+               <span class="input-group-text"
+                  ><span class="font-weight-bold" (click)="searchContext.uppercase(textIndex)">A</span></span
+               >
+               <span class="input-group-text"
+                  ><span class="font-weight-bold" (click)="searchContext.lowercase(textIndex)">a</span></span
+               >
+               <span class="input-group-text">
+                  <fa-icon icon="level-down-alt" (click)="searchContext.textToDownward(textIndex)"></fa-icon>
+               </span>
+               <span class="input-group-text">
+                  <fa-icon icon="trash" (click)="searchContext.removeText(textIndex)"></fa-icon>
+               </span>
             </div>
          </div>
       </div>
@@ -89,7 +81,7 @@
       <!-- Forums -->
       <div class="card bg-dark text-primary mt-3 w-100">
          <div class="card-header">
-            <h5><fa-icon icon="globe" class="mr-2"></fa-icon>Fórumok</h5>
+            <h5><fa-icon icon="globe" class="me-2"></fa-icon>Fórumok</h5>
          </div>
          <div class="card-body">
             <div class="row">
@@ -125,7 +117,7 @@
       <!-- Users -->
       <div class="card bg-dark text-primary mt-3 w-100">
          <div class="card-header">
-            <h5><fa-icon icon="user" class="mr-2"></fa-icon>Felhasználók</h5>
+            <h5><fa-icon icon="user" class="me-2"></fa-icon>Felhasználók</h5>
          </div>
          <div class="card-body">
             <div class="row">
@@ -150,7 +142,7 @@
                         "
                         [userId]="userId"
                         (remove)="searchContext.removeUser(userIndex)"
-                        class="mb-1 mr-1 mb-md-2 mr-md-2"
+                        class="mb-1 me-1 mb-md-2 me-md-2"
                      ></regor-user-badge>
                   </div>
                </div>
@@ -162,17 +154,13 @@
       <!-- Limit -->
       <div class="card bg-dark text-primary mt-3 w-100">
          <div class="card-header">
-            <h5><fa-icon icon="ruler" class="mr-2"></fa-icon>Keresési limit: {{ searchContext.limit }}</h5>
+            <h5><fa-icon icon="ruler" class="me-2"></fa-icon>Keresési limit: {{ searchContext.limit }}</h5>
          </div>
          <div class="card-body">
             <div class="row">
                <div class="col-12">
-                  <regor-range-selector
-                     [min]="10"
-                     [max]="1000"
-                     [(value)]="searchContext.limit"
-                     [step]="10"
-                  ></regor-range-selector>
+                  <regor-range-selector [min]="10" [max]="1000" [(value)]="searchContext.limit" [step]="10">
+                  </regor-range-selector>
                </div>
             </div>
          </div>
@@ -183,44 +171,41 @@
 <div class="card bg-dark text-primary mt-3 w-100">
    <div class="card-header d-flex justify-content-center">
       <button
-         class="btn btn-primary btn-md mr-1 mr-md-2 mt-1"
+         class="btn btn-primary btn-md me-1 me-md-2 mt-1"
          (click)="search()"
          [disabled]="!searchContext.validForSearch"
       >
-         <fa-icon icon="search" class="mr-2"></fa-icon> Keresés
+         <fa-icon icon="search" class="me-2"></fa-icon> Keresés
       </button>
    </div>
 </div>
 <!-- Results-->
 <div>
    <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3" *ngIf="streamMonitor.isActive">
-      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="mr-1 mr-md-2"></fa-icon>
+      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="me-1 me-md-2"></fa-icon>
       {{ results?.length }} találat, és még nincs vége&#8230;
    </h5>
    <h5
       class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
       *ngIf="!streamMonitor.isActive && results?.length === 0"
    >
-      <fa-icon [icon]="['fas', 'exclamation-triangle']" class="mr-1 mr-md-2"></fa-icon> Nincs találat.
+      <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon> Nincs találat.
    </h5>
    <h5
       class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
       *ngIf="!streamMonitor.isActive && results?.length >= searchContext.limit"
    >
-      <fa-icon [icon]="['fas', 'exclamation-triangle']" class="mr-1 mr-md-2"></fa-icon>
+      <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon>
       {{ searchContext.limit }}+ találat, finomítsd.
    </h5>
    <h5
       class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
       *ngIf="!streamMonitor.isActive && results?.length > 0 && results?.length < searchContext.limit"
    >
-      <fa-icon [icon]="['fas', 'comments']" class="mr-1 mr-md-2"></fa-icon> {{ results?.length }} találat
+      <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2"></fa-icon> {{ results?.length }} találat
    </h5>
-   <regor-comment
-      *ngFor="let comment of results"
-      [comment]="comment"
-      [highlights]="searchContext.texts"
-   ></regor-comment>
+   <regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="searchContext.texts">
+   </regor-comment>
 </div>
 <regor-loading-decorator
    *ngIf="streamMonitor.isActive"

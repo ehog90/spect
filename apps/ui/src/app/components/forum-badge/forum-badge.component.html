@@ -1,16 +1,20 @@
 <span
-   class="badge badge-pill badge-primary d-flex justify-content-center align-items-center mb-1 mr-1 mb-md-2 mr-md-2 p-2"
+   class="badge rounded-pill bg-primary d-flex justify-content-center align-items-center mb-1 me-1 mb-md-2 me-md-2 p-2"
 >
    <fa-icon
       [icon]="['fas', 'spinner']"
       [spin]="true"
-      class="lr-2 ml-2"
+      class="lr-2 me-2"
       *ngIf="!forumName; else forumData"
    ></fa-icon>
    <ng-template #forumData>
-      <regor-forum-glyph [showFallback]="false" [forumId]="forumId" class="mr-2"></regor-forum-glyph>
-      <span class="badge-text mr-2"> {{ forumName }} {{ textToAppend | parenthesis }}</span>
-      <span class="badge-text pointer" *ngIf="!hideActions" (click)="remove.emit()">
+      <regor-forum-glyph
+         [showFallback]="false"
+         [forumId]="forumId"
+         class="text-dark me-2"
+      ></regor-forum-glyph>
+      <span class="text-dark me-2"> {{ forumName }} {{ textToAppend | parenthesis }}</span>
+      <span class="text-dark pointer" *ngIf="!hideActions" (click)="remove.emit()">
          <fa-icon [icon]="['fas', 'trash']"></fa-icon>
       </span>
    </ng-template>

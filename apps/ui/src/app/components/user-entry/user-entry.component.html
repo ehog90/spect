@@ -13,7 +13,7 @@
                [class.text-secondary]="streamMonitor.isActive"
             >
                <img
-                  class="img-fluid rounded-circle avatar mr-2"
+                  class="img-fluid rounded-circle avatar me-2"
                   [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
                   pictureTarget="SRC"
                   [alt]="userStatus?.lastKnownNames?.displayName"
@@ -27,13 +27,13 @@
                      {{ userStatus?.customName || userStatus?.lastKnownNames?.displayName }}
                      <fa-icon
                         icon="trash"
-                        class="ml-1 mr-1"
+                        class="me-1 me-1"
                         *ngIf="userStatus?.status === 'DELETED'"
                      ></fa-icon>
                      <fa-icon
                         icon="tag"
                         [tooltip]="userStatus?.label"
-                        class="ml-1 mr-1"
+                        class="me-1 me-1"
                         *ngIf="userStatus?.label"
                      ></fa-icon>
                   </div>

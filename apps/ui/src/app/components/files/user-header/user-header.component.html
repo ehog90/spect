@@ -24,8 +24,8 @@
       <h5 class="spect-text-on-pic mb-1 mt-1 font-italic font-weight-light" *ngIf="userStatus?.about">
          {{ userStatus?.about }}
       </h5>
-      <span class="badge badge-pill spect-badge-outer watched" *ngIf="isDeleted"
-         ><fa-icon [icon]="['fas', 'skull-crossbones']" class="mr-1"></fa-icon>TÖRÖLT</span
-      >
+      <span class="badge rounded-pill spect-badge-outer watched" *ngIf="isDeleted">
+         <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>TÖRÖLT
+      </span>
    </div>
 </div>

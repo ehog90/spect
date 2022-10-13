@@ -2,6 +2,8 @@ import { Component, Input, OnInit } from '@angular/core';
 import { IVisualData, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
+import { Tooltip } from '../../../../node_modules/bootstrap/dist/js/bootstrap.esm.min.js';
+
 @Component({
    selector: 'regor-forum-glyph',
    templateUrl: './forum-glyph.component.html',
@@ -33,6 +35,9 @@ export class ForumGlyphComponent implements OnInit {
       this.essentialDataService
          .getForumInfo(this.forumId)
          .subscribe((forumInfo) => (this.forumInfo = forumInfo));
+      Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]')).forEach(
+         (tooltipNode) => new Tooltip(tooltipNode)
+      );
    }
 
    // #endregion Public Methods (1)

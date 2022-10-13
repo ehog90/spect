@@ -1,9 +1,9 @@
 <h2 class="text-primary">Kommentek élőben (Béta)</h2>
 <div class="row mb-1 mb-md-2">
    <div class="col-12 col-lg-6 text-primary">
-      <span class="mr-1"> Események: </span>
+      <span class="me-1"> Események: </span>
       <button
-         class="btn btn-primary mr-1"
+         class="btn btn-primary me-1"
          [class.btn-secondary]="!commentsOn"
          [class.btn-primary]="commentsOn"
          (click)="toggleEvent('comment')"
@@ -11,7 +11,7 @@
          Kommentek
       </button>
       <button
-         class="btn btn-primary mr-1"
+         class="btn btn-primary me-1"
          [class.btn-secondary]="!votesOn"
          [class.btn-primary]="votesOn"
          (click)="toggleEvent('vote')"

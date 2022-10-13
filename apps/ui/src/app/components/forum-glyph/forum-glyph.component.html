@@ -2,5 +2,5 @@
    <svg [innerHTML]="forumInfo?.visualData?.icon | safeHtml"></svg>
 </span>
 <ng-template #fallback>
-   <span *ngIf="showFallback" class="abbr" [tooltip]="forumInfo?.name || forumId">{{ abbr }}</span>
+   <button *ngIf="showFallback" class="abbr" [tooltip]="forumInfo?.name || forumId">{{ abbr }}</button>
 </ng-template>

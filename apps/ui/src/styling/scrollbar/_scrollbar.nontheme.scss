@@ -47,14 +47,14 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: darken(theme-color("primary"), 10%);
+    background: darken($primary, 10%);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: darken(theme-color("primary"), 20%);
+    background: darken($primary, 20%);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: darken(theme-color("primary"), 25%);
+    background: darken($primary, 25%);
   }
 }

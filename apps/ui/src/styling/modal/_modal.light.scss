@@ -2,11 +2,11 @@
 
 .modal-dialog {
   &.image-dialog {
-    background-color: theme-color("dark");
+    background-color: $dark;
   }
 
   &.full-dialog-solid {
-    background-color: theme-color("dark");
+    background-color: $dark;
   }
 
   &.full-dialog-opaque {
@@ -19,20 +19,20 @@
 }
 
 .modal-content {
-  background-color: theme-color("dark");
-  color: theme-color("primary");
+  background-color: $dark;
+  color: $primary;
 
   .modal-header {
-    border-bottom: 1px solid darken(theme-color("dark"), 5%);
+    border-bottom: 1px solid darken($dark, 5%);
 
     button.close {
-      color: theme-color("primary");
+      color: $primary;
       text-shadow: none;
     }
   }
 
   .modal-footer {
-    border-top: 1px solid darken(theme-color("dark"),
-5%);
-}
+    border-top: 1px solid darken($dark,
+        5%);
+  }
 }

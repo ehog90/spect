@@ -2,13 +2,13 @@
 
 
 ::-webkit-scrollbar-track {
-  background: lighten(theme-color("dark"), 10%);
+  background: lighten($dark, 10%);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: lighten(theme-color("dark"), 15%);
+  background: lighten($dark, 15%);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: lighten(theme-color("dark"), 20%);
+  background: lighten($dark, 20%);
 }

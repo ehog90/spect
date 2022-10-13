@@ -41,6 +41,10 @@ export class AppComponent implements OnInit {
       return this.searchString ? { s: CommentSearchContext.createSimple(this.searchString).toBase64() } : {};
    }
 
+   public get searchQueryParamsForUser() {
+      return this.searchString ? { s: this.searchString } : { s: '' };
+   }
+
    // #endregion Public Accessors (1)
 
    // #region Public Methods (8)

@@ -114,7 +114,7 @@ h5.title {
    &:hover,
    &:active,
    &:focus {
-      color: theme-color('primary');
+      color: $primary;
    }
 }
 
@@ -201,7 +201,7 @@ h5.title {
 div.media {
    padding: 0.2rem;
    border-radius: $toolbar-height * 1.75 + 0.1rem $toolbar-height * 1.75 + 0.1rem;
-   background-color: darken(theme-color('dark'), 10%);
+   background-color: darken($dark, 10%);
 
    &>.media-item {
       cursor: pointer;
@@ -217,7 +217,7 @@ div.media {
       &>a {
          height: $toolbar-height * 1.75;
          width: $toolbar-height * 1.75;
-         border: 0.2rem solid theme-color('primary');
+         border: 0.2rem solid $primary;
          border-radius: 50% 50%;
          background-size: cover;
          text-decoration: none;

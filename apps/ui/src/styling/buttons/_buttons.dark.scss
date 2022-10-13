@@ -1,30 +1,30 @@
 .btn-secondary {
-  color: lighten(theme-color("primary"), 30%);
-  background: darken(theme-color("secondary"), 10%);
-  border-color: darken(theme-color("secondary"), 10%);
+  color: lighten($primary, 30%);
+  background: darken($secondary, 10%);
+  border-color: darken($secondary, 10%);
 }
 
 .btn-primary-dimmed {
-  color: lighten(theme-color("primary"), 30%);
-  background: darken(theme-color("primary"), 18%);
-  border-color: darken(theme-color("primary"), 18%);
+  color: lighten($primary, 30%);
+  background: darken($primary, 18%);
+  border-color: darken($primary, 18%);
 }
 
 a {
   &.navigator {
     font-size: 2.5rem;
     cursor: pointer;
-    color: theme-color("primary");
+    color: $primary;
 
     &:hover {
-      color: darken(theme-color("primary"), 10%);
+      color: darken($primary, 10%);
     }
 
     &.disabled {
-      color: theme-color("dark");
+      color: $dark;
 
       &:hover {
-        color: theme-color("dark");
+        color: $dark;
       }
     }
   }

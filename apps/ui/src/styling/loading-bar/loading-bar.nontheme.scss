@@ -1,6 +1,7 @@
 #loading-bar {
-  color: lighten(theme-color("dark"), 15%);
-  & > div.bar {
-    background-color: lighten(theme-color("dark"), 15%);
+  color: lighten($dark, 15%);
+
+  &>div.bar {
+    background-color: lighten($dark, 15%);
   }
 }

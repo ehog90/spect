@@ -15,27 +15,26 @@ div {
 
    &.daily {
       &.weekend {
-         background-color: lighten(theme-color('dark'), 10%);
+         background-color: lighten($dark, 10%);
 
-         & > .date {
-            background-color: lighten(theme-color('dark'), 3%);
+         &>.date {
+            background-color: lighten($dark, 3%);
          }
 
-         > .hour-entry {
-         }
+         >.hour-entry {}
       }
 
-      & > .date {
+      &>.date {
          font-size: 0.7rem;
          height: 2rem;
-         background-color: darken(theme-color('dark'), 10%);
-         color: theme-color('primary');
+         background-color: darken($dark, 10%);
+         color: $primary;
          cursor: pointer;
       }
 
       margin-bottom: 1rem;
 
-      & > .hour-entry {
+      &>.hour-entry {
          width: 1rem;
          height: 1rem;
          font-size: 0.7rem;
@@ -47,8 +46,8 @@ div {
          &.axis {
             width: 1.5rem;
             margin-right: 0.1rem;
-            background-color: darken(theme-color('dark'), 20%);
-            color: theme-color('primary');
+            background-color: darken($dark, 20%);
+            color: $primary;
 
             &.top {
                height: 2rem;
@@ -65,12 +64,12 @@ svg.heatmap {
 
    .hour-label {
       font-size: 0.7rem;
-      fill: darken(theme-color('dark'), 10%);
+      fill: darken($dark, 10%);
       cursor: pointer;
    }
 
    .axis {
-      fill: darken(theme-color('dark'), 15%);
+      fill: darken($dark, 15%);
    }
 
    .business-hours {
@@ -82,25 +81,25 @@ svg.heatmap {
    }
 
    .border-line {
-      stroke: lighten(theme-color('dark'), 25%);
+      stroke: lighten($dark, 25%);
    }
 
    .grid-line {
-      stroke: lighten(theme-color('dark'), 5%);
+      stroke: lighten($dark, 5%);
       stroke-width: 0.6;
 
       &.primary {
-         stroke: lighten(theme-color('dark'), 20%);
+         stroke: lighten($dark, 20%);
          stroke-width: 0.8;
       }
    }
 
    .header-background {
-      fill: lighten(theme-color('dark'), 5%);
+      fill: lighten($dark, 5%);
    }
 
    .axis-text {
-      fill: lighten(theme-color('dark'), 25%);
+      fill: lighten($dark, 25%);
       font-size: 0.7rem;
       text-align: center;
    }

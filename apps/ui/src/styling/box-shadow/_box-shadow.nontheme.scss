@@ -1,12 +1,15 @@
 .box-shadow-green {
-  box-shadow: 0 0 .2rem color("green");
+  box-shadow: 0 0 .2rem $green;
 }
+
 .box-shadow-green-dark {
-  box-shadow: 0 0 .2rem darken(color("green"), 10%);
+  box-shadow: 0 0 .2rem darken($green, 10%);
 }
+
 .box-shadow-red {
-  box-shadow: 0 0 .2rem color("red");
+  box-shadow: 0 0 .2rem $red;
 }
+
 .box-shadow-red-dark {
-  box-shadow: 0 0 .2rem darken(color("red"), 10%);
+  box-shadow: 0 0 .2rem darken($red, 10%);
 }

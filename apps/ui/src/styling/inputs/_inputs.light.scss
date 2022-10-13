@@ -5,52 +5,49 @@ input[type='text'],
 input[type='search'],
 input[type='number'] {
    &.spect-input {
-      background-color: theme-color('primary');
-      color: theme-color('dark');
+      background-color: $primary;
+      color: $dark;
 
       &.spect-input-light {
-         background-color: theme-color('primary');
+         background-color: $primary;
 
          &:focus {
-            background-color: lighten(theme-color('primary'), 2%);
+            background-color: lighten($primary, 2%);
          }
       }
 
       &.spect-input-darker {
-         background-color: darken(theme-color('primary'), 5%);
+         background-color: darken($primary, 5%);
 
          &:focus {
-            background-color: darken(theme-color('primary'), 5%);
+            background-color: darken($primary, 5%);
          }
       }
 
       &:focus {
-         background-color: lighten(theme-color('primary'), 2%);
-         color: theme-color('dark');
+         background-color: lighten($primary, 2%);
+         color: $dark;
       }
 
       @include placeholder {
-         color: lighten(theme-color('primary'), 40%);
+         color: lighten($primary, 40%);
       }
    }
 }
 
 .spect-input {
-   .input-group-prepend,
-   .input-group-append {
-      > .input-group-text {
-         background-color: darken(theme-color('primary'), 8%);
-         color: theme-color('dark');
-      }
+   >.input-group-text {
+      background-color: darken($primary, 8%);
+      color: $dark;
    }
 }
 
 input[type='range'] {
-   background: darken(theme-color('primary'), 5%);
-   @include range-thumb(lighten(theme-color('primary'), 10%), theme-color('dark'));
+   background: darken($primary, 5%);
+   @include range-thumb(lighten($primary, 10%), $dark);
 
    &:disabled {
       opacity: 0.2;
-      @include range-thumb(darken(theme-color('dark'), 50%), theme-color('dark'));
+      @include range-thumb(darken($dark, 50%), $dark);
    }
 }

@@ -18,11 +18,11 @@ export class DisqusReputationStylingDirective {
          return;
       }
       if (value.indexOf('Low') > -1) {
-         this.renderer.addClass(this.element.nativeElement, 'badge-danger');
+         this.renderer.addClass(this.element.nativeElement, 'bg-danger');
       } else if (value.indexOf('Average') > -1) {
-         this.renderer.addClass(this.element.nativeElement, 'badge-info');
+         this.renderer.addClass(this.element.nativeElement, 'bg-info');
       } else {
-         this.renderer.addClass(this.element.nativeElement, 'badge-success');
+         this.renderer.addClass(this.element.nativeElement, 'bg-success');
       }
    }
 

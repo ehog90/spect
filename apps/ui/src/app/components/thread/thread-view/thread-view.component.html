@@ -1,5 +1,7 @@
 <h2 class="text-primary" *ngIf="!streamMonitor.isActive">
-   <b><regor-forum-glyph class="mr-1" [forumId]="currentChronology.thread.forumId"></regor-forum-glyph></b>
+   <b>
+      <regor-forum-glyph class="me-1" [forumId]="currentChronology.thread.forumId"></regor-forum-glyph>
+   </b>
    {{ currentChronology.thread.cleanTitle }}
 </h2>
 
@@ -16,16 +18,14 @@
             [showHeader]="false"
          ></regor-comment>
          <div
-            class="thread-subpart border-left border-primary pl-2 pl-lg-3"
+            class="thread-subpart border-left border-primary ps-2 ps-lg-3"
             *ngIf="chronology.children.length > 0"
          >
-            <ng-container
-               *ngTemplateOutlet="chronologyTree; context: { $implicit: chronology.children }"
-            ></ng-container>
+            <ng-container *ngTemplateOutlet="chronologyTree; context: { $implicit: chronology.children }">
+            </ng-container>
          </div>
       </div>
    </ng-template>
-   <ng-container
-      *ngTemplateOutlet="chronologyTree; context: { $implicit: currentChronology.chronology }"
-   ></ng-container>
+   <ng-container *ngTemplateOutlet="chronologyTree; context: { $implicit: currentChronology.chronology }">
+   </ng-container>
 </div>

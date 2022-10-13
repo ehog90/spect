@@ -17,30 +17,31 @@
                   [textTemplateDirty]="textTemplateDirty"
                   [disabled]="enabledForToday"
                   (rangeChanged)="loadThreads()"
-               ></regor-range-selector>
+               >
+               </regor-range-selector>
                <ng-template let-value #textTemplateStable>
-                  <div class="text-primary d-flex align-items-center w-100">
-                     <span class="mr-auto font-weight-light" *ngIf="!enabledForToday">
+                  <div class="text-primary d-flex align-items-center justify-content-between w-100">
+                     <span class="me-auto font-weight-light" *ngIf="!enabledForToday">
                         Legtöbb komment az elmúlt <b>{{ value }}</b> órában
                      </span>
-                     <span class="mr-auto font-weight-light" *ngIf="enabledForToday">
+                     <span class="me-auto font-weight-light" *ngIf="enabledForToday">
                         Legtöbbet kommentelt a mai napon
                      </span>
-                     <button class="btn btn-primary btn-sm ml-auto" (click)="toggleTodayThreads()">
-                        <fa-icon icon="clock" class="mr-1"></fa-icon>{{ enabledForToday ? 'Egyéni' : 'Ma' }}
+                     <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
+                        <fa-icon icon="clock" class="me-1"></fa-icon>{{ enabledForToday ? 'Egyéni' : 'Ma' }}
                      </button>
                   </div>
                </ng-template>
                <ng-template let-dirtyValue #textTemplateDirty>
                   <div class="text-secondary d-flex align-items-center w-100">
-                     <span class="mr-auto font-weight-light" *ngIf="!enabledForToday">
+                     <span class="me-auto font-weight-light" *ngIf="!enabledForToday">
                         Legtöbb komment az elmúlt <b>{{ dirtyValue }}</b> órában
                      </span>
-                     <span class="mr-auto font-weight-light" *ngIf="enabledForToday">
+                     <span class="me-auto font-weight-light" *ngIf="enabledForToday">
                         Legtöbbet kommentelt a mai napon
                      </span>
-                     <button class="btn btn-primary btn-sm ml-auto" (click)="toggleTodayThreads()">
-                        <fa-icon icon="clock" class="mr-1"></fa-icon>{{ enabledForToday ? 'Egyéni' : 'Ma' }}
+                     <button class="btn btn-primary btn-sm me-auto" (click)="toggleTodayThreads()">
+                        <fa-icon icon="clock" class="me-1"></fa-icon>{{ enabledForToday ? 'Egyéni' : 'Ma' }}
                      </button>
                   </div>
                </ng-template>
@@ -70,7 +71,8 @@
                *ngFor="let comment of lastRegorings"
                [comment]="comment"
                [highlights]="regorTokens"
-            ></regor-comment>
+            >
+            </regor-comment>
          </regor-loading-decorator>
       </div>
    </div>

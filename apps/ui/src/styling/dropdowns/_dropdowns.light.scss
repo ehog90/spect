@@ -1,15 +1,15 @@
 .dropdown-menu {
-  background-color: theme-color("primary");
+  background-color: $primary;
 
   .dropdown-divider {
-    border-top: 1px solid darken(theme-color("dark"), 15%);
+    border-top: 1px solid darken($dark, 15%);
   }
 
   .dropdown-item {
-    color: theme-color("dark");
+    color: $dark;
 
     &:hover {
-      background-color: darken(theme-color("primary"), 10%);
+      background-color: darken($primary, 10%);
     }
   }
 }

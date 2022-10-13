@@ -4,6 +4,6 @@
 
 .btn-primary-dimmed {
   color: white;
-  background: darken(theme-color("primary"), 18%);
-  border-color: darken(theme-color("primary"), 18%);
+  background: darken($primary, 18%);
+  border-color: darken($primary, 18%);
 }

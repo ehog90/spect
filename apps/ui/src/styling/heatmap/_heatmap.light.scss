@@ -1,14 +1,14 @@
 div.heatmap-holder {
-   @include menu-scrollbar(theme-color('dark'), 0.5rem);
+   @include menu-scrollbar($dark, 0.5rem);
 
    svg.heatmap {
       .hour-label {
-         fill: darken(theme-color('dark'), 100%);
+         fill: darken($dark, 100%);
          font-weight: bold;
       }
 
       .axis {
-         fill: darken(theme-color('dark'), 15%);
+         fill: darken($dark, 15%);
       }
 
       .business-hours {
@@ -20,35 +20,35 @@ div.heatmap-holder {
       }
 
       .border-line {
-         stroke: darken(theme-color('dark'), 40%);
+         stroke: darken($dark, 40%);
       }
 
       .grid-line {
-         stroke: darken(theme-color('dark'), 40%);
+         stroke: darken($dark, 40%);
          stroke-width: 0.6;
 
          &.primary {
-            stroke: darken(theme-color('dark'), 60%);
+            stroke: darken($dark, 60%);
             stroke-width: 0.8;
          }
       }
 
       .header-background {
-         fill: darken(theme-color('dark'), 15%);
+         fill: darken($dark, 15%);
 
          &.alternate {
-            fill: theme-color('primary');
+            fill: $primary;
          }
       }
 
       .axis-text {
-         fill: darken(theme-color('dark'), 100%);
+         fill: darken($dark, 100%);
          font-weight: bold;
          font-size: 0.7rem;
          text-align: center;
 
          &.alternate {
-            fill: theme-color('dark');
+            fill: $dark;
          }
       }
 

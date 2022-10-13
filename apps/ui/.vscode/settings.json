@@ -6,6 +6,6 @@
    "editor.formatOnSave": true,
    "typescript.tsdk": "node_modules/typescript/lib",
    "[html]": {
-      "editor.defaultFormatter": "esbenp.prettier-vscode"
+      "editor.defaultFormatter": "vscode.html-language-features"
    }
 }

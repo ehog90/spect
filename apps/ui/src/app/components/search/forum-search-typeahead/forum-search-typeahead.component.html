@@ -3,13 +3,11 @@
    [class.input-group-md]="sizeClass === 'md'"
    [class.input-group-lg]="sizeClass === 'lg'"
 >
-   <div class="input-group-prepend">
-      <span class="input-group-text">
-         <fa-icon icon="globe" *ngIf="!loading && !noResult"></fa-icon>
-         <fa-icon icon="frown" *ngIf="noResult"></fa-icon>
-         <fa-icon [icon]="['fas', 'spinner']" [spin]="true" *ngIf="loading"></fa-icon>
-      </span>
-   </div>
+   <span class="input-group-text">
+      <fa-icon icon="globe" *ngIf="!loading && !noResult"></fa-icon>
+      <fa-icon icon="frown" *ngIf="noResult"></fa-icon>
+      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" *ngIf="loading"></fa-icon>
+   </span>
    <input
       type="search"
       [typeaheadAsync]="true"
@@ -25,28 +23,27 @@
       [(ngModel)]="keyword"
       [placeholder]="placeholder"
    />
-   <div class="input-group-append" *ngIf="showDismissButton || showAllForumsButton">
-      <span class="input-group-text" *ngIf="showDismissButton">
-         <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
-      </span>
-      <span class="input-group-text" *ngIf="showAllForumsButton" (click)="allForumSelected.next(null)">
-         Összes
-      </span>
-   </div>
+   <span class="input-group-text" *ngIf="showDismissButton">
+      <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
+   </span>
+   <span class="input-group-text" *ngIf="showAllForumsButton" (click)="allForumSelected.next(null)">
+      Összes
+   </span>
 </div>
 <ng-template #forumTemplate let-model="item" let-index="index">
    <div class="d-flex align-items-center">
-      <div class="mr-2">
+      <div class="me-2">
          <regor-forum-glyph
             [showFallback]="false"
             [forumId]="model.disqusID"
             [icon]="model?.visualData?.icon"
-         ></regor-forum-glyph>
+         >
+         </regor-forum-glyph>
       </div>
       <div>
          {{ model.name }} ({{ model.disqusID }})
-         <span class="ml-2" *ngIf="model.deactivated">
-            <fa-icon [icon]="['fas', 'skull-crossbones']" class="ml-1"></fa-icon>
+         <span class="me-2" *ngIf="model.deactivated">
+            <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>
          </span>
       </div>
    </div>

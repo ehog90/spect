@@ -4,7 +4,6 @@
 @import "node_modules/bootstrap/scss/variables";
 @import "../styling/_variables/variables.nontheme";
 
-
 $min-content-width: 20rem;
 $sidebar-width: 19rem;
 $sidebar-item-padding: 0.4rem;
@@ -33,7 +32,7 @@ nav {
     height: $navbar-height;
 
     &.fixed-top {
-      z-index: 1051;
+      z-index: 9999;
 
       button {
         border: 0;
@@ -53,7 +52,7 @@ nav {
   overflow-y: auto;
   left: ($sidebar-width + $shadow-size) * -1;
   height: 100vh;
-  z-index: 1053;
+  z-index: 9999;
   transition: left 0.4s $theme-switch-trasition,
     background 0.4s $theme-switch-trasition;
 

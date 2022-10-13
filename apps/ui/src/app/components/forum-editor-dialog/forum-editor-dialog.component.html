@@ -7,11 +7,11 @@
          [fgColor]="watchedForum.visualData.foregroundColor"
       >
          <div class="d-flex" *ngIf="watchedForum.name && watchedForum.disqusID; else fallback">
-            <h5 class="mr-2">{{ watchedForum.name }}</h5>
+            <h5 class="me-2">{{ watchedForum.name }}</h5>
             ({{ watchedForum.disqusID }})
          </div>
          <ng-template #fallback>
-            <h5 class="mr-2">Elnevezés és Disqus-azonosító</h5>
+            <h5 class="me-2">Elnevezés és Disqus-azonosító</h5>
          </ng-template>
       </div>
       <div class="card-body" regorForumColoring [bgColorOpaque]="watchedForum.visualData.backgroundColor">
@@ -53,7 +53,7 @@
                   <label for="backgroundColor" class="bg-white p-1">Háttérszín: </label>
                   <input
                      type="color"
-                     class="ml-2"
+                     class="me-2"
                      [(ngModel)]="watchedForum.visualData.backgroundColor"
                      name="backgroundColor"
                      id="backgroundColor"
@@ -66,7 +66,7 @@
                   <label for="foregroundColor" class="bg-white p-1">Betűszín: </label>
                   <input
                      type="color"
-                     class="ml-2"
+                     class="me-2"
                      [(ngModel)]="watchedForum.visualData.foregroundColor"
                      name="foregroundColor"
                      id="foregroundColor"
@@ -101,7 +101,7 @@
                         [fgColor]="watchedForum.visualData.backgroundColor"
                         [brColor]="watchedForum.visualData.foregroundColor"
                      >
-                        <fa-icon icon="trash" class="ml-1"></fa-icon> Ikon eltávolítása
+                        <fa-icon icon="trash" class="me-1"></fa-icon> Ikon eltávolítása
                      </button>
                   </div>
                </div>

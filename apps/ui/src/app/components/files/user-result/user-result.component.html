@@ -13,7 +13,7 @@
                [class.text-secondary]="userStatusStreamMonitor.isActive"
             >
                <img
-                  class="img-fluid rounded-circle avatar mr-2"
+                  class="img-fluid rounded-circle avatar me-2"
                   [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
                   pictureTarget="SRC"
                   [alt]="userStatus?.lastKnownNames?.displayName"
@@ -33,16 +33,16 @@
                      }}
                      <fa-icon
                         icon="skull-crossbones"
-                        class="ml-1 mr-1"
+                        class="ms-1 me-1"
                         *ngIf="userStatus?.status === 'DELETED'"
                      ></fa-icon>
                      <fa-icon
                         icon="tag"
                         [tooltip]="userStatus?.label"
-                        class="ml-1 mr-1"
+                        class="ms-1 me-1"
                         *ngIf="userStatus?.label"
                      ></fa-icon>
-                     <fa-icon icon="flag" class="ml-1 mr-1" *ngIf="userStatus?.flagbot"></fa-icon>
+                     <fa-icon icon="flag" class="ms-1 me-1" *ngIf="userStatus?.flagbot"></fa-icon>
                   </div>
                   <div class="meta d-flex flex-row align-items-center justify-content-between">
                      <div>
@@ -51,11 +51,11 @@
                            [class.d-none]="!userStatus?.lastSeen"
                         >
                            {{ userForumActivity?.mostCommonForums?.length }} fórum
-                           <span class="ml-1" *ngFor="let forum of userForumActivity?.mostCommonForums"
+                           <span class="ms-1" *ngFor="let forum of userForumActivity?.mostCommonForums"
                               ><regor-forum-glyph [forumId]="forum"></regor-forum-glyph
                            ></span>
                         </span>
-                        <span class="secondary-info text-secondary font-weight-light ml-1"> </span>
+                        <span class="secondary-info text-secondary font-weight-light ms-1"> </span>
                      </div>
                   </div>
                </div>
@@ -64,21 +64,21 @@
                <div
                   class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
                >
-                  <div class="ml-2 mt-1 mt-md-0 d-flex">
+                  <div class="ms-2 mt-1 mt-md-0 d-flex">
                      <regor-rounded-button-fontawesome
-                        class="mr-1"
+                        class="me-1"
                         *ngIf="showStatsButton"
                         faIcon="chess-board"
                         (action)="displayHeatmap()"
                      ></regor-rounded-button-fontawesome>
                      <regor-rounded-button-fontawesome
-                        class="mr-1"
+                        class="me-1"
                         faIcon="images"
                         (action)="openImagesDialog()"
                      ></regor-rounded-button-fontawesome>
                      <regor-rounded-button-fontawesome
                         faIcon="history"
-                        class="mr-1"
+                        class="me-1"
                         (action)="displayHistory()"
                      ></regor-rounded-button-fontawesome>
                      <regor-rounded-button-fontawesome

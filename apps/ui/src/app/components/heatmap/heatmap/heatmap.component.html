@@ -20,9 +20,9 @@
    </div>
 </div>
 <div class="text-primary mt-1 mb-1 mt-md-2 mb-md-2" *ngIf="displayControls && userActivity?.allComments">
-   <button class="btn btn-primary btn-sm mr-3" (click)="drawHeatmap(null)">Mindenhol</button>
+   <button class="btn btn-primary btn-sm me-3 mb-1" (click)="drawHeatmap(null)">Mindenhol</button>
    <button
-      class="btn btn-sm mr-1"
+      class="btn btn-sm me-1 mb-1"
       *ngFor="let forum of activeForums"
       (click)="drawHeatmap(forum.disqusID)"
       regorForumColoring

@@ -1,20 +1,25 @@
-
+@import '~bootstrap/scss/functions';
+@import '~bootstrap/scss/mixins';
+@import '~bootstrap/scss/variables';
 
 :host {
-  color: theme-color("primary");
+  color: $primary;
 }
+
 div {
 
-  &.media-inner, &.media-outer {
+  &.media-inner,
+  &.media-outer {
     width: 100%;
     height: 100%;
   }
+
   &.media-outer {
     background-size: cover;
-    background-repeat:no-repeat;
+    background-repeat: no-repeat;
     background-position: center;
-
   }
+
   &.media-inner {
     background-color: rgba(0, 0, 0, 0.55);
 
@@ -23,12 +28,14 @@ div {
       cursor: pointer;
       backdrop-filter: blur(0.1rem);
     }
-    & >.meta {
+
+    &>.meta {
       font-size: 0.85rem;
       font-weight: bold;
     }
   }
 }
+
 img.small-avatar {
   width: 1.8rem;
   height: 1.8rem;
