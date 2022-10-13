@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
@@ -6,9 +6,9 @@ import { CommentSearchContext } from './entities/comment-search-context';
 import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
 import { ThemeService } from './services/theme.service';
+import { NgbOffcanvas, NgbOffcanvasRef } from '@ng-bootstrap/ng-bootstrap';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
-declare const $: any;
 
 @Component({
    selector: 'regor-root',
@@ -20,6 +20,10 @@ export class AppComponent implements OnInit {
 
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
+   public openedOffcanvasRef: NgbOffcanvasRef | null = null;
+
+   @ViewChild('offcanvas')
+   public offcanvas: NgbOffcanvasRef;
 
    // #endregion Properties (2)
 
@@ -30,7 +34,8 @@ export class AppComponent implements OnInit {
       public readonly themeService: ThemeService,
       public readonly liveDataService: LiveDataService,
       private readonly router: Router,
-      private readonly firebaseDataService: FirebaseDataService
+      private readonly firebaseDataService: FirebaseDataService,
+      private readonly offcanvasService: NgbOffcanvas
    ) {}
 
    // #endregion Constructors (1)
@@ -63,14 +68,6 @@ export class AppComponent implements OnInit {
 
    public async ngOnInit() {
       this.liveDataService.startTicks();
-      const _this = this;
-      // TODO: Refactor
-      $('#dismiss, .overlay, ul.components>li>a').on('click', () => {
-         $('#sidebar').removeClass('active');
-         $('.overlay').removeClass('active');
-         $('#logo').removeClass('d-none');
-         _this.searchString = '';
-      });
       try {
          const isRegistered = await this.firebaseService.isFirebaseServiceRegistered();
          if (isRegistered) {
@@ -113,13 +110,27 @@ export class AppComponent implements OnInit {
       }
    }
 
+   public get hasOpenedOffcanvas() {
+      return this.offcanvasService.hasOpenOffcanvas();
+   }
+
    // TODO: Refactor
-   public toggleSidebar() {
-      $('#sidebar').addClass('active');
-      $('.overlay').addClass('active');
-      $('.collapse.in').toggleClass('in');
-      $('a[aria-expanded=true]').attr('aria-expanded', 'false');
-      $('#logo').addClass('d-none');
+   public openOffcanvas() {
+      if (this.offcanvasService.hasOpenOffcanvas()) {
+         return;
+      }
+      if (!this.openedOffcanvasRef || this.openedOffcanvasRef.closed) {
+         this.openedOffcanvasRef = this.offcanvasService.open(this.offcanvas, {
+            ariaLabelledBy: 'offcanvas-basic-title',
+         });
+      } else {
+      }
+   }
+
+   public dismissOffcanvas() {
+      if (this.offcanvasService.hasOpenOffcanvas()) {
+         this.offcanvasService.dismiss();
+      }
    }
 
    // eslint-disable-next-line @typescript-eslint/member-ordering

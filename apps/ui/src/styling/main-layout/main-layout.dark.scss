@@ -20,12 +20,11 @@ nav {
    }
 }
 
-#sidebar {
+nav.sidebar {
    $shadow-size: 0.2rem;
    @include menu-scrollbar(lighten($dark, 25%), $shadow-size);
    background: $dark;
    color: $primary;
-   box-shadow: $shadow-size $shadow-size $shadow-size rgba(0, 0, 0, 0.2);
 
    & ul.components {
       border-bottom: 1px solid $dark;
@@ -66,4 +65,9 @@ svg {
          fill: $dark;
       }
    }
+}
+
+.offcanvas {
+   z-index: 10000;
+   background-color: $dark;
 }

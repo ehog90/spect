@@ -10,7 +10,7 @@ $sidebar-item-padding: 0.4rem;
 $generic-padding: 0.5rem;
 $top-padding: 3.5rem;
 $logo-height-original: 3.2rem;
-$logo-width: 15rem;
+$logo-width: 17rem;
 $navbar-height: 4.5rem;
 
 div.container-fluid {
@@ -18,8 +18,12 @@ div.container-fluid {
   padding-right: 0;
 }
 
-::ng-deep regor-spect-logo#logo svg.logo {
-  width: $logo-width;
+::ng-deep .sidebar-header regor-spect-logo svg {
+  width: $logo-width ;
+
+  @include media-breakpoint-down(sm) {
+    width: $logo-width * 0.8;
+  }
 }
 
 ::ng-deep .sidebar-header>regor-spect-logo svg.logo {
@@ -44,15 +48,8 @@ nav {
   }
 }
 
-#sidebar {
-  $shadow-size: 0.2rem;
-  width: $sidebar-width;
-  position: fixed;
-  top: 0;
-  overflow-y: auto;
-  left: ($sidebar-width + $shadow-size) * -1;
-  height: 100vh;
-  z-index: 9999;
+
+nav.sidebar {
   transition: left 0.4s $theme-switch-trasition,
     background 0.4s $theme-switch-trasition;
 
@@ -179,16 +176,7 @@ nav {
     }
   }
 
-  #sidebar {
-    $shadow-size: 0.2rem;
-    width: $sidebar-width;
-    position: fixed;
-    top: $navbar-height;
-    overflow-y: auto;
-    left: 0;
-    height: 100vh;
-    box-shadow: none;
-    z-index: 1000;
+  nav.sidebar {
     transition: left 0.4s $theme-switch-trasition,
       background 0.4s $theme-switch-trasition;
 

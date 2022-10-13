@@ -1,1 +1,15 @@
 @import "../_variables/variables.nontheme";
+
+
+.offcanvas {
+    z-index: 10000;
+    background-color: $dark;
+
+    &.offcanvas-start {
+        width: 25rem;
+
+        @include media-breakpoint-down(sm) {
+            width: 18rem;
+        }
+    }
+}
