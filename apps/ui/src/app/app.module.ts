@@ -109,8 +109,6 @@ import { FirebaseService } from '@services/firebase.service';
 import { BackfillPageComponent } from './components/backfill-page/backfill-page.component';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
 import { ParenthesisPipe } from './pipes/parenthesis.pipe';
-import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-
 library.add(fas);
 moment.locale('hu');
 
@@ -185,7 +183,6 @@ moment.locale('hu');
       ParenthesisPipe,
    ],
    imports: [
-      NgbModule,
       CommonModule,
       LoadingBarHttpClientModule,
       TooltipModule.forRoot(),

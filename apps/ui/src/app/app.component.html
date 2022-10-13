@@ -7,11 +7,23 @@
       <div class="container-fluid">
          <div
             class="header-main d-flex justify-content-between align-items-center w-100"
-            (click)="openOffcanvas()"
+            (click)="toggleSidebar()"
             data-toggle="collapse"
+            data-target="#top-bar"
+            aria-expanded="false"
+            aria-controls="top-bar"
          >
             <div class="d-flex justify-content-center d-xl-none">
-               <button class="hamburger-menu" type="button" (click)="openOffcanvas()" data-toggle="collapse">
+               <button
+                  class="hamburger-menu"
+                  type="button"
+                  id="sidebar-cls"
+                  (click)="toggleSidebar()"
+                  data-toggle="collapse"
+                  data-target="#top-bar"
+                  aria-expanded="false"
+                  aria-controls="top-bar"
+               >
                   <svg class="hamburger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
                      <path d="M3.5 13.5h57v4h-57zM3.5 46.5h57v4h-57z" />
                      <g>
@@ -25,7 +37,6 @@
             </div>
             <a
                class="navbar-brand d-flex align-items-center"
-               *ngIf="!hasOpenedOffcanvas"
                (click)="$event.stopPropagation(); openStartPage()"
             >
                <regor-spect-logo id="logo" class="d-xl-block"></regor-spect-logo>
@@ -37,168 +48,137 @@
          </div>
       </div>
    </nav>
-
-   <ng-template #offcanvas>
-      <nav class="sidebar">
-         <div class="sidebar-header pl-2 pe-5 pt-3 pb-3 d-xl-none">
-            <regor-spect-logo [inverseColor]="true"></regor-spect-logo>
-         </div>
-         <ul class="list components">
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['latest', 'all']"
-                  (click)="dismissOffcanvas()"
+   <nav id="sidebar">
+      <div class="sidebar-heade pl-2 pe-5 pt-3 pb-3 d-xl-none">
+         <regor-spect-logo [inverseColor]="true"></regor-spect-logo>
+      </div>
+      <ul class="list components">
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']">
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comment-dots']"></fa-icon> Említések
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['top-comments']">
+               <fa-icon [icon]="['fas', 'thumbs-up']" class="me-1 me-md-2"></fa-icon> Topkommentek
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['forum-stat', 'all']">
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'chart-line']"></fa-icon> Statisztikák
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['media-view', 'all']">
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'images']"></fa-icon> Képek
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']">
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'eye']"></fa-icon> Figyelési beállítások
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['live-test']">
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'heartbeat']"></fa-icon> Élő kommentek (Béta)
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['threads']">
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comments']"></fa-icon> Thread-ek
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['recent-active-users']">
+               <fa-icon [icon]="['fas', 'comment-dots']" class="me-1 me-md-2"></fa-icon> Aktív felhasználók
+            </a>
+         </li>
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['backfill']">
+               <fa-icon [icon]="['fas', 'download']" class="me-1 me-md-2"></fa-icon> Visszatöltés
+            </a>
+         </li>
+      </ul>
+      <ul class="list components">
+         <p><fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2"></fa-icon> Keresés</p>
+         <li>
+            <div class="input-group spect-input">
+               <input
+                  type="text"
+                  class="form-control form-control-lg spect-input spect-input-light"
+                  [(ngModel)]="searchString"
+                  (keyup.enter)="searchInComments()"
+                  placeholder="Keresés..."
+               />
+               <span
+                  class="input-group-text text-lg-center search"
+                  *ngIf="searchString"
+                  (click)="clearSearchString()"
                >
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comment-dots']"></fa-icon> Említések
-               </a>
-            </li>
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['top-comments']"
-                  (click)="dismissOffcanvas()"
+                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+               </span>
+            </div>
+         </li>
+         <li>
+            <a
+               [routerLinkActive]="['active']"
+               [routerLink]="['comment-search']"
+               [queryParams]="searchQueryParams"
+            >
+               <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2"></fa-icon> Kommentek
+            </a>
+         </li>
+         <li>
+            <a
+               [routerLinkActive]="['active']"
+               [routerLink]="['user-search']"
+               [queryParams]="searchQueryParamsForUser"
+            >
+               <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2"></fa-icon> Akták
+            </a>
+         </li>
+      </ul>
+      <ul class="list components">
+         <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['settings']">
+               <fa-icon [icon]="['fas', 'cog']" class="me-1 me-md-2"></fa-icon>
+               <fa-icon
+                  class="me-1 me-md-2"
+                  [icon]="['fas', 'bell']"
+                  *ngIf="firebaseStatus === 'OK'"
+               ></fa-icon>
+               <fa-icon
+                  class="me-1 me-md-2"
+                  [icon]="['fas', 'bell-slash']"
+                  *ngIf="firebaseStatus === 'EXPIRED' || firebaseStatus === 'UNKNOWN'"
+               ></fa-icon>
+               <fa-icon
+                  class="me-1 me-md-2"
+                  [icon]="['fas', 'times-octagon']"
+                  *ngIf="firebaseStatus === 'ERROR'"
                >
-                  <fa-icon [icon]="['fas', 'thumbs-up']" class="me-1 me-md-2"></fa-icon> Topkommentek
-               </a>
-            </li>
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['forum-stat', 'all']"
-                  (click)="dismissOffcanvas()"
+               </fa-icon>
+               Beállítások
+            </a>
+         </li>
+      </ul>
+      <ul class="list components">
+         <p><fa-icon [icon]="['fas', 'palette']" class="me-1 me-md-2"></fa-icon> Témaváltás</p>
+         <li>
+            <div class="d-flex">
+               <regor-theme-selector
+                  *ngFor="let theme of themeService.unselectedThemes"
+                  class="me-1"
+                  [backgroundColor]="theme.backgroundColor"
+                  [foregroundColor]="theme.foregroundColor"
+                  [name]="theme.name"
+                  (click)="themeService.switchStyle(theme.name)"
                >
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'chart-line']"></fa-icon> Statisztikák
-               </a>
-            </li>
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['media-view', 'all']"
-                  (click)="dismissOffcanvas()"
-               >
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'images']"></fa-icon> Képek
-               </a>
-            </li>
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['watch-settings']"
-                  (click)="dismissOffcanvas()"
-               >
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'eye']"></fa-icon> Figyelési beállítások
-               </a>
-            </li>
-            <li>
-               <a [routerLinkActive]="['active']" [routerLink]="['live-test']" (click)="dismissOffcanvas()">
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'heartbeat']"></fa-icon> Élő kommentek (Béta)
-               </a>
-            </li>
-            <li>
-               <a [routerLinkActive]="['active']" [routerLink]="['threads']" (click)="dismissOffcanvas()">
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comments']"></fa-icon> Thread-ek
-               </a>
-            </li>
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['recent-active-users']"
-                  (click)="dismissOffcanvas()"
-               >
-                  <fa-icon [icon]="['fas', 'comment-dots']" class="me-1 me-md-2"></fa-icon> Aktív felhasználók
-               </a>
-            </li>
-            <li>
-               <a [routerLinkActive]="['active']" [routerLink]="['backfill']" (click)="dismissOffcanvas()">
-                  <fa-icon [icon]="['fas', 'download']" class="me-1 me-md-2"></fa-icon> Visszatöltés
-               </a>
-            </li>
-         </ul>
-         <ul class="list components">
-            <p><fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2"></fa-icon> Keresés</p>
-            <li>
-               <div class="input-group spect-input">
-                  <input
-                     type="text"
-                     class="form-control form-control-lg spect-input spect-input-light"
-                     [(ngModel)]="searchString"
-                     (keyup.enter)="searchInComments(); dismissOffcanvas()"
-                     placeholder="Keresés..."
-                  />
-                  <span
-                     class="input-group-text text-lg-center search"
-                     *ngIf="searchString"
-                     (click)="clearSearchString()"
-                  >
-                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-                  </span>
-               </div>
-            </li>
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['comment-search']"
-                  [queryParams]="searchQueryParams"
-                  (click)="dismissOffcanvas()"
-               >
-                  <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2"></fa-icon> Kommentek
-               </a>
-            </li>
-            <li>
-               <a
-                  [routerLinkActive]="['active']"
-                  [routerLink]="['user-search']"
-                  (click)="dismissOffcanvas()"
-                  [queryParams]="searchQueryParamsForUser"
-               >
-                  <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2"></fa-icon> Akták
-               </a>
-            </li>
-         </ul>
-         <ul class="list components">
-            <li>
-               <a [routerLinkActive]="['active']" [routerLink]="['settings']" (click)="dismissOffcanvas()">
-                  <fa-icon [icon]="['fas', 'cog']" class="me-1 me-md-2"></fa-icon>
-                  <fa-icon
-                     class="me-1 me-md-2"
-                     [icon]="['fas', 'bell']"
-                     *ngIf="firebaseStatus === 'OK'"
-                  ></fa-icon>
-                  <fa-icon
-                     class="me-1 me-md-2"
-                     [icon]="['fas', 'bell-slash']"
-                     *ngIf="firebaseStatus === 'EXPIRED' || firebaseStatus === 'UNKNOWN'"
-                  ></fa-icon>
-                  <fa-icon
-                     class="me-1 me-md-2"
-                     [icon]="['fas', 'times-octagon']"
-                     *ngIf="firebaseStatus === 'ERROR'"
-                  >
-                  </fa-icon>
-                  Beállítások
-               </a>
-            </li>
-         </ul>
-         <ul class="list components">
-            <p><fa-icon [icon]="['fas', 'palette']" class="me-1 me-md-2"></fa-icon> Témaváltás</p>
-            <li>
-               <div class="d-flex">
-                  <regor-theme-selector
-                     *ngFor="let theme of themeService.unselectedThemes"
-                     class="me-1"
-                     [backgroundColor]="theme.backgroundColor"
-                     [foregroundColor]="theme.foregroundColor"
-                     [name]="theme.name"
-                     (click)="themeService.switchStyle(theme.name)"
-                     (click)="dismissOffcanvas()"
-                  >
-                  </regor-theme-selector>
-               </div>
-            </li>
-         </ul>
-      </nav>
-   </ng-template>
-
+               </regor-theme-selector>
+            </div>
+         </li>
+      </ul>
+   </nav>
    <div id="content">
       <regor-announcement></regor-announcement>
       <router-outlet></router-outlet>
