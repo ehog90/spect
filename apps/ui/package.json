@@ -77,7 +77,7 @@
     "@angular-eslint/template-parser": "14.1.2",
     "@angular/cli": "^14.2.7",
     "@angular/compiler-cli": "^14.2.6",
-    "@angular/language-service": "^14.2.7",
+    "@angular/language-service": "^14.2.8",
     "@types/chai": "^4.3.3",
     "@types/color": "^3.0.3",
     "@types/cucumber": "^7.0.0",
