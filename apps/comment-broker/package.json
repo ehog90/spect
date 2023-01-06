@@ -33,7 +33,7 @@
     "@nestjs/swagger": "^6.1.4",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
-    "mongoose": "^6.8.2",
+    "mongoose": "^6.8.3",
     "redis": "^4.5.1",
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
