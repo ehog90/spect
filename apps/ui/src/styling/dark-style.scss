@@ -1,11 +1,8 @@
-@import '~bootstrap/scss/functions';
-@import '~bootstrap/scss/variables';
-@import '~bootstrap/scss/mixins';
-
+@import "./bs-imports";
 @import 'common-mixins';
 @import '_variables/variables.dark';
-@import '~system-font-css/system-font';
-@import '~bootstrap/scss/bootstrap';
+@import 'system-font-css/system-font';
+@import 'bootstrap/scss/bootstrap';
 @import 'main-layout/main-layout.nontheme';
 @import 'main-layout/main-layout.dark';
 @import 'cards/cards.nontheme';

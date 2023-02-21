@@ -6,6 +6,7 @@ module.exports = {
          files: ['*.ts'],
          parserOptions: {
             createDefaultProgram: true,
+            project: ['./tsconfig.json'],
          },
          extends: [
             'plugin:@angular-eslint/ng-cli-compat',

@@ -1,9 +1,6 @@
 @use "sass:math";
 @import '../../../styling/_variables/variables.nontheme';
-@import '~bootstrap/scss/functions';
-@import '~bootstrap/scss/variables';
-@import '~bootstrap/scss/mixins';
-
+@import '../../../styling/bs-imports';
 
 @mixin avatar-picture-container($base-size, $margin-ratio: 0.15) {
    height: $base-size * $margin-ratio + $base-size;

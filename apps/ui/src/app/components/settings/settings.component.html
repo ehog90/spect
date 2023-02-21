@@ -14,7 +14,7 @@
                   *ngIf="firebaseService.isFirebaseSupported; else firebaseNotAvailable"
                >
                   <fa-icon [icon]="['fas', 'check-circle']" class="me-1 me-md-2"></fa-icon>
-                  Elérhető ezen a böngészőben
+                  Elérhető ebben a böngészőben
                </div>
                <ng-template #firebaseNotAvailable>
                   <div class="text-danger">
@@ -27,13 +27,13 @@
          <div class="row" *ngIf="firebaseService.isFirebaseSupported">
             <div class="col-12 col-md-4">Értesítések kezelése</div>
             <div class="col-12 col-md-8" *ngIf="!serviceWorkerRegistered">
-               <button class="btn btn-sm btn-success" (click)="enablePushNotifications()">
+               <button type="button" class="btn btn-sm btn-primary" (click)="enablePushNotifications()">
                   <fa-icon [icon]="['fas', 'power-off']" class="me-1"></fa-icon>
                   Bekapcsolás
                </button>
             </div>
             <div class="col-12 col-md-8" *ngIf="serviceWorkerRegistered">
-               <button class="btn btn-sm btn-danger" (click)="disablePushNotifications()">
+               <button type="button" class="btn btn-sm btn-primary" (click)="disablePushNotifications()">
                   <fa-icon [icon]="['fas', 'power-off']" class="me-1"></fa-icon>
                   Kikapcsolás
                </button>

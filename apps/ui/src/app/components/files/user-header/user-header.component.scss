@@ -1,6 +1,4 @@
-@import "~bootstrap/scss/functions";
-@import "~bootstrap/scss/variables";
-@import "~bootstrap/scss/mixins";
+@import '../../../../styling/bs-imports';
 
 $h2-font-size-base: 1.7rem;
 $h2-font-size-base-smaller: $h2-font-size-base * 0.7;

@@ -1,6 +1,4 @@
-@import '~bootstrap/scss/functions';
-@import '~bootstrap/scss/variables';
-@import '~bootstrap/scss/mixins';
+@import '../../../../styling/bs-imports';
 
 span.fallback-forum {
    font-weight: 300;
@@ -11,7 +9,7 @@ div {
       white-space: nowrap;
       text-overflow: ellipsis;
 
-      & > h5 {
+      &>h5 {
          overflow: hidden;
          text-overflow: ellipsis;
       }

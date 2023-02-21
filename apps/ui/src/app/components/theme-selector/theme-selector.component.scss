@@ -1,11 +1,10 @@
-@import "~bootstrap/scss/mixins";
-@import "~bootstrap/scss/functions";
-@import "~bootstrap/scss/variables";
+@import '../../../styling/bs-imports';
 
 div {
   &.selector-host {
     cursor: pointer;
-    & > svg {
+
+    &>svg {
       $size : 3.5rem;
       width: $size;
       height: $size;

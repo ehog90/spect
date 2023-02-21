@@ -11,10 +11,8 @@ $theme-colors: (
    'secondary': $secondary,
 );
 
-@import '~bootstrap/scss/functions';
-@import '~bootstrap/scss/variables';
-@import '~bootstrap/scss/mixins';
-@import '~ngx-toastr/toastr';
+@import '../bs-imports';
+@import 'ngx-toastr/toastr';
 
 $theme-colors-rgb: map-loop($theme-colors, to-rgb, "$value");
 $utilities-colors: map-merge($utilities-colors, $theme-colors-rgb);

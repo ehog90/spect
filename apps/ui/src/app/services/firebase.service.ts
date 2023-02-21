@@ -8,7 +8,6 @@ import { take } from 'rxjs/operators';
 import { getMessaging, getToken } from '@firebase/messaging';
 import { environment } from 'environments/environment';
 import { isSupported } from '@firebase/messaging';
-import { PlatformLocation } from '@angular/common';
 
 @Injectable({
    providedIn: 'root',
@@ -21,19 +20,18 @@ export class FirebaseService {
    private _isFirebaseSupported = false;
 
    public currentMessage = new BehaviorSubject(null);
-   public scope: string;
 
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly db: AngularFireDatabase,
-      private readonly afAuth: AngularFireAuth,
-      private readonly ploc: PlatformLocation
-   ) {
-      isSupported().then((value) => (this._isFirebaseSupported = value));
-      this.scope = (this.ploc as any).location.origin;
+   constructor(private readonly db: AngularFireDatabase, private readonly afAuth: AngularFireAuth) {
+      this.checkFirebaseSupport();
+   }
+
+   private async checkFirebaseSupport() {
+      const supported = await isSupported();
+      this._isFirebaseSupported = supported;
    }
 
    // #endregion Constructors (1)
@@ -70,7 +68,7 @@ export class FirebaseService {
       const registrations = await navigator.serviceWorker.getRegistrations();
       for (const registration of registrations) {
          if (
-            registration?.active?.scriptURL === this.scope + this.firebaseServiceLocation &&
+            registration?.active?.scriptURL === window.location.origin + this.firebaseServiceLocation &&
             registration.active.state === 'activated'
          ) {
             return Promise.resolve(true);
@@ -98,7 +96,7 @@ export class FirebaseService {
       const registrations = await navigator.serviceWorker.getRegistrations();
       for (const registration of registrations) {
          await registration.unregister();
-         if (registration.active?.scriptURL.startsWith(this.scope)) {
+         if (registration.active?.scriptURL.startsWith(window.location.origin)) {
             await registration.unregister();
          }
       }

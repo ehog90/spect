@@ -151,7 +151,7 @@
                >
                   <div class="meta-row user font-weight-light">
                      <fa-icon [icon]="['fas', 'clock']"></fa-icon>
-                     {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                     {{ timeAgo }} | {{ comment.commentBody.time | date : 'yyyy.MM.dd. HH:mm' }}
                   </div>
                   <div class="meta-row">
                      <fa-icon [icon]="['fas', 'bars']"></fa-icon>
@@ -192,7 +192,7 @@
                      <ng-template #fallbackName>
                         {{
                            userStatus?.lastKnownNames?.displayName || comment.commentBody.author.displayName
-                              | textLimit: 25
+                              | textLimit : 25
                         }}
                      </ng-template>
                      <fa-icon
@@ -205,7 +205,7 @@
                   </div>
                   <div class="meta-row font-weight-normal">
                      <fa-icon [icon]="['fas', 'clock']"></fa-icon>
-                     {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                     {{ timeAgo }} | {{ comment.commentBody.time | date : 'yyyy.MM.dd. HH:mm' }}
                      <span *ngIf="pasteMatch">
                         <fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ms-1"></fa-icon>NL:
                         {{ similarity | number }}

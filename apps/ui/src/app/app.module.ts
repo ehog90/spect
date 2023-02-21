@@ -188,7 +188,6 @@ moment.locale('hu');
       TooltipModule.forRoot(),
       RouterModule.forRoot(routes, {
          useHash: true,
-         relativeLinkResolution: 'legacy',
       }),
       AccordionModule.forRoot(),
       ModalModule.forRoot(),
