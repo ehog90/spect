@@ -53,7 +53,7 @@
     "jquery": "^3.6.3",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
-    "moment-timezone": "^0.5.40",
+    "moment-timezone": "^0.5.41",
     "ngx-bootstrap": "^10.2.0",
     "ngx-toastr": "^16.0.2",
     "ngx-webstorage": "^11.1.1",
