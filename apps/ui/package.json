@@ -116,7 +116,7 @@
     "protractor": "~7.0.0",
     "protractor-cucumber-framework": "^9.0.0",
     "replace": "^1.2.2",
-    "rimraf": "^4.2.0",
+    "rimraf": "^4.3.1",
     "sass-lint": "^1.13.1",
     "swagger-ts-generator": "^2.0.6",
     "ts-node": "^10.9.1",
