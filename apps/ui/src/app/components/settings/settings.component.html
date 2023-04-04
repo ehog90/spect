@@ -8,11 +8,8 @@
       </regor-loading-decorator>
       <div *ngIf="!streamMonitor.isActive">
          <div class="row">
-            <div class="col-12 mb-1 mb-md-2">
-               <div
-                  class="text-success"
-                  *ngIf="firebaseService.isFirebaseSupported; else firebaseNotAvailable"
-               >
+            <!-- <div class="col-12 mb-1 mb-md-2">
+               <div class="text-success" *ngIf="firebaseService.isFirebaseSupported; else firebaseNotAvailable">
                   <fa-icon [icon]="['fas', 'check-circle']" class="me-1 me-md-2"></fa-icon>
                   Elérhető ebben a böngészőben
                </div>
@@ -22,9 +19,9 @@
                      Ez a böngésző nem támogatott
                   </div>
                </ng-template>
-            </div>
+            </div> -->
          </div>
-         <div class="row" *ngIf="firebaseService.isFirebaseSupported">
+         <div class="row">
             <div class="col-12 col-md-4">Értesítések kezelése</div>
             <div class="col-12 col-md-8" *ngIf="!serviceWorkerRegistered">
                <button type="button" class="btn btn-sm btn-primary" (click)="enablePushNotifications()">
