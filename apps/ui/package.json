@@ -112,7 +112,7 @@
     "lint-staged": "^13.2.1",
     "ngx-clipboard": "^15.1.0",
     "node-wget": "^0.4.3",
-    "prettier": "^2.8.7",
+    "prettier": "^2.8.8",
     "protractor": "~7.0.0",
     "protractor-cucumber-framework": "^9.2.0",
     "replace": "^1.2.2",
