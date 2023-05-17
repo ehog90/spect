@@ -42,7 +42,7 @@
     "websocket": "^1.0.34"
   },
   "devDependencies": {
-    "@nestjs/cli": "^9.4.2",
+    "@nestjs/cli": "^9.5.0",
     "@nestjs/schematics": "^9.1.0",
     "@nestjs/testing": "^9.4.1",
     "@types/express": "^4.17.17",
