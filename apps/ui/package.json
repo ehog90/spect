@@ -64,7 +64,7 @@
     "rxjs-stream-monitor": "^3.0.0",
     "system-font-css": "^2.0.2",
     "ts-mixer": "^6.0.3",
-    "tslib": "^2.5.0",
+    "tslib": "^2.5.1",
     "typescript-memoize": "^1.1.1"
   },
   "devDependencies": {
