@@ -29,7 +29,7 @@
     "@nestjs/cqrs": "^9.0.4",
     "@nestjs/mongoose": "^9.2.2",
     "@nestjs/platform-express": "^9.4.2",
-    "@nestjs/schedule": "^2.2.2",
+    "@nestjs/schedule": "^2.2.3",
     "@nestjs/swagger": "^6.3.0",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
