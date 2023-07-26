@@ -42,7 +42,7 @@
     "@ngx-loading-bar/core": "^6.0.2",
     "@ngx-loading-bar/http-client": "^6.0.2",
     "@popperjs/core": "^2.11.8",
-    "@types/lodash": "^4.14.195",
+    "@types/lodash": "^4.14.196",
     "angular-highcharts": "^15.0.1",
     "angular-web-storage": "^15.0.0",
     "color": "^4.2.3",
