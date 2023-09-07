@@ -46,7 +46,7 @@
     "angular-highcharts": "^15.0.1",
     "angular-web-storage": "^15.0.0",
     "color": "^4.2.3",
-    "core-js": "^3.32.1",
+    "core-js": "^3.32.2",
     "d3": "^7.8.5",
     "firebase": "^9.23.0",
     "highcharts": "^10.3.3",
