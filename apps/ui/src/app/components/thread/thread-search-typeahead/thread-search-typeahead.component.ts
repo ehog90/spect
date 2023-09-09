@@ -13,6 +13,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
    // #region Properties (3)
 
    @Input() public placeholder = 'Thread keresése';
+   @Input() public limit = 10;
    public searchString = '';
    @Output() public threadSelected = new EventEmitter<IThread>();
 
@@ -29,7 +30,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
    public ngOnInit() {}
 
    public onTyping(searchString: string): Observable<IThread[]> {
-      return this.threadDataService.searchThread(searchString);
+      return this.threadDataService.searchThread(searchString, this.limit);
    }
 
    public typeaheadOnSelect(e: TypeaheadMatch): void {

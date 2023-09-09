@@ -20,7 +20,8 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public lastThreads: IThread[] = [];
    public regoringsMonitor = createMonitor();
    public threadsMonitor = createMonitor();
-   public maxResults = 8;
+   @LocalStorage()
+   public maxResults!: number;
    @LocalStorage()
    public hours!: number;
    public regorTokens: string[] = [];
@@ -44,6 +45,9 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public ngOnInit(): void {
       if (!this.hours) {
          this.hours = 24;
+      }
+      if (!this.maxResults) {
+         this.maxResults = 8;
       }
       this.essentialDataService
          .getRegorTokens()
