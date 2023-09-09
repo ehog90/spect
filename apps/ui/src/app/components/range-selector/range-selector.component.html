@@ -1,14 +1,17 @@
-<input
-   type="range"
-   #range
-   [disabled]="disabled"
-   [min]="min"
-   [max]="max"
-   [value]="value"
-   [step]="step"
-   (input)="rangeChanged$.next(range.value)"
-   (change)="rangeChanged$.next(range.value)"
-/>
+<div class="mb-1 mb-md-2">
+   <input
+      type="range"
+      #range
+      [disabled]="disabled"
+      [min]="min"
+      [max]="max"
+      [value]="value"
+      [step]="step"
+      (input)="rangeChanged$.next(range.value)"
+      (change)="rangeChanged$.next(range.value)"
+   />
+</div>
+
 <div *ngIf="dirtyValue === value && textTemplateStable" class="d-flex align-items-center mb-1 mt-1">
    <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }"> </ng-container>
 </div>
