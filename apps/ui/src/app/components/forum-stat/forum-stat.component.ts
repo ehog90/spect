@@ -38,7 +38,7 @@ export class ForumStatComponent extends Mixin(WithDispose) implements AfterConte
    constructor(
       private activatedRoute: ActivatedRoute,
       public persistenceService: LocalPersistenceService,
-      private highchartsDataService: HighchartsDataService
+      private highchartsDataService: HighchartsDataService,
    ) {
       super();
    }

@@ -21,7 +21,10 @@ export class ThreadsComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private router: Router, private threadDataService: ThreadDataService) {
+   constructor(
+      private router: Router,
+      private threadDataService: ThreadDataService,
+   ) {
       super();
    }
 

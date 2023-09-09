@@ -40,7 +40,7 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
    constructor(
       userStatusHelperService: UserStatusService,
       private modalWindowService: ModalWindowService,
-      private router: Router
+      private router: Router,
    ) {
       super(userStatusHelperService);
    }
@@ -61,7 +61,7 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
          HeatmapDialogComponent,
          { userData: this.userStatus },
-         'modal-lg full-dialog-transparent'
+         'modal-lg full-dialog-transparent',
       );
    }
 
@@ -70,7 +70,7 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
          LastByUserComponent,
          { userId: this.userStatus.userId },
          'modal-lg full-dialog-solid',
-         'Felhasználó legutóbbi kommentjei'
+         'Felhasználó legutóbbi kommentjei',
       );
    }
 
@@ -101,7 +101,7 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
             displayedInDialog: true,
             userId: this.userStatus.userId,
          },
-         'modal-lg full-dialog-solid'
+         'modal-lg full-dialog-solid',
       );
       mediaContainer.displayView();
    }
@@ -113,7 +113,7 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
             displayedInDialog: true,
             userId: this.userId,
          },
-         'modal-lg full-dialog-solid'
+         'modal-lg full-dialog-solid',
       );
       userFiles.init();
    }

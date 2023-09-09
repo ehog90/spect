@@ -29,7 +29,7 @@ export class LatestRegoringsChildComponent implements OnInit {
    constructor(
       private essentialDataService: EssentialDataService,
       private commentDataService: CommentDataService,
-      private activatedRoute: ActivatedRoute
+      private activatedRoute: ActivatedRoute,
    ) {}
 
    // #endregion Constructors (1)

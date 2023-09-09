@@ -25,7 +25,10 @@ export class FirebaseService {
 
    // #region Constructors (1)
 
-   constructor(private readonly db: AngularFireDatabase, private readonly afAuth: AngularFireAuth) {
+   constructor(
+      private readonly db: AngularFireDatabase,
+      private readonly afAuth: AngularFireAuth,
+   ) {
       this.checkFirebaseSupport();
    }
 

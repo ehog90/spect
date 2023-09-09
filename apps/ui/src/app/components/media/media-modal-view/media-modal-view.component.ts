@@ -33,7 +33,7 @@ export class MediaModalViewComponent {
       public backendService: BackendService,
       private commentDataService: CommentDataService,
       private toastr: ToastrService,
-      private changeDetection: ChangeDetectorRef
+      private changeDetection: ChangeDetectorRef,
    ) {}
 
    // #endregion Constructors (1)

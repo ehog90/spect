@@ -18,7 +18,7 @@ export class CommentDataService {
       private http: HttpClient,
       private serverSentEvents: ServerSentEventsService,
       private timezoneService: TimezoneService,
-      private toastr: ToastrService
+      private toastr: ToastrService,
    ) {}
 
    // #endregion Constructors (1)
@@ -34,7 +34,7 @@ export class CommentDataService {
    public getCommentsForLabelUsersAndHour(
       label: string,
       date: number,
-      forumId?: string
+      forumId?: string,
    ): Observable<IComment[]> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       const params = { ianaTimeZoneId } as any;
@@ -83,7 +83,7 @@ export class CommentDataService {
 
    public getLastCommentsByUserEventStream(userId: string, limit = 100): Observable<IComment> {
       return this.serverSentEvents.serverSendEventsFetch(
-         `/api/comments/last-by-user-sse/${userId}?limit=${limit}`
+         `/api/comments/last-by-user-sse/${userId}?limit=${limit}`,
       );
    }
 
@@ -106,7 +106,7 @@ export class CommentDataService {
                        offset: offset.toString(),
                        t: Date.now().toString(),
                     },
-                 }
+                 },
          )
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
@@ -133,7 +133,7 @@ export class CommentDataService {
       searchParams.append('limit', searchContext.limit.toString());
       searchParams.append('offset', searchContext.offset.toString());
       return this.serverSentEvents.serverSendEventsFetch(
-         `/api/comments/search-v2-sse/${searchContext.logicalOperator}?${searchParams.toString()}`
+         `/api/comments/search-v2-sse/${searchContext.logicalOperator}?${searchParams.toString()}`,
       );
    }
 

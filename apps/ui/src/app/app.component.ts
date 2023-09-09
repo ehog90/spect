@@ -30,7 +30,7 @@ export class AppComponent implements OnInit {
       public readonly themeService: ThemeService,
       public readonly liveDataService: LiveDataService,
       private readonly router: Router,
-      private readonly firebaseDataService: FirebaseDataService
+      private readonly firebaseDataService: FirebaseDataService,
    ) {}
 
    // #endregion Constructors (1)
@@ -88,7 +88,7 @@ export class AppComponent implements OnInit {
                   } else {
                      this.firebaseStatus = 'ERROR';
                   }
-               }
+               },
             );
          }
       } catch (e) {

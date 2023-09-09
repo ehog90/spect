@@ -201,7 +201,7 @@ export class BenchmarkChartComponent extends Mixin(WithDispose) implements OnCha
             data: reputation,
          },
          true,
-         false
+         false,
       );
       this.chart.addSeries(
          {
@@ -213,7 +213,7 @@ export class BenchmarkChartComponent extends Mixin(WithDispose) implements OnCha
             data: upvotes,
          },
          true,
-         false
+         false,
       );
       this.chart.addSeries(
          {
@@ -225,7 +225,7 @@ export class BenchmarkChartComponent extends Mixin(WithDispose) implements OnCha
             data: posts,
          },
          true,
-         false
+         false,
       );
    }
 

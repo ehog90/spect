@@ -41,7 +41,10 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
 
    // #region Constructors (1)
 
-   constructor(private toastrService: ToastrService, private liveDataService: LiveDataService) {
+   constructor(
+      private toastrService: ToastrService,
+      private liveDataService: LiveDataService,
+   ) {
       super();
    }
 

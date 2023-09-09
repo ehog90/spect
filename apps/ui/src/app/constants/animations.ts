@@ -7,13 +7,13 @@ export function accordionAnimations(time: number) {
             'collapsed',
             style({
                height: '0px',
-            })
+            }),
          ),
          state(
             'expanded',
             style({
                height: AUTO_STYLE,
-            })
+            }),
          ),
          transition('expanded <=> collapsed', animate(`${time}ms ease-in`)),
          transition('collapsed => expanded', animate(`${time}ms ease-out`)),
@@ -23,13 +23,13 @@ export function accordionAnimations(time: number) {
             'collapsed',
             style({
                transform: 'rotate(180deg)',
-            })
+            }),
          ),
          state(
             'expanded',
             style({
                transform: AUTO_STYLE,
-            })
+            }),
          ),
          transition('expanded <=> collapsed', animate(`${time}ms ease-in`)),
          transition('collapsed => expanded', animate(`${time}ms ease-out`)),
@@ -44,14 +44,14 @@ export const answerFadingAnimations = [
          style({
             height: '0px',
             paddingBottom: '0',
-         })
+         }),
       ),
       state(
          'expanded',
          style({
             height: AUTO_STYLE,
             paddingBottom: '3px',
-         })
+         }),
       ),
       transition('expanded <=> collapsed', animate('500ms ease-in')),
       transition('collapsed => expanded', animate('500ms ease-out')),

@@ -16,7 +16,10 @@ export class ProfilePictureDirective implements OnChanges {
 
    // #region Constructors (1)
 
-   constructor(private element: ElementRef, private renderer: Renderer2) {}
+   constructor(
+      private element: ElementRef,
+      private renderer: Renderer2,
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -30,13 +33,13 @@ export class ProfilePictureDirective implements OnChanges {
          this.renderer.setAttribute(
             this.element.nativeElement,
             'src',
-            'https://disqus.com/api/users/avatars/' + this.userName + '.jpg'
+            'https://disqus.com/api/users/avatars/' + this.userName + '.jpg',
          );
       } else {
          this.renderer.setStyle(
             this.element.nativeElement,
             'background-image',
-            'url(https://disqus.com/api/users/avatars/' + this.userName + '.jpg)'
+            'url(https://disqus.com/api/users/avatars/' + this.userName + '.jpg)',
          );
       }
    }

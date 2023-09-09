@@ -16,7 +16,7 @@ export class WatchedForumDataService {
    constructor(
       private http: HttpClient,
       private essentialDataService: EssentialDataService,
-      private toastr: ToastrService
+      private toastr: ToastrService,
    ) {}
 
    public activateWatchedForum(forumId: string): Observable<any> {

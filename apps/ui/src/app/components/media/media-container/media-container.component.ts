@@ -53,7 +53,7 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
    constructor(
       private mediaDataService: MediaDataService,
       private bsModalService: BsModalService,
-      private router: Router
+      private router: Router,
    ) {
       super();
    }
@@ -91,7 +91,7 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
                this.selectableImages = false;
                this.displayView();
             },
-            () => {}
+            () => {},
          );
    }
 
@@ -111,7 +111,7 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
-            () => this.mediaFetchCompleted(0)
+            () => this.mediaFetchCompleted(0),
          );
    }
 
@@ -134,7 +134,7 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
-            () => this.mediaFetchCompleted(direction)
+            () => this.mediaFetchCompleted(direction),
          );
    }
 
@@ -176,13 +176,13 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
               this.imageKind,
               this.forumId,
               this.limit,
-              this.offset + amount * this.limit
+              this.offset + amount * this.limit,
            )
          : this.mediaDataService.getSavedMediaLastDay(
               this.imageKind,
               this.forumId,
               this.limit,
-              this.offset + amount * this.limit
+              this.offset + amount * this.limit,
            );
    }
 

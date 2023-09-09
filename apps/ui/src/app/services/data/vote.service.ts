@@ -10,7 +10,10 @@ import { map } from 'rxjs/operators';
    providedIn: 'root',
 })
 export class VoteService {
-   constructor(private http: HttpClient, private toastr: ToastrService) {}
+   constructor(
+      private http: HttpClient,
+      private toastr: ToastrService,
+   ) {}
 
    public getVotesForComment(commentDisqusId: string): Observable<IVotesForComment | null> {
       return this.http
@@ -19,7 +22,7 @@ export class VoteService {
          })
          .pipe(
             map((r) => (r.status === 204 ? null : r.body)),
-            defaultHttpErrorHandlingToastr(this.toastr)
+            defaultHttpErrorHandlingToastr(this.toastr),
          );
    }
 }

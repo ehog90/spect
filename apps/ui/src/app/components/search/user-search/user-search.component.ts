@@ -33,7 +33,7 @@ export class UserSearchComponent extends Mixin(WithDispose) implements OnInit {
       private activatedRoute: ActivatedRoute,
       private userDataService: UserDataService,
       private router: Router,
-      private localPersistenceService: LocalPersistenceService
+      private localPersistenceService: LocalPersistenceService,
    ) {
       super();
    }
@@ -66,7 +66,7 @@ export class UserSearchComponent extends Mixin(WithDispose) implements OnInit {
          .pipe(
             map((x) => x.get('s')),
             filter((x) => !!x),
-            this.addAsDisposable()
+            this.addAsDisposable(),
          )
          .subscribe((text) => {
             this.searchString = text;
@@ -101,13 +101,13 @@ export class UserSearchComponent extends Mixin(WithDispose) implements OnInit {
                         userId: x.userId,
                         userName: x.lastKnownNames.userName,
                         displayName: x.lastKnownNames.displayName,
-                     } as any)
+                     }) as any,
                );
                this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
             },
             () => {
                this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
-            }
+            },
          );
    }
 

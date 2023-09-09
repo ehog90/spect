@@ -36,7 +36,7 @@ export class ForumGlyphComponent implements OnInit {
          .getForumInfo(this.forumId)
          .subscribe((forumInfo) => (this.forumInfo = forumInfo));
       Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]')).forEach(
-         (tooltipNode) => new Tooltip(tooltipNode)
+         (tooltipNode) => new Tooltip(tooltipNode),
       );
    }
 

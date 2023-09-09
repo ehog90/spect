@@ -28,7 +28,7 @@ export class VoteViewComponent implements OnInit {
    constructor(
       public backendService: BackendService,
       private commentDataService: CommentDataService,
-      public userDataService: UserDataService
+      public userDataService: UserDataService,
    ) {}
 
    // #endregion Constructors (1)

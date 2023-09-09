@@ -33,7 +33,7 @@ export class WithUserStatus extends Mixin(WithDispose) implements OnInit {
          .pipe(
             filter((x) => x.userId === this.userId),
             monitor(this.userStatusStreamMonitor),
-            this.addAsDisposable()
+            this.addAsDisposable(),
          )
          .subscribe((result) => {
             this.userStatus = result;
@@ -45,7 +45,7 @@ export class WithUserStatus extends Mixin(WithDispose) implements OnInit {
             .pipe(
                filter((x) => x.userId === this.userId),
                monitor(this.userForumActivityStreamMonitor),
-               this.addAsDisposable()
+               this.addAsDisposable(),
             )
             .subscribe((result) => {
                this.userForumActivity = result;

@@ -43,7 +43,7 @@ export class FullScreenDialogWrapperComponent extends Mixin(WithDispose) impleme
       public bsModalService: BsModalService,
       private location: PlatformLocation,
       private router: Router,
-      private componentFactoryResolver: ComponentFactoryResolver
+      private componentFactoryResolver: ComponentFactoryResolver,
    ) {
       super();
    }

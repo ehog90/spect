@@ -17,7 +17,7 @@ export class UserDataService {
       private http: HttpClient,
       private serverSentEvents: ServerSentEventsService,
       private timezoneService: TimezoneService,
-      private toastr: ToastrService
+      private toastr: ToastrService,
    ) {}
 
    // #endregion Constructors (1)
@@ -51,7 +51,7 @@ export class UserDataService {
       const searchParams = new URLSearchParams();
       userIds.forEach((u) => searchParams.append('u', u));
       return this.serverSentEvents.serverSendEventsFetch(
-         `/api/users/bulk-find-users-sse?${searchParams.toString()}`
+         `/api/users/bulk-find-users-sse?${searchParams.toString()}`,
       );
    }
 
@@ -65,7 +65,7 @@ export class UserDataService {
       userId: string,
       includeHourlyStat = false,
       includeForumActivity = false,
-      includeBenchmarkHistory = false
+      includeBenchmarkHistory = false,
    ): Observable<IUser> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       return this.http.get<IUser>(`/api/users/${userId}`, {
@@ -83,7 +83,7 @@ export class UserDataService {
       excludedUserId: string | null = null,
       includeHourlyStat = false,
       includeForumActivity = false,
-      includeBenchmarkHistory = false
+      includeBenchmarkHistory = false,
    ): Observable<IUser[]> {
       return this.http
          .get<IUser[]>(`/api/users/labels/${label}/`, {

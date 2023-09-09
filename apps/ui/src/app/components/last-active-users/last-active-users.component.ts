@@ -28,7 +28,7 @@ export class LastActiveUsersComponent implements OnInit {
    constructor(
       private essentialDataService: EssentialDataService,
       private router: Router,
-      private userDataService: UserDataService
+      private userDataService: UserDataService,
    ) {}
 
    // #endregion Constructors (1)s
@@ -43,8 +43,8 @@ export class LastActiveUsersComponent implements OnInit {
                userActivity.map<[IWatchedForum | null, IRecentUserActivityUserEntry[]]>((a) => [
                   watchedForums.find((forum) => forum.disqusID === a.forumId) ?? null,
                   a.activity,
-               ])
-            )
+               ]),
+            ),
          )
          .subscribe((data) => {
             this.forumsAndActivity = data;

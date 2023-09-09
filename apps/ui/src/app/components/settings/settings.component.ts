@@ -38,7 +38,7 @@ export class SettingsComponent implements OnInit {
       public readonly firebaseService: FirebaseService,
       public readonly localPersistenceService: LocalPersistenceService,
       private readonly timezoneService: TimezoneService,
-      private readonly toastr: ToastrService
+      private readonly toastr: ToastrService,
    ) {}
 
    // #endregion Constructors (1)
@@ -90,7 +90,7 @@ export class SettingsComponent implements OnInit {
                   : of(null);
             }),
             mergeMap((_) => from(this.checkRegistrationStatus())),
-            monitor(this.streamMonitor)
+            monitor(this.streamMonitor),
          )
          .subscribe();
    }
@@ -101,7 +101,7 @@ export class SettingsComponent implements OnInit {
          this.fcmToken = await this.firebaseService.getFirebasePermissionAndUpdate();
          if (this.fcmToken) {
             this.fcmSettings = await lastValueFrom(
-               this.firebaseDataService.getFirebaseRegistration(this.fcmToken)
+               this.firebaseDataService.getFirebaseRegistration(this.fcmToken),
             );
          }
       }
@@ -111,7 +111,7 @@ export class SettingsComponent implements OnInit {
       if (this.fcmSettings) {
          this.firebaseDataService.putFirebaseRegistration(this.fcmSettings).subscribe(
             () => alert('Beállítások mentve'),
-            () => alert('Hiba a mentéskor!')
+            () => alert('Hiba a mentéskor!'),
          );
       }
    }
@@ -137,7 +137,7 @@ export class SettingsComponent implements OnInit {
          this.serviceWorkerRegistered = await this.firebaseService.isFirebaseServiceRegistered();
          if (this.serviceWorkerRegistered) {
             this.fcmSettings = await lastValueFrom(
-               this.firebaseDataService.getFirebaseRegistration(this.fcmToken)
+               this.firebaseDataService.getFirebaseRegistration(this.fcmToken),
             );
          } else {
             this.fcmSettings = null;

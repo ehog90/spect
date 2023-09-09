@@ -25,7 +25,10 @@ export class ThreadViewComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private activatedRoute: ActivatedRoute, private threadDataService: ThreadDataService) {
+   constructor(
+      private activatedRoute: ActivatedRoute,
+      private threadDataService: ThreadDataService,
+   ) {
       super();
    }
 
@@ -41,7 +44,7 @@ export class ThreadViewComponent extends Mixin(WithDispose) implements OnInit {
       this.activatedRoute.queryParams
          .pipe(
             map((qp) => qp.threadId),
-            this.addAsDisposable()
+            this.addAsDisposable(),
          )
          .subscribe((threadId) => {
             if (threadId) {

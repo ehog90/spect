@@ -11,13 +11,16 @@ export type ImageKind = 'ALL' | 'STATIC' | 'ANIMATED';
    providedIn: 'root',
 })
 export class MediaDataService {
-   constructor(private http: HttpClient, private toastr: ToastrService) {}
+   constructor(
+      private http: HttpClient,
+      private toastr: ToastrService,
+   ) {}
    public getSavedMediaByUserId(
       userId: string,
       imageKind: ImageKind,
       forumId: string,
       limit: number,
-      offset: number
+      offset: number,
    ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/by-user/${userId}`, {
@@ -35,7 +38,7 @@ export class MediaDataService {
       imageKind: ImageKind,
       forumId: string,
       limit: number,
-      offset: number
+      offset: number,
    ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/all/last-day`, {

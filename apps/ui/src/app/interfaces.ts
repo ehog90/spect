@@ -149,7 +149,7 @@ export interface IUserActivity {
       {
          forumId: string;
          commentsCount: number;
-      }
+      },
    ];
 }
 

@@ -35,7 +35,10 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
 
    // #region Constructors (1)
 
-   constructor(private themeService: ThemeService, private persistenceService: LocalPersistenceService) {
+   constructor(
+      private themeService: ThemeService,
+      private persistenceService: LocalPersistenceService,
+   ) {
       super();
    }
 
@@ -218,7 +221,7 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
       const forumName = (e as any).target.name;
       const forumDataForChart = findFirst(
          this.originalData,
-         (highchartsForumData) => highchartsForumData.name === forumName
+         (highchartsForumData) => highchartsForumData.name === forumName,
       );
       this.persistenceService.toggleForum(forumDataForChart.key);
    }

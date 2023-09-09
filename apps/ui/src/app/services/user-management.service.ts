@@ -16,7 +16,7 @@ export class UserManagementService {
    constructor(
       private backendService: BackendService,
       private userDataService: UserDataService,
-      private toastr: ToastrService
+      private toastr: ToastrService,
    ) {}
 
    // #endregion Constructors (1)
@@ -30,8 +30,8 @@ export class UserManagementService {
             return throwError(error);
          }),
          tap((result) =>
-            this.toastr.success('Felhasználó blokkolva!', result ? result.lastKnownNames.displayName : '')
-         )
+            this.toastr.success('Felhasználó blokkolva!', result ? result.lastKnownNames.displayName : ''),
+         ),
       );
    }
 
@@ -41,7 +41,7 @@ export class UserManagementService {
             this.toastr.error(this.formatError(error), 'Blokkolás feloldása sikertelen!');
             return throwError(error);
          }),
-         tap((result) => this.toastr.success('Blokkolás feloldva!', result.lastKnownNames.displayName))
+         tap((result) => this.toastr.success('Blokkolás feloldva!', result.lastKnownNames.displayName)),
       );
    }
 
@@ -52,8 +52,8 @@ export class UserManagementService {
             return throwError(error);
          }),
          tap((result) =>
-            this.toastr.success('Flagbotok beállítva!', result ? result.lastKnownNames.displayName : '')
-         )
+            this.toastr.success('Flagbotok beállítva!', result ? result.lastKnownNames.displayName : ''),
+         ),
       );
    }
 
@@ -63,7 +63,7 @@ export class UserManagementService {
             this.toastr.error(this.formatError(error), 'Flagbot levétele sikertelen!');
             return throwError(error);
          }),
-         tap((result) => this.toastr.success('Flagbotok levéve!', result.lastKnownNames.displayName))
+         tap((result) => this.toastr.success('Flagbotok levéve!', result.lastKnownNames.displayName)),
       );
    }
 

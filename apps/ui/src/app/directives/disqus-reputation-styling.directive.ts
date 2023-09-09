@@ -6,7 +6,10 @@ import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
 export class DisqusReputationStylingDirective {
    // #region Constructors (1)
 
-   constructor(private element: ElementRef, private renderer: Renderer2) {}
+   constructor(
+      private element: ElementRef,
+      private renderer: Renderer2,
+   ) {}
 
    // #endregion Constructors (1)
 

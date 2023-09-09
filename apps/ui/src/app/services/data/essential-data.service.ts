@@ -20,7 +20,10 @@ export class EssentialDataService {
 
    // #region Constructors (1)
 
-   constructor(private http: HttpClient, private toastr: ToastrService) {}
+   constructor(
+      private http: HttpClient,
+      private toastr: ToastrService,
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -54,7 +57,7 @@ export class EssentialDataService {
 
    public getForumInfo(forumId: string): Observable<IWatchedForum | null> {
       return this.getWatchedForums().pipe(
-         map((forums) => forums?.find((forum) => forumId === forum.disqusID) ?? null)
+         map((forums) => forums?.find((forum) => forumId === forum.disqusID) ?? null),
       );
    }
 

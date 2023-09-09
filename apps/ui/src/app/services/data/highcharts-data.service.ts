@@ -10,7 +10,10 @@ import { IHighchartsForumData } from './../../interfaces';
    providedIn: 'root',
 })
 export class HighchartsDataService {
-   constructor(private http: HttpClient, private toastr: ToastrService) {}
+   constructor(
+      private http: HttpClient,
+      private toastr: ToastrService,
+   ) {}
 
    public getForumStatistics(hours = 24): Observable<IHighchartsForumData[]> {
       return this.http

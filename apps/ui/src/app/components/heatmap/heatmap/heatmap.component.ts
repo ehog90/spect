@@ -118,7 +118,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
    constructor(
       private backendService: BackendService,
       private essentialDataService: EssentialDataService,
-      private userDataService: UserDataService
+      private userDataService: UserDataService,
    ) {
       super();
    }
@@ -186,7 +186,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
                this.hourAxisSize + dayIndex * this.gridBlockSize,
                this.dateAxisSize + value.index * this.gridBlockSize,
                this.gridBlockSize,
-               this.gridBlockSize
+               this.gridBlockSize,
             );
 
             if (this.displayCounts) {
@@ -196,7 +196,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
                   value.entry.toString(),
                   this.hourAxisSize +
                      (dayIndex * this.gridBlockSize + (this.gridBlockSize / 2 - stringData.width / 2)),
-                  this.dateAxisSize + value.index * this.gridBlockSize + (this.gridBlockSize - 3)
+                  this.dateAxisSize + value.index * this.gridBlockSize + (this.gridBlockSize - 3),
                );
             }
          });
@@ -224,7 +224,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          .attr(
             'transform',
             (value, index) =>
-               `translate(${this.hourAxisSize + this.gridBlockSize * index},${this.dateAxisSize})`
+               `translate(${this.hourAxisSize + this.gridBlockSize * index},${this.dateAxisSize})`,
          );
 
       const hourEntries = dailyGroups
@@ -363,14 +363,14 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
                      this.hourAxisSize + (value + 1) * this.gridBlockSize + this.dateAxisSize
                   },0 ${this.hourAxisSize + (value + 1) * this.gridBlockSize},${this.dateAxisSize} ${
                      this.hourAxisSize + value * this.gridBlockSize
-                  },${this.dateAxisSize}`
+                  },${this.dateAxisSize}`,
             )
             .attr('x1', (value) => this.hourAxisSize + value * this.gridBlockSize + this.dateAxisSize)
             .attr('y1', 0)
             .attr('x2', (value) => this.hourAxisSize + value * this.gridBlockSize)
             .attr('y2', this.dateAxisSize)
             .attr('class', (_, index) =>
-               index % 2 === 0 ? 'header-background alternate' : 'header-background'
+               index % 2 === 0 ? 'header-background alternate' : 'header-background',
             );
 
          // Date
@@ -384,7 +384,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             .attr(
                'transform',
                (_, index) =>
-                  `translate(0, 13) rotate(-45 ${38 + this.hourAxisSize + this.gridBlockSize * index} 8)`
+                  `translate(0, 13) rotate(-45 ${38 + this.hourAxisSize + this.gridBlockSize * index} 8)`,
             )
             .text((value: IUserDailyActivity) => moment(new Date(value.date)).format('YYYY.MM.DD'))
             .attr('class', (_, index) => (index % 2 === 0 ? 'axis-text alternate' : 'axis-text'));
@@ -437,7 +437,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             context.fillText(
                `${index}h`,
                index < 10 ? 3 : 1,
-               12 + this.dateAxisSize + this.gridBlockSize * index
+               12 + this.dateAxisSize + this.gridBlockSize * index,
             );
          });
 
@@ -447,12 +447,12 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             context.fillText(
                month < 10 ? '0' + month : month.toString(),
                +this.hourAxisSize + this.gridBlockSize * index,
-               13
+               13,
             );
             context.fillText(
                day < 10 ? '0' + day : day.toString(),
                +2 + this.hourAxisSize + this.gridBlockSize * index,
-               26
+               26,
             );
          });
       }
@@ -560,7 +560,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             this.hourAxisSize + this.gridBlockSize * value.index,
             this.dateAxisSize,
             this.gridBlockSize,
-            this.gridAreaHeightWithoutAxisHeight
+            this.gridAreaHeightWithoutAxisHeight,
          );
       });
       context.fillStyle = '#191c1eaa';
@@ -569,7 +569,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          this.hourAxisSize,
          this.dateAxisSize + this.gridBlockSize * 8,
          this.gridAreaWidthWithoutAxisHeight,
-         this.gridBlockSize * 9
+         this.gridBlockSize * 9,
       );
 
       if (this.showGridLines) {
@@ -581,7 +581,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             context.moveTo(0, this.dateAxisSize + this.gridBlockSize * value);
             context.lineTo(
                this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize,
-               this.dateAxisSize + this.gridBlockSize * value
+               this.dateAxisSize + this.gridBlockSize * value,
             );
             context.stroke();
          });
@@ -593,7 +593,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
             context.moveTo(this.hourAxisSize + value * this.gridBlockSize, 0);
             context.lineTo(
                this.hourAxisSize + value * this.gridBlockSize,
-               this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize
+               this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize,
             );
             context.stroke();
          });
@@ -604,7 +604,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          context.moveTo(0, this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight);
          context.lineTo(
             this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize,
-            this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight
+            this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight,
          );
          context.stroke();
 
@@ -613,7 +613,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
          context.moveTo(this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize, 0);
          context.lineTo(
             this.gridAreaWidthWithoutAxisHeight + this.hourAxisSize,
-            this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight
+            this.dateAxisSize + this.gridAreaHeightWithoutAxisHeight,
          );
          context.stroke();
 
@@ -654,7 +654,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
       const date = new Date(data.date);
       if (!forumId) {
          return data.hourlyComments
-            .map((x, i) => ({ entry: x, index: i, time: new Date(date).setHours(i) } as any))
+            .map((x, i) => ({ entry: x, index: i, time: new Date(date).setHours(i) }) as any)
             .filter((x) => x.entry > 0);
       }
       return data.hourlyCommentsByForum
@@ -666,7 +666,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
                   index: i,
                   time: new Date(date).setHours(i),
                   forumId,
-               } as any)
+               }) as any,
          )
          .filter((x) => x.entry > 0);
    }

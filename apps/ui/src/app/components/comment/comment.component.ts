@@ -60,7 +60,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       private essentialDataService: EssentialDataService,
       private router: Router,
       userStatusHelperService: UserStatusService,
-      private modalWindowService: ModalWindowService
+      private modalWindowService: ModalWindowService,
    ) {
       super(userStatusHelperService);
    }
@@ -123,7 +123,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
          LastByUserComponent,
          { userId: this.comment.commentBody.author.userId },
          'modal-lg full-dialog-solid',
-         'Felhasználó legutóbbi kommentjei'
+         'Felhasználó legutóbbi kommentjei',
       );
    }
 
@@ -131,7 +131,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
          {},
-         'modal-lg full-dialog-opaque'
+         'modal-lg full-dialog-opaque',
       );
       imageDialog.setMedia(media, this.comment.images);
    }
@@ -185,7 +185,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
             displayedInDialog: true,
             userId: this.userStatus.userId,
          },
-         'modal-lg full-dialog-solid'
+         'modal-lg full-dialog-solid',
       );
       mediaContainer.displayView();
    }
@@ -197,7 +197,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
             displayedInDialog: true,
             userId: this.comment.commentBody.author.userId,
          },
-         'modal-lg full-dialog-solid'
+         'modal-lg full-dialog-solid',
       );
       userFiles.init();
    }
@@ -220,7 +220,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
                const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
                highlightedMessage = highlightedMessage.replace(
                   regexToReplace,
-                  '<span class="highlight" ' + highlightStyle + '>$&</span>'
+                  '<span class="highlight" ' + highlightStyle + '>$&</span>',
                );
             }
          }

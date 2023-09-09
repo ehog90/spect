@@ -9,7 +9,10 @@ import { Observable } from 'rxjs';
    providedIn: 'root',
 })
 export class CommentBackfillDataService {
-   constructor(private readonly httpClient: HttpClient, private readonly toastr: ToastrService) {}
+   constructor(
+      private readonly httpClient: HttpClient,
+      private readonly toastr: ToastrService,
+   ) {}
 
    public backfillCommentsAsync(hours: number): Observable<IBackfillResult> {
       return this.httpClient

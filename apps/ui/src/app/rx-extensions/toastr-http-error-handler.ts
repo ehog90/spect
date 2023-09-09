@@ -12,7 +12,7 @@ export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
             error: (error: HttpErrorResponse) => {
                toastr.error(
                   `${error.statusText} (${error.url || 'Ismeretlen URL'})`,
-                  `Hiba: ${error.status}`
+                  `Hiba: ${error.status}`,
                );
                observer.error(error);
             },

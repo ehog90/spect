@@ -11,7 +11,10 @@ import { Observable } from 'rxjs';
 export class FirebaseDataService {
    // #region Constructors (1)
 
-   constructor(private http: HttpClient, private toastr: ToastrService) {}
+   constructor(
+      private http: HttpClient,
+      private toastr: ToastrService,
+   ) {}
 
    // #endregion Constructors (1)
 

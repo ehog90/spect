@@ -37,7 +37,7 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    constructor(
       private commentsDataService: CommentDataService,
       private threadDataService: ThreadDataService,
-      private essentialDataService: EssentialDataService
+      private essentialDataService: EssentialDataService,
    ) {
       super();
    }

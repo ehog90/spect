@@ -17,7 +17,7 @@ export class BackendService {
    constructor(
       private http: HttpClient,
       private timezoneService: TimezoneService,
-      private toastr: ToastrService
+      private toastr: ToastrService,
    ) {}
 
    // #endregion Constructors (1)
@@ -26,7 +26,7 @@ export class BackendService {
 
    public downloadFiles(userId: string): void {
       window.open(
-         (environment.production ? 'https://regospect.ehog.hu' : '') + `/api/comment-dump/user/${userId}`
+         (environment.production ? 'https://regospect.ehog.hu' : '') + `/api/comment-dump/user/${userId}`,
       );
    }
 

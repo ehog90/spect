@@ -15,7 +15,7 @@ export class ThreadDataService {
       private http: HttpClient,
       private serverSentEvents: ServerSentEventsService,
       private timezoneService: TimezoneService,
-      private toastr: ToastrService
+      private toastr: ToastrService,
    ) {}
 
    public getThreadCronology(threadId: string): Observable<IChronologyView> {

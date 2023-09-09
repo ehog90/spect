@@ -25,7 +25,10 @@ export class UserStatusService {
 
    // #region Constructors (1)
 
-   constructor(private backendService: BackendService, private userDataService: UserDataService) {
+   constructor(
+      private backendService: BackendService,
+      private userDataService: UserDataService,
+   ) {
       this.statusQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
          this.getUserStatus(uniq(userIds));
       });

@@ -32,14 +32,14 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
    constructor(
       private readonly commentDataService: CommentDataService,
       private readonly activatedRoute: ActivatedRoute,
-      private readonly router: Router
+      private readonly router: Router,
    ) {
       super();
       merge(this.activatedRoute.queryParamMap, this.searchTriggered$)
          .pipe(
             map((x) => x.get('s')),
             filter((x) => !!x),
-            this.addAsDisposable()
+            this.addAsDisposable(),
          )
          .subscribe((base64searchContext) => {
             this.searchContext = CommentSearchContext.fromBase64(base64searchContext);

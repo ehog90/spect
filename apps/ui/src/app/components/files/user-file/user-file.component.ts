@@ -52,7 +52,7 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       private modalWindowService: ModalWindowService,
       private router: Router,
       private toastrService: ToastrService,
-      private localPersistenceService: LocalPersistenceService
+      private localPersistenceService: LocalPersistenceService,
    ) {
       super();
    }
@@ -180,13 +180,13 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       const commentsComponent = this.modalWindowService.showModalWindow<CommentResultDialogComponent>(
          CommentResultDialogComponent,
          {},
-         'modal-lg full-dialog-solid'
+         'modal-lg full-dialog-solid',
       );
       commentsComponent.displayComments(
          source === 'USER' ? (this.userId as string) : (this.label as string),
          value.time,
          source,
-         value.forumId
+         value.forumId,
       );
    }
 
@@ -208,9 +208,9 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
          .removeLabelFromUser(this.userStatus.userId)
          .pipe(
             concatMap((x) =>
-               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false)
+               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false),
             ),
-            monitor(this.labelStreamMonitor)
+            monitor(this.labelStreamMonitor),
          )
          .subscribe(() => {
             this.init();
@@ -229,7 +229,7 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       this.userDataService.addCustomNameToUser(this.userStatus.userId, this.customName).subscribe(() => {
          this.toastrService.info(
             `"${this.customName}" beállítva, mint egyedi név.`,
-            this.userStatus?.lastKnownNames.displayName
+            this.userStatus?.lastKnownNames.displayName,
          );
       });
    }
@@ -242,9 +242,9 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
          .addLabelToUser(this.userStatus.userId, this.label)
          .pipe(
             concatMap((x) =>
-               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false)
+               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false),
             ),
-            monitor(this.labelStreamMonitor)
+            monitor(this.labelStreamMonitor),
          )
          .subscribe(() => {
             this.init();

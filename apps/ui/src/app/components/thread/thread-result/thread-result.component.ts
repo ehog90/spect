@@ -34,7 +34,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
 
    constructor(
       public readonly essentialDataService: EssentialDataService,
-      public readonly liveDataService: LiveDataService
+      public readonly liveDataService: LiveDataService,
    ) {
       super();
    }
@@ -73,7 +73,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
       this.liveDataService.tickEvents
          .pipe(
             this.addAsDisposable(),
-            filter((l) => l.threadId === this.thread.threadId)
+            filter((l) => l.threadId === this.thread.threadId),
          )
          .subscribe((l) => {
             if ('COMMENT' === l.eventType) {

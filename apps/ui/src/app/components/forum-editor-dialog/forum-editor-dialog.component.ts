@@ -18,7 +18,10 @@ export class ForumEditorDialogComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(public bsModalRef: BsModalRef, backendService: BackendService) {
+   constructor(
+      public bsModalRef: BsModalRef,
+      backendService: BackendService,
+   ) {
       this.watchedForum = {
          name: '',
          disqusID: '',

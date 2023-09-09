@@ -28,7 +28,7 @@ export class WatchSettingsComponent implements OnInit {
    constructor(
       private watchedForumDataService: WatchedForumDataService,
       private bsModalService: BsModalService,
-      private essentialDataService: EssentialDataService
+      private essentialDataService: EssentialDataService,
    ) {}
 
    // #endregion Constructors (1)
@@ -40,7 +40,7 @@ export class WatchSettingsComponent implements OnInit {
          () => {
             this.getAllForums();
          },
-         (_) => {}
+         (_) => {},
       );
    }
 
@@ -49,7 +49,7 @@ export class WatchSettingsComponent implements OnInit {
          () => {
             this.getAllForums();
          },
-         (_) => {}
+         (_) => {},
       );
    }
 
@@ -61,7 +61,7 @@ export class WatchSettingsComponent implements OnInit {
       const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
          ForumEditorDialogComponent,
          {},
-         'Figyelt Fórum Hozzáadása'
+         'Figyelt Fórum Hozzáadása',
       );
       if (watchedForum) {
          forumDialog.watchedForum = watchedForum;
@@ -70,7 +70,7 @@ export class WatchSettingsComponent implements OnInit {
       forumDialog.save
          .pipe(
             take(1),
-            mergeMap((x: any) => this.watchedForumDataService.putWatchedForum(x))
+            mergeMap((x: any) => this.watchedForumDataService.putWatchedForum(x)),
          )
          .subscribe(() => {
             this.getAllForums();
@@ -93,7 +93,7 @@ export class WatchSettingsComponent implements OnInit {
          () => {
             this.getAllForums();
          },
-         (_) => {}
+         (_) => {},
       );
    }
 

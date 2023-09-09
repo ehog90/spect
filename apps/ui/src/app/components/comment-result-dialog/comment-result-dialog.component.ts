@@ -23,7 +23,10 @@ export class CommentResultDialogComponent {
 
    // #region Constructors (1)
 
-   constructor(public bsModalRef: BsModalRef, private commentDataService: CommentDataService) {}
+   constructor(
+      public bsModalRef: BsModalRef,
+      private commentDataService: CommentDataService,
+   ) {}
 
    // #endregion Constructors (1)
 
