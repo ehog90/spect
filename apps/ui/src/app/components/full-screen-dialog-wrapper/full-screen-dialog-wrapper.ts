@@ -59,7 +59,7 @@ export class FullScreenDialogWrapperComponent extends Mixin(WithDispose) impleme
       }
    }
 
-   public addComponent<T>(component, initialConfig: Partial<T>, headerText: string = ''): T {
+   public addComponent<T>(component, initialConfig: Partial<T>, headerText = ''): T {
       this.viewContainer.clear();
       const factory = this.componentFactoryResolver.resolveComponentFactory(component);
       this.headerText = headerText;

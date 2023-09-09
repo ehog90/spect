@@ -140,7 +140,7 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
    }
 
-   public navigateToComment(anchor: boolean = true) {
+   public navigateToComment(anchor = true) {
       window.open(anchor ? this.discussionUrlWithAnchor : this.discussionUrl, '_blank');
    }
 

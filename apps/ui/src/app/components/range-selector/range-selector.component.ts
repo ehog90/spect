@@ -12,10 +12,12 @@ import { ComponentChanges } from './../../utils/component-change';
    styleUrls: ['./range-selector.component.scss'],
 })
 export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
-   // #region Properties (14)
+   // #region Properties (15)
 
    @Input()
    public dirtyValue: number;
+   @Input()
+   public disabled = false;
    @Input()
    public max = 100;
    @Input()
@@ -32,19 +34,17 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
    @Input()
    public step = 1;
    @Input()
-   public textTemplateDirty: TemplateRef<IRangeSelectorDirtyContext>;
+   public textTemplateDirty: TemplateRef<IRangeSelectorDirtyContext | any>;
    @Input()
-   public textTemplateStable: TemplateRef<IRangeSelectorStableContext>;
+   public textTemplateStable: TemplateRef<IRangeSelectorStableContext | any>;
    @Input()
    public throttling = 500;
    @Input()
    public value: number;
-   @Input()
-   public disabled = false;
    @Output()
    public valueChange = new EventEmitter<number>();
 
-   // #endregion Properties (14)
+   // #endregion Properties (15)
 
    // #region Public Methods (2)
 
@@ -81,7 +81,7 @@ export type RangeSelectorState = 'STABLE' | 'DIRTY';
 export interface IRangeSelectorStableContext {
    // #region Properties (1)
 
-   value: number;
+   $implicit: number;
 
    // #endregion Properties (1)
 }
@@ -89,7 +89,7 @@ export interface IRangeSelectorStableContext {
 export interface IRangeSelectorDirtyContext {
    // #region Properties (1)
 
-   dirtyValue: number;
+   $implicit: number;
 
    // #endregion Properties (1)
 }

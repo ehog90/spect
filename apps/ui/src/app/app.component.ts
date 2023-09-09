@@ -63,6 +63,7 @@ export class AppComponent implements OnInit {
 
    public async ngOnInit() {
       this.liveDataService.startTicks();
+      /* eslint-disable @typescript-eslint/no-this-alias */
       const _this = this;
       // TODO: Refactor
       $('#dismiss, .overlay, ul.components>li>a').on('click', () => {

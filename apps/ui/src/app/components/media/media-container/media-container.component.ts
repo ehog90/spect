@@ -169,7 +169,7 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
       this.offset += direction * this.limit;
    }
 
-   private source(amount: number = 0): Observable<IMedia[]> {
+   private source(amount = 0): Observable<IMedia[]> {
       return this.userId
          ? this.mediaDataService.getSavedMediaByUserId(
               this.userId,

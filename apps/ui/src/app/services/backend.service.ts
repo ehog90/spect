@@ -60,7 +60,7 @@ export class BackendService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getWatchedUserComments(id: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
+   public getWatchedUserComments(id: string, limit = 0, offset = 0): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(`/api/watched-user-comments/${id}`, {
             params: {

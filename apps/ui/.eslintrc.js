@@ -9,11 +9,14 @@ module.exports = {
             project: ['./tsconfig.json'],
          },
          extends: [
-            'plugin:@angular-eslint/ng-cli-compat',
-            'plugin:@angular-eslint/ng-cli-compat--formatting-add-on',
+            'plugin:@typescript-eslint/recommended',
+            'plugin:@angular-eslint/recommended',
             'plugin:@angular-eslint/template/process-inline-templates',
          ],
          rules: {
+            '@typescript-eslint/no-empty-function': 'warn',
+            '@typescript-eslint/no-inferrable-types': 'warn',
+            '@angular-eslint/no-empty-lifecycle-method': 'warn',
             '@angular-eslint/component-selector': [
                'error',
                {

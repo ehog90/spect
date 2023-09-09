@@ -11,8 +11,8 @@ export class ModalWindowService {
    public showModalWindow<T>(
       component: any,
       parameters: Partial<T>,
-      wrapperClass: string = 'modal-lg full-dialog-transparent',
-      header: string = ''
+      wrapperClass = 'modal-lg full-dialog-transparent',
+      header = ''
    ): T {
       const wrapperRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
          class: wrapperClass,

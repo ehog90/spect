@@ -67,7 +67,7 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastComments(seconds: number = 60): Observable<IComment[]> {
+   public getLastComments(seconds = 60): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(`/api/comments/recent`, {
             params: { seconds: seconds.toString() },
@@ -87,7 +87,7 @@ export class CommentDataService {
       );
    }
 
-   public getLastRegorings(forumId: string, limit: number = 0, offset: number = 0): Observable<IComment[]> {
+   public getLastRegorings(forumId: string, limit = 0, offset = 0): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(
             '/api/comments/last-regorings',
@@ -111,7 +111,7 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getMostUpvotedComments(hours: number = 24, limit: number = 24): Observable<IComment[]> {
+   public getMostUpvotedComments(hours = 24, limit = 24): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(`/api/votes/most-upvoted`, {
             params: { limit: limit.toString(), hours: hours.toString() },
