@@ -7,7 +7,7 @@ import {
 } from '@ehog90/spect-entities/redis';
 import { ICachedUser } from '@ehog90/spect-entities/user';
 import { Injectable, Logger } from '@nestjs/common';
-import * as lodash from 'lodash';
+import { orderBy, toPairs, uniq } from 'lodash';
 import { createClient, RedisClientType } from 'redis';
 
 import { mapMongoDocumentToCachedUser } from '../../../../utils/mappers';
@@ -70,7 +70,7 @@ export class RedisCacheService {
       keys.push(...keysForToken);
       keyGroups.push(keysForToken);
     }
-    return lodash.uniq(keys);
+    return uniq(keys);
   }
 
   public async searchForUsers(
@@ -90,8 +90,8 @@ export class RedisCacheService {
         }
       }
     }
-    const pairs = lodash.toPairs(keysCount);
-    const orderedPairs = lodash.orderBy(pairs, ['1'], ['desc']);
+    const pairs = toPairs(keysCount);
+    const orderedPairs = orderBy(pairs, ['1'], ['desc']);
 
     return {
       userIds: orderedPairs.map((x) => x[0]),

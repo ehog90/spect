@@ -1,4 +1,4 @@
-import * as lodash from 'lodash';
+import { deburr } from 'lodash';
 
 export function tokenizeKeywords(str: string): string[] {
   if (!str || !isString(str)) {
@@ -6,7 +6,7 @@ export function tokenizeKeywords(str: string): string[] {
   }
   return str
     .split(' ')
-    .map((kw) => lodash.deburr(kw) as string)
+    .map((kw) => deburr(kw) as string)
     .map((kw) => kw.toLowerCase());
 }
 
