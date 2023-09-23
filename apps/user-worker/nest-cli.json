@@ -4,6 +4,8 @@
   "compilerOptions": {
     "plugins": [
       "@nestjs/swagger"
-    ]
+    ],
+    "builder": "swc",
+    "typeCheck": true
   }
 }

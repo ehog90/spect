@@ -10,10 +10,10 @@ RUN echo "Europe/Budapest" >  /etc/timezone
 RUN cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime
 RUN apk del tzdata
 
-COPY package.json package-lock.json tsconfig* /app/
+COPY package.json package-lock.json tsconfig* .swcrc nest-cli.json /app/
 COPY .npmrc.actions .npmrc
 
-RUN npm install
+RUN npm ci
 
 COPY src/ /app/src/
 
