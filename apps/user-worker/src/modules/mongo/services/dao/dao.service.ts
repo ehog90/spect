@@ -4,7 +4,7 @@ import { UserStatus } from '@ehog90/spect-entities/user';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { createHash } from 'crypto';
-import * as moment from 'moment';
+import moment from 'moment';
 import { Model } from 'mongoose';
 
 import { DisqusUser } from '../../../disqus-fetcher/entities/user';

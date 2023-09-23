@@ -1,8 +1,8 @@
 import { IBulkUserRequest, IBulkUserResponse } from '@ehog90/spect-entities';
 import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
-import { mapCachedUserToRestResponse } from 'src/utils/mappers';
 
+import { mapCachedUserToRestResponse } from '../../../../utils/mappers';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 @Controller('cache')

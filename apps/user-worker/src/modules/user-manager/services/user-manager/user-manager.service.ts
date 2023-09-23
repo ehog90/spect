@@ -1,10 +1,9 @@
 import { DisqusComment } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
-import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 @Injectable()
 export class UserManagerService {
