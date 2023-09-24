@@ -1,4 +1,4 @@
-FROM node:20.7.0-alpine3.17
+FROM node:20.7.0-alpine3.18
 
 ARG NPM_TOKEN_ARG
 ENV NPM_TOKEN $NPM_TOKEN_ARG
@@ -6,7 +6,6 @@ ENV NPM_TOKEN $NPM_TOKEN_ARG
 WORKDIR /app
 
 RUN apk add tzdata
-RUN echo "Europe/Budapest" >  /etc/timezone
 RUN cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime
 RUN apk del tzdata
 
