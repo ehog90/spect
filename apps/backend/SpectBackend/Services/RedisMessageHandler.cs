@@ -52,28 +52,8 @@ namespace SpectBackend.Services
             _db = _redisConnection.GetDatabase();
 
             var subscriber = _redisConnection.GetSubscriber();
-            subscriber.Subscribe(_commentsChannel, async (channel, message) =>
-            {
-                var comment = JsonConvert.DeserializeObject<Comment>(message.ToString());
-                comment = await _disqusEnricher.EnrichWithThreadAsync(comment);
-                await _commentManagerService.PushNewComment(comment);
-                await _commentEventsHub?.Clients?.All.Comment(comment)!;
-                await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(comment))!;
-            });
-            subscriber.Subscribe(_bulkCommentsChannel, async (channel, message) =>
-            {
-                var comments = JsonConvert.DeserializeObject<List<Comment>>(message.ToString());
-                _logger.LogInformation($"Incoming bulk comments: {comments.Count}");
-                foreach (var comment in comments)
-                {
-                    var newComment = await _disqusEnricher.EnrichWithThreadAsync(comment);
-                    await _commentManagerService.PushNewComment(newComment);
-                    await _commentEventsHub?.Clients?.All.Comment(newComment)!;
-                    await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(newComment))!;
-                }
-
-                _logger.LogInformation("Bulk comments processed.");
-            });
+            subscriber.Subscribe(_commentsChannel, HandleComments);
+            subscriber.Subscribe(_bulkCommentsChannel, HandleBulkComments);
             subscriber.Subscribe(_votesChannel, async (channel, message) =>
             {
                 var vote = JsonConvert.DeserializeObject<DisqusVote>(message.ToString());
@@ -81,6 +61,30 @@ namespace SpectBackend.Services
                 await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(vote))!;
                 await _mongoDao.AppendVoteAsync(vote);
             });
+        }
+
+        private async void HandleBulkComments(RedisChannel channel, RedisValue message)
+        {
+            var comments = JsonConvert.DeserializeObject<List<Comment>>(message.ToString());
+            _logger.LogInformation($"Incoming bulk comments: {comments.Count}");
+            foreach (var comment in comments)
+            {
+                var newComment = await _disqusEnricher.EnrichWithThreadAsync(comment);
+                await _commentManagerService.PushNewComment(newComment);
+                await _commentEventsHub?.Clients?.All.Comment(newComment)!;
+                await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(newComment))!;
+            }
+
+            _logger.LogInformation("Bulk comments processed.");
+        }
+
+        private async void HandleComments(RedisChannel channel, RedisValue message)
+        {
+            var comment = JsonConvert.DeserializeObject<Comment>(message.ToString());
+            comment = await _disqusEnricher.EnrichWithThreadAsync(comment);
+            await _commentManagerService.PushNewComment(comment);
+            await _commentEventsHub?.Clients?.All.Comment(comment)!;
+            await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(comment))!;
         }
     }
 }

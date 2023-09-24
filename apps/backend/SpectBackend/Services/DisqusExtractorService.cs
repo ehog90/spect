@@ -39,8 +39,7 @@ namespace SpectBackend.Services
             _logger = logger;
             var options = new RestClientOptions
                 {Encoding = Encoding.UTF8, BaseUrl = new Uri("https://extract.services.disqus.com")};
-            _client = new RestClient(options);
-            _client.UseNewtonsoftJson();
+            _client = new RestClient(options, configureSerialization: s => s.UseNewtonsoftJson());
         }
     }
 }

@@ -20,10 +20,10 @@ namespace SpectBackend.Services
             var options = new RestClientOptions
             {
                 Encoding = Encoding.UTF8,
-                BaseUrl = new Uri(Environment.GetEnvironmentVariable("USER_WORKER_URL") ?? "http://redis:6525")
+                BaseUrl = new Uri(Environment.GetEnvironmentVariable("USER_WORKER_URL") ?? "http://redis:6525"),
+                
             };
-            _client = new RestClient(options);
-            _client.UseNewtonsoftJson();
+            _client = new RestClient(options, configureSerialization: s => s.UseNewtonsoftJson());
         }
 
         public async Task<HashSet<string>> SearchForUsers(string searchString)

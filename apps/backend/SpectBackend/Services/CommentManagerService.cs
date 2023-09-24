@@ -24,9 +24,8 @@ namespace SpectBackend.Services
         private readonly List<Comment> _latestOwnComments;
         private readonly IDisqusClient _disqusClient;
         private readonly ILogger<CommentManagerService> _logger;
-        private List<string> _flagbottedUsers = new List<string>();
-        private List<DisqusCredential> _robots = new List<DisqusCredential>();
-
+        private List<string> _flagbottedUsers = new();
+        private List<DisqusCredential> _robots = new();
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
             IFirebaseService firebaseService,
@@ -57,13 +56,12 @@ namespace SpectBackend.Services
                 $"[{comment.ForumId}] New comment received by {comment.CommentBody.Author.DisplayName}";
             _logger.LogInformation(logMessage);
             await _mediaHandlerService.ProcessMediaForComment(comment);
-            var regorings = new List<Comment>();
-            var ruleMatchesToSave = new List<CommentWithMatch>();
+            var regorMentions = new List<Comment>();
             var disqusComment = comment;
             await _mongoDao.SaveCommentAsync(disqusComment);
             await _mongoDao.UpdateThreadLastPushAsync(comment.ThreadBody.ThreadId,
                 comment.CommentBody.Time);
-            if (disqusComment.IsRegorable()) regorings.Add(disqusComment);
+            if (disqusComment.IsRegorable()) regorMentions.Add(disqusComment);
             if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
             {
                 if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
@@ -81,26 +79,13 @@ namespace SpectBackend.Services
             {
                 await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
             }
-
             await PushStatistics(comment);
-            var matchesBlock = new ActionBlock<CommentWithMatch>(async commentWithMatch =>
-            {
-                if (commentWithMatch.MatchInformation.MatchType == MatchType.WATCH_RULE)
-                    await _mongoDao.PushForumStatAsync(new StatisticsEntry(StatisticsType.WATCH_RULE,
-                        commentWithMatch.MatchInformation.MatchId, commentWithMatch));
-            });
-            await matchesBlock.PostAllAndWait(ruleMatchesToSave);
             var regoringsBlock = new ActionBlock<Comment>(async regoring =>
             {
                 await _mongoDao.SaveCommentToRegoringsAsync(regoring);
             });
-            await regoringsBlock.PostAllAndWait(regorings);
-            var ruleMatchesBlock = new ActionBlock<CommentWithMatch>(async rm =>
-            {
-                await _mongoDao.SaveMatchedCommentAsync(rm);
-            });
-            await ruleMatchesBlock.PostAllAndWait(ruleMatchesToSave);
-            await _firebaseService.NotifyAsync(regorings, "r");
+            await regoringsBlock.PostAllAndWait(regorMentions);
+            await _firebaseService.NotifyAsync(regorMentions, "r");
         }
 
         private async Task PushStatistics(Comment comment)

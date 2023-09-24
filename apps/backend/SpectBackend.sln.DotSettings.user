@@ -7,4 +7,5 @@
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=0E8A2A86_002DC899_002D45A4_002DA9AD_002D710FD4D916AD_002Fd_003AServices_002Ff_003ACommentManagerService_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=0E8A2A86_002DC899_002D45A4_002DA9AD_002D710FD4D916AD_002Fd_003AServices_002Ff_003AUserCacheClient_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=0E8A2A86_002DC899_002D45A4_002DA9AD_002D710FD4D916AD_002Fd_003AServices_002Ff_003ADisqusClient_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
-	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=0E8A2A86_002DC899_002D45A4_002DA9AD_002D710FD4D916AD_002Fd_003AServices_002Ff_003ADataEnricher_002Ecs/@EntryIndexedValue">ForceIncluded</s:String></wpf:ResourceDictionary>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=0E8A2A86_002DC899_002D45A4_002DA9AD_002D710FD4D916AD_002Fd_003AServices_002Ff_003ADataEnricher_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/CodeInspection/PencilsConfiguration/ActualSeverity/@EntryValue">INFO</s:String></wpf:ResourceDictionary>
