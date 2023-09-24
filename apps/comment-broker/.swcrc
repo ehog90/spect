@@ -1,20 +1,13 @@
 {
-    "sourceMaps": "inline",
-  
-    "module": {
-      "type": "commonjs",
-      "strict": true
+  "$schema": "https://json.schemastore.org/swcrc",
+  "sourceMaps": true,
+  "jsc": {
+    "parser": {
+      "syntax": "typescript",
+      "decorators": true,
+      "dynamicImport": true
     },
-    "jsc": {
-      "target": "es2020",
-      "parser": {
-        "syntax": "typescript",
-        "decorators": true
-      },
-      "transform": {
-        "legacyDecorator": true,
-        "decoratorMetadata": true
-      },
-      "keepClassNames": true
-    }
-  }
+    "baseUrl": "./"
+  },
+  "minify": false
+}
