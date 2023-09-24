@@ -5,14 +5,14 @@ import {
   LiveVoteBody,
 } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
-import * as moment from 'moment';
+import moment from 'moment';
 import { Subject } from 'rxjs';
-import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
-import { CommentManagerService } from 'src/modules/message-broker/services/comment-manager/comment-manager.service';
-import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
-import { minutes } from 'src/utils/time';
 
+import { minutes } from '../../../../utils/time';
+import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
+import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
+import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { LiveMessage } from '../../entities/live-message';
 import { LiveStream } from '../../live-stream';
 import { InternetTestService } from '../internet-test/internet-test.service';

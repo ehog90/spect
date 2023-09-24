@@ -1,12 +1,12 @@
 import { DisqusComment } from '@ehog90/spect-entities';
 import { Controller, Get, Logger, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import * as moment from 'moment';
-import { DisqusFetcherService } from 'src/modules/disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
-import { CommentManagerService } from 'src/modules/message-broker/services/comment-manager/comment-manager.service';
-import { DaoService } from 'src/modules/mongo/services/dao/dao.service';
-import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
+import moment from 'moment';
 
+import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
+import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
+import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import {
   BackfillStatus,
   BackfillStatusForForum,

@@ -14,7 +14,8 @@ import {
 } from '@ehog90/spect-entities/redis';
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClientType } from 'redis';
-import { hours, minutes } from 'src/utils/time';
+
+import { hours, minutes } from '../../../../utils/time';
 
 @Injectable()
 export class RedisCacheService {

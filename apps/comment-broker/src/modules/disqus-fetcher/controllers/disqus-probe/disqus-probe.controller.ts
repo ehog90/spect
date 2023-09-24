@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import * as moment from 'moment';
+import moment from 'moment';
 
 import { DisqusFetcherService } from '../../services/disqus-fetcher/disqus-fetcher.service';
 

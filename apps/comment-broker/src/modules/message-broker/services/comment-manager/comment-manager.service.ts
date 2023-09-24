@@ -6,8 +6,8 @@ import {
 } from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
-import { RedisCacheService } from 'src/modules/redis-cache/services/redis-cache/redis-cache.service';
 
+import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { BulkNewCommentsEvent } from '../../events/bulk-new.comments.event';
 import { NewCommentEvent } from '../../events/new.comment.event';
 import { VoteEvent } from '../../events/vote.event';

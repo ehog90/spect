@@ -1,0 +1,23 @@
+version: "3.3"
+services:
+    spect-comment-broker:
+        extra_hosts:
+        - "host.docker.internal:host-gateway"
+        container_name: spect-comment-broker
+        build:
+          context: .
+          args: 
+            - NPM_TOKEN_ARG=token
+        ports: 
+        - 6700:6700
+        networks:
+        - spect
+        restart: unless-stopped
+        environment: 
+        - REDIS_HOST=host.docker.internal
+        - MONGO_HOST=host.docker.internal
+networks:
+  spect:
+    external: true
+
+

@@ -1,23 +1,17 @@
-FROM node:18.11.0-alpine3.15
+FROM node:20.7.0-alpine3.18
 
 ARG NPM_TOKEN_ARG
 ENV NPM_TOKEN $NPM_TOKEN_ARG
 
 WORKDIR /app
-
-RUN apk add --no-cache --virtual .gyp \
-        python3 \
-        make \
-        g++ \ 
-        tzdata
-RUN echo "Europe/Budapest" >  /etc/timezone
+RUN apk add --no-cache tzdata
 RUN cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime
 RUN apk del tzdata
 
-COPY package.json package-lock.json tsconfig* /app/
+COPY package.json package-lock.json tsconfig* .swcrc nest-cli.json /app/
 COPY .npmrc.actions .npmrc
 
-RUN npm install
+RUN npm ci
 
 COPY src/ /app/src/
 

@@ -6,7 +6,7 @@ import {
 } from '@ehog90/spect-entities';
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
-import * as moment from 'moment';
+import moment from 'moment';
 import { lastValueFrom } from 'rxjs';
 
 @Injectable()
