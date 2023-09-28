@@ -1,5 +1,6 @@
 export enum RedisKey {
-  THREAD = 'T2.',
+  THREAD = 'T.',
+  THREAD_INFO = 'TI.',
   USER = 'U.',
   COMMENT = 'C.',
   KEYWORD = 'K.',
