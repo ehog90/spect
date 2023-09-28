@@ -3,6 +3,7 @@ export interface DisqusThread {
   dislikes: number;
   likes: number;
   message: string;
+  clean_title: string;
   ratingsEnabled: boolean;
   isSpam: boolean;
   isDeleted: boolean;

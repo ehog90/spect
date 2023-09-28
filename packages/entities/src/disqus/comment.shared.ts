@@ -1,5 +1,6 @@
 import { LivePostBody } from './post.live';
 import { DisqusPost } from './post.rest';
+import { DisqusThread } from './thread.rest';
 
 export class DisqusComment {
   public forumId?: string;
@@ -64,6 +65,7 @@ export class CommentBody {
 
 export class ThreadBody {
   public threadId?: string;
+  public forumId?: string;
   public name?: string;
   public link?: string;
   public created?: Date;
@@ -72,6 +74,18 @@ export class ThreadBody {
   public static fromRestPost(post: DisqusPost): ThreadBody {
     const body = new ThreadBody();
     body.threadId = post.thread;
+    return body;
+  }
+
+  public static fromRestThread(thread: DisqusThread): ThreadBody {
+    const body = new ThreadBody();
+    body.threadId = thread.id;
+    body.forumId = thread.forum;
+    body.name = thread.clean_title;
+    body.created = thread.createdAt;
+    body.link = thread.link;
+    body.slug = thread.slug;
+    body.threadId = thread.id;
     return body;
   }
 
