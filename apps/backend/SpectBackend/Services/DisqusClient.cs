@@ -54,7 +54,6 @@ namespace SpectBackend.Services
             {
                 Console.WriteLine(e);
             }
-
             return null;
         }
 

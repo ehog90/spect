@@ -5,6 +5,6 @@ namespace SpectBackend.Interfaces
 {
     public interface IDisqusEnricher
     {
-        Task<Comment> EnrichWithThreadAsync(Comment comment);
+        Task EnrichWithThreadAsync(Comment comment);
     }
 }

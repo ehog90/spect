@@ -66,25 +66,41 @@ namespace SpectBackend.Services
         private async void HandleBulkComments(RedisChannel channel, RedisValue message)
         {
             var comments = JsonConvert.DeserializeObject<List<Comment>>(message.ToString());
-            _logger.LogInformation($"Incoming bulk comments: {comments.Count}");
-            foreach (var comment in comments)
+            if (comments != null)
             {
-                var newComment = await _disqusEnricher.EnrichWithThreadAsync(comment);
-                await _commentManagerService.PushNewComment(newComment);
-                await _commentEventsHub?.Clients?.All.Comment(newComment)!;
-                await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(newComment))!;
+                _logger.LogInformation("Incoming bulk comments: {CommentsCount}", comments.Count);
+                foreach (var comment in comments)
+                {
+                    try
+                    {
+                        await _disqusEnricher.EnrichWithThreadAsync(comment);
+                        await _commentManagerService.PushNewComment(comment);
+                        await _commentEventsHub?.Clients?.All.Comment(comment)!;
+                        await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(comment))!;
+                    }
+                    catch (Exception exception)
+                    {
+                        _logger.LogError("Bulk Comment processing error: {Exception}", exception);
+                    }
+                }
             }
-
-            _logger.LogInformation("Bulk comments processed.");
+            _logger.LogInformation("Bulk comments processed");
         }
 
         private async void HandleComments(RedisChannel channel, RedisValue message)
         {
-            var comment = JsonConvert.DeserializeObject<Comment>(message.ToString());
-            comment = await _disqusEnricher.EnrichWithThreadAsync(comment);
-            await _commentManagerService.PushNewComment(comment);
-            await _commentEventsHub?.Clients?.All.Comment(comment)!;
-            await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(comment))!;
+            try
+            {
+                var comment = JsonConvert.DeserializeObject<Comment>(message.ToString());
+                await _disqusEnricher.EnrichWithThreadAsync(comment);
+                await _commentManagerService.PushNewComment(comment);
+                await _commentEventsHub?.Clients?.All.Comment(comment)!;
+                await _tickEventsHub?.Clients?.All.LiveTick(TickEvent.Of(comment))!;
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError("Comment processing error: {Exception}", exception);
+            }
         }
     }
 }
