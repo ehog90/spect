@@ -388,7 +388,7 @@ namespace SpectBackend.Services
 
         public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)
         {
-            return await _savedMedia.Find(x => x.Name == name).SingleOrDefaultAsync();
+            return await _savedMedia.Find(x => x.Name == name).FirstOrDefaultAsync();
         }
 
         public async Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken)
@@ -404,8 +404,7 @@ namespace SpectBackend.Services
         public async Task<FirebaseRegistration> GetFirebaseRegistrationAsync(CancellationToken cancellationToken,
             string regId)
         {
-            return (await _firebaseRegistrations.FindAsync(x => x.RegistrationId == regId,
-                cancellationToken: cancellationToken)).SingleOrDefault();
+            return await _firebaseRegistrations.Find(x => x.RegistrationId == regId).FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task UpsertFirebaseRegistrationAsync(CancellationToken cancellationToken,
@@ -643,7 +642,7 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Set(x => x.Blocked, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return _users.Find(filter).SingleOrDefault();
+            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<FullUserData> UnblockUserAsync(string userId)
@@ -652,13 +651,13 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Set(x => x.Blocked, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return _users.Find(filter).SingleOrDefault();
+            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<FullUserData> FindUserAsync(string userId)
         {
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            return await (await _users.FindAsync(filter)).SingleOrDefaultAsync();
+            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<FullUserData> AddLabelToUserAsync(string userId, string label)
@@ -667,7 +666,7 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Set(x => x.Label, label.ToLowerInvariant());
             await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return _users.Find(filter).SingleOrDefault();
+            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<FullUserData> AddCustomNameToUserAsync(string userId, string customName)
@@ -676,7 +675,7 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Set(x => x.CustomName, customName);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return _users.Find(filter).SingleOrDefault();
+            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<FullUserData> RemoveCustomNameFromUserAsync(string userId)
@@ -685,7 +684,7 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Unset(x => x.CustomName);
             await _users.UpdateOneAsync(filter, query);
-            return await _users.Find(filter).SingleOrDefaultAsync();
+            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<FullUserData> RemoveLabelFromUserAsync(string userId)
@@ -694,7 +693,7 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Unset(x => x.Label);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return _users.Find(filter).SingleOrDefault();
+            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label)
@@ -724,12 +723,12 @@ namespace SpectBackend.Services
 
         public async Task<SavedThread> GetThreadAsync(string threadId)
         {
-            return await _threads.Find(t => t.ThreadId == threadId).SingleOrDefaultAsync();
+            return await _threads.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync();
         }
 
         public async Task<SavedThread> GetThreadTtlAsync(string threadId)
         {
-            return await _threadsTtl.Find(t => t.ThreadId == threadId).SingleOrDefaultAsync();
+            return await _threadsTtl.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync();
         }
 
         public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100)
@@ -744,6 +743,7 @@ namespace SpectBackend.Services
             var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
             var result =
                 await _threads.FindAsync(filterUnion, new FindOptions<SavedThread> { Sort = sort, Limit = limit });
+            
             return await result.ToListAsync();
         }
 
@@ -836,7 +836,7 @@ namespace SpectBackend.Services
         public async Task<UserData> GetUserAsync(string userId)
         {
             var query = Builders<UserData>.Filter.Eq(x => x.UserId, userId);
-            return await _usersBase.Find(query).SingleOrDefaultAsync();
+            return await _usersBase.Find(query).FirstOrDefaultAsync();
         }
 
 
@@ -859,14 +859,14 @@ namespace SpectBackend.Services
 
         public async Task<Comment> GetCommentAsync(string commentId)
         {
-            return await _savedCommentsAll.Find(x => x.CommentBody.DisqusId == commentId).SingleOrDefaultAsync();
+            return await _savedCommentsAll.Find(x => x.CommentBody.DisqusId == commentId).FirstOrDefaultAsync();
         }
 
         public async Task AppendVoteAsync(DisqusVote vote)
         {
             var commentQuery = await _savedCommentsAll
                 .FindAsync(c => c.CommentBody.DisqusId == vote.CommentId);
-            var comment = await commentQuery.SingleOrDefaultAsync();
+            var comment = await commentQuery.FirstOrDefaultAsync();
             if (comment != null)
             {
                 var commentFilter = Builders<Comment>.Filter.Eq(c => c.CommentBody.DisqusId, vote.CommentId);
@@ -1047,7 +1047,7 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Set(x => x.Flagbot, true);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false }, cancellationToken);
-            return _users.Find(filter).SingleOrDefault();
+            return await _users.Find(filter).FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task<FullUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId)
@@ -1056,8 +1056,9 @@ namespace SpectBackend.Services
             var query = Builders<FullUserData>.Update
                 .Set(x => x.Flagbot, false);
             await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false }, cancellationToken);
-            return _users.Find(filter).SingleOrDefault();
+            return await _users.Find(filter).FirstOrDefaultAsync(cancellationToken);
         }
+
 
         public async Task<List<FullUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken)
         {
@@ -1083,7 +1084,7 @@ namespace SpectBackend.Services
                     var question =
                         await (await _savedCommentsAll.FindAsync(c => c.CommentBody.DisqusId == answer.ParentCommentId,
                                 cancellationToken: cancellationToken)
-                            ).SingleOrDefaultAsync(cancellationToken);
+                            ).FirstOrDefaultAsync(cancellationToken);
                     if (question != null)
                     {
                         questionsAndAnswers.Add(new QuestionAndAnswer(question, answer));
