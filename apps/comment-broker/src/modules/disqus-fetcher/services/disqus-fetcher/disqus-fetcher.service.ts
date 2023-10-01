@@ -2,6 +2,7 @@ import {
   Cursor,
   DisqusCursoredResponse,
   DisqusPost,
+  DisqusResponse,
   DisqusThread,
 } from '@ehog90/spect-entities';
 import { HttpService } from '@nestjs/axios';
@@ -133,5 +134,52 @@ export class DisqusFetcherService {
       res.push(...lastForForum);
     }
     return res;
+  }
+
+  public async getThreadInfo(threadId: string): Promise<DisqusThread> {
+    try {
+      const params: any = {
+        api_key: this.genericApiKey,
+        thread: threadId,
+      };
+      const responseObservable = this.httpService.get<
+        DisqusResponse<DisqusThread>
+      >(`${this.disqusBaseUrl}/threads/details.json`, {
+        params,
+      });
+      const response = await lastValueFrom(responseObservable);
+      return response.data?.response;
+    } catch (error) {
+      const statusMessage: string = error.response.data.response ?? '';
+      this.logger.warn(
+        `Failed to obtain thread information for id ${threadId}: '${statusMessage}'`,
+      );
+    }
+    return null;
+  }
+
+  public async extractThreadDescription(
+    threadId: string,
+    threadUrl: string,
+  ): Promise<string> {
+    try {
+      const params: any = {
+        url: threadUrl,
+      };
+      const responseObservable = this.httpService.get<any>(
+        `https://extract.services.disqus.com`,
+        {
+          params,
+        },
+      );
+      const response = await lastValueFrom(responseObservable);
+      return response.data?.[0]?.description;
+    } catch (error) {
+      const statusMessage: string = error.response.data.response ?? '';
+      this.logger.warn(
+        `Failed to obtain thread description for id ${threadId}: '${statusMessage}'`,
+      );
+    }
+    return null;
   }
 }

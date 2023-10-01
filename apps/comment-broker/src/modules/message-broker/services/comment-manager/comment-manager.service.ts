@@ -7,6 +7,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 
+import { ThreadEnricherService } from '../../../enricher/services/thread-enricher/thread-enricher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { BulkNewCommentsEvent } from '../../events/bulk-new.comments.event';
 import { NewCommentEvent } from '../../events/new.comment.event';
@@ -19,6 +20,7 @@ export class CommentManagerService {
   constructor(
     private readonly redisCacheService: RedisCacheService,
     private readonly eventBus: EventBus,
+    private readonly threadEnricherService: ThreadEnricherService,
   ) {}
 
   // #endregion Constructors (1)
@@ -29,9 +31,9 @@ export class CommentManagerService {
     const isInCache = await this.redisCacheService.isCommentInCache(
       comment.commentBody.disqusId,
     );
-    if (isInCache) {
-    } else {
+    if (!isInCache) {
       await this.redisCacheService.addCommentWithThreadToCache(comment);
+      await this.threadEnricherService.enrichCommentWithThreadInfo(comment);
       this.eventBus.publish(new NewCommentEvent(comment));
     }
   }
@@ -62,6 +64,7 @@ export class CommentManagerService {
       );
       if (!isInCache) {
         newComments.push(comment);
+        await this.threadEnricherService.enrichCommentWithThreadInfo(comment);
       }
       await this.redisCacheService.addCommentWithThreadToCache(comment);
     }

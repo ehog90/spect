@@ -28,6 +28,7 @@ export class RedisCacheService {
 
   public readonly commentExpirationTimeoutSec = hours(5, 'S');
   public readonly threadExpirationTimeoutSec = hours(5, 'S');
+  public readonly threadInfoExpirationTimeoutSec = hours(48, 'S');
   public readonly voteExpirationTimeoutSec = minutes(1, 'S');
 
   public redisClient: RedisClientType;
@@ -67,6 +68,34 @@ export class RedisCacheService {
       this.threadExpirationTimeoutSec,
       forumId,
     );
+  }
+
+  public async addThreadInfoToCache(
+    threadId: string,
+    disqusThread: DisqusThread,
+  ) {
+    await this.redisClient.setEx(
+      getRedisKey(RedisKey.THREAD_INFO, threadId),
+      this.threadExpirationTimeoutSec,
+      JSON.stringify(disqusThread),
+    );
+  }
+
+  public async getThreadInfoFromCache(threadId: string): Promise<DisqusThread> {
+    const data = await this.redisClient.getEx(
+      getRedisKey(RedisKey.THREAD_INFO, threadId),
+      {
+        EX: this.threadExpirationTimeoutSec,
+      },
+    );
+    return JSON.parse(data);
+  }
+
+  public async isThreadInfoInCache(threadId: string): Promise<boolean> {
+    const data = await this.redisClient.get(
+      getRedisKey(RedisKey.THREAD_INFO, threadId),
+    );
+    return !!data;
   }
 
   public async addThreadsToCache(threads: DisqusThread[]) {
