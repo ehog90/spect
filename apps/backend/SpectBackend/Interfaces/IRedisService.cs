@@ -1,6 +1,6 @@
 ﻿namespace SpectBackend.Interfaces
 {
-    public interface IRedisMessageHandler
+    public interface IRedisService
     {
         
     }

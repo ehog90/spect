@@ -12,7 +12,7 @@ namespace SpectBackend.Extensions
                 CleanTitle = disqusThread.CleanTitle, Created = disqusThread.CreatedAt,
                 ForumId = disqusThread.Forum, Link = disqusThread.Link, SignedLink = disqusThread.SignedLink,
                 Slug = disqusThread.Slug, ThreadId = disqusThread.Id, Title = disqusThread.Title,
-                Message = disqusThread.RawMessage
+                Message = disqusThread.Message
             };
         }
     }

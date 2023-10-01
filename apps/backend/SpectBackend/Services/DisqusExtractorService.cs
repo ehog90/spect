@@ -19,7 +19,7 @@ namespace SpectBackend.Services
 
         public async Task<DisqusExtractedData> ExtractThreadDataAsync(string threadUrl)
         {
-            var request = new RestRequest("", Method.Get)
+            var request = new RestRequest("")
                 .AddQueryParameter("url", threadUrl)
                 .WithTimeout(10_000);
             try
