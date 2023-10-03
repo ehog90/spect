@@ -24,7 +24,7 @@ namespace SpectBackend.Services
         private static readonly string ThumbnailsDir = Path.Combine(MediaBaseDir, "thumbnails");
         private readonly HttpClient _httpClient;
         private static readonly int ThumbnailSize = 200;
-        private static readonly JpegEncoder ThumbnailJpegEncoder = new JpegEncoder();
+        private static readonly JpegEncoder ThumbnailJpegEncoder = new() {Quality = 45};
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<MediaHandlerService> _logger;
 
@@ -34,8 +34,6 @@ namespace SpectBackend.Services
             _httpClient = new HttpClient
                 { MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30) };
             _logger = logger;
-
-            ThumbnailJpegEncoder.Quality = 45;
             Directory.CreateDirectory(FullImagesDir);
             Directory.CreateDirectory(ThumbnailsDir);
         }
@@ -56,8 +54,9 @@ namespace SpectBackend.Services
                     using var disqusMediaResult = await _httpClient.GetAsync(savedCommentMedia.ResolvedUrl);
                     if (disqusMediaResult.IsSuccessStatusCode)
                     {
-                        var binaryResult = await disqusMediaResult.Content.ReadAsByteArrayAsync();
-                        using var originalImage = Image.Load(binaryResult, out var imageFormat);
+                        var imageBytes = await disqusMediaResult.Content.ReadAsByteArrayAsync();
+                        var imageFormat =  Image.DetectFormat(imageBytes);
+                        using var originalImage =   Image.Load(imageBytes);
                         var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
                             originalImage.Height, ThumbnailSize);
                         using var thumbnail = originalImage.Clone(context => { });
@@ -65,9 +64,8 @@ namespace SpectBackend.Services
                         {
                             thumbnail.Mutate(x => x.Resize(width, height));
                         }
-
                         var extension = imageFormat.FileExtensions.First();
-                        var newFileName = CalculateMd5(binaryResult);
+                        var newFileName = CalculateMd5(imageBytes);
                         var savedMediaInfo = new MediaWithComments
                         {
                             Author = comment.CommentBody.Author,
@@ -77,7 +75,7 @@ namespace SpectBackend.Services
                             LastForum = comment.ForumId,
                             IsAnimated = originalImage.Frames.Count() > 1,
                             Extension = extension,
-                            Size = binaryResult.Length
+                            Size = imageBytes.Length
                         };
                         dataToSave.Add(Tuple.Create(savedMediaInfo, comment));
                         savedMediae.Add(savedMediaInfo);
@@ -88,39 +86,40 @@ namespace SpectBackend.Services
                             var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
                             await File.WriteAllBytesAsync(
                                 fullImageLocation,
-                                binaryResult);
-                            thumbnail.SaveAsJpeg(thumbnailOutStream, ThumbnailJpegEncoder);
+                                imageBytes);
+                            await thumbnail.SaveAsJpegAsync(thumbnailOutStream, ThumbnailJpegEncoder);
                         }
                         catch (Exception exception)
                         {
                             if (exception.Message.Contains("already exists"))
                             {
-                                _logger.LogWarning($"{newFileName}: Media is already saved.");
+                                _logger.LogWarning("{NewFileName}: Media is already saved", newFileName);
                             }
                             else
                             {
-                                _logger.LogError(exception.ToString());
+                                _logger.LogError("Media processing error (single): {Exception}", exception);
                             }
                         }
                     }
                 }
                 catch (Exception exception)
                 {
-                    _logger.LogError(exception.ToString());
+                    _logger.LogError("Media processing error: {Exception}", exception);
                 }
             });
             await saveImageBlock.PostAllAndWait(images);
             var savedMediaBlock = new ActionBlock<Tuple<MediaWithComments, Comment>>(async data =>
             {
+                var (mediaWithComments, commentToProcess) = data;
                 try
                 {
-                    await _mongoDao.AddSavedMediaAsync(CancellationToken.None, data.Item1, data.Item2);
+                    await _mongoDao.AddSavedMediaAsync(CancellationToken.None, mediaWithComments, commentToProcess);
                 }
                 catch (Exception exception)
                 {
                     if (exception.Message.Contains("duplicate key error index"))
                     {
-                        _logger.LogWarning($"{data.Item1.Name}: Media is already saved to the database.");
+                        _logger.LogWarning("{Name}: Media is already saved to the database", mediaWithComments.Name);
                     }
                 }
             });
@@ -170,7 +169,7 @@ namespace SpectBackend.Services
             }
             catch (Exception e)
             {
-                _logger.LogError(e.ToString());
+                _logger.LogError("Media unlink error: {E}", e);
             }
         }
     }
