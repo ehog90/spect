@@ -30,7 +30,7 @@
     "@nestjs/mongoose": "^10.0.1",
     "@nestjs/platform-express": "^10.2.6",
     "@nestjs/schedule": "^3.0.4",
-    "@nestjs/swagger": "^7.1.12",
+    "@nestjs/swagger": "^7.1.13",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
     "mongoose": "^7.5.3",
