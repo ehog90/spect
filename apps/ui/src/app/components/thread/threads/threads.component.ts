@@ -32,10 +32,8 @@ export class ThreadsComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Public Methods (2)
 
-   public navigateToThread(thread: IThread) {
-      this.router.navigate(['thread-view'], {
-         queryParams: { threadId: thread.threadId },
-      });
+   public onThreadsResult(threads: IThread[]) {
+      this.lastThreads = threads;
    }
 
    public ngOnInit() {

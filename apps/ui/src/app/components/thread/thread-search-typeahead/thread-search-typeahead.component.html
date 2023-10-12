@@ -1,31 +1,10 @@
 <div class="input-group spect-input">
    <input
+      #input
       type="text"
-      [typeaheadAsync]="true"
-      [typeahead]="onTyping(searchString)"
-      [typeaheadOptionsLimit]="10"
-      [typeaheadWaitMs]="500"
-      [typeaheadMinLength]="2"
-      (typeaheadOnSelect)="typeaheadOnSelect($event)"
-      [typeaheadItemTemplate]="userTemplate"
       class="form-control form-control-lg empty spect-input"
-      [(ngModel)]="searchString"
+      (keyup)="search(input.value)"
       [ngClass]="{ empty: true }"
       [placeholder]="placeholder"
    />
 </div>
-
-<ng-template #userTemplate let-model="item" let-index="index">
-   <div class="d-flex align-items-center">
-      <div>
-         <b
-            ><regor-forum-glyph
-               class="pr-1 me-1 border-right border-dark"
-               [forumId]="model.forumId"
-            ></regor-forum-glyph
-         ></b>
-         <b class="me-1">{{ model.created | date : 'yyyy-mm-dd HH:mm' }}</b>
-         {{ model.cleanTitle }}
-      </div>
-   </div>
-</ng-template>

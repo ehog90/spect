@@ -109,6 +109,7 @@ import { FirebaseService } from '@services/firebase.service';
 import { BackfillPageComponent } from './components/backfill-page/backfill-page.component';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
 import { ParenthesisPipe } from './pipes/parenthesis.pipe';
+import { SvgGlyphComponent } from './components/svg-glyph/svg-glyph.component';
 library.add(fas);
 moment.locale('hu');
 
@@ -181,6 +182,7 @@ moment.locale('hu');
       ForumBadgeComponent,
       BackfillPageComponent,
       ParenthesisPipe,
+      SvgGlyphComponent,
    ],
    imports: [
       CommonModule,
