@@ -65,26 +65,23 @@
                   class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
                >
                   <div class="ms-2 mt-1 mt-md-0 d-flex">
-                     <regor-rounded-button-fontawesome
+                     <regor-rounded-button
                         class="me-1"
                         *ngIf="showStatsButton"
                         faIcon="chess-board"
                         (action)="displayHeatmap()"
-                     ></regor-rounded-button-fontawesome>
-                     <regor-rounded-button-fontawesome
+                     ></regor-rounded-button>
+                     <regor-rounded-button
                         class="me-1"
                         faIcon="images"
                         (action)="openImagesDialog()"
-                     ></regor-rounded-button-fontawesome>
-                     <regor-rounded-button-fontawesome
+                     ></regor-rounded-button>
+                     <regor-rounded-button
                         faIcon="history"
                         class="me-1"
                         (action)="displayHistory()"
-                     ></regor-rounded-button-fontawesome>
-                     <regor-rounded-button-fontawesome
-                        faIcon="file"
-                        (action)="openFiles()"
-                     ></regor-rounded-button-fontawesome>
+                     ></regor-rounded-button>
+                     <regor-rounded-button faIcon="file" (action)="openFiles()"></regor-rounded-button>
                   </div>
                </div>
             </div>

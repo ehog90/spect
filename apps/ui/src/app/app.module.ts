@@ -35,7 +35,7 @@ import { MediaViewComponent } from '@components/media/media-view/media-view.comp
 import { PasteViewComponent } from '@components/paste-view/paste-view.component';
 import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
-import { RoundedButtonFontawesomeComponent } from '@components/rounded-button-fontawesome/rounded-button-fontawesome.component';
+import { RoundedButtonComponent } from '@components/rounded-button/rounded-button.component';
 import { UserSearchTypeaheadComponent } from '@components/search/user-search-typeahead/user-search-typeahead.component';
 import { SettingsComponent } from '@components/settings/settings.component';
 import { SpectLogoComponent } from '@components/spect-logo/spect-logo.component';
@@ -134,7 +134,7 @@ moment.locale('hu');
       UserResultComponent,
       CacheDisplayComponent,
       TextLimitPipe,
-      RoundedButtonFontawesomeComponent,
+      RoundedButtonComponent,
       MediaViewComponent,
       MediaModalViewComponent,
       ForumGlyphComponent,

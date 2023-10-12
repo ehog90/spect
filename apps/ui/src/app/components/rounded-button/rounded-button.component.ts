@@ -6,17 +6,17 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
 declare const window;
 
 @Component({
-   selector: 'regor-rounded-button-fontawesome',
-   templateUrl: './rounded-button-fontawesome.component.html',
-   styleUrls: ['./rounded-button-fontawesome.component.scss'],
+   selector: 'regor-rounded-button',
+   templateUrl: './rounded-button.component.html',
+   styleUrls: ['./rounded-button.component.scss'],
 })
-export class RoundedButtonFontawesomeComponent {
+export class RoundedButtonComponent {
    // #region Properties (7)
 
    @Output()
    public action = new EventEmitter();
    @Input()
-   public faIcon: IconProp = 'comment';
+   public faIcon?: IconProp;
    @Input()
    public href: string;
    @Input() public invert = false;
