@@ -42,8 +42,7 @@
               "src/assets",
               "src/public",
               "src/firebase-messaging-sw.js",
-              "src/manifest.json",
-              "src/manifest.webmanifest.json"
+              "src/manifest.json"
             ],
             "styles": [
               {
@@ -134,8 +133,6 @@
               "src/public",
               "src/firebase-messaging-sw.js",
               "src/manifest.json",
-              "src/manifest.json",
-              "src/manifest.webmanifest.json"
             ]
           }
         },
