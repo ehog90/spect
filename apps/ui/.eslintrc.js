@@ -12,6 +12,7 @@ module.exports = {
             'plugin:@typescript-eslint/recommended',
             'plugin:@angular-eslint/recommended',
             'plugin:@angular-eslint/template/process-inline-templates',
+            'plugin:prettier/recommended',
          ],
          rules: {
             '@typescript-eslint/no-empty-function': 'warn',
@@ -61,6 +62,13 @@ module.exports = {
          files: ['*.html'],
          extends: ['plugin:@angular-eslint/template/recommended'],
          rules: {},
+      },
+      {
+         files: ['*.html'],
+         extends: ['plugin:prettier/recommended'],
+         rules: {
+            'prettier/prettier': ['error', { parser: 'angular' }],
+         },
       },
    ],
    extends: ['prettier', 'plugin:prettier/recommended'],
