@@ -5,10 +5,8 @@
       [monitor]="streamMonitor"
    ></regor-thread-search-typeahead>
 </div>
-<h4 class="text-primary mb-1 mt-1 mb-md-2 mt-md-2">Thread-ek az elmúlt 24 órában</h4>
 <div class="row">
    <div class="col-12" *ngFor="let thread of lastThreads">
       <regor-thread-result [thread]="thread"></regor-thread-result>
    </div>
 </div>
-<regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor"></regor-loading-decorator>

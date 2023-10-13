@@ -4,7 +4,7 @@ import { WithDispose } from '@app/mixins/with-dispose';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
 import { Observable, Subject, debounceTime, switchMap } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { StreamMonitor, createMonitor, monitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
 @Component({
@@ -21,6 +21,7 @@ export class ThreadSearchTypeaheadComponent extends Mixin(WithDispose) implement
    @Input() public limit = 10;
    public searchString = '';
    @Output() public resultsFetched = new EventEmitter<IThread[]>();
+   @Input() monitor: StreamMonitor;
 
    // #endregion Properties (3)
 
@@ -39,7 +40,7 @@ export class ThreadSearchTypeaheadComponent extends Mixin(WithDispose) implement
          .pipe(
             debounceTime(500),
             this.addAsDisposable(),
-            switchMap((s) => this.threadDataService.searchThread(s, this.limit)),
+            switchMap((s) => this.threadDataService.searchThread(s, this.limit).pipe(monitor(this.monitor))),
          )
          .subscribe((threads) => {
             this.resultsFetched.emit(threads);
