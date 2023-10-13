@@ -110,6 +110,8 @@ import { BackfillPageComponent } from './components/backfill-page/backfill-page.
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
 import { ParenthesisPipe } from './pipes/parenthesis.pipe';
 import { SvgGlyphComponent } from './components/svg-glyph/svg-glyph.component';
+import { DisqusIconComponent } from './components/icons/disqus-icon/disqus-icon.component';
+import { AppsMoreIconComponent } from './components/icons/apps-more-icon/apps-more-icon.component';
 library.add(fas);
 moment.locale('hu');
 
@@ -183,6 +185,8 @@ moment.locale('hu');
       BackfillPageComponent,
       ParenthesisPipe,
       SvgGlyphComponent,
+      DisqusIconComponent,
+      AppsMoreIconComponent,
    ],
    imports: [
       CommonModule,

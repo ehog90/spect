@@ -34,6 +34,16 @@
    line-height: 1;
 }
 
+.bottom-right-actions {
+   display: flex;
+   align-items: center;
+   gap: 0.3rem;
+
+   &>a {
+      cursor: pointer;
+   }
+}
+
 div {
    &.votes {
       font-size: 1.2rem;
