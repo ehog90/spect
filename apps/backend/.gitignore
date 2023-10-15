@@ -6,3 +6,4 @@ obj
 **/runtimes
 wwwroot/**/*.*
 **/*.log
+**/dm

@@ -1,12 +1,9 @@
-﻿using System;
-using System.IO;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using AspNetCore.Proxy;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using SpectBackend.ActionFilters;
@@ -72,9 +69,6 @@ namespace SpectBackend
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            string commentBrokerEndpoint = Environment.GetEnvironmentVariable("COMMENT_BROKER_URL") ??
-                                           "http://localhost:6700";
-
             app.UseDefaultFiles();
             if (env.IsDevelopment())
             {
@@ -83,20 +77,15 @@ namespace SpectBackend
 
             app.UseCors("AllowSpecificOrigin");
             app.UseCors("allowProdSite");
-            if (!env.IsDevelopment())
-            {
-                app.UseStaticFiles(new StaticFileOptions
-                {
-                    FileProvider = new PhysicalFileProvider("/ui"),
-                    RequestPath = ""
-                });
-                app.UseStaticFiles(new StaticFileOptions
-                {
-                    FileProvider = new PhysicalFileProvider(
-                        Path.Combine(Directory.GetCurrentDirectory(), "/dm")),
-                    RequestPath = "/media"
-                });
-            }
+            // if (env.IsDevelopment())
+            // {
+            //     app.UseStaticFiles(new StaticFileOptions
+            //     {
+            //         FileProvider = new PhysicalFileProvider(
+            //             Path.Combine(Directory.GetCurrentDirectory(), "/dm")),
+            //         RequestPath = "/media"
+            //     });
+            // }
 
             app.UseSwagger(options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
             app.UseMvc();
@@ -111,12 +100,6 @@ namespace SpectBackend
                 endpoints.MapHub<CommentEventsHub>("/api/hubs/comment-events");
                 endpoints.MapHub<TickEventsHub>("/api/hubs/tick-events");
                 endpoints.MapHub<VoteEventsHub>("/api/hubs/vote-events");
-            });
-            app.UseProxies(proxies =>
-            {
-                proxies.Map("microservice/comment-broker-backfill",
-                    proxy => proxy.UseHttp((context, args) =>
-                        $"{commentBrokerEndpoint}/backfill/backfill{context.Request.QueryString}"));
             });
         }
     }
