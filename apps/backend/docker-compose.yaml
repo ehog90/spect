@@ -4,7 +4,7 @@ services:
     container_name: spect-backend
     build: ./SpectBackend
     ports: 
-      - 5003:5003
+      - 5010:5010
     networks:
       - spect
     volumes: 
