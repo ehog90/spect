@@ -16,7 +16,7 @@ export class CommentBackfillDataService {
 
    public backfillCommentsAsync(hours: number): Observable<IBackfillResult> {
       return this.httpClient
-         .get<IBackfillResult>(`/microservice/comment-broker-backfill`, { params: { hours } })
+         .get<IBackfillResult>(`/api/backfill`, { params: { hours } })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 }
