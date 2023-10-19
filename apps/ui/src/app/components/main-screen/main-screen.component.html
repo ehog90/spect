@@ -3,49 +3,21 @@
       <div>
          <div class="d-flex justify-content-between align-items-center">
             <h2 class="text-primary">Legaktívabb Thread-ek</h2>
-            <button class="btn btn-primary btn-sm" [routerLink]="['../threads']">Összes</button>
          </div>
       </div>
       <div>
-         <div class="row mb-2">
-            <div class="col-12">
-               <div class="mb-2">
-                  <regor-range-selector
-                     [(value)]="hours"
-                     [min]="1"
-                     [max]="48"
-                     [textTemplateStable]="textTemplateStable"
-                     [textTemplateDirty]="textTemplateDirty"
-                     [disabled]="enabledForToday"
-                     (rangeChanged)="loadThreads()"
-                  >
-                  </regor-range-selector>
-               </div>
-               <div class="mb-2">
-                  <regor-range-selector
-                     [(value)]="maxResults"
-                     [min]="5"
-                     [max]="50"
-                     [textTemplateStable]="maxResultsTemplateStable"
-                     [textTemplateDirty]="maxResultsTemplateDirty"
-                     (rangeChanged)="loadThreads()"
-                  >
-                  </regor-range-selector>
-               </div>
-               <ng-template let-value #maxResultsTemplateStable>
-                  <div class="text-primary d-flex align-items-center">
-                     <span class="me-auto font-weight-light">
-                        Legaktívabb <b>{{ value }}</b> thread
-                     </span>
-                  </div>
-               </ng-template>
-               <ng-template let-value #maxResultsTemplateDirty>
-                  <div class="text-secondary d-flex align-items-center">
-                     <span class="me-auto font-weight-light">
-                        Legaktívabb <b>{{ value }}</b> thread
-                     </span>
-                  </div>
-               </ng-template>
+         <div class="card bg-dark text-primary mb-2 mb-md-3">
+            <div class="card-body">
+               <regor-range-selector
+                  [(value)]="hours"
+                  [min]="1"
+                  [max]="48"
+                  [textTemplateStable]="textTemplateStable"
+                  [textTemplateDirty]="textTemplateDirty"
+                  [disabled]="enabledForToday"
+                  (rangeChanged)="loadThreads()"
+               >
+               </regor-range-selector>
                <ng-template let-value #textTemplateStable>
                   <div class="text-primary d-flex align-items-center justify-content-between w-100">
                      <span class="me-auto font-weight-light" *ngIf="!enabledForToday">
@@ -70,6 +42,35 @@
                      <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
                         <fa-icon icon="clock" class="me-1"></fa-icon>{{ enabledForToday ? 'Egyéni' : 'Ma' }}
                      </button>
+                  </div>
+               </ng-template>
+            </div>
+         </div>
+         <div class="card bg-dark text-primary mb-2 mb-md-3">
+            <div class="card-body">
+               <div class="mb-2">
+                  <regor-range-selector
+                     [(value)]="maxResults"
+                     [min]="5"
+                     [max]="50"
+                     [textTemplateStable]="maxResultsTemplateStable"
+                     [textTemplateDirty]="maxResultsTemplateDirty"
+                     (rangeChanged)="loadThreads()"
+                  >
+                  </regor-range-selector>
+               </div>
+               <ng-template let-value #maxResultsTemplateStable>
+                  <div class="text-primary d-flex align-items-center">
+                     <span class="me-auto font-weight-light">
+                        Legaktívabb <b>{{ value }}</b> thread
+                     </span>
+                  </div>
+               </ng-template>
+               <ng-template let-value #maxResultsTemplateDirty>
+                  <div class="text-secondary d-flex align-items-center">
+                     <span class="me-auto font-weight-light">
+                        Legaktívabb <b>{{ value }}</b> thread
+                     </span>
                   </div>
                </ng-template>
             </div>
