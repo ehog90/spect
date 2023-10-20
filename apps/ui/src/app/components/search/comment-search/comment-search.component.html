@@ -28,18 +28,18 @@
             <button
                *ngIf="searchContext.multipleTexts"
                class="btn btn-sm me-1 me-md-2 mb-1"
-               [class.btn-primary]="searchContext.logicalOperator === 'OR'"
-               [class.btn-secondary]="searchContext.logicalOperator === 'AND'"
-               (click)="searchContext.logicalOperator = 'OR'"
+               [class.btn-primary]="searchContext.op === 'OR'"
+               [class.btn-secondary]="searchContext.op === 'AND'"
+               (click)="searchContext.op = 'OR'"
             >
                <fa-icon icon="chevron-down" class="me-2"></fa-icon> Valamelyik
             </button>
             <button
                *ngIf="searchContext.multipleTexts"
                class="btn btn-sm me-1 me-md-2 mb-1"
-               (click)="searchContext.logicalOperator = 'AND'"
-               [class.btn-primary]="searchContext.logicalOperator === 'AND'"
-               [class.btn-secondary]="searchContext.logicalOperator === 'OR'"
+               (click)="searchContext.op = 'AND'"
+               [class.btn-primary]="searchContext.op === 'AND'"
+               [class.btn-secondary]="searchContext.op === 'OR'"
             >
                <fa-icon icon="chevron-up" class="me-2"></fa-icon> Mindegyik
             </button>
@@ -49,13 +49,13 @@
          <div class="col-12">
             <div
                class="input-group spect-input mb-1"
-               *ngFor="let text of searchContext.texts; let textIndex = index; trackBy: trackById"
+               *ngFor="let text of searchContext.t; let textIndex = index; trackBy: trackById"
             >
                <textarea
-                  [rows]="countLines(searchContext.texts[textIndex])"
+                  [rows]="countLines(searchContext.t[textIndex])"
                   class="form-control spect-input form-control-md empty"
                   placeholder="Keresendő szöveg"
-                  [(ngModel)]="searchContext.texts[textIndex]"
+                  [(ngModel)]="searchContext.t[textIndex]"
                ></textarea>
 
                <span class="input-group-text"
@@ -100,7 +100,7 @@
                   <div class="d-flex flex-wrap">
                      <regor-forum-badge
                         *ngFor="
-                           let forumId of searchContext.forumIds;
+                           let forumId of searchContext.f;
                            let forumIndex = index;
                            trackBy: trackByForumId
                         "
@@ -135,11 +135,7 @@
                <div class="col-12">
                   <div class="d-flex flex-wrap">
                      <regor-user-badge
-                        *ngFor="
-                           let userId of searchContext.userIds;
-                           let userIndex = index;
-                           trackBy: trackByUserId
-                        "
+                        *ngFor="let userId of searchContext.u; let userIndex = index; trackBy: trackByUserId"
                         [userId]="userId"
                         (remove)="searchContext.removeUser(userIndex)"
                         class="mb-1 me-1 mb-md-2 me-md-2"
@@ -154,12 +150,12 @@
       <!-- Limit -->
       <div class="card bg-dark text-primary mt-3 w-100">
          <div class="card-header">
-            <h5><fa-icon icon="ruler" class="me-2"></fa-icon>Keresési limit: {{ searchContext.limit }}</h5>
+            <h5><fa-icon icon="ruler" class="me-2"></fa-icon>Keresési limit: {{ searchContext.l }}</h5>
          </div>
          <div class="card-body">
             <div class="row">
                <div class="col-12">
-                  <regor-range-selector [min]="10" [max]="1000" [(value)]="searchContext.limit" [step]="10">
+                  <regor-range-selector [min]="10" [max]="1000" [(value)]="searchContext.l" [step]="10">
                   </regor-range-selector>
                </div>
             </div>
@@ -193,18 +189,18 @@
    </h5>
    <h5
       class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
-      *ngIf="!streamMonitor.isActive && results?.length >= searchContext.limit"
+      *ngIf="!streamMonitor.isActive && results?.length >= searchContext.l"
    >
       <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon>
-      {{ searchContext.limit }}+ találat, finomítsd.
+      {{ searchContext.l }}+ találat, finomítsd.
    </h5>
    <h5
       class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
-      *ngIf="!streamMonitor.isActive && results?.length > 0 && results?.length < searchContext.limit"
+      *ngIf="!streamMonitor.isActive && results?.length > 0 && results?.length < searchContext.l"
    >
       <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2"></fa-icon> {{ results?.length }} találat
    </h5>
-   <regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="searchContext.texts">
+   <regor-comment *ngFor="let comment of results" [comment]="comment" [highlights]="searchContext.t">
    </regor-comment>
 </div>
 <regor-loading-decorator

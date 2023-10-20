@@ -9,12 +9,12 @@ export type TextSearchLogicalOperator = 'AND' | 'OR';
 export interface ICommentSearchContext {
    // #region Properties (6)
 
-   forumIds: string[];
-   limit: number;
-   logicalOperator: TextSearchLogicalOperator;
-   offset: number;
-   texts: string[];
-   userIds: string[];
+   f: string[];
+   l: number;
+   op: TextSearchLogicalOperator;
+   o: number;
+   t: string[];
+   u: string[];
 
    // #endregion Properties (6)
 }
@@ -22,24 +22,24 @@ export interface ICommentSearchContext {
 export class CommentSearchContext implements ICommentSearchContext {
    // #region Properties (6)
 
-   public forumIds: string[] = [];
-   public limit = 100;
-   public logicalOperator: TextSearchLogicalOperator = 'AND';
-   public offset = 0;
-   public texts: string[] = [];
-   public userIds: string[] = [''];
+   public f: string[] = [];
+   public l = 100;
+   public op: TextSearchLogicalOperator = 'AND';
+   public o = 0;
+   public t: string[] = [];
+   public u: string[] = [''];
 
    // #endregion Properties (6)
 
    // #region Constructors (1)
 
    constructor(context: ICommentSearchContext) {
-      this.limit = context.limit;
-      this.offset = context.offset;
-      this.forumIds = context.forumIds;
-      this.userIds = context.userIds;
-      this.texts = context.texts;
-      this.logicalOperator = context.logicalOperator;
+      this.op = context.op;
+      this.o = context.o;
+      this.f = context.f;
+      this.u = context.u;
+      this.t = context.t;
+      this.u = context.u;
    }
 
    // #endregion Constructors (1)
@@ -47,19 +47,19 @@ export class CommentSearchContext implements ICommentSearchContext {
    // #region Public Accessors (8)
 
    public get canAddNewText() {
-      return this.texts.length === 0 || this.texts[this.texts.length - 1] !== '';
+      return this.t.length === 0 || this.t[this.t.length - 1] !== '';
    }
 
    public get filteredDownToForums() {
-      return this.forumIds?.length > 0;
+      return this.f?.length > 0;
    }
 
    public get filteredDownToText() {
-      return this.texts?.length > 0;
+      return this.t?.length > 0;
    }
 
    public get filteredDownToUsers() {
-      return this.userIds?.length > 0;
+      return this.u?.length > 0;
    }
 
    public get isAllTextFilled() {
@@ -67,7 +67,7 @@ export class CommentSearchContext implements ICommentSearchContext {
          return true;
       }
 
-      for (const text of this.texts) {
+      for (const text of this.t) {
          if (!text) {
             return false;
          }
@@ -76,18 +76,18 @@ export class CommentSearchContext implements ICommentSearchContext {
    }
 
    public get multipleTexts() {
-      return this.texts?.length > 1;
+      return this.t?.length > 1;
    }
 
    public get soloTextEmpty() {
-      return this.texts?.length === 1 && !this.texts[0];
+      return this.t?.length === 1 && !this.t[0];
    }
 
    public get validForSearch() {
       if (this.soloTextEmpty) {
-         return this.userIds.length > 0 && this.isAllTextFilled;
+         return this.u.length > 0 && this.isAllTextFilled;
       } else {
-         return (this.texts.length > 0 || this.userIds.length > 0) && this.isAllTextFilled;
+         return (this.t.length > 0 || this.u.length > 0) && this.isAllTextFilled;
       }
    }
 
@@ -97,23 +97,23 @@ export class CommentSearchContext implements ICommentSearchContext {
 
    public static create() {
       return new CommentSearchContext({
-         offset: 0,
-         limit: 100,
-         forumIds: [],
-         userIds: [],
-         texts: [''],
-         logicalOperator: 'AND',
+         o: 0,
+         l: 100,
+         f: [],
+         u: [],
+         t: [''],
+         op: 'AND',
       });
    }
 
    public static createSimple(searchString: string) {
       return new CommentSearchContext({
-         offset: 0,
-         limit: 100,
-         forumIds: [],
-         userIds: [],
-         texts: [searchString],
-         logicalOperator: 'AND',
+         o: 0,
+         l: 100,
+         f: [],
+         u: [],
+         t: [searchString],
+         op: 'AND',
       });
    }
 
@@ -127,57 +127,57 @@ export class CommentSearchContext implements ICommentSearchContext {
    // #region Public Methods (13)
 
    public addForum(forumId: string) {
-      this.forumIds = uniq([...this.forumIds, forumId]);
+      this.f = uniq([...this.f, forumId]);
    }
 
    public addText() {
       if (this.canAddNewText) {
-         this.texts.push('');
+         this.t.push('');
       }
    }
 
    public addUser(userId: string) {
-      this.userIds = uniq([...this.userIds, userId]);
+      this.u = uniq([...this.u, userId]);
    }
 
    public deburrTexts() {
-      const original = this.texts;
+      const original = this.t;
       const deburred = original.map((text) => deburr(text));
-      this.texts = uniq([...original, ...deburred]);
-      this.logicalOperator = 'OR';
+      this.t = uniq([...original, ...deburred]);
+      this.op = 'OR';
    }
 
    public insertText(text: string) {
-      this.texts = uniq([...this.texts.filter((t) => !!t), text]);
+      this.t = uniq([...this.t.filter((t) => !!t), text]);
    }
 
    public lowercase(index: number) {
-      if (index < this.texts.length) {
-         this.texts[index] = this.texts[index].toLocaleLowerCase();
+      if (index < this.t.length) {
+         this.t[index] = this.t[index].toLocaleLowerCase();
       }
    }
 
    public removeForum(index: number) {
-      if (index < this.forumIds.length) {
-         this.forumIds.splice(index, 1);
+      if (index < this.f.length) {
+         this.f.splice(index, 1);
       }
    }
 
    public removeText(index: number) {
-      if (index < this.texts.length) {
-         this.texts.splice(index, 1);
+      if (index < this.t.length) {
+         this.t.splice(index, 1);
       }
    }
 
    public removeUser(index: number) {
-      if (index < this.userIds.length) {
-         this.userIds.splice(index, 1);
+      if (index < this.u.length) {
+         this.u.splice(index, 1);
       }
    }
 
    public textToDownward(index: number) {
-      if (index < this.texts.length) {
-         this.texts[index] = this.texts[index].split('').join('\n');
+      if (index < this.t.length) {
+         this.t[index] = this.t[index].split('').join('\n');
       }
    }
 
@@ -187,18 +187,18 @@ export class CommentSearchContext implements ICommentSearchContext {
 
    public toSimpleObject(): ICommentSearchContext {
       return {
-         forumIds: this.forumIds,
-         userIds: this.userIds,
-         texts: this.texts,
-         logicalOperator: this.logicalOperator,
-         limit: this.limit,
-         offset: this.offset,
+         f: this.f,
+         u: this.u,
+         t: this.t,
+         op: this.op,
+         l: this.l,
+         o: this.o,
       };
    }
 
    public uppercase(index: number) {
-      if (this.texts[index]) {
-         this.texts[index] = this.texts[index].toLocaleUpperCase();
+      if (this.t[index]) {
+         this.t[index] = this.t[index].toLocaleUpperCase();
       }
    }
 

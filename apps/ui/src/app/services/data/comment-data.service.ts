@@ -127,13 +127,13 @@ export class CommentDataService {
 
    public searchCommentsV2EventStream(searchContext: ICommentSearchContext): Observable<IComment> {
       const searchParams = new URLSearchParams();
-      searchContext.texts.forEach((text) => searchParams.append('texts', text));
-      searchContext.userIds.forEach((userId) => searchParams.append('userIds', userId));
-      searchContext.forumIds.forEach((forumId) => searchParams.append('forumIds', forumId));
-      searchParams.append('limit', searchContext.limit.toString());
-      searchParams.append('offset', searchContext.offset.toString());
+      searchContext.t.forEach((text) => searchParams.append('texts', text));
+      searchContext.u.forEach((userId) => searchParams.append('userIds', userId));
+      searchContext.f.forEach((forumId) => searchParams.append('forumIds', forumId));
+      searchParams.append('limit', searchContext.l.toString());
+      searchParams.append('offset', searchContext.o.toString());
       return this.serverSentEvents.serverSendEventsFetch(
-         `/api/comments/search-v2-sse/${searchContext.logicalOperator}?${searchParams.toString()}`,
+         `/api/comments/search-v2-sse/${searchContext.op}?${searchParams.toString()}`,
       );
    }
 
