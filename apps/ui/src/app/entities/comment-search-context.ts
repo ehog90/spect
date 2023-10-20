@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 import deburr from 'lodash/deburr';
 import uniq from 'lodash/uniq';
+import { encode, decode } from '@frsource/base64';
 
 export type TextSearchLogicalOperator = 'AND' | 'OR';
 // eslint-disable-next-line @typescript-eslint/naming-convention
-declare const Buffer;
 
 export interface ICommentSearchContext {
    // #region Properties (6)
@@ -118,7 +118,7 @@ export class CommentSearchContext implements ICommentSearchContext {
    }
 
    public static fromBase64(base64string: string): CommentSearchContext {
-      const obj = JSON.parse(atob(base64string)) as ICommentSearchContext;
+      const obj = JSON.parse(decode(base64string)) as ICommentSearchContext;
       return new CommentSearchContext(obj);
    }
 
@@ -182,7 +182,7 @@ export class CommentSearchContext implements ICommentSearchContext {
    }
 
    public toBase64(): string {
-      return btoa(JSON.stringify(this.toSimpleObject()));
+      return encode(JSON.stringify(this.toSimpleObject()));
    }
 
    public toSimpleObject(): ICommentSearchContext {
