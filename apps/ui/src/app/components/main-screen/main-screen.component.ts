@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { WithDispose } from '@app/mixins/with-dispose';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalStorage } from 'ngx-webstorage';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { Mixin } from 'ts-mixer';
 
@@ -20,6 +20,9 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    public lastThreads: IThread[] = [];
    public regoringsMonitor = createMonitor();
    public threadsMonitor = createMonitor();
+
+   public targetElement: Element;
+
    @LocalStorage()
    public maxResults!: number;
    @LocalStorage()
@@ -43,6 +46,8 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
    }
 
    public ngOnInit(): void {
+      this.targetElement = document.querySelector('html');
+
       if (!this.hours) {
          this.hours = 24;
       }
@@ -53,6 +58,12 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
          .getRegorTokens()
          .subscribe((tokens) => (this.regorTokens = tokens.map((t) => t.token)));
       this.loadComments();
+   }
+
+   public refresh(event: Subject<unknown>) {
+      this.loadComments();
+      this.loadThreads();
+      event.next({});
    }
 
    public loadComments() {
