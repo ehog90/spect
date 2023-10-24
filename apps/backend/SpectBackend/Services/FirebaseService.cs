@@ -46,6 +46,11 @@ namespace SpectBackend.Services
                 .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
             var user = await _mongoDao.GetUserAsync(comment.CommentBody.Author.UserId);
             var isBlocked = user?.Blocked ?? false;
+            var commentMesageRaw = (comment.CommentBody.Message.Raw ?? string.Empty).RemoveHtml();
+            var commentMessage = commentMesageRaw.Length > 128
+                ? commentMesageRaw.Substring(0, 128) + '…'
+                : commentMesageRaw;
+
             var notif = new FirebaseNotification
             {
                 Type = type,
@@ -53,9 +58,7 @@ namespace SpectBackend.Services
                 Forum = watchedForums.FirstOrDefault(y => y.DisqusID == comment.ForumId)?.Name ?? comment.ForumId,
                 UserName = comment.CommentBody.Author.UserName,
                 DisplayName = comment.CommentBody.Author.DisplayName,
-                Message = comment.CommentBody.Message.Raw.Length > 128
-                    ? comment.CommentBody.Message.Raw.Substring(0, 128) + '…'
-                    : comment.CommentBody.Message.Raw,
+                Message = commentMessage.RemoveHtml(),
                 Link = comment.GetCommentHardLink()
             };
             var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
@@ -90,7 +93,7 @@ namespace SpectBackend.Services
             try
             {
                 _logger.LogInformation($"Firebase message successfully sent to clients ({topic}).");
-                await _httpClient.PostJsonAsync<object>("fcm/send", message, new[] {AuthHeader});
+                await _httpClient.PostJsonAsync<object>("fcm/send", message, new[] { AuthHeader });
             }
             catch (Exception e)
             {

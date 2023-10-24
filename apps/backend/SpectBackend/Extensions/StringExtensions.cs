@@ -35,10 +35,15 @@ namespace SpectBackend.Extensions
         {
             return UrlSlugger.ToUrlSlug(stringToSlug);
         }
-        
+
         public static string ToVerticalAndUpperCase(this string stringToVerticalAndUppercase)
         {
             return string.Join("\n", stringToVerticalAndUppercase.ToUpperInvariant().ToCharArray());
+        }
+
+        public static string RemoveHtml(this string input)
+        {
+            return Regex.Replace(input, "<.*?>", string.Empty);
         }
     }
 }
