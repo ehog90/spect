@@ -143,6 +143,15 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
    public navigateToComment(anchor = true) {
       window.open(anchor ? this.discussionUrlWithAnchor : this.discussionUrl, '_blank');
    }
+   public speech() {
+      if (speechSynthesis.speaking) {
+         speechSynthesis.cancel();
+      }
+      const utterance = new SpeechSynthesisUtterance(this.comment.commentBody.message.raw);
+      utterance.pitch = 5;
+      utterance.lang = 'hu-HU';
+      speechSynthesis.speak(utterance);
+   }
 
    public ngOnChanges(changes: ComponentChanges<CommentComponent>): void {
       if (changes.highlights) {
