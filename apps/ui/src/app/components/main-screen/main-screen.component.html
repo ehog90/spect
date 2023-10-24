@@ -1,8 +1,9 @@
 <ngx-pull-to-refresh
-   [spinnerSize]="50"
-   [distanceForRefresh]="100"
+   [spinnerSize]="40"
+   [distanceForRefresh]="50"
    [isEnable]="true"
    [targetElement]="targetElement"
+   customClass="pull-refresh"
    (refresh)="refresh($event)"
 >
    <div class="row">

@@ -28,7 +28,7 @@ self.addEventListener(
          clients.openWindow(event.notification.data.l);
       }
    },
-   false
+   false,
 );
 
 messaging.setBackgroundMessageHandler((payload) => {
@@ -36,7 +36,7 @@ messaging.setBackgroundMessageHandler((payload) => {
    const message = payload.data;
    const blocked = message.b === 'false' ? false : true;
 
-   let notificationTitle = 'Regorozás itt: ' + message.f + ' - ' + (blocked ? '(blokkolt)' : message.dn);
+   let notificationTitle = 'regorozás: ' + message.f + ' - ' + (blocked ? '(blokkolt)' : message.dn);
    const notificationOptions = {
       body: blocked ? '(Blokkolt felhasználó - szomitej)' : message.m,
       icon: 'public/regor-badge-01.png',
