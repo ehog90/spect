@@ -33,8 +33,6 @@ namespace SpectBackend.Interfaces
         );
 
         Task<List<Comment>> GetRegoringsByUserAsync(CancellationToken cancellationToken, string userId);
-        Task<List<Comment>> GetOwnCommentsAsync(CancellationToken cancellationToken);
-        List<Comment> GetOwnComments(CancellationToken cancellationToken);
         Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken);
         Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 

@@ -21,7 +21,6 @@ namespace SpectBackend.Services
         private readonly IFirebaseService _firebaseService;
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
-        private readonly List<Comment> _latestOwnComments;
         private readonly IDisqusClient _disqusClient;
         private readonly ILogger<CommentManagerService> _logger;
         private List<string> _flagbottedUsers = new();
@@ -35,7 +34,6 @@ namespace SpectBackend.Services
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
             _disqusClient = disqusClient;
-            _latestOwnComments = _mongoDao.GetOwnComments(CancellationToken.None);
             _logger = logger;
             var flagbotsTimer = Observable.Interval(FLAGBOTTED_USERS_RECHECK_INTERVAL).StartWith(-1L);
             flagbotsTimer.Subscribe(RecheckFlagbottedUsers);
@@ -62,12 +60,6 @@ namespace SpectBackend.Services
             await _mongoDao.UpdateThreadLastPushAsync(comment.ThreadBody.ThreadId,
                 comment.CommentBody.Time);
             if (disqusComment.IsRegorable()) regorMentions.Add(disqusComment);
-            if (disqusComment.IsMine() && disqusComment.IsEligibleToCheckPastes())
-            {
-                if (_latestOwnComments.Count >= MAX_OWN_COMMENTS) _latestOwnComments.RemoveAt(MAX_OWN_COMMENTS - 1);
-                _latestOwnComments.Insert(0, disqusComment);
-            }
-
             if (disqusComment.IsAuthorOf(_flagbottedUsers))
             {
                 foreach (var robot in _robots)

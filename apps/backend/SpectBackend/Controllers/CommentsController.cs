@@ -91,12 +91,7 @@ namespace SpectBackend.Controllers
         {
             return await _mongoDao.GetRegoringsByUserAsync(cancellationToken, userId);
         }
-
-        [HttpGet("own-comments")]
-        public async Task<List<Comment>> GetOwnComments(CancellationToken cancellationToken)
-        {
-            return await _mongoDao.GetOwnCommentsAsync(cancellationToken);
-        }
+        
 
         private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
             CommentsDataSource dataSource,

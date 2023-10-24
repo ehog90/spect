@@ -160,11 +160,6 @@ namespace SpectBackend.Entities.Mongo
             return IsAuthorOf(new[] {OwnIds.REGOR_ID, OwnIds.REGOBOT_ID});
         }
 
-        public bool IsEligibleToCheckPastes()
-        {
-            return CommentBody.Message.Raw.Length >= 15;
-        }
-
         public string GetCommentHardLink()
         {
             if (!string.IsNullOrEmpty(ThreadBody.Slug))
