@@ -10,7 +10,6 @@ import {
    ViewChild,
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
@@ -20,11 +19,10 @@ import uniq from 'lodash/uniq';
 import * as moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
-import { debounceTime, distinct, map } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
-
+import { debounceTime, map } from 'rxjs/operators';
 import { randomIntBetween } from '../../../helpers/number.helper';
 import { zipToObject } from '../../../helpers/object.helper';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 export interface IHeatMapEntry {
    // #region Properties (5)
@@ -47,12 +45,13 @@ export interface IDayData {
    // #endregion Properties (2)
 }
 
+@UntilDestroy()
 @Component({
    selector: 'regor-heatmap',
    templateUrl: './heatmap.component.html',
    styleUrls: ['./heatmap.component.scss'],
 })
-export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewInit, OnInit {
+export class HeatmapComponent implements AfterViewInit, OnInit {
    // #region Properties (34)
 
    private dateAxisSize: number;
@@ -119,9 +118,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
       private backendService: BackendService,
       private essentialDataService: EssentialDataService,
       private userDataService: UserDataService,
-   ) {
-      super();
-   }
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -312,7 +309,7 @@ export class HeatmapComponent extends Mixin(WithDispose) implements AfterViewIni
 
    public ngOnInit() {
       this.setGridFixedConstraints();
-      this.zoomChanged.pipe(debounceTime(100), this.addAsDisposable()).subscribe((_) => {
+      this.zoomChanged.pipe(debounceTime(100), untilDestroyed(this)).subscribe((_) => {
          if (!this.useSvg) {
             this.drawHeatmapCanvas(this.currentForum);
          }

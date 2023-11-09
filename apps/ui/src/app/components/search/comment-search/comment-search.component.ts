@@ -2,20 +2,20 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
 import { countLines } from '@app/utils/text';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { merge, Subject, Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-comment-search',
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
 })
-export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit {
+export class CommentSearchComponent implements OnInit {
    // #region Properties (6)
 
    public commentSearchSubscription: Subscription | null = null;
@@ -34,12 +34,11 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
       private readonly activatedRoute: ActivatedRoute,
       private readonly router: Router,
    ) {
-      super();
       merge(this.activatedRoute.queryParamMap, this.searchTriggered$)
          .pipe(
             map((x) => x.get('s')),
             filter((x) => !!x),
-            this.addAsDisposable(),
+            untilDestroyed(this),
          )
          .subscribe((base64searchContext) => {
             this.searchContext = CommentSearchContext.fromBase64(base64searchContext);
@@ -47,7 +46,7 @@ export class CommentSearchComponent extends Mixin(WithDispose) implements OnInit
             this.commentSearchSubscription?.unsubscribe();
             this.commentSearchSubscription = this.commentDataService
                .searchCommentsV2EventStream(this.searchContext)
-               .pipe(monitor(this.streamMonitor), this.addAsDisposable())
+               .pipe(monitor(this.streamMonitor), untilDestroyed(this))
                .subscribe((result) => this.results?.push(result));
          });
    }

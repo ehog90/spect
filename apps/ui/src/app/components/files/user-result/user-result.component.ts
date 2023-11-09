@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -8,7 +8,6 @@ import { MediaContainerComponent } from '@components/media/media-container/media
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
 import * as moment from 'moment';
-import { Mixin } from 'ts-mixer';
 
 import { UserFileComponent } from '../user-file/user-file.component';
 
@@ -17,7 +16,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
    templateUrl: './user-result.component.html',
    styleUrls: ['./user-result.component.scss'],
 })
-export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit, OnDestroy {
+export class UserResultComponent extends WithUserStatus implements OnInit {
    // #region Properties (6)
 
    @Input()
@@ -72,10 +71,6 @@ export class UserResultComponent extends Mixin(WithUserStatus) implements OnInit
          'modal-lg full-dialog-solid',
          'Felhasználó legutóbbi kommentjei',
       );
-   }
-
-   public ngOnDestroy() {
-      super.ngOnDestroy();
    }
 
    public ngOnInit() {

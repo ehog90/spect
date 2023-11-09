@@ -1,10 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { WithDispose } from '@app/mixins/with-dispose';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LocalStorage } from 'ngx-webstorage';
 import { Observable, Subject } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
-import { Mixin } from 'ts-mixer';
 
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
@@ -15,7 +13,7 @@ import { ThreadDataService } from './../../services/data/thread-data.service';
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
 })
-export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
+export class MainScreenComponent implements OnInit {
    public lastRegorings: IComment[] = [];
    public lastThreads: IThread[] = [];
    public regoringsMonitor = createMonitor();
@@ -41,9 +39,7 @@ export class MainScreenComponent extends Mixin(WithDispose) implements OnInit {
       private commentsDataService: CommentDataService,
       private threadDataService: ThreadDataService,
       private essentialDataService: EssentialDataService,
-   ) {
-      super();
-   }
+   ) {}
 
    public ngOnInit(): void {
       this.targetElement = document.querySelector('html');

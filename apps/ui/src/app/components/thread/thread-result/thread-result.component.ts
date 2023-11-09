@@ -2,19 +2,19 @@ import { Component, Input, OnInit } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import * as moment from 'moment';
 import { filter } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
 
 import { IThread, IWatchedForum } from './../../../interfaces';
-import { WithDispose } from './../../../mixins/with-dispose';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
 import { LiveDataService } from './../../../services/live-data.service';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-thread-result',
    templateUrl: './thread-result.component.html',
    styleUrls: ['./thread-result.component.scss'],
 })
-export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit {
+export class ThreadResultComponent implements OnInit {
    // #region Properties (8)
 
    private commentsFromLive = 0;
@@ -35,9 +35,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
    constructor(
       public readonly essentialDataService: EssentialDataService,
       public readonly liveDataService: LiveDataService,
-   ) {
-      super();
-   }
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -72,7 +70,7 @@ export class ThreadResultComponent extends Mixin(WithDispose) implements OnInit 
 
       this.liveDataService.tickEvents
          .pipe(
-            this.addAsDisposable(),
+            untilDestroyed(this),
             filter((l) => l.threadId === this.thread.threadId),
          )
          .subscribe((l) => {

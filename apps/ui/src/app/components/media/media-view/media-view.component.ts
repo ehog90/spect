@@ -1,18 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { WithDispose } from '@app/mixins/with-dispose';
 import { tileStaggeringAnimations } from '@constants/animations';
-import { Mixin } from 'ts-mixer';
-
-type PicturesToDisplay = 'ALL' | 'GIF' | 'STILL';
-
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+@UntilDestroy()
 @Component({
    selector: 'regor-media-view',
    templateUrl: './media-view.component.html',
    styleUrls: ['./media-view.component.scss'],
    animations: [tileStaggeringAnimations],
 })
-export class MediaViewComponent extends Mixin(WithDispose) implements OnInit {
+export class MediaViewComponent implements OnInit {
    // #region Properties (1)
 
    public userId!: string;
@@ -21,16 +18,14 @@ export class MediaViewComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private activatedRoute: ActivatedRoute) {
-      super();
-   }
+   constructor(private activatedRoute: ActivatedRoute) {}
 
    // #endregion Constructors (1)
 
    // #region Public Methods (1)
 
    public ngOnInit() {
-      this.activatedRoute.params.pipe(this.addAsDisposable()).subscribe((x) => {
+      this.activatedRoute.params.pipe(untilDestroyed(this)).subscribe((x) => {
          this.userId = x?.userId === 'all' ? null : x?.userId;
       });
    }

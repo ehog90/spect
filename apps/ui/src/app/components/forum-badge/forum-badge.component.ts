@@ -1,15 +1,14 @@
 import { EventEmitter } from '@angular/core';
 import { Component, Input, OnInit, Output } from '@angular/core';
-import { WithDispose } from '@app/mixins/with-dispose';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { Mixin } from 'ts-mixer';
-
+@UntilDestroy()
 @Component({
    selector: 'regor-forum-badge',
    templateUrl: './forum-badge.component.html',
    styleUrls: ['./forum-badge.component.scss'],
 })
-export class ForumBadgeComponent extends Mixin(WithDispose) implements OnInit {
+export class ForumBadgeComponent implements OnInit {
    // #region Properties (3)
 
    @Input()
@@ -26,9 +25,7 @@ export class ForumBadgeComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(public essentialDataService: EssentialDataService) {
-      super();
-   }
+   constructor(public essentialDataService: EssentialDataService) {}
 
    // #endregion Constructors (1)
 
@@ -37,7 +34,7 @@ export class ForumBadgeComponent extends Mixin(WithDispose) implements OnInit {
    public ngOnInit(): void {
       this.essentialDataService
          .getForumInfo(this.forumId)
-         .pipe(this.addAsDisposable())
+         .pipe(untilDestroyed(this))
          .subscribe((forumInfo) => (this.forumName = forumInfo.name));
    }
 

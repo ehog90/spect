@@ -14,7 +14,7 @@
                (click)="changeChartHours()"
             >
                <fa-icon [icon]="['fas', 'calendar']" class="me-1"></fa-icon>
-               {{ persistenceService.chartHours === 24 ? '1 hetes' : '24 órás ' }}
+               {{ (chartHours$ | async) === 24 ? '1 hetes' : '24 órás ' }}
                nézet…
             </button>
             <button
@@ -36,7 +36,8 @@
    </div>
    <div class="card-body">
       <regor-range-selector
-         [(value)]="persistenceService.chartResolution"
+         [value]="chartResolution$ | async"
+         (valueChange)="chartResolutionChanged($event)"
          [min]="1"
          [max]="60"
          [step]="1"
@@ -57,16 +58,16 @@
 </div>
 <div class="card bg-dark text-primary mt-3">
    <div class="card-header">
-      <h5>{{ chartTitle }}</h5>
+      <h5>Kommentek az elmúlt {{ chartHours$ | async }} órában</h5>
    </div>
    <div class="card-body">
       <regor-forum-highcharts
          [loading]="statStreamMonitor.isActive"
-         [type]="persistenceService.chartType"
+         [type]="chartType$ | async"
          [originalData]="highchartsData"
-         [resolution]="persistenceService.chartResolution"
-         [hours]="persistenceService.chartHours"
-         [type]="persistenceService.chartType"
+         [resolution]="chartResolution$ | async"
+         [hours]="chartHours$ | async"
+         [type]="chartType$ | async"
       ></regor-forum-highcharts>
    </div>
 </div>

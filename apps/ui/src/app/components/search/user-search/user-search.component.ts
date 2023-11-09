@@ -1,21 +1,21 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { UserDataService } from '@services/data/user-data.service';
 import { LocalPersistenceService } from '@services/local-persistence.service';
 import uniqBy from 'lodash/uniqBy';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-user-search',
    templateUrl: './user-search.component.html',
    styleUrls: ['./user-search.component.scss'],
 })
-export class UserSearchComponent extends Mixin(WithDispose) implements OnInit {
+export class UserSearchComponent implements OnInit {
    // #region Properties (6)
 
    public lastCheckedUsers: IUserNameWithId[];
@@ -34,9 +34,7 @@ export class UserSearchComponent extends Mixin(WithDispose) implements OnInit {
       private userDataService: UserDataService,
       private router: Router,
       private localPersistenceService: LocalPersistenceService,
-   ) {
-      super();
-   }
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -66,7 +64,7 @@ export class UserSearchComponent extends Mixin(WithDispose) implements OnInit {
          .pipe(
             map((x) => x.get('s')),
             filter((x) => !!x),
-            this.addAsDisposable(),
+            untilDestroyed(this),
          )
          .subscribe((text) => {
             this.searchString = text;

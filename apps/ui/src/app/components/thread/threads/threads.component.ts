@@ -1,17 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { IThread } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
-import { Mixin } from 'ts-mixer';
-
 @Component({
    selector: 'regor-threads',
    templateUrl: './threads.component.html',
    styleUrls: ['./threads.component.scss'],
 })
-export class ThreadsComponent extends Mixin(WithDispose) implements OnInit {
+@UntilDestroy()
+export class ThreadsComponent implements OnInit {
    // #region Properties (2)
 
    public lastThreads: IThread[] = [];
@@ -21,9 +19,7 @@ export class ThreadsComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private threadDataService: ThreadDataService) {
-      super();
-   }
+   constructor(private threadDataService: ThreadDataService) {}
 
    // #endregion Constructors (1)
 
@@ -36,7 +32,7 @@ export class ThreadsComponent extends Mixin(WithDispose) implements OnInit {
    public ngOnInit() {
       this.threadDataService
          .getLastThreads()
-         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
+         .pipe(monitor(this.streamMonitor), untilDestroyed(this))
          .subscribe((t) => (this.lastThreads = t));
    }
 

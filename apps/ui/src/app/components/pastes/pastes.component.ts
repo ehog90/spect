@@ -1,17 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { ICommentWithPastes } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
-import { Mixin } from 'ts-mixer';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-pastes',
    templateUrl: './pastes.component.html',
    styleUrls: ['./pastes.component.scss'],
 })
-export class PastesComponent extends Mixin(WithDispose) implements OnInit {
+export class PastesComponent implements OnInit {
    // #region Properties (2)
 
    public pastes: ICommentWithPastes[] = [];
@@ -22,9 +22,7 @@ export class PastesComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private commentDataService: CommentDataService) {
-      super();
-   }
+   constructor(private commentDataService: CommentDataService) {}
 
    // #endregion Constructors (1)
 
@@ -35,7 +33,7 @@ export class PastesComponent extends Mixin(WithDispose) implements OnInit {
 
       this.pastesSubscription = this.commentDataService
          .getPastes()
-         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
+         .pipe(monitor(this.streamMonitor), untilDestroyed(this))
          .subscribe((pastes) => {
             this.pastes = pastes.filter((x) => !!x.originalComment);
          });

@@ -1,12 +1,12 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IComment, IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
 import {
    CommentResultDialogComponent,
    CommentsSource,
 } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
@@ -17,14 +17,14 @@ import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { concatMap } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-user-file',
    templateUrl: './user-file.component.html',
    styleUrls: ['./user-file.component.scss'],
 })
-export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
+export class UserFileComponent implements OnInit {
    // #region Properties (11)
 
    public commentStreamMonitor = createMonitor();
@@ -53,9 +53,7 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
       private router: Router,
       private toastrService: ToastrService,
       private localPersistenceService: LocalPersistenceService,
-   ) {
-      super();
-   }
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -163,11 +161,9 @@ export class UserFileComponent extends Mixin(WithDispose) implements OnInit, OnD
          });
    }
 
-   public ngOnDestroy(): void {}
-
    public ngOnInit() {
       if (!this.displayedInDialog) {
-         this.activatedRoute.params.pipe(this.addAsDisposable()).subscribe((params) => {
+         this.activatedRoute.params.pipe(untilDestroyed(this)).subscribe((params) => {
             if (params.userId) {
                this.userId = params.userId;
                this.init();

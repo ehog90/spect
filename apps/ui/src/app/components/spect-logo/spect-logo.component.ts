@@ -1,15 +1,14 @@
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { Mixin } from 'ts-mixer';
-
-import { WithDispose } from './../../mixins/with-dispose';
 import { LiveDataService } from './../../services/live-data.service';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-spect-logo',
    templateUrl: './spect-logo.component.html',
    styleUrls: ['./spect-logo.component.scss'],
 })
-export class SpectLogoComponent extends Mixin(WithDispose) implements OnInit {
+export class SpectLogoComponent implements OnInit {
    // #region Properties (2)
 
    @Input()
@@ -22,9 +21,7 @@ export class SpectLogoComponent extends Mixin(WithDispose) implements OnInit {
 
    // #region Constructors (1)
 
-   constructor(private liveDataService: LiveDataService) {
-      super();
-   }
+   constructor(private liveDataService: LiveDataService) {}
 
    // #endregion Constructors (1)
 
@@ -40,7 +37,7 @@ export class SpectLogoComponent extends Mixin(WithDispose) implements OnInit {
    }
 
    public ngOnInit() {
-      this.liveDataService.tickEvents.pipe(this.addAsDisposable()).subscribe((tick) => {
+      this.liveDataService.tickEvents.pipe(untilDestroyed(this)).subscribe((tick) => {
          if (tick.eventType === 'COMMENT') {
             this.animate('spect-c');
          } else if (tick.eventType === 'VOTE' && tick.voteDirection === 1) {

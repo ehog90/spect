@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
-import { Mixin } from 'ts-mixer';
 
 import { IUser } from './../../interfaces';
 
@@ -10,7 +9,7 @@ import { IUser } from './../../interfaces';
    templateUrl: './user-badge.component.html',
    styleUrls: ['./user-badge.component.scss'],
 })
-export class UserBadgeComponent extends Mixin(WithUserStatus) implements OnInit {
+export class UserBadgeComponent extends WithUserStatus implements OnInit {
    // #region Properties (3)
 
    @Output()

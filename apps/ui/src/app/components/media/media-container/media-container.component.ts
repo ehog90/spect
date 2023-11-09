@@ -1,7 +1,6 @@
-import { Component, Input, OnChanges, OnInit } from '@angular/core';
+import { Component, Input, OnChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { tileStaggeringAnimations } from '@constants/animations';
 import {
@@ -13,19 +12,20 @@ import {
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
-import { Mixin } from 'ts-mixer';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
 import { ImageKind, MediaDataService } from './../../../services/data/media-data.service';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-media-container',
    templateUrl: './media-container.component.html',
    styleUrls: ['./media-container.component.scss'],
    animations: [tileStaggeringAnimations],
 })
-export class MediaContainerComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
+export class MediaContainerComponent implements OnChanges {
    // #region Properties (12)
 
    private mediaSubscription!: Subscription;
@@ -54,9 +54,7 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
       private mediaDataService: MediaDataService,
       private bsModalService: BsModalService,
       private router: Router,
-   ) {
-      super();
-   }
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -107,7 +105,7 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
    public displayView() {
       this.clearMediaItems();
       this.mediaSubscription = this.source(0)
-         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
+         .pipe(monitor(this.streamMonitor), untilDestroyed(this))
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
@@ -124,13 +122,11 @@ export class MediaContainerComponent extends Mixin(WithDispose) implements OnIni
       this.displayView();
    }
 
-   public ngOnInit() {}
-
    public paginate(direction: number /*-1 or 1 */) {
       this.clearMediaItems();
       this.mediaSubscription?.unsubscribe();
       this.mediaSubscription = this.source(direction)
-         .pipe(monitor(this.streamMonitor), this.addAsDisposable())
+         .pipe(monitor(this.streamMonitor), untilDestroyed(this))
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},

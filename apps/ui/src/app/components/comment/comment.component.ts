@@ -15,7 +15,6 @@ import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
 import * as moment from 'moment';
 import { map } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
 
 import { UserFileComponent } from '../files/user-file/user-file.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
@@ -30,7 +29,7 @@ import { ComponentChanges } from './../../utils/component-change';
    styleUrls: ['./comment.component.scss'],
    animations: accordionAnimations(200),
 })
-export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, OnDestroy, OnChanges {
+export class CommentComponent extends WithUserStatus implements OnInit, OnChanges {
    // #region Properties (17)
 
    public avatarLoaded = false;
@@ -160,10 +159,6 @@ export class CommentComponent extends Mixin(WithUserStatus) implements OnInit, O
       if (changes.comment) {
          this.lineBreaks = changes.comment?.currentValue?.commentBody.message.raw.split(/\r\n|\r|\n/).length;
       }
-   }
-
-   public ngOnDestroy(): void {
-      super.ngOnDestroy();
    }
 
    public ngOnInit(): void {

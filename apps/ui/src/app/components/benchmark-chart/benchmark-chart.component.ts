@@ -1,16 +1,16 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
-import { Mixin } from 'ts-mixer';
 
 @Component({
    selector: 'regor-benchmark-chart',
    templateUrl: './benchmark-chart.component.html',
    styleUrls: ['./benchmark-chart.component.scss'],
 })
-export class BenchmarkChartComponent extends Mixin(WithDispose) implements OnChanges {
+@UntilDestroy()
+export class BenchmarkChartComponent implements OnChanges {
    // #region Properties (2)
 
    @Input()
@@ -23,8 +23,7 @@ export class BenchmarkChartComponent extends Mixin(WithDispose) implements OnCha
    // #region Constructors (1)
 
    constructor(private themeService: ThemeService) {
-      super();
-      this.themeService.themeChanged.pipe(this.addAsDisposable()).subscribe((t) => {
+      this.themeService.themeChanged.pipe(untilDestroyed(this)).subscribe((t) => {
          this.drawChart();
       });
    }

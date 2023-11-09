@@ -1,5 +1,4 @@
 import { Component, Input, OnChanges, OnInit } from '@angular/core';
-import { WithDispose } from '@app/mixins/with-dispose';
 import { ChartType } from '@app/types';
 import { findFirst } from '@app/utils/array';
 import { LocalPersistenceService } from '@services/local-persistence.service';
@@ -7,17 +6,22 @@ import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
 import chunk from 'lodash/chunk';
 import { take } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
 
 import { IHighchartsForumData } from './../../interfaces';
 import { ComponentChanges, isSoloChange } from './../../utils/component-change';
+import { Select, Store } from '@ngxs/store';
+import { ChartState } from '@app/store/chart/chart.state';
+import { Observable, combineLatest } from 'rxjs';
+import { ToggleForumDisabled } from '@app/store/chart/chart.actions';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 @Component({
    selector: 'regor-forum-highcharts',
    templateUrl: './forum-highcharts.component.html',
    styleUrls: ['./forum-highcharts.component.scss'],
 })
-export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
+@UntilDestroy()
+export class ForumHighchartsComponent implements OnInit, OnChanges {
    // #region Properties (6)
 
    public chart: Chart;
@@ -31,16 +35,17 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
    @Input()
    public type: ChartType = ChartType.Line;
 
+   @Select(ChartState.getHiddenForumIds)
+   hiddenForumIds$: Observable<string[]>;
+
    // #endregion Properties (6)
 
    // #region Constructors (1)
 
    constructor(
-      private themeService: ThemeService,
-      private persistenceService: LocalPersistenceService,
-   ) {
-      super();
-   }
+      private readonly themeService: ThemeService,
+      private readonly store: Store,
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -191,7 +196,8 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
             ref.hideLoading();
          }
       });
-      this.themeService.themeChanged.pipe(this.addAsDisposable()).subscribe((t) => {
+
+      this.themeService.themeChanged.pipe(untilDestroyed(this)).subscribe((t) => {
          this.createChart();
          this.displayAllSeries(this.transformData());
       });
@@ -203,18 +209,19 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
 
    private displayAllSeries(series: IHighchartsForumData[]) {
       this.chart.ref$?.pipe(take(1)).subscribe((ref: any) => {
+         const disabledForumIds = this.store.selectSnapshot(ChartState.getHiddenForumIds);
          for (let {} of series) {
             this.chart.removeSeries(0);
          }
          for (const serie of series) {
-            this.setVisibilityOfSerie(serie);
+            this.setVisibilityOfSerie(serie, disabledForumIds);
             this.chart.addSeries(serie as any, true, false);
          }
       });
    }
 
-   private setVisibilityOfSerie(serie: IHighchartsForumData) {
-      serie.visible = this.persistenceService.isForumDisabled(serie.key);
+   private setVisibilityOfSerie(serie: IHighchartsForumData, disabledForumIds: string[]) {
+      serie.visible = !disabledForumIds.includes(serie.key);
    }
 
    private toggleForum(e: Event) {
@@ -223,17 +230,18 @@ export class ForumHighchartsComponent extends Mixin(WithDispose) implements OnIn
          this.originalData,
          (highchartsForumData) => highchartsForumData.name === forumName,
       );
-      this.persistenceService.toggleForum(forumDataForChart.key);
+      this.store.dispatch(new ToggleForumDisabled(forumDataForChart.key));
    }
 
    private transformData(): IHighchartsForumData[] {
       const resolution = Number(this.resolution);
+      const disabledForumIds = this.store.selectSnapshot(ChartState.getHiddenForumIds);
       if (this.resolution === 1) {
          return this.originalData;
       }
       const newData = this.originalData.map((s) => ({
          ...s,
-         visible: this.persistenceService.isForumDisabled(s.key),
+         visible: !disabledForumIds.includes(s.key),
          data: chunk(s.data, resolution)
             .filter((x) => x.length === resolution)
             .map((x) => [x?.[0]?.[0], x?.[0]?.[1] / x.length]),

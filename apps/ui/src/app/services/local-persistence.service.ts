@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { IUserNameWithId } from '@app/interfaces';
-import { ChartType } from '@app/types';
-import { addUniq, findFirst, remove } from '@app/utils/array';
 import uniqBy from 'lodash/uniqBy';
 import { LocalStorage } from 'ngx-webstorage';
 
@@ -9,44 +7,16 @@ import { LocalStorage } from 'ngx-webstorage';
    providedIn: 'root',
 })
 export class LocalPersistenceService {
-   // #region Properties (7)
+   // #region Properties (2)
 
-   private static maxKeywords = 50;
    private static maxUserList = 50;
 
    @LocalStorage()
-   public chartHours: number;
-   @LocalStorage()
-   public chartResolution: number;
-   @LocalStorage()
-   public chartType: ChartType;
-   @LocalStorage()
-   public hiddenForumIds: string[];
-   @LocalStorage()
    public lastCheckedUsers: IUserNameWithId[];
 
-   // #endregion Properties (7)
+   // #endregion Properties (2)
 
-   // #region Constructors (1)
-
-   constructor() {
-      if (!this.chartType) {
-         this.chartType = ChartType.Line;
-      }
-      if (!this.chartHours) {
-         this.chartHours = 24;
-      }
-      if (!this.chartResolution) {
-         this.chartResolution = 30;
-      }
-      if (!this.hiddenForumIds) {
-         this.hiddenForumIds = [];
-      }
-   }
-
-   // #endregion Constructors (1)
-
-   // #region Public Methods (4)
+   // #region Public Methods (2)
 
    public addNewLastCheckedUser(user: IUserNameWithId) {
       if (!this.lastCheckedUsers) {
@@ -66,22 +36,5 @@ export class LocalPersistenceService {
       this.lastCheckedUsers = [];
    }
 
-   public isForumDisabled(forumId: string) {
-      const existing = findFirst(this.hiddenForumIds, (f) => f === forumId);
-      if (!existing) {
-         return true;
-      }
-      return false;
-   }
-
-   public toggleForum(forumId: string) {
-      const existing = findFirst(this.hiddenForumIds, (f) => f === forumId);
-      if (!existing) {
-         this.hiddenForumIds = addUniq(this.hiddenForumIds, forumId);
-      } else {
-         this.hiddenForumIds = remove(this.hiddenForumIds, (f) => f === forumId);
-      }
-   }
-
-   // #endregion Public Methods (4)
+   // #endregion Public Methods (2)
 }

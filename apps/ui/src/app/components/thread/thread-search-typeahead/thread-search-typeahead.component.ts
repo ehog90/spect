@@ -1,18 +1,17 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IThread } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
-import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
-import { Observable, Subject, debounceTime, switchMap } from 'rxjs';
-import { StreamMonitor, createMonitor, monitor } from 'rxjs-stream-monitor';
-import { Mixin } from 'ts-mixer';
+import { Subject, debounceTime, switchMap } from 'rxjs';
+import { StreamMonitor, monitor } from 'rxjs-stream-monitor';
 
 @Component({
    selector: 'regor-thread-search-typeahead',
    templateUrl: './thread-search-typeahead.component.html',
    styleUrls: ['./thread-search-typeahead.component.scss'],
 })
-export class ThreadSearchTypeaheadComponent extends Mixin(WithDispose) implements OnInit {
+@UntilDestroy()
+export class ThreadSearchTypeaheadComponent implements OnInit {
    // #region Properties (3)
 
    public search$ = new Subject<string>();
@@ -27,9 +26,7 @@ export class ThreadSearchTypeaheadComponent extends Mixin(WithDispose) implement
 
    // #region Constructors (1)
 
-   constructor(private threadDataService: ThreadDataService) {
-      super();
-   }
+   constructor(private threadDataService: ThreadDataService) {}
 
    // #endregion Constructors (1)
 
@@ -39,7 +36,7 @@ export class ThreadSearchTypeaheadComponent extends Mixin(WithDispose) implement
       this.search$
          .pipe(
             debounceTime(500),
-            this.addAsDisposable(),
+            untilDestroyed(this),
             switchMap((s) => this.threadDataService.searchThread(s, this.limit).pipe(monitor(this.monitor))),
          )
          .subscribe((threads) => {

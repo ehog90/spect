@@ -1,19 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
-import { WithDispose } from '@app/mixins/with-dispose';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { map } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
-
 @Component({
    selector: 'regor-thread-view',
    templateUrl: './thread-view.component.html',
    styleUrls: ['./thread-view.component.scss'],
 })
-export class ThreadViewComponent extends Mixin(WithDispose) implements OnInit {
+@UntilDestroy()
+export class ThreadViewComponent implements OnInit {
    // #region Properties (3)
 
    public chronologyQuery: Subscription;
@@ -28,9 +27,7 @@ export class ThreadViewComponent extends Mixin(WithDispose) implements OnInit {
    constructor(
       private activatedRoute: ActivatedRoute,
       private threadDataService: ThreadDataService,
-   ) {
-      super();
-   }
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -44,7 +41,7 @@ export class ThreadViewComponent extends Mixin(WithDispose) implements OnInit {
       this.activatedRoute.queryParams
          .pipe(
             map((qp) => qp.threadId),
-            this.addAsDisposable(),
+            untilDestroyed(this),
          )
          .subscribe((threadId) => {
             if (threadId) {

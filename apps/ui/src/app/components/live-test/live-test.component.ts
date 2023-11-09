@@ -1,14 +1,14 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { WithDispose } from '@app/mixins/with-dispose';
 import { environment } from 'environments/environment';
 import { ToastrService } from 'ngx-toastr';
 import { distinctUntilChanged } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
 
 import { EventType, IComment, ILiveCommentEvent, IVote } from './../../interfaces';
 import { LiveDataService } from './../../services/live-data.service';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-live-test',
    templateUrl: './live-test.component.html',
@@ -19,7 +19,7 @@ import { LiveDataService } from './../../services/live-data.service';
       ]),
    ],
 })
-export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnDestroy {
+export class LiveTestComponent implements OnInit, OnDestroy {
    // #region Properties (5)
    private _filter = '';
 
@@ -44,9 +44,7 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
    constructor(
       private toastrService: ToastrService,
       private liveDataService: LiveDataService,
-   ) {
-      super();
-   }
+   ) {}
 
    // #endregion Constructors (1)
 
@@ -125,10 +123,10 @@ export class LiveTestComponent extends Mixin(WithDispose) implements OnInit, OnD
       this.liveDataService.startLiveVotes();
       this.liveDataService.startLiveComments();
       this.liveDataService.commentEvents
-         .pipe(distinctUntilChanged(), this.addAsDisposable())
+         .pipe(distinctUntilChanged(), untilDestroyed(this))
          .subscribe((event) => this.pushEvent({ type: 'comment', event }));
       this.liveDataService.voteEvents
-         .pipe(distinctUntilChanged(), this.addAsDisposable())
+         .pipe(distinctUntilChanged(), untilDestroyed(this))
          .subscribe((event) => this.pushEvent({ type: 'vote', event }));
    }
 

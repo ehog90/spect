@@ -1,17 +1,16 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, TemplateRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
-import { Mixin } from 'ts-mixer';
-
-import { WithDispose } from './../../mixins/with-dispose';
 import { ComponentChanges } from './../../utils/component-change';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-range-selector',
    templateUrl: './range-selector.component.html',
    styleUrls: ['./range-selector.component.scss'],
 })
-export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit, OnChanges {
+export class RangeSelectorComponent implements OnInit, OnChanges {
    // #region Properties (15)
 
    @Input()
@@ -59,14 +58,14 @@ export class RangeSelectorComponent extends Mixin(WithDispose) implements OnInit
       this.dirtyValue = this.value;
       this.rangeChanged.emit(this.value);
       this.rangeChanged$
-         .pipe(debounceTime(this.throttling), map(Number), this.addAsDisposable())
+         .pipe(debounceTime(this.throttling), map(Number), untilDestroyed(this))
          .subscribe((value) => {
             this.value = this.dirtyValue = value;
             this.valueChange.emit(value);
             this.stateChange.emit('STABLE');
             this.rangeChanged.emit(value);
          });
-      this.rangeChanged$.pipe(map(Number), this.addAsDisposable()).subscribe((value) => {
+      this.rangeChanged$.pipe(map(Number), untilDestroyed(this)).subscribe((value) => {
          this.dirtyValue = value;
          this.stateChange.emit('DIRTY');
          this.rangeChangedDirty.emit(value);

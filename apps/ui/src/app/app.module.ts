@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
+import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
 import { AccordionComponent } from '@components/accordion/accordion.component';
 import { ActiveUserComponent } from '@components/active-user/active-user.component';
 import { BenchmarkChartComponent } from '@components/benchmark-chart/benchmark-chart.component';
@@ -113,6 +114,9 @@ import { SvgGlyphComponent } from './components/svg-glyph/svg-glyph.component';
 import { DisqusIconComponent } from './components/icons/disqus-icon/disqus-icon.component';
 import { AppsMoreIconComponent } from './components/icons/apps-more-icon/apps-more-icon.component';
 import { NgxPullToRefreshModule } from 'ngx-pull-to-refresh';
+import { NgxsModule } from '@ngxs/store';
+import { ChartState } from './store/chart/chart.state';
+import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
 library.add(fas);
 moment.locale('hu');
 
@@ -214,6 +218,9 @@ moment.locale('hu');
       AngularFireAuthModule,
       NgxWebstorageModule.forRoot(),
       NgxPullToRefreshModule,
+      NgxsModule.forRoot([ChartState]),
+      NgxsReduxDevtoolsPluginModule.forRoot(),
+      NgxsStoragePluginModule.forRoot({ key: ['chart'] }),
       // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
    ],
    providers: [

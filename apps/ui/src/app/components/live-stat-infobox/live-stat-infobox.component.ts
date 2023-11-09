@@ -1,10 +1,9 @@
 import { animate, AUTO_STYLE, state, style, transition, trigger } from '@angular/animations';
 import { Component, OnInit } from '@angular/core';
-import { WithDispose } from '@app/mixins/with-dispose';
-import { Mixin } from 'ts-mixer';
-
 import { LiveDataService } from './../../services/live-data.service';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-live-stat-infobox',
    templateUrl: './live-stat-infobox.component.html',
@@ -17,7 +16,7 @@ import { LiveDataService } from './../../services/live-data.service';
       ]),
    ],
 })
-export class LiveStatInfoboxComponent extends Mixin(WithDispose) implements OnInit {
+export class LiveStatInfoboxComponent implements OnInit {
    // #region Properties (7)
 
    private _commentsTimer: any;
@@ -33,16 +32,14 @@ export class LiveStatInfoboxComponent extends Mixin(WithDispose) implements OnIn
 
    // #region Constructors (1)
 
-   constructor(public liveDataService: LiveDataService) {
-      super();
-   }
+   constructor(public liveDataService: LiveDataService) {}
 
    // #endregion Constructors (1)
 
    // #region Public Methods (1)
 
    public ngOnInit(): void {
-      this.liveDataService.tickEvents.pipe(this.addAsDisposable()).subscribe((v) => {
+      this.liveDataService.tickEvents.pipe(untilDestroyed(this)).subscribe((v) => {
          if (v.eventType === 'VOTE' && v.voteDirection === 1) {
             clearTimeout(this._upvotesTimer);
             this.upvotesIncoming = true;
