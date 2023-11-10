@@ -1,14 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { IFirebaseEntity } from '@app/interfaces';
+import { IFirebaseEntity, IUserNameWithId } from '@app/interfaces';
 import { FirebaseService } from '@services/firebase.service';
-import { LocalPersistenceService } from '@services/local-persistence.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastrService } from 'ngx-toastr';
-import { from, lastValueFrom, of } from 'rxjs';
+import { Observable, from, lastValueFrom, of } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { mergeMap } from 'rxjs/operators';
 
 import { FirebaseDataService } from './../../services/data/firebase-data.service';
+import { Select, Store } from '@ngxs/store';
+import { ClearUsers } from '@app/store/user/user.actions';
+import { UserState } from '@app/store/user/user.state';
 
 @Component({
    selector: 'regor-settings',
@@ -29,6 +31,9 @@ export class SettingsComponent implements OnInit {
    public serviceWorkerRegistered = false;
    public streamMonitor = createMonitor();
 
+   @Select(UserState.getUsers)
+   public lastCheckedUsers$: Observable<IUserNameWithId[]>;
+
    // #endregion Properties (6)
 
    // #region Constructors (1)
@@ -36,9 +41,9 @@ export class SettingsComponent implements OnInit {
    constructor(
       private readonly firebaseDataService: FirebaseDataService,
       public readonly firebaseService: FirebaseService,
-      public readonly localPersistenceService: LocalPersistenceService,
       private readonly timezoneService: TimezoneService,
       private readonly toastr: ToastrService,
+      private readonly store: Store,
    ) {}
 
    // #endregion Constructors (1)
@@ -58,7 +63,7 @@ export class SettingsComponent implements OnInit {
    }
 
    public clearLastCheckedUsers() {
-      this.localPersistenceService.clearLastCheckedUsers();
+      this.store.dispatch(new ClearUsers());
       this.toastr.info('A legutoljára megtekintett felhasználók adatai törölve.', 'Lokálisan tárolt adatok');
    }
 

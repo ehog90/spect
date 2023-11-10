@@ -17,40 +17,41 @@
             <div class="card bg-dark text-primary mb-2 mb-md-3">
                <div class="card-body">
                   <regor-range-selector
-                     [(value)]="hours"
+                     [value]="hoursBackward$ | async"
+                     (valueChange)="setHoursBack($event)"
                      [min]="1"
                      [max]="48"
+                     [throttling]="100"
                      [textTemplateStable]="textTemplateStable"
                      [textTemplateDirty]="textTemplateDirty"
-                     [disabled]="enabledForToday"
-                     (rangeChanged)="loadThreads()"
+                     [disabled]="todayOnly$ | async"
                   >
                   </regor-range-selector>
                   <ng-template let-value #textTemplateStable>
                      <div class="text-primary d-flex align-items-center justify-content-between w-100">
-                        <span class="me-auto font-weight-light" *ngIf="!enabledForToday">
+                        <span class="me-auto font-weight-light" *ngIf="(todayOnly$ | async) === false">
                            Legaktívabb az elmúlt <b>{{ value }}</b> órában
                         </span>
-                        <span class="me-auto font-weight-light" *ngIf="enabledForToday">
+                        <span class="me-auto font-weight-light" *ngIf="todayOnly$ | async">
                            Legaktívabb mai napon
                         </span>
                         <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
                            <fa-icon icon="clock" class="me-1"></fa-icon
-                           >{{ enabledForToday ? 'Egyéni' : 'Ma' }}
+                           >{{ (todayOnly$ | async) ? 'Egyéni' : 'Ma' }}
                         </button>
                      </div>
                   </ng-template>
                   <ng-template let-dirtyValue #textTemplateDirty>
                      <div class="text-secondary d-flex align-items-center justify-content-between w-100">
-                        <span class="me-auto font-weight-light" *ngIf="!enabledForToday">
+                        <span class="me-auto font-weight-light" *ngIf="(todayOnly$ | async) === false">
                            Legaktívabb az elmúlt <b>{{ dirtyValue }}</b> órában
                         </span>
-                        <span class="me-auto font-weight-light" *ngIf="enabledForToday">
+                        <span class="me-auto font-weight-light" *ngIf="todayOnly$ | async">
                            Legaktívabb a mai napon
                         </span>
                         <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
                            <fa-icon icon="clock" class="me-1"></fa-icon
-                           >{{ enabledForToday ? 'Egyéni' : 'Ma' }}
+                           >{{ (todayOnly$ | async) ? 'Egyéni' : 'Ma' }}
                         </button>
                      </div>
                   </ng-template>
@@ -60,12 +61,13 @@
                <div class="card-body">
                   <div class="mb-2">
                      <regor-range-selector
-                        [(value)]="maxResults"
+                        [value]="maxResults$ | async"
+                        [throttling]="100"
+                        (valueChange)="setMaxResults($event)"
                         [min]="5"
                         [max]="50"
                         [textTemplateStable]="maxResultsTemplateStable"
                         [textTemplateDirty]="maxResultsTemplateDirty"
-                        (rangeChanged)="loadThreads()"
                      >
                      </regor-range-selector>
                   </div>

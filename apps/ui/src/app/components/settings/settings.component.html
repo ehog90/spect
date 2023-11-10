@@ -97,8 +97,8 @@
             <button class="btn btn-sm btn-primary me-1" (click)="clearLastCheckedUsers()">
                <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon> Törlés
             </button>
-            <span *ngIf="localPersistenceService?.lastCheckedUsers?.length > 0" class="me-2"
-               >{{ localPersistenceService?.lastCheckedUsers?.length }} felhasználó</span
+            <span *ngIf="(lastCheckedUsers$ | async)?.length > 0" class="me-2"
+               >{{ (lastCheckedUsers$ | async)?.length }} felhasználó</span
             >
          </div>
       </div>

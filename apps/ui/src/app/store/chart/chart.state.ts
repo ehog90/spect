@@ -1,4 +1,4 @@
-import { Action, Select, Selector, State, StateContext } from '@ngxs/store';
+import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { ChartStateModel } from './chart.model';
 import { ChartType } from '@app/types';
 import * as chartActions from './chart.actions';

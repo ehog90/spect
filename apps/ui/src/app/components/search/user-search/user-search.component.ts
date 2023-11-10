@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
+import { AddUser } from '@app/store/user/user.actions';
+import { UserState } from '@app/store/user/user.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { Select, Store } from '@ngxs/store';
 import { UserDataService } from '@services/data/user-data.service';
-import { LocalPersistenceService } from '@services/local-persistence.service';
 import uniqBy from 'lodash/uniqBy';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
 
@@ -18,22 +20,23 @@ import { filter, map } from 'rxjs/operators';
 export class UserSearchComponent implements OnInit {
    // #region Properties (6)
 
-   public lastCheckedUsers: IUserNameWithId[];
    public results: IUserNameWithId[] | null;
    public searchString = '';
    public searchSubscription: Subscription | null;
    public selectedUsers: IUser[] = [];
    public streamMonitor = createMonitor();
 
+   @Select(UserState.getUsers)
+   public lastCheckedUsers$: Observable<IUserNameWithId[]>;
+
    // #endregion Properties (6)
 
    // #region Constructors (1)
 
    constructor(
-      private activatedRoute: ActivatedRoute,
-      private userDataService: UserDataService,
-      private router: Router,
-      private localPersistenceService: LocalPersistenceService,
+      private readonly activatedRoute: ActivatedRoute,
+      private readonly userDataService: UserDataService,
+      private readonly router: Router,
    ) {}
 
    // #endregion Constructors (1)
@@ -59,7 +62,6 @@ export class UserSearchComponent implements OnInit {
    }
 
    public ngOnInit() {
-      this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
       this.activatedRoute.queryParamMap
          .pipe(
             map((x) => x.get('s')),
@@ -88,33 +90,23 @@ export class UserSearchComponent implements OnInit {
       this.searchSubscription = this.userDataService
          .searchUserCache(this.searchString, 10)
          .pipe(monitor(this.streamMonitor))
-         .subscribe(
-            (results) => {
-               if (results == null) {
-                  return;
-               }
-               this.results = results.map(
-                  (x) =>
-                     ({
-                        userId: x.userId,
-                        userName: x.lastKnownNames.userName,
-                        displayName: x.lastKnownNames.displayName,
-                     }) as any,
-               );
-               this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
-            },
-            () => {
-               this.lastCheckedUsers = this.localPersistenceService.lastCheckedUsers;
-            },
-         );
+         .subscribe((results) => {
+            if (results == null) {
+               return;
+            }
+            this.results = results.map(
+               (x) =>
+                  ({
+                     userId: x.userId,
+                     userName: x.lastKnownNames.userName,
+                     displayName: x.lastKnownNames.displayName,
+                  }) as any,
+            );
+         });
    }
 
    public switchSource(source: string) {
       this.router.navigate(['search', source]);
-   }
-
-   public userSelected(user: IUser) {
-      this.selectedUsers = uniqBy([...this.selectedUsers, user], (x) => x.userId);
    }
 
    // #endregion Public Methods (7)

@@ -2,7 +2,6 @@ import { AfterContentInit, Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { ChartType } from '@app/types';
-import { LocalPersistenceService } from '@services/local-persistence.service';
 import { Observable, Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
@@ -49,7 +48,6 @@ export class ForumStatComponent implements AfterContentInit {
 
    constructor(
       private activatedRoute: ActivatedRoute,
-      public persistenceService: LocalPersistenceService,
       private highchartsDataService: HighchartsDataService,
       private readonly store: Store,
    ) {}

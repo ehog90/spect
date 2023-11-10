@@ -1,13 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { LocalStorage } from 'ngx-webstorage';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
 import { ThreadDataService } from './../../services/data/thread-data.service';
+import { Select, Store } from '@ngxs/store';
+import { MainScreenState } from '@app/store/main-screen/main-screen.state';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { SetHoursBackward, SetMaxResults, SetTodayOnly } from '@app/store/main-screen/main-screen.actions';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-main-screen',
    templateUrl: './main-screen.component.html',
@@ -21,66 +26,93 @@ export class MainScreenComponent implements OnInit {
 
    public targetElement: Element;
 
-   @LocalStorage()
-   public maxResults!: number;
-   @LocalStorage()
-   public hours!: number;
    public regorTokens: string[] = [];
-   @LocalStorage()
-   public enabledForToday;
 
-   public get threadsDataSource(): Observable<IThread[]> {
-      return this.enabledForToday
-         ? this.threadDataService.getThreadsForToday(this.maxResults)
-         : this.threadDataService.getLastThreads(this.hours, this.maxResults);
-   }
+   @Select(MainScreenState.getHousBackward)
+   public hoursBackward$: Observable<number>;
+
+   @Select(MainScreenState.getMaxResults)
+   public maxResults$: Observable<number>;
+
+   @Select(MainScreenState.getTodayOnly)
+   public todayOnly$: Observable<boolean>;
 
    constructor(
-      private commentsDataService: CommentDataService,
-      private threadDataService: ThreadDataService,
-      private essentialDataService: EssentialDataService,
+      private readonly commentsDataService: CommentDataService,
+      private readonly threadDataService: ThreadDataService,
+      private readonly essentialDataService: EssentialDataService,
+      private readonly store: Store,
    ) {}
 
    public ngOnInit(): void {
       this.targetElement = document.querySelector('html');
-
-      if (!this.hours) {
-         this.hours = 24;
-      }
-      if (!this.maxResults) {
-         this.maxResults = 8;
-      }
       this.essentialDataService
          .getRegorTokens()
          .subscribe((tokens) => (this.regorTokens = tokens.map((t) => t.token)));
+
       this.loadComments();
+
+      combineLatest([this.hoursBackward$, this.maxResults$, this.todayOnly$])
+         .pipe(
+            untilDestroyed(this),
+            switchMap(([hoursBackward, maxResults, todayOnly]) =>
+               this.getThreadsQuery(todayOnly, maxResults, hoursBackward),
+            ),
+         )
+         .subscribe((threads) => {
+            this.lastThreads = threads;
+         });
+   }
+
+   public getThreadsDataSource(
+      enabledForToday: boolean,
+      maxResults: number,
+      hoursBackward: number,
+   ): Observable<IThread[]> {
+      return enabledForToday
+         ? this.threadDataService.getThreadsForToday(maxResults)
+         : this.threadDataService.getLastThreads(hoursBackward, maxResults);
+   }
+
+   public setHoursBack(hours: number) {
+      this.store.dispatch(new SetHoursBackward(hours));
+   }
+
+   public setMaxResults(maxResults: number) {
+      this.store.dispatch(new SetMaxResults(maxResults));
    }
 
    public refresh(event: Subject<unknown>) {
+      const hoursBackward = this.store.selectSnapshot(MainScreenState.getHousBackward);
+      const enabledForToday = this.store.selectSnapshot(MainScreenState.getTodayOnly);
+      const maxResults = this.store.selectSnapshot(MainScreenState.getMaxResults);
+
       this.loadComments();
-      this.loadThreads();
+      this.loadThreads(enabledForToday, maxResults, hoursBackward);
       event.next({});
    }
 
    public loadComments() {
       this.commentsDataService
-         .getLastRegorings('all', this.maxResults)
+         .getLastRegorings('all', 50)
          .pipe(monitor(this.regoringsMonitor))
          .subscribe((regorings) => (this.lastRegorings = regorings));
    }
 
-   public loadThreads() {
-      this.threadsDataSource
-         .pipe(monitor(this.threadsMonitor))
-         .subscribe((threads) => (this.lastThreads = threads));
+   public getThreadsQuery(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
+      return this.getThreadsDataSource(enabledForToday, maxResults, hoursBackward).pipe(
+         monitor(this.threadsMonitor),
+      );
    }
 
-   private toggleToday() {
-      this.enabledForToday = !this.enabledForToday;
+   public loadThreads(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
+      this.getThreadsQuery(enabledForToday, maxResults, hoursBackward).subscribe(
+         (threads) => (this.lastThreads = threads),
+      );
    }
 
    public toggleTodayThreads() {
-      this.toggleToday();
-      this.loadThreads();
+      const todayOnly = this.store.selectSnapshot(MainScreenState.getTodayOnly);
+      this.store.dispatch(new SetTodayOnly(!todayOnly));
    }
 }

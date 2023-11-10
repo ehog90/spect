@@ -76,14 +76,14 @@
       </regor-user-result>
    </div>
    <div class="col-12 col-lg-6">
-      <div *ngIf="lastCheckedUsers?.length > 0">
+      <div *ngIf="(lastCheckedUsers$ | async)?.length > 0">
          <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
             <fa-icon [icon]="['fas', 'eye']" class="me-1 me-md-2"></fa-icon> Legutolsó megtekintések
          </h4>
 
          <regor-user-result
             [user]="user"
-            *ngFor="let user of lastCheckedUsers"
+            *ngFor="let user of lastCheckedUsers$ | async"
             [allowRefresh]="true"
             [extraContent]="false"
          >

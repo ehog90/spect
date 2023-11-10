@@ -63,7 +63,6 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
-import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { ThemeService } from '@services/theme.service';
@@ -117,6 +116,8 @@ import { NgxPullToRefreshModule } from 'ngx-pull-to-refresh';
 import { NgxsModule } from '@ngxs/store';
 import { ChartState } from './store/chart/chart.state';
 import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
+import { UserState } from './store/user/user.state';
+import { MainScreenState } from './store/main-screen/main-screen.state';
 library.add(fas);
 moment.locale('hu');
 
@@ -218,16 +219,15 @@ moment.locale('hu');
       AngularFireAuthModule,
       NgxWebstorageModule.forRoot(),
       NgxPullToRefreshModule,
-      NgxsModule.forRoot([ChartState]),
+      NgxsModule.forRoot([ChartState, UserState, MainScreenState]),
       NgxsReduxDevtoolsPluginModule.forRoot(),
-      NgxsStoragePluginModule.forRoot({ key: ['chart'] }),
+      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen'] }),
       // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
    ],
    providers: [
       BackendService,
       UserManagementService,
       UserStatusService,
-      LocalPersistenceService,
       TimezoneService,
       ThemeService,
       ServerSentEventsService,

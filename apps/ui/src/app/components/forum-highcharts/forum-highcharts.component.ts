@@ -1,7 +1,6 @@
 import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { ChartType } from '@app/types';
 import { findFirst } from '@app/utils/array';
-import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ThemeService } from '@services/theme.service';
 import { Chart } from 'angular-highcharts';
 import chunk from 'lodash/chunk';
@@ -11,7 +10,7 @@ import { IHighchartsForumData } from './../../interfaces';
 import { ComponentChanges, isSoloChange } from './../../utils/component-change';
 import { Select, Store } from '@ngxs/store';
 import { ChartState } from '@app/store/chart/chart.state';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ToggleForumDisabled } from '@app/store/chart/chart.actions';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 

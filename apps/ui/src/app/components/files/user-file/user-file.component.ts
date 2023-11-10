@@ -1,16 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IComment, IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
+import { AddUser } from '@app/store/user/user.actions';
 import {
    CommentResultDialogComponent,
    CommentsSource,
 } from '@components/comment-result-dialog/comment-result-dialog.component';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { Store } from '@ngxs/store';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
-import { LocalPersistenceService } from '@services/local-persistence.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastrService } from 'ngx-toastr';
@@ -52,7 +53,7 @@ export class UserFileComponent implements OnInit {
       private modalWindowService: ModalWindowService,
       private router: Router,
       private toastrService: ToastrService,
-      private localPersistenceService: LocalPersistenceService,
+      private readonly store: Store,
    ) {}
 
    // #endregion Constructors (1)
@@ -144,12 +145,14 @@ export class UserFileComponent implements OnInit {
                this.forumData[forum.disqusID] = forum;
             });
             if (this.userStatus) {
-               this.localPersistenceService.addNewLastCheckedUser({
-                  userName: this.userStatus.lastKnownNames.userName,
-                  displayName: this.userStatus.lastKnownNames.displayName,
-                  userId: this.userStatus.userId,
-                  customName: this.userStatus.customName,
-               });
+               this.store.dispatch(
+                  new AddUser({
+                     userId: this.userStatus.userId,
+                     customName: this.userStatus.customName,
+                     displayName: this.userStatus.lastKnownNames.displayName,
+                     userName: this.userStatus.lastKnownNames.userName,
+                  }),
+               );
                if (this.userStatus.label) {
                   this.backendService
                      .getAggregatedHeatmapForLabel(this.userStatus.label)
