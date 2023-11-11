@@ -22,6 +22,8 @@ import { MediaContainerComponent } from '../media/media-container/media-containe
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
 import { IVisualData } from './../../interfaces';
 import { ComponentChanges } from './../../utils/component-change';
+import { Store } from '@ngxs/store';
+import { SpeechState } from '../../store/speech/speech.state';
 
 @Component({
    selector: 'regor-comment',
@@ -55,11 +57,12 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
    // #region Constructors (1)
 
    constructor(
-      public backendService: BackendService,
-      private essentialDataService: EssentialDataService,
-      private router: Router,
+      public readonly backendService: BackendService,
+      private readonly essentialDataService: EssentialDataService,
+      private readonly router: Router,
+      private readonly modalWindowService: ModalWindowService,
+      private readonly store: Store,
       userStatusHelperService: UserStatusService,
-      private modalWindowService: ModalWindowService,
    ) {
       super(userStatusHelperService);
    }
@@ -147,7 +150,18 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
          speechSynthesis.cancel();
       }
       const utterance = new SpeechSynthesisUtterance(this.comment.commentBody.message.raw);
-      utterance.pitch = 5;
+      const pitch = this.store.selectSnapshot(SpeechState.getPitch);
+      const rate = this.store.selectSnapshot(SpeechState.getRate);
+      const voice = this.store.selectSnapshot(SpeechState.getVoice);
+      if (voice) {
+         const voices = speechSynthesis.getVoices();
+         const selectedVoice = voices.find((v) => v.voiceURI === voice);
+         if (selectedVoice) {
+            utterance.voice = selectedVoice;
+         }
+      }
+      utterance.pitch = pitch;
+      utterance.rate = rate;
       utterance.lang = 'hu-HU';
       speechSynthesis.speak(utterance);
    }

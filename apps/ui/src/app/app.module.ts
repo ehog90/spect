@@ -118,6 +118,8 @@ import { ChartState } from './store/chart/chart.state';
 import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
 import { UserState } from './store/user/user.state';
 import { MainScreenState } from './store/main-screen/main-screen.state';
+import { SpeechState } from './store/speech/speech.state';
+import { SpeechIconComponent } from './components/icons/speech-icon/speech-icon.component';
 library.add(fas);
 moment.locale('hu');
 
@@ -193,6 +195,7 @@ moment.locale('hu');
       SvgGlyphComponent,
       DisqusIconComponent,
       AppsMoreIconComponent,
+      SpeechIconComponent,
    ],
    imports: [
       CommonModule,
@@ -219,9 +222,9 @@ moment.locale('hu');
       AngularFireAuthModule,
       NgxWebstorageModule.forRoot(),
       NgxPullToRefreshModule,
-      NgxsModule.forRoot([ChartState, UserState, MainScreenState]),
+      NgxsModule.forRoot([ChartState, UserState, MainScreenState, SpeechState]),
       NgxsReduxDevtoolsPluginModule.forRoot(),
-      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen'] }),
+      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen', 'speech'] }),
       // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
    ],
    providers: [

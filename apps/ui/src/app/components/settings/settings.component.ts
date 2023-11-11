@@ -11,6 +11,8 @@ import { FirebaseDataService } from './../../services/data/firebase-data.service
 import { Select, Store } from '@ngxs/store';
 import { ClearUsers } from '@app/store/user/user.actions';
 import { UserState } from '@app/store/user/user.state';
+import { SpeechState } from '../../store/speech/speech.state';
+import { SetPitch, SetRate } from '../../store/speech/speech.actions';
 
 @Component({
    selector: 'regor-settings',
@@ -29,10 +31,17 @@ export class SettingsComponent implements OnInit {
       time: '_--_-__LAST_COMMIT_TIME__-_--_',
    };
    public serviceWorkerRegistered = false;
+   public testSpeechValue = 'Dolgozni, termelni, szolgáltatni! DolTerSzol!';
    public streamMonitor = createMonitor();
 
    @Select(UserState.getUsers)
    public lastCheckedUsers$: Observable<IUserNameWithId[]>;
+
+   @Select(SpeechState.getPitch)
+   public pitch$: Observable<number>;
+
+   @Select(SpeechState.getRate)
+   public rate$: Observable<number>;
 
    // #endregion Properties (6)
 
@@ -133,6 +142,27 @@ export class SettingsComponent implements OnInit {
       }
    }
 
+   public setPitch(value: number) {
+      this.store.dispatch(new SetPitch(value));
+   }
+
+   public setRate(value: number) {
+      this.store.dispatch(new SetRate(value));
+   }
+
+   public testSpeech() {
+      if (speechSynthesis.speaking) {
+         speechSynthesis.cancel();
+      }
+      const utterance = new SpeechSynthesisUtterance(this.testSpeechValue);
+      const pitch = this.store.selectSnapshot(SpeechState.getPitch);
+      const rate = this.store.selectSnapshot(SpeechState.getRate);
+
+      utterance.pitch = pitch;
+      utterance.rate = rate;
+      utterance.lang = 'hu-HU';
+      speechSynthesis.speak(utterance);
+   }
    // #endregion Public Methods (8)
 
    // #region Private Methods (1)

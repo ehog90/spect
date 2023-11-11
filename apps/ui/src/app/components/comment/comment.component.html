@@ -290,12 +290,13 @@
                </div>
 
                <div class="bottom-right-actions">
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     [invert]="true"
-                     faIcon="headphones"
-                     (action)="speech()"
-                  ></regor-rounded-button>
+                  <a
+                     (click)="speech()"
+                     regorForumColoring
+                     [fgColor]="watchedForum?.visualData?.foregroundColor"
+                  >
+                     <regor-svg-glyph><regor-speech-icon></regor-speech-icon> </regor-svg-glyph>
+                  </a>
                   <a
                      regorForumColoring
                      [fgColor]="watchedForum?.visualData?.foregroundColor"

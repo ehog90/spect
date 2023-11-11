@@ -8,20 +8,6 @@
       </regor-loading-decorator>
       <div *ngIf="!streamMonitor.isActive">
          <div class="row">
-            <!-- <div class="col-12 mb-1 mb-md-2">
-               <div class="text-success" *ngIf="firebaseService.isFirebaseSupported; else firebaseNotAvailable">
-                  <fa-icon [icon]="['fas', 'check-circle']" class="me-1 me-md-2"></fa-icon>
-                  Elérhető ebben a böngészőben
-               </div>
-               <ng-template #firebaseNotAvailable>
-                  <div class="text-danger">
-                     <fa-icon [icon]="['fas', 'times-circle']" class="me-1 me-md-2"></fa-icon>
-                     Ez a böngésző nem támogatott
-                  </div>
-               </ng-template>
-            </div> -->
-         </div>
-         <div class="row">
             <div class="col-12 col-md-4">Értesítések kezelése</div>
             <div class="col-12 col-md-8" *ngIf="!serviceWorkerRegistered">
                <button type="button" class="btn btn-sm btn-primary" (click)="enablePushNotifications()">
@@ -39,7 +25,6 @@
       </div>
    </div>
 </div>
-<!--
 <div
    class="card bg-dark text-primary mb-3"
    *ngIf="firebaseService.isFirebaseSupported && fcmSettings && !streamMonitor.isActive"
@@ -100,6 +85,53 @@
             <span *ngIf="(lastCheckedUsers$ | async)?.length > 0" class="me-2"
                >{{ (lastCheckedUsers$ | async)?.length }} felhasználó</span
             >
+         </div>
+      </div>
+   </div>
+</div>
+<div class="card text-primary bg-dark">
+   <div class="card-header">
+      <h5>Beszéd</h5>
+   </div>
+   <div class="card-body p-2">
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">Hangmagasság</div>
+         <div class="col-12 col-md-8">
+            <regor-range-selector
+               [min]="0"
+               [max]="2"
+               [step]="0.1"
+               [throttling]="0"
+               [value]="pitch$ | async"
+               (valueChange)="setPitch($event)"
+            ></regor-range-selector>
+            <div class="mb-2 mb-md-3">{{ pitch$ | async }}</div>
+         </div>
+      </div>
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">Sebesség</div>
+         <div class="col-12 col-md-8">
+            <regor-range-selector
+               [min]="0.1"
+               [max]="4"
+               [step]="0.1"
+               [throttling]="0"
+               [value]="rate$ | async"
+               (valueChange)="setRate($event)"
+            ></regor-range-selector>
+            <div class="mb-2 mb-md-3">{{ rate$ | async }}</div>
+         </div>
+      </div>
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">Tesztelés</div>
+         <div class="col-12 col-md-8">
+            <div class="input-group spect-input mb-2 mb-md-3">
+               <textarea
+                  class="form-control spect-input form-control-md empty mb-1"
+                  [(ngModel)]="testSpeechValue"
+               ></textarea>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" (click)="testSpeech()">Teszt</button>
          </div>
       </div>
    </div>

@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IUser } from '@app/interfaces';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { UserDataService } from '@services/data/user-data.service';
 import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
@@ -15,6 +16,7 @@ interface DataSourceType {
    // #endregion Properties (3)
 }
 
+@UntilDestroy()
 @Component({
    selector: 'regor-user-search-typeahead',
    templateUrl: './user-search-typeahead.component.html',
@@ -53,7 +55,10 @@ export class UserSearchTypeaheadComponent implements OnInit {
    public ngOnInit() {
       this.userDataSource = new Observable((observer: any) => {
          observer.next(this.keyword);
-      }).pipe(mergeMap((keyword: string) => this.userDataService.searchUserCache(keyword, 5)));
+      }).pipe(
+         untilDestroyed(this),
+         mergeMap((keyword: string) => this.userDataService.searchUserCache(keyword, 5)),
+      );
    }
 
    public typeaheadNoResults(noResult: boolean): void {

@@ -25,7 +25,7 @@ export class WithUserStatus implements OnInit {
 
    protected userId: string;
 
-   public constructor(private userStatusHelperService: UserStatusService) {}
+   public constructor(private readonly userStatusHelperService: UserStatusService) {}
    public ngOnInit(): void {
       this.userStatusHelperService.fetchedUserStatuses
          .pipe(
