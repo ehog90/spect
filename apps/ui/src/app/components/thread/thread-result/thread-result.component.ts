@@ -51,7 +51,7 @@ export class ThreadResultComponent implements OnInit {
 
    public get discussionUrl(): string {
       return this.thread != null && this.watchedForum != null
-         ? getDiscussionUrl(this.watchedForum.disqusID, this.thread.slug)
+         ? dereferLink(getDiscussionUrl(this.watchedForum.disqusID, this.thread.slug))
          : '';
    }
 

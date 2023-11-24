@@ -76,11 +76,11 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
    }
 
    public get discussionUrl(): string {
-      return getDiscussionUrlFromComment(this.comment);
+      return dereferLink(getDiscussionUrlFromComment(this.comment));
    }
 
    public get discussionUrlWithAnchor(): string {
-      return getDiscussionUrlWithCommentAnchor(this.comment);
+      return dereferLink(getDiscussionUrlWithCommentAnchor(this.comment));
    }
 
    public get hasExcessiveLineBreaks() {
