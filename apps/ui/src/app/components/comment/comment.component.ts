@@ -24,6 +24,7 @@ import { IVisualData } from './../../interfaces';
 import { ComponentChanges } from './../../utils/component-change';
 import { Store } from '@ngxs/store';
 import { SpeechState } from '../../store/speech/speech.state';
+import { commentToSpeech } from '../../utils/speech-safe-text';
 
 @Component({
    selector: 'regor-comment',
@@ -149,7 +150,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
       if (speechSynthesis.speaking) {
          speechSynthesis.cancel();
       }
-      const utterance = new SpeechSynthesisUtterance(this.comment.commentBody.message.raw);
+      const utterance = new SpeechSynthesisUtterance(commentToSpeech(this.comment, this.userStatus));
       const pitch = this.store.selectSnapshot(SpeechState.getPitch);
       const rate = this.store.selectSnapshot(SpeechState.getRate);
       const voice = this.store.selectSnapshot(SpeechState.getVoice);
