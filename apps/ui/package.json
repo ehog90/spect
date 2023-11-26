@@ -105,7 +105,7 @@
     "eslint-plugin-prefer-arrow": "^1.2.3",
     "eslint-plugin-prettier": "^5.0.1",
     "git-last-commit": "^1.0.1",
-    "husky": "^8.0.3",
+    "husky": "^8.0.0",
     "jasmine-core": "~5.1.1",
     "jasmine-spec-reporter": "~7.0.0",
     "karma": "^6.4.2",
