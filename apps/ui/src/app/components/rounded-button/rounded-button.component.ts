@@ -34,5 +34,18 @@ export class RoundedButtonComponent {
       window.open(this.href, '_blank');
    }
 
+   public open(event: MouseEvent) {
+      event.stopPropagation();
+      this.streamMonitor
+         ? !this.streamMonitor?.isActive
+            ? this.href
+               ? this.openHref()
+               : this.action.emit()
+            : event.stopPropagation()
+         : this.href
+           ? this.openHref()
+           : this.action.emit();
+   }
+
    // #endregion Public Methods (1)
 }

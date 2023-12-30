@@ -92,15 +92,15 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "spect-ui:build",
-            "proxyConfig": "proxy.real.conf.json"
+            "proxyConfig": "proxy.real.conf.json",
+            "buildTarget": "spect-ui:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "spect-ui:build:production"
+              "buildTarget": "spect-ui:build:production"
             },
             "development": {
-              "browserTarget": "spect-ui:build:development"
+              "buildTarget": "spect-ui:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -108,7 +108,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "spect-ui:build"
+            "buildTarget": "spect-ui:build"
           }
         },
         "test": {

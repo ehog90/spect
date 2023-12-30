@@ -3,18 +3,7 @@
    regorForumColoring
    [fgColor]="!invert ? visualData?.foregroundColor : visualData?.backgroundColor"
    [bgColor]="!invert ? visualData?.backgroundColor : visualData?.foregroundColor"
-   (click)="
-      $event.stopPropagation();
-      streamMonitor
-         ? !streamMonitor?.isActive
-            ? href
-               ? openHref()
-               : action.emit()
-            : $event.stopPropagation()
-         : href
-         ? openHref()
-         : action.emit()
-   "
+   (click)="open($event)"
    [class.default]="!streamMonitor?.isActive && !visualData"
    [class.busy]="streamMonitor?.isActive"
 >
