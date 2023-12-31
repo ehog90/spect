@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
-import moment from 'moment';
+import * as moment from 'moment';
 import { filter } from 'rxjs/operators';
 
 import { IThread, IWatchedForum } from './../../../interfaces';

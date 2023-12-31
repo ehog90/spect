@@ -1,6 +1,6 @@
 import { stripHtml } from 'string-strip-html';
 import { IComment, IUser } from '../interfaces';
-import moment from 'moment';
+import * as moment from 'moment';
 
 export const convertToSpeechSafeText = (text: string) => {
    return stripHtml(text).result.replace(/(https?:\/\/[^\s]+)/g, 'Webes hivatkozás');
