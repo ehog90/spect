@@ -7,7 +7,7 @@ import { LastByUserComponent } from '@components/last-by-user/last-by-user.compo
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
-import * as moment from 'moment';
+import moment from 'moment';
 
 import { UserFileComponent } from '../user-file/user-file.component';
 

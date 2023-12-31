@@ -12,7 +12,7 @@
       "projectType": "application",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-devkit/build-angular:browser-esbuild",
           "options": {
             "optimization": {
               "styles": {
@@ -25,10 +25,20 @@
               "@firebase/component",
               "@firebase/auth",
               "@firebase/database",
+              "moment",
               "moment-timezone",
               "highcharts",
               "lodash",
-              "firebase/app"
+              "firebase/app",
+              "rxjs-stream-monitor",
+              "html-entities",
+              "rfdc",
+              "tough-cookie",
+              "node-fetch",
+              "fetch-cookie",
+              "abort-controller",
+              "ws",
+              "eventsource"
             ],
             "outputPath": "dist",
             "index": "src/index.html",

@@ -16,7 +16,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { BaseType, easeBackInOut, select, Selection } from 'd3';
 import range from 'lodash/range';
 import uniq from 'lodash/uniq';
-import * as moment from 'moment';
+import moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { debounceTime, map } from 'rxjs/operators';

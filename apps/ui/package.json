@@ -140,5 +140,10 @@
     "src/**/*.{js,ts,css,html}": [
       "npm run lint:fix"
     ]
+  },
+  "browser": {
+    "http": false,
+    "https": false,
+    "url": false
   }
 }

@@ -13,7 +13,7 @@ import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
-import * as moment from 'moment';
+import moment from 'moment';
 import { map } from 'rxjs/operators';
 
 import { UserFileComponent } from '../files/user-file/user-file.component';

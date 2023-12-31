@@ -1,61 +1,33 @@
 {
    "compileOnSave": false,
    "compilerOptions": {
-    "outDir": "./dist/out-tsc",
-    "sourceMap": true,
-    "declaration": false,
-    "skipLibCheck": true,
-    "module": "es2020",
-    "moduleResolution": "node",
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "importHelpers": true,
-    "target": "ES2022",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "ES2015",
-      "ES2016",
-      "ES2017",
-      "dom"
-    ],
-    "baseUrl": "src",
-    "paths": {
-      "@components/*": [
-        "app/components/*"
-      ],
-      "@components-base/*": [
-        "app/components-base/*"
-      ],
-      "@constants/*": [
-        "app/constants/*"
-      ],
-      "@directives/*": [
-        "app/directives/*"
-      ],
-      "@helpers/*": [
-        "app/helpers/*"
-      ],
-      "@pipes/*": [
-        "app/pipes/*"
-      ],
-      "@eouting/*": [
-        "app/routing/*"
-      ],
-      "@rx/*": [
-        "app/rx-extensions/*"
-      ],
-      "@services/*": [
-        "app/services/*"
-      ],
-      "@strategies/*": [
-        "app/strategies/*"
-      ],
-      "@app/*": [
-        "app/*"
-      ]
-    },
-    "useDefineForClassFields": false
-  }
+      "outDir": "./dist/out-tsc",
+      "sourceMap": true,
+      "declaration": false,
+      "skipLibCheck": true,
+      "module": "es2020",
+      "moduleResolution": "node",
+      "experimentalDecorators": true,
+      "allowSyntheticDefaultImports": true,
+      "importHelpers": true,
+      "target": "ES2022",
+      "esModuleInterop": true,
+      "typeRoots": ["node_modules/@types"],
+      "lib": ["ES2015", "ES2016", "ES2017", "dom"],
+      "baseUrl": "src",
+      "paths": {
+         "@components/*": ["app/components/*"],
+         "@components-base/*": ["app/components-base/*"],
+         "@constants/*": ["app/constants/*"],
+         "@directives/*": ["app/directives/*"],
+         "@helpers/*": ["app/helpers/*"],
+         "@pipes/*": ["app/pipes/*"],
+         "@eouting/*": ["app/routing/*"],
+         "@rx/*": ["app/rx-extensions/*"],
+         "@services/*": ["app/services/*"],
+         "@strategies/*": ["app/strategies/*"],
+         "@app/*": ["app/*"]
+      },
+      "useDefineForClassFields": false
+   }
 }
