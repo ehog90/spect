@@ -4,9 +4,15 @@
    [class.input-group-lg]="sizeClass === 'lg'"
 >
    <span class="input-group-text">
-      <fa-icon icon="user" *ngIf="!loading && !noResult"></fa-icon>
-      <fa-icon icon="frown" *ngIf="noResult"></fa-icon>
-      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" *ngIf="loading"></fa-icon>
+      @if (!loading && !noResult) {
+         <fa-icon icon="user"></fa-icon>
+      }
+      @if (noResult) {
+         <fa-icon icon="frown"></fa-icon>
+      }
+      @if (loading) {
+         <fa-icon [icon]="['fas', 'spinner']" [spin]="true"></fa-icon>
+      }
    </span>
    <input
       type="search"
@@ -31,29 +37,36 @@
 <ng-template #userTemplate let-model="item" let-index="index">
    <div class="d-flex align-items-center">
       <div>
-         <img
-            *ngIf="model.status !== 'DELETED'"
-            class="rounded-circle me-2 avatar"
-            [regorProfilePicture]="model.lastKnownNames.userName"
-            pictureTarget="SRC"
-            [alt]="model.lastKnownNames.userName"
-         />
+         @if (model.status !== 'DELETED') {
+            <img
+               class="rounded-circle me-2 avatar"
+               [regorProfilePicture]="model.lastKnownNames.userName"
+               pictureTarget="SRC"
+               [alt]="model.lastKnownNames.userName"
+            />
+         }
       </div>
       <div>
          <div>
-            <span *ngIf="model.customName">{{ model.customName }}</span>
-            <span *ngIf="!model.customName">
-               {{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})</span
-            >
-            <span class="me-2" *ngIf="model.status === 'DELETED'">
-               <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>
-            </span>
+            @if (model.customName) {
+               <span>{{ model.customName }}</span>
+            }
+            @if (!model.customName) {
+               <span> {{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})</span>
+            }
+            @if (model.status === 'DELETED') {
+               <span class="me-2">
+                  <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>
+               </span>
+            }
          </div>
          <div class="details">
             <span class="badge rounded-pill bg-dark text-primary me-1">{{ model.userId }}</span>
-            <span class="badge rounded-pill bg-dark text-primary" *ngIf="model.customName"
-               >{{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})</span
-            >
+            @if (model.customName) {
+               <span class="badge rounded-pill bg-dark text-primary"
+                  >{{ model.lastKnownNames.displayName }} ({{ model.lastKnownNames.userName }})</span
+               >
+            }
          </div>
       </div>
    </div>

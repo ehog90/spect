@@ -6,7 +6,9 @@
    ></regor-thread-search-typeahead>
 </div>
 <div class="row">
-   <div class="col-12" *ngFor="let thread of lastThreads">
-      <regor-thread-result [thread]="thread"></regor-thread-result>
-   </div>
+   @for (thread of lastThreads; track thread) {
+      <div class="col-12">
+         <regor-thread-result [thread]="thread"></regor-thread-result>
+      </div>
+   }
 </div>

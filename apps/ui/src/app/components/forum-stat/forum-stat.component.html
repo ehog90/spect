@@ -4,28 +4,32 @@
    <div class="card-body">
       <div class="row">
          <div class="col-12 col-md-6">
-            <button *ngIf="streamMonitor.isActive" class="btn btn-secondary">Töltés...</button>
+            @if (streamMonitor.isActive) {
+               <button class="btn btn-secondary">Töltés...</button>
+            }
          </div>
          <div class="col-12 col-md-6 d-flex justify-content-md-end">
-            <button
-               type="button"
-               class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
-               *ngIf="!streamMonitor.isActive"
-               (click)="changeChartHours()"
-            >
-               <fa-icon [icon]="['fas', 'calendar']" class="me-1"></fa-icon>
-               {{ (chartHours$ | async) === 24 ? '1 hetes' : '24 órás ' }}
-               nézet…
-            </button>
-            <button
-               type="button"
-               class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
-               *ngIf="!streamMonitor.isActive"
-               (click)="changeChartType()"
-            >
-               <fa-icon [icon]="['fas', 'pencil-alt']" class="me-1"></fa-icon>
-               Stílusváltás
-            </button>
+            @if (!streamMonitor.isActive) {
+               <button
+                  type="button"
+                  class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
+                  (click)="changeChartHours()"
+               >
+                  <fa-icon [icon]="['fas', 'calendar']" class="me-1"></fa-icon>
+                  {{ (chartHours$ | async) === 24 ? '1 hetes' : '24 órás ' }}
+                  nézet…
+               </button>
+            }
+            @if (!streamMonitor.isActive) {
+               <button
+                  type="button"
+                  class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
+                  (click)="changeChartType()"
+               >
+                  <fa-icon [icon]="['fas', 'pencil-alt']" class="me-1"></fa-icon>
+                  Stílusváltás
+               </button>
+            }
          </div>
       </div>
    </div>

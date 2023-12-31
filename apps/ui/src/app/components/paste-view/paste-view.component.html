@@ -7,12 +7,13 @@
    [similarity]="avgSimilarity"
 ></regor-comment>
 <div class="paste-container me-3 me-md-5" [@visibility]="pastesVisible ? 'expanded' : 'collapsed'">
-   <regor-comment
-      [comment]="comment"
-      [pasteMaster]="false"
-      [pasteMatch]="true"
-      [pasteCount]="paste.similarComments.length"
-      [similarity]="comment.similarity"
-      *ngFor="let comment of paste.similarComments"
-   ></regor-comment>
+   @for (comment of paste.similarComments; track comment) {
+      <regor-comment
+         [comment]="comment"
+         [pasteMaster]="false"
+         [pasteMatch]="true"
+         [pasteCount]="paste.similarComments.length"
+         [similarity]="comment.similarity"
+      ></regor-comment>
+   }
 </div>

@@ -3,21 +3,22 @@
    <div class="col-12">
       <div class="input-group spect-input mb-1 mb-md-2">
          <div class="d-flex">
-            <span
-               class="badge rounded-pill bg-primary d-flex justify-content-center align-items-center mb-1 me-1 mb-md-2 me-md-2"
-               *ngFor="let user of selectedUsers"
-            >
-               <img
-                  class="img-fluid rounded-circle avatar me-1"
-                  [regorProfilePicture]="user?.lastKnownNames?.userName"
-                  pictureTarget="SRC"
-                  [alt]="user?.lastKnownNames?.userName"
-               />
-               <span class="text-secondary me-2"> {{ user.lastKnownNames.displayName }}</span>
-               <span class="text-secondary pointer" (click)="removeUser(user)">
-                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+            @for (user of selectedUsers; track user) {
+               <span
+                  class="badge rounded-pill bg-primary d-flex justify-content-center align-items-center mb-1 me-1 mb-md-2 me-md-2"
+               >
+                  <img
+                     class="img-fluid rounded-circle avatar me-1"
+                     [regorProfilePicture]="user?.lastKnownNames?.userName"
+                     pictureTarget="SRC"
+                     [alt]="user?.lastKnownNames?.userName"
+                  />
+                  <span class="text-secondary me-2"> {{ user.lastKnownNames.displayName }}</span>
+                  <span class="text-secondary pointer" (click)="removeUser(user)">
+                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                  </span>
                </span>
-            </span>
+            }
          </div>
       </div>
       <div class="input-group spect-input">
@@ -30,64 +31,60 @@
             [(ngModel)]="searchString"
             (keyup.enter)="search()"
          />
-         <span
-            class="input-group-text text-lg-center search"
-            *ngIf="searchString || filteredToUsers"
-            (click)="search()"
-         >
-            <fa-icon [icon]="['fas', 'search']"></fa-icon>
-         </span>
-         <span
-            class="input-group-text text-lg-center search"
-            *ngIf="searchString || filteredToUsers"
-            (click)="clear()"
-         >
-            <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-         </span>
+         @if (searchString || filteredToUsers) {
+            <span class="input-group-text text-lg-center search" (click)="search()">
+               <fa-icon [icon]="['fas', 'search']"></fa-icon>
+            </span>
+         }
+         @if (searchString || filteredToUsers) {
+            <span class="input-group-text text-lg-center search" (click)="clear()">
+               <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+            </span>
+         }
       </div>
    </div>
 </div>
 <div class="row mt-2">
    <div class="col-12 col-lg-6">
-      <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3 d-none d-xl-block" *ngIf="results === null">
-         <fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2"></fa-icon>
-         A keresési eredmények itt jelennek meg.
-      </h4>
-      <div *ngIf="!streamMonitor.isActive">
-         <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3" *ngIf="results?.length === 0">
-            <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon> Nincs találat.
+      @if (results === null) {
+         <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3 d-none d-xl-block">
+            <fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2"></fa-icon>
+            A keresési eredmények itt jelennek meg.
          </h4>
-         <h4
-            class="text-primary mb-2 mt-2 mb-md-3 mt-md-3"
-            *ngIf="results?.length > 0 && results?.length < 100"
-         >
-            <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2"></fa-icon>
-            {{ results?.length }} találat
-         </h4>
-      </div>
+      }
+      @if (!streamMonitor.isActive) {
+         <div>
+            @if (results?.length === 0) {
+               <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
+                  <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon> Nincs
+                  találat.
+               </h4>
+            }
+            @if (results?.length > 0 && results?.length < 100) {
+               <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
+                  <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2"></fa-icon>
+                  {{ results?.length }} találat
+               </h4>
+            }
+         </div>
+      }
       <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor">
       </regor-loading-decorator>
-      <regor-user-result
-         [user]="result"
-         *ngFor="let result of results"
-         [allowRefresh]="true"
-         [extraContent]="false"
-      >
-      </regor-user-result>
+      @for (result of results; track result) {
+         <regor-user-result [user]="result" [allowRefresh]="true" [extraContent]="false"> </regor-user-result>
+      }
    </div>
    <div class="col-12 col-lg-6">
-      <div *ngIf="(lastCheckedUsers$ | async)?.length > 0">
-         <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-            <fa-icon [icon]="['fas', 'eye']" class="me-1 me-md-2"></fa-icon> Legutolsó megtekintések
-         </h4>
-
-         <regor-user-result
-            [user]="user"
-            *ngFor="let user of lastCheckedUsers$ | async"
-            [allowRefresh]="true"
-            [extraContent]="false"
-         >
-         </regor-user-result>
-      </div>
+      @if ((lastCheckedUsers$ | async)?.length > 0) {
+         <div>
+            <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
+               <fa-icon [icon]="['fas', 'eye']" class="me-1 me-md-2"></fa-icon> Legutolsó megtekintések
+            </h4>
+            @for (user of lastCheckedUsers$ | async; track user) {
+               <regor-user-result [user]="user" [allowRefresh]="true" [extraContent]="false">
+               </regor-user-result>
+            }
+         </div>
+      }
    </div>
 </div>

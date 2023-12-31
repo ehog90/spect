@@ -11,7 +11,9 @@
             <regor-forum-glyph [forumId]="thread.forumId" class="me-1"></regor-forum-glyph>
             {{ thread.cleanTitle }}
          </div>
-         <div class="thread-body mt-2 mt-mb-3" *ngIf="thread.message">{{ thread.message }}</div>
+         @if (thread.message) {
+            <div class="thread-body mt-2 mt-mb-3">{{ thread.message }}</div>
+         }
       </div>
       <div class="thread-toolbar">
          <a
@@ -29,15 +31,21 @@
             <fa-icon icon="calendar" class="me-1"></fa-icon>
             {{ timeAgo }} | {{ thread.created | date: 'yyyy.MM.dd. HH:mm' }}
          </span>
-         <span class="me-1" *ngIf="upvote">
-            <fa-icon icon="thumbs-up"></fa-icon>
-         </span>
-         <span class="me-1" *ngIf="downvote">
-            <fa-icon icon="thumbs-down"></fa-icon>
-         </span>
-         <span class="me-1" *ngIf="comment">
-            <fa-icon icon="comment"></fa-icon>
-         </span>
+         @if (upvote) {
+            <span class="me-1">
+               <fa-icon icon="thumbs-up"></fa-icon>
+            </span>
+         }
+         @if (downvote) {
+            <span class="me-1">
+               <fa-icon icon="thumbs-down"></fa-icon>
+            </span>
+         }
+         @if (comment) {
+            <span class="me-1">
+               <fa-icon icon="comment"></fa-icon>
+            </span>
+         }
       </div>
    </div>
 </div>

@@ -6,78 +6,88 @@
    </regor-accordion-title>
    <regor-accordion-content>
       <div>
-         <span class="text-primary" *ngIf="watchedForums.length === 0">Nincs figyelt fórum.</span>
+         @if (watchedForums.length === 0) {
+            <span class="text-primary">Nincs figyelt fórum.</span>
+         }
          <div class="row">
-            <div class="col-12 col-md-6 col-lg-4" *ngFor="let forum of watchedForums">
-               <div class="card bg-dark mb-1" regorForumColoring [brColor]="forum.visualData.backgroundColor">
+            @for (forum of watchedForums; track forum) {
+               <div class="col-12 col-md-6 col-lg-4">
                   <div
-                     class="card-header d-flex"
+                     class="card bg-dark mb-1"
                      regorForumColoring
-                     [visualData]="forum.visualData"
-                     [class.strike]="forum.deactivated"
+                     [brColor]="forum.visualData.backgroundColor"
                   >
-                     <h5 class="me-2">
-                        <regor-forum-glyph
-                           class="me-1"
-                           [showFallback]="false"
-                           [forumId]="forum.disqusID"
-                           [visualData]="forum?.visualData"
-                           [icon]="forum.visualData?.icon"
-                        ></regor-forum-glyph>
-                        {{ forum.name }}
-                     </h5>
-                     ({{ forum.disqusID }})
-                  </div>
-                  <div
-                     class="card-body"
-                     regorForumColoring
-                     [bgColorOpaque]="forum.visualData.backgroundColor"
-                  >
-                     <button
-                        (click)="removeForum(forum.disqusID)"
-                        class="btn btn-sm me-2"
+                     <div
+                        class="card-header d-flex"
                         regorForumColoring
-                        [brColor]="forum.visualData.backgroundColor"
-                        [fgColor]="forum.visualData.backgroundColor"
-                        [bgColorOpaque]="forum.visualData.foregroundColor"
+                        [visualData]="forum.visualData"
+                        [class.strike]="forum.deactivated"
                      >
-                        <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon>Törlés
-                     </button>
-                     <button
-                        *ngIf="!forum.deactivated"
-                        (click)="deactivateForum(forum.disqusID)"
-                        class="btn btn-sm me-2"
+                        <h5 class="me-2">
+                           <regor-forum-glyph
+                              class="me-1"
+                              [showFallback]="false"
+                              [forumId]="forum.disqusID"
+                              [visualData]="forum?.visualData"
+                              [icon]="forum.visualData?.icon"
+                           ></regor-forum-glyph>
+                           {{ forum.name }}
+                        </h5>
+                        ({{ forum.disqusID }})
+                     </div>
+                     <div
+                        class="card-body"
                         regorForumColoring
-                        [brColor]="forum.visualData.backgroundColor"
-                        [fgColor]="forum.visualData.backgroundColor"
-                        [bgColorOpaque]="forum.visualData.foregroundColor"
+                        [bgColorOpaque]="forum.visualData.backgroundColor"
                      >
-                        <fa-icon [icon]="['fas', 'toggle-off']" class="me-1"></fa-icon>Deaktiválás
-                     </button>
-                     <button
-                        *ngIf="forum.deactivated"
-                        (click)="activateForum(forum.disqusID)"
-                        class="btn btn-sm me-2"
-                        regorForumColoring
-                        [brColor]="forum.visualData.backgroundColor"
-                        [fgColor]="forum.visualData.backgroundColor"
-                        [bgColorOpaque]="forum.visualData.foregroundColor"
-                     >
-                        <fa-icon [icon]="['fas', 'toggle-on']" class="me-1"></fa-icon>Aktiválás
-                     </button>
-                     <button
-                        regorForumColoring
-                        [brColor]="forum.visualData.backgroundColor"
-                        [fgColor]="forum.visualData.backgroundColor"
-                        [bgColorOpaque]="forum.visualData.foregroundColor"
-                        (click)="editForum(forum)"
-                        class="btn btn-primary btn-sm"
-                     >
-                        <fa-icon [icon]="['fas', 'edit']" class="me-1"></fa-icon>Szerkesztés
-                     </button>
+                        <button
+                           (click)="removeForum(forum.disqusID)"
+                           class="btn btn-sm me-2"
+                           regorForumColoring
+                           [brColor]="forum.visualData.backgroundColor"
+                           [fgColor]="forum.visualData.backgroundColor"
+                           [bgColorOpaque]="forum.visualData.foregroundColor"
+                        >
+                           <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon>Törlés
+                        </button>
+                        @if (!forum.deactivated) {
+                           <button
+                              (click)="deactivateForum(forum.disqusID)"
+                              class="btn btn-sm me-2"
+                              regorForumColoring
+                              [brColor]="forum.visualData.backgroundColor"
+                              [fgColor]="forum.visualData.backgroundColor"
+                              [bgColorOpaque]="forum.visualData.foregroundColor"
+                           >
+                              <fa-icon [icon]="['fas', 'toggle-off']" class="me-1"></fa-icon>Deaktiválás
+                           </button>
+                        }
+                        @if (forum.deactivated) {
+                           <button
+                              (click)="activateForum(forum.disqusID)"
+                              class="btn btn-sm me-2"
+                              regorForumColoring
+                              [brColor]="forum.visualData.backgroundColor"
+                              [fgColor]="forum.visualData.backgroundColor"
+                              [bgColorOpaque]="forum.visualData.foregroundColor"
+                           >
+                              <fa-icon [icon]="['fas', 'toggle-on']" class="me-1"></fa-icon>Aktiválás
+                           </button>
+                        }
+                        <button
+                           regorForumColoring
+                           [brColor]="forum.visualData.backgroundColor"
+                           [fgColor]="forum.visualData.backgroundColor"
+                           [bgColorOpaque]="forum.visualData.foregroundColor"
+                           (click)="editForum(forum)"
+                           class="btn btn-primary btn-sm"
+                        >
+                           <fa-icon [icon]="['fas', 'edit']" class="me-1"></fa-icon>Szerkesztés
+                        </button>
+                     </div>
                   </div>
                </div>
-            </div>
+            }
          </div>
       </div>
    </regor-accordion-content>

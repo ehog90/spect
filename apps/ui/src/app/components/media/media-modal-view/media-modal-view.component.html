@@ -1,37 +1,41 @@
-<div *ngIf="images.length > 1" class="d-flex align-items-center justify-content-center mb-2">
-   <div class="preview d-flex justify-content-end">
-      <regor-media-item
-         *ngFor="let media of lowerArray"
-         [savedMedia]="media"
-         (mediaSelected)="selectMedia(media)"
-         [hideDetails]="true"
-      ></regor-media-item>
+@if (images.length > 1) {
+   <div class="d-flex align-items-center justify-content-center mb-2">
+      <div class="preview d-flex justify-content-end">
+         @for (media of lowerArray; track media) {
+            <regor-media-item
+               [savedMedia]="media"
+               (mediaSelected)="selectMedia(media)"
+               [hideDetails]="true"
+            ></regor-media-item>
+         }
+      </div>
+      <div class="color-primary d-flex m-1 m-md-4">
+         <a
+            class="navigator me-1 me-md-2"
+            [class.text-secondary]="lowerArray.length === 0"
+            (click)="$event.stopPropagation(); changeIndex(-1)"
+         >
+            <fa-icon [icon]="['fas', 'chevron-circle-left']"></fa-icon>
+         </a>
+         <a
+            class="navigator me-1 me-md-2"
+            [class.text-secondary]="upperArray.length === 0"
+            (click)="$event.stopPropagation(); changeIndex(1)"
+         >
+            <fa-icon [icon]="['fas', 'chevron-circle-right']"></fa-icon>
+         </a>
+      </div>
+      <div class="preview d-flex justify-content-start">
+         @for (media of upperArray; track media) {
+            <regor-media-item
+               [savedMedia]="media"
+               (mediaSelected)="selectMedia(media)"
+               [hideDetails]="true"
+            ></regor-media-item>
+         }
+      </div>
    </div>
-   <div class="color-primary d-flex m-1 m-md-4">
-      <a
-         class="navigator me-1 me-md-2"
-         [class.text-secondary]="lowerArray.length === 0"
-         (click)="$event.stopPropagation(); changeIndex(-1)"
-      >
-         <fa-icon [icon]="['fas', 'chevron-circle-left']"></fa-icon>
-      </a>
-      <a
-         class="navigator me-1 me-md-2"
-         [class.text-secondary]="upperArray.length === 0"
-         (click)="$event.stopPropagation(); changeIndex(1)"
-      >
-         <fa-icon [icon]="['fas', 'chevron-circle-right']"></fa-icon>
-      </a>
-   </div>
-   <div class="preview d-flex justify-content-start">
-      <regor-media-item
-         *ngFor="let media of upperArray"
-         [savedMedia]="media"
-         (mediaSelected)="selectMedia(media)"
-         [hideDetails]="true"
-      ></regor-media-item>
-   </div>
-</div>
+}
 <div class="d-flex align-items-center justify-content-center mb-3 flex-wrap" (click)="modalRef.hide()">
    <button class="btn btn-outline-primary m-1" (click)="modalRef.hide()">
       <fa-icon [icon]="['fas', 'times-circle']" class="me-1"></fa-icon>Bezárás
@@ -51,33 +55,34 @@
       <fa-icon [icon]="['fas', 'clipboard']" class="me-1"></fa-icon> Kép URL Másolása
    </button>
 
-   <button
-      *ngIf="imageView"
-      class="btn btn-outline-primary m-1"
-      (click)="$event.stopPropagation(); toggleComments()"
-   >
-      <fa-icon [icon]="['fas', 'comments']" class="me-1"></fa-icon> Kommentek
-   </button>
-   <button
-      *ngIf="!imageView"
-      class="btn btn-outline-primary m-1"
-      (click)="$event.stopPropagation(); toggleComments()"
-   >
-      <fa-icon [icon]="['fas', 'image']" class="me-1"></fa-icon> Teljes kép
-   </button>
+   @if (imageView) {
+      <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
+         <fa-icon [icon]="['fas', 'comments']" class="me-1"></fa-icon> Kommentek
+      </button>
+   }
+   @if (!imageView) {
+      <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
+         <fa-icon [icon]="['fas', 'image']" class="me-1"></fa-icon> Teljes kép
+      </button>
+   }
 </div>
 
 <div class="d-flex align-items-center justify-content-center" (click)="modalRef.hide()">
-   <img
-      *ngIf="imageView"
-      (click)="$event.stopPropagation()"
-      [src]="backendService.getSavedMediaSrc(currentMedia?.name, false)"
-   />
+   @if (imageView) {
+      <img
+         (click)="$event.stopPropagation()"
+         [src]="backendService.getSavedMediaSrc(currentMedia?.name, false)"
+      />
+   }
 </div>
-<div *ngIf="!imageView">
-   <div class="container">
-      <regor-loading-decorator [streamMonitor]="streamMonitor">
-         <regor-comment *ngFor="let comment of mediaComments" [comment]="comment"></regor-comment>
-      </regor-loading-decorator>
+@if (!imageView) {
+   <div>
+      <div class="container">
+         <regor-loading-decorator [streamMonitor]="streamMonitor">
+            @for (comment of mediaComments; track comment) {
+               <regor-comment [comment]="comment"></regor-comment>
+            }
+         </regor-loading-decorator>
+      </div>
    </div>
-</div>
+}

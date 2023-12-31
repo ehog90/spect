@@ -24,6 +24,8 @@
 </div>
 <div>
    <regor-loading-decorator [streamMonitor]="streamMonitor">
-      <regor-comment *ngFor="let comment of comments" [comment]="comment"></regor-comment>
+      @for (comment of comments; track comment) {
+         <regor-comment [comment]="comment"></regor-comment>
+      }
    </regor-loading-decorator>
 </div>

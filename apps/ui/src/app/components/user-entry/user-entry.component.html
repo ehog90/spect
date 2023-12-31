@@ -25,17 +25,12 @@
                      [class.text-secondary]="userStatusStreamMonitor.isActive"
                   >
                      {{ userStatus?.customName || userStatus?.lastKnownNames?.displayName }}
-                     <fa-icon
-                        icon="trash"
-                        class="me-1 me-1"
-                        *ngIf="userStatus?.status === 'DELETED'"
-                     ></fa-icon>
-                     <fa-icon
-                        icon="tag"
-                        [tooltip]="userStatus?.label"
-                        class="me-1 me-1"
-                        *ngIf="userStatus?.label"
-                     ></fa-icon>
+                     @if (userStatus?.status === 'DELETED') {
+                        <fa-icon icon="trash" class="me-1 me-1"></fa-icon>
+                     }
+                     @if (userStatus?.label) {
+                        <fa-icon icon="tag" [tooltip]="userStatus?.label" class="me-1 me-1"></fa-icon>
+                     }
                   </div>
                </div>
             </div>

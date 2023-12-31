@@ -1,132 +1,134 @@
 <div class="card bg-dark mb-3" regorForumColoring [brColor]="watchedForum?.visualData?.backgroundColor">
-   <div
-      regorForumColoring
-      [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
-      class="card-header d-flex align-items-center flex-row justify-content-between"
-      *ngIf="showHeader"
-      (click)="expanded = !expanded"
-   >
+   @if (showHeader) {
       <div
-         class="text-and-glyphs mb-0"
          regorForumColoring
-         [fgColor]="watchedForum?.visualData?.foregroundColor"
+         [bgColorOpaque]="watchedForum?.visualData?.backgroundColor"
+         class="card-header d-flex align-items-center flex-row justify-content-between"
+         (click)="expanded = !expanded"
       >
-         <h5
-            class="title d-flex align-items-center justify-content-center"
-            [class.strike]="watchedForum?.deactivated"
+         <div
+            class="text-and-glyphs mb-0"
+            regorForumColoring
+            [fgColor]="watchedForum?.visualData?.foregroundColor"
          >
-            <regor-forum-glyph
-               class="me-2"
-               [showFallback]="true"
-               [forumId]="comment.forumId"
-            ></regor-forum-glyph>
-            <a
-               class="comment-header-text me-2"
-               regorForumColoring
-               [fgColor]="watchedForum?.visualData?.foregroundColor"
-               [href]="discussionUrl"
-               (click)="$event.stopPropagation()"
-               target="_blank"
-               [innerHTML]="comment.threadBody.name | commentHeader"
-            ></a>
-            <a
-               class="arrow-icon me-2"
-               [href]="dereferedPageLink"
-               (click)="$event.stopPropagation()"
-               target="_blank"
-               regorForumColoring
-               [fgColor]="watchedForum?.visualData?.foregroundColor"
+            <h5
+               class="title d-flex align-items-center justify-content-center"
+               [class.strike]="watchedForum?.deactivated"
             >
-               <fa-icon icon="external-link-square-alt" class="me-2"></fa-icon>
-            </a>
-         </h5>
+               <regor-forum-glyph
+                  class="me-2"
+                  [showFallback]="true"
+                  [forumId]="comment.forumId"
+               ></regor-forum-glyph>
+               <a
+                  class="comment-header-text me-2"
+                  regorForumColoring
+                  [fgColor]="watchedForum?.visualData?.foregroundColor"
+                  [href]="discussionUrl"
+                  (click)="$event.stopPropagation()"
+                  target="_blank"
+                  [innerHTML]="comment.threadBody.name | commentHeader"
+               ></a>
+               <a
+                  class="arrow-icon me-2"
+                  [href]="dereferedPageLink"
+                  (click)="$event.stopPropagation()"
+                  target="_blank"
+                  regorForumColoring
+                  [fgColor]="watchedForum?.visualData?.foregroundColor"
+               >
+                  <fa-icon icon="external-link-square-alt" class="me-2"></fa-icon>
+               </a>
+            </h5>
+         </div>
+         <span
+            class="chevron"
+            regorForumColoring
+            [fgColor]="watchedForum?.visualData?.foregroundColor"
+            [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
+         >
+            <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
+         </span>
       </div>
-
-      <span
-         class="chevron"
-         regorForumColoring
-         [fgColor]="watchedForum?.visualData?.foregroundColor"
-         [@chevronDir]="expanded ? 'expanded' : 'collapsed'"
-      >
-         <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
-      </span>
-   </div>
-   <div
-      *ngIf="hasExcessiveLineBreaks && !expanded"
-      class="card-body"
-      regorForumColoring
-      [visualData]="watchedForum?.visualData"
-   >
-      <div><fa-icon icon="water" class="me-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
-   </div>
+   }
+   @if (hasExcessiveLineBreaks && !expanded) {
+      <div class="card-body" regorForumColoring [visualData]="watchedForum?.visualData">
+         <div><fa-icon icon="water" class="me-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
+      </div>
+   }
    <div [@visibility]="expanded ? 'expanded' : 'collapsed'" style="overflow: hidden">
       <div class="card-body font-weight-normal" regorForumColoring [visualData]="watchedForum?.visualData">
-         <div *ngIf="!userStatus?.blocked; else blockContent">
-            <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
-            <div
-               class="media d-inline-flex align-items-center"
-               regorForumColoring
-               [bgColor]="watchedForum?.visualData?.foregroundColor"
-               *ngIf="comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0"
-            >
-               <div
-                  class="media-item d-flex align-items-center"
-                  regorForumColoring
-                  [brColor]="watchedForum?.visualData?.backgroundColor"
-                  *ngFor="let media of comment?.unsavedMedia"
-               >
-                  <a
-                     class="d-inline-flex align-items-center justify-content-center"
+         @if (!userStatus?.blocked) {
+            <div>
+               <p class="card-text" [innerHtml]="commentMessage | safeHtml"></p>
+               @if (comment?.unsavedMedia?.length > 0 || comment?.images?.length > 0) {
+                  <div
+                     class="media d-inline-flex align-items-center"
                      regorForumColoring
-                     [brColor]="watchedForum?.visualData?.backgroundColor"
-                     [href]="media.resolvedUrl"
-                     target="_blank"
-                     *ngIf="media.disqusMediaType === '1' || media.disqusMediaType === '2'"
-                     [ngStyle]="{
-                        'background-image': 'url(' + media.thumbnailUrl + ')'
-                     }"
-                  ></a>
-                  <a
-                     class="youtube d-flex align-items-center justify-content-center"
-                     regorForumColoring
-                     [brColor]="watchedForum?.visualData?.backgroundColor"
-                     [ngStyle]="{
-                        'background-image': 'url(' + media.thumbnailUrl + ')'
-                     }"
-                     [href]="media.resolvedUrl"
-                     target="_blank"
-                     *ngIf="media.disqusMediaType === '3'"
+                     [bgColor]="watchedForum?.visualData?.foregroundColor"
                   >
-                     <fa-icon
-                        [icon]="['fas', 'play']"
-                        regorForumColoring
-                        [fgColor]="watchedForum?.visualData?.backgroundColor"
-                     ></fa-icon>
-                  </a>
-               </div>
-               <div
-                  class="youtube media-item d-flex align-items-center"
-                  *ngFor="let image of comment?.images"
-               >
-                  <a
-                     [class.gif]="image.isAnimated"
-                     regorForumColoring
-                     [brColor]="watchedForum?.visualData?.backgroundColor"
-                     [fgColor]="watchedForum?.visualData?.backgroundColor"
-                     class="d-inline-flex align-items-center justify-content-center"
-                     [ngStyle]="{
-                        'background-image': 'url(' + backendService.getSavedMediaSrc(image.name) + '.jpg)'
-                     }"
-                     (click)="displayMedia(image)"
-                  >
-                     <div *ngIf="image?.isAnimated" class="d-flex align-items-center justify-content-center">
-                        GIF
-                     </div>
-                  </a>
-               </div>
+                     @for (media of comment?.unsavedMedia; track media) {
+                        <div
+                           class="media-item d-flex align-items-center"
+                           regorForumColoring
+                           [brColor]="watchedForum?.visualData?.backgroundColor"
+                        >
+                           @if (media.disqusMediaType === '1' || media.disqusMediaType === '2') {
+                              <a
+                                 class="d-inline-flex align-items-center justify-content-center"
+                                 regorForumColoring
+                                 [brColor]="watchedForum?.visualData?.backgroundColor"
+                                 [href]="media.resolvedUrl"
+                                 target="_blank"
+                                 [ngStyle]="{
+                                    'background-image': 'url(' + media.thumbnailUrl + ')'
+                                 }"
+                              ></a>
+                           }
+                           @if (media.disqusMediaType === '3') {
+                              <a
+                                 class="youtube d-flex align-items-center justify-content-center"
+                                 regorForumColoring
+                                 [brColor]="watchedForum?.visualData?.backgroundColor"
+                                 [ngStyle]="{
+                                    'background-image': 'url(' + media.thumbnailUrl + ')'
+                                 }"
+                                 [href]="media.resolvedUrl"
+                                 target="_blank"
+                              >
+                                 <fa-icon
+                                    [icon]="['fas', 'play']"
+                                    regorForumColoring
+                                    [fgColor]="watchedForum?.visualData?.backgroundColor"
+                                 ></fa-icon>
+                              </a>
+                           }
+                        </div>
+                     }
+                     @for (image of comment?.images; track image) {
+                        <div class="youtube media-item d-flex align-items-center">
+                           <a
+                              [class.gif]="image.isAnimated"
+                              regorForumColoring
+                              [brColor]="watchedForum?.visualData?.backgroundColor"
+                              [fgColor]="watchedForum?.visualData?.backgroundColor"
+                              class="d-inline-flex align-items-center justify-content-center"
+                              [ngStyle]="{
+                                 'background-image':
+                                    'url(' + backendService.getSavedMediaSrc(image.name) + '.jpg)'
+                              }"
+                              (click)="displayMedia(image)"
+                           >
+                              @if (image?.isAnimated) {
+                                 <div class="d-flex align-items-center justify-content-center">GIF</div>
+                              }
+                           </a>
+                        </div>
+                     }
+                  </div>
+               }
             </div>
-         </div>
-         <ng-template #blockContent>
+         } @else {
             <div
                regorForumColoring
                [fgColor]="watchedForum?.visualData?.foregroundColor"
@@ -137,156 +139,177 @@
                </div>
                <h5 class="display-4 m-0">Szomitej</h5>
             </div>
-         </ng-template>
+         }
       </div>
    </div>
    <div class="card-footer" regorForumColoring [bgColorOpaque]="watchedForum?.visualData?.backgroundColor">
       <div class="row">
          <div class="col-12 justify-content-between d-flex align-items-center">
-            <div class="commenter-data d-flex flex-row align-items-center" *ngIf="pasteMaster">
-               <div
-                  class="meta d-inline-flex flex-column align-items-stretch"
-                  regorForumColoring
-                  [fgColor]="watchedForum?.visualData?.foregroundColor"
-               >
-                  <div class="meta-row user font-weight-light">
-                     <fa-icon [icon]="['fas', 'clock']"></fa-icon>
-                     {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
-                  </div>
-                  <div class="meta-row">
-                     <fa-icon [icon]="['fas', 'bars']"></fa-icon>
-                     {{ pasteCount }} paszta, <fa-icon [icon]="['fas', 'comments']"></fa-icon> NL:
-                     {{ similarity | number }}
-                  </div>
-               </div>
-            </div>
-            <div
-               class="commenter-data d-flex flex-row align-items-center"
-               *ngIf="!pasteMaster && !userStatus?.blocked"
-            >
-               <div
-                  *ngIf="!isDeleted"
-                  class="avatar-container d-flex align-items-center justify-content-center"
-                  [class.opaq]="!avatarLoaded"
-                  regorForumColoring
-                  [bgColor]="watchedForum?.visualData?.foregroundColor"
-               >
-                  <img
-                     class="img-fluid rounded-circle avatar border-0"
-                     loading="lazy"
-                     [class.invisible]="!avatarLoaded"
-                     [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
-                     (load)="avatarLoad()"
-                     pictureTarget="SRC"
-                  />
-               </div>
-               <div
-                  class="meta d-inline-flex flex-column align-items-stretch"
-                  regorForumColoring
-                  [fgColor]="watchedForum?.visualData?.foregroundColor"
-               >
-                  <div class="meta-row user">
-                     <span *ngIf="customNameDisplayed && userStatus?.customName; else fallbackName">
-                        {{ userStatus?.customName }}
-                     </span>
-                     <ng-template #fallbackName>
-                        {{
-                           userStatus?.lastKnownNames?.displayName || comment.commentBody.author.displayName
-                              | textLimit: 25
-                        }}
-                     </ng-template>
-                     <fa-icon
-                        [icon]="['fas', 'id-card']"
-                        (click)="customNameDisplayed = !customNameDisplayed"
-                        *ngIf="userStatus?.customName"
-                        class="ms-1 name-switcher"
-                     ></fa-icon>
-                     <fa-icon [icon]="['fas', 'skull-crossbones']" *ngIf="isDeleted" class="ms-1"></fa-icon>
-                  </div>
-                  <div class="meta-row font-weight-normal">
-                     <fa-icon [icon]="['fas', 'clock']"></fa-icon>
-                     {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
-                     <span *ngIf="pasteMatch">
-                        <fa-icon [icon]="['fas', 'comments']" *ngIf="isDeleted" class="ms-1"></fa-icon>NL:
-                        {{ similarity | number }}
-                     </span>
-                  </div>
-               </div>
-            </div>
-            <ng-template #actions>
-               <div
-                  class="d-flex align-items-center ps-3 pe-2 pt-3 pb-3 rounded"
-                  *ngIf="showActions && !userStatus?.blocked"
-                  regorForumColoring
-                  [bgColor]="watchedForum?.visualData?.foregroundColor"
-               >
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     faIcon="file"
-                     (action)="pop.hide(); openUserFileDialog()"
-                  ></regor-rounded-button>
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     faIcon="images"
-                     (action)="pop.hide(); openImages()"
-                  ></regor-rounded-button>
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     *ngIf="userStatus"
-                     faIcon="chess-board"
-                     (action)="pop.hide(); displayHeatmap()"
-                  ></regor-rounded-button>
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     *ngIf="showBtnChronology"
-                     faIcon="comments"
-                     (action)="pop.hide(); displayChronology()"
-                  ></regor-rounded-button>
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     *ngIf="showBtnHistory"
-                     faIcon="history"
-                     (action)="pop.hide(); displayHistory()"
-                  ></regor-rounded-button>
-                  <fa-icon
-                     class="ms-2"
-                     icon="chevron-right"
+            @if (pasteMaster) {
+               <div class="commenter-data d-flex flex-row align-items-center">
+                  <div
+                     class="meta d-inline-flex flex-column align-items-stretch"
                      regorForumColoring
-                     [fgColor]="watchedForum?.visualData?.backgroundColor"
-                  ></fa-icon>
-               </div>
-               <div class="d-flex align-items-center p-2 rounded" *ngIf="showActions && userStatus?.blocked">
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     faIcon="file"
-                     (action)="openFiles()"
-                  ></regor-rounded-button>
-               </div>
-               <div class="d-flex align-items-center p-2 rounded" *ngIf="pasteMaster">
-                  <regor-rounded-button
-                     [visualData]="watchedForum?.visualData"
-                     faIcon="star"
-                     (action)="chevronAction.emit()"
+                     [fgColor]="watchedForum?.visualData?.foregroundColor"
                   >
-                  </regor-rounded-button>
+                     <div class="meta-row user font-weight-light">
+                        <fa-icon [icon]="['fas', 'clock']"></fa-icon>
+                        {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                     </div>
+                     <div class="meta-row">
+                        <fa-icon [icon]="['fas', 'bars']"></fa-icon>
+                        {{ pasteCount }} paszta, <fa-icon [icon]="['fas', 'comments']"></fa-icon> NL:
+                        {{ similarity | number }}
+                     </div>
+                  </div>
                </div>
+            }
+            @if (!pasteMaster && !userStatus?.blocked) {
+               <div class="commenter-data d-flex flex-row align-items-center">
+                  @if (!isDeleted) {
+                     <div
+                        class="avatar-container d-flex align-items-center justify-content-center"
+                        [class.opaq]="!avatarLoaded"
+                        regorForumColoring
+                        [bgColor]="watchedForum?.visualData?.foregroundColor"
+                     >
+                        <img
+                           class="img-fluid rounded-circle avatar border-0"
+                           loading="lazy"
+                           [class.invisible]="!avatarLoaded"
+                           [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+                           (load)="avatarLoad()"
+                           pictureTarget="SRC"
+                        />
+                     </div>
+                  }
+                  <div
+                     class="meta d-inline-flex flex-column align-items-stretch"
+                     regorForumColoring
+                     [fgColor]="watchedForum?.visualData?.foregroundColor"
+                  >
+                     <div class="meta-row user">
+                        @if (customNameDisplayed && userStatus?.customName) {
+                           <span>
+                              {{ userStatus?.customName }}
+                           </span>
+                        } @else {
+                           {{
+                              userStatus?.lastKnownNames?.displayName ||
+                                 comment.commentBody.author.displayName | textLimit: 25
+                           }}
+                        }
+                        @if (userStatus?.customName) {
+                           <fa-icon
+                              [icon]="['fas', 'id-card']"
+                              (click)="customNameDisplayed = !customNameDisplayed"
+                              class="ms-1 name-switcher"
+                           ></fa-icon>
+                        }
+                        @if (isDeleted) {
+                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1"></fa-icon>
+                        }
+                     </div>
+                     <div class="meta-row font-weight-normal">
+                        <fa-icon [icon]="['fas', 'clock']"></fa-icon>
+                        {{ timeAgo }} | {{ comment.commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                        @if (pasteMatch) {
+                           <span>
+                              @if (isDeleted) {
+                                 <fa-icon [icon]="['fas', 'comments']" class="ms-1"></fa-icon>
+                              }
+                              NL:
+                              {{ similarity | number }}
+                           </span>
+                        }
+                     </div>
+                  </div>
+               </div>
+            }
+            <ng-template #actions>
+               @if (showActions && !userStatus?.blocked) {
+                  <div
+                     class="d-flex align-items-center ps-3 pe-2 pt-3 pb-3 rounded"
+                     regorForumColoring
+                     [bgColor]="watchedForum?.visualData?.foregroundColor"
+                  >
+                     <regor-rounded-button
+                        [visualData]="watchedForum?.visualData"
+                        faIcon="file"
+                        (action)="pop.hide(); openUserFileDialog()"
+                     ></regor-rounded-button>
+                     <regor-rounded-button
+                        [visualData]="watchedForum?.visualData"
+                        faIcon="images"
+                        (action)="pop.hide(); openImages()"
+                     ></regor-rounded-button>
+                     @if (userStatus) {
+                        <regor-rounded-button
+                           [visualData]="watchedForum?.visualData"
+                           faIcon="chess-board"
+                           (action)="pop.hide(); displayHeatmap()"
+                        ></regor-rounded-button>
+                     }
+                     @if (showBtnChronology) {
+                        <regor-rounded-button
+                           [visualData]="watchedForum?.visualData"
+                           faIcon="comments"
+                           (action)="pop.hide(); displayChronology()"
+                        ></regor-rounded-button>
+                     }
+                     @if (showBtnHistory) {
+                        <regor-rounded-button
+                           [visualData]="watchedForum?.visualData"
+                           faIcon="history"
+                           (action)="pop.hide(); displayHistory()"
+                        ></regor-rounded-button>
+                     }
+                     <fa-icon
+                        class="ms-2"
+                        icon="chevron-right"
+                        regorForumColoring
+                        [fgColor]="watchedForum?.visualData?.backgroundColor"
+                     ></fa-icon>
+                  </div>
+               }
+               @if (showActions && userStatus?.blocked) {
+                  <div class="d-flex align-items-center p-2 rounded">
+                     <regor-rounded-button
+                        [visualData]="watchedForum?.visualData"
+                        faIcon="file"
+                        (action)="openFiles()"
+                     ></regor-rounded-button>
+                  </div>
+               }
+               @if (pasteMaster) {
+                  <div class="d-flex align-items-center p-2 rounded">
+                     <regor-rounded-button
+                        [visualData]="watchedForum?.visualData"
+                        faIcon="star"
+                        (action)="chevronAction.emit()"
+                     >
+                     </regor-rounded-button>
+                  </div>
+               }
             </ng-template>
             <div class="toolbar-menu d-flex">
                <div class="votes d-flex align-items-center me-2">
-                  <regor-vote-glyph
-                     [class.me-2]="comment?.votesData?.downvotes.length > 0"
-                     *ngIf="comment?.votesData?.upvotes.length > 0"
-                     [visualData]="watchedForum?.visualData"
-                     [voteDirection]="1"
-                     [votes]="comment?.votesData?.upvotes.length"
-                  ></regor-vote-glyph>
-                  <regor-vote-glyph
-                     [voteDirection]="-1"
-                     *ngIf="comment?.votesData?.downvotes.length > 0"
-                     [visualData]="watchedForum?.visualData"
-                     [votes]="comment?.votesData?.downvotes.length"
-                  >
-                  </regor-vote-glyph>
+                  @if (comment?.votesData?.upvotes.length > 0) {
+                     <regor-vote-glyph
+                        [class.me-2]="comment?.votesData?.downvotes.length > 0"
+                        [visualData]="watchedForum?.visualData"
+                        [voteDirection]="1"
+                        [votes]="comment?.votesData?.upvotes.length"
+                     ></regor-vote-glyph>
+                  }
+                  @if (comment?.votesData?.downvotes.length > 0) {
+                     <regor-vote-glyph
+                        [voteDirection]="-1"
+                        [visualData]="watchedForum?.visualData"
+                        [votes]="comment?.votesData?.downvotes.length"
+                     >
+                     </regor-vote-glyph>
+                  }
                </div>
 
                <div class="bottom-right-actions">

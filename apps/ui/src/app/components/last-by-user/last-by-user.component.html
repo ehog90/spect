@@ -20,7 +20,9 @@
       >
    </ng-template>
 </div>
-<regor-comment *ngFor="let comment of comments" [comment]="comment" [showBtnHistory]="false"></regor-comment>
+@for (comment of comments; track comment) {
+   <regor-comment [comment]="comment" [showBtnHistory]="false"></regor-comment>
+}
 <div class="mt-1 mt-md-2 mb-1 mb-md-2">
    <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
 </div>

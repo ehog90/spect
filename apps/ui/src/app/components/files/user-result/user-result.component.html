@@ -31,18 +31,15 @@
                            user?.customName ||
                            user?.displayName
                      }}
-                     <fa-icon
-                        icon="skull-crossbones"
-                        class="ms-1 me-1"
-                        *ngIf="userStatus?.status === 'DELETED'"
-                     ></fa-icon>
-                     <fa-icon
-                        icon="tag"
-                        [tooltip]="userStatus?.label"
-                        class="ms-1 me-1"
-                        *ngIf="userStatus?.label"
-                     ></fa-icon>
-                     <fa-icon icon="flag" class="ms-1 me-1" *ngIf="userStatus?.flagbot"></fa-icon>
+                     @if (userStatus?.status === 'DELETED') {
+                        <fa-icon icon="skull-crossbones" class="ms-1 me-1"></fa-icon>
+                     }
+                     @if (userStatus?.label) {
+                        <fa-icon icon="tag" [tooltip]="userStatus?.label" class="ms-1 me-1"></fa-icon>
+                     }
+                     @if (userStatus?.flagbot) {
+                        <fa-icon icon="flag" class="ms-1 me-1"></fa-icon>
+                     }
                   </div>
                   <div class="meta d-flex flex-row align-items-center justify-content-between">
                      <div>
@@ -51,9 +48,11 @@
                            [class.d-none]="!userStatus?.lastSeen"
                         >
                            {{ userForumActivity?.mostCommonForums?.length }} fórum
-                           <span class="ms-1" *ngFor="let forum of userForumActivity?.mostCommonForums"
-                              ><regor-forum-glyph [forumId]="forum"></regor-forum-glyph
-                           ></span>
+                           @for (forum of userForumActivity?.mostCommonForums; track forum) {
+                              <span class="ms-1"
+                                 ><regor-forum-glyph [forumId]="forum"></regor-forum-glyph
+                              ></span>
+                           }
                         </span>
                         <span class="secondary-info text-secondary font-weight-light ms-1"> </span>
                      </div>
@@ -65,12 +64,13 @@
                   class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
                >
                   <div class="ms-2 mt-1 mt-md-0 d-flex">
-                     <regor-rounded-button
-                        class="me-1"
-                        *ngIf="showStatsButton"
-                        faIcon="chess-board"
-                        (action)="displayHeatmap()"
-                     ></regor-rounded-button>
+                     @if (showStatsButton) {
+                        <regor-rounded-button
+                           class="me-1"
+                           faIcon="chess-board"
+                           (action)="displayHeatmap()"
+                        ></regor-rounded-button>
+                     }
                      <regor-rounded-button
                         class="me-1"
                         faIcon="images"
@@ -86,9 +86,11 @@
                </div>
             </div>
          </div>
-         <div *ngIf="extraContent" class="card-body">
-            <ng-content></ng-content>
-         </div>
+         @if (extraContent) {
+            <div class="card-body">
+               <ng-content></ng-content>
+            </div>
+         }
       </div>
    </div>
 </div>

@@ -1,18 +1,21 @@
 <span class="main badge rounded-pill bg-primary">
-   <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="lr-2 me-2" *ngIf="!userStatus"></fa-icon>
-   <img
-      class="fixed img-fluid rounded-circle avatar me-1"
-      *ngIf="!isDeleted && userStatus"
-      [regorProfilePicture]="userName"
-      pictureTarget="SRC"
-      [alt]="userName"
-   />
-   <span class="truncated text-dark ps-1 pe-2" *ngIf="userStatus"> {{ name }}</span>
-   <span
-      class="fixed text-dark pointer"
-      *ngIf="removeEnabled && userStatus"
-      (click)="remove.emit(userStatus)"
-   >
-      <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-   </span>
+   @if (!userStatus) {
+      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="lr-2 me-2"></fa-icon>
+   }
+   @if (!isDeleted && userStatus) {
+      <img
+         class="fixed img-fluid rounded-circle avatar me-1"
+         [regorProfilePicture]="userName"
+         pictureTarget="SRC"
+         [alt]="userName"
+      />
+   }
+   @if (userStatus) {
+      <span class="truncated text-dark ps-1 pe-2"> {{ name }}</span>
+   }
+   @if (removeEnabled && userStatus) {
+      <span class="fixed text-dark pointer" (click)="remove.emit(userStatus)">
+         <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+      </span>
+   }
 </span>

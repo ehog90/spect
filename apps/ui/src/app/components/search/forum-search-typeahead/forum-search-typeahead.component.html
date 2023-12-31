@@ -4,9 +4,15 @@
    [class.input-group-lg]="sizeClass === 'lg'"
 >
    <span class="input-group-text">
-      <fa-icon icon="globe" *ngIf="!loading && !noResult"></fa-icon>
-      <fa-icon icon="frown" *ngIf="noResult"></fa-icon>
-      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" *ngIf="loading"></fa-icon>
+      @if (!loading && !noResult) {
+         <fa-icon icon="globe"></fa-icon>
+      }
+      @if (noResult) {
+         <fa-icon icon="frown"></fa-icon>
+      }
+      @if (loading) {
+         <fa-icon [icon]="['fas', 'spinner']" [spin]="true"></fa-icon>
+      }
    </span>
    <input
       type="search"
@@ -23,12 +29,14 @@
       [(ngModel)]="keyword"
       [placeholder]="placeholder"
    />
-   <span class="input-group-text" *ngIf="showDismissButton">
-      <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
-   </span>
-   <span class="input-group-text" *ngIf="showAllForumsButton" (click)="allForumSelected.next(null)">
-      Összes
-   </span>
+   @if (showDismissButton) {
+      <span class="input-group-text">
+         <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
+      </span>
+   }
+   @if (showAllForumsButton) {
+      <span class="input-group-text" (click)="allForumSelected.next(null)"> Összes </span>
+   }
 </div>
 <ng-template #forumTemplate let-model="item" let-index="index">
    <div class="d-flex align-items-center">
@@ -42,9 +50,11 @@
       </div>
       <div>
          {{ model.name }} ({{ model.disqusID }})
-         <span class="me-2" *ngIf="model.deactivated">
-            <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>
-         </span>
+         @if (model.deactivated) {
+            <span class="me-2">
+               <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>
+            </span>
+         }
       </div>
    </div>
 </ng-template>

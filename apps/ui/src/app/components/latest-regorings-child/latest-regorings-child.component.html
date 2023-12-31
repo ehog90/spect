@@ -3,12 +3,9 @@
       <fa-icon [icon]="['fas', 'sync-alt']" class="me-1"></fa-icon> Frissítés
    </button>
 </div>
-<h5
-   class="text-primary"
-   *ngIf="latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor.isActive"
->
-   Nincs mentett komment. {{ latestRegorings }}
-</h5>
+@if (latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor.isActive) {
+   <h5 class="text-primary">Nincs mentett komment. {{ latestRegorings }}</h5>
+}
 <regor-comments-with-pagination
    [limit]="limit"
    [offset]="offset"

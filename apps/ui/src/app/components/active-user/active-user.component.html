@@ -4,10 +4,11 @@
    pictureTarget="BG"
    [tooltip]="userStatus?.lastKnownNames.displayName"
 >
-   <div
-      *ngIf="badgeText"
-      class="counter align-self-end d-flex justify-content-center align-items-center bg-primary text-dark"
-   >
-      {{ badgeText }}
-   </div>
+   @if (badgeText) {
+      <div
+         class="counter align-self-end d-flex justify-content-center align-items-center bg-primary text-dark"
+      >
+         {{ badgeText }}
+      </div>
+   }
 </div>

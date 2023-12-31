@@ -29,12 +29,14 @@
                   </regor-range-selector>
                   <ng-template let-value #textTemplateStable>
                      <div class="text-primary d-flex align-items-center justify-content-between w-100">
-                        <span class="me-auto font-weight-light" *ngIf="(todayOnly$ | async) === false">
-                           Legaktívabb az elmúlt <b>{{ value }}</b> órában
-                        </span>
-                        <span class="me-auto font-weight-light" *ngIf="todayOnly$ | async">
-                           Legaktívabb mai napon
-                        </span>
+                        @if ((todayOnly$ | async) === false) {
+                           <span class="me-auto font-weight-light">
+                              Legaktívabb az elmúlt <b>{{ value }}</b> órában
+                           </span>
+                        }
+                        @if (todayOnly$ | async) {
+                           <span class="me-auto font-weight-light"> Legaktívabb mai napon </span>
+                        }
                         <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
                            <fa-icon icon="clock" class="me-1"></fa-icon
                            >{{ (todayOnly$ | async) ? 'Egyéni' : 'Ma' }}
@@ -43,12 +45,14 @@
                   </ng-template>
                   <ng-template let-dirtyValue #textTemplateDirty>
                      <div class="text-secondary d-flex align-items-center justify-content-between w-100">
-                        <span class="me-auto font-weight-light" *ngIf="(todayOnly$ | async) === false">
-                           Legaktívabb az elmúlt <b>{{ dirtyValue }}</b> órában
-                        </span>
-                        <span class="me-auto font-weight-light" *ngIf="todayOnly$ | async">
-                           Legaktívabb a mai napon
-                        </span>
+                        @if ((todayOnly$ | async) === false) {
+                           <span class="me-auto font-weight-light">
+                              Legaktívabb az elmúlt <b>{{ dirtyValue }}</b> órában
+                           </span>
+                        }
+                        @if (todayOnly$ | async) {
+                           <span class="me-auto font-weight-light"> Legaktívabb a mai napon </span>
+                        }
                         <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
                            <fa-icon icon="clock" class="me-1"></fa-icon
                            >{{ (todayOnly$ | async) ? 'Egyéni' : 'Ma' }}
@@ -90,9 +94,11 @@
             <div class="row">
                <div class="col-12">
                   <regor-loading-decorator [streamMonitor]="threadsMonitor">
-                     <div *ngFor="let thread of lastThreads" class="mb-3">
-                        <regor-thread-result [thread]="thread"></regor-thread-result>
-                     </div>
+                     @for (thread of lastThreads; track thread) {
+                        <div class="mb-3">
+                           <regor-thread-result [thread]="thread"></regor-thread-result>
+                        </div>
+                     }
                   </regor-loading-decorator>
                </div>
             </div>
@@ -107,12 +113,9 @@
          </div>
          <div class="mt-2 mt-lg-0">
             <regor-loading-decorator [streamMonitor]="regoringsMonitor">
-               <regor-comment
-                  *ngFor="let comment of lastRegorings"
-                  [comment]="comment"
-                  [highlights]="regorTokens"
-               >
-               </regor-comment>
+               @for (comment of lastRegorings; track comment) {
+                  <regor-comment [comment]="comment" [highlights]="regorTokens"> </regor-comment>
+               }
             </regor-loading-decorator>
          </div>
       </div>

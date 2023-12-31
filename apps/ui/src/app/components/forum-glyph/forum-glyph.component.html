@@ -1,6 +1,9 @@
-<span *ngIf="forumInfo?.visualData?.icon; else fallback" class="inline-icon" [tooltip]="forumInfo?.name">
-   <svg [innerHTML]="forumInfo?.visualData?.icon | safeHtml"></svg>
-</span>
-<ng-template #fallback>
-   <button *ngIf="showFallback" class="abbr" [tooltip]="forumInfo?.name || forumId">{{ abbr }}</button>
-</ng-template>
+@if (forumInfo?.visualData?.icon) {
+   <span class="inline-icon" [tooltip]="forumInfo?.name">
+      <svg [innerHTML]="forumInfo?.visualData?.icon | safeHtml"></svg>
+   </span>
+} @else {
+   @if (showFallback) {
+      <button class="abbr" [tooltip]="forumInfo?.name || forumId">{{ abbr }}</button>
+   }
+}

@@ -30,19 +30,25 @@
       </div>
    </div>
 </div>
-<h3 class="text-primary" *ngIf="events.length === 0">Várakozás</h3>
+@if (events.length === 0) {
+   <h3 class="text-primary">Várakozás</h3>
+}
 <div class="row">
    <div class="col-12">
-      <div *ngFor="let event of displayedEvents" class="border-top pt-1 pb-1 border-primary">
-         <div *ngIf="event.type === 'comment'">
-            <h5 class="text-primary">Új komment</h5>
+      @for (event of displayedEvents; track event) {
+         <div class="border-top pt-1 pb-1 border-primary">
+            @if (event.type === 'comment') {
+               <div>
+                  <h5 class="text-primary">Új komment</h5>
+               </div>
+            }
+            @if (isComment(event.type, event.event)) {
+               <regor-comment [comment]="event.event" [highlights]="[filter]"></regor-comment>
+            }
+            @if (isVote(event.type, event.event)) {
+               <regor-vote-view [vote]="event.event"></regor-vote-view>
+            }
          </div>
-         <regor-comment
-            *ngIf="isComment(event.type, event.event)"
-            [comment]="event.event"
-            [highlights]="[filter]"
-         ></regor-comment>
-         <regor-vote-view *ngIf="isVote(event.type, event.event)" [vote]="event.event"></regor-vote-view>
-      </div>
+      }
    </div>
 </div>

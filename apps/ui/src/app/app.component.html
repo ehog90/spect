@@ -110,13 +110,11 @@
                   (keyup.enter)="searchInComments()"
                   placeholder="Keresés..."
                />
-               <span
-                  class="input-group-text text-lg-center search"
-                  *ngIf="searchString"
-                  (click)="clearSearchString()"
-               >
-                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-               </span>
+               @if (searchString) {
+                  <span class="input-group-text text-lg-center search" (click)="clearSearchString()">
+                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                  </span>
+               }
             </div>
          </li>
          <li>
@@ -142,22 +140,15 @@
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['settings']">
                <fa-icon [icon]="['fas', 'cog']" class="me-1 me-md-2"></fa-icon>
-               <fa-icon
-                  class="me-1 me-md-2"
-                  [icon]="['fas', 'bell']"
-                  *ngIf="firebaseStatus === 'OK'"
-               ></fa-icon>
-               <fa-icon
-                  class="me-1 me-md-2"
-                  [icon]="['fas', 'bell-slash']"
-                  *ngIf="firebaseStatus === 'EXPIRED' || firebaseStatus === 'UNKNOWN'"
-               ></fa-icon>
-               <fa-icon
-                  class="me-1 me-md-2"
-                  [icon]="['fas', 'times-octagon']"
-                  *ngIf="firebaseStatus === 'ERROR'"
-               >
-               </fa-icon>
+               @if (firebaseStatus === 'OK') {
+                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'bell']"></fa-icon>
+               }
+               @if (firebaseStatus === 'EXPIRED' || firebaseStatus === 'UNKNOWN') {
+                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'bell-slash']"></fa-icon>
+               }
+               @if (firebaseStatus === 'ERROR') {
+                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'times-octagon']"> </fa-icon>
+               }
                Beállítások
             </a>
          </li>
@@ -166,15 +157,16 @@
          <p><fa-icon [icon]="['fas', 'palette']" class="me-1 me-md-2"></fa-icon> Témaváltás</p>
          <li>
             <div class="d-flex">
-               <regor-theme-selector
-                  *ngFor="let theme of themeService.unselectedThemes"
-                  class="me-1"
-                  [backgroundColor]="theme.backgroundColor"
-                  [foregroundColor]="theme.foregroundColor"
-                  [name]="theme.name"
-                  (click)="themeService.switchStyle(theme.name)"
-               >
-               </regor-theme-selector>
+               @for (theme of themeService.unselectedThemes; track theme) {
+                  <regor-theme-selector
+                     class="me-1"
+                     [backgroundColor]="theme.backgroundColor"
+                     [foregroundColor]="theme.foregroundColor"
+                     [name]="theme.name"
+                     (click)="themeService.switchStyle(theme.name)"
+                  >
+                  </regor-theme-selector>
+               }
             </div>
          </li>
       </ul>

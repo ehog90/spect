@@ -6,13 +6,14 @@
          [bgColor]="watchedForum.visualData.backgroundColor"
          [fgColor]="watchedForum.visualData.foregroundColor"
       >
-         <div class="d-flex" *ngIf="watchedForum.name && watchedForum.disqusID; else fallback">
-            <h5 class="me-2">{{ watchedForum.name }}</h5>
-            ({{ watchedForum.disqusID }})
-         </div>
-         <ng-template #fallback>
+         @if (watchedForum.name && watchedForum.disqusID) {
+            <div class="d-flex">
+               <h5 class="me-2">{{ watchedForum.name }}</h5>
+               ({{ watchedForum.disqusID }})
+            </div>
+         } @else {
             <h5 class="me-2">Elnevezés és Disqus-azonosító</h5>
-         </ng-template>
+         }
       </div>
       <div class="card-body" regorForumColoring [bgColorOpaque]="watchedForum.visualData.backgroundColor">
          <div class="row">

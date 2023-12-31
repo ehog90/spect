@@ -12,9 +12,13 @@
    />
 </div>
 
-<div *ngIf="dirtyValue === value && textTemplateStable" class="d-flex align-items-center mb-1 mt-1">
-   <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }"> </ng-container>
-</div>
-<div *ngIf="dirtyValue !== value && textTemplateDirty" class="d-flex align-items-center mb-1 mt-1">
-   <ng-container *ngTemplateOutlet="textTemplateDirty; context: { $implicit: dirtyValue }"> </ng-container>
-</div>
+@if (dirtyValue === value && textTemplateStable) {
+   <div class="d-flex align-items-center mb-1 mt-1">
+      <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }"> </ng-container>
+   </div>
+}
+@if (dirtyValue !== value && textTemplateDirty) {
+   <div class="d-flex align-items-center mb-1 mt-1">
+      <ng-container *ngTemplateOutlet="textTemplateDirty; context: { $implicit: dirtyValue }"> </ng-container>
+   </div>
+}

@@ -4,72 +4,82 @@
       <h5>Firebase-értesítések</h5>
    </div>
    <div class="card-body">
-      <regor-loading-decorator [streamMonitor]="streamMonitor" *ngIf="streamMonitor.isActive">
-      </regor-loading-decorator>
-      <div *ngIf="!streamMonitor.isActive">
+      @if (streamMonitor.isActive) {
+         <regor-loading-decorator [streamMonitor]="streamMonitor"> </regor-loading-decorator>
+      }
+      @if (!streamMonitor.isActive) {
+         <div>
+            <div class="row">
+               <div class="col-12 col-md-4">Értesítések kezelése</div>
+               @if (!serviceWorkerRegistered) {
+                  <div class="col-12 col-md-8">
+                     <button type="button" class="btn btn-sm btn-primary" (click)="enablePushNotifications()">
+                        <fa-icon [icon]="['fas', 'power-off']" class="me-1"></fa-icon>
+                        Bekapcsolás
+                     </button>
+                  </div>
+               }
+               @if (serviceWorkerRegistered) {
+                  <div class="col-12 col-md-8">
+                     <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        (click)="disablePushNotifications()"
+                     >
+                        <fa-icon [icon]="['fas', 'power-off']" class="me-1"></fa-icon>
+                        Kikapcsolás
+                     </button>
+                  </div>
+               }
+            </div>
+         </div>
+      }
+   </div>
+</div>
+@if (firebaseService.isFirebaseSupported && fcmSettings && !streamMonitor.isActive) {
+   <div class="card bg-dark text-primary mb-3">
+      <div class="card-header"><h5>Értesítések beállításai</h5></div>
+      <div class="card-body">
          <div class="row">
-            <div class="col-12 col-md-4">Értesítések kezelése</div>
-            <div class="col-12 col-md-8" *ngIf="!serviceWorkerRegistered">
-               <button type="button" class="btn btn-sm btn-primary" (click)="enablePushNotifications()">
-                  <fa-icon [icon]="['fas', 'power-off']" class="me-1"></fa-icon>
-                  Bekapcsolás
+            <div class="col-12 col-md-4">Értesítés-típusok</div>
+            <div class="col-12 col-md-8">
+               <button
+                  class="btn btn-sm"
+                  [class.btn-success]="fcmSettings.properties.notifyRegoring"
+                  (click)="toggleRegoringNotifications()"
+                  [class.btn-danger]="!fcmSettings.properties.notifyRegoring"
+               >
+                  <fa-icon
+                     [icon]="['fas', fcmSettings.properties.notifyRegoring ? 'check-circle' : 'times-circle']"
+                     class="me-1"
+                  ></fa-icon>
+                  Említések
+               </button>
+               <button
+                  class="btn btn-sm"
+                  [class.btn-success]="fcmSettings.properties.notifyPastes"
+                  (click)="togglePasteNotifications()"
+                  [class.btn-danger]="!fcmSettings.properties.notifyPastes"
+               >
+                  <fa-icon
+                     [icon]="['fas', fcmSettings.properties.notifyPastes ? 'check-circle' : 'times-circle']"
+                     class="me-1"
+                  ></fa-icon>
+                  Paszták
                </button>
             </div>
-            <div class="col-12 col-md-8" *ngIf="serviceWorkerRegistered">
-               <button type="button" class="btn btn-sm btn-primary" (click)="disablePushNotifications()">
-                  <fa-icon [icon]="['fas', 'power-off']" class="me-1"></fa-icon>
-                  Kikapcsolás
+         </div>
+         <div class="row">
+            <div class="col-12 col-md-4"></div>
+            <div class="col-12 col-md-8">
+               <button class="btn btn-sm btn-primary" (click)="saveNotificationSettings()">
+                  <fa-icon [icon]="['fas', 'save']" class="me-1"></fa-icon>Beállítások mentése
                </button>
             </div>
          </div>
       </div>
    </div>
-</div>
-<div
-   class="card bg-dark text-primary mb-3"
-   *ngIf="firebaseService.isFirebaseSupported && fcmSettings && !streamMonitor.isActive"
->
-   <div class="card-header"><h5>Értesítések beállításai</h5></div>
-   <div class="card-body">
-      <div class="row">
-         <div class="col-12 col-md-4">Értesítés-típusok</div>
-         <div class="col-12 col-md-8">
-            <button
-               class="btn btn-sm"
-               [class.btn-success]="fcmSettings.properties.notifyRegoring"
-               (click)="toggleRegoringNotifications()"
-               [class.btn-danger]="!fcmSettings.properties.notifyRegoring"
-            >
-               <fa-icon
-                  [icon]="['fas', fcmSettings.properties.notifyRegoring ? 'check-circle' : 'times-circle']"
-                  class="me-1"
-               ></fa-icon>
-               Említések
-            </button>
-            <button
-               class="btn btn-sm"
-               [class.btn-success]="fcmSettings.properties.notifyPastes"
-               (click)="togglePasteNotifications()"
-               [class.btn-danger]="!fcmSettings.properties.notifyPastes"
-            >
-               <fa-icon
-                  [icon]="['fas', fcmSettings.properties.notifyPastes ? 'check-circle' : 'times-circle']"
-                  class="me-1"
-               ></fa-icon>
-               Paszták
-            </button>
-         </div>
-      </div>
-      <div class="row">
-         <div class="col-12 col-md-4"></div>
-         <div class="col-12 col-md-8">
-            <button class="btn btn-sm btn-primary" (click)="saveNotificationSettings()">
-               <fa-icon [icon]="['fas', 'save']" class="me-1"></fa-icon>Beállítások mentése
-            </button>
-         </div>
-      </div>
-   </div>
-</div>
+}
 <div class="card text-primary bg-dark mb-2 mb-md-3">
    <div class="card-header">
       <h5>Lokálisan tárolt adatok</h5>
@@ -81,9 +91,9 @@
             <button class="btn btn-sm btn-primary me-1" (click)="clearLastCheckedUsers()">
                <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon> Törlés
             </button>
-            <span *ngIf="(lastCheckedUsers$ | async)?.length > 0" class="me-2"
-               >{{ (lastCheckedUsers$ | async)?.length }} felhasználó</span
-            >
+            @if ((lastCheckedUsers$ | async)?.length > 0) {
+               <span class="me-2">{{ (lastCheckedUsers$ | async)?.length }} felhasználó</span>
+            }
          </div>
       </div>
    </div>

@@ -1,31 +1,40 @@
-<h2 class="text-primary" *ngIf="!streamMonitor.isActive">
-   <b>
-      <regor-forum-glyph class="me-1" [forumId]="currentChronology.thread.forumId"></regor-forum-glyph>
-   </b>
-   {{ currentChronology.thread.cleanTitle }}
-</h2>
+@if (!streamMonitor.isActive) {
+   <h2 class="text-primary">
+      <b>
+         <regor-forum-glyph class="me-1" [forumId]="currentChronology.thread.forumId"></regor-forum-glyph>
+      </b>
+      {{ currentChronology.thread.cleanTitle }}
+   </h2>
+}
 
-<h2 class="text-primary" *ngIf="streamMonitor.isActive">Thread: {{ threadId }}</h2>
+@if (streamMonitor.isActive) {
+   <h2 class="text-primary">Thread: {{ threadId }}</h2>
+}
 
 <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor"></regor-loading-decorator>
 
-<div *ngIf="!streamMonitor.isActive && currentChronology !== null" class="mt-1 mt-md-2">
-   <ng-template #chronologyTree let-chronologies>
-      <div *ngFor="let chronology of chronologies">
-         <regor-comment
-            [comment]="chronology.comment"
-            [showBtnChronology]="false"
-            [showHeader]="false"
-         ></regor-comment>
-         <div
-            class="thread-subpart border-left border-primary ps-2 ps-lg-3"
-            *ngIf="chronology.children.length > 0"
-         >
-            <ng-container *ngTemplateOutlet="chronologyTree; context: { $implicit: chronology.children }">
-            </ng-container>
-         </div>
-      </div>
-   </ng-template>
-   <ng-container *ngTemplateOutlet="chronologyTree; context: { $implicit: currentChronology.chronology }">
-   </ng-container>
-</div>
+@if (!streamMonitor.isActive && currentChronology !== null) {
+   <div class="mt-1 mt-md-2">
+      <ng-template #chronologyTree let-chronologies>
+         @for (chronology of chronologies; track chronology) {
+            <div>
+               <regor-comment
+                  [comment]="chronology.comment"
+                  [showBtnChronology]="false"
+                  [showHeader]="false"
+               ></regor-comment>
+               @if (chronology.children.length > 0) {
+                  <div class="thread-subpart border-left border-primary ps-2 ps-lg-3">
+                     <ng-container
+                        *ngTemplateOutlet="chronologyTree; context: { $implicit: chronology.children }"
+                     >
+                     </ng-container>
+                  </div>
+               }
+            </div>
+         }
+      </ng-template>
+      <ng-container *ngTemplateOutlet="chronologyTree; context: { $implicit: currentChronology.chronology }">
+      </ng-container>
+   </div>
+}
