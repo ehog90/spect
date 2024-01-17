@@ -83,7 +83,7 @@
     "@angular-eslint/template-parser": "17.2.0",
     "@angular/cli": "^17.0.10",
     "@angular/compiler-cli": "^17.0.8",
-    "@angular/language-service": "^17.0.9",
+    "@angular/language-service": "^17.1.0",
     "@ngxs/devtools-plugin": "^3.8.2",
     "@types/chai": "^4.3.11",
     "@types/color": "^3.0.6",
