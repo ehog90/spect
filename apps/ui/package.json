@@ -119,7 +119,7 @@
     "ngx-clipboard": "^16.0.0",
     "node-wget": "^0.4.3",
     "prettier": "^3.2.4",
-    "prettier-eslint": "^16.2.0",
+    "prettier-eslint": "^16.3.0",
     "protractor": "~7.0.0",
     "protractor-cucumber-framework": "^9.10.0",
     "replace": "^1.2.2",
