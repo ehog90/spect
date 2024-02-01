@@ -121,7 +121,7 @@
     "prettier": "^3.2.4",
     "prettier-eslint": "^16.3.0",
     "protractor": "~7.0.0",
-    "protractor-cucumber-framework": "^9.10.0",
+    "protractor-cucumber-framework": "^9.11.0",
     "replace": "^1.2.2",
     "rimraf": "^5.0.5",
     "sass-lint": "^1.13.1",
