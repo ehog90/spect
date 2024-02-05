@@ -58,7 +58,7 @@
     "jquery": "^3.7.1",
     "lodash": "^4.17.21",
     "moment": "^2.30.1",
-    "moment-timezone": "^0.5.44",
+    "moment-timezone": "^0.5.45",
     "ngx-bootstrap": "^12.0.0",
     "ngx-pull-to-refresh": "^17.0.0",
     "ngx-toastr": "^18.0.0",
