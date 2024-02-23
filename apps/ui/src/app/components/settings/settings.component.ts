@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+
+import { toSignal } from '@angular/core/rxjs-interop';
 import { IFirebaseEntity, IUserNameWithId } from '@app/interfaces';
 import { FirebaseService } from '@services/firebase.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -12,7 +14,12 @@ import { Select, Store } from '@ngxs/store';
 import { ClearUsers } from '@app/store/user/user.actions';
 import { UserState } from '@app/store/user/user.state';
 import { SpeechState } from '../../store/speech/speech.state';
-import { SetPitch, SetRate } from '../../store/speech/speech.actions';
+import {
+   SetPitch,
+   SetRate,
+   ToggleSpellCommentTime,
+   ToggleSpellCommenterName,
+} from '../../store/speech/speech.actions';
 
 @Component({
    selector: 'regor-settings',
@@ -31,7 +38,7 @@ export class SettingsComponent implements OnInit {
       time: '_--_-__LAST_COMMIT_TIME__-_--_',
    };
    public serviceWorkerRegistered = false;
-   public testSpeechValue = 'Dolgozni, termelni, szolgáltatni! DolTerSzol!';
+   public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';
    public streamMonitor = createMonitor();
 
    @Select(UserState.getUsers)
@@ -42,6 +49,15 @@ export class SettingsComponent implements OnInit {
 
    @Select(SpeechState.getRate)
    public rate$: Observable<number>;
+
+   @Select(SpeechState.getSpellCommenterName)
+   private spellCommenterName$!: Observable<boolean>;
+
+   @Select(SpeechState.getSpellCommentTime)
+   private spellCommentTime$!: Observable<boolean>;
+
+   public spellCommenterName = toSignal(this.spellCommenterName$);
+   public spellCommentTime = toSignal(this.spellCommentTime$);
 
    // #endregion Properties (6)
 
@@ -74,6 +90,14 @@ export class SettingsComponent implements OnInit {
    public clearLastCheckedUsers() {
       this.store.dispatch(new ClearUsers());
       this.toastr.info('A legutoljára megtekintett felhasználók adatai törölve.', 'Lokálisan tárolt adatok');
+   }
+
+   public toggleSpellCommenterName() {
+      this.store.dispatch(new ToggleSpellCommenterName());
+   }
+
+   public toggleSpellCommentTime() {
+      this.store.dispatch(new ToggleSpellCommentTime());
    }
 
    public async disablePushNotifications() {

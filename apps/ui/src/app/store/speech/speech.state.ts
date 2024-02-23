@@ -8,6 +8,8 @@ import * as speechActions from './speech.actions';
       pitch: 1,
       rate: 1,
       voice: null,
+      spellCommenterName: true,
+      spellCommentTime: true,
    },
 })
 export class SpeechState {
@@ -26,6 +28,16 @@ export class SpeechState {
       return state.voice;
    }
 
+   @Selector([SpeechState])
+   static getSpellCommenterName(state: SpeechStateModel) {
+      return state.spellCommenterName;
+   }
+
+   @Selector([SpeechState])
+   static getSpellCommentTime(state: SpeechStateModel) {
+      return state.spellCommentTime;
+   }
+
    @Action(speechActions.SetRate)
    setRate({ patchState }: StateContext<SpeechStateModel>, { rate }: speechActions.SetRate) {
       patchState({ rate });
@@ -39,5 +51,17 @@ export class SpeechState {
    @Action(speechActions.SetVoice)
    setVoice({ patchState }: StateContext<SpeechStateModel>, { voiceURI }: speechActions.SetVoice) {
       patchState({ voice: voiceURI });
+   }
+
+   @Action(speechActions.ToggleSpellCommenterName)
+   toggleCommenterName({ patchState, getState }: StateContext<SpeechStateModel>) {
+      const { spellCommenterName } = getState();
+      patchState({ spellCommenterName: !spellCommenterName });
+   }
+
+   @Action(speechActions.ToggleSpellCommentTime)
+   toggleCommentTime({ patchState, getState }: StateContext<SpeechStateModel>) {
+      const { spellCommentTime } = getState();
+      patchState({ spellCommentTime: !spellCommentTime });
    }
 }

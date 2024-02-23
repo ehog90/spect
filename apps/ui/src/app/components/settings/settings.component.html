@@ -38,7 +38,9 @@
 </div>
 @if (firebaseService.isFirebaseSupported && fcmSettings && !streamMonitor.isActive) {
    <div class="card bg-dark text-primary mb-3">
-      <div class="card-header"><h5>Értesítések beállításai</h5></div>
+      <div class="card-header">
+         <h5>Értesítések beállításai</h5>
+      </div>
       <div class="card-body">
          <div class="row">
             <div class="col-12 col-md-4">Értesítés-típusok</div>
@@ -103,6 +105,31 @@
       <h5>Beszéd</h5>
    </div>
    <div class="card-body p-2">
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex align-items-center">Tartalmazza</div>
+         <div class="col-12 col-md-8">
+            <div class="btn-group" role="group" aria-label="Basic example">
+               <button
+                  (click)="toggleSpellCommenterName()"
+                  type="button"
+                  class="btn btn-sm"
+                  [class.btn-secondary]="!spellCommenterName()"
+                  [class.btn-primary]="spellCommenterName()"
+               >
+                  Szerző nevei
+               </button>
+               <button
+                  (click)="toggleSpellCommentTime()"
+                  type="button"
+                  class="btn btn-sm"
+                  [class.btn-secondary]="!spellCommentTime()"
+                  [class.btn-primary]="spellCommentTime()"
+               >
+                  Komment ideje
+               </button>
+            </div>
+         </div>
+      </div>
       <div class="row">
          <div class="col-12 col-md-4 d-flex align-items-center">Hangmagasság</div>
          <div class="col-12 col-md-8">

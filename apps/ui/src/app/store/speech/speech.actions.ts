@@ -15,3 +15,11 @@ export class SetVoice {
 
    constructor(public readonly voiceURI: string) {}
 }
+
+export class ToggleSpellCommenterName {
+   static readonly type = '[Speech] Set Spell Commenter Name';
+}
+
+export class ToggleSpellCommentTime {
+   static readonly type = '[Speech] Set Spell Comment time';
+}

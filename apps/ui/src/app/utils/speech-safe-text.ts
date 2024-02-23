@@ -6,7 +6,12 @@ export const convertToSpeechSafeText = (text: string) => {
    return stripHtml(text).result.replace(/(https?:\/\/[^\s]+)/g, 'Webes hivatkozás');
 };
 
-export const commentToSpeech = (comment: IComment, user: IUser) => {
+export const commentToSpeech = (
+   comment: IComment,
+   user: IUser,
+   spellCommenterName: boolean,
+   spellCommentTime: boolean,
+) => {
    const author = user.customName
       ? `${user.customName} azaz ${user.lastKnownNames.displayName}`
       : user.lastKnownNames.displayName;
@@ -14,5 +19,13 @@ export const commentToSpeech = (comment: IComment, user: IUser) => {
    const time = moment(new Date(comment.commentBody.time)).format('YYYY.MMM.DD HH:mm');
    const commentBody = convertToSpeechSafeText(comment?.commentBody?.message?.raw ?? 'Üres komment');
 
-   return `${author} kommentje ekkor: ${time} -  ${commentBody}`;
+   if (spellCommenterName && spellCommentTime) {
+      return `${author} kommentje ekkor: ${time} -  ${commentBody}`;
+   } else if (!spellCommenterName && spellCommentTime) {
+      return `ekkor: ${time} -  ${commentBody}`;
+   } else if (spellCommenterName && !spellCommentTime) {
+      return `${author} kommentje -  ${commentBody}`;
+   } else {
+      return commentBody;
+   }
 };
