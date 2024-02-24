@@ -1,23 +1,10 @@
-$info: lighten($dark, 50%);
+// 1. Include functions first (so you can manipulate colors, SVGs, calc, etc)
+@import "bootstrap/scss/functions";
+
 $primary: #ffc107;
 $primary-rgb: #ffc107;
 $dark: #222;
 $secondary: #afafaf;
-
-$theme-colors: (
-   'primary': $primary,
-   'info': $info,
-   'dark': $dark,
-   'secondary': $secondary,
-);
-
-@import '../bs-imports';
-@import 'ngx-toastr/toastr';
-
-$theme-colors-rgb: map-loop($theme-colors, to-rgb, "$value");
-$utilities-colors: map-merge($utilities-colors, $theme-colors-rgb);
-$utilities-text-colors: map-loop($utilities-colors, rgba-css-var, "$key", "text");
-$utilities-bg-colors: map-loop($utilities-colors, rgba-css-var, "$key", "bg");
 
 $font-family-sans-serif: 'system-ui', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
    Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
@@ -26,25 +13,32 @@ $font-family-base: $font-family-sans-serif;
 $headings-font-weight: 300;
 $logo-text-color: $dark;
 $logo-inverse-text-color: $primary;
-
 $body-bg: $dark;
-
 $padding-leftright: 0.6rem;
 $padding-topbottom: 0.6rem;
 $info: lighten($dark, 50%);
-
 $dropdown-divider-bg: lighten($dark, 5%);
 $dropdown-link-active-bg: darken($primary, 10%);
 $dropdown-link-active-color: $dark;
 $dropdown-link-hover-bg: darken($primary, 8%);
 $dropdown-link-hover-color: $dark;
-
 $link-color: $primary;
 $link-hover-color: darken($primary, 10%);
 $code-color: $primary;
 $pre-color: $primary;
-
 $toolbar-height: 2.6rem;
 $loading-decorator-base-size: 5rem;
 $scrollbar-size: 0.6rem;
 $progress-knob-size: 2rem;
+
+// 2. Include any default variable overrides here
+
+$form-check-input-bg: $secondary;
+
+// 3. Include remainder of required Bootstrap stylesheets
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/mixins";
+
+// 4. Include any optional Bootstrap components as you like
+@import "bootstrap/scss/forms";
+@import 'ngx-toastr/toastr';

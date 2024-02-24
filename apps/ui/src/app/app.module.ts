@@ -120,6 +120,7 @@ import { UserState } from './store/user/user.state';
 import { MainScreenState } from './store/main-screen/main-screen.state';
 import { SpeechState } from './store/speech/speech.state';
 import { SpeechIconComponent } from './components/icons/speech-icon/speech-icon.component';
+import { ToggleComponent } from './components/toggle/toggle.component';
 library.add(fas);
 moment.locale('hu');
 
@@ -196,6 +197,7 @@ moment.locale('hu');
       DisqusIconComponent,
       AppsMoreIconComponent,
       SpeechIconComponent,
+      ToggleComponent,
    ],
    imports: [
       CommonModule,
@@ -224,7 +226,7 @@ moment.locale('hu');
       NgxPullToRefreshModule,
       NgxsModule.forRoot([ChartState, UserState, MainScreenState, SpeechState]),
       NgxsReduxDevtoolsPluginModule.forRoot(),
-      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen', 'speech'] }),
+      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen', 'tts'] }),
       // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
    ],
    providers: [

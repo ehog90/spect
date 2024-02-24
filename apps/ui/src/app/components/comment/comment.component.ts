@@ -155,7 +155,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
       const rate = this.store.selectSnapshot(SpeechState.getRate);
       const voice = this.store.selectSnapshot(SpeechState.getVoice);
       const spellCommentTime = this.store.selectSnapshot(SpeechState.getSpellCommentTime);
-      const spellCommenterName = this.store.selectSnapshot(SpeechState.getSpellCommenterName);
+      const spellCommenterName = this.store.selectSnapshot(SpeechState.getSpellAuthor);
       const utterance = new SpeechSynthesisUtterance(
          commentToSpeech(this.comment, this.userStatus, spellCommenterName, spellCommentTime),
       );

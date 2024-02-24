@@ -1,9 +1,7 @@
-@import "./bs-imports";
-@import 'common-mixins';
 @import '_variables/variables.light';
+@import 'common-mixins';
 @import 'system-font-css/system-font';
 @import 'bootstrap/scss/bootstrap';
-
 @import 'scrollbar/scrollbar.light';
 @import 'scrollbar/scrollbar.nontheme';
 @import 'inputs/inputs.nontheme';

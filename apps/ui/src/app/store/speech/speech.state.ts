@@ -3,13 +3,15 @@ import { SpeechStateModel } from './speech.model';
 import * as speechActions from './speech.actions';
 
 @State<SpeechStateModel>({
-   name: 'speech',
+   name: 'tts',
    defaults: {
       pitch: 1,
       rate: 1,
       voice: null,
-      spellCommenterName: true,
-      spellCommentTime: true,
+      commentSpell: {
+         author: true,
+         time: true,
+      },
    },
 })
 export class SpeechState {
@@ -29,13 +31,13 @@ export class SpeechState {
    }
 
    @Selector([SpeechState])
-   static getSpellCommenterName(state: SpeechStateModel) {
-      return state.spellCommenterName;
+   static getSpellAuthor(state: SpeechStateModel) {
+      return state.commentSpell.author;
    }
 
    @Selector([SpeechState])
    static getSpellCommentTime(state: SpeechStateModel) {
-      return state.spellCommentTime;
+      return state.commentSpell.time;
    }
 
    @Action(speechActions.SetRate)
@@ -53,15 +55,15 @@ export class SpeechState {
       patchState({ voice: voiceURI });
    }
 
-   @Action(speechActions.ToggleSpellCommenterName)
+   @Action(speechActions.ToggleSpellAuthor)
    toggleCommenterName({ patchState, getState }: StateContext<SpeechStateModel>) {
-      const { spellCommenterName } = getState();
-      patchState({ spellCommenterName: !spellCommenterName });
+      const { commentSpell } = getState();
+      patchState({ commentSpell: { ...commentSpell, author: !commentSpell.author } });
    }
 
    @Action(speechActions.ToggleSpellCommentTime)
    toggleCommentTime({ patchState, getState }: StateContext<SpeechStateModel>) {
-      const { spellCommentTime } = getState();
-      patchState({ spellCommentTime: !spellCommentTime });
+      const { commentSpell } = getState();
+      patchState({ commentSpell: { ...commentSpell, time: !commentSpell.time } });
    }
 }

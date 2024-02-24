@@ -1,23 +1,10 @@
-@import '../bs-imports';
-@import 'ngx-toastr/toastr';
+// 1. Include functions first (so you can manipulate colors, SVGs, calc, etc)
+@import "bootstrap/scss/functions";
 
-
+$dark: rgb(250, 250, 250);
 $info: lighten($dark, 50%);
 $primary: #cc4b00;
-$dark: rgb(250, 250, 250);
 $secondary: #afafaf;
-
-$theme-colors: (
-   //"primary": #f82e93,
-   'primary': $primary,
-   'info': $info,
-   'dark': $dark
-);
-
-$theme-colors-rgb: map-loop($theme-colors, to-rgb, "$value");
-$utilities-colors: map-merge($utilities-colors, $theme-colors-rgb);
-$utilities-text-colors: map-loop($utilities-colors, rgba-css-var, "$key", "text");
-$utilities-bg-colors: map-loop($utilities-colors, rgba-css-var, "$key", "bg");
 
 $font-family-sans-serif: 'system-ui', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
    Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
@@ -48,3 +35,13 @@ $toolbar-height: 2.6rem;
 $loading-decorator-base-size: 5rem;
 $scrollbar-size: 0.6rem;
 $progress-knob-size: 2rem;
+
+// 2. Include any default variable overrides here
+
+// 3. Include remainder of required Bootstrap stylesheets
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/mixins";
+
+// 4. Include any optional Bootstrap components as you like
+@import "bootstrap/scss/forms";
+@import 'ngx-toastr/toastr';

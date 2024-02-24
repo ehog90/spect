@@ -18,7 +18,7 @@ import {
    SetPitch,
    SetRate,
    ToggleSpellCommentTime,
-   ToggleSpellCommenterName,
+   ToggleSpellAuthor,
 } from '../../store/speech/speech.actions';
 
 @Component({
@@ -50,13 +50,13 @@ export class SettingsComponent implements OnInit {
    @Select(SpeechState.getRate)
    public rate$: Observable<number>;
 
-   @Select(SpeechState.getSpellCommenterName)
-   private spellCommenterName$!: Observable<boolean>;
+   @Select(SpeechState.getSpellAuthor)
+   private spellAuthor$!: Observable<boolean>;
 
    @Select(SpeechState.getSpellCommentTime)
    private spellCommentTime$!: Observable<boolean>;
 
-   public spellCommenterName = toSignal(this.spellCommenterName$);
+   public spellAuthor = toSignal(this.spellAuthor$);
    public spellCommentTime = toSignal(this.spellCommentTime$);
 
    // #endregion Properties (6)
@@ -92,8 +92,8 @@ export class SettingsComponent implements OnInit {
       this.toastr.info('A legutoljára megtekintett felhasználók adatai törölve.', 'Lokálisan tárolt adatok');
    }
 
-   public toggleSpellCommenterName() {
-      this.store.dispatch(new ToggleSpellCommenterName());
+   public toggleSpellAuthor() {
+      this.store.dispatch(new ToggleSpellAuthor());
    }
 
    public toggleSpellCommentTime() {
