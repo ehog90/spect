@@ -9,7 +9,6 @@ $primary-rgb: #ffc107;
 
 
 $primary: #ff9d00;
-$primary-rgb: #ff9d00;
 $dark: #222;
 $secondary: #afafaf;
 
@@ -37,6 +36,7 @@ $toolbar-height: 2.6rem;
 $loading-decorator-base-size: 5rem;
 $scrollbar-size: 0.6rem;
 $progress-knob-size: 2rem;
+$zindex-toast: 999999;
 
 // 2. Include any default variable overrides here
 
@@ -48,4 +48,4 @@ $form-check-input-bg: $secondary;
 
 // 4. Include any optional Bootstrap components as you like
 @import "bootstrap/scss/forms";
-@import 'ngx-toastr/toastr';
+@import 'ngx-toastr/toastr-bs5-alert';
