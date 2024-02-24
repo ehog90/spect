@@ -6,6 +6,7 @@
       role="switch"
       [id]="id()"
       (click)="toggle()"
+      [disabled]="toggleDisabled()"
    />
-   <label class="form-check-label" [for]="id()" (click)="toggle()">{{ label() }}</label>
+   <label class="form-check-label" [for]="id()" (click)="!toggleDisabled() && toggle()">{{ label() }}</label>
 </div>

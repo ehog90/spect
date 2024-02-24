@@ -100,6 +100,14 @@ export class SettingsComponent implements OnInit {
       this.store.dispatch(new ToggleSpellCommentTime());
    }
 
+   public togglePushNotifications() {
+      if (this.serviceWorkerRegistered) {
+         this.disablePushNotifications();
+      } else {
+         this.enablePushNotifications();
+      }
+   }
+
    public async disablePushNotifications() {
       if (this.fcmToken != null) {
          const token = this.fcmToken;
@@ -122,7 +130,6 @@ export class SettingsComponent implements OnInit {
                        registrationId: fcmToken,
                        properties: {
                           notifyRegoring: true,
-                          notifyPastes: false,
                        },
                     })
                   : of(null);
@@ -151,12 +158,6 @@ export class SettingsComponent implements OnInit {
             () => alert('Beállítások mentve'),
             () => alert('Hiba a mentéskor!'),
          );
-      }
-   }
-
-   public togglePasteNotifications() {
-      if (this.fcmSettings) {
-         this.fcmSettings.properties.notifyPastes = !this.fcmSettings.properties.notifyPastes;
       }
    }
 

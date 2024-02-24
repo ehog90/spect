@@ -7,12 +7,13 @@ import { Component, EventEmitter, Output, computed, input } from '@angular/core'
 })
 export class ToggleComponent {
    id = input.required<string>();
-   labelToggledOn = input.required<string>();
-   labelTogglefOff = input.required<string>();
+   labelToggleOn = input.required<string>();
+   labelToggleOff = input.required<string>();
    toggleValue = input.required<boolean>();
+   toggleDisabled = input(false);
 
    label = computed(() => {
-      return this.toggleValue() ? this.labelToggledOn() : this.labelTogglefOff();
+      return this.toggleValue() ? this.labelToggleOn() : this.labelToggleOff();
    });
 
    @Output()

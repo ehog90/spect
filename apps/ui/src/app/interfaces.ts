@@ -102,7 +102,6 @@ export interface IFirebaseEntity {
 
 export interface IFirebaseSettings {
    notifyRegoring: boolean;
-   notifyPastes: boolean;
 }
 
 export interface IMediaByForum {
