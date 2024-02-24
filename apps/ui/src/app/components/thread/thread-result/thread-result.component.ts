@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, computed } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import moment from 'moment';
 import { filter } from 'rxjs/operators';
@@ -7,6 +7,10 @@ import { IThread, IWatchedForum } from './../../../interfaces';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
 import { LiveDataService } from './../../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Select } from '@ngxs/store';
+import { Observable } from 'rxjs';
+import { GenericState } from '../../../store/generic/generic.state';
 
 @UntilDestroy()
 @Component({
@@ -28,6 +32,15 @@ export class ThreadResultComponent implements OnInit {
    public upvote = false;
    public watchedForum: IWatchedForum | null;
 
+   @Select(GenericState.getDisqusDereferer)
+   private disqusDereferer$!: Observable<boolean>;
+
+   @Select(GenericState.getExternalDereferer)
+   private externalDereferer$!: Observable<boolean>;
+
+   public disqusDereferer = toSignal(this.disqusDereferer$);
+   public externalDereferer = toSignal(this.externalDereferer$);
+
    // #endregion Properties (8)
 
    // #region Constructors (1)
@@ -45,15 +58,16 @@ export class ThreadResultComponent implements OnInit {
       return this.thread.commentCount + this.commentsFromLive;
    }
 
-   public get dereferedPageLink() {
-      return dereferLink(this.thread.link);
-   }
+   public discussionUrl = computed(() => {
+      const link =
+         this.thread && this.watchedForum && getDiscussionUrl(this.watchedForum.disqusID, this.thread.slug);
+      return this.externalDereferer() ? dereferLink(link) : link;
+   });
 
-   public get discussionUrl(): string {
-      return this.thread != null && this.watchedForum != null
-         ? dereferLink(getDiscussionUrl(this.watchedForum.disqusID, this.thread.slug))
-         : '';
-   }
+   public originalUrl = computed(() => {
+      const link = this.thread.link;
+      return this.externalDereferer() ? dereferLink(link) : link;
+   });
 
    public get timeAgo() {
       return moment(this.thread.created).fromNow();

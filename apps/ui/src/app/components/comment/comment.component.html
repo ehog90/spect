@@ -24,14 +24,14 @@
                   class="comment-header-text me-2"
                   regorForumColoring
                   [fgColor]="watchedForum?.visualData?.foregroundColor"
-                  [href]="discussionUrl"
+                  [href]="discussionUrl()"
                   (click)="$event.stopPropagation()"
                   target="_blank"
                   [innerHTML]="comment.threadBody.name | commentHeader"
                ></a>
                <a
                   class="arrow-icon me-2"
-                  [href]="dereferedPageLink"
+                  [href]="disqusPageLink()"
                   (click)="$event.stopPropagation()"
                   target="_blank"
                   regorForumColoring
@@ -318,13 +318,19 @@
                      regorForumColoring
                      [fgColor]="watchedForum?.visualData?.foregroundColor"
                   >
-                     <regor-svg-glyph><regor-speech-icon></regor-speech-icon> </regor-svg-glyph>
+                     <regor-svg-glyph><regor-speech-icon></regor-speech-icon></regor-svg-glyph>
                   </a>
                   <a
                      regorForumColoring
                      [fgColor]="watchedForum?.visualData?.foregroundColor"
                      (click)="navigateToComment(); pop.hide()"
-                     ><regor-svg-glyph><regor-disqus-icon></regor-disqus-icon> </regor-svg-glyph
+                     ><regor-svg-glyph><regor-disqus-icon></regor-disqus-icon></regor-svg-glyph
+                  ></a>
+                  <a
+                     regorForumColoring
+                     [fgColor]="watchedForum?.visualData?.foregroundColor"
+                     (click)="navigateToOriginalPage(); pop.hide()"
+                     ><fa-icon icon="globe"></fa-icon
                   ></a>
                   <a
                      #pop="bs-popover"

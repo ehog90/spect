@@ -17,10 +17,20 @@
       </div>
       <div class="thread-toolbar">
          <a
+            class="me-2 font-weight-bold"
+            regorForumColoring
+            [fgColor]="watchedForum?.visualData?.foregroundColor"
+            [href]="originalUrl()"
+            (click)="$event.stopPropagation()"
+            target="_blank"
+         >
+            <fa-icon icon="globe"></fa-icon>
+         </a>
+         <a
             class="me-1 font-weight-bold"
             regorForumColoring
             [fgColor]="watchedForum?.visualData?.foregroundColor"
-            [href]="discussionUrl"
+            [href]="discussionUrl()"
             (click)="$event.stopPropagation()"
             target="_blank"
          >

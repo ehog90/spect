@@ -121,6 +121,7 @@ import { MainScreenState } from './store/main-screen/main-screen.state';
 import { SpeechState } from './store/speech/speech.state';
 import { SpeechIconComponent } from './components/icons/speech-icon/speech-icon.component';
 import { ToggleComponent } from './components/toggle/toggle.component';
+import { GenericState } from './store/generic/generic.state';
 library.add(fas);
 moment.locale('hu');
 
@@ -224,9 +225,9 @@ moment.locale('hu');
       AngularFireAuthModule,
       NgxWebstorageModule.forRoot(),
       NgxPullToRefreshModule,
-      NgxsModule.forRoot([ChartState, UserState, MainScreenState, SpeechState]),
+      NgxsModule.forRoot([ChartState, UserState, MainScreenState, SpeechState, GenericState]),
       NgxsReduxDevtoolsPluginModule.forRoot(),
-      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen', 'tts'] }),
+      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen', 'tts', 'generic'] }),
       // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
    ],
    providers: [

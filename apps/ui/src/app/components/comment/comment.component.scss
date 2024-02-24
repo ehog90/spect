@@ -30,19 +30,21 @@
 }
 
 .toolbar-menu {
-   font-size: 1.5rem;
+   font-size: 1.3rem;
    line-height: 1;
-}
 
-.bottom-right-actions {
-   display: flex;
-   align-items: center;
-   gap: 0.3rem;
+   .bottom-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
 
-   &>a {
-      cursor: pointer;
+      &>a {
+         cursor: pointer;
+      }
    }
 }
+
+
 
 div {
    &.votes {

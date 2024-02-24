@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -22,9 +22,12 @@ import { MediaContainerComponent } from '../media/media-container/media-containe
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
 import { IVisualData } from './../../interfaces';
 import { ComponentChanges } from './../../utils/component-change';
-import { Store } from '@ngxs/store';
+import { Select, Store } from '@ngxs/store';
 import { SpeechState } from '../../store/speech/speech.state';
 import { commentToSpeech } from '../../utils/speech-safe-text';
+import { Observable } from 'rxjs';
+import { GenericState } from '../../store/generic/generic.state';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
    selector: 'regor-comment',
@@ -53,6 +56,15 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
    @Input() public similarity = 0;
    public watchedForum: IWatchedForum | null;
 
+   @Select(GenericState.getDisqusDereferer)
+   private disqusDereferer$!: Observable<boolean>;
+
+   @Select(GenericState.getExternalDereferer)
+   private externalDereferer$!: Observable<boolean>;
+
+   public disqusDereferer = toSignal(this.disqusDereferer$);
+   public externalDereferer = toSignal(this.externalDereferer$);
+
    // #endregion Properties (17)
 
    // #region Constructors (1)
@@ -72,17 +84,25 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
 
    // #region Public Accessors (6)
 
-   public get dereferedPageLink() {
-      return dereferLink(this.comment.threadBody.link);
-   }
+   public disqusPageLink = computed(() => {
+      const link = this.comment.threadBody.link;
+      return this.disqusDereferer() ? dereferLink(link) : link;
+   });
 
-   public get discussionUrl(): string {
-      return dereferLink(getDiscussionUrlFromComment(this.comment));
-   }
+   public discussionUrl = computed(() => {
+      const link = getDiscussionUrlFromComment(this.comment);
+      return this.disqusDereferer() ? dereferLink(link) : link;
+   });
 
-   public get discussionUrlWithAnchor(): string {
-      return dereferLink(getDiscussionUrlWithCommentAnchor(this.comment));
-   }
+   public discussionUrlWithAnchor = computed(() => {
+      const link = getDiscussionUrlWithCommentAnchor(this.comment);
+      return this.disqusDereferer() ? dereferLink(link) : link;
+   });
+
+   public originalPageUrl = computed(() => {
+      const link = this.comment.threadBody.link;
+      return this.externalDereferer() ? dereferLink(link) : link;
+   });
 
    public get hasExcessiveLineBreaks() {
       return this.lineBreaks > 10;
@@ -144,7 +164,11 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
    }
 
    public navigateToComment(anchor = true) {
-      window.open(anchor ? this.discussionUrlWithAnchor : this.discussionUrl, '_blank');
+      window.open(anchor ? this.discussionUrlWithAnchor() : this.discussionUrl(), '_blank');
+   }
+
+   public navigateToOriginalPage() {
+      window.open(this.originalPageUrl(), '_blank');
    }
    public speech() {
       if (speechSynthesis.speaking) {

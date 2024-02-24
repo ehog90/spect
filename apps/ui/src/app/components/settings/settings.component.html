@@ -111,6 +111,36 @@
 </div>
 <div class="card text-primary bg-dark mb-2 mb-md-3">
    <div class="card-header">
+      <h5>Dereferer</h5>
+   </div>
+   <div class="card-body p-2">
+      <div class="row">
+         <div class="col-12 col-md-4 d-flex">Mi legyen dereferálva?</div>
+         <div class="col-12 col-md-8">
+            <div>
+               <regor-toggle
+                  id="spellAuthor"
+                  [toggleValue]="disqusDereferer()"
+                  labelToggleOn="Disqus linkek dereferálva"
+                  labelToggleOff="Disqus linkek nincsenek dereferálva"
+                  (changed)="toggleDisqusDereferer()"
+               ></regor-toggle>
+            </div>
+            <div>
+               <regor-toggle
+                  id="spellAuthor"
+                  [toggleValue]="externalDereferer()"
+                  labelToggleOn="Külső linkek dereferálva"
+                  labelToggleOff="Külső linkek nincsenek dereferálva"
+                  (changed)="toggleExternalDereferer()"
+               ></regor-toggle>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<div class="card text-primary bg-dark mb-2 mb-md-3">
+   <div class="card-header">
       <h5>Fejlesztési információk</h5>
    </div>
    <div class="card-body p-2">

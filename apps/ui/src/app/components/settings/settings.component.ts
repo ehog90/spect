@@ -20,6 +20,8 @@ import {
    ToggleSpellCommentTime,
    ToggleSpellAuthor,
 } from '../../store/speech/speech.actions';
+import { GenericState } from '../../store/generic/generic.state';
+import { ToggleDerefererForDisqus, ToggleDerefererForExternal } from '../../store/generic/generic.actions';
 
 @Component({
    selector: 'regor-settings',
@@ -56,8 +58,16 @@ export class SettingsComponent implements OnInit {
    @Select(SpeechState.getSpellCommentTime)
    private spellCommentTime$!: Observable<boolean>;
 
+   @Select(GenericState.getDisqusDereferer)
+   private disqusDereferer$!: Observable<boolean>;
+
+   @Select(GenericState.getExternalDereferer)
+   private externalDereferer$!: Observable<boolean>;
+
    public spellAuthor = toSignal(this.spellAuthor$);
    public spellCommentTime = toSignal(this.spellCommentTime$);
+   public disqusDereferer = toSignal(this.disqusDereferer$);
+   public externalDereferer = toSignal(this.externalDereferer$);
 
    // #endregion Properties (6)
 
@@ -98,6 +108,14 @@ export class SettingsComponent implements OnInit {
 
    public toggleSpellCommentTime() {
       this.store.dispatch(new ToggleSpellCommentTime());
+   }
+
+   public toggleDisqusDereferer() {
+      this.store.dispatch(new ToggleDerefererForDisqus());
+   }
+
+   public toggleExternalDereferer() {
+      this.store.dispatch(new ToggleDerefererForExternal());
    }
 
    public togglePushNotifications() {
