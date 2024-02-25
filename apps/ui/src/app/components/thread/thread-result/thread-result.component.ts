@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, input, signal } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import moment from 'moment';
-import { filter } from 'rxjs/operators';
+import { debounceTime, filter } from 'rxjs/operators';
 
 import { IThread, ITickEvent, IWatchedForum } from './../../../interfaces';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
@@ -21,18 +21,17 @@ export class ThreadResultComponent implements OnInit {
    // #region Properties (8)
 
    private commentsFromLive = signal(0);
-   private commentTimer: any;
-   private downvoteTimer: any;
-   private upvoteTimer: any;
-
    public comment = signal(false);
    public downvote = signal(false);
    public upvote = signal(false);
    public thread = input.required<IThread>();
-   public watchedForum: IWatchedForum | null;
+   public watchedForum = signal<IWatchedForum | null>(null);
    public newComments$ = new Observable<ITickEvent>();
    public newUpvotes$ = new Observable<ITickEvent>();
    public newDownvotes$ = new Observable<ITickEvent>();
+   public newCommentsDebounced$ = new Observable<ITickEvent>();
+   public newUpvotesDebounced$ = new Observable<ITickEvent>();
+   public newDownvotesDebounced$ = new Observable<ITickEvent>();
 
    @Select(GenericState.getDisqusDereferer)
    private disqusDereferer$!: Observable<boolean>;
@@ -62,7 +61,9 @@ export class ThreadResultComponent implements OnInit {
 
    public discussionUrl = computed(() => {
       const link =
-         this.thread && this.watchedForum && getDiscussionUrl(this.watchedForum.disqusID, this.thread().slug);
+         this.thread &&
+         this.watchedForum &&
+         getDiscussionUrl(this.watchedForum().disqusID, this.thread().slug);
       return this.externalDereferer() ? dereferLink(link) : link;
    });
 
@@ -95,27 +96,29 @@ export class ThreadResultComponent implements OnInit {
          ),
       );
 
+      this.newCommentsDebounced$ = this.newComments$.pipe(debounceTime(300));
+      this.newDownvotesDebounced$ = this.newDownvotes$.pipe(debounceTime(300));
+      this.newUpvotesDebounced$ = this.newUpvotes$.pipe(debounceTime(300));
+
       this.newComments$.pipe(untilDestroyed(this)).subscribe((_) => {
          this.comment.set(true);
          this.commentsFromLive.update((v) => v + 1);
-         clearTimeout(this.commentTimer);
-         this.commentTimer = setTimeout(() => this.comment.set(false), 300);
       });
 
       this.newUpvotes$.pipe(untilDestroyed(this)).subscribe((_) => {
          this.upvote.set(true);
-         clearTimeout(this.upvoteTimer);
-         this.upvoteTimer = setTimeout(() => this.upvote.set(false), 300);
       });
 
       this.newDownvotes$.pipe(untilDestroyed(this)).subscribe((_) => {
          this.downvote.set(true);
-         clearTimeout(this.downvoteTimer);
-         this.downvoteTimer = setTimeout(() => this.downvote.set(false), 300);
       });
 
+      this.newCommentsDebounced$.pipe(untilDestroyed(this)).subscribe(() => this.comment.set(false));
+      this.newUpvotesDebounced$.pipe(untilDestroyed(this)).subscribe(() => this.upvote.set(false));
+      this.newDownvotesDebounced$.pipe(untilDestroyed(this)).subscribe(() => this.downvote.set(false));
+
       this.essentialDataService.getForumInfo(this.thread().forumId).subscribe((x) => {
-         this.watchedForum = x;
+         this.watchedForum.set(x);
       });
    }
 

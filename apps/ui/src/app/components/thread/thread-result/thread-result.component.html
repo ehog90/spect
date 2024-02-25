@@ -1,9 +1,9 @@
 <div
    class="card thread-container d-flex align-items-stretch mt-1 mb-1 p-2"
    regorForumColoring
-   [bgColor]="watchedForum?.visualData?.backgroundColor"
+   [bgColor]="watchedForum()?.visualData?.backgroundColor"
    regorForumColoring
-   [fgColor]="watchedForum?.visualData?.foregroundColor"
+   [fgColor]="watchedForum()?.visualData?.foregroundColor"
 >
    <div class="d-flex flex-column justify-content-between">
       <div class="mb-2 mb-md-3">
@@ -19,7 +19,7 @@
          <a
             class="me-2 font-weight-bold"
             regorForumColoring
-            [fgColor]="watchedForum?.visualData?.foregroundColor"
+            [fgColor]="watchedForum()?.visualData?.foregroundColor"
             [href]="originalUrl()"
             (click)="$event.stopPropagation()"
             target="_blank"
@@ -29,7 +29,7 @@
          <a
             class="me-1 font-weight-bold"
             regorForumColoring
-            [fgColor]="watchedForum?.visualData?.foregroundColor"
+            [fgColor]="watchedForum()?.visualData?.foregroundColor"
             [href]="discussionUrl()"
             (click)="$event.stopPropagation()"
             target="_blank"
