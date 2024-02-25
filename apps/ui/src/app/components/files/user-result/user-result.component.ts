@@ -29,8 +29,6 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    public showStatsButton = true;
    @Input()
    public user: IUserNameWithId;
-   @Input()
-   public userStatus: IUser;
 
    // #endregion Properties (6)
 
@@ -64,19 +62,10 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       );
    }
 
-   public displayHistory() {
-      const lastByUserComponent = this.modalWindowService.showModalWindow<LastByUserComponent>(
-         LastByUserComponent,
-         { userId: this.userStatus.userId },
-         'modal-lg full-dialog-solid',
-         'Felhasználó legutóbbi kommentjei',
-      );
-   }
-
    public ngOnInit() {
       this.fetchUserForumActivity = true;
       if (this.userStatus) {
-         this.userId = this.userStatus.userId;
+         this.userId = this.userStatus?.userId;
       } else if (this.user) {
          this.userId = this.user.userId;
       }
@@ -86,7 +75,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    }
 
    public openFiles() {
-      this.router.navigate(['user-file', this.userStatus.userId]);
+      this.router.navigate(['user-file', this.userStatus?.userId]);
    }
 
    public openImagesDialog() {
@@ -94,7 +83,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
          MediaContainerComponent,
          {
             displayedInDialog: true,
-            userId: this.userStatus.userId,
+            userId: this.userStatus?.userId,
          },
          'modal-lg full-dialog-solid',
       );

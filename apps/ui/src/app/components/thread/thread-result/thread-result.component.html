@@ -8,11 +8,11 @@
    <div class="d-flex flex-column justify-content-between">
       <div class="mb-2 mb-md-3">
          <div class="thread-header">
-            <regor-forum-glyph [forumId]="thread.forumId" class="me-1"></regor-forum-glyph>
-            {{ thread.cleanTitle }}
+            <regor-forum-glyph [forumId]="thread().forumId" class="me-1"></regor-forum-glyph>
+            {{ thread().cleanTitle }}
          </div>
-         @if (thread.message) {
-            <div class="thread-body mt-2 mt-mb-3">{{ thread.message }}</div>
+         @if (thread().message) {
+            <div class="thread-body mt-2 mt-mb-3">{{ thread().message }}</div>
          }
       </div>
       <div class="thread-toolbar">
@@ -35,23 +35,23 @@
             target="_blank"
          >
             <regor-svg-glyph><regor-disqus-icon></regor-disqus-icon></regor-svg-glyph>
-            {{ commentCount }}
+            {{ commentCount() }}
          </a>
          <span>
             <fa-icon icon="calendar" class="me-1"></fa-icon>
-            {{ timeAgo }} | {{ thread.created | date: 'yyyy.MM.dd. HH:mm' }}
+            {{ timeAgo }} | {{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}
          </span>
-         @if (upvote) {
+         @if (upvote()) {
             <span class="me-1">
                <fa-icon icon="thumbs-up"></fa-icon>
             </span>
          }
-         @if (downvote) {
+         @if (downvote()) {
             <span class="me-1">
                <fa-icon icon="thumbs-down"></fa-icon>
             </span>
          }
-         @if (comment) {
+         @if (comment()) {
             <span class="me-1">
                <fa-icon icon="comment"></fa-icon>
             </span>

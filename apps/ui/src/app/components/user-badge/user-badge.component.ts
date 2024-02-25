@@ -39,10 +39,6 @@ export class UserBadgeComponent extends WithUserStatus implements OnInit {
       return this.userStatus?.lastKnownNames?.displayName;
    }
 
-   public get isDeleted() {
-      return this.userStatus?.status === 'DELETED';
-   }
-
    public get name() {
       return this.customName ? `${this.customName} (${this.displayName})` : this.displayName;
    }

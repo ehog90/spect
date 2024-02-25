@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, computed } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, computed, input, model, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -20,8 +20,6 @@ import { UserFileComponent } from '../files/user-file/user-file.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
 import { MediaContainerComponent } from '../media/media-container/media-container.component';
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
-import { IVisualData } from './../../interfaces';
-import { ComponentChanges } from './../../utils/component-change';
 import { Select, Store } from '@ngxs/store';
 import { SpeechState } from '../../store/speech/speech.state';
 import { commentToSpeech } from '../../utils/speech-safe-text';
@@ -35,26 +33,22 @@ import { toSignal } from '@angular/core/rxjs-interop';
    styleUrls: ['./comment.component.scss'],
    animations: accordionAnimations(200),
 })
-export class CommentComponent extends WithUserStatus implements OnInit, OnChanges {
+export class CommentComponent extends WithUserStatus implements OnInit {
    // #region Properties (17)
 
-   public avatarLoaded = false;
+   public avatarLoaded = signal(false);
+   public customNameDisplayed = signal(true);
+   public watchedForum = signal<IWatchedForum | null>(null);
+
    @Output() public chevronAction = new EventEmitter();
-   @Input() public comment: IComment;
-   public commentMessage: string | null;
-   public customNameDisplayed = true;
-   @Input() public expanded = true;
-   @Input() public highlights: Array<string> | null;
-   public lineBreaks: number;
-   @Input() public pasteCount = 0;
-   @Input() public pasteMaster = false;
-   @Input() public pasteMatch = false;
-   @Input() public showActions = true;
-   @Input() public showBtnChronology = true;
-   @Input() public showBtnHistory = true;
-   @Input() public showHeader = true;
-   @Input() public similarity = 0;
-   public watchedForum: IWatchedForum | null;
+   public comment = input.required<IComment>();
+
+   public expanded = model(true);
+   public highlights = input<string[] | null>(null);
+   public showActions = input(true);
+   public showBtnChronology = input(true);
+   public showBtnHistory = input(true);
+   public showHeader = input(true);
 
    @Select(GenericState.getDisqusDereferer)
    private disqusDereferer$!: Observable<boolean>;
@@ -84,54 +78,109 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
 
    // #region Public Accessors (6)
 
+   public lineBreaks = computed(() => this.comment().commentBody.message.raw.split(/\r\n|\r|\n/).length);
+
    public disqusPageLink = computed(() => {
-      const link = this.comment.threadBody.link;
+      const link = this.comment().threadBody.link;
       return this.disqusDereferer() ? dereferLink(link) : link;
    });
 
    public discussionUrl = computed(() => {
-      const link = getDiscussionUrlFromComment(this.comment);
+      const link = getDiscussionUrlFromComment(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;
    });
 
    public discussionUrlWithAnchor = computed(() => {
-      const link = getDiscussionUrlWithCommentAnchor(this.comment);
+      const link = getDiscussionUrlWithCommentAnchor(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;
    });
 
    public originalPageUrl = computed(() => {
-      const link = this.comment.threadBody.link;
+      const link = this.comment().threadBody.link;
       return this.externalDereferer() ? dereferLink(link) : link;
    });
 
-   public get hasExcessiveLineBreaks() {
-      return this.lineBreaks > 10;
-   }
+   public hasExcessiveLineBreaks = computed(() => {
+      return this.lineBreaks() > 10;
+   });
 
-   public get timeAgo() {
-      return moment(this.comment?.commentBody?.time).fromNow();
-   }
+   public timeAgo = computed(() => {
+      return moment(this.comment().commentBody?.time).fromNow();
+   });
 
-   public get visualData(): IVisualData {
+   public visualData = computed(() => {
       return (
-         this.watchedForum?.visualData ?? {
+         this.watchedForum()?.visualData ?? {
             foregroundColor: 'initial',
             backgroundColor: 'initial',
          }
       );
-   }
+   });
+
+   public forumForeground = computed(() => {
+      return this.visualData().foregroundColor;
+   });
+
+   public forumBackground = computed(() => {
+      return this.visualData().backgroundColor;
+   });
+
+   // TODO: Ugly, refactor this
+
+   public formattedCommentMessage = computed(() => {
+      let highlightedMessage = this.comment().commentBody.message.formatted;
+      const linkStyle = `style="color: ${this.visualData().foregroundColor}; font-weight: bold; text-decoration: underline"`;
+      const linkRegexToReplace = new RegExp('<a ', 'gi');
+      highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
+
+      if (this.highlights) {
+         const highlightStyle = `style="background-color: ${this.visualData().foregroundColor}; color: ${this.visualData().backgroundColor}"`;
+         for (const highlight of this.highlights()) {
+            if (highlight) {
+               const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
+               highlightedMessage = highlightedMessage.replace(
+                  regexToReplace,
+                  '<span class="highlight" ' + highlightStyle + '>$&</span>',
+               );
+            }
+         }
+      }
+      if (this.comment().images) {
+         for (const image of this.comment().images) {
+            const regexToReplace = new RegExp(`<a(.*)${image.resolvedUrl}(.*)</a>`, 'gi');
+            highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+         }
+      }
+      if (this.comment().unsavedMedia) {
+         for (const media of this.comment().unsavedMedia) {
+            if (this.isMediaSupported(media)) {
+               const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
+               highlightedMessage = highlightedMessage.replace(regexToReplace, '');
+            }
+         }
+      }
+      return highlightedMessage;
+   });
 
    // #endregion Public Accessors (6)
 
    // #region Public Methods (13)
 
    public avatarLoad() {
-      this.avatarLoaded = true;
+      this.avatarLoaded.set(true);
+   }
+
+   public toggleExpanded() {
+      this.expanded.update((v) => !v);
+   }
+
+   public toggleCustomNameDisplayed() {
+      this.customNameDisplayed.update((v) => !v);
    }
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
-         queryParams: { threadId: this.comment.threadBody.threadId },
+         queryParams: { threadId: this.comment().threadBody.threadId },
       });
    }
 
@@ -144,7 +193,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
    public displayHistory() {
       this.modalWindowService.showModalWindow<LastByUserComponent>(
          LastByUserComponent,
-         { userId: this.comment.commentBody.author.userId },
+         { userId: this.comment().commentBody.author.userId },
          'modal-lg full-dialog-solid',
          'Felhasználó legutóbbi kommentjei',
       );
@@ -156,7 +205,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
          {},
          'modal-lg full-dialog-opaque',
       );
-      imageDialog.setMedia(media, this.comment.images);
+      imageDialog.setMedia(media, this.comment().images);
    }
 
    public isMediaSupported(media: ILegacyMedia): boolean {
@@ -181,7 +230,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
       const spellCommentTime = this.store.selectSnapshot(SpeechState.getSpellCommentTime);
       const spellCommenterName = this.store.selectSnapshot(SpeechState.getSpellAuthor);
       const utterance = new SpeechSynthesisUtterance(
-         commentToSpeech(this.comment, this.userStatus, spellCommenterName, spellCommentTime),
+         commentToSpeech(this.comment(), this.userStatus, spellCommenterName, spellCommentTime),
       );
 
       if (voice) {
@@ -197,34 +246,22 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
       speechSynthesis.speak(utterance);
    }
 
-   public ngOnChanges(changes: ComponentChanges<CommentComponent>): void {
-      if (changes.highlights) {
-         this.formatHighlight();
-      }
-      if (changes.comment) {
-         this.lineBreaks = changes.comment?.currentValue?.commentBody.message.raw.split(/\r\n|\r|\n/).length;
-      }
-   }
-
    public ngOnInit(): void {
       this.essentialDataService
          .getEssentialData()
-         .pipe(map((x) => x.watchedForums.find((f) => f.disqusID === this.comment.forumId)))
+         .pipe(map((x) => x.watchedForums.find((f) => f.disqusID === this.comment().forumId)))
          .subscribe((x) => {
-            this.watchedForum = x;
-            if (this.comment) {
-               this.formatHighlight();
-            }
+            this.watchedForum.set(x);
          });
-      this.userId = this.comment.commentBody.author.userId;
-      if (this.hasExcessiveLineBreaks) {
-         this.expanded = false;
+      this.userId = this.comment().commentBody.author.userId;
+      if (this.hasExcessiveLineBreaks()) {
+         this.expanded.set(false);
       }
       super.ngOnInit();
    }
 
-   public async openFiles(): Promise<any> {
-      await this.router.navigate(['user-file', this.comment.commentBody.author.userId]);
+   public async openFiles() {
+      await this.router.navigate(['user-file', this.comment().commentBody.author.userId]);
    }
 
    public openImages(): void {
@@ -244,7 +281,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
          UserFileComponent,
          {
             displayedInDialog: true,
-            userId: this.comment.commentBody.author.userId,
+            userId: this.comment().commentBody.author.userId,
          },
          'modal-lg full-dialog-solid',
       );
@@ -254,42 +291,6 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnChange
    // #endregion Public Methods (13)
 
    // #region Private Methods (1)
-
-   // TODO: Ugly, refactor this
-   private formatHighlight() {
-      let highlightedMessage = this.comment.commentBody.message.formatted;
-      const linkStyle = `style="color: ${this.visualData.foregroundColor}; font-weight: bold; text-decoration: underline"`;
-      const linkRegexToReplace = new RegExp('<a ', 'gi');
-      highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
-
-      if (this.highlights) {
-         const highlightStyle = `style="background-color: ${this.visualData.foregroundColor}; color: ${this.visualData.backgroundColor}"`;
-         for (const highlight of this.highlights) {
-            if (highlight) {
-               const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
-               highlightedMessage = highlightedMessage.replace(
-                  regexToReplace,
-                  '<span class="highlight" ' + highlightStyle + '>$&</span>',
-               );
-            }
-         }
-      }
-      if (this.comment.images) {
-         for (const image of this.comment.images) {
-            const regexToReplace = new RegExp(`<a(.*)${image.resolvedUrl}(.*)</a>`, 'gi');
-            highlightedMessage = highlightedMessage.replace(regexToReplace, '');
-         }
-      }
-      if (this.comment.unsavedMedia) {
-         for (const media of this.comment.unsavedMedia) {
-            if (this.isMediaSupported(media)) {
-               const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
-               highlightedMessage = highlightedMessage.replace(regexToReplace, '');
-            }
-         }
-      }
-      this.commentMessage = highlightedMessage;
-   }
 
    // #endregion Private Methods (1)
 }
