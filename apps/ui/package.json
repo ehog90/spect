@@ -96,7 +96,7 @@
     "@typescript-eslint/eslint-plugin": "^7.2.0",
     "@typescript-eslint/parser": "^7.1.1",
     "chai": "^5.1.0",
-    "chromedriver": "^122.0.4",
+    "chromedriver": "^122.0.5",
     "copyfiles": "^2.4.1",
     "cucumber": "^6.0.7",
     "eslint": "^8.57.0",
