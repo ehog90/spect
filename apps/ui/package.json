@@ -46,7 +46,7 @@
     "@ngxs/storage-plugin": "3.8.2",
     "@ngxs/store": "3.8.2",
     "@popperjs/core": "^2.11.8",
-    "@types/lodash": "^4.14.202",
+    "@types/lodash": "^4.17.0",
     "angular-highcharts": "^17.0.1",
     "angular-web-storage": "^17.0.0",
     "bootstrap": "5.3",
