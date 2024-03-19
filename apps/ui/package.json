@@ -51,7 +51,7 @@
     "angular-web-storage": "^17.0.0",
     "bootstrap": "5.3",
     "color": "^4.2.3",
-    "core-js": "^3.36.0",
+    "core-js": "^3.36.1",
     "d3": "^7.9.0",
     "firebase": "^10.9.0",
     "highcharts": "^11.4.0",
