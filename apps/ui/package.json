@@ -85,7 +85,7 @@
     "@angular/compiler-cli": "^17.2.2",
     "@angular/language-service": "^17.3.0",
     "@ngxs/devtools-plugin": "^3.8.2",
-    "@types/chai": "^4.3.12",
+    "@types/chai": "^4.3.13",
     "@types/color": "^3.0.6",
     "@types/cucumber": "^7.0.0",
     "@types/d3": "^7.4.3",
