@@ -206,6 +206,7 @@ moment.locale('hu');
       TooltipModule.forRoot(),
       RouterModule.forRoot(routes, {
          useHash: true,
+         anchorScrolling: 'enabled',
       }),
       AccordionModule.forRoot(),
       ModalModule.forRoot(),

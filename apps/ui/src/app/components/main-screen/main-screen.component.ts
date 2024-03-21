@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -11,6 +11,7 @@ import { Select, Store } from '@ngxs/store';
 import { MainScreenState } from '@app/store/main-screen/main-screen.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { SetHoursBackward, SetMaxResults, SetTodayOnly } from '@app/store/main-screen/main-screen.actions';
+import { ViewportScroller } from '@angular/common';
 
 @UntilDestroy()
 @Component({
@@ -19,23 +20,26 @@ import { SetHoursBackward, SetMaxResults, SetTodayOnly } from '@app/store/main-s
    styleUrls: ['./main-screen.component.scss'],
 })
 export class MainScreenComponent implements OnInit {
-   public lastRegorings: IComment[] = [];
-   public lastThreads: IThread[] = [];
-   public regoringsMonitor = createMonitor();
-   public threadsMonitor = createMonitor();
+   // #region Properties (10)
 
-   public targetElement: Element;
-
-   public regorTokens: string[] = [];
+   private viewportScroller = inject(ViewportScroller);
 
    @Select(MainScreenState.getHousBackward)
    public hoursBackward$: Observable<number>;
-
+   public lastRegorings: IComment[] = [];
+   public lastThreads: IThread[] = [];
    @Select(MainScreenState.getMaxResults)
    public maxResults$: Observable<number>;
-
+   public regorTokens: string[] = [];
+   public regoringsMonitor = createMonitor();
+   public targetElement: Element;
+   public threadsMonitor = createMonitor();
    @Select(MainScreenState.getTodayOnly)
    public todayOnly$: Observable<boolean>;
+
+   // #endregion Properties (10)
+
+   // #region Constructors (1)
 
    constructor(
       private readonly commentsDataService: CommentDataService,
@@ -43,6 +47,43 @@ export class MainScreenComponent implements OnInit {
       private readonly essentialDataService: EssentialDataService,
       private readonly store: Store,
    ) {}
+
+   // #endregion Constructors (1)
+
+   // #region Public Methods (9)
+
+   public getThreadsDataSource(
+      enabledForToday: boolean,
+      maxResults: number,
+      hoursBackward: number,
+   ): Observable<IThread[]> {
+      return enabledForToday
+         ? this.threadDataService.getThreadsForToday(maxResults)
+         : this.threadDataService.getLastThreads(hoursBackward, maxResults);
+   }
+
+   public getThreadsQuery(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
+      return this.getThreadsDataSource(enabledForToday, maxResults, hoursBackward).pipe(
+         monitor(this.threadsMonitor),
+      );
+   }
+
+   public loadComments() {
+      this.commentsDataService
+         .getLastRegorings('all', 50)
+         .pipe(monitor(this.regoringsMonitor))
+         .subscribe((regorings) => (this.lastRegorings = regorings));
+   }
+
+   public loadThreads(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
+      this.getThreadsQuery(enabledForToday, maxResults, hoursBackward).subscribe(
+         (threads) => (this.lastThreads = threads),
+      );
+   }
+
+   public goToMentions() {
+      this.viewportScroller.scrollToAnchor('mentions');
+   }
 
    public ngOnInit(): void {
       this.targetElement = document.querySelector('html');
@@ -64,24 +105,6 @@ export class MainScreenComponent implements OnInit {
          });
    }
 
-   public getThreadsDataSource(
-      enabledForToday: boolean,
-      maxResults: number,
-      hoursBackward: number,
-   ): Observable<IThread[]> {
-      return enabledForToday
-         ? this.threadDataService.getThreadsForToday(maxResults)
-         : this.threadDataService.getLastThreads(hoursBackward, maxResults);
-   }
-
-   public setHoursBack(hours: number) {
-      this.store.dispatch(new SetHoursBackward(hours));
-   }
-
-   public setMaxResults(maxResults: number) {
-      this.store.dispatch(new SetMaxResults(maxResults));
-   }
-
    public refresh(event: Subject<unknown>) {
       const hoursBackward = this.store.selectSnapshot(MainScreenState.getHousBackward);
       const enabledForToday = this.store.selectSnapshot(MainScreenState.getTodayOnly);
@@ -92,27 +115,18 @@ export class MainScreenComponent implements OnInit {
       event.next({});
    }
 
-   public loadComments() {
-      this.commentsDataService
-         .getLastRegorings('all', 50)
-         .pipe(monitor(this.regoringsMonitor))
-         .subscribe((regorings) => (this.lastRegorings = regorings));
+   public setHoursBack(hours: number) {
+      this.store.dispatch(new SetHoursBackward(hours));
    }
 
-   public getThreadsQuery(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
-      return this.getThreadsDataSource(enabledForToday, maxResults, hoursBackward).pipe(
-         monitor(this.threadsMonitor),
-      );
-   }
-
-   public loadThreads(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
-      this.getThreadsQuery(enabledForToday, maxResults, hoursBackward).subscribe(
-         (threads) => (this.lastThreads = threads),
-      );
+   public setMaxResults(maxResults: number) {
+      this.store.dispatch(new SetMaxResults(maxResults));
    }
 
    public toggleTodayThreads() {
       const todayOnly = this.store.selectSnapshot(MainScreenState.getTodayOnly);
       this.store.dispatch(new SetTodayOnly(!todayOnly));
    }
+
+   // #endregion Public Methods (9)
 }
