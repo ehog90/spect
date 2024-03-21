@@ -139,14 +139,28 @@
                            (click)="unblockUser()"
                            [disabled]=""
                         >
-                           <fa-icon [icon]="['fas', 'unlock']"></fa-icon> Blokkolás feloldása
+                           <fa-icon [icon]="['fas', 'unlock']"></fa-icon> Spect blokk feloldása
                         </button>
                      }
                      @if (!userStatus?.blocked) {
                         <button class="btn btn-sm btn-primary mb-1 me-1" (click)="blockUser()" [disabled]="">
-                           <fa-icon [icon]="['fas', 'ban']"></fa-icon> Blokkolás
+                           <fa-icon [icon]="['fas', 'ban']"></fa-icon> Spect blokk
                         </button>
                      }
+                     <button
+                        class="btn btn-sm btn-primary mb-1 me-1"
+                        (click)="blockUserDisqus()"
+                        [disabled]=""
+                     >
+                        <fa-icon [icon]="['fas', 'ban']"></fa-icon> Disqus blokk
+                     </button>
+                     <button
+                        class="btn btn-sm btn-primary mb-1 me-1"
+                        (click)="unblockUserDisqus()"
+                        [disabled]=""
+                     >
+                        <fa-icon [icon]="['fas', 'unlock']"></fa-icon> Disqus blokk levétele
+                     </button>
                      @if (!userStatus?.flagbot) {
                         <button
                            class="btn btn-sm btn-primary mb-1 me-1"

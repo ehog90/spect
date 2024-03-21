@@ -35,8 +35,30 @@ export class UserManagementService {
       );
    }
 
+   public blockUserDisqus(userId: string): Observable<IUser> {
+      return this.userDataService.blockUserDisqus(userId).pipe(
+         catchError((error) => {
+            this.toastr.error(this.formatError(error), 'Blokkolás sikertelen!');
+            return throwError(error);
+         }),
+         tap((result) =>
+            this.toastr.success('Felhasználó blokkolva!', result ? result.lastKnownNames.displayName : ''),
+         ),
+      );
+   }
+
    public unblockUser(userId: string): Observable<IUser> {
       return this.userDataService.unblockUser(userId).pipe(
+         catchError((error) => {
+            this.toastr.error(this.formatError(error), 'Blokkolás feloldása sikertelen!');
+            return throwError(error);
+         }),
+         tap((result) => this.toastr.success('Blokkolás feloldva!', result.lastKnownNames.displayName)),
+      );
+   }
+
+   public unblockUserDisqus(userId: string): Observable<IUser> {
+      return this.userDataService.unblockUserDisqus(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás feloldása sikertelen!');
             return throwError(error);

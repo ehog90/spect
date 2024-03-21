@@ -71,7 +71,7 @@ import { UserManagementService } from '@services/user-management.service';
 import { UserStatusService } from '@services/user-status.service';
 import { ChartModule } from 'angular-highcharts';
 import { environment } from 'environments/environment';
-import * as moment from 'moment';
+import moment from 'moment';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';

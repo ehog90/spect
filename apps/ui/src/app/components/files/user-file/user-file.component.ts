@@ -99,6 +99,15 @@ export class UserFileComponent implements OnInit {
       });
    }
 
+   public async blockUserDisqus() {
+      if (!this.userStatus) {
+         return;
+      }
+      this.userManagementService.blockUserDisqus(this.userStatus.userId).subscribe((_) => {
+         this.queryUserStatus();
+      });
+   }
+
    public displayHeatmap(label = false) {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
          userData: this.userStatus,
@@ -255,6 +264,15 @@ export class UserFileComponent implements OnInit {
          return;
       }
       this.userManagementService.unblockUser(this.userStatus.userId).subscribe((_) => {
+         this.queryUserStatus();
+      });
+   }
+
+   public async unblockUserDisqus() {
+      if (!this.userStatus) {
+         return;
+      }
+      this.userManagementService.unblockUserDisqus(this.userStatus.userId).subscribe((_) => {
          this.queryUserStatus();
       });
    }

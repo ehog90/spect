@@ -39,6 +39,10 @@ export class UserDataService {
       return this.http.put<IUser>(`/api/users/${userId}/block`, {});
    }
 
+   public blockUserDisqus(userId: string): Observable<IUser> {
+      return this.http.post<IUser>(`/api/direct-disqus/forum/blocking/${userId}`, {});
+   }
+
    public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
       return this.http
          .post<IUser[]>(`/api/users/bulk-find-users`, {
@@ -133,6 +137,10 @@ export class UserDataService {
 
    public unblockUser(userId: string): Observable<IUser> {
       return this.http.delete<IUser>(`/api/users/${userId}/unblock`, {});
+   }
+
+   public unblockUserDisqus(userId: string): Observable<IUser> {
+      return this.http.delete<IUser>(`/api/direct-disqus/forum/blocking/${userId}`, {});
    }
 
    public unwatchUser(userId: string): Observable<IUser> {

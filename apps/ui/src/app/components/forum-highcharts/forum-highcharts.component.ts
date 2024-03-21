@@ -111,13 +111,13 @@ export class ForumHighchartsComponent implements OnInit, OnChanges {
          subtitle: {
             style: {
                color: this.themeService.colors.chartMain,
-               font: 'bold 12px "system-ui", sans-serif',
+               font: 'bold 12px "manrope", sans-serif',
             },
          },
 
          legend: {
             itemStyle: {
-               font: '10pt "system-ui", sans-serif',
+               font: '10pt "manrope", sans-serif',
                color: this.themeService.colors.chartMain,
             },
             itemHoverStyle: {
@@ -131,7 +131,7 @@ export class ForumHighchartsComponent implements OnInit, OnChanges {
             },
             labelStyle: {
                fontSize: '14pt',
-               fontFamily: '"system-ui", sans-serif',
+               fontFamily: '"manrope", sans-serif',
                fontWeight: '200',
             },
          },
