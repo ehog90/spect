@@ -1,4 +1,4 @@
-FROM nginx:1.25.2-alpine3.18 as host
+FROM nginx:1.25.4-alpine3.18 as host
 
 WORKDIR /app
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
