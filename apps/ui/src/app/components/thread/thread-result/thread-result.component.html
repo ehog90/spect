@@ -39,7 +39,7 @@
          </a>
          <span>
             <fa-icon icon="calendar" class="me-1"></fa-icon>
-            {{ timeAgo }} | {{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}
+            {{ thread().created | formatToNow }} | {{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}
          </span>
          @if (upvote()) {
             <span class="me-1">

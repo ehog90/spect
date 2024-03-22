@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, input, signal } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
-import moment from 'moment';
 import { debounceTime, filter } from 'rxjs/operators';
 
 import { IThread, ITickEvent, IWatchedForum } from './../../../interfaces';
@@ -71,10 +70,6 @@ export class ThreadResultComponent implements OnInit {
       const link = this.thread().link;
       return this.externalDereferer() ? dereferLink(link) : link;
    });
-
-   public get timeAgo() {
-      return moment(this.thread().created).fromNow();
-   }
 
    // #endregion Public Accessors (4)
 

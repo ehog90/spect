@@ -1,4 +1,14 @@
-import { Component, EventEmitter, OnInit, Output, computed, input, model, signal } from '@angular/core';
+import {
+   Component,
+   EventEmitter,
+   OnInit,
+   Output,
+   computed,
+   input,
+   model,
+   output,
+   signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -13,7 +23,6 @@ import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
-import moment from 'moment';
 import { map } from 'rxjs/operators';
 
 import { UserFileComponent } from '../files/user-file/user-file.component';
@@ -40,7 +49,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    public customNameDisplayed = signal(true);
    public watchedForum = signal<IWatchedForum | null>(null);
 
-   @Output() public chevronAction = new EventEmitter();
+   public chevronAction = output();
    public comment = input.required<IComment>();
 
    public expanded = model(true);
@@ -102,10 +111,6 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    public hasExcessiveLineBreaks = computed(() => {
       return this.lineBreaks() > 10;
-   });
-
-   public timeAgo = computed(() => {
-      return moment(this.comment().commentBody?.time).fromNow();
    });
 
    public visualData = computed(() => {

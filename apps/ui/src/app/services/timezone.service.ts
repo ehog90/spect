@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import moment from 'moment-timezone';
 
 @Injectable({
    providedIn: 'root',
@@ -8,7 +7,7 @@ export class TimezoneService {
    // #region Public Methods (1)
 
    public resolveCurrentTimezone(fromCache = false): string {
-      return moment.tz.guess(fromCache);
+      return Intl.DateTimeFormat().resolvedOptions().timeZone;
    }
 
    // #endregion Public Methods (1)

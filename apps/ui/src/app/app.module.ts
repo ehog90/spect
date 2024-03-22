@@ -71,7 +71,6 @@ import { UserManagementService } from '@services/user-management.service';
 import { UserStatusService } from '@services/user-status.service';
 import { ChartModule } from 'angular-highcharts';
 import { environment } from 'environments/environment';
-import moment from 'moment';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';
@@ -123,7 +122,11 @@ import { SpeechIconComponent } from './components/icons/speech-icon/speech-icon.
 import { ToggleComponent } from './components/toggle/toggle.component';
 import { GenericState } from './store/generic/generic.state';
 library.add(fas);
-moment.locale('hu');
+
+import { hu } from 'date-fns/locale';
+import { setDefaultOptions } from 'date-fns/setDefaultOptions';
+import { FormatToNowPipe } from './pipes/format-to-now.pipe';
+setDefaultOptions({ locale: hu });
 
 @NgModule({
    declarations: [
@@ -151,6 +154,7 @@ moment.locale('hu');
       MediaModalViewComponent,
       ForumGlyphComponent,
       SizePipe,
+      FormatToNowPipe,
       MediaItemComponent,
       UserHeaderComponent,
       PlaygroundComponent,

@@ -189,7 +189,8 @@
                      </div>
                      <div class="meta-row font-weight-normal">
                         <fa-icon [icon]="['fas', 'clock']"></fa-icon>
-                        {{ timeAgo() }} | {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                        {{ comment().commentBody?.time | formatToNow }} |
+                        {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
                      </div>
                   </div>
                </div>

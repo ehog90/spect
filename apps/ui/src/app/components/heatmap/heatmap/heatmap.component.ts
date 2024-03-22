@@ -16,13 +16,13 @@ import { UserDataService } from '@services/data/user-data.service';
 import { BaseType, easeBackInOut, select, Selection } from 'd3';
 import range from 'lodash/range';
 import uniq from 'lodash/uniq';
-import moment from 'moment';
 import { forkJoin, of, Subject } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { debounceTime, map } from 'rxjs/operators';
 import { randomIntBetween } from '../../../helpers/number.helper';
 import { zipToObject } from '../../../helpers/object.helper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { format } from 'date-fns/format';
 
 export interface IHeatMapEntry {
    // #region Properties (5)
@@ -383,7 +383,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
                (_, index) =>
                   `translate(0, 13) rotate(-45 ${38 + this.hourAxisSize + this.gridBlockSize * index} 8)`,
             )
-            .text((value: IUserDailyActivity) => moment(new Date(value.date)).format('YYYY.MM.DD'))
+            .text((value: IUserDailyActivity) => format(new Date(value.date), 'yyyy.MM.dd'))
             .attr('class', (_, index) => (index % 2 === 0 ? 'axis-text alternate' : 'axis-text'));
       }
 

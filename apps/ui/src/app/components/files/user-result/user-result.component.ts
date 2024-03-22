@@ -1,13 +1,11 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { IUser, IUserNameWithId } from '@app/interfaces';
+import { IUserNameWithId } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
-import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
-import moment from 'moment';
 
 import { UserFileComponent } from '../user-file/user-file.component';
 
@@ -17,7 +15,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
    styleUrls: ['./user-result.component.scss'],
 })
 export class UserResultComponent extends WithUserStatus implements OnInit {
-   // #region Properties (6)
+   // #region Properties (5)
 
    @Input()
    public allowRefresh = false;
@@ -30,7 +28,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    @Input()
    public user: IUserNameWithId;
 
-   // #endregion Properties (6)
+   // #endregion Properties (5)
 
    // #region Constructors (1)
 
@@ -44,15 +42,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (1)
-
-   public get lastSeenAgo() {
-      return moment(this.userStatus?.lastSeen).fromNow();
-   }
-
-   // #endregion Public Accessors (1)
-
-   // #region Public Methods (7)
+   // #region Public Methods (5)
 
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
@@ -102,5 +92,5 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       userFiles.init();
    }
 
-   // #endregion Public Methods (7)
+   // #endregion Public Methods (5)
 }
