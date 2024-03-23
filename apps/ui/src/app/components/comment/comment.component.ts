@@ -138,7 +138,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       const linkRegexToReplace = new RegExp('<a ', 'gi');
       highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
 
-      if (this.highlights) {
+      if (this.highlights()) {
          const highlightStyle = `style="background-color: ${this.visualData().foregroundColor}; color: ${this.visualData().backgroundColor}"`;
          for (const highlight of this.highlights()) {
             if (highlight) {
