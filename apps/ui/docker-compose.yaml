@@ -14,4 +14,4 @@ services:
          - 5003:5003
       volumes:
          - /regor/ui/spect:/ui
-         - /regor/spect-images:/media
+         - /regor/spect-images:/spect-media

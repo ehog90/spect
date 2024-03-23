@@ -48,7 +48,7 @@ export class BackendService {
    }
 
    public getSavedMediaSrc(name: string, isThumb = true): string {
-      return `/media/${isThumb ? 'thumbnails' : 'full-images'}/${name}`;
+      return `/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${name}`;
    }
 
    public getUserActivityForHeatmap(userId: string): Observable<IUserActivity> {
