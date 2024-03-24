@@ -1,4 +1,5 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization.Attributes;
 
@@ -8,6 +9,12 @@ namespace SpectBackend.Entities.Mongo
     public class MediaWithComments
     {
         [BsonElement("name")] public string Name { get; set; }
+        
+        [BsonElement("p")] public string Path { get; set; }
+        
+        [BsonElement("cks")] public string? Checksum { get; set; }
+        
+        [BsonElement("v")] public float? Version { get; set; }
 
         [BsonElement("lf")] public string LastForum { get; set; }
 

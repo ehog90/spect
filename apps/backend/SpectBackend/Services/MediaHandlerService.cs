@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Extensions;
@@ -24,7 +24,10 @@ namespace SpectBackend.Services
         private static readonly string ThumbnailsDir = Path.Combine(MediaBaseDir, "thumbnails");
         private readonly HttpClient _httpClient;
         private static readonly int ThumbnailSize = 200;
-        private static readonly JpegEncoder ThumbnailJpegEncoder = new() {Quality = 45};
+        private static readonly int FullImageSize = 1000;
+        private static readonly string FullImageExtension = "webp";
+        private static readonly WebpEncoder ThumbnailWebpEncoder = new() { Quality = 45 };
+        private static readonly WebpEncoder FullImageWebpConverter = new() { Quality = 60 };
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<MediaHandlerService> _logger;
 
@@ -55,51 +58,92 @@ namespace SpectBackend.Services
                     if (disqusMediaResult.IsSuccessStatusCode)
                     {
                         var imageBytes = await disqusMediaResult.Content.ReadAsByteArrayAsync();
-                        var imageFormat =  Image.DetectFormat(imageBytes);
-                        using var originalImage =   Image.Load(imageBytes);
+                        var imageFormat = Image.DetectFormat(imageBytes);
+                        var extension = imageFormat.FileExtensions.First();
+                        
+                        var fileNameWithMd5 = CalculateMd5(imageBytes);
+                        var fullNameWithMd5 = $"{fileNameWithMd5}.{extension}";
+                        var alreadySavedWithMd5 = await _mongoDao.GetSavedMediaByIdAsync(fullNameWithMd5);
+                        if (alreadySavedWithMd5 is { Version: null })
+                        {
+                            var fullPicLoc = Path.Join(FullImagesDir, alreadySavedWithMd5.Name);
+                            var thumbLoc = Path.Join(ThumbnailsDir, $"{alreadySavedWithMd5.Name}.jpg");
+                            _logger.LogWarning("{NewFileName}: Media is already saved in old format (), removing...",
+                                fullPicLoc);
+                            try
+                            {
+                                File.Delete(fullPicLoc);
+                                File.Delete(thumbLoc);
+                            }
+                            catch (Exception exception)
+                            {
+                                _logger.LogWarning("{NewFileName}: Unable to delete legacy media", fullPicLoc);
+                            }
+
+                            await _mongoDao.RemoveSavedMediaAsync(fullNameWithMd5, CancellationToken.None);
+                        }
+
+                        using var originalImage = Image.Load(imageBytes);
                         var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
                             originalImage.Height, ThumbnailSize);
+                        var (fullImageWidth, fullImageHeight, fullImageResize) = AdjustImageSize(originalImage.Width,
+                            originalImage.Height, FullImageSize);
                         using var thumbnail = originalImage.Clone(context => { });
+                        using var fullImage = originalImage.Clone(context => { });
                         if (thumbnailResize)
                         {
                             thumbnail.Mutate(x => x.Resize(width, height));
                         }
-                        var extension = imageFormat.FileExtensions.First();
-                        var newFileName = CalculateMd5(imageBytes);
+
+                        if (fullImageResize)
+                        {
+                            fullImage.Mutate(x => x.Resize(fullImageWidth, fullImageHeight));
+                        }
+
+                        var shaName = CalculateSha256(imageBytes);
+                        var pathWithoutFileName = GenerateFolderStructure(shaName);
+                        var newPath = Path.Join(pathWithoutFileName, shaName);
+                        Directory.CreateDirectory(Path.Combine(ThumbnailsDir, pathWithoutFileName));
+                        Directory.CreateDirectory(Path.Combine(FullImagesDir, pathWithoutFileName));
                         var savedMediaInfo = new MediaWithComments
                         {
                             Author = comment.CommentBody.Author,
+                            Checksum = shaName,
+                            Version = 2,
                             MediaInfo = savedCommentMedia,
-                            Name = $"{newFileName}.{extension}",
+                            Name = $"{shaName}.{FullImageExtension}",
+                            Path = $"{newPath}.{FullImageExtension}",
                             LastTime = comment.CommentBody.Time,
                             LastForum = comment.ForumId,
                             IsAnimated = originalImage.Frames.Count() > 1,
-                            Extension = extension,
-                            Size = imageBytes.Length
+                            Extension = FullImageExtension,
+                            Comments = alreadySavedWithMd5?.Comments ?? Array.Empty<Comment>()
                         };
-                        dataToSave.Add(Tuple.Create(savedMediaInfo, comment));
-                        savedMediae.Add(savedMediaInfo);
                         try
                         {
-                            var thumbnailLocation = Path.Combine(ThumbnailsDir, $"{newFileName}.{extension}.jpg");
-                            var fullImageLocation = Path.Combine(FullImagesDir, $"{newFileName}.{extension}");
+                            var thumbnailLocation = Path.Combine(ThumbnailsDir, $"{newPath}.{FullImageExtension}");
+                            var fullImageLocation = Path.Combine(FullImagesDir, $"{newPath}.{FullImageExtension}");
                             var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
-                            await File.WriteAllBytesAsync(
-                                fullImageLocation,
-                                imageBytes);
-                            await thumbnail.SaveAsJpegAsync(thumbnailOutStream, ThumbnailJpegEncoder);
+                            var fullImageOutStream = new FileStream(fullImageLocation, FileMode.CreateNew);
+                            await fullImage.SaveAsync(fullImageOutStream, FullImageWebpConverter);
+                            await thumbnail.SaveAsync(thumbnailOutStream, ThumbnailWebpEncoder);
+                            var fileInfo = new FileInfo(fullImageLocation);
+                            savedMediaInfo.Size = fileInfo.Length;
                         }
                         catch (Exception exception)
                         {
                             if (exception.Message.Contains("already exists"))
                             {
-                                _logger.LogWarning("{NewFileName}: Media is already saved", newFileName);
+                                _logger.LogWarning("{NewFileName}: Media is already saved", newPath);
                             }
                             else
                             {
                                 _logger.LogError("Media processing error (single): {Exception}", exception);
                             }
                         }
+
+                        dataToSave.Add(Tuple.Create(savedMediaInfo, comment));
+                        savedMediae.Add(savedMediaInfo);
                     }
                 }
                 catch (Exception exception)
@@ -153,12 +197,27 @@ namespace SpectBackend.Services
             return Tuple.Create(width, height, resize);
         }
 
+        private static string CalculateSha256(byte[] bytes)
+        {
+            using var sha256 = SHA256.Create();
+            var hash = sha256.ComputeHash(bytes);
+            return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+        }
+
         private static string CalculateMd5(byte[] bytes)
         {
             using var md5 = MD5.Create();
             var hash = md5.ComputeHash(bytes);
             return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
         }
+
+        private static string GenerateFolderStructure(string str, int firstChars = 9, int parts = 3)
+        {
+            var firstCharsStr = str.Substring(0, firstChars);
+            return Path.Join(Enumerable.Range(0, firstCharsStr.Length / parts)
+                .Select(i => firstCharsStr.Substring(i * parts, parts)).ToArray());
+        }
+
 
         public void UnlinkMedia(string name)
         {
