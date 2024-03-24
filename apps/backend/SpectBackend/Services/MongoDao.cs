@@ -375,10 +375,12 @@ namespace SpectBackend.Services
             Comment comment)
         {
             var newSavedComment = comment.Clone();
+            var comments = new List<Comment>(mediaWithComments.Comments);
+            comments.Add(newSavedComment);
             newSavedComment.Id = ObjectId.Empty;
             var filter = Builders<MediaWithComments>.Filter.Eq(s => s.Name, mediaWithComments.Name);
             var update = Builders<MediaWithComments>.Update
-                .AddToSet(p => p.Comments, newSavedComment)
+                .AddToSetEach(p => p.Comments, comments)
                 .AddToSet(m => m.UsersPostedThis, comment.CommentBody.Author.UserId)
                 .Set(x => x.LastTime, mediaWithComments.LastTime)
                 .Set(x => x.IsAnimated, mediaWithComments.IsAnimated)
