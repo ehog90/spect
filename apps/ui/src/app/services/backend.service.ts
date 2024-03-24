@@ -47,10 +47,6 @@ export class BackendService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getSavedMediaSrc(name: string, isThumb = true): string {
-      return `/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${name}`;
-   }
-
    public getUserActivityForHeatmap(userId: string): Observable<IUserActivity> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       return this.http

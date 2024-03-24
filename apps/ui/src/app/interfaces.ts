@@ -120,6 +120,8 @@ export interface IMedia {
    lastForum: string;
    lastUserId: string;
    lastUserName: string;
+   version?: number;
+   path?: string;
 }
 
 export interface ISelectableMedia {

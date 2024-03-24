@@ -2,7 +2,7 @@
    class="media-outer text-primary"
    (click)="selectable ? toggleSelection() : displayAction.next(savedMedia)"
    [ngStyle]="{
-      'background-image': 'url(' + backendService.getSavedMediaSrc(savedMedia.name) + '.jpg)'
+      'background-image': 'url(' + mediaDataService.getSavedMediaSrc(savedMedia, true) + ')'
    }"
 >
    @if (!hideDetails && !selectable) {

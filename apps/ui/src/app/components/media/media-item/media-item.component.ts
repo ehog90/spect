@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
+import { MediaDataService } from '@services/data/media-data.service';
 
 @Component({
    selector: 'regor-media-item',
@@ -8,7 +9,10 @@ import { BackendService } from '@services/backend.service';
    styleUrls: ['./media-item.component.scss'],
 })
 export class MediaItemComponent implements OnInit {
-   // #region Properties (6)
+   // #region Properties (8)
+
+   public readonly backendService = inject(BackendService);
+   public readonly mediaDataService = inject(MediaDataService);
 
    @Output()
    public displayAction = new EventEmitter<IMedia>();
@@ -23,13 +27,7 @@ export class MediaItemComponent implements OnInit {
    @Output()
    public selectedAction = new EventEmitter<boolean>();
 
-   // #endregion Properties (6)
-
-   // #region Constructors (1)
-
-   constructor(public backendService: BackendService) {}
-
-   // #endregion Constructors (1)
+   // #endregion Properties (8)
 
    // #region Public Methods (2)
 

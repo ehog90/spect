@@ -35,6 +35,7 @@ import { commentToSpeech } from '../../utils/speech-safe-text';
 import { Observable } from 'rxjs';
 import { GenericState } from '../../store/generic/generic.state';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MediaDataService } from '@services/data/media-data.service';
 
 @Component({
    selector: 'regor-comment',
@@ -74,6 +75,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    constructor(
       public readonly backendService: BackendService,
+      public readonly mediaDataService: MediaDataService,
       private readonly essentialDataService: EssentialDataService,
       private readonly router: Router,
       private readonly modalWindowService: ModalWindowService,

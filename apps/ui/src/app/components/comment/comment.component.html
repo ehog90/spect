@@ -111,7 +111,7 @@
                               class="d-inline-flex align-items-center justify-content-center"
                               [ngStyle]="{
                                  'background-image':
-                                    'url(' + backendService.getSavedMediaSrc(image.name) + '.jpg)'
+                                    'url(' + mediaDataService.getSavedMediaSrc(image, true) + ')'
                               }"
                               (click)="displayMedia(image)"
                            >

@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { IComment, IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
+import { MediaDataService } from '@services/data/media-data.service';
 import slice from 'lodash/slice';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
@@ -29,11 +30,12 @@ export class MediaModalViewComponent {
    // #region Constructors (1)
 
    constructor(
-      public modalRef: BsModalRef,
-      public backendService: BackendService,
-      private commentDataService: CommentDataService,
-      private toastr: ToastrService,
-      private changeDetection: ChangeDetectorRef,
+      public readonly modalRef: BsModalRef,
+      public readonly backendService: BackendService,
+      public readonly mediaDataService: MediaDataService,
+      private readonly commentDataService: CommentDataService,
+      private readonly toastr: ToastrService,
+      private readonly changeDetection: ChangeDetectorRef,
    ) {}
 
    // #endregion Constructors (1)
@@ -75,7 +77,7 @@ export class MediaModalViewComponent {
 
    public downloadImg() {
       const link = document.createElement('a');
-      link.href = this.backendService.getSavedMediaSrc(this.currentMedia.name, false);
+      link.href = this.mediaDataService.getSavedMediaSrc(this.currentMedia, false);
       link.download = 'spect_' + this.currentMedia.name;
       document.body.appendChild(link);
       link.click();

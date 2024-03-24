@@ -71,7 +71,7 @@
    @if (imageView) {
       <img
          (click)="$event.stopPropagation()"
-         [src]="backendService.getSavedMediaSrc(currentMedia?.name, false)"
+         [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
       />
    }
 </div>
