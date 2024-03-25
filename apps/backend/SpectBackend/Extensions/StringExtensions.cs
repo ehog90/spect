@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.RestRequests;
@@ -44,6 +45,13 @@ namespace SpectBackend.Extensions
         public static string RemoveHtml(this string input)
         {
             return Regex.Replace(input, "<.*?>", string.Empty);
+        }
+
+        public static string GenerateFolderStructureFromString(this string str, int firstChars = 9, int parts = 3)
+        {
+            var firstCharsStr = str.Substring(0, firstChars);
+            return Path.Join(Enumerable.Range(0, firstCharsStr.Length / parts)
+                .Select(i => firstCharsStr.Substring(i * parts, parts)).ToArray());
         }
     }
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
@@ -23,13 +22,63 @@ namespace SpectBackend.Services
         private static readonly string FullImagesDir = Path.Combine(MediaBaseDir, "full-images");
         private static readonly string ThumbnailsDir = Path.Combine(MediaBaseDir, "thumbnails");
         private readonly HttpClient _httpClient;
+        private static readonly int ThumbnailSizeAnimated = 150;
         private static readonly int ThumbnailSize = 200;
         private static readonly int FullImageSize = 1000;
         private static readonly string FullImageExtension = "webp";
-        private static readonly WebpEncoder ThumbnailWebpEncoder = new() { Quality = 45 };
-        private static readonly WebpEncoder FullImageWebpConverter = new() { Quality = 60 };
+
+        private static readonly WebpEncoder ThumbnailWebpEncoder =
+            new() { Quality = 45, Method = WebpEncodingMethod.Fastest };
+
+        private static readonly WebpEncoder ThumbnailWebpEncoderAnimated =
+            new()
+            {
+                Quality = 45, Method = WebpEncodingMethod.Fastest,
+                TransparentColorMode = WebpTransparentColorMode.Preserve, FilterStrength = 0
+            };
+
+        private static readonly WebpEncoder FullImageWebpConverter =
+            new() { Quality = 60, Method = WebpEncodingMethod.BestQuality };
+
+        private static readonly WebpEncoder FullImageWebpConverterAnimated =
+            new()
+            {
+                Quality = 45, Method = WebpEncodingMethod.BestQuality,
+                TransparentColorMode = WebpTransparentColorMode.Preserve, FilterStrength = 0
+            };
+
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<MediaHandlerService> _logger;
+
+        private WebpEncoder GetWebpEncoder(Image image, bool thumb = false)
+        {
+            if (thumb)
+            {
+                if (image.IsAnimated())
+                {
+                    return ThumbnailWebpEncoderAnimated;
+                }
+                return ThumbnailWebpEncoder;
+            }
+            if (image.IsAnimated())
+            {
+                return FullImageWebpConverterAnimated;
+            }
+            return FullImageWebpConverter;
+        }
+        
+        private int GetMaximumSize(Image image, bool thumb = false)
+        {
+            if (thumb)
+            {
+                if (image.IsAnimated())
+                {
+                    return ThumbnailSizeAnimated;
+                }
+                return ThumbnailSize;
+            }
+            return FullImageSize;
+        }
 
         public MediaHandlerService(IMongoDao mongoDao, ILogger<MediaHandlerService> logger)
         {
@@ -60,8 +109,8 @@ namespace SpectBackend.Services
                         var imageBytes = await disqusMediaResult.Content.ReadAsByteArrayAsync();
                         var imageFormat = Image.DetectFormat(imageBytes);
                         var extension = imageFormat.FileExtensions.First();
-                        
-                        var fileNameWithMd5 = CalculateMd5(imageBytes);
+
+                        var fileNameWithMd5 = imageBytes.CalculateMd5();
                         var fullNameWithMd5 = $"{fileNameWithMd5}.{extension}";
                         var alreadySavedWithMd5 = await _mongoDao.GetSavedMediaByIdAsync(fullNameWithMd5);
                         if (alreadySavedWithMd5 is { Version: null })
@@ -85,9 +134,9 @@ namespace SpectBackend.Services
 
                         using var originalImage = Image.Load(imageBytes);
                         var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
-                            originalImage.Height, ThumbnailSize);
+                            originalImage.Height, GetMaximumSize(originalImage, true));
                         var (fullImageWidth, fullImageHeight, fullImageResize) = AdjustImageSize(originalImage.Width,
-                            originalImage.Height, FullImageSize);
+                            originalImage.Height, GetMaximumSize(originalImage));
                         using var thumbnail = originalImage.Clone(context => { });
                         using var fullImage = originalImage.Clone(context => { });
                         if (thumbnailResize)
@@ -100,8 +149,8 @@ namespace SpectBackend.Services
                             fullImage.Mutate(x => x.Resize(fullImageWidth, fullImageHeight));
                         }
 
-                        var shaName = CalculateSha256(imageBytes);
-                        var pathWithoutFileName = GenerateFolderStructure(shaName);
+                        var shaName = imageBytes.CalculateSha256();
+                        var pathWithoutFileName = shaName.GenerateFolderStructureFromString();
                         var newPath = Path.Join(pathWithoutFileName, shaName);
                         Directory.CreateDirectory(Path.Combine(ThumbnailsDir, pathWithoutFileName));
                         Directory.CreateDirectory(Path.Combine(FullImagesDir, pathWithoutFileName));
@@ -125,8 +174,8 @@ namespace SpectBackend.Services
                             var fullImageLocation = Path.Combine(FullImagesDir, $"{newPath}.{FullImageExtension}");
                             var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
                             var fullImageOutStream = new FileStream(fullImageLocation, FileMode.CreateNew);
-                            await fullImage.SaveAsync(fullImageOutStream, FullImageWebpConverter);
-                            await thumbnail.SaveAsync(thumbnailOutStream, ThumbnailWebpEncoder);
+                            await fullImage.SaveAsync(fullImageOutStream, GetWebpEncoder(fullImage));
+                            await thumbnail.SaveAsync(thumbnailOutStream, GetWebpEncoder(thumbnail, true));
                             var fileInfo = new FileInfo(fullImageLocation);
                             savedMediaInfo.Size = fileInfo.Length;
                         }
@@ -196,28 +245,6 @@ namespace SpectBackend.Services
 
             return Tuple.Create(width, height, resize);
         }
-
-        private static string CalculateSha256(byte[] bytes)
-        {
-            using var sha256 = SHA256.Create();
-            var hash = sha256.ComputeHash(bytes);
-            return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-        }
-
-        private static string CalculateMd5(byte[] bytes)
-        {
-            using var md5 = MD5.Create();
-            var hash = md5.ComputeHash(bytes);
-            return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-        }
-
-        private static string GenerateFolderStructure(string str, int firstChars = 9, int parts = 3)
-        {
-            var firstCharsStr = str.Substring(0, firstChars);
-            return Path.Join(Enumerable.Range(0, firstCharsStr.Length / parts)
-                .Select(i => firstCharsStr.Substring(i * parts, parts)).ToArray());
-        }
-
 
         public void UnlinkMedia(string name)
         {
