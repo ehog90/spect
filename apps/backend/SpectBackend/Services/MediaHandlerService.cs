@@ -58,15 +58,18 @@ namespace SpectBackend.Services
                 {
                     return ThumbnailWebpEncoderAnimated;
                 }
+
                 return ThumbnailWebpEncoder;
             }
+
             if (image.IsAnimated())
             {
                 return FullImageWebpConverterAnimated;
             }
+
             return FullImageWebpConverter;
         }
-        
+
         private int GetMaximumSize(Image image, bool thumb = false)
         {
             if (thumb)
@@ -75,8 +78,10 @@ namespace SpectBackend.Services
                 {
                     return ThumbnailSizeAnimated;
                 }
+
                 return ThumbnailSize;
             }
+
             return FullImageSize;
         }
 
@@ -172,6 +177,16 @@ namespace SpectBackend.Services
                         {
                             var thumbnailLocation = Path.Combine(ThumbnailsDir, $"{newPath}.{FullImageExtension}");
                             var fullImageLocation = Path.Combine(FullImagesDir, $"{newPath}.{FullImageExtension}");
+                            if (File.Exists(thumbnailLocation))
+                            {
+                                File.Delete(thumbnailLocation);
+                            }
+
+                            if (File.Exists(fullImageLocation))
+                            {
+                                File.Delete(fullImageLocation);
+                            }
+
                             var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
                             var fullImageOutStream = new FileStream(fullImageLocation, FileMode.CreateNew);
                             await fullImage.SaveAsync(fullImageOutStream, GetWebpEncoder(fullImage));
