@@ -55,7 +55,7 @@
     "core-js": "^3.36.1",
     "d3": "^7.9.0",
     "date-fns": "^3.6.0",
-    "date-fns-tz": "^3.0.0-beta.1",
+    "date-fns-tz": "^3.0.0-beta.2",
     "firebase": "^10.9.0",
     "highcharts": "^11.4.0",
     "jquery": "^3.7.1",
