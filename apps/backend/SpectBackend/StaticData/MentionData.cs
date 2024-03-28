@@ -32,9 +32,9 @@ namespace SpectBackend.StaticData
             WatchToken.Of("reg*r"),
             WatchToken.Of("búzgor"),
             WatchToken.Of("robur"),
+            WatchToken.Of("cuculi"),
             WatchToken.Of("regospy"),
             WatchToken.Of("regospect"),
-            WatchToken.Of("grepor"),
             WatchToken.Of("redzsi"),
             WatchToken.Of("robúr"),
             WatchToken.Of("recsgor"),
@@ -60,7 +60,7 @@ namespace SpectBackend.StaticData
             WatchToken.Of("spect", TokenKind.WORD)
         };
 
-        public static readonly string[] ExcludeTokens = {"gregor"};
+        public static readonly string[] ExcludeTokens = { "gregor" };
 
         public static WatchToken[] AllTokens;
 
