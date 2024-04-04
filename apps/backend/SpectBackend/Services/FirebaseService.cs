@@ -45,11 +45,20 @@ namespace SpectBackend.Services
             var sendTo = (await _mongoDao.GetFirebaseRegistrationsAsync(CancellationToken.None))
                 .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
             var user = await _mongoDao.GetUserAsync(comment.CommentBody.Author.UserId);
-            var isBlocked = user?.Blocked ?? false;
+            if (user == null)
+            {
+                return;
+            }
+
+            var isBlocked = user.Blocked;
             var commentMesageRaw = (comment.CommentBody.Message.Raw ?? string.Empty).RemoveHtml();
             var commentMessage = commentMesageRaw.Length > 128
                 ? commentMesageRaw.Substring(0, 128) + '…'
                 : commentMesageRaw;
+
+            var customName = user.CustomName;
+            var userName = comment.CommentBody.Author.DisplayName;
+            var displayName = customName ?? userName;
 
             var notif = new FirebaseNotification
             {
@@ -57,7 +66,7 @@ namespace SpectBackend.Services
                 Blocked = isBlocked,
                 Forum = watchedForums.FirstOrDefault(y => y.DisqusID == comment.ForumId)?.Name ?? comment.ForumId,
                 UserName = comment.CommentBody.Author.UserName,
-                DisplayName = comment.CommentBody.Author.DisplayName,
+                DisplayName = displayName,
                 Message = commentMessage.RemoveHtml(),
                 Link = comment.GetCommentHardLink()
             };
