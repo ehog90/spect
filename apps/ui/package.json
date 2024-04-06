@@ -133,7 +133,7 @@
     "@nx/nx-darwin-arm64": "18.2.3",
     "@nx/nx-darwin-x64": "18.2.3",
     "@nx/nx-linux-x64-gnu": "18.2.3",
-    "@nx/nx-win32-x64-msvc": "18.2.2"
+    "@nx/nx-win32-x64-msvc": "18.2.3"
   },
   "husky": {
     "hooks": {
