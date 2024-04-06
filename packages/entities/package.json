@@ -41,7 +41,7 @@
   },
   "peerDependencies": {
     "@nestjs/mongoose": "^10.0.0",
-    "mongoose": "^7.0.0 | ^8.0.0"
+    "mongoose": "^7.0.0 || ^8.0.0"
   },
   "lint-staged": {
     "src/**/*.ts": [
