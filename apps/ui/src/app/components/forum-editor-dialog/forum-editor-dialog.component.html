@@ -19,7 +19,9 @@
          <div class="row">
             <div class="col-sm-12 col-md-6 col-lg-3">
                <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-                  <label for="disqusId" class="bg-white p-1">Fórum Disqus-azonosítója: </label>
+                  <label for="disqusId" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
+                     >Fórum Disqus-azonosítója:
+                  </label>
                   <input
                      type="text"
                      class="form-control"
@@ -35,7 +37,9 @@
             </div>
             <div class="col-sm-12 col-md-6 col-lg-3 mt-2 mt-md-0">
                <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-                  <label for="name" class="bg-white p-1">Fórum Elnevezése: </label>
+                  <label for="name" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
+                     >Fórum Elnevezése:
+                  </label>
                   <input
                      type="text"
                      class="form-control spect-input"
@@ -51,35 +55,51 @@
             </div>
             <div class="col-sm-12 col-md-6 col-lg-3">
                <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-                  <label for="backgroundColor" class="bg-white p-1">Háttérszín: </label>
-                  <input
-                     type="color"
-                     class="me-2"
-                     [(ngModel)]="watchedForum.visualData.backgroundColor"
-                     name="backgroundColor"
-                     id="backgroundColor"
-                     required
-                  />
+                  <label
+                     for="backgroundColor"
+                     regorForumColoring
+                     [fgColor]="watchedForum.visualData.foregroundColor"
+                     >Háttérszín:
+                  </label>
+                  <div>
+                     <input
+                        type="color"
+                        class="me-2"
+                        [(ngModel)]="watchedForum.visualData.backgroundColor"
+                        name="backgroundColor"
+                        id="backgroundColor"
+                        required
+                     />
+                  </div>
                </div>
             </div>
             <div class="col-sm-12 col-md-6 col-lg-3">
                <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-                  <label for="foregroundColor" class="bg-white p-1">Betűszín: </label>
-                  <input
-                     type="color"
-                     class="me-2"
-                     [(ngModel)]="watchedForum.visualData.foregroundColor"
-                     name="foregroundColor"
-                     id="foregroundColor"
-                     required
-                  />
+                  <label
+                     for="foregroundColor"
+                     regorForumColoring
+                     [fgColor]="watchedForum.visualData.foregroundColor"
+                     >Betűszín:
+                  </label>
+                  <div>
+                     <input
+                        type="color"
+                        class="me-2"
+                        [(ngModel)]="watchedForum.visualData.foregroundColor"
+                        name="foregroundColor"
+                        id="foregroundColor"
+                        required
+                     />
+                  </div>
                </div>
             </div>
          </div>
          <div class="row">
             <div class="col-sm-12 col-md-6">
                <div class="mt-1 mb-1 mt-md-2 mb-md-2">
-                  <label for="svg" class="bg-white p-1">Ikon: </label>
+                  <label for="svg" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
+                     >Ikon:
+                  </label>
                   <div>
                      <input
                         type="file"
@@ -108,7 +128,12 @@
                </div>
             </div>
             <div class="col-sm-12 col-md-6">
-               <label for="svg-container" class="bg-white p-1">Előnézet: </label>
+               <label
+                  for="svg-container"
+                  regorForumColoring
+                  [fgColor]="watchedForum.visualData.foregroundColor"
+                  >Előnézet:
+               </label>
                <div class="svg-container" id="svg-container">
                   <svg
                      regorForumColoring
