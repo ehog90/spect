@@ -126,7 +126,7 @@
     "swagger-ts-generator": "^2.0.6",
     "ts-node": "^10.9.2",
     "typescript": "5.4",
-    "webpack-bundle-analyzer": "^4.10.1",
+    "webpack-bundle-analyzer": "^4.10.2",
     "zone.js": "~0.14.4"
   },
   "optionalDependencies": {
