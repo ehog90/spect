@@ -91,7 +91,7 @@
     "@types/d3": "^7.4.3",
     "@types/jasmine": "^5.1.4",
     "@types/jasminewd2": "^2.0.13",
-    "@typescript-eslint/eslint-plugin": "^7.6.0",
+    "@typescript-eslint/eslint-plugin": "^7.7.0",
     "@typescript-eslint/parser": "^7.7.0",
     "chai": "^5.1.0",
     "chromedriver": "^122.0.6",
