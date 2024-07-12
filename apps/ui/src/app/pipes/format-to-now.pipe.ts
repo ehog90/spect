@@ -9,9 +9,12 @@ export class FormatToNowPipe implements PipeTransform {
       if (!value) {
          return '-';
       }
-      return formatDistanceToNow(value, { addSuffix: true, includeSeconds: true }).replace(
-         'körülbelül',
-         'kb.',
-      );
+      return formatDistanceToNow(value, { addSuffix: true, includeSeconds: true })
+         .replace('kevesebb mint', '< ')
+         .replace('körülbelül', 'kb.')
+         .replace('cel ezelőtt', 'e')
+         .replace('ával ezelőtt', 'ája')
+         .replace('pal ezelőtt', 'ja')
+         .replace('vel ezelőtt', 'e');
    }
 }
