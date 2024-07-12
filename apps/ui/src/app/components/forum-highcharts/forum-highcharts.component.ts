@@ -8,9 +8,8 @@ import { take } from 'rxjs/operators';
 
 import { IHighchartsForumData } from './../../interfaces';
 import { ComponentChanges, isSoloChange } from './../../utils/component-change';
-import { Select, Store } from '@ngxs/store';
+import { Store } from '@ngxs/store';
 import { ChartState } from '@app/store/chart/chart.state';
-import { Observable } from 'rxjs';
 import { ToggleForumDisabled } from '@app/store/chart/chart.actions';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -21,9 +20,10 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 })
 @UntilDestroy()
 export class ForumHighchartsComponent implements OnInit, OnChanges {
-   // #region Properties (6)
+   // #region Properties (7)
 
    public chart: Chart;
+   public hiddenForumIds = this.store.selectSignal(ChartState.getHiddenForumIds);
    @Input() public hours;
    @Input()
    public loading = false;
@@ -34,10 +34,7 @@ export class ForumHighchartsComponent implements OnInit, OnChanges {
    @Input()
    public type: ChartType = ChartType.Line;
 
-   @Select(ChartState.getHiddenForumIds)
-   hiddenForumIds$: Observable<string[]>;
-
-   // #endregion Properties (6)
+   // #endregion Properties (7)
 
    // #region Constructors (1)
 

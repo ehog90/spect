@@ -1,13 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
-import { AddUser } from '@app/store/user/user.actions';
 import { UserState } from '@app/store/user/user.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { Select, Store } from '@ngxs/store';
+import { Store } from '@ngxs/store';
 import { UserDataService } from '@services/data/user-data.service';
-import uniqBy from 'lodash/uniqBy';
-import { Observable, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
 
@@ -20,14 +18,12 @@ import { filter, map } from 'rxjs/operators';
 export class UserSearchComponent implements OnInit {
    // #region Properties (6)
 
+   public lastCheckedUsers = this.store.selectSignal(UserState.getUsers);
    public results: IUserNameWithId[] | null;
    public searchString = '';
    public searchSubscription: Subscription | null;
    public selectedUsers: IUser[] = [];
    public streamMonitor = createMonitor();
-
-   @Select(UserState.getUsers)
-   public lastCheckedUsers$: Observable<IUserNameWithId[]>;
 
    // #endregion Properties (6)
 
@@ -37,11 +33,12 @@ export class UserSearchComponent implements OnInit {
       private readonly activatedRoute: ActivatedRoute,
       private readonly userDataService: UserDataService,
       private readonly router: Router,
+      private readonly store: Store,
    ) {}
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (2)
+   // #region Public Getters And Setters (2)
 
    public get filteredToUsers() {
       return this.selectedUsers.length !== 0;
@@ -51,9 +48,9 @@ export class UserSearchComponent implements OnInit {
       return this.selectedUsers.map((u) => u.userId);
    }
 
-   // #endregion Public Accessors (2)
+   // #endregion Public Getters And Setters (2)
 
-   // #region Public Methods (7)
+   // #region Public Methods (6)
 
    public clear() {
       this.searchString = '';
@@ -109,5 +106,5 @@ export class UserSearchComponent implements OnInit {
       this.router.navigate(['search', source]);
    }
 
-   // #endregion Public Methods (7)
+   // #endregion Public Methods (6)
 }

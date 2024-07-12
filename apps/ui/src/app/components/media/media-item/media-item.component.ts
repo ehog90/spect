@@ -8,7 +8,7 @@ import { MediaDataService } from '@services/data/media-data.service';
    templateUrl: './media-item.component.html',
    styleUrls: ['./media-item.component.scss'],
 })
-export class MediaItemComponent implements OnInit {
+export class MediaItemComponent {
    // #region Properties (8)
 
    public readonly backendService = inject(BackendService);
@@ -31,7 +31,9 @@ export class MediaItemComponent implements OnInit {
 
    // #region Public Methods (2)
 
-   public ngOnInit() {}
+   public getSavedMediaSrc(savedMedia: IMedia) {
+      return { 'background-image': 'url(' + this.mediaDataService.getSavedMediaSrc(savedMedia, true) + ')' };
+   }
 
    public toggleSelection() {
       this.selected = !this.selected;

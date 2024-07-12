@@ -4,7 +4,7 @@ export interface ITheme {
    chartLegendFg: string;
    foregroundColor: string;
    backgroundColor: string;
-   name: string;
+   name: 'dark-style' | 'light-style';
 }
 
 export interface IComment {

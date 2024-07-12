@@ -75,12 +75,12 @@
       }
    </div>
    <div class="col-12 col-lg-6">
-      @if ((lastCheckedUsers$ | async)?.length > 0) {
+      @if (lastCheckedUsers()?.length > 0) {
          <div>
             <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
                <fa-icon [icon]="['fas', 'eye']" class="me-1 me-md-2"></fa-icon> Legutolsó megtekintések
             </h4>
-            @for (user of lastCheckedUsers$ | async; track user) {
+            @for (user of lastCheckedUsers(); track user) {
                <regor-user-result [user]="user" [allowRefresh]="true" [extraContent]="false">
                </regor-user-result>
             }

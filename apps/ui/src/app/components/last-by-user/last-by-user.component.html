@@ -1,7 +1,8 @@
 <regor-user-header [userId]="userId"></regor-user-header>
 <div class="mb-3 mt-3">
    <regor-range-selector
-      [(value)]="limit"
+      [value]="maxComments()"
+      (valueChange)="setMaxComments($event)"
       [min]="100"
       [max]="1000"
       [step]="20"

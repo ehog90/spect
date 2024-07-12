@@ -7,7 +7,7 @@ import { EssentialDataService } from './../../../services/data/essential-data.se
 import { LiveDataService } from './../../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Select } from '@ngxs/store';
+import { Select, Store } from '@ngxs/store';
 import { Observable } from 'rxjs';
 import { GenericState } from '../../../store/generic/generic.state';
 @UntilDestroy()
@@ -31,15 +31,8 @@ export class ThreadResultComponent implements OnInit {
    public newCommentsDebounced$ = new Observable<ITickEvent>();
    public newUpvotesDebounced$ = new Observable<ITickEvent>();
    public newDownvotesDebounced$ = new Observable<ITickEvent>();
-
-   @Select(GenericState.getDisqusDereferer)
-   private disqusDereferer$!: Observable<boolean>;
-
-   @Select(GenericState.getExternalDereferer)
-   private externalDereferer$!: Observable<boolean>;
-
-   public disqusDereferer = toSignal(this.disqusDereferer$);
-   public externalDereferer = toSignal(this.externalDereferer$);
+   public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
+   public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
 
    // #endregion Properties (8)
 
@@ -48,6 +41,7 @@ export class ThreadResultComponent implements OnInit {
    constructor(
       public readonly essentialDataService: EssentialDataService,
       public readonly liveDataService: LiveDataService,
+      private readonly store: Store,
    ) {}
 
    // #endregion Constructors (1)

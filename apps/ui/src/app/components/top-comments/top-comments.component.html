@@ -2,7 +2,8 @@
 <div class="row mb-4">
    <div class="col-12">
       <regor-range-selector
-         [(value)]="hours"
+         [value]="maxHours()"
+         (valueChange)="setMaxHours($event)"
          [min]="1"
          [max]="48"
          [textTemplateStable]="textTemplateStable"

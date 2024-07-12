@@ -20,24 +20,24 @@ import { ViewportScroller } from '@angular/common';
    styleUrls: ['./main-screen.component.scss'],
 })
 export class MainScreenComponent implements OnInit {
-   // #region Properties (10)
+   // #region Properties (13)
 
    private viewportScroller = inject(ViewportScroller);
 
-   @Select(MainScreenState.getHousBackward)
-   public hoursBackward$: Observable<number>;
+   public hoursBackward = this.store.selectSignal(MainScreenState.getHousBackward);
+   public hoursBackward$ = this.store.select(MainScreenState.getHousBackward);
    public lastRegorings: IComment[] = [];
    public lastThreads: IThread[] = [];
-   @Select(MainScreenState.getMaxResults)
-   public maxResults$: Observable<number>;
+   public maxResults = this.store.selectSignal(MainScreenState.getMaxResults);
+   public maxResults$ = this.store.select(MainScreenState.getMaxResults);
    public regorTokens: string[] = [];
    public regoringsMonitor = createMonitor();
    public targetElement: Element;
    public threadsMonitor = createMonitor();
-   @Select(MainScreenState.getTodayOnly)
-   public todayOnly$: Observable<boolean>;
+   public todayOnly = this.store.selectSignal(MainScreenState.getTodayOnly);
+   public todayOnly$ = this.store.select(MainScreenState.getTodayOnly);
 
-   // #endregion Properties (10)
+   // #endregion Properties (13)
 
    // #region Constructors (1)
 
@@ -50,7 +50,7 @@ export class MainScreenComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (9)
+   // #region Public Methods (10)
 
    public getThreadsDataSource(
       enabledForToday: boolean,
@@ -68,6 +68,10 @@ export class MainScreenComponent implements OnInit {
       );
    }
 
+   public goToMentions() {
+      this.viewportScroller.scrollToAnchor('mentions');
+   }
+
    public loadComments() {
       this.commentsDataService
          .getLastRegorings('all', 50)
@@ -79,10 +83,6 @@ export class MainScreenComponent implements OnInit {
       this.getThreadsQuery(enabledForToday, maxResults, hoursBackward).subscribe(
          (threads) => (this.lastThreads = threads),
       );
-   }
-
-   public goToMentions() {
-      this.viewportScroller.scrollToAnchor('mentions');
    }
 
    public ngOnInit(): void {
@@ -128,5 +128,5 @@ export class MainScreenComponent implements OnInit {
       this.store.dispatch(new SetTodayOnly(!todayOnly));
    }
 
-   // #endregion Public Methods (9)
+   // #endregion Public Methods (10)
 }

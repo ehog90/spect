@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { NgModule, NO_ERRORS_SCHEMA } from '@angular/core';
 import { AngularFireModule } from '@angular/fire/compat';
 import { AngularFireAuthModule } from '@angular/fire/compat/auth';
@@ -79,7 +79,6 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { ClipboardModule } from 'ngx-clipboard';
 import { ToastrModule } from 'ngx-toastr';
-import { NgxWebstorageModule } from 'ngx-webstorage';
 
 import { AppComponent } from './app.component';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
@@ -111,7 +110,6 @@ import { ParenthesisPipe } from './pipes/parenthesis.pipe';
 import { SvgGlyphComponent } from './components/svg-glyph/svg-glyph.component';
 import { DisqusIconComponent } from './components/icons/disqus-icon/disqus-icon.component';
 import { AppsMoreIconComponent } from './components/icons/apps-more-icon/apps-more-icon.component';
-import { NgxPullToRefreshModule } from 'ngx-pull-to-refresh';
 import { NgxsModule } from '@ngxs/store';
 import { ChartState } from './store/chart/chart.state';
 import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
@@ -126,6 +124,7 @@ library.add(fas);
 import { hu } from 'date-fns/locale';
 import { setDefaultOptions } from 'date-fns/setDefaultOptions';
 import { FormatToNowPipe } from './pipes/format-to-now.pipe';
+import { CommentState } from './store/comment/comment.state';
 setDefaultOptions({ locale: hu });
 
 @NgModule({
@@ -204,6 +203,8 @@ setDefaultOptions({ locale: hu });
       SpeechIconComponent,
       ToggleComponent,
    ],
+   schemas: [NO_ERRORS_SCHEMA],
+   bootstrap: [AppComponent],
    imports: [
       CommonModule,
       LoadingBarHttpClientModule,
@@ -222,18 +223,14 @@ setDefaultOptions({ locale: hu });
       FontAwesomeModule,
       BrowserAnimationsModule,
       BrowserModule,
-      HttpClientModule,
       FormsModule,
       ChartModule,
       AngularFireModule.initializeApp(environment.firebase),
       AngularFireDatabaseModule,
       AngularFireAuthModule,
-      NgxWebstorageModule.forRoot(),
-      NgxPullToRefreshModule,
-      NgxsModule.forRoot([ChartState, UserState, MainScreenState, SpeechState, GenericState]),
+      NgxsModule.forRoot([ChartState, UserState, MainScreenState, SpeechState, GenericState, CommentState]),
       NgxsReduxDevtoolsPluginModule.forRoot(),
-      NgxsStoragePluginModule.forRoot({ key: ['chart', 'user', 'mainScreen', 'tts', 'generic'] }),
-      // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
+      NgxsStoragePluginModule.forRoot({ keys: ['chart', 'user', 'mainScreen', 'tts', 'generic', 'comment'] }),
    ],
    providers: [
       BackendService,
@@ -252,9 +249,8 @@ setDefaultOptions({ locale: hu });
       VoteService,
       FirebaseService,
       CommentBackfillDataService,
+      provideHttpClient(withInterceptorsFromDi()),
    ],
-   schemas: [NO_ERRORS_SCHEMA],
-   bootstrap: [AppComponent],
 })
 export class AppModule {
    constructor(faIconLib: FaIconLibrary) {

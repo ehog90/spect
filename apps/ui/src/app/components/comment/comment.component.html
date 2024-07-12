@@ -76,9 +76,7 @@
                                  [brColor]="forumBackground()"
                                  [href]="media.resolvedUrl"
                                  target="_blank"
-                                 [ngStyle]="{
-                                    'background-image': 'url(' + media.thumbnailUrl + ')'
-                                 }"
+                                 [ngStyle]="getCommentStyle(media)"
                               ></a>
                            }
                            @if (media.disqusMediaType === '3') {
@@ -86,9 +84,7 @@
                                  class="youtube d-flex align-items-center justify-content-center"
                                  regorForumColoring
                                  [brColor]="forumBackground()"
-                                 [ngStyle]="{
-                                    'background-image': 'url(' + media.thumbnailUrl + ')'
-                                 }"
+                                 [ngStyle]="getCommentStyle(media)"
                                  [href]="media.resolvedUrl"
                                  target="_blank"
                               >
@@ -109,10 +105,7 @@
                               [brColor]="forumBackground()"
                               [fgColor]="forumBackground()"
                               class="d-inline-flex align-items-center justify-content-center"
-                              [ngStyle]="{
-                                 'background-image':
-                                    'url(' + mediaDataService.getSavedMediaSrc(image, true) + ')'
-                              }"
+                              [ngStyle]="getSavedImageStyle(image)"
                               (click)="displayMedia(image)"
                            >
                               @if (image?.isAnimated) {

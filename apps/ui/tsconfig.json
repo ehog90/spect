@@ -8,7 +8,6 @@
       "module": "es2020",
       "moduleResolution": "node",
       "experimentalDecorators": true,
-      "allowSyntheticDefaultImports": true,
       "importHelpers": true,
       "target": "ES2022",
       "esModuleInterop": true,

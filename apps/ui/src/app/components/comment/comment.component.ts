@@ -29,12 +29,10 @@ import { UserFileComponent } from '../files/user-file/user-file.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
 import { MediaContainerComponent } from '../media/media-container/media-container.component';
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
-import { Select, Store } from '@ngxs/store';
+import { Store } from '@ngxs/store';
 import { SpeechState } from '../../store/speech/speech.state';
 import { commentToSpeech } from '../../utils/speech-safe-text';
-import { Observable } from 'rxjs';
 import { GenericState } from '../../store/generic/generic.state';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { MediaDataService } from '@services/data/media-data.service';
 
 @Component({
@@ -44,96 +42,28 @@ import { MediaDataService } from '@services/data/media-data.service';
    animations: accordionAnimations(200),
 })
 export class CommentComponent extends WithUserStatus implements OnInit {
-   // #region Properties (17)
+   // #region Properties (23)
 
    public avatarLoaded = signal(false);
-   public customNameDisplayed = signal(true);
-   public watchedForum = signal<IWatchedForum | null>(null);
-
    public chevronAction = output();
    public comment = input.required<IComment>();
-
-   public expanded = model(true);
-   public highlights = input<string[] | null>(null);
-   public showActions = input(true);
-   public showBtnChronology = input(true);
-   public showBtnHistory = input(true);
-   public showHeader = input(true);
-
-   @Select(GenericState.getDisqusDereferer)
-   private disqusDereferer$!: Observable<boolean>;
-
-   @Select(GenericState.getExternalDereferer)
-   private externalDereferer$!: Observable<boolean>;
-
-   public disqusDereferer = toSignal(this.disqusDereferer$);
-   public externalDereferer = toSignal(this.externalDereferer$);
-
-   // #endregion Properties (17)
-
-   // #region Constructors (1)
-
-   constructor(
-      public readonly backendService: BackendService,
-      public readonly mediaDataService: MediaDataService,
-      private readonly essentialDataService: EssentialDataService,
-      private readonly router: Router,
-      private readonly modalWindowService: ModalWindowService,
-      private readonly store: Store,
-      userStatusHelperService: UserStatusService,
-   ) {
-      super(userStatusHelperService);
-   }
-
-   // #endregion Constructors (1)
-
-   // #region Public Accessors (6)
-
-   public lineBreaks = computed(() => this.comment().commentBody.message.raw.split(/\r\n|\r|\n/).length);
-
-   public disqusPageLink = computed(() => {
-      const link = this.comment().threadBody.link;
-      return this.disqusDereferer() ? dereferLink(link) : link;
-   });
-
+   public customNameDisplayed = signal(true);
    public discussionUrl = computed(() => {
       const link = getDiscussionUrlFromComment(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;
    });
-
    public discussionUrlWithAnchor = computed(() => {
       const link = getDiscussionUrlWithCommentAnchor(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;
    });
-
-   public originalPageUrl = computed(() => {
+   public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
+   public disqusPageLink = computed(() => {
       const link = this.comment().threadBody.link;
-      return this.externalDereferer() ? dereferLink(link) : link;
+      return this.disqusDereferer() ? dereferLink(link) : link;
    });
-
-   public hasExcessiveLineBreaks = computed(() => {
-      return this.lineBreaks() > 10;
-   });
-
-   public visualData = computed(() => {
-      return (
-         this.watchedForum()?.visualData ?? {
-            foregroundColor: 'initial',
-            backgroundColor: 'initial',
-         }
-      );
-   });
-
-   public forumForeground = computed(() => {
-      return this.visualData().foregroundColor;
-   });
-
-   public forumBackground = computed(() => {
-      return this.visualData().backgroundColor;
-   });
-
+   public expanded = model(true);
+   public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
    // TODO: Ugly, refactor this
-
    public formattedCommentMessage = computed(() => {
       let highlightedMessage = this.comment().commentBody.message.formatted;
       const linkStyle = `style="color: ${this.visualData().foregroundColor}; font-weight: bold; text-decoration: underline"`;
@@ -168,21 +98,57 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       }
       return highlightedMessage;
    });
+   public forumBackground = computed(() => {
+      return this.visualData().backgroundColor;
+   });
+   public forumForeground = computed(() => {
+      return this.visualData().foregroundColor;
+   });
+   public hasExcessiveLineBreaks = computed(() => {
+      return this.lineBreaks() > 10;
+   });
+   public highlights = input<string[] | null>(null);
+   public lineBreaks = computed(() => this.comment().commentBody.message.raw.split(/\r\n|\r|\n/).length);
+   public originalPageUrl = computed(() => {
+      const link = this.comment().threadBody.link;
+      return this.externalDereferer() ? dereferLink(link) : link;
+   });
+   public showActions = input(true);
+   public showBtnChronology = input(true);
+   public showBtnHistory = input(true);
+   public showHeader = input(true);
+   public visualData = computed(() => {
+      return (
+         this.watchedForum()?.visualData ?? {
+            foregroundColor: 'initial',
+            backgroundColor: 'initial',
+         }
+      );
+   });
+   public watchedForum = signal<IWatchedForum | null>(null);
 
-   // #endregion Public Accessors (6)
+   // #endregion Properties (23)
 
-   // #region Public Methods (13)
+   // #region Constructors (1)
+
+   constructor(
+      public readonly backendService: BackendService,
+      public readonly mediaDataService: MediaDataService,
+      private readonly essentialDataService: EssentialDataService,
+      private readonly router: Router,
+      private readonly modalWindowService: ModalWindowService,
+      private readonly store: Store,
+      userStatusHelperService: UserStatusService,
+   ) {
+      super(userStatusHelperService);
+   }
+
+   // #endregion Constructors (1)
+
+   // #region Public Methods (17)
 
    public avatarLoad() {
       this.avatarLoaded.set(true);
-   }
-
-   public toggleExpanded() {
-      this.expanded.update((v) => !v);
-   }
-
-   public toggleCustomNameDisplayed() {
-      this.customNameDisplayed.update((v) => !v);
    }
 
    public displayChronology() {
@@ -215,6 +181,14 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       imageDialog.setMedia(media, this.comment().images);
    }
 
+   public getCommentStyle(media: ILegacyMedia) {
+      return { 'background-image': 'url(' + media.thumbnailUrl + ')' };
+   }
+
+   public getSavedImageStyle(image: IMedia) {
+      return { 'background-image': 'url(' + this.mediaDataService.getSavedMediaSrc(image, true) + ')' };
+   }
+
    public isMediaSupported(media: ILegacyMedia): boolean {
       return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
    }
@@ -225,32 +199,6 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    public navigateToOriginalPage() {
       window.open(this.originalPageUrl(), '_blank');
-   }
-   public speech() {
-      if (speechSynthesis.speaking) {
-         speechSynthesis.cancel();
-      }
-
-      const pitch = this.store.selectSnapshot(SpeechState.getPitch);
-      const rate = this.store.selectSnapshot(SpeechState.getRate);
-      const voice = this.store.selectSnapshot(SpeechState.getVoice);
-      const spellCommentTime = this.store.selectSnapshot(SpeechState.getSpellCommentTime);
-      const spellCommenterName = this.store.selectSnapshot(SpeechState.getSpellAuthor);
-      const utterance = new SpeechSynthesisUtterance(
-         commentToSpeech(this.comment(), this.userStatus, spellCommenterName, spellCommentTime),
-      );
-
-      if (voice) {
-         const voices = speechSynthesis.getVoices();
-         const selectedVoice = voices.find((v) => v.voiceURI === voice);
-         if (selectedVoice) {
-            utterance.voice = selectedVoice;
-         }
-      }
-      utterance.pitch = pitch;
-      utterance.rate = rate;
-      utterance.lang = 'hu-HU';
-      speechSynthesis.speak(utterance);
    }
 
    public ngOnInit(): void {
@@ -295,9 +243,40 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       userFiles.init();
    }
 
-   // #endregion Public Methods (13)
+   public speech() {
+      if (speechSynthesis.speaking) {
+         speechSynthesis.cancel();
+      }
 
-   // #region Private Methods (1)
+      const pitch = this.store.selectSnapshot(SpeechState.getPitch);
+      const rate = this.store.selectSnapshot(SpeechState.getRate);
+      const voice = this.store.selectSnapshot(SpeechState.getVoice);
+      const spellCommentTime = this.store.selectSnapshot(SpeechState.getSpellCommentTime);
+      const spellCommenterName = this.store.selectSnapshot(SpeechState.getSpellAuthor);
+      const utterance = new SpeechSynthesisUtterance(
+         commentToSpeech(this.comment(), this.userStatus, spellCommenterName, spellCommentTime),
+      );
 
-   // #endregion Private Methods (1)
+      if (voice) {
+         const voices = speechSynthesis.getVoices();
+         const selectedVoice = voices.find((v) => v.voiceURI === voice);
+         if (selectedVoice) {
+            utterance.voice = selectedVoice;
+         }
+      }
+      utterance.pitch = pitch;
+      utterance.rate = rate;
+      utterance.lang = 'hu-HU';
+      speechSynthesis.speak(utterance);
+   }
+
+   public toggleCustomNameDisplayed() {
+      this.customNameDisplayed.update((v) => !v);
+   }
+
+   public toggleExpanded() {
+      this.expanded.update((v) => !v);
+   }
+
+   // #endregion Public Methods (17)
 }

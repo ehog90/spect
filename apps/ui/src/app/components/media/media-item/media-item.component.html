@@ -1,9 +1,7 @@
 <div
    class="media-outer text-primary"
    (click)="selectable ? toggleSelection() : displayAction.next(savedMedia)"
-   [ngStyle]="{
-      'background-image': 'url(' + mediaDataService.getSavedMediaSrc(savedMedia, true) + ')'
-   }"
+   [ngStyle]="getSavedMediaSrc(savedMedia)"
 >
    @if (!hideDetails && !selectable) {
       <div class="media-inner text-primary d-flex align-items-start justify-content-between flex-column">

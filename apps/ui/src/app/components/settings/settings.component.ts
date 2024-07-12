@@ -1,16 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 
-import { toSignal } from '@angular/core/rxjs-interop';
-import { IFirebaseEntity, IUserNameWithId } from '@app/interfaces';
+import { IFirebaseEntity } from '@app/interfaces';
 import { FirebaseService } from '@services/firebase.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastrService } from 'ngx-toastr';
-import { Observable, from, lastValueFrom, of } from 'rxjs';
+import { from, lastValueFrom, of } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { mergeMap } from 'rxjs/operators';
 
 import { FirebaseDataService } from './../../services/data/firebase-data.service';
-import { Select, Store } from '@ngxs/store';
+import { Store } from '@ngxs/store';
 import { ClearUsers } from '@app/store/user/user.actions';
 import { UserState } from '@app/store/user/user.state';
 import { SpeechState } from '../../store/speech/speech.state';
@@ -43,31 +42,13 @@ export class SettingsComponent implements OnInit {
    public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';
    public streamMonitor = createMonitor();
 
-   @Select(UserState.getUsers)
-   public lastCheckedUsers$: Observable<IUserNameWithId[]>;
-
-   @Select(SpeechState.getPitch)
-   public pitch$: Observable<number>;
-
-   @Select(SpeechState.getRate)
-   public rate$: Observable<number>;
-
-   @Select(SpeechState.getSpellAuthor)
-   private spellAuthor$!: Observable<boolean>;
-
-   @Select(SpeechState.getSpellCommentTime)
-   private spellCommentTime$!: Observable<boolean>;
-
-   @Select(GenericState.getDisqusDereferer)
-   private disqusDereferer$!: Observable<boolean>;
-
-   @Select(GenericState.getExternalDereferer)
-   private externalDereferer$!: Observable<boolean>;
-
-   public spellAuthor = toSignal(this.spellAuthor$);
-   public spellCommentTime = toSignal(this.spellCommentTime$);
-   public disqusDereferer = toSignal(this.disqusDereferer$);
-   public externalDereferer = toSignal(this.externalDereferer$);
+   public lastCheckedUsers = this.store.selectSignal(UserState.getUsers);
+   public pitch = this.store.selectSignal(SpeechState.getPitch);
+   public rate = this.store.selectSignal(SpeechState.getRate);
+   public spellAuthor = this.store.selectSignal(SpeechState.getSpellAuthor);
+   public spellCommentTime = this.store.selectSignal(SpeechState.getSpellCommentTime);
+   public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
+   public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
 
    // #endregion Properties (6)
 

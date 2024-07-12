@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { LocalStorage } from 'ngx-webstorage';
 import { Subject } from 'rxjs';
 
 import { ITheme } from './../interfaces';
+import { Store } from '@ngxs/store';
+import { GenericState } from '@app/store/generic/generic.state';
+import { SetTheme } from '@app/store/generic/generic.actions';
 
 @Injectable({
    providedIn: 'root',
@@ -10,8 +12,7 @@ import { ITheme } from './../interfaces';
 export class ThemeService {
    // #region Properties (3)
 
-   @LocalStorage()
-   private theme: string | null;
+   private theme = this.store.selectSignal(GenericState.getTheme);
 
    public readonly allThemes: ITheme[] = [
       {
@@ -38,7 +39,7 @@ export class ThemeService {
 
    // #region Constructors (1)
 
-   constructor() {
+   constructor(private readonly store: Store) {
       this.switchToSaved();
    }
 
@@ -74,18 +75,17 @@ export class ThemeService {
 
    // #region Public Methods (2)
 
-   public switchStyle(name: string) {
+   public switchStyle(name: 'dark-style' | 'light-style') {
       if (!this.containsStyle(name)) {
          return;
       }
       this.stylesheetResources.filter((s) => s.title).map((s) => (s.disabled = s.title !== name));
       this.themeChanged.next(name);
-      this.theme = name;
+      this.store.dispatch(new SetTheme(name));
    }
 
    public switchToSaved() {
-      const theme = this.theme ?? 'dark-style';
-      this.switchStyle(theme);
+      this.switchStyle(this.theme());
    }
 
    // #endregion Public Methods (2)

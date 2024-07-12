@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { IComment } from '@app/interfaces';
+import { SetMaxHours } from '@app/store/comment/comment.actions';
+import { CommentState } from '@app/store/comment/comment.state';
+import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { LocalStorage } from 'ngx-webstorage';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
 @Component({
@@ -9,36 +11,37 @@ import { createMonitor, monitor } from 'rxjs-stream-monitor';
    templateUrl: './top-comments.component.html',
    styleUrls: ['./top-comments.component.scss'],
 })
-export class TopCommentsComponent implements OnInit {
-   // #region Properties (3)
-   @LocalStorage()
-   public hours!: number;
-   public limit = 100;
-   public streamMonitor = createMonitor();
-   public comments: IComment[] = [];
+export class TopCommentsComponent {
+   // #region Properties (4)
 
-   // #endregion Properties (3)
+   public comments: IComment[] = [];
+   public limit = 100;
+   public maxHours = this.store.selectSignal(CommentState.getMaxHours);
+   public streamMonitor = createMonitor();
+
+   // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(private commentDataService: CommentDataService) {}
+   constructor(
+      private readonly commentDataService: CommentDataService,
+      private readonly store: Store,
+   ) {}
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (1)
-
-   public ngOnInit(): void {
-      if (!this.hours) {
-         this.hours = 24;
-      }
-   }
+   // #region Public Methods (2)
 
    public loadTopComments() {
       this.commentDataService
-         .getMostUpvotedComments(this.hours, this.limit)
+         .getMostUpvotedComments(this.maxHours(), this.limit)
          .pipe(monitor(this.streamMonitor))
          .subscribe((comments) => (this.comments = comments));
    }
 
-   // #endregion Public Methods (1)
+   public setMaxHours(hours: number) {
+      this.store.dispatch(new SetMaxHours(hours));
+   }
+
+   // #endregion Public Methods (2)
 }

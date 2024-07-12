@@ -3,4 +3,5 @@ export type GenericStateModel = {
       disqus: boolean;
       external: boolean;
    };
+   theme: 'dark-style' | 'light-style';
 };

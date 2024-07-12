@@ -6,26 +6,47 @@ import * as genericActions from './generic.actions';
    name: 'generic',
    defaults: {
       dereferer: { disqus: true, external: true },
+      theme: 'dark-style',
    },
 })
 export class GenericState {
+   // #region Public Static Methods (3)
+
    @Selector([GenericState])
-   static getDisqusDereferer(state: GenericStateModel) {
+   public static getDisqusDereferer(state: GenericStateModel) {
       return state.dereferer.disqus;
    }
 
    @Selector([GenericState])
-   static getExternalDereferer(state: GenericStateModel) {
+   public static getExternalDereferer(state: GenericStateModel) {
       return state.dereferer.external;
    }
+
+   @Selector([GenericState])
+   public static getTheme(state: GenericStateModel) {
+      return state.theme;
+   }
+
+   // #endregion Public Static Methods (3)
+
+   // #region Public Methods (3)
+
+   @Action(genericActions.SetTheme)
+   public setTheme({ patchState }: StateContext<GenericStateModel>, { theme }: genericActions.SetTheme) {
+      patchState({ theme });
+   }
+
    @Action(genericActions.ToggleDerefererForDisqus)
-   toggleDisqusDereferer({ patchState, getState }: StateContext<GenericStateModel>) {
+   public toggleDisqusDereferer({ patchState, getState }: StateContext<GenericStateModel>) {
       const { dereferer } = getState();
       patchState({ dereferer: { ...dereferer, disqus: !dereferer.disqus } });
    }
+
    @Action(genericActions.ToggleDerefererForExternal)
-   toggleExternalDereferer({ patchState, getState }: StateContext<GenericStateModel>) {
+   public toggleExternalDereferer({ patchState, getState }: StateContext<GenericStateModel>) {
       const { dereferer } = getState();
       patchState({ dereferer: { ...dereferer, external: !dereferer.external } });
    }
+
+   // #endregion Public Methods (3)
 }
