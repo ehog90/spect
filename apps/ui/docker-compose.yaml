@@ -13,5 +13,5 @@ services:
       ports:
          - 5003:5003
       volumes:
-         - /regor/ui/spect:/ui
+         - /regor/ui/spect/browser:/ui
          - /regor/spect-images:/spect-media
