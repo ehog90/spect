@@ -37,7 +37,7 @@
     "@angular/service-worker": "^18.1.0",
     "@fontsource/manrope": "^5.0.20",
     "@fortawesome/angular-fontawesome": "^0.15.0",
-    "@fortawesome/fontawesome-svg-core": "^6.5.2",
+    "@fortawesome/fontawesome-svg-core": "^6.6.0",
     "@fortawesome/free-solid-svg-icons": "^6.5.2",
     "@frsource/base64": "^1.0.67",
     "@microsoft/signalr": "^8.0.7",
