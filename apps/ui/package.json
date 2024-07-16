@@ -59,7 +59,7 @@
     "highcharts": "^11.4.6",
     "jquery": "^3.7.1",
     "lodash": "^4.17.21",
-    "ngx-bootstrap": "^18.0.0",
+    "ngx-bootstrap": "^18.0.2",
     "ngx-toastr": "^19.0.0",
     "popper.js": "^1.16.1",
     "quantize": "^1.0.2",
