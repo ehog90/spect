@@ -113,7 +113,7 @@
     "lint-staged": "^15.2.7",
     "ngx-clipboard": "^16.0.0",
     "node-wget": "^0.4.3",
-    "prettier": "^3.3.2",
+    "prettier": "^3.3.3",
     "prettier-eslint": "^16.3.0",
     "protractor": "~7.0.0",
     "protractor-cucumber-framework": "^9.14.0",
