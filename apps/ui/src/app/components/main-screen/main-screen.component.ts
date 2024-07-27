@@ -144,5 +144,9 @@ export class MainScreenComponent implements OnInit {
       this.store.dispatch(new SetSearch(value));
    }
 
+   public onClearSearch() {
+      this.store.dispatch(new SetSearch(''));
+   }
+
    // #endregion Public Methods (10)
 }
