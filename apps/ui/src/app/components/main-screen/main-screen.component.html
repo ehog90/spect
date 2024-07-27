@@ -22,15 +22,17 @@
                <div class="card-body">
                   <div class="d-flex flex-column gap-2">
                      <div class="input-group spect-input">
-                        <span class="input-group-text text-lg-center search" (click)="onClearSearch()">
-                           <fa-icon [icon]="['fas', 'broom']"></fa-icon>
-                        </span>
+                        @if (search()) {
+                           <span class="input-group-text text-lg-center search" (click)="onClearSearch()">
+                              <fa-icon [icon]="['fas', 'broom']"></fa-icon>
+                           </span>
+                        }
                         <input
                            type="search"
-                           [value]="search$ | async"
+                           [value]="search()"
                            regorInputThrottle
                            (onValueChanged)="onFilterValueChanged($event)"
-                           class="form-control form-control-sm"
+                           class="form-control"
                            placeholder="Szűrés"
                         />
                      </div>

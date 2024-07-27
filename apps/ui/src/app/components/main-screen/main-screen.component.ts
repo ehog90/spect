@@ -28,6 +28,7 @@ export class MainScreenComponent implements OnInit {
    // #region Properties (13)
 
    private viewportScroller = inject(ViewportScroller);
+   private search$ = this.store.select(MainScreenState.getSearch);
 
    public hoursBackward = this.store.selectSignal(MainScreenState.getHousBackward);
    public hoursBackward$ = this.store.select(MainScreenState.getHousBackward);
@@ -41,7 +42,8 @@ export class MainScreenComponent implements OnInit {
    public threadsMonitor = createMonitor();
    public todayOnly = this.store.selectSignal(MainScreenState.getTodayOnly);
    public todayOnly$ = this.store.select(MainScreenState.getTodayOnly);
-   public search$ = this.store.select(MainScreenState.getSearch);
+
+   public search = this.store.selectSignal(MainScreenState.getSearch);
 
    // #endregion Properties (13)
 
