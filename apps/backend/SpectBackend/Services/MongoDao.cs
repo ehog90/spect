@@ -634,7 +634,7 @@ namespace SpectBackend.Services
             var searchFilterTitle =
                 Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
                     new BsonRegularExpression($"/{search}/i"));
-            var filterUnion = Builders<SavedThread>.Filter.And(searchFilterTitle, searchFilterTitle);
+            var filterUnion = Builders<SavedThread>.Filter.And(gte, searchFilterTitle);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
             var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
             var result =
@@ -660,7 +660,7 @@ namespace SpectBackend.Services
             var searchFilterTitle =
                 Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
                     new BsonRegularExpression($"/{search}/i"));
-            var filterUnion = Builders<SavedThread>.Filter.And(searchFilterTitle, searchFilterTitle);
+            var filterUnion = Builders<SavedThread>.Filter.And(gte, searchFilterTitle);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
             var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
             var result =
