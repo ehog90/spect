@@ -39,6 +39,11 @@ $zindex-toast: 999999;
 
 // 2. Include any default variable overrides here
 
+$form-check-input-bg: $secondary;
+$input-bg: $primary;
+$input-color: $dark;
+$input-border-width: 0;
+
 // 3. Include remainder of required Bootstrap stylesheets
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/mixins";

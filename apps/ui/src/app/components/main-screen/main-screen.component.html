@@ -14,23 +14,33 @@
          </div>
       </div>
       <div>
-         <div class="d-flex flex-column gap-3 gap-md-4 mb-2 mb-md-3">
+         <div class="d-flex flex-column gap-2 gap-md-3 mb-2 mb-md-3">
             <div class="d-sm-block d-md-none">
                <button class="btn btn-primary btn-sm" (click)="goToMentions()">Említések</button>
             </div>
             <div class="card bg-dark text-primary">
                <div class="card-body">
-                  <regor-range-selector
-                     [value]="hoursBackward()"
-                     (valueChange)="setHoursBack($event)"
-                     [min]="1"
-                     [max]="48"
-                     [throttling]="100"
-                     [textTemplateStable]="textTemplateStable"
-                     [textTemplateDirty]="textTemplateDirty"
-                     [disabled]="todayOnly()"
-                  >
-                  </regor-range-selector>
+                  <div class="d-flex flex-column gap-2">
+                     <!-- <input
+                        type="search"
+                        regorInputThrottle
+                        (onValueChanged)="onFilterValueChanged($event)"
+                        class="form-control form-control-sm"
+                        placeholder="Szűrés"
+                     /> -->
+                     <regor-range-selector
+                        [value]="hoursBackward()"
+                        (valueChange)="setHoursBack($event)"
+                        [min]="1"
+                        [max]="48"
+                        [throttling]="100"
+                        [textTemplateStable]="textTemplateStable"
+                        [textTemplateDirty]="textTemplateDirty"
+                        [disabled]="todayOnly()"
+                     >
+                     </regor-range-selector>
+                  </div>
+
                   <ng-template let-value #textTemplateStable>
                      <div class="text-primary d-flex align-items-center justify-content-between w-100">
                         @if (todayOnly() === false) {
@@ -65,7 +75,7 @@
             </div>
             <div class="card bg-dark text-primary">
                <div class="card-body">
-                  <div class="mb-2">
+                  <div class="mb-1 mb-md-2">
                      <regor-range-selector
                         [value]="maxResults()"
                         [throttling]="100"
@@ -98,9 +108,7 @@
             <div class="col-12">
                <regor-loading-decorator [streamMonitor]="threadsMonitor">
                   @for (thread of lastThreads; track thread) {
-                     <div class="mb-3">
-                        <regor-thread-result [thread]="thread"></regor-thread-result>
-                     </div>
+                     <regor-thread-result [thread]="thread"></regor-thread-result>
                   }
                </regor-loading-decorator>
             </div>

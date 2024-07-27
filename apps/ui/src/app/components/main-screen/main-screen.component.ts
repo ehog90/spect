@@ -7,7 +7,7 @@ import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
 import { ThreadDataService } from './../../services/data/thread-data.service';
-import { Select, Store } from '@ngxs/store';
+import { Store } from '@ngxs/store';
 import { MainScreenState } from '@app/store/main-screen/main-screen.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { SetHoursBackward, SetMaxResults, SetTodayOnly } from '@app/store/main-screen/main-screen.actions';
@@ -126,6 +126,10 @@ export class MainScreenComponent implements OnInit {
    public toggleTodayThreads() {
       const todayOnly = this.store.selectSnapshot(MainScreenState.getTodayOnly);
       this.store.dispatch(new SetTodayOnly(!todayOnly));
+   }
+
+   public onFilterValueChanged(value: string) {
+      console.log('aaaasssa', value);
    }
 
    // #endregion Public Methods (10)

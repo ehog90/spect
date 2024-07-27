@@ -125,6 +125,7 @@ import { hu } from 'date-fns/locale';
 import { setDefaultOptions } from 'date-fns/setDefaultOptions';
 import { FormatToNowPipe } from './pipes/format-to-now.pipe';
 import { CommentState } from './store/comment/comment.state';
+import { InputThrottleDirective } from './directives/input-throttle.directive';
 setDefaultOptions({ locale: hu });
 
 @NgModule({
@@ -202,6 +203,7 @@ setDefaultOptions({ locale: hu });
       AppsMoreIconComponent,
       SpeechIconComponent,
       ToggleComponent,
+      InputThrottleDirective,
    ],
    schemas: [NO_ERRORS_SCHEMA],
    bootstrap: [AppComponent],
