@@ -8,6 +8,7 @@ import * as mainScreenActions from './main-screen.actions';
       hours: 24,
       todayOnly: true,
       maxResults: 20,
+      search: '',
    },
 })
 export class MainScreenState {
@@ -24,6 +25,10 @@ export class MainScreenState {
    @Selector([MainScreenState])
    static getTodayOnly(state: MainScreenStateModel) {
       return state.todayOnly;
+   }
+   @Selector([MainScreenState])
+   static getSearch(state: MainScreenStateModel) {
+      return state.search;
    }
 
    @Action(mainScreenActions.SetHoursBackward)
@@ -48,5 +53,10 @@ export class MainScreenState {
       { todayOnly }: mainScreenActions.SetTodayOnly,
    ) {
       patchState({ todayOnly });
+   }
+
+   @Action(mainScreenActions.SetSearch)
+   setSearch({ patchState }: StateContext<MainScreenStateModel>, { search }: mainScreenActions.SetSearch) {
+      patchState({ search });
    }
 }

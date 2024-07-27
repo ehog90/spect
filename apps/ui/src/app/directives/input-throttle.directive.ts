@@ -14,6 +14,10 @@ export class InputThrottleDirective implements OnInit {
       this.throttleSubject.next(this.elementRef.nativeElement.value);
    }
 
+   @HostListener('search', ['$event']) public onClear(_) {
+      this.throttleSubject.next(this.elementRef.nativeElement.value);
+   }
+
    public onValueChanged = output<string>();
 
    public ngOnInit(): void {

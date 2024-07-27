@@ -10,7 +10,12 @@ import { ThreadDataService } from './../../services/data/thread-data.service';
 import { Store } from '@ngxs/store';
 import { MainScreenState } from '@app/store/main-screen/main-screen.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { SetHoursBackward, SetMaxResults, SetTodayOnly } from '@app/store/main-screen/main-screen.actions';
+import {
+   SetHoursBackward,
+   SetMaxResults,
+   SetSearch,
+   SetTodayOnly,
+} from '@app/store/main-screen/main-screen.actions';
 import { ViewportScroller } from '@angular/common';
 
 @UntilDestroy()
@@ -36,6 +41,7 @@ export class MainScreenComponent implements OnInit {
    public threadsMonitor = createMonitor();
    public todayOnly = this.store.selectSignal(MainScreenState.getTodayOnly);
    public todayOnly$ = this.store.select(MainScreenState.getTodayOnly);
+   public search$ = this.store.select(MainScreenState.getSearch);
 
    // #endregion Properties (13)
 
@@ -56,14 +62,20 @@ export class MainScreenComponent implements OnInit {
       enabledForToday: boolean,
       maxResults: number,
       hoursBackward: number,
+      search: string | null = null,
    ): Observable<IThread[]> {
       return enabledForToday
-         ? this.threadDataService.getThreadsForToday(maxResults)
-         : this.threadDataService.getLastThreads(hoursBackward, maxResults);
+         ? this.threadDataService.getThreadsForToday(maxResults, search)
+         : this.threadDataService.getLastThreads(hoursBackward, maxResults, search);
    }
 
-   public getThreadsQuery(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
-      return this.getThreadsDataSource(enabledForToday, maxResults, hoursBackward).pipe(
+   public getThreadsQuery(
+      enabledForToday: boolean,
+      maxResults: number,
+      hoursBackward: number,
+      search: string | null = null,
+   ) {
+      return this.getThreadsDataSource(enabledForToday, maxResults, hoursBackward, search).pipe(
          monitor(this.threadsMonitor),
       );
    }
@@ -93,11 +105,11 @@ export class MainScreenComponent implements OnInit {
 
       this.loadComments();
 
-      combineLatest([this.hoursBackward$, this.maxResults$, this.todayOnly$])
+      combineLatest([this.hoursBackward$, this.maxResults$, this.todayOnly$, this.search$])
          .pipe(
             untilDestroyed(this),
-            switchMap(([hoursBackward, maxResults, todayOnly]) =>
-               this.getThreadsQuery(todayOnly, maxResults, hoursBackward),
+            switchMap(([hoursBackward, maxResults, todayOnly, search]) =>
+               this.getThreadsQuery(todayOnly, maxResults, hoursBackward, search),
             ),
          )
          .subscribe((threads) => {
@@ -129,7 +141,7 @@ export class MainScreenComponent implements OnInit {
    }
 
    public onFilterValueChanged(value: string) {
-      console.log('aaaasssa', value);
+      this.store.dispatch(new SetSearch(value));
    }
 
    // #endregion Public Methods (10)
