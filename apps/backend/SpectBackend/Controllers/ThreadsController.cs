@@ -45,12 +45,12 @@ namespace SpectBackend.Controllers
             }
             if (string.IsNullOrEmpty(search))
             {
-                var result = await _mongoDao.GetLastThreadsFilteredAsync(cancellationToken, TimeSpan.FromHours(hours), search, limit);
+                var result = await _mongoDao.GetLastThreadsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);
                 return new OkObjectResult(result);
             }
             else
             {
-                var result = await _mongoDao.GetLastThreadsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);  
+                var result = await _mongoDao.GetLastThreadsFilteredAsync(cancellationToken, TimeSpan.FromHours(hours), search, limit);  
                 return new OkObjectResult(result);
             }
         }
@@ -62,12 +62,12 @@ namespace SpectBackend.Controllers
         {
             if (string.IsNullOrEmpty(search))
             {
-                var result = await _mongoDao.GetLastThreadsTodayFilteredAsync(cancellationToken, search, limit);
+                var result = await _mongoDao.GetLastThreadsTodayAsync(cancellationToken, limit);
                 return new OkObjectResult(result);
             }
             else
             {
-                var result = await _mongoDao.GetLastThreadsTodayAsync(cancellationToken, limit);
+                var result = await _mongoDao.GetLastThreadsTodayFilteredAsync(cancellationToken, search, limit);
                 return new OkObjectResult(result);
             }
         }
