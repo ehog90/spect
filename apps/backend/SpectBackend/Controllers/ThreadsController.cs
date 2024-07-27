@@ -36,23 +36,40 @@ namespace SpectBackend.Controllers
         [HttpGet("")]
         public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreads(CancellationToken cancellationToken,
             [FromQuery] int hours,
+            [FromQuery] string search = "",
             [FromQuery] int limit = 100)
         {
             if (hours > 168 || hours < 1)
             {
                 return new BadRequestResult();
             }
-
-            var result = await _mongoDao.GetLastThreadsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);
-            return new OkObjectResult(result);
+            if (string.IsNullOrEmpty(search))
+            {
+                var result = await _mongoDao.GetLastThreadsFilteredAsync(cancellationToken, TimeSpan.FromHours(hours), search, limit);
+                return new OkObjectResult(result);
+            }
+            else
+            {
+                var result = await _mongoDao.GetLastThreadsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);  
+                return new OkObjectResult(result);
+            }
         }
 
         [HttpGet("today")]
         public async Task<ActionResult<IEnumerable<SavedThread>>> GetThreadsToday(CancellationToken cancellationToken,
+            [FromQuery] string search = "",
             [FromQuery] int limit = 100)
         {
-            var result = await _mongoDao.GetLastThreadsTodayAsync(cancellationToken, limit);
-            return new OkObjectResult(result);
+            if (string.IsNullOrEmpty(search))
+            {
+                var result = await _mongoDao.GetLastThreadsTodayFilteredAsync(cancellationToken, search, limit);
+                return new OkObjectResult(result);
+            }
+            else
+            {
+                var result = await _mongoDao.GetLastThreadsTodayAsync(cancellationToken, limit);
+                return new OkObjectResult(result);
+            }
         }
 
         [HttpGet("chronology/{threadId}")]

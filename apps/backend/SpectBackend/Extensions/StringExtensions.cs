@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.StaticData;
 using SpectBackend.Utils;

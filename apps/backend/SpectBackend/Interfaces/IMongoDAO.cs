@@ -107,8 +107,12 @@ namespace SpectBackend.Interfaces
 
         Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             int limit = 100);
+        Task<List<SavedThread>> GetLastThreadsFilteredAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            string search,
+            int limit = 100 );
 
         Task<List<SavedThread>> GetLastThreadsTodayAsync(CancellationToken cancellationToken, int limit);
+        Task<List<SavedThread>> GetLastThreadsTodayFilteredAsync(CancellationToken cancellationToken, string search, int limit);
         Task AppendVoteAsync(DisqusVote vote);
         Task<List<Comment>> GetMostUpvotedCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             int limit = 100);
