@@ -39,7 +39,7 @@ export class CommentSearchContext implements ICommentSearchContext {
       this.f = context.f;
       this.u = context.u;
       this.t = context.t;
-      this.u = context.u;
+      this.l = context.l;
    }
 
    // #endregion Constructors (1)

@@ -15,7 +15,7 @@ import { filter, map } from 'rxjs/operators';
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
 })
-export class CommentSearchComponent implements OnInit {
+export class CommentSearchComponent {
    // #region Properties (6)
 
    public commentSearchSubscription: Subscription | null = null;
@@ -53,13 +53,11 @@ export class CommentSearchComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (6)
+   // #region Public Methods (5)
 
    public insertEsz() {
       this.searchContext.insertText('É\nS\nZ');
    }
-
-   public ngOnInit() {}
 
    public search() {
       this.router.navigate(['./comment-search'], { queryParams: { s: this.searchContext.toBase64() } });
@@ -78,5 +76,5 @@ export class CommentSearchComponent implements OnInit {
       return str;
    }
 
-   // #endregion Public Methods (6)
+   // #endregion Public Methods (5)
 }
