@@ -35,7 +35,7 @@
     "@angular/platform-browser-dynamic": "^18.1.2",
     "@angular/router": "^18.1.2",
     "@angular/service-worker": "^18.1.2",
-    "@fontsource/manrope": "^5.0.20",
+    "@fontsource/manrope": "^5.0.21",
     "@fortawesome/angular-fontawesome": "^0.15.0",
     "@fortawesome/fontawesome-svg-core": "^6.6.0",
     "@fortawesome/free-solid-svg-icons": "^6.6.0",
