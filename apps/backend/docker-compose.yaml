@@ -24,7 +24,7 @@ services:
       - MEDIA_BASE_DIR=/dm
   spect-mongo:
     container_name: spect-mongo
-    image: mongo:4.4.6
+    image: mongo:4.4.29
     ports: 
      - 27019:27017
     networks: 
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
   spect-redis:
     container_name: spect-redis
-    image: redis:6.2.1-alpine
+    image: redis:7.4.0-alpine3.20
     command: ["redis-server", "--appendonly", "yes"]
     ports: 
       - 6380:6380
