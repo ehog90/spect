@@ -1,4 +1,8 @@
-﻿using Microsoft.AspNetCore.Hosting;
+﻿using System;
+using System.IO;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -10,8 +14,13 @@ namespace SpectBackend
     {
         public static void Main(string[] args)
         {
+            var credsDirEnv = Environment.GetEnvironmentVariable("CREDENTIALS_DIR");
+            var credsDir = credsDirEnv ?? AppDomain.CurrentDomain.BaseDirectory;
+            FirebaseApp.Create(new AppOptions()
+            {
+                Credential = GoogleCredential.FromFile(Path.Combine(credsDir, "firebase-creds.json")),
+            });
             var host = CreateHostBuilder(args).Build();
-
             var services = host.Services;
             services.GetRequiredService<IMediaHandlerService>();
             services.GetRequiredService<ICommentManagerService>();

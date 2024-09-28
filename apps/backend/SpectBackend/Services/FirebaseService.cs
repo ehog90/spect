@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
+using FirebaseAdmin.Messaging;
 using Microsoft.Extensions.Logging;
 using SpectBackend.Entities.Firebase;
 using SpectBackend.Entities.Mongo;
@@ -15,8 +14,6 @@ namespace SpectBackend.Services
 {
     public class FirebaseService : IFirebaseService
     {
-        private static readonly Tuple<string, string> AuthHeader =
-            new Tuple<string, string>("Authorization", "key=***REMOVED***");
 
         private readonly HttpClient _httpClient = new HttpClient();
         private readonly IMongoDao _mongoDao;
@@ -26,8 +23,6 @@ namespace SpectBackend.Services
         {
             _mongoDao = mongoDao;
             _logger = logger;
-            _httpClient.BaseAddress = new Uri("https://fcm.googleapis.com/");
-            _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
 
         public async Task NotifyAsync(List<Comment> comments, string type)
@@ -41,6 +36,7 @@ namespace SpectBackend.Services
         //TODO: refactor these.
         public async Task NotifyAsync(Comment comment, string type)
         {
+
             var watchedForums = await _mongoDao.GetActiveWatchedForumsAsync();
             var sendTo = (await _mongoDao.GetFirebaseRegistrationsAsync(CancellationToken.None))
                 .Where(x => type == "r" ? x.Properties.NotifyRegoring : x.Properties.NotifyPastes);
@@ -70,8 +66,8 @@ namespace SpectBackend.Services
                 Message = commentMessage.RemoveHtml(),
                 Link = comment.GetCommentHardLink()
             };
-            var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
-            SendMessage(message, "regorings");
+            var regIds = sendTo.Select(s => s.RegistrationId);
+            await SendFirebaseMessages(regIds, notif);
         }
 
         private async Task NotifyMultiAsync(int count, string type)
@@ -83,31 +79,35 @@ namespace SpectBackend.Services
                 Type = type,
                 Message = count.ToString()
             };
-            var message = GetMessage(sendTo.Select(s => s.RegistrationId), notif);
-            SendMessage(message, "regorings");
+            var regIds = sendTo.Select(s => s.RegistrationId);
+            await SendFirebaseMessages(regIds, notif);
         }
 
-        private FirebaseMessage<T> GetMessage<T>(IEnumerable<string> registrationIds, T data, int ttl = 600)
+        private async Task SendFirebaseMessages(IEnumerable<string> registrationIds, FirebaseNotification notification)
         {
-            return new FirebaseMessage<T>
+            var messaging = FirebaseMessaging.DefaultInstance;
+            var notificationBody = notification.ToDictionary();
+            foreach (var registrationId in registrationIds)
             {
-                RegistrationIds = registrationIds,
-                Data = data,
-                TimeToLive = ttl
-            };
+                var message = new Message()
+                {
+                    Notification = new Notification { },
+                    Data = notificationBody,
+                    Token = registrationId,
+                };
+                var result = await messaging.SendAsync(message);
+                if (!string.IsNullOrEmpty(result))
+                {
+                    _logger.LogError("Error during sending the firebase message to clients");
+                }
+                else
+                {
+                    _logger.LogInformation($"Firebase message sent successfully.");
+                }
+
+            }
+
         }
 
-        private async void SendMessage<T>(FirebaseMessage<T> message, string topic)
-        {
-            try
-            {
-                _logger.LogInformation($"Firebase message successfully sent to clients ({topic}).");
-                await _httpClient.PostJsonAsync<object>("fcm/send", message, new[] { AuthHeader });
-            }
-            catch (Exception e)
-            {
-                _logger.LogError($"Error during sending the firebase message ({topic}) to clients: {e}");
-            }
-        }
     }
 }
