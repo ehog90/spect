@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading;
@@ -15,7 +16,6 @@ namespace SpectBackend.Services
     public class FirebaseService : IFirebaseService
     {
 
-        private readonly HttpClient _httpClient = new HttpClient();
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<FirebaseService> _logger;
 
@@ -95,15 +95,23 @@ namespace SpectBackend.Services
                     Data = notificationBody,
                     Token = registrationId,
                 };
-                var result = await messaging.SendAsync(message);
-                if (!string.IsNullOrEmpty(result))
+                try
                 {
-                    _logger.LogError("Error during sending the firebase message to clients");
+                    var result = await messaging.SendAsync(message);
+                    if (!string.IsNullOrEmpty(result))
+                    {
+                        _logger.LogInformation($"Firebase message sent successfully.");
+                    }
+                    else
+                    {
+                        _logger.LogError("Error during sending the firebase message to clients");
+                    }
                 }
-                else
+                catch (Exception exception)
                 {
-                    _logger.LogInformation($"Firebase message sent successfully.");
+                      _logger.LogError($"Error during sending the firebase message to clients: ${exception}");
                 }
+
 
             }
 
