@@ -38,7 +38,7 @@ namespace SpectBackend.Extensions
 
         public static RestRequest WithTimeout(this RestRequest request, int timeout)
         {
-            request.Timeout = timeout;
+            request.Timeout = TimeSpan.FromSeconds(timeout);
             return request;
         }
     }
