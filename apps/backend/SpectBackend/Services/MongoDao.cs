@@ -624,6 +624,27 @@ namespace SpectBackend.Services
                 await _threads.FindAsync(gte, findOptions, cancellationToken);
             return await result.ToListAsync(cancellationToken);
         }
+        
+        public async Task<List<SavedThread>> GetLastThreadsFilteredAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+            string search,
+            int limit = 100)
+        {
+            var gte =
+                Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
+            var searchFilterTitle =
+                Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
+                    new BsonRegularExpression($"/{search}/i"));
+            var searchFilterSlug =
+                Builders<SavedThread>.Filter.Regex(x => x.Slug,
+                    new BsonRegularExpression($"/{search}/i"));
+            var filterString = Builders<SavedThread>.Filter.Or(searchFilterSlug, searchFilterTitle);
+            var filterUnion = Builders<SavedThread>.Filter.And(gte, filterString);
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
+            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
+            var result =
+                await _threads.FindAsync(filterUnion, findOptions, cancellationToken);
+            return await result.ToListAsync(cancellationToken);
+        }
 
         public async Task<List<SavedThread>> GetLastThreadsTodayAsync(CancellationToken cancellationToken, int limit)
         {
@@ -633,6 +654,25 @@ namespace SpectBackend.Services
             var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
             var result =
                 await _threads.FindAsync(gte, findOptions, cancellationToken);
+            return await result.ToListAsync(cancellationToken);
+        }
+        
+        public async Task<List<SavedThread>> GetLastThreadsTodayFilteredAsync(CancellationToken cancellationToken, string search, int limit)
+        {
+            var gte =
+                Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Today);
+            var searchFilterTitle =
+                Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
+                    new BsonRegularExpression($"/{search}/i"));
+            var searchFilterSlug =
+                Builders<SavedThread>.Filter.Regex(x => x.Slug,
+                    new BsonRegularExpression($"/{search}/i"));
+            var filterString = Builders<SavedThread>.Filter.Or(searchFilterSlug, searchFilterTitle);
+            var filterUnion = Builders<SavedThread>.Filter.And(gte, filterString);
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
+            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
+            var result =
+                await _threads.FindAsync(filterUnion, findOptions, cancellationToken);
             return await result.ToListAsync(cancellationToken);
         }
 
