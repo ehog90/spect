@@ -36,6 +36,7 @@ export class RoundedButtonComponent {
 
    public open(event: MouseEvent) {
       event.stopPropagation();
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       this.streamMonitor
          ? !this.streamMonitor?.isActive
             ? this.href

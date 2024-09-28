@@ -1,6 +1,6 @@
 <span class="main badge rounded-pill bg-primary">
    @if (!userStatus) {
-      <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="lr-2 me-2"></fa-icon>
+      <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2"></fa-icon>
    }
    @if (!isDeleted && userStatus) {
       <img

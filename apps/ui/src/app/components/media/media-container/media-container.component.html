@@ -61,7 +61,7 @@
       }
 
       @if (deleteStreamMonitor.isActive) {
-         <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="text-primary me-1 me-md-2"></fa-icon>
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2"></fa-icon>
       }
    </div>
    <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
@@ -97,7 +97,7 @@
    </div>
    <div class="col-12 col-md-6 mt-2 d-flex align-items-center justify-content-end">
       @if (streamMonitor.isActive) {
-         <fa-icon [icon]="['fas', 'spinner']" [spin]="true" class="text-primary me-1 me-md-2"></fa-icon>
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2"></fa-icon>
       }
       @if (offset !== 0 || hasMore) {
          <span>
