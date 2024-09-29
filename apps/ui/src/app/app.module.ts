@@ -127,6 +127,8 @@ import { FormatToNowPipe } from './pipes/format-to-now.pipe';
 import { CommentState } from './store/comment/comment.state';
 import { InputThrottleDirective } from './directives/input-throttle.directive';
 setDefaultOptions({ locale: hu });
+import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
+import { provideMessaging, getMessaging } from '@angular/fire/messaging';
 
 @NgModule({
    declarations: [
@@ -251,7 +253,9 @@ setDefaultOptions({ locale: hu });
       VoteService,
       FirebaseService,
       CommentBackfillDataService,
+      provideFirebaseApp(() => initializeApp(environment.firebase)),
       provideHttpClient(withInterceptorsFromDi()),
+      provideMessaging(() => getMessaging()),
    ],
 })
 export class AppModule {

@@ -1,13 +1,14 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/compat/auth';
 import { AngularFireDatabase } from '@angular/fire/compat/database';
 
 import { BehaviorSubject, lastValueFrom } from 'rxjs';
 import { take } from 'rxjs/operators';
 
-import { getMessaging, getToken } from '@firebase/messaging';
+import { getToken } from '@firebase/messaging';
 import { environment } from 'environments/environment';
 import { isSupported } from '@firebase/messaging';
+import { Messaging } from '@angular/fire/messaging';
 
 @Injectable({
    providedIn: 'root',
@@ -16,6 +17,7 @@ export class FirebaseService {
    // #region Properties (4)
 
    private readonly firebaseServiceLocation = '/firebase-messaging-sw.js';
+   private messaging = inject(Messaging);
 
    private _isFirebaseSupported = false;
 
@@ -80,16 +82,20 @@ export class FirebaseService {
       return Promise.resolve(false);
    }
 
-   public async requestPermission() {
-      const messaging = getMessaging();
-      try {
-         const currentToken = await getToken(messaging, { vapidKey: environment.firebase.vapidKey });
-         console.log('Firebase Token', currentToken);
-         return currentToken;
-      } catch (err) {
-         console.log('Cannot obtain Firebase Token', err);
-         return null;
+   public async requestPermission(retry = 3) {
+      for (let attempt = 0; attempt < retry; ++attempt) {
+         try {
+            const currentToken = await getToken(this.messaging, {
+               vapidKey: environment.firebase.vapidKey,
+            });
+            console.log('Firebase Token', currentToken);
+            return currentToken;
+         } catch (err) {
+            console.log('Cannot obtain Firebase Token', err);
+         }
       }
+      console.log('Cannot obtain Firebase Token');
+      return null;
    }
 
    public async unRegisterFirebaseService() {
