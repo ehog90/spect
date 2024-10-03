@@ -36,7 +36,7 @@
       }
       @if (!mainStreamMonitor.isActive && userStatus !== null && userStatus?.benchmarkHistory?.length > 1) {
          <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none">
-            <regor-accordion-title>
+            <div accordion-title>
                <h5>
                   Elfogadottság:
                   <span
@@ -49,21 +49,21 @@
                      }})
                   </span>
                </h5>
-            </regor-accordion-title>
-            <regor-accordion-content>
+            </div>
+            <div accordion-content>
                @if (userStatus) {
                   <regor-benchmark-chart [benchmarkHistory]="userStatus?.benchmarkHistory">
                   </regor-benchmark-chart>
                }
-            </regor-accordion-content>
+            </div>
          </regor-accordion>
       }
       @if (!mainStreamMonitor.isActive && userStatus !== null) {
          <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none">
-            <regor-accordion-title>
+            <div accordion-title>
                <h5>Adatok, Ismert nickenevek</h5>
-            </regor-accordion-title>
-            <regor-accordion-content>
+            </div>
+            <div accordion-content>
                <div class="row">
                   <div class="col-12 col-md-4 title">Disqus azonosító</div>
                   <div class="col-12 col-md-8 d-flex align-items-center">
@@ -122,15 +122,15 @@
                      </div>
                   </div>
                }
-            </regor-accordion-content>
+            </div>
          </regor-accordion>
       }
       @if (!mainStreamMonitor.isActive && userStatus !== null) {
          <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none">
-            <regor-accordion-title>
+            <div accordion-title>
                <h5>Műveletek</h5>
-            </regor-accordion-title>
-            <regor-accordion-content>
+            </div>
+            <div accordion-content>
                <div class="row">
                   <div class="col-12 col-md-6 md-d-flex md-align-items-center">
                      @if (userStatus?.blocked) {
@@ -188,7 +188,6 @@
                      </button>
                   </div>
                   <div class="col-12 col-md-6">
-                     <regor-common-input></regor-common-input>
                      <div class="input-group spect-input">
                         <div class="input-group-text">Egyedi név</div>
                         <input
@@ -206,7 +205,7 @@
                      </div>
                   </div>
                </div>
-            </regor-accordion-content>
+            </div>
          </regor-accordion>
       }
       @if (!mainStreamMonitor.isActive && userStatus !== null) {

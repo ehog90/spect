@@ -8,7 +8,7 @@ describe('LastActiveUsersComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [LastActiveUsersComponent],
+         imports: [LastActiveUsersComponent],
       }).compileComponents();
    }));
 

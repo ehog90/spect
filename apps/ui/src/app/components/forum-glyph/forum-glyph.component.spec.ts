@@ -8,7 +8,7 @@ describe('ForumGlyphComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [ForumGlyphComponent],
+         imports: [ForumGlyphComponent],
       }).compileComponents();
    }));
 

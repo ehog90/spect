@@ -3,11 +3,15 @@ import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
 
 import { IUser } from './../../interfaces';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 
 @Component({
    selector: 'regor-user-badge',
    templateUrl: './user-badge.component.html',
    styleUrls: ['./user-badge.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent, ProfilePictureDirective],
 })
 export class UserBadgeComponent extends WithUserStatus implements OnInit {
    // #region Properties (3)

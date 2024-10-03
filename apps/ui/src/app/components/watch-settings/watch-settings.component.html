@@ -1,10 +1,8 @@
 <h2 class="text-primary">Megfigyelés</h2>
 
 <regor-accordion id="accordion-watched-forums" [expanded]="true">
-   <regor-accordion-title>
-      <fa-icon [icon]="['fas', 'star']" class="me-1"></fa-icon> Figyelt fórumok
-   </regor-accordion-title>
-   <regor-accordion-content>
+   <div accordion-title><fa-icon [icon]="['fas', 'star']" class="me-1"></fa-icon> Figyelt fórumok</div>
+   <div accordion-content>
       <div>
          @if (watchedForums.length === 0) {
             <span class="text-primary">Nincs figyelt fórum.</span>
@@ -29,7 +27,6 @@
                               [showFallback]="false"
                               [forumId]="forum.disqusID"
                               [visualData]="forum?.visualData"
-                              [icon]="forum.visualData?.icon"
                            ></regor-forum-glyph>
                            {{ forum.name }}
                         </h5>
@@ -90,10 +87,10 @@
             }
          </div>
       </div>
-   </regor-accordion-content>
-   <regor-accordion-footer>
+   </div>
+   <div accordion-footer>
       <button id="new-watched-forum" class="btn btn-primary" (click)="editForum()">
          Új figyelt fórum...
       </button>
-   </regor-accordion-footer>
+   </div>
 </regor-accordion>

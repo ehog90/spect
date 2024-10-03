@@ -8,7 +8,7 @@ describe('VoteGlyphComponent', () => {
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
-         declarations: [VoteGlyphComponent],
+         imports: [VoteGlyphComponent],
       }).compileComponents();
    });
 

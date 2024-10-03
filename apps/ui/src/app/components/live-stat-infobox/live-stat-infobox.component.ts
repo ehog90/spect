@@ -2,6 +2,7 @@ import { animate, AUTO_STYLE, state, style, transition, trigger } from '@angular
 import { Component, OnInit } from '@angular/core';
 import { LiveDataService } from './../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @UntilDestroy()
 @Component({
@@ -15,6 +16,8 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
          transition('* <=> *', animate(200)),
       ]),
    ],
+   standalone: true,
+   imports: [FaIconComponent],
 })
 export class LiveStatInfoboxComponent implements OnInit {
    // #region Properties (7)

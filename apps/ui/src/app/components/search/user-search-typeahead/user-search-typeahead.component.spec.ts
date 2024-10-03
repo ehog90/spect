@@ -8,7 +8,7 @@ describe('UserSearchTypeaheadComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [UserSearchTypeaheadComponent],
+         imports: [UserSearchTypeaheadComponent],
       }).compileComponents();
    }));
 

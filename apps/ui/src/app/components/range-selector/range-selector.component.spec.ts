@@ -8,7 +8,7 @@ describe('RangeSelectorComponent', () => {
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
-         declarations: [RangeSelectorComponent],
+         imports: [RangeSelectorComponent],
       }).compileComponents();
    });
 

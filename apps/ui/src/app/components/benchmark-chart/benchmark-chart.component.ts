@@ -2,12 +2,14 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
-import { Chart } from 'angular-highcharts';
+import { Chart, ChartModule } from 'angular-highcharts';
 
 @Component({
    selector: 'regor-benchmark-chart',
    templateUrl: './benchmark-chart.component.html',
    styleUrls: ['./benchmark-chart.component.scss'],
+   standalone: true,
+   imports: [ChartModule],
 })
 @UntilDestroy()
 export class BenchmarkChartComponent implements OnChanges {

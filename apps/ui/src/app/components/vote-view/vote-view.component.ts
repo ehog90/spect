@@ -6,11 +6,16 @@ import { forkJoin } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 
 import { IComment, IUser, IVote } from './../../interfaces';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { CommentComponent } from '../comment/comment.component';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
 @Component({
    selector: 'regor-vote-view',
    templateUrl: './vote-view.component.html',
    styleUrls: ['./vote-view.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent, CommentComponent, ForumGlyphComponent],
 })
 export class VoteViewComponent implements OnInit {
    // #region Properties (4)

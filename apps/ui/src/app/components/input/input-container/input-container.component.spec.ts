@@ -8,7 +8,7 @@ describe('InputContainerComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [InputContainerComponent],
+         imports: [InputContainerComponent],
       }).compileComponents();
    }));
 

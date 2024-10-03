@@ -8,7 +8,7 @@ describe('ForumSearchTypeaheadComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [ForumSearchTypeaheadComponent],
+         imports: [ForumSearchTypeaheadComponent],
       }).compileComponents();
    }));
 

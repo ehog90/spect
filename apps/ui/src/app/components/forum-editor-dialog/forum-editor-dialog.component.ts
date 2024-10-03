@@ -2,11 +2,17 @@ import { Component, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { FormsModule } from '@angular/forms';
+import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
 @Component({
    selector: 'regor-forum-editor-dialog',
    templateUrl: './forum-editor-dialog.component.html',
    styleUrls: ['./forum-editor-dialog.component.scss'],
+   standalone: true,
+   imports: [FormsModule, ForumColoringDirective, FaIconComponent, SafeHtmlPipe],
 })
 export class ForumEditorDialogComponent implements OnInit {
    // #region Properties (2)

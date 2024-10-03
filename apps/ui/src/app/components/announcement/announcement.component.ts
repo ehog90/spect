@@ -2,11 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
 import { IEssentialData } from './../../interfaces';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
    selector: 'regor-announcement',
    templateUrl: './announcement.component.html',
    styleUrls: ['./announcement.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent],
 })
 export class AnnouncementComponent implements OnInit {
    public essentialData: IEssentialData | null = null;

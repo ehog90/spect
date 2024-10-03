@@ -4,11 +4,15 @@ import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { CommentsWithPaginationComponent } from '../comments-with-pagination/comments-with-pagination.component';
 
 @Component({
    selector: 'regor-latest-regorings-child',
    templateUrl: './latest-regorings-child.component.html',
    styleUrls: ['./latest-regorings-child.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent, CommentsWithPaginationComponent],
 })
 export class LatestRegoringsChildComponent implements OnInit {
    // #region Properties (7)

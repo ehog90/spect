@@ -8,7 +8,7 @@ describe('SvgGlyphComponent', () => {
 
    beforeEach(() => {
       TestBed.configureTestingModule({
-         declarations: [SvgGlyphComponent],
+         imports: [SvgGlyphComponent],
       });
       fixture = TestBed.createComponent(SvgGlyphComponent);
       component = fixture.componentInstance;

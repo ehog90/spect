@@ -8,7 +8,6 @@ import { LatestRegoringsComponent } from '@components/latest-regorings/latest-re
 import { LiveTestComponent } from '@components/live-test/live-test.component';
 import { MainScreenComponent } from '@components/main-screen/main-screen.component';
 import { MediaViewComponent } from '@components/media/media-view/media-view.component';
-import { PastesComponent } from '@components/pastes/pastes.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
 import { CommentSearchComponent } from '@components/search/comment-search/comment-search.component';
 import { UserSearchComponent } from '@components/search/user-search/user-search.component';
@@ -47,7 +46,6 @@ export const routes: Routes = [
       path: 'forum-stat/:slug',
       component: ForumStatComponent,
    },
-   { path: 'pastes', component: PastesComponent },
    {
       path: 'comment-search',
       component: CommentSearchComponent,

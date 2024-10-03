@@ -17,12 +17,29 @@ import {
    SetTodayOnly,
 } from '@app/store/main-screen/main-screen.actions';
 import { ViewportScroller } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { InputThrottleDirective } from '../../directives/input-throttle.directive';
+import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
+import { ThreadResultComponent } from '../thread/thread-result/thread-result.component';
+import { RouterLink } from '@angular/router';
+import { CommentComponent } from '../comment/comment.component';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-main-screen',
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
+   standalone: true,
+   imports: [
+      FaIconComponent,
+      InputThrottleDirective,
+      RangeSelectorComponent,
+      LoadingDecoratorComponent,
+      ThreadResultComponent,
+      RouterLink,
+      CommentComponent,
+   ],
 })
 export class MainScreenComponent implements OnInit {
    // #region Properties (13)

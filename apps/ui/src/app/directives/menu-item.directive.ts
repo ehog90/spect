@@ -4,6 +4,7 @@ declare const $: any;
 
 @Directive({
    selector: '[regorMenuItem]',
+   standalone: true,
 })
 export class MenuItemDirective {
    // #region Public Methods (1)

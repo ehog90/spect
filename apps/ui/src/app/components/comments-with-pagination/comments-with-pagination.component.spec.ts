@@ -8,7 +8,7 @@ describe('CommentsWithPaginationComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [CommentsWithPaginationComponent],
+         imports: [CommentsWithPaginationComponent],
       }).compileComponents();
    }));
 

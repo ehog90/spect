@@ -8,7 +8,7 @@ describe('ThreadResultComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [ThreadResultComponent],
+         imports: [ThreadResultComponent],
       }).compileComponents();
    }));
 

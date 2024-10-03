@@ -8,7 +8,7 @@ describe('ThreadSearchTypeaheadComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [ThreadSearchTypeaheadComponent],
+         imports: [ThreadSearchTypeaheadComponent],
       }).compileComponents();
    }));
 

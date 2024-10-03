@@ -8,7 +8,7 @@ describe('PlaygroundComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [PlaygroundComponent],
+         imports: [PlaygroundComponent],
       }).compileComponents();
    }));
 

@@ -2,6 +2,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
 import { StreamMonitor } from 'rxjs-stream-monitor';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
+import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 declare const window;
 
@@ -9,6 +11,8 @@ declare const window;
    selector: 'regor-rounded-button',
    templateUrl: './rounded-button.component.html',
    styleUrls: ['./rounded-button.component.scss'],
+   standalone: true,
+   imports: [ForumColoringDirective, FaIconComponent],
 })
 export class RoundedButtonComponent {
    // #region Properties (7)

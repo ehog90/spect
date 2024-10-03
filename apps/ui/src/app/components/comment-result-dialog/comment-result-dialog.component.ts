@@ -3,6 +3,10 @@ import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { UserHeaderComponent } from '../files/user-header/user-header.component';
+import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
+import { CommentComponent } from '../comment/comment.component';
+import { DatePipe } from '@angular/common';
 
 export type CommentsSource = 'USER' | 'LABEL';
 
@@ -10,6 +14,8 @@ export type CommentsSource = 'USER' | 'LABEL';
    selector: 'regor-comment-result-dialog',
    templateUrl: './comment-result-dialog.component.html',
    styleUrls: ['./comment-result-dialog.component.scss'],
+   standalone: true,
+   imports: [UserHeaderComponent, LoadingDecoratorComponent, CommentComponent, DatePipe],
 })
 export class CommentResultDialogComponent {
    // #region Properties (4)

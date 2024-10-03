@@ -23,6 +23,9 @@ import { randomIntBetween } from '../../../helpers/number.helper';
 import { zipToObject } from '../../../helpers/object.helper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { format } from 'date-fns/format';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 
 export interface IHeatMapEntry {
    // #region Properties (5)
@@ -50,6 +53,8 @@ export interface IDayData {
    selector: 'regor-heatmap',
    templateUrl: './heatmap.component.html',
    styleUrls: ['./heatmap.component.scss'],
+   standalone: true,
+   imports: [TooltipModule, ForumColoringDirective, ForumGlyphComponent],
 })
 export class HeatmapComponent implements AfterViewInit, OnInit {
    // #region Properties (34)

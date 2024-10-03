@@ -34,12 +34,48 @@ import { SpeechState } from '../../store/speech/speech.state';
 import { commentToSpeech } from '../../utils/speech-safe-text';
 import { GenericState } from '../../store/generic/generic.state';
 import { MediaDataService } from '@services/data/media-data.service';
+import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { NgStyle, DatePipe } from '@angular/common';
+import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
+import { RoundedButtonComponent } from '../rounded-button/rounded-button.component';
+import { VoteGlyphComponent } from '../vote-glyph/vote-glyph.component';
+import { SvgGlyphComponent } from '../svg-glyph/svg-glyph.component';
+import { SpeechIconComponent } from '../icons/speech-icon/speech-icon.component';
+import { DisqusIconComponent } from '../icons/disqus-icon/disqus-icon.component';
+import { PopoverModule } from 'ngx-bootstrap/popover';
+import { AppsMoreIconComponent } from '../icons/apps-more-icon/apps-more-icon.component';
+import { CommentHeaderPipe } from '@pipes/comment-header.pipe';
+import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
+import { TextLimitPipe } from '@pipes/text-limit.pipe';
+import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
 
 @Component({
    selector: 'regor-comment',
    templateUrl: './comment.component.html',
    styleUrls: ['./comment.component.scss'],
    animations: accordionAnimations(200),
+   standalone: true,
+   imports: [
+      ForumColoringDirective,
+      ForumGlyphComponent,
+      FaIconComponent,
+      NgStyle,
+      ProfilePictureDirective,
+      RoundedButtonComponent,
+      VoteGlyphComponent,
+      SvgGlyphComponent,
+      SpeechIconComponent,
+      DisqusIconComponent,
+      PopoverModule,
+      AppsMoreIconComponent,
+      DatePipe,
+      CommentHeaderPipe,
+      SafeHtmlPipe,
+      TextLimitPipe,
+      FormatToNowPipe,
+   ],
 })
 export class CommentComponent extends WithUserStatus implements OnInit {
    // #region Properties (23)

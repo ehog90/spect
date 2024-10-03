@@ -8,7 +8,7 @@ describe('VoteViewComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [VoteViewComponent],
+         imports: [VoteViewComponent],
       }).compileComponents();
    }));
 

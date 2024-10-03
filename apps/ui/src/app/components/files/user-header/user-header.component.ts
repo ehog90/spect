@@ -1,11 +1,15 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
+import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
    selector: 'regor-user-header',
    templateUrl: './user-header.component.html',
    styleUrls: ['./user-header.component.scss'],
+   standalone: true,
+   imports: [ProfilePictureDirective, FaIconComponent],
 })
 export class UserHeaderComponent implements OnChanges {
    // #region Properties (3)

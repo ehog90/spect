@@ -12,11 +12,16 @@ import { Store } from '@ngxs/store';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ChartState } from '@app/store/chart/chart.state';
 import { SetChartHours, SetChartResolution, SetChartType } from '@app/store/chart/chart.actions';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.component';
 
 @Component({
    selector: 'regor-forum-stat',
    templateUrl: './forum-stat.component.html',
    styleUrls: ['./forum-stat.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent],
 })
 @UntilDestroy()
 export class ForumStatComponent implements AfterContentInit {

@@ -8,11 +8,24 @@ import { ModalWindowService } from '@services/modal-window.service';
 import { UserStatusService } from '@services/user-status.service';
 
 import { UserFileComponent } from '../user-file/user-file.component';
+import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { RoundedButtonComponent } from '../../rounded-button/rounded-button.component';
 
 @Component({
    selector: 'regor-user-result',
    templateUrl: './user-result.component.html',
    styleUrls: ['./user-result.component.scss'],
+   standalone: true,
+   imports: [
+      ProfilePictureDirective,
+      FaIconComponent,
+      TooltipModule,
+      ForumGlyphComponent,
+      RoundedButtonComponent,
+   ],
 })
 export class UserResultComponent extends WithUserStatus implements OnInit {
    // #region Properties (5)

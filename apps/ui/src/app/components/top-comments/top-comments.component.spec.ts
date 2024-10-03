@@ -8,7 +8,7 @@ describe('TopCommentsComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [TopCommentsComponent],
+         imports: [TopCommentsComponent],
       }).compileComponents();
    }));
 

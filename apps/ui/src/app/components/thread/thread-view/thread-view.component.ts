@@ -6,10 +6,16 @@ import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { map } from 'rxjs/operators';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { CommentComponent } from '../../comment/comment.component';
+import { NgTemplateOutlet } from '@angular/common';
 @Component({
    selector: 'regor-thread-view',
    templateUrl: './thread-view.component.html',
    styleUrls: ['./thread-view.component.scss'],
+   standalone: true,
+   imports: [ForumGlyphComponent, LoadingDecoratorComponent, CommentComponent, NgTemplateOutlet],
 })
 @UntilDestroy()
 export class ThreadViewComponent implements OnInit {

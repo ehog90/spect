@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
    name: 'commentHeader',
+   standalone: true,
 })
 export class CommentHeaderPipe implements PipeTransform {
    // #region Public Methods (1)

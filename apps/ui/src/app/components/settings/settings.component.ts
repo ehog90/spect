@@ -21,11 +21,17 @@ import {
 } from '../../store/speech/speech.actions';
 import { GenericState } from '../../store/generic/generic.state';
 import { ToggleDerefererForDisqus, ToggleDerefererForExternal } from '../../store/generic/generic.actions';
+import { ToggleComponent } from '../toggle/toggle.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { FormsModule } from '@angular/forms';
 
 @Component({
    selector: 'regor-settings',
    templateUrl: './settings.component.html',
    styleUrls: ['./settings.component.scss'],
+   standalone: true,
+   imports: [ToggleComponent, FaIconComponent, RangeSelectorComponent, FormsModule],
 })
 export class SettingsComponent implements OnInit {
    // #region Properties (6)

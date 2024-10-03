@@ -7,12 +7,17 @@ import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { map } from 'rxjs/operators';
+import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
+import { ActiveUserComponent } from '../active-user/active-user.component';
 
 @Component({
    selector: 'regor-last-active-users',
    templateUrl: './last-active-users.component.html',
    styleUrls: ['./last-active-users.component.scss'],
    animations: [tileStaggeringAnimations],
+   standalone: true,
+   imports: [LoadingDecoratorComponent, ForumGlyphComponent, ActiveUserComponent],
 })
 export class LastActiveUsersComponent implements OnInit {
    // #region Properties (4)

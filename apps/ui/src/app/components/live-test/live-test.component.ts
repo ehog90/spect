@@ -7,6 +7,9 @@ import { distinctUntilChanged } from 'rxjs/operators';
 import { EventType, IComment, ILiveCommentEvent, IVote } from './../../interfaces';
 import { LiveDataService } from './../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { FormsModule } from '@angular/forms';
+import { CommentComponent } from '../comment/comment.component';
+import { VoteViewComponent } from '../vote-view/vote-view.component';
 
 @UntilDestroy()
 @Component({
@@ -18,6 +21,8 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
          transition(':enter', [style({ opacity: '0' }), animate('.5s ease-out', style({ opacity: '1' }))]),
       ]),
    ],
+   standalone: true,
+   imports: [FormsModule, CommentComponent, VoteViewComponent],
 })
 export class LiveTestComponent implements OnInit, OnDestroy {
    // #region Properties (5)

@@ -20,5 +20,6 @@ import { Component } from '@angular/core';
       </g>
       <g id="Layer_1" />
    </svg>`,
+   standalone: true,
 })
 export class DisqusIconComponent {}

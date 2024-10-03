@@ -8,7 +8,7 @@ describe('ForumBadgeComponent', () => {
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
-         declarations: [ForumBadgeComponent],
+         imports: [ForumBadgeComponent],
       }).compileComponents();
    });
 

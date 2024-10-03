@@ -8,7 +8,7 @@ describe('UserHeaderComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [UserHeaderComponent],
+         imports: [UserHeaderComponent],
       }).compileComponents();
    }));
 

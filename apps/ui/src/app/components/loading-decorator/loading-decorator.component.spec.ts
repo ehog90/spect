@@ -8,7 +8,7 @@ describe('LoadingDecoratorComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [LoadingDecoratorComponent],
+         imports: [LoadingDecoratorComponent],
       }).compileComponents();
    }));
 

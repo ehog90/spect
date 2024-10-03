@@ -1,12 +1,15 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 
 import { IWatchedForum } from './../../interfaces';
+import { ForumSearchTypeaheadComponent } from '../search/forum-search-typeahead/forum-search-typeahead.component';
 
 @Component({
    selector: 'regor-latest-regorings',
    templateUrl: './latest-regorings.component.html',
    styleUrls: ['./latest-regorings.component.scss'],
+   standalone: true,
+   imports: [ForumSearchTypeaheadComponent, RouterOutlet],
 })
 export class LatestRegoringsComponent {
    // #region Properties (1)

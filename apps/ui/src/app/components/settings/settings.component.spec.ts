@@ -8,7 +8,7 @@ describe('NotificationSettingsComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [SettingsComponent],
+         imports: [SettingsComponent],
       }).compileComponents();
    }));
 

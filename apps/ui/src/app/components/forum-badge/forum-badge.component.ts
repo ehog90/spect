@@ -2,11 +2,16 @@ import { EventEmitter } from '@angular/core';
 import { Component, Input, OnInit, Output } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
+import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
 @UntilDestroy()
 @Component({
    selector: 'regor-forum-badge',
    templateUrl: './forum-badge.component.html',
    styleUrls: ['./forum-badge.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent, ForumGlyphComponent, ParenthesisPipe],
 })
 export class ForumBadgeComponent implements OnInit {
    // #region Properties (3)

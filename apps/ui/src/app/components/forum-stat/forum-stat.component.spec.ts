@@ -8,7 +8,7 @@ describe('ForumStatComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [ForumStatComponent],
+         imports: [ForumStatComponent],
       }).compileComponents();
    }));
 

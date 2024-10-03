@@ -1,11 +1,18 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
 
 import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
 import { ThemeService } from './services/theme.service';
+import { LoadingBarModule } from '@ngx-loading-bar/core';
+import { LiveStatInfoboxComponent } from './components/live-stat-infobox/live-stat-infobox.component';
+import { SpectLogoComponent } from './components/spect-logo/spect-logo.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { FormsModule } from '@angular/forms';
+import { ThemeSelectorComponent } from './components/theme-selector/theme-selector.component';
+import { AnnouncementComponent } from './components/announcement/announcement.component';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 declare const $: any;
@@ -14,6 +21,19 @@ declare const $: any;
    selector: 'regor-root',
    templateUrl: './app.component.html',
    styleUrls: ['./app.component.scss'],
+   standalone: true,
+   imports: [
+      LoadingBarModule,
+      LiveStatInfoboxComponent,
+      SpectLogoComponent,
+      RouterLinkActive,
+      RouterLink,
+      FaIconComponent,
+      FormsModule,
+      ThemeSelectorComponent,
+      AnnouncementComponent,
+      RouterOutlet,
+   ],
 })
 export class AppComponent implements OnInit {
    // #region Properties (2)

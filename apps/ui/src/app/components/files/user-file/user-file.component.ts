@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IComment, IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
 import { AddUser } from '@app/store/user/user.actions';
 import {
@@ -18,12 +18,44 @@ import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { concatMap } from 'rxjs/operators';
+import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { UserSearchTypeaheadComponent } from '../../search/user-search-typeahead/user-search-typeahead.component';
+import { UserHeaderComponent } from '../user-header/user-header.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { AccordionComponent } from '../../accordion/accordion.component';
+import { DisqusReputationStylingDirective } from '../../../directives/disqus-reputation-styling.directive';
+import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
+import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { FormsModule } from '@angular/forms';
+import { UserResultComponent } from '../user-result/user-result.component';
+import { DecimalPipe, DatePipe, KeyValuePipe } from '@angular/common';
+import { ReputationPipe } from '@pipes/reputation.pipe';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-user-file',
    templateUrl: './user-file.component.html',
    styleUrls: ['./user-file.component.scss'],
+   standalone: true,
+   imports: [
+      LoadingDecoratorComponent,
+      UserSearchTypeaheadComponent,
+      UserHeaderComponent,
+      FaIconComponent,
+      AccordionComponent,
+      DisqusReputationStylingDirective,
+      BenchmarkChartComponent,
+      ForumColoringDirective,
+      ForumGlyphComponent,
+      RouterLink,
+      FormsModule,
+      UserResultComponent,
+      DecimalPipe,
+      DatePipe,
+      KeyValuePipe,
+      ReputationPipe,
+   ],
 })
 export class UserFileComponent implements OnInit {
    // #region Properties (11)

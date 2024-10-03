@@ -8,7 +8,7 @@ describe('HeatmapDialogComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [HeatmapDialogComponent],
+         imports: [HeatmapDialogComponent],
       }).compileComponents();
    }));
 

@@ -8,7 +8,7 @@ describe('ForumHighchartsComponent', () => {
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
-         declarations: [ForumHighchartsComponent],
+         imports: [ForumHighchartsComponent],
       }).compileComponents();
    });
 

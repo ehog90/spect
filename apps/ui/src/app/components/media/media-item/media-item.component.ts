@@ -2,11 +2,28 @@ import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular
 import { IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { MediaDataService } from '@services/data/media-data.service';
+import { NgStyle } from '@angular/common';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { RouterLink } from '@angular/router';
+import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
+import { TextLimitPipe } from '@pipes/text-limit.pipe';
+import { SizePipe } from '@pipes/size.pipe';
 
 @Component({
    selector: 'regor-media-item',
    templateUrl: './media-item.component.html',
    styleUrls: ['./media-item.component.scss'],
+   standalone: true,
+   imports: [
+      NgStyle,
+      ForumGlyphComponent,
+      FaIconComponent,
+      RouterLink,
+      ProfilePictureDirective,
+      TextLimitPipe,
+      SizePipe,
+   ],
 })
 export class MediaItemComponent {
    // #region Properties (8)

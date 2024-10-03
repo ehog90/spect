@@ -6,6 +6,7 @@ import { IVisualData } from './../../interfaces';
    selector: 'regor-vote-glyph',
    templateUrl: './vote-glyph.component.html',
    styleUrls: ['./vote-glyph.component.scss'],
+   standalone: true,
 })
 export class VoteGlyphComponent implements OnInit {
    @Input()

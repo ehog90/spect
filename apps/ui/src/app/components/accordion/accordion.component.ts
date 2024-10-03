@@ -1,11 +1,14 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { accordionAnimations } from '@constants/animations';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
    selector: 'regor-accordion',
    templateUrl: './accordion.component.html',
    styleUrls: ['./accordion.component.scss'],
    animations: accordionAnimations(200),
+   standalone: true,
+   imports: [FaIconComponent],
 })
 export class AccordionComponent implements OnInit {
    // #region Properties (6)

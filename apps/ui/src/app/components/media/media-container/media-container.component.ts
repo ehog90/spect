@@ -17,6 +17,12 @@ import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.co
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
 import { ImageKind, MediaDataService } from './../../../services/data/media-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { UserSearchTypeaheadComponent } from '../../search/user-search-typeahead/user-search-typeahead.component';
+import { ForumSearchTypeaheadComponent } from '../../search/forum-search-typeahead/forum-search-typeahead.component';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { UserHeaderComponent } from '../../files/user-header/user-header.component';
+import { MediaItemComponent } from '../media-item/media-item.component';
 
 @UntilDestroy()
 @Component({
@@ -24,6 +30,15 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
    templateUrl: './media-container.component.html',
    styleUrls: ['./media-container.component.scss'],
    animations: [tileStaggeringAnimations],
+   standalone: true,
+   imports: [
+      UserSearchTypeaheadComponent,
+      ForumSearchTypeaheadComponent,
+      ForumGlyphComponent,
+      FaIconComponent,
+      UserHeaderComponent,
+      MediaItemComponent,
+   ],
 })
 export class MediaContainerComponent implements OnChanges {
    // #region Properties (12)

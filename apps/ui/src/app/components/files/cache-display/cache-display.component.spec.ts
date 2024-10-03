@@ -8,7 +8,7 @@ describe('CacheDisplayComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [CacheDisplayComponent],
+         imports: [CacheDisplayComponent],
       }).compileComponents();
    }));
 

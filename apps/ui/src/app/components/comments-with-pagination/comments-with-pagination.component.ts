@@ -1,10 +1,14 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { createMonitor } from 'rxjs-stream-monitor/dist/stream-monitor';
+import { CommentComponent } from '../comment/comment.component';
+import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 @Component({
    selector: 'regor-comments-with-pagination',
    templateUrl: './comments-with-pagination.component.html',
    styleUrls: ['./comments-with-pagination.component.scss'],
+   standalone: true,
+   imports: [CommentComponent, LoadingDecoratorComponent],
 })
 export class CommentsWithPaginationComponent implements OnInit {
    // #region Properties (7)

@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns/formatDistanceToNow';
 
 @Pipe({
    name: 'formatToNow',
+   standalone: true,
 })
 export class FormatToNowPipe implements PipeTransform {
    transform(value: Date | null | undefined, ...args: unknown[]): unknown {

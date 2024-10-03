@@ -4,6 +4,7 @@ import { Component, EventEmitter, Output, computed, input } from '@angular/core'
    selector: 'regor-toggle',
    templateUrl: './toggle.component.html',
    styleUrl: './toggle.component.scss',
+   standalone: true,
 })
 export class ToggleComponent {
    id = input.required<string>();

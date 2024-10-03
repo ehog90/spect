@@ -2,7 +2,7 @@ import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { ChartType } from '@app/types';
 import { findFirst } from '@app/utils/array';
 import { ThemeService } from '@services/theme.service';
-import { Chart } from 'angular-highcharts';
+import { Chart, ChartModule } from 'angular-highcharts';
 import chunk from 'lodash/chunk';
 import { take } from 'rxjs/operators';
 
@@ -17,6 +17,8 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
    selector: 'regor-forum-highcharts',
    templateUrl: './forum-highcharts.component.html',
    styleUrls: ['./forum-highcharts.component.scss'],
+   standalone: true,
+   imports: [ChartModule],
 })
 @UntilDestroy()
 export class ForumHighchartsComponent implements OnInit, OnChanges {

@@ -8,12 +8,27 @@ import { UserDataService } from '@services/data/user-data.service';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
+import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { FormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
+import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { UserResultComponent } from '../../files/user-result/user-result.component';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-user-search',
    templateUrl: './user-search.component.html',
    styleUrls: ['./user-search.component.scss'],
+   standalone: true,
+   imports: [
+      ProfilePictureDirective,
+      FaIconComponent,
+      FormsModule,
+      NgClass,
+      LoadingDecoratorComponent,
+      UserResultComponent,
+   ],
 })
 export class UserSearchComponent implements OnInit {
    // #region Properties (6)

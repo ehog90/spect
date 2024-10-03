@@ -10,11 +10,28 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Select, Store } from '@ngxs/store';
 import { Observable } from 'rxjs';
 import { GenericState } from '../../../store/generic/generic.state';
+import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { SvgGlyphComponent } from '../../svg-glyph/svg-glyph.component';
+import { DisqusIconComponent } from '../../icons/disqus-icon/disqus-icon.component';
+import { DatePipe } from '@angular/common';
+import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
 @UntilDestroy()
 @Component({
    selector: 'regor-thread-result',
    templateUrl: './thread-result.component.html',
    styleUrls: ['./thread-result.component.scss'],
+   standalone: true,
+   imports: [
+      ForumColoringDirective,
+      ForumGlyphComponent,
+      FaIconComponent,
+      SvgGlyphComponent,
+      DisqusIconComponent,
+      DatePipe,
+      FormatToNowPipe,
+   ],
 })
 export class ThreadResultComponent implements OnInit {
    // #region Properties (8)

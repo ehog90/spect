@@ -8,12 +8,33 @@ import { CommentDataService } from '@services/data/comment-data.service';
 import { merge, Subject, Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { FormsModule } from '@angular/forms';
+import { ForumSearchTypeaheadComponent } from '../forum-search-typeahead/forum-search-typeahead.component';
+import { ForumBadgeComponent } from '../../forum-badge/forum-badge.component';
+import { UserSearchTypeaheadComponent } from '../user-search-typeahead/user-search-typeahead.component';
+import { UserBadgeComponent } from '../../user-badge/user-badge.component';
+import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
+import { CommentComponent } from '../../comment/comment.component';
+import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-comment-search',
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
+   standalone: true,
+   imports: [
+      FaIconComponent,
+      FormsModule,
+      ForumSearchTypeaheadComponent,
+      ForumBadgeComponent,
+      UserSearchTypeaheadComponent,
+      UserBadgeComponent,
+      RangeSelectorComponent,
+      CommentComponent,
+      LoadingDecoratorComponent,
+   ],
 })
 export class CommentSearchComponent {
    // #region Properties (6)

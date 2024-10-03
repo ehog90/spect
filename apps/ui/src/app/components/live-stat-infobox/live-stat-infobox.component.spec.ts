@@ -8,7 +8,7 @@ describe('LiveStatInfoboxComponent', () => {
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
-         declarations: [LiveStatInfoboxComponent],
+         imports: [LiveStatInfoboxComponent],
       }).compileComponents();
    });
 

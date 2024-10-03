@@ -3,6 +3,7 @@ import { IVisualData } from '@app/interfaces';
 
 @Directive({
    selector: '[regorForumColoring]',
+   standalone: true,
 })
 export class ForumColoringDirective {
    // #region Constructors (1)

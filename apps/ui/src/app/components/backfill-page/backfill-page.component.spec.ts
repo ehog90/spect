@@ -8,7 +8,7 @@ describe('BackfillPageComponent', () => {
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
-         declarations: [BackfillPageComponent],
+         imports: [BackfillPageComponent],
       }).compileComponents();
    });
 

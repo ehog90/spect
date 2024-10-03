@@ -4,6 +4,7 @@ import { Component, Input } from '@angular/core';
    selector: 'regor-svg-glyph',
    templateUrl: './svg-glyph.component.html',
    styleUrls: ['./svg-glyph.component.scss'],
+   standalone: true,
 })
 export class SvgGlyphComponent {
    // #region Properties (1)

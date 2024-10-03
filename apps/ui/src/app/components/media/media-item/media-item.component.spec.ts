@@ -8,7 +8,7 @@ describe('MediaItemComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [MediaItemComponent],
+         imports: [MediaItemComponent],
       }).compileComponents();
    }));
 

@@ -5,11 +5,16 @@ import { CommentState } from '@app/store/comment/comment.state';
 import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
+import { CommentComponent } from '../comment/comment.component';
 
 @Component({
    selector: 'regor-top-comments',
    templateUrl: './top-comments.component.html',
    styleUrls: ['./top-comments.component.scss'],
+   standalone: true,
+   imports: [RangeSelectorComponent, LoadingDecoratorComponent, CommentComponent],
 })
 export class TopCommentsComponent {
    // #region Properties (4)

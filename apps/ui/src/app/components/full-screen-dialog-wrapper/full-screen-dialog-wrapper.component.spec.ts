@@ -8,7 +8,7 @@ describe('FileDialogWrapperComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [FullScreenDialogWrapperComponent],
+         imports: [FullScreenDialogWrapperComponent],
       }).compileComponents();
    }));
 

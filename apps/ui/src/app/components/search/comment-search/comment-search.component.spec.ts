@@ -8,7 +8,7 @@ describe('CommentSearchComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [CommentSearchComponent],
+         imports: [CommentSearchComponent],
       }).compileComponents();
    }));
 

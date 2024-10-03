@@ -10,12 +10,15 @@ import {
 import { Router } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-full-screen-dialog-wrapper',
    templateUrl: './full-screen-dialog-wrapper.component.html',
    styleUrls: ['./full-screen-dialog-wrapper.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent],
 })
 export class FullScreenDialogWrapperComponent implements OnInit {
    // #region Properties (4)

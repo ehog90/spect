@@ -4,11 +4,15 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subject, debounceTime, switchMap } from 'rxjs';
 import { StreamMonitor, monitor } from 'rxjs-stream-monitor';
+import { NgClass } from '@angular/common';
+import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 
 @Component({
    selector: 'regor-thread-search-typeahead',
    templateUrl: './thread-search-typeahead.component.html',
    styleUrls: ['./thread-search-typeahead.component.scss'],
+   standalone: true,
+   imports: [NgClass, LoadingDecoratorComponent],
 })
 @UntilDestroy()
 export class ThreadSearchTypeaheadComponent implements OnInit {

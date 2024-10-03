@@ -8,7 +8,7 @@ describe('RoundedButtonFontawesomeComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [RoundedButtonComponent],
+         imports: [RoundedButtonComponent],
       }).compileComponents();
    }));
 

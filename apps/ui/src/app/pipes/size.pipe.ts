@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
    name: 'regorSize',
+   standalone: true,
 })
 export class SizePipe implements PipeTransform {
    // #region Public Methods (1)

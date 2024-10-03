@@ -44,5 +44,6 @@ import { Component } from '@angular/core';
          stroke-linejoin="round"
       />
    </svg>`,
+   standalone: true,
 })
 export class AppsMoreIconComponent {}

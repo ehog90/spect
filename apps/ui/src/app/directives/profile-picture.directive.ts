@@ -2,6 +2,7 @@ import { Directive, ElementRef, Input, OnChanges, Renderer2 } from '@angular/cor
 
 @Directive({
    selector: '[regorProfilePicture]',
+   standalone: true,
 })
 export class ProfilePictureDirective implements OnChanges {
    // #region Properties (1)

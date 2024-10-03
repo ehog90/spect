@@ -3,11 +3,15 @@ import { IVisualData, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
 import { Tooltip } from '../../../../node_modules/bootstrap/dist/js/bootstrap.esm.min.js';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
 @Component({
    selector: 'regor-forum-glyph',
    templateUrl: './forum-glyph.component.html',
    styleUrls: ['./forum-glyph.component.scss'],
+   standalone: true,
+   imports: [TooltipModule, SafeHtmlPipe],
 })
 export class ForumGlyphComponent implements OnInit {
    // #region Properties (4)

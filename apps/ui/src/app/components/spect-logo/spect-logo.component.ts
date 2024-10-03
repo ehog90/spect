@@ -7,6 +7,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
    selector: 'regor-spect-logo',
    templateUrl: './spect-logo.component.html',
    styleUrls: ['./spect-logo.component.scss'],
+   standalone: true,
 })
 export class SpectLogoComponent implements OnInit {
    // #region Properties (2)

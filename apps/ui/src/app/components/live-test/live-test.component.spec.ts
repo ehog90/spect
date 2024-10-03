@@ -8,7 +8,7 @@ describe('LiveTestComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [LiveTestComponent],
+         imports: [LiveTestComponent],
       }).compileComponents();
    }));
 

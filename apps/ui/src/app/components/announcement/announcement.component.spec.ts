@@ -8,7 +8,7 @@ describe('AnnouncementComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [AnnouncementComponent],
+         imports: [AnnouncementComponent],
       }).compileComponents();
    }));
 

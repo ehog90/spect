@@ -7,11 +7,24 @@ import slice from 'lodash/slice';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { MediaItemComponent } from '../media-item/media-item.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ClipboardModule } from 'ngx-clipboard';
+import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { CommentComponent } from '../../comment/comment.component';
 
 @Component({
    selector: 'regor-media-modal-view',
    templateUrl: './media-modal-view.component.html',
    styleUrls: ['./media-modal-view.component.scss'],
+   standalone: true,
+   imports: [
+      MediaItemComponent,
+      FaIconComponent,
+      ClipboardModule,
+      LoadingDecoratorComponent,
+      CommentComponent,
+   ],
 })
 export class MediaModalViewComponent {
    // #region Properties (7)

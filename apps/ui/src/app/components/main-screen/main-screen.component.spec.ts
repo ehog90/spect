@@ -8,7 +8,7 @@ describe('MainScreenComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [MainScreenComponent],
+         imports: [MainScreenComponent],
       }).compileComponents();
    }));
 

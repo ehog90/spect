@@ -8,11 +8,17 @@ import { createMonitor } from 'rxjs-stream-monitor';
 import { mergeMap, take } from 'rxjs/operators';
 
 import { WatchedForumDataService } from './../../services/data/watched-forum-data.service';
+import { AccordionComponent } from '../accordion/accordion.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
 @Component({
    selector: 'regor-watch-settings',
    templateUrl: './watch-settings.component.html',
    styleUrls: ['./watch-settings.component.scss'],
+   standalone: true,
+   imports: [AccordionComponent, FaIconComponent, ForumColoringDirective, ForumGlyphComponent],
 })
 export class WatchSettingsComponent implements OnInit {
    // #region Properties (3)

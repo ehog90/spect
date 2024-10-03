@@ -1,16 +1,21 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import deburr from 'lodash/deburr';
-import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
+import { TypeaheadMatch, TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
 import { map, mergeMap } from 'rxjs/operators';
 
 import { IWatchedForum } from './../../../interfaces';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { FormsModule } from '@angular/forms';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 
 @Component({
    selector: 'regor-forum-search-typeahead',
    templateUrl: './forum-search-typeahead.component.html',
    styleUrls: ['./forum-search-typeahead.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent, FormsModule, TypeaheadModule, ForumGlyphComponent],
 })
 export class ForumSearchTypeaheadComponent implements OnInit {
    // #region Properties (10)

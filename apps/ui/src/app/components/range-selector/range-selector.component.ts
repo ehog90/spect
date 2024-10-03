@@ -3,12 +3,15 @@ import { Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 import { ComponentChanges } from './../../utils/component-change';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { NgTemplateOutlet } from '@angular/common';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-range-selector',
    templateUrl: './range-selector.component.html',
    styleUrls: ['./range-selector.component.scss'],
+   standalone: true,
+   imports: [NgTemplateOutlet],
 })
 export class RangeSelectorComponent implements OnInit, OnChanges {
    // #region Properties (15)

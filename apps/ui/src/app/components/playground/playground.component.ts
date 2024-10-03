@@ -4,6 +4,7 @@ import { Component, OnInit } from '@angular/core';
    selector: 'regor-playground',
    templateUrl: './playground.component.html',
    styleUrls: ['./playground.component.scss'],
+   standalone: true,
 })
 export class PlaygroundComponent implements OnInit {
    // #region Constructors (1)

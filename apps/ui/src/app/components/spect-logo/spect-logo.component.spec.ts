@@ -8,7 +8,7 @@ describe('SpectLogoComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [SpectLogoComponent],
+         imports: [SpectLogoComponent],
       }).compileComponents();
    }));
 

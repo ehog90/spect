@@ -2,9 +2,12 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IUser } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { UserDataService } from '@services/data/user-data.service';
-import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
+import { TypeaheadMatch, TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { FormsModule } from '@angular/forms';
+import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
 
 interface DataSourceType {
    // #region Properties (3)
@@ -21,6 +24,8 @@ interface DataSourceType {
    selector: 'regor-user-search-typeahead',
    templateUrl: './user-search-typeahead.component.html',
    styleUrls: ['./user-search-typeahead.component.scss'],
+   standalone: true,
+   imports: [FaIconComponent, FormsModule, TypeaheadModule, ProfilePictureDirective],
 })
 export class UserSearchTypeaheadComponent implements OnInit {
    // #region Properties (11)

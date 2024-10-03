@@ -3,10 +3,14 @@ import { IThread } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { ThreadSearchTypeaheadComponent } from '../thread-search-typeahead/thread-search-typeahead.component';
+import { ThreadResultComponent } from '../thread-result/thread-result.component';
 @Component({
    selector: 'regor-threads',
    templateUrl: './threads.component.html',
    styleUrls: ['./threads.component.scss'],
+   standalone: true,
+   imports: [ThreadSearchTypeaheadComponent, ThreadResultComponent],
 })
 @UntilDestroy()
 export class ThreadsComponent implements OnInit {

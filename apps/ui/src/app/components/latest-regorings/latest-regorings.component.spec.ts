@@ -8,7 +8,7 @@ describe('LatestRegoringsComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [LatestRegoringsComponent],
+         imports: [LatestRegoringsComponent],
       }).compileComponents();
    }));
 

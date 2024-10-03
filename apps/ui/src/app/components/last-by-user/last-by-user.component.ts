@@ -7,12 +7,18 @@ import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { UserHeaderComponent } from '../files/user-header/user-header.component';
+import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { CommentComponent } from '../comment/comment.component';
+import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-last-by-user',
    templateUrl: './last-by-user.component.html',
    styleUrls: ['./last-by-user.component.scss'],
+   standalone: true,
+   imports: [UserHeaderComponent, RangeSelectorComponent, CommentComponent, LoadingDecoratorComponent],
 })
 export class LastByUserComponent {
    // #region Properties (3)

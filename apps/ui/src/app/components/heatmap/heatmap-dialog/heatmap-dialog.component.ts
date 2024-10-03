@@ -1,11 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { IUser, IUserActivity } from '@app/interfaces';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { HeatmapComponent } from '../heatmap/heatmap.component';
 
 @Component({
    selector: 'regor-heatmap-dialog',
    templateUrl: './heatmap-dialog.component.html',
    styleUrls: ['./heatmap-dialog.component.scss'],
+   standalone: true,
+   imports: [HeatmapComponent],
 })
 export class HeatmapDialogComponent implements OnInit {
    // #region Properties (2)

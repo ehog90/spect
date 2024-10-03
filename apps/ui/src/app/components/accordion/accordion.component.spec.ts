@@ -8,7 +8,7 @@ describe('AccordionComponent', () => {
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         declarations: [AccordionComponent],
+         imports: [AccordionComponent],
       }).compileComponents();
    }));
 

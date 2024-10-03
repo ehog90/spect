@@ -1,11 +1,15 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
+import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 @Component({
    selector: 'regor-active-user',
    templateUrl: './active-user.component.html',
    styleUrls: ['./active-user.component.scss'],
+   standalone: true,
+   imports: [ProfilePictureDirective, TooltipModule],
 })
 export class ActiveUserComponent extends WithUserStatus implements OnInit {
    // #region Properties (1)

@@ -8,7 +8,7 @@ describe('UserSearchComponent', () => {
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
-         declarations: [UserSearchComponent],
+         imports: [UserSearchComponent],
       }).compileComponents();
    });
 
