@@ -1,16 +1,9 @@
-import { PlatformLocation } from '@angular/common';
-import {
-   Component,
-   ComponentFactoryResolver,
-   HostListener,
-   OnInit,
-   ViewChild,
-   ViewContainerRef,
-} from '@angular/core';
+import { Component, HostListener, inject, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { MediaModalViewComponent } from '@components/media/media-modal-view/media-modal-view.component';
 
 @UntilDestroy()
 @Component({
@@ -18,16 +11,15 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    templateUrl: './full-screen-dialog-wrapper.component.html',
    styleUrls: ['./full-screen-dialog-wrapper.component.scss'],
    standalone: true,
-   imports: [FaIconComponent],
+   imports: [FaIconComponent, MediaModalViewComponent],
 })
 export class FullScreenDialogWrapperComponent implements OnInit {
    // #region Properties (4)
 
    // eslint-disable-next-line @typescript-eslint/naming-convention
    public static AllViews = 0;
-
    @ViewChild('viewContainer', { read: ViewContainerRef, static: true })
-   public viewContainer: ViewContainerRef;
+   public viewContainerRef: ViewContainerRef;
 
    public headerText = '';
    public viewIndex;
@@ -39,9 +31,7 @@ export class FullScreenDialogWrapperComponent implements OnInit {
    constructor(
       public bsModalRef: BsModalRef,
       public bsModalService: BsModalService,
-      private location: PlatformLocation,
       private router: Router,
-      private componentFactoryResolver: ComponentFactoryResolver,
    ) {}
 
    // #endregion Constructors (1)
@@ -55,12 +45,12 @@ export class FullScreenDialogWrapperComponent implements OnInit {
       }
    }
 
-   public addComponent<T>(component, initialConfig: Partial<T>, headerText = ''): T {
-      this.viewContainer.clear();
-      const factory = this.componentFactoryResolver.resolveComponentFactory(component);
+   public addComponent<T>(component, initialConfig: Partial<T>, headerText = '') {
       this.headerText = headerText;
-      const componentInstance = this.viewContainer.createComponent(factory).instance as T;
+      const componentRef = this.viewContainerRef.createComponent(component);
+      const componentInstance = componentRef.instance as T;
       Object.assign(componentInstance, initialConfig);
+      componentRef.changeDetectorRef.detectChanges();
       return componentInstance;
    }
 

@@ -38,6 +38,7 @@ import { MediaItemComponent } from '../media-item/media-item.component';
       FaIconComponent,
       UserHeaderComponent,
       MediaItemComponent,
+      MediaModalViewComponent,
    ],
 })
 export class MediaContainerComponent implements OnChanges {
