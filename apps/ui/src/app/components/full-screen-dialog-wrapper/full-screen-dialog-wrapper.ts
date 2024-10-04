@@ -50,7 +50,6 @@ export class FullScreenDialogWrapperComponent implements OnInit {
       const componentRef = this.viewContainerRef.createComponent(component);
       const componentInstance = componentRef.instance as T;
       Object.assign(componentInstance, initialConfig);
-      componentRef.changeDetectorRef.detectChanges();
       return componentInstance;
    }
 
