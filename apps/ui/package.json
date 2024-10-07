@@ -89,7 +89,7 @@
     "@types/jasmine": "^5.1.4",
     "@types/jasminewd2": "^2.0.13",
     "@typescript-eslint/eslint-plugin": "^8.8.0",
-    "@typescript-eslint/parser": "^8.8.0",
+    "@typescript-eslint/parser": "^8.8.1",
     "chai": "^5.1.1",
     "chromedriver": "^129.0.2",
     "copyfiles": "^2.4.1",
