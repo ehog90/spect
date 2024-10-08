@@ -48,9 +48,7 @@
    <button
       class="btn btn-outline-primary m-1"
       type="button"
-      ngxClipboard
-      [cbContent]="currentMedia?.resolvedUrl"
-      (click)="$event.stopPropagation(); displayCopySuccessMessage(currentMedia?.resolvedUrl)"
+      (click)="$event.stopPropagation(); cp.copy(); displayCopySuccessMessage(currentMedia?.resolvedUrl)"
    >
       <fa-icon [icon]="['fas', 'clipboard']" class="me-1"></fa-icon> Kép URL Másolása
    </button>
@@ -66,7 +64,9 @@
       </button>
    }
 </div>
-
+<div class="d-none" ngxCopyPaste #cp="copy">
+   {{ currentMedia?.resolvedUrl }}
+</div>
 <div class="d-flex align-items-center justify-content-center" (click)="modalRef.hide()">
    @if (imageView) {
       <img

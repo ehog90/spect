@@ -31,7 +31,6 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ToastrModule } from 'ngx-toastr';
 import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { PopoverModule } from 'ngx-bootstrap/popover';
-import { ClipboardModule } from 'ngx-clipboard';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -67,7 +66,6 @@ bootstrapApplication(AppComponent, {
          ToastrModule.forRoot(),
          TypeaheadModule.forRoot(),
          PopoverModule.forRoot(),
-         ClipboardModule,
          FontAwesomeFasModule,
          BrowserModule,
          FormsModule,

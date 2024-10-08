@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, signal } from '@angular/core';
 import { IComment, IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -9,9 +9,9 @@ import { ToastrService } from 'ngx-toastr';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { MediaItemComponent } from '../media-item/media-item.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { ClipboardModule } from 'ngx-clipboard';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../../comment/comment.component';
+import { NgxCopyPasteDirective } from 'ngx-copypaste';
 
 @Component({
    selector: 'regor-media-modal-view',
@@ -21,7 +21,7 @@ import { CommentComponent } from '../../comment/comment.component';
    imports: [
       MediaItemComponent,
       FaIconComponent,
-      ClipboardModule,
+      NgxCopyPasteDirective,
       LoadingDecoratorComponent,
       CommentComponent,
    ],
@@ -30,13 +30,14 @@ export class MediaModalViewComponent {
    // #region Properties (7)
 
    private _index = 0;
-
    public imageView = true;
    public images: IMedia[] = [];
    public lowerArray: IMedia[] = [];
    public mediaComments: IComment[] = [];
    public streamMonitor = createMonitor();
    public upperArray: IMedia[] = [];
+
+   public urlDisplayed = signal(true);
 
    // #endregion Properties (7)
 
