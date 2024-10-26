@@ -11,7 +11,40 @@ import { CommentComponent } from '../comment/comment.component';
 
 @Component({
    selector: 'regor-top-comments',
-   templateUrl: './top-comments.component.html',
+   template: `
+      <h2 class="text-primary">Topkommentek</h2>
+      <div class="row mb-4">
+         <div class="col-12">
+            <regor-range-selector
+               [value]="maxHours()"
+               (valueChange)="setMaxHours($event)"
+               [min]="1"
+               [max]="48"
+               [textTemplateStable]="textTemplateStable"
+               [textTemplateDirty]="textTemplateDirty"
+               (rangeChanged)="loadTopComments()"
+            ></regor-range-selector>
+
+            <ng-template let-value #textTemplateStable>
+               <span class="text-primary">
+                  Legtöbbet upvote-olt kommentek az elmúlt <b>{{ value }}</b> órában
+               </span>
+            </ng-template>
+            <ng-template let-dirtyValue #textTemplateDirty>
+               <span class="text-secondary"
+                  >Legtöbbet upvote-olt kommentek az elmúlt <b>{{ dirtyValue }}</b> órában</span
+               >
+            </ng-template>
+         </div>
+      </div>
+      <div>
+         <regor-loading-decorator [streamMonitor]="streamMonitor">
+            @for (comment of comments; track comment) {
+               <regor-comment [comment]="comment"></regor-comment>
+            }
+         </regor-loading-decorator>
+      </div>
+   `,
    styleUrls: ['./top-comments.component.scss'],
    standalone: true,
    imports: [RangeSelectorComponent, LoadingDecoratorComponent, CommentComponent],

@@ -9,7 +9,25 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
 
 @Component({
    selector: 'regor-latest-regorings-child',
-   templateUrl: './latest-regorings-child.component.html',
+   template: `
+      <div class="mt-3 mb-3">
+         <button class="btn btn-sm btn-primary" (click)="resetAndUpdate()">
+            <fa-icon [icon]="['fas', 'sync-alt']" class="me-1"></fa-icon> Frissítés
+         </button>
+      </div>
+      @if (latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor.isActive) {
+         <h5 class="text-primary">Nincs mentett komment. {{ latestRegorings }}</h5>
+      }
+      <regor-comments-with-pagination
+         [limit]="limit"
+         [offset]="offset"
+         [comments]="latestRegorings"
+         [streamMonitor]="streamMonitor"
+         [hasMoreResults]="hasMoreResults"
+         [highlights]="regorHighlights"
+         (nextPage)="incrementOffset(); getRegorings()"
+      ></regor-comments-with-pagination>
+   `,
    styleUrls: ['./latest-regorings-child.component.scss'],
    standalone: true,
    imports: [FaIconComponent, CommentsWithPaginationComponent],

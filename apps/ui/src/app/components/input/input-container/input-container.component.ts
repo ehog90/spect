@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 
 @Component({
    selector: 'regor-input-container',
-   templateUrl: './input-container.component.html',
+   template: ` <div class="input-group"></div> `,
    styleUrls: ['./input-container.component.scss'],
    standalone: true,
 })

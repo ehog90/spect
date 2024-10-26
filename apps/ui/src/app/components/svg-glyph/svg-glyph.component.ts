@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 
 @Component({
    selector: 'regor-svg-glyph',
-   templateUrl: './svg-glyph.component.html',
+   template: ` <ng-content></ng-content> `,
    styleUrls: ['./svg-glyph.component.scss'],
    standalone: true,
 })

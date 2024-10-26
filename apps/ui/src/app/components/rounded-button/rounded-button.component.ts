@@ -9,7 +9,25 @@ declare const window;
 
 @Component({
    selector: 'regor-rounded-button',
-   templateUrl: './rounded-button.component.html',
+   template: `
+      <span
+         class="rounded-button"
+         regorForumColoring
+         [fgColor]="!invert ? visualData?.foregroundColor : visualData?.backgroundColor"
+         [bgColor]="!invert ? visualData?.backgroundColor : visualData?.foregroundColor"
+         (click)="open($event)"
+         [class.default]="!streamMonitor?.isActive && !visualData"
+         [class.busy]="streamMonitor?.isActive"
+      >
+         @if (faIcon && !streamMonitor?.isActive) {
+            <fa-icon [icon]="faIcon"></fa-icon>
+         }
+         @if (streamMonitor?.isActive) {
+            <fa-icon icon="spinner" animation="spin"></fa-icon>
+         }
+         <ng-content></ng-content>
+      </span>
+   `,
    styleUrls: ['./rounded-button.component.scss'],
    standalone: true,
    imports: [ForumColoringDirective, FaIconComponent],

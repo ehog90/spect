@@ -12,7 +12,28 @@ export type CommentsSource = 'USER' | 'LABEL';
 
 @Component({
    selector: 'regor-comment-result-dialog',
-   templateUrl: './comment-result-dialog.component.html',
+   template: `
+      @if (userId) {
+         <regor-user-header [userId]="userId"></regor-user-header>
+      }
+
+      @if (time) {
+         <h5 class="modal-title mb-2 mb-md-4 mt-2 mt-md-4">
+            Kommentek az adott órában: {{ time | date: 'yyyy-MM-dd HH' }}h
+         </h5>
+      }
+      @if (!time) {
+         <h5 class="modal-title mb-2 mb-md-4">Kommentek az adott órában</h5>
+      }
+      <regor-loading-decorator [streamMonitor]="streamMonitor">
+         @if (comments?.length === 0) {
+            <div class="text-primary">Nem található komment.</div>
+         }
+         @for (comment of comments; track comment) {
+            <regor-comment [comment]="comment"></regor-comment>
+         }
+      </regor-loading-decorator>
+   `,
    styleUrls: ['./comment-result-dialog.component.scss'],
    standalone: true,
    imports: [UserHeaderComponent, LoadingDecoratorComponent, CommentComponent, DatePipe],

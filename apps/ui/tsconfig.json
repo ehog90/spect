@@ -15,17 +15,17 @@
       "lib": ["ES2015", "ES2016", "ES2017", "dom"],
       "baseUrl": "src",
       "paths": {
-         "@components/*": ["app/components/*"],
+         "@app/*": ["app/*"],
          "@components-base/*": ["app/components-base/*"],
+         "@components/*": ["app/components/*"],
          "@constants/*": ["app/constants/*"],
          "@directives/*": ["app/directives/*"],
+         "@eouting/*": ["app/routing/*"],
          "@helpers/*": ["app/helpers/*"],
          "@pipes/*": ["app/pipes/*"],
-         "@eouting/*": ["app/routing/*"],
          "@rx/*": ["app/rx-extensions/*"],
          "@services/*": ["app/services/*"],
-         "@strategies/*": ["app/strategies/*"],
-         "@app/*": ["app/*"]
+         "@strategies/*": ["app/strategies/*"]
       },
       "useDefineForClassFields": false
    },

@@ -18,7 +18,85 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
 
 @Component({
    selector: 'regor-forum-stat',
-   templateUrl: './forum-stat.component.html',
+   template: `
+      <h2 class="text-primary">Statisztikák</h2>
+
+      <div class="card bg-dark text-primary">
+         <div class="card-body">
+            <div class="row">
+               <div class="col-12 col-md-6">
+                  @if (streamMonitor.isActive) {
+                     <button class="btn btn-secondary">Töltés...</button>
+                  }
+               </div>
+               <div class="col-12 col-md-6 d-flex justify-content-md-end">
+                  @if (!streamMonitor.isActive) {
+                     <button
+                        type="button"
+                        class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
+                        (click)="changeChartHours()"
+                     >
+                        <fa-icon [icon]="['fas', 'calendar']" class="me-1"></fa-icon>
+                        {{ chartHours() === 24 ? '1 hetes' : '24 órás ' }}
+                        nézet…
+                     </button>
+                  }
+                  @if (!streamMonitor.isActive) {
+                     <button
+                        type="button"
+                        class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
+                        (click)="changeChartType()"
+                     >
+                        <fa-icon [icon]="['fas', 'pencil-alt']" class="me-1"></fa-icon>
+                        Stílusváltás
+                     </button>
+                  }
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="card bg-dark text-primary mt-3">
+         <div class="card-header">
+            <h5>Mozgóátlag beállítása</h5>
+         </div>
+         <div class="card-body">
+            <regor-range-selector
+               [value]="chartResolution()"
+               (valueChange)="chartResolutionChanged($event)"
+               [min]="1"
+               [max]="60"
+               [step]="1"
+               [textTemplateStable]="textTemplateStable"
+               [textTemplateDirty]="textTemplateDirty"
+            ></regor-range-selector>
+            <ng-template let-value #textTemplateStable>
+               <span class="text-primary">
+                  Mozgóátlag <b>{{ value }}</b> perc
+               </span>
+            </ng-template>
+            <ng-template let-dirtyValue #textTemplateDirty>
+               <span class="text-secondary"
+                  >Mozgóátlag: <b>{{ dirtyValue }}</b> perc</span
+               >
+            </ng-template>
+         </div>
+      </div>
+      <div class="card bg-dark text-primary mt-3">
+         <div class="card-header">
+            <h5>Kommentek az elmúlt {{ chartHours() }} órában</h5>
+         </div>
+         <div class="card-body">
+            <regor-forum-highcharts
+               [loading]="statStreamMonitor.isActive"
+               [type]="chartType()"
+               [originalData]="highchartsData"
+               [resolution]="chartResolution()"
+               [hours]="chartHours()"
+               [type]="chartType()"
+            ></regor-forum-highcharts>
+         </div>
+      </div>
+   `,
    styleUrls: ['./forum-stat.component.scss'],
    standalone: true,
    imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent],

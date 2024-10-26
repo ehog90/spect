@@ -8,7 +8,27 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
 @UntilDestroy()
 @Component({
    selector: 'regor-forum-badge',
-   templateUrl: './forum-badge.component.html',
+   template: `
+      <span
+         class="badge rounded-pill bg-primary d-flex justify-content-center align-items-center mb-1 me-1 mb-md-2 me-md-2 p-2"
+      >
+         @if (!forumName) {
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2"></fa-icon>
+         } @else {
+            <regor-forum-glyph
+               [showFallback]="false"
+               [forumId]="forumId"
+               class="text-dark me-2"
+            ></regor-forum-glyph>
+            <span class="text-dark me-2"> {{ forumName }} {{ textToAppend | parenthesis }}</span>
+            @if (!hideActions) {
+               <span class="text-dark pointer" (click)="remove.emit()">
+                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+               </span>
+            }
+         }
+      </span>
+   `,
    styleUrls: ['./forum-badge.component.scss'],
    standalone: true,
    imports: [FaIconComponent, ForumGlyphComponent, ParenthesisPipe],

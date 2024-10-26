@@ -1,9 +1,0 @@
-@if (forumInfo?.visualData?.icon) {
-   <span class="inline-icon" [tooltip]="forumInfo?.name">
-      <svg [innerHTML]="forumInfo?.visualData?.icon | safeHtml"></svg>
-   </span>
-} @else {
-   @if (showFallback) {
-      <button class="abbr" [tooltip]="forumInfo?.name || forumId">{{ abbr }}</button>
-   }
-}

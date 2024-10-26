@@ -6,7 +6,22 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 @Component({
    selector: 'regor-active-user',
-   templateUrl: './active-user.component.html',
+   template: `
+      <div
+         class="recent-active-user d-flex me-1 mb-1 align-content-end justify-content-end"
+         [regorProfilePicture]="userStatus?.lastKnownNames.userName"
+         pictureTarget="BG"
+         [tooltip]="userStatus?.lastKnownNames.displayName"
+      >
+         @if (badgeText) {
+            <div
+               class="counter align-self-end d-flex justify-content-center align-items-center bg-primary text-dark"
+            >
+               {{ badgeText }}
+            </div>
+         }
+      </div>
+   `,
    styleUrls: ['./active-user.component.scss'],
    standalone: true,
    imports: [ProfilePictureDirective, TooltipModule],

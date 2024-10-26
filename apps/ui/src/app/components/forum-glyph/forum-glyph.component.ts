@@ -8,7 +8,17 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
 @Component({
    selector: 'regor-forum-glyph',
-   templateUrl: './forum-glyph.component.html',
+   template: `
+      @if (forumInfo?.visualData?.icon) {
+         <span class="inline-icon" [tooltip]="forumInfo?.name">
+            <svg [innerHTML]="forumInfo?.visualData?.icon | safeHtml"></svg>
+         </span>
+      } @else {
+         @if (showFallback) {
+            <button class="abbr" [tooltip]="forumInfo?.name || forumId">{{ abbr }}</button>
+         }
+      }
+   `,
    styleUrls: ['./forum-glyph.component.scss'],
    standalone: true,
    imports: [TooltipModule, SafeHtmlPipe],

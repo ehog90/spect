@@ -52,7 +52,51 @@ export interface IDayData {
 @UntilDestroy()
 @Component({
    selector: 'regor-heatmap',
-   templateUrl: './heatmap.component.html',
+   template: `
+      <div class="d-flex flex-column heatmap-holder">
+         <div class="d-flex flex-column">
+            <div #heatmapContainer [class.placeholder-animation]="streamMonitor.isActive">
+               <div class="d-block">
+                  <svg
+                     class="d-block heatmap"
+                     #heatmapSvg
+                     [class.hidden]="!useSvg || !userActivity?.allComments"
+                  ></svg>
+               </div>
+               @if (!useSvg) {
+                  <div class="d-block">
+                     <canvas
+                        tooltip="Kattints az interaktív módhoz"
+                        (click)="switchToSvg()"
+                        class="d-block heatmap-canvas"
+                        #heatmapCanvas
+                     ></canvas>
+                  </div>
+               }
+            </div>
+         </div>
+      </div>
+      @if (displayControls && userActivity?.allComments) {
+         <div class="text-primary mt-1 mb-1 mt-md-2 mb-md-2">
+            <button class="btn btn-primary btn-sm me-3 mb-1" (click)="drawHeatmap(null)">Mindenhol</button>
+            @for (forum of activeForums; track forum) {
+               <button
+                  class="btn btn-sm me-1 mb-1"
+                  (click)="drawHeatmap(forum.disqusID)"
+                  regorForumColoring
+                  [bgColor]="forum.visualData.backgroundColor"
+                  [fgColor]="forum.visualData.foregroundColor"
+               >
+                  <regor-forum-glyph [forumId]="forum.disqusID" [showFallback]="false"></regor-forum-glyph>
+                  {{ forum.name }}
+               </button>
+            }
+         </div>
+      }
+      @if (!streamMonitor.isActive && userActivity?.allComments === 0) {
+         <div class="holder-empty text-primary">Nincs megjeleníthető adat.</div>
+      }
+   `,
    styleUrls: ['./heatmap.component.scss'],
    standalone: true,
    imports: [TooltipModule, ForumColoringDirective, ForumGlyphComponent],

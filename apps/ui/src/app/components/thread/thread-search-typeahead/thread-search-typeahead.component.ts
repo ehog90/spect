@@ -9,7 +9,23 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
 
 @Component({
    selector: 'regor-thread-search-typeahead',
-   templateUrl: './thread-search-typeahead.component.html',
+   template: `
+      <div>
+         <div class="input-group spect-input">
+            <input
+               #input
+               type="text"
+               class="form-control form-control-lg empty spect-input"
+               (keyup)="search(input.value)"
+               [ngClass]="{ empty: true }"
+               [placeholder]="placeholder"
+            />
+         </div>
+         <div class="mt-2 mb-2">
+            <regor-loading-decorator [streamMonitor]="monitor"></regor-loading-decorator>
+         </div>
+      </div>
+   `,
    styleUrls: ['./thread-search-typeahead.component.scss'],
    standalone: true,
    imports: [NgClass, LoadingDecoratorComponent],

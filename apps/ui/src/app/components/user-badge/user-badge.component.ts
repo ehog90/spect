@@ -8,7 +8,29 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
 
 @Component({
    selector: 'regor-user-badge',
-   templateUrl: './user-badge.component.html',
+   template: `
+      <span class="main badge rounded-pill bg-primary">
+         @if (!userStatus) {
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2"></fa-icon>
+         }
+         @if (!isDeleted && userStatus) {
+            <img
+               class="fixed img-fluid rounded-circle avatar me-1"
+               [regorProfilePicture]="userName"
+               pictureTarget="SRC"
+               [alt]="userName"
+            />
+         }
+         @if (userStatus) {
+            <span class="truncated text-dark ps-1 pe-2"> {{ name }}</span>
+         }
+         @if (removeEnabled && userStatus) {
+            <span class="fixed text-dark pointer" (click)="remove.emit(userStatus)">
+               <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+            </span>
+         }
+      </span>
+   `,
    styleUrls: ['./user-badge.component.scss'],
    standalone: true,
    imports: [FaIconComponent, ProfilePictureDirective],

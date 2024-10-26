@@ -7,7 +7,22 @@ import { ThreadSearchTypeaheadComponent } from '../thread-search-typeahead/threa
 import { ThreadResultComponent } from '../thread-result/thread-result.component';
 @Component({
    selector: 'regor-threads',
-   templateUrl: './threads.component.html',
+   template: `
+      <h2 class="text-primary">Thread-ek</h2>
+      <div class="mb-2">
+         <regor-thread-search-typeahead
+            (resultsFetched)="onThreadsResult($event)"
+            [monitor]="streamMonitor"
+         ></regor-thread-search-typeahead>
+      </div>
+      <div class="row">
+         @for (thread of lastThreads; track thread) {
+            <div class="col-12">
+               <regor-thread-result [thread]="thread"></regor-thread-result>
+            </div>
+         }
+      </div>
+   `,
    styleUrls: ['./threads.component.scss'],
    standalone: true,
    imports: [ThreadSearchTypeaheadComponent, ThreadResultComponent],

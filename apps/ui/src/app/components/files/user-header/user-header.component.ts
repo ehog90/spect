@@ -6,7 +6,47 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
    selector: 'regor-user-header',
-   templateUrl: './user-header.component.html',
+   template: `
+      @if (userStatus) {
+         <div
+            class="card-header"
+            [class.deleted]="isDeleted"
+            [class.alive]="!isDeleted"
+            [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+            [pictureEnabled]="!isDeleted"
+            pictureTarget="BG"
+         >
+            <div class="d-flex flex-column align-items-center p-1 p-md-2">
+               @if (!isDeleted) {
+                  <img
+                     class="img-fluid rounded-circle avatar"
+                     [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+                     pictureTarget="SRC"
+                     [alt]="userStatus?.lastKnownNames?.displayName"
+                  />
+               }
+               @if (userStatus?.customName) {
+                  <h2 class="spect-text-on-pic mt-1 mb-1">
+                     <a (click)="headerClick.emit(true)">{{ userStatus?.customName }}</a>
+                  </h2>
+               }
+               <h2 class="spect-text-on-pic mt-1 mb-1" [class.smaller]="userStatus?.customName">
+                  <a (click)="headerClick.emit(true)">{{ userStatus?.lastKnownNames?.displayName }}</a>
+               </h2>
+               @if (userStatus?.about) {
+                  <h5 class="spect-text-on-pic mb-1 mt-1 font-italic font-weight-light">
+                     {{ userStatus?.about }}
+                  </h5>
+               }
+               @if (isDeleted) {
+                  <span class="badge rounded-pill spect-badge-outer watched">
+                     <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>TÖRÖLT
+                  </span>
+               }
+            </div>
+         </div>
+      }
+   `,
    styleUrls: ['./user-header.component.scss'],
    standalone: true,
    imports: [ProfilePictureDirective, FaIconComponent],

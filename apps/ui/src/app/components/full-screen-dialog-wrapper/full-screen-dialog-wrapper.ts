@@ -8,7 +8,17 @@ import { MediaModalViewComponent } from '@components/media/media-modal-view/medi
 @UntilDestroy()
 @Component({
    selector: 'regor-full-screen-dialog-wrapper',
-   templateUrl: './full-screen-dialog-wrapper.component.html',
+   template: `
+      <div class="wrapper">
+         <div class="d-flex justify-content-between align-content-center dismiss-bar color-primary">
+            <h2>{{ headerText }}</h2>
+            <button class="btn me-2 me-2 text-danger" (click)="close()">
+               <fa-icon [icon]="['fas', 'times']"></fa-icon>
+            </button>
+         </div>
+         <ng-template #viewContainer> </ng-template>
+      </div>
+   `,
    styleUrls: ['./full-screen-dialog-wrapper.component.scss'],
    standalone: true,
    imports: [FaIconComponent, MediaModalViewComponent],

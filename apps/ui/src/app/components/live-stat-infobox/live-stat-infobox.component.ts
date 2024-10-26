@@ -7,7 +7,21 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 @UntilDestroy()
 @Component({
    selector: 'regor-live-stat-infobox',
-   templateUrl: './live-stat-infobox.component.html',
+   template: `
+      <div>Megnyitás óta:</div>
+      <div>
+         <span [@tick]="commentsIncoming ? 'incoming' : 'none'" class="p-1 entry">
+            <fa-icon icon="comments" class="me-1 me-md-2"></fa-icon> {{ liveDataService.commentsCount }}
+         </span>
+         <span [@tick]="upvotesIncoming ? 'incoming' : 'none'" class="p-1 entry">
+            <fa-icon icon="thumbs-up" class="me-1 me-md-2"></fa-icon> {{ liveDataService.upvotesCount }}
+         </span>
+         <span [@tick]="downvotesIncoming ? 'incoming' : 'none'" class="p-1 entry">
+            <fa-icon icon="thumbs-down" class="me-1 me-md-2"></fa-icon>
+            {{ liveDataService.downvotesCount }}
+         </span>
+      </div>
+   `,
    styleUrls: ['./live-stat-infobox.component.scss'],
    animations: [
       trigger('tick', [

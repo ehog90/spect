@@ -2,7 +2,22 @@ import { Component, EventEmitter, Output, computed, input } from '@angular/core'
 
 @Component({
    selector: 'regor-toggle',
-   templateUrl: './toggle.component.html',
+   template: `
+      <div class="form-check form-switch">
+         <input
+            class="form-check-input"
+            [checked]="toggleValue()"
+            type="checkbox"
+            role="switch"
+            [id]="id()"
+            (click)="toggle()"
+            [disabled]="toggleDisabled()"
+         />
+         <label class="form-check-label" [for]="id()" (click)="!toggleDisabled() && toggle()">{{
+            label()
+         }}</label>
+      </div>
+   `,
    styleUrl: './toggle.component.scss',
    standalone: true,
 })

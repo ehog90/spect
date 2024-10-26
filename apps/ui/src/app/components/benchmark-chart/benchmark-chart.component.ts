@@ -6,7 +6,7 @@ import { Chart, ChartModule } from 'angular-highcharts';
 
 @Component({
    selector: 'regor-benchmark-chart',
-   templateUrl: './benchmark-chart.component.html',
+   template: ` <div [chart]="chart" class="chart-container">ggg</div> `,
    styleUrls: ['./benchmark-chart.component.scss'],
    standalone: true,
    imports: [ChartModule],

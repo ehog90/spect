@@ -6,7 +6,19 @@ import { ForumSearchTypeaheadComponent } from '../search/forum-search-typeahead/
 
 @Component({
    selector: 'regor-latest-regorings',
-   templateUrl: './latest-regorings.component.html',
+   template: `
+      <h2 class="text-primary">Legutóbbi említések</h2>
+      <div class="row mb-2">
+         <div class="col-12">
+            <regor-forum-search-typeahead
+               (forumSelected)="forumSelected($event)"
+               (allForumSelected)="allForumSelected()"
+               [showAllForumsButton]="true"
+            ></regor-forum-search-typeahead>
+         </div>
+      </div>
+      <router-outlet></router-outlet>
+   `,
    styleUrls: ['./latest-regorings.component.scss'],
    standalone: true,
    imports: [ForumSearchTypeaheadComponent, RouterOutlet],
