@@ -50,6 +50,10 @@ import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
 import { AppComponent } from './app/app.component';
 import { FontAwesomeFasModule } from '@app/font-awesome-fas.module';
 
+import { hu } from 'date-fns/locale';
+import { setDefaultOptions } from 'date-fns';
+setDefaultOptions({ locale: hu });
+
 if (environment.production) {
    enableProdMode();
 }
