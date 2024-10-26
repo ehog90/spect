@@ -5,9 +5,9 @@ import {
    HostListener,
    Input,
    OnInit,
-   ViewChild,
    inject,
    output,
+   viewChild,
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
@@ -141,14 +141,14 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
    public fromUserProfile = true;
    @Input()
    public gridBlockSize = 16;
-   @ViewChild('heatmapCanvas', { static: true })
-   public heatmapCanvas!: ElementRef;
-   @ViewChild('heatmapContainer', { static: true })
-   public heatmapContainer!: ElementRef;
+   // #endregion Private Methods (12)
+   public heatmapCanvas = viewChild<ElementRef>('heatmapCanvas');
+   // #endregion Private Methods (12)
+   public heatmapContainer = viewChild<ElementRef>('heatmapContainer');
    // #endregion Private Methods (12)
    public heatmapEntryClick = output<IHeatMapEntry>();
-   @ViewChild('heatmapSvg', { static: true })
-   public heatmapSvg!: ElementRef;
+   // #endregion Private Methods (12)
+   public heatmapSvg = viewChild<ElementRef>('heatmapSvg');
    public hueMap: any;
    @Input()
    public maxValue = 120;
@@ -206,7 +206,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
    }
 
    public drawHeatmapCanvas(forumId: string | null) {
-      const canvasContext: CanvasRenderingContext2D = select(this.heatmapCanvas.nativeElement)
+      const canvasContext: CanvasRenderingContext2D = select(this.heatmapCanvas().nativeElement)
          .node()
          .getContext('2d');
       const scale = window.devicePixelRatio || 1;
@@ -217,7 +217,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
       canvasContext.scale(scale, scale);
       canvasContext.canvas.style.width = originalWidth + 'px';
       canvasContext.canvas.style.height = originalHeight + 'px';
-      this.heatmapContainer.nativeElement.style.height = originalHeight + 'px';
+      this.heatmapContainer().nativeElement.style.height = originalHeight + 'px';
 
       canvasContext.clearRect(0, 0, canvasContext.canvas.width, canvasContext.canvas.height);
 
@@ -257,7 +257,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
          return;
       }
       const animation = easeBackInOut;
-      const mainCanvas: any = select(this.heatmapSvg.nativeElement)
+      const mainCanvas: any = select(this.heatmapSvg().nativeElement)
          .attr('width', this.fullGridWidth + this.extraPadding + this.extraPaddingRight)
          .attr('height', this.fullGridHeight + this.extraPadding);
 
@@ -749,7 +749,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
       this.dateAxisSize = this.displayHourAxis ? this.gridBlockSize * 3.3 : 0;
       this.gridAreaHeightWithoutAxisHeight = this.gridBlockSize * 24;
       this.fullGridHeight = this.gridAreaHeightWithoutAxisHeight + this.dateAxisSize;
-      this.heatmapContainer.nativeElement.style.height = this.fullGridHeight + this.extraPadding + 'px';
+      this.heatmapContainer().nativeElement.style.height = this.fullGridHeight + this.extraPadding + 'px';
    }
 
    // #endregion Private Methods (12)

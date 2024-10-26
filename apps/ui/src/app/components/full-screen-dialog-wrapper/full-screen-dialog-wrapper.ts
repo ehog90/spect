@@ -1,4 +1,12 @@
-import { Component, HostListener, inject, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import {
+   Component,
+   HostListener,
+   inject,
+   OnInit,
+   ViewContainerRef,
+   viewChild,
+   ViewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';

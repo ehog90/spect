@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, inject, viewChild } from '@angular/core';
 import { LiveDataService } from './../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -17,8 +17,8 @@ export class SpectLogoComponent implements OnInit {
    @Input()
    public inverseColor = false;
 
-   @ViewChild('logo')
-   private svg: ElementRef;
+   // #endregion Public Methods (2)
+   private svg = viewChild<ElementRef>('logo');
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -34,8 +34,8 @@ export class SpectLogoComponent implements OnInit {
    // #region Public Methods (2)
 
    public animate(svgId: string) {
-      this.svg.nativeElement
-         .getElementById(svgId)
+      this.svg()
+         .nativeElement.getElementById(svgId)
          .animate([{ opacity: '1' }, { opacity: '0' }, { opacity: '1' }], {
             duration: 500,
             iterations: 1,
