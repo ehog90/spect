@@ -12,7 +12,7 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
    template: `
       <div class="mt-3 mb-3">
          <button class="btn btn-sm btn-primary" (click)="resetAndUpdate()">
-            <fa-icon [icon]="['fas', 'sync-alt']" class="me-1"></fa-icon> Frissítés
+            <fa-icon [icon]="['fas', 'sync-alt']" class="me-1" /> Frissítés
          </button>
       </div>
       @if (latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor.isActive) {
@@ -26,7 +26,7 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
          [hasMoreResults]="hasMoreResults"
          [highlights]="regorHighlights"
          (nextPage)="incrementOffset(); getRegorings()"
-      ></regor-comments-with-pagination>
+      />
    `,
    styleUrls: ['./latest-regorings-child.component.scss'],
    standalone: true,

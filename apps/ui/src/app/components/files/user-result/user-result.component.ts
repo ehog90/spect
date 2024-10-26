@@ -51,13 +51,13 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                                  user?.displayName
                            }}
                            @if (userStatus?.status === 'DELETED') {
-                              <fa-icon icon="skull-crossbones" class="ms-1 me-1"></fa-icon>
+                              <fa-icon icon="skull-crossbones" class="ms-1 me-1" />
                            }
                            @if (userStatus?.label) {
-                              <fa-icon icon="tag" [tooltip]="userStatus?.label" class="ms-1 me-1"></fa-icon>
+                              <fa-icon icon="tag" [tooltip]="userStatus?.label" class="ms-1 me-1" />
                            }
                            @if (userStatus?.flagbot) {
-                              <fa-icon icon="flag" class="ms-1 me-1"></fa-icon>
+                              <fa-icon icon="flag" class="ms-1 me-1" />
                            }
                         </div>
                         <div class="meta d-flex flex-row align-items-center justify-content-between">
@@ -68,9 +68,7 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                               >
                                  {{ userForumActivity?.mostCommonForums?.length }} fórum
                                  @for (forum of userForumActivity?.mostCommonForums; track forum) {
-                                    <span class="ms-1"
-                                       ><regor-forum-glyph [forumId]="forum"></regor-forum-glyph
-                                    ></span>
+                                    <span class="ms-1"><regor-forum-glyph [forumId]="forum" /></span>
                                  }
                               </span>
                               <span class="secondary-info text-secondary font-weight-light ms-1"> </span>
@@ -88,21 +86,17 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                                  class="me-1"
                                  faIcon="chess-board"
                                  (action)="displayHeatmap()"
-                              ></regor-rounded-button>
+                              />
                            }
-                           <regor-rounded-button
-                              class="me-1"
-                              faIcon="images"
-                              (action)="openImagesDialog()"
-                           ></regor-rounded-button>
-                           <regor-rounded-button faIcon="file" (action)="openFiles()"></regor-rounded-button>
+                           <regor-rounded-button class="me-1" faIcon="images" (action)="openImagesDialog()" />
+                           <regor-rounded-button faIcon="file" (action)="openFiles()" />
                         </div>
                      </div>
                   </div>
                </div>
                @if (extraContent) {
                   <div class="card-body">
-                     <ng-content></ng-content>
+                     <ng-content />
                   </div>
                }
             </div>

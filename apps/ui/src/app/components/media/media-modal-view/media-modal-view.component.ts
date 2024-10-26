@@ -24,7 +24,7 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
                      [savedMedia]="media"
                      (mediaSelected)="selectMedia(media)"
                      [hideDetails]="true"
-                  ></regor-media-item>
+                  />
                }
             </div>
             <div class="color-primary d-flex m-1 m-md-4">
@@ -33,14 +33,14 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
                   [class.text-secondary]="lowerArray.length === 0"
                   (click)="$event.stopPropagation(); changeIndex(-1)"
                >
-                  <fa-icon [icon]="['fas', 'chevron-circle-left']"></fa-icon>
+                  <fa-icon [icon]="['fas', 'chevron-circle-left']" />
                </a>
                <a
                   class="navigator me-1 me-md-2"
                   [class.text-secondary]="upperArray.length === 0"
                   (click)="$event.stopPropagation(); changeIndex(1)"
                >
-                  <fa-icon [icon]="['fas', 'chevron-circle-right']"></fa-icon>
+                  <fa-icon [icon]="['fas', 'chevron-circle-right']" />
                </a>
             </div>
             <div class="preview d-flex justify-content-start">
@@ -49,18 +49,18 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
                      [savedMedia]="media"
                      (mediaSelected)="selectMedia(media)"
                      [hideDetails]="true"
-                  ></regor-media-item>
+                  />
                }
             </div>
          </div>
       }
       <div class="d-flex align-items-center justify-content-center mb-3 flex-wrap" (click)="modalRef.hide()">
          <button class="btn btn-outline-primary m-1" (click)="modalRef.hide()">
-            <fa-icon [icon]="['fas', 'times-circle']" class="me-1"></fa-icon>Bezárás
+            <fa-icon [icon]="['fas', 'times-circle']" class="me-1" />Bezárás
          </button>
 
          <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); downloadImg()">
-            <fa-icon [icon]="['fas', 'download']" class="me-1"></fa-icon> Letöltés
+            <fa-icon [icon]="['fas', 'download']" class="me-1" /> Letöltés
          </button>
 
          <button
@@ -70,17 +70,17 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
                $event.stopPropagation(); cp.copy(); displayCopySuccessMessage(currentMedia?.resolvedUrl)
             "
          >
-            <fa-icon [icon]="['fas', 'clipboard']" class="me-1"></fa-icon> Kép URL Másolása
+            <fa-icon [icon]="['fas', 'clipboard']" class="me-1" /> Kép URL Másolása
          </button>
 
          @if (imageView) {
             <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
-               <fa-icon [icon]="['fas', 'comments']" class="me-1"></fa-icon> Kommentek
+               <fa-icon [icon]="['fas', 'comments']" class="me-1" /> Kommentek
             </button>
          }
          @if (!imageView) {
             <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
-               <fa-icon [icon]="['fas', 'image']" class="me-1"></fa-icon> Teljes kép
+               <fa-icon [icon]="['fas', 'image']" class="me-1" /> Teljes kép
             </button>
          }
       </div>
@@ -100,7 +100,7 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
             <div class="container">
                <regor-loading-decorator [streamMonitor]="streamMonitor">
                   @for (comment of mediaComments; track comment) {
-                     <regor-comment [comment]="comment"></regor-comment>
+                     <regor-comment [comment]="comment" />
                   }
                </regor-loading-decorator>
             </div>

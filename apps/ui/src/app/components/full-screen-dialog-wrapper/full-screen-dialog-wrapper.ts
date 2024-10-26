@@ -21,10 +21,10 @@ import { MediaModalViewComponent } from '@components/media/media-modal-view/medi
          <div class="d-flex justify-content-between align-content-center dismiss-bar color-primary">
             <h2>{{ headerText }}</h2>
             <button class="btn me-2 me-2 text-danger" (click)="close()">
-               <fa-icon [icon]="['fas', 'times']"></fa-icon>
+               <fa-icon [icon]="['fas', 'times']" />
             </button>
          </div>
-         <ng-template #viewContainer> </ng-template>
+         <ng-template #viewContainer />
       </div>
    `,
    styleUrls: ['./full-screen-dialog-wrapper.component.scss'],

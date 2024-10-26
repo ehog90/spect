@@ -23,7 +23,7 @@ import { CommentComponent } from '../comment/comment.component';
                [textTemplateStable]="textTemplateStable"
                [textTemplateDirty]="textTemplateDirty"
                (rangeChanged)="loadTopComments()"
-            ></regor-range-selector>
+            />
 
             <ng-template let-value #textTemplateStable>
                <span class="text-primary">
@@ -40,7 +40,7 @@ import { CommentComponent } from '../comment/comment.component';
       <div>
          <regor-loading-decorator [streamMonitor]="streamMonitor">
             @for (comment of comments; track comment) {
-               <regor-comment [comment]="comment"></regor-comment>
+               <regor-comment [comment]="comment" />
             }
          </regor-loading-decorator>
       </div>

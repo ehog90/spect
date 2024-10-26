@@ -7,10 +7,10 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
    selector: 'regor-comments-with-pagination',
    template: `
       @for (comment of comments; track comment) {
-         <regor-comment [comment]="comment" [highlights]="highlights"></regor-comment>
+         <regor-comment [comment]="comment" [highlights]="highlights" />
       }
 
-      <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+      <regor-loading-decorator [streamMonitor]="streamMonitor" />
       @if (!streamMonitor.isActive && comments !== null && comments.length > 0) {
          <div class="card text-white bg-dark mb-3">
             <div class="card-header text-center">

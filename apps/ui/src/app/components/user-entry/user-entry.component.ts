@@ -37,10 +37,10 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
                         >
                            {{ userStatus?.customName || userStatus?.lastKnownNames?.displayName }}
                            @if (userStatus?.status === 'DELETED') {
-                              <fa-icon icon="trash" class="me-1 me-1"></fa-icon>
+                              <fa-icon icon="trash" class="me-1 me-1" />
                            }
                            @if (userStatus?.label) {
-                              <fa-icon icon="tag" [tooltip]="userStatus?.label" class="me-1 me-1"></fa-icon>
+                              <fa-icon icon="tag" [tooltip]="userStatus?.label" class="me-1 me-1" />
                            }
                         </div>
                      </div>

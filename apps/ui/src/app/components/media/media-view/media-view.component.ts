@@ -6,7 +6,7 @@ import { MediaContainerComponent } from '../media-container/media-container.comp
 @UntilDestroy()
 @Component({
    selector: 'regor-media-view',
-   template: ` <regor-media-container [userId]="userId"></regor-media-container> `,
+   template: ` <regor-media-container [userId]="userId" /> `,
    styleUrls: ['./media-view.component.scss'],
    animations: [tileStaggeringAnimations],
    standalone: true,

@@ -86,7 +86,7 @@ export interface IDayData {
                   [bgColor]="forum.visualData.backgroundColor"
                   [fgColor]="forum.visualData.foregroundColor"
                >
-                  <regor-forum-glyph [forumId]="forum.disqusID" [showFallback]="false"></regor-forum-glyph>
+                  <regor-forum-glyph [forumId]="forum.disqusID" [showFallback]="false" />
                   {{ forum.name }}
                </button>
             }

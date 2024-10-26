@@ -31,7 +31,7 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
          <div class="d-flex flex-column justify-content-between">
             <div class="mb-2 mb-md-3">
                <div class="thread-header">
-                  <regor-forum-glyph [forumId]="thread().forumId" class="me-1"></regor-forum-glyph>
+                  <regor-forum-glyph [forumId]="thread().forumId" class="me-1" />
                   {{ thread().cleanTitle }}
                </div>
                @if (thread().message) {
@@ -47,7 +47,7 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
                   (click)="$event.stopPropagation()"
                   target="_blank"
                >
-                  <fa-icon icon="globe"></fa-icon>
+                  <fa-icon icon="globe" />
                </a>
                <a
                   class="me-1 font-weight-bold"
@@ -57,26 +57,26 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
                   (click)="$event.stopPropagation()"
                   target="_blank"
                >
-                  <regor-svg-glyph><regor-disqus-icon></regor-disqus-icon></regor-svg-glyph>
+                  <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph>
                   {{ commentCount() }}
                </a>
                <span>
-                  <fa-icon icon="calendar" class="me-1"></fa-icon>
+                  <fa-icon icon="calendar" class="me-1" />
                   {{ thread().created | formatToNow }} | {{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}
                </span>
                @if (upvote()) {
                   <span class="me-1">
-                     <fa-icon icon="thumbs-up"></fa-icon>
+                     <fa-icon icon="thumbs-up" />
                   </span>
                }
                @if (downvote()) {
                   <span class="me-1">
-                     <fa-icon icon="thumbs-down"></fa-icon>
+                     <fa-icon icon="thumbs-down" />
                   </span>
                }
                @if (comment()) {
                   <span class="me-1">
-                     <fa-icon icon="comment"></fa-icon>
+                     <fa-icon icon="comment" />
                   </span>
                }
             </div>

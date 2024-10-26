@@ -16,7 +16,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
 @Component({
    selector: 'regor-last-by-user',
    template: `
-      <regor-user-header [userId]="userId"></regor-user-header>
+      <regor-user-header [userId]="userId" />
       <div class="mb-3 mt-3">
          <regor-range-selector
             [value]="maxComments()"
@@ -27,7 +27,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
             [textTemplateStable]="textTemplateStable"
             [textTemplateDirty]="textTemplateDirty"
             (rangeChanged)="loadComments()"
-         ></regor-range-selector>
+         />
          <ng-template let-value #textTemplateStable>
             <span class="text-primary">
                A felhasználó utolsó <b>{{ value }}</b> kommentje
@@ -40,10 +40,10 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
          </ng-template>
       </div>
       @for (comment of comments; track comment) {
-         <regor-comment [comment]="comment" [showBtnHistory]="false"></regor-comment>
+         <regor-comment [comment]="comment" [showBtnHistory]="false" />
       }
       <div class="mt-1 mt-md-2 mb-1 mb-md-2">
-         <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+         <regor-loading-decorator [streamMonitor]="streamMonitor" />
       </div>
    `,
    styleUrls: ['./last-by-user.component.scss'],

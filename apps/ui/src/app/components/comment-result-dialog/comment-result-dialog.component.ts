@@ -14,7 +14,7 @@ export type CommentsSource = 'USER' | 'LABEL';
    selector: 'regor-comment-result-dialog',
    template: `
       @if (userId) {
-         <regor-user-header [userId]="userId"></regor-user-header>
+         <regor-user-header [userId]="userId" />
       }
 
       @if (time) {
@@ -30,7 +30,7 @@ export type CommentsSource = 'USER' | 'LABEL';
             <div class="text-primary">Nem található komment.</div>
          }
          @for (comment of comments; track comment) {
-            <regor-comment [comment]="comment"></regor-comment>
+            <regor-comment [comment]="comment" />
          }
       </regor-loading-decorator>
    `,

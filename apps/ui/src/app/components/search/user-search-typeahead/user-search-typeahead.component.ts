@@ -30,13 +30,13 @@ interface DataSourceType {
       >
          <span class="input-group-text">
             @if (!loading && !noResult) {
-               <fa-icon icon="user"></fa-icon>
+               <fa-icon icon="user" />
             }
             @if (noResult) {
-               <fa-icon icon="frown"></fa-icon>
+               <fa-icon icon="frown" />
             }
             @if (loading) {
-               <fa-icon [icon]="['fas', 'spinner']" animation="spin"></fa-icon>
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
             }
          </span>
          <input
@@ -56,7 +56,7 @@ interface DataSourceType {
          />
 
          <span class="input-group-text">
-            <fa-icon icon="times" (click)="onDismiss()"></fa-icon>
+            <fa-icon icon="times" (click)="onDismiss()" />
          </span>
       </div>
       <ng-template #userTemplate let-model="item" let-index="index">
@@ -83,7 +83,7 @@ interface DataSourceType {
                   }
                   @if (model.status === 'DELETED') {
                      <span class="me-2">
-                        <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>
+                        <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1" />
                      </span>
                   }
                </div>

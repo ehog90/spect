@@ -13,12 +13,12 @@ import { ThreadResultComponent } from '../thread-result/thread-result.component'
          <regor-thread-search-typeahead
             (resultsFetched)="onThreadsResult($event)"
             [monitor]="streamMonitor"
-         ></regor-thread-search-typeahead>
+         />
       </div>
       <div class="row">
          @for (thread of lastThreads; track thread) {
             <div class="col-12">
-               <regor-thread-result [thread]="thread"></regor-thread-result>
+               <regor-thread-result [thread]="thread" />
             </div>
          }
       </div>

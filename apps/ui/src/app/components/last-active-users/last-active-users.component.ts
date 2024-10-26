@@ -15,15 +15,12 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
    selector: 'regor-last-active-users',
    template: `
       <h2 class="text-primary">Éppen aktív felhasználók</h2>
-      <regor-loading-decorator [streamMonitor]="streamMonitor"></regor-loading-decorator>
+      <regor-loading-decorator [streamMonitor]="streamMonitor" />
       @for (forumActivity of forumsAndActivity; track forumActivity) {
          <div class="card text-primary bg-dark mb-3">
             <div class="card-header">
                <h5>
-                  <regor-forum-glyph
-                     [showFallback]="false"
-                     [forumId]="forumActivity[0].disqusID"
-                  ></regor-forum-glyph>
+                  <regor-forum-glyph [showFallback]="false" [forumId]="forumActivity[0].disqusID" />
                   {{ forumActivity[0].name }}
                </h5>
             </div>
@@ -34,7 +31,7 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
                         [userId]="recentActive.userId"
                         [badgeText]="recentActive.count"
                         (click)="openUser(recentActive.userId)"
-                     ></regor-active-user>
+                     />
                   }
                </div>
             </div>

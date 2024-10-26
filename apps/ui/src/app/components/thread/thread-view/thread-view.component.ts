@@ -16,10 +16,7 @@ import { NgTemplateOutlet } from '@angular/common';
       @if (!streamMonitor.isActive) {
          <h2 class="text-primary">
             <b>
-               <regor-forum-glyph
-                  class="me-1"
-                  [forumId]="currentChronology.thread.forumId"
-               ></regor-forum-glyph>
+               <regor-forum-glyph class="me-1" [forumId]="currentChronology.thread.forumId" />
             </b>
             {{ currentChronology.thread.cleanTitle }}
          </h2>
@@ -29,7 +26,7 @@ import { NgTemplateOutlet } from '@angular/common';
          <h2 class="text-primary">Thread: {{ threadId }}</h2>
       }
 
-      <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor"></regor-loading-decorator>
+      <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor" />
 
       @if (!streamMonitor.isActive && currentChronology !== null) {
          <div class="mt-1 mt-md-2">
@@ -40,13 +37,12 @@ import { NgTemplateOutlet } from '@angular/common';
                         [comment]="chronology.comment"
                         [showBtnChronology]="false"
                         [showHeader]="false"
-                     ></regor-comment>
+                     />
                      @if (chronology.children.length > 0) {
                         <div class="thread-subpart border-left border-primary ps-2 ps-lg-3">
                            <ng-container
                               *ngTemplateOutlet="chronologyTree; context: { $implicit: chronology.children }"
-                           >
-                           </ng-container>
+                           />
                         </div>
                      }
                   </div>
@@ -54,8 +50,7 @@ import { NgTemplateOutlet } from '@angular/common';
             </ng-template>
             <ng-container
                *ngTemplateOutlet="chronologyTree; context: { $implicit: currentChronology.chronology }"
-            >
-            </ng-container>
+            />
          </div>
       }
    `,

@@ -9,7 +9,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    template: `
       @if (essentialData?.userNameCacheUpdating) {
          <div class="alert alert-warning d-flex" role="alert">
-            <fa-icon icon="exclamation-triangle" class="me-2"></fa-icon>
+            <fa-icon icon="exclamation-triangle" class="me-2" />
             A felhasználónév-gyorsítótár éppen épül, a felhasználó-keresés ezen idő alatt nem működik.
          </div>
       }

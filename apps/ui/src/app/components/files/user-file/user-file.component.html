@@ -1,4 +1,4 @@
-<regor-loading-decorator [streamMonitor]="mainStreamMonitor"></regor-loading-decorator>
+<regor-loading-decorator [streamMonitor]="mainStreamMonitor" />
 @if (!mainStreamMonitor.isActive && userStatus) {
    <div>
       @if (!displayedInDialog) {
@@ -7,14 +7,13 @@
                <regor-user-search-typeahead
                   (userSelected)="userSelected($event)"
                   placeholder="Felhasználó keresése"
-               >
-               </regor-user-search-typeahead>
+               />
             </div>
          </div>
       }
       <div class="mb-3">
          @if (!mainStreamMonitor.isActive && userStatus !== null) {
-            <regor-user-header [userStatus]="userStatus"> </regor-user-header>
+            <regor-user-header [userStatus]="userStatus" />
          }
       </div>
       @if (!mainStreamMonitor.isActive && userStatus !== null) {
@@ -24,11 +23,11 @@
             </div>
             <div class="card-body">
                <button class="btn btn-sm btn-primary mb-1 me-1" (click)="displayHeatmap()">
-                  <fa-icon [icon]="['fas', 'chart-bar']"></fa-icon> Ez a felhasználó
+                  <fa-icon [icon]="['fas', 'chart-bar']" /> Ez a felhasználó
                </button>
                @if (labelActivity !== null) {
                   <button class="btn btn-sm btn-primary mb-1 me-1" (click)="displayHeatmap(true)">
-                     <fa-icon [icon]="['fas', 'chart-bar']"></fa-icon> Címke
+                     <fa-icon [icon]="['fas', 'chart-bar']" /> Címke
                   </button>
                }
             </div>
@@ -52,8 +51,7 @@
             </div>
             <div accordion-content>
                @if (userStatus) {
-                  <regor-benchmark-chart [benchmarkHistory]="userStatus?.benchmarkHistory">
-                  </regor-benchmark-chart>
+                  <regor-benchmark-chart [benchmarkHistory]="userStatus?.benchmarkHistory" />
                }
             </div>
          </regor-accordion>
@@ -106,7 +104,7 @@
                                  [forumId]="byForum.key"
                                  [showFallback]="false"
                                  class="me-1"
-                              ></regor-forum-glyph>
+                              />
                               {{ forumData[byForum.key]?.name }}
                            </span>
                         }
@@ -139,12 +137,12 @@
                            (click)="unblockUser()"
                            [disabled]=""
                         >
-                           <fa-icon [icon]="['fas', 'unlock']"></fa-icon> Spect blokk feloldása
+                           <fa-icon [icon]="['fas', 'unlock']" /> Spect blokk feloldása
                         </button>
                      }
                      @if (!userStatus?.blocked) {
                         <button class="btn btn-sm btn-primary mb-1 me-1" (click)="blockUser()" [disabled]="">
-                           <fa-icon [icon]="['fas', 'ban']"></fa-icon> Spect blokk
+                           <fa-icon [icon]="['fas', 'ban']" /> Spect blokk
                         </button>
                      }
                      <button
@@ -152,14 +150,14 @@
                         (click)="blockUserDisqus()"
                         [disabled]=""
                      >
-                        <fa-icon [icon]="['fas', 'ban']"></fa-icon> Disqus blokk
+                        <fa-icon [icon]="['fas', 'ban']" /> Disqus blokk
                      </button>
                      <button
                         class="btn btn-sm btn-primary mb-1 me-1"
                         (click)="unblockUserDisqus()"
                         [disabled]=""
                      >
-                        <fa-icon [icon]="['fas', 'unlock']"></fa-icon> Disqus blokk levétele
+                        <fa-icon [icon]="['fas', 'unlock']" /> Disqus blokk levétele
                      </button>
                      @if (!userStatus?.flagbot) {
                         <button
@@ -167,7 +165,7 @@
                            (click)="flagbotUser()"
                            [disabled]=""
                         >
-                           <fa-icon [icon]="['fas', 'flag']"></fa-icon> Flagbotok bekapcsolása
+                           <fa-icon [icon]="['fas', 'flag']" /> Flagbotok bekapcsolása
                         </button>
                      }
                      @if (userStatus?.flagbot) {
@@ -176,15 +174,14 @@
                            (click)="unflagbotUser()"
                            [disabled]=""
                         >
-                           <fa-icon [icon]="['fas', 'flag']"></fa-icon> Flagbotok levétele
+                           <fa-icon [icon]="['fas', 'flag']" /> Flagbotok levétele
                         </button>
                      }
                      <button
                         class="btn btn-sm btn-primary mb-1 me-1"
                         [routerLink]="['/media-view', userStatus?.userId, { expand: true }]"
                      >
-                        <fa-icon class="me-1" [icon]="['fas', 'images']"></fa-icon> Feltöltött képek
-                        megtekintése
+                        <fa-icon class="me-1" [icon]="['fas', 'images']" /> Feltöltött képek megtekintése
                      </button>
                   </div>
                   <div class="col-12 col-md-6">
@@ -197,10 +194,10 @@
                            class="form-control spect-input"
                         />
                         <span class="input-group-text text-md-center" (click)="saveCustomName()">
-                           <fa-icon [icon]="['fas', 'save']"></fa-icon>
+                           <fa-icon [icon]="['fas', 'save']" />
                         </span>
                         <span class="input-group-text text-md-center" (click)="removeCustomName()">
-                           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                           <fa-icon [icon]="['fas', 'trash']" />
                         </span>
                      </div>
                   </div>
@@ -226,10 +223,10 @@
                               class="form-control spect-input"
                            />
                            <span class="input-group-text text-md-center" (click)="saveLabel()">
-                              <fa-icon [icon]="['fas', 'save']"></fa-icon>
+                              <fa-icon [icon]="['fas', 'save']" />
                            </span>
                            <span class="input-group-text text-md-center" (click)="removeLabel()">
-                              <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                              <fa-icon [icon]="['fas', 'trash']" />
                            </span>
                         </div>
                         <div class="pb-2 pt-2">
@@ -244,8 +241,7 @@
                                        [user]="mapUser(user)"
                                        [extraContent]="false"
                                        [showStatsButton]="true"
-                                    >
-                                    </regor-user-result>
+                                    />
                                  }
                               </div>
                            }

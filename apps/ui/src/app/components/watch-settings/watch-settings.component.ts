@@ -19,7 +19,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
       <h2 class="text-primary">Megfigyelés</h2>
 
       <regor-accordion id="accordion-watched-forums" [expanded]="true">
-         <div accordion-title><fa-icon [icon]="['fas', 'star']" class="me-1"></fa-icon> Figyelt fórumok</div>
+         <div accordion-title><fa-icon [icon]="['fas', 'star']" class="me-1" /> Figyelt fórumok</div>
          <div accordion-content>
             <div>
                @if (watchedForums.length === 0) {
@@ -45,7 +45,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                                     [showFallback]="false"
                                     [forumId]="forum.disqusID"
                                     [visualData]="forum?.visualData"
-                                 ></regor-forum-glyph>
+                                 />
                                  {{ forum.name }}
                               </h5>
                               ({{ forum.disqusID }})
@@ -63,7 +63,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                                  [fgColor]="forum.visualData.backgroundColor"
                                  [bgColorOpaque]="forum.visualData.foregroundColor"
                               >
-                                 <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon>Törlés
+                                 <fa-icon [icon]="['fas', 'trash']" class="me-1" />Törlés
                               </button>
                               @if (!forum.deactivated) {
                                  <button
@@ -74,7 +74,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                                     [fgColor]="forum.visualData.backgroundColor"
                                     [bgColorOpaque]="forum.visualData.foregroundColor"
                                  >
-                                    <fa-icon [icon]="['fas', 'toggle-off']" class="me-1"></fa-icon>Deaktiválás
+                                    <fa-icon [icon]="['fas', 'toggle-off']" class="me-1" />Deaktiválás
                                  </button>
                               }
                               @if (forum.deactivated) {
@@ -86,7 +86,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                                     [fgColor]="forum.visualData.backgroundColor"
                                     [bgColorOpaque]="forum.visualData.foregroundColor"
                                  >
-                                    <fa-icon [icon]="['fas', 'toggle-on']" class="me-1"></fa-icon>Aktiválás
+                                    <fa-icon [icon]="['fas', 'toggle-on']" class="me-1" />Aktiválás
                                  </button>
                               }
                               <button
@@ -97,7 +97,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                                  (click)="editForum(forum)"
                                  class="btn btn-primary btn-sm"
                               >
-                                 <fa-icon [icon]="['fas', 'edit']" class="me-1"></fa-icon>Szerkesztés
+                                 <fa-icon [icon]="['fas', 'edit']" class="me-1" />Szerkesztés
                               </button>
                            </div>
                         </div>

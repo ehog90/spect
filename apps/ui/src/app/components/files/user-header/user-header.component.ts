@@ -40,7 +40,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
                }
                @if (isDeleted) {
                   <span class="badge rounded-pill spect-badge-outer watched">
-                     <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>TÖRÖLT
+                     <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1" />TÖRÖLT
                   </span>
                }
             </div>

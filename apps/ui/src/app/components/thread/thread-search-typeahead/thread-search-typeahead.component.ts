@@ -22,7 +22,7 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
             />
          </div>
          <div class="mt-2 mb-2">
-            <regor-loading-decorator [streamMonitor]="monitor"></regor-loading-decorator>
+            <regor-loading-decorator [streamMonitor]="monitor" />
          </div>
       </div>
    `,

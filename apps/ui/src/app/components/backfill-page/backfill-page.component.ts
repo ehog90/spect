@@ -18,7 +18,7 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
          </div>
          <div class="card-body">
             @if (streamMonitor.isActive) {
-               <regor-loading-decorator [streamMonitor]="streamMonitor"> </regor-loading-decorator>
+               <regor-loading-decorator [streamMonitor]="streamMonitor" />
             }
             @if (!streamMonitor.isActive) {
                <div class="row mb-2 mb-md-3">
@@ -31,7 +31,7 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
                            [(ngModel)]="hours"
                         />
                         <span class="input-group-text text-lg-center search" (click)="initiateBackfill()">
-                           <fa-icon [icon]="['fas', 'download']" class="ps-2 pe-2"></fa-icon>
+                           <fa-icon [icon]="['fas', 'download']" class="ps-2 pe-2" />
                         </span>
                      </div>
                   </div>
@@ -45,8 +45,7 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
                            [hideActions]="true"
                            [forumId]="backfilled.forumId"
                            [textToAppend]="backfilled.count"
-                        >
-                        </regor-forum-badge>
+                        />
                      }
                   </div>
                </div>

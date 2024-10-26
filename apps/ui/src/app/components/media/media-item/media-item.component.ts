@@ -23,17 +23,14 @@ import { SizePipe } from '@pipes/size.pipe';
                class="media-inner text-primary d-flex align-items-start justify-content-between flex-column"
             >
                <div class="spect-text-on-pic top p-1 d-flex w-100 justify-content-between flex-row">
-                  <regor-forum-glyph
-                     [showFallback]="false"
-                     [forumId]="savedMedia.lastForum"
-                  ></regor-forum-glyph>
+                  <regor-forum-glyph [showFallback]="false" [forumId]="savedMedia.lastForum" />
                   <ng-template #fallbackForum>
                      <span>{{ savedMedia.lastForum | textLimit: 2 }}</span>
                   </ng-template>
                   <span
                      >{{ savedMedia.size | regorSize }}
                      @if (savedMedia.isAnimated) {
-                        <fa-icon [icon]="['fas', 'running']"></fa-icon>
+                        <fa-icon [icon]="['fas', 'running']" />
                      }
                   </span>
                </div>
@@ -67,10 +64,10 @@ import { SizePipe } from '@pipes/size.pipe';
                <div class="d-flex flex-grow-1 align-items-center">
                   <h2 class="m-0 text-primary cursor-pointer">
                      @if (selected) {
-                        <fa-icon icon="check-square"></fa-icon>
+                        <fa-icon icon="check-square" />
                      }
                      @if (!selected) {
-                        <fa-icon icon="square"></fa-icon>
+                        <fa-icon icon="square" />
                      }
                   </h2>
                </div>
@@ -81,7 +78,7 @@ import { SizePipe } from '@pipes/size.pipe';
                      <span class="me-2"> {{ savedMedia.commentsCount }}x </span>
                   }
                   @if (savedMedia.isAnimated) {
-                     <span class="me-2"> <fa-icon [icon]="['fas', 'running']"></fa-icon></span>
+                     <span class="me-2"> <fa-icon [icon]="['fas', 'running']" /></span>
                   }
                   <a>
                      <img

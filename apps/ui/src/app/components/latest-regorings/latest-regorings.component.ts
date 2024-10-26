@@ -14,10 +14,10 @@ import { ForumSearchTypeaheadComponent } from '../search/forum-search-typeahead/
                (forumSelected)="forumSelected($event)"
                (allForumSelected)="allForumSelected()"
                [showAllForumsButton]="true"
-            ></regor-forum-search-typeahead>
+            />
          </div>
       </div>
-      <router-outlet></router-outlet>
+      <router-outlet />
    `,
    styleUrls: ['./latest-regorings.component.scss'],
    standalone: true,

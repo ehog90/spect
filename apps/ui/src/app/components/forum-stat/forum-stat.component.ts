@@ -36,7 +36,7 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
                         class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
                         (click)="changeChartHours()"
                      >
-                        <fa-icon [icon]="['fas', 'calendar']" class="me-1"></fa-icon>
+                        <fa-icon [icon]="['fas', 'calendar']" class="me-1" />
                         {{ chartHours() === 24 ? '1 hetes' : '24 órás ' }}
                         nézet…
                      </button>
@@ -47,7 +47,7 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
                         class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
                         (click)="changeChartType()"
                      >
-                        <fa-icon [icon]="['fas', 'pencil-alt']" class="me-1"></fa-icon>
+                        <fa-icon [icon]="['fas', 'pencil-alt']" class="me-1" />
                         Stílusváltás
                      </button>
                   }
@@ -68,7 +68,7 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
                [step]="1"
                [textTemplateStable]="textTemplateStable"
                [textTemplateDirty]="textTemplateDirty"
-            ></regor-range-selector>
+            />
             <ng-template let-value #textTemplateStable>
                <span class="text-primary">
                   Mozgóátlag <b>{{ value }}</b> perc
@@ -93,7 +93,7 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
                [resolution]="chartResolution()"
                [hours]="chartHours()"
                [type]="chartType()"
-            ></regor-forum-highcharts>
+            />
          </div>
       </div>
    `,

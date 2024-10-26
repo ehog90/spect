@@ -36,7 +36,7 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
                         />
                         <span class="text-secondary me-2"> {{ user.lastKnownNames.displayName }}</span>
                         <span class="text-secondary pointer" (click)="removeUser(user)">
-                           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                           <fa-icon [icon]="['fas', 'trash']" />
                         </span>
                      </span>
                   }
@@ -54,12 +54,12 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
                />
                @if (searchString || filteredToUsers) {
                   <span class="input-group-text text-lg-center search" (click)="search()">
-                     <fa-icon [icon]="['fas', 'search']"></fa-icon>
+                     <fa-icon [icon]="['fas', 'search']" />
                   </span>
                }
                @if (searchString || filteredToUsers) {
                   <span class="input-group-text text-lg-center search" (click)="clear()">
-                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                     <fa-icon [icon]="['fas', 'trash']" />
                   </span>
                }
             </div>
@@ -69,7 +69,7 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
          <div class="col-12 col-lg-6">
             @if (results === null) {
                <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3 d-none d-xl-block">
-                  <fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2"></fa-icon>
+                  <fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2" />
                   A keresési eredmények itt jelennek meg.
                </h4>
             }
@@ -77,34 +77,31 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
                <div>
                   @if (results?.length === 0) {
                      <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-                        <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon>
+                        <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2" />
                         Nincs találat.
                      </h4>
                   }
                   @if (results?.length > 0 && results?.length < 100) {
                      <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-                        <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2"></fa-icon>
+                        <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2" />
                         {{ results?.length }} találat
                      </h4>
                   }
                </div>
             }
-            <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor">
-            </regor-loading-decorator>
+            <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor" />
             @for (result of results; track result) {
-               <regor-user-result [user]="result" [allowRefresh]="true" [extraContent]="false">
-               </regor-user-result>
+               <regor-user-result [user]="result" [allowRefresh]="true" [extraContent]="false" />
             }
          </div>
          <div class="col-12 col-lg-6">
             @if (lastCheckedUsers()?.length > 0) {
                <div>
                   <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-                     <fa-icon [icon]="['fas', 'eye']" class="me-1 me-md-2"></fa-icon> Legutolsó megtekintések
+                     <fa-icon [icon]="['fas', 'eye']" class="me-1 me-md-2" /> Legutolsó megtekintések
                   </h4>
                   @for (user of lastCheckedUsers(); track user) {
-                     <regor-user-result [user]="user" [allowRefresh]="true" [extraContent]="false">
-                     </regor-user-result>
+                     <regor-user-result [user]="user" [allowRefresh]="true" [extraContent]="false" />
                   }
                </div>
             }

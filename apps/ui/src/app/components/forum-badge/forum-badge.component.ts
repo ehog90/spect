@@ -13,17 +13,13 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
          class="badge rounded-pill bg-primary d-flex justify-content-center align-items-center mb-1 me-1 mb-md-2 me-md-2 p-2"
       >
          @if (!forumName) {
-            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2"></fa-icon>
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2" />
          } @else {
-            <regor-forum-glyph
-               [showFallback]="false"
-               [forumId]="forumId"
-               class="text-dark me-2"
-            ></regor-forum-glyph>
+            <regor-forum-glyph [showFallback]="false" [forumId]="forumId" class="text-dark me-2" />
             <span class="text-dark me-2"> {{ forumName }} {{ textToAppend | parenthesis }}</span>
             @if (!hideActions) {
                <span class="text-dark pointer" (click)="remove.emit()">
-                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                  <fa-icon [icon]="['fas', 'trash']" />
                </span>
             }
          }

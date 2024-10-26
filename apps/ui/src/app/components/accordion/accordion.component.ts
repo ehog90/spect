@@ -9,11 +9,11 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
          <div class="card-header" (click)="expanded = !expanded" [class.collapsed]="!expandedAndNotAnimating">
             <div class="mb-0 text-primary">
                <h5 class="title">
-                  <ng-content select="[accordion-title]"> </ng-content>
+                  <ng-content select="[accordion-title]" />
                </h5>
             </div>
             <span class="text-primary chevron" [@chevronDir]="expanded ? 'expanded' : 'collapsed'">
-               <fa-icon [icon]="['fas', 'chevron-up']"></fa-icon>
+               <fa-icon [icon]="['fas', 'chevron-up']" />
             </span>
          </div>
          <div
@@ -23,17 +23,17 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
             style="overflow: hidden"
          >
             <div class="card-body" [class.text-primary]="isTextPrimary">
-               <ng-content select="[accordion-content]"> </ng-content>
+               <ng-content select="[accordion-content]" />
             </div>
             @if (footer === 'collapsable') {
                <div class="card-footer text-muted">
-                  <ng-content select="[accordion-footer]"> </ng-content>
+                  <ng-content select="[accordion-footer]" />
                </div>
             }
          </div>
          @if (footer === 'fixed') {
             <div class="card-footer text-muted">
-               <ng-content select="regor-accordion-footer-fixed"> </ng-content>
+               <ng-content select="regor-accordion-footer-fixed" />
             </div>
          }
       </div>

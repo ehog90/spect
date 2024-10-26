@@ -20,13 +20,13 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
       >
          <span class="input-group-text">
             @if (!loading && !noResult) {
-               <fa-icon icon="globe"></fa-icon>
+               <fa-icon icon="globe" />
             }
             @if (noResult) {
-               <fa-icon icon="frown"></fa-icon>
+               <fa-icon icon="frown" />
             }
             @if (loading) {
-               <fa-icon [icon]="['fas', 'spinner']" animation="spin"></fa-icon>
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
             }
          </span>
          <input
@@ -46,7 +46,7 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
          />
          @if (showDismissButton) {
             <span class="input-group-text">
-               <fa-icon icon="times" (click)="onDismiss()"></fa-icon>
+               <fa-icon icon="times" (click)="onDismiss()" />
             </span>
          }
          @if (showAllForumsButton) {
@@ -60,14 +60,13 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
                   [showFallback]="false"
                   [forumId]="model.disqusID"
                   [visualData]="model?.visualData"
-               >
-               </regor-forum-glyph>
+               />
             </div>
             <div>
                {{ model.name }} ({{ model.disqusID }})
                @if (model.deactivated) {
                   <span class="me-2">
-                     <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1"></fa-icon>
+                     <fa-icon [icon]="['fas', 'skull-crossbones']" class="me-1" />
                   </span>
                }
             </div>

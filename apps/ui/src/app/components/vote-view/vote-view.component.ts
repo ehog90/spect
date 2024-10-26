@@ -16,7 +16,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
       <div class="mb-1">
          @if (streamMonitor.isActive) {
             <div class="loader text-center text-primary">
-               <fa-icon [icon]="['fas', 'spinner']" animation="spin"></fa-icon>
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
             </div>
          } @else {
             <div
@@ -28,24 +28,24 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                <h5>
                   <span class="me-1">
                      @if (vote?.vote === 1) {
-                        <fa-icon [icon]="['fas', 'chevron-circle-up']"></fa-icon>
+                        <fa-icon [icon]="['fas', 'chevron-circle-up']" />
                      }
                      @if (vote?.vote === 0) {
-                        <fa-icon [icon]="['fas', 'chevron-circle-left']"></fa-icon>
+                        <fa-icon [icon]="['fas', 'chevron-circle-left']" />
                      }
                      @if (vote?.vote === -1) {
-                        <fa-icon [icon]="['fas', 'chevron-circle-down']"></fa-icon>
+                        <fa-icon [icon]="['fas', 'chevron-circle-down']" />
                      }
                   </span>
                   {{ userData?.lastKnownNames?.displayName }}
                </h5>
             </div>
             @if (comment) {
-               <regor-comment [comment]="comment"></regor-comment>
+               <regor-comment [comment]="comment" />
             }
             @if (!comment) {
                <div class="alert alert-danger">
-                  <h5><regor-forum-glyph [forumId]="vote?.forumId"></regor-forum-glyph></h5>
+                  <h5><regor-forum-glyph [forumId]="vote?.forumId" /></h5>
                   A komment nincs mentve.
                </div>
             }

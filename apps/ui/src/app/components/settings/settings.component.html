@@ -15,7 +15,7 @@
                   labelToggleOn="Értesítések bekapcsolva"
                   [toggleValue]="serviceWorkerRegistered"
                   (changed)="togglePushNotifications()"
-               ></regor-toggle>
+               />
             </div>
          </div>
       </div>
@@ -30,7 +30,7 @@
          <div class="col-12 col-md-4 d-flex align-items-center">Utoljára megtekintett felhasználók</div>
          <div class="col-12 col-md-8 d-flex align-items-center">
             <button class="btn btn-sm btn-primary me-1" (click)="clearLastCheckedUsers()">
-               <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon> Törlés
+               <fa-icon [icon]="['fas', 'trash']" class="me-1" /> Törlés
             </button>
             @if (lastCheckedUsers()?.length > 0) {
                <span class="me-2">{{ lastCheckedUsers()?.length }} felhasználó</span>
@@ -54,7 +54,7 @@
                   labelToggleOn="Komment szerzője kimondva"
                   labelToggleOff="Komment szerzője nincs kimondva"
                   (changed)="toggleSpellAuthor()"
-               ></regor-toggle>
+               />
             </div>
             <div>
                <regor-toggle
@@ -63,7 +63,7 @@
                   labelToggleOn="Komment ideje kimondva"
                   labelToggleOff="Komment ideje nincs kimondva"
                   (changed)="toggleSpellCommentTime()"
-               ></regor-toggle>
+               />
             </div>
          </div>
       </div>
@@ -77,7 +77,7 @@
                [throttling]="0"
                [value]="pitch()"
                (valueChange)="setPitch($event)"
-            ></regor-range-selector>
+            />
             <div class="mb-2 mb-md-3">{{ pitch() }}</div>
          </div>
       </div>
@@ -91,7 +91,7 @@
                [throttling]="0"
                [value]="rate()"
                (valueChange)="setRate($event)"
-            ></regor-range-selector>
+            />
             <div class="mb-2 mb-md-3">{{ rate() }}</div>
          </div>
       </div>
@@ -124,7 +124,7 @@
                   labelToggleOn="Disqus linkek dereferálva"
                   labelToggleOff="Disqus linkek nincsenek dereferálva"
                   (changed)="toggleDisqusDereferer()"
-               ></regor-toggle>
+               />
             </div>
             <div>
                <regor-toggle
@@ -133,7 +133,7 @@
                   labelToggleOn="Külső linkek dereferálva"
                   labelToggleOff="Külső linkek nincsenek dereferálva"
                   (changed)="toggleExternalDereferer()"
-               ></regor-toggle>
+               />
             </div>
          </div>
       </div>

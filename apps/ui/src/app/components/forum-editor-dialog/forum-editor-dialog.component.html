@@ -122,7 +122,7 @@
                         [fgColor]="watchedForum.visualData.backgroundColor"
                         [brColor]="watchedForum.visualData.foregroundColor"
                      >
-                        <fa-icon icon="trash" class="me-1"></fa-icon> Ikon eltávolítása
+                        <fa-icon icon="trash" class="me-1" /> Ikon eltávolítása
                      </button>
                   </div>
                </div>
@@ -153,7 +153,7 @@
             (click)="save.emit(watchedForum); bsModalRef.hide()"
             [disabled]="!(watchedForum.name && watchedForum.disqusID)"
          >
-            <fa-icon [icon]="['fas', 'save']"></fa-icon> Mentés
+            <fa-icon [icon]="['fas', 'save']" /> Mentés
          </button>
       </div>
    </div>

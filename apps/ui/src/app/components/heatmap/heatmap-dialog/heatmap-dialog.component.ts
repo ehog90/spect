@@ -8,11 +8,7 @@ import { HeatmapComponent } from '../heatmap/heatmap.component';
    template: `
       <div class="bg-dark pt-1 pb-1">
          @if (userData) {
-            <regor-heatmap
-               [userId]="userData.userId"
-               [activity]="activity"
-               [animations]="false"
-            ></regor-heatmap>
+            <regor-heatmap [userId]="userData.userId" [activity]="activity" [animations]="false" />
          } @else {
             <p class="text-primary m-3">
                A felhasználói adatok nem állnak még rendelkezésre (a cache tölt), így a hőtérkép még nem

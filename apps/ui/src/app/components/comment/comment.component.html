@@ -11,11 +11,7 @@
                class="title d-flex align-items-center justify-content-center"
                [class.strike]="watchedForum()?.deactivated"
             >
-               <regor-forum-glyph
-                  class="me-2"
-                  [showFallback]="true"
-                  [forumId]="comment().forumId"
-               ></regor-forum-glyph>
+               <regor-forum-glyph class="me-2" [showFallback]="true" [forumId]="comment().forumId" />
                <a
                   class="comment-header-text me-2"
                   regorForumColoring
@@ -33,7 +29,7 @@
                   regorForumColoring
                   [fgColor]="forumForeground()"
                >
-                  <fa-icon icon="external-link-square-alt" class="me-2"></fa-icon>
+                  <fa-icon icon="external-link-square-alt" class="me-2" />
                </a>
             </h5>
          </div>
@@ -43,13 +39,13 @@
             [fgColor]="forumForeground()"
             [@chevronDir]="expanded() ? 'expanded' : 'collapsed'"
          >
-            <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum"></fa-icon>
+            <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum" />
          </span>
       </div>
    }
    @if (hasExcessiveLineBreaks() && !expanded()) {
       <div class="card-body" regorForumColoring [visualData]="visualData()">
-         <div><fa-icon icon="water" class="me-2"></fa-icon>Ez a komment túl sok sortörést tartalmaz.</div>
+         <div><fa-icon icon="water" class="me-2" />Ez a komment túl sok sortörést tartalmaz.</div>
       </div>
    }
    <div [@visibility]="expanded() ? 'expanded' : 'collapsed'" style="overflow: hidden">
@@ -92,7 +88,7 @@
                                     [icon]="['fas', 'play']"
                                     regorForumColoring
                                     [fgColor]="forumBackground()"
-                                 ></fa-icon>
+                                 />
                               </a>
                            }
                         </div>
@@ -124,7 +120,7 @@
                class="blocked-message d-flex align-items-center justify-content-center"
             >
                <div class="frown me-3">
-                  <fa-icon [icon]="['fas', 'frown-open']"></fa-icon>
+                  <fa-icon [icon]="['fas', 'frown-open']" />
                </div>
                <h5 class="display-4 m-0">Szomitej</h5>
             </div>
@@ -174,14 +170,14 @@
                               [icon]="['fas', 'id-card']"
                               (click)="toggleCustomNameDisplayed()"
                               class="ms-1 name-switcher"
-                           ></fa-icon>
+                           />
                         }
                         @if (isDeleted) {
-                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1"></fa-icon>
+                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1" />
                         }
                      </div>
                      <div class="meta-row font-weight-normal">
-                        <fa-icon [icon]="['fas', 'clock']"></fa-icon>
+                        <fa-icon [icon]="['fas', 'clock']" />
                         {{ comment().commentBody?.time | formatToNow }} |
                         {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
                      </div>
@@ -199,48 +195,44 @@
                         [visualData]="visualData()"
                         faIcon="file"
                         (action)="pop.hide(); openUserFileDialog()"
-                     ></regor-rounded-button>
+                     />
                      <regor-rounded-button
                         [visualData]="visualData()"
                         faIcon="images"
                         (action)="pop.hide(); openImages()"
-                     ></regor-rounded-button>
+                     />
                      @if (userStatus) {
                         <regor-rounded-button
                            [visualData]="visualData()"
                            faIcon="chess-board"
                            (action)="pop.hide(); displayHeatmap()"
-                        ></regor-rounded-button>
+                        />
                      }
                      @if (showBtnChronology()) {
                         <regor-rounded-button
                            [visualData]="visualData()"
                            faIcon="comments"
                            (action)="pop.hide(); displayChronology()"
-                        ></regor-rounded-button>
+                        />
                      }
                      @if (showBtnHistory()) {
                         <regor-rounded-button
                            [visualData]="visualData()"
                            faIcon="history"
                            (action)="pop.hide(); displayHistory()"
-                        ></regor-rounded-button>
+                        />
                      }
                      <fa-icon
                         class="ms-2"
                         icon="chevron-right"
                         regorForumColoring
                         [fgColor]="forumBackground()"
-                     ></fa-icon>
+                     />
                   </div>
                }
                @if (showActions && userStatus?.blocked) {
                   <div class="d-flex align-items-center p-2 rounded">
-                     <regor-rounded-button
-                        [visualData]="visualData()"
-                        faIcon="file"
-                        (action)="openFiles()"
-                     ></regor-rounded-button>
+                     <regor-rounded-button [visualData]="visualData()" faIcon="file" (action)="openFiles()" />
                   </div>
                }
             </ng-template>
@@ -252,34 +244,33 @@
                         [visualData]="visualData()"
                         [voteDirection]="1"
                         [votes]="comment().votesData?.upvotes.length"
-                     ></regor-vote-glyph>
+                     />
                   }
                   @if (comment().votesData?.downvotes.length > 0) {
                      <regor-vote-glyph
                         [voteDirection]="-1"
                         [visualData]="visualData()"
                         [votes]="comment().votesData?.downvotes.length"
-                     >
-                     </regor-vote-glyph>
+                     />
                   }
                </div>
 
                <div class="bottom-right-actions">
                   <a (click)="speech()" regorForumColoring [fgColor]="forumForeground()">
-                     <regor-svg-glyph><regor-speech-icon></regor-speech-icon></regor-svg-glyph>
+                     <regor-svg-glyph><regor-speech-icon /></regor-svg-glyph>
                   </a>
                   <a
                      regorForumColoring
                      [fgColor]="forumForeground()"
                      (click)="navigateToComment(); pop.hide()"
-                     ><regor-svg-glyph><regor-disqus-icon></regor-disqus-icon></regor-svg-glyph
+                     ><regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph
                   ></a>
                   <a
                      regorForumColoring
                      [fgColor]="forumForeground()"
                      (click)="navigateToOriginalPage(); pop.hide()"
-                     ><fa-icon icon="globe"></fa-icon
-                  ></a>
+                     ><fa-icon icon="globe"
+                  /></a>
                   <a
                      #pop="bs-popover"
                      [popover]="actions"
@@ -289,7 +280,7 @@
                      regorForumColoring
                      [fgColor]="forumForeground()"
                   >
-                     <regor-svg-glyph><regor-apps-more-icon></regor-apps-more-icon></regor-svg-glyph>
+                     <regor-svg-glyph><regor-apps-more-icon /></regor-svg-glyph>
                   </a>
                </div>
             </div>

@@ -11,13 +11,13 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       <div>Megnyitás óta:</div>
       <div>
          <span [@tick]="commentsIncoming ? 'incoming' : 'none'" class="p-1 entry">
-            <fa-icon icon="comments" class="me-1 me-md-2"></fa-icon> {{ liveDataService.commentsCount }}
+            <fa-icon icon="comments" class="me-1 me-md-2" /> {{ liveDataService.commentsCount }}
          </span>
          <span [@tick]="upvotesIncoming ? 'incoming' : 'none'" class="p-1 entry">
-            <fa-icon icon="thumbs-up" class="me-1 me-md-2"></fa-icon> {{ liveDataService.upvotesCount }}
+            <fa-icon icon="thumbs-up" class="me-1 me-md-2" /> {{ liveDataService.upvotesCount }}
          </span>
          <span [@tick]="downvotesIncoming ? 'incoming' : 'none'" class="p-1 entry">
-            <fa-icon icon="thumbs-down" class="me-1 me-md-2"></fa-icon>
+            <fa-icon icon="thumbs-down" class="me-1 me-md-2" />
             {{ liveDataService.downvotesCount }}
          </span>
       </div>

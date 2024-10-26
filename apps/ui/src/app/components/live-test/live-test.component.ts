@@ -60,10 +60,10 @@ import { VoteViewComponent } from '../vote-view/vote-view.component';
                      </div>
                   }
                   @if (isComment(event.type, event.event)) {
-                     <regor-comment [comment]="event.event" [highlights]="[filter]"></regor-comment>
+                     <regor-comment [comment]="event.event" [highlights]="[filter]" />
                   }
                   @if (isVote(event.type, event.event)) {
-                     <regor-vote-view [vote]="event.event"></regor-vote-view>
+                     <regor-vote-view [vote]="event.event" />
                   }
                </div>
             }

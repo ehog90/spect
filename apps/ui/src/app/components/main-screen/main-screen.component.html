@@ -24,7 +24,7 @@
                      <div class="input-group spect-input">
                         @if (search()) {
                            <span class="input-group-text text-lg-center search" (click)="onClearSearch()">
-                              <fa-icon [icon]="['fas', 'broom']"></fa-icon>
+                              <fa-icon [icon]="['fas', 'broom']" />
                            </span>
                         }
                         <input
@@ -45,8 +45,7 @@
                         [textTemplateStable]="textTemplateStable"
                         [textTemplateDirty]="textTemplateDirty"
                         [disabled]="todayOnly()"
-                     >
-                     </regor-range-selector>
+                     />
                   </div>
 
                   <ng-template let-value #textTemplateStable>
@@ -60,7 +59,7 @@
                            <span class="me-auto font-weight-light"> Legaktívabb mai napon </span>
                         }
                         <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
-                           <fa-icon icon="clock" class="me-1"></fa-icon>{{ todayOnly() ? 'Egyéni' : 'Ma' }}
+                           <fa-icon icon="clock" class="me-1" />{{ todayOnly() ? 'Egyéni' : 'Ma' }}
                         </button>
                      </div>
                   </ng-template>
@@ -75,7 +74,7 @@
                            <span class="me-auto font-weight-light"> Legaktívabb a mai napon </span>
                         }
                         <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
-                           <fa-icon icon="clock" class="me-1"></fa-icon>{{ todayOnly() ? 'Egyéni' : 'Ma' }}
+                           <fa-icon icon="clock" class="me-1" />{{ todayOnly() ? 'Egyéni' : 'Ma' }}
                         </button>
                      </div>
                   </ng-template>
@@ -92,8 +91,7 @@
                         [max]="50"
                         [textTemplateStable]="maxResultsTemplateStable"
                         [textTemplateDirty]="maxResultsTemplateDirty"
-                     >
-                     </regor-range-selector>
+                     />
                   </div>
                   <ng-template let-value #maxResultsTemplateStable>
                      <div class="text-primary d-flex align-items-center">
@@ -116,7 +114,7 @@
             <div class="col-12">
                <regor-loading-decorator [streamMonitor]="threadsMonitor">
                   @for (thread of lastThreads; track thread) {
-                     <regor-thread-result [thread]="thread"></regor-thread-result>
+                     <regor-thread-result [thread]="thread" />
                   }
                </regor-loading-decorator>
             </div>
@@ -133,7 +131,7 @@
       <div class="mt-2 mt-lg-0">
          <regor-loading-decorator [streamMonitor]="regoringsMonitor">
             @for (comment of lastRegorings; track comment) {
-               <regor-comment [comment]="comment" [highlights]="regorTokens"> </regor-comment>
+               <regor-comment [comment]="comment" [highlights]="regorTokens" />
             }
          </regor-loading-decorator>
       </div>

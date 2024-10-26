@@ -11,7 +11,7 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
    template: `
       <span class="main badge rounded-pill bg-primary">
          @if (!userStatus) {
-            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2"></fa-icon>
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2" />
          }
          @if (!isDeleted && userStatus) {
             <img
@@ -26,7 +26,7 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
          }
          @if (removeEnabled && userStatus) {
             <span class="fixed text-dark pointer" (click)="remove.emit(userStatus)">
-               <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+               <fa-icon [icon]="['fas', 'trash']" />
             </span>
          }
       </span>

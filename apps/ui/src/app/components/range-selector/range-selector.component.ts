@@ -25,14 +25,12 @@ import { NgTemplateOutlet } from '@angular/common';
 
       @if (dirtyValue === value && textTemplateStable) {
          <div class="d-flex align-items-center mb-1 mt-1">
-            <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }">
-            </ng-container>
+            <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }" />
          </div>
       }
       @if (dirtyValue !== value && textTemplateDirty) {
          <div class="d-flex align-items-center mb-1 mt-1">
-            <ng-container *ngTemplateOutlet="textTemplateDirty; context: { $implicit: dirtyValue }">
-            </ng-container>
+            <ng-container *ngTemplateOutlet="textTemplateDirty; context: { $implicit: dirtyValue }" />
          </div>
       }
    `,

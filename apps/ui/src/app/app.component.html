@@ -1,7 +1,4 @@
-<ngx-loading-bar
-   [includeSpinner]="false"
-   [color]="themeService.firstActiveStyle.backgroundColor"
-></ngx-loading-bar>
+<ngx-loading-bar [includeSpinner]="false" [color]="themeService.firstActiveStyle.backgroundColor" />
 <div class="wrapper">
    <nav class="navbar fixed-top bg-primary text-dark">
       <div class="container-fluid">
@@ -32,75 +29,75 @@
                   </svg>
                </button>
                <div class="d-none d-sm-flex d-xl-none flex-column align-items-start ms-3 font-weight-light">
-                  <regor-live-stat-infobox></regor-live-stat-infobox>
+                  <regor-live-stat-infobox />
                </div>
             </div>
             <a
                class="navbar-brand d-flex align-items-center"
                (click)="$event.stopPropagation(); openStartPage()"
             >
-               <regor-spect-logo id="logo" class="d-xl-block"></regor-spect-logo>
+               <regor-spect-logo id="logo" class="d-xl-block" />
             </a>
 
             <div class="d-none d-xl-flex flex-column align-items-start ms-3 font-weight-light">
-               <regor-live-stat-infobox></regor-live-stat-infobox>
+               <regor-live-stat-infobox />
             </div>
          </div>
       </div>
    </nav>
    <nav id="sidebar">
       <div class="sidebar-heade pl-2 pe-5 pt-3 pb-3 d-xl-none">
-         <regor-spect-logo [inverseColor]="true"></regor-spect-logo>
+         <regor-spect-logo [inverseColor]="true" />
       </div>
       <ul class="list components">
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']">
-               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comment-dots']"></fa-icon> Említések
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comment-dots']" /> Említések
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['top-comments']">
-               <fa-icon [icon]="['fas', 'thumbs-up']" class="me-1 me-md-2"></fa-icon> Topkommentek
+               <fa-icon [icon]="['fas', 'thumbs-up']" class="me-1 me-md-2" /> Topkommentek
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['forum-stat', 'all']">
-               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'chart-line']"></fa-icon> Statisztikák
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'chart-line']" /> Statisztikák
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['media-view', 'all']">
-               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'images']"></fa-icon> Képek
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'images']" /> Képek
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']">
-               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'eye']"></fa-icon> Figyelési beállítások
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'eye']" /> Figyelési beállítások
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['live-test']">
-               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'heartbeat']"></fa-icon> Élő kommentek (Béta)
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'heartbeat']" /> Élő kommentek (Béta)
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['threads']">
-               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comments']"></fa-icon> Thread-ek
+               <fa-icon class="me-1 me-md-2" [icon]="['fas', 'comments']" /> Thread-ek
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['recent-active-users']">
-               <fa-icon [icon]="['fas', 'comment-dots']" class="me-1 me-md-2"></fa-icon> Aktív felhasználók
+               <fa-icon [icon]="['fas', 'comment-dots']" class="me-1 me-md-2" /> Aktív felhasználók
             </a>
          </li>
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['backfill']">
-               <fa-icon [icon]="['fas', 'download']" class="me-1 me-md-2"></fa-icon> Visszatöltés
+               <fa-icon [icon]="['fas', 'download']" class="me-1 me-md-2" /> Visszatöltés
             </a>
          </li>
       </ul>
       <ul class="list components">
-         <p><fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2"></fa-icon> Keresés</p>
+         <p><fa-icon [icon]="['fas', 'search']" class="me-1 me-md-2" /> Keresés</p>
          <li>
             <div class="input-group spect-input">
                <input
@@ -112,7 +109,7 @@
                />
                @if (searchString) {
                   <span class="input-group-text text-lg-center search" (click)="clearSearchString()">
-                     <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                     <fa-icon [icon]="['fas', 'trash']" />
                   </span>
                }
             </div>
@@ -123,7 +120,7 @@
                [routerLink]="['comment-search']"
                [queryParams]="searchQueryParams"
             >
-               <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2"></fa-icon> Kommentek
+               <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2" /> Kommentek
             </a>
          </li>
          <li>
@@ -132,29 +129,29 @@
                [routerLink]="['user-search']"
                [queryParams]="searchQueryParamsForUser"
             >
-               <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2"></fa-icon> Akták
+               <fa-icon [icon]="['fas', 'users']" class="me-1 me-md-2" /> Akták
             </a>
          </li>
       </ul>
       <ul class="list components">
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['settings']">
-               <fa-icon [icon]="['fas', 'cog']" class="me-1 me-md-2"></fa-icon>
+               <fa-icon [icon]="['fas', 'cog']" class="me-1 me-md-2" />
                @if (firebaseStatus === 'OK') {
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'bell']"></fa-icon>
+                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'bell']" />
                }
                @if (firebaseStatus === 'EXPIRED' || firebaseStatus === 'UNKNOWN') {
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'bell-slash']"></fa-icon>
+                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'bell-slash']" />
                }
                @if (firebaseStatus === 'ERROR') {
-                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'times-octagon']"> </fa-icon>
+                  <fa-icon class="me-1 me-md-2" [icon]="['fas', 'times-octagon']" />
                }
                Beállítások
             </a>
          </li>
       </ul>
       <ul class="list components">
-         <p><fa-icon [icon]="['fas', 'palette']" class="me-1 me-md-2"></fa-icon> Témaváltás</p>
+         <p><fa-icon [icon]="['fas', 'palette']" class="me-1 me-md-2" /> Témaváltás</p>
          <li>
             <div class="d-flex">
                @for (theme of themeService.unselectedThemes; track theme) {
@@ -164,16 +161,15 @@
                      [foregroundColor]="theme.foregroundColor"
                      [name]="theme.name"
                      (click)="themeService.switchStyle(theme.name)"
-                  >
-                  </regor-theme-selector>
+                  />
                }
             </div>
          </li>
       </ul>
    </nav>
    <div id="content">
-      <regor-announcement></regor-announcement>
-      <router-outlet></router-outlet>
+      <regor-announcement />
+      <router-outlet />
    </div>
 </div>
 <div class="overlay"></div>

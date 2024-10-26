@@ -2,7 +2,7 @@
 <!-- Text -->
 <div class="card bg-dark text-primary mt-3">
    <div class="card-header">
-      <h5><fa-icon icon="file" class="me-2"></fa-icon>Szövegrészletek</h5>
+      <h5><fa-icon icon="file" class="me-2" />Szövegrészletek</h5>
    </div>
 
    <div class="card-body">
@@ -13,18 +13,18 @@
                (click)="searchContext.addText()"
                [disabled]="!searchContext.canAddNewText"
             >
-               <fa-icon icon="plus" class="me-1"></fa-icon>
+               <fa-icon icon="plus" class="me-1" />
                Új
             </button>
             <button class="btn btn-primary btn-sm me-1 me-md-2 mb-1" (click)="insertEsz()">
-               <fa-icon icon="brain" class="me-2"></fa-icon> ÉSZ
+               <fa-icon icon="brain" class="me-2" /> ÉSZ
             </button>
             <button
                class="btn btn-primary btn-sm me-1 me-md-2 mb-1"
                (click)="searchContext.deburrTexts()"
                [disabled]="!searchContext.canAddNewText"
             >
-               <fa-icon icon="remove-format" class="me-2"></fa-icon> Ékezetek nélkül
+               <fa-icon icon="remove-format" class="me-2" /> Ékezetek nélkül
             </button>
             @if (searchContext.multipleTexts) {
                <button
@@ -33,7 +33,7 @@
                   [class.btn-secondary]="searchContext.op === 'AND'"
                   (click)="searchContext.op = 'OR'"
                >
-                  <fa-icon icon="chevron-down" class="me-2"></fa-icon> Valamelyik
+                  <fa-icon icon="chevron-down" class="me-2" /> Valamelyik
                </button>
             }
             @if (searchContext.multipleTexts) {
@@ -43,7 +43,7 @@
                   [class.btn-primary]="searchContext.op === 'AND'"
                   [class.btn-secondary]="searchContext.op === 'OR'"
                >
-                  <fa-icon icon="chevron-up" class="me-2"></fa-icon> Mindegyik
+                  <fa-icon icon="chevron-up" class="me-2" /> Mindegyik
                </button>
             }
          </div>
@@ -70,13 +70,10 @@
                         ></span
                      >
                      <span class="input-group-text">
-                        <fa-icon
-                           icon="level-down-alt"
-                           (click)="searchContext.textToDownward(textIndex)"
-                        ></fa-icon>
+                        <fa-icon icon="level-down-alt" (click)="searchContext.textToDownward(textIndex)" />
                      </span>
                      <span class="input-group-text">
-                        <fa-icon icon="trash" (click)="searchContext.removeText(textIndex)"></fa-icon>
+                        <fa-icon icon="trash" (click)="searchContext.removeText(textIndex)" />
                      </span>
                   </div>
                }
@@ -91,7 +88,7 @@
       <!-- Forums -->
       <div class="card bg-dark text-primary mt-3 w-100">
          <div class="card-header">
-            <h5><fa-icon icon="globe" class="me-2"></fa-icon>Fórumok</h5>
+            <h5><fa-icon icon="globe" class="me-2" />Fórumok</h5>
          </div>
          <div class="card-body">
             <div class="row">
@@ -100,8 +97,7 @@
                      <regor-forum-search-typeahead
                         (forumSelected)="searchContext.addForum($event.disqusID)"
                         [sizeClass]="'md'"
-                     >
-                     </regor-forum-search-typeahead>
+                     />
                   </div>
                </div>
             </div>
@@ -116,7 +112,7 @@
                         <regor-forum-badge
                            [forumId]="forumId"
                            (remove)="searchContext.removeForum(forumIndex)"
-                        ></regor-forum-badge>
+                        />
                      }
                   </div>
                </div>
@@ -128,7 +124,7 @@
       <!-- Users -->
       <div class="card bg-dark text-primary mt-3 w-100">
          <div class="card-header">
-            <h5><fa-icon icon="user" class="me-2"></fa-icon>Felhasználók</h5>
+            <h5><fa-icon icon="user" class="me-2" />Felhasználók</h5>
          </div>
          <div class="card-body">
             <div class="row">
@@ -137,8 +133,7 @@
                      <regor-user-search-typeahead
                         (userSelected)="searchContext.addUser($event.userId)"
                         [sizeClass]="'md'"
-                     >
-                     </regor-user-search-typeahead>
+                     />
                   </div>
                </div>
             </div>
@@ -155,7 +150,7 @@
                               [userId]="userId"
                               (remove)="searchContext.removeUser(userIndex)"
                               class="mb-1 me-1 mb-md-2 me-md-2"
-                           ></regor-user-badge>
+                           />
                         }
                      </div>
                   </div>
@@ -168,13 +163,12 @@
       <!-- Limit -->
       <div class="card bg-dark text-primary mt-3 w-100">
          <div class="card-header">
-            <h5><fa-icon icon="ruler" class="me-2"></fa-icon>Keresési limit: {{ searchContext.l }}</h5>
+            <h5><fa-icon icon="ruler" class="me-2" />Keresési limit: {{ searchContext.l }}</h5>
          </div>
          <div class="card-body">
             <div class="row">
                <div class="col-12">
-                  <regor-range-selector [min]="10" [max]="1000" [(value)]="searchContext.l" [step]="10">
-                  </regor-range-selector>
+                  <regor-range-selector [min]="10" [max]="1000" [(value)]="searchContext.l" [step]="10" />
                </div>
             </div>
          </div>
@@ -189,7 +183,7 @@
          (click)="search()"
          [disabled]="!searchContext.validForSearch"
       >
-         <fa-icon icon="search" class="me-2"></fa-icon> Keresés
+         <fa-icon icon="search" class="me-2" /> Keresés
       </button>
    </div>
 </div>
@@ -197,33 +191,30 @@
 <div>
    @if (streamMonitor.isActive) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="me-1 me-md-2"></fa-icon>
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="me-1 me-md-2" />
          {{ results?.length }} találat, és még nincs vége&#8230;
       </h5>
    }
    @if (!streamMonitor.isActive && results?.length === 0) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon> Nincs találat.
+         <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2" /> Nincs találat.
       </h5>
    }
    @if (!streamMonitor.isActive && results?.length >= searchContext.l) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2"></fa-icon>
+         <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2" />
          {{ searchContext.l }}+ találat, finomítsd.
       </h5>
    }
    @if (!streamMonitor.isActive && results?.length > 0 && results?.length < searchContext.l) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2"></fa-icon> {{ results?.length }} találat
+         <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2" /> {{ results?.length }} találat
       </h5>
    }
    @for (comment of results; track comment) {
-      <regor-comment [comment]="comment" [highlights]="searchContext.t"> </regor-comment>
+      <regor-comment [comment]="comment" [highlights]="searchContext.t" />
    }
 </div>
 @if (streamMonitor.isActive) {
-   <regor-loading-decorator
-      class="mt-1 mb-1 mt-md-5 mb-md-5"
-      [streamMonitor]="streamMonitor"
-   ></regor-loading-decorator>
+   <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor" />
 }

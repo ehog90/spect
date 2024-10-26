@@ -46,7 +46,7 @@ import { NgClass } from '@angular/common';
          }
       </div>
       @if (!streamMonitor.isActive) {
-         <div><ng-content></ng-content></div>
+         <div><ng-content /></div>
       }
    `,
    styleUrls: ['./loading-decorator.component.scss'],

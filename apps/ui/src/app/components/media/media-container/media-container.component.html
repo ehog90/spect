@@ -8,8 +8,7 @@
             <regor-user-search-typeahead
                (userSelected)="userSelected($event)"
                placeholder="Felhasználó képeinek keresése"
-            >
-            </regor-user-search-typeahead>
+            />
          </div>
       </div>
    }
@@ -20,9 +19,7 @@
    >
       @if (!forum) {
          <div class="input-group spect-input">
-            <regor-forum-search-typeahead
-               (forumSelected)="forumSelected($event)"
-            ></regor-forum-search-typeahead>
+            <regor-forum-search-typeahead (forumSelected)="forumSelected($event)" />
          </div>
       }
       @if (forum) {
@@ -30,14 +27,10 @@
             <span
                class="badge rounded-pill bg-primary d-flex justify-content-center align-items-center mb-md-2 me-md-2 p-2"
             >
-               <regor-forum-glyph
-                  [showFallback]="false"
-                  [forumId]="forum.disqusID"
-                  class="me-2"
-               ></regor-forum-glyph>
+               <regor-forum-glyph [showFallback]="false" [forumId]="forum.disqusID" class="me-2" />
                <span class="text-dark me-2"> {{ forum.name }}</span>
                <span class="text-dark pointer" (click)="removeForum()">
-                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                  <fa-icon [icon]="['fas', 'trash']" />
                </span>
             </span>
          </div>
@@ -45,23 +38,23 @@
    </div>
 </div>
 @if (userId) {
-   <regor-user-header [userId]="userId"></regor-user-header>
+   <regor-user-header [userId]="userId" />
 }
 <div class="row">
    <div class="col-12 mt-2 d-flex align-items-center">
       <button class="btn btn-sm btn-primary" (click)="toggleImageSlection()" type="button">
-         <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon>
+         <fa-icon [icon]="['fas', 'trash']" class="me-1" />
          {{ selectableImages ? 'Kiválasztás törlése' : 'Kiválasztás törléshez' }}
       </button>
       @if (selectableImages && selectedMedia.length > 0) {
          <button class="btn btn-sm btn-primary me-1" (click)="deleteImages()" type="button">
-            <fa-icon [icon]="['fas', 'trash']" class="me-1"></fa-icon>
+            <fa-icon [icon]="['fas', 'trash']" class="me-1" />
             {{ selectedMedia.length }} törlése
          </button>
       }
 
       @if (deleteStreamMonitor.isActive) {
-         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2"></fa-icon>
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2" />
       }
    </div>
    <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
@@ -81,7 +74,7 @@
          (click)="setImageKind('STATIC')"
          type="button"
       >
-         <fa-icon [icon]="['fas', 'images']" class="me-1"></fa-icon>
+         <fa-icon [icon]="['fas', 'images']" class="me-1" />
          Állóképek
       </button>
       <button
@@ -91,13 +84,13 @@
          (click)="setImageKind('ANIMATED')"
          type="button"
       >
-         <fa-icon [icon]="['fas', 'play']" class="me-1"></fa-icon>
+         <fa-icon [icon]="['fas', 'play']" class="me-1" />
          Mozgóképek (GIF)
       </button>
    </div>
    <div class="col-12 col-md-6 mt-2 d-flex align-items-center justify-content-end">
       @if (streamMonitor.isActive) {
-         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2"></fa-icon>
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2" />
       }
       @if (offset !== 0 || hasMore) {
          <span>
@@ -108,7 +101,7 @@
                   class="btn btn-sm btn-primary me-1"
                   (click)="paginate(-1)"
                >
-                  <fa-icon [icon]="['fas', 'arrow-left']" class="me-1"></fa-icon>
+                  <fa-icon [icon]="['fas', 'arrow-left']" class="me-1" />
                   Előző {{ limit }}
                </button>
             }
@@ -119,7 +112,7 @@
                   class="btn btn-sm btn-primary me-1"
                   (click)="paginate(1)"
                >
-                  <fa-icon [icon]="['fas', 'arrow-right']" class="me-1"></fa-icon>
+                  <fa-icon [icon]="['fas', 'arrow-right']" class="me-1" />
                   Következő {{ limit }}
                </button>
             }
@@ -131,7 +124,7 @@
          type="button"
          (click)="paginate(0)"
       >
-         <fa-icon [icon]="['fas', 'sync-alt']" class="me-1"></fa-icon>
+         <fa-icon [icon]="['fas', 'sync-alt']" class="me-1" />
          Frissítés
       </button>
    </div>
@@ -146,7 +139,7 @@
                   [savedMedia]="mediaWithSelecion.media"
                   (displayAction)="displayMedia(mediaWithSelecion.media, mediaWithoutSelection)"
                   (selectedAction)="mediaWithSelecion.selected = $event"
-               ></regor-media-item>
+               />
             </div>
          }
       </div>

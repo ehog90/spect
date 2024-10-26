@@ -20,12 +20,12 @@ declare const window;
          [class.busy]="streamMonitor?.isActive"
       >
          @if (faIcon && !streamMonitor?.isActive) {
-            <fa-icon [icon]="faIcon"></fa-icon>
+            <fa-icon [icon]="faIcon" />
          }
          @if (streamMonitor?.isActive) {
-            <fa-icon icon="spinner" animation="spin"></fa-icon>
+            <fa-icon icon="spinner" animation="spin" />
          }
-         <ng-content></ng-content>
+         <ng-content />
       </span>
    `,
    styleUrls: ['./rounded-button.component.scss'],
