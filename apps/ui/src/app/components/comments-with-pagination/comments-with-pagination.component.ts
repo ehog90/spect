@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit, output } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { createMonitor } from 'rxjs-stream-monitor/dist/stream-monitor';
 import { CommentComponent } from '../comment/comment.component';
@@ -37,7 +37,8 @@ export class CommentsWithPaginationComponent implements OnInit {
    @Input() public hasMoreResults = false;
    @Input() public highlights: string[] | null;
    @Input() public limit = 0;
-   @Output() public nextPage = new EventEmitter();
+   // #endregion Public Methods (1)
+   public nextPage = output<boolean>();
    @Input() public offset = 0;
    @Input() public streamMonitor = createMonitor();
 

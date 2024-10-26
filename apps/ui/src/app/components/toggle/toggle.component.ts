@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 @Component({
    selector: 'regor-toggle',
@@ -32,8 +32,7 @@ export class ToggleComponent {
       return this.toggleValue() ? this.labelToggleOn() : this.labelToggleOff();
    });
 
-   @Output()
-   changed = new EventEmitter();
+   changed = output<boolean>();
 
    public toggle() {
       this.changed.emit(true);

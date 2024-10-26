@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, output } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
 
@@ -38,8 +38,8 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
 export class UserBadgeComponent extends WithUserStatus implements OnInit {
    // #region Properties (3)
 
-   @Output()
-   public remove = new EventEmitter<IUser>();
+   // #endregion Public Methods (1)
+   public remove = output<IUser>();
    @Input()
    public removeEnabled = true;
    @Input()

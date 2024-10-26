@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, inject, output } from '@angular/core';
 import { IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
@@ -56,8 +56,8 @@ export class UserHeaderComponent implements OnChanges {
 
    // #region Properties (3)
 
-   @Output()
-   public headerClick = new EventEmitter();
+   // #endregion Public Methods (1)
+   public headerClick = output<boolean>();
    @Input()
    public userId: string | null;
    @Input()

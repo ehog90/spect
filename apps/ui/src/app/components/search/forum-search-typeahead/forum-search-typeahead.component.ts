@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, output } from '@angular/core';
 import deburr from 'lodash/deburr';
 import { TypeaheadMatch, TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
@@ -46,11 +46,11 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
          />
          @if (showDismissButton) {
             <span class="input-group-text">
-               <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
+               <fa-icon icon="times" (click)="onDismiss()"></fa-icon>
             </span>
          }
          @if (showAllForumsButton) {
-            <span class="input-group-text" (click)="allForumSelected.next(null)"> Összes </span>
+            <span class="input-group-text" (click)="onAllForumsSelected()"> Összes </span>
          }
       </div>
       <ng-template #forumTemplate let-model="item" let-index="index">
@@ -79,43 +79,34 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
    imports: [FaIconComponent, FormsModule, TypeaheadModule, ForumGlyphComponent],
 })
 export class ForumSearchTypeaheadComponent implements OnInit {
+   // #region Properties (13)
+
    private eds = inject(EssentialDataService);
 
-   // #region Properties (10)
-
+   public allForumSelected = output();
    public asyncSelected: string;
-   @Output() public dismiss = new EventEmitter();
+   public dismiss = output<boolean>();
    public forumDataSource: Observable<IWatchedForum[]>;
-   @Output() public forumSelected = new EventEmitter<IWatchedForum>();
-   @Output() public allForumSelected = new EventEmitter();
+   public forumSelected = output<IWatchedForum>();
    public keyword = '';
    public loading = false;
    public noResult = false;
    @Input() public placeholder = 'Fórum keresése';
-   @Input() public showDismissButton = false;
    @Input() public showAllForumsButton = false;
+   @Input() public showDismissButton = false;
    @Input() public sizeClass: 'md' | 'lg' = 'lg';
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
+   // #endregion Properties (13)
 
-   // #endregion Properties (10)
-
-   // #region Constructors (1)
-
-   constructor() {}
-
-   // #endregion Constructors (1)
-
-   // #region Public Accessors (1)
+   // #region Public Getters And Setters (1)
 
    public get deburredKeyword(): string {
       return deburr(this.keyword.toLocaleLowerCase());
    }
 
-   // #endregion Public Accessors (1)
+   // #endregion Public Getters And Setters (1)
 
-   // #region Public Methods (4)
+   // #region Public Methods (5)
 
    public changeTypeaheadLoading(loading: boolean): void {
       this.loading = loading;
@@ -131,6 +122,14 @@ export class ForumSearchTypeaheadComponent implements OnInit {
       );
    }
 
+   public onDismiss() {
+      this.dismiss.emit(false);
+   }
+
+   public onAllForumsSelected() {
+      this.allForumSelected.emit(null);
+   }
+
    public typeaheadNoResults(noResult: boolean): void {
       this.noResult = noResult;
    }
@@ -140,7 +139,7 @@ export class ForumSearchTypeaheadComponent implements OnInit {
       this.keyword = '';
    }
 
-   // #endregion Public Methods (4)
+   // #endregion Public Methods (5)
 
    // #region Private Methods (1)
 

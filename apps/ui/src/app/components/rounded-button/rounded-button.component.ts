@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input, output } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
 import { StreamMonitor } from 'rxjs-stream-monitor';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
@@ -35,8 +35,8 @@ declare const window;
 export class RoundedButtonComponent {
    // #region Properties (7)
 
-   @Output()
-   public action = new EventEmitter();
+   // #endregion Public Methods (1)
+   public action = output();
    @Input()
    public faIcon?: IconProp;
    @Input()

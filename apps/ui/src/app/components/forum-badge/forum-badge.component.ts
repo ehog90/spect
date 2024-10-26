@@ -1,5 +1,5 @@
-import { EventEmitter, inject } from '@angular/core';
-import { Component, Input, OnInit, Output } from '@angular/core';
+import { inject, output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -45,8 +45,8 @@ export class ForumBadgeComponent implements OnInit {
    public hideActions = false;
    @Input()
    public textToAppend: number | string = '';
-   @Output()
-   public remove = new EventEmitter();
+   // #endregion Public Methods (1)
+   public remove = output();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);

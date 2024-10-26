@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, output } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
@@ -41,7 +41,8 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
    @Input() public placeholder = 'Thread keresése';
    @Input() public limit = 10;
    public searchString = '';
-   @Output() public resultsFetched = new EventEmitter<IThread[]>();
+   // #endregion Public Methods (3)
+   public resultsFetched = output<IThread[]>();
    @Input() monitor: StreamMonitor;
 
    /** Inserted by Angular inject() migration for backwards compatibility */

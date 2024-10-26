@@ -2,13 +2,12 @@ import {
    AfterViewInit,
    Component,
    ElementRef,
-   EventEmitter,
    HostListener,
    Input,
    OnInit,
-   Output,
    ViewChild,
    inject,
+   output,
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
@@ -146,8 +145,8 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
    public heatmapCanvas!: ElementRef;
    @ViewChild('heatmapContainer', { static: true })
    public heatmapContainer!: ElementRef;
-   @Output()
-   public heatmapEntryClick = new EventEmitter<IHeatMapEntry>();
+   // #endregion Private Methods (12)
+   public heatmapEntryClick = output<IHeatMapEntry>();
    @ViewChild('heatmapSvg', { static: true })
    public heatmapSvg!: ElementRef;
    public hueMap: any;
@@ -379,9 +378,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
    // #region Private Methods (12)
 
    private clickOnTile(value: IHeatMapEntry) {
-      if (this.heatmapEntryClick.observers.length > 0) {
-         this.heatmapEntryClick.emit({ ...value, userId: this.userId });
-      }
+      this.heatmapEntryClick.emit({ ...value, userId: this.userId });
    }
 
    private drawAxes(mainCanvas: Selection<BaseType, any, HTMLElement, any>) {

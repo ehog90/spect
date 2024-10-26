@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, output } from '@angular/core';
 import { IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { MediaDataService } from '@services/data/media-data.service';
@@ -15,7 +15,7 @@ import { SizePipe } from '@pipes/size.pipe';
    template: `
       <div
          class="media-outer text-primary"
-         (click)="selectable ? toggleSelection() : displayAction.next(savedMedia)"
+         (click)="selectable ? toggleSelection() : displayAction.emit(savedMedia)"
          [ngStyle]="getSavedMediaSrc(savedMedia)"
       >
          @if (!hideDetails && !selectable) {
@@ -113,8 +113,8 @@ export class MediaItemComponent {
    public readonly backendService = inject(BackendService);
    public readonly mediaDataService = inject(MediaDataService);
 
-   @Output()
-   public displayAction = new EventEmitter<IMedia>();
+   // #endregion Public Methods (2)
+   public displayAction = output<IMedia>();
    @Input()
    public hideDetails = false;
    @Input()
@@ -123,8 +123,8 @@ export class MediaItemComponent {
    public selectable = false;
    @Input()
    public selected = false;
-   @Output()
-   public selectedAction = new EventEmitter<boolean>();
+   // #endregion Public Methods (2)
+   public selectedAction = output<boolean>();
 
    // #endregion Properties (8)
 

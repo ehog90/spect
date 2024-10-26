@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, output } from '@angular/core';
 import { IUser } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { UserDataService } from '@services/data/user-data.service';
@@ -56,7 +56,7 @@ interface DataSourceType {
          />
 
          <span class="input-group-text">
-            <fa-icon icon="times" (click)="dismiss.next(false)"></fa-icon>
+            <fa-icon icon="times" (click)="onDismiss()"></fa-icon>
          </span>
       </div>
       <ng-template #userTemplate let-model="item" let-index="index">
@@ -110,7 +110,8 @@ export class UserSearchTypeaheadComponent implements OnInit {
 
    public asyncSelected: string;
    public dataSource: Observable<DataSourceType[]>;
-   @Output() public dismiss = new EventEmitter();
+   // #endregion Public Methods (4)
+   public dismiss = output<boolean>();
    public keyword = '';
    public loading = false;
    public noResult = false;
@@ -118,20 +119,12 @@ export class UserSearchTypeaheadComponent implements OnInit {
    @Input() public showDismissButton = false;
    @Input() public sizeClass: 'md' | 'lg' = 'lg';
    public userDataSource: Observable<IUser[]>;
-   @Output() public userSelected = new EventEmitter<IUser>();
+   // #endregion Public Methods (4)
+   public userSelected = output<IUser>();
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
-   // #endregion Properties (11)
-
-   // #region Constructors (1)
-
-   constructor() {}
-
-   // #endregion Constructors (1)
-
-   // #region Public Methods (4)
+   public onDismiss() {
+      this.dismiss.emit(false);
+   }
 
    public changeTypeaheadLoading(loading: boolean): void {
       this.loading = loading;

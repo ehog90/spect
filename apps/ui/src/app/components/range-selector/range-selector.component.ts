@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, TemplateRef } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, TemplateRef, output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 import { ComponentChanges } from './../../utils/component-change';
@@ -51,15 +51,15 @@ export class RangeSelectorComponent implements OnInit, OnChanges {
    public max = 100;
    @Input()
    public min = 1;
-   @Output()
-   public rangeChanged = new EventEmitter<number>();
+   // #endregion Public Methods (2)
+   public rangeChanged = output<number>();
    public rangeChanged$ = new Subject<string>();
-   @Output()
-   public rangeChangedDirty = new EventEmitter<number>();
+   // #endregion Public Methods (2)
+   public rangeChangedDirty = output<number>();
    @Input()
    public state: RangeSelectorState = 'STABLE';
-   @Output()
-   public stateChange = new EventEmitter<RangeSelectorState>();
+   // #endregion Public Methods (2)
+   public stateChange = output<RangeSelectorState>();
    @Input()
    public step = 1;
    @Input()
@@ -70,8 +70,8 @@ export class RangeSelectorComponent implements OnInit, OnChanges {
    public throttling = 500;
    @Input()
    public value: number;
-   @Output()
-   public valueChange = new EventEmitter<number>();
+   // #endregion Public Methods (2)
+   public valueChange = output<number>();
 
    // #endregion Properties (15)
 
