@@ -86,7 +86,7 @@
     "@ngxs/devtools-plugin": "^18.1.4",
     "@types/chai": "^5.0.0",
     "@types/color": "^4.2.0",
-    "@types/cucumber": "^7.0.0",
+    "@types/cucumber": "^7.0.3",
     "@types/d3": "^7.4.3",
     "@types/jasmine": "^5.1.4",
     "@types/jasminewd2": "^2.0.13",
