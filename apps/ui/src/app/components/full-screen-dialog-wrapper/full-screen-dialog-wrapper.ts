@@ -16,7 +16,6 @@ import { MediaModalViewComponent } from '@components/media/media-modal-view/medi
 export class FullScreenDialogWrapperComponent implements OnInit {
    // #region Properties (4)
 
-   // eslint-disable-next-line @typescript-eslint/naming-convention
    public static AllViews = 0;
    @ViewChild('viewContainer', { read: ViewContainerRef, static: true })
    public viewContainerRef: ViewContainerRef;

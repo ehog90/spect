@@ -8,7 +8,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 @Directive()
 @UntilDestroy()
-// eslint-disable-next-line @angular-eslint/directive-class-suffix
 export class WithUserStatus implements OnInit {
    public userStatus: IUser | null;
    public userForumActivity: IUserForumActivity | null;

@@ -4,7 +4,6 @@ import uniq from 'lodash/uniq';
 import { encode, decode } from '@frsource/base64';
 
 export type TextSearchLogicalOperator = 'AND' | 'OR';
-// eslint-disable-next-line @typescript-eslint/naming-convention
 
 export interface ICommentSearchContext {
    // #region Properties (6)
