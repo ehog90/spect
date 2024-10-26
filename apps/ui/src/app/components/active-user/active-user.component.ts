@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
@@ -20,11 +20,16 @@ export class ActiveUserComponent extends WithUserStatus implements OnInit {
    @Input()
    public userId: string;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (1)
 
    // #region Constructors (1)
 
-   constructor(userStatusHelperService: UserStatusService) {
+   constructor() {
+      const userStatusHelperService = inject(UserStatusService);
+
       super(userStatusHelperService);
    }
 

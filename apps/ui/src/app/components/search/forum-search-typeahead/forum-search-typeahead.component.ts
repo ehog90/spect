@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import deburr from 'lodash/deburr';
 import { TypeaheadMatch, TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { Observable } from 'rxjs';
@@ -18,6 +18,8 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
    imports: [FaIconComponent, FormsModule, TypeaheadModule, ForumGlyphComponent],
 })
 export class ForumSearchTypeaheadComponent implements OnInit {
+   private eds = inject(EssentialDataService);
+
    // #region Properties (10)
 
    public asyncSelected: string;
@@ -33,11 +35,14 @@ export class ForumSearchTypeaheadComponent implements OnInit {
    @Input() public showAllForumsButton = false;
    @Input() public sizeClass: 'md' | 'lg' = 'lg';
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (10)
 
    // #region Constructors (1)
 
-   constructor(private eds: EssentialDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

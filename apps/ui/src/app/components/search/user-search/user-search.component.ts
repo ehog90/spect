@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IUser, IUserNameWithId } from '@app/interfaces';
 import { UserState } from '@app/store/user/user.state';
@@ -31,6 +31,11 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
    ],
 })
 export class UserSearchComponent implements OnInit {
+   private readonly activatedRoute = inject(ActivatedRoute);
+   private readonly userDataService = inject(UserDataService);
+   private readonly router = inject(Router);
+   private readonly store = inject(Store);
+
    // #region Properties (6)
 
    public lastCheckedUsers = this.store.selectSignal(UserState.getUsers);
@@ -40,16 +45,14 @@ export class UserSearchComponent implements OnInit {
    public selectedUsers: IUser[] = [];
    public streamMonitor = createMonitor();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (6)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly activatedRoute: ActivatedRoute,
-      private readonly userDataService: UserDataService,
-      private readonly router: Router,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

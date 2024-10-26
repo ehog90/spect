@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
@@ -42,6 +42,10 @@ import { MediaItemComponent } from '../media-item/media-item.component';
    ],
 })
 export class MediaContainerComponent implements OnChanges {
+   private mediaDataService = inject(MediaDataService);
+   private bsModalService = inject(BsModalService);
+   private router = inject(Router);
+
    // #region Properties (12)
 
    private mediaSubscription!: Subscription;
@@ -62,15 +66,14 @@ export class MediaContainerComponent implements OnChanges {
    @Input()
    public userId!: string;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (12)
 
    // #region Constructors (1)
 
-   constructor(
-      private mediaDataService: MediaDataService,
-      private bsModalService: BsModalService,
-      private router: Router,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

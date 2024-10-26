@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, input, signal } from '@angular/core';
+import { Component, OnInit, computed, input, signal, inject } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { debounceTime, filter } from 'rxjs/operators';
 
@@ -34,6 +34,10 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
    ],
 })
 export class ThreadResultComponent implements OnInit {
+   readonly essentialDataService = inject(EssentialDataService);
+   readonly liveDataService = inject(LiveDataService);
+   private readonly store = inject(Store);
+
    // #region Properties (8)
 
    private commentsFromLive = signal(0);
@@ -51,15 +55,14 @@ export class ThreadResultComponent implements OnInit {
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (8)
 
    // #region Constructors (1)
 
-   constructor(
-      public readonly essentialDataService: EssentialDataService,
-      public readonly liveDataService: LiveDataService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

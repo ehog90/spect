@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IBackfillResult } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
@@ -17,10 +17,15 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
 })
 @UntilDestroy()
 export class BackfillPageComponent {
+   private readonly commentBackfillDataService = inject(CommentBackfillDataService);
+
    public streamMonitor = createMonitor();
    public hours = 10;
    public backfillResult: IBackfillResult | null = null;
-   constructor(private readonly commentBackfillDataService: CommentBackfillDataService) {}
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+   constructor() {}
 
    public initiateBackfill() {
       this.commentBackfillDataService

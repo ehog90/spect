@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 @Pipe({
@@ -6,9 +6,14 @@ import { DomSanitizer } from '@angular/platform-browser';
    standalone: true,
 })
 export class SafeHtmlPipe implements PipeTransform {
+   private sanitizer = inject(DomSanitizer);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(private sanitizer: DomSanitizer) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

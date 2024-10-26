@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IMedia } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import replace from 'lodash/replace';
@@ -12,10 +12,13 @@ export type ImageKind = 'ALL' | 'STATIC' | 'ANIMATED';
    providedIn: 'root',
 })
 export class MediaDataService {
-   constructor(
-      private http: HttpClient,
-      private toastr: ToastrService,
-   ) {}
+   private http = inject(HttpClient);
+   private toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
+   constructor() {}
    public getSavedMediaByUserId(
       userId: string,
       imageKind: ImageKind,

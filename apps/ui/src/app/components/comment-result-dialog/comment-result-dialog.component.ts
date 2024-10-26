@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -18,6 +18,9 @@ export type CommentsSource = 'USER' | 'LABEL';
    imports: [UserHeaderComponent, LoadingDecoratorComponent, CommentComponent, DatePipe],
 })
 export class CommentResultDialogComponent {
+   bsModalRef = inject(BsModalRef);
+   private commentDataService = inject(CommentDataService);
+
    // #region Properties (4)
 
    public comments: IComment[];
@@ -25,14 +28,14 @@ export class CommentResultDialogComponent {
    public time: number;
    public userId: string | null = null;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(
-      public bsModalRef: BsModalRef,
-      private commentDataService: CommentDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

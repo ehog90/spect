@@ -1,10 +1,13 @@
-import { Directive, ElementRef, Input, OnChanges, Renderer2 } from '@angular/core';
+import { Directive, ElementRef, Input, OnChanges, Renderer2, inject } from '@angular/core';
 
 @Directive({
    selector: '[regorProfilePicture]',
    standalone: true,
 })
 export class ProfilePictureDirective implements OnChanges {
+   private element = inject(ElementRef);
+   private renderer = inject(Renderer2);
+
    // #region Properties (1)
 
    @Input('regorProfilePicture') public userName: string;
@@ -13,14 +16,14 @@ export class ProfilePictureDirective implements OnChanges {
 
    @Input() public pictureEnabled = true;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (1)
 
    // #region Constructors (1)
 
-   constructor(
-      private element: ElementRef,
-      private renderer: Renderer2,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

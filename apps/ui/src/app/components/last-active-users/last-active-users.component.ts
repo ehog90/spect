@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IRecentUserActivityUserEntry, IWatchedForum } from '@app/interfaces';
 import { tileStaggeringAnimations } from '@constants/animations';
@@ -20,21 +20,24 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
    imports: [LoadingDecoratorComponent, ForumGlyphComponent, ActiveUserComponent],
 })
 export class LastActiveUsersComponent implements OnInit {
+   private essentialDataService = inject(EssentialDataService);
+   private router = inject(Router);
+   private userDataService = inject(UserDataService);
+
    // #region Properties (4)
 
    public forums: IWatchedForum[] = [];
    public forumsAndActivity: [IWatchedForum | null, IRecentUserActivityUserEntry[]][] = [];
    public streamMonitor = createMonitor();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(
-      private essentialDataService: EssentialDataService,
-      private router: Router,
-      private userDataService: UserDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)s
 

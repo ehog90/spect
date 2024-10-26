@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
@@ -16,6 +16,8 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
 })
 @UntilDestroy()
 export class ThreadSearchTypeaheadComponent implements OnInit {
+   private threadDataService = inject(ThreadDataService);
+
    // #region Properties (3)
 
    public search$ = new Subject<string>();
@@ -26,11 +28,14 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
    @Output() public resultsFetched = new EventEmitter<IThread[]>();
    @Input() monitor: StreamMonitor;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (3)
 
    // #region Constructors (1)
 
-   constructor(private threadDataService: ThreadDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

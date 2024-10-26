@@ -1,13 +1,18 @@
-import { Injectable, NgZone } from '@angular/core';
+import { Injectable, NgZone, inject } from '@angular/core';
 import { Observable, timer } from 'rxjs';
 
 @Injectable({
    providedIn: 'root',
 })
 export class ServerSentEventsService {
+   private zone = inject(NgZone);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(private zone: NgZone) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

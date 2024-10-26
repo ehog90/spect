@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { UserDataService } from '@services/data/user-data.service';
@@ -18,6 +18,10 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
    imports: [FaIconComponent, CommentComponent, ForumGlyphComponent],
 })
 export class VoteViewComponent implements OnInit {
+   backendService = inject(BackendService);
+   private commentDataService = inject(CommentDataService);
+   userDataService = inject(UserDataService);
+
    // #region Properties (4)
 
    public comment: IComment;
@@ -26,15 +30,14 @@ export class VoteViewComponent implements OnInit {
    @Input()
    public vote: IVote;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(
-      public backendService: BackendService,
-      private commentDataService: CommentDataService,
-      public userDataService: UserDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import chunk from 'lodash/chunk';
 import uniq from 'lodash/uniq';
 import { merge, Subject } from 'rxjs';
@@ -12,6 +12,9 @@ import { UserDataService } from './data/user-data.service';
    providedIn: 'root',
 })
 export class UserStatusService {
+   private backendService = inject(BackendService);
+   private userDataService = inject(UserDataService);
+
    // #region Properties (5)
 
    private chunkSize = 20;
@@ -21,14 +24,14 @@ export class UserStatusService {
    public readonly forumActivityQueryUserIds = new Subject<string>();
    public readonly statusQueryUserIds = new Subject<string>();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (5)
 
    // #region Constructors (1)
 
-   constructor(
-      private backendService: BackendService,
-      private userDataService: UserDataService,
-   ) {
+   constructor() {
       this.statusQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
          this.getUserStatus(uniq(userIds));
       });

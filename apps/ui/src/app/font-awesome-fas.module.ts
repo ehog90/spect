@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, inject } from '@angular/core';
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 
@@ -8,7 +8,12 @@ import { fas } from '@fortawesome/free-solid-svg-icons';
    bootstrap: [],
 })
 export class FontAwesomeFasModule {
-   constructor(library: FaIconLibrary) {
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
+   constructor() {
+      const library = inject(FaIconLibrary);
+
       library.addIconPacks(fas);
    }
 }

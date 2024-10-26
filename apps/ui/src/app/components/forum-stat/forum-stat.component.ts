@@ -1,4 +1,4 @@
-import { AfterContentInit, Component } from '@angular/core';
+import { AfterContentInit, Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { ChartType } from '@app/types';
@@ -25,6 +25,10 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
 })
 @UntilDestroy()
 export class ForumStatComponent implements AfterContentInit {
+   private activatedRoute = inject(ActivatedRoute);
+   private highchartsDataService = inject(HighchartsDataService);
+   private readonly store = inject(Store);
+
    // #region Properties (12)
 
    private highchartsDataSubscrition: Subscription | null = null;
@@ -41,15 +45,14 @@ export class ForumStatComponent implements AfterContentInit {
    public statStreamMonitor = createMonitor();
    public streamMonitor = createMonitor();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (12)
 
    // #region Constructors (1)
 
-   constructor(
-      private activatedRoute: ActivatedRoute,
-      private highchartsDataService: HighchartsDataService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

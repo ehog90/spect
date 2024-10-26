@@ -1,5 +1,5 @@
 import { animate, style, transition, trigger } from '@angular/animations';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { environment } from 'environments/environment';
 import { ToastrService } from 'ngx-toastr';
 import { distinctUntilChanged } from 'rxjs/operators';
@@ -25,6 +25,9 @@ import { VoteViewComponent } from '../vote-view/vote-view.component';
    imports: [FormsModule, CommentComponent, VoteViewComponent],
 })
 export class LiveTestComponent implements OnInit, OnDestroy {
+   private toastrService = inject(ToastrService);
+   private liveDataService = inject(LiveDataService);
+
    // #region Properties (5)
    private _filter = '';
 
@@ -42,14 +45,14 @@ export class LiveTestComponent implements OnInit, OnDestroy {
       }
    }
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (5)
 
    // #region Constructors (1)
 
-   constructor(
-      private toastrService: ToastrService,
-      private liveDataService: LiveDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

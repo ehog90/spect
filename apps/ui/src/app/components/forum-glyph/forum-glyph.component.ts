@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { IVisualData, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
@@ -14,6 +14,8 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
    imports: [TooltipModule, SafeHtmlPipe],
 })
 export class ForumGlyphComponent implements OnInit {
+   private essentialDataService = inject(EssentialDataService);
+
    // #region Properties (4)
 
    @Input() public forumId: string;
@@ -25,11 +27,14 @@ export class ForumGlyphComponent implements OnInit {
       return this.forumInfo?.name?.substring(0, 2) ?? this.forumId.substring(0, 2) ?? '--';
    }
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(private essentialDataService: EssentialDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

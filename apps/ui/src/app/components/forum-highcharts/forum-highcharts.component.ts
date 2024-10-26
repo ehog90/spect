@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, inject } from '@angular/core';
 import { ChartType } from '@app/types';
 import { findFirst } from '@app/utils/array';
 import { ThemeService } from '@services/theme.service';
@@ -22,6 +22,9 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 })
 @UntilDestroy()
 export class ForumHighchartsComponent implements OnInit, OnChanges {
+   private readonly themeService = inject(ThemeService);
+   private readonly store = inject(Store);
+
    // #region Properties (7)
 
    public chart: Chart;
@@ -36,14 +39,14 @@ export class ForumHighchartsComponent implements OnInit, OnChanges {
    @Input()
    public type: ChartType = ChartType.Line;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (7)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly themeService: ThemeService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

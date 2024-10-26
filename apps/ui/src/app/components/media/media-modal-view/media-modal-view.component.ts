@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, signal, inject } from '@angular/core';
 import { IComment, IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -27,6 +27,13 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
    ],
 })
 export class MediaModalViewComponent {
+   readonly modalRef = inject(BsModalRef);
+   readonly backendService = inject(BackendService);
+   readonly mediaDataService = inject(MediaDataService);
+   private readonly commentDataService = inject(CommentDataService);
+   private readonly toastr = inject(ToastrService);
+   private readonly changeDetection = inject(ChangeDetectorRef);
+
    // #region Properties (7)
 
    private _index = 0;
@@ -39,18 +46,14 @@ export class MediaModalViewComponent {
 
    public urlDisplayed = signal(true);
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (7)
 
    // #region Constructors (1)
 
-   constructor(
-      public readonly modalRef: BsModalRef,
-      public readonly backendService: BackendService,
-      public readonly mediaDataService: MediaDataService,
-      private readonly commentDataService: CommentDataService,
-      private readonly toastr: ToastrService,
-      private readonly changeDetection: ChangeDetectorRef,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

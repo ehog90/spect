@@ -14,6 +14,9 @@ import { Messaging } from '@angular/fire/messaging';
    providedIn: 'root',
 })
 export class FirebaseService {
+   private readonly db = inject(AngularFireDatabase);
+   private readonly afAuth = inject(AngularFireAuth);
+
    // #region Properties (4)
 
    private readonly firebaseServiceLocation = '/firebase-messaging-sw.js';
@@ -23,14 +26,14 @@ export class FirebaseService {
 
    public currentMessage = new BehaviorSubject(null);
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly db: AngularFireDatabase,
-      private readonly afAuth: AngularFireAuth,
-   ) {
+   constructor() {
       this.checkFirebaseSupport();
    }
 

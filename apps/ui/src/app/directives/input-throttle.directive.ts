@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, OnInit, output } from '@angular/core';
+import { Directive, ElementRef, HostListener, OnInit, output, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { debounceTime, Subject } from 'rxjs';
 
@@ -8,8 +8,13 @@ import { debounceTime, Subject } from 'rxjs';
    standalone: true,
 })
 export class InputThrottleDirective implements OnInit {
+   private readonly elementRef = inject<ElementRef<HTMLInputElement>>(ElementRef);
+
    private throttleSubject = new Subject<string>();
-   constructor(private readonly elementRef: ElementRef<HTMLInputElement>) {}
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+   constructor() {}
 
    @HostListener('keyup', ['$event']) public onKeyUp(_: KeyboardEvent) {
       this.throttleSubject.next(this.elementRef.nativeElement.value);

@@ -1,4 +1,4 @@
-import { Directive, OnInit } from '@angular/core';
+import { Directive, OnInit, inject } from '@angular/core';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter } from 'rxjs/operators';
 
@@ -9,6 +9,8 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 @Directive()
 @UntilDestroy()
 export class WithUserStatus implements OnInit {
+   private readonly userStatusHelperService = inject(UserStatusService);
+
    public userStatus: IUser | null;
    public userForumActivity: IUserForumActivity | null;
    public userStatusStreamMonitor = createMonitor();
@@ -24,7 +26,10 @@ export class WithUserStatus implements OnInit {
 
    protected userId: string;
 
-   public constructor(private readonly userStatusHelperService: UserStatusService) {}
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
+   public constructor() {}
    public ngOnInit(): void {
       this.userStatusHelperService.fetchedUserStatuses
          .pipe(

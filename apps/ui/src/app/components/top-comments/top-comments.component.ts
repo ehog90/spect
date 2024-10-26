@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { SetMaxHours } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
@@ -17,6 +17,9 @@ import { CommentComponent } from '../comment/comment.component';
    imports: [RangeSelectorComponent, LoadingDecoratorComponent, CommentComponent],
 })
 export class TopCommentsComponent {
+   private readonly commentDataService = inject(CommentDataService);
+   private readonly store = inject(Store);
+
    // #region Properties (4)
 
    public comments: IComment[] = [];
@@ -24,14 +27,14 @@ export class TopCommentsComponent {
    public maxHours = this.store.selectSignal(CommentState.getMaxHours);
    public streamMonitor = createMonitor();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly commentDataService: CommentDataService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

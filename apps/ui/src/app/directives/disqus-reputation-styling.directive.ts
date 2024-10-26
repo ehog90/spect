@@ -1,16 +1,19 @@
-import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
+import { Directive, ElementRef, Input, Renderer2, inject } from '@angular/core';
 
 @Directive({
    selector: '[regorDisqusReputationStyling]',
    standalone: true,
 })
 export class DisqusReputationStylingDirective {
+   private element = inject(ElementRef);
+   private renderer = inject(Renderer2);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(
-      private element: ElementRef,
-      private renderer: Renderer2,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

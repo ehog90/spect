@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { IUser, IWatchedForum } from '@app/interfaces';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
@@ -21,21 +21,24 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
    imports: [AccordionComponent, FaIconComponent, ForumColoringDirective, ForumGlyphComponent],
 })
 export class WatchSettingsComponent implements OnInit {
+   private watchedForumDataService = inject(WatchedForumDataService);
+   private bsModalService = inject(BsModalService);
+   private essentialDataService = inject(EssentialDataService);
+
    // #region Properties (3)
 
    public allUsers: IUser[] = [];
    public streamMonitor = createMonitor();
    public watchedForums: IWatchedForum[] = [];
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (3)
 
    // #region Constructors (1)
 
-   constructor(
-      private watchedForumDataService: WatchedForumDataService,
-      private bsModalService: BsModalService,
-      private essentialDataService: EssentialDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

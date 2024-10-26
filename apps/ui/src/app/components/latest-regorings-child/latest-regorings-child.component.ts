@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -15,6 +15,10 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
    imports: [FaIconComponent, CommentsWithPaginationComponent],
 })
 export class LatestRegoringsChildComponent implements OnInit {
+   private essentialDataService = inject(EssentialDataService);
+   private commentDataService = inject(CommentDataService);
+   private activatedRoute = inject(ActivatedRoute);
+
    // #region Properties (7)
 
    public forumId: string | null = null;
@@ -26,15 +30,14 @@ export class LatestRegoringsChildComponent implements OnInit {
    public regorHighlights: string[] | null = [];
    public streamMonitor = createMonitor();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (7)
 
    // #region Constructors (1)
 
-   constructor(
-      private essentialDataService: EssentialDataService,
-      private commentDataService: CommentDataService,
-      private activatedRoute: ActivatedRoute,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

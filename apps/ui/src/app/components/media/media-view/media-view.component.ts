@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { tileStaggeringAnimations } from '@constants/animations';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -13,15 +13,20 @@ import { MediaContainerComponent } from '../media-container/media-container.comp
    imports: [MediaContainerComponent],
 })
 export class MediaViewComponent implements OnInit {
+   private activatedRoute = inject(ActivatedRoute);
+
    // #region Properties (1)
 
    public userId!: string;
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
 
    // #endregion Properties (1)
 
    // #region Constructors (1)
 
-   constructor(private activatedRoute: ActivatedRoute) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

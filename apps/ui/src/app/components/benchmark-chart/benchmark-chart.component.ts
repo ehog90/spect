@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
@@ -13,6 +13,8 @@ import { Chart, ChartModule } from 'angular-highcharts';
 })
 @UntilDestroy()
 export class BenchmarkChartComponent implements OnChanges {
+   private themeService = inject(ThemeService);
+
    // #region Properties (2)
 
    @Input()
@@ -20,11 +22,14 @@ export class BenchmarkChartComponent implements OnChanges {
 
    public chart: Chart;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(private themeService: ThemeService) {
+   constructor() {
       this.themeService.themeChanged.pipe(untilDestroyed(this)).subscribe((t) => {
          this.drawChart();
       });

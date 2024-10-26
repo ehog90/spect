@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ICommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment, ICommentWithPastes } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
@@ -12,14 +12,17 @@ import { Observable } from 'rxjs';
    providedIn: 'root',
 })
 export class CommentDataService {
+   private http = inject(HttpClient);
+   private serverSentEvents = inject(ServerSentEventsService);
+   private timezoneService = inject(TimezoneService);
+   private toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(
-      private http: HttpClient,
-      private serverSentEvents: ServerSentEventsService,
-      private timezoneService: TimezoneService,
-      private toastr: ToastrService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

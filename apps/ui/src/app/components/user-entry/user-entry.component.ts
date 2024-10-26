@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
 import { createMonitor } from 'rxjs-stream-monitor';
@@ -19,7 +19,12 @@ export class UserEntryComponent extends WithUserStatus implements OnInit {
 
    public streamMonitor = createMonitor();
 
-   constructor(userStatusHelperService: UserStatusService) {
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
+   constructor() {
+      const userStatusHelperService = inject(UserStatusService);
+
       super(userStatusHelperService);
    }
 

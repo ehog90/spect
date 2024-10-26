@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { IUser, IUserActivity } from '@app/interfaces';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { HeatmapComponent } from '../heatmap/heatmap.component';
@@ -11,16 +11,21 @@ import { HeatmapComponent } from '../heatmap/heatmap.component';
    imports: [HeatmapComponent],
 })
 export class HeatmapDialogComponent implements OnInit {
+   bsModalRef = inject(BsModalRef);
+
    // #region Properties (2)
 
    public activity: IUserActivity | null;
    public userData: IUser | null;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(public bsModalRef: BsModalRef) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

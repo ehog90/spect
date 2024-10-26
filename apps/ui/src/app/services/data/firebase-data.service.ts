@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IFirebaseCheckingResult, IFirebaseEntity } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastrService } from 'ngx-toastr';
@@ -9,12 +9,15 @@ import { Observable } from 'rxjs';
    providedIn: 'root',
 })
 export class FirebaseDataService {
+   private http = inject(HttpClient);
+   private toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(
-      private http: HttpClient,
-      private toastr: ToastrService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

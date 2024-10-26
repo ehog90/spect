@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { IUser } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { UserDataService } from '@services/data/user-data.service';
@@ -28,6 +28,8 @@ interface DataSourceType {
    imports: [FaIconComponent, FormsModule, TypeaheadModule, ProfilePictureDirective],
 })
 export class UserSearchTypeaheadComponent implements OnInit {
+   private userDataService = inject(UserDataService);
+
    // #region Properties (11)
 
    public asyncSelected: string;
@@ -42,11 +44,14 @@ export class UserSearchTypeaheadComponent implements OnInit {
    public userDataSource: Observable<IUser[]>;
    @Output() public userSelected = new EventEmitter<IUser>();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (11)
 
    // #region Constructors (1)
 
-   constructor(private userDataService: UserDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

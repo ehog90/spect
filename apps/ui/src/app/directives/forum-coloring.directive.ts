@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Input } from '@angular/core';
+import { Directive, ElementRef, Input, inject } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
 
 @Directive({
@@ -6,9 +6,14 @@ import { IVisualData } from '@app/interfaces';
    standalone: true,
 })
 export class ForumColoringDirective {
+   private element = inject(ElementRef);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(private element: ElementRef) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

@@ -1,4 +1,4 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, inject } from '@angular/core';
 import { Component, Input, OnInit, Output } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -14,6 +14,8 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
    imports: [FaIconComponent, ForumGlyphComponent, ParenthesisPipe],
 })
 export class ForumBadgeComponent implements OnInit {
+   essentialDataService = inject(EssentialDataService);
+
    // #region Properties (3)
 
    @Input()
@@ -26,11 +28,14 @@ export class ForumBadgeComponent implements OnInit {
    @Output()
    public remove = new EventEmitter();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (3)
 
    // #region Constructors (1)
 
-   constructor(public essentialDataService: EssentialDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

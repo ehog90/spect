@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
@@ -14,16 +14,21 @@ import { ThreadResultComponent } from '../thread-result/thread-result.component'
 })
 @UntilDestroy()
 export class ThreadsComponent implements OnInit {
+   private threadDataService = inject(ThreadDataService);
+
    // #region Properties (2)
 
    public lastThreads: IThread[] = [];
    public streamMonitor = createMonitor();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(private threadDataService: ThreadDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

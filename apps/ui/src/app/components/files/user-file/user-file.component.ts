@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IComment, IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
 import { AddUser } from '@app/store/user/user.actions';
@@ -58,6 +58,16 @@ import { ReputationPipe } from '@pipes/reputation.pipe';
    ],
 })
 export class UserFileComponent implements OnInit {
+   private userManagementService = inject(UserManagementService);
+   private backendService = inject(BackendService);
+   private userDataService = inject(UserDataService);
+   private essentialDataService = inject(EssentialDataService);
+   private activatedRoute = inject(ActivatedRoute);
+   private modalWindowService = inject(ModalWindowService);
+   private router = inject(Router);
+   private toastrService = inject(ToastrService);
+   private readonly store = inject(Store);
+
    // #region Properties (11)
 
    public commentStreamMonitor = createMonitor();
@@ -72,21 +82,14 @@ export class UserFileComponent implements OnInit {
    public userId: string;
    public userStatus: IUser | null;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (11)
 
    // #region Constructors (1)
 
-   constructor(
-      private userManagementService: UserManagementService,
-      private backendService: BackendService,
-      private userDataService: UserDataService,
-      private essentialDataService: EssentialDataService,
-      private activatedRoute: ActivatedRoute,
-      private modalWindowService: ModalWindowService,
-      private router: Router,
-      private toastrService: ToastrService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

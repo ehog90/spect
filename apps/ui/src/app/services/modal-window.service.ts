@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { BsModalService } from 'ngx-bootstrap/modal';
 
@@ -6,7 +6,12 @@ import { BsModalService } from 'ngx-bootstrap/modal';
    providedIn: 'root',
 })
 export class ModalWindowService {
-   constructor(private bsModalService: BsModalService) {}
+   private bsModalService = inject(BsModalService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
+   constructor() {}
 
    public showModalWindow<T>(
       component: any,

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
 import { IEssentialData } from './../../interfaces';
@@ -12,10 +12,15 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    imports: [FaIconComponent],
 })
 export class AnnouncementComponent implements OnInit {
+   private essentialdataService = inject(EssentialDataService);
+
    public essentialData: IEssentialData | null = null;
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
    // #region Constructors (1)
 
-   constructor(private essentialdataService: EssentialDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

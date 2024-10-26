@@ -8,6 +8,7 @@ import {
    OnInit,
    Output,
    ViewChild,
+   inject,
 } from '@angular/core';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
@@ -57,6 +58,10 @@ export interface IDayData {
    imports: [TooltipModule, ForumColoringDirective, ForumGlyphComponent],
 })
 export class HeatmapComponent implements AfterViewInit, OnInit {
+   private backendService = inject(BackendService);
+   private essentialDataService = inject(EssentialDataService);
+   private userDataService = inject(UserDataService);
+
    // #region Properties (34)
 
    private dateAxisSize: number;
@@ -115,15 +120,14 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
    @Input()
    public viewSwitchVisible = false;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (34)
 
    // #region Constructors (1)
 
-   constructor(
-      private backendService: BackendService,
-      private essentialDataService: EssentialDataService,
-      private userDataService: UserDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

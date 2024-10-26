@@ -8,6 +8,7 @@ import {
    model,
    output,
    signal,
+   inject,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
@@ -78,6 +79,13 @@ import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
    ],
 })
 export class CommentComponent extends WithUserStatus implements OnInit {
+   readonly backendService = inject(BackendService);
+   readonly mediaDataService = inject(MediaDataService);
+   private readonly essentialDataService = inject(EssentialDataService);
+   private readonly router = inject(Router);
+   private readonly modalWindowService = inject(ModalWindowService);
+   private readonly store = inject(Store);
+
    // #region Properties (23)
 
    public avatarLoaded = signal(false);
@@ -163,19 +171,16 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    });
    public watchedForum = signal<IWatchedForum | null>(null);
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (23)
 
    // #region Constructors (1)
 
-   constructor(
-      public readonly backendService: BackendService,
-      public readonly mediaDataService: MediaDataService,
-      private readonly essentialDataService: EssentialDataService,
-      private readonly router: Router,
-      private readonly modalWindowService: ModalWindowService,
-      private readonly store: Store,
-      userStatusHelperService: UserStatusService,
-   ) {
+   constructor() {
+      const userStatusHelperService = inject(UserStatusService);
+
       super(userStatusHelperService);
    }
 

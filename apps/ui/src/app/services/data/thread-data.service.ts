@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IChronologyView, IThread } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
@@ -11,12 +11,15 @@ import { Observable } from 'rxjs';
    providedIn: 'root',
 })
 export class ThreadDataService {
-   constructor(
-      private http: HttpClient,
-      private serverSentEvents: ServerSentEventsService,
-      private timezoneService: TimezoneService,
-      private toastr: ToastrService,
-   ) {}
+   private http = inject(HttpClient);
+   private serverSentEvents = inject(ServerSentEventsService);
+   private timezoneService = inject(TimezoneService);
+   private toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
+   constructor() {}
 
    public getThreadCronology(threadId: string): Observable<IChronologyView> {
       return this.http

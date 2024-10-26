@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
@@ -12,6 +12,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    imports: [ProfilePictureDirective, FaIconComponent],
 })
 export class UserHeaderComponent implements OnChanges {
+   userDataService = inject(UserDataService);
+
    // #region Properties (3)
 
    @Output()
@@ -21,11 +23,14 @@ export class UserHeaderComponent implements OnChanges {
    @Input()
    public userStatus: IUser | null;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (3)
 
    // #region Constructors (1)
 
-   constructor(public userDataService: UserDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

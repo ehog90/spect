@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { SetMaxComments } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
@@ -21,6 +21,9 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
    imports: [UserHeaderComponent, RangeSelectorComponent, CommentComponent, LoadingDecoratorComponent],
 })
 export class LastByUserComponent {
+   private readonly commentDataService = inject(CommentDataService);
+   private readonly store = inject(Store);
+
    // #region Properties (3)
 
    public comments: IComment[] = [];
@@ -32,14 +35,14 @@ export class LastByUserComponent {
 
    private querySubscription: Subscription;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (3)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly commentDataService: CommentDataService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
@@ -12,13 +12,16 @@ declare const window: Window;
 
 @Injectable()
 export class BackendService {
+   private http = inject(HttpClient);
+   private timezoneService = inject(TimezoneService);
+   private toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(
-      private http: HttpClient,
-      private timezoneService: TimezoneService,
-      private toastr: ToastrService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

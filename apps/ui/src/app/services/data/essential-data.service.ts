@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IEssentialData } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastrService } from 'ngx-toastr';
@@ -12,18 +12,21 @@ import { IMentionToken, IWatchedForum } from './../../interfaces';
    providedIn: 'root',
 })
 export class EssentialDataService {
+   private http = inject(HttpClient);
+   private toastr = inject(ToastrService);
+
    // #region Properties (2)
 
    private essentialData: Observable<IEssentialData> | null;
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
 
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(
-      private http: HttpClient,
-      private toastr: ToastrService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

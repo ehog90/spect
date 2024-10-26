@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { LiveDataService } from './../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -10,6 +10,8 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
    standalone: true,
 })
 export class SpectLogoComponent implements OnInit {
+   private liveDataService = inject(LiveDataService);
+
    // #region Properties (2)
 
    @Input()
@@ -18,11 +20,14 @@ export class SpectLogoComponent implements OnInit {
    @ViewChild('logo')
    private svg: ElementRef;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(private liveDataService: LiveDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

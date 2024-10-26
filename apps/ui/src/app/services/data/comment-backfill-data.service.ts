@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IBackfillResult } from '@app/interfaces';
 import { HttpClient } from '@angular/common/http';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
@@ -9,10 +9,13 @@ import { Observable } from 'rxjs';
    providedIn: 'root',
 })
 export class CommentBackfillDataService {
-   constructor(
-      private readonly httpClient: HttpClient,
-      private readonly toastr: ToastrService,
-   ) {}
+   private readonly httpClient = inject(HttpClient);
+   private readonly toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
+   constructor() {}
 
    public backfillCommentsAsync(hours: number): Observable<IBackfillResult> {
       return this.httpClient

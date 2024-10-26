@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -19,6 +19,9 @@ import { NgTemplateOutlet } from '@angular/common';
 })
 @UntilDestroy()
 export class ThreadViewComponent implements OnInit {
+   private activatedRoute = inject(ActivatedRoute);
+   private threadDataService = inject(ThreadDataService);
+
    // #region Properties (3)
 
    public chronologyQuery: Subscription;
@@ -26,14 +29,14 @@ export class ThreadViewComponent implements OnInit {
    public streamMonitor = createMonitor();
    public threadId: string;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (3)
 
    // #region Constructors (1)
 
-   constructor(
-      private activatedRoute: ActivatedRoute,
-      private threadDataService: ThreadDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

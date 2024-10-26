@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment } from '@app/interfaces';
@@ -37,6 +37,10 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
    ],
 })
 export class CommentSearchComponent {
+   private readonly commentDataService = inject(CommentDataService);
+   private readonly activatedRoute = inject(ActivatedRoute);
+   private readonly router = inject(Router);
+
    // #region Properties (6)
 
    public commentSearchSubscription: Subscription | null = null;
@@ -46,15 +50,14 @@ export class CommentSearchComponent {
    public searchTriggered$ = new Subject<ParamMap>();
    public streamMonitor = createMonitor();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (6)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly commentDataService: CommentDataService,
-      private readonly activatedRoute: ActivatedRoute,
-      private readonly router: Router,
-   ) {
+   constructor() {
       merge(this.activatedRoute.queryParamMap, this.searchTriggered$)
          .pipe(
             map((x) => x.get('s')),

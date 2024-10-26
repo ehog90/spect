@@ -1,5 +1,5 @@
 import { animate, AUTO_STYLE, state, style, transition, trigger } from '@angular/animations';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { LiveDataService } from './../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -20,6 +20,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    imports: [FaIconComponent],
 })
 export class LiveStatInfoboxComponent implements OnInit {
+   liveDataService = inject(LiveDataService);
+
    // #region Properties (7)
 
    private _commentsTimer: any;
@@ -31,11 +33,14 @@ export class LiveStatInfoboxComponent implements OnInit {
    public downvotesIncoming = false;
    public upvotesIncoming = false;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (7)
 
    // #region Constructors (1)
 
-   constructor(public liveDataService: LiveDataService) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

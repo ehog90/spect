@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastrService } from 'ngx-toastr';
@@ -11,13 +11,16 @@ import { EssentialDataService } from './essential-data.service';
    providedIn: 'root',
 })
 export class WatchedForumDataService {
+   private http = inject(HttpClient);
+   private essentialDataService = inject(EssentialDataService);
+   private toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(
-      private http: HttpClient,
-      private essentialDataService: EssentialDataService,
-      private toastr: ToastrService,
-   ) {}
+   constructor() {}
 
    public activateWatchedForum(forumId: string): Observable<any> {
       this.essentialDataService.invalidateEssentialData();

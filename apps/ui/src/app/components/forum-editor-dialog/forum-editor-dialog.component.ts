@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, ViewChild, inject } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -15,19 +15,21 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
    imports: [FormsModule, ForumColoringDirective, FaIconComponent, SafeHtmlPipe],
 })
 export class ForumEditorDialogComponent implements OnInit {
+   bsModalRef = inject(BsModalRef);
+
    // #region Properties (2)
 
    public save = new EventEmitter<IWatchedForum>();
    public watchedForum: IWatchedForum;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(
-      public bsModalRef: BsModalRef,
-      backendService: BackendService,
-   ) {
+   constructor() {
       this.watchedForum = {
          name: '',
          disqusID: '',

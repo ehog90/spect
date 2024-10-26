@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IRecentUserActivity, IUser } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
@@ -11,14 +11,17 @@ import { Observable } from 'rxjs';
    providedIn: 'root',
 })
 export class UserDataService {
+   private http = inject(HttpClient);
+   private serverSentEvents = inject(ServerSentEventsService);
+   private timezoneService = inject(TimezoneService);
+   private toastr = inject(ToastrService);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Constructors (1)
 
-   constructor(
-      private http: HttpClient,
-      private serverSentEvents: ServerSentEventsService,
-      private timezoneService: TimezoneService,
-      private toastr: ToastrService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
    // #region Public Methods (16)

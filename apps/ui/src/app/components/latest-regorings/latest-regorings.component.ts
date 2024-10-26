@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 
 import { IWatchedForum } from './../../interfaces';
@@ -12,13 +12,18 @@ import { ForumSearchTypeaheadComponent } from '../search/forum-search-typeahead/
    imports: [ForumSearchTypeaheadComponent, RouterOutlet],
 })
 export class LatestRegoringsComponent {
+   private router = inject(Router);
+
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #region Properties (1)
 
    // #endregion Properties (1)
 
    // #region Constructors (1)
 
-   constructor(private router: Router) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

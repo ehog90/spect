@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
@@ -36,22 +36,25 @@ declare const $: any;
    ],
 })
 export class AppComponent implements OnInit {
+   private readonly firebaseService = inject(FirebaseService);
+   readonly themeService = inject(ThemeService);
+   readonly liveDataService = inject(LiveDataService);
+   private readonly router = inject(Router);
+   private readonly firebaseDataService = inject(FirebaseDataService);
+
    // #region Properties (2)
 
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (2)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly firebaseService: FirebaseService,
-      public readonly themeService: ThemeService,
-      public readonly liveDataService: LiveDataService,
-      private readonly router: Router,
-      private readonly firebaseDataService: FirebaseDataService,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

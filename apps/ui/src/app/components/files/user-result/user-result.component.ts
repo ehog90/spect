@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUserNameWithId } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -28,6 +28,9 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
    ],
 })
 export class UserResultComponent extends WithUserStatus implements OnInit {
+   private modalWindowService = inject(ModalWindowService);
+   private router = inject(Router);
+
    // #region Properties (5)
 
    @Input()
@@ -41,15 +44,16 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    @Input()
    public user: IUserNameWithId;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (5)
 
    // #region Constructors (1)
 
-   constructor(
-      userStatusHelperService: UserStatusService,
-      private modalWindowService: ModalWindowService,
-      private router: Router,
-   ) {
+   constructor() {
+      const userStatusHelperService = inject(UserStatusService);
+
       super(userStatusHelperService);
    }
 

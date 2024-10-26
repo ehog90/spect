@@ -14,6 +14,10 @@ import { MediaModalViewComponent } from '@components/media/media-modal-view/medi
    imports: [FaIconComponent, MediaModalViewComponent],
 })
 export class FullScreenDialogWrapperComponent implements OnInit {
+   bsModalRef = inject(BsModalRef);
+   bsModalService = inject(BsModalService);
+   private router = inject(Router);
+
    // #region Properties (4)
 
    public static AllViews = 0;
@@ -23,15 +27,14 @@ export class FullScreenDialogWrapperComponent implements OnInit {
    public headerText = '';
    public viewIndex;
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (4)
 
    // #region Constructors (1)
 
-   constructor(
-      public bsModalRef: BsModalRef,
-      public bsModalService: BsModalService,
-      private router: Router,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

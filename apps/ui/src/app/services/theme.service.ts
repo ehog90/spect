@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 
 import { ITheme } from './../interfaces';
@@ -10,6 +10,8 @@ import { SetTheme } from '@app/store/generic/generic.actions';
    providedIn: 'root',
 })
 export class ThemeService {
+   private readonly store = inject(Store);
+
    // #region Properties (3)
 
    private theme = this.store.selectSignal(GenericState.getTheme);
@@ -35,11 +37,14 @@ export class ThemeService {
 
    public themeChanged = new Subject<string>();
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (3)
 
    // #region Constructors (1)
 
-   constructor(private readonly store: Store) {
+   constructor() {
       this.switchToSaved();
    }
 

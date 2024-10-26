@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 
 import { IFirebaseEntity } from '@app/interfaces';
 import { FirebaseService } from '@services/firebase.service';
@@ -34,6 +34,12 @@ import { FormsModule } from '@angular/forms';
    imports: [ToggleComponent, FaIconComponent, RangeSelectorComponent, FormsModule],
 })
 export class SettingsComponent implements OnInit {
+   private readonly firebaseDataService = inject(FirebaseDataService);
+   readonly firebaseService = inject(FirebaseService);
+   private readonly timezoneService = inject(TimezoneService);
+   private readonly toastr = inject(ToastrService);
+   private readonly store = inject(Store);
+
    // #region Properties (6)
 
    public buildVersion = '_--_-__BUILD__-_--_';
@@ -56,17 +62,14 @@ export class SettingsComponent implements OnInit {
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (6)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly firebaseDataService: FirebaseDataService,
-      public readonly firebaseService: FirebaseService,
-      private readonly timezoneService: TimezoneService,
-      private readonly toastr: ToastrService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 

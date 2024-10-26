@@ -42,6 +42,11 @@ import { CommentComponent } from '../comment/comment.component';
    ],
 })
 export class MainScreenComponent implements OnInit {
+   private readonly commentsDataService = inject(CommentDataService);
+   private readonly threadDataService = inject(ThreadDataService);
+   private readonly essentialDataService = inject(EssentialDataService);
+   private readonly store = inject(Store);
+
    // #region Properties (13)
 
    private viewportScroller = inject(ViewportScroller);
@@ -62,16 +67,14 @@ export class MainScreenComponent implements OnInit {
 
    public search = this.store.selectSignal(MainScreenState.getSearch);
 
+   /** Inserted by Angular inject() migration for backwards compatibility */
+   constructor(...args: unknown[]);
+
    // #endregion Properties (13)
 
    // #region Constructors (1)
 
-   constructor(
-      private readonly commentsDataService: CommentDataService,
-      private readonly threadDataService: ThreadDataService,
-      private readonly essentialDataService: EssentialDataService,
-      private readonly store: Store,
-   ) {}
+   constructor() {}
 
    // #endregion Constructors (1)
 
