@@ -44,7 +44,7 @@
     "@ngneat/until-destroy": "^10.0.0",
     "@ngx-loading-bar/core": "^7.0.0",
     "@ngx-loading-bar/http-client": "^7.0.0",
-    "@ngxs/storage-plugin": "^18.1.5",
+    "@ngxs/storage-plugin": "^18.1.6",
     "@ngxs/store": "^18.1.5",
     "@popperjs/core": "^2.11.8",
     "@types/lodash": "^4.17.13",
