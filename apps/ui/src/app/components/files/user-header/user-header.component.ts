@@ -48,7 +48,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       }
    `,
    styleUrls: ['./user-header.component.scss'],
-   standalone: true,
    imports: [ProfilePictureDirective, FaIconComponent],
 })
 export class UserHeaderComponent implements OnChanges {

@@ -53,7 +53,6 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
       </div>
    `,
    styleUrls: ['./vote-view.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, CommentComponent, ForumGlyphComponent],
 })
 export class VoteViewComponent implements OnInit {

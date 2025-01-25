@@ -15,7 +15,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       }
    `,
    styleUrls: ['./announcement.component.scss'],
-   standalone: true,
    imports: [FaIconComponent],
 })
 export class AnnouncementComponent implements OnInit {

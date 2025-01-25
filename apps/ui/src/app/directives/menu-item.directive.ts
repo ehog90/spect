@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Directive, HostListener } from '@angular/core';
 
 declare const $: any;

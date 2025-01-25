@@ -54,7 +54,6 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
       </div>
    `,
    styleUrls: ['./backfill-page.component.scss'],
-   standalone: true,
    imports: [LoadingDecoratorComponent, FormsModule, FaIconComponent, ForumBadgeComponent],
 })
 @UntilDestroy()

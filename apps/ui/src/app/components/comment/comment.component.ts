@@ -57,7 +57,6 @@ import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
    templateUrl: './comment.component.html',
    styleUrls: ['./comment.component.scss'],
    animations: accordionAnimations(200),
-   standalone: true,
    imports: [
       ForumColoringDirective,
       ForumGlyphComponent,

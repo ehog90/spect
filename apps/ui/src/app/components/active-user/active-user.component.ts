@@ -23,7 +23,6 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
       </div>
    `,
    styleUrls: ['./active-user.component.scss'],
-   standalone: true,
    imports: [ProfilePictureDirective, TooltipModule],
 })
 export class ActiveUserComponent extends WithUserStatus implements OnInit {

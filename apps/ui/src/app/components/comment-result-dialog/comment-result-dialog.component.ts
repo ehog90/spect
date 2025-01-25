@@ -35,7 +35,6 @@ export type CommentsSource = 'USER' | 'LABEL';
       </regor-loading-decorator>
    `,
    styleUrls: ['./comment-result-dialog.component.scss'],
-   standalone: true,
    imports: [UserHeaderComponent, LoadingDecoratorComponent, CommentComponent, DatePipe],
 })
 export class CommentResultDialogComponent {

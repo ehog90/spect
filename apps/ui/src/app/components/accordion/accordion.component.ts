@@ -40,7 +40,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    `,
    styleUrls: ['./accordion.component.scss'],
    animations: accordionAnimations(200),
-   standalone: true,
    imports: [FaIconComponent],
 })
 export class AccordionComponent implements OnInit {

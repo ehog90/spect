@@ -21,7 +21,6 @@ declare const $: any;
    selector: 'regor-root',
    templateUrl: './app.component.html',
    styleUrls: ['./app.component.scss'],
-   standalone: true,
    imports: [
       LoadingBarModule,
       LiveStatInfoboxComponent,

@@ -98,7 +98,6 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
       </div>
    `,
    styleUrls: ['./forum-stat.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent],
 })
 @UntilDestroy()

@@ -97,7 +97,6 @@ export interface IDayData {
       }
    `,
    styleUrls: ['./heatmap.component.scss'],
-   standalone: true,
    imports: [TooltipModule, ForumColoringDirective, ForumGlyphComponent],
 })
 export class HeatmapComponent implements AfterViewInit, OnInit {

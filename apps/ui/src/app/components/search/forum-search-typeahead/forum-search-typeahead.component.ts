@@ -74,7 +74,6 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
       </ng-template>
    `,
    styleUrls: ['./forum-search-typeahead.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, FormsModule, TypeaheadModule, ForumGlyphComponent],
 })
 export class ForumSearchTypeaheadComponent implements OnInit {

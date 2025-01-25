@@ -108,7 +108,6 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
       }
    `,
    styleUrls: ['./media-modal-view.component.scss'],
-   standalone: true,
    imports: [
       MediaItemComponent,
       FaIconComponent,

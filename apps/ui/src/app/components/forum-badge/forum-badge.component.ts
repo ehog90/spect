@@ -26,7 +26,6 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
       </span>
    `,
    styleUrls: ['./forum-badge.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, ForumGlyphComponent, ParenthesisPipe],
 })
 export class ForumBadgeComponent implements OnInit {

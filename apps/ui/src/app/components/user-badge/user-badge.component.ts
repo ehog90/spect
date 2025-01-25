@@ -32,7 +32,6 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
       </span>
    `,
    styleUrls: ['./user-badge.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, ProfilePictureDirective],
 })
 export class UserBadgeComponent extends WithUserStatus implements OnInit {

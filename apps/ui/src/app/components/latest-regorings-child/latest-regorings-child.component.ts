@@ -29,7 +29,6 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
       />
    `,
    styleUrls: ['./latest-regorings-child.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, CommentsWithPaginationComponent],
 })
 export class LatestRegoringsChildComponent implements OnInit {

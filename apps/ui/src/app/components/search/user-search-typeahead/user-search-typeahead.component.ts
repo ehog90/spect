@@ -100,7 +100,6 @@ interface DataSourceType {
       </ng-template>
    `,
    styleUrls: ['./user-search-typeahead.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, FormsModule, TypeaheadModule, ProfilePictureDirective],
 })
 export class UserSearchTypeaheadComponent implements OnInit {

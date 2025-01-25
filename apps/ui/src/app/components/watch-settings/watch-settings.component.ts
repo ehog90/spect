@@ -114,7 +114,6 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
       </regor-accordion>
    `,
    styleUrls: ['./watch-settings.component.scss'],
-   standalone: true,
    imports: [AccordionComponent, FaIconComponent, ForumColoringDirective, ForumGlyphComponent],
 })
 export class WatchSettingsComponent implements OnInit {

@@ -46,7 +46,6 @@ import { CommentComponent } from '../comment/comment.component';
       </div>
    `,
    styleUrls: ['./top-comments.component.scss'],
-   standalone: true,
    imports: [RangeSelectorComponent, LoadingDecoratorComponent, CommentComponent],
 })
 export class TopCommentsComponent {

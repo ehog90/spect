@@ -17,7 +17,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
    selector: 'regor-forum-highcharts',
    template: ` <div [chart]="chart" class="chart-container"></div> `,
    styleUrls: ['./forum-highcharts.component.scss'],
-   standalone: true,
    imports: [ChartModule],
 })
 @UntilDestroy()

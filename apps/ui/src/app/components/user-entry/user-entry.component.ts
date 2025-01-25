@@ -51,7 +51,6 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
       </div>
    `,
    styleUrls: ['./user-entry.component.scss'],
-   standalone: true,
    imports: [ProfilePictureDirective, FaIconComponent, TooltipModule],
 })
 export class UserEntryComponent extends WithUserStatus implements OnInit {

@@ -30,7 +30,6 @@ import { CommentComponent } from '../comment/comment.component';
    selector: 'regor-main-screen',
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
-   standalone: true,
    imports: [
       FaIconComponent,
       InputThrottleDirective,

@@ -24,7 +24,6 @@ import { ThreadResultComponent } from '../thread-result/thread-result.component'
       </div>
    `,
    styleUrls: ['./threads.component.scss'],
-   standalone: true,
    imports: [ThreadSearchTypeaheadComponent, ThreadResultComponent],
 })
 @UntilDestroy()

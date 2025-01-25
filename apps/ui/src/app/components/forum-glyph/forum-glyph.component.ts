@@ -20,7 +20,6 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
       }
    `,
    styleUrls: ['./forum-glyph.component.scss'],
-   standalone: true,
    imports: [TooltipModule, SafeHtmlPipe],
 })
 export class ForumGlyphComponent implements OnInit {

@@ -109,7 +109,6 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
       </div>
    `,
    styleUrls: ['./user-search.component.scss'],
-   standalone: true,
    imports: [
       ProfilePictureDirective,
       FaIconComponent,

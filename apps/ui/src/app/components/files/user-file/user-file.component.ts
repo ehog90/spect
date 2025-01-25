@@ -37,7 +37,6 @@ import { ReputationPipe } from '@pipes/reputation.pipe';
    selector: 'regor-user-file',
    templateUrl: './user-file.component.html',
    styleUrls: ['./user-file.component.scss'],
-   standalone: true,
    imports: [
       LoadingDecoratorComponent,
       UserSearchTypeaheadComponent,

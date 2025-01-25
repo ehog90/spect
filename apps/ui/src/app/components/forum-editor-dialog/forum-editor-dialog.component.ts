@@ -11,7 +11,6 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
    selector: 'regor-forum-editor-dialog',
    templateUrl: './forum-editor-dialog.component.html',
    styleUrls: ['./forum-editor-dialog.component.scss'],
-   standalone: true,
    imports: [FormsModule, ForumColoringDirective, FaIconComponent, SafeHtmlPipe],
 })
 export class ForumEditorDialogComponent implements OnInit {

@@ -93,7 +93,6 @@ import { SizePipe } from '@pipes/size.pipe';
       </div>
    `,
    styleUrls: ['./media-item.component.scss'],
-   standalone: true,
    imports: [
       NgStyle,
       ForumGlyphComponent,

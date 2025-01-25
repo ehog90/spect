@@ -104,7 +104,6 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
       </div>
    `,
    styleUrls: ['./user-result.component.scss'],
-   standalone: true,
    imports: [
       ProfilePictureDirective,
       FaIconComponent,

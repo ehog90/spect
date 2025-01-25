@@ -16,7 +16,6 @@ import { DatePipe } from '@angular/common';
       </div>
    `,
    styleUrls: ['./cache-display.component.scss'],
-   standalone: true,
    imports: [DatePipe],
 })
 export class CacheDisplayComponent {

@@ -17,7 +17,6 @@ import { VoteService } from '@services/data/vote.service';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
-import { environment as environment_1 } from 'environments/environment';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideMessaging, getMessaging } from '@angular/fire/messaging';
 import { CommonModule } from '@angular/common';

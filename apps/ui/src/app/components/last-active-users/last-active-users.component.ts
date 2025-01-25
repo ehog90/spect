@@ -40,7 +40,6 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
    `,
    styleUrls: ['./last-active-users.component.scss'],
    animations: [tileStaggeringAnimations],
-   standalone: true,
    imports: [LoadingDecoratorComponent, ForumGlyphComponent, ActiveUserComponent],
 })
 export class LastActiveUsersComponent implements OnInit {

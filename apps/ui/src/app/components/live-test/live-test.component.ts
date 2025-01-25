@@ -76,7 +76,6 @@ import { VoteViewComponent } from '../vote-view/vote-view.component';
          transition(':enter', [style({ opacity: '0' }), animate('.5s ease-out', style({ opacity: '1' }))]),
       ]),
    ],
-   standalone: true,
    imports: [FormsModule, CommentComponent, VoteViewComponent],
 })
 export class LiveTestComponent implements OnInit, OnDestroy {

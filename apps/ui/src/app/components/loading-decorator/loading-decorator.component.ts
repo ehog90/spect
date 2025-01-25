@@ -50,7 +50,6 @@ import { NgClass } from '@angular/common';
       }
    `,
    styleUrls: ['./loading-decorator.component.scss'],
-   standalone: true,
    imports: [NgClass],
 })
 export class LoadingDecoratorComponent {

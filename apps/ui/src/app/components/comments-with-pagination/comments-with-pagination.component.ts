@@ -27,7 +27,6 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
       }
    `,
    styleUrls: ['./comments-with-pagination.component.scss'],
-   standalone: true,
    imports: [CommentComponent, LoadingDecoratorComponent],
 })
 export class CommentsWithPaginationComponent implements OnInit {

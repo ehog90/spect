@@ -47,7 +47,6 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
       </div>
    `,
    styleUrls: ['./last-by-user.component.scss'],
-   standalone: true,
    imports: [UserHeaderComponent, RangeSelectorComponent, CommentComponent, LoadingDecoratorComponent],
 })
 export class LastByUserComponent {

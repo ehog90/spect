@@ -8,7 +8,6 @@ import { Chart, ChartModule } from 'angular-highcharts';
    selector: 'regor-benchmark-chart',
    template: ` <div [chart]="chart" class="chart-container">ggg</div> `,
    styleUrls: ['./benchmark-chart.component.scss'],
-   standalone: true,
    imports: [ChartModule],
 })
 @UntilDestroy()

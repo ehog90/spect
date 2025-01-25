@@ -9,7 +9,6 @@ import { MediaContainerComponent } from '../media-container/media-container.comp
    template: ` <regor-media-container [userId]="userId" /> `,
    styleUrls: ['./media-view.component.scss'],
    animations: [tileStaggeringAnimations],
-   standalone: true,
    imports: [MediaContainerComponent],
 })
 export class MediaViewComponent implements OnInit {

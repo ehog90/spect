@@ -18,7 +18,6 @@ import { HeatmapComponent } from '../heatmap/heatmap.component';
       </div>
    `,
    styleUrls: ['./heatmap-dialog.component.scss'],
-   standalone: true,
    imports: [HeatmapComponent],
 })
 export class HeatmapDialogComponent implements OnInit {

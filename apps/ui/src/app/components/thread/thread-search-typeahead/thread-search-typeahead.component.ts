@@ -27,7 +27,6 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
       </div>
    `,
    styleUrls: ['./thread-search-typeahead.component.scss'],
-   standalone: true,
    imports: [NgClass, LoadingDecoratorComponent],
 })
 @UntilDestroy()

@@ -30,7 +30,6 @@ import { FormsModule } from '@angular/forms';
    selector: 'regor-settings',
    templateUrl: './settings.component.html',
    styleUrls: ['./settings.component.scss'],
-   standalone: true,
    imports: [ToggleComponent, FaIconComponent, RangeSelectorComponent, FormsModule],
 })
 export class SettingsComponent implements OnInit {

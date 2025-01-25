@@ -55,7 +55,6 @@ import { NgTemplateOutlet } from '@angular/common';
       }
    `,
    styleUrls: ['./thread-view.component.scss'],
-   standalone: true,
    imports: [ForumGlyphComponent, LoadingDecoratorComponent, CommentComponent, NgTemplateOutlet],
 })
 @UntilDestroy()

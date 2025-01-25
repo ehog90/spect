@@ -30,7 +30,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
          transition('* <=> *', animate(200)),
       ]),
    ],
-   standalone: true,
    imports: [FaIconComponent],
 })
 export class LiveStatInfoboxComponent implements OnInit {

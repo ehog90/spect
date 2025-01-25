@@ -28,7 +28,6 @@ import { MediaModalViewComponent } from '@components/media/media-modal-view/medi
       </div>
    `,
    styleUrls: ['./full-screen-dialog-wrapper.component.scss'],
-   standalone: true,
    imports: [FaIconComponent, MediaModalViewComponent],
 })
 export class FullScreenDialogWrapperComponent implements OnInit {

@@ -29,7 +29,6 @@ declare const window;
       </span>
    `,
    styleUrls: ['./rounded-button.component.scss'],
-   standalone: true,
    imports: [ForumColoringDirective, FaIconComponent],
 })
 export class RoundedButtonComponent {

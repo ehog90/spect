@@ -30,7 +30,6 @@ import { MediaItemComponent } from '../media-item/media-item.component';
    templateUrl: './media-container.component.html',
    styleUrls: ['./media-container.component.scss'],
    animations: [tileStaggeringAnimations],
-   standalone: true,
    imports: [
       UserSearchTypeaheadComponent,
       ForumSearchTypeaheadComponent,

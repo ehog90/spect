@@ -84,7 +84,6 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
       </div>
    `,
    styleUrls: ['./thread-result.component.scss'],
-   standalone: true,
    imports: [
       ForumColoringDirective,
       ForumGlyphComponent,

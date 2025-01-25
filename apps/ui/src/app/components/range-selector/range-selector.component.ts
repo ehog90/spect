@@ -35,7 +35,6 @@ import { NgTemplateOutlet } from '@angular/common';
       }
    `,
    styleUrls: ['./range-selector.component.scss'],
-   standalone: true,
    imports: [NgTemplateOutlet],
 })
 export class RangeSelectorComponent implements OnInit, OnChanges {

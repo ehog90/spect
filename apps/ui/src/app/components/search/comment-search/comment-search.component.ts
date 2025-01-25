@@ -23,7 +23,6 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
    selector: 'regor-comment-search',
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
-   standalone: true,
    imports: [
       FaIconComponent,
       FormsModule,

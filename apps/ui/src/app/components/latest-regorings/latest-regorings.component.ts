@@ -20,7 +20,6 @@ import { ForumSearchTypeaheadComponent } from '../search/forum-search-typeahead/
       <router-outlet />
    `,
    styleUrls: ['./latest-regorings.component.scss'],
-   standalone: true,
    imports: [ForumSearchTypeaheadComponent, RouterOutlet],
 })
 export class LatestRegoringsComponent {
