@@ -23,6 +23,9 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UserHeaderComponent } from '../../files/user-header/user-header.component';
 import { MediaItemComponent } from '../media-item/media-item.component';
+import { State, Store } from '@ngxs/store';
+import { MediaState } from '@app/store/media/media.state';
+import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
 
 @UntilDestroy()
 @Component({
@@ -43,6 +46,7 @@ import { MediaItemComponent } from '../media-item/media-item.component';
 export class MediaContainerComponent implements OnChanges {
    private mediaDataService = inject(MediaDataService);
    private bsModalService = inject(BsModalService);
+   private store = inject(Store);
    private router = inject(Router);
 
    // #region Properties (12)
@@ -65,6 +69,8 @@ export class MediaContainerComponent implements OnChanges {
    @Input()
    public userId!: string;
 
+   public mediaDetailsVisibility = this.store.selectSignal(MediaState.getMediaDetailsVisibility);
+
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
 
@@ -77,6 +83,10 @@ export class MediaContainerComponent implements OnChanges {
    // #endregion Constructors (1)
 
    // #region Public Accessors (1)
+
+   public toggleMediaDetailsVisibility() {
+      this.store.dispatch(new SetMediaDetailsVisibility(!this.mediaDetailsVisibility()));
+   }
 
    public get selectedMedia() {
       return this.media.filter(filterSelectedMedia);

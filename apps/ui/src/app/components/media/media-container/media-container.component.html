@@ -42,7 +42,11 @@
 }
 <div class="row">
    <div class="col-12 mt-2 d-flex align-items-center">
-      <button class="btn btn-sm btn-primary" (click)="toggleImageSlection()" type="button">
+      <button class="btn btn-sm btn-primary me-1" (click)="toggleMediaDetailsVisibility()" type="button">
+         <fa-icon [icon]="['fas', 'circle-info']" class="me-1" />
+         {{ mediaDetailsVisibility() ? 'Kép részletek' : 'Csak a képek' }}
+      </button>
+      <button class="btn btn-sm btn-primary me-1" (click)="toggleImageSlection()" type="button">
          <fa-icon [icon]="['fas', 'trash']" class="me-1" />
          {{ selectableImages ? 'Kiválasztás törlése' : 'Kiválasztás törléshez' }}
       </button>
@@ -135,6 +139,8 @@
          @for (mediaWithSelecion of media; track mediaWithSelecion) {
             <div>
                <regor-media-item
+                  [hideDetails]="!mediaDetailsVisibility()"
+                  [hideType]="!mediaDetailsVisibility()"
                   [selectable]="selectableImages"
                   [savedMedia]="mediaWithSelecion.media"
                   (displayAction)="displayMedia(mediaWithSelecion.media, mediaWithoutSelection)"
