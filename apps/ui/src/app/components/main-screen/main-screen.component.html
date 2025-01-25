@@ -47,9 +47,36 @@
                         [disabled]="todayOnly()"
                      />
                   </div>
+                  <div class="d-flex flex-column gap-2">
+                     <div class="mb-1 mb-md-2">
+                        <regor-range-selector
+                           [value]="maxResults()"
+                           [throttling]="100"
+                           (valueChange)="setMaxResults($event)"
+                           [min]="5"
+                           [max]="50"
+                           [textTemplateStable]="maxResultsTemplateStable"
+                           [textTemplateDirty]="maxResultsTemplateDirty"
+                        />
+                     </div>
+                     <ng-template let-value #maxResultsTemplateStable>
+                        <div class="text-primary d-flex align-items-center small">
+                           <span class="me-auto font-weight-light">
+                              Legaktívabb <b>{{ value }}</b> thread
+                           </span>
+                        </div>
+                     </ng-template>
+                     <ng-template let-value #maxResultsTemplateDirty>
+                        <div class="text-secondary d-flex align-items-center small">
+                           <span class="me-auto font-weight-light">
+                              Legaktívabb <b>{{ value }}</b> thread
+                           </span>
+                        </div>
+                     </ng-template>
+                  </div>
 
                   <ng-template let-value #textTemplateStable>
-                     <div class="text-primary d-flex align-items-center justify-content-between w-100">
+                     <div class="text-primary d-flex align-items-center justify-content-between w-100 small">
                         @if (todayOnly() === false) {
                            <span class="me-auto font-weight-light">
                               Legaktívabb az elmúlt <b>{{ value }}</b> órában
@@ -64,7 +91,9 @@
                      </div>
                   </ng-template>
                   <ng-template let-dirtyValue #textTemplateDirty>
-                     <div class="text-secondary d-flex align-items-center justify-content-between w-100">
+                     <div
+                        class="text-secondary d-flex align-items-center justify-content-between w-100 small"
+                     >
                         @if (todayOnly() === false) {
                            <span class="me-auto font-weight-light">
                               Legaktívabb az elmúlt <b>{{ dirtyValue }}</b> órában
@@ -76,35 +105,6 @@
                         <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
                            <fa-icon icon="clock" class="me-1" />{{ todayOnly() ? 'Egyéni' : 'Ma' }}
                         </button>
-                     </div>
-                  </ng-template>
-               </div>
-            </div>
-            <div class="card bg-dark text-primary">
-               <div class="card-body">
-                  <div class="mb-1 mb-md-2">
-                     <regor-range-selector
-                        [value]="maxResults()"
-                        [throttling]="100"
-                        (valueChange)="setMaxResults($event)"
-                        [min]="5"
-                        [max]="50"
-                        [textTemplateStable]="maxResultsTemplateStable"
-                        [textTemplateDirty]="maxResultsTemplateDirty"
-                     />
-                  </div>
-                  <ng-template let-value #maxResultsTemplateStable>
-                     <div class="text-primary d-flex align-items-center">
-                        <span class="me-auto font-weight-light">
-                           Legaktívabb <b>{{ value }}</b> thread
-                        </span>
-                     </div>
-                  </ng-template>
-                  <ng-template let-value #maxResultsTemplateDirty>
-                     <div class="text-secondary d-flex align-items-center">
-                        <span class="me-auto font-weight-light">
-                           Legaktívabb <b>{{ value }}</b> thread
-                        </span>
                      </div>
                   </ng-template>
                </div>

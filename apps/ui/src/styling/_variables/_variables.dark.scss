@@ -35,7 +35,7 @@ $pre-color: $primary;
 $toolbar-height: 2.6rem;
 $loading-decorator-base-size: 5rem;
 $scrollbar-size: 0.6rem;
-$progress-knob-size: 2rem;
+$progress-knob-size: 1.4rem;
 $zindex-toast: 999999;
 
 // 2. Include any default variable overrides here
@@ -44,6 +44,10 @@ $form-check-input-bg: $secondary;
 $input-bg: $primary;
 $input-color: $dark;
 $input-border-width: 0;
+
+$btn-font-size-sm: .8rem;
+$btn-padding-y-sm: .2rem;
+$btn-padding-x-sm: .3rem;
 
 // 3. Include remainder of required Bootstrap stylesheets
 @import "bootstrap/scss/variables";
