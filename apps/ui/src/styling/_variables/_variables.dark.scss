@@ -45,10 +45,6 @@ $input-bg: $primary;
 $input-color: $dark;
 $input-border-width: 0;
 
-$btn-font-size-sm: .8rem;
-$btn-padding-y-sm: .2rem;
-$btn-padding-x-sm: .3rem;
-
 // 3. Include remainder of required Bootstrap stylesheets
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/mixins";
