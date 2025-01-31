@@ -62,7 +62,7 @@
     "ngx-bootstrap": "^19.0.2",
     "ngx-copypaste": "^19.0.0",
     "ngx-toastr": "^19.0.0",
-    "ngxtension": "^4.2.1",
+    "ngxtension": "^4.3.2",
     "popper.js": "^1.16.1",
     "quantize": "^1.0.2",
     "rxjs": "^7.8.1",
