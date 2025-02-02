@@ -136,6 +136,14 @@ h5.title {
    padding: 0.2rem;
 }
 
+.card-body {
+   font-size: 1rem;
+
+   ::ng-deep p {
+      margin: 0;
+   }
+}
+
 .commenter-data {
    fa-icon {
       margin-right: 0.2rem;

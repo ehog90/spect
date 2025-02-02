@@ -52,7 +52,7 @@
       <div class="card-body font-weight-normal" regorForumColoring [visualData]="visualData()">
          @if (!userStatus?.blocked) {
             <div>
-               <p class="card-text" [innerHtml]="formattedCommentMessage() | safeHtml"></p>
+               <div class="card-text m-0" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
                @if (comment().unsavedMedia?.length > 0 || comment().images?.length > 0) {
                   <div
                      class="media d-inline-flex align-items-center"

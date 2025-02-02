@@ -29,13 +29,13 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
          [fgColor]="watchedForum()?.visualData?.foregroundColor"
       >
          <div class="d-flex flex-column justify-content-between">
-            <div class="mb-2 mb-md-3">
+            <div class="mb-1">
                <div class="thread-header">
                   <regor-forum-glyph [forumId]="thread().forumId" class="me-1" />
                   {{ thread().cleanTitle }}
                </div>
                @if (thread().message) {
-                  <div class="thread-body mt-2 mt-mb-3">{{ thread().message }}</div>
+                  <div class="thread-body mt-1 mb-1">{{ thread().message }}</div>
                }
             </div>
             <div class="thread-toolbar">
