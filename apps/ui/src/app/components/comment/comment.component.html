@@ -119,10 +119,9 @@
                [fgColor]="forumForeground()"
                class="blocked-message d-flex align-items-center justify-content-center"
             >
-               <div class="frown me-3">
-                  <fa-icon [icon]="['fas', 'frown-open']" />
+               <div class="frown me-2">
+                  <fa-icon [icon]="['fas', 'ban']" />
                </div>
-               <h5 class="display-4 m-0">Szomitej</h5>
             </div>
          }
       </div>
@@ -183,59 +182,28 @@
                      </div>
                   </div>
                </div>
-            }
-            <ng-template #actions>
-               @if (showActions() && !userStatus?.blocked) {
+            } @else {
+               <div class="commenter-data d-flex flex-row align-items-center">
                   <div
-                     class="d-flex align-items-center ps-3 pe-2 pt-3 pb-3 rounded"
+                     class="meta d-inline-flex flex-column align-items-stretch"
                      regorForumColoring
-                     [bgColor]="forumForeground()"
+                     [fgColor]="forumForeground()"
                   >
-                     <regor-rounded-button
-                        [visualData]="visualData()"
-                        faIcon="file"
-                        (action)="pop.hide(); openUserFileDialog()"
-                     />
-                     <regor-rounded-button
-                        [visualData]="visualData()"
-                        faIcon="images"
-                        (action)="pop.hide(); openImages()"
-                     />
-                     @if (userStatus) {
-                        <regor-rounded-button
-                           [visualData]="visualData()"
-                           faIcon="chess-board"
-                           (action)="pop.hide(); displayHeatmap()"
-                        />
-                     }
-                     @if (showBtnChronology()) {
-                        <regor-rounded-button
-                           [visualData]="visualData()"
-                           faIcon="comments"
-                           (action)="pop.hide(); displayChronology()"
-                        />
-                     }
-                     @if (showBtnHistory()) {
-                        <regor-rounded-button
-                           [visualData]="visualData()"
-                           faIcon="history"
-                           (action)="pop.hide(); displayHistory()"
-                        />
-                     }
-                     <fa-icon
-                        class="ms-2"
-                        icon="chevron-right"
-                        regorForumColoring
-                        [fgColor]="forumBackground()"
-                     />
+                     <div class="meta-row user">
+                        <span> Blokkolt felhasználó </span>
+
+                        @if (isDeleted) {
+                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1" />
+                        }
+                     </div>
+                     <div class="meta-row font-weight-normal">
+                        <fa-icon [icon]="['fas', 'clock']" />
+                        {{ comment().commentBody?.time | formatToNow }} |
+                        {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                     </div>
                   </div>
-               }
-               @if (showActions && userStatus?.blocked) {
-                  <div class="d-flex align-items-center p-2 rounded">
-                     <regor-rounded-button [visualData]="visualData()" faIcon="file" (action)="openFiles()" />
-                  </div>
-               }
-            </ng-template>
+               </div>
+            }
             <div class="toolbar-menu d-flex">
                <div class="votes d-flex align-items-center me-2">
                   @if (comment().votesData?.upvotes.length > 0) {
@@ -256,32 +224,81 @@
                </div>
 
                <div class="bottom-right-actions">
-                  <a (click)="speech()" regorForumColoring [fgColor]="forumForeground()">
-                     <regor-svg-glyph><regor-speech-icon /></regor-svg-glyph>
-                  </a>
-                  <a
-                     regorForumColoring
-                     [fgColor]="forumForeground()"
-                     (click)="navigateToComment(); pop.hide()"
-                     ><regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph
-                  ></a>
-                  <a
-                     regorForumColoring
-                     [fgColor]="forumForeground()"
-                     (click)="navigateToOriginalPage(); pop.hide()"
-                     ><fa-icon icon="globe"
-                  /></a>
-                  <a
-                     #pop="bs-popover"
-                     [popover]="actions"
-                     tabindex="1"
-                     placement="left"
-                     containerClass="toolbar-tooltip-container"
-                     regorForumColoring
-                     [fgColor]="forumForeground()"
-                  >
-                     <regor-svg-glyph><regor-apps-more-icon /></regor-svg-glyph>
-                  </a>
+                  @if (!userStatus.blocked) {
+                     <ng-template #actions>
+                        @if (showActions() && !userStatus?.blocked) {
+                           <div
+                              class="d-flex align-items-center ps-3 pe-2 pt-3 pb-3 rounded"
+                              regorForumColoring
+                              [bgColor]="forumForeground()"
+                           >
+                              <regor-rounded-button
+                                 [visualData]="visualData()"
+                                 faIcon="file"
+                                 (action)="pop.hide(); openUserFileDialog()"
+                              />
+                              <regor-rounded-button
+                                 [visualData]="visualData()"
+                                 faIcon="images"
+                                 (action)="pop.hide(); openImages()"
+                              />
+                              @if (userStatus) {
+                                 <regor-rounded-button
+                                    [visualData]="visualData()"
+                                    faIcon="chess-board"
+                                    (action)="pop.hide(); displayHeatmap()"
+                                 />
+                              }
+                              @if (showBtnChronology()) {
+                                 <regor-rounded-button
+                                    [visualData]="visualData()"
+                                    faIcon="comments"
+                                    (action)="pop.hide(); displayChronology()"
+                                 />
+                              }
+                              @if (showBtnHistory()) {
+                                 <regor-rounded-button
+                                    [visualData]="visualData()"
+                                    faIcon="history"
+                                    (action)="pop.hide(); displayHistory()"
+                                 />
+                              }
+                              <fa-icon
+                                 class="ms-2"
+                                 icon="chevron-right"
+                                 regorForumColoring
+                                 [fgColor]="forumBackground()"
+                              />
+                           </div>
+                        }
+                     </ng-template>
+                     <a (click)="speech()" regorForumColoring [fgColor]="forumForeground()">
+                        <regor-svg-glyph><regor-speech-icon /></regor-svg-glyph>
+                     </a>
+                     <a
+                        regorForumColoring
+                        [fgColor]="forumForeground()"
+                        (click)="navigateToComment(); pop.hide()"
+                        ><regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph
+                     ></a>
+                     <a
+                        regorForumColoring
+                        [fgColor]="forumForeground()"
+                        (click)="navigateToOriginalPage(); pop.hide()"
+                        ><fa-icon icon="globe"
+                     /></a>
+                     <a
+                        #pop="bs-popover"
+                        [popover]="actions"
+                        tabindex="1"
+                        placement="left"
+                        containerClass="toolbar-tooltip-container"
+                        regorForumColoring
+                        [fgColor]="forumForeground()"
+                     >
+                        <regor-svg-glyph><regor-apps-more-icon /></regor-svg-glyph>
+                     </a>
+                  }
                </div>
             </div>
          </div>

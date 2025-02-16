@@ -1,15 +1,4 @@
-import {
-   Component,
-   EventEmitter,
-   OnInit,
-   Output,
-   computed,
-   input,
-   model,
-   output,
-   signal,
-   inject,
-} from '@angular/core';
+import { Component, OnInit, computed, input, model, output, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';

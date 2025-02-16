@@ -35,15 +35,16 @@ messaging.setBackgroundMessageHandler((payload) => {
    console.log('[firebase-messaging-sw.js] Received background message: ', payload);
    const message = payload.data;
    const blocked = message.b === 'false' ? false : true;
-
+   if (blocked) {
+      return;
+   }
    let notificationTitle = 'regorozás: ' + message.f + ' - ' + (blocked ? '(blokkolt)' : message.dn);
    const notificationOptions = {
-      body: blocked ? '(Blokkolt felhasználó - szomitej)' : message.m,
+      body: message.m,
       icon: 'public/regor-badge-01.png',
       renotify: false,
       actions: [],
    };
-
    if (message.t === 'r') {
       notificationOptions.actions = [{ action: 'showRegoring', title: 'regorozások' }];
    } else if (message.t === 'p') {
