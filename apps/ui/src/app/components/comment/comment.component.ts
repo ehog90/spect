@@ -188,7 +188,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
-         userData: this.userStatus,
+         userData: this.userStatus(),
       });
    }
 
@@ -253,7 +253,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          MediaContainerComponent,
          {
             displayedInDialog: true,
-            userId: this.userStatus.userId,
+            userId: this.userStatus().userId,
          },
          'modal-lg full-dialog-solid',
       );
@@ -283,7 +283,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       const spellCommentTime = this.store.selectSnapshot(SpeechState.getSpellCommentTime);
       const spellCommenterName = this.store.selectSnapshot(SpeechState.getSpellAuthor);
       const utterance = new SpeechSynthesisUtterance(
-         commentToSpeech(this.comment(), this.userStatus, spellCommenterName, spellCommentTime),
+         commentToSpeech(this.comment(), this.userStatus(), spellCommenterName, spellCommentTime),
       );
 
       if (voice) {

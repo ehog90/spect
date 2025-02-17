@@ -50,7 +50,7 @@
    }
    <div [@visibility]="expanded() ? 'expanded' : 'collapsed'" style="overflow: hidden">
       <div class="card-body font-weight-normal" regorForumColoring [visualData]="visualData()">
-         @if (!userStatus?.blocked) {
+         @if (!isUserBlocked()) {
             <div>
                <div class="card-text m-0" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
                @if (comment().unsavedMedia?.length > 0 || comment().images?.length > 0) {
@@ -129,9 +129,9 @@
    <div class="card-footer" regorForumColoring [bgColorOpaque]="forumBackground()">
       <div class="row">
          <div class="col-12 justify-content-between d-flex align-items-center">
-            @if (!userStatus?.blocked) {
+            @if (!isUserBlocked()) {
                <div class="commenter-data d-flex flex-row align-items-center">
-                  @if (!isDeleted) {
+                  @if (!isUserDeleted()) {
                      <div
                         class="avatar-container d-flex align-items-center justify-content-center"
                         [class.opaq]="!avatarLoaded()"
@@ -142,7 +142,7 @@
                            class="img-fluid rounded-circle avatar border-0"
                            loading="lazy"
                            [class.invisible]="!avatarLoaded()"
-                           [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+                           [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
                            (load)="avatarLoad()"
                            pictureTarget="SRC"
                         />
@@ -154,24 +154,24 @@
                      [fgColor]="forumForeground()"
                   >
                      <div class="meta-row user">
-                        @if (customNameDisplayed() && userStatus?.customName) {
+                        @if (customNameDisplayed() && userStatus()?.customName) {
                            <span>
-                              {{ userStatus?.customName }}
+                              {{ userStatus()?.customName }}
                            </span>
                         } @else {
                            {{
-                              userStatus?.lastKnownNames?.displayName ||
+                              userStatus()?.lastKnownNames?.displayName ||
                                  comment().commentBody.author.displayName | textLimit: 25
                            }}
                         }
-                        @if (userStatus?.customName) {
+                        @if (userStatus()?.customName) {
                            <fa-icon
                               [icon]="['fas', 'id-card']"
                               (click)="toggleCustomNameDisplayed()"
                               class="ms-1 name-switcher"
                            />
                         }
-                        @if (isDeleted) {
+                        @if (isUserDeleted()) {
                            <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1" />
                         }
                      </div>
@@ -192,7 +192,7 @@
                      <div class="meta-row user">
                         <span> Blokkolt felhasználó </span>
 
-                        @if (isDeleted) {
+                        @if (isUserDeleted()) {
                            <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1" />
                         }
                      </div>
@@ -224,9 +224,9 @@
                </div>
 
                <div class="bottom-right-actions">
-                  @if (!userStatus.blocked) {
+                  @if (!isUserBlocked()) {
                      <ng-template #actions>
-                        @if (showActions() && !userStatus?.blocked) {
+                        @if (showActions()) {
                            <div
                               class="d-flex align-items-center ps-3 pe-2 pt-3 pb-3 rounded"
                               regorForumColoring
@@ -242,7 +242,7 @@
                                  faIcon="images"
                                  (action)="pop.hide(); openImages()"
                               />
-                              @if (userStatus) {
+                              @if (userStatus()) {
                                  <regor-rounded-button
                                     [visualData]="visualData()"
                                     faIcon="chess-board"

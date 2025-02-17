@@ -13,8 +13,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
          <div class="col-12">
             <div
                class="card bg-dark text-primary"
-               [class.box-shadow-green-dark]="userStatus?.status === 'ALIVE'"
-               [class.box-shadow-red-dark]="userStatus?.status === 'DELETED'"
+               [class.box-shadow-green-dark]="userStatus()?.status === 'ALIVE'"
+               [class.box-shadow-red-dark]="userStatus()?.status === 'DELETED'"
             >
                <div
                   class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
@@ -25,22 +25,22 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
                   >
                      <img
                         class="img-fluid rounded-circle avatar me-2"
-                        [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+                        [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
                         pictureTarget="SRC"
-                        [alt]="userStatus?.lastKnownNames?.displayName"
-                        [class.d-none]="userStatus?.status === 'DELETED'"
+                        [alt]="userStatus()?.lastKnownNames?.displayName"
+                        [class.d-none]="userStatus()?.status === 'DELETED'"
                      />
                      <div class="flex-grow-1">
                         <div
                            class="mb-0 mb-md-1 user-header"
                            [class.text-secondary]="userStatusStreamMonitor.isActive"
                         >
-                           {{ userStatus?.customName || userStatus?.lastKnownNames?.displayName }}
-                           @if (userStatus?.status === 'DELETED') {
+                           {{ userStatus()?.customName || userStatus()?.lastKnownNames?.displayName }}
+                           @if (userStatus()?.status === 'DELETED') {
                               <fa-icon icon="trash" class="me-1 me-1" />
                            }
-                           @if (userStatus?.label) {
-                              <fa-icon icon="tag" [tooltip]="userStatus?.label" class="me-1 me-1" />
+                           @if (userStatus()?.label) {
+                              <fa-icon icon="tag" [tooltip]="userStatus()?.label" class="me-1 me-1" />
                            }
                         </div>
                      </div>

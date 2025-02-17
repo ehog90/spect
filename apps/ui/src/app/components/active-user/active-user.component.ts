@@ -9,9 +9,9 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
    template: `
       <div
          class="recent-active-user d-flex me-1 mb-1 align-content-end justify-content-end"
-         [regorProfilePicture]="userStatus?.lastKnownNames.userName"
+         [regorProfilePicture]="userStatus()?.lastKnownNames.userName"
          pictureTarget="BG"
-         [tooltip]="userStatus?.lastKnownNames.displayName"
+         [tooltip]="userStatus()?.lastKnownNames.displayName"
       >
          @if (badgeText) {
             <div

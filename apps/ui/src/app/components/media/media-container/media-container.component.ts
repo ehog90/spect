@@ -23,7 +23,7 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UserHeaderComponent } from '../../files/user-header/user-header.component';
 import { MediaItemComponent } from '../media-item/media-item.component';
-import { State, Store } from '@ngxs/store';
+import { Store } from '@ngxs/store';
 import { MediaState } from '@app/store/media/media.state';
 import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
 
@@ -40,7 +40,6 @@ import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
       FaIconComponent,
       UserHeaderComponent,
       MediaItemComponent,
-      MediaModalViewComponent,
    ],
 })
 export class MediaContainerComponent implements OnChanges {

@@ -21,8 +21,8 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
          <div class="col-12">
             <div
                class="card bg-dark text-primary"
-               [class.box-shadow-green-dark]="userStatus?.status === 'ALIVE'"
-               [class.box-shadow-red-dark]="userStatus?.status === 'DELETED'"
+               [class.box-shadow-green-dark]="userStatus()?.status === 'ALIVE'"
+               [class.box-shadow-red-dark]="isUserDeleted()"
             >
                <div
                   class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
@@ -33,10 +33,10 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                   >
                      <img
                         class="img-fluid rounded-circle avatar me-2"
-                        [regorProfilePicture]="userStatus?.lastKnownNames?.userName"
+                        [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
                         pictureTarget="SRC"
-                        [alt]="userStatus?.lastKnownNames?.displayName"
-                        [class.d-none]="userStatus?.status === 'DELETED'"
+                        [alt]="userStatus()?.lastKnownNames?.displayName"
+                        [class.d-none]="isUserDeleted()"
                      />
                      <div class="flex-grow-1">
                         <div
@@ -45,18 +45,18 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                            [class.text-secondary]="userStatusStreamMonitor.isActive"
                         >
                            {{
-                              userStatus?.customName ||
-                                 userStatus?.lastKnownNames?.displayName ||
+                              userStatus()?.customName ||
+                                 userStatus()?.lastKnownNames?.displayName ||
                                  user?.customName ||
                                  user?.displayName
                            }}
-                           @if (userStatus?.status === 'DELETED') {
+                           @if (isUserDeleted()) {
                               <fa-icon icon="skull-crossbones" class="ms-1 me-1" />
                            }
-                           @if (userStatus?.label) {
-                              <fa-icon icon="tag" [tooltip]="userStatus?.label" class="ms-1 me-1" />
+                           @if (userStatus()?.label) {
+                              <fa-icon icon="tag" [tooltip]="userStatus()?.label" class="ms-1 me-1" />
                            }
-                           @if (userStatus?.flagbot) {
+                           @if (userStatus()?.flagbot) {
                               <fa-icon icon="flag" class="ms-1 me-1" />
                            }
                         </div>
@@ -64,7 +64,7 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                            <div>
                               <span
                                  class="secondary-info text-secondary font-weight-light"
-                                 [class.d-none]="!userStatus?.lastSeen"
+                                 [class.d-none]="!userStatus()?.lastSeen"
                               >
                                  {{ userForumActivity?.mostCommonForums?.length }} fórum
                                  @for (forum of userForumActivity?.mostCommonForums; track forum) {
@@ -149,7 +149,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
          HeatmapDialogComponent,
-         { userData: this.userStatus },
+         { userData: this.userStatus() },
          'modal-lg full-dialog-transparent',
       );
    }
@@ -157,7 +157,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    public ngOnInit() {
       this.fetchUserForumActivity = true;
       if (this.userStatus) {
-         this.userId = this.userStatus?.userId;
+         this.userId = this.userStatus()?.userId;
       } else if (this.user) {
          this.userId = this.user.userId;
       }
@@ -167,16 +167,13 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    }
 
    public openFiles() {
-      this.router.navigate(['user-file', this.userStatus?.userId]);
+      this.router.navigate(['user-file', this.userStatus()?.userId]);
    }
 
    public openImagesDialog() {
       const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
          MediaContainerComponent,
-         {
-            displayedInDialog: true,
-            userId: this.userStatus?.userId,
-         },
+         { displayedInDialog: true, userId: this.userStatus()?.userId },
          'modal-lg full-dialog-solid',
       );
       mediaContainer.displayView();
@@ -185,10 +182,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    public openUserFileDialog() {
       const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
          UserFileComponent,
-         {
-            displayedInDialog: true,
-            userId: this.userId,
-         },
+         { displayedInDialog: true, userId: this.userId },
          'modal-lg full-dialog-solid',
       );
       userFiles.init();

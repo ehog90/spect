@@ -10,10 +10,10 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
    selector: 'regor-user-badge',
    template: `
       <span class="main badge rounded-pill bg-primary">
-         @if (!userStatus) {
+         @if (!userStatus()) {
             <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2" />
          }
-         @if (!isDeleted && userStatus) {
+         @if (!isUserDeleted() && userStatus()) {
             <img
                class="fixed img-fluid rounded-circle avatar me-1"
                [regorProfilePicture]="userName"
@@ -21,11 +21,11 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
                [alt]="userName"
             />
          }
-         @if (userStatus) {
+         @if (userStatus()) {
             <span class="truncated text-dark ps-1 pe-2"> {{ name }}</span>
          }
-         @if (removeEnabled && userStatus) {
-            <span class="fixed text-dark pointer" (click)="remove.emit(userStatus)">
+         @if (removeEnabled && userStatus()) {
+            <span class="fixed text-dark pointer" (click)="remove.emit(userStatus())">
                <fa-icon [icon]="['fas', 'trash']" />
             </span>
          }
@@ -62,11 +62,11 @@ export class UserBadgeComponent extends WithUserStatus implements OnInit {
    // #region Public Accessors (5)
 
    public get customName() {
-      return this.userStatus?.customName;
+      return this.userStatus()?.customName;
    }
 
    public get displayName() {
-      return this.userStatus?.lastKnownNames?.displayName;
+      return this.userStatus()?.lastKnownNames?.displayName;
    }
 
    public get name() {
@@ -74,7 +74,7 @@ export class UserBadgeComponent extends WithUserStatus implements OnInit {
    }
 
    public get userName() {
-      return this.userStatus?.lastKnownNames?.userName;
+      return this.userStatus()?.lastKnownNames?.userName;
    }
 
    // #endregion Public Accessors (5)

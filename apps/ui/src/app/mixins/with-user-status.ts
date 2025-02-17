@@ -1,4 +1,4 @@
-import { Directive, OnInit, inject } from '@angular/core';
+import { Directive, OnInit, computed, inject, signal } from '@angular/core';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter } from 'rxjs/operators';
 
@@ -11,24 +11,17 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 export class WithUserStatus implements OnInit {
    private readonly userStatusHelperService = inject(UserStatusService);
 
-   public userStatus: IUser | null;
+   public userStatus = signal<IUser | null>(null);
+   public isUserDeleted = computed(() => this.userStatus()?.status === 'DELETED');
+   public isUserBlocked = computed(() => this.userStatus()?.blocked);
+
    public userForumActivity: IUserForumActivity | null;
    public userStatusStreamMonitor = createMonitor();
    public fetchUserForumActivity = false;
    public userForumActivityStreamMonitor = createMonitor();
 
-   public get isDeleted() {
-      if (this.userStatus) {
-         return this.userStatus.status === 'DELETED';
-      }
-      return false;
-   }
-
-   protected userId: string;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
+   protected userId: string; /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
-
    public constructor() {}
    public ngOnInit(): void {
       this.userStatusHelperService.fetchedUserStatuses
@@ -38,7 +31,7 @@ export class WithUserStatus implements OnInit {
             untilDestroyed(this),
          )
          .subscribe((result) => {
-            this.userStatus = result;
+            this.userStatus.set(result);
             this.userStatusStreamMonitor.isActive = false;
          });
       this.queryUserStatus();
