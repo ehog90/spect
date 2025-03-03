@@ -156,7 +156,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
 
    public ngOnInit() {
       this.fetchUserForumActivity = true;
-      if (this.userStatus) {
+      if (this.userStatus()) {
          this.userId = this.userStatus()?.userId;
       } else if (this.user) {
          this.userId = this.user.userId;
