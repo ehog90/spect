@@ -72,7 +72,7 @@
     "typescript-memoize": "^1.1.1"
   },
   "devDependencies": {
-    "@angular-devkit/architect": "^0.1902.1",
+    "@angular-devkit/architect": "^0.1902.2",
     "@angular-devkit/build-angular": "^19.2.2",
     "@angular-eslint/builder": "19.2.1",
     "@angular-eslint/eslint-plugin": "19.2.1",
