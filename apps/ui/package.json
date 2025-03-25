@@ -85,7 +85,7 @@
     "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^9.22.0",
     "@ngxs/devtools-plugin": "^19.0.0",
-    "@types/chai": "^5.2.0",
+    "@types/chai": "^5.2.1",
     "@types/color": "^4.2.0",
     "@types/cucumber": "^7.0.3",
     "@types/d3": "^7.4.3",
