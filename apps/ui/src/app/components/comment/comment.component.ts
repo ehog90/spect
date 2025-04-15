@@ -75,7 +75,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    private readonly store = inject(Store);
 
    // #region Properties (23)
-
+   public overrideBlocking = input(false);
    public avatarLoaded = signal(false);
    public chevronAction = output();
    public comment = input.required<IComment>();
@@ -84,6 +84,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       const link = getDiscussionUrlFromComment(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;
    });
+   public blocking = computed(() => this.isUserBlocked() && !this.overrideBlocking());
    public discussionUrlWithAnchor = computed(() => {
       const link = getDiscussionUrlWithCommentAnchor(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;

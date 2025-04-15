@@ -50,7 +50,7 @@
    }
    <div [@visibility]="expanded() ? 'expanded' : 'collapsed'" style="overflow: hidden">
       <div class="card-body font-weight-normal" regorForumColoring [visualData]="visualData()">
-         @if (!isUserBlocked()) {
+         @if (!blocking()) {
             <div>
                <div class="card-text m-0" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
                @if (comment().unsavedMedia?.length > 0 || comment().images?.length > 0) {
@@ -129,7 +129,7 @@
    <div class="card-footer" regorForumColoring [bgColorOpaque]="forumBackground()">
       <div class="row">
          <div class="col-12 justify-content-between d-flex align-items-center">
-            @if (!isUserBlocked()) {
+            @if (!blocking()) {
                <div class="commenter-data d-flex flex-row align-items-center">
                   @if (!isUserDeleted()) {
                      <div
@@ -224,7 +224,7 @@
                </div>
 
                <div class="bottom-right-actions">
-                  @if (!isUserBlocked()) {
+                  @if (!blocking()) {
                      <ng-template #actions>
                         @if (showActions()) {
                            <div

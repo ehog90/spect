@@ -212,7 +212,11 @@
       </h5>
    }
    @for (comment of results; track comment) {
-      <regor-comment [comment]="comment" [highlights]="searchContext.t" />
+      <regor-comment
+         [comment]="comment"
+         [highlights]="searchContext.t"
+         [overrideBlocking]="searchContext.u.includes(comment.commentBody?.author.userId)"
+      />
    }
 </div>
 @if (streamMonitor.isActive) {
