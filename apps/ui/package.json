@@ -116,7 +116,7 @@
     "lint-staged": "^15.5.1",
     "node-wget": "^0.4.3",
     "prettier": "^3.5.3",
-    "prettier-eslint": "^16.3.0",
+    "prettier-eslint": "^16.3.2",
     "protractor": "~7.0.0",
     "protractor-cucumber-framework": "^9.17.1",
     "replace": "^1.2.2",
