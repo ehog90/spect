@@ -1,9 +1,10 @@
 import { IComment, ICommentThread } from '@app/interfaces';
 
 export function getDiscussionUrlWithCommentAnchor(savedComment: IComment): string {
-   if (savedComment.threadBody.slug) {
-      return getDiscussionUrlFromComment(savedComment) + `/#comment-${savedComment.commentBody.disqusId}`;
-   }
+   // disqus portals are broken, disabling this for now!
+   // if (savedComment.threadBody.slug) {
+   //    return getDiscussionUrlFromComment(savedComment) + `/#comment-${savedComment.commentBody.disqusId}`;
+   // }
    return savedComment.threadBody.link + `#comment-${savedComment.commentBody.disqusId}`;
 }
 
