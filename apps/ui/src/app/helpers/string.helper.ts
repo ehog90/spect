@@ -1,30 +1,32 @@
 import { IComment, ICommentThread } from '@app/interfaces';
 
+const DISQUS_BASE_URL = 'https://disqus.com/home/discussion/';
+const DEREFERER_BASE_URL = 'https://dereferer.me/?';
+
 export function getDiscussionUrlWithCommentAnchor(savedComment: IComment): string {
    // disqus portals are broken, disabling this for now!
    // if (savedComment.threadBody.slug) {
    //    return getDiscussionUrlFromComment(savedComment) + `/#comment-${savedComment.commentBody.disqusId}`;
    // }
-   return savedComment.threadBody.link + `#comment-${savedComment.commentBody.disqusId}`;
+   const { threadBody, commentBody } = savedComment;
+   return `${threadBody.link}#comment-${commentBody.disqusId}`;
 }
 
 export function getDiscussionUrlFromComment(savedComment: IComment): string {
-   if (savedComment.threadBody.slug) {
-      return (
-         `https://disqus.com/home/discussion/${savedComment.forumId}/` + `${savedComment.threadBody.slug}`
-      );
-   }
-   return savedComment.threadBody.link + `#comment-${savedComment.commentBody.disqusId}`;
+   const { threadBody, forumId, commentBody } = savedComment;
+   return threadBody.slug
+      ? `${DISQUS_BASE_URL}${forumId}/${threadBody.slug}`
+      : `${threadBody.link}#comment-${commentBody.disqusId}`;
 }
 
 export function getDiscussionUrl(forumId: string, slug: string): string {
-   return `https://disqus.com/home/discussion/${forumId}/` + `${slug}`;
+   return `${DISQUS_BASE_URL}${forumId}/${slug}`;
 }
 
 export function getThreadUrl(threadBody: ICommentThread, forumId: string): string {
-   return `https://disqus.com/home/discussion/${forumId}/` + `${threadBody.slug}`;
+   return `${DISQUS_BASE_URL}${forumId}/${threadBody.slug}`;
 }
 
 export function dereferLink(link: string): string {
-   return `https://dereferer.me/?${encodeURIComponent(link)}`;
+   return `${DEREFERER_BASE_URL}${encodeURIComponent(link)}`;
 }
