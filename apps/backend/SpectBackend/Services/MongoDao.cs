@@ -794,6 +794,7 @@ namespace SpectBackend.Services
 
                 await _savedCommentsAll.UpdateOneAsync(commentFilter, updateVote);
                 await _savedCommentsTtl.UpdateOneAsync(commentFilter, updateVote);
+                await _regorings.UpdateOneAsync(commentFilter, updateVote);
             }
         }
 
