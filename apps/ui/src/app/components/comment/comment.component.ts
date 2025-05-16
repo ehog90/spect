@@ -40,6 +40,7 @@ import { CommentHeaderPipe } from '@pipes/comment-header.pipe';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 import { TextLimitPipe } from '@pipes/text-limit.pipe';
 import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
+import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 
 @Component({
    selector: 'regor-comment',
@@ -64,6 +65,7 @@ import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
       SafeHtmlPipe,
       TextLimitPipe,
       FormatToNowPipe,
+      UserAvatarComponent,
    ],
 })
 export class CommentComponent extends WithUserStatus implements OnInit {
@@ -94,7 +96,14 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       const link = this.comment().threadBody.link;
       return this.disqusDereferer() ? dereferLink(link) : link;
    });
+   public votesData = computed(() => this.comment().votesData);
+   public upvotes = computed(() => this.comment().votesData.upvotes.length);
+   public hasUpvotes = computed(() => this.comment().votesData.upvotes.length > 0);
+   public downvotes = computed(() => this.comment().votesData.downvotes.length);
+   public hasDownvotes = computed(() => this.comment().votesData.downvotes.length > 0);
+
    public expanded = model(true);
+   public votesVisible = signal(false);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
    // TODO: Ugly, refactor this
    public formattedCommentMessage = computed(() => {
@@ -306,6 +315,10 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    public toggleExpanded() {
       this.expanded.update((v) => !v);
+   }
+
+   public toggleVotes() {
+      this.votesVisible.update((value) => !value);
    }
 
    // #endregion Public Methods (17)
