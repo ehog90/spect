@@ -27,7 +27,7 @@ import { MediaDataService } from '@services/data/media-data.service';
 import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { NgStyle, DatePipe } from '@angular/common';
+import { NgStyle, DatePipe, CommonModule } from '@angular/common';
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 import { RoundedButtonComponent } from '../rounded-button/rounded-button.component';
 import { VoteGlyphComponent } from '../vote-glyph/vote-glyph.component';
@@ -66,6 +66,7 @@ import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
       TextLimitPipe,
       FormatToNowPipe,
       UserAvatarComponent,
+      CommonModule,
    ],
 })
 export class CommentComponent extends WithUserStatus implements OnInit {
@@ -167,6 +168,15 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          }
       );
    });
+   public avatarStyles = computed(() => {
+      if (!this.visualData()) {
+         return null;
+      }
+      return {
+         border: `.18em solid ${this.visualData().foregroundColor}`,
+      };
+   });
+
    public watchedForum = signal<IWatchedForum | null>(null);
 
    /** Inserted by Angular inject() migration for backwards compatibility */
@@ -247,7 +257,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          .subscribe((x) => {
             this.watchedForum.set(x);
          });
-      this.userId = this.comment().commentBody.author.userId;
+      this.userId.set(this.comment().commentBody.author.userId);
       if (this.hasExcessiveLineBreaks()) {
          this.expanded.set(false);
       }

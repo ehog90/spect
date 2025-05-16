@@ -1,10 +1,9 @@
-import { Component, Input, OnInit, inject, output } from '@angular/core';
+import { Component, OnInit, computed, input, model, output } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
-import { UserStatusService } from '@services/user-status.service';
-
-import { IUser } from './../../interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
+import { IUser } from '../../interfaces';
 
 @Component({
    selector: 'regor-user-badge',
@@ -16,15 +15,15 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
          @if (!isUserDeleted() && userStatus()) {
             <img
                class="fixed img-fluid rounded-circle avatar me-1"
-               [regorProfilePicture]="userName"
+               [regorProfilePicture]="userName()"
                pictureTarget="SRC"
-               [alt]="userName"
+               [alt]="userName()"
             />
          }
          @if (userStatus()) {
-            <span class="truncated text-dark ps-1 pe-2"> {{ name }}</span>
+            <span class="truncated text-dark ps-1 pe-2"> {{ name() }}</span>
          }
-         @if (removeEnabled && userStatus()) {
+         @if (removeEnabled() && userStatus()) {
             <span class="fixed text-dark pointer" (click)="remove.emit(userStatus())">
                <fa-icon [icon]="['fas', 'trash']" />
             </span>
@@ -35,55 +34,19 @@ import { ProfilePictureDirective } from '../../directives/profile-picture.direct
    imports: [FaIconComponent, ProfilePictureDirective],
 })
 export class UserBadgeComponent extends WithUserStatus implements OnInit {
-   // #region Properties (3)
-
-   // #endregion Public Methods (1)
-   public remove = output<IUser>();
-   @Input()
-   public removeEnabled = true;
-   @Input()
-   public userId: string;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
-   // #endregion Properties (3)
-
-   // #region Constructors (1)
-
-   constructor() {
-      const userStatusHelperService = inject(UserStatusService);
-
-      super(userStatusHelperService);
-   }
-
-   // #endregion Constructors (1)
-
-   // #region Public Accessors (5)
-
-   public get customName() {
+   public customName = computed(() => {
       return this.userStatus()?.customName;
-   }
-
-   public get displayName() {
+   });
+   public displayName = computed(() => {
       return this.userStatus()?.lastKnownNames?.displayName;
-   }
-
-   public get name() {
-      return this.customName ? `${this.customName} (${this.displayName})` : this.displayName;
-   }
-
-   public get userName() {
+   });
+   public name = computed(() => {
+      return this.customName() ? `${this.customName()} (${this.displayName()})` : this.displayName();
+   });
+   public remove = output<IUser>();
+   public removeEnabled = input(true);
+   public userId = model.required<string>();
+   public userName = computed(() => {
       return this.userStatus()?.lastKnownNames?.userName;
-   }
-
-   // #endregion Public Accessors (5)
-
-   // #region Public Methods (1)
-
-   public ngOnInit(): void {
-      super.ngOnInit();
-   }
-
-   // #endregion Public Methods (1)
+   });
 }

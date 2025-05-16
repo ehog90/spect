@@ -1,4 +1,4 @@
-import { Directive, OnInit, computed, inject, signal } from '@angular/core';
+import { Directive, ModelSignal, OnInit, computed, inject, model, signal } from '@angular/core';
 import { createMonitor, monitor } from 'rxjs-stream-monitor';
 import { filter } from 'rxjs/operators';
 
@@ -17,16 +17,16 @@ export class WithUserStatus implements OnInit {
 
    public userForumActivity: IUserForumActivity | null;
    public userStatusStreamMonitor = createMonitor();
-   public fetchUserForumActivity = false;
+   public fetchUserForumActivity = signal(false);
    public userForumActivityStreamMonitor = createMonitor();
+   protected userId: ModelSignal<string> = model<string>();
 
-   protected userId: string; /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
    public constructor() {}
    public ngOnInit(): void {
       this.userStatusHelperService.fetchedUserStatuses
          .pipe(
-            filter((x) => x.userId === this.userId),
+            filter((x) => x.userId === this.userId()),
             monitor(this.userStatusStreamMonitor),
             untilDestroyed(this),
          )
@@ -35,10 +35,10 @@ export class WithUserStatus implements OnInit {
             this.userStatusStreamMonitor.isActive = false;
          });
       this.queryUserStatus();
-      if (this.fetchUserForumActivity) {
+      if (this.fetchUserForumActivity()) {
          this.userStatusHelperService.fetchedForumActivities
             .pipe(
-               filter((x) => x.userId === this.userId),
+               filter((x) => x.userId === this.userId()),
                monitor(this.userForumActivityStreamMonitor),
                untilDestroyed(this),
             )
@@ -51,9 +51,9 @@ export class WithUserStatus implements OnInit {
    }
 
    protected queryUserStatus(): void {
-      this.userStatusHelperService.statusQueryUserIds.next(this.userId);
+      this.userStatusHelperService.statusQueryUserIds.next(this.userId());
    }
    protected queryUserForumActivity(): void {
-      this.userStatusHelperService.forumActivityQueryUserIds.next(this.userId);
+      this.userStatusHelperService.forumActivityQueryUserIds.next(this.userId());
    }
 }

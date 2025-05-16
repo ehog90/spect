@@ -12,3 +12,23 @@
     align-items: center;
     justify-content: center;
 }
+
+::ng-deep .user-tooltip-container {
+    &>.tooltip-inner {
+        background-color: transparent;
+        max-width: 24rem;
+        border: 0;
+        padding: 0;
+        margin: 0;
+        line-height: 1;
+    }
+
+    &>.tooltip-arrow {
+        display: none;
+    }
+}
+
+.user-tooltip {
+    padding: .5em;
+    border-radius: .5em;
+}

@@ -132,21 +132,15 @@
             @if (!blocking()) {
                <div class="commenter-data d-flex flex-row align-items-center">
                   @if (!isUserDeleted()) {
-                     <div
-                        class="avatar-container d-flex align-items-center justify-content-center"
-                        [class.opaq]="!avatarLoaded()"
-                        regorForumColoring
-                        [bgColor]="forumForeground()"
-                     >
-                        <img
-                           class="img-fluid rounded-circle avatar border-0"
-                           loading="lazy"
-                           [class.invisible]="!avatarLoaded()"
-                           [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
-                           (load)="avatarLoad()"
-                           pictureTarget="SRC"
-                        />
-                     </div>
+                     <img
+                        [ngStyle]="avatarStyles()"
+                        class="img-fluid rounded-circle avatar"
+                        loading="lazy"
+                        [class.invisible]="!avatarLoaded()"
+                        [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
+                        (load)="avatarLoad()"
+                        pictureTarget="SRC"
+                     />
                   }
                   <div
                      class="meta d-inline-flex flex-column align-items-stretch"
@@ -319,7 +313,7 @@
                </div>
                <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
                   @for (upvoterId of votesData().upvotes; track $index) {
-                     <regor-user-avatar [userId]="upvoterId"></regor-user-avatar>
+                     <regor-user-avatar [visualData]="visualData()" [userId]="upvoterId"></regor-user-avatar>
                   }
                </div>
             }
@@ -329,7 +323,11 @@
                </div>
                <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
                   @for (downvoterId of votesData().downvotes; track $index) {
-                     <regor-user-avatar [userId]="downvoterId"></regor-user-avatar>
+                     {{ visualData().foregroundColor }}aaa
+                     <regor-user-avatar
+                        [userId]="downvoterId"
+                        [visualData]="visualData()"
+                     ></regor-user-avatar>
                   }
                </div>
             }

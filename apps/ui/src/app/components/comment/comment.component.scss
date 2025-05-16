@@ -2,11 +2,6 @@
 @import '../../../styling/_variables/variables.nontheme';
 @import '../../../styling/bs-imports';
 
-@mixin avatar-picture-container($base-size, $margin-ratio: 0.15) {
-   height: $base-size * $margin-ratio + $base-size;
-   width: $base-size * $margin-ratio + $base-size;
-}
-
 @mixin avatar-picture($base-size) {
    height: $base-size;
    width: $base-size;
@@ -151,30 +146,17 @@ h5.title {
 
    padding-right: math.div($toolbar-height, 2);
 
-   &>.avatar-container {
-      border-radius: 50%;
-      margin-right: math.div($toolbar-height, 8);
-      @include avatar-picture-container($toolbar-height * 0.9);
+   &>img {
+      &.avatar {
+         margin-right: math.div($toolbar-height, 8);
+         @include avatar-picture($toolbar-height * 0.9 * 1.15);
 
-      @include media-breakpoint-down(md) {
-         @include avatar-picture-container($toolbar-height * 0.9);
-      }
+         @include media-breakpoint-down(md) {
+            @include avatar-picture($toolbar-height * 0.9 * 1.15);
+         }
 
-      @include media-breakpoint-down(sm) {
-         @include avatar-picture-container($toolbar-height * 0.8);
-      }
-
-      &>img {
-         &.avatar {
-            @include avatar-picture($toolbar-height * 0.9);
-
-            @include media-breakpoint-down(md) {
-               @include avatar-picture($toolbar-height * 0.9);
-            }
-
-            @include media-breakpoint-down(sm) {
-               @include avatar-picture($toolbar-height * 0.8);
-            }
+         @include media-breakpoint-down(sm) {
+            @include avatar-picture($toolbar-height * 0.8 * 1.15);
          }
       }
    }

@@ -68,5 +68,14 @@ export class ForumColoringDirective {
       this.fgColor = value.foregroundColor;
    }
 
+   @Input()
+   public set visualDataInverse(value: IVisualData) {
+      if (!value) {
+         return;
+      }
+      this.fgColor = value.backgroundColor;
+      this.bgColor = value.foregroundColor;
+   }
+
    // #endregion Public Accessors (5)
 }

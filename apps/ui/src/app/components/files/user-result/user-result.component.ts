@@ -155,11 +155,11 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    }
 
    public ngOnInit() {
-      this.fetchUserForumActivity = true;
+      this.fetchUserForumActivity.set(true);
       if (this.userStatus()) {
-         this.userId = this.userStatus()?.userId;
+         this.userId.set(this.userStatus()?.userId);
       } else if (this.user) {
-         this.userId = this.user.userId;
+         this.userId.set(this.user.userId);
       }
       if (this.userId || this.allowRefresh) {
          super.ngOnInit();
@@ -182,7 +182,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    public openUserFileDialog() {
       const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
          UserFileComponent,
-         { displayedInDialog: true, userId: this.userId },
+         { displayedInDialog: true, userId: this.userId() },
          'modal-lg full-dialog-solid',
       );
       userFiles.init();
