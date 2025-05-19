@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CommentsWithPaginationComponent } from '../comments-with-pagination/comments-with-pagination.component';
 
@@ -15,14 +15,14 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
             <fa-icon [icon]="['fas', 'sync-alt']" class="me-1" /> Frissítés
          </button>
       </div>
-      @if (latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor.isActive) {
+      @if (latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor().isActive) {
          <h5 class="text-primary">Nincs mentett komment. {{ latestRegorings }}</h5>
       }
       <regor-comments-with-pagination
          [limit]="limit"
          [offset]="offset"
          [comments]="latestRegorings"
-         [streamMonitor]="streamMonitor"
+         [streamMonitor]="streamMonitor()"
          [hasMoreResults]="hasMoreResults"
          [highlights]="regorHighlights"
          (nextPage)="incrementOffset(); getRegorings()"
@@ -45,7 +45,7 @@ export class LatestRegoringsChildComponent implements OnInit {
    public offset = 0;
    // TODO: Create a backend service for this.
    public regorHighlights: string[] | null = [];
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -66,7 +66,7 @@ export class LatestRegoringsChildComponent implements OnInit {
       }
       return this.commentDataService
          .getLastRegorings(this.forumId, this.limit, this.offset)
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitorSignal(this.streamMonitor))
          .subscribe((regorings) => {
             if (this.latestRegorings == null) {
                this.latestRegorings = [];
@@ -88,7 +88,7 @@ export class LatestRegoringsChildComponent implements OnInit {
          this.forumId = params.forumId;
          this.essentialDataService
             .getRegorAllTokens()
-            .pipe(monitor(this.streamMonitor))
+            .pipe(monitorSignal(this.streamMonitor))
             .subscribe((regorAllTokens) => {
                this.regorHighlights = regorAllTokens.map((x) => x.token);
                this.getRegorings();

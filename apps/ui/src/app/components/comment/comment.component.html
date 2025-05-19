@@ -301,11 +301,7 @@
             </div>
          </div>
       </div>
-      <div
-         class="row votes-container"
-         [@visibility]="votesVisible() ? 'expanded' : 'collapsed'"
-         style="overflow: hidden"
-      >
+      <div class="row votes-container" [@visibility]="votesVisible() ? 'expanded' : 'collapsed'">
          <div class="mt-1 mt-md-2">
             @if (hasUpvotes()) {
                <div class="col-12 mt-1 mb-1" regorForumColoring [fgColor]="forumForeground()">

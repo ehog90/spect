@@ -1,5 +1,5 @@
 import { Directive, ModelSignal, OnInit, computed, inject, model, signal } from '@angular/core';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { filter } from 'rxjs/operators';
 
 import { IUser, IUserForumActivity } from '../interfaces';
@@ -15,10 +15,10 @@ export class WithUserStatus implements OnInit {
    public isUserDeleted = computed(() => this.userStatus()?.status === 'DELETED');
    public isUserBlocked = computed(() => this.userStatus()?.blocked);
 
-   public userForumActivity: IUserForumActivity | null;
-   public userStatusStreamMonitor = createMonitor();
+   public userForumActivity = signal<IUserForumActivity | null>(null);
+   public userStatusStreamMonitor = createMonitorSignal();
    public fetchUserForumActivity = signal(false);
-   public userForumActivityStreamMonitor = createMonitor();
+   public userForumActivityStreamMonitor = createMonitorSignal();
    protected userId: ModelSignal<string> = model<string>();
 
    constructor(...args: unknown[]);
@@ -27,24 +27,27 @@ export class WithUserStatus implements OnInit {
       this.userStatusHelperService.fetchedUserStatuses
          .pipe(
             filter((x) => x.userId === this.userId()),
-            monitor(this.userStatusStreamMonitor),
+            monitorSignal(this.userStatusStreamMonitor),
             untilDestroyed(this),
          )
          .subscribe((result) => {
             this.userStatus.set(result);
-            this.userStatusStreamMonitor.isActive = false;
+            this.userStatusStreamMonitor.update((monitor) => ({ ...monitor, isActive: false }));
          });
       this.queryUserStatus();
       if (this.fetchUserForumActivity()) {
          this.userStatusHelperService.fetchedForumActivities
             .pipe(
                filter((x) => x.userId === this.userId()),
-               monitor(this.userForumActivityStreamMonitor),
+               monitorSignal(this.userForumActivityStreamMonitor),
                untilDestroyed(this),
             )
             .subscribe((result) => {
-               this.userForumActivity = result;
-               this.userForumActivityStreamMonitor.isActive = false;
+               this.userForumActivity.set(result);
+               this.userForumActivityStreamMonitor.update((monitor) => ({
+                  ...monitor,
+                  isActive: false,
+               }));
             });
          this.queryUserForumActivity();
       }

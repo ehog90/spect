@@ -29,7 +29,7 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                >
                   <div
                      class="data d-flex align-items-center flex-row flex-grow-1"
-                     [class.text-secondary]="userStatusStreamMonitor.isActive"
+                     [class.text-secondary]="userStatusStreamMonitor().isActive"
                   >
                      <img
                         class="img-fluid rounded-circle avatar me-2"
@@ -42,7 +42,7 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                         <div
                            (click)="openFiles()"
                            class="mb-0 mb-md-1 user-header"
-                           [class.text-secondary]="userStatusStreamMonitor.isActive"
+                           [class.text-secondary]="userStatusStreamMonitor().isActive"
                         >
                            {{
                               userStatus()?.customName ||
@@ -66,8 +66,8 @@ import { RoundedButtonComponent } from '../../rounded-button/rounded-button.comp
                                  class="secondary-info text-secondary font-weight-light"
                                  [class.d-none]="!userStatus()?.lastSeen"
                               >
-                                 {{ userForumActivity?.mostCommonForums?.length }} fórum
-                                 @for (forum of userForumActivity?.mostCommonForums; track forum) {
+                                 {{ userForumActivity()?.mostCommonForums?.length }} fórum
+                                 @for (forum of userForumActivity()?.mostCommonForums; track forum) {
                                     <span class="ms-1"><regor-forum-glyph [forumId]="forum" /></span>
                                  }
                               </span>
