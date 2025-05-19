@@ -1,12 +1,12 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { StreamMonitor } from 'rxjs-stream-monitor';
 import { NgClass } from '@angular/common';
 
 @Component({
    selector: 'regor-loading-decorator',
    template: `
-      <div class="loading-decorator-holder" [ngClass]="{ inline: !fullWidth, 'full-width': fullWidth }">
-         @if (streamMonitor.isActive) {
+      @if (streamMonitor().isActive) {
+         <div class="loading-decorator-holder" [ngClass]="{ inline: !fullWidth, 'full-width': fullWidth }">
             <div class="loader">
                <svg class="regor-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
                   <path
@@ -43,9 +43,8 @@ import { NgClass } from '@angular/common';
                   </g>
                </svg>
             </div>
-         }
-      </div>
-      @if (!streamMonitor.isActive) {
+         </div>
+      } @else {
          <div><ng-content /></div>
       }
    `,
@@ -53,12 +52,8 @@ import { NgClass } from '@angular/common';
    imports: [NgClass],
 })
 export class LoadingDecoratorComponent {
-   // #region Properties (2)
-
-   @Input()
-   public fullWidth = true;
-   @Input()
-   public streamMonitor: StreamMonitor;
+   public fullWidth = input(true);
+   public streamMonitor = input.required<StreamMonitor>();
 
    // #endregion Properties (2)
 }

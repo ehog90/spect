@@ -32,7 +32,7 @@ export class WithUserStatus implements OnInit {
          )
          .subscribe((result) => {
             this.userStatus.set(result);
-            this.userStatusStreamMonitor.update((monitor) => ({ ...monitor, isActive: false }));
+            this.userStatusStreamMonitor.setInactive();
          });
       this.queryUserStatus();
       if (this.fetchUserForumActivity()) {
@@ -44,10 +44,7 @@ export class WithUserStatus implements OnInit {
             )
             .subscribe((result) => {
                this.userForumActivity.set(result);
-               this.userForumActivityStreamMonitor.update((monitor) => ({
-                  ...monitor,
-                  isActive: false,
-               }));
+               this.userForumActivityStreamMonitor.setInactive();
             });
          this.queryUserForumActivity();
       }

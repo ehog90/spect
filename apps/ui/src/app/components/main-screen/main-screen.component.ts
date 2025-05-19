@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitor, createMonitorSignal, monitor, monitorSignal } from 'rxjs-stream-monitor';
 
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
@@ -58,7 +58,7 @@ export class MainScreenComponent implements OnInit {
    public maxResults = this.store.selectSignal(MainScreenState.getMaxResults);
    public maxResults$ = this.store.select(MainScreenState.getMaxResults);
    public regorTokens: string[] = [];
-   public regoringsMonitor = createMonitor();
+   public regoringsMonitor = createMonitorSignal();
    public targetElement: Element;
    public threadsMonitor = createMonitor();
    public todayOnly = this.store.selectSignal(MainScreenState.getTodayOnly);
@@ -108,7 +108,7 @@ export class MainScreenComponent implements OnInit {
    public loadComments() {
       this.commentsDataService
          .getLastRegorings('all', 50)
-         .pipe(monitor(this.regoringsMonitor))
+         .pipe(monitorSignal(this.regoringsMonitor))
          .subscribe((regorings) => (this.lastRegorings = regorings));
    }
 
