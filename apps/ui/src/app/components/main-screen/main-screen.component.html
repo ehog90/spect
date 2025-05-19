@@ -112,7 +112,7 @@
          </div>
          <div class="row">
             <div class="col-12">
-               <regor-loading-decorator [streamMonitor]="threadsMonitor">
+               <regor-loading-decorator [streamMonitor]="threadsMonitor()">
                   @for (thread of lastThreads; track thread) {
                      <regor-thread-result [thread]="thread" />
                   }

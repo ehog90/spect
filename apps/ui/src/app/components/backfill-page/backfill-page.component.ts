@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { IBackfillResult } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -17,10 +17,10 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
             <h5>Visszatöltés</h5>
          </div>
          <div class="card-body">
-            @if (streamMonitor.isActive) {
-               <regor-loading-decorator [streamMonitor]="streamMonitor" />
+            @if (streamMonitor().isActive) {
+               <regor-loading-decorator [streamMonitor]="streamMonitor()" />
             }
-            @if (!streamMonitor.isActive) {
+            @if (!streamMonitor().isActive) {
                <div class="row mb-2 mb-md-3">
                   <div class="col-12 col-md-4 d-flex align-items-center">Elmúlt adott óraszám</div>
                   <div class="col-12 col-md-8 d-flex">
@@ -37,7 +37,7 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
                   </div>
                </div>
             }
-            @if (backfillResult && !streamMonitor.isActive) {
+            @if (backfillResult && !streamMonitor().isActive) {
                <div class="row">
                   <div class="col-12 d-flex flex-wrap">
                      @for (backfilled of backfillResult.backfilled; track backfilled) {
@@ -60,7 +60,7 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
 export class BackfillPageComponent {
    private readonly commentBackfillDataService = inject(CommentBackfillDataService);
 
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    public hours = 10;
    public backfillResult: IBackfillResult | null = null;
 
@@ -71,7 +71,7 @@ export class BackfillPageComponent {
    public initiateBackfill() {
       this.commentBackfillDataService
          .backfillCommentsAsync(this.hours)
-         .pipe(untilDestroyed(this), monitor(this.streamMonitor))
+         .pipe(untilDestroyed(this), monitorSignal(this.streamMonitor))
          .subscribe((result) => (this.backfillResult = result));
    }
 }

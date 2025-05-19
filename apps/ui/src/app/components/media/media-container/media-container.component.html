@@ -57,13 +57,13 @@
          </button>
       }
 
-      @if (deleteStreamMonitor.isActive) {
+      @if (deleteStreamMonitor().isActive) {
          <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2" />
       }
    </div>
    <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
       <button
-         [disabled]="streamMonitor.isActive"
+         [disabled]="streamMonitor().isActive"
          class="btn btn-sm btn-primary me-1"
          [class.btn-primary-dimmed]="imageKind !== 'ALL'"
          (click)="setImageKind('ALL')"
@@ -72,7 +72,7 @@
          Összes
       </button>
       <button
-         [disabled]="streamMonitor.isActive"
+         [disabled]="streamMonitor().isActive"
          class="btn btn-sm btn-primary me-1"
          [class.btn-primary-dimmed]="imageKind !== 'STATIC'"
          (click)="setImageKind('STATIC')"
@@ -82,7 +82,7 @@
          Állóképek
       </button>
       <button
-         [disabled]="streamMonitor.isActive"
+         [disabled]="streamMonitor().isActive"
          class="btn btn-sm btn-primary me-1"
          [class.btn-primary-dimmed]="imageKind !== 'ANIMATED'"
          (click)="setImageKind('ANIMATED')"
@@ -93,7 +93,7 @@
       </button>
    </div>
    <div class="col-12 col-md-6 mt-2 d-flex align-items-center justify-content-end">
-      @if (streamMonitor.isActive) {
+      @if (streamMonitor().isActive) {
          <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2" />
       }
       @if (offset !== 0 || hasMore) {
@@ -101,7 +101,7 @@
             @if (offset !== 0) {
                <button
                   type="button"
-                  [disabled]="streamMonitor.isActive"
+                  [disabled]="streamMonitor().isActive"
                   class="btn btn-sm btn-primary me-1"
                   (click)="paginate(-1)"
                >
@@ -112,7 +112,7 @@
             @if (hasMore) {
                <button
                   type="button"
-                  [disabled]="streamMonitor.isActive"
+                  [disabled]="streamMonitor().isActive"
                   class="btn btn-sm btn-primary me-1"
                   (click)="paginate(1)"
                >
@@ -124,7 +124,7 @@
       }
       <button
          class="btn btn-sm btn-primary"
-         [disabled]="streamMonitor.isActive"
+         [disabled]="streamMonitor().isActive"
          type="button"
          (click)="paginate(0)"
       >
@@ -133,7 +133,7 @@
       </button>
    </div>
 </div>
-@if (!streamMonitor.isActive) {
+@if (!streamMonitor().isActive) {
    <div class="mt-2">
       <div class="image-grid" [@tileStagger]="media.length">
          @for (mediaWithSelecion of media; track mediaWithSelecion) {

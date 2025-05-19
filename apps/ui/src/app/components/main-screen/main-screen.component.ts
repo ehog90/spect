@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { createMonitor, createMonitorSignal, monitor, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
@@ -60,7 +60,7 @@ export class MainScreenComponent implements OnInit {
    public regorTokens: string[] = [];
    public regoringsMonitor = createMonitorSignal();
    public targetElement: Element;
-   public threadsMonitor = createMonitor();
+   public threadsMonitor = createMonitorSignal();
    public todayOnly = this.store.selectSignal(MainScreenState.getTodayOnly);
    public todayOnly$ = this.store.select(MainScreenState.getTodayOnly);
 
@@ -97,7 +97,7 @@ export class MainScreenComponent implements OnInit {
       search: string | null = null,
    ) {
       return this.getThreadsDataSource(enabledForToday, maxResults, hoursBackward, search).pipe(
-         monitor(this.threadsMonitor),
+         monitorSignal(this.threadsMonitor),
       );
    }
 

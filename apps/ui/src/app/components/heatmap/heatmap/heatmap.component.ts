@@ -17,7 +17,7 @@ import { BaseType, easeBackInOut, select, Selection } from 'd3';
 import range from 'lodash/range';
 import uniq from 'lodash/uniq';
 import { forkJoin, of, Subject } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { debounceTime, map } from 'rxjs/operators';
 import { randomIntBetween } from '../../../helpers/number.helper';
 import { zipToObject } from '../../../helpers/object.helper';
@@ -54,7 +54,7 @@ export interface IDayData {
    template: `
       <div class="d-flex flex-column heatmap-holder">
          <div class="d-flex flex-column">
-            <div #heatmapContainer [class.placeholder-animation]="streamMonitor.isActive">
+            <div #heatmapContainer [class.placeholder-animation]="streamMonitor().isActive">
                <div class="d-block">
                   <svg
                      class="d-block heatmap"
@@ -92,7 +92,7 @@ export interface IDayData {
             }
          </div>
       }
-      @if (!streamMonitor.isActive && userActivity?.allComments === 0) {
+      @if (!streamMonitor().isActive && userActivity?.allComments === 0) {
          <div class="holder-empty text-primary">Nincs megjeleníthető adat.</div>
       }
    `,
@@ -153,7 +153,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
    public maxValue = 120;
    @Input()
    public showGridLines = true;
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    @Input()
    public useSvg = true;
    public userActivity: IUserActivity | null;
@@ -338,7 +338,7 @@ export class HeatmapComponent implements AfterViewInit, OnInit {
          activitySource = of(this.activity);
       }
       forkJoin([activitySource, this.essentialDataService.getWatchedForums()])
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitorSignal(this.streamMonitor))
          .subscribe(([activity, watchedForums]) => {
             this.userActivity = activity;
             this.setGridConstraints();

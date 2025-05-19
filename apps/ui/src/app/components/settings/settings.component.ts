@@ -5,7 +5,7 @@ import { FirebaseService } from '@services/firebase.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastrService } from 'ngx-toastr';
 import { from, lastValueFrom, of } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { mergeMap } from 'rxjs/operators';
 
 import { FirebaseDataService } from './../../services/data/firebase-data.service';
@@ -51,7 +51,7 @@ export class SettingsComponent implements OnInit {
    };
    public serviceWorkerRegistered = false;
    public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
 
    public lastCheckedUsers = this.store.selectSignal(UserState.getUsers);
    public pitch = this.store.selectSignal(SpeechState.getPitch);
@@ -142,7 +142,7 @@ export class SettingsComponent implements OnInit {
                   : of(null);
             }),
             mergeMap((_) => from(this.checkRegistrationStatus())),
-            monitor(this.streamMonitor),
+            monitorSignal(this.streamMonitor),
          )
          .subscribe();
    }

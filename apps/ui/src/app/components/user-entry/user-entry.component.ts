@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { UserStatusService } from '@services/user-status.service';
-import { createMonitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal } from 'rxjs-stream-monitor';
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -21,7 +21,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
                >
                   <div
                      class="data d-flex align-items-center flex-row flex-grow-1"
-                     [class.text-secondary]="streamMonitor.isActive"
+                     [class.text-secondary]="streamMonitor().isActive"
                   >
                      <img
                         class="img-fluid rounded-circle avatar me-2"
@@ -33,7 +33,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
                      <div class="flex-grow-1">
                         <div
                            class="mb-0 mb-md-1 user-header"
-                           [class.text-secondary]="userStatusStreamMonitor.isActive"
+                           [class.text-secondary]="userStatusStreamMonitor().isActive"
                         >
                            {{ userStatus()?.customName || userStatus()?.lastKnownNames?.displayName }}
                            @if (userStatus()?.status === 'DELETED') {
@@ -54,10 +54,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
    imports: [ProfilePictureDirective, FaIconComponent, TooltipModule],
 })
 export class UserEntryComponent extends WithUserStatus implements OnInit {
-   @Input()
-   public userId: string;
-
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);

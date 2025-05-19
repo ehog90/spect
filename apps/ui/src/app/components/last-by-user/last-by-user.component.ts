@@ -6,7 +6,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { UserHeaderComponent } from '../files/user-header/user-header.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { CommentComponent } from '../comment/comment.component';
@@ -43,7 +43,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
          <regor-comment [comment]="comment" [showBtnHistory]="false" />
       }
       <div class="mt-1 mt-md-2 mb-1 mb-md-2">
-         <regor-loading-decorator [streamMonitor]="streamMonitor" />
+         <regor-loading-decorator [streamMonitor]="streamMonitor()" />
       </div>
    `,
    styleUrls: ['./last-by-user.component.scss'],
@@ -56,7 +56,7 @@ export class LastByUserComponent {
    // #region Properties (3)
 
    public comments: IComment[] = [];
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    @Input()
    public userId: string;
 
@@ -82,7 +82,7 @@ export class LastByUserComponent {
       this.querySubscription?.unsubscribe();
       this.querySubscription = this.commentDataService
          .getLastCommentsByUserEventStream(this.userId, this.maxComments())
-         .pipe(monitor(this.streamMonitor), untilDestroyed(this))
+         .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe((c) => this.comments.push(c));
    }
 

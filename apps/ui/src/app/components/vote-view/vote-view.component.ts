@@ -3,7 +3,7 @@ import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 
 import { IComment, IUser, IVote } from './../../interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -14,7 +14,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
    selector: 'regor-vote-view',
    template: `
       <div class="mb-1">
-         @if (streamMonitor.isActive) {
+         @if (streamMonitor().isActive) {
             <div class="loader text-center text-primary">
                <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
             </div>
@@ -63,7 +63,7 @@ export class VoteViewComponent implements OnInit {
    // #region Properties (4)
 
    public comment: IComment;
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    public userData: IUser;
    @Input()
    public vote: IVote;
@@ -86,7 +86,7 @@ export class VoteViewComponent implements OnInit {
       const commentObservable = this.commentDataService.getCommentById(this.vote.commentId);
 
       forkJoin([userInfoObservable, commentObservable])
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitorSignal(this.streamMonitor))
          .subscribe(([userData, comment]) => {
             this.comment = comment;
             this.userData = userData;

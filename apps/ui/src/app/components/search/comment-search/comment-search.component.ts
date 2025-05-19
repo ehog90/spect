@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment } from '@app/interfaces';
@@ -6,7 +6,7 @@ import { countLines } from '@app/utils/text';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { merge, Subject, Subscription } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
@@ -47,7 +47,7 @@ export class CommentSearchComponent {
    public results: IComment[] | null = null;
    public searchContext = CommentSearchContext.create();
    public searchTriggered$ = new Subject<ParamMap>();
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -69,7 +69,7 @@ export class CommentSearchComponent {
             this.commentSearchSubscription?.unsubscribe();
             this.commentSearchSubscription = this.commentDataService
                .searchCommentsV2EventStream(this.searchContext)
-               .pipe(monitor(this.streamMonitor), untilDestroyed(this))
+               .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
                .subscribe((result) => this.results?.push(result));
          });
    }

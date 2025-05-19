@@ -22,7 +22,7 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
          [limit]="limit"
          [offset]="offset"
          [comments]="latestRegorings"
-         [streamMonitor]="streamMonitor()"
+         [streamMonitor]="streamMonitor"
          [hasMoreResults]="hasMoreResults"
          [highlights]="regorHighlights"
          (nextPage)="incrementOffset(); getRegorings()"

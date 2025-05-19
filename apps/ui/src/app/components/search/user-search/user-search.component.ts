@@ -6,7 +6,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { Store } from '@ngxs/store';
 import { UserDataService } from '@services/data/user-data.service';
 import { Subscription } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -73,7 +73,7 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
                   A keresési eredmények itt jelennek meg.
                </h4>
             }
-            @if (!streamMonitor.isActive) {
+            @if (!streamMonitor().isActive) {
                <div>
                   @if (results?.length === 0) {
                      <h4 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
@@ -89,7 +89,7 @@ import { UserResultComponent } from '../../files/user-result/user-result.compone
                   }
                </div>
             }
-            <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor" />
+            <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor()" />
             @for (result of results; track result) {
                <regor-user-result [user]="result" [allowRefresh]="true" [extraContent]="false" />
             }
@@ -131,7 +131,7 @@ export class UserSearchComponent implements OnInit {
    public searchString = '';
    public searchSubscription: Subscription | null;
    public selectedUsers: IUser[] = [];
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -192,7 +192,7 @@ export class UserSearchComponent implements OnInit {
       this.searchSubscription?.unsubscribe();
       this.searchSubscription = this.userDataService
          .searchUserCache(this.searchString, 10)
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitorSignal(this.streamMonitor))
          .subscribe((results) => {
             if (results == null) {
                return;

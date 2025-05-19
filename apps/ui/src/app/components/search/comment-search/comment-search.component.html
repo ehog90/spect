@@ -189,24 +189,24 @@
 </div>
 <!-- Results-->
 <div>
-   @if (streamMonitor.isActive) {
+   @if (streamMonitor().isActive) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
          <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="me-1 me-md-2" />
          {{ results?.length }} találat, és még nincs vége&#8230;
       </h5>
    }
-   @if (!streamMonitor.isActive && results?.length === 0) {
+   @if (!streamMonitor().isActive && results?.length === 0) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
          <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2" /> Nincs találat.
       </h5>
    }
-   @if (!streamMonitor.isActive && results?.length >= searchContext.l) {
+   @if (!streamMonitor().isActive && results?.length >= searchContext.l) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
          <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2" />
          {{ searchContext.l }}+ találat, finomítsd.
       </h5>
    }
-   @if (!streamMonitor.isActive && results?.length > 0 && results?.length < searchContext.l) {
+   @if (!streamMonitor().isActive && results?.length > 0 && results?.length < searchContext.l) {
       <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
          <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2" /> {{ results?.length }} találat
       </h5>
@@ -219,6 +219,6 @@
       />
    }
 </div>
-@if (streamMonitor.isActive) {
-   <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor" />
+@if (streamMonitor().isActive) {
+   <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor()" />
 }

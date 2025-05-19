@@ -16,7 +16,7 @@ import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastrService } from 'ngx-toastr';
 import { forkJoin } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { concatMap } from 'rxjs/operators';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { UserSearchTypeaheadComponent } from '../../search/user-search-typeahead/user-search-typeahead.component';
@@ -69,14 +69,14 @@ export class UserFileComponent implements OnInit {
 
    // #region Properties (11)
 
-   public commentStreamMonitor = createMonitor();
+   public commentStreamMonitor = createMonitorSignal();
    public comments: IComment[] | null = null;
    public displayedInDialog = false;
    public forumData: { [key: string]: IWatchedForum } = {};
    public idVisible = false;
    public labelActivity: IUserActivity | null = null;
-   public labelStreamMonitor = createMonitor();
-   public mainStreamMonitor = createMonitor();
+   public labelStreamMonitor = createMonitorSignal();
+   public mainStreamMonitor = createMonitorSignal();
    public profilesUnderLabel: IUser[] | null = null;
    public userId: string;
    public userStatus: IUser | null;
@@ -174,14 +174,14 @@ export class UserFileComponent implements OnInit {
          this.essentialDataService.getWatchedForums(),
          this.userDataService.getUserData(this.userId, false, true, true),
       ])
-         .pipe(monitor(this.mainStreamMonitor))
+         .pipe(monitorSignal(this.mainStreamMonitor))
          .subscribe(([watchedForums, userStatus]) => {
             this.labelActivity = null;
             this.userStatus = userStatus;
             if (userStatus.label) {
                this.userDataService
                   .getUsersUnderLabel(userStatus.label, this.userId, false, true, false)
-                  .pipe(monitor(this.labelStreamMonitor))
+                  .pipe(monitorSignal(this.labelStreamMonitor))
                   .subscribe((x) => (this.profilesUnderLabel = x));
             }
             watchedForums.forEach((forum) => {
@@ -252,7 +252,7 @@ export class UserFileComponent implements OnInit {
             concatMap((x) =>
                this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false),
             ),
-            monitor(this.labelStreamMonitor),
+            monitorSignal(this.labelStreamMonitor),
          )
          .subscribe(() => {
             this.init();
@@ -286,7 +286,7 @@ export class UserFileComponent implements OnInit {
             concatMap((x) =>
                this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false),
             ),
-            monitor(this.labelStreamMonitor),
+            monitorSignal(this.labelStreamMonitor),
          )
          .subscribe(() => {
             this.init();

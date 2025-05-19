@@ -11,7 +11,7 @@ import {
 } from '@helpers/media.helper';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
@@ -52,7 +52,7 @@ export class MediaContainerComponent implements OnChanges {
 
    private mediaSubscription!: Subscription;
 
-   public deleteStreamMonitor = createMonitor();
+   public deleteStreamMonitor = createMonitorSignal();
    @Input()
    public displayedInDialog;
    public forum: IWatchedForum | null = null;
@@ -64,7 +64,7 @@ export class MediaContainerComponent implements OnChanges {
    @Input()
    public offset = 0;
    public selectableImages = false;
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    @Input()
    public userId!: string;
 
@@ -110,7 +110,7 @@ export class MediaContainerComponent implements OnChanges {
    public deleteImages() {
       this.mediaDataService
          .bulkDeleteMedia(this.selectedMedia.map(extractMediaName))
-         .pipe(monitor(this.deleteStreamMonitor))
+         .pipe(monitorSignal(this.deleteStreamMonitor))
          .subscribe(
             () => {
                this.selectableImages = false;
@@ -132,7 +132,7 @@ export class MediaContainerComponent implements OnChanges {
    public displayView() {
       this.clearMediaItems();
       this.mediaSubscription = this.source(0)
-         .pipe(monitor(this.streamMonitor), untilDestroyed(this))
+         .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},
@@ -153,7 +153,7 @@ export class MediaContainerComponent implements OnChanges {
       this.clearMediaItems();
       this.mediaSubscription?.unsubscribe();
       this.mediaSubscription = this.source(direction)
-         .pipe(monitor(this.streamMonitor), untilDestroyed(this))
+         .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe(
             (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
             () => {},

@@ -1,5 +1,5 @@
-<regor-loading-decorator [streamMonitor]="mainStreamMonitor" />
-@if (!mainStreamMonitor.isActive && userStatus) {
+<regor-loading-decorator [streamMonitor]="mainStreamMonitor()" />
+@if (!mainStreamMonitor().isActive && userStatus) {
    <div>
       @if (!displayedInDialog) {
          <div class="mt-0 mb-3">
@@ -12,11 +12,11 @@
          </div>
       }
       <div class="mb-3">
-         @if (!mainStreamMonitor.isActive && userStatus !== null) {
+         @if (!mainStreamMonitor().isActive && userStatus !== null) {
             <regor-user-header [userStatus]="userStatus" />
          }
       </div>
-      @if (!mainStreamMonitor.isActive && userStatus !== null) {
+      @if (!mainStreamMonitor().isActive && userStatus !== null) {
          <div class="card bg-dark mb-3">
             <div class="card-header text-primary">
                <h5>Hőtérképek</h5>
@@ -33,7 +33,7 @@
             </div>
          </div>
       }
-      @if (!mainStreamMonitor.isActive && userStatus !== null && userStatus?.benchmarkHistory?.length > 1) {
+      @if (!mainStreamMonitor().isActive && userStatus !== null && userStatus?.benchmarkHistory?.length > 1) {
          <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none">
             <div accordion-title>
                <h5>
@@ -56,7 +56,7 @@
             </div>
          </regor-accordion>
       }
-      @if (!mainStreamMonitor.isActive && userStatus !== null) {
+      @if (!mainStreamMonitor().isActive && userStatus !== null) {
          <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none">
             <div accordion-title>
                <h5>Adatok, Ismert nickenevek</h5>
@@ -123,7 +123,7 @@
             </div>
          </regor-accordion>
       }
-      @if (!mainStreamMonitor.isActive && userStatus !== null) {
+      @if (!mainStreamMonitor().isActive && userStatus !== null) {
          <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none">
             <div accordion-title>
                <h5>Műveletek</h5>
@@ -205,7 +205,7 @@
             </div>
          </regor-accordion>
       }
-      @if (!mainStreamMonitor.isActive && userStatus !== null) {
+      @if (!mainStreamMonitor().isActive && userStatus !== null) {
          <div class="card bg-dark mb-3">
             <div class="card-header text-primary">
                <h5>Címke, és társított profilok</h5>
@@ -213,7 +213,7 @@
             <div class="card-body">
                <div class="row">
                   <div class="col-12">
-                     <regor-loading-decorator [streamMonitor]="labelStreamMonitor">
+                     <regor-loading-decorator [streamMonitor]="labelStreamMonitor()">
                         <div class="input-group spect-input">
                            <div class="input-group-text">Címke</div>
                            <input

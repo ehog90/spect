@@ -5,7 +5,7 @@ import { tileStaggeringAnimations } from '@constants/animations';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { map } from 'rxjs/operators';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
@@ -15,7 +15,7 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
    selector: 'regor-last-active-users',
    template: `
       <h2 class="text-primary">Éppen aktív felhasználók</h2>
-      <regor-loading-decorator [streamMonitor]="streamMonitor" />
+      <regor-loading-decorator [streamMonitor]="streamMonitor()" />
       @for (forumActivity of forumsAndActivity; track forumActivity) {
          <div class="card text-primary bg-dark mb-3">
             <div class="card-header">
@@ -51,7 +51,7 @@ export class LastActiveUsersComponent implements OnInit {
 
    public forums: IWatchedForum[] = [];
    public forumsAndActivity: [IWatchedForum | null, IRecentUserActivityUserEntry[]][] = [];
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -69,7 +69,7 @@ export class LastActiveUsersComponent implements OnInit {
    public getRecentActiveUsers() {
       forkJoin([this.essentialDataService.getWatchedForums(), this.userDataService.getRecentUserActivity()])
          .pipe(
-            monitor(this.streamMonitor),
+            monitorSignal(this.streamMonitor),
             map(([watchedForums, userActivity]) =>
                userActivity.map<[IWatchedForum | null, IRecentUserActivityUserEntry[]]>((a) => [
                   watchedForums.find((forum) => forum.disqusID === a.forumId) ?? null,

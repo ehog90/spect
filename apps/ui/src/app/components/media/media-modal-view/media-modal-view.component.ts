@@ -6,7 +6,7 @@ import { MediaDataService } from '@services/data/media-data.service';
 import slice from 'lodash/slice';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { MediaItemComponent } from '../media-item/media-item.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
@@ -98,7 +98,7 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
       @if (!imageView) {
          <div>
             <div class="container">
-               <regor-loading-decorator [streamMonitor]="streamMonitor">
+               <regor-loading-decorator [streamMonitor]="streamMonitor()">
                   @for (comment of mediaComments; track comment) {
                      <regor-comment [comment]="comment" />
                   }
@@ -131,7 +131,7 @@ export class MediaModalViewComponent {
    public images: IMedia[] = [];
    public lowerArray: IMedia[] = [];
    public mediaComments: IComment[] = [];
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    public upperArray: IMedia[] = [];
 
    public urlDisplayed = signal(true);
@@ -161,7 +161,7 @@ export class MediaModalViewComponent {
       this._index = this.getIndex(value);
       this.commentDataService
          .getCommentsForSavedMedia(this.currentMedia.name)
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitorSignal(this.streamMonitor))
          .subscribe((x) => (this.mediaComments = x));
    }
 

@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { UserHeaderComponent } from '../files/user-header/user-header.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../comment/comment.component';
@@ -25,7 +25,7 @@ export type CommentsSource = 'USER' | 'LABEL';
       @if (!time) {
          <h5 class="modal-title mb-2 mb-md-4">Kommentek az adott órában</h5>
       }
-      <regor-loading-decorator [streamMonitor]="streamMonitor">
+      <regor-loading-decorator [streamMonitor]="streamMonitor()">
          @if (comments?.length === 0) {
             <div class="text-primary">Nem található komment.</div>
          }
@@ -44,7 +44,7 @@ export class CommentResultDialogComponent {
    // #region Properties (4)
 
    public comments: IComment[];
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    public time: number;
    public userId: string | null = null;
 
@@ -68,7 +68,7 @@ export class CommentResultDialogComponent {
          source === 'USER'
             ? this.commentDataService.getCommentsForUserAndHour(userIdOrLabel, time, forumId)
             : this.commentDataService.getCommentsForLabelUsersAndHour(userIdOrLabel, time, forumId);
-      backendSource.pipe(monitor(this.streamMonitor)).subscribe((comments) => {
+      backendSource.pipe(monitorSignal(this.streamMonitor)).subscribe((comments) => {
          this.comments = comments;
       });
    }

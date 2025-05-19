@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { ChartType } from '@app/types';
 import { Subscription } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitor, monitorSignal } from 'rxjs-stream-monitor';
 
 import { IHighchartsForumData } from './../../interfaces';
 import { HighchartsDataService } from './../../services/data/highcharts-data.service';
@@ -25,12 +25,12 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
          <div class="card-body">
             <div class="row">
                <div class="col-12 col-md-6">
-                  @if (streamMonitor.isActive) {
+                  @if (streamMonitor().isActive) {
                      <button class="btn btn-secondary">Töltés...</button>
                   }
                </div>
                <div class="col-12 col-md-6 d-flex justify-content-md-end">
-                  @if (!streamMonitor.isActive) {
+                  @if (!streamMonitor().isActive) {
                      <button
                         type="button"
                         class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
@@ -41,7 +41,7 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
                         nézet…
                      </button>
                   }
-                  @if (!streamMonitor.isActive) {
+                  @if (!streamMonitor().isActive) {
                      <button
                         type="button"
                         class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
@@ -87,7 +87,7 @@ import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.c
          </div>
          <div class="card-body">
             <regor-forum-highcharts
-               [loading]="statStreamMonitor.isActive"
+               [loading]="statStreamMonitor().isActive"
                [type]="chartType()"
                [originalData]="highchartsData"
                [resolution]="chartResolution()"
@@ -119,8 +119,8 @@ export class ForumStatComponent implements AfterContentInit {
    public highchartsData: IHighchartsForumData[] = [];
    public highlights: string[] | null;
    public resolutionRangeState: RangeSelectorState = 'STABLE';
-   public statStreamMonitor = createMonitor();
-   public streamMonitor = createMonitor();
+   public statStreamMonitor = createMonitorSignal();
+   public streamMonitor = createMonitorSignal();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -167,7 +167,7 @@ export class ForumStatComponent implements AfterContentInit {
       this.highchartsDataSubscrition?.unsubscribe();
       this.highchartsDataSubscrition = this.highchartsDataService
          .getForumStatistics(hours)
-         .pipe(untilDestroyed(this), monitor(this.statStreamMonitor))
+         .pipe(untilDestroyed(this), monitorSignal(this.statStreamMonitor))
          .subscribe((x) => (this.highchartsData = x));
    }
 

@@ -4,7 +4,7 @@ import { IChronologyView } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
-import { createMonitor, monitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { map } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
@@ -13,7 +13,7 @@ import { NgTemplateOutlet } from '@angular/common';
 @Component({
    selector: 'regor-thread-view',
    template: `
-      @if (!streamMonitor.isActive) {
+      @if (!streamMonitor().isActive) {
          <h2 class="text-primary">
             <b>
                <regor-forum-glyph class="me-1" [forumId]="currentChronology.thread.forumId" />
@@ -22,13 +22,13 @@ import { NgTemplateOutlet } from '@angular/common';
          </h2>
       }
 
-      @if (streamMonitor.isActive) {
+      @if (streamMonitor().isActive) {
          <h2 class="text-primary">Thread: {{ threadId }}</h2>
       }
 
-      <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor" />
+      <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor()" />
 
-      @if (!streamMonitor.isActive && currentChronology !== null) {
+      @if (!streamMonitor().isActive && currentChronology !== null) {
          <div class="mt-1 mt-md-2">
             <ng-template #chronologyTree let-chronologies>
                @for (chronology of chronologies; track chronology) {
@@ -66,7 +66,7 @@ export class ThreadViewComponent implements OnInit {
 
    public chronologyQuery: Subscription;
    public currentChronology: IChronologyView | null;
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    public threadId: string;
 
    /** Inserted by Angular inject() migration for backwards compatibility */
@@ -106,7 +106,7 @@ export class ThreadViewComponent implements OnInit {
       this.chronologyQuery?.unsubscribe();
       this.chronologyQuery = this.threadDataService
          .getThreadCronology(threadId)
-         .pipe(monitor(this.streamMonitor))
+         .pipe(monitorSignal(this.streamMonitor))
          .subscribe((c) => (this.currentChronology = c));
    }
 

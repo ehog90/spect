@@ -4,7 +4,7 @@ import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/foru
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { createMonitor } from 'rxjs-stream-monitor';
+import { createMonitorSignal } from 'rxjs-stream-monitor';
 import { mergeMap, take } from 'rxjs/operators';
 
 import { WatchedForumDataService } from './../../services/data/watched-forum-data.service';
@@ -124,7 +124,7 @@ export class WatchSettingsComponent implements OnInit {
    // #region Properties (3)
 
    public allUsers: IUser[] = [];
-   public streamMonitor = createMonitor();
+   public streamMonitor = createMonitorSignal();
    public watchedForums: IWatchedForum[] = [];
 
    /** Inserted by Angular inject() migration for backwards compatibility */

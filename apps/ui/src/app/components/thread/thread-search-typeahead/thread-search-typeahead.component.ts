@@ -1,9 +1,9 @@
-import { Component, Input, OnInit, inject, output } from '@angular/core';
+import { Component, Input, OnInit, inject, input, model, output } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subject, debounceTime, switchMap } from 'rxjs';
-import { StreamMonitor, monitor } from 'rxjs-stream-monitor';
+import { MonitorSignal, StreamMonitor, monitorSignal } from 'rxjs-stream-monitor';
 import { NgClass } from '@angular/common';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 
@@ -22,7 +22,7 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
             />
          </div>
          <div class="mt-2 mb-2">
-            <regor-loading-decorator [streamMonitor]="monitor" />
+            <regor-loading-decorator [streamMonitor]="monitor()()" />
          </div>
       </div>
    `,
@@ -42,7 +42,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
    public searchString = '';
    // #endregion Public Methods (3)
    public resultsFetched = output<IThread[]>();
-   @Input() monitor: StreamMonitor;
+   monitor = input.required<MonitorSignal>();
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -62,7 +62,9 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
          .pipe(
             debounceTime(500),
             untilDestroyed(this),
-            switchMap((s) => this.threadDataService.searchThread(s, this.limit).pipe(monitor(this.monitor))),
+            switchMap((s) =>
+               this.threadDataService.searchThread(s, this.limit).pipe(monitorSignal(this.monitor())),
+            ),
          )
          .subscribe((threads) => {
             this.resultsFetched.emit(threads);
