@@ -126,7 +126,7 @@
     "ts-node": "^10.9.2",
     "typescript": "5.8",
     "webpack-bundle-analyzer": "^4.10.2",
-    "zone.js": "~0.15.0"
+    "zone.js": "~0.15.1"
   },
   "husky": {
     "hooks": {
