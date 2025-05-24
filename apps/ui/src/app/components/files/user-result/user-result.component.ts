@@ -4,15 +4,14 @@ import { IUserNameWithId } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
-import { ModalWindowService } from '@services/modal-window.service';
-import { UserStatusService } from '@services/user-status.service';
-
-import { UserFileComponent } from '../user-file/user-file.component';
-import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { ModalWindowService } from '@services/modal-window.service';
+
+import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { RoundedButtonComponent } from '../../rounded-button/rounded-button.component';
+import { UserFileComponent } from '../user-file/user-file.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 @Component({
    selector: 'regor-user-result',
@@ -116,8 +115,6 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    private modalWindowService = inject(ModalWindowService);
    private router = inject(Router);
 
-   // #region Properties (5)
-
    @Input()
    public allowRefresh = false;
    @Input()
@@ -130,22 +127,6 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    public user: IUserNameWithId;
 
    /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
-   // #endregion Properties (5)
-
-   // #region Constructors (1)
-
-   constructor() {
-      const userStatusHelperService = inject(UserStatusService);
-
-      super(userStatusHelperService);
-   }
-
-   // #endregion Constructors (1)
-
-   // #region Public Methods (5)
-
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
          HeatmapDialogComponent,
@@ -187,6 +168,4 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       );
       userFiles.init();
    }
-
-   // #endregion Public Methods (5)
 }

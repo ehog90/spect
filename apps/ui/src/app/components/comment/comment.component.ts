@@ -180,17 +180,10 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    public watchedForum = signal<IWatchedForum | null>(null);
 
    /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (23)
 
    // #region Constructors (1)
-
-   constructor() {
-      const userStatusHelperService = inject(UserStatusService);
-
-      super(userStatusHelperService);
-   }
 
    // #endregion Constructors (1)
 
@@ -273,7 +266,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          MediaContainerComponent,
          {
             displayedInDialog: true,
-            userId: this.userStatus().userId,
+            userId: this.fetchedUserStatus().userId,
          },
          'modal-lg full-dialog-solid',
       );

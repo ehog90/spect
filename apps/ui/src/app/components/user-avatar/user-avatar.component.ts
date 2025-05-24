@@ -1,18 +1,19 @@
-import { Component, computed, input, model } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { WithUserStatus } from '@app/mixins/with-user-status';
-import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { IVisualData } from '@app/interfaces';
-import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
 import { CommonModule } from '@angular/common';
+import { Component, computed, input, model } from '@angular/core';
+import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
+import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
+import { IVisualData } from '@app/interfaces';
+import { WithUserStatus } from '@app/mixins/with-user-status';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 @Component({
    selector: 'regor-user-avatar',
    imports: [FaIconComponent, ProfilePictureDirective, TooltipModule, ForumColoringDirective, CommonModule],
    template: ` <ng-template #tooltipTemplate
          ><div class="user-tooltip" regorForumColoring [visualDataInverse]="visualData()">
-            {{ name() }}
+            {{ nameToDisplay() }}
          </div></ng-template
       >
       <div
@@ -20,13 +21,26 @@ import { CommonModule } from '@angular/common';
          [tooltipHtml]="tooltipTemplate"
          containerClass="user-tooltip-container"
          role="button"
+         [ngStyle]="avatarContainerStyles()"
       >
          @if (!userStatus()) {
-            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2" />
+            @if (userMissing()) {
+               <fa-icon
+                  [icon]="['fas', 'user-secret']"
+                  regorForumColoring
+                  [fgColor]="visualData().foregroundColor"
+               />
+            } @else {
+               <fa-icon
+                  [icon]="['fas', 'spinner']"
+                  animation="spin"
+                  regorForumColoring
+                  [fgColor]="visualData().foregroundColor"
+               />
+            }
          }
          @if (!isUserDeleted() && userStatus()) {
             <img
-               [ngStyle]="avatarStyles()"
                class="fixed img-fluid rounded-circle"
                [regorProfilePicture]="userName()"
                pictureTarget="SRC"
@@ -38,20 +52,21 @@ import { CommonModule } from '@angular/common';
    styleUrl: './user-avatar.component.scss',
 })
 export class UserAvatarComponent extends WithUserStatus {
-   public userId = model.required<string>();
    public visualData = input<IVisualData | null>(null);
-
-   public avatarStyles = computed(() => {
+   public userMissing = computed(() => {
+      const fetchedUserStatus = this.fetchedUserStatus();
+      if (fetchedUserStatus) {
+         return fetchedUserStatus.userData === null;
+      }
+      return false;
+   });
+   public avatarContainerStyles = computed(() => {
       if (!this.visualData()) {
          return null;
       }
       return {
          border: `.12em solid ${this.visualData().foregroundColor}`,
       };
-   });
-
-   public userName = computed(() => {
-      return this.userStatus()?.lastKnownNames?.userName;
    });
    public customName = computed(() => {
       return this.userStatus()?.customName;
@@ -61,5 +76,15 @@ export class UserAvatarComponent extends WithUserStatus {
    });
    public name = computed(() => {
       return this.customName() ? `${this.customName()} (${this.displayName()})` : this.displayName();
+   });
+   public userId = model.required<string>();
+   public nameToDisplay = computed(() => {
+      if (this.name()) {
+         return this.name();
+      }
+      return `Felhasználó ID: : ${this.userId()}`;
+   });
+   public userName = computed(() => {
+      return this.userStatus()?.lastKnownNames?.userName;
    });
 }

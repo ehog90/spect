@@ -15,55 +15,56 @@ export class UserStatusService {
    private backendService = inject(BackendService);
    private userDataService = inject(UserDataService);
 
-   // #region Properties (5)
-
-   private chunkSize = 20;
+   private readonly chunkSize = 20;
 
    public readonly fetchedForumActivities = new Subject<IUserForumActivity>();
-   public readonly fetchedUserStatuses = new Subject<IUser>();
-   public readonly forumActivityQueryUserIds = new Subject<string>();
-   public readonly statusQueryUserIds = new Subject<string>();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
-   // #endregion Properties (5)
-
-   // #region Constructors (1)
+   public readonly fetchedUserStatuses = new Subject<{ userId: string; userData: IUser | null }>();
 
    constructor() {
-      this.statusQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
-         this.getUserStatus(uniq(userIds));
-      });
-      this.forumActivityQueryUserIds.pipe(bufferTime(80)).subscribe((userIds: string[]) => {
-         this.getUserForumActivity(uniq(userIds));
-      });
+      this.setupBufferedSubscriptions();
    }
 
-   // #endregion Constructors (1)
-
-   // #region Public Methods (2)
-
-   public getUserForumActivity(userIds: string[]) {
-      const chunkedUserIds = chunk(userIds, this.chunkSize);
-      const requests = merge(chunkedUserIds.map((x) => this.backendService.getBulkUserForumActivity(x)));
-      requests.subscribe((fas) => {
-         fas.forEach((fa) => {
-            fa.forEach((x) => this.fetchedForumActivities.next(x));
-         });
-      });
+   private setupBufferedSubscriptions(): void {
+      this.createBufferedSubscription(this.statusQueryUserIds, this.getUserStatus.bind(this));
+      this.createBufferedSubscription(this.forumActivityQueryUserIds, this.getUserForumActivity.bind(this));
    }
 
-   public getUserStatus(userIds: string[]) {
-      if (userIds.length === 0) {
-         return;
-      }
+   private createBufferedSubscription(subject: Subject<string>, handler: (userIds: string[]) => void): void {
+      subject.pipe(bufferTime(80)).subscribe((userIds) => handler(uniq(userIds)));
+   }
+
+   public getUserForumActivity(userIds: string[]): void {
+      if (!userIds.length) return;
+
+      merge(
+         chunk(userIds, this.chunkSize).map((chunk) => this.backendService.getBulkUserForumActivity(chunk)),
+      ).subscribe((forumActivities) =>
+         forumActivities.forEach((activities) =>
+            activities.forEach((activity) => this.fetchedForumActivities.next(activity)),
+         ),
+      );
+   }
+
+   public getUserStatus(userIds: string[]): void {
+      if (!userIds.length) return;
+
       this.userDataService.getBulkUserInfo(userIds).subscribe((userData) => {
-         userData.forEach((ud) => {
-            this.fetchedUserStatuses.next(ud);
-         });
+         const fetchedUserData: { userId: string; userData: IUser | null }[] = userIds.map((userId) => ({
+            userId,
+            userData: userData.find((ud) => ud.userId === userId) ?? null,
+         }));
+         const missingUserIds = userIds.filter((id) => !fetchedUserData.find((ud) => ud.userId === id));
+
+         if (missingUserIds.length) {
+            console.warn('Missing users from the database', missingUserIds);
+         }
+
+         fetchedUserData.forEach((user) =>
+            this.fetchedUserStatuses.next({ userId: user.userId, userData: user.userData }),
+         );
       });
    }
 
-   // #endregion Public Methods (2)
+   public readonly statusQueryUserIds = new Subject<string>();
+   public readonly forumActivityQueryUserIds = new Subject<string>();
 }
