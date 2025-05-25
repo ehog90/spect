@@ -301,32 +301,37 @@
             </div>
          </div>
       </div>
-      <div class="row votes-container" [@visibility]="votesVisible() ? 'expanded' : 'collapsed'">
-         <div class="mt-1 mt-md-2">
-            @if (hasUpvotes()) {
-               <div class="col-12 mt-1 mb-1" regorForumColoring [fgColor]="forumForeground()">
-                  Upvote-ok ({{ upvotes() }} db)
-               </div>
-               <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
-                  @for (upvoterId of votesData().upvotes; track $index) {
-                     <regor-user-avatar [visualData]="visualData()" [userId]="upvoterId"></regor-user-avatar>
-                  }
-               </div>
-            }
-            @if (hasDownvotes()) {
-               <div class="col-12 mt-1 mb-1" regorForumColoring [fgColor]="forumForeground()">
-                  Downvote-ok ({{ downvotes() }} db)
-               </div>
-               <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
-                  @for (downvoterId of votesData().downvotes; track $index) {
-                     <regor-user-avatar
-                        [userId]="downvoterId"
-                        [visualData]="visualData()"
-                     ></regor-user-avatar>
-                  }
-               </div>
-            }
+      @if (votesVisible()) {
+         <div class="row votes-container">
+            <div class="mt-1 mt-md-2">
+               @if (hasUpvotes()) {
+                  <div class="col-12 mt-1 mb-1" regorForumColoring [fgColor]="forumForeground()">
+                     Upvote-ok ({{ upvotes() }} db)
+                  </div>
+                  <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
+                     @for (upvoterId of votesData().upvotes; track $index) {
+                        <regor-user-avatar
+                           [visualData]="visualData()"
+                           [userId]="upvoterId"
+                        ></regor-user-avatar>
+                     }
+                  </div>
+               }
+               @if (hasDownvotes()) {
+                  <div class="col-12 mt-1 mb-1" regorForumColoring [fgColor]="forumForeground()">
+                     Downvote-ok ({{ downvotes() }} db)
+                  </div>
+                  <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
+                     @for (downvoterId of votesData().downvotes; track $index) {
+                        <regor-user-avatar
+                           [userId]="downvoterId"
+                           [visualData]="visualData()"
+                        ></regor-user-avatar>
+                     }
+                  </div>
+               }
+            </div>
          </div>
-      </div>
+      }
    </div>
 </div>

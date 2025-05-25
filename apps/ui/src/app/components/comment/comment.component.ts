@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
-import { accordionAnimations } from '@constants/animations';
 import {
    dereferLink,
    getDiscussionUrlFromComment,
@@ -12,7 +11,6 @@ import {
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
-import { UserStatusService } from '@services/user-status.service';
 import { map } from 'rxjs/operators';
 
 import { UserFileComponent } from '../files/user-file/user-file.component';
@@ -46,7 +44,6 @@ import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
    selector: 'regor-comment',
    templateUrl: './comment.component.html',
    styleUrls: ['./comment.component.scss'],
-   animations: accordionAnimations(200),
    imports: [
       ForumColoringDirective,
       ForumGlyphComponent,
