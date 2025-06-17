@@ -29,3 +29,7 @@ input[type="search"]::-webkit-search-results-decoration {
 .input-group-text {
     line-height: 0;
 }
+
+.action-disabled {
+    opacity: 0.5;
+}

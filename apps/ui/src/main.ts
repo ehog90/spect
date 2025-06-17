@@ -52,6 +52,7 @@ import { FontAwesomeFasModule } from '@app/font-awesome-fas.module';
 import { hu } from 'date-fns/locale';
 import { setDefaultOptions } from 'date-fns';
 import { MediaState } from '@app/store/media/media.state';
+import { SearchState } from '@app/store/search/search.state';
 setDefaultOptions({ locale: hu });
 
 if (environment.production) {
@@ -85,6 +86,7 @@ bootstrapApplication(AppComponent, {
             GenericState,
             CommentState,
             MediaState,
+            SearchState,
          ]),
          NgxsReduxDevtoolsPluginModule.forRoot(),
          NgxsStoragePluginModule.forRoot({

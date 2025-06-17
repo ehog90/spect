@@ -1,31 +1,35 @@
-import { Component, Input, OnInit, inject, output } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+
+import { Observable } from 'rxjs';
+
+import { IWatchedForum } from '../../../interfaces';
+import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { EssentialDataService } from './../../../services/data/essential-data.service';
 import deburr from 'lodash/deburr';
 import { TypeaheadMatch, TypeaheadModule } from 'ngx-bootstrap/typeahead';
-import { Observable } from 'rxjs';
 import { map, mergeMap } from 'rxjs/operators';
-
-import { IWatchedForum } from './../../../interfaces';
-import { EssentialDataService } from './../../../services/data/essential-data.service';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { FormsModule } from '@angular/forms';
-import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { Store } from '@ngxs/store';
+import { SearchState } from '@app/store/search/search.state';
+import { ToggleEnableInactiveForums } from '@app/store/search/search.actions';
 
 @Component({
    selector: 'regor-forum-search-typeahead',
    template: `
       <div
          class="input-group spect-input"
-         [class.input-group-md]="sizeClass === 'md'"
-         [class.input-group-lg]="sizeClass === 'lg'"
+         [class.input-group-md]="sizeClass() === 'md'"
+         [class.input-group-lg]="sizeClass() === 'lg'"
       >
          <span class="input-group-text">
-            @if (!loading && !noResult) {
+            @if (!loading() && !noResult()) {
                <fa-icon icon="globe" />
             }
-            @if (noResult) {
+            @if (noResult()) {
                <fa-icon icon="frown" />
             }
-            @if (loading) {
+            @if (loading()) {
                <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
             }
          </span>
@@ -42,16 +46,19 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
             [typeaheadItemTemplate]="forumTemplate"
             class="form-control empty spect-input"
             [(ngModel)]="keyword"
-            [placeholder]="placeholder"
+            [placeholder]="placeholder()"
          />
-         @if (showDismissButton) {
+         @if (showDismissButton()) {
             <span class="input-group-text">
                <fa-icon icon="times" (click)="onDismiss()" />
             </span>
          }
-         @if (showAllForumsButton) {
+         @if (showAllForumsButton()) {
             <span class="input-group-text" (click)="onAllForumsSelected()"> Összes </span>
          }
+         <span class="input-group-text" (click)="toggleInactiveForums()">
+            <fa-icon [class.action-disabled]="!enableInactiveForums()" [icon]="['fas', 'skull-crossbones']" />
+         </span>
       </div>
       <ng-template #forumTemplate let-model="item" let-index="index">
          <div class="d-flex align-items-center">
@@ -77,38 +84,28 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
    imports: [FaIconComponent, FormsModule, TypeaheadModule, ForumGlyphComponent],
 })
 export class ForumSearchTypeaheadComponent implements OnInit {
-   // #region Properties (13)
-
    private eds = inject(EssentialDataService);
+   private store = inject(Store);
 
-   public allForumSelected = output();
-   public asyncSelected: string;
-   public dismiss = output<boolean>();
+   public readonly allForumSelected = output();
+   public readonly dismiss = output<boolean>();
    public forumDataSource: Observable<IWatchedForum[]>;
-   public forumSelected = output<IWatchedForum>();
-   public keyword = '';
-   public loading = false;
-   public noResult = false;
-   @Input() public placeholder = 'Fórum keresése';
-   @Input() public showAllForumsButton = false;
-   @Input() public showDismissButton = false;
-   @Input() public sizeClass: 'md' | 'lg' = 'lg';
+   public readonly forumSelected = output<IWatchedForum>();
+   public readonly keyword = signal<string>('');
+   public readonly enableInactiveForums = this.store.selectSignal(SearchState.getEnableInactiveForums);
 
-   // #endregion Properties (13)
+   public loading = signal(false);
+   public noResult = signal(false);
+   public placeholder = input('Fórum keresése');
+   public showAllForumsButton = input(false);
+   public showDismissButton = input(false);
+   public sizeClass = input<'md' | 'lg'>('lg');
 
-   // #region Public Getters And Setters (1)
-
-   public get deburredKeyword(): string {
-      return deburr(this.keyword.toLocaleLowerCase());
-   }
-
-   // #endregion Public Getters And Setters (1)
-
-   // #region Public Methods (5)
+   deburredKeyword = computed(() => deburr(this.keyword().toLocaleLowerCase()));
 
    public changeTypeaheadLoading(loading: boolean): void {
-      this.loading = loading;
-      this.noResult = false;
+      this.loading.set(loading);
+      this.noResult.set(false);
    }
 
    public ngOnInit() {
@@ -116,34 +113,39 @@ export class ForumSearchTypeaheadComponent implements OnInit {
          observer.next(this.keyword);
       }).pipe(
          mergeMap(() => this.eds.getEssentialData()),
-         map((ed) => ed.watchedForums.filter((x) => this.filterForum(x, this.deburredKeyword))),
+         map((ed) =>
+            ed.watchedForums.filter((x) =>
+               this.filterForum(x, this.deburredKeyword(), this.enableInactiveForums()),
+            ),
+         ),
       );
-   }
-
-   public onDismiss() {
-      this.dismiss.emit(false);
    }
 
    public onAllForumsSelected() {
       this.allForumSelected.emit(null);
    }
 
+   public toggleInactiveForums() {
+      this.store.dispatch(new ToggleEnableInactiveForums(!this.enableInactiveForums()));
+   }
+
+   public onDismiss() {
+      this.dismiss.emit(false);
+   }
+
    public typeaheadNoResults(noResult: boolean): void {
-      this.noResult = noResult;
+      this.noResult.set(noResult);
    }
 
    public typeaheadOnSelect(e: TypeaheadMatch): void {
       this.forumSelected.emit(e.item);
-      this.keyword = '';
+      this.keyword.set('');
    }
 
-   // #endregion Public Methods (5)
-
-   // #region Private Methods (1)
-
-   private filterForum(forum: IWatchedForum, keyword: string) {
-      return deburr(forum.name.toLocaleLowerCase()).indexOf(keyword) > -1;
+   private filterForum(forum: IWatchedForum, keyword: string, inactives: boolean) {
+      return (
+         deburr(forum.name.toLocaleLowerCase()).indexOf(keyword) > -1 &&
+         (inactives ? true : !forum.deactivated)
+      );
    }
-
-   // #endregion Private Methods (1)
 }
