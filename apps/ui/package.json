@@ -61,7 +61,7 @@
     "lodash": "^4.17.21",
     "ngx-bootstrap": "^19.0.2",
     "ngx-copypaste": "^19.0.0",
-    "ngx-toastr": "^19.0.0",
+    "ngx-toastr": "^19.1.0",
     "ngxtension": "^4.5.0",
     "popper.js": "^1.16.1",
     "quantize": "^1.0.2",
