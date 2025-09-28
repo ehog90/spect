@@ -81,7 +81,30 @@ namespace SpectBackend.Controllers
             {
                 await _disqusClient.BanFromEszhaz(user, forumId);
             }
+            return users;
+        }
 
+        [HttpPost("forum/block/{forumId}")]
+        public async Task<List<DisqusUser>> BlockAllFrom(
+            [FromRoute] string forumId)
+        {
+            var users = await _disqusClient.GetAllUsersFromForum(forumId);
+            foreach (var user in users.Where(x => x.Id != OwnIds.REGOR_ID))
+            {
+                await _disqusClient.BlockUser(user.Id, BuiltInUsers.REGOR);
+            }
+            return users;
+        }
+
+        [HttpDelete("forum/block/{forumId}")]
+        public async Task<List<DisqusUser>> UnblockAllFrom(
+            [FromRoute] string forumId)
+        {
+            var users = await _disqusClient.GetAllUsersFromForum(forumId);
+            foreach (var user in users.Where(x => x.Id != OwnIds.REGOR_ID))
+            {
+                await _disqusClient.UnBlockUser(user.Id, BuiltInUsers.REGOR);
+            }
             return users;
         }
 
