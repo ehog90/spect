@@ -18,9 +18,9 @@ namespace SpectBackend.Services
             new DisqusCredential("E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F");
 
         public static readonly DisqusCredential REGOR = new DisqusCredential(
-            "uR8bt5wR28qwBVXZ2zRtGAHxpwyxeb3z7Me8L52C1lTBDQ7v79o6dYmKVSqvPO7R",
-            "6a053018bd3a48c197ffc8d3d4596267",
-            "XAUxyRtU3TODBOGMkHs5E84sI5LQ31lzR9NyhOCKowYHmjo5U0B1tJJpT363flGk");
+            "GxlByI5hY86hAPLAClqf2qVxZ9eoqTf5KdtISEdV7RSWLjx8f5kfV2cXAXFwZmzi",
+            "3af8f0c0ede64757833666850e075c37",
+            "kg5rYocStNu1GVNeYR1aX3816QEg6KOct9DQgTLYRM17VpUT7F7ejyF35a93sjtv");
 
         public static readonly DisqusCredential REGOROBOT = new DisqusCredential(
             "LmeBi1LG6aZP8qUbkge3bmnDRDVRILCxCLvgAA6S7fDvYbo23nfA7NPlrA5nA3Fi",
