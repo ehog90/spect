@@ -39,7 +39,7 @@
     "@fortawesome/angular-fontawesome": "^1.0.0",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
-    "@frsource/base64": "^1.0.187",
+    "@frsource/base64": "^1.0.189",
     "@microsoft/signalr": "^8.0.7",
     "@ngneat/until-destroy": "^10.0.0",
     "@ngx-loading-bar/core": "^7.0.0",
