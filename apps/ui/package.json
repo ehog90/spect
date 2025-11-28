@@ -82,7 +82,7 @@
     "@angular/cli": "^19.2.13",
     "@angular/compiler-cli": "^19.2.11",
     "@angular/language-service": "^19.2.13",
-    "@eslint/eslintrc": "^3.3.1",
+    "@eslint/eslintrc": "^3.3.3",
     "@eslint/js": "^9.39.0",
     "@ngxs/devtools-plugin": "^19.0.0",
     "@types/chai": "^5.2.2",
