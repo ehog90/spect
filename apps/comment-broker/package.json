@@ -64,7 +64,7 @@
     "lint-staged": "^15.5.2",
     "prettier": "^3.7.4",
     "supertest": "^6.3.4",
-    "ts-jest": "^29.4.5",
+    "ts-jest": "^29.4.6",
     "ts-loader": "^9.5.4",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
