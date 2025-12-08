@@ -43,7 +43,7 @@
     "@microsoft/signalr": "^8.0.7",
     "@ngneat/until-destroy": "^10.0.0",
     "@ngx-loading-bar/core": "^7.0.0",
-    "@ngx-loading-bar/http-client": "^7.0.0",
+    "@ngx-loading-bar/http-client": "^7.0.1",
     "@ngxs/storage-plugin": "^19.0.0",
     "@ngxs/store": "^19.0.0",
     "@popperjs/core": "^2.11.8",
