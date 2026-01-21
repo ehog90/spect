@@ -58,7 +58,7 @@
     "firebase": "^11.10.0",
     "highcharts": "^12.5.0",
     "jquery": "^3.7.1",
-    "lodash": "^4.17.21",
+    "lodash": "^4.17.23",
     "ngx-bootstrap": "^19.0.2",
     "ngx-copypaste": "^19.0.0",
     "ngx-toastr": "^19.1.0",
