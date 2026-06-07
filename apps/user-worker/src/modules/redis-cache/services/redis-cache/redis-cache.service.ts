@@ -53,6 +53,9 @@ export class RedisCacheService {
     for await (const user of usersQuery.cursor()) {
       await this.processUserData(user);
       ++count;
+      if (count % 100 === 0) {
+        this.logger.debug(`Cache rebuild in progress: ${count} users processed`);
+      }
     }
     this.logger.log(
       `Cache updated, user count, users: ${count}, hours: ${hours}`,
@@ -138,18 +141,18 @@ export class RedisCacheService {
       .map((kw) => tokenizeKeywords(kw))
       .reduce((prev, curr) => [...prev, ...curr], [])
       .filter((kw) => kw.length > 0);
-    for (const kw of keywords) {
-      try {
+    try {
+      const userData = mapMongoDocumentToCachedUser(user);
+      await this.redisClient.set(
+        getRedisKey(RedisKey.USER, user.userId),
+        JSON.stringify(userData),
+      );
+      for (const kw of keywords) {
         const keywordRedisKey = getRedisKey(RedisKey.KEYWORD, kw);
-        const userData = mapMongoDocumentToCachedUser(user);
         await this.redisClient.sAdd(keywordRedisKey, user.userId);
-        await this.redisClient.set(
-          getRedisKey(RedisKey.USER, user.userId),
-          JSON.stringify(userData),
-        );
-      } catch (error) {
-        this.logger.error(`Redis error: ${error} on ${this.redisUrl}`);
       }
+    } catch (error) {
+      this.logger.error(`Redis error: ${error} on ${this.redisUrl}`);
     }
   }
 

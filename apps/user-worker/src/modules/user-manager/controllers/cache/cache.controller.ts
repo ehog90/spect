@@ -1,5 +1,13 @@
 import { IBulkUserRequest, IBulkUserResponse } from '@ehog90/spect-entities';
-import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  ParseIntPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 
 import { mapCachedUserToRestResponse } from '../../../../utils/mappers';
@@ -51,12 +59,14 @@ export class CacheController {
 
   @Get('rebuild/full')
   public async triggerFullReload() {
-    this.cacheService.rebuildCache();
+    await this.cacheService.rebuildCache();
   }
 
   @Get('rebuild/last-hours')
-  public async triggerPartialReload(@Query('hours') hours: number) {
-    this.cacheService.rebuildCache(hours);
+  public async triggerPartialReload(
+    @Query('hours', ParseIntPipe) hours: number,
+  ) {
+    await this.cacheService.rebuildCache(hours);
   }
 
   @Delete('wipe')
