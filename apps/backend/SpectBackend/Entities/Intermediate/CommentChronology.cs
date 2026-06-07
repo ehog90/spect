@@ -19,46 +19,41 @@ namespace SpectBackend.Entities.Intermediate
 
         public Dictionary<string, int> GetParticipatedUsers()
         {
+            var result = new Dictionary<string, int>();
+            AccumulateUsers(result);
+            return result;
+        }
+
+        internal void AccumulateUsers(Dictionary<string, int> acc)
+        {
             var userId = Comment.CommentBody.Author.UserId;
-            var childrenUsers = Children.Select(c => c.GetParticipatedUsers()).SelectMany(x => x).Aggregate(
-                new Dictionary<string, int>(),
-                (acc, curr) =>
-                {
-                    if (acc.ContainsKey(curr.Key))
-                    {
-                        acc[curr.Key] += curr.Value;
-                        return acc;
-                    }
-
-                    acc[curr.Key] = curr.Value;
-                    return acc;
-                });
-            if (childrenUsers.ContainsKey(userId))
-            {
-                childrenUsers[userId] += 1;
-                return childrenUsers;
-            }
-
-            childrenUsers[userId] = 1;
-            return childrenUsers;
+            acc.TryGetValue(userId, out var count);
+            acc[userId] = count + 1;
+            foreach (var child in Children)
+                child.AccumulateUsers(acc);
         }
 
         public static List<CommentChronology> InitTree(List<Comment> comments)
         {
-            comments = comments.OrderByDescending(x => x.CommentBody.Time).ToList();
-            
-            var nonParented = comments.Where(x => string.IsNullOrEmpty(x.ParentCommentId)).ToList();
-            var parented = comments.Where(x => !string.IsNullOrEmpty(x.ParentCommentId)).ToList();
-            
-            return nonParented.Select(x => BuildTree(parented, x, 0)).ToList();
+            // Pre-group by parent for O(1) child lookup instead of O(n) scanning per node
+            var byParent = comments
+                .Where(x => !string.IsNullOrEmpty(x.ParentCommentId))
+                .GroupBy(x => x.ParentCommentId)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.CommentBody.Time).ToList());
+
+            return comments
+                .Where(x => string.IsNullOrEmpty(x.ParentCommentId))
+                .OrderByDescending(x => x.CommentBody.Time)
+                .Select(x => BuildTree(byParent, x, 0))
+                .ToList();
         }
 
-        private static CommentChronology BuildTree(List<Comment> comments, Comment firstComment, int level)
+        private static CommentChronology BuildTree(Dictionary<string, List<Comment>> byParent, Comment comment, int level)
         {
-            var children = comments.Where(x => x.ParentCommentId == firstComment.CommentBody.DisqusId).ToList();
-            var rest = comments.Where(x => x.ParentCommentId != firstComment.CommentBody.DisqusId).ToList();
-            var childNodes = children.Select(c => BuildTree(rest, c, level + 1)).ToList();
-            return Create(firstComment, childNodes, level);
+            byParent.TryGetValue(comment.CommentBody.DisqusId, out var children);
+            var childNodes = children?.Select(c => BuildTree(byParent, c, level + 1)).ToList()
+                             ?? new List<CommentChronology>();
+            return Create(comment, childNodes, level);
         }
     }
 

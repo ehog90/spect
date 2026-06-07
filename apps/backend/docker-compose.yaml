@@ -12,8 +12,6 @@ services:
       - /regor/ui/spect:/ui
       - /regor/spect-creds:/creds
     restart: unless-stopped
-    depends_on:
-      - spect-mongo
     environment: 
       - REDIS_HOST=spect-redis
       - CREDENTIALS_DIR=/creds
@@ -22,27 +20,6 @@ services:
       - MONGO_HOST=spect-mongo
       - MONGO_PORT=27017
       - MEDIA_BASE_DIR=/dm
-  spect-mongo:
-    container_name: spect-mongo
-    image: mongo:4.4.29
-    ports: 
-     - 27019:27017
-    networks: 
-     - spect
-    volumes: 
-     - /regor/mongodb-storage/spect.prod:/data/db
-    restart: unless-stopped
-  spect-redis:
-    container_name: spect-redis
-    image: redis:7.4.0-alpine3.20
-    command: ["redis-server", "--appendonly", "yes"]
-    ports: 
-      - 6380:6380
-    networks:
-      - spect
-    volumes:
-      - /regor/redis/spect:/data
-    restart: unless-stopped
 networks:
   spect:
     external: true
