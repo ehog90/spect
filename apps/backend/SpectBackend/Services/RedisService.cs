@@ -54,6 +54,7 @@ namespace SpectBackend.Services
             _redisConnString = Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost";
             _redisConnection = ConnectionMultiplexer.Connect(_redisConnString);
             _db = _redisConnection.GetDatabase();
+            _logger.LogInformation("Connected to Redis at {RedisHost}", _redisConnString);
 
             var subscriber = _redisConnection.GetSubscriber();
             subscriber.Subscribe(_commentsChannel, HandleComments);
