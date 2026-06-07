@@ -65,7 +65,7 @@ namespace SpectBackend.Controllers
         public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] HashSet<string> userIds,
             [FromQuery] HashSet<string> forumIds,
             [FromQuery] List<string> texts,
-            [FromQuery] int limit = 100, [FromQuery] int offset = 100,
+            [FromQuery] int limit = 100, [FromQuery] int offset = 0,
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
         {
             var response = _httpContextAccessor.HttpContext?.Response;
@@ -93,32 +93,24 @@ namespace SpectBackend.Controllers
         }
         
 
-        private async Task<int> FlushSearchResults(CancellationToken cancellationToken, HttpResponse response,
-            CommentsDataSource dataSource,
-            CommentSearchTextContains contains,
-            HashSet<string> userIds, HashSet<string> forumIds, List<string> texts,
-            int limit = 100, int offset = 100)
-        {
-            var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, dataSource, contains, userIds,
-                forumIds,
-                texts, limit, offset);
-            var count = await response.EventStream(cancellationToken, cursor, comment => comment);
-            return count;
-        }
-
         private async Task SearchComments(CancellationToken cancellationToken, HttpResponse response,
             CommentSearchTextContains contains,
             HashSet<string> userIds, HashSet<string> forumIds, List<string> texts,
-            int limit = 100, int offset = 100)
+            int limit = 100, int offset = 0)
         {
-            var results = await FlushSearchResults(cancellationToken, response, CommentsDataSource.TTL, contains,
-                userIds, forumIds, texts, limit,
-                offset);
+            // Kick off both cursor queries in parallel to hide PERMANENT round-trip latency
+            var ttlCursorTask = _mongoDao.SearchCommentsCursored(cancellationToken, CommentsDataSource.TTL, contains,
+                userIds, forumIds, texts, limit, offset);
+            var permanentCursorTask = _mongoDao.SearchCommentsCursored(cancellationToken, CommentsDataSource.PERMANENT, contains,
+                userIds, forumIds, texts, limit, offset);
+
+            var ttlCursor = await ttlCursorTask;
+            var results = await response.EventStream(cancellationToken, ttlCursor, comment => comment);
+
             if (results < limit)
             {
-                await FlushSearchResults(cancellationToken, response, CommentsDataSource.PERMANENT, contains,
-                    userIds, forumIds, texts,
-                    limit - results, offset + results);
+                var permanentCursor = await permanentCursorTask;
+                await response.EventStream(cancellationToken, permanentCursor, comment => comment);
             }
         }
     }
