@@ -134,7 +134,7 @@ export class MediaContainerComponent implements OnChanges {
       this.mediaSubscription = this.source(0)
          .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe(
-            (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
+            (item) => this.media.push(toSelectableedMedia(item)),
             () => {},
             () => this.mediaFetchCompleted(0),
          );
@@ -155,7 +155,7 @@ export class MediaContainerComponent implements OnChanges {
       this.mediaSubscription = this.source(direction)
          .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe(
-            (savedMedia) => (this.media = savedMedia.map(toSelectableedMedia)),
+            (item) => this.media.push(toSelectableedMedia(item)),
             () => {},
             () => this.mediaFetchCompleted(direction),
          );
@@ -192,16 +192,16 @@ export class MediaContainerComponent implements OnChanges {
       this.offset += direction * this.limit;
    }
 
-   private source(amount = 0): Observable<IMedia[]> {
+   private source(amount = 0): Observable<IMedia> {
       return this.userId
-         ? this.mediaDataService.getSavedMediaByUserId(
+         ? this.mediaDataService.getSavedMediaByUserIdStream(
               this.userId,
               this.imageKind,
               this.forumId,
               this.limit,
               this.offset + amount * this.limit,
            )
-         : this.mediaDataService.getSavedMediaLastDay(
+         : this.mediaDataService.getSavedMediaLastDayStream(
               this.imageKind,
               this.forumId,
               this.limit,
