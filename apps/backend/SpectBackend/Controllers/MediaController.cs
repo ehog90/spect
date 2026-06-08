@@ -55,7 +55,7 @@ namespace SpectBackend.Controllers
             [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL)
         {
-            SseHelper.SetSseHeaders(Response);
+            await SseHelper.InitAsync(Response, cancellationToken);
 
             var stream = _mongoDao.GetSavedMediaStreamAsync(cancellationToken, TimeSpan.FromDays(1), imageKind,
                 forumId, limit, offset);
@@ -95,7 +95,7 @@ namespace SpectBackend.Controllers
             [FromQuery] ImageKind imageKind = ImageKind.ALL,
             [FromQuery] int limit = 200, [FromQuery] int offset = 0)
         {
-            SseHelper.SetSseHeaders(Response);
+            await SseHelper.InitAsync(Response, cancellationToken);
 
             var stream = _mongoDao.GetSavedMediaByUserIdStreamAsync(cancellationToken, userId, imageKind, forumId,
                 limit, offset);

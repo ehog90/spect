@@ -3,16 +3,19 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace SpectBackend.Utils
 {
     public static class SseHelper
     {
-        public static void SetSseHeaders(HttpResponse response)
+        public static async Task InitAsync(HttpResponse response, CancellationToken cancellationToken)
         {
             response.Headers["Content-Type"] = "text/event-stream";
             response.Headers["Cache-Control"] = "no-cache";
             response.Headers["X-Accel-Buffering"] = "no";
+            response.HttpContext.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
+            await response.StartAsync(cancellationToken);
         }
 
         public static async Task WriteItemsAsync<T>(HttpResponse response, IEnumerable<T> items, CancellationToken cancellationToken)
