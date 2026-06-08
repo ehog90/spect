@@ -220,6 +220,30 @@ namespace SpectBackend.Services
                 .ToList();
         }
 
+        public async IAsyncEnumerable<MediaWithComments> GetSavedMediaStreamAsync(
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken,
+            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
+            int limit = 0, int offset = 0)
+        {
+            var earliestDate = DateTime.Now.Subtract(timeSpan);
+            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
+            var filter = Builders<MediaWithComments>.Filter.Gte(x => x.LastTime, earliestDate);
+            filter = imageKind switch
+            {
+                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
+                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
+                _ => filter
+            };
+            findOptions.Sort = sort;
+            using var cursor = await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
+            while (await cursor.MoveNextAsync(cancellationToken))
+                foreach (var item in cursor.Current)
+                    yield return item;
+        }
+
         public async Task RemoveSavedMediaAsync(string name, CancellationToken cancellationToken)
         {
             await _savedMedia.DeleteOneAsync(media => media.Name == name, cancellationToken);
@@ -245,6 +269,29 @@ namespace SpectBackend.Services
 
 
             return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken)).ToList();
+        }
+
+        public async IAsyncEnumerable<MediaWithComments> GetSavedMediaByUserIdStreamAsync(
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken,
+            string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
+            int limit = 0, int offset = 0)
+        {
+            var filter = Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
+            filter = imageKind switch
+            {
+                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
+                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
+                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
+                _ => filter
+            };
+            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
+            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
+            findOptions.Sort = sort;
+            using var cursor = await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
+            while (await cursor.MoveNextAsync(cancellationToken))
+                foreach (var item in cursor.Current)
+                    yield return item;
         }
 
         public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)

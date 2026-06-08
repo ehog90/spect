@@ -50,8 +50,16 @@ namespace SpectBackend.Interfaces
             ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, int offset = 0);
 
+        IAsyncEnumerable<MediaWithComments> GetSavedMediaStreamAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
+            int limit = 0, int offset = 0);
+
         Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId,
             ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
+            int limit = 0, int offset = 0);
+
+        IAsyncEnumerable<MediaWithComments> GetSavedMediaByUserIdStreamAsync(CancellationToken cancellationToken,
+            string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, int offset = 0);
 
         Task<MediaWithComments> GetSavedMediaByIdAsync(string name);

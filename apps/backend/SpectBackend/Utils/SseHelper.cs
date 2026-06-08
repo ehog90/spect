@@ -1,0 +1,49 @@
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+
+namespace SpectBackend.Utils
+{
+    public static class SseHelper
+    {
+        public static void SetSseHeaders(HttpResponse response)
+        {
+            response.Headers["Content-Type"] = "text/event-stream";
+            response.Headers["Cache-Control"] = "no-cache";
+            response.Headers["X-Accel-Buffering"] = "no";
+        }
+
+        public static async Task WriteItemsAsync<T>(HttpResponse response, IEnumerable<T> items, CancellationToken cancellationToken)
+        {
+            foreach (var item in items)
+            {
+                if (cancellationToken.IsCancellationRequested) break;
+                var json = JsonSerializer.Serialize(item);
+                await response.WriteAsync($"data: {json}\n\n", cancellationToken);
+                await response.Body.FlushAsync(cancellationToken);
+            }
+
+            await WriteDoneAsync(response, cancellationToken);
+        }
+
+        public static async Task WriteItemsAsync<T>(HttpResponse response, IAsyncEnumerable<T> items, CancellationToken cancellationToken)
+        {
+            await foreach (var item in items.WithCancellation(cancellationToken))
+            {
+                var json = JsonSerializer.Serialize(item);
+                await response.WriteAsync($"data: {json}\n\n", cancellationToken);
+                await response.Body.FlushAsync(cancellationToken);
+            }
+
+            await WriteDoneAsync(response, cancellationToken);
+        }
+
+        private static async Task WriteDoneAsync(HttpResponse response, CancellationToken cancellationToken)
+        {
+            await response.WriteAsync("event: done\ndata: {}\n\n", cancellationToken);
+            await response.Body.FlushAsync(cancellationToken);
+        }
+    }
+}
