@@ -114,6 +114,20 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public getLastRegoringsStream(forumId: string, limit = 0, offset = 0): Observable<IComment> {
+      const params = new URLSearchParams({
+         limit: limit.toString(),
+         offset: offset.toString(),
+         t: Date.now().toString(),
+      });
+      if (forumId !== 'all') {
+         params.set('forumId', forumId);
+      }
+      return this.serverSentEvents.serverSendEventsFetch(
+         `/api/comments/last-regorings/stream?${params.toString()}`,
+      );
+   }
+
    public getMostUpvotedComments(hours = 24, limit = 24): Observable<IComment[]> {
       return this.http
          .get<IComment[]>(`/api/votes/most-upvoted`, {

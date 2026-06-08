@@ -64,15 +64,21 @@ export class LatestRegoringsChildComponent implements OnInit {
       if (!this.forumId) {
          return;
       }
+      let count = 0;
       return this.commentDataService
-         .getLastRegorings(this.forumId, this.limit, this.offset)
+         .getLastRegoringsStream(this.forumId, this.limit, this.offset)
          .pipe(monitorSignal(this.streamMonitor))
-         .subscribe((regorings) => {
-            if (this.latestRegorings == null) {
-               this.latestRegorings = [];
-            }
-            this.hasMoreResults = regorings.length === this.limit;
-            this.latestRegorings.push(...regorings);
+         .subscribe({
+            next: (regoring) => {
+               if (this.latestRegorings == null) {
+                  this.latestRegorings = [];
+               }
+               this.latestRegorings.push(regoring);
+               count++;
+            },
+            complete: () => {
+               this.hasMoreResults = count === this.limit;
+            },
          });
    }
 
