@@ -85,11 +85,35 @@ namespace SpectBackend.Controllers
             return await _mongoDao.GetLatestRegoringsAsync(cancellationToken, timeSpan, forumId, limit, offset);
         }
 
+        [HttpGet("last-regorings/stream")]
+        public async Task GetLastRegoringsStream(CancellationToken cancellationToken,
+            [FromQuery] long days = 14, [FromQuery] string forumId = null,
+            [FromQuery] int limit = 0, [FromQuery] int offset = 0)
+        {
+            var response = _httpContextAccessor.HttpContext?.Response;
+            response.AddSseHeaders();
+            var cursor = await _mongoDao.GetLatestRegoringsCursorAsync(cancellationToken,
+                TimeSpan.FromDays(days), forumId, limit, offset);
+            await response.EventStream(cancellationToken, cursor, comment => comment);
+            await response?.Body.FlushAsync(cancellationToken)!;
+        }
+
         [HttpGet("last-regorings/{userId}")]
         public async Task<List<Comment>> GetRegoringsByUserId(CancellationToken cancellationToken,
             [FromRoute] string userId)
         {
             return await _mongoDao.GetRegoringsByUserAsync(cancellationToken, userId);
+        }
+
+        [HttpGet("last-regorings/{userId}/stream")]
+        public async Task GetRegoringsByUserIdStream(CancellationToken cancellationToken,
+            [FromRoute] string userId)
+        {
+            var response = _httpContextAccessor.HttpContext?.Response;
+            response.AddSseHeaders();
+            var cursor = await _mongoDao.GetRegoringsByUserCursorAsync(cancellationToken, userId);
+            await response.EventStream(cancellationToken, cursor, comment => comment);
+            await response?.Body.FlushAsync(cancellationToken)!;
         }
         
 

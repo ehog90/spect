@@ -101,6 +101,20 @@ namespace SpectBackend.Services
             return await queryResult.ToListAsync(cancellationToken);
         }
 
+        public async Task<IAsyncCursor<Comment>> GetLatestRegoringsCursorAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan, string forumId = null, int limit = 100, int offset = 0)
+        {
+            var dateLimit = DateTime.Now.Subtract(timeSpan);
+            var options = new FindOptions<Comment> { BatchSize = 1 };
+            options.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            if (limit != 0) options.Limit = limit;
+            if (offset != 0) options.Skip = offset;
+            return forumId == null
+                ? await _regorings.FindAsync(x => x.CommentBody.Time > dateLimit, options, cancellationToken)
+                : await _regorings.FindAsync(x => x.ForumId == forumId && x.CommentBody.Time > dateLimit,
+                    options, cancellationToken);
+        }
+
         public async Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
             CommentsDataSource commentsDataSource,
@@ -180,7 +194,16 @@ namespace SpectBackend.Services
                 cancellationToken);
             return query.ToList();
         }
-        
+
+        public async Task<IAsyncCursor<Comment>> GetRegoringsByUserCursorAsync(CancellationToken cancellationToken,
+            string userId)
+        {
+            var options = new FindOptions<Comment> { BatchSize = 1 };
+            options.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            return await _regorings.FindAsync(x => x.CommentBody.Author.UserId == userId, options,
+                cancellationToken);
+        }
+
         public async Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan)
         {

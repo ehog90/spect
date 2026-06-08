@@ -18,6 +18,9 @@ namespace SpectBackend.Interfaces
             string forumId = null, int limit = 100,
             int offset = 0);
 
+        Task<IAsyncCursor<Comment>> GetLatestRegoringsCursorAsync(CancellationToken cancellationToken,
+            TimeSpan timeSpan, string forumId = null, int limit = 100, int offset = 0);
+
         IAsyncCursor<Comment> GetAllCommentsMatchesAsync(ISet<string> keywords, bool containsAll = false);
 
         Task<IAsyncCursor<Comment>> SearchCommentsCursored(
@@ -33,6 +36,7 @@ namespace SpectBackend.Interfaces
         );
 
         Task<List<Comment>> GetRegoringsByUserAsync(CancellationToken cancellationToken, string userId);
+        Task<IAsyncCursor<Comment>> GetRegoringsByUserCursorAsync(CancellationToken cancellationToken, string userId);
         Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken);
         Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 
