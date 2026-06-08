@@ -110,7 +110,7 @@ export class MainScreenComponent implements OnInit {
       this.commentsDataService
          .getLastRegoringsStream('all', 50)
          .pipe(monitorSignal(this.regoringsMonitor))
-         .subscribe((regoring) => this.lastRegorings.push(regoring));
+         .subscribe((regoring) => (this.lastRegorings = [...this.lastRegorings, regoring]));
    }
 
    public loadThreads(enabledForToday: boolean, maxResults: number, hoursBackward: number) {

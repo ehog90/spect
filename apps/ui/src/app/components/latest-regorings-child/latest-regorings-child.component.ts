@@ -73,7 +73,7 @@ export class LatestRegoringsChildComponent implements OnInit {
                if (this.latestRegorings == null) {
                   this.latestRegorings = [];
                }
-               this.latestRegorings.push(regoring);
+               this.latestRegorings = [...this.latestRegorings, regoring];
                count++;
             },
             complete: () => {

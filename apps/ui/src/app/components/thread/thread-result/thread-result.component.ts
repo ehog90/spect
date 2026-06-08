@@ -52,6 +52,17 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
                   class="me-1 font-weight-bold"
                   regorForumColoring
                   [fgColor]="watchedForum()?.visualData?.foregroundColor"
+                  [href]="'/api/threads/chronology/' + thread().threadId + '/txt'"
+                  (click)="$event.stopPropagation()"
+                  download
+                  title="Letöltés TXT"
+               >
+                  <fa-icon [icon]="['fas', 'file-alt']" />
+               </a>
+               <a
+                  class="me-1 font-weight-bold"
+                  regorForumColoring
+                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
                   [href]="discussionUrl()"
                   (click)="$event.stopPropagation()"
                   target="_blank"
