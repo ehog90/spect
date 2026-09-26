@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Collections.Generic;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.StaticData;
 using SpectBackend.Utils;
@@ -9,16 +10,23 @@ namespace SpectBackend.Extensions
 {
     public static class StringExtensions
     {
+        private static readonly IReadOnlyDictionary<string, Regex> WordTokenRegexes =
+            MentionData.AllTokens
+                .Where(token => token.TokenKind == TokenKind.WORD)
+                .ToDictionary(token => token.Token, token => new Regex(
+                    $@"\b{Regex.Escape(token.Token)}\b",
+                    RegexOptions.Compiled | RegexOptions.CultureInvariant));
+
         public static bool IsRegorable(this string stringToCheck)
         {
             var lowerCased = stringToCheck.ToLowerInvariant();
 
-            return !MentionData.ExcludeTokens.AsParallel().Any(s => lowerCased.Contains(s)) &&
+            return !MentionData.ExcludeTokens.Any(s => lowerCased.Contains(s)) &&
                    MentionData.AllTokens.Any(s =>
                    {
                        return s.TokenKind switch
                        {
-                           TokenKind.WORD => Regex.IsMatch(lowerCased, @"\b" + s.Token + @"\b"),
+                           TokenKind.WORD => WordTokenRegexes[s.Token].IsMatch(lowerCased),
                            TokenKind.CONTAINS => lowerCased.Contains(s.Token),
                            _ => lowerCased.Contains(s.Token)
                        };

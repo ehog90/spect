@@ -36,10 +36,13 @@ namespace SpectBackend.Services
             _disqusClient = disqusClient;
             _logger = logger;
             var flagbotsTimer = Observable.Interval(FLAGBOTTED_USERS_RECHECK_INTERVAL).StartWith(-1L);
-            flagbotsTimer.Subscribe(RecheckFlagbottedUsers);
+            flagbotsTimer
+                .Select(_ => Observable.FromAsync(RecheckFlagbottedUsersAsync))
+                .Concat()
+                .Subscribe(_ => { }, exception => _logger.LogError(exception, "Flagbot refresh failed"));
         }
 
-        private async void RecheckFlagbottedUsers(long _)
+        private async Task RecheckFlagbottedUsersAsync()
         {
             _logger.LogInformation("Loading robot and flagbot data");
             _flagbottedUsers = (await _mongoDao.GetFlagbottedUsersAsync(CancellationToken.None)).Select(x => x.UserId)

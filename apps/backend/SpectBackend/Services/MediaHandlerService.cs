@@ -143,7 +143,6 @@ namespace SpectBackend.Services
                         var (fullImageWidth, fullImageHeight, fullImageResize) = AdjustImageSize(originalImage.Width,
                             originalImage.Height, GetMaximumSize(originalImage));
                         using var thumbnail = originalImage.Clone(context => { });
-                        using var fullImage = originalImage.Clone(context => { });
                         if (thumbnailResize)
                         {
                             thumbnail.Mutate(x => x.Resize(width, height));
@@ -151,7 +150,7 @@ namespace SpectBackend.Services
 
                         if (fullImageResize)
                         {
-                            fullImage.Mutate(x => x.Resize(fullImageWidth, fullImageHeight));
+                            originalImage.Mutate(x => x.Resize(fullImageWidth, fullImageHeight));
                         }
 
                         var shaName = imageBytes.CalculateSha256();
@@ -187,9 +186,9 @@ namespace SpectBackend.Services
                                 File.Delete(fullImageLocation);
                             }
 
-                            var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
-                            var fullImageOutStream = new FileStream(fullImageLocation, FileMode.CreateNew);
-                            await fullImage.SaveAsync(fullImageOutStream, GetWebpEncoder(fullImage));
+                            using var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
+                            using var fullImageOutStream = new FileStream(fullImageLocation, FileMode.CreateNew);
+                            await originalImage.SaveAsync(fullImageOutStream, GetWebpEncoder(originalImage));
                             await thumbnail.SaveAsync(thumbnailOutStream, GetWebpEncoder(thumbnail, true));
                             var fileInfo = new FileInfo(fullImageLocation);
                             savedMediaInfo.Size = fileInfo.Length;

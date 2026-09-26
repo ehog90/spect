@@ -14,7 +14,6 @@ namespace SpectBackend.Extensions
             CancellationToken cancellationToken = default)
         {
             RestResponse<T> response;
-            var success = false;
             var time = waitingTime ?? TimeSpan.FromSeconds(5);
             do
             {
@@ -25,8 +24,11 @@ namespace SpectBackend.Extensions
                 }
 
                 --retryCount;
-                await Task.Delay(time, cancellationToken);
-            } while (success && retryCount > 0);
+                if (retryCount > 0)
+                {
+                    await Task.Delay(time, cancellationToken);
+                }
+            } while (retryCount > 0);
 
             return response;
         }

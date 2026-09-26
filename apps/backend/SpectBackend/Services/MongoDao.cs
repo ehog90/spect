@@ -1054,19 +1054,27 @@ namespace SpectBackend.Services
             var answersCursor = await
                 _savedCommentsAll.FindAsync(filter, new FindOptions<Comment> { Sort = sort, Limit = limit },
                     cancellationToken);
+            var answers = await answersCursor.ToListAsync(cancellationToken);
+            var parentIds = answers
+                .Where(answer => answer.ParentCommentId != null)
+                .Select(answer => answer.ParentCommentId)
+                .Distinct()
+                .ToList();
+            var questions = parentIds.Count == 0
+                ? new List<Comment>()
+                : await _savedCommentsAll.Find(
+                        Builders<Comment>.Filter.In(x => x.CommentBody.DisqusId, parentIds))
+                    .ToListAsync(cancellationToken);
+            var questionsById = questions.ToDictionary(question => question.CommentBody.DisqusId);
             var questionsAndAnswers = new List<QuestionAndAnswer>();
-            while (await answersCursor.MoveNextAsync(cancellationToken))
-                foreach (var answer in answersCursor.Current)
+            foreach (var answer in answers)
+            {
+                if (answer.ParentCommentId != null && questionsById.TryGetValue(answer.ParentCommentId,
+                        out var question))
                 {
-                    var question =
-                        await (await _savedCommentsAll.FindAsync(c => c.CommentBody.DisqusId == answer.ParentCommentId,
-                                cancellationToken: cancellationToken)
-                            ).FirstOrDefaultAsync(cancellationToken);
-                    if (question != null)
-                    {
-                        questionsAndAnswers.Add(new QuestionAndAnswer(question, answer));
-                    }
+                    questionsAndAnswers.Add(new QuestionAndAnswer(question, answer));
                 }
+            }
 
             return questionsAndAnswers;
         }

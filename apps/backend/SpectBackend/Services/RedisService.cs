@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -32,6 +33,8 @@ namespace SpectBackend.Services
         private readonly IHubContext<VoteEventsHub, IVoteEventsHub> _voteEventsHub;
         private readonly ILogger<RedisService> _logger;
         private readonly IMongoDao _mongoDao;
+        private readonly ActionBlock<RedisValue> _commentBlock;
+        private readonly ActionBlock<RedisValue> _bulkCommentBlock;
         private readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings
             { DateTimeZoneHandling = DateTimeZoneHandling.Utc };
 
@@ -54,11 +57,27 @@ namespace SpectBackend.Services
             _redisConnString = Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost";
             _redisConnection = ConnectionMultiplexer.Connect(_redisConnString);
             _db = _redisConnection.GetDatabase();
+            _commentBlock = new ActionBlock<RedisValue>(ProcessCommentAsync,
+                new ExecutionDataflowBlockOptions { MaxDegreeOfParallelism = 4, BoundedCapacity = 1000 });
+            _bulkCommentBlock = new ActionBlock<RedisValue>(ProcessBulkCommentsAsync,
+                new ExecutionDataflowBlockOptions { MaxDegreeOfParallelism = 2, BoundedCapacity = 100 });
             _logger.LogInformation("Connected to Redis at {RedisHost}", _redisConnString);
 
             var subscriber = _redisConnection.GetSubscriber();
-            subscriber.Subscribe(_commentsChannel, HandleComments);
-            subscriber.Subscribe(_bulkCommentsChannel, HandleBulkComments);
+            subscriber.Subscribe(_commentsChannel, (channel, message) =>
+            {
+                if (!_commentBlock.Post(message))
+                {
+                    _logger.LogWarning("Comment processing queue is full; dropping message");
+                }
+            });
+            subscriber.Subscribe(_bulkCommentsChannel, (channel, message) =>
+            {
+                if (!_bulkCommentBlock.Post(message))
+                {
+                    _logger.LogWarning("Bulk comment processing queue is full; dropping message");
+                }
+            });
             subscriber.Subscribe(_votesChannel, async (channel, message) =>
             {
                 var vote = JsonConvert.DeserializeObject<DisqusVote>(message.ToString(), SerializerSettings);
@@ -68,7 +87,7 @@ namespace SpectBackend.Services
             });
         }
 
-        private async void HandleBulkComments(RedisChannel channel, RedisValue message)
+        private async Task ProcessBulkCommentsAsync(RedisValue message)
         {
             var comments = JsonConvert.DeserializeObject<List<Comment>>(message.ToString(), SerializerSettings);
             if (comments != null)
@@ -105,7 +124,7 @@ namespace SpectBackend.Services
             return thread;
         }
         
-        private async void HandleComments(RedisChannel channel, RedisValue message)
+        private async Task ProcessCommentAsync(RedisValue message)
         {
             try
             {

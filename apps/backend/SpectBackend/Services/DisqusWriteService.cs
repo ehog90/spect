@@ -23,10 +23,13 @@ namespace SpectBackend.Services
             _disqusClient = disqusClient;
             _logger = logger;
             var regularTimer = Observable.Interval(TimeSpan.FromHours(3)).StartWith(-1L);
-            regularTimer.Subscribe(BlockTrolls);
+            regularTimer
+                .Select(_ => Observable.FromAsync(BlockTrollsAsync))
+                .Concat()
+                .Subscribe(_ => { }, exception => _logger.LogError(exception, "Troll blocking failed"));
         }
 
-        private async void BlockTrolls(long _)
+        private async Task BlockTrollsAsync()
         {
             _logger.LogInformation("Checking for trolls");
             var trolls =
