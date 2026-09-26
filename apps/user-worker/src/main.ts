@@ -5,6 +5,7 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
   const options = new DocumentBuilder()
     .setTitle('Spect Redis Cache Worker')
     .setVersion('1.0')
@@ -13,4 +14,8 @@ async function bootstrap() {
   SwaggerModule.setup('docs', app, document);
   await app.listen(6525);
 }
-bootstrap();
+
+bootstrap().catch((error) => {
+  console.error('Application failed to start', error);
+  process.exit(1);
+});

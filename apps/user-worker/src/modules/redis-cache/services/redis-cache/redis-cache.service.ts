@@ -6,7 +6,7 @@ import {
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
 import { ICachedUser } from '@ehog90/spect-entities/user';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { orderBy, toPairs, uniq } from 'lodash';
 import { createClient, RedisClientType } from 'redis';
 
@@ -15,7 +15,7 @@ import { tokenizeKeywords } from '../../../../utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 
 @Injectable()
-export class RedisCacheService {
+export class RedisCacheService implements OnApplicationShutdown {
   // #region Properties (3)
 
   private readonly logger = new Logger(RedisCacheService.name);
@@ -106,6 +106,16 @@ export class RedisCacheService {
     const userData = await this.dao.getUser(userId);
     await this.processUserData(userData);
     return userData.userId;
+  }
+
+  public isReady(): boolean {
+    return this.redisClient?.isReady ?? false;
+  }
+
+  public async onApplicationShutdown(): Promise<void> {
+    if (this.redisClient?.isOpen) {
+      await this.redisClient.quit();
+    }
   }
 
   public async wipeUserAndKeywordsCache() {

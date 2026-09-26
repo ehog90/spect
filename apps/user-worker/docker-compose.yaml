@@ -2,6 +2,8 @@ version: "3.9"
 services:
   spect-user-worker:
     container_name: spect-user-worker
+    init: true
+    stop_grace_period: 30s
     build:
       context: .
       args: 
@@ -11,6 +13,12 @@ services:
     networks:
       - spect
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:6525/health', response => process.exit(response.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
     environment: 
       - REDIS_HOST=spect-redis
       - MONGO_HOST=spect-mongo

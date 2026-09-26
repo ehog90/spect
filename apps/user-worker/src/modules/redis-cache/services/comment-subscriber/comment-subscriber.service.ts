@@ -1,5 +1,5 @@
 import { RedisTopic } from '@ehog90/spect-entities';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 import { createClient, RedisClientType } from 'redis';
 
@@ -7,7 +7,7 @@ import { DisqusComment } from '../../entities/shared/comment';
 import { CommentEvent } from '../../events/comment.event';
 
 @Injectable()
-export class CommentSubscriberService {
+export class CommentSubscriberService implements OnApplicationShutdown {
   // #region Properties (3)
 
   private readonly logger = new Logger(CommentSubscriberService.name);
@@ -15,6 +15,7 @@ export class CommentSubscriberService {
     process.env.REDIS_HOST ?? 'localhost'
   }`;
   public redisClient: RedisClientType<any>;
+  private subscriber: RedisClientType<any>;
 
   // #endregion Properties (3)
 
@@ -33,11 +34,21 @@ export class CommentSubscriberService {
     await this.redisClient.connect();
 
     const subscriber = this.redisClient.duplicate();
+    this.subscriber = subscriber;
     await subscriber.connect();
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     subscriber.subscribe(RedisTopic.COMMENTS, (message, channel) => {
       this.onCommentReceived(JSON.parse(message));
     });
+  }
+
+  public async onApplicationShutdown(): Promise<void> {
+    if (this.subscriber?.isOpen) {
+      await this.subscriber.quit();
+    }
+    if (this.redisClient?.isOpen) {
+      await this.redisClient.quit();
+    }
   }
 
   // #endregion Constructors (1)

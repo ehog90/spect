@@ -18,4 +18,7 @@ COPY src/ /app/src/
 
 RUN npm run build
 
-CMD node dist/main
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=10 \
+	CMD node -e "require('http').get('http://127.0.0.1:6525/health', response => process.exit(response.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+
+CMD ["node", "dist/main"]
