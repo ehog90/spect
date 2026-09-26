@@ -6,7 +6,12 @@ import {
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
 import { ICachedUser } from '@ehog90/spect-entities/user';
-import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import { orderBy, toPairs, uniq } from 'lodash';
 import { createClient, RedisClientType } from 'redis';
 
@@ -15,7 +20,9 @@ import { tokenizeKeywords } from '../../../../utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 
 @Injectable()
-export class RedisCacheService implements OnApplicationShutdown {
+export class RedisCacheService
+  implements OnModuleInit, OnApplicationShutdown
+{
   // #region Properties (3)
 
   private readonly logger = new Logger(RedisCacheService.name);
@@ -29,8 +36,10 @@ export class RedisCacheService implements OnApplicationShutdown {
 
   // #region Constructors (1)
 
-  constructor(private dao: DaoService) {
-    this.setupRedis();
+  constructor(private dao: DaoService) {}
+
+  public async onModuleInit(): Promise<void> {
+    await this.setupRedis();
   }
 
   // #endregion Constructors (1)
@@ -175,6 +184,25 @@ export class RedisCacheService implements OnApplicationShutdown {
     this.redisClient.on('error', (err) => this.onRedisError(err));
     this.redisClient.on('connect', () => this.onRedisConnect());
     await this.redisClient.connect();
+    await this.waitForRedisReady();
+  }
+
+  private async waitForRedisReady(): Promise<void> {
+    while (true) {
+      try {
+        await this.redisClient.ping();
+        return;
+      } catch (error) {
+        if (!String(error).includes('LOADING')) {
+          throw error;
+        }
+
+        this.logger.warn(
+          'Redis is loading its dataset; waiting to become ready',
+        );
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
   }
 
   // #endregion Private Methods (4)

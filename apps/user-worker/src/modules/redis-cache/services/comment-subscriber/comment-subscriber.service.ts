@@ -1,5 +1,10 @@
 import { RedisTopic } from '@ehog90/spect-entities';
-import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnApplicationShutdown,
+  OnModuleInit,
+} from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 import { createClient, RedisClientType } from 'redis';
 
@@ -7,7 +12,9 @@ import { DisqusComment } from '../../entities/shared/comment';
 import { CommentEvent } from '../../events/comment.event';
 
 @Injectable()
-export class CommentSubscriberService implements OnApplicationShutdown {
+export class CommentSubscriberService
+  implements OnModuleInit, OnApplicationShutdown
+{
   // #region Properties (3)
 
   private readonly logger = new Logger(CommentSubscriberService.name);
@@ -21,8 +28,10 @@ export class CommentSubscriberService implements OnApplicationShutdown {
 
   // #region Constructors (1)
 
-  constructor(private readonly eventBus: EventBus) {
-    this.setupRedis();
+  constructor(private readonly eventBus: EventBus) {}
+
+  public async onModuleInit(): Promise<void> {
+    await this.setupRedis();
   }
 
   private async setupRedis() {
@@ -32,14 +41,34 @@ export class CommentSubscriberService implements OnApplicationShutdown {
     this.redisClient.on('error', (err) => this.onRedisError(err));
     this.redisClient.on('connect', () => this.onRedisConnect());
     await this.redisClient.connect();
+    await this.waitForRedisReady(this.redisClient);
 
     const subscriber = this.redisClient.duplicate();
     this.subscriber = subscriber;
     await subscriber.connect();
+    await this.waitForRedisReady(subscriber);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     subscriber.subscribe(RedisTopic.COMMENTS, (message, channel) => {
       this.onCommentReceived(JSON.parse(message));
     });
+  }
+
+  private async waitForRedisReady(client: RedisClientType<any>): Promise<void> {
+    while (true) {
+      try {
+        await client.ping();
+        return;
+      } catch (error) {
+        if (!String(error).includes('LOADING')) {
+          throw error;
+        }
+
+        this.logger.warn(
+          'Redis is loading its dataset; waiting to become ready',
+        );
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
   }
 
   public async onApplicationShutdown(): Promise<void> {
