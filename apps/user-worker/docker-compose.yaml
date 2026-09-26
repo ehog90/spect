@@ -13,6 +13,12 @@ services:
     networks:
       - spect
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6525/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
     environment: 
       - REDIS_HOST=spect-redis
       - MONGO_HOST=spect-mongo
