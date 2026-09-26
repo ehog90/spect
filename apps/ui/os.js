@@ -23,8 +23,7 @@ stamp('_--_-__BUILD_HASH__-_--_', generateHash(build));
 
 git.getLastCommit((err, commit) => {
    if (err) {
-      console.error('Failed to read last commit info:', err.message);
-      return;
+      throw new Error(`Failed to read last commit info: ${err.message}`);
    }
 
    stamp('_--_-__LAST_COMMIT_SUBJECT__-_--_', commit.subject);

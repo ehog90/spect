@@ -1,10 +1,12 @@
 FROM node:26.10-alpine3.23 AS builder
 
 WORKDIR /app
+RUN apk add --no-cache git
 COPY package.json package-lock.json ./
 RUN HUSKY=0 npm ci
 COPY . .
 RUN npm run build
+RUN npm run stamp-build
 
 FROM caddy:2.11.4-alpine
 
