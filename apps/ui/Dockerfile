@@ -1,6 +1,15 @@
+FROM node:26.10-alpine3.23 AS builder
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
 FROM caddy:2.11.4-alpine
 
 WORKDIR /app
 COPY ./Caddyfile /etc/caddy/Caddyfile
+COPY --from=builder /app/dist/browser /ui
 EXPOSE 5003
 
