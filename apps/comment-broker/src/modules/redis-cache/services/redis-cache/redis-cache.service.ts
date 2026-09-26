@@ -16,6 +16,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { createClient, RedisClientType } from 'redis';
 
 import { hours, minutes } from '../../../../utils/time';
+import { wait } from '../../../../utils/wait';
 
 @Injectable()
 export class RedisCacheService implements OnModuleDestroy {
@@ -188,10 +189,27 @@ export class RedisCacheService implements OnModuleDestroy {
   private async setupRedis() {
     this.redisClient = createClient({
       url: this.redisUrl,
+      socket: {
+        reconnectStrategy: (retries) => Math.min(retries * 100, 3000),
+      },
     });
     this.redisClient.on('error', (err) => this.onRedisError(err));
     this.redisClient.on('connect', () => this.onRedisConnect());
-    await this.redisClient.connect();
+    await this.connectWithRetry();
+  }
+
+  // Redis rejects commands (including the initial connection handshake)
+  // with "LOADING" while it is still restoring its dataset on startup.
+  private async connectWithRetry(retryDelayMs = 2000): Promise<void> {
+    try {
+      await this.redisClient.connect();
+    } catch (error) {
+      this.logger.error(
+        `Failed to connect to redis: ${error}. Retrying in ${retryDelayMs}ms`,
+      );
+      await wait(retryDelayMs);
+      await this.connectWithRetry(retryDelayMs);
+    }
   }
 
   // #endregion Private Methods (3)
