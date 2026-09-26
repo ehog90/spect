@@ -31,7 +31,7 @@ describe('HealthController', () => {
   });
 
   it('reports healthy dependencies', async () => {
-    await expect(controller.check()).resolves.toEqual({
+    await expect(controller.ready()).resolves.toEqual({
       status: 'ok',
       checks: { mongo: true, redis: true },
     });
@@ -40,7 +40,7 @@ describe('HealthController', () => {
   it('reports unavailable when MongoDB is disconnected', async () => {
     mongoReadyState = 0;
 
-    await expect(controller.check()).rejects.toBeInstanceOf(
+    await expect(controller.ready()).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
   });
@@ -48,8 +48,12 @@ describe('HealthController', () => {
   it('reports unavailable when Redis ping fails', async () => {
     ping.mockRejectedValue(new Error('offline'));
 
-    await expect(controller.check()).rejects.toBeInstanceOf(
+    await expect(controller.ready()).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+  });
+
+  it('reports live without checking dependencies', () => {
+    expect(controller.live()).toEqual({ status: 'ok' });
   });
 });

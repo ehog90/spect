@@ -11,8 +11,13 @@ export class HealthController {
     private readonly redisCache: RedisCacheService,
   ) {}
 
-  @Get()
-  public async check() {
+  @Get('live')
+  public live() {
+    return { status: 'ok' };
+  }
+
+  @Get('ready')
+  public async ready() {
     const mongo = this.mongoConnection.readyState === 1;
     let redis = false;
 
