@@ -30,6 +30,8 @@ namespace SpectBackend
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
+                .ConfigureServices((_, services) =>
+                    services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(30)))
                 .ConfigureLogging(logging =>
                 {
                     logging.ClearProviders();

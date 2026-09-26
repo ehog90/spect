@@ -3,6 +3,8 @@ services:
   spect-backend:
     container_name: spect-backend
     build: ./SpectBackend
+    init: true
+    stop_grace_period: 40s
     ports: 
       - 5010:5010
     networks:
@@ -13,6 +15,7 @@ services:
       - /regor/spect-creds:/creds
     restart: unless-stopped
     environment: 
+      - ASPNETCORE_URLS=http://+:5010
       - REDIS_HOST=spect-redis
       - CREDENTIALS_DIR=/creds
       - USER_WORKER_URL=http://spect-user-worker:6525
