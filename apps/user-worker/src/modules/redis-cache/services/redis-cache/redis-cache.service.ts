@@ -143,14 +143,16 @@ export class RedisCacheService {
       .filter((kw) => kw.length > 0);
     try {
       const userData = mapMongoDocumentToCachedUser(user);
-      await this.redisClient.set(
+      const batch = this.redisClient.multi();
+      batch.set(
         getRedisKey(RedisKey.USER, user.userId),
         JSON.stringify(userData),
       );
-      for (const kw of keywords) {
+      for (const kw of uniq(keywords)) {
         const keywordRedisKey = getRedisKey(RedisKey.KEYWORD, kw);
-        await this.redisClient.sAdd(keywordRedisKey, user.userId);
+        batch.sAdd(keywordRedisKey, user.userId);
       }
+      await batch.exec();
     } catch (error) {
       this.logger.error(`Redis error: ${error} on ${this.redisUrl}`);
     }
