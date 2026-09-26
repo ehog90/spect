@@ -2,7 +2,7 @@ FROM node:26.10-alpine3.23 AS builder
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN HUSKY=0 npm ci
 COPY . .
 RUN npm run build
 
