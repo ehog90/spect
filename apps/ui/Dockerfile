@@ -1,7 +1,6 @@
-FROM nginx:1.27.0-alpine3.19 as host
+FROM caddy:2.11.4-alpine
 
 WORKDIR /app
-COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+COPY ./Caddyfile /etc/caddy/Caddyfile
 EXPOSE 5003
-CMD ["/usr/sbin/nginx", "-g", "daemon off;"]
 

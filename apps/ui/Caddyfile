@@ -1,0 +1,42 @@
+{
+    auto_https off
+}
+
+:5003 {
+    encode gzip
+
+    @backfill path_regexp backfill ^/api/backfill/?(.*)$
+    handle @backfill {
+        rewrite * /backfill/backfill/{re.backfill.1}
+        reverse_proxy spect-comment-broker:6700 {
+            flush_interval -1
+        }
+    }
+
+    @api path /api/*
+    handle @api {
+        reverse_proxy spect-backend:5010 {
+            flush_interval -1
+        }
+    }
+
+    @static path_regexp static ^/(?!spect-media/).+\.(?:jpg|webp|png|gif|ico|css|svg|js|eot|woff|woff2)$
+    handle @static {
+        root * /ui
+        header Cache-Control "public, max-age=86400"
+        file_server
+    }
+
+    @media path /spect-media*
+    handle @media {
+        root * /
+        header Cache-Control "public, max-age=15552000"
+        file_server
+    }
+
+    handle {
+        root * /ui
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}
