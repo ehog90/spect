@@ -19,6 +19,6 @@ const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
     ]),
   ],
   providers: [DaoService],
-  exports: [DaoService],
+  exports: [DaoService, MongooseModule],
 })
 export class MongoModule {}

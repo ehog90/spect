@@ -4,7 +4,7 @@ import {
   LiveTypingBody,
   LiveVoteBody,
 } from '@ehog90/spect-entities';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import moment from 'moment';
 import { Subject } from 'rxjs';
 
@@ -19,11 +19,14 @@ import { InternetTestService } from '../internet-test/internet-test.service';
 import { LiveStreamStore } from '../live-stream.store';
 
 @Injectable()
-export class LiveStreamService {
+export class LiveStreamService implements OnModuleDestroy {
   // #region Properties (4)
 
   private readonly logger = new Logger(LiveStreamService.name);
   private readonly scheduleMs = minutes(1, 'MS');
+  private scheduleInterval?: NodeJS.Timeout;
+  private syncTask?: Promise<void>;
+  private shuttingDown = false;
   public messages = new Subject<LiveMessage>();
   public streamStore = new LiveStreamStore();
 
@@ -39,6 +42,14 @@ export class LiveStreamService {
     private readonly internetTester: InternetTestService,
   ) {
     this.setup();
+  }
+
+  public async onModuleDestroy() {
+    this.shuttingDown = true;
+    clearInterval(this.scheduleInterval);
+    await this.syncTask;
+    this.messages.complete();
+    this.streamStore.cleanStore();
   }
 
   // #endregion Constructors (1)
@@ -81,6 +92,7 @@ export class LiveStreamService {
   private async onSchedulerTicked() {
     const isInternetWorking =
       await this.internetTester.testInternetConnection();
+    if (this.shuttingDown) return;
     this.logger.log(
       `Syncing new threads, internet connection is ${
         isInternetWorking ? 'alive' : 'not alive'
@@ -91,6 +103,7 @@ export class LiveStreamService {
     }
     const activeThreadsInCache =
       await this.redisCacheService.getActiveThreads();
+    if (this.shuttingDown) return;
     const activeThreadIdsInCache = activeThreadsInCache.map((x) => x.threadId);
 
     // get new thread data
@@ -98,6 +111,10 @@ export class LiveStreamService {
 
     //generate new threads
     const newThreads = await this.generateThreads(newThreadData);
+    if (this.shuttingDown) {
+      newThreads.forEach((stream) => stream.stop());
+      return;
+    }
 
     //save new threads
     this.streamStore.addStreams(newThreads);
@@ -113,6 +130,15 @@ export class LiveStreamService {
     );
   }
 
+  private runSchedulerTick() {
+    if (this.shuttingDown || this.syncTask) return this.syncTask;
+
+    this.syncTask = this.onSchedulerTicked().finally(() => {
+      this.syncTask = undefined;
+    });
+    return this.syncTask;
+  }
+
   private onTypingReceived(typing: LiveTypingBody) {
     this.logger.log(`⌨️ Typing received: ${typing.post}`);
   }
@@ -121,8 +147,9 @@ export class LiveStreamService {
     const disqusVote = DisqusVote.fromLivePost(vote, forumId);
     this.commentManager.addVote(disqusVote);
     this.logger.log(
-      `${disqusVote.voteTypeEmoji()} Vote received: ${vote.id} (${vote.voter
-        ?.name} from ${forumId})`,
+      `${disqusVote.voteTypeEmoji()} Vote received: ${vote.id} (${
+        vote.voter?.name
+      } from ${forumId})`,
     );
   }
 
@@ -130,19 +157,29 @@ export class LiveStreamService {
     this.messages.subscribe((message) => this.onMessageReceived(message));
     this.logger.log(`Getting threads from Disqus...`);
     const watchedForums = await this.dao.getActiveWatchedForums();
+    if (this.shuttingDown) return;
     const latestThreads =
       await this.disqusFetcherService.getLatestThreadsForForums(
         watchedForums.map((x) => x.disqusId),
         moment().subtract(6, 'hours').toDate(),
       );
+    if (this.shuttingDown) return;
     this.logger.log(`Got ${latestThreads.length} active threads from Disqus`);
     await this.redisCacheService.addThreadsToCache(latestThreads);
+    if (this.shuttingDown) return;
     const newThreads = await this.generateThreads(
       latestThreads.map((t) => ({ forumId: t.forum, threadId: t.id })),
     );
+    if (this.shuttingDown) {
+      newThreads.forEach((stream) => stream.stop());
+      return;
+    }
     this.streamStore.addStreams(newThreads);
     this.logger.log(`Threads are initialized.`);
-    setInterval(() => this.onSchedulerTicked(), this.scheduleMs);
+    this.scheduleInterval = setInterval(
+      () => this.runSchedulerTick(),
+      this.scheduleMs,
+    );
   }
 
   // #endregion Private Methods (8)

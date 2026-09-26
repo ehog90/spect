@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import moment from 'moment';
 
 import { minutes } from '../../../../utils/time';
@@ -9,12 +9,15 @@ import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 @Injectable()
-export class SchedulerService {
+export class SchedulerService implements OnModuleDestroy {
   // #region Properties (2)
 
   private readonly backwardMs = minutes(1, 'MS');
   // 3 hours
   private readonly logger = new Logger(SchedulerService.name);
+  private checkInterval?: NodeJS.Timeout;
+  private checkTask?: Promise<void>;
+  private shuttingDown = false;
 
   // #endregion Properties (2)
 
@@ -29,6 +32,12 @@ export class SchedulerService {
     this.setup();
   }
 
+  public async onModuleDestroy() {
+    this.shuttingDown = true;
+    clearInterval(this.checkInterval);
+    await this.checkTask;
+  }
+
   // #endregion Constructors (1)
 
   // #region Private Methods (2)
@@ -41,20 +50,33 @@ export class SchedulerService {
         .join(',')}`,
     );
     const waitTime = this.backwardMs / watchedForums.length;
-    watchedForums.forEach(async (forum, index) => {
-      await wait(waitTime * index);
-      const fromTime = moment()
-        .subtract(backwardMs * backwardMsMultiplier, 'milliseconds')
-        .toDate();
-      const comments =
-        await this.disqusFetcherService.getLatestCommentFromForum(
-          forum.disqusId,
-          fromTime,
-        );
-      for (const comment of comments) {
-        await this.commentManager.addCommentFromRest(comment);
-      }
+    await Promise.all(
+      watchedForums.map(async (forum, index) => {
+        await wait(waitTime * index);
+        if (this.shuttingDown) return;
+        const fromTime = moment()
+          .subtract(backwardMs * backwardMsMultiplier, 'milliseconds')
+          .toDate();
+        const comments =
+          await this.disqusFetcherService.getLatestCommentFromForum(
+            forum.disqusId,
+            fromTime,
+          );
+        for (const comment of comments) {
+          if (this.shuttingDown) return;
+          await this.commentManager.addCommentFromRest(comment);
+        }
+      }),
+    );
+  }
+
+  private runCommentCheck() {
+    if (this.shuttingDown || this.checkTask) return this.checkTask;
+
+    this.checkTask = this.checkComments(this.backwardMs).finally(() => {
+      this.checkTask = undefined;
     });
+    return this.checkTask;
   }
 
   private async setup() {
@@ -72,8 +94,12 @@ export class SchedulerService {
 
     this.logger.log(`Backfilled comments from database: ${processed}`);
 
-    setInterval(() => this.checkComments(this.backwardMs), this.backwardMs);
-    this.checkComments(this.backwardMs);
+    if (this.shuttingDown) return;
+    this.checkInterval = setInterval(
+      () => this.runCommentCheck(),
+      this.backwardMs,
+    );
+    await this.runCommentCheck();
   }
 
   // #endregion Private Methods (2)

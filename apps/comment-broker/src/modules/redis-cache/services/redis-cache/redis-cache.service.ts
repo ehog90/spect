@@ -12,13 +12,13 @@ import {
   RedisTopic,
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { createClient, RedisClientType } from 'redis';
 
 import { hours, minutes } from '../../../../utils/time';
 
 @Injectable()
-export class RedisCacheService {
+export class RedisCacheService implements OnModuleDestroy {
   // #region Properties (6)
 
   private readonly logger = new Logger(RedisCacheService.name);
@@ -32,6 +32,12 @@ export class RedisCacheService {
   public readonly voteExpirationTimeoutSec = minutes(1, 'S');
 
   public redisClient: RedisClientType;
+
+  public async onModuleDestroy() {
+    if (this.redisClient?.isOpen) {
+      await this.redisClient.quit();
+    }
+  }
 
   // #endregion Properties (6)
 

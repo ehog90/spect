@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { AppService } from './app.service';
+import { HealthController } from './health.controller';
 import { DisqusFetcherModule } from './modules/disqus-fetcher/disqus-fetcher.module';
 import { EnricherModule } from './modules/enricher/enricher.module';
 import { MessageBrokerModule } from './modules/message-broker/message-broker.module';
@@ -18,5 +19,6 @@ import { SchedulerModule } from './modules/scheduler/scheduler.module';
     EnricherModule,
   ],
   providers: [AppService],
+  controllers: [HealthController],
 })
 export class AppModule {}
