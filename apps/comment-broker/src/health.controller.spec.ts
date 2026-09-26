@@ -12,45 +12,34 @@ describe('HealthController', () => {
       return mongoReadyState;
     },
   } as Connection;
-  const ping = jest.fn().mockResolvedValue('PONG');
   const redisCache = {
-    redisClient: {
-      get isReady() {
-        return redisReady;
-      },
-      ping,
-    },
+    isReady: () => redisReady,
   } as unknown as RedisCacheService;
   let controller: HealthController;
 
   beforeEach(() => {
     mongoReadyState = 1;
     redisReady = true;
-    ping.mockResolvedValue('PONG');
     controller = new HealthController(mongoConnection, redisCache);
   });
 
-  it('reports healthy dependencies', async () => {
-    await expect(controller.ready()).resolves.toEqual({
+  it('reports healthy dependencies', () => {
+    expect(controller.ready()).toEqual({
       status: 'ok',
-      checks: { mongo: true, redis: true },
+      dependencies: { redis: 'up', mongo: 'up' },
     });
   });
 
-  it('reports unavailable when MongoDB is disconnected', async () => {
+  it('reports unavailable when MongoDB is disconnected', () => {
     mongoReadyState = 0;
 
-    await expect(controller.ready()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    expect(() => controller.ready()).toThrow(ServiceUnavailableException);
   });
 
-  it('reports unavailable when Redis ping fails', async () => {
-    ping.mockRejectedValue(new Error('offline'));
+  it('reports unavailable when Redis is not ready', () => {
+    redisReady = false;
 
-    await expect(controller.ready()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    expect(() => controller.ready()).toThrow(ServiceUnavailableException);
   });
 
   it('reports live without checking dependencies', () => {

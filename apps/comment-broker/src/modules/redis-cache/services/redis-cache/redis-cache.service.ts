@@ -159,6 +159,10 @@ export class RedisCacheService implements OnModuleDestroy {
     return result != null;
   }
 
+  public isReady(): boolean {
+    return this.redisClient?.isReady ?? false;
+  }
+
   public async publishBulkComments(comments: DisqusComment[]) {
     const commsntsMsg = JSON.stringify(comments);
     await this.redisClient.publish(RedisTopic.BULK_COMMENTS, commsntsMsg);

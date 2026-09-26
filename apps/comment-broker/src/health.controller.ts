@@ -17,24 +17,22 @@ export class HealthController {
   }
 
   @Get('ready')
-  public async ready() {
-    const mongo = this.mongoConnection.readyState === 1;
-    let redis = false;
+  public ready() {
+    const redisReady = this.redisCache.isReady();
+    const mongoReady = this.mongoConnection.readyState === 1;
+    const status = redisReady && mongoReady ? 'ok' : 'unavailable';
+    const response = {
+      status,
+      dependencies: {
+        redis: redisReady ? 'up' : 'down',
+        mongo: mongoReady ? 'up' : 'down',
+      },
+    };
 
-    if (this.redisCache.redisClient?.isReady) {
-      try {
-        await this.redisCache.redisClient.ping();
-        redis = true;
-      } catch {
-        redis = false;
-      }
+    if (status !== 'ok') {
+      throw new ServiceUnavailableException(response);
     }
 
-    const checks = { mongo, redis };
-    if (!mongo || !redis) {
-      throw new ServiceUnavailableException({ status: 'error', checks });
-    }
-
-    return { status: 'ok', checks };
+    return response;
   }
 }
