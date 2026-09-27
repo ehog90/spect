@@ -10,6 +10,8 @@ RUN npm run stamp-build
 
 FROM caddy:2.11.4-alpine
 
+RUN apk add --no-cache wget
+
 WORKDIR /app
 COPY ./Caddyfile /etc/caddy/Caddyfile
 COPY --from=builder /app/dist/browser /ui
