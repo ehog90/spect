@@ -1,16 +1,25 @@
 using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 using SpectBackend.Interfaces;
 
 namespace SpectBackend.Services
 {
     public class KafkaMessagingService : IKafkaMessagingService, IDisposable
     {
+        private static readonly JsonSerializerOptions SerializerOptions = CreateSerializerOptions();
         private readonly IProducer<Null, string> _producer;
         private readonly ILogger<KafkaMessagingService> _logger;
+
+        private static JsonSerializerOptions CreateSerializerOptions()
+        {
+            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+            options.Converters.Add(new JsonStringEnumConverter());
+            return options;
+        }
 
         public KafkaMessagingService(ILogger<KafkaMessagingService> logger)
         {
@@ -28,7 +37,7 @@ namespace SpectBackend.Services
         {
             try
             {
-                var json = JsonConvert.SerializeObject(message);
+                var json = JsonSerializer.Serialize(message, SerializerOptions);
                 await _producer.ProduceAsync(topic, new Message<Null, string> { Value = json });
             }
             catch (Exception exception)
