@@ -1,19 +1,28 @@
-version: "3.3"
 services:
   spect-backend:
     container_name: spect-backend
-    build: ./SpectBackend
-    init: true
-    stop_grace_period: 40s
+    build: ./spect-backend/SpectBackend
     ports: 
       - 5010:5010
     networks:
-      - spect
+      - spect-ui
+      - spect-db
     volumes: 
       - /regor/spect-images:/dm
       - /regor/ui/spect:/ui
       - /regor/spect-creds:/creds
     restart: unless-stopped
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+      spect-user-worker:
+        condition: service_started
+      spect-comment-broker:
+        condition: service_started
+      spect-kafka:
+        condition: service_healthy
     environment: 
       - ASPNETCORE_URLS=http://+:5010
       - REDIS_HOST=spect-redis
@@ -23,6 +32,207 @@ services:
       - MONGO_HOST=spect-mongo
       - MONGO_PORT=27017
       - MEDIA_BASE_DIR=/dm
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-kafka:9092}
+    init: true
+    stop_grace_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-user-worker:
+    container_name: spect-user-worker
+    build: 
+      context: ./spect-user-worker
+      args: 
+        - NPM_TOKEN_ARG=${NPM_TOKEN_ARG:-***REMOVED***}
+    ports: 
+      - 6525:6525
+    networks:
+      - spect-ui
+      - spect-db
+    restart: unless-stopped
+    environment: 
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:6525/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+    init: true
+    stop_grace_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-comment-broker:
+    container_name: spect-comment-broker
+    build: 
+      context: ./spect-comment-broker
+      args: 
+        - NPM_TOKEN_ARG=${NPM_TOKEN_ARG:-***REMOVED***}
+    ports: 
+      - 6700:6700
+    networks:
+      - spect-ui
+      - spect-db
+    restart: unless-stopped
+    environment: 
+      - REDIS_HOST=spect-redis
+      - MONGO_HOST=spect-mongo
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:6700/health/ready"]
+      interval: 30s
+      timeout: 3s
+      start_period: 60s
+      retries: 10
+    init: true
+    stop_grace_period: 30s
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-ui:
+      build: 
+        context: ./spect-ui
+      networks:
+         - spect-ui
+      container_name: spect-ui
+      depends_on:
+        spect-backend:
+          condition: service_started
+        spect-comment-broker:
+          condition: service_started
+      restart: unless-stopped
+      healthcheck:
+         test: ["CMD-SHELL", "wget -q --spider http://localhost:5003/ || exit 1"]
+         interval: 30s
+         timeout: 5s
+         retries: 3
+         start_period: 10s
+      ports:
+         - 5003:5003
+      volumes:
+         - /regor/docker/spect/spect-ui/dist/browser:/ui
+         - /regor/spect-images:/spect-media
+  spect-mongo:
+    container_name: spect-mongo
+    image: mongo:4.4.6
+    ports: 
+     - 27019:27017
+    networks: 
+     - spect-db
+    volumes: 
+     - /regor/mongodb-storage/spect.prod:/data/db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-kafka:
+    container_name: spect-kafka
+    image: apache/kafka:4.1.1
+    ports:
+      - 9094:9094
+    networks:
+      - spect-db
+    volumes:
+      - /regor/kafka/spect/data:/var/lib/kafka/data
+    restart: unless-stopped
+    environment:
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://spect-kafka:9092,EXTERNAL://${KAFKA_EXTERNAL_HOST:-localhost}:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@spect-kafka:9093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    init: true
+    stop_grace_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-kafka-ui:
+    container_name: spect-kafka-ui
+    image: ghcr.io/kafbat/kafka-ui:latest
+    ports:
+      - 5020:8080
+    networks:
+      - spect-db
+    restart: unless-stopped
+    depends_on:
+      spect-kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_CLUSTERS_0_NAME: spect
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: spect-kafka:9092
+    init: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  spect-redis:
+    container_name: spect-redis
+    image: redis:8.10.2-alpine3.23
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: 
+      - 6380:6380
+    networks:
+      - spect-db
+    volumes:
+      - /regor/redis/spect:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
 networks:
-  spect:
-    external: true
+    spect-db:
+        name: spect-db
+        driver: bridge
+    spect-ui:
+        name: spect-ui
+        driver: bridge

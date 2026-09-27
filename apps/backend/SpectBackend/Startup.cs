@@ -50,6 +50,7 @@ namespace SpectBackend
             services.AddSingleton<IDisqusClient, DisqusClient>();
             services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
             services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
+            services.AddSingleton<IKafkaMessagingService, KafkaMessagingService>();
             services.AddSingleton<IRedisService, RedisService>();
             services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>();
             services.AddSwaggerGen(c =>

@@ -1,0 +1,45 @@
+using System;
+using System.Threading.Tasks;
+using Confluent.Kafka;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using SpectBackend.Interfaces;
+
+namespace SpectBackend.Services
+{
+    public class KafkaMessagingService : IKafkaMessagingService, IDisposable
+    {
+        private readonly IProducer<Null, string> _producer;
+        private readonly ILogger<KafkaMessagingService> _logger;
+
+        public KafkaMessagingService(ILogger<KafkaMessagingService> logger)
+        {
+            _logger = logger;
+            var bootstrapServers = Environment.GetEnvironmentVariable("KAFKA_BOOTSTRAP_SERVERS")
+                                   ?? "localhost:9094";
+            _producer = new ProducerBuilder<Null, string>(new ProducerConfig
+            {
+                BootstrapServers = bootstrapServers
+            }).Build();
+            _logger.LogInformation("Kafka producer configured for {KafkaBootstrapServers}", bootstrapServers);
+        }
+
+        public async Task PublishAsync<T>(string topic, T message)
+        {
+            try
+            {
+                var json = JsonConvert.SerializeObject(message);
+                await _producer.ProduceAsync(topic, new Message<Null, string> { Value = json });
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Failed to publish message to Kafka topic {KafkaTopic}", topic);
+            }
+        }
+
+        public void Dispose()
+        {
+            _producer.Dispose();
+        }
+    }
+}
