@@ -12,14 +12,19 @@ import {
   RedisTopic,
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { createClient, RedisClientType } from 'redis';
 
 import { hours, minutes } from '../../../../utils/time';
 import { wait } from '../../../../utils/wait';
 
 @Injectable()
-export class RedisCacheService implements OnModuleDestroy {
+export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
   // #region Properties (6)
 
   private readonly logger = new Logger(RedisCacheService.name);
@@ -44,8 +49,8 @@ export class RedisCacheService implements OnModuleDestroy {
 
   // #region Constructors (1)
 
-  constructor() {
-    this.setupRedis();
+  public async onModuleInit() {
+    await this.setupRedis();
   }
 
   // #endregion Constructors (1)
@@ -180,7 +185,7 @@ export class RedisCacheService implements OnModuleDestroy {
 
   // #endregion Public Methods (14)
 
-  // #region Private Methods (3)
+  // #region Private Methods (4)
 
   private onRedisConnect() {
     this.logger.log(`Connected to redis: ${this.redisUrl}`);
@@ -200,6 +205,7 @@ export class RedisCacheService implements OnModuleDestroy {
     this.redisClient.on('error', (err) => this.onRedisError(err));
     this.redisClient.on('connect', () => this.onRedisConnect());
     await this.connectWithRetry();
+    await this.waitForRedisReady();
   }
 
   // Redis rejects commands (including the initial connection handshake)
@@ -213,6 +219,25 @@ export class RedisCacheService implements OnModuleDestroy {
       );
       await wait(retryDelayMs);
       await this.connectWithRetry(retryDelayMs);
+    }
+  }
+
+  // Blocks until redis finishes restoring its dataset (PING keeps failing with "LOADING").
+  private async waitForRedisReady(retryDelayMs = 1000): Promise<void> {
+    while (true) {
+      try {
+        await this.redisClient.ping();
+        return;
+      } catch (error) {
+        if (!String(error).includes('LOADING')) {
+          throw error;
+        }
+
+        this.logger.warn(
+          'Redis is loading its dataset; waiting to become ready',
+        );
+        await wait(retryDelayMs);
+      }
     }
   }
 
