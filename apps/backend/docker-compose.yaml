@@ -7,6 +7,7 @@ services:
     networks:
       - spect-ui
       - spect-db
+      - spect-kafka
     volumes: 
       - /regor/spect-images:/dm
       - /regor/ui/spect:/ui
@@ -119,15 +120,14 @@ services:
           condition: service_started
       restart: unless-stopped
       healthcheck:
-         test: ["CMD-SHELL", "wget -q --spider http://localhost:5003/ || exit 1"]
-         interval: 30s
-         timeout: 5s
-         retries: 3
-         start_period: 10s
+        test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5003/"]
+        interval: 30s
+        timeout: 5s
+        retries: 3
+        start_period: 10s
       ports:
          - 5003:5003
       volumes:
-         - /regor/docker/spect/spect-ui/dist/browser:/ui
          - /regor/spect-images:/spect-media
   spect-mongo:
     container_name: spect-mongo
@@ -156,7 +156,7 @@ services:
     ports:
       - 9094:9094
     networks:
-      - spect-db
+      - spect-kafka
     volumes:
       - /regor/kafka/spect/data:/var/lib/kafka/data
     restart: unless-stopped
@@ -179,10 +179,10 @@ services:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
       interval: 10s
       timeout: 10s
-      retries: 10
-      start_period: 30s
+      retries: 12
+      start_period: 60s
     init: true
-    stop_grace_period: 30s
+    stop_grace_period: 1m
     logging:
       driver: "json-file"
       options:
@@ -194,7 +194,7 @@ services:
     ports:
       - 5020:8080
     networks:
-      - spect-db
+      - spect-kafka
     restart: unless-stopped
     depends_on:
       spect-kafka:
@@ -213,18 +213,18 @@ services:
     image: redis:8.10.2-alpine3.23
     command: ["redis-server", "--appendonly", "yes"]
     ports: 
-      - 6380:6380
+      - 6380:6379
     networks:
       - spect-db
     volumes:
       - /regor/redis/spect:/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      test: ["CMD", "redis-cli", "-h", "127.0.0.1", "-p", "6379", "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 20s
+      start_period: 60s
     logging:
       driver: "json-file"
       options:
@@ -235,4 +235,7 @@ networks:
         driver: bridge
     spect-ui:
         name: spect-ui
+        driver: bridge
+    spect-kafka:
+        name: spect-kafka
         driver: bridge
