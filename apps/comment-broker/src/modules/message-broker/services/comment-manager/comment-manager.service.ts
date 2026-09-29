@@ -9,7 +9,6 @@ import { EventBus } from '@nestjs/cqrs';
 
 import { ThreadEnricherService } from '../../../enricher/services/thread-enricher/thread-enricher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
-import { BulkNewCommentsEvent } from '../../events/bulk-new.comments.event';
 import { NewCommentEvent } from '../../events/new.comment.event';
 import { VoteEvent } from '../../events/vote.event';
 
@@ -57,18 +56,16 @@ export class CommentManagerService {
   }
 
   public async bulkAddComments(comments: DisqusComment[]) {
-    const newComments: DisqusComment[] = [];
     for (const comment of comments) {
       const isInCache = await this.redisCacheService.isCommentInCache(
         comment.commentBody.disqusId,
       );
       if (!isInCache) {
-        newComments.push(comment);
         await this.threadEnricherService.enrichCommentWithThreadInfo(comment);
+        this.eventBus.publish(new NewCommentEvent(comment));
       }
       await this.redisCacheService.addCommentWithThreadToCache(comment);
     }
-    this.eventBus.publish(new BulkNewCommentsEvent(newComments));
   }
 
   // #endregion Public Methods (5)

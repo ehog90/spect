@@ -1,15 +1,10 @@
-import {
-  DisqusComment,
-  DisqusThread,
-  DisqusVote,
-} from '@ehog90/spect-entities/disqus';
+import { DisqusComment, DisqusThread } from '@ehog90/spect-entities/disqus';
 import {
   extractRedisKey,
   getAllRedisKeys,
   getRedisKey,
   RedisCachedThread,
   RedisKey,
-  RedisTopic,
   searchRedisKeys,
 } from '@ehog90/spect-entities/redis';
 import {
@@ -168,22 +163,7 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
     return this.redisClient?.isReady ?? false;
   }
 
-  public async publishBulkComments(comments: DisqusComment[]) {
-    const commsntsMsg = JSON.stringify(comments);
-    await this.redisClient.publish(RedisTopic.BULK_COMMENTS, commsntsMsg);
-  }
-
-  public async publishComment(comment: DisqusComment) {
-    const commentMsg = JSON.stringify(comment);
-    await this.redisClient.publish(RedisTopic.COMMENTS, commentMsg);
-  }
-
-  public async publishVote(vote: DisqusVote) {
-    const voteMsg = JSON.stringify(vote);
-    await this.redisClient.publish(RedisTopic.VOTES, voteMsg);
-  }
-
-  // #endregion Public Methods (14)
+  // #endregion Public Methods (12)
 
   // #region Private Methods (4)
 

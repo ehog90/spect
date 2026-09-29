@@ -1,0 +1,73 @@
+import { DisqusComment, DisqusVote } from '@ehog90/spect-entities/disqus';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import { Kafka, Partitioners, Producer } from 'kafkajs';
+
+import { wait } from '../../../../utils/wait';
+
+export enum KafkaTopic {
+  COMMENTS_RAW = 'comments_raw',
+  VOTES_RAW = 'votes_raw',
+}
+
+@Injectable()
+export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(KafkaProducerService.name);
+  private readonly brokers = (
+    process.env.KAFKA_BROKERS ?? 'localhost:9094'
+  ).split(',');
+
+  private readonly kafka = new Kafka({
+    clientId: 'spect-comment-broker',
+    brokers: this.brokers,
+  });
+
+  private readonly producer: Producer = this.kafka.producer({
+    createPartitioner: Partitioners.LegacyPartitioner,
+  });
+
+  public async onModuleInit() {
+    await this.connectWithRetry();
+  }
+
+  public async onModuleDestroy() {
+    await this.producer.disconnect();
+  }
+
+  public async publishComment(comment: DisqusComment) {
+    await this.publish(
+      KafkaTopic.COMMENTS_RAW,
+      comment.commentBody.disqusId,
+      comment,
+    );
+  }
+
+  public async publishVote(vote: DisqusVote) {
+    await this.publish(KafkaTopic.VOTES_RAW, vote.voteId, vote);
+  }
+
+  private async publish(topic: KafkaTopic, key: string, value: unknown) {
+    await this.producer.send({
+      topic,
+      messages: [{ key, value: JSON.stringify(value) }],
+    });
+  }
+
+  // Kafka may not be ready yet (e.g. broker still starting up) when this service connects.
+  private async connectWithRetry(retryDelayMs = 2000): Promise<void> {
+    try {
+      await this.producer.connect();
+      this.logger.log(`Connected to kafka: ${this.brokers.join(',')}`);
+    } catch (error) {
+      this.logger.error(
+        `Failed to connect to kafka: ${error}. Retrying in ${retryDelayMs}ms`,
+      );
+      await wait(retryDelayMs);
+      await this.connectWithRetry(retryDelayMs);
+    }
+  }
+}
