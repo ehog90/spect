@@ -61,7 +61,7 @@ namespace SpectBackend.Services
             var bootstrapServers = Environment.GetEnvironmentVariable("KAFKA_BOOTSTRAP_SERVERS")
                                    ?? "localhost:9094";
             var groupId = Environment.GetEnvironmentVariable("KAFKA_CONSUMER_GROUP_ID")
-                          ?? "spect-backend";
+                          ?? "spect-dotnet-backend";
             _consumer = new ConsumerBuilder<byte[], string>(new ConsumerConfig
             {
                 BootstrapServers = bootstrapServers,
