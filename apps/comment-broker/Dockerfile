@@ -1,4 +1,6 @@
-FROM node:26.10-alpine3.23 AS build
+FROM node:26.10-alpine3.23 AS base
+
+FROM base AS build
 
 ARG NPM_TOKEN_ARG
 ENV NPM_TOKEN=$NPM_TOKEN_ARG
@@ -12,18 +14,25 @@ RUN npm ci
 
 COPY src/ ./src/
 
-RUN npm run build && npm prune --omit=dev
+RUN npm run build
 
-FROM node:26.10-alpine3.23 AS runtime
+FROM base AS runtime
+
+ARG NPM_TOKEN_ARG
 
 WORKDIR /app
 RUN apk add --no-cache tzdata \
 	&& cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime \
 	&& apk del tzdata
 
-COPY --from=build --chown=node:node /app/package.json ./package.json
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build /app/package.json /app/package-lock.json ./
+COPY .npmrc.actions .npmrc
 COPY --from=build --chown=node:node /app/dist ./dist
+
+RUN NPM_TOKEN=$NPM_TOKEN_ARG npm ci --omit=dev \
+	&& rm -f .npmrc
+
+RUN chown -R node:node /app
 
 USER node
 
