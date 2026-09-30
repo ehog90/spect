@@ -12,6 +12,7 @@ services:
       - 6525:6525
     networks:
       - spect
+      - spect-kafka
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6525/health/ready"]
@@ -22,6 +23,10 @@ services:
     environment: 
       - REDIS_HOST=spect-redis
       - MONGO_HOST=spect-mongo
+      - KAFKA_BROKERS=spect-kafka:9092
+      - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-user-worker}
 networks:
   spect:
+    external: true
+  spect-kafka:
     external: true
