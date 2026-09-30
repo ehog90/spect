@@ -1,36 +1,29 @@
 FROM node:26.10-alpine3.23 AS build
 
 ARG NPM_TOKEN_ARG
+ENV NPM_TOKEN=$NPM_TOKEN_ARG
+
 WORKDIR /app
 
-RUN apk add --no-cache tzdata \
-	&& cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime \
-	&& apk del tzdata
-
-COPY package.json package-lock.json tsconfig* .swcrc nest-cli.json /app/
+COPY package.json package-lock.json tsconfig* .swcrc nest-cli.json ./
 COPY .npmrc.actions .npmrc
 
-RUN NPM_TOKEN="$NPM_TOKEN_ARG" npm ci \
-	&& rm -f .npmrc \
-	&& npm cache clean --force
+RUN npm ci
 
-COPY src/ /app/src/
+COPY src/ ./src/
 
-RUN npm run build \
-	&& npm prune --omit=dev
+RUN npm run build && npm prune --omit=dev
 
 FROM node:26.10-alpine3.23 AS runtime
 
 WORKDIR /app
-ENV NODE_ENV=production
-
 RUN apk add --no-cache tzdata \
 	&& cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime \
 	&& apk del tzdata
 
+COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
-COPY --chown=node:node package.json ./package.json
 
 USER node
 
