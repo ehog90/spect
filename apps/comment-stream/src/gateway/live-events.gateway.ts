@@ -14,7 +14,7 @@ import type {
   LiveEventRoom,
 } from './live-events.types.js';
 
-@WebSocketGateway()
+@WebSocketGateway({ path: '/live' })
 export class LiveEventsGateway {
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;

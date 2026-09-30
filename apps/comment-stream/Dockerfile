@@ -10,7 +10,7 @@ RUN npm ci
 
 COPY src/ ./src/
 
-RUN npm run build && npm prune --omit=dev
+RUN npm run build
 
 FROM base AS runtime
 
@@ -19,8 +19,9 @@ RUN apk add --no-cache tzdata \
 	&& cp /usr/share/zoneinfo/Europe/Budapest /etc/localtime \
 	&& apk del tzdata
 
-COPY --from=build --chown=node:node /app/package.json ./package.json
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build /app/package.json /app/package-lock.json ./
+RUN npm ci --omit=dev
+
 COPY --from=build --chown=node:node /app/dist ./dist
 
 USER node
