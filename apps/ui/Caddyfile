@@ -21,6 +21,13 @@
         }
     }
 
+    @live path /live /live/*
+    handle @live {
+        reverse_proxy spect-comment-stream:5011 {
+            flush_interval -1
+        }
+    }
+
     @media path /spect-media*
     handle @media {
         root * /
