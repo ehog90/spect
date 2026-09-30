@@ -1,0 +1,82 @@
+export type CommentThreadBody = {
+   threadId: string;
+   name: string;
+   link: string;
+   created: Date;
+   slug: string;
+};
+
+export type CommentUnsavedMedia = {
+   disqusMediaType: string;
+   id: string;
+   providerName: string;
+   resolvedUrl: string;
+   thumbnailUrl: string;
+   title: string;
+};
+
+export type CommentImage = {
+   resolvedUrl: string;
+   isAnimated: boolean;
+   name: string;
+   lastTime: Date | string;
+   authorId: string;
+   size: number;
+   commentsCount: number;
+   lastForum: string;
+   lastUserId: string;
+   lastUserName: string;
+   version?: number;
+   path?: string;
+};
+
+export type CommentAuthor = {
+   userName: string;
+   displayName: string;
+   userId: string;
+};
+
+export type CommentMessage = {
+   raw: string;
+   formatted: string;
+   hash: string;
+};
+
+export type CommentBody = {
+   disqusId: string;
+   author: CommentAuthor;
+   message: CommentMessage;
+   time: Date;
+};
+
+export type CommentVotesData = {
+   upvotes: string[];
+   downvotes: string[];
+};
+
+export type Comment = {
+   forumId: string;
+   threadBody: CommentThreadBody;
+   unsavedMedia: CommentUnsavedMedia[];
+   images: CommentImage[] | null;
+   commentBody: CommentBody;
+   votesData: CommentVotesData;
+};
+
+export type Vote = {
+   forumId: string;
+   commentId: string;
+   voteId: string;
+   threadId: string;
+   vote: number;
+   votePrev: number;
+   recipientUserId: string;
+   voterUserId: string;
+};
+
+export type TickEvent = {
+   readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE';
+   readonly voteDirection: number | null;
+   readonly commentId: string;
+   readonly threadId: string;
+};
