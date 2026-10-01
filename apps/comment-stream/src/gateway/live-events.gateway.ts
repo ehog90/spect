@@ -1,9 +1,14 @@
+import { Logger } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+} from '@nestjs/websockets';
+import type {
+  OnGatewayConnection,
+  OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import type { Comment, TickEvent, Vote } from '../types/live-events.types.js';
@@ -14,10 +19,29 @@ import type {
   LiveEventRoom,
 } from './live-events.types.js';
 
-@WebSocketGateway({ path: '/live' })
-export class LiveEventsGateway {
+@WebSocketGateway({
+  path: '/live',
+  cors: { origin: /^http:\/\/localhost(?::\d+)?$/ },
+})
+export class LiveEventsGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
+  private readonly logger = new Logger(LiveEventsGateway.name);
+
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;
+
+  handleConnection(
+    client: Socket<LiveEventsClientEvents, LiveEventsServerEvents>,
+  ): void {
+    this.logger.log(`🔌 Client connected: ${client.id}`);
+  }
+
+  handleDisconnect(
+    client: Socket<LiveEventsClientEvents, LiveEventsServerEvents>,
+  ): void {
+    this.logger.log(`👋 Client disconnected: ${client.id}`);
+  }
 
   @SubscribeMessage('join-room')
   joinRoom(
@@ -26,6 +50,7 @@ export class LiveEventsGateway {
     @MessageBody() room: LiveEventRoom,
   ): void {
     void client.join(room);
+    this.logger.log(`🚪 Client ${client.id} joined room: ${room}`);
   }
 
   @SubscribeMessage('leave-room')
@@ -35,17 +60,26 @@ export class LiveEventsGateway {
     @MessageBody() room: LiveEventRoom,
   ): void {
     void client.leave(room);
+    this.logger.log(`🚪 Client ${client.id} left room: ${room}`);
   }
 
   emitComment(comment: Comment): void {
     this.server.to(LIVE_EVENT_ROOMS.comments).emit('comments', comment);
+    const author = comment.commentBody.author;
+    this.logger.log(
+      `💬 Emitted comment ${comment.commentBody.disqusId} by ${author.displayName || author.userName || author.userId} in thread ${comment.threadBody.threadId}`,
+    );
   }
 
   emitTick(tick: TickEvent): void {
     this.server.to(LIVE_EVENT_ROOMS.ticks).emit('ticks', tick);
+    this.logger.log('⏱️ Emitted ticks event');
   }
 
   emitVote(vote: Vote): void {
     this.server.to(LIVE_EVENT_ROOMS.votes).emit('votes', vote);
+    this.logger.log(
+      `🗳️ Emitted vote ${vote.voteId} by ${vote.voterUserId} for ${vote.recipientUserId} on comment ${vote.commentId}: ${vote.votePrev} -> ${vote.vote}`,
+    );
   }
 }

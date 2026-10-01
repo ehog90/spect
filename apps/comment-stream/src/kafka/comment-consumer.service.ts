@@ -1,5 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { Kafka, type Consumer } from 'kafkajs';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Kafka, logLevel, type Consumer } from 'kafkajs';
 import { LiveEventsGateway } from '../gateway/live-events.gateway.js';
 import type { Comment, TickEvent, Vote } from '../types/live-events.types.js';
 
@@ -15,7 +15,6 @@ const DEFAULT_CONSUMER_GROUP_ID = 'spect-comment-stream';
 
 @Injectable()
 export class CommentConsumerService implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(CommentConsumerService.name);
   private readonly brokers = this.getBrokers();
   private readonly consumer: Consumer;
   private shuttingDown = false;
@@ -25,6 +24,7 @@ export class CommentConsumerService implements OnModuleInit, OnModuleDestroy {
     const kafka = new Kafka({
       clientId: 'spect-comment-stream',
       brokers: this.brokers,
+      logLevel: logLevel.NOTHING,
     });
     this.consumer = kafka.consumer({
       groupId:
@@ -64,37 +64,23 @@ export class CommentConsumerService implements OnModuleInit, OnModuleDestroy {
           switch (topic) {
             case 'comments': {
               const comment = JSON.parse(raw) as Comment;
-              const author = comment.commentBody.author;
-              this.logger.log(
-                `💬 Comment by ${author.displayName || author.userName || author.userId}`,
-              );
               this.liveEventsGateway.emitComment(comment);
               break;
             }
             case 'votes': {
               const vote = JSON.parse(raw) as Vote;
-              this.logger.log(
-                `🗳️ Vote by ${vote.voterUserId || vote.recipientUserId} on comment ${vote.commentId}`,
-              );
               this.liveEventsGateway.emitVote(vote);
               break;
             }
             case 'ticks': {
               const tick = JSON.parse(raw) as TickEvent;
-              this.logger.log(
-                `⏱️ ${tick.eventType} for comment ${tick.commentId} in thread ${tick.threadId}`,
-              );
               this.liveEventsGateway.emitTick(tick);
               break;
             }
-            default:
-              this.logger.warn(`📨 Ignoring unsubscribed Kafka topic: ${topic}`);
           }
         },
       });
-    } catch (error) {
-      this.logger.error(`Failed to start Kafka consumer: ${error}`);
-    }
+    } catch {}
   }
 
   private async connectWithRetry(retryDelayMs = 2000): Promise<void> {
@@ -106,16 +92,11 @@ export class CommentConsumerService implements OnModuleInit, OnModuleDestroy {
           return;
         }
         this.connected = true;
-        this.logger.log(`Connected to kafka: ${this.brokers.join(',')}`);
         return;
       } catch (error) {
         if (this.shuttingDown) return;
-        this.logger.error(
-          `Failed to connect to kafka: ${error}. Retrying in ${retryDelayMs}ms`,
-        );
         await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
       }
     }
   }
-
 }
