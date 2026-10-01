@@ -29,7 +29,7 @@ COPY --from=build /app/package.json /app/package-lock.json ./
 COPY .npmrc.actions .npmrc
 COPY --from=build --chown=node:node /app/dist ./dist
 
-RUN NPM_TOKEN=$NPM_TOKEN_ARG npm ci --omit=dev \
+RUN NPM_TOKEN=$NPM_TOKEN_ARG npm ci --omit=dev --ignore-scripts \
 	&& rm -f .npmrc
 
 RUN chown -R node:node /app
