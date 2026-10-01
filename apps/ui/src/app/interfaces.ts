@@ -269,8 +269,6 @@ export interface IChronologyView {
    chronology: ICommentChronology[];
 }
 
-export type EventType = 'comment' | 'vote';
-
 export interface ILiveCommentEvent {
    type: EventType;
    event: IComment | IVote;

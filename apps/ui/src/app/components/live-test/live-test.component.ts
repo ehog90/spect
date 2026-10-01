@@ -1,6 +1,5 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { environment } from 'environments/environment';
 import { ToastrService } from 'ngx-toastr';
 import { distinctUntilChanged } from 'rxjs/operators';
 
@@ -138,10 +137,6 @@ export class LiveTestComponent implements OnInit, OnDestroy {
             return true;
          });
       }
-   }
-
-   public get signalREndpoint(): string {
-      return environment.production ? 'api/comment-events' : 'http://localhost:5003/api/comment-events';
    }
 
    public get votesOn() {

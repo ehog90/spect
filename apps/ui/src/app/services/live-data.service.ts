@@ -1,10 +1,21 @@
 import { Injectable } from '@angular/core';
-import { IComment } from '@app/interfaces';
-import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
+import { IComment, ITickEvent, IVote } from '@app/interfaces';
+import { io, type Socket } from 'socket.io-client';
 import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
 
-import { ITickEvent, IVote } from './../interfaces';
+type LiveRoom = 'comments' | 'ticks' | 'votes';
+
+interface LiveServerEvents {
+   comments: (comment: IComment) => void;
+   ticks: (tickEvent: ITickEvent) => void;
+   votes: (vote: IVote) => void;
+}
+
+interface LiveClientEvents {
+   'join-room': (room: LiveRoom) => void;
+   'leave-room': (room: LiveRoom) => void;
+}
 
 @Injectable({
    providedIn: 'root',
@@ -16,9 +27,8 @@ export class LiveDataService {
    private _downvotesCount = 0;
    private _upvotesCount = 0;
    private _votesCount = 0;
-   private commentEventsConnection: HubConnection;
-   private tickEventsConnection: HubConnection;
-   private voteEventsConnection: HubConnection;
+   private activeRooms = new Set<LiveRoom>();
+   private socket?: Socket<LiveServerEvents, LiveClientEvents>;
 
    public readonly commentEvents = new Subject<IComment>();
    public readonly tickEvents = new Subject<ITickEvent>();
@@ -28,14 +38,6 @@ export class LiveDataService {
 
    // #region Public Accessors (8)
 
-   public get baseUrl() {
-      return environment.production ? 'api/hubs' : 'http://localhost:5003/api/hubs';
-   }
-
-   public get commentEventsEndpoint(): string {
-      return `${this.baseUrl}/comment-events`;
-   }
-
    public get commentsCount() {
       return this._commentsCount;
    }
@@ -44,16 +46,8 @@ export class LiveDataService {
       return this._downvotesCount;
    }
 
-   public get tickEventsEndpoint(): string {
-      return `${this.baseUrl}/tick-events`;
-   }
-
    public get upvotesCount() {
       return this._upvotesCount;
-   }
-
-   public get voteEventsEndpoint(): string {
-      return `${this.baseUrl}/vote-events`;
    }
 
    public get votesCount() {
@@ -65,28 +59,87 @@ export class LiveDataService {
    // #region Public Methods (6)
 
    public async startLiveComments() {
-      await this.commentEventsConnection?.stop();
-      this.commentEventsConnection = new HubConnectionBuilder().withUrl(this.commentEventsEndpoint).build();
-      await this.commentEventsConnection.start();
-      this.commentEventsConnection.on('Comment', (args) => {
-         this.commentEvents.next(args);
-      });
+      await this.startRoom('comments');
    }
 
    public async startLiveVotes() {
-      await this.voteEventsConnection?.stop();
-      this.voteEventsConnection = new HubConnectionBuilder().withUrl(this.voteEventsEndpoint).build();
-      await this.voteEventsConnection.start();
-      this.voteEventsConnection.on('Vote', (args) => {
-         this.voteEvents.next(args);
-      });
+      await this.startRoom('votes');
    }
 
    public async startTicks() {
-      this.tickEventsConnection?.stop();
-      this.tickEventsConnection = new HubConnectionBuilder().withUrl(this.tickEventsEndpoint).build();
-      await this.tickEventsConnection.start();
-      this.tickEventsConnection.on('LiveTick', (tickEvent: ITickEvent) => {
+      await this.startRoom('ticks');
+   }
+
+   public async stopLiveComments() {
+      this.stopRoom('comments');
+   }
+
+   public async stopLiveVotes() {
+      this.stopRoom('votes');
+   }
+
+   public async stopTicks() {
+      this.stopRoom('ticks');
+   }
+
+   private async startRoom(room: LiveRoom) {
+      this.activeRooms.add(room);
+      const socket = this.socket ?? this.createSocket();
+      if (!socket.connected) {
+         await this.waitForConnection(socket);
+      } else {
+         socket.emit('join-room', room);
+      }
+   }
+
+   private waitForConnection(socket: Socket<LiveServerEvents, LiveClientEvents>): Promise<void> {
+      return new Promise((resolve, reject) => {
+         const cleanup = () => {
+            socket.off('connect', onConnect);
+            socket.off('connect_error', onConnectError);
+            socket.off('disconnect', onDisconnect);
+         };
+         const onConnect = () => {
+            cleanup();
+            resolve();
+         };
+         const onConnectError = (error: Error) => {
+            cleanup();
+            reject(error);
+         };
+         const onDisconnect = (reason: string) => {
+            cleanup();
+            reject(new Error(`Socket disconnected before connecting: ${reason}`));
+         };
+
+         socket.once('connect', onConnect);
+         socket.once('connect_error', onConnectError);
+         socket.once('disconnect', onDisconnect);
+         socket.connect();
+      });
+   }
+
+   private stopRoom(room: LiveRoom) {
+      this.activeRooms.delete(room);
+      if (this.socket?.connected) {
+         this.socket.emit('leave-room', room);
+      }
+      if (this.activeRooms.size === 0) {
+         this.socket?.disconnect();
+         this.socket = undefined;
+      }
+   }
+
+   private createSocket(): Socket<LiveServerEvents, LiveClientEvents> {
+      const socket = io(environment.production ? undefined : 'http://localhost:5011', {
+         autoConnect: false,
+         path: environment.production ? '/api/socket' : '/live',
+      }) as Socket<LiveServerEvents, LiveClientEvents>;
+      socket.on('connect', () => {
+         this.activeRooms.forEach((room) => socket.emit('join-room', room));
+      });
+      socket.on('comments', (comment: IComment) => this.commentEvents.next(comment));
+      socket.on('ticks', (tickEvent: ITickEvent) => {
          switch (tickEvent.eventType) {
             case 'COMMENT':
                ++this._commentsCount;
@@ -102,18 +155,9 @@ export class LiveDataService {
          }
          this.tickEvents.next(tickEvent);
       });
-   }
-
-   public async stopLiveComments() {
-      await this.commentEventsConnection?.stop();
-   }
-
-   public async stopLiveVotes() {
-      await this.commentEventsConnection?.stop();
-   }
-
-   public async stopTicks() {
-      await this.tickEventsConnection.stop();
+      socket.on('votes', (vote: IVote) => this.voteEvents.next(vote));
+      this.socket = socket;
+      return socket;
    }
 
    // #endregion Public Methods (6)
