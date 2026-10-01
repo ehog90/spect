@@ -2,7 +2,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Confluent.Kafka;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -11,8 +10,6 @@ using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Exceptions;
 using SpectBackend.Interfaces;
-using SpectBackend.Interfaces.SignalRHubs;
-using SpectBackend.SignalRHubs;
 using StackExchange.Redis;
 
 namespace SpectBackend.Services
@@ -26,9 +23,6 @@ namespace SpectBackend.Services
         private readonly IDisqusEnricher _disqusEnricher;
         private readonly ICommentManagerService _commentManagerService;
         private readonly IKafkaMessagingService _kafkaMessagingService;
-        private readonly IHubContext<CommentEventsHub, ICommentEventsHub> _commentEventsHub;
-        private readonly IHubContext<TickEventsHub, ITickEventsHub> _tickEventsHub;
-        private readonly IHubContext<VoteEventsHub, IVoteEventsHub> _voteEventsHub;
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<KafkaConsumerService> _logger;
         private readonly JsonSerializerSettings _serializerSettings = new()
@@ -40,18 +34,12 @@ namespace SpectBackend.Services
             IDisqusEnricher disqusEnricher,
             ICommentManagerService commentManagerService,
             IKafkaMessagingService kafkaMessagingService,
-            IHubContext<CommentEventsHub, ICommentEventsHub> commentEventsHub,
-            IHubContext<TickEventsHub, ITickEventsHub> tickEventsHub,
-            IHubContext<VoteEventsHub, IVoteEventsHub> voteEventsHub,
             IMongoDao mongoDao,
             ILogger<KafkaConsumerService> logger)
         {
             _disqusEnricher = disqusEnricher;
             _commentManagerService = commentManagerService;
             _kafkaMessagingService = kafkaMessagingService;
-            _commentEventsHub = commentEventsHub;
-            _tickEventsHub = tickEventsHub;
-            _voteEventsHub = voteEventsHub;
             _mongoDao = mongoDao;
             _logger = logger;
 
@@ -127,9 +115,7 @@ namespace SpectBackend.Services
                 return;
             }
 
-            await _voteEventsHub.Clients.All.Vote(vote);
             var tickEvent = TickEvent.Of(vote);
-            await _tickEventsHub.Clients.All.LiveTick(tickEvent);
             await _kafkaMessagingService.PublishAsync("votes", vote);
             await _kafkaMessagingService.PublishAsync("ticks", tickEvent);
             await _mongoDao.AppendVoteAsync(vote);
@@ -161,9 +147,7 @@ namespace SpectBackend.Services
                 var thread = await GetDisqusThread(comment);
                 await _disqusEnricher.UpdateThreadData(thread);
                 await _commentManagerService.PushNewComment(comment);
-                await _commentEventsHub.Clients.All.Comment(comment);
                 var tickEvent = TickEvent.Of(comment);
-                await _tickEventsHub.Clients.All.LiveTick(tickEvent);
                 await _kafkaMessagingService.PublishAsync("comments", comment);
                 await _kafkaMessagingService.PublishAsync("ticks", tickEvent);
             }

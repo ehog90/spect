@@ -9,7 +9,6 @@ using Microsoft.OpenApi.Models;
 using SpectBackend.ActionFilters;
 using SpectBackend.Interfaces;
 using SpectBackend.Services;
-using SpectBackend.SignalRHubs;
 
 namespace SpectBackend
 {
@@ -36,11 +35,6 @@ namespace SpectBackend
                 {
                     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
                 });
-            services.AddSignalR().AddJsonProtocol(options =>
-            {
-                options.PayloadSerializerOptions.Converters
-                    .Add(new JsonStringEnumConverter());
-            });
             services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
             services.AddSingleton<IMongoDao, MongoDao>();
             services.AddSingleton<IFirebaseService, FirebaseService>();
@@ -96,13 +90,6 @@ namespace SpectBackend
             {
                 c.SwaggerEndpoint("/api/sw/v1/sw.json", "Spect API");
                 c.RoutePrefix = "docs/sw";
-            });
-            app.UseRouting();
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapHub<CommentEventsHub>("/api/hubs/comment-events");
-                endpoints.MapHub<TickEventsHub>("/api/hubs/tick-events");
-                endpoints.MapHub<VoteEventsHub>("/api/hubs/vote-events");
             });
         }
     }
