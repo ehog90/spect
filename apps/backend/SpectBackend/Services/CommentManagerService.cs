@@ -4,12 +4,10 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Threading.Tasks.Dataflow;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using SpectBackend.Constants;
 using SpectBackend.Entities.Mongo;
-using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
 
 namespace SpectBackend.Services
@@ -39,23 +37,24 @@ namespace SpectBackend.Services
             flagbotsTimer
                 .Select(_ => Observable.FromAsync(RecheckFlagbottedUsersAsync))
                 .Concat()
-                .Subscribe(_ => { }, exception => _logger.LogError(exception, "Flagbot refresh failed"));
+                .Subscribe(_ => { }, exception => _logger.LogError(exception, "⚠️ Flagbot refresh failed"));
         }
 
         private async Task RecheckFlagbottedUsersAsync()
         {
-            _logger.LogInformation("Loading robot and flagbot data");
+            _logger.LogInformation("🤖 Loading robot and flagbot data");
             _flagbottedUsers = (await _mongoDao.GetFlagbottedUsersAsync(CancellationToken.None)).Select(x => x.UserId)
                 .ToList();
             _robots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
-            _logger.LogInformation("Robot and flagbot data loaded.");
+            _logger.LogInformation("✅ Robot and flagbot data loaded.");
         }
 
         public async Task PushNewComment(Comment comment)
         {
-            var logMessage =
-                $"[{comment.ForumId}] New comment received by {comment.CommentBody.Author.DisplayName}";
-            _logger.LogInformation(logMessage);
+            var commentText = comment.CommentBody.Message.Raw?.Replace("\r", " ").Replace("\n", " ") ??
+                              string.Empty;
+            _logger.LogInformation("💬 [{ForumId}] New comment received by {DisplayName}: {CommentText}",
+                comment.ForumId, comment.CommentBody.Author.DisplayName, commentText);
             await _mediaHandlerService.ProcessMediaForComment(comment);
             var regorMentions = new List<Comment>();
             var disqusComment = comment;
@@ -75,11 +74,10 @@ namespace SpectBackend.Services
                 await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
             }
             await PushStatistics(comment);
-            var regoringsBlock = new ActionBlock<Comment>(async regoring =>
+            if (regorMentions.Count > 0)
             {
-                await _mongoDao.SaveCommentToRegoringsAsync(regoring);
-            });
-            await regoringsBlock.PostAllAndWait(regorMentions);
+                await _mongoDao.SaveCommentToRegoringsAsync(regorMentions[0]);
+            }
             await _firebaseService.NotifyAsync(regorMentions, "r");
         }
 

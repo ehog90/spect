@@ -65,7 +65,7 @@ namespace SpectBackend.Services
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _consumer.Subscribe(new[] { CommentsTopic, VotesTopic });
-            _logger.LogInformation("Kafka consumer subscribed to {CommentsTopic} and {VotesTopic}",
+            _logger.LogInformation("📡 Kafka consumer subscribed to {CommentsTopic} and {VotesTopic}",
                 CommentsTopic, VotesTopic);
 
             try
@@ -79,7 +79,7 @@ namespace SpectBackend.Services
                     }
                     catch (ConsumeException exception)
                     {
-                        _logger.LogError(exception, "Kafka consume failed");
+                        _logger.LogError(exception, "❌ Kafka consume failed");
                         continue;
                     }
 
@@ -111,7 +111,7 @@ namespace SpectBackend.Services
             var vote = JsonConvert.DeserializeObject<DisqusVote>(message, _serializerSettings);
             if (vote == null)
             {
-                _logger.LogWarning("Ignoring empty or invalid vote message");
+                _logger.LogWarning("⚠️ Ignoring empty or invalid vote message");
                 return;
             }
 
@@ -140,7 +140,7 @@ namespace SpectBackend.Services
                 var comment = JsonConvert.DeserializeObject<Comment>(message, _serializerSettings);
                 if (comment == null)
                 {
-                    _logger.LogWarning("Ignoring empty or invalid comment message");
+                    _logger.LogWarning("⚠️ Ignoring empty or invalid comment message");
                     return;
                 }
 
@@ -153,7 +153,7 @@ namespace SpectBackend.Services
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception, "Comment processing error");
+                _logger.LogError(exception, "❌ Comment processing error");
             }
         }
 

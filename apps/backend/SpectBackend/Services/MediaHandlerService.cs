@@ -5,9 +5,9 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Threading.Tasks.Dataflow;
 using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 using SpectBackend.Entities.Intermediate;
@@ -35,7 +35,7 @@ namespace SpectBackend.Services
             new()
             {
                 Quality = 45, Method = WebpEncodingMethod.Fastest,
-                TransparentColorMode = WebpTransparentColorMode.Preserve, FilterStrength = 0
+                TransparentColorMode = TransparentColorMode.Preserve, FilterStrength = 0
             };
 
         private static readonly WebpEncoder FullImageWebpConverter =
@@ -45,7 +45,7 @@ namespace SpectBackend.Services
             new()
             {
                 Quality = 45, Method = WebpEncodingMethod.BestQuality,
-                TransparentColorMode = WebpTransparentColorMode.Preserve, FilterStrength = 0
+                TransparentColorMode = TransparentColorMode.Preserve, FilterStrength = 0
             };
 
         private readonly IMongoDao _mongoDao;
@@ -109,7 +109,8 @@ namespace SpectBackend.Services
             var images = savedCommentMediae.Where(x =>
                 x.DisqusMediaType == "1" || x.DisqusMediaType == "2");
             comment.UnsavedMedia = savedCommentMediae.Where(x => x.DisqusMediaType == "3");
-            var saveImageBlock = new ActionBlock<LegacyMedia>(async savedCommentMedia =>
+
+            async Task SaveImageAsync(LegacyMedia savedCommentMedia)
             {
                 try
                 {
@@ -127,7 +128,7 @@ namespace SpectBackend.Services
                         {
                             var fullPicLoc = Path.Join(FullImagesDir, alreadySavedWithMd5.Name);
                             var thumbLoc = Path.Join(ThumbnailsDir, $"{alreadySavedWithMd5.Name}.jpg");
-                            _logger.LogWarning("{NewFileName}: Media is already saved in old format (), removing...",
+                            _logger.LogWarning("♻️ {NewFileName}: Media is already saved in old format, removing...",
                                 fullPicLoc);
                             try
                             {
@@ -136,7 +137,8 @@ namespace SpectBackend.Services
                             }
                             catch (Exception exception)
                             {
-                                _logger.LogWarning("{NewFileName}: Unable to delete legacy media", fullPicLoc);
+                                _logger.LogWarning(exception, "🗑️ {NewFileName}: Unable to delete legacy media",
+                                    fullPicLoc);
                             }
 
                             await _mongoDao.RemoveSavedMediaAsync(fullNameWithMd5, CancellationToken.None);
@@ -147,11 +149,14 @@ namespace SpectBackend.Services
                             originalImage.Height, GetMaximumSize(originalImage, true));
                         var (fullImageWidth, fullImageHeight, fullImageResize) = AdjustImageSize(originalImage.Width,
                             originalImage.Height, GetMaximumSize(originalImage));
-                        using var thumbnail = originalImage.Clone(context => { });
-                        if (thumbnailResize)
+                        // Resize while cloning to avoid holding a second full-size copy.
+                        using var thumbnail = originalImage.Clone(context =>
                         {
-                            thumbnail.Mutate(x => x.Resize(width, height));
-                        }
+                            if (thumbnailResize)
+                            {
+                                context.Resize(width, height);
+                            }
+                        });
 
                         if (fullImageResize)
                         {
@@ -173,7 +178,7 @@ namespace SpectBackend.Services
                             Path = $"{newPath}.{FullImageExtension}",
                             LastTime = comment.CommentBody.Time,
                             LastForum = comment.ForumId,
-                            IsAnimated = originalImage.Frames.Count() > 1,
+                            IsAnimated = originalImage.Frames.Count > 1,
                             Extension = FullImageExtension,
                             Comments = alreadySavedWithMd5?.Comments ?? Array.Empty<Comment>()
                         };
@@ -202,11 +207,11 @@ namespace SpectBackend.Services
                         {
                             if (exception.Message.Contains("already exists"))
                             {
-                                _logger.LogWarning("{NewFileName}: Media is already saved", newPath);
+                                _logger.LogWarning("📁 {NewFileName}: Media is already saved", newPath);
                             }
                             else
                             {
-                                _logger.LogError("Media processing error (single): {Exception}", exception);
+                                _logger.LogError(exception, "❌ Media processing error (single)");
                             }
                         }
 
@@ -216,13 +221,17 @@ namespace SpectBackend.Services
                 }
                 catch (Exception exception)
                 {
-                    _logger.LogError("Media processing error: {Exception}", exception);
+                    _logger.LogError(exception, "💥 Media processing error");
                 }
-            });
-            await saveImageBlock.PostAllAndWait(images);
-            var savedMediaBlock = new ActionBlock<Tuple<MediaWithComments, Comment>>(async data =>
+            }
+
+            foreach (var image in images)
             {
-                var (mediaWithComments, commentToProcess) = data;
+                await SaveImageAsync(image);
+            }
+
+            foreach (var (mediaWithComments, commentToProcess) in dataToSave)
+            {
                 try
                 {
                     var savedMedia = await _mongoDao.AddSavedMediaAsync(CancellationToken.None, mediaWithComments,
@@ -234,11 +243,15 @@ namespace SpectBackend.Services
                 {
                     if (exception.Message.Contains("duplicate key error index"))
                     {
-                        _logger.LogWarning("{Name}: Media is already saved to the database", mediaWithComments.Name);
+                        _logger.LogWarning("🔁 {Name}: Media is already saved to the database", mediaWithComments.Name);
+                    }
+                    else
+                    {
+                        _logger.LogError(exception, "🚫 {Name}: Failed to persist media", mediaWithComments.Name);
                     }
                 }
-            });
-            await savedMediaBlock.PostAllAndWait(dataToSave);
+            }
+
             comment.Images = savedMediae;
             return comment;
         }
@@ -277,7 +290,7 @@ namespace SpectBackend.Services
             }
             catch (Exception e)
             {
-                _logger.LogError("Media unlink error: {E}", e);
+                _logger.LogError("🔗 Media unlink error: {E}", e);
             }
         }
     }
