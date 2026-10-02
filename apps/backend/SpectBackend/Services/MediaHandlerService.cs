@@ -6,10 +6,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
+using ImageMagick;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Extensions;
@@ -28,64 +25,40 @@ namespace SpectBackend.Services
         private static readonly int FullImageSize = 1000;
         private static readonly string FullImageExtension = "webp";
 
-        private static readonly WebpEncoder ThumbnailWebpEncoder =
-            new() { Quality = 45, Method = WebpEncodingMethod.Fastest };
-
-        private static readonly WebpEncoder ThumbnailWebpEncoderAnimated =
-            new()
-            {
-                Quality = 45, Method = WebpEncodingMethod.Fastest,
-                TransparentColorMode = TransparentColorMode.Preserve, FilterStrength = 0
-            };
-
-        private static readonly WebpEncoder FullImageWebpConverter =
-            new() { Quality = 60, Method = WebpEncodingMethod.BestQuality };
-
-        private static readonly WebpEncoder FullImageWebpConverterAnimated =
-            new()
-            {
-                Quality = 45, Method = WebpEncodingMethod.BestQuality,
-                TransparentColorMode = TransparentColorMode.Preserve, FilterStrength = 0
-            };
-
         private readonly IMongoDao _mongoDao;
         private readonly IKafkaMessagingService _kafkaMessagingService;
         private readonly ILogger<MediaHandlerService> _logger;
         private const string SavedMediaTopic = "saved_media";
 
-        private WebpEncoder GetWebpEncoder(Image image, bool thumb = false)
+        private static void ConfigureWebp(MagickImageCollection images, int quality, int method, bool animated)
         {
-            if (thumb)
+            foreach (var image in images)
             {
-                if (image.IsAnimated())
+                image.Quality = (uint)quality;
+                image.Settings.SetDefine(MagickFormat.WebP, "method", method.ToString());
+                if (animated)
                 {
-                    return ThumbnailWebpEncoderAnimated;
+                    image.Settings.SetDefine(MagickFormat.WebP, "filter-strength", "0");
                 }
-
-                return ThumbnailWebpEncoder;
             }
-
-            if (image.IsAnimated())
-            {
-                return FullImageWebpConverterAnimated;
-            }
-
-            return FullImageWebpConverter;
         }
 
-        private int GetMaximumSize(Image image, bool thumb = false)
+        private static int GetMaximumSize(bool animated, bool thumb = false)
         {
             if (thumb)
             {
-                if (image.IsAnimated())
-                {
-                    return ThumbnailSizeAnimated;
-                }
-
-                return ThumbnailSize;
+                return animated ? ThumbnailSizeAnimated : ThumbnailSize;
             }
 
             return FullImageSize;
+        }
+
+        private static void ResizeImages(MagickImageCollection images, int width, int height)
+        {
+            foreach (var image in images)
+            {
+                image.Resize((uint)width, (uint)height);
+            }
         }
 
         public MediaHandlerService(IMongoDao mongoDao, IKafkaMessagingService kafkaMessagingService,
@@ -118,8 +91,12 @@ namespace SpectBackend.Services
                     if (disqusMediaResult.IsSuccessStatusCode)
                     {
                         var imageBytes = await disqusMediaResult.Content.ReadAsByteArrayAsync();
-                        var imageFormat = Image.DetectFormat(imageBytes);
-                        var extension = imageFormat.FileExtensions.First();
+                        var imageInfo = new MagickImageInfo(imageBytes);
+                        var extension = imageInfo.Format.ToString().ToLowerInvariant();
+                        if (extension == "jpeg")
+                        {
+                            extension = "jpg";
+                        }
 
                         var fileNameWithMd5 = imageBytes.CalculateMd5();
                         var fullNameWithMd5 = $"{fileNameWithMd5}.{extension}";
@@ -144,23 +121,28 @@ namespace SpectBackend.Services
                             await _mongoDao.RemoveSavedMediaAsync(fullNameWithMd5, CancellationToken.None);
                         }
 
-                        using var originalImage = Image.Load(imageBytes);
-                        var (width, height, thumbnailResize) = AdjustImageSize(originalImage.Width,
-                            originalImage.Height, GetMaximumSize(originalImage, true));
-                        var (fullImageWidth, fullImageHeight, fullImageResize) = AdjustImageSize(originalImage.Width,
-                            originalImage.Height, GetMaximumSize(originalImage));
-                        // Resize while cloning to avoid holding a second full-size copy.
-                        using var thumbnail = originalImage.Clone(context =>
+                        using var originalImages = new MagickImageCollection(imageBytes);
+                        originalImages.Coalesce();
+                        var isAnimated = originalImages.Count > 1;
+                        using var thumbnailImages = new MagickImageCollection();
+                        foreach (var image in originalImages)
                         {
-                            if (thumbnailResize)
-                            {
-                                context.Resize(width, height);
-                            }
-                        });
+                            thumbnailImages.Add(image.Clone());
+                        }
+
+                        var originalImage = originalImages[0];
+                        var (width, height, thumbnailResize) = AdjustImageSize((int)originalImage.Width,
+                            (int)originalImage.Height, GetMaximumSize(isAnimated, true));
+                        var (fullImageWidth, fullImageHeight, fullImageResize) = AdjustImageSize(
+                            (int)originalImage.Width, (int)originalImage.Height, GetMaximumSize(isAnimated));
+                        if (thumbnailResize)
+                        {
+                            ResizeImages(thumbnailImages, width, height);
+                        }
 
                         if (fullImageResize)
                         {
-                            originalImage.Mutate(x => x.Resize(fullImageWidth, fullImageHeight));
+                            ResizeImages(originalImages, fullImageWidth, fullImageHeight);
                         }
 
                         var shaName = imageBytes.CalculateSha256();
@@ -178,7 +160,7 @@ namespace SpectBackend.Services
                             Path = $"{newPath}.{FullImageExtension}",
                             LastTime = comment.CommentBody.Time,
                             LastForum = comment.ForumId,
-                            IsAnimated = originalImage.Frames.Count > 1,
+                            IsAnimated = isAnimated,
                             Extension = FullImageExtension,
                             Comments = alreadySavedWithMd5?.Comments ?? Array.Empty<Comment>()
                         };
@@ -198,8 +180,10 @@ namespace SpectBackend.Services
 
                             using var thumbnailOutStream = new FileStream(thumbnailLocation, FileMode.CreateNew);
                             using var fullImageOutStream = new FileStream(fullImageLocation, FileMode.CreateNew);
-                            await originalImage.SaveAsync(fullImageOutStream, GetWebpEncoder(originalImage));
-                            await thumbnail.SaveAsync(thumbnailOutStream, GetWebpEncoder(thumbnail, true));
+                            ConfigureWebp(originalImages, isAnimated ? 45 : 60, 6, isAnimated);
+                            ConfigureWebp(thumbnailImages, 45, 0, isAnimated);
+                            originalImages.Write(fullImageOutStream, MagickFormat.WebP);
+                            thumbnailImages.Write(thumbnailOutStream, MagickFormat.WebP);
                             var fileInfo = new FileInfo(fullImageLocation);
                             savedMediaInfo.Size = fileInfo.Length;
                         }
