@@ -1,10 +1,16 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Kafka, logLevel, type Consumer } from 'kafkajs';
 import { LiveEventsGateway } from '../gateway/live-events.gateway.js';
-import type { Comment, TickEvent, Vote } from '../types/live-events.types.js';
+import type {
+  Comment,
+  SavedMedia,
+  TickEvent,
+  Vote,
+} from '../types/live-events.types.js';
 
 const TOPIC_EMOJIS: Record<string, string> = {
   comments: '💬',
+  saved_media: '🖼️',
   ticks: '⏱️',
   votes: '🗳️',
 };
@@ -65,6 +71,11 @@ export class CommentConsumerService implements OnModuleInit, OnModuleDestroy {
             case 'comments': {
               const comment = JSON.parse(raw) as Comment;
               this.liveEventsGateway.emitComment(comment);
+              break;
+            }
+            case 'saved_media': {
+              const media = JSON.parse(raw) as SavedMedia;
+              this.liveEventsGateway.emitSavedMedia(media);
               break;
             }
             case 'votes': {

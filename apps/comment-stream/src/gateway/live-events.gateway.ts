@@ -11,7 +11,12 @@ import type {
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
-import type { Comment, TickEvent, Vote } from '../types/live-events.types.js';
+import type {
+  Comment,
+  SavedMedia,
+  TickEvent,
+  Vote,
+} from '../types/live-events.types.js';
 import { LIVE_EVENT_ROOMS } from './live-events.types.js';
 import type {
   LiveEventsClientEvents,
@@ -68,6 +73,13 @@ export class LiveEventsGateway
     const author = comment.commentBody.author;
     this.logger.log(
       `💬 Emitted comment ${comment.commentBody.disqusId} by ${author.displayName || author.userName || author.userId} in thread ${comment.threadBody.threadId}`,
+    );
+  }
+
+  emitSavedMedia(media: SavedMedia): void {
+    this.server.to(LIVE_EVENT_ROOMS.saved_media).emit('saved_media', media);
+    this.logger.log(
+      `🖼️ Emitted saved media ${media.name} by ${media.lastUserName} in forum ${media.lastForum}`,
     );
   }
 

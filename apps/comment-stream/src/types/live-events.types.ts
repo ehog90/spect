@@ -30,6 +30,8 @@ export type CommentImage = {
    path?: string;
 };
 
+export type SavedMedia = CommentImage;
+
 export type CommentAuthor = {
    userName: string;
    displayName: string;

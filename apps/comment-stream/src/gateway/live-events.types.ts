@@ -1,7 +1,13 @@
-import type { Comment, TickEvent, Vote } from '../types/live-events.types.js';
+import type {
+  Comment,
+  SavedMedia,
+  TickEvent,
+  Vote,
+} from '../types/live-events.types.js';
 
 export const LIVE_EVENT_ROOMS = {
   comments: 'comments',
+  saved_media: 'saved_media',
   ticks: 'ticks',
   votes: 'votes',
 } as const;
@@ -16,6 +22,7 @@ export interface LiveEventsClientEvents {
 
 export interface LiveEventsServerEvents {
   comments: (comment: Comment) => void;
+  saved_media: (media: SavedMedia) => void;
   ticks: (tick: TickEvent) => void;
   votes: (vote: Vote) => void;
 }
