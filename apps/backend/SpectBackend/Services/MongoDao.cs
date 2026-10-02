@@ -40,21 +40,17 @@ namespace SpectBackend.Services
         {
             var mongoHost = Environment.GetEnvironmentVariable("MONGO_HOST") ?? "localhost";
             var mongoPort = 27017;
-            try
+            var configuredMongoPort = Environment.GetEnvironmentVariable("MONGO_PORT");
+            if (int.TryParse(configuredMongoPort, out var parsedMongoPort) &&
+                parsedMongoPort is > 0 and <= 65535)
             {
-                mongoPort = Convert.ToInt32(Environment.GetEnvironmentVariable("MONGO_PORT"));
-            }
-            catch (FormatException)
-            {
+                mongoPort = parsedMongoPort;
             }
             MongoClientSettings mongoClientSettings = new MongoClientSettings
             {
                 Server = new MongoServerAddress(mongoHost, mongoPort),
-                MaxConnectionPoolSize = 100,
-                MinConnectionPoolSize = 50,
-                MaxConnectionIdleTime = TimeSpan.FromMinutes(1),
-                ConnectTimeout = TimeSpan.FromMinutes(2),
-                WaitQueueTimeout = TimeSpan.FromMinutes(30),
+                ConnectTimeout = TimeSpan.FromSeconds(15),
+                WaitQueueTimeout = TimeSpan.FromSeconds(10),
             };
             IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");
