@@ -12,7 +12,7 @@ builder.Services.AddSingleton<WorkerHealthState>();
 builder.Services.AddHostedService<ConversionWorker>();
 
 var app = builder.Build();
-app.MapGet("/health/live", () => Results.Ok());
-app.MapGet("/health/ready", (WorkerHealthState health) =>
+app.MapMethods("/health/live", ["GET", "HEAD"], () => Results.Ok());
+app.MapMethods("/health/ready", ["GET", "HEAD"], (WorkerHealthState health) =>
 	health.IsReady ? Results.Ok() : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
 await app.RunAsync();
