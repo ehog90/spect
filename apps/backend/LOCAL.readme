@@ -18,7 +18,7 @@ From the repository root:
 The script creates or starts:
 
 - `spect-mongo`, MongoDB `4.4.6`, published on `localhost:27019`, with data in `X:\mongo_4.4`.
-- `spect-kafka`, Redpanda, published on `localhost:9094`, with data in the Docker volume `spect-redpanda-data`.
+- `spect-redpanda`, Redpanda, published on `localhost:9094`, with data in the Docker volume `spect-redpanda-data`.
 
 ## WSL
 
@@ -40,7 +40,7 @@ docker run -d \
   mongo:4.4.6
 
 docker run -d \
-  --name spect-kafka \
+  --name spect-redpanda \
   --publish 9094:9094 \
   --volume spect-redpanda-data:/var/lib/redpanda/data \
   --memory 300m \
@@ -60,17 +60,17 @@ docker run -d \
 Check the containers:
 
 ```bash
-docker ps --filter 'name=^/spect-mongo$' --filter 'name=^/spect-kafka$'
+docker ps --filter 'name=^/spect-mongo$' --filter 'name=^/spect-redpanda$'
 ```
 
 Stop them without deleting data:
 
 ```bash
-docker stop spect-mongo spect-kafka
+docker stop spect-mongo spect-redpanda
 ```
 
 Remove the containers while keeping MongoDB files and the Kafka named volume:
 
 ```bash
-docker rm spect-mongo spect-kafka
+docker rm spect-mongo spect-redpanda
 ```

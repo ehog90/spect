@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $mongoDataPath = 'X:\mongo_4.4'
 $mongoContainer = 'spect-mongo'
-$redpandaContainer = 'spect-kafka'
+$redpandaContainer = 'spect-redpanda'
 
 function Ensure-Container {
     param(
