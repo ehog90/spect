@@ -1,6 +1,6 @@
 # Local infrastructure with Docker
 
-This starts the local MongoDB and Kafka dependencies without starting the application containers.
+This starts the local MongoDB and Redpanda dependencies without starting the application containers.
 
 ## Windows PowerShell
 
@@ -18,7 +18,7 @@ From the repository root:
 The script creates or starts:
 
 - `spect-mongo`, MongoDB `4.4.6`, published on `localhost:27019`, with data in `X:\mongo_4.4`.
-- `spect_kafka`, Kafka `4.1.1`, published on `localhost:9094`, with data in the Docker volume `spect-kafka-data`.
+- `spect-kafka`, Redpanda, published on `localhost:9094`, with data in the Docker volume `spect-redpanda-data`.
 
 ## WSL
 
@@ -40,41 +40,37 @@ docker run -d \
   mongo:4.4.6
 
 docker run -d \
-  --name spect_kafka \
+  --name spect-kafka \
   --publish 9094:9094 \
-  --volume spect-kafka-data:/var/lib/kafka/data \
+  --volume spect-redpanda-data:/var/lib/redpanda/data \
+  --memory 300m \
   --restart unless-stopped \
-  --env CLUSTER_ID=4L6g3nShT-eMCtK--X86sw \
-  --env KAFKA_NODE_ID=1 \
-  --env KAFKA_PROCESS_ROLES=broker,controller \
-  --env KAFKA_LISTENERS=PLAINTEXT://:9094,CONTROLLER://:9093 \
-  --env KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9094 \
-  --env KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT \
-  --env KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT \
-  --env KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
-  --env KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \
-  --env KAFKA_LOG_DIRS=/var/lib/kafka/data \
-  --env KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
-  --env KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \
-  --env KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \
-  --env KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
-  apache/kafka:4.1.1
+  docker.redpanda.com/redpandadata/redpanda:latest \
+  redpanda start \
+  --mode dev-container \
+  --smp 1 \
+  --memory 300M \
+  --reserve-memory 0M \
+  --overprovisioned \
+  --node-id 0 \
+  --kafka-addr 0.0.0.0:9094 \
+  --advertise-kafka-addr localhost:9094
 ```
 
 Check the containers:
 
 ```bash
-docker ps --filter 'name=^/spect-mongo$' --filter 'name=^/spect_kafka$'
+docker ps --filter 'name=^/spect-mongo$' --filter 'name=^/spect-kafka$'
 ```
 
 Stop them without deleting data:
 
 ```bash
-docker stop spect-mongo spect_kafka
+docker stop spect-mongo spect-kafka
 ```
 
 Remove the containers while keeping MongoDB files and the Kafka named volume:
 
 ```bash
-docker rm spect-mongo spect_kafka
+docker rm spect-mongo spect-kafka
 ```
