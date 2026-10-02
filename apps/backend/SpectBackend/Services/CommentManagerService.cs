@@ -55,7 +55,7 @@ namespace SpectBackend.Services
                               string.Empty;
             _logger.LogInformation("💬 [{ForumId}] New comment received by {DisplayName}: {CommentText}",
                 comment.ForumId, comment.CommentBody.Author.DisplayName, commentText);
-            await _mediaHandlerService.ProcessMediaForComment(comment);
+            await _mediaHandlerService.RequestConversionAsync(comment);
             var regorMentions = new List<Comment>();
             var disqusComment = comment;
             await _mongoDao.SaveCommentAsync(disqusComment);

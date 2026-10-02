@@ -1,0 +1,116 @@
+using System.Text.Json;
+using Confluent.Kafka;
+
+namespace SpectMediaConverter;
+
+public sealed class ConversionWorker : BackgroundService
+{
+    private const string RequestTopic = "media_convert_requests";
+    private const string ResultTopic = "media_converted";
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private readonly ImageConverter _converter;
+    private readonly ILogger<ConversionWorker> _logger;
+    private readonly HttpClient _http = new()
+        { MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30) };
+
+    private readonly IConsumer<Ignore, string> _consumer;
+    private readonly IProducer<Null, string> _producer;
+
+    public ConversionWorker(ImageConverter converter, ILogger<ConversionWorker> logger)
+    {
+        _converter = converter;
+        _logger = logger;
+        var servers = Environment.GetEnvironmentVariable("KAFKA_BOOTSTRAP_SERVERS") ?? "localhost:9094";
+        _producer = new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = servers }).Build();
+        _consumer = new ConsumerBuilder<Ignore, string>(new ConsumerConfig
+        {
+            BootstrapServers = servers,
+            GroupId = Environment.GetEnvironmentVariable("KAFKA_CONSUMER_GROUP_ID") ?? "spect-media-converter",
+            AutoOffsetReset = AutoOffsetReset.Earliest,
+            EnableAutoCommit = false
+        }).Build();
+    }
+
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Task.Run(() => RunAsync(stoppingToken), stoppingToken);
+
+    private async Task RunAsync(CancellationToken ct)
+    {
+        _consumer.Subscribe(RequestTopic);
+        _logger.LogInformation("Listening on {Topic}", RequestTopic);
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                ConsumeResult<Ignore, string> result;
+                try
+                {
+                    result = _consumer.Consume(ct);
+                }
+                catch (ConsumeException exception)
+                {
+                    _logger.LogError(exception, "Kafka consume failed");
+                    continue;
+                }
+
+                await HandleAsync(result.Message.Value, ct);
+                _consumer.Commit(result);
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            _consumer.Close();
+        }
+    }
+
+    private async Task HandleAsync(string message, CancellationToken ct)
+    {
+        try
+        {
+            var request = JsonSerializer.Deserialize<MediaConversionRequest>(message, Json);
+            if (request?.MediaUrls is not { Count: > 0 })
+            {
+                return;
+            }
+
+            var converted = new List<ConvertedMedia>();
+            foreach (var url in request.MediaUrls)
+            {
+                try
+                {
+                    using var response = await _http.GetAsync(url, ct);
+                    response.EnsureSuccessStatusCode();
+                    var bytes = await response.Content.ReadAsByteArrayAsync(ct);
+                    converted.Add(_converter.Convert(url, bytes));
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    _logger.LogError(exception, "Failed to convert {Url}", url);
+                }
+            }
+
+            if (converted.Count > 0)
+            {
+                var json = JsonSerializer.Serialize(new MediaConversionResult(request.Comment, converted), Json);
+                await _producer.ProduceAsync(ResultTopic, new Message<Null, string> { Value = json }, ct);
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            _logger.LogError(exception, "Media conversion request failed");
+        }
+    }
+
+    public override void Dispose()
+    {
+        _consumer.Dispose();
+        _producer.Dispose();
+        _http.Dispose();
+        base.Dispose();
+    }
+}

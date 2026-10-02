@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using SpectBackend.Entities.Disqus;
 using SpectBackend.Entities.Intermediate;
+using SpectBackend.Entities.Microservice;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Exceptions;
 using SpectBackend.Interfaces;
@@ -18,11 +19,13 @@ namespace SpectBackend.Services
     {
         private const string CommentsTopic = "comments_raw";
         private const string VotesTopic = "votes_raw";
+        private const string MediaConvertedTopic = "media_converted";
         private readonly IConsumer<byte[], string> _consumer;
         private readonly IDatabaseAsync _db;
         private readonly IDisqusEnricher _disqusEnricher;
         private readonly ICommentManagerService _commentManagerService;
         private readonly IKafkaMessagingService _kafkaMessagingService;
+        private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
         private readonly ILogger<KafkaConsumerService> _logger;
         private readonly JsonSerializerSettings _serializerSettings = new()
@@ -35,8 +38,10 @@ namespace SpectBackend.Services
             ICommentManagerService commentManagerService,
             IKafkaMessagingService kafkaMessagingService,
             IMongoDao mongoDao,
+            IMediaHandlerService mediaHandlerService,
             ILogger<KafkaConsumerService> logger)
         {
+            _mediaHandlerService = mediaHandlerService;
             _disqusEnricher = disqusEnricher;
             _commentManagerService = commentManagerService;
             _kafkaMessagingService = kafkaMessagingService;
@@ -64,9 +69,9 @@ namespace SpectBackend.Services
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _consumer.Subscribe(new[] { CommentsTopic, VotesTopic });
-            _logger.LogInformation("📡 Kafka consumer subscribed to {CommentsTopic} and {VotesTopic}",
-                CommentsTopic, VotesTopic);
+            _consumer.Subscribe(new[] { CommentsTopic, VotesTopic, MediaConvertedTopic });
+            _logger.LogInformation("📡 Kafka consumer subscribed to {CommentsTopic}, {VotesTopic} and {MediaConvertedTopic}",
+                CommentsTopic, VotesTopic, MediaConvertedTopic);
 
             try
             {
@@ -102,8 +107,29 @@ namespace SpectBackend.Services
             {
                 CommentsTopic => ProcessCommentAsync(result.Message.Value),
                 VotesTopic => ProcessVoteAsync(result.Message.Value),
+                MediaConvertedTopic => ProcessConvertedMediaAsync(result.Message.Value),
                 _ => Task.CompletedTask
             };
+        }
+
+        private async Task ProcessConvertedMediaAsync(string message)
+        {
+            try
+            {
+                var converted = System.Text.Json.JsonSerializer.Deserialize<MediaConversionResult>(message,
+                    new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+                if (converted?.Media == null || converted.Media.Count == 0)
+                {
+                    _logger.LogWarning("⚠️ Ignoring empty or invalid converted media message");
+                    return;
+                }
+
+                await _mediaHandlerService.SaveConvertedMediaAsync(converted);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "❌ Converted media processing error");
+            }
         }
 
         private async Task ProcessVoteAsync(string message)
