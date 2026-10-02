@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
+using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
@@ -48,7 +49,9 @@ namespace SpectBackend.Services
             };
 
         private readonly IMongoDao _mongoDao;
+        private readonly IKafkaMessagingService _kafkaMessagingService;
         private readonly ILogger<MediaHandlerService> _logger;
+        private const string SavedMediaTopic = "saved_media";
 
         private WebpEncoder GetWebpEncoder(Image image, bool thumb = false)
         {
@@ -85,9 +88,11 @@ namespace SpectBackend.Services
             return FullImageSize;
         }
 
-        public MediaHandlerService(IMongoDao mongoDao, ILogger<MediaHandlerService> logger)
+        public MediaHandlerService(IMongoDao mongoDao, IKafkaMessagingService kafkaMessagingService,
+            ILogger<MediaHandlerService> logger)
         {
             _mongoDao = mongoDao;
+            _kafkaMessagingService = kafkaMessagingService;
             _httpClient = new HttpClient
                 { MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30) };
             _logger = logger;
@@ -220,7 +225,10 @@ namespace SpectBackend.Services
                 var (mediaWithComments, commentToProcess) = data;
                 try
                 {
-                    await _mongoDao.AddSavedMediaAsync(CancellationToken.None, mediaWithComments, commentToProcess);
+                    var savedMedia = await _mongoDao.AddSavedMediaAsync(CancellationToken.None, mediaWithComments,
+                        commentToProcess);
+                    await _kafkaMessagingService.PublishAsync(SavedMediaTopic,
+                        BasicMediaInfo.FromMediaObject(savedMedia));
                 }
                 catch (Exception exception)
                 {

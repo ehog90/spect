@@ -441,7 +441,7 @@ namespace SpectBackend.Services
             await _statisticsTtl.UpdateOneAsync(allFilterDefs, allUpdateDefs, new UpdateOptions { IsUpsert = true });
         }
 
-        public async Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
+        public async Task<MediaWithComments> AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment)
         {
             var newSavedComment = comment.Clone();
@@ -464,8 +464,12 @@ namespace SpectBackend.Services
                 .Set(x => x.MediaInfo, mediaWithComments.MediaInfo)
                 .Set(x => x.LastForum, mediaWithComments.LastForum)
                 .Set(x => x.Size, mediaWithComments.Size);
-            UpdateOptions options = new UpdateOptions { IsUpsert = true };
-            await _savedMedia.UpdateOneAsync(filter, update, options, cancellationToken);
+            var options = new FindOneAndUpdateOptions<MediaWithComments>
+            {
+                IsUpsert = true,
+                ReturnDocument = ReturnDocument.After
+            };
+            return await _savedMedia.FindOneAndUpdateAsync(filter, update, options, cancellationToken);
         }
 
         public async Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken)

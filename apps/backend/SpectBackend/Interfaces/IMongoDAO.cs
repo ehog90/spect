@@ -74,7 +74,7 @@ namespace SpectBackend.Interfaces
         Task SaveCommentAsync(Comment comment);
         Task SaveCommentToRegoringsAsync(Comment comment);
         Task PushForumStatAsync(StatisticsEntry statisticsEntry);
-        Task AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
+        Task<MediaWithComments> AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment);
 
         Task<List<WatchedForum>> GetAllWatchedForumsAsync();

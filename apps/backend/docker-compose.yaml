@@ -242,7 +242,7 @@ services:
     environment:
       KAFKA_BROKERS: spect-redpanda:9092
       REDPANDA_ADMINAPI_ENABLED: "true"
-      REDPANDA_ADMINAPI_URLS: spect-redpanda:9644
+      REDPANDA_ADMINAPI_URLS: http://spect-redpanda:9644
     init: true
     logging:
       driver: "json-file"
