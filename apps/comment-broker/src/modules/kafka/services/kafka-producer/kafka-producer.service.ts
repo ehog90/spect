@@ -58,16 +58,24 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
   }
 
   // Kafka may not be ready yet (e.g. broker still starting up) when this service connects.
-  private async connectWithRetry(retryDelayMs = 2000): Promise<void> {
-    try {
-      await this.producer.connect();
-      this.logger.log(`Connected to kafka: ${this.brokers.join(',')}`);
-    } catch (error) {
-      this.logger.error(
-        `Failed to connect to kafka: ${error}. Retrying in ${retryDelayMs}ms`,
-      );
-      await wait(retryDelayMs);
-      await this.connectWithRetry(retryDelayMs);
+  private async connectWithRetry(
+    retryDelayMs = 2000,
+    maxRetryDelayMs = 30_000,
+  ): Promise<void> {
+    let delay = retryDelayMs;
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      try {
+        await this.producer.connect();
+        this.logger.log(`Connected to kafka: ${this.brokers.join(',')}`);
+        return;
+      } catch (error) {
+        this.logger.error(
+          `Failed to connect to kafka: ${error}. Retrying in ${delay}ms`,
+        );
+        await wait(delay);
+        delay = Math.min(delay * 2, maxRetryDelayMs);
+      }
     }
   }
 }

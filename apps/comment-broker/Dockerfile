@@ -32,5 +32,4 @@ COPY --from=build --chown=node:node /app/dist ./dist
 RUN NPM_TOKEN=$NPM_TOKEN_ARG npm ci --omit=dev --ignore-scripts \
 	&& rm -f .npmrc
 
-
 CMD ["node", "dist/main"]

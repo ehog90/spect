@@ -14,6 +14,7 @@ import { lastValueFrom } from 'rxjs';
 export class DisqusFetcherService {
   private readonly logger = new Logger(DisqusFetcherService.name);
   private readonly disqusBaseUrl = 'http://disqus.com/api/3.0';
+  private readonly requestTimeoutMs = 10_000;
   private readonly genericApiKey =
     process.env.GENERIC_API_KEY ??
     'E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F';
@@ -42,6 +43,7 @@ export class DisqusFetcherService {
           DisqusCursoredResponse<DisqusPost>
         >(`${this.disqusBaseUrl}/forums/listPosts.json`, {
           params,
+          timeout: this.requestTimeoutMs,
           headers: {
             Cookie:
               'disqusauth="1|bihasor|0|0|0||366422583|//a.disquscdn.com/1615402798/images/noavatar32.png|0"',
@@ -93,7 +95,10 @@ export class DisqusFetcherService {
       try {
         const response$ = this.httpService.get<
           DisqusCursoredResponse<DisqusThread>
-        >(`${this.disqusBaseUrl}/forums/listThreads.json`, { params });
+        >(`${this.disqusBaseUrl}/forums/listThreads.json`, {
+          params,
+          timeout: this.requestTimeoutMs,
+        });
         const response = await lastValueFrom(response$);
         if (response.status < 300 && response.status >= 200) {
           const { data } = response;
@@ -143,11 +148,12 @@ export class DisqusFetcherService {
         DisqusResponse<DisqusThread>
       >(`${this.disqusBaseUrl}/threads/details.json`, {
         params,
+        timeout: this.requestTimeoutMs,
       });
       const response = await lastValueFrom(responseObservable);
       return response.data?.response;
     } catch (error) {
-      const statusMessage: string = error.response.data.response ?? '';
+      const statusMessage: string = error?.response?.data?.response ?? '';
       this.logger.warn(
         `Failed to obtain thread information for id ${threadId}: '${statusMessage}'`,
       );
@@ -167,12 +173,13 @@ export class DisqusFetcherService {
         `https://extract.services.disqus.com`,
         {
           params,
+          timeout: this.requestTimeoutMs,
         },
       );
       const response = await lastValueFrom(responseObservable);
       return response.data?.[0]?.description;
     } catch (error) {
-      const statusMessage: string = error.response.data.response ?? '';
+      const statusMessage: string = error?.response?.data?.response ?? '';
       this.logger.warn(
         `Failed to obtain thread description for id ${threadId}: '${statusMessage}'`,
       );

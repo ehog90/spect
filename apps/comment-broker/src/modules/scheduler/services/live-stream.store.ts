@@ -50,10 +50,10 @@ export class LiveStreamStore {
   }
 
   public removeOutdatedStreams(activeThreadIds: string[]): string[] {
+    const activeThreadIdSet = new Set(activeThreadIds);
     const idsToDelete: string[] = [];
     for (const idInStore in this.store) {
-      const exists = activeThreadIds.indexOf(idInStore) > -1;
-      if (!exists) {
+      if (!activeThreadIdSet.has(idInStore)) {
         idsToDelete.push(idInStore);
       }
     }
@@ -66,8 +66,9 @@ export class LiveStreamStore {
   public removeNonWorkingThreads(): string[] {
     const idsToDelete: string[] = [];
     for (const idInStore in this.store) {
-      const working = this.store[idInStore].working;
-      if (!working) {
+      const stream = this.store[idInStore];
+      stream.checkIdle();
+      if (!stream.working) {
         idsToDelete.push(idInStore);
       }
     }
