@@ -1,41 +1,82 @@
 ﻿using System;
 using System.IO;
+using AspNetCore.Proxy;
 using FirebaseAdmin;
 using Google.Apis.Auth.OAuth2;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi;
+using System.Text.Json.Serialization;
+using SpectBackend.ActionFilters;
 using SpectBackend.Interfaces;
+using SpectBackend.Services;
 
-namespace SpectBackend
+var credsDir = Environment.GetEnvironmentVariable("CREDENTIALS_DIR") ?? AppDomain.CurrentDomain.BaseDirectory;
+FirebaseApp.Create(new AppOptions
 {
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            var credsDirEnv = Environment.GetEnvironmentVariable("CREDENTIALS_DIR");
-            var credsDir = credsDirEnv ?? AppDomain.CurrentDomain.BaseDirectory;
-            FirebaseApp.Create(new AppOptions()
-            {
-                Credential = GoogleCredential.FromFile(Path.Combine(credsDir, "firebase-creds.json")),
-            });
-            var host = CreateHostBuilder(args).Build();
-            var services = host.Services;
-            services.GetRequiredService<IMediaHandlerService>();
-            services.GetRequiredService<ICommentManagerService>();
-            host.Run();
-        }
+    Credential = GoogleCredential.FromFile(Path.Combine(credsDir, "firebase-creds.json"))
+});
 
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureServices((_, services) =>
-                    services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(30)))
-                .ConfigureLogging(logging =>
-                {
-                    logging.ClearProviders();
-                    logging.AddSimpleConsole(options => options.SingleLine = true);
-                })
-                .ConfigureWebHostDefaults(webBuilder => { webBuilder.UseStartup<Startup>(); });
-    }
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(30));
+builder.Logging.ClearProviders();
+builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
+
+builder.Services.AddHealthChecks();
+builder.Services.AddProxies();
+builder.Services.AddControllers(options => options.Filters.Add(typeof(ValidateModelStateAttribute)))
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+builder.Services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
+builder.Services.AddSingleton<IMongoDao, MongoDao>();
+builder.Services.AddSingleton<IFirebaseService, FirebaseService>();
+builder.Services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
+builder.Services.AddSingleton<ICommentManagerService, CommentManagerService>();
+builder.Services.AddSingleton<IDataEnricher, DataEnricher>();
+builder.Services.AddSingleton<IDisqusClient, DisqusClient>();
+builder.Services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
+builder.Services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
+builder.Services.AddSingleton<IKafkaMessagingService, KafkaMessagingService>();
+builder.Services.AddHostedService<KafkaConsumerService>();
+builder.Services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Spect API", Version = "v1" });
+});
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowSpecificOrigin", policy => policy.WithOrigins("http://localhost:4200")
+        .AllowAnyMethod()
+        .AllowAnyHeader()
+        .AllowCredentials());
+});
+builder.Services.AddHttpContextAccessor();
+
+var app = builder.Build();
+app.Services.GetRequiredService<IMediaHandlerService>();
+app.Services.GetRequiredService<ICommentManagerService>();
+
+app.UseDefaultFiles();
+app.MapHealthChecks("/health");
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
 }
+
+app.UseRouting();
+app.UseCors("AllowSpecificOrigin");
+app.UseCors("allowProdSite");
+app.UseSwagger(options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
+app.MapControllers();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/api/sw/v1/sw.json", "Spect API");
+    options.RoutePrefix = "docs/sw";
+});
+
+app.Run();

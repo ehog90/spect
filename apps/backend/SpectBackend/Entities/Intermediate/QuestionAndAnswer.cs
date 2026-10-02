@@ -2,7 +2,7 @@ using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Entities.Intermediate
 {
-    public class QuestionAndAnswer
+    public sealed record QuestionAndAnswer
     {
         public Comment Question { get; }
         public Comment Answer { get; }

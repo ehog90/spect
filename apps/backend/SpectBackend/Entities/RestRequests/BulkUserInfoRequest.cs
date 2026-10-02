@@ -4,6 +4,6 @@ namespace SpectBackend.Entities.RestRequests
 {
     public class BulkUserInfoRequest
     {
-        public IEnumerable<string> UserIds { get; set; }
+        public IEnumerable<string> UserIds { get; init; }
     }
 }

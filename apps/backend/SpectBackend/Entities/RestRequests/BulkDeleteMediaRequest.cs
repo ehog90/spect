@@ -4,6 +4,6 @@ namespace SpectBackend.Entities.RestRequests
 {
     public class BulkDeleteMediaRequest
     {
-        public List<string> MediaNames { get; set; }
+        public List<string> MediaNames { get; init; }
     }
 }

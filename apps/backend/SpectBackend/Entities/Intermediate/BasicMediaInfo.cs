@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Entities.Intermediate
 {
-    public class BasicMediaInfo
+    public sealed record BasicMediaInfo
     {
         public string Name { get; }
         public string AuthorId { get; }
@@ -42,12 +40,21 @@ namespace SpectBackend.Entities.Intermediate
 
         public static BasicMediaInfo FromMediaObject(MediaWithComments mediaWithComments)
         {
-            var lastComment = mediaWithComments.Comments.OrderByDescending(x => x.CommentBody.Time).FirstOrDefault();
+            Comment lastComment = null;
+            var commentsCount = 0;
+            foreach (var comment in mediaWithComments.Comments)
+            {
+                commentsCount++;
+                if (lastComment is null || comment.CommentBody.Time > lastComment.CommentBody.Time)
+                {
+                    lastComment = comment;
+                }
+            }
 
             return new BasicMediaInfo(mediaWithComments.Name, mediaWithComments.Author?.UserId,
                 mediaWithComments.IsAnimated, mediaWithComments.LastTime,
                 mediaWithComments.MediaInfo?.ResolvedUrl, mediaWithComments.LastForum,
-                mediaWithComments.Comments.Count(), mediaWithComments.Size,
+                commentsCount, mediaWithComments.Size,
                 lastComment?.CommentBody.Author.UserId, lastComment?.CommentBody.Author.UserName, mediaWithComments.Version, mediaWithComments.Path);
         }
     }

@@ -10,15 +10,15 @@ namespace SpectBackend.Entities.Intermediate
         VOTE
     }
 
-    public class TickEvent
+    public sealed record TickEvent
     {
-        public TickEventType EventType { get; set; }
+        public TickEventType EventType { get; init; }
 
-        public int? VoteDirection { get; set; }
+        public int? VoteDirection { get; init; }
 
-        public string ThreadId { get; set; }
+        public string ThreadId { get; init; }
 
-        public string CommentId { get; set; }
+        public string CommentId { get; init; }
 
         public static TickEvent Of(DisqusVote disqusVote)
         {

@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Confluent.Kafka;
+using Confluent.Kafka.Admin;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -20,6 +22,7 @@ namespace SpectBackend.Services
         private const string CommentsTopic = "comments_raw";
         private const string VotesTopic = "votes_raw";
         private const string MediaConvertedTopic = "media_converted";
+        private readonly string _bootstrapServers;
         private readonly IConsumer<byte[], string> _consumer;
         private readonly IDatabaseAsync _db;
         private readonly IDisqusEnricher _disqusEnricher;
@@ -53,6 +56,7 @@ namespace SpectBackend.Services
 
             var bootstrapServers = Environment.GetEnvironmentVariable("KAFKA_BOOTSTRAP_SERVERS")
                                    ?? "localhost:9094";
+            _bootstrapServers = bootstrapServers;
             var groupId = Environment.GetEnvironmentVariable("KAFKA_CONSUMER_GROUP_ID")
                           ?? "spect-dotnet-backend";
             _consumer = new ConsumerBuilder<byte[], string>(new ConsumerConfig
@@ -67,8 +71,35 @@ namespace SpectBackend.Services
                 .Build();
         }
 
+        private async Task EnsureTopicsExistAsync()
+        {
+            var topics = new[] { CommentsTopic, VotesTopic, MediaConvertedTopic, "media_convert_requests", "saved_media" };
+            using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = _bootstrapServers }).Build();
+            try
+            {
+                await admin.CreateTopicsAsync(topics.Select(topic => new TopicSpecification
+                {
+                    Name = topic,
+                    NumPartitions = 1,
+                    ReplicationFactor = 1
+                }));
+            }
+            catch (CreateTopicsException exception)
+            {
+                foreach (var result in exception.Results.Where(r => r.Error.Code != ErrorCode.TopicAlreadyExists))
+                {
+                    _logger.LogError("❌ Failed to create topic {Topic}: {Reason}", result.Topic, result.Error.Reason);
+                }
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "❌ Failed to ensure Kafka topics exist");
+            }
+        }
+
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
+            await EnsureTopicsExistAsync();
             _consumer.Subscribe(new[] { CommentsTopic, VotesTopic, MediaConvertedTopic });
             _logger.LogInformation("📡 Kafka consumer subscribed to {CommentsTopic}, {VotesTopic} and {MediaConvertedTopic}",
                 CommentsTopic, VotesTopic, MediaConvertedTopic);

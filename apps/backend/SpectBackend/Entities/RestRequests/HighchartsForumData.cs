@@ -7,11 +7,11 @@ namespace SpectBackend.Entities.RestRequests
 {
     public class HighchartsForumData
     {
-        public string Color { get; set; }
+        public string Color { get; init; }
 
-        public List<List<long>> Data { get; set; }
-        public string Name { get; set; }
-        public string Key { get; set; }
+        public List<List<long>> Data { get; init; }
+        public string Name { get; init; }
+        public string Key { get; init; }
 
         public HighchartsForumData(WatchedForum watchedForum, List<StatisticsEntry> data)
         {
