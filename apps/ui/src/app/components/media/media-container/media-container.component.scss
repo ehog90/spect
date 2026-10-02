@@ -1,5 +1,14 @@
 $gap: .15rem;
 
+@keyframes live-new-glow {
+  from { box-shadow: 0 0 0 .2rem var(--bs-primary, #0d6efd); }
+  to { box-shadow: 0 0 0 0 transparent; }
+}
+
+.live-new {
+  animation: live-new-glow 2s ease-out;
+}
+
 div.image-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(6rem, 2fr));

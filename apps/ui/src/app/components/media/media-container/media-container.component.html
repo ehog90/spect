@@ -96,48 +96,22 @@
       @if (streamMonitor().isActive) {
          <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2" />
       }
-      @if (offset !== 0 || hasMore) {
-         <span>
-            @if (offset !== 0) {
-               <button
-                  type="button"
-                  [disabled]="streamMonitor().isActive"
-                  class="btn btn-sm btn-primary me-1"
-                  (click)="paginate(-1)"
-               >
-                  <fa-icon [icon]="['fas', 'arrow-left']" class="me-1" />
-                  Előző {{ limit }}
-               </button>
-            }
-            @if (hasMore) {
-               <button
-                  type="button"
-                  [disabled]="streamMonitor().isActive"
-                  class="btn btn-sm btn-primary me-1"
-                  (click)="paginate(1)"
-               >
-                  <fa-icon [icon]="['fas', 'arrow-right']" class="me-1" />
-                  Következő {{ limit }}
-               </button>
-            }
-         </span>
-      }
       <button
          class="btn btn-sm btn-primary"
          [disabled]="streamMonitor().isActive"
          type="button"
-         (click)="paginate(0)"
+         (click)="displayView()"
       >
          <fa-icon [icon]="['fas', 'sync-alt']" class="me-1" />
          Frissítés
       </button>
    </div>
 </div>
-@if (!streamMonitor().isActive) {
+@if (media.length > 0 || !streamMonitor().isActive) {
    <div class="mt-2">
       <div class="image-grid" [@tileStagger]="media.length">
          @for (mediaWithSelecion of media; track mediaWithSelecion) {
-            <div>
+            <div [class.live-new]="freshMediaNames.has(mediaWithSelecion.media.name)">
                <regor-media-item
                   [hideDetails]="!mediaDetailsVisibility()"
                   [hideType]="!mediaDetailsVisibility()"
@@ -149,5 +123,16 @@
             </div>
          }
       </div>
+      @if (hasMore) {
+         <div #sentinel class="py-3 text-center">
+            @if (streamMonitor().isActive) {
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" size="2x" class="text-primary" />
+            }
+         </div>
+      }
+   </div>
+} @else {
+   <div class="py-5 text-center">
+      <fa-icon [icon]="['fas', 'spinner']" animation="spin" size="2x" class="text-primary" />
    </div>
 }

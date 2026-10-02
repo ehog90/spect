@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
-import { IComment, ITickEvent, IVote } from '@app/interfaces';
+import { IComment, IMedia, ITickEvent, IVote } from '@app/interfaces';
 import { io, type Socket } from 'socket.io-client';
 import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
 
-type LiveRoom = 'comments' | 'ticks' | 'votes';
+type LiveRoom = 'comments' | 'ticks' | 'votes' | 'saved_media';
 
 interface LiveServerEvents {
    comments: (comment: IComment) => void;
    ticks: (tickEvent: ITickEvent) => void;
    votes: (vote: IVote) => void;
+   saved_media: (media: IMedia) => void;
 }
 
 interface LiveClientEvents {
@@ -31,6 +32,7 @@ export class LiveDataService {
    private socket?: Socket<LiveServerEvents, LiveClientEvents>;
 
    public readonly commentEvents = new Subject<IComment>();
+   public readonly mediaEvents = new Subject<IMedia>();
    public readonly tickEvents = new Subject<ITickEvent>();
    public readonly voteEvents = new Subject<IVote>();
 
@@ -60,6 +62,14 @@ export class LiveDataService {
 
    public async startLiveComments() {
       await this.startRoom('comments');
+   }
+
+   public async startLiveMedia() {
+      await this.startRoom('saved_media');
+   }
+
+   public async stopLiveMedia() {
+      this.stopRoom('saved_media');
    }
 
    public async startLiveVotes() {
@@ -156,6 +166,7 @@ export class LiveDataService {
          this.tickEvents.next(tickEvent);
       });
       socket.on('votes', (vote: IVote) => this.voteEvents.next(vote));
+      socket.on('saved_media', (media: IMedia) => this.mediaEvents.next(media));
       this.socket = socket;
       return socket;
    }

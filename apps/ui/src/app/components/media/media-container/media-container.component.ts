@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
@@ -10,7 +10,7 @@ import {
    toSelectableedMedia,
 } from '@helpers/media.helper';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, from, mergeMap } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
@@ -26,6 +26,7 @@ import { MediaItemComponent } from '../media-item/media-item.component';
 import { Store } from '@ngxs/store';
 import { MediaState } from '@app/store/media/media.state';
 import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
+import { LiveDataService } from '@app/services/live-data.service';
 
 @UntilDestroy()
 @Component({
@@ -42,15 +43,28 @@ import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
       MediaItemComponent,
    ],
 })
-export class MediaContainerComponent implements OnChanges {
+export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private mediaDataService = inject(MediaDataService);
+   private liveDataService = inject(LiveDataService);
    private bsModalService = inject(BsModalService);
    private store = inject(Store);
    private router = inject(Router);
 
    // #region Properties (12)
 
-   private mediaSubscription!: Subscription;
+   private mediaSubscription?: Subscription;
+   private observer?: IntersectionObserver;
+   private sentinelEl?: HTMLElement;
+   private receivedTotal = 0;
+   private loading = false;
+   public freshMediaNames = new Set<string>();
+
+   @ViewChild('sentinel')
+   public set sentinel(ref: ElementRef<HTMLElement> | undefined) {
+      this.observer?.disconnect();
+      this.sentinelEl = ref?.nativeElement;
+      this.observeSentinel();
+   }
 
    public deleteStreamMonitor = createMonitorSignal();
    @Input()
@@ -130,14 +144,12 @@ export class MediaContainerComponent implements OnChanges {
    }
 
    public displayView() {
+      this.mediaSubscription?.unsubscribe();
+      this.loading = false;
       this.clearMediaItems();
-      this.mediaSubscription = this.source(0)
-         .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
-         .subscribe(
-            (item) => this.media.push(toSelectableedMedia(item)),
-            () => {},
-            () => this.mediaFetchCompleted(0),
-         );
+      this.receivedTotal = 0;
+      this.hasMore = true;
+      this.loadMore();
    }
 
    public forumSelected(forum: IWatchedForum) {
@@ -149,15 +161,54 @@ export class MediaContainerComponent implements OnChanges {
       this.displayView();
    }
 
-   public paginate(direction: number /*-1 or 1 */) {
-      this.clearMediaItems();
-      this.mediaSubscription?.unsubscribe();
-      this.mediaSubscription = this.source(direction)
+   public ngOnInit() {
+      this.observer = new IntersectionObserver(
+         (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+               this.loadMore();
+            }
+         },
+         { rootMargin: '400px' },
+      );
+      this.observeSentinel();
+      this.liveDataService.mediaEvents
+         .pipe(untilDestroyed(this))
+         .subscribe((media) => this.onLiveMedia(media));
+      this.liveDataService.startLiveMedia().catch(() => {});
+   }
+
+   public ngOnDestroy() {
+      this.observer?.disconnect();
+      this.liveDataService.stopLiveMedia();
+   }
+
+   public loadMore() {
+      if (!this.hasMore || this.loading) {
+         return;
+      }
+      this.loading = true;
+      let received = 0;
+      this.mediaSubscription = this.source(this.receivedTotal)
          .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe(
-            (item) => this.media.push(toSelectableedMedia(item)),
-            () => {},
-            () => this.mediaFetchCompleted(direction),
+            (item) => {
+               ++received;
+               ++this.receivedTotal;
+               // Live inserts shift server offsets, so pages can overlap.
+               if (!this.hasMedia(item.name)) {
+                  this.media.push(toSelectableedMedia(item));
+               }
+            },
+            () => {
+               this.loading = false;
+            },
+            () => {
+               this.loading = false;
+               // The server may cap the page size below limit, so only an empty page ends the list.
+               this.hasMore = received > 0;
+               // Re-observe so a still-visible sentinel triggers the next page.
+               this.observeSentinel();
+            },
          );
    }
 
@@ -185,27 +236,60 @@ export class MediaContainerComponent implements OnChanges {
 
    private clearMediaItems() {
       this.media = [];
+      this.freshMediaNames.clear();
    }
 
-   private mediaFetchCompleted(direction: number) {
-      this.hasMore = this.media.length === this.limit;
-      this.offset += direction * this.limit;
+   private onLiveMedia(media: IMedia) {
+      // Only the first page is live; a non-zero start offset is not the newest items.
+      if (this.offset !== 0) {
+         return;
+      }
+      if (this.userId && media.lastUserId !== this.userId) {
+         return;
+      }
+      if (this.forumId !== 'ALL' && media.lastForum !== this.forumId) {
+         return;
+      }
+      if (
+         (this.imageKind === 'ANIMATED' && !media.isAnimated) ||
+         (this.imageKind === 'STATIC' && media.isAnimated)
+      ) {
+         return;
+      }
+      if (this.hasMedia(media.name)) {
+         return;
+      }
+      this.freshMediaNames.add(media.name);
+      this.media = [toSelectableedMedia(media), ...this.media];
    }
 
-   private source(amount = 0): Observable<IMedia> {
+   private hasMedia(name: string) {
+      return this.media.some((m) => m.media.name === name);
+   }
+
+   private observeSentinel() {
+      if (this.observer && this.sentinelEl) {
+         this.observer.unobserve(this.sentinelEl);
+         this.observer.observe(this.sentinelEl);
+      }
+   }
+
+   private source(skip = 0): Observable<IMedia> {
       return this.userId
-         ? this.mediaDataService.getSavedMediaByUserIdStream(
-              this.userId,
-              this.imageKind,
-              this.forumId,
-              this.limit,
-              this.offset + amount * this.limit,
-           )
+         ? this.mediaDataService
+              .getSavedMediaByUserId(
+                 this.userId,
+                 this.imageKind,
+                 this.forumId,
+                 this.limit,
+                 this.offset + skip,
+              )
+              .pipe(mergeMap((items) => from(items)))
          : this.mediaDataService.getSavedMediaLastDayStream(
               this.imageKind,
               this.forumId,
               this.limit,
-              this.offset + amount * this.limit,
+              this.offset + skip,
            );
    }
 

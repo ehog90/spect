@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { IMedia } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
-import replace from 'lodash/replace';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
@@ -17,10 +16,6 @@ export class MediaDataService {
    private toastr = inject(ToastrService);
    private serverSentEvents = inject(ServerSentEventsService);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
-   constructor() {}
    public getSavedMediaByUserId(
       userId: string,
       imageKind: ImageKind,
@@ -93,18 +88,17 @@ export class MediaDataService {
       );
    }
 
-   public bulkDeleteMedia(mediaNames: string[]): Observable<any> {
+   public bulkDeleteMedia(mediaNames: string[]): Observable<unknown> {
       return this.http
-         .post<any>(`/api/media/bulk-delete`, { mediaNames })
+         .post<unknown>(`/api/media/bulk-delete`, { mediaNames })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getSavedMediaSrc({ version, path, name }: IMedia, isThumb = false): string {
-      if (!version) {
-         return `/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${name}${isThumb ? '.jpg' : ''}`;
+   public getSavedMediaSrc(media: IMedia, isThumb = false): string {
+      if (!media.version || !media.path) {
+         return `/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${media.name}${isThumb ? '.jpg' : ''}`;
       } else {
-         // windows workaround
-         const cleanPath = replace(path, /\\/g, '/');
+         const cleanPath = media?.path.replace(/\\/g, '/');
          return `/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${cleanPath}`;
       }
    }
