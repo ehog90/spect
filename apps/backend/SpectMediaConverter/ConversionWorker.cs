@@ -39,7 +39,7 @@ public sealed class ConversionWorker : BackgroundService
     private async Task RunAsync(CancellationToken ct)
     {
         _consumer.Subscribe(RequestTopic);
-        _logger.LogInformation("Listening on {Topic}", RequestTopic);
+        _logger.LogInformation("📡 Listening on {Topic}", RequestTopic);
         try
         {
             while (!ct.IsCancellationRequested)
@@ -51,7 +51,7 @@ public sealed class ConversionWorker : BackgroundService
                 }
                 catch (ConsumeException exception)
                 {
-                    _logger.LogError(exception, "Kafka consume failed");
+                    _logger.LogError(exception, "🚨 Kafka consume failed");
                     continue;
                 }
 
@@ -83,14 +83,16 @@ public sealed class ConversionWorker : BackgroundService
             {
                 try
                 {
+                    _logger.LogInformation("🔄 Converting {Url}", url);
                     using var response = await _http.GetAsync(url, ct);
                     response.EnsureSuccessStatusCode();
                     var bytes = await response.Content.ReadAsByteArrayAsync(ct);
                     converted.Add(_converter.Convert(url, bytes));
+                    _logger.LogInformation("✅ Converted {Url}", url);
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {
-                    _logger.LogError(exception, "Failed to convert {Url}", url);
+                    _logger.LogError(exception, "🖼️ Failed to convert {Url}", url);
                 }
             }
 
@@ -98,11 +100,12 @@ public sealed class ConversionWorker : BackgroundService
             {
                 var json = JsonSerializer.Serialize(new MediaConversionResult(request.Comment, converted), Json);
                 await _producer.ProduceAsync(ResultTopic, new Message<Null, string> { Value = json }, ct);
+                _logger.LogInformation("📤 Published {Count} converted media item(s) to {Topic}", converted.Count, ResultTopic);
             }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            _logger.LogError(exception, "Media conversion request failed");
+            _logger.LogError(exception, "⚠️ Media conversion request failed");
         }
     }
 
