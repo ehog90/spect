@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging.Console;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://0.0.0.0:8080");
 builder.Services.Configure<SimpleConsoleFormatterOptions>(options => options.SingleLine = true);
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 builder.Services.AddSingleton(new ImageConverter(Environment.GetEnvironmentVariable("MEDIA_BASE_DIR") ?? "/dm"));
 builder.Services.AddSingleton<WorkerHealthState>();
 builder.Services.AddHostedService<ConversionWorker>();
