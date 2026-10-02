@@ -11,6 +11,7 @@ public sealed class ConversionWorker : BackgroundService
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly ImageConverter _converter;
+    private readonly WorkerHealthState _health;
     private readonly ILogger<ConversionWorker> _logger;
     private readonly HttpClient _http = new()
         { MaxResponseContentBufferSize = 20_971_520, Timeout = TimeSpan.FromSeconds(30) };
@@ -18,9 +19,10 @@ public sealed class ConversionWorker : BackgroundService
     private readonly IConsumer<Ignore, string> _consumer;
     private readonly IProducer<Null, string> _producer;
 
-    public ConversionWorker(ImageConverter converter, ILogger<ConversionWorker> logger)
+    public ConversionWorker(ImageConverter converter, WorkerHealthState health, ILogger<ConversionWorker> logger)
     {
         _converter = converter;
+        _health = health;
         _logger = logger;
         var servers = Environment.GetEnvironmentVariable("KAFKA_BOOTSTRAP_SERVERS") ?? "localhost:9094";
         _producer = new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = servers }).Build();
@@ -39,6 +41,7 @@ public sealed class ConversionWorker : BackgroundService
     private async Task RunAsync(CancellationToken ct)
     {
         _consumer.Subscribe(RequestTopic);
+        _health.SetReady(true);
         _logger.LogInformation("📡 Listening on {Topic}", RequestTopic);
         try
         {
@@ -64,8 +67,31 @@ public sealed class ConversionWorker : BackgroundService
         }
         finally
         {
-            _consumer.Close();
+            _health.SetReady(false);
+            try
+            {
+                _consumer.Close();
+            }
+            finally
+            {
+                var pending = _producer.Flush(TimeSpan.FromSeconds(10));
+                if (pending == 0)
+                {
+                    _logger.LogInformation("✅ Kafka producer flushed");
+                }
+                else
+                {
+                    _logger.LogWarning("⚠️ Kafka producer shutdown with {Pending} message(s) pending", pending);
+                }
+            }
         }
+    }
+
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        _health.SetReady(false);
+        _logger.LogInformation("🛑 Graceful shutdown requested");
+        await base.StopAsync(cancellationToken);
     }
 
     private async Task HandleAsync(string message, CancellationToken ct)

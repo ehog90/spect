@@ -1,9 +1,18 @@
 using SpectMediaConverter;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Console;
-using Microsoft.Extensions.Options;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls("http://0.0.0.0:8080");
 builder.Services.Configure<SimpleConsoleFormatterOptions>(options => options.SingleLine = true);
 builder.Services.AddSingleton(new ImageConverter(Environment.GetEnvironmentVariable("MEDIA_BASE_DIR") ?? "/dm"));
+builder.Services.AddSingleton<WorkerHealthState>();
 builder.Services.AddHostedService<ConversionWorker>();
-builder.Build().Run();
+
+var app = builder.Build();
+app.MapGet("/health/live", () => Results.Ok());
+app.MapGet("/health/ready", (WorkerHealthState health) =>
+	health.IsReady ? Results.Ok() : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
+await app.RunAsync();
