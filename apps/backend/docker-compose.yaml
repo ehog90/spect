@@ -228,9 +228,9 @@ services:
       options:
         max-size: "15m"
 
-  spect-kafka-ui:
-    container_name: spect-kafka-ui
-    image: ghcr.io/kafbat/kafka-ui:latest
+  spect-redpanda-console:
+    container_name: spect-redpanda-console
+    image: docker.redpanda.com/redpandadata/console:latest
     ports:
       - 5020:8080
     networks:
@@ -240,8 +240,9 @@ services:
       spect-redpanda:
         condition: service_healthy
     environment:
-      KAFKA_CLUSTERS_0_NAME: spect
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: spect-redpanda:9092
+      KAFKA_BROKERS: spect-redpanda:9092
+      REDPANDA_ADMINAPI_ENABLED: "true"
+      REDPANDA_ADMINAPI_URLS: spect-redpanda:9644
     init: true
     logging:
       driver: "json-file"

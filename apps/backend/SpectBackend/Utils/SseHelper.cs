@@ -9,6 +9,8 @@ namespace SpectBackend.Utils
 {
     public static class SseHelper
     {
+        private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
+
         public static async Task InitAsync(HttpResponse response, CancellationToken cancellationToken)
         {
             response.Headers["Content-Type"] = "text/event-stream";
@@ -23,7 +25,7 @@ namespace SpectBackend.Utils
             foreach (var item in items)
             {
                 if (cancellationToken.IsCancellationRequested) break;
-                var json = JsonSerializer.Serialize(item);
+                var json = JsonSerializer.Serialize(item, SerializerOptions);
                 await response.WriteAsync($"data: {json}\n\n", cancellationToken);
                 await response.Body.FlushAsync(cancellationToken);
             }
@@ -35,7 +37,7 @@ namespace SpectBackend.Utils
         {
             await foreach (var item in items.WithCancellation(cancellationToken))
             {
-                var json = JsonSerializer.Serialize(item);
+                var json = JsonSerializer.Serialize(item, SerializerOptions);
                 await response.WriteAsync($"data: {json}\n\n", cancellationToken);
                 await response.Body.FlushAsync(cancellationToken);
             }
