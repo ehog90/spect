@@ -10,13 +10,15 @@ import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { filter, map } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
-import { ForumSearchTypeaheadComponent } from '../forum-search-typeahead/forum-search-typeahead.component';
 import { ForumBadgeComponent } from '../../forum-badge/forum-badge.component';
-import { UserSearchTypeaheadComponent } from '../user-search-typeahead/user-search-typeahead.component';
 import { UserBadgeComponent } from '../../user-badge/user-badge.component';
+import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
+import { UiForumSearchComponent } from '../../ui/search/ui-forum-search.component';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { CommentComponent } from '../../comment/comment.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { UiButtonComponent } from '../../ui/button/ui-button.component';
+import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-segmented.component';
 
 @UntilDestroy()
 @Component({
@@ -26,13 +28,15 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
    imports: [
       FaIconComponent,
       FormsModule,
-      ForumSearchTypeaheadComponent,
       ForumBadgeComponent,
-      UserSearchTypeaheadComponent,
       UserBadgeComponent,
+      UiUserSearchComponent,
+      UiForumSearchComponent,
       RangeSelectorComponent,
       CommentComponent,
       LoadingDecoratorComponent,
+      UiButtonComponent,
+      UiSegmentedComponent,
    ],
 })
 export class CommentSearchComponent {
@@ -48,6 +52,10 @@ export class CommentSearchComponent {
    public searchContext = CommentSearchContext.create();
    public searchTriggered$ = new Subject<ParamMap>();
    public streamMonitor = createMonitorSignal();
+   public readonly opOptions: UiSegmentedOption[] = [
+      { id: 'OR', label: 'Valamelyik', icon: ['fas', 'chevron-down'] },
+      { id: 'AND', label: 'Mindegyik', icon: ['fas', 'chevron-up'] },
+   ];
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -60,7 +68,7 @@ export class CommentSearchComponent {
       merge(this.activatedRoute.queryParamMap, this.searchTriggered$)
          .pipe(
             map((x) => x.get('s')),
-            filter((x) => !!x),
+            filter((x): x is string => !!x),
             untilDestroyed(this),
          )
          .subscribe((base64searchContext) => {
@@ -82,6 +90,10 @@ export class CommentSearchComponent {
       this.searchContext.insertText('É\nS\nZ');
    }
 
+   public setOp(op: string) {
+      this.searchContext.op = op as 'OR' | 'AND';
+   }
+
    public search() {
       this.router.navigate(['./comment-search'], { queryParams: { s: this.searchContext.toBase64() } });
       this.searchTriggered$.next(this.activatedRoute.snapshot.queryParamMap);
@@ -91,7 +103,7 @@ export class CommentSearchComponent {
       return str;
    }
 
-   public trackById(index: number, obj: any): any {
+   public trackById(index: number): number {
       return index;
    }
 

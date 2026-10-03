@@ -1,3 +1,184 @@
+:host {
+   display: block;
+}
+
+.cs-title {
+   margin: 0.4rem 0 0.8rem;
+   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+   font-weight: 800;
+   letter-spacing: -0.02em;
+   background: linear-gradient(115deg, var(--bs-primary) 25%, rgba(var(--bs-primary-rgb), 0.55));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
+   color: transparent;
+}
+
+.cs-section {
+   margin-bottom: 0.9rem;
+   padding: 0.9rem 1rem;
+   border-radius: 1.1rem;
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
+   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+}
+
+.cs-section-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0 0 0.7rem;
+   font-size: 0.82rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.75;
+}
+
+.cs-actions {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   flex-wrap: wrap;
+}
+
+.cs-texts {
+   display: flex;
+   flex-direction: column;
+   gap: 0.5rem;
+   margin-top: 0.7rem;
+}
+
+.cs-input {
+   display: flex;
+   align-items: stretch;
+   gap: 0.4rem;
+   padding: 0.35rem 0.35rem 0.35rem 0.8rem;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.25);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+   &:focus-within {
+      border-color: rgba(var(--bs-primary-rgb), 0.6);
+      background: rgba(var(--bs-primary-rgb), 0.08);
+      box-shadow: 0 0 0 0.22rem rgba(var(--bs-primary-rgb), 0.16);
+   }
+}
+
+.cs-textarea {
+   flex: 1 1 auto;
+   min-width: 0;
+   padding: 0.35rem 0;
+   border: 0;
+   outline: none;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   font-weight: 600;
+   resize: vertical;
+
+   &::placeholder {
+      color: rgba(var(--bs-primary-rgb), 0.5);
+      font-weight: 500;
+   }
+}
+
+.cs-input-actions {
+   display: flex;
+   align-items: flex-start;
+   gap: 0.25rem;
+   flex: 0 0 auto;
+}
+
+.cs-icon-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.9rem;
+   height: 1.9rem;
+   padding: 0;
+   border: 0;
+   border-radius: 0.55rem;
+   background: transparent;
+   color: rgba(var(--bs-primary-rgb), 0.7);
+   font-weight: 700;
+   font-size: 0.85rem;
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.18);
+      color: var(--bs-primary);
+   }
+
+   &.cs-icon-btn-danger:hover {
+      background: rgba(var(--bs-danger-rgb), 0.2);
+      color: var(--bs-danger);
+   }
+}
+
+.cs-grid {
+   display: grid;
+   grid-template-columns: repeat(3, 1fr);
+   gap: 0.9rem;
+
+   @media (max-width: 1199.98px) {
+      grid-template-columns: repeat(2, 1fr);
+   }
+
+   @media (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+   }
+}
+
+.cs-chips {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.4rem;
+   margin-top: 0.7rem;
+}
+
+.cs-submit {
+   display: flex;
+   justify-content: center;
+   margin: 0.2rem 0 1rem;
+
+   regor-ui-button {
+      flex: 1 1 auto;
+      max-width: 24rem;
+   }
+
+   ::ng-deep .ui-btn {
+      width: 100%;
+      justify-content: center;
+      letter-spacing: 0.02em;
+   }
+}
+
+.cs-results {
+   min-height: 1rem;
+}
+
+.cs-result-status {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0.8rem 0;
+   color: var(--bs-primary);
+   font-weight: 600;
+}
+
 input[type='range'] {
    width: 100%;
 }

@@ -3,6 +3,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 
 export type UiButtonVariant = 'ghost' | 'primary' | 'danger';
+export type UiButtonSize = 'sm' | 'lg';
 
 @Component({
    selector: 'regor-ui-button',
@@ -12,6 +13,7 @@ export type UiButtonVariant = 'ghost' | 'primary' | 'danger';
          class="ui-btn"
          [class.ui-btn-primary]="variant() === 'primary'"
          [class.ui-btn-danger]="variant() === 'danger'"
+         [class.ui-btn-lg]="size() === 'lg'"
          [class.active]="active()"
          [disabled]="disabled()"
       >
@@ -30,6 +32,7 @@ export class UiButtonComponent {
    public readonly active = input(false);
    public readonly disabled = input(false);
    public readonly icon = input<IconProp>();
+   public readonly size = input<UiButtonSize>();
    public readonly variant = input<UiButtonVariant>('ghost');
 
    // #endregion Properties (4)

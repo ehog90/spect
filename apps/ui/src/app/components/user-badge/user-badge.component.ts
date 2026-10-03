@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, model, output } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
@@ -8,30 +8,36 @@ import { IUser } from '../../interfaces';
 @Component({
    selector: 'regor-user-badge',
    template: `
-      <span class="main badge rounded-pill bg-primary">
+      <span class="chip">
          @if (!userStatus()) {
-            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="lr-2 me-2" />
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="chip-spinner" />
          }
          @if (!isUserDeleted() && userStatus()) {
             <img
-               class="fixed img-fluid rounded-circle avatar me-1"
+               class="chip-avatar"
                [regorProfilePicture]="userName()"
                pictureTarget="SRC"
                [alt]="userName()"
             />
          }
          @if (userStatus()) {
-            <span class="truncated text-dark ps-1 pe-2"> {{ name() }}</span>
+            <span class="chip-text"> {{ name() }}</span>
          }
          @if (removeEnabled() && userStatus()) {
-            <span class="fixed text-dark pointer" (click)="remove.emit(userStatus())">
+            <button
+               type="button"
+               class="chip-remove"
+               (click)="remove.emit(userStatus())"
+               aria-label="Eltávolítás"
+            >
                <fa-icon [icon]="['fas', 'trash']" />
-            </span>
+            </button>
          }
       </span>
    `,
    styleUrls: ['./user-badge.component.scss'],
    imports: [FaIconComponent, ProfilePictureDirective],
+   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserBadgeComponent extends WithUserStatus implements OnInit {
    public customName = computed(() => {

@@ -15,90 +15,67 @@ import { SetChartHours, SetChartResolution, SetChartType } from '@app/store/char
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.component';
+import { UiButtonComponent } from '../ui/button/ui-button.component';
 
 @Component({
    selector: 'regor-forum-stat',
    template: `
-      <h2 class="text-primary">Statisztikák</h2>
+      <h2 class="stat-title">Statisztikák</h2>
 
-      <div class="card bg-dark text-primary">
-         <div class="card-body">
-            <div class="row">
-               <div class="col-12 col-md-6">
-                  @if (streamMonitor().isActive) {
-                     <button class="btn btn-secondary">Töltés...</button>
-                  }
-               </div>
-               <div class="col-12 col-md-6 d-flex justify-content-md-end">
-                  @if (!streamMonitor().isActive) {
-                     <button
-                        type="button"
-                        class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
-                        (click)="changeChartHours()"
-                     >
-                        <fa-icon [icon]="['fas', 'calendar']" class="me-1" />
-                        {{ chartHours() === 24 ? '1 hetes' : '24 órás ' }}
-                        nézet…
-                     </button>
-                  }
-                  @if (!streamMonitor().isActive) {
-                     <button
-                        type="button"
-                        class="btn btn-sm btn-primary mt-1 mt-md-0 me-1"
-                        (click)="changeChartType()"
-                     >
-                        <fa-icon [icon]="['fas', 'pencil-alt']" class="me-1" />
-                        Stílusváltás
-                     </button>
-                  }
-               </div>
-            </div>
+      <div class="stat-toolbar">
+         <div class="stat-toolbar-status">
+            @if (streamMonitor().isActive || statStreamMonitor().isActive) {
+               <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="stat-spinner" />
+            }
+         </div>
+         <div class="stat-toolbar-actions">
+            @if (!streamMonitor().isActive) {
+               <regor-ui-button (click)="changeChartHours()" [icon]="['fas', 'calendar']">
+                  {{ chartHours() === 24 ? '1 hetes' : '24 órás' }} nézet…
+               </regor-ui-button>
+               <regor-ui-button (click)="changeChartType()" [icon]="['fas', 'pencil-alt']">
+                  Stílusváltás
+               </regor-ui-button>
+            }
          </div>
       </div>
-      <div class="card bg-dark text-primary mt-3">
-         <div class="card-header">
-            <h5>Mozgóátlag beállítása</h5>
-         </div>
-         <div class="card-body">
-            <regor-range-selector
-               [value]="chartResolution()"
-               (valueChange)="chartResolutionChanged($event)"
-               [min]="1"
-               [max]="60"
-               [step]="1"
-               [textTemplateStable]="textTemplateStable"
-               [textTemplateDirty]="textTemplateDirty"
-            />
-            <ng-template let-value #textTemplateStable>
-               <span class="text-primary">
-                  Mozgóátlag <b>{{ value }}</b> perc
-               </span>
-            </ng-template>
-            <ng-template let-dirtyValue #textTemplateDirty>
-               <span class="text-secondary"
-                  >Mozgóátlag: <b>{{ dirtyValue }}</b> perc</span
-               >
-            </ng-template>
-         </div>
-      </div>
-      <div class="card bg-dark text-primary mt-3">
-         <div class="card-header">
-            <h5>Kommentek az elmúlt {{ chartHours() }} órában</h5>
-         </div>
-         <div class="card-body">
-            <regor-forum-highcharts
-               [loading]="statStreamMonitor().isActive"
-               [type]="chartType()"
-               [originalData]="highchartsData"
-               [resolution]="chartResolution()"
-               [hours]="chartHours()"
-               [type]="chartType()"
-            />
-         </div>
-      </div>
+
+      <section class="stat-section">
+         <h5 class="stat-section-title">Mozgóátlag beállítása</h5>
+         <regor-range-selector
+            [value]="chartResolution()"
+            (valueChange)="chartResolutionChanged($event)"
+            [min]="1"
+            [max]="60"
+            [step]="1"
+            [textTemplateStable]="textTemplateStable"
+            [textTemplateDirty]="textTemplateDirty"
+         />
+         <ng-template let-value #textTemplateStable>
+            <span class="stat-range-text"
+               >Mozgóátlag <b>{{ value }}</b> perc</span
+            >
+         </ng-template>
+         <ng-template let-dirtyValue #textTemplateDirty>
+            <span class="stat-range-text stat-range-dirty"
+               >Mozgóátlag: <b>{{ dirtyValue }}</b> perc</span
+            >
+         </ng-template>
+      </section>
+
+      <section class="stat-section">
+         <h5 class="stat-section-title">Kommentek az elmúlt {{ chartHours() }} órában</h5>
+         <regor-forum-highcharts
+            [loading]="statStreamMonitor().isActive"
+            [type]="chartType()"
+            [originalData]="highchartsData"
+            [resolution]="chartResolution()"
+            [hours]="chartHours()"
+         />
+      </section>
    `,
    styleUrls: ['./forum-stat.component.scss'],
-   imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent],
+   imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent, UiButtonComponent],
 })
 @UntilDestroy()
 export class ForumStatComponent implements AfterContentInit {

@@ -1,215 +1,153 @@
-<h2 class="text-primary">Kommentek keresése</h2>
-<!-- Text -->
-<div class="card bg-dark text-primary mt-3">
-   <div class="card-header">
-      <h5><fa-icon icon="file" class="me-2" />Szövegrészletek</h5>
-   </div>
+<h2 class="cs-title">Kommentek keresése</h2>
 
-   <div class="card-body">
-      <div class="row">
-         <div class="col-12">
-            <button
-               class="btn btn-primary btn-sm me-1 me-md-2 mb-1"
-               (click)="searchContext.addText()"
-               [disabled]="!searchContext.canAddNewText"
-            >
-               <fa-icon icon="plus" class="me-1" />
-               Új
-            </button>
-            <button class="btn btn-primary btn-sm me-1 me-md-2 mb-1" (click)="insertEsz()">
-               <fa-icon icon="brain" class="me-2" /> ÉSZ
-            </button>
-            <button
-               class="btn btn-primary btn-sm me-1 me-md-2 mb-1"
-               (click)="searchContext.deburrTexts()"
-               [disabled]="!searchContext.canAddNewText"
-            >
-               <fa-icon icon="remove-format" class="me-2" /> Ékezetek nélkül
-            </button>
-            @if (searchContext.multipleTexts) {
-               <button
-                  class="btn btn-sm me-1 me-md-2 mb-1"
-                  [class.btn-primary]="searchContext.op === 'OR'"
-                  [class.btn-secondary]="searchContext.op === 'AND'"
-                  (click)="searchContext.op = 'OR'"
-               >
-                  <fa-icon icon="chevron-down" class="me-2" /> Valamelyik
-               </button>
-            }
-            @if (searchContext.multipleTexts) {
-               <button
-                  class="btn btn-sm me-1 me-md-2 mb-1"
-                  (click)="searchContext.op = 'AND'"
-                  [class.btn-primary]="searchContext.op === 'AND'"
-                  [class.btn-secondary]="searchContext.op === 'OR'"
-               >
-                  <fa-icon icon="chevron-up" class="me-2" /> Mindegyik
-               </button>
-            }
-         </div>
-      </div>
-      @if (searchContext.filteredDownToText) {
-         <div class="row mt-2">
-            <div class="col-12">
-               @for (text of searchContext.t; track trackById(textIndex, text); let textIndex = $index) {
-                  <div class="input-group spect-input mb-1">
-                     <textarea
-                        [rows]="countLines(searchContext.t[textIndex])"
-                        class="form-control spect-input form-control-md empty"
-                        placeholder="Keresendő szöveg"
-                        [(ngModel)]="searchContext.t[textIndex]"
-                     ></textarea>
-                     <span class="input-group-text"
-                        ><span class="font-weight-bold" (click)="searchContext.uppercase(textIndex)"
-                           >A</span
-                        ></span
-                     >
-                     <span class="input-group-text"
-                        ><span class="font-weight-bold" (click)="searchContext.lowercase(textIndex)"
-                           >a</span
-                        ></span
-                     >
-                     <span class="input-group-text">
-                        <fa-icon icon="level-down-alt" (click)="searchContext.textToDownward(textIndex)" />
-                     </span>
-                     <span class="input-group-text">
-                        <fa-icon icon="trash" (click)="searchContext.removeText(textIndex)" />
-                     </span>
-                  </div>
-               }
-            </div>
-         </div>
+<!-- Text -->
+<section class="cs-section">
+   <h5 class="cs-section-title"><fa-icon icon="file" />Szövegrészletek</h5>
+   <div class="cs-actions">
+      <regor-ui-button
+         [icon]="['fas', 'plus']"
+         (click)="searchContext.addText()"
+         [disabled]="!searchContext.canAddNewText"
+      >
+         Új
+      </regor-ui-button>
+      <regor-ui-button [icon]="['fas', 'brain']" (click)="insertEsz()"> ÉSZ </regor-ui-button>
+      <regor-ui-button
+         [icon]="['fas', 'remove-format']"
+         (click)="searchContext.deburrTexts()"
+         [disabled]="!searchContext.canAddNewText"
+      >
+         Ékezetek nélkül
+      </regor-ui-button>
+      @if (searchContext.multipleTexts) {
+         <regor-ui-segmented
+            [options]="opOptions"
+            [selected]="searchContext.op"
+            (selectedChange)="setOp($event)"
+         />
       }
    </div>
-</div>
 
-<div class="row">
-   <div class="col-12 col-md-6 col-xl-4 d-flex">
-      <!-- Forums -->
-      <div class="card bg-dark text-primary mt-3 w-100">
-         <div class="card-header">
-            <h5><fa-icon icon="globe" class="me-2" />Fórumok</h5>
-         </div>
-         <div class="card-body">
-            <div class="row">
-               <div class="col-12">
-                  <div class="mt-1">
-                     <regor-forum-search-typeahead
-                        (forumSelected)="searchContext.addForum($event.disqusID)"
-                        [sizeClass]="'md'"
-                     />
-                  </div>
+   @if (searchContext.filteredDownToText) {
+      <div class="cs-texts">
+         @for (text of searchContext.t; track trackById(textIndex); let textIndex = $index) {
+            <div class="cs-input">
+               <textarea
+                  [rows]="countLines(searchContext.t[textIndex])"
+                  class="cs-textarea"
+                  placeholder="Keresendő szöveg"
+                  [(ngModel)]="searchContext.t[textIndex]"
+               ></textarea>
+               <div class="cs-input-actions">
+                  <button
+                     type="button"
+                     class="cs-icon-btn"
+                     (click)="searchContext.uppercase(textIndex)"
+                     title="Nagybetű"
+                  >
+                     A
+                  </button>
+                  <button
+                     type="button"
+                     class="cs-icon-btn"
+                     (click)="searchContext.lowercase(textIndex)"
+                     title="Kisbetű"
+                  >
+                     a
+                  </button>
+                  <button
+                     type="button"
+                     class="cs-icon-btn"
+                     (click)="searchContext.textToDownward(textIndex)"
+                     title="Lefelé"
+                  >
+                     <fa-icon icon="level-down-alt" />
+                  </button>
+                  <button
+                     type="button"
+                     class="cs-icon-btn cs-icon-btn-danger"
+                     (click)="searchContext.removeText(textIndex)"
+                     title="Törlés"
+                  >
+                     <fa-icon icon="trash" />
+                  </button>
                </div>
             </div>
-            <div class="row mt-2">
-               <div class="col-12">
-                  <div class="d-flex flex-wrap">
-                     @for (
-                        forumId of searchContext.f;
-                        track trackByForumId(forumIndex, forumId);
-                        let forumIndex = $index
-                     ) {
-                        <regor-forum-badge
-                           [forumId]="forumId"
-                           (remove)="searchContext.removeForum(forumIndex)"
-                        />
-                     }
-                  </div>
-               </div>
-            </div>
-         </div>
+         }
       </div>
-   </div>
-   <div class="col-12 col-md-6 col-xl-4 d-flex">
-      <!-- Users -->
-      <div class="card bg-dark text-primary mt-3 w-100">
-         <div class="card-header">
-            <h5><fa-icon icon="user" class="me-2" />Felhasználók</h5>
-         </div>
-         <div class="card-body">
-            <div class="row">
-               <div class="col-12">
-                  <div class="mt-1">
-                     <regor-user-search-typeahead
-                        (userSelected)="searchContext.addUser($event.userId)"
-                        [sizeClass]="'md'"
-                     />
-                  </div>
-               </div>
-            </div>
-            @if (searchContext.filteredDownToUsers) {
-               <div class="row mt-2 users">
-                  <div class="col-12">
-                     <div class="d-flex flex-wrap">
-                        @for (
-                           userId of searchContext.u;
-                           track trackByUserId(userIndex, userId);
-                           let userIndex = $index
-                        ) {
-                           <regor-user-badge
-                              [userId]="userId"
-                              (remove)="searchContext.removeUser(userIndex)"
-                              class="mb-1 me-1 mb-md-2 me-md-2"
-                           />
-                        }
-                     </div>
-                  </div>
-               </div>
+   }
+</section>
+
+<div class="cs-grid">
+   <!-- Forums -->
+   <section class="cs-section">
+      <h5 class="cs-section-title"><fa-icon icon="globe" />Fórumok</h5>
+      <regor-ui-forum-search (forumSelected)="searchContext.addForum($event.disqusID)" />
+      @if (searchContext.f.length) {
+         <div class="cs-chips">
+            @for (
+               forumId of searchContext.f;
+               track trackByForumId(forumIndex, forumId);
+               let forumIndex = $index
+            ) {
+               <regor-forum-badge [forumId]="forumId" (remove)="searchContext.removeForum(forumIndex)" />
             }
          </div>
-      </div>
-   </div>
-   <div class="col-12 col-xl-4 d-flex">
-      <!-- Limit -->
-      <div class="card bg-dark text-primary mt-3 w-100">
-         <div class="card-header">
-            <h5><fa-icon icon="ruler" class="me-2" />Keresési limit: {{ searchContext.l }}</h5>
+      }
+   </section>
+
+   <!-- Users -->
+   <section class="cs-section">
+      <h5 class="cs-section-title"><fa-icon icon="user" />Felhasználók</h5>
+      <regor-ui-user-search (userSelected)="searchContext.addUser($event.userId)" />
+      @if (searchContext.filteredDownToUsers) {
+         <div class="cs-chips">
+            @for (userId of searchContext.u; track trackByUserId(userIndex, userId); let userIndex = $index) {
+               <regor-user-badge [userId]="userId" (remove)="searchContext.removeUser(userIndex)" />
+            }
          </div>
-         <div class="card-body">
-            <div class="row">
-               <div class="col-12">
-                  <regor-range-selector [min]="10" [max]="5000" [(value)]="searchContext.l" [step]="10" />
-               </div>
-            </div>
-         </div>
-      </div>
-   </div>
+      }
+   </section>
+
+   <!-- Limit -->
+   <section class="cs-section">
+      <h5 class="cs-section-title"><fa-icon icon="ruler" />Keresési limit: {{ searchContext.l }}</h5>
+      <regor-range-selector [min]="10" [max]="5000" [(value)]="searchContext.l" [step]="10" />
+   </section>
 </div>
+
 <!-- Search button -->
-<div class="card bg-dark text-primary mt-3 w-100">
-   <div class="card-header d-flex justifSy-content-center">
-      <button
-         class="btn btn-primary btn-md me-1 me-md-2 mt-1"
-         (click)="search()"
-         [disabled]="!searchContext.validForSearch"
-      >
-         <fa-icon icon="search" class="me-2" /> Keresés
-      </button>
-   </div>
+<div class="cs-submit">
+   <regor-ui-button
+      variant="primary"
+      size="lg"
+      [icon]="['fas', 'search']"
+      (click)="search()"
+      [disabled]="!searchContext.validForSearch"
+   >
+      Keresés
+   </regor-ui-button>
 </div>
+
 <!-- Results-->
-<div>
+<div class="cs-results">
    @if (streamMonitor().isActive) {
-      <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="me-1 me-md-2" />
+      <h5 class="cs-result-status">
+         <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
          {{ results?.length }} találat, és még nincs vége&#8230;
       </h5>
    }
    @if (!streamMonitor().isActive && results?.length === 0) {
-      <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2" /> Nincs találat.
-      </h5>
+      <h5 class="cs-result-status"><fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nincs találat.</h5>
    }
-   @if (!streamMonitor().isActive && results?.length >= searchContext.l) {
-      <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'exclamation-triangle']" class="me-1 me-md-2" />
+   @if (!streamMonitor().isActive && (results?.length ?? 0) >= searchContext.l) {
+      <h5 class="cs-result-status">
+         <fa-icon [icon]="['fas', 'exclamation-triangle']" />
          {{ searchContext.l }}+ találat, finomítsd.
       </h5>
    }
-   @if (!streamMonitor().isActive && results?.length > 0 && results?.length < searchContext.l) {
-      <h5 class="text-primary mb-2 mt-2 mb-md-3 mt-md-3">
-         <fa-icon [icon]="['fas', 'comments']" class="me-1 me-md-2" /> {{ results?.length }} találat
-      </h5>
+   @if (!streamMonitor().isActive && (results?.length ?? 0) > 0 && (results?.length ?? 0) < searchContext.l) {
+      <h5 class="cs-result-status"><fa-icon [icon]="['fas', 'comments']" /> {{ results?.length }} találat</h5>
    }
    @for (comment of results; track comment) {
       <regor-comment
@@ -220,5 +158,5 @@
    }
 </div>
 @if (streamMonitor().isActive) {
-   <regor-loading-decorator class="mt-1 mb-1 mt-md-5 mb-md-5" [streamMonitor]="streamMonitor()" />
+   <regor-loading-decorator class="cs-loading" [streamMonitor]="streamMonitor()" />
 }

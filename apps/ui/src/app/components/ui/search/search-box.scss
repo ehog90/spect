@@ -1,10 +1,10 @@
 :host {
    display: block;
+   position: relative;
    min-width: 0;
 }
 
 .ui-search {
-   position: relative;
    display: flex;
    align-items: center;
    gap: 0.5rem;
@@ -86,9 +86,9 @@
 /* Typeahead dropdown rendered by ngx-bootstrap inside the host element. */
 :host ::ng-deep typeahead-container {
    z-index: 1100;
-   min-width: 100%;
-   width: max-content;
-   max-width: min(28rem, 90vw);
+   width: auto !important;
+   min-width: 0 !important;
+   max-width: 350px !important;
    border-radius: 0.9rem !important;
    border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
    background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
@@ -100,10 +100,26 @@
    padding: 0.3rem;
    margin-top: 0.4rem;
 
+   .dropdown-menu {
+      position: static;
+      display: block;
+      width: auto;
+      min-width: 0;
+      float: none;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+   }
+
    .dropdown-item {
       border-radius: 0.6rem;
       padding: 0.45rem 0.6rem;
       color: var(--bs-primary);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
 
       &.active,
       &:hover {
@@ -117,6 +133,8 @@
    display: flex;
    align-items: center;
    gap: 0.6rem;
+   width: 100%;
+   min-width: 0;
 }
 
 .ui-match-avatar {
@@ -137,18 +155,25 @@
 .ui-match-texts {
    display: flex;
    flex-direction: column;
+   flex: 1 1 auto;
    min-width: 0;
 }
 
 .ui-match-title {
    font-weight: 700;
    line-height: 1.25;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
 }
 
 .ui-match-sub {
    font-size: 0.72rem;
    line-height: 1.2;
    opacity: 0.7;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
 }
 
 .ui-match-flag {
