@@ -93,6 +93,12 @@
                               [ngStyle]="getSavedImageStyle(image)"
                               (click)="displayMedia(image)"
                            >
+                              @if (!animatedImagesEnabled() && image.isAnimated) {
+                                 <regor-still-image
+                                    class="comment-media-still still-cover"
+                                    [src]="getSavedImageUrl(image)"
+                                 />
+                              }
                               @if (image?.isAnimated) {
                                  <div class="gif-badge">GIF</div>
                               }

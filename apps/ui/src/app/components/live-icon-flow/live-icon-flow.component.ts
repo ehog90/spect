@@ -4,12 +4,9 @@ import { ITickEvent } from '@app/interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LiveDataService } from './../../services/live-data.service';
 
-type FlowKind = 'comment' | 'upvote' | 'downvote' | 'typing';
-
 interface IFlowParticle {
    readonly id: number;
    readonly icon: string;
-   readonly kind: FlowKind;
    readonly top: string;
    readonly size: string;
    readonly duration: string;
@@ -19,13 +16,6 @@ interface IFlowParticle {
 
 const MAX_PARTICLES = 30;
 const TRAVEL_ANIMATION_NAME = 'flow-travel';
-
-const KIND_CONFIG: Record<FlowKind, { icon: string }> = {
-   comment: { icon: 'comments' },
-   upvote: { icon: 'thumbs-up' },
-   downvote: { icon: 'thumbs-down' },
-   typing: { icon: 'keyboard' },
-};
 
 @Component({
    selector: 'regor-live-icon-flow',
@@ -40,7 +30,7 @@ const KIND_CONFIG: Record<FlowKind, { icon: string }> = {
             [style.--flow-bob-delay]="particle.bobDelay"
             (animationend)="onAnimationEnd(particle.id, $event)"
          >
-            <span class="flow-badge flow-badge-{{ particle.kind }}">
+            <span class="flow-badge">
                <fa-icon [icon]="particle.icon" />
             </span>
          </span>
@@ -84,19 +74,18 @@ export class LiveIconFlowComponent {
    // #region Private Methods (3)
 
    private spawn(tick: ITickEvent) {
-      const kind = this.kindOf(tick);
-      if (!kind) {
+      const icon = this.iconOf(tick);
+      if (!icon) {
          return;
       }
       const particle: IFlowParticle = {
          id: this.nextId++,
-         icon: KIND_CONFIG[kind].icon,
-         kind,
+         icon,
          top: `${this.randomBetween(12, 78)}%`,
          size: `${this.randomBetween(1.15, 2.05)}rem`,
-         duration: `${this.randomBetween(5.5, 9.5)}s`,
-         bobDuration: `${this.randomBetween(0.9, 1.7)}s`,
-         bobDelay: `${-this.randomBetween(0, 1.7)}s`,
+         duration: `${this.randomBetween(9, 14)}s`,
+         bobDuration: `${this.randomBetween(1.3, 2.3)}s`,
+         bobDelay: `${-this.randomBetween(0, 2.3)}s`,
       };
       this.particles.update((list) => {
          const roomed = list.length >= MAX_PARTICLES ? list.slice(1) : list;
@@ -104,15 +93,15 @@ export class LiveIconFlowComponent {
       });
    }
 
-   private kindOf(tick: ITickEvent): FlowKind | null {
+   private iconOf(tick: ITickEvent): string | null {
       if (tick.eventType === 'COMMENT') {
-         return 'comment';
+         return 'comments';
       }
       if (tick.eventType === 'TYPING') {
-         return 'typing';
+         return 'keyboard';
       }
       if (tick.eventType === 'VOTE') {
-         return tick.voteDirection === -1 ? 'downvote' : 'upvote';
+         return tick.voteDirection === -1 ? 'thumbs-down' : 'thumbs-up';
       }
       return null;
    }

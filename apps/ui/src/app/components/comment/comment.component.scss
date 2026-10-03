@@ -96,6 +96,11 @@
    justify-content: center;
 }
 
+.comment-media-still {
+   position: absolute;
+   inset: 0;
+}
+
 .comment-footer {
    padding: 0.45rem 0.85rem;
 }
@@ -379,6 +384,7 @@ h5.title {
 }
 
 .comment-media-link {
+   position: relative;
    height: $toolbar-height * 1.75;
    width: $toolbar-height * 1.75;
    border: 0.18rem solid var(--bs-primary);

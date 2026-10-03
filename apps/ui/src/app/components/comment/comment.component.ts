@@ -31,6 +31,7 @@ import { Store } from '@ngxs/store';
 import { SpeechState } from '../../store/speech/speech.state';
 import { commentToSpeech } from '../../utils/speech-safe-text';
 import { GenericState } from '../../store/generic/generic.state';
+import { SettingsState } from '../../store/settings/settings.state';
 import { MediaDataService } from '@services/data/media-data.service';
 import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
@@ -49,6 +50,7 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 import { TextLimitPipe } from '@pipes/text-limit.pipe';
 import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
+import { StillImageComponent } from '../still-image/still-image.component';
 import { accordionAnimations } from '@constants/animations';
 
 @Component({
@@ -75,6 +77,7 @@ import { accordionAnimations } from '@constants/animations';
       FormatToNowPipe,
       UserAvatarComponent,
       CommonModule,
+      StillImageComponent,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
    animations: accordionAnimations(200),
@@ -115,6 +118,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    public expanded = model(true);
    public votesVisible = signal(false);
+   public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
    // TODO: Ugly, refactor this
    public formattedCommentMessage = computed(() => {
@@ -238,7 +242,14 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    }
 
    public getSavedImageStyle(image: IMedia) {
-      return { 'background-image': 'url(' + this.mediaDataService.getSavedMediaSrc(image, true) + ')' };
+      if (!this.animatedImagesEnabled() && image.isAnimated) {
+         return null;
+      }
+      return { 'background-image': 'url(' + this.getSavedImageUrl(image) + ')' };
+   }
+
+   public getSavedImageUrl(image: IMedia): string {
+      return this.mediaDataService.getSavedMediaSrc(image, true);
    }
 
    public isMediaSupported(media: ILegacyMedia): boolean {

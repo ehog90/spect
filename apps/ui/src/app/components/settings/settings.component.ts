@@ -21,16 +21,19 @@ import {
 } from '../../store/speech/speech.actions';
 import { GenericState } from '../../store/generic/generic.state';
 import { ToggleDerefererForDisqus, ToggleDerefererForExternal } from '../../store/generic/generic.actions';
+import { SettingsState } from '../../store/settings/settings.state';
+import { ToggleAnimatedImages } from '../../store/settings/settings.actions';
 import { ToggleComponent } from '../toggle/toggle.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { FormsModule } from '@angular/forms';
+import { UiButtonComponent } from '../ui/button/ui-button.component';
 
 @Component({
    selector: 'regor-settings',
    templateUrl: './settings.component.html',
    styleUrls: ['./settings.component.scss'],
-   imports: [ToggleComponent, FaIconComponent, RangeSelectorComponent, FormsModule],
+   imports: [ToggleComponent, RangeSelectorComponent, FormsModule, UiButtonComponent],
 })
 export class SettingsComponent implements OnInit {
    private readonly firebaseDataService = inject(FirebaseDataService);
@@ -60,6 +63,7 @@ export class SettingsComponent implements OnInit {
    public spellCommentTime = this.store.selectSignal(SpeechState.getSpellCommentTime);
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
+   public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -105,6 +109,10 @@ export class SettingsComponent implements OnInit {
 
    public toggleExternalDereferer() {
       this.store.dispatch(new ToggleDerefererForExternal());
+   }
+
+   public toggleAnimatedImages() {
+      this.store.dispatch(new ToggleAnimatedImages());
    }
 
    public togglePushNotifications() {

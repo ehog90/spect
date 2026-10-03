@@ -20,16 +20,12 @@
    width: var(--flow-size);
    height: var(--flow-size);
    border-radius: 50%;
-   background: var(--bs-dark);
+   background: rgba(var(--bs-dark-rgb), 0.45);
    color: var(--bs-primary);
    font-size: calc(var(--flow-size) * 0.48);
    line-height: 1;
-   box-shadow: 0 0.08rem 0.35rem rgba(0, 0, 0, 0.4);
+   box-shadow: 0 0.08rem 0.3rem rgba(0, 0, 0, 0.22);
    animation: flow-bob var(--flow-bob-duration) ease-in-out var(--flow-bob-delay) infinite alternate;
-}
-
-.flow-badge-downvote {
-   color: var(--bs-danger);
 }
 
 @keyframes flow-travel {

@@ -1,11 +1,11 @@
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 @Component({
    selector: 'regor-toggle',
    template: `
-      <div class="form-check form-switch">
+      <label class="tg" [class.tg-disabled]="toggleDisabled()">
          <input
-            class="form-check-input"
+            class="tg-input"
             [checked]="toggleValue()"
             type="checkbox"
             role="switch"
@@ -13,13 +13,15 @@ import { Component, computed, input, output } from '@angular/core';
             (click)="toggle()"
             [disabled]="toggleDisabled()"
          />
-         <label class="form-check-label" [for]="id()" (click)="!toggleDisabled() && toggle()">{{
-            label()
-         }}</label>
-      </div>
+         <span class="tg-track" aria-hidden="true">
+            <span class="tg-knob"></span>
+         </span>
+         <span class="tg-label">{{ label() }}</span>
+      </label>
    `,
    styleUrl: './toggle.component.scss',
    standalone: true,
+   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToggleComponent {
    id = input.required<string>();

@@ -2,8 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, model, out
 import { IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { MediaDataService } from '@services/data/media-data.service';
+import { Store } from '@ngxs/store';
+import { SettingsState } from '@app/store/settings/settings.state';
 import { NgStyle } from '@angular/common';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { StillImageComponent } from '../../still-image/still-image.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RouterLink } from '@angular/router';
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
@@ -19,7 +22,11 @@ import { SizePipe } from '@pipes/size.pipe';
          [class.tile-selected]="selected()"
          (click)="selectable() ? toggleSelection() : displayAction.emit(savedMedia())"
       >
-         <div class="tile-bg" [ngStyle]="savedMediaSource()"></div>
+         @if (displayedAsStill()) {
+            <regor-still-image class="tile-bg still-cover" [src]="savedMediaUrl()" />
+         } @else {
+            <div class="tile-bg" [ngStyle]="savedMediaSource()"></div>
+         }
          <div class="tile-scrim"></div>
 
          @if (!hideDetails() && !selectable()) {
@@ -82,7 +89,15 @@ import { SizePipe } from '@pipes/size.pipe';
       </div>
    `,
    styleUrls: ['./media-item.component.scss'],
-   imports: [NgStyle, ForumGlyphComponent, FaIconComponent, RouterLink, ProfilePictureDirective, SizePipe],
+   imports: [
+      NgStyle,
+      ForumGlyphComponent,
+      FaIconComponent,
+      RouterLink,
+      ProfilePictureDirective,
+      SizePipe,
+      StillImageComponent,
+   ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MediaItemComponent {
@@ -90,14 +105,18 @@ export class MediaItemComponent {
 
    public readonly backendService = inject(BackendService);
    public readonly mediaDataService = inject(MediaDataService);
+   private readonly store = inject(Store);
 
+   public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    public displayAction = output<IMedia>();
+   public displayedAsStill = computed(() => !this.animatedImagesEnabled() && this.savedMedia().isAnimated);
    public hideDetails = input(false);
    public hideType = input(false);
    public savedMedia = input.required<IMedia>();
+   public savedMediaUrl = computed(() => this.mediaDataService.getSavedMediaSrc(this.savedMedia(), true));
    public savedMediaSource = computed(() => {
       return {
-         'background-image': 'url(' + this.mediaDataService.getSavedMediaSrc(this.savedMedia(), true) + ')',
+         'background-image': 'url(' + this.savedMediaUrl() + ')',
       };
    });
    public selectable = input(false);

@@ -3,11 +3,14 @@ import { IComment, IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { MediaDataService } from '@services/data/media-data.service';
+import { Store } from '@ngxs/store';
+import { SettingsState } from '@app/store/settings/settings.state';
 import slice from 'lodash/slice';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
 import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { MediaItemComponent } from '../media-item/media-item.component';
+import { StillImageComponent } from '../../still-image/still-image.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../../comment/comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
@@ -90,11 +93,19 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
       </div>
       <div class="mv-stage" (click)="modalRef.hide()">
          @if (imageView) {
-            <img
-               class="mv-image"
-               (click)="$event.stopPropagation()"
-               [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
-            />
+            @if (!animatedImagesEnabled() && currentMedia?.isAnimated) {
+               <regor-still-image
+                  class="mv-image still-contain"
+                  [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
+                  (click)="$event.stopPropagation()"
+               />
+            } @else {
+               <img
+                  class="mv-image"
+                  (click)="$event.stopPropagation()"
+                  [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
+               />
+            }
          }
       </div>
       @if (!imageView) {
@@ -115,6 +126,7 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
       CommentComponent,
       UiButtonComponent,
       UiIconButtonComponent,
+      StillImageComponent,
    ],
 })
 export class MediaModalViewComponent {
@@ -124,6 +136,7 @@ export class MediaModalViewComponent {
    private readonly commentDataService = inject(CommentDataService);
    private readonly toastr = inject(ToastrService);
    private readonly changeDetection = inject(ChangeDetectorRef);
+   private readonly store = inject(Store);
 
    // #region Properties (7)
 
@@ -132,6 +145,7 @@ export class MediaModalViewComponent {
    public images: IMedia[] = [];
    public lowerArray: IMedia[] = [];
    public mediaComments: IComment[] = [];
+   public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    public streamMonitor = createMonitorSignal();
    public upperArray: IMedia[] = [];
 
