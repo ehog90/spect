@@ -1,19 +1,16 @@
-<div class="card bg-dark mb-1 mb-md-2" regorForumColoring [brColor]="forumBackground()">
+<article class="comment-card" regorForumColoring [brColor]="forumBackground()">
    @if (showHeader()) {
       <div
          regorForumColoring
          [bgColorOpaque]="forumBackground()"
-         class="card-header d-flex align-items-center flex-row justify-content-between"
+         class="comment-header"
          (click)="toggleExpanded()"
       >
-         <div class="text-and-glyphs mb-0" regorForumColoring [fgColor]="forumForeground()">
-            <h5
-               class="title d-flex align-items-center justify-content-center"
-               [class.strike]="watchedForum()?.deactivated"
-            >
-               <regor-forum-glyph class="me-2" [showFallback]="true" [forumId]="comment().forumId" />
+         <div class="text-and-glyphs" regorForumColoring [fgColor]="forumForeground()">
+            <h5 class="title" [class.strike]="watchedForum()?.deactivated">
+               <regor-forum-glyph class="title-glyph" [showFallback]="true" [forumId]="comment().forumId" />
                <a
-                  class="comment-header-text me-2"
+                  class="comment-header-text"
                   regorForumColoring
                   [fgColor]="forumForeground()"
                   [href]="discussionUrl()"
@@ -22,14 +19,14 @@
                   [innerHTML]="comment().threadBody.name | commentHeader"
                ></a>
                <a
-                  class="arrow-icon me-2"
+                  class="arrow-icon"
                   [href]="disqusPageLink()"
                   (click)="$event.stopPropagation()"
                   target="_blank"
                   regorForumColoring
                   [fgColor]="forumForeground()"
                >
-                  <fa-icon icon="external-link-square-alt" class="me-2" />
+                  <fa-icon icon="external-link-square-alt" />
                </a>
             </h5>
          </div>
@@ -39,35 +36,27 @@
             [fgColor]="forumForeground()"
             [@chevronDir]="expanded() ? 'expanded' : 'collapsed'"
          >
-            <fa-icon [icon]="['fas', 'chevron-up']" [class.text-primary]="!watchedForum" />
+            <fa-icon [icon]="['fas', 'chevron-up']" [class.chevron-primary]="!watchedForum()" />
          </span>
       </div>
    }
    @if (hasExcessiveLineBreaks() && !expanded()) {
-      <div class="card-body" regorForumColoring [visualData]="visualData()">
-         <div><fa-icon icon="water" class="me-2" />Ez a komment túl sok sortörést tartalmaz.</div>
+      <div class="comment-body" regorForumColoring [visualData]="visualData()">
+         <div><fa-icon icon="water" class="body-icon" />Ez a komment túl sok sortörést tartalmaz.</div>
       </div>
    }
    <div [@visibility]="expanded() ? 'expanded' : 'collapsed'" style="overflow: hidden">
-      <div class="card-body font-weight-normal" regorForumColoring [visualData]="visualData()">
+      <div class="comment-body" regorForumColoring [visualData]="visualData()">
          @if (!blocking()) {
             <div>
-               <div class="card-text m-0" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
+               <div class="comment-text" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
                @if (comment().unsavedMedia?.length > 0 || comment().images?.length > 0) {
-                  <div
-                     class="media d-inline-flex align-items-center"
-                     regorForumColoring
-                     [bgColor]="forumForeground()"
-                  >
+                  <div class="comment-media" regorForumColoring [bgColor]="forumForeground()">
                      @for (media of comment().unsavedMedia; track media) {
-                        <div
-                           class="media-item d-flex align-items-center"
-                           regorForumColoring
-                           [brColor]="forumBackground()"
-                        >
+                        <div class="comment-media-item" regorForumColoring [brColor]="forumBackground()">
                            @if (media.disqusMediaType === '1' || media.disqusMediaType === '2') {
                               <a
-                                 class="d-inline-flex align-items-center justify-content-center"
+                                 class="comment-media-link"
                                  regorForumColoring
                                  [brColor]="forumBackground()"
                                  [href]="media.resolvedUrl"
@@ -77,7 +66,7 @@
                            }
                            @if (media.disqusMediaType === '3') {
                               <a
-                                 class="youtube d-flex align-items-center justify-content-center"
+                                 class="youtube comment-media-link"
                                  regorForumColoring
                                  [brColor]="forumBackground()"
                                  [ngStyle]="getCommentStyle(media)"
@@ -94,18 +83,18 @@
                         </div>
                      }
                      @for (image of comment().images; track image) {
-                        <div class="youtube media-item d-flex align-items-center">
+                        <div class="youtube comment-media-item">
                            <a
                               [class.gif]="image.isAnimated"
                               regorForumColoring
                               [brColor]="forumBackground()"
                               [fgColor]="forumBackground()"
-                              class="d-inline-flex align-items-center justify-content-center"
+                              class="comment-media-link"
                               [ngStyle]="getSavedImageStyle(image)"
                               (click)="displayMedia(image)"
                            >
                               @if (image?.isAnimated) {
-                                 <div class="d-flex align-items-center justify-content-center">GIF</div>
+                                 <div class="gif-badge">GIF</div>
                               }
                            </a>
                         </div>
@@ -114,224 +103,200 @@
                }
             </div>
          } @else {
-            <div
-               regorForumColoring
-               [fgColor]="forumForeground()"
-               class="blocked-message d-flex align-items-center justify-content-center"
-            >
-               <div class="frown me-2">
+            <div regorForumColoring [fgColor]="forumForeground()" class="blocked-message">
+               <div class="frown">
                   <fa-icon [icon]="['fas', 'ban']" />
                </div>
             </div>
          }
       </div>
    </div>
-   <div class="card-footer" regorForumColoring [bgColorOpaque]="forumBackground()">
-      <div class="row">
-         <div class="col-12 justify-content-between d-flex align-items-center">
-            @if (!blocking()) {
-               <div class="commenter-data d-flex flex-row align-items-center">
-                  @if (!isUserDeleted()) {
-                     <img
-                        [ngStyle]="avatarStyles()"
-                        class="img-fluid rounded-circle avatar"
-                        loading="lazy"
-                        [class.invisible]="!avatarLoaded()"
-                        [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
-                        (load)="avatarLoad()"
-                        pictureTarget="SRC"
-                     />
-                  }
-                  <div
-                     class="meta d-inline-flex flex-column align-items-stretch"
-                     regorForumColoring
-                     [fgColor]="forumForeground()"
-                  >
-                     <div class="meta-row user">
-                        @if (customNameDisplayed() && userStatus()?.customName) {
-                           <span>
-                              {{ userStatus()?.customName }}
-                           </span>
-                        } @else {
-                           {{
-                              userStatus()?.lastKnownNames?.displayName ||
-                                 comment().commentBody.author.displayName | textLimit: 25
-                           }}
-                        }
-                        @if (userStatus()?.customName) {
-                           <fa-icon
-                              [icon]="['fas', 'id-card']"
-                              (click)="toggleCustomNameDisplayed()"
-                              class="ms-1 name-switcher"
+   <div class="comment-footer" regorForumColoring [bgColorOpaque]="forumBackground()">
+      <div class="comment-footer-row">
+         @if (!blocking()) {
+            <div class="commenter-data">
+               @if (!isUserDeleted()) {
+                  <img
+                     [ngStyle]="avatarStyles()"
+                     class="commenter-avatar"
+                     loading="lazy"
+                     [class.avatar-hidden]="!avatarLoaded()"
+                     [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
+                     (load)="avatarLoad()"
+                     pictureTarget="SRC"
+                  />
+               }
+               <div class="meta" regorForumColoring [fgColor]="forumForeground()">
+                  <div class="meta-row user">
+                     @if (customNameDisplayed() && userStatus()?.customName) {
+                        <span>
+                           {{ userStatus()?.customName }}
+                        </span>
+                     } @else {
+                        {{
+                           userStatus()?.lastKnownNames?.displayName ||
+                              comment().commentBody.author.displayName | textLimit: 25
+                        }}
+                     }
+                     @if (userStatus()?.customName) {
+                        <fa-icon
+                           [icon]="['fas', 'id-card']"
+                           (click)="toggleCustomNameDisplayed()"
+                           class="meta-icon name-switcher"
+                        />
+                     }
+                     @if (isUserDeleted()) {
+                        <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
+                     }
+                  </div>
+                  <div class="meta-row meta-time">
+                     <fa-icon [icon]="['fas', 'clock']" />
+                     {{ comment().commentBody?.time | formatToNow }} |
+                     {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                  </div>
+               </div>
+            </div>
+         } @else {
+            <div class="commenter-data">
+               <div class="meta" regorForumColoring [fgColor]="forumForeground()">
+                  <div class="meta-row user">
+                     <span> Blokkolt felhasználó </span>
+
+                     @if (isUserDeleted()) {
+                        <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
+                     }
+                  </div>
+                  <div class="meta-row meta-time">
+                     <fa-icon [icon]="['fas', 'clock']" />
+                     {{ comment().commentBody?.time | formatToNow }} |
+                     {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
+                  </div>
+               </div>
+            </div>
+         }
+         <div class="toolbar-menu">
+            <div class="votes" role="button" (click)="toggleVotes()">
+               @if (votesData()?.upvotes.length > 0) {
+                  <regor-vote-glyph
+                     [class.vote-gap]="votesData()?.downvotes.length > 0"
+                     [visualData]="visualData()"
+                     [voteDirection]="1"
+                     [votes]="votesData()?.upvotes.length"
+                  />
+               }
+               @if (votesData()?.downvotes.length > 0) {
+                  <regor-vote-glyph
+                     [voteDirection]="-1"
+                     [visualData]="visualData()"
+                     [votes]="votesData()?.downvotes.length"
+                  />
+               }
+            </div>
+
+            <div class="bottom-right-actions">
+               @if (!blocking()) {
+                  <ng-template #actions>
+                     @if (showActions()) {
+                        <div class="comment-actions-popover" regorForumColoring [bgColor]="forumForeground()">
+                           <regor-rounded-button
+                              [visualData]="visualData()"
+                              faIcon="file"
+                              (action)="pop.hide(); openUserFileDialog()"
                            />
-                        }
-                        @if (isUserDeleted()) {
-                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1" />
-                        }
-                     </div>
-                     <div class="meta-row font-weight-normal">
-                        <fa-icon [icon]="['fas', 'clock']" />
-                        {{ comment().commentBody?.time | formatToNow }} |
-                        {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
-                     </div>
-                  </div>
-               </div>
-            } @else {
-               <div class="commenter-data d-flex flex-row align-items-center">
-                  <div
-                     class="meta d-inline-flex flex-column align-items-stretch"
+                           <regor-rounded-button
+                              [visualData]="visualData()"
+                              faIcon="images"
+                              (action)="pop.hide(); openImages()"
+                           />
+                           @if (userStatus()) {
+                              <regor-rounded-button
+                                 [visualData]="visualData()"
+                                 faIcon="chess-board"
+                                 (action)="pop.hide(); displayHeatmap()"
+                              />
+                           }
+                           @if (showBtnChronology()) {
+                              <regor-rounded-button
+                                 [visualData]="visualData()"
+                                 faIcon="comments"
+                                 (action)="pop.hide(); displayChronology()"
+                              />
+                           }
+                           @if (showBtnHistory()) {
+                              <regor-rounded-button
+                                 [visualData]="visualData()"
+                                 faIcon="history"
+                                 (action)="pop.hide(); displayHistory()"
+                              />
+                           }
+                           <fa-icon
+                              class="popover-caret"
+                              icon="chevron-right"
+                              regorForumColoring
+                              [fgColor]="forumBackground()"
+                           />
+                        </div>
+                     }
+                  </ng-template>
+                  <a class="action-link" (click)="speech()" regorForumColoring [fgColor]="forumForeground()">
+                     <regor-svg-glyph><regor-speech-icon /></regor-svg-glyph>
+                  </a>
+                  <a
+                     class="action-link"
+                     regorForumColoring
+                     [fgColor]="forumForeground()"
+                     (click)="navigateToComment(); pop.hide()"
+                     ><regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph
+                  ></a>
+                  <a
+                     class="action-link"
+                     regorForumColoring
+                     [fgColor]="forumForeground()"
+                     (click)="navigateToOriginalPage(); pop.hide()"
+                     ><fa-icon icon="globe"
+                  /></a>
+                  <a
+                     class="action-link"
+                     #pop="bs-popover"
+                     [popover]="actions"
+                     tabindex="1"
+                     placement="left"
+                     containerClass="toolbar-tooltip-container"
                      regorForumColoring
                      [fgColor]="forumForeground()"
                   >
-                     <div class="meta-row user">
-                        <span> Blokkolt felhasználó </span>
-
-                        @if (isUserDeleted()) {
-                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="ms-1" />
-                        }
-                     </div>
-                     <div class="meta-row font-weight-normal">
-                        <fa-icon [icon]="['fas', 'clock']" />
-                        {{ comment().commentBody?.time | formatToNow }} |
-                        {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
-                     </div>
-                  </div>
-               </div>
-            }
-            <div class="toolbar-menu d-flex">
-               <div
-                  class="votes d-flex align-items-center me-2 cursor-pointer"
-                  role="button"
-                  (click)="toggleVotes()"
-               >
-                  @if (votesData()?.upvotes.length > 0) {
-                     <regor-vote-glyph
-                        [class.me-2]="votesData()?.downvotes.length > 0"
-                        [visualData]="visualData()"
-                        [voteDirection]="1"
-                        [votes]="votesData()?.upvotes.length"
-                     />
-                  }
-                  @if (votesData()?.downvotes.length > 0) {
-                     <regor-vote-glyph
-                        [voteDirection]="-1"
-                        [visualData]="visualData()"
-                        [votes]="votesData()?.downvotes.length"
-                     />
-                  }
-               </div>
-
-               <div class="bottom-right-actions">
-                  @if (!blocking()) {
-                     <ng-template #actions>
-                        @if (showActions()) {
-                           <div
-                              class="d-flex align-items-center ps-3 pe-2 pt-3 pb-3 rounded"
-                              regorForumColoring
-                              [bgColor]="forumForeground()"
-                           >
-                              <regor-rounded-button
-                                 [visualData]="visualData()"
-                                 faIcon="file"
-                                 (action)="pop.hide(); openUserFileDialog()"
-                              />
-                              <regor-rounded-button
-                                 [visualData]="visualData()"
-                                 faIcon="images"
-                                 (action)="pop.hide(); openImages()"
-                              />
-                              @if (userStatus()) {
-                                 <regor-rounded-button
-                                    [visualData]="visualData()"
-                                    faIcon="chess-board"
-                                    (action)="pop.hide(); displayHeatmap()"
-                                 />
-                              }
-                              @if (showBtnChronology()) {
-                                 <regor-rounded-button
-                                    [visualData]="visualData()"
-                                    faIcon="comments"
-                                    (action)="pop.hide(); displayChronology()"
-                                 />
-                              }
-                              @if (showBtnHistory()) {
-                                 <regor-rounded-button
-                                    [visualData]="visualData()"
-                                    faIcon="history"
-                                    (action)="pop.hide(); displayHistory()"
-                                 />
-                              }
-                              <fa-icon
-                                 class="ms-2"
-                                 icon="chevron-right"
-                                 regorForumColoring
-                                 [fgColor]="forumBackground()"
-                              />
-                           </div>
-                        }
-                     </ng-template>
-                     <a (click)="speech()" regorForumColoring [fgColor]="forumForeground()">
-                        <regor-svg-glyph><regor-speech-icon /></regor-svg-glyph>
-                     </a>
-                     <a
-                        regorForumColoring
-                        [fgColor]="forumForeground()"
-                        (click)="navigateToComment(); pop.hide()"
-                        ><regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph
-                     ></a>
-                     <a
-                        regorForumColoring
-                        [fgColor]="forumForeground()"
-                        (click)="navigateToOriginalPage(); pop.hide()"
-                        ><fa-icon icon="globe"
-                     /></a>
-                     <a
-                        #pop="bs-popover"
-                        [popover]="actions"
-                        tabindex="1"
-                        placement="left"
-                        containerClass="toolbar-tooltip-container"
-                        regorForumColoring
-                        [fgColor]="forumForeground()"
-                     >
-                        <regor-svg-glyph><regor-apps-more-icon /></regor-svg-glyph>
-                     </a>
-                  }
-               </div>
+                     <regor-svg-glyph><regor-apps-more-icon /></regor-svg-glyph>
+                  </a>
+               }
             </div>
          </div>
       </div>
       @if (votesVisible()) {
-         <div class="row votes-container">
-            <div class="mt-1 mt-md-2">
-               @if (hasUpvotes()) {
-                  <div class="col-12 mt-1 mb-1" regorForumColoring [fgColor]="forumForeground()">
-                     Upvote-ok ({{ upvotes() }} db)
-                  </div>
-                  <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
-                     @for (upvoterId of votesData().upvotes; track $index) {
-                        <regor-user-avatar
-                           [visualData]="visualData()"
-                           [userId]="upvoterId"
-                        ></regor-user-avatar>
-                     }
-                  </div>
-               }
-               @if (hasDownvotes()) {
-                  <div class="col-12 mt-1 mb-1" regorForumColoring [fgColor]="forumForeground()">
-                     Downvote-ok ({{ downvotes() }} db)
-                  </div>
-                  <div class="col-12 d-flex align-items-center gap-1 flex-wrap">
-                     @for (downvoterId of votesData().downvotes; track $index) {
-                        <regor-user-avatar
-                           [userId]="downvoterId"
-                           [visualData]="visualData()"
-                        ></regor-user-avatar>
-                     }
-                  </div>
-               }
-            </div>
+         <div class="votes-container">
+            @if (hasUpvotes()) {
+               <div class="votes-label" regorForumColoring [fgColor]="forumForeground()">
+                  Upvote-ok ({{ upvotes() }} db)
+               </div>
+               <div class="votes-avatars">
+                  @for (upvoterId of votesData().upvotes; track $index) {
+                     <regor-user-avatar [visualData]="visualData()" [userId]="upvoterId"></regor-user-avatar>
+                  }
+               </div>
+            }
+            @if (hasDownvotes()) {
+               <div class="votes-label" regorForumColoring [fgColor]="forumForeground()">
+                  Downvote-ok ({{ downvotes() }} db)
+               </div>
+               <div class="votes-avatars">
+                  @for (downvoterId of votesData().downvotes; track $index) {
+                     <regor-user-avatar
+                        [userId]="downvoterId"
+                        [visualData]="visualData()"
+                     ></regor-user-avatar>
+                  }
+               </div>
+            }
          </div>
       }
    </div>
-</div>
+</article>

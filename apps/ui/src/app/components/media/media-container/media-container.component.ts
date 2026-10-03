@@ -17,12 +17,15 @@ import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.co
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
 import { ImageKind, MediaDataService } from './../../../services/data/media-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { UserSearchTypeaheadComponent } from '../../search/user-search-typeahead/user-search-typeahead.component';
-import { ForumSearchTypeaheadComponent } from '../../search/forum-search-typeahead/forum-search-typeahead.component';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UserHeaderComponent } from '../../files/user-header/user-header.component';
 import { MediaItemComponent } from '../media-item/media-item.component';
+import { UiButtonComponent } from '../../ui/button/ui-button.component';
+import { UiChipComponent } from '../../ui/chip/ui-chip.component';
+import { UiForumSearchComponent } from '../../ui/search/ui-forum-search.component';
+import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
+import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-segmented.component';
 import { Store } from '@ngxs/store';
 import { MediaState } from '@app/store/media/media.state';
 import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
@@ -35,8 +38,11 @@ import { LiveDataService } from '@app/services/live-data.service';
    styleUrls: ['./media-container.component.scss'],
    animations: [tileStaggeringAnimations],
    imports: [
-      UserSearchTypeaheadComponent,
-      ForumSearchTypeaheadComponent,
+      UiUserSearchComponent,
+      UiForumSearchComponent,
+      UiButtonComponent,
+      UiChipComponent,
+      UiSegmentedComponent,
       ForumGlyphComponent,
       FaIconComponent,
       UserHeaderComponent,
@@ -72,6 +78,11 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    public forum: IWatchedForum | null = null;
    public hasMore = true;
    public imageKind: ImageKind = 'ALL';
+   public readonly imageKindOptions: UiSegmentedOption[] = [
+      { id: 'ALL', label: 'Összes' },
+      { id: 'STATIC', label: 'Állóképek', icon: ['fas', 'images'] },
+      { id: 'ANIMATED', label: 'Mozgóképek (GIF)', icon: ['fas', 'play'] },
+   ];
    @Input()
    public limit = 250;
    public media: ISelectableMedia[] = [];
@@ -217,8 +228,8 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       this.displayView();
    }
 
-   public setImageKind(imageKind: ImageKind) {
-      this.imageKind = imageKind;
+   public setImageKind(imageKind: string) {
+      this.imageKind = imageKind as ImageKind;
       this.displayView();
    }
 

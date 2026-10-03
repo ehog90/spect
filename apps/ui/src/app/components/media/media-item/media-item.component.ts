@@ -1,4 +1,4 @@
-import { Component, Input, computed, inject, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
 import { IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { MediaDataService } from '@services/data/media-data.service';
@@ -7,101 +7,83 @@ import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RouterLink } from '@angular/router';
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
-import { TextLimitPipe } from '@pipes/text-limit.pipe';
 import { SizePipe } from '@pipes/size.pipe';
 
 @Component({
    selector: 'regor-media-item',
    template: `
       <div
-         class="media-outer text-primary"
+         class="tile"
+         [class.tile-minimal]="hideDetails()"
+         [class.tile-selectable]="selectable()"
+         [class.tile-selected]="selected()"
          (click)="selectable() ? toggleSelection() : displayAction.emit(savedMedia())"
-         [ngStyle]="savedMediaSource()"
       >
+         <div class="tile-bg" [ngStyle]="savedMediaSource()"></div>
+         <div class="tile-scrim"></div>
+
          @if (!hideDetails() && !selectable()) {
-            <div
-               class="media-inner text-primary d-flex align-items-start justify-content-between flex-column"
-            >
-               <div class="spect-text-on-pic top p-1 d-flex w-100 justify-content-between flex-row">
+            <div class="tile-row tile-top">
+               <span class="tile-chip tile-chip-glyph">
                   <regor-forum-glyph [showFallback]="false" [forumId]="savedMedia().lastForum" />
-                  <ng-template #fallbackForum>
-                     <span>{{ savedMedia().lastForum | textLimit: 2 }}</span>
-                  </ng-template>
-                  <span
-                     >{{ savedMedia().size | regorSize }}
-                     @if (savedMedia().isAnimated) {
-                        <fa-icon [icon]="['fas', 'running']" />
-                     }
-                  </span>
-               </div>
-               <div
-                  class="meta spect-text-on-pic bottom p-1 d-flex w-100 justify-content-between align-items-center flex-row"
-               >
-                  @if (savedMedia().commentsCount > 1) {
-                     <span> {{ savedMedia().commentsCount }}x </span>
-                  } @else {
-                     <span></span>
+               </span>
+               <span class="tile-chip">
+                  {{ savedMedia().size | regorSize }}
+                  @if (savedMedia().isAnimated) {
+                     <fa-icon [icon]="['fas', 'running']" />
                   }
-                  <a [routerLink]="['/media-view', savedMedia().lastUserId]">
-                     <img
-                        class="rounded-circle small-avatar border-primary border"
-                        [regorProfilePicture]="savedMedia().lastUserName"
-                        pictureTarget="SRC"
-                     />
-                  </a>
-               </div>
+               </span>
+            </div>
+            <div class="tile-row tile-bottom">
+               @if (savedMedia().commentsCount > 1) {
+                  <span class="tile-chip">{{ savedMedia().commentsCount }}x</span>
+               } @else {
+                  <span></span>
+               }
+               <a
+                  class="tile-avatar"
+                  [routerLink]="['/media-view', savedMedia().lastUserId]"
+                  (click)="$event.stopPropagation()"
+               >
+                  <img [regorProfilePicture]="savedMedia().lastUserName" pictureTarget="SRC" alt="" />
+               </a>
             </div>
          }
-         @if (hideDetails() && !selectable()) {
-            <div class="media-inner d-flex align-items-center justify-content-center flex-column">
-               @if (savedMedia().isAnimated && !hideType()) {
-                  <fa-icon [icon]="['fas', 'running']" />
+
+         @if (hideDetails() && !selectable() && savedMedia().isAnimated && !hideType()) {
+            <span class="tile-chip tile-type">
+               <fa-icon [icon]="['fas', 'running']" />
+            </span>
+         }
+
+         @if (selectable()) {
+            <div class="tile-check">
+               @if (selected()) {
+                  <fa-icon icon="check-square" />
+               }
+               @if (!selected()) {
+                  <fa-icon icon="square" />
                }
             </div>
-         }
-         @if (selectable()) {
-            <div class="media-inner d-flex align-items-center justify-content-between flex-column">
-               <div class="d-flex flex-grow-1 align-items-center">
-                  <h2 class="m-0 text-primary cursor-pointer">
-                     @if (selected) {
-                        <fa-icon icon="check-square" />
-                     }
-                     @if (!selected) {
-                        <fa-icon icon="square" />
-                     }
-                  </h2>
-               </div>
-               <div
-                  class="meta spect-text-on-pic bottom p-1 d-flex w-100 justify-content-end align-items-center flex-row"
-               >
-                  @if (savedMedia().commentsCount > 1) {
-                     <span class="me-2"> {{ savedMedia().commentsCount }}x </span>
-                  }
-                  @if (savedMedia().isAnimated) {
-                     <span class="me-2"> <fa-icon [icon]="['fas', 'running']" /></span>
-                  }
-                  <a>
-                     <img
-                        class="rounded-circle small-avatar border-primary border"
-                        [regorProfilePicture]="savedMedia().lastUserName"
-                        pictureTarget="SRC"
-                     />
-                  </a>
-               </div>
+            <div class="tile-row tile-bottom tile-bottom-end">
+               @if (savedMedia().commentsCount > 1) {
+                  <span class="tile-chip">{{ savedMedia().commentsCount }}x</span>
+               }
+               @if (savedMedia().isAnimated) {
+                  <span class="tile-chip">
+                     <fa-icon [icon]="['fas', 'running']" />
+                  </span>
+               }
+               <span class="tile-avatar">
+                  <img [regorProfilePicture]="savedMedia().lastUserName" pictureTarget="SRC" alt="" />
+               </span>
             </div>
          }
       </div>
    `,
    styleUrls: ['./media-item.component.scss'],
-   imports: [
-      NgStyle,
-      ForumGlyphComponent,
-      FaIconComponent,
-      RouterLink,
-      ProfilePictureDirective,
-      TextLimitPipe,
-      SizePipe,
-   ],
+   imports: [NgStyle, ForumGlyphComponent, FaIconComponent, RouterLink, ProfilePictureDirective, SizePipe],
+   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MediaItemComponent {
    // #region Properties (9)

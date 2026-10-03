@@ -1,138 +1,100 @@
 @if (!userId) {
-   <h2 class="text-primary">Feltöltött képek az elmúlt 24 órában</h2>
+   <h2 class="media-title">Feltöltött képek az elmúlt 24 órában</h2>
 }
-<div class="row mt-2 mb-2">
-   @if (!displayedInDialog) {
-      <div class="col-12 col-md-6 mb-1 mb-md-0">
-         <div class="input-group spect-input">
-            <regor-user-search-typeahead
-               (userSelected)="userSelected($event)"
-               placeholder="Felhasználó képeinek keresése"
-            />
-         </div>
-      </div>
-   }
-   <div
-      class="col-12 d-flex align-items-center"
-      [class.col-md-6]="!displayedInDialog"
-      [class.col-md-12]="displayedInDialog"
-   >
+
+<div class="media-toolbar">
+   <div class="media-toolbar-searches">
+      @if (!displayedInDialog) {
+         <regor-ui-user-search
+            (userSelected)="userSelected($event)"
+            placeholder="Felhasználó képeinek keresése"
+         />
+      }
       @if (!forum) {
-         <div class="input-group spect-input">
-            <regor-forum-search-typeahead (forumSelected)="forumSelected($event)" />
-         </div>
+         <regor-ui-forum-search (forumSelected)="forumSelected($event)" />
       }
       @if (forum) {
-         <div class="d-flex">
-            <span
-               class="badge rounded-pill bg-primary d-flex justify-content-center align-items-center mb-md-2 me-md-2 p-2"
-            >
-               <regor-forum-glyph [showFallback]="false" [forumId]="forum.disqusID" class="me-2" />
-               <span class="text-dark me-2"> {{ forum.name }}</span>
-               <span class="text-dark pointer" (click)="removeForum()">
-                  <fa-icon [icon]="['fas', 'trash']" />
-               </span>
-            </span>
-         </div>
+         <regor-ui-chip [removable]="true" (removed)="removeForum()">
+            <regor-forum-glyph [showFallback]="false" [forumId]="forum.disqusID" />
+            <span>{{ forum.name }}</span>
+         </regor-ui-chip>
       }
    </div>
+
+   <div class="media-toolbar-actions">
+      <div class="media-actions-group">
+         <regor-ui-button [icon]="['fas', 'circle-info']" (click)="toggleMediaDetailsVisibility()">
+            {{ mediaDetailsVisibility() ? 'Kép részletek' : 'Csak a képek' }}
+         </regor-ui-button>
+         <regor-ui-button
+            [icon]="['fas', 'trash']"
+            [active]="selectableImages"
+            (click)="toggleImageSlection()"
+         >
+            {{ selectableImages ? 'Kiválasztás törlése' : 'Kiválasztás törléshez' }}
+         </regor-ui-button>
+         @if (selectableImages && selectedMedia.length > 0) {
+            <regor-ui-button variant="danger" [icon]="['fas', 'trash']" (click)="deleteImages()">
+               {{ selectedMedia.length }} törlése
+            </regor-ui-button>
+         }
+         @if (deleteStreamMonitor().isActive) {
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="media-spinner" />
+         }
+      </div>
+
+      <regor-ui-segmented
+         [options]="imageKindOptions"
+         [selected]="imageKind"
+         (selectedChange)="setImageKind($event)"
+         [disabled]="streamMonitor().isActive"
+      />
+
+      <div class="media-actions-group media-actions-end">
+         @if (streamMonitor().isActive) {
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="media-spinner" />
+         }
+         <regor-ui-button
+            variant="primary"
+            [icon]="['fas', 'sync-alt']"
+            [disabled]="streamMonitor().isActive"
+            (click)="displayView()"
+         >
+            Frissítés
+         </regor-ui-button>
+      </div>
+   </div>
 </div>
+
 @if (userId) {
    <regor-user-header [userId]="userId" />
 }
-<div class="row">
-   <div class="col-12 mt-2 d-flex align-items-center">
-      <button class="btn btn-sm btn-primary me-1" (click)="toggleMediaDetailsVisibility()" type="button">
-         <fa-icon [icon]="['fas', 'circle-info']" class="me-1" />
-         {{ mediaDetailsVisibility() ? 'Kép részletek' : 'Csak a képek' }}
-      </button>
-      <button class="btn btn-sm btn-primary me-1" (click)="toggleImageSlection()" type="button">
-         <fa-icon [icon]="['fas', 'trash']" class="me-1" />
-         {{ selectableImages ? 'Kiválasztás törlése' : 'Kiválasztás törléshez' }}
-      </button>
-      @if (selectableImages && selectedMedia.length > 0) {
-         <button class="btn btn-sm btn-primary me-1" (click)="deleteImages()" type="button">
-            <fa-icon [icon]="['fas', 'trash']" class="me-1" />
-            {{ selectedMedia.length }} törlése
-         </button>
-      }
 
-      @if (deleteStreamMonitor().isActive) {
-         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2" />
-      }
-   </div>
-   <div class="col-12 col-md-6 mt-2 d-flex align-items-center">
-      <button
-         [disabled]="streamMonitor().isActive"
-         class="btn btn-sm btn-primary me-1"
-         [class.btn-primary-dimmed]="imageKind !== 'ALL'"
-         (click)="setImageKind('ALL')"
-         type="button"
-      >
-         Összes
-      </button>
-      <button
-         [disabled]="streamMonitor().isActive"
-         class="btn btn-sm btn-primary me-1"
-         [class.btn-primary-dimmed]="imageKind !== 'STATIC'"
-         (click)="setImageKind('STATIC')"
-         type="button"
-      >
-         <fa-icon [icon]="['fas', 'images']" class="me-1" />
-         Állóképek
-      </button>
-      <button
-         [disabled]="streamMonitor().isActive"
-         class="btn btn-sm btn-primary me-1"
-         [class.btn-primary-dimmed]="imageKind !== 'ANIMATED'"
-         (click)="setImageKind('ANIMATED')"
-         type="button"
-      >
-         <fa-icon [icon]="['fas', 'play']" class="me-1" />
-         Mozgóképek (GIF)
-      </button>
-   </div>
-   <div class="col-12 col-md-6 mt-2 d-flex align-items-center justify-content-end">
-      @if (streamMonitor().isActive) {
-         <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="text-primary me-1 me-md-2" />
-      }
-      <button
-         class="btn btn-sm btn-primary"
-         [disabled]="streamMonitor().isActive"
-         type="button"
-         (click)="displayView()"
-      >
-         <fa-icon [icon]="['fas', 'sync-alt']" class="me-1" />
-         Frissítés
-      </button>
-   </div>
-</div>
 @if (media.length > 0 || !streamMonitor().isActive) {
-   <div class="mt-2">
-      <div class="image-grid" [@tileStagger]="media.length">
-         @for (mediaWithSelecion of media; track mediaWithSelecion) {
-            <div [class.live-new]="freshMediaNames.has(mediaWithSelecion.media.name)">
-               <regor-media-item
-                  [hideDetails]="!mediaDetailsVisibility()"
-                  [hideType]="!mediaDetailsVisibility()"
-                  [selectable]="selectableImages"
-                  [savedMedia]="mediaWithSelecion.media"
-                  (displayAction)="displayMedia(mediaWithSelecion.media, mediaWithoutSelection)"
-                  (selectedAction)="mediaWithSelecion.selected = $event"
-               />
-            </div>
-         }
-      </div>
-      @if (hasMore) {
-         <div #sentinel class="py-3 text-center">
-            @if (streamMonitor().isActive) {
-               <fa-icon [icon]="['fas', 'spinner']" animation="spin" size="2x" class="text-primary" />
-            }
+   <div class="image-grid" [@tileStagger]="media.length">
+      @for (mediaWithSelecion of media; track mediaWithSelecion) {
+         <div class="image-grid-cell" [class.live-new]="freshMediaNames.has(mediaWithSelecion.media.name)">
+            <regor-media-item
+               [hideDetails]="!mediaDetailsVisibility()"
+               [hideType]="!mediaDetailsVisibility()"
+               [selectable]="selectableImages"
+               [savedMedia]="mediaWithSelecion.media"
+               (displayAction)="displayMedia(mediaWithSelecion.media, mediaWithoutSelection)"
+               (selectedAction)="mediaWithSelecion.selected = $event"
+            />
          </div>
       }
    </div>
+   @if (hasMore) {
+      <div #sentinel class="media-loading">
+         @if (streamMonitor().isActive) {
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" size="2x" />
+         }
+      </div>
+   }
 } @else {
-   <div class="py-5 text-center">
-      <fa-icon [icon]="['fas', 'spinner']" animation="spin" size="2x" class="text-primary" />
+   <div class="media-loading media-loading-lg">
+      <fa-icon [icon]="['fas', 'spinner']" animation="spin" size="2x" />
    </div>
 }
+Dropdown is incorrect.

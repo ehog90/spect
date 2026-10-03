@@ -8,112 +8,113 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ToastrService } from 'ngx-toastr';
 import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { MediaItemComponent } from '../media-item/media-item.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../../comment/comment.component';
+import { UiButtonComponent } from '../../ui/button/ui-button.component';
+import { UiIconButtonComponent } from '../../ui/icon-button/ui-icon-button.component';
 import { NgxCopyPasteDirective } from 'ngx-copypaste';
 
 @Component({
    selector: 'regor-media-modal-view',
    template: `
       @if (images.length > 1) {
-         <div class="d-flex align-items-center justify-content-center mb-2">
-            <div class="preview d-flex justify-content-end">
+         <div class="mv-strip">
+            <div class="mv-previews mv-previews-left">
                @for (media of lowerArray; track media) {
                   <regor-media-item
                      [savedMedia]="media"
-                     (mediaSelected)="selectMedia(media)"
+                     (displayAction)="selectMedia(media)"
                      [hideDetails]="true"
                   />
                }
             </div>
-            <div class="color-primary d-flex m-1 m-md-4">
-               <a
-                  class="navigator me-1 me-md-2"
-                  [class.text-secondary]="lowerArray.length === 0"
+            <div class="mv-nav">
+               <regor-ui-icon-button
+                  [icon]="['fas', 'chevron-left']"
+                  [disabled]="lowerArray.length === 0"
+                  ariaLabel="Előző"
                   (click)="$event.stopPropagation(); changeIndex(-1)"
-               >
-                  <fa-icon [icon]="['fas', 'chevron-circle-left']" />
-               </a>
-               <a
-                  class="navigator me-1 me-md-2"
-                  [class.text-secondary]="upperArray.length === 0"
+               />
+               <regor-ui-icon-button
+                  [icon]="['fas', 'chevron-right']"
+                  [disabled]="upperArray.length === 0"
+                  ariaLabel="Következő"
                   (click)="$event.stopPropagation(); changeIndex(1)"
-               >
-                  <fa-icon [icon]="['fas', 'chevron-circle-right']" />
-               </a>
+               />
             </div>
-            <div class="preview d-flex justify-content-start">
+            <div class="mv-previews mv-previews-right">
                @for (media of upperArray; track media) {
                   <regor-media-item
                      [savedMedia]="media"
-                     (mediaSelected)="selectMedia(media)"
+                     (displayAction)="selectMedia(media)"
                      [hideDetails]="true"
                   />
                }
             </div>
          </div>
       }
-      <div class="d-flex align-items-center justify-content-center mb-3 flex-wrap" (click)="modalRef.hide()">
-         <button class="btn btn-outline-primary m-1" (click)="modalRef.hide()">
-            <fa-icon [icon]="['fas', 'times-circle']" class="me-1" />Bezárás
-         </button>
+      <div class="mv-actions" (click)="modalRef.hide()">
+         <regor-ui-button [icon]="['fas', 'times-circle']" (click)="modalRef.hide()">
+            Bezárás
+         </regor-ui-button>
 
-         <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); downloadImg()">
-            <fa-icon [icon]="['fas', 'download']" class="me-1" /> Letöltés
-         </button>
+         <regor-ui-button [icon]="['fas', 'download']" (click)="$event.stopPropagation(); downloadImg()">
+            Letöltés
+         </regor-ui-button>
 
-         <button
-            class="btn btn-outline-primary m-1"
-            type="button"
+         <regor-ui-button
+            [icon]="['fas', 'clipboard']"
             (click)="
                $event.stopPropagation(); cp.copy(); displayCopySuccessMessage(currentMedia?.resolvedUrl)
             "
          >
-            <fa-icon [icon]="['fas', 'clipboard']" class="me-1" /> Kép URL Másolása
-         </button>
+            Kép URL Másolása
+         </regor-ui-button>
 
          @if (imageView) {
-            <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
-               <fa-icon [icon]="['fas', 'comments']" class="me-1" /> Kommentek
-            </button>
+            <regor-ui-button
+               [icon]="['fas', 'comments']"
+               (click)="$event.stopPropagation(); toggleComments()"
+            >
+               Kommentek
+            </regor-ui-button>
          }
          @if (!imageView) {
-            <button class="btn btn-outline-primary m-1" (click)="$event.stopPropagation(); toggleComments()">
-               <fa-icon [icon]="['fas', 'image']" class="me-1" /> Teljes kép
-            </button>
+            <regor-ui-button [icon]="['fas', 'image']" (click)="$event.stopPropagation(); toggleComments()">
+               Teljes kép
+            </regor-ui-button>
          }
       </div>
-      <div class="d-none" ngxCopyPaste #cp="copy">
+      <div hidden ngxCopyPaste #cp="copy">
          {{ currentMedia?.resolvedUrl }}
       </div>
-      <div class="d-flex align-items-center justify-content-center" (click)="modalRef.hide()">
+      <div class="mv-stage" (click)="modalRef.hide()">
          @if (imageView) {
             <img
+               class="mv-image"
                (click)="$event.stopPropagation()"
                [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
             />
          }
       </div>
       @if (!imageView) {
-         <div>
-            <div class="container">
-               <regor-loading-decorator [streamMonitor]="streamMonitor()">
-                  @for (comment of mediaComments; track comment) {
-                     <regor-comment [comment]="comment" />
-                  }
-               </regor-loading-decorator>
-            </div>
+         <div class="mv-comments">
+            <regor-loading-decorator [streamMonitor]="streamMonitor()">
+               @for (comment of mediaComments; track comment) {
+                  <regor-comment [comment]="comment" />
+               }
+            </regor-loading-decorator>
          </div>
       }
    `,
    styleUrls: ['./media-modal-view.component.scss'],
    imports: [
       MediaItemComponent,
-      FaIconComponent,
       NgxCopyPasteDirective,
       LoadingDecoratorComponent,
       CommentComponent,
+      UiButtonComponent,
+      UiIconButtonComponent,
    ],
 })
 export class MediaModalViewComponent {

@@ -1,4 +1,14 @@
-import { Component, OnInit, computed, input, model, output, signal, inject } from '@angular/core';
+import {
+   ChangeDetectionStrategy,
+   Component,
+   OnInit,
+   computed,
+   input,
+   model,
+   output,
+   signal,
+   inject,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -39,6 +49,7 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 import { TextLimitPipe } from '@pipes/text-limit.pipe';
 import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
+import { accordionAnimations } from '@constants/animations';
 
 @Component({
    selector: 'regor-comment',
@@ -65,6 +76,8 @@ import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
       UserAvatarComponent,
       CommonModule,
    ],
+   changeDetection: ChangeDetectionStrategy.OnPush,
+   animations: accordionAnimations(200),
 })
 export class CommentComponent extends WithUserStatus implements OnInit {
    readonly backendService = inject(BackendService);

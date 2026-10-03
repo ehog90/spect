@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { IComment, IMedia, ITickEvent, IVote } from '@app/interfaces';
 import { io, type Socket } from 'socket.io-client';
 import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
+import { LiveDataSimulator } from './live-data.simulator';
 
 type LiveRoom = 'comments' | 'ticks' | 'votes' | 'saved_media';
 
@@ -24,11 +25,13 @@ interface LiveClientEvents {
 export class LiveDataService {
    // #region Properties (10)
 
-   private _commentsCount = 0;
-   private _downvotesCount = 0;
-   private _upvotesCount = 0;
-   private _votesCount = 0;
+   private _commentsCount = signal(0);
+   private _downvotesCount = signal(0);
+   private _typingsCount = signal(0);
+   private _upvotesCount = signal(0);
+   private _votesCount = signal(0);
    private activeRooms = new Set<LiveRoom>();
+   private simulator?: LiveDataSimulator;
    private socket?: Socket<LiveServerEvents, LiveClientEvents>;
 
    public readonly commentEvents = new Subject<IComment>();
@@ -41,19 +44,23 @@ export class LiveDataService {
    // #region Public Accessors (8)
 
    public get commentsCount() {
-      return this._commentsCount;
+      return this._commentsCount.asReadonly();
    }
 
    public get downvotesCount() {
-      return this._downvotesCount;
+      return this._downvotesCount.asReadonly();
+   }
+
+   public get typingsCount() {
+      return this._typingsCount.asReadonly();
    }
 
    public get upvotesCount() {
-      return this._upvotesCount;
+      return this._upvotesCount.asReadonly();
    }
 
    public get votesCount() {
-      return this._votesCount;
+      return this._votesCount.asReadonly();
    }
 
    // #endregion Public Accessors (8)
@@ -94,6 +101,10 @@ export class LiveDataService {
 
    private async startRoom(room: LiveRoom) {
       this.activeRooms.add(room);
+      if (environment.simulateLiveData) {
+         this.startSimulator();
+         return;
+      }
       const socket = this.socket ?? this.createSocket();
       if (!socket.connected) {
          await this.waitForConnection(socket);
@@ -131,6 +142,13 @@ export class LiveDataService {
 
    private stopRoom(room: LiveRoom) {
       this.activeRooms.delete(room);
+      if (environment.simulateLiveData) {
+         if (this.activeRooms.size === 0) {
+            this.simulator?.stop();
+            this.simulator = undefined;
+         }
+         return;
+      }
       if (this.socket?.connected) {
          this.socket.emit('leave-room', room);
       }
@@ -149,26 +167,41 @@ export class LiveDataService {
          this.activeRooms.forEach((room) => socket.emit('join-room', room));
       });
       socket.on('comments', (comment: IComment) => this.commentEvents.next(comment));
-      socket.on('ticks', (tickEvent: ITickEvent) => {
-         switch (tickEvent.eventType) {
-            case 'COMMENT':
-               ++this._commentsCount;
-               break;
-            case 'VOTE':
-               ++this._votesCount;
-               if (tickEvent.voteDirection === 1) {
-                  ++this._upvotesCount;
-               } else if (tickEvent.voteDirection === -1) {
-                  ++this._downvotesCount;
-               }
-               break;
-         }
-         this.tickEvents.next(tickEvent);
-      });
+      socket.on('ticks', (tickEvent: ITickEvent) => this.handleTick(tickEvent));
       socket.on('votes', (vote: IVote) => this.voteEvents.next(vote));
       socket.on('saved_media', (media: IMedia) => this.mediaEvents.next(media));
       this.socket = socket;
       return socket;
+   }
+
+   private handleTick(tickEvent: ITickEvent) {
+      switch (tickEvent.eventType) {
+         case 'COMMENT':
+            this._commentsCount.update((count) => count + 1);
+            break;
+         case 'VOTE':
+            this._votesCount.update((count) => count + 1);
+            if (tickEvent.voteDirection === 1) {
+               this._upvotesCount.update((count) => count + 1);
+            } else if (tickEvent.voteDirection === -1) {
+               this._downvotesCount.update((count) => count + 1);
+            }
+            break;
+         case 'TYPING':
+            this._typingsCount.update((count) => count + 1);
+            break;
+      }
+      this.tickEvents.next(tickEvent);
+   }
+
+   private startSimulator() {
+      this.simulator ??= new LiveDataSimulator({
+         isRoomActive: (room) => this.activeRooms.has(room),
+         emitComment: (comment) => this.commentEvents.next(comment),
+         emitTick: (tick) => this.handleTick(tick),
+         emitVote: (vote) => this.voteEvents.next(vote),
+      });
+      this.simulator.start();
    }
 
    // #endregion Public Methods (6)

@@ -1,25 +1,36 @@
 import { animate, AUTO_STYLE, state, style, transition, trigger } from '@angular/animations';
-import { Component, OnInit, inject } from '@angular/core';
-import { LiveDataService } from './../../services/live-data.service';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { ChangeDetectionStrategy, Component, Signal, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ITickEvent } from '@app/interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { concat, filter, map, of, switchMap, timer } from 'rxjs';
+import { LiveDataService } from './../../services/live-data.service';
 
-@UntilDestroy()
+const FLASH_TIMEOUT_MS = 200;
+
 @Component({
    selector: 'regor-live-stat-infobox',
    template: `
-      <div>Megnyitás óta:</div>
-      <div>
-         <span [@tick]="commentsIncoming ? 'incoming' : 'none'" class="p-1 entry">
-            <fa-icon icon="comments" class="me-1 me-md-2" /> {{ liveDataService.commentsCount }}
-         </span>
-         <span [@tick]="upvotesIncoming ? 'incoming' : 'none'" class="p-1 entry">
-            <fa-icon icon="thumbs-up" class="me-1 me-md-2" /> {{ liveDataService.upvotesCount }}
-         </span>
-         <span [@tick]="downvotesIncoming ? 'incoming' : 'none'" class="p-1 entry">
-            <fa-icon icon="thumbs-down" class="me-1 me-md-2" />
-            {{ liveDataService.downvotesCount }}
-         </span>
+      <div class="ls-panel">
+         <span class="ls-title">Megnyitás óta</span>
+         <div class="ls-stats">
+            <span [@tick]="commentsIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Kommentek">
+               <fa-icon icon="comments" class="ls-ico" />
+               <b>{{ liveDataService.commentsCount() }}</b>
+            </span>
+            <span [@tick]="upvotesIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Upvote-ok">
+               <fa-icon icon="thumbs-up" class="ls-ico" />
+               <b>{{ liveDataService.upvotesCount() }}</b>
+            </span>
+            <span [@tick]="downvotesIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Downvote-ok">
+               <fa-icon icon="thumbs-down" class="ls-ico" />
+               <b>{{ liveDataService.downvotesCount() }}</b>
+            </span>
+            <span [@tick]="typingsIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Gépelések">
+               <fa-icon icon="keyboard" class="ls-ico" />
+               <b>{{ liveDataService.typingsCount() }}</b>
+            </span>
+         </div>
       </div>
    `,
    styleUrls: ['./live-stat-infobox.component.scss'],
@@ -31,25 +42,26 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       ]),
    ],
    imports: [FaIconComponent],
+   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LiveStatInfoboxComponent implements OnInit {
+export class LiveStatInfoboxComponent {
    liveDataService = inject(LiveDataService);
 
-   // #region Properties (7)
+   // #region Properties (4)
 
-   private _commentsTimer: any;
-   private _downvotesTimer: any;
-   private _timeout = 200;
-   private _upvotesTimer: any;
-
-   public commentsIncoming = false;
-   public downvotesIncoming = false;
-   public upvotesIncoming = false;
+   public readonly commentsIncoming = this.flashOn((tick) => tick.eventType === 'COMMENT');
+   public readonly downvotesIncoming = this.flashOn(
+      (tick) => tick.eventType === 'VOTE' && tick.voteDirection === -1,
+   );
+   public readonly typingsIncoming = this.flashOn((tick) => tick.eventType === 'TYPING');
+   public readonly upvotesIncoming = this.flashOn(
+      (tick) => tick.eventType === 'VOTE' && tick.voteDirection === 1,
+   );
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
 
-   // #endregion Properties (7)
+   // #endregion Properties (4)
 
    // #region Constructors (1)
 
@@ -57,31 +69,18 @@ export class LiveStatInfoboxComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (1)
+   // #region Private Methods (1)
 
-   public ngOnInit(): void {
-      this.liveDataService.tickEvents.pipe(untilDestroyed(this)).subscribe((v) => {
-         if (v.eventType === 'VOTE' && v.voteDirection === 1) {
-            clearTimeout(this._upvotesTimer);
-            this.upvotesIncoming = true;
-            this._upvotesTimer = setTimeout(() => {
-               this.upvotesIncoming = false;
-            }, this._timeout);
-         } else if (v.eventType === 'VOTE' && v.voteDirection === -1) {
-            clearTimeout(this._downvotesTimer);
-            this.downvotesIncoming = true;
-            this._downvotesTimer = setTimeout(() => {
-               this.downvotesIncoming = false;
-            }, this._timeout);
-         } else if (v.eventType === 'COMMENT') {
-            clearTimeout(this._commentsTimer);
-            this.commentsIncoming = true;
-            this._commentsTimer = setTimeout(() => {
-               this.commentsIncoming = false;
-            }, this._timeout);
-         }
-      });
+   /** Flips to true on each matching tick, then back to false after a short flash. */
+   private flashOn(predicate: (tick: ITickEvent) => boolean): Signal<boolean> {
+      return toSignal(
+         this.liveDataService.tickEvents.pipe(
+            filter(predicate),
+            switchMap(() => concat(of(true), timer(FLASH_TIMEOUT_MS).pipe(map(() => false)))),
+         ),
+         { initialValue: false },
+      );
    }
 
-   // #endregion Public Methods (1)
+   // #endregion Private Methods (1)
 }

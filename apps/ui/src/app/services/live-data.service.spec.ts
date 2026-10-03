@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
+import { ITickEvent } from '@app/interfaces';
+import { environment } from 'environments/environment';
 import { LiveDataService } from './live-data.service';
 
 type SocketHandler = (...args: unknown[]) => void;
@@ -37,10 +39,16 @@ function createSocketMock() {
 
 describe('LiveDataService', () => {
    let service: LiveDataService;
+   let originalSimulateLiveData: boolean;
 
    beforeEach(() => {
+      originalSimulateLiveData = environment.simulateLiveData;
       TestBed.configureTestingModule({});
       service = TestBed.inject(LiveDataService);
+   });
+
+   afterEach(() => {
+      environment.simulateLiveData = originalSimulateLiveData;
    });
 
    it('should be created', () => {
@@ -48,6 +56,7 @@ describe('LiveDataService', () => {
    });
 
    it('rejects a room start if its socket is stopped before connecting', async () => {
+      environment.simulateLiveData = false;
       const socket = createSocketMock();
       spyOn(service as unknown as { createSocket: () => unknown }, 'createSocket').and.returnValue(socket);
 
@@ -55,5 +64,24 @@ describe('LiveDataService', () => {
       await service.stopLiveComments();
 
       await expectAsync(startPromise).toBeRejectedWithError(/disconnected before connecting/);
+   });
+
+   it('emits simulated comments, votes and typings without a socket in dev mode', async () => {
+      environment.simulateLiveData = true;
+      jasmine.clock().install();
+      try {
+         const ticks: ITickEvent[] = [];
+         const subscription = service.tickEvents.subscribe((tick) => ticks.push(tick));
+
+         await service.startTicks();
+         jasmine.clock().tick(60_000);
+         await service.stopTicks();
+         subscription.unsubscribe();
+
+         expect(ticks.length).toBeGreaterThan(0);
+         expect(service.commentsCount() + service.votesCount()).toBeGreaterThan(0);
+      } finally {
+         jasmine.clock().uninstall();
+      }
    });
 });

@@ -12,58 +12,7 @@ svg.logo-inverse {
    }
 }
 
-nav {
-   &.navbar {
-      &.fixed-top {
-         box-shadow: 0 0 0.75rem darken(black, 10%);
-      }
-   }
-}
-
 #sidebar {
    $shadow-size: 0.2rem;
    @include menu-scrollbar(lighten($dark, 25%), $shadow-size);
-   background: $dark;
-   color: $primary;
-   box-shadow: $shadow-size $shadow-size $shadow-size rgba(0, 0, 0, 0.2);
-
-   & ul.components {
-      border-bottom: 1px solid $dark;
-
-      &>p {
-         color: $primary;
-      }
-
-      &>li {
-         &>a {
-            color: $primary;
-
-            &:hover {
-               color: $primary;
-               background: lighten($dark, 7%);
-            }
-         }
-
-         &.active {
-
-            &>a,
-            &>a[aria-expanded='true'] {
-               color: $primary;
-               background: $dark;
-            }
-         }
-      }
-   }
-}
-
-.overlay {
-   background: rgba(0, 0, 0, 0.7);
-}
-
-svg {
-   &.hamburger {
-      path {
-         fill: $dark;
-      }
-   }
 }

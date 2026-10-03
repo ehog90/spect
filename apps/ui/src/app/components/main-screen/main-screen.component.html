@@ -1,139 +1,121 @@
-<!-- <ngx-pull-to-refresh
-   [spinnerSize]="40"
-   [distanceForRefresh]="50"
-   [isEnable]="true"
-   [targetElement]="targetElement"
-   customClass="pull-refresh"
-   (refresh)="refresh($event)"
-> -->
-<div class="row">
-   <div class="col-12 col-lg-6">
-      <div>
-         <div class="d-flex justify-content-between align-items-center">
-            <h2 class="text-primary">Legaktívabb Thread-ek</h2>
-         </div>
+<div class="ms-grid">
+   <section class="ms-col">
+      <div class="ms-section-header">
+         <h2 class="ms-title">Legaktívabb Thread-ek</h2>
       </div>
-      <div>
-         <div class="d-flex flex-column gap-2 gap-md-3 mb-2 mb-md-3">
-            <div class="d-sm-block d-md-none">
-               <button class="btn btn-primary btn-sm" (click)="goToMentions()">Említések</button>
-            </div>
-            <div class="card bg-dark text-primary">
-               <div class="card-body">
-                  <div class="d-flex flex-column gap-2">
-                     <div class="input-group spect-input">
-                        @if (search()) {
-                           <span class="input-group-text text-lg-center search" (click)="onClearSearch()">
-                              <fa-icon [icon]="['fas', 'broom']" />
-                           </span>
-                        }
-                        <input
-                           type="search"
-                           [value]="search()"
-                           regorInputThrottle
-                           (valueChanged)="onFilterValueChanged($event)"
-                           class="form-control"
-                           placeholder="Szűrés"
-                        />
-                     </div>
-                     <regor-range-selector
-                        [value]="hoursBackward()"
-                        (valueChange)="setHoursBack($event)"
-                        [min]="1"
-                        [max]="48"
-                        [throttling]="100"
-                        [textTemplateStable]="textTemplateStable"
-                        [textTemplateDirty]="textTemplateDirty"
-                        [disabled]="todayOnly()"
-                     />
-                  </div>
-                  <div class="d-flex flex-column gap-2">
-                     <div class="mb-1 mb-md-2">
-                        <regor-range-selector
-                           [value]="maxResults()"
-                           [throttling]="100"
-                           (valueChange)="setMaxResults($event)"
-                           [min]="5"
-                           [max]="50"
-                           [textTemplateStable]="maxResultsTemplateStable"
-                           [textTemplateDirty]="maxResultsTemplateDirty"
-                        />
-                     </div>
-                     <ng-template let-value #maxResultsTemplateStable>
-                        <div class="text-primary d-flex align-items-center small">
-                           <span class="me-auto font-weight-light">
-                              Legaktívabb <b>{{ value }}</b> thread
-                           </span>
-                        </div>
-                     </ng-template>
-                     <ng-template let-value #maxResultsTemplateDirty>
-                        <div class="text-secondary d-flex align-items-center small">
-                           <span class="me-auto font-weight-light">
-                              Legaktívabb <b>{{ value }}</b> thread
-                           </span>
-                        </div>
-                     </ng-template>
-                  </div>
 
-                  <ng-template let-value #textTemplateStable>
-                     <div class="text-primary d-flex align-items-center justify-content-between w-100 small">
-                        @if (todayOnly() === false) {
-                           <span class="me-auto font-weight-light">
-                              Legaktívabb az elmúlt <b>{{ value }}</b> órában
-                           </span>
-                        }
-                        @if (todayOnly()) {
-                           <span class="me-auto font-weight-light"> Legaktívabb mai napon </span>
-                        }
-                        <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
-                           <fa-icon icon="clock" class="me-1" />{{ todayOnly() ? 'Egyéni' : 'Ma' }}
-                        </button>
-                     </div>
-                  </ng-template>
-                  <ng-template let-dirtyValue #textTemplateDirty>
-                     <div
-                        class="text-secondary d-flex align-items-center justify-content-between w-100 small"
-                     >
-                        @if (todayOnly() === false) {
-                           <span class="me-auto font-weight-light">
-                              Legaktívabb az elmúlt <b>{{ dirtyValue }}</b> órában
-                           </span>
-                        }
-                        @if (todayOnly()) {
-                           <span class="me-auto font-weight-light"> Legaktívabb a mai napon </span>
-                        }
-                        <button class="btn btn-primary btn-sm" (click)="toggleTodayThreads()">
-                           <fa-icon icon="clock" class="me-1" />{{ todayOnly() ? 'Egyéni' : 'Ma' }}
-                        </button>
-                     </div>
-                  </ng-template>
-               </div>
-            </div>
-         </div>
-         <div class="row">
-            <div class="col-12">
-               <regor-loading-decorator [streamMonitor]="threadsMonitor()">
-                  @for (thread of lastThreads; track thread) {
-                     <regor-thread-result [thread]="thread" />
-                  }
-               </regor-loading-decorator>
-            </div>
-         </div>
+      <div class="ms-mentions-jump">
+         <regor-ui-button (click)="goToMentions()">Említések</regor-ui-button>
       </div>
-   </div>
-   <div class="col-12 col-lg-6" id="mentions">
-      <div>
-         <div class="d-flex justify-content-between align-items-center">
-            <h2 class="text-primary">Említések</h2>
-            <button class="btn btn-primary btn-sm" [routerLink]="['../latest', 'all']">Összes</button>
+
+      <div class="ms-panel">
+         <div class="ms-search">
+            <span class="ms-search-icon">
+               <fa-icon [icon]="['fas', 'filter']" />
+            </span>
+            <input
+               type="search"
+               [value]="search()"
+               regorInputThrottle
+               (valueChanged)="onFilterValueChanged($event)"
+               class="ms-search-input"
+               placeholder="Szűrés"
+            />
+            @if (search()) {
+               <button
+                  type="button"
+                  class="ms-search-clear"
+                  (click)="onClearSearch()"
+                  aria-label="Szűrés törlése"
+               >
+                  <fa-icon [icon]="['fas', 'broom']" />
+               </button>
+            }
          </div>
+
+         <regor-range-selector
+            [value]="hoursBackward()"
+            (valueChange)="setHoursBack($event)"
+            [min]="1"
+            [max]="48"
+            [throttling]="100"
+            [textTemplateStable]="textTemplateStable"
+            [textTemplateDirty]="textTemplateDirty"
+            [disabled]="todayOnly()"
+         />
+         <ng-template let-value #textTemplateStable>
+            <div class="ms-range-label">
+               @if (todayOnly() === false) {
+                  <span class="ms-range-text">
+                     Legaktívabb az elmúlt <b>{{ value }}</b> órában
+                  </span>
+               }
+               @if (todayOnly()) {
+                  <span class="ms-range-text"> Legaktívabb mai napon </span>
+               }
+               <regor-ui-button (click)="toggleTodayThreads()" [icon]="['fas', 'clock']">
+                  {{ todayOnly() ? 'Egyéni' : 'Ma' }}
+               </regor-ui-button>
+            </div>
+         </ng-template>
+         <ng-template let-dirtyValue #textTemplateDirty>
+            <div class="ms-range-label ms-range-label-dirty">
+               @if (todayOnly() === false) {
+                  <span class="ms-range-text">
+                     Legaktívabb az elmúlt <b>{{ dirtyValue }}</b> órában
+                  </span>
+               }
+               @if (todayOnly()) {
+                  <span class="ms-range-text"> Legaktívabb a mai napon </span>
+               }
+               <regor-ui-button (click)="toggleTodayThreads()" [icon]="['fas', 'clock']">
+                  {{ todayOnly() ? 'Egyéni' : 'Ma' }}
+               </regor-ui-button>
+            </div>
+         </ng-template>
+
+         <regor-range-selector
+            [value]="maxResults()"
+            [throttling]="100"
+            (valueChange)="setMaxResults($event)"
+            [min]="5"
+            [max]="50"
+            [textTemplateStable]="maxResultsTemplateStable"
+            [textTemplateDirty]="maxResultsTemplateDirty"
+         />
+         <ng-template let-value #maxResultsTemplateStable>
+            <div class="ms-range-label">
+               <span class="ms-range-text">
+                  Legaktívabb <b>{{ value }}</b> thread
+               </span>
+            </div>
+         </ng-template>
+         <ng-template let-value #maxResultsTemplateDirty>
+            <div class="ms-range-label ms-range-label-dirty">
+               <span class="ms-range-text">
+                  Legaktívabb <b>{{ value }}</b> thread
+               </span>
+            </div>
+         </ng-template>
       </div>
-      <div class="mt-2 mt-lg-0">
+
+      <regor-loading-decorator [streamMonitor]="threadsMonitor()">
+         @for (thread of lastThreads; track thread) {
+            <regor-thread-result [thread]="thread" />
+         }
+      </regor-loading-decorator>
+   </section>
+
+   <section class="ms-col" id="mentions">
+      <div class="ms-section-header">
+         <h2 class="ms-title">Említések</h2>
+         <regor-ui-button [routerLink]="['../latest', 'all']">Összes</regor-ui-button>
+      </div>
+      <div class="ms-comments">
          @for (comment of lastRegorings; track comment) {
             <regor-comment [comment]="comment" [highlights]="regorTokens" />
          }
          <regor-loading-decorator [streamMonitor]="regoringsMonitor()" />
       </div>
-   </div>
+   </section>
 </div>
-<!-- </ngx-pull-to-refresh> -->

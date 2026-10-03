@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, input, signal, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, signal, inject } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { debounceTime, filter } from 'rxjs/operators';
 
@@ -20,80 +20,82 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
 @Component({
    selector: 'regor-thread-result',
    template: `
-      <div
-         class="card thread-container d-flex align-items-stretch mb-1 mb-md-2 p-2"
+      <article
+         class="thread-card"
          regorForumColoring
          [bgColor]="watchedForum()?.visualData?.backgroundColor"
          regorForumColoring
          [fgColor]="watchedForum()?.visualData?.foregroundColor"
       >
-         <div class="d-flex flex-column justify-content-between">
-            <div class="mb-1">
-               <div class="thread-header">
-                  <regor-forum-glyph [forumId]="thread().forumId" class="me-1" />
-                  {{ thread().cleanTitle }}
-               </div>
-               @if (thread().message) {
-                  <div class="thread-body mt-1 mb-1">{{ thread().message }}</div>
-               }
+         <div class="thread-content">
+            <div class="thread-header">
+               <regor-forum-glyph [forumId]="thread().forumId" class="thread-glyph" />
+               <span class="thread-title">{{ thread().cleanTitle }}</span>
             </div>
-            <div class="thread-toolbar">
-               <a
-                  class="me-2 font-weight-bold"
-                  regorForumColoring
-                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
-                  [href]="originalUrl()"
-                  (click)="$event.stopPropagation()"
-                  target="_blank"
-               >
-                  <fa-icon icon="globe" />
-               </a>
-               <a
-                  class="me-1 font-weight-bold"
-                  regorForumColoring
-                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
-                  [href]="'/api/threads/chronology/' + thread().threadId + '/txt'"
-                  (click)="$event.stopPropagation()"
-                  download
-                  title="Letöltés TXT"
-               >
-                  <fa-icon [icon]="['fas', 'file-alt']" />
-               </a>
-               <a
-                  class="me-1 font-weight-bold"
-                  regorForumColoring
-                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
-                  [href]="discussionUrl()"
-                  (click)="$event.stopPropagation()"
-                  target="_blank"
-               >
-                  <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph>
-                  {{ commentCount() }}
-               </a>
-               <span>
-                  <fa-icon icon="calendar" class="me-1" />
-                  {{ thread().created | formatToNow }} | {{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}
-               </span>
+            @if (thread().message) {
+               <div class="thread-body">{{ thread().message }}</div>
+            }
+         </div>
+         <div class="thread-toolbar">
+            <a
+               class="thread-action"
+               regorForumColoring
+               [fgColor]="watchedForum()?.visualData?.foregroundColor"
+               [href]="originalUrl()"
+               (click)="$event.stopPropagation()"
+               target="_blank"
+               title="Eredeti oldal"
+            >
+               <fa-icon icon="globe" />
+            </a>
+            <a
+               class="thread-action"
+               regorForumColoring
+               [fgColor]="watchedForum()?.visualData?.foregroundColor"
+               [href]="'/api/threads/chronology/' + thread().threadId + '/txt'"
+               (click)="$event.stopPropagation()"
+               download
+               title="Letöltés TXT"
+            >
+               <fa-icon [icon]="['fas', 'file-alt']" />
+            </a>
+            <a
+               class="thread-action thread-comments"
+               regorForumColoring
+               [fgColor]="watchedForum()?.visualData?.foregroundColor"
+               [href]="discussionUrl()"
+               (click)="$event.stopPropagation()"
+               target="_blank"
+            >
+               <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph>
+               {{ commentCount() }}
+            </a>
+            <span class="thread-date">
+               <fa-icon icon="calendar" />
+               {{ thread().created | formatToNow }} | {{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}
+            </span>
+            <span class="thread-ticks">
                @if (upvote()) {
-                  <span class="me-1">
+                  <span class="thread-tick">
                      <fa-icon icon="thumbs-up" />
                   </span>
                }
                @if (downvote()) {
-                  <span class="me-1">
+                  <span class="thread-tick">
                      <fa-icon icon="thumbs-down" />
                   </span>
                }
                @if (comment()) {
-                  <span class="me-1">
+                  <span class="thread-tick">
                      <fa-icon icon="comment" />
                   </span>
                }
-            </div>
+            </span>
          </div>
-      </div>
+      </article>
    `,
    styleUrls: ['./thread-result.component.scss'],
+   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [
       ForumColoringDirective,
       ForumGlyphComponent,

@@ -1,0 +1,128 @@
+@use "sass:math";
+@import "../../../styling/_variables/variables.nontheme";
+
+$logo-width: 15rem;
+$navbar-height: 4.25rem;
+
+:host {
+   display: block;
+}
+
+::ng-deep regor-spect-logo#logo svg.logo {
+   width: $logo-width;
+   display: block;
+}
+
+.app-navbar {
+   position: fixed;
+   top: 0;
+   left: 0;
+   right: 0;
+   z-index: 9999;
+   height: $navbar-height;
+   background: var(--bs-primary);
+   color: var(--bs-dark);
+   box-shadow: 0 0.4rem 1.2rem -0.4rem rgba(0, 0, 0, 0.35);
+   overflow: hidden;
+}
+
+.app-navbar-inner {
+   position: relative;
+   z-index: 1;
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   height: 100%;
+   padding: 0 0.9rem;
+}
+
+.app-navbar-right {
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   margin-left: auto;
+}
+
+.hamburger-menu {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.6rem;
+   height: 2.6rem;
+   padding: 0;
+   border: 0;
+   border-radius: 0.8rem;
+   background: transparent;
+   color: var(--bs-dark);
+   cursor: pointer;
+   transition: background 0.2s ease;
+
+   &:hover {
+      background: rgba(0, 0, 0, 0.12);
+   }
+}
+
+svg.hamburger {
+   width: 1.9rem;
+   height: 1.9rem;
+   fill: none;
+
+   path {
+      fill: none;
+      stroke: currentColor;
+   }
+}
+
+.app-brand {
+   display: flex;
+   align-items: center;
+   cursor: pointer;
+   transition: opacity 0.25s ease;
+
+   &.app-brand-hidden {
+      opacity: 0;
+      pointer-events: none;
+   }
+}
+
+.app-live-stats {
+   font-weight: 300;
+
+   &.app-live-stats-desktop {
+      display: none;
+   }
+
+   &.app-live-stats-mobile {
+      display: none;
+   }
+
+   @media (min-width: 576px) and (max-width: 1199.98px) {
+      &.app-live-stats-mobile {
+         display: flex;
+      }
+   }
+
+   @media (min-width: 1200px) {
+      &.app-live-stats-desktop {
+         display: flex;
+      }
+   }
+}
+
+@media (min-width: 1200px) {
+   .hamburger-menu {
+      display: none;
+   }
+}
+
+@media (max-width: 768px) {
+   $smaller-by: 0.8;
+
+   ::ng-deep regor-spect-logo#logo svg.logo {
+      width: $logo-width * $smaller-by;
+   }
+
+   .app-navbar {
+      height: 4rem;
+   }
+}

@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
@@ -7,7 +7,7 @@ import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
 import { ThemeService } from './services/theme.service';
 import { LoadingBarModule } from '@ngx-loading-bar/core';
-import { LiveStatInfoboxComponent } from './components/live-stat-infobox/live-stat-infobox.component';
+import { HeaderComponent } from './components/header/header.component';
 import { SpectLogoComponent } from './components/spect-logo/spect-logo.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +15,6 @@ import { ThemeSelectorComponent } from './components/theme-selector/theme-select
 import { AnnouncementComponent } from './components/announcement/announcement.component';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
-declare const $: any;
 
 @Component({
    selector: 'regor-root',
@@ -23,7 +22,7 @@ declare const $: any;
    styleUrls: ['./app.component.scss'],
    imports: [
       LoadingBarModule,
-      LiveStatInfoboxComponent,
+      HeaderComponent,
       SpectLogoComponent,
       RouterLinkActive,
       RouterLink,
@@ -45,6 +44,7 @@ export class AppComponent implements OnInit {
 
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
+   public readonly sidebarOpen = signal(false);
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -85,15 +85,6 @@ export class AppComponent implements OnInit {
 
    public async ngOnInit() {
       this.liveDataService.startTicks();
-      /* eslint-disable @typescript-eslint/no-this-alias */
-      const _this = this;
-      // TODO: Refactor
-      $('#dismiss, .overlay, ul.components>li>a').on('click', () => {
-         $('#sidebar').removeClass('active');
-         $('.overlay').removeClass('active');
-         $('#logo').removeClass('d-none');
-         _this.searchString = '';
-      });
       try {
          const isRegistered = await this.firebaseService.isFirebaseServiceRegistered();
          if (isRegistered) {
@@ -136,13 +127,13 @@ export class AppComponent implements OnInit {
       }
    }
 
-   // TODO: Refactor
    public toggleSidebar() {
-      $('#sidebar').addClass('active');
-      $('.overlay').addClass('active');
-      $('.collapse.in').toggleClass('in');
-      $('a[aria-expanded=true]').attr('aria-expanded', 'false');
-      $('#logo').addClass('d-none');
+      this.sidebarOpen.update((open) => !open);
+   }
+
+   public closeSidebar() {
+      this.sidebarOpen.set(false);
+      this.searchString = '';
    }
 
    // eslint-disable-next-line @typescript-eslint/member-ordering

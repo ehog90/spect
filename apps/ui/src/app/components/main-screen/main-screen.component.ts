@@ -24,6 +24,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
 import { ThreadResultComponent } from '../thread/thread-result/thread-result.component';
 import { RouterLink } from '@angular/router';
 import { CommentComponent } from '../comment/comment.component';
+import { UiButtonComponent } from '../ui/button/ui-button.component';
 
 @UntilDestroy()
 @Component({
@@ -38,6 +39,7 @@ import { CommentComponent } from '../comment/comment.component';
       ThreadResultComponent,
       RouterLink,
       CommentComponent,
+      UiButtonComponent,
    ],
 })
 export class MainScreenComponent implements OnInit {

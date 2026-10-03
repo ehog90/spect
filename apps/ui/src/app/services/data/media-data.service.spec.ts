@@ -31,13 +31,13 @@ describe('MediaDataService', () => {
 
       it('uses the name when a versioned media item has no path', () => {
          expect(service.getSavedMediaSrc({ ...media, version: 1 }, true)).toBe(
-            '/spect-media/thumbnails/image.gif.jpg',
+            'https://spect.regor/spect-media/thumbnails/image.gif.jpg',
          );
       });
 
       it('normalizes Windows separators in versioned paths', () => {
          expect(service.getSavedMediaSrc({ ...media, version: 1, path: '2026\\10\\image.gif' })).toBe(
-            '/spect-media/full-images/2026/10/image.gif',
+            'https://spect.regor/spect-media/full-images/2026/10/image.gif',
          );
       });
    });

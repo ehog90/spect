@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
 import { IVisualData } from '@app/interfaces';
@@ -17,7 +17,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
          </div></ng-template
       >
       <div
-         class="main cursor-pointer"
+         class="main"
          [tooltipHtml]="tooltipTemplate"
          containerClass="user-tooltip-container"
          role="button"
@@ -41,7 +41,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
          }
          @if (!isUserDeleted() && userStatus()) {
             <img
-               class="fixed img-fluid rounded-circle"
+               class="avatar-img"
                [regorProfilePicture]="userName()"
                pictureTarget="SRC"
                loading="lazy"
@@ -50,6 +50,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
          }
       </div>`,
    styleUrl: './user-avatar.component.scss',
+   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserAvatarComponent extends WithUserStatus {
    public visualData = input<IVisualData | null>(null);

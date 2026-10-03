@@ -6,6 +6,7 @@
     "remdep": "rimraf node_modules",
     "start": "ng serve --proxy-config proxy.conf.json",
     "start:real": "ng serve --proxy-config proxy.real.conf.json",
+    "start:real-poll": "ng serve --proxy-config proxy.real.conf.json --poll 2000",
     "build": "ng build --configuration=production",
     "prebuild:deploy": "rimraf dist && rimraf Z:/ui/spect/*",
     "build:deploy": "ng build --prod",

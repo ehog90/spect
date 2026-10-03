@@ -5,6 +5,7 @@ import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
+import { environment } from '../../../environments/environment';
 
 export type ImageKind = 'ALL' | 'STATIC' | 'ANIMATED';
 
@@ -95,11 +96,12 @@ export class MediaDataService {
    }
 
    public getSavedMediaSrc(media: IMedia, isThumb = false): string {
+      const baseUrl = environment.mediaBaseUrl;
       if (!media.version || !media.path) {
-         return `/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${media.name}${isThumb ? '.jpg' : ''}`;
+         return `${baseUrl}/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${media.name}${isThumb ? '.jpg' : ''}`;
       } else {
          const cleanPath = media?.path.replace(/\\/g, '/');
-         return `/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${cleanPath}`;
+         return `${baseUrl}/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${cleanPath}`;
       }
    }
 }

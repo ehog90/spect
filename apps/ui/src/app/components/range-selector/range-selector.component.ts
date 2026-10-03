@@ -9,7 +9,7 @@ import { NgTemplateOutlet } from '@angular/common';
 @Component({
    selector: 'regor-range-selector',
    template: `
-      <div class="mb-1 mb-md-2">
+      <div class="rs-track">
          <input
             type="range"
             #range
@@ -24,12 +24,12 @@ import { NgTemplateOutlet } from '@angular/common';
       </div>
 
       @if (dirtyValue === value && textTemplateStable) {
-         <div class="d-flex align-items-center mb-1 mt-1">
+         <div class="rs-label">
             <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }" />
          </div>
       }
       @if (dirtyValue !== value && textTemplateDirty) {
-         <div class="d-flex align-items-center mb-1 mt-1">
+         <div class="rs-label">
             <ng-container *ngTemplateOutlet="textTemplateDirty; context: { $implicit: dirtyValue }" />
          </div>
       }
