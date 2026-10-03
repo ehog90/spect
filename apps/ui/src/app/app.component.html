@@ -5,6 +5,14 @@
       <div class="sidebar-header">
          <regor-spect-logo [inverseColor]="true" />
       </div>
+      <div
+         class="sidebar-status"
+         [class.connected]="liveDataService.connected()"
+         [title]="liveDataService.connected() ? 'Élő kapcsolat aktív' : 'Nincs élő kapcsolat'"
+      >
+         <span class="socket-status-dot"></span>
+         <span>{{ liveDataService.connected() ? 'Élő kapcsolat' : 'Kapcsolat szünetel' }}</span>
+      </div>
       <ul class="app-menu">
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']" (click)="closeSidebar()">

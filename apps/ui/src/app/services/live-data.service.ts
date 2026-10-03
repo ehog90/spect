@@ -26,6 +26,7 @@ export class LiveDataService {
    // #region Properties (10)
 
    private _commentsCount = signal(0);
+   private _connected = signal(false);
    private _downvotesCount = signal(0);
    private _typingsCount = signal(0);
    private _upvotesCount = signal(0);
@@ -45,6 +46,10 @@ export class LiveDataService {
 
    public get commentsCount() {
       return this._commentsCount.asReadonly();
+   }
+
+   public get connected() {
+      return this._connected.asReadonly();
    }
 
    public get downvotesCount() {
@@ -146,6 +151,7 @@ export class LiveDataService {
          if (this.activeRooms.size === 0) {
             this.simulator?.stop();
             this.simulator = undefined;
+            this._connected.set(false);
          }
          return;
       }
@@ -155,6 +161,7 @@ export class LiveDataService {
       if (this.activeRooms.size === 0) {
          this.socket?.disconnect();
          this.socket = undefined;
+         this._connected.set(false);
       }
    }
 
@@ -164,8 +171,10 @@ export class LiveDataService {
          path: environment.production ? '/api/socket' : '/live',
       }) as Socket<LiveServerEvents, LiveClientEvents>;
       socket.on('connect', () => {
+         this._connected.set(true);
          this.activeRooms.forEach((room) => socket.emit('join-room', room));
       });
+      socket.on('disconnect', () => this._connected.set(false));
       socket.on('comments', (comment: IComment) => this.commentEvents.next(comment));
       socket.on('ticks', (tickEvent: ITickEvent) => this.handleTick(tickEvent));
       socket.on('votes', (vote: IVote) => this.voteEvents.next(vote));
@@ -202,6 +211,7 @@ export class LiveDataService {
          emitVote: (vote) => this.voteEvents.next(vote),
       });
       this.simulator.start();
+      this._connected.set(true);
    }
 
    // #endregion Public Methods (6)
