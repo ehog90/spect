@@ -31,7 +31,13 @@ public sealed class ConversionWorker : BackgroundService
             BootstrapServers = servers,
             GroupId = Environment.GetEnvironmentVariable("KAFKA_CONSUMER_GROUP_ID") ?? "spect-media-converter",
             AutoOffsetReset = AutoOffsetReset.Earliest,
-            EnableAutoCommit = false
+            EnableAutoCommit = false,
+            // Conversions can take a long time between polls; avoid the broker
+            // evicting this member ("Unknown member") while HandleAsync runs.
+            MaxPollIntervalMs = int.TryParse(Environment.GetEnvironmentVariable("KAFKA_MAX_POLL_INTERVAL_MS"), out var pollInterval)
+                ? pollInterval
+                : 30 * 60 * 1000,
+            SessionTimeoutMs = 45_000
         }).Build();
     }
 
@@ -59,7 +65,7 @@ public sealed class ConversionWorker : BackgroundService
                 }
 
                 await HandleAsync(result.Message.Value, ct);
-                _consumer.Commit(result);
+                TryCommit(result);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -84,6 +90,31 @@ public sealed class ConversionWorker : BackgroundService
                     _logger.LogWarning("⚠️ Kafka producer shutdown with {Pending} message(s) pending", pending);
                 }
             }
+        }
+    }
+
+    private void TryCommit(ConsumeResult<Ignore, string> result)
+    {
+        try
+        {
+            _consumer.Commit(result);
+        }
+        catch (KafkaException exception) when (exception.Error.Code
+            is ErrorCode.UnknownMemberId
+            or ErrorCode.IllegalGeneration
+            or ErrorCode.RebalanceInProgress
+            or ErrorCode.GroupCoordinatorNotAvailable
+            or ErrorCode.NotCoordinatorForGroup)
+        {
+            // A rebalance removed us from the group (or the coordinator moved).
+            // The uncommitted message will be re-consumed after rejoining; conversion is idempotent.
+            _logger.LogWarning(exception,
+                "⚠️ Kafka commit skipped ({Code}) — consumer group rebalanced; message may be reprocessed",
+                exception.Error.Code);
+        }
+        catch (KafkaException exception)
+        {
+            _logger.LogError(exception, "🚨 Kafka commit failed ({Code})", exception.Error.Code);
         }
     }
 
