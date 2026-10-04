@@ -21,7 +21,7 @@ namespace SpectBackend.Entities.Intermediate
 
         public string CommentId { get; init; }
 
-        public string MediaName { get; init; }
+        public string MediaPath { get; init; }
 
         public string SourceUrl { get; init; }
 

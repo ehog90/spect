@@ -20,7 +20,7 @@ public record MediaConversionResult(JsonElement Comment, List<ConvertedMedia> Me
 // Kept in sync with SpectBackend's TickEvent wire format (camelCase, enum as string).
 public record MediaTick(
     string EventType,
-    string MediaName,
+    string MediaPath,
     string SourceUrl,
     string? ThreadId = null,
     string? CommentId = null,

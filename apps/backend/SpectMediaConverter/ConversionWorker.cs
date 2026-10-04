@@ -162,7 +162,7 @@ public sealed class ConversionWorker : BackgroundService
 
                 foreach (var media in converted)
                 {
-                    var tick = JsonSerializer.Serialize(new MediaTick(MediaTick.MediaEventType, media.Name, media.SourceUrl), Json);
+                    var tick = JsonSerializer.Serialize(new MediaTick(MediaTick.MediaEventType, media.Path, media.SourceUrl), Json);
                     await _producer.ProduceAsync(TicksTopic, new Message<Null, string> { Value = tick }, ct);
                 }
 
