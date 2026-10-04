@@ -25,6 +25,10 @@ namespace SpectBackend.Entities.Intermediate
 
         public string SourceUrl { get; init; }
 
+        public string UserName { get; init; }
+
+        public bool? Typing { get; init; }
+
         public static TickEvent Of(DisqusVote disqusVote)
         {
             return new TickEvent
@@ -40,6 +44,15 @@ namespace SpectBackend.Entities.Intermediate
             {
                 VoteDirection = null, CommentId = comment.CommentBody.DisqusId,
                 EventType = TickEventType.COMMENT, ThreadId = comment.ThreadBody.ThreadId
+            };
+        }
+
+        public static TickEvent OfTyping(TypingSignal signal)
+        {
+            return new TickEvent
+            {
+                EventType = TickEventType.TYPING, ThreadId = signal.Thread, CommentId = signal.Post,
+                Typing = signal.Typing
             };
         }
     }

@@ -21,6 +21,7 @@ namespace SpectBackend.Services
     {
         private const string CommentsTopic = "comments_raw";
         private const string VotesTopic = "votes_raw";
+        private const string TypingTopic = "typing_raw";
         private const string MediaConvertedTopic = "media_converted";
         private readonly string _bootstrapServers;
         private readonly IConsumer<byte[], string> _consumer;
@@ -79,7 +80,7 @@ namespace SpectBackend.Services
 
         private async Task EnsureTopicsExistAsync()
         {
-            var topics = new[] { CommentsTopic, VotesTopic, MediaConvertedTopic, "media_convert_requests", "saved_media" };
+            var topics = new[] { CommentsTopic, VotesTopic, TypingTopic, MediaConvertedTopic, "media_convert_requests", "saved_media" };
             using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = _bootstrapServers }).Build();
             try
             {
@@ -106,9 +107,9 @@ namespace SpectBackend.Services
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             await EnsureTopicsExistAsync();
-            _consumer.Subscribe(new[] { CommentsTopic, VotesTopic, MediaConvertedTopic });
-            _logger.LogInformation("📡 Kafka consumer subscribed to {CommentsTopic}, {VotesTopic} and {MediaConvertedTopic}",
-                CommentsTopic, VotesTopic, MediaConvertedTopic);
+            _consumer.Subscribe(new[] { CommentsTopic, VotesTopic, TypingTopic, MediaConvertedTopic });
+            _logger.LogInformation("📡 Kafka consumer subscribed to {CommentsTopic}, {VotesTopic}, {TypingTopic} and {MediaConvertedTopic}",
+                CommentsTopic, VotesTopic, TypingTopic, MediaConvertedTopic);
 
             try
             {
@@ -169,9 +170,29 @@ namespace SpectBackend.Services
             {
                 CommentsTopic => ProcessCommentAsync(result.Message.Value),
                 VotesTopic => ProcessVoteAsync(result.Message.Value),
+                TypingTopic => ProcessTypingAsync(result.Message.Value),
                 MediaConvertedTopic => ProcessConvertedMediaAsync(result.Message.Value),
                 _ => Task.CompletedTask
             };
+        }
+
+        private async Task ProcessTypingAsync(string message)
+        {
+            try
+            {
+                var typing = JsonConvert.DeserializeObject<TypingSignal>(message, _serializerSettings);
+                if (typing == null || string.IsNullOrWhiteSpace(typing.Thread))
+                {
+                    _logger.LogWarning("⚠️ Ignoring empty or invalid typing message");
+                    return;
+                }
+
+                await _kafkaMessagingService.PublishAsync("ticks", TickEvent.OfTyping(typing));
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "❌ Typing processing error");
+            }
         }
 
         private async Task ProcessConvertedMediaAsync(string message)
