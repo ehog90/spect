@@ -283,12 +283,14 @@ export interface IVoteEntry {
    time: string | Date;
    vote: number;
 }
-export interface ITickEvent {
-   readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE';
-   readonly voteDirection: number | null;
-   readonly commentId: string;
-   readonly threadId: string;
-}
+export type ITickEvent = {
+   readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE' | 'MEDIA';
+   readonly voteDirection?: number | null;
+   readonly commentId?: string | null;
+   readonly threadId?: string | null;
+   readonly mediaName?: string;
+   readonly sourceUrl?: string;
+};
 
 export interface IHighchartsForumData {
    key: string;
@@ -594,12 +596,6 @@ export interface IVotesForComment {
 export interface IVoteEntry {
    time: string | Date;
    vote: number;
-}
-export interface ITickEvent {
-   readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE';
-   readonly voteDirection: number | null;
-   readonly commentId: string;
-   readonly threadId: string;
 }
 
 export interface IHighchartsForumData {

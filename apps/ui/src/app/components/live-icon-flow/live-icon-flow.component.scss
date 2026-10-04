@@ -28,6 +28,14 @@
    animation: flow-bob var(--flow-bob-duration) ease-in-out var(--flow-bob-delay) infinite alternate;
 }
 
+.flow-thumb {
+   display: block;
+   width: 78%;
+   height: 78%;
+   object-fit: cover;
+   border-radius: 50%;
+}
+
 @keyframes flow-travel {
    0% {
       transform: translateX(-3rem) scale(0.6);
