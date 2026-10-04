@@ -77,8 +77,10 @@ export type Vote = {
 };
 
 export type TickEvent = {
-   readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE';
-   readonly voteDirection: number | null;
-   readonly commentId: string;
-   readonly threadId: string;
+   readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE' | 'MEDIA';
+   readonly voteDirection?: number | null;
+   readonly commentId?: string | null;
+   readonly threadId?: string | null;
+   readonly mediaName?: string;
+   readonly sourceUrl?: string;
 };
