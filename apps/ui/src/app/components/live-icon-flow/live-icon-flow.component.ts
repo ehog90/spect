@@ -2,11 +2,13 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ITickEvent } from '@app/interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { environment } from 'environments/environment';
 import { LiveDataService } from './../../services/live-data.service';
 
 interface IFlowParticle {
    readonly id: number;
-   readonly icon: string;
+   readonly icon: string | null;
+   readonly thumbUrl: string | null;
    readonly top: string;
    readonly size: string;
    readonly duration: string;
@@ -31,7 +33,11 @@ const TRAVEL_ANIMATION_NAME = 'flow-travel';
             (animationend)="onAnimationEnd(particle.id, $event)"
          >
             <span class="flow-badge">
-               <fa-icon [icon]="particle.icon" />
+               @if (particle.thumbUrl) {
+                  <img class="flow-thumb" [src]="particle.thumbUrl" alt="" />
+               } @else if (particle.icon) {
+                  <fa-icon [icon]="particle.icon" />
+               }
             </span>
          </span>
       }
@@ -71,16 +77,18 @@ export class LiveIconFlowComponent {
 
    // #endregion Public Methods (1)
 
-   // #region Private Methods (3)
+   // #region Private Methods (4)
 
    private spawn(tick: ITickEvent) {
       const icon = this.iconOf(tick);
-      if (!icon) {
+      const thumbUrl = this.mediaThumbUrlOf(tick);
+      if (!icon && !thumbUrl) {
          return;
       }
       const particle: IFlowParticle = {
          id: this.nextId++,
          icon,
+         thumbUrl,
          top: `${this.randomBetween(12, 78)}%`,
          size: `${this.randomBetween(1.15, 2.05)}rem`,
          duration: `${this.randomBetween(9, 14)}s`,
@@ -104,6 +112,15 @@ export class LiveIconFlowComponent {
          return tick.voteDirection === -1 ? 'thumbs-down' : 'thumbs-up';
       }
       return null;
+   }
+
+   // Mirrors MediaDataService.getSavedMediaSrc for a thumbnail resolved by media name.
+   private mediaThumbUrlOf(tick: ITickEvent): string | null {
+      if (tick.eventType !== 'MEDIA' || !tick.mediaPath) {
+         return null;
+      }
+      const cleanName = tick.mediaPath.replace(/\\/g, '/');
+      return `${environment.mediaBaseUrl}/spect-media/thumbnails/${cleanName}`;
    }
 
    private randomBetween(min: number, max: number): number {
