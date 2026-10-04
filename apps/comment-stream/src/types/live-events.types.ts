@@ -81,6 +81,6 @@ export type TickEvent = {
    readonly voteDirection?: number | null;
    readonly commentId?: string | null;
    readonly threadId?: string | null;
-   readonly mediaName?: string;
+   readonly mediaPath?: string;
    readonly sourceUrl?: string;
 };
