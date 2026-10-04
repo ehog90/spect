@@ -7,7 +7,8 @@ namespace SpectBackend.Entities.Intermediate
     {
         COMMENT,
         TYPING,
-        VOTE
+        VOTE,
+        MEDIA
     }
 
     public sealed record TickEvent
@@ -19,6 +20,10 @@ namespace SpectBackend.Entities.Intermediate
         public string ThreadId { get; init; }
 
         public string CommentId { get; init; }
+
+        public string MediaName { get; init; }
+
+        public string SourceUrl { get; init; }
 
         public static TickEvent Of(DisqusVote disqusVote)
         {

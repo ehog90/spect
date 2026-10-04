@@ -7,6 +7,7 @@ public sealed class ConversionWorker : BackgroundService
 {
     private const string RequestTopic = "media_convert_requests";
     private const string ResultTopic = "media_converted";
+    private const string TicksTopic = "ticks";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -158,6 +159,14 @@ public sealed class ConversionWorker : BackgroundService
                 var json = JsonSerializer.Serialize(new MediaConversionResult(request.Comment, converted), Json);
                 await _producer.ProduceAsync(ResultTopic, new Message<Null, string> { Value = json }, ct);
                 _logger.LogInformation("📤 Published {Count} converted media item(s) to {Topic}", converted.Count, ResultTopic);
+
+                foreach (var media in converted)
+                {
+                    var tick = JsonSerializer.Serialize(new MediaTick(MediaTick.MediaEventType, media.Name, media.SourceUrl), Json);
+                    await _producer.ProduceAsync(TicksTopic, new Message<Null, string> { Value = tick }, ct);
+                }
+
+                _logger.LogInformation("📤 Published {Count} media tick(s) to {Topic}", converted.Count, TicksTopic);
             }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

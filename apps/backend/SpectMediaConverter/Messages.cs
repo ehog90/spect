@@ -16,3 +16,15 @@ public record ConvertedMedia(
     string Extension);
 
 public record MediaConversionResult(JsonElement Comment, List<ConvertedMedia> Media);
+
+// Kept in sync with SpectBackend's TickEvent wire format (camelCase, enum as string).
+public record MediaTick(
+    string EventType,
+    string MediaName,
+    string SourceUrl,
+    string? ThreadId = null,
+    string? CommentId = null,
+    int? VoteDirection = null)
+{
+    public const string MediaEventType = "MEDIA";
+}

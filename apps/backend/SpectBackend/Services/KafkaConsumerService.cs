@@ -65,7 +65,13 @@ namespace SpectBackend.Services
                 GroupId = groupId,
                 AutoOffsetReset = AutoOffsetReset.Latest,
                 EnableAutoCommit = false,
-                EnablePartitionEof = false
+                EnablePartitionEof = false,
+                // Processing can take a while between polls; avoid the broker
+                // evicting this member ("Unknown member") mid-processing.
+                MaxPollIntervalMs = int.TryParse(Environment.GetEnvironmentVariable("KAFKA_MAX_POLL_INTERVAL_MS"), out var pollInterval)
+                    ? pollInterval
+                    : 30 * 60 * 1000,
+                SessionTimeoutMs = 45_000
             })
                 .SetKeyDeserializer(Deserializers.ByteArray)
                 .Build();
@@ -120,7 +126,7 @@ namespace SpectBackend.Services
                     }
 
                     await ProcessMessageAsync(result);
-                    _consumer.Commit(result);
+                    TryCommit(result);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -129,6 +135,31 @@ namespace SpectBackend.Services
             finally
             {
                 _consumer.Close();
+            }
+        }
+
+        private void TryCommit(ConsumeResult<byte[], string> result)
+        {
+            try
+            {
+                _consumer.Commit(result);
+            }
+            catch (KafkaException exception) when (exception.Error.Code
+                is ErrorCode.UnknownMemberId
+                or ErrorCode.IllegalGeneration
+                or ErrorCode.RebalanceInProgress
+                or ErrorCode.GroupCoordinatorNotAvailable
+                or ErrorCode.NotCoordinatorForGroup)
+            {
+                // A rebalance removed us from the group (or the coordinator moved).
+                // The uncommitted message will be re-consumed after rejoining.
+                _logger.LogWarning(exception,
+                    "⚠️ Kafka commit skipped ({Code}) — consumer group rebalanced; message may be reprocessed",
+                    exception.Error.Code);
+            }
+            catch (KafkaException exception)
+            {
+                _logger.LogError(exception, "❌ Kafka commit failed ({Code})", exception.Error.Code);
             }
         }
 
