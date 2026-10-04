@@ -116,11 +116,11 @@ export class LiveIconFlowComponent {
 
    // Mirrors MediaDataService.getSavedMediaSrc for a thumbnail resolved by media name.
    private mediaThumbUrlOf(tick: ITickEvent): string | null {
-      if (tick.eventType !== 'MEDIA' || !tick.mediaName) {
+      if (tick.eventType !== 'MEDIA' || !tick.mediaPath) {
          return null;
       }
-      const cleanName = tick.mediaName.replace(/\\/g, '/');
-      return `${environment.mediaBaseUrl}/spect-media/thumbnails/${cleanName}.jpg`;
+      const cleanName = tick.mediaPath.replace(/\\/g, '/');
+      return `${environment.mediaBaseUrl}/spect-media/thumbnails/${cleanName}`;
    }
 
    private randomBetween(min: number, max: number): number {
