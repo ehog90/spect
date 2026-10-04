@@ -1,4 +1,8 @@
-import { DisqusComment, DisqusVote } from '@ehog90/spect-entities/disqus';
+import {
+  DisqusComment,
+  DisqusVote,
+  LiveTypingBody,
+} from '@ehog90/spect-entities/disqus';
 import {
   Injectable,
   Logger,
@@ -12,6 +16,7 @@ import { wait } from '../../../../utils/wait';
 export enum KafkaTopic {
   COMMENTS_RAW = 'comments_raw',
   VOTES_RAW = 'votes_raw',
+  TYPING_RAW = 'typing_raw',
 }
 
 @Injectable()
@@ -48,6 +53,13 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
 
   public async publishVote(vote: DisqusVote) {
     await this.publish(KafkaTopic.VOTES_RAW, vote.voteId, vote);
+  }
+
+  public async publishTyping(typing: LiveTypingBody, forumId: string) {
+    await this.publish(KafkaTopic.TYPING_RAW, typing.thread, {
+      ...typing,
+      forumId,
+    });
   }
 
   private async publish(topic: KafkaTopic, key: string, value: unknown) {

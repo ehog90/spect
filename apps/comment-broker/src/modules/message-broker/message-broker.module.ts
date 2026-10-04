@@ -6,11 +6,17 @@ import { EnricherModule } from '../enricher/enricher.module';
 import { KafkaModule } from '../kafka/kafka.module';
 import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { NewCommentEventHandler } from './handlers/new.comment.handler';
+import { TypingEventHandler } from './handlers/typing.handler';
 import { VoteEventHandler } from './handlers/vote.handler';
 import { CommentManagerService } from './services/comment-manager/comment-manager.service';
 
 @Module({
-  providers: [CommentManagerService, NewCommentEventHandler, VoteEventHandler],
+  providers: [
+    CommentManagerService,
+    NewCommentEventHandler,
+    VoteEventHandler,
+    TypingEventHandler,
+  ],
   exports: [CommentManagerService],
   imports: [
     RedisCacheModule,

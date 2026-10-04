@@ -3,6 +3,7 @@ import {
   DisqusPost,
   DisqusVote,
   LivePostBody,
+  LiveTypingBody,
 } from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
@@ -10,6 +11,7 @@ import { EventBus } from '@nestjs/cqrs';
 import { ThreadEnricherService } from '../../../enricher/services/thread-enricher/thread-enricher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { NewCommentEvent } from '../../events/new.comment.event';
+import { TypingEvent } from '../../events/typing.event';
 import { VoteEvent } from '../../events/vote.event';
 
 @Injectable()
@@ -53,6 +55,10 @@ export class CommentManagerService {
       await this.redisCacheService.addVoteKeyToCache(vote.voteId);
       this.eventBus.publish(new VoteEvent(vote));
     }
+  }
+
+  public addTyping(typing: LiveTypingBody, forumId: string) {
+    this.eventBus.publish(new TypingEvent(typing, forumId));
   }
 
   public async bulkAddComments(comments: DisqusComment[]) {

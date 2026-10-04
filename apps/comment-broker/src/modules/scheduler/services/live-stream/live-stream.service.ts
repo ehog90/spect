@@ -110,7 +110,10 @@ export class LiveStreamService implements OnModuleDestroy {
       );
     }
     if (l.message.message_type === 'typing') {
-      this.onTypingReceived(l.message.message_body as LiveTypingBody);
+      this.onTypingReceived(
+        l.message.message_body as LiveTypingBody,
+        l.forumId,
+      );
     }
     if (l.message.message_type === 'Vote') {
       this.onVoteReceived(l.message.message_body as LiveVoteBody, l.forumId);
@@ -167,8 +170,9 @@ export class LiveStreamService implements OnModuleDestroy {
     return this.syncTask;
   }
 
-  private onTypingReceived(typing: LiveTypingBody) {
+  private onTypingReceived(typing: LiveTypingBody, forumId: string) {
     this.logger.log(`⌨️ Typing received: ${typing.post}`);
+    this.commentManager.addTyping(typing, forumId);
   }
 
   private onVoteReceived(vote: LiveVoteBody, forumId: string) {
