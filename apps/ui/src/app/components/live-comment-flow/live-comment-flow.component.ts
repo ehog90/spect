@@ -12,13 +12,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { ToastrService } from 'ngx-toastr';
 import { distinctUntilChanged } from 'rxjs/operators';
 
 import { EventType, IComment, ILiveCommentEvent, IVote } from './../../interfaces';
 import { LiveDataService } from './../../services/live-data.service';
 import { Store } from '@ngxs/store';
-import { SettingsState } from '../../store/settings/settings.state';
 import { CommentComponent } from '../comment/comment.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
@@ -135,7 +133,6 @@ const VOTE_FLOW_ANIMATION = 'vote-float';
    ],
 })
 export class LiveCommentFlowComponent implements OnInit, OnDestroy {
-   private readonly toastrService = inject(ToastrService);
    private readonly liveDataService = inject(LiveDataService);
    private readonly destroyRef = inject(DestroyRef);
    private readonly store = inject(Store);
@@ -255,7 +252,6 @@ export class LiveCommentFlowComponent implements OnInit, OnDestroy {
    public async ngOnDestroy(): Promise<void> {
       await this.liveDataService.stopLiveVotes();
       await this.liveDataService.stopLiveComments();
-      this.toastrService.info('Kapcsolat bontva', 'Élő adatok');
    }
 
    // #endregion Public Methods (9)
