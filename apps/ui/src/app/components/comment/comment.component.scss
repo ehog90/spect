@@ -17,12 +17,10 @@
    border-radius: 0.9rem;
    overflow: hidden;
    border: 1px solid rgba(var(--bs-primary-rgb), 0.14);
-   background: linear-gradient(
-      160deg,
-      rgba(var(--bs-primary-rgb), 0.06),
-      rgba(var(--bs-primary-rgb), 0.02) 45%,
-      transparent
-   );
+   background: linear-gradient(160deg,
+         rgba(var(--bs-primary-rgb), 0.06),
+         rgba(var(--bs-primary-rgb), 0.02) 45%,
+         transparent);
    box-shadow: 0 0.5rem 1.2rem -0.9rem rgba(0, 0, 0, 0.5);
    transition: border-color 0.25s ease;
 
@@ -224,8 +222,8 @@ div {
       text-overflow: ellipsis;
       min-width: 0;
 
-      & > h5 {
-         & > .comment-header-text {
+      &>h5 {
+         &>.comment-header-text {
             overflow: hidden;
             text-overflow: ellipsis;
          }
@@ -327,7 +325,7 @@ h5.title {
       margin-right: 0.2rem;
    }
 
-   & > img {
+   &>img {
       &.commenter-avatar {
          margin-right: math.div($toolbar-height, 8);
          @include avatar-picture($toolbar-height * 0.9 * 1.15);
@@ -344,7 +342,7 @@ h5.title {
       align-items: stretch;
       color: white;
 
-      & > .meta-row {
+      &>.meta-row {
          &.user {
             font-size: $toolbar-height * 0.39;
             font-weight: 600;
@@ -368,7 +366,7 @@ h5.title {
    align-items: center;
    justify-content: center;
 
-   > .frown {
+   >.frown {
       font-size: 3rem;
       margin-right: 0.5rem;
    }
@@ -378,7 +376,7 @@ h5.title {
    padding: 0.2rem;
    border-radius: 999px;
 
-   & > .comment-media-item {
+   &>.comment-media-item {
       cursor: pointer;
    }
 }
@@ -394,7 +392,7 @@ h5.title {
    text-decoration: none;
 
    &.youtube {
-      & > fa-icon {
+      &>fa-icon {
          font-size: $toolbar-height;
 
          @media (max-width: 575.98px) {
@@ -404,7 +402,7 @@ h5.title {
    }
 
    &.gif {
-      & > div {
+      &>div {
          font-size: $toolbar-height * 0.6;
          background-color: rgba(0, 0, 0, 0.67);
          font-weight: 200;

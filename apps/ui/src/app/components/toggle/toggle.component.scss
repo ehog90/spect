@@ -50,7 +50,7 @@
       opacity 0.25s ease;
 }
 
-.tg-input:checked + .tg-track {
+.tg-input:checked+.tg-track {
    background: rgba(var(--bs-primary-rgb), 0.35);
    border-color: rgba(var(--bs-primary-rgb), 0.55);
 
@@ -60,7 +60,7 @@
    }
 }
 
-.tg-input:focus-visible + .tg-track {
+.tg-input:focus-visible+.tg-track {
    box-shadow: 0 0 0 0.22rem rgba(var(--bs-primary-rgb), 0.2);
 }
 

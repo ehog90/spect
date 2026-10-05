@@ -54,12 +54,10 @@
    border-radius: 1.2rem;
    color: var(--bs-primary);
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
-   background: linear-gradient(
-      160deg,
-      rgba(var(--bs-primary-rgb), 0.08),
-      rgba(var(--bs-primary-rgb), 0.02) 45%,
-      transparent
-   );
+   background: linear-gradient(160deg,
+         rgba(var(--bs-primary-rgb), 0.08),
+         rgba(var(--bs-primary-rgb), 0.02) 45%,
+         transparent);
    box-shadow: 0 0.8rem 1.8rem -1.2rem rgba(0, 0, 0, 0.4);
 }
 

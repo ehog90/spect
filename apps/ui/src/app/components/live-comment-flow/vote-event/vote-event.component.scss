@@ -11,7 +11,7 @@
    color: var(--bs-success);
 
    &.vote-down {
-      color: var(--bs-danger);
+      color: var(--bs-primary);
    }
 }
 
@@ -29,8 +29,8 @@
    box-shadow: 0 0.2rem 0.5rem -0.15rem rgba(var(--bs-success-rgb), 0.6);
 
    .vote-down & {
-      background: var(--bs-danger);
-      box-shadow: 0 0.2rem 0.5rem -0.15rem rgba(var(--bs-danger-rgb), 0.6);
+      background: var(--bs-primary);
+      box-shadow: 0 0.2rem 0.5rem -0.15rem rgba(var(--bs-primary-rgb), 0.6);
    }
 }
 
@@ -57,8 +57,8 @@
    gap: 0.7rem;
    padding: 0.65rem 0.85rem;
    border-radius: 0.9rem;
-   border: 1px solid rgba(var(--bs-danger-rgb), 0.3);
-   background: linear-gradient(160deg, rgba(var(--bs-danger-rgb), 0.12), rgba(var(--bs-danger-rgb), 0.03));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
+   background: linear-gradient(160deg, rgba(var(--bs-primary-rgb), 0.12), rgba(var(--bs-primary-rgb), 0.03));
 }
 
 .vote-event-missing-glyph {
@@ -68,7 +68,7 @@
 }
 
 .vote-event-missing-icon {
-   color: var(--bs-danger);
+   color: var(--bs-primary);
    font-size: 1.05rem;
    flex-shrink: 0;
 }
@@ -79,7 +79,7 @@
    line-height: 1.25;
 
    strong {
-      color: var(--bs-danger);
+      color: var(--bs-primary);
       font-weight: 700;
    }
 

@@ -7,6 +7,7 @@ $media-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
          0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.9),
          0 0 1.6rem rgba(var(--bs-primary-rgb), 0.45);
    }
+
    100% {
       box-shadow: 0 0 0 0 transparent;
    }
@@ -35,12 +36,10 @@ $media-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
    border-radius: 1.2rem;
    color: var(--bs-primary);
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
-   background: linear-gradient(
-      160deg,
-      rgba(var(--bs-primary-rgb), 0.08),
-      rgba(var(--bs-primary-rgb), 0.02) 45%,
-      transparent
-   );
+   background: linear-gradient(160deg,
+         rgba(var(--bs-primary-rgb), 0.08),
+         rgba(var(--bs-primary-rgb), 0.02) 45%,
+         transparent);
    box-shadow: 0 0.8rem 1.8rem -1.2rem rgba(0, 0, 0, 0.4);
    backdrop-filter: blur(12px);
    -webkit-backdrop-filter: blur(12px);

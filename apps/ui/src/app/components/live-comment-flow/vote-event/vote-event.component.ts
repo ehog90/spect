@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -58,6 +58,7 @@ type VoteCommentState = 'loading' | 'found' | 'missing';
 })
 export class VoteEventComponent implements OnInit {
    private readonly commentDataService = inject(CommentDataService);
+   private readonly destroyRef = inject(DestroyRef);
 
    public readonly vote = input.required<IVote>();
 
@@ -68,7 +69,7 @@ export class VoteEventComponent implements OnInit {
       this.commentDataService
          .getCommentById(this.vote().commentId)
          .pipe(
-            takeUntilDestroyed(),
+            takeUntilDestroyed(this.destroyRef),
             catchError(() => of(null)),
          )
          .subscribe((comment) => {
