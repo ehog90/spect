@@ -6,7 +6,6 @@ import { CommentSearchContext } from './entities/comment-search-context';
 import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
 import { ThemeService } from './services/theme.service';
-import { LoadingBarModule } from '@ngx-loading-bar/core';
 import { HeaderComponent } from './components/header/header.component';
 import { SpectLogoComponent } from './components/spect-logo/spect-logo.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -21,7 +20,6 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
    templateUrl: './app.component.html',
    styleUrls: ['./app.component.scss'],
    imports: [
-      LoadingBarModule,
       HeaderComponent,
       SpectLogoComponent,
       RouterLinkActive,

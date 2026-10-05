@@ -20,7 +20,6 @@ import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideMessaging, getMessaging } from '@angular/fire/messaging';
 import { CommonModule } from '@angular/common';
-import { LoadingBarHttpClientModule } from '@ngx-loading-bar/http-client';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { withHashLocation, withInMemoryScrolling, provideRouter } from '@angular/router';
 import { routes } from '@eouting/routes';
@@ -64,7 +63,6 @@ bootstrapApplication(AppComponent, {
    providers: [
       importProvidersFrom(
          CommonModule,
-         LoadingBarHttpClientModule,
          TooltipModule.forRoot(),
          AccordionModule.forRoot(),
          ModalModule.forRoot(),
