@@ -5,7 +5,7 @@ import { ForumStatComponent } from '@components/forum-stat/forum-stat.component'
 import { LastActiveUsersComponent } from '@components/last-active-users/last-active-users.component';
 import { LatestRegoringsChildComponent } from '@components/latest-regorings-child/latest-regorings-child.component';
 import { LatestRegoringsComponent } from '@components/latest-regorings/latest-regorings.component';
-import { LiveTestComponent } from '@components/live-test/live-test.component';
+import { LiveCommentFlowComponent } from '@components/live-comment-flow/live-comment-flow.component';
 import { MainScreenComponent } from '@components/main-screen/main-screen.component';
 import { MediaViewComponent } from '@components/media/media-view/media-view.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
@@ -40,7 +40,8 @@ export const routes: Routes = [
    { path: 'media-view/:userId', component: MediaViewComponent },
    { path: 'threads', component: ThreadsComponent },
    { path: 'thread-view', component: ThreadViewComponent },
-   { path: 'live-test', component: LiveTestComponent },
+   { path: 'live-comment-flow', component: LiveCommentFlowComponent },
+   { path: 'live-test', redirectTo: 'live-comment-flow' },
    { path: 'top-comments', component: TopCommentsComponent },
    {
       path: 'forum-stat/:slug',

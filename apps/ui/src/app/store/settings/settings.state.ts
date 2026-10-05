@@ -6,6 +6,7 @@ import * as settingsActions from './settings.actions';
    name: 'settings',
    defaults: {
       animatedImagesEnabled: true,
+      headerFlowEnabled: true,
    },
 })
 export class SettingsState {
@@ -14,6 +15,11 @@ export class SettingsState {
    @Selector([SettingsState])
    public static getAnimatedImagesEnabled(state: SettingsStateModel) {
       return state.animatedImagesEnabled;
+   }
+
+   @Selector([SettingsState])
+   public static getHeaderFlowEnabled(state: SettingsStateModel) {
+      return state.headerFlowEnabled;
    }
 
    // #endregion Public Static Methods (1)
@@ -31,6 +37,19 @@ export class SettingsState {
    @Action(settingsActions.ToggleAnimatedImages)
    public toggleAnimatedImages({ patchState, getState }: StateContext<SettingsStateModel>) {
       patchState({ animatedImagesEnabled: !getState().animatedImagesEnabled });
+   }
+
+   @Action(settingsActions.ToggleHeaderFlow)
+   public toggleHeaderFlow({ patchState, getState }: StateContext<SettingsStateModel>) {
+      patchState({ headerFlowEnabled: !getState().headerFlowEnabled });
+   }
+
+   @Action(settingsActions.SetHeaderFlowEnabled)
+   public setHeaderFlowEnabled(
+      { patchState }: StateContext<SettingsStateModel>,
+      { enabled }: settingsActions.SetHeaderFlowEnabled,
+   ) {
+      patchState({ headerFlowEnabled: enabled });
    }
 
    // #endregion Public Methods (2)

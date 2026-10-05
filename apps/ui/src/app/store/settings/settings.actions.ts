@@ -7,3 +7,13 @@ export class SetAnimatedImagesEnabled {
 
    constructor(public readonly enabled: boolean) {}
 }
+
+export class ToggleHeaderFlow {
+   static readonly type = '[Settings] Toggle Header Flow';
+}
+
+export class SetHeaderFlowEnabled {
+   static readonly type = '[Settings] Set Header Flow Enabled';
+
+   constructor(public readonly enabled: boolean) {}
+}

@@ -1,19 +1,19 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
-import { LiveTestComponent } from './live-test.component';
+import { LiveCommentFlowComponent } from './live-comment-flow.component';
 
-describe('LiveTestComponent', () => {
-   let component: LiveTestComponent;
-   let fixture: ComponentFixture<LiveTestComponent>;
+describe('LiveCommentFlowComponent', () => {
+   let component: LiveCommentFlowComponent;
+   let fixture: ComponentFixture<LiveCommentFlowComponent>;
 
    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
-         imports: [LiveTestComponent],
+         imports: [LiveCommentFlowComponent],
       }).compileComponents();
    }));
 
    beforeEach(() => {
-      fixture = TestBed.createComponent(LiveTestComponent);
+      fixture = TestBed.createComponent(LiveCommentFlowComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
    });
