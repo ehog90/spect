@@ -4,10 +4,18 @@ svg.logo {
    .st0 {
       fill: $logo-text-color;
    }
+
+   path {
+      fill: $logo-text-color;
+   }
 }
 
 svg.logo-inverse {
    .st0 {
+      fill: $logo-inverse-text-color;
+   }
+
+   path {
       fill: $logo-inverse-text-color;
    }
 }

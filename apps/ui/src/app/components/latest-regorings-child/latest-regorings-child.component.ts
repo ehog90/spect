@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -39,7 +39,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
    styleUrls: ['./latest-regorings-child.component.scss'],
    imports: [CommentsWithPaginationComponent, UiButtonComponent],
 })
-export class LatestRegoringsChildComponent implements OnInit, OnDestroy {
+export class LatestRegoringsChildComponent implements OnInit {
    private essentialDataService = inject(EssentialDataService);
    private commentDataService = inject(CommentDataService);
    private liveDataService = inject(LiveDataService);
@@ -67,7 +67,7 @@ export class LatestRegoringsChildComponent implements OnInit, OnDestroy {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (5)
+   // #region Public Methods (4)
 
    public getRegorings() {
       if (!this.forumId) {
@@ -96,7 +96,7 @@ export class LatestRegoringsChildComponent implements OnInit, OnDestroy {
    }
 
    public ngOnInit() {
-      this.liveDataService.startLiveRegorings();
+      // The regorings room is owned by the header's live-icon-flow; we only subscribe here.
       this.liveDataService.regoringEvents
          .pipe(untilDestroyed(this))
          .subscribe((regoring) => this.addLiveRegoring(regoring));
@@ -115,17 +115,13 @@ export class LatestRegoringsChildComponent implements OnInit, OnDestroy {
       });
    }
 
-   public ngOnDestroy(): void {
-      this.liveDataService.stopLiveRegorings();
-   }
-
    public resetAndUpdate() {
       this.latestRegorings = [];
       this.offset = 0;
       this.getRegorings();
    }
 
-   // #endregion Public Methods (5)
+   // #endregion Public Methods (4)
 
    // #region Private Methods (1)
 

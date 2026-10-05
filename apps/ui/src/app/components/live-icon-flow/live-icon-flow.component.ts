@@ -61,6 +61,9 @@ export class LiveIconFlowComponent {
    constructor() {
       const liveDataService = inject(LiveDataService);
 
+      // This component lives in the header for the whole app lifetime, so it owns
+      // the regorings room: it stays open while the app runs.
+      liveDataService.startLiveRegorings();
       liveDataService.tickEvents.pipe(takeUntilDestroyed()).subscribe((tick) => this.spawn(tick));
       liveDataService.regoringEvents
          .pipe(takeUntilDestroyed())

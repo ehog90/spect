@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -46,7 +46,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
       UiButtonComponent,
    ],
 })
-export class MainScreenComponent implements OnInit, OnDestroy {
+export class MainScreenComponent implements OnInit {
    private readonly commentsDataService = inject(CommentDataService);
    private readonly threadDataService = inject(ThreadDataService);
    private readonly essentialDataService = inject(EssentialDataService);
@@ -84,7 +84,7 @@ export class MainScreenComponent implements OnInit, OnDestroy {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (11)
+   // #region Public Methods (10)
 
    public getThreadsDataSource(
       enabledForToday: boolean,
@@ -134,7 +134,7 @@ export class MainScreenComponent implements OnInit, OnDestroy {
 
       this.loadComments();
 
-      this.liveDataService.startLiveRegorings();
+      // The regorings room is owned by the header's live-icon-flow; we only subscribe here.
       this.liveDataService.regoringEvents
          .pipe(untilDestroyed(this))
          .subscribe((regoring) => this.addLiveRegoring(regoring));
@@ -149,10 +149,6 @@ export class MainScreenComponent implements OnInit, OnDestroy {
          .subscribe((threads) => {
             this.lastThreads = threads;
          });
-   }
-
-   public ngOnDestroy(): void {
-      this.liveDataService.stopLiveRegorings();
    }
 
    public refresh(event: Subject<unknown>) {
@@ -186,7 +182,7 @@ export class MainScreenComponent implements OnInit, OnDestroy {
       this.store.dispatch(new SetSearch(''));
    }
 
-   // #endregion Public Methods (11)
+   // #endregion Public Methods (10)
 
    // #region Private Methods (1)
 
