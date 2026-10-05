@@ -28,6 +28,10 @@ export class LiveStreamService implements OnModuleDestroy {
   private readonly shutdownWaitMs = seconds(10, 'MS');
   private scheduleInterval?: NodeJS.Timeout;
   private syncTask?: Promise<void>;
+  private readonly pendingStreams = new Map<
+    string,
+    Promise<LiveStream | undefined>
+  >();
   private messageSubscription?: Subscription;
   private shuttingDown = false;
   public messages = new Subject<LiveMessage>();
@@ -62,20 +66,36 @@ export class LiveStreamService implements OnModuleDestroy {
 
   // #region Public Methods (1)
 
-  public async ensureLiveStream(threadId: string, forumId: string) {
-    if (this.shuttingDown || this.streamStore.isStreamInStore(threadId)) {
-      return;
+  public async ensureLiveStream(
+    threadId: string,
+    forumId: string,
+    slug?: string,
+  ): Promise<LiveStream | undefined> {
+    if (this.shuttingDown) return undefined;
+    const pending = this.pendingStreams.get(threadId);
+    if (pending) return pending;
+
+    const task = (async () => {
+      if (this.streamStore.isStreamInStore(threadId)) return undefined;
+      const stream = await this.generateThread(threadId, forumId, slug);
+      if (!stream) return undefined;
+      if (this.shuttingDown) {
+        stream.stop();
+        return undefined;
+      }
+      this.streamStore.addStream(stream);
+      this.logger.log(
+        `🚀 Live stream started on demand for thread ${threadId} (forum: ${forumId})`,
+      );
+      return stream;
+    })();
+
+    this.pendingStreams.set(threadId, task);
+    try {
+      return await task;
+    } finally {
+      this.pendingStreams.delete(threadId);
     }
-    const stream = await this.generateThread(threadId, forumId);
-    if (!stream) return;
-    if (this.shuttingDown) {
-      stream.stop();
-      return;
-    }
-    this.streamStore.addStream(stream);
-    this.logger.log(
-      `🚀 Live stream started on demand for thread ${threadId} (forum: ${forumId})`,
-    );
   }
 
   // #endregion Public Methods (1)
@@ -160,15 +180,15 @@ export class LiveStreamService implements OnModuleDestroy {
     // get new thread data
     const newThreadData = this.streamStore.getNewStreams(activeThreadsInCache);
 
-    //generate new threads
-    const newThreads = await this.generateThreads(newThreadData);
-    if (this.shuttingDown) {
-      newThreads.forEach((stream) => stream.stop());
-      return;
-    }
-
-    //save new threads
-    this.streamStore.addStreams(newThreads);
+    // generate and save new threads (shares in-flight creations with on-demand starts)
+    const newThreads = (
+      await Promise.all(
+        newThreadData.map((t) =>
+          this.ensureLiveStream(t.threadId, t.forumId, t.slug),
+        ),
+      )
+    ).filter((s): s is LiveStream => !!s);
+    if (this.shuttingDown) return;
 
     // remove timeouted threads
     const outdatedStreams = this.streamStore.removeOutdatedStreams(
