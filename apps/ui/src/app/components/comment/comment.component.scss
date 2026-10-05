@@ -217,15 +217,20 @@ div {
    }
 
    &.text-and-glyphs {
+      flex: 1 1 auto;
       overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
       min-width: 0;
 
       &>h5 {
+         min-width: 0;
+
          &>.comment-header-text {
+            display: block;
+            flex: 1 1 auto;
             overflow: hidden;
             text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
          }
       }
    }

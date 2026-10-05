@@ -45,13 +45,16 @@ import { SpeechIconComponent } from '../icons/speech-icon/speech-icon.component'
 import { DisqusIconComponent } from '../icons/disqus-icon/disqus-icon.component';
 import { PopoverModule } from 'ngx-bootstrap/popover';
 import { AppsMoreIconComponent } from '../icons/apps-more-icon/apps-more-icon.component';
-import { CommentHeaderPipe } from '@pipes/comment-header.pipe';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 import { TextLimitPipe } from '@pipes/text-limit.pipe';
 import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 import { StillImageComponent } from '../still-image/still-image.component';
 import { accordionAnimations } from '@constants/animations';
+
+function escapeRegExp(value: string): string {
+   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 @Component({
    selector: 'regor-comment',
@@ -71,7 +74,6 @@ import { accordionAnimations } from '@constants/animations';
       PopoverModule,
       AppsMoreIconComponent,
       DatePipe,
-      CommentHeaderPipe,
       SafeHtmlPipe,
       TextLimitPipe,
       FormatToNowPipe,
@@ -131,7 +133,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          const highlightStyle = `style="background-color: ${this.visualData().foregroundColor}; color: ${this.visualData().backgroundColor}"`;
          for (const highlight of this.highlights()) {
             if (highlight) {
-               const regexToReplace = new RegExp(`${highlight}(?![^<]*?<\\/a>)`, 'gi');
+               const regexToReplace = new RegExp(`${escapeRegExp(highlight)}(?![^<]*?<\\/a>)`, 'gi');
                highlightedMessage = highlightedMessage.replace(
                   regexToReplace,
                   '<span class="highlight" ' + highlightStyle + '>$&</span>',
@@ -139,19 +141,16 @@ export class CommentComponent extends WithUserStatus implements OnInit {
             }
          }
       }
-      if (this.comment().images) {
-         for (const image of this.comment().images) {
-            const regexToReplace = new RegExp(`<a(.*)${image.resolvedUrl}(.*)</a>`, 'gi');
-            highlightedMessage = highlightedMessage.replace(regexToReplace, '');
-         }
-      }
-      if (this.comment().unsavedMedia) {
-         for (const media of this.comment().unsavedMedia) {
-            if (this.isMediaSupported(media)) {
-               const regexToReplace = new RegExp(`<a(.*)${media.resolvedUrl}(.*)</a>`, 'gi');
-               highlightedMessage = highlightedMessage.replace(regexToReplace, '');
-            }
-         }
+      const mediaUrls = [
+         ...(this.comment().images ?? []).map((image) => image.resolvedUrl),
+         ...(this.comment().unsavedMedia ?? [])
+            .filter((media) => this.isMediaSupported(media))
+            .map((media) => media.resolvedUrl),
+      ];
+      if (mediaUrls.length > 0) {
+         highlightedMessage = highlightedMessage.replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (anchor) =>
+            mediaUrls.some((url) => url && anchor.includes(url)) ? '' : anchor,
+         );
       }
       return highlightedMessage;
    });
@@ -162,7 +161,20 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       return this.visualData().foregroundColor;
    });
    public hasExcessiveLineBreaks = computed(() => {
-      return this.lineBreaks() > 10;
+      const rawMessage = this.comment().commentBody.message.raw;
+      let lineBreakCount = 0;
+      for (let index = 0; index < rawMessage.length; index++) {
+         if (rawMessage[index] === '\r' || rawMessage[index] === '\n') {
+            lineBreakCount++;
+            if (rawMessage[index] === '\r' && rawMessage[index + 1] === '\n') {
+               index++;
+            }
+            if (lineBreakCount >= 10) {
+               return true;
+            }
+         }
+      }
+      return false;
    });
    public highlights = input<string[] | null>(null);
    public lineBreaks = computed(() => this.comment().commentBody.message.raw.split(/\r\n|\r|\n/).length);
@@ -235,17 +247,6 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          'modal-lg full-dialog-opaque',
       );
       imageDialog.setMedia(media, this.comment().images);
-   }
-
-   public getCommentStyle(media: ILegacyMedia) {
-      return { 'background-image': 'url(' + media.thumbnailUrl + ')' };
-   }
-
-   public getSavedImageStyle(image: IMedia) {
-      if (!this.animatedImagesEnabled() && image.isAnimated) {
-         return null;
-      }
-      return { 'background-image': 'url(' + this.getSavedImageUrl(image) + ')' };
    }
 
    public getSavedImageUrl(image: IMedia): string {

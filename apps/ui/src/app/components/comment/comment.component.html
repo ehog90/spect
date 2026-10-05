@@ -16,8 +16,9 @@
                   [href]="discussionUrl()"
                   (click)="$event.stopPropagation()"
                   target="_blank"
-                  [innerHTML]="comment().threadBody.name | commentHeader"
-               ></a>
+               >
+                  {{ comment().threadBody.name }}
+               </a>
                <a
                   class="arrow-icon"
                   [href]="disqusPageLink()"
@@ -61,7 +62,7 @@
                                  [brColor]="forumBackground()"
                                  [href]="media.resolvedUrl"
                                  target="_blank"
-                                 [ngStyle]="getCommentStyle(media)"
+                                 [style.background-image]="'url(' + media.thumbnailUrl + ')'"
                               ></a>
                            }
                            @if (media.disqusMediaType === '3') {
@@ -69,7 +70,7 @@
                                  class="youtube comment-media-link"
                                  regorForumColoring
                                  [brColor]="forumBackground()"
-                                 [ngStyle]="getCommentStyle(media)"
+                                 [style.background-image]="'url(' + media.thumbnailUrl + ')'"
                                  [href]="media.resolvedUrl"
                                  target="_blank"
                               >
@@ -83,6 +84,7 @@
                         </div>
                      }
                      @for (image of comment().images; track image) {
+                        @let savedImageUrl = getSavedImageUrl(image);
                         <div class="youtube comment-media-item">
                            <a
                               [class.gif]="image.isAnimated"
@@ -90,13 +92,17 @@
                               [brColor]="forumBackground()"
                               [fgColor]="forumBackground()"
                               class="comment-media-link"
-                              [ngStyle]="getSavedImageStyle(image)"
+                              [style.background-image]="
+                                 animatedImagesEnabled() || !image.isAnimated
+                                    ? 'url(' + savedImageUrl + ')'
+                                    : null
+                              "
                               (click)="displayMedia(image)"
                            >
                               @if (!animatedImagesEnabled() && image.isAnimated) {
                                  <regor-still-image
                                     class="comment-media-still still-cover"
-                                    [src]="getSavedImageUrl(image)"
+                                    [src]="savedImageUrl"
                                  />
                               }
                               @if (image?.isAnimated) {
@@ -284,7 +290,7 @@
                   Upvote-ok ({{ upvotes() }} db)
                </div>
                <div class="votes-avatars">
-                  @for (upvoterId of votesData().upvotes; track $index) {
+                  @for (upvoterId of votesData().upvotes; track upvoterId) {
                      <regor-user-avatar [visualData]="visualData()" [userId]="upvoterId"></regor-user-avatar>
                   }
                </div>
@@ -294,7 +300,7 @@
                   Downvote-ok ({{ downvotes() }} db)
                </div>
                <div class="votes-avatars">
-                  @for (downvoterId of votesData().downvotes; track $index) {
+                  @for (downvoterId of votesData().downvotes; track downvoterId) {
                      <regor-user-avatar
                         [userId]="downvoterId"
                         [visualData]="visualData()"
