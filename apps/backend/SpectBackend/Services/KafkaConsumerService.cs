@@ -23,6 +23,7 @@ namespace SpectBackend.Services
         private const string VotesTopic = "votes_raw";
         private const string TypingTopic = "typing_raw";
         private const string MediaConvertedTopic = "media_converted";
+        private const string RegoringsTopic = "regorings";
         private readonly string _bootstrapServers;
         private readonly IConsumer<byte[], string> _consumer;
         private readonly IDatabaseAsync _db;
@@ -80,7 +81,7 @@ namespace SpectBackend.Services
 
         private async Task EnsureTopicsExistAsync()
         {
-            var topics = new[] { CommentsTopic, VotesTopic, TypingTopic, MediaConvertedTopic, "media_convert_requests", "saved_media" };
+            var topics = new[] { CommentsTopic, VotesTopic, TypingTopic, MediaConvertedTopic, RegoringsTopic, "media_convert_requests", "saved_media" };
             using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = _bootstrapServers }).Build();
             try
             {

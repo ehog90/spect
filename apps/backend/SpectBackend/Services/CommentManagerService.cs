@@ -20,18 +20,21 @@ namespace SpectBackend.Services
         private readonly IMediaHandlerService _mediaHandlerService;
         private readonly IMongoDao _mongoDao;
         private readonly IDisqusClient _disqusClient;
+        private readonly IKafkaMessagingService _kafkaMessagingService;
         private readonly ILogger<CommentManagerService> _logger;
         private List<string> _flagbottedUsers = new();
         private List<DisqusCredential> _robots = new();
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
             IFirebaseService firebaseService,
-            IDisqusClient disqusClient, ILogger<CommentManagerService> logger)
+            IDisqusClient disqusClient, IKafkaMessagingService kafkaMessagingService,
+            ILogger<CommentManagerService> logger)
         {
             _mongoDao = mongoDao;
             _mediaHandlerService = mediaHandlerService;
             _firebaseService = firebaseService;
             _disqusClient = disqusClient;
+            _kafkaMessagingService = kafkaMessagingService;
             _logger = logger;
             var flagbotsTimer = Observable.Interval(FLAGBOTTED_USERS_RECHECK_INTERVAL).StartWith(-1L);
             flagbotsTimer
@@ -56,12 +59,11 @@ namespace SpectBackend.Services
             _logger.LogInformation("💬 [{ForumId}] New comment received by {DisplayName}: {CommentText}",
                 comment.ForumId, comment.CommentBody.Author.DisplayName, commentText);
             await _mediaHandlerService.RequestConversionAsync(comment);
-            var regorMentions = new List<Comment>();
             var disqusComment = comment;
             await _mongoDao.SaveCommentAsync(disqusComment);
             await _mongoDao.UpdateThreadLastPushAsync(comment.ThreadBody.ThreadId,
                 comment.CommentBody.Time);
-            if (disqusComment.IsRegorable()) regorMentions.Add(disqusComment);
+            var isRegorable = disqusComment.IsRegorable();
             if (disqusComment.IsAuthorOf(_flagbottedUsers))
             {
                 foreach (var robot in _robots)
@@ -74,11 +76,12 @@ namespace SpectBackend.Services
                 await _disqusClient.VoteComment(disqusComment, VoteDirection.UP, BuiltInUsers.REGOR);
             }
             await PushStatistics(comment);
-            if (regorMentions.Count > 0)
+            if (isRegorable)
             {
-                await _mongoDao.SaveCommentToRegoringsAsync(regorMentions[0]);
+                await _mongoDao.SaveCommentToRegoringsAsync(disqusComment);
+                await _kafkaMessagingService.PublishAsync("regorings", disqusComment);
+                await _firebaseService.NotifyAsync(disqusComment, "r");
             }
-            await _firebaseService.NotifyAsync(regorMentions, "r");
         }
 
         private async Task PushStatistics(Comment comment)

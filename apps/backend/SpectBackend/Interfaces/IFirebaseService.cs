@@ -7,5 +7,6 @@ namespace SpectBackend.Interfaces
     public interface IFirebaseService
     {
         Task NotifyAsync(List<Comment> comments, string type);
+        Task NotifyAsync(Comment comment, string type);
     }
 }
