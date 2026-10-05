@@ -112,8 +112,8 @@
          <regor-ui-button [routerLink]="['../latest', 'all']">Összes</regor-ui-button>
       </div>
       <div class="ms-comments">
-         @for (comment of lastRegorings; track comment) {
-            <regor-comment [comment]="comment" [highlights]="regorTokens" />
+         @for (comment of lastRegorings; track comment.commentBody.disqusId) {
+            <regor-comment @regoringArrival [comment]="comment" [highlights]="regorTokens" />
          }
          <regor-loading-decorator [streamMonitor]="regoringsMonitor()" />
       </div>

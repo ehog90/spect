@@ -2,25 +2,23 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 
 import { IWatchedForum } from './../../interfaces';
-import { ForumSearchTypeaheadComponent } from '../search/forum-search-typeahead/forum-search-typeahead.component';
+import { UiForumSearchComponent } from '../ui/search/ui-forum-search.component';
 
 @Component({
    selector: 'regor-latest-regorings',
    template: `
-      <h2 class="text-primary">Legutóbbi említések</h2>
-      <div class="row mb-2">
-         <div class="col-12">
-            <regor-forum-search-typeahead
-               (forumSelected)="forumSelected($event)"
-               (allForumSelected)="allForumSelected()"
-               [showAllForumsButton]="true"
-            />
-         </div>
+      <h2 class="lr-title">Legutóbbi említések</h2>
+      <div class="lr-search">
+         <regor-ui-forum-search
+            (forumSelected)="forumSelected($event)"
+            (allForumsSelected)="allForumSelected()"
+            [showAllForumsButton]="true"
+         />
       </div>
       <router-outlet />
    `,
    styleUrls: ['./latest-regorings.component.scss'],
-   imports: [ForumSearchTypeaheadComponent, RouterOutlet],
+   imports: [UiForumSearchComponent, RouterOutlet],
 })
 export class LatestRegoringsComponent {
    private router = inject(Router);

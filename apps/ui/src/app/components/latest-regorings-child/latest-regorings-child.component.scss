@@ -1,1 +1,29 @@
+.lrc-toolbar {
+   display: flex;
+   justify-content: flex-end;
+   margin: 0.75rem 0 0.9rem;
+}
+
+regor-ui-button {
+   fa-icon {
+      transition: transform 0.4s ease;
+   }
+
+   &:hover:not(:disabled) fa-icon {
+      transform: rotate(180deg);
+   }
+}
+
+@media (max-width: 575.98px) {
+   .lrc-toolbar {
+      position: sticky;
+      top: 0.4rem;
+      z-index: 10;
+      margin-top: 0.4rem;
+   }
+
+   .lrc-refresh-label {
+      display: none;
+   }
+}
 

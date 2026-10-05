@@ -18,6 +18,7 @@ interface IFlowParticle {
 
 const MAX_PARTICLES = 30;
 const TRAVEL_ANIMATION_NAME = 'flow-travel';
+const REGORING_ICON = 'quote-left';
 
 @Component({
    selector: 'regor-live-icon-flow',
@@ -61,6 +62,9 @@ export class LiveIconFlowComponent {
       const liveDataService = inject(LiveDataService);
 
       liveDataService.tickEvents.pipe(takeUntilDestroyed()).subscribe((tick) => this.spawn(tick));
+      liveDataService.regoringEvents
+         .pipe(takeUntilDestroyed())
+         .subscribe(() => this.spawnParticle(REGORING_ICON, null));
    }
 
    // #endregion Constructors (1)
@@ -82,6 +86,10 @@ export class LiveIconFlowComponent {
    private spawn(tick: ITickEvent) {
       const icon = this.iconOf(tick);
       const thumbUrl = this.mediaThumbUrlOf(tick);
+      this.spawnParticle(icon, thumbUrl);
+   }
+
+   private spawnParticle(icon: string | null, thumbUrl: string | null) {
       if (!icon && !thumbUrl) {
          return;
       }

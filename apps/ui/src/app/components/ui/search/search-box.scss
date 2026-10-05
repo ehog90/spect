@@ -83,6 +83,15 @@
    }
 }
 
+.ui-search-all {
+   width: auto;
+   padding: 0 0.6rem;
+   border-radius: 999px;
+   font-size: 0.78rem;
+   font-weight: 700;
+   white-space: nowrap;
+}
+
 /* Typeahead dropdown rendered by ngx-bootstrap inside the host element. */
 :host ::ng-deep typeahead-container {
    z-index: 1100;

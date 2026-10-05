@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -7,6 +7,9 @@ import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
 import { ThreadDataService } from './../../services/data/thread-data.service';
+import { LiveDataService } from '@services/live-data.service';
+import { regoringArrivalAnimation } from '@constants/animations';
+import { appendUniqueComment, prependUniqueComment } from '@helpers/comment.helper';
 import { Store } from '@ngxs/store';
 import { MainScreenState } from '@app/store/main-screen/main-screen.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -31,6 +34,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
    selector: 'regor-main-screen',
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
+   animations: [regoringArrivalAnimation],
    imports: [
       FaIconComponent,
       InputThrottleDirective,
@@ -42,10 +46,11 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
       UiButtonComponent,
    ],
 })
-export class MainScreenComponent implements OnInit {
+export class MainScreenComponent implements OnInit, OnDestroy {
    private readonly commentsDataService = inject(CommentDataService);
    private readonly threadDataService = inject(ThreadDataService);
    private readonly essentialDataService = inject(EssentialDataService);
+   private readonly liveDataService = inject(LiveDataService);
    private readonly store = inject(Store);
 
    // #region Properties (13)
@@ -79,7 +84,7 @@ export class MainScreenComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (10)
+   // #region Public Methods (11)
 
    public getThreadsDataSource(
       enabledForToday: boolean,
@@ -112,7 +117,7 @@ export class MainScreenComponent implements OnInit {
       this.commentsDataService
          .getLastRegoringsStream('all', 50)
          .pipe(monitorSignal(this.regoringsMonitor))
-         .subscribe((regoring) => (this.lastRegorings = [...this.lastRegorings, regoring]));
+         .subscribe((regoring) => (this.lastRegorings = appendUniqueComment(this.lastRegorings, regoring)));
    }
 
    public loadThreads(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
@@ -129,6 +134,11 @@ export class MainScreenComponent implements OnInit {
 
       this.loadComments();
 
+      this.liveDataService.startLiveRegorings();
+      this.liveDataService.regoringEvents
+         .pipe(untilDestroyed(this))
+         .subscribe((regoring) => this.addLiveRegoring(regoring));
+
       combineLatest([this.hoursBackward$, this.maxResults$, this.todayOnly$, this.search$])
          .pipe(
             untilDestroyed(this),
@@ -139,6 +149,10 @@ export class MainScreenComponent implements OnInit {
          .subscribe((threads) => {
             this.lastThreads = threads;
          });
+   }
+
+   public ngOnDestroy(): void {
+      this.liveDataService.stopLiveRegorings();
    }
 
    public refresh(event: Subject<unknown>) {
@@ -172,5 +186,13 @@ export class MainScreenComponent implements OnInit {
       this.store.dispatch(new SetSearch(''));
    }
 
-   // #endregion Public Methods (10)
+   // #endregion Public Methods (11)
+
+   // #region Private Methods (1)
+
+   private addLiveRegoring(regoring: IComment) {
+      this.lastRegorings = prependUniqueComment(this.lastRegorings, regoring, 50);
+   }
+
+   // #endregion Private Methods (1)
 }

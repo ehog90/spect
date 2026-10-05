@@ -1,19 +1,27 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { LiveDataService } from '@services/live-data.service';
+import { appendUniqueComment, prependUniqueComment } from '@helpers/comment.helper';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CommentsWithPaginationComponent } from '../comments-with-pagination/comments-with-pagination.component';
+import { UiButtonComponent } from '../ui/button/ui-button.component';
 
+@UntilDestroy()
 @Component({
    selector: 'regor-latest-regorings-child',
    template: `
-      <div class="mt-3 mb-3">
-         <button class="btn btn-sm btn-primary" (click)="resetAndUpdate()">
-            <fa-icon [icon]="['fas', 'sync-alt']" class="me-1" /> Frissítés
-         </button>
+      <div class="lrc-toolbar">
+         <regor-ui-button
+            [icon]="['fas', 'arrows-rotate']"
+            [disabled]="streamMonitor().isActive"
+            (click)="resetAndUpdate()"
+         >
+            <span class="lrc-refresh-label">Frissítés</span>
+         </regor-ui-button>
       </div>
       @if (latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor().isActive) {
          <h5 class="text-primary">Nincs mentett komment. {{ latestRegorings }}</h5>
@@ -29,11 +37,12 @@ import { CommentsWithPaginationComponent } from '../comments-with-pagination/com
       />
    `,
    styleUrls: ['./latest-regorings-child.component.scss'],
-   imports: [FaIconComponent, CommentsWithPaginationComponent],
+   imports: [CommentsWithPaginationComponent, UiButtonComponent],
 })
-export class LatestRegoringsChildComponent implements OnInit {
+export class LatestRegoringsChildComponent implements OnInit, OnDestroy {
    private essentialDataService = inject(EssentialDataService);
    private commentDataService = inject(CommentDataService);
+   private liveDataService = inject(LiveDataService);
    private activatedRoute = inject(ActivatedRoute);
 
    // #region Properties (7)
@@ -58,7 +67,7 @@ export class LatestRegoringsChildComponent implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (4)
+   // #region Public Methods (5)
 
    public getRegorings() {
       if (!this.forumId) {
@@ -73,7 +82,7 @@ export class LatestRegoringsChildComponent implements OnInit {
                if (this.latestRegorings == null) {
                   this.latestRegorings = [];
                }
-               this.latestRegorings = [...this.latestRegorings, regoring];
+               this.latestRegorings = appendUniqueComment(this.latestRegorings, regoring);
                count++;
             },
             complete: () => {
@@ -87,6 +96,10 @@ export class LatestRegoringsChildComponent implements OnInit {
    }
 
    public ngOnInit() {
+      this.liveDataService.startLiveRegorings();
+      this.liveDataService.regoringEvents
+         .pipe(untilDestroyed(this))
+         .subscribe((regoring) => this.addLiveRegoring(regoring));
       this.activatedRoute.params.subscribe((params) => {
          this.hasMoreResults = true;
          this.offset = 0;
@@ -102,11 +115,29 @@ export class LatestRegoringsChildComponent implements OnInit {
       });
    }
 
+   public ngOnDestroy(): void {
+      this.liveDataService.stopLiveRegorings();
+   }
+
    public resetAndUpdate() {
       this.latestRegorings = [];
       this.offset = 0;
       this.getRegorings();
    }
 
-   // #endregion Public Methods (4)
+   // #endregion Public Methods (5)
+
+   // #region Private Methods (1)
+
+   private addLiveRegoring(regoring: IComment) {
+      if (this.latestRegorings === null) {
+         return;
+      }
+      if (this.forumId && this.forumId !== 'all' && regoring.forumId !== this.forumId) {
+         return;
+      }
+      this.latestRegorings = prependUniqueComment(this.latestRegorings, regoring);
+   }
+
+   // #endregion Private Methods (1)
 }

@@ -5,13 +5,14 @@ import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
 import { LiveDataSimulator } from './live-data.simulator';
 
-type LiveRoom = 'comments' | 'ticks' | 'votes' | 'saved_media';
+type LiveRoom = 'comments' | 'ticks' | 'votes' | 'saved_media' | 'regorings';
 
 interface LiveServerEvents {
    comments: (comment: IComment) => void;
    ticks: (tickEvent: ITickEvent) => void;
    votes: (vote: IVote) => void;
    saved_media: (media: IMedia) => void;
+   regorings: (comment: IComment) => void;
 }
 
 interface LiveClientEvents {
@@ -23,7 +24,7 @@ interface LiveClientEvents {
    providedIn: 'root',
 })
 export class LiveDataService {
-   // #region Properties (10)
+   // #region Properties (11)
 
    private _commentsCount = signal(0);
    private _connected = signal(false);
@@ -37,10 +38,11 @@ export class LiveDataService {
 
    public readonly commentEvents = new Subject<IComment>();
    public readonly mediaEvents = new Subject<IMedia>();
+   public readonly regoringEvents = new Subject<IComment>();
    public readonly tickEvents = new Subject<ITickEvent>();
    public readonly voteEvents = new Subject<IVote>();
 
-   // #endregion Properties (10)
+   // #endregion Properties (11)
 
    // #region Public Accessors (8)
 
@@ -70,7 +72,7 @@ export class LiveDataService {
 
    // #endregion Public Accessors (8)
 
-   // #region Public Methods (6)
+   // #region Public Methods (8)
 
    public async startLiveComments() {
       await this.startRoom('comments');
@@ -82,6 +84,14 @@ export class LiveDataService {
 
    public async stopLiveMedia() {
       this.stopRoom('saved_media');
+   }
+
+   public async startLiveRegorings() {
+      await this.startRoom('regorings');
+   }
+
+   public async stopLiveRegorings() {
+      this.stopRoom('regorings');
    }
 
    public async startLiveVotes() {
@@ -179,6 +189,7 @@ export class LiveDataService {
       socket.on('ticks', (tickEvent: ITickEvent) => this.handleTick(tickEvent));
       socket.on('votes', (vote: IVote) => this.voteEvents.next(vote));
       socket.on('saved_media', (media: IMedia) => this.mediaEvents.next(media));
+      socket.on('regorings', (comment: IComment) => this.regoringEvents.next(comment));
       this.socket = socket;
       return socket;
    }
@@ -207,6 +218,7 @@ export class LiveDataService {
       this.simulator ??= new LiveDataSimulator({
          isRoomActive: (room) => this.activeRooms.has(room),
          emitComment: (comment) => this.commentEvents.next(comment),
+         emitRegoring: (comment) => this.regoringEvents.next(comment),
          emitTick: (tick) => this.handleTick(tick),
          emitVote: (vote) => this.voteEvents.next(vote),
       });
@@ -214,5 +226,5 @@ export class LiveDataService {
       this._connected.set(true);
    }
 
-   // #endregion Public Methods (6)
+   // #endregion Public Methods (8)
 }

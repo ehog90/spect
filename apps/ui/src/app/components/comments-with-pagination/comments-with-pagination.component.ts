@@ -1,13 +1,14 @@
 import { Component, Input, OnInit, output } from '@angular/core';
 import { IComment } from '@app/interfaces';
+import { regoringArrivalAnimation } from '@constants/animations';
 import { CommentComponent } from '../comment/comment.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { createMonitorSignal } from 'rxjs-stream-monitor';
 @Component({
    selector: 'regor-comments-with-pagination',
    template: `
-      @for (comment of comments; track comment) {
-         <regor-comment [comment]="comment" [highlights]="highlights" />
+      @for (comment of comments; track comment.commentBody.disqusId) {
+         <regor-comment @regoringArrival [comment]="comment" [highlights]="highlights" />
       }
 
       <regor-loading-decorator [streamMonitor]="streamMonitor()" />
@@ -27,6 +28,7 @@ import { createMonitorSignal } from 'rxjs-stream-monitor';
       }
    `,
    styleUrls: ['./comments-with-pagination.component.scss'],
+   animations: [regoringArrivalAnimation],
    imports: [CommentComponent, LoadingDecoratorComponent],
 })
 export class CommentsWithPaginationComponent implements OnInit {

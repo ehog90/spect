@@ -40,6 +40,11 @@ import { EssentialDataService } from '@services/data/essential-data.service';
             [(ngModel)]="keyword"
             [placeholder]="placeholder()"
          />
+         @if (showAllForumsButton()) {
+            <button type="button" class="ui-search-action ui-search-all" (click)="allForumsSelected.emit()">
+               Összes
+            </button>
+         }
          <button
             type="button"
             class="ui-search-action"
@@ -87,11 +92,13 @@ export class UiForumSearchComponent implements OnInit {
 
    public readonly enableInactiveForums = this.store.selectSignal(SearchState.getEnableInactiveForums);
    public forumDataSource: Observable<IWatchedForum[]>;
+   public readonly allForumsSelected = output<void>();
    public readonly forumSelected = output<IWatchedForum>();
    public readonly keyword = signal('');
    public readonly loading = signal(false);
    public readonly noResult = signal(false);
    public readonly placeholder = input('Fórum keresése');
+   public readonly showAllForumsButton = input(false);
 
    public deburredKeyword = computed(() => deburr(this.keyword().toLocaleLowerCase()));
 

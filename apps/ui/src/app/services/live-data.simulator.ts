@@ -1,9 +1,10 @@
 import { IComment, ITickEvent, IVote } from '@app/interfaces';
 
-type SimulatedRoom = 'comments' | 'ticks' | 'votes';
+type SimulatedRoom = 'comments' | 'ticks' | 'votes' | 'regorings';
 
 export interface ILiveSimulationSinks {
    emitComment: (comment: IComment) => void;
+   emitRegoring: (comment: IComment) => void;
    emitTick: (tick: ITickEvent) => void;
    emitVote: (vote: IVote) => void;
    isRoomActive: (room: SimulatedRoom) => boolean;
@@ -15,7 +16,7 @@ interface ISimulatedUser {
    userName: string;
 }
 
-const SIMULATED_FORUMS = ['prohardver', 'logout', 'itcafe'];
+const SIMULATED_FORUMS = ['preshaz-1'];
 
 const SIMULATED_MESSAGES = [
    'Ez tényleg így van?',
@@ -90,30 +91,34 @@ export class LiveDataSimulator {
       const thread = pickRandom(SIMULATED_THREADS);
       const message = pickRandom(SIMULATED_MESSAGES);
       const commentId = this.nextId('comment');
+      const comment: IComment = {
+         forumId,
+         threadBody: {
+            threadId: thread.threadId,
+            name: thread.name,
+            link: `https://disqus.com/home/discussion/${forumId}/${thread.slug}/`,
+            created: new Date(),
+            slug: thread.slug,
+         },
+         unsavedMedia: [],
+         images: null,
+         commentBody: {
+            disqusId: commentId,
+            author: pickRandom(SIMULATED_USERS),
+            message: {
+               raw: message,
+               formatted: `<p>${message}</p>`,
+               hash: Math.random().toString(16).slice(2).padEnd(32, '0'),
+            },
+            time: new Date(),
+         },
+         votesData: { upvotes: [], downvotes: [] },
+      };
       if (this.sinks.isRoomActive('comments')) {
-         this.sinks.emitComment({
-            forumId,
-            threadBody: {
-               threadId: thread.threadId,
-               name: thread.name,
-               link: `https://disqus.com/home/discussion/${forumId}/${thread.slug}/`,
-               created: new Date(),
-               slug: thread.slug,
-            },
-            unsavedMedia: [],
-            images: null,
-            commentBody: {
-               disqusId: commentId,
-               author: pickRandom(SIMULATED_USERS),
-               message: {
-                  raw: message,
-                  formatted: `<p>${message}</p>`,
-                  hash: Math.random().toString(16).slice(2).padEnd(32, '0'),
-               },
-               time: new Date(),
-            },
-            votesData: { upvotes: [], downvotes: [] },
-         });
+         this.sinks.emitComment(comment);
+      }
+      if (this.sinks.isRoomActive('regorings')) {
+         this.sinks.emitRegoring(comment);
       }
       this.emitTick({ eventType: 'COMMENT', voteDirection: null, commentId, threadId: thread.threadId });
    }
