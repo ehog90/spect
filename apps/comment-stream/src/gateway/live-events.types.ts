@@ -10,6 +10,7 @@ export const LIVE_EVENT_ROOMS = {
   saved_media: 'saved_media',
   ticks: 'ticks',
   votes: 'votes',
+  regorings: 'regorings',
 } as const;
 
 export type LiveEventRoom =
@@ -25,4 +26,5 @@ export interface LiveEventsServerEvents {
   saved_media: (media: SavedMedia) => void;
   ticks: (tick: TickEvent) => void;
   votes: (vote: Vote) => void;
+  regorings: (comment: Comment) => void;
 }

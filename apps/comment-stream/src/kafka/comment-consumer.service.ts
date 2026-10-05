@@ -13,6 +13,7 @@ const TOPIC_EMOJIS: Record<string, string> = {
   saved_media: '🖼️',
   ticks: '⏱️',
   votes: '🗳️',
+  regorings: '🔁',
 };
 
 const TOPICS = Object.keys(TOPIC_EMOJIS);
@@ -86,6 +87,11 @@ export class CommentConsumerService implements OnModuleInit, OnModuleDestroy {
             case 'ticks': {
               const tick = JSON.parse(raw) as TickEvent;
               this.liveEventsGateway.emitTick(tick);
+              break;
+            }
+            case 'regorings': {
+              const regoring = JSON.parse(raw) as Comment;
+              this.liveEventsGateway.emitRegoring(regoring);
               break;
             }
           }

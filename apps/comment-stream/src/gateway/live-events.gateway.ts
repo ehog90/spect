@@ -94,4 +94,12 @@ export class LiveEventsGateway
       `🗳️ Emitted vote ${vote.voteId} by ${vote.voterUserId} for ${vote.recipientUserId} on comment ${vote.commentId}: ${vote.votePrev} -> ${vote.vote}`,
     );
   }
+
+  emitRegoring(comment: Comment): void {
+    this.server.to(LIVE_EVENT_ROOMS.regorings).emit('regorings', comment);
+    const author = comment.commentBody.author;
+    this.logger.log(
+      `🔁 Emitted regoring ${comment.commentBody.disqusId} by ${author.displayName || author.userName || author.userId} in thread ${comment.threadBody.threadId}`,
+    );
+  }
 }
