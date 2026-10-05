@@ -11,6 +11,7 @@ import { EventBus } from '@nestjs/cqrs';
 import { ThreadEnricherService } from '../../../enricher/services/thread-enricher/thread-enricher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { NewCommentEvent } from '../../events/new.comment.event';
+import { NewThreadEvent } from '../../events/new.thread.event';
 import { TypingEvent } from '../../events/typing.event';
 import { VoteEvent } from '../../events/vote.event';
 
@@ -36,6 +37,9 @@ export class CommentManagerService {
       await this.redisCacheService.addCommentWithThreadToCache(comment);
       await this.threadEnricherService.enrichCommentWithThreadInfo(comment);
       this.eventBus.publish(new NewCommentEvent(comment));
+      this.eventBus.publish(
+        new NewThreadEvent(comment.threadBody.threadId, comment.forumId),
+      );
     }
   }
 
@@ -71,6 +75,9 @@ export class CommentManagerService {
         this.eventBus.publish(new NewCommentEvent(comment));
       }
       await this.redisCacheService.addCommentWithThreadToCache(comment);
+      this.eventBus.publish(
+        new NewThreadEvent(comment.threadBody.threadId, comment.forumId),
+      );
     }
   }
 

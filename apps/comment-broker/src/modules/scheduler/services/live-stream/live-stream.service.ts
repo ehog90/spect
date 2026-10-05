@@ -60,6 +60,26 @@ export class LiveStreamService implements OnModuleDestroy {
 
   // #endregion Constructors (1)
 
+  // #region Public Methods (1)
+
+  public async ensureLiveStream(threadId: string, forumId: string) {
+    if (this.shuttingDown || this.streamStore.isStreamInStore(threadId)) {
+      return;
+    }
+    const stream = await this.generateThread(threadId, forumId);
+    if (!stream) return;
+    if (this.shuttingDown) {
+      stream.stop();
+      return;
+    }
+    this.streamStore.addStream(stream);
+    this.logger.log(
+      `🚀 Live stream started on demand for thread ${threadId} (forum: ${forumId})`,
+    );
+  }
+
+  // #endregion Public Methods (1)
+
   // #region Private Methods (8)
 
   private async generateThread(
