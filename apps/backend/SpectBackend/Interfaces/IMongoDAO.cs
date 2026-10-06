@@ -42,7 +42,7 @@ namespace SpectBackend.Interfaces
 
         Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken);
         
-        Task<List<Comment>> GetLastCommentsForUserAsync(string userId);
+        Task<List<Comment>> GetLastCommentsForUserAsync(string userId, CancellationToken cancellationToken = default);
 
         Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId,
             TimeSpan timeSpan);
@@ -66,7 +66,7 @@ namespace SpectBackend.Interfaces
             string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, int offset = 0);
 
-        Task<MediaWithComments> GetSavedMediaByIdAsync(string name);
+        Task<MediaWithComments> GetSavedMediaByIdAsync(string name, CancellationToken cancellationToken = default);
         Task RemoveSavedMediaAsync(string name, CancellationToken cancellationToken);
         Task UpsertFirebaseRegistrationAsync(CancellationToken cancellationToken, FirebaseRegistration registration);
         Task RemoveFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
@@ -77,9 +77,9 @@ namespace SpectBackend.Interfaces
         Task<MediaWithComments> AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment);
 
-        Task<List<WatchedForum>> GetAllWatchedForumsAsync();
-        Task<List<WatchedForum>> GetActiveWatchedForumsAsync();
-        Task<WatchedForum> GetWatchedForumAsync(string disqusId);
+        Task<List<WatchedForum>> GetAllWatchedForumsAsync(CancellationToken cancellationToken = default);
+        Task<List<WatchedForum>> GetActiveWatchedForumsAsync(CancellationToken cancellationToken = default);
+        Task<WatchedForum> GetWatchedForumAsync(string disqusId, CancellationToken cancellationToken = default);
         Task UpsertWatchedForumAsync(WatchedForum watchedForum);
         Task DeleteWatchedForumAsync(string disqusId);
         Task ActivateWatchedForumAsync(string disqusId);
@@ -104,18 +104,22 @@ namespace SpectBackend.Interfaces
         Task<List<UserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100);
-        Task<FullUserData> FindUserAsync(string userId);
-        Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label);
-        Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds);
+        Task<FullUserData> FindUserAsync(string userId, CancellationToken cancellationToken = default);
+        Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label,
+            CancellationToken cancellationToken = default);
+        Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds,
+            CancellationToken cancellationToken = default);
         Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
-        Task<UserData> GetUserAsync(string userId);
+        Task<UserData> GetUserAsync(string userId, CancellationToken cancellationToken = default);
         Task SaveThreadAsync(SavedThread savedThread);
         Task UpdateThreadLastPushAsync(string threadId, DateTime dateTime);
-        Task<SavedThread> GetThreadAsync(string threadId);
-        Task<SavedThread> GetThreadTtlAsync(string threadId);
-        Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100);
-        Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from);
-        Task<Comment> GetCommentAsync(string commentId);
+        Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default);
+        Task<SavedThread> GetThreadTtlAsync(string threadId, CancellationToken cancellationToken = default);
+        Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,
+            CancellationToken cancellationToken = default);
+        Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from,
+            CancellationToken cancellationToken = default);
+        Task<Comment> GetCommentAsync(string commentId, CancellationToken cancellationToken = default);
 
         Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             int limit = 100);

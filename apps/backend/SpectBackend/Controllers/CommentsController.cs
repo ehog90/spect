@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,17 +25,19 @@ namespace SpectBackend.Controllers
         }
 
         [HttpGet("{commentId}")]
-        public async Task<ActionResult<IEnumerable<Comment>>> GetCommentById([FromRoute] string commentId)
+        public async Task<ActionResult<IEnumerable<Comment>>> GetCommentById([FromRoute] string commentId,
+            CancellationToken cancellationToken)
         {
-            var result = await _mongoDao.GetCommentAsync(commentId);
+            var result = await _mongoDao.GetCommentAsync(commentId, cancellationToken);
             return new OkObjectResult(result);
         }
 
 
         [HttpGet("last-by-user/{userId}")]
-        public async Task<ActionResult<IEnumerable<Comment>>> GetLastCommentsForUser([FromRoute] string userId)
+        public async Task<ActionResult<IEnumerable<Comment>>> GetLastCommentsForUser([FromRoute] string userId,
+            CancellationToken cancellationToken)
         {
-            var result = await _mongoDao.GetLastCommentsForUserAsync(userId);
+            var result = await _mongoDao.GetLastCommentsForUserAsync(userId, cancellationToken);
             return new OkObjectResult(result);
         }
 

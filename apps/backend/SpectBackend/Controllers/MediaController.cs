@@ -112,9 +112,10 @@ namespace SpectBackend.Controllers
         }
 
         [HttpGet("{mediaName}/comments")]
-        public async Task<ActionResult<IEnumerable<Comment>>> GetCommentsForSavedMedia([FromRoute] string mediaName)
-        {
-            var media = await _mongoDao.GetSavedMediaByIdAsync(mediaName);
+        public async Task<ActionResult<IEnumerable<Comment>>> GetCommentsForSavedMedia([FromRoute]         string mediaName,
+                    CancellationToken cancellationToken)
+                {
+                    var media = await _mongoDao.GetSavedMediaByIdAsync(mediaName, cancellationToken);
             if (media == null)
             {
                 return new NotFoundResult();

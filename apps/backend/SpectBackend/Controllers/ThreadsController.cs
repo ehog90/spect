@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
@@ -23,14 +23,14 @@ namespace SpectBackend.Controllers
 
         [HttpGet("search")]
         public async Task<ActionResult<IEnumerable<SavedThread>>> SearchThreads([FromQuery] string searchString,
-            [FromQuery] int limit = 100)
+            [FromQuery] int limit = 100, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrEmpty(searchString))
             {
                 return new List<SavedThread>();
             }
 
-            var result = await _mongoDao.SearchThreadAsync(searchString, limit);
+            var result = await _mongoDao.SearchThreadAsync(searchString, limit, cancellationToken);
             return new OkObjectResult(result);
         }
 
@@ -74,28 +74,30 @@ namespace SpectBackend.Controllers
         }
 
         [HttpGet("chronology/{threadId}")]
-        public async Task<ActionResult<CommentChronologyView>> GetChronology([FromRoute] string threadId)
+        public async Task<ActionResult<CommentChronologyView>> GetChronology([FromRoute] string threadId,
+            CancellationToken cancellationToken)
         {
-            var result = await _mongoDao.GetThreadAsync(threadId);
+            var result = await _mongoDao.GetThreadAsync(threadId, cancellationToken);
             if (result == null)
             {
                 return new NotFoundResult();
             }
 
-            var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created);
+            var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created, cancellationToken);
             var chronology = CommentChronology.InitTree(comments);
             return new CommentChronologyView
                 {Chronology = chronology, Thread = result, ParticipatedUsers = chronology.GetParticipatedUsers()};
         }
 
         [HttpGet("chronology/{threadId}/txt")]
-        public async Task<IActionResult> GetChronologyTxt([FromRoute] string threadId)
+        public async Task<IActionResult> GetChronologyTxt([FromRoute] string threadId,
+            CancellationToken cancellationToken)
         {
-            var result = await _mongoDao.GetThreadAsync(threadId);
+            var result = await _mongoDao.GetThreadAsync(threadId, cancellationToken);
             if (result == null)
                 return new NotFoundResult();
 
-            var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created);
+            var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created, cancellationToken);
             var chronology = CommentChronology.InitTree(comments);
 
             var now = DateTime.UtcNow;

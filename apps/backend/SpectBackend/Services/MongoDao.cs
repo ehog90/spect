@@ -313,9 +313,9 @@ namespace SpectBackend.Services
                     yield return item;
         }
 
-        public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name)
+        public async Task<MediaWithComments> GetSavedMediaByIdAsync(string name, CancellationToken cancellationToken = default)
         {
-            return await _savedMedia.Find(x => x.Name == name).FirstOrDefaultAsync();
+            return await _savedMedia.Find(x => x.Name == name).FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task<List<FirebaseRegistration>> GetFirebaseRegistrationsAsync(CancellationToken cancellationToken)
@@ -479,20 +479,22 @@ namespace SpectBackend.Services
         }
 
 
-        public async Task<List<WatchedForum>> GetAllWatchedForumsAsync()
+        public async Task<List<WatchedForum>> GetAllWatchedForumsAsync(CancellationToken cancellationToken = default)
         {
-            var res = await _watchedForums.FindAsync(x => true);
-            return await res.ToListAsync();
+            var res = await _watchedForums.FindAsync(x => true, cancellationToken: cancellationToken);
+            return await res.ToListAsync(cancellationToken);
         }
 
-        public async Task<List<WatchedForum>> GetActiveWatchedForumsAsync()
+        public async Task<List<WatchedForum>> GetActiveWatchedForumsAsync(CancellationToken cancellationToken = default)
         {
-            return (await _watchedForums.FindAsync(x => !x.Deactivated)).ToList();
+            return await (await _watchedForums.FindAsync(x => !x.Deactivated, cancellationToken: cancellationToken))
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<WatchedForum> GetWatchedForumAsync(string disqusId)
+        public async Task<WatchedForum> GetWatchedForumAsync(string disqusId, CancellationToken cancellationToken = default)
         {
-            return (await _watchedForums.FindAsync(x => x.DisqusID == disqusId)).FirstOrDefault();
+            return await (await _watchedForums.FindAsync(x => x.DisqusID == disqusId,
+                cancellationToken: cancellationToken)).FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task UpsertWatchedForumAsync(WatchedForum watchedForum)
@@ -590,10 +592,10 @@ namespace SpectBackend.Services
             return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
-        public async Task<FullUserData> FindUserAsync(string userId)
+        public async Task<FullUserData> FindUserAsync(string userId, CancellationToken cancellationToken = default)
         {
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            return await _users.Find(filter).FirstOrDefaultAsync();
+            return await _users.Find(filter).FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task<FullUserData> AddLabelToUserAsync(string userId, string label)
@@ -632,10 +634,11 @@ namespace SpectBackend.Services
             return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
-        public async Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label)
+        public async Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label,
+            CancellationToken cancellationToken = default)
         {
             var query = Builders<FullUserData>.Filter.Eq(x => x.Label, label);
-            return await _users.Find(query).ToListAsync();
+            return await _users.Find(query).ToListAsync(cancellationToken);
         }
 
         public async Task SaveThreadAsync(SavedThread savedThread)
@@ -657,17 +660,18 @@ namespace SpectBackend.Services
             await _threadsTtl.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
         }
 
-        public async Task<SavedThread> GetThreadAsync(string threadId)
+        public async Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default)
         {
-            return await _threads.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync();
+            return await _threads.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<SavedThread> GetThreadTtlAsync(string threadId)
+        public async Task<SavedThread> GetThreadTtlAsync(string threadId, CancellationToken cancellationToken = default)
         {
-            return await _threadsTtl.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync();
+            return await _threadsTtl.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100)
+        public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,
+            CancellationToken cancellationToken = default)
         {
             var searchFilterTitle =
                 Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
@@ -678,9 +682,10 @@ namespace SpectBackend.Services
             var filterUnion = Builders<SavedThread>.Filter.Or(searchFilterTitle, searchFilterSlug);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
             var result =
-                await _threads.FindAsync(filterUnion, new FindOptions<SavedThread> { Sort = sort, Limit = limit });
+                await _threads.FindAsync(filterUnion, new FindOptions<SavedThread> { Sort = sort, Limit = limit },
+                    cancellationToken);
             
-            return await result.ToListAsync();
+            return await result.ToListAsync(cancellationToken);
         }
 
         public async Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
@@ -747,7 +752,8 @@ namespace SpectBackend.Services
         }
 
 
-        public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from)
+        public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from,
+            CancellationToken cancellationToken = default)
         {
             var source = DateTime.Now - from <= TtlTimeSpan ? _savedCommentsTtl : _savedCommentsAll;
             var filterId =
@@ -755,15 +761,16 @@ namespace SpectBackend.Services
             var filterTime =
                 Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from);
             var filterUnion = Builders<Comment>.Filter.And(filterTime, filterId);
-            var result = await source.FindAsync(filterUnion);
-            return await result.ToListAsync();
+            var result = await source.FindAsync(filterUnion, cancellationToken: cancellationToken);
+            return await result.ToListAsync(cancellationToken);
         }
 
-        public async Task<List<Comment>> GetLastCommentsForUserAsync(string userId)
+        public async Task<List<Comment>> GetLastCommentsForUserAsync(string userId,
+            CancellationToken cancellationToken = default)
         {
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
-            return (await _savedCommentsTtl.FindAsync(x => x.CommentBody.Author.UserId == userId,
-                new FindOptions<Comment> { Sort = sort })).ToList();
+            return await (await _savedCommentsTtl.FindAsync(x => x.CommentBody.Author.UserId == userId,
+                new FindOptions<Comment> { Sort = sort }, cancellationToken)).ToListAsync(cancellationToken);
         }
 
         public async Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId,
@@ -809,17 +816,18 @@ namespace SpectBackend.Services
             return await results.ToListAsync(cancellationToken);
         }
 
-        public async Task<UserData> GetUserAsync(string userId)
+        public async Task<UserData> GetUserAsync(string userId, CancellationToken cancellationToken = default)
         {
             var query = Builders<UserData>.Filter.Eq(x => x.UserId, userId);
-            return await _usersBase.Find(query).FirstOrDefaultAsync();
+            return await _usersBase.Find(query).FirstOrDefaultAsync(cancellationToken);
         }
 
 
-        public async Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds)
+        public async Task<IEnumerable<UserForumAcivity>> BulkFetchUserForumActivitiesAsync(ISet<string> userIds,
+            CancellationToken cancellationToken = default)
         {
             var query = Builders<UserForumAcivity>.Filter.In(x => x.UserId, userIds);
-            return await _usersForumActivity.Find(query).ToListAsync();
+            return await _usersForumActivity.Find(query).ToListAsync(cancellationToken);
         }
 
         public async Task<List<Comment>> QueryAllCommentsAsync(CancellationToken cancellationToken, TimeSpan timeSpan)
@@ -833,9 +841,10 @@ namespace SpectBackend.Services
         }
 
 
-        public async Task<Comment> GetCommentAsync(string commentId)
+        public async Task<Comment> GetCommentAsync(string commentId, CancellationToken cancellationToken = default)
         {
-            return await _savedCommentsAll.Find(x => x.CommentBody.DisqusId == commentId).FirstOrDefaultAsync();
+            return await _savedCommentsAll.Find(x => x.CommentBody.DisqusId == commentId)
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task AppendVoteAsync(DisqusVote vote)

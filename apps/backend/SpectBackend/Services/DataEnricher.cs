@@ -23,23 +23,24 @@ namespace SpectBackend.Services
 
         public async Task<List<Comment>> GetCommentsForUserAndHour(ISet<string> userIds,
             DateTime dateTime,
-            string ianaTimeZoneId, string forumId = null)
+            string ianaTimeZoneId, string forumId = null, CancellationToken cancellationToken = default)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
             dateTime = TimeZoneInfo.ConvertTimeFromUtc(dateTime, timeZoneInfo);
             var allComments = await Task.WhenAll(
-                _mongoDao.GetUserCommentsForHourAsync(CancellationToken.None, userIds, dateTime, forumId),
-                _mongoDao.GetUserCommentsForHourFromAllCommentsAsync(CancellationToken.None, userIds, dateTime,
+                _mongoDao.GetUserCommentsForHourAsync(cancellationToken, userIds, dateTime, forumId),
+                _mongoDao.GetUserCommentsForHourFromAllCommentsAsync(cancellationToken, userIds, dateTime,
                     forumId));
             return allComments.SelectMany(x => x).GroupBy(x => x.CommentBody.DisqusId)
                 .Select(x => x.FirstOrDefault()).Where(x => x != null).OrderByDescending(x => x?.CommentBody.Time)
                 .ToList();
         }
 
-        public async Task<UserActivity> GetActivityForUserFromUsersDataAsync(string userId, string ianaTimeZoneId)
+        public async Task<UserActivity> GetActivityForUserFromUsersDataAsync(string userId, string ianaTimeZoneId,
+            CancellationToken cancellationToken = default)
         {
             var timeZoneInfo = TimeZoneHelper.GetTimeZoneBasedOnIanaFallbackToUtc(ref ianaTimeZoneId);
-            var commentStats = (await _mongoDao.FindUserAsync(userId)).HourlyStatistics;
+            var commentStats = (await _mongoDao.FindUserAsync(userId, cancellationToken)).HourlyStatistics;
             var byDate = commentStats.Keys.Select(key =>
                     Tuple.Create(TimeZoneInfo.ConvertTimeFromUtc(key.UnixToDateTime(), timeZoneInfo),
                         commentStats[key]))

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -52,10 +52,11 @@ namespace SpectBackend.Controllers
             [FromQuery] bool includeHourlyStat = false,
             [FromQuery] bool includeForumActivity = false,
             [FromQuery] bool includeBenchmarkHistory = false,
-            [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+            [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
+            CancellationToken cancellationToken = default)
 
         {
-            var result = await _mongoDao.FindUserAsync(userId);
+            var result = await _mongoDao.FindUserAsync(userId, cancellationToken);
             if (result == null)
             {
                 return new NotFoundResult();
@@ -68,10 +69,11 @@ namespace SpectBackend.Controllers
 
         [HttpGet("{userId}/metrics")]
         public async Task<ActionResult<ActivityMetrics>> GetUserMetrics([FromRoute] string userId,
-            [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+            [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
+            CancellationToken cancellationToken = default)
 
         {
-            var result = await _mongoDao.FindUserAsync(userId);
+            var result = await _mongoDao.FindUserAsync(userId, cancellationToken);
             if (result == null)
             {
                 return new NotFoundResult();
@@ -200,10 +202,11 @@ namespace SpectBackend.Controllers
             [FromQuery] string excludedUserId = null,
             [FromQuery] bool includeHourlyStat = false,
             [FromQuery] bool includeForumActivity = false,
-            [FromQuery] bool includeBenchmarkHistory = false
+            [FromQuery] bool includeBenchmarkHistory = false,
+            CancellationToken cancellationToken = default
         )
         {
-            var result = await _mongoDao.GetUsersUnderLabelAsync(label.ToLowerInvariant());
+            var result = await _mongoDao.GetUsersUnderLabelAsync(label.ToLowerInvariant(), cancellationToken);
             if (excludedUserId != null)
             {
                 result = result.Where(x => x.UserId != excludedUserId);
@@ -216,9 +219,10 @@ namespace SpectBackend.Controllers
 
         [HttpPost("bulk-fetch-activities")]
         public async Task<ActionResult<IEnumerable<UserForumAcivity>>> BulkFetchUserActivities(
-            [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
+            [FromBody] BulkUserInfoRequest bulkUserInfoRequest, CancellationToken cancellationToken)
         {
-            var result = await _mongoDao.BulkFetchUserForumActivitiesAsync(bulkUserInfoRequest.UserIds.ToHashSet());
+            var result = await _mongoDao.BulkFetchUserForumActivitiesAsync(bulkUserInfoRequest.UserIds.ToHashSet(),
+                cancellationToken);
             return new OkObjectResult(result);
         }
 

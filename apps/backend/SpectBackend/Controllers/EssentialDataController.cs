@@ -1,3 +1,4 @@
+﻿using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using SpectBackend.Entities.RestRequests;
@@ -17,10 +18,10 @@ namespace SpectBackend.Controllers
 
 
         [HttpGet("all")]
-        public async Task<EssentialData> GetEssentialData()
+        public async Task<EssentialData> GetEssentialData(CancellationToken cancellationToken)
         {
             EssentialData essentialData = new EssentialData();
-            essentialData.WatchedForums = await _mongoDao.GetAllWatchedForumsAsync();
+            essentialData.WatchedForums = await _mongoDao.GetAllWatchedForumsAsync(cancellationToken);
             return essentialData;
         }
     }

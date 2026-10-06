@@ -24,7 +24,7 @@ namespace SpectBackend.Controllers
             [FromQuery] int hours = 24)
         {
             var timeSpan = TimeSpan.FromHours(hours);
-            var watchedForums = await _mongoDao.GetAllWatchedForumsAsync();
+            var watchedForums = await _mongoDao.GetAllWatchedForumsAsync(cancellationToken);
             var results = await _mongoDao.GetForumStatisticsAsync(cancellationToken, timeSpan);
             return watchedForums.AsParallel().Select(f => new HighchartsForumData(f, results))
                 .OrderBy(d => d.Name)

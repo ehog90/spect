@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using SpectBackend.Entities.Intermediate;
@@ -23,17 +24,18 @@ namespace SpectBackend.Controllers
 
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<UserActivity>> GetUserActivityForHeatmap([FromRoute] string userId,
-            [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+            CancellationToken cancellationToken, [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
         {
-            var data = await _dataEnricher.GetActivityForUserFromUsersDataAsync(userId, ianaTimeZoneId);
+            var data = await _dataEnricher.GetActivityForUserFromUsersDataAsync(userId, ianaTimeZoneId,
+                cancellationToken);
             return new OkObjectResult(data);
         }
 
         [HttpGet("label/{label}")]
         public async Task<ActionResult<UserActivity>> GetUserActivityForLabel([FromRoute] string label,
-            [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
+            CancellationToken cancellationToken, [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
         {
-            var usersUnderLabel = (await _mongoDao.GetUsersUnderLabelAsync(label)).ToList();
+            var usersUnderLabel = (await _mongoDao.GetUsersUnderLabelAsync(label, cancellationToken)).ToList();
             UserActivity userActivity = null;
             if (usersUnderLabel.Any())
             {
@@ -58,26 +60,28 @@ namespace SpectBackend.Controllers
 
         [HttpGet("user/{userId}/comments/{epoch}")]
         public async Task<ActionResult<UserActivity>> GetUserCommentsForHour([FromRoute] string userId,
-            [FromRoute] long epoch, [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
+            [FromRoute] long epoch, CancellationToken cancellationToken,
+            [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
             [FromQuery] string forumId = null)
         {
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
             var data = await _dataEnricher.GetCommentsForUserAndHour(new HashSet<string> {userId}, date, ianaTimeZoneId,
-                forumId);
+                forumId, cancellationToken);
             return new OkObjectResult(data);
         }
 
         [HttpGet("label/{label}/comments/{epoch}")]
         public async Task<ActionResult<UserActivity>> GetLabelledUsersCommentsForHour([FromRoute] string label,
-            [FromRoute] long epoch, [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
+            [FromRoute] long epoch, CancellationToken cancellationToken,
+            [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
             [FromQuery] string forumId = null)
         {
             TimeSpan time = TimeSpan.FromMilliseconds(epoch);
             DateTime date = new DateTime(1970, 1, 1) + time;
-            var users = (await _mongoDao.GetUsersUnderLabelAsync(label)).Select(x => x.UserId).ToHashSet();
+            var users = (await _mongoDao.GetUsersUnderLabelAsync(label, cancellationToken)).Select(x => x.UserId).ToHashSet();
             var data = await _dataEnricher.GetCommentsForUserAndHour(users, date, ianaTimeZoneId,
-                forumId);
+                forumId, cancellationToken);
             return new OkObjectResult(data);
         }
     }

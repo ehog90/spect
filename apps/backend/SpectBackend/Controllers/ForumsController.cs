@@ -1,4 +1,5 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using SpectBackend.Entities.Mongo;
@@ -17,15 +18,16 @@ namespace SpectBackend.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IEnumerable<WatchedForum>> GetAllWatchedForums()
+        public async Task<IEnumerable<WatchedForum>> GetAllWatchedForums(CancellationToken cancellationToken)
         {
-            return await _mongoDao.GetAllWatchedForumsAsync();
+            return await _mongoDao.GetAllWatchedForumsAsync(cancellationToken);
         }
 
         [HttpGet("{disqusId}")]
-        public async Task<ActionResult<WatchedForum>> GetWatchedForum([FromRoute] string disqusId)
+        public async Task<ActionResult<WatchedForum>> GetWatchedForum([FromRoute] string disqusId,
+            CancellationToken cancellationToken)
         {
-            var result = await _mongoDao.GetWatchedForumAsync(disqusId);
+            var result = await _mongoDao.GetWatchedForumAsync(disqusId, cancellationToken);
             if (result == null)
             {
                 return new NotFoundResult();

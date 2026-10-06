@@ -12,7 +12,7 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Services
 {
-    public class CommentManagerService : ICommentManagerService
+    public class CommentManagerService : ICommentManagerService, IDisposable
     {
         private static readonly int MAX_OWN_COMMENTS = 3000;
         private static readonly TimeSpan FLAGBOTTED_USERS_RECHECK_INTERVAL = TimeSpan.FromMinutes(10);
@@ -24,6 +24,7 @@ namespace SpectBackend.Services
         private readonly ILogger<CommentManagerService> _logger;
         private List<string> _flagbottedUsers = new();
         private List<DisqusCredential> _robots = new();
+        private readonly IDisposable _flagbotsSubscription;
 
         public CommentManagerService(IMongoDao mongoDao, IMediaHandlerService mediaHandlerService,
             IFirebaseService firebaseService,
@@ -37,18 +38,18 @@ namespace SpectBackend.Services
             _kafkaMessagingService = kafkaMessagingService;
             _logger = logger;
             var flagbotsTimer = Observable.Interval(FLAGBOTTED_USERS_RECHECK_INTERVAL).StartWith(-1L);
-            flagbotsTimer
+            _flagbotsSubscription = flagbotsTimer
                 .Select(_ => Observable.FromAsync(RecheckFlagbottedUsersAsync))
                 .Concat()
                 .Subscribe(_ => { }, exception => _logger.LogError(exception, "⚠️ Flagbot refresh failed"));
         }
 
-        private async Task RecheckFlagbottedUsersAsync()
+        private async Task RecheckFlagbottedUsersAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("🤖 Loading robot and flagbot data");
-            _flagbottedUsers = (await _mongoDao.GetFlagbottedUsersAsync(CancellationToken.None)).Select(x => x.UserId)
+            _flagbottedUsers = (await _mongoDao.GetFlagbottedUsersAsync(cancellationToken)).Select(x => x.UserId)
                 .ToList();
-            _robots = await _mongoDao.GetAllRobotsAsync(CancellationToken.None);
+            _robots = await _mongoDao.GetAllRobotsAsync(cancellationToken);
             _logger.LogInformation("✅ Robot and flagbot data loaded.");
         }
 
@@ -82,6 +83,11 @@ namespace SpectBackend.Services
                 await _kafkaMessagingService.PublishAsync("regorings", disqusComment);
                 await _firebaseService.NotifyAsync(disqusComment, "r");
             }
+        }
+
+        public void Dispose()
+        {
+            _flagbotsSubscription.Dispose();
         }
 
         private async Task PushStatistics(Comment comment)
