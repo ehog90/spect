@@ -24,7 +24,7 @@
 
     @api path /api/*
     handle @api {
-        reverse_proxy spect-backend:5010 {
+        reverse_proxy spect-api:5010 {
             flush_interval -1
         }
     }
