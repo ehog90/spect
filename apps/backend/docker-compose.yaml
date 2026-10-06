@@ -1,5 +1,5 @@
 services:
-  spect-backend:
+  spect-api:
     build:
       context: ./spect-backend
       dockerfile: SpectBackend.Api/Dockerfile
@@ -222,7 +222,7 @@ services:
          - spect-ui
       container_name: spect-ui
       depends_on:
-        spect-backend:
+        spect-api:
           condition: service_started
         spect-comment-broker:
           condition: service_started

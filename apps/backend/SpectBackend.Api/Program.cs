@@ -1,5 +1,19 @@
+using System;
+using System.IO;
 using System.Text.Json.Serialization;
-
+using System.Threading;
+using AspNetCore.Proxy;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi;
+using SpectBackend.ActionFilters;
+using SpectBackend.Interfaces;
+using SpectBackend.Services;
 var credsDir = Environment.GetEnvironmentVariable("CREDENTIALS_DIR") ?? AppContext.BaseDirectory;
 FirebaseApp.Create(new AppOptions
 {
