@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>warnings</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Confluent.Kafka" />
+    <PackageReference Include="FirebaseAdmin" />
+    <PackageReference Include="Generate.Number.Net" />
+    <PackageReference Include="MongoDB.Driver" />
+    <PackageReference Include="NCrontab" />
+    <PackageReference Include="NodaTime" />
+    <PackageReference Include="RestSharp" />
+    <PackageReference Include="RestSharp.Serializers.NewtonsoftJson" />
+    <PackageReference Include="StackExchange.Redis" />
+    <PackageReference Include="System.Reactive" />
+    <PackageReference Include="System.Reactive.Linq" />
+    <PackageReference Include="TimeZoneNames" />
+  </ItemGroup>
+</Project>

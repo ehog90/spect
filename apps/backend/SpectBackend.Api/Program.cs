@@ -1,23 +1,9 @@
-﻿using System;
-using System.IO;
-using AspNetCore.Proxy;
-using FirebaseAdmin;
-using Google.Apis.Auth.OAuth2;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
-using SpectBackend.ActionFilters;
-using SpectBackend.Interfaces;
-using SpectBackend.Services;
 
-var credsDir = Environment.GetEnvironmentVariable("CREDENTIALS_DIR") ?? AppDomain.CurrentDomain.BaseDirectory;
+var credsDir = Environment.GetEnvironmentVariable("CREDENTIALS_DIR") ?? AppContext.BaseDirectory;
 FirebaseApp.Create(new AppOptions
 {
-    Credential = GoogleCredential.FromFile(Path.Combine(credsDir, "firebase-creds.json"))
+    Credential = (await CredentialFactory.FromFileAsync<ServiceAccountCredential>(Path.Combine(credsDir, "firebase-creds.json"), CancellationToken.None)).ToGoogleCredential()
 });
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,8 +12,11 @@ builder.Logging.ClearProviders();
 builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
 
 builder.Services.AddHealthChecks();
+builder.Services.AddProblemDetails();
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProxies();
-builder.Services.AddControllers(options => options.Filters.Add(typeof(ValidateModelStateAttribute)))
+builder.Services.AddControllers(options => options.Filters.Add<ValidateModelStateAttribute>())
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -36,13 +25,11 @@ builder.Services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
 builder.Services.AddSingleton<IMongoDao, MongoDao>();
 builder.Services.AddSingleton<IFirebaseService, FirebaseService>();
 builder.Services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
-builder.Services.AddSingleton<ICommentManagerService, CommentManagerService>();
 builder.Services.AddSingleton<IDataEnricher, DataEnricher>();
 builder.Services.AddSingleton<IDisqusClient, DisqusClient>();
 builder.Services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
 builder.Services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
 builder.Services.AddSingleton<IKafkaMessagingService, KafkaMessagingService>();
-builder.Services.AddHostedService<KafkaConsumerService>();
 builder.Services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -59,13 +46,18 @@ builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 app.Services.GetRequiredService<IMediaHandlerService>();
-app.Services.GetRequiredService<ICommentManagerService>();
 
+app.UseResponseCompression();
 app.UseDefaultFiles();
 app.MapHealthChecks("/health");
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler();
+    app.UseStatusCodePages();
 }
 
 app.UseRouting();

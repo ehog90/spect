@@ -1,13 +1,17 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29102.190
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpectBackend", "SpectBackend\SpectBackend.csproj", "{0E8A2A86-C899-45A4-A9AD-710FD4D916AD}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpectBackend.Api", "SpectBackend.Api\SpectBackend.Api.csproj", "{0E8A2A86-C899-45A4-A9AD-710FD4D916AD}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpectBackendTests", "SpectBackendTests\SpectBackendTests.csproj", "{8385789D-4601-4C88-BF5E-FA5963D662FF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectMediaConverter", "SpectMediaConverter\SpectMediaConverter.csproj", "{28BB8B71-E497-406D-BBAB-4505B458EBD2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.Core", "SpectBackend.Core\SpectBackend.Core.csproj", "{4AC606EE-415A-4027-815C-7609377D57BC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.Processor", "SpectBackend.Processor\SpectBackend.Processor.csproj", "{9B9A8957-9186-4254-9423-ED4C6C0C15D0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -55,6 +59,30 @@ Global
 		{28BB8B71-E497-406D-BBAB-4505B458EBD2}.Release|x64.Build.0 = Release|Any CPU
 		{28BB8B71-E497-406D-BBAB-4505B458EBD2}.Release|x86.ActiveCfg = Release|Any CPU
 		{28BB8B71-E497-406D-BBAB-4505B458EBD2}.Release|x86.Build.0 = Release|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Debug|x64.Build.0 = Debug|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Debug|x86.Build.0 = Debug|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Release|x64.ActiveCfg = Release|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Release|x64.Build.0 = Release|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Release|x86.ActiveCfg = Release|Any CPU
+		{4AC606EE-415A-4027-815C-7609377D57BC}.Release|x86.Build.0 = Release|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Debug|x64.Build.0 = Debug|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Debug|x86.Build.0 = Debug|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|x64.ActiveCfg = Release|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|x64.Build.0 = Release|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|x86.ActiveCfg = Release|Any CPU
+		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

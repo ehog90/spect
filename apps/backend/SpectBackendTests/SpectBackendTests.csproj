@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -11,25 +11,26 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AspNetCore.Proxy" Version="4.5.0" />
-        <PackageReference Include="Generate.Number.Net" Version="1.0.0" />
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
-        <PackageReference Include="Moq" Version="4.21.0" />
-        <PackageReference Include="morelinq" Version="4.4.0" />
-        <PackageReference Include="NCrontab" Version="3.4.0" />
-        <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.2.3" />
-        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.2.3" />
-        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.2.3" />
-        <PackageReference Include="System.Reactive.Linq" Version="6.1.0" />
-        <PackageReference Include="xunit" Version="2.9.3" />
-        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.0">
+        <PackageReference Include="AspNetCore.Proxy" />
+        <PackageReference Include="Generate.Number.Net" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="Moq" />
+        <PackageReference Include="morelinq" />
+        <PackageReference Include="NCrontab" />
+        <PackageReference Include="Swashbuckle.AspNetCore.Swagger" />
+        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" />
+        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+        <PackageReference Include="System.Reactive.Linq" />
+        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.runner.visualstudio">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\SpectBackend\SpectBackend.csproj" />
+      <ProjectReference Include="..\SpectBackend.Core\SpectBackend.Core.csproj" />
     </ItemGroup>
 
 </Project>
+
