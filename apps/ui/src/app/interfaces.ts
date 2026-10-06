@@ -295,7 +295,7 @@ export type ITickEvent = {
 export interface IHighchartsForumData {
    key: string;
    color: string;
-   data: number[][];
+   data: [number, number][];
    name: string;
    visible?: boolean;
 }
@@ -601,7 +601,7 @@ export interface IVoteEntry {
 export interface IHighchartsForumData {
    key: string;
    color: string;
-   data: number[][];
+   data: [number, number][];
    name: string;
    visible?: boolean;
 }

@@ -1,73 +1,113 @@
-import { Component, Input, OnChanges, OnInit, inject } from '@angular/core';
+import {
+   ChangeDetectionStrategy,
+   ChangeDetectorRef,
+   Component,
+   OnInit,
+   computed,
+   effect,
+   inject,
+   input,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChartType } from '@app/types';
-import { findFirst } from '@app/utils/array';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
-import chunk from 'lodash/chunk';
+import * as Highcharts from 'highcharts';
 import { take } from 'rxjs/operators';
 
 import { IHighchartsForumData } from './../../interfaces';
-import { ComponentChanges, isSoloChange } from './../../utils/component-change';
 import { Store } from '@ngxs/store';
 import { ChartState } from '@app/store/chart/chart.state';
 import { ToggleForumDisabled } from '@app/store/chart/chart.actions';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 @Component({
    selector: 'regor-forum-highcharts',
-   template: ` <div [chart]="chart" class="chart-container"></div> `,
+   template: `
+      <div class="chart-wrapper" [attr.aria-busy]="loading()">
+         <div [chart]="chart" class="chart-container" [class.is-loading]="loading()"></div>
+         @if (loading()) {
+            <div class="chart-loading" role="status" aria-live="polite">
+               <div class="chart-skeleton" aria-hidden="true">
+                  @for (bar of skeletonBars; track $index) {
+                     <span [style.height.%]="bar"></span>
+                  }
+               </div>
+               <div class="chart-loading-label">
+                  <span class="chart-spinner" aria-hidden="true"></span>
+                  Grafikon töltése...
+               </div>
+            </div>
+         }
+      </div>
+   `,
    styleUrls: ['./forum-highcharts.component.scss'],
    imports: [ChartModule],
+   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-@UntilDestroy()
-export class ForumHighchartsComponent implements OnInit, OnChanges {
+export class ForumHighchartsComponent implements OnInit {
    private readonly themeService = inject(ThemeService);
    private readonly store = inject(Store);
+   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+   private activeType: ChartType | null = null;
 
    // #region Properties (7)
 
    public chart: Chart;
-   public hiddenForumIds = this.store.selectSignal(ChartState.getHiddenForumIds);
-   @Input() public hours;
-   @Input()
-   public loading = false;
-   @Input()
-   public originalData: IHighchartsForumData[];
-   @Input()
-   public resolution = 30;
-   @Input()
-   public type: ChartType = ChartType.Line;
+   public readonly skeletonBars = [35, 55, 42, 68, 50, 78, 60, 85, 52, 70, 45, 62];
+   public readonly hiddenForumIds = this.store.selectSignal(ChartState.getHiddenForumIds);
+   public readonly hours = input<number>();
+   public readonly loading = input(false);
+   public readonly originalData = input<IHighchartsForumData[]>([]);
+   public readonly resolution = input(30);
+   public readonly type = input<ChartType>(ChartType.Line);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
+   private readonly chartSeries = computed(() =>
+      this.transformData(this.originalData(), this.resolution(), new Set(this.hiddenForumIds())),
+   );
 
    // #endregion Properties (7)
 
    // #region Constructors (1)
 
-   constructor() {}
+   constructor() {
+      effect(() => {
+         const type = this.type();
+         const series = this.chartSeries();
+         if (!this.chart) {
+            return;
+         }
+         if (type !== this.activeType) {
+            this.createChart(type);
+            this.activeType = type;
+         }
+         this.displayAllSeries(series);
+      });
+
+      this.themeService.themeChanged.pipe(takeUntilDestroyed()).subscribe(() => this.refreshChart());
+   }
 
    // #endregion Constructors (1)
 
    // #region Public Methods (3)
 
-   public createChart() {
+   public createChart(type: ChartType = this.type()) {
       this.chart = new Chart({
-         lang: {
-            loading: 'Grafikon töltése...',
-         },
          time: {
-            timezoneOffset: new Date().getTimezoneOffset(),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
          },
          chart: {
             backgroundColor: 'transparent',
             animation: false,
-            type: this.type,
+            type,
+            spacing: [16, 12, 12, 8],
          },
          title: {
             text: '',
          },
          yAxis: {
+            gridLineColor: 'rgba(128, 128, 128, 0.18)',
+            lineWidth: 0,
+            tickLength: 0,
             title: {
                text: 'Komment / perc (a mozgóátlag szerint)',
                style: {
@@ -85,6 +125,8 @@ export class ForumHighchartsComponent implements OnInit, OnChanges {
                type: 'datetime',
                lineColor: 'transparent',
                id: 'comments',
+               gridLineColor: 'rgba(128, 128, 128, 0.12)',
+               tickLength: 0,
                title: {
                   text: 'Idő',
                   style: {
@@ -117,41 +159,42 @@ export class ForumHighchartsComponent implements OnInit, OnChanges {
          },
 
          legend: {
+            align: 'center',
+            itemDistance: 16,
             itemStyle: {
-               font: '10pt "manrope", sans-serif',
+               font: '600 0.85rem "manrope", sans-serif',
                color: this.themeService.colors.chartMain,
             },
             itemHoverStyle: {
                color: this.themeService.colors.chartMain,
             },
          },
-         loading: {
-            style: {
-               backgroundColor: 'transparent',
-               opacity: 1,
-            },
-            labelStyle: {
-               fontSize: '14pt',
-               fontFamily: '"manrope", sans-serif',
-               fontWeight: '200',
-            },
-         },
          tooltip: {
             enabled: true,
+            shared: true,
+            borderRadius: 6,
+            shadow: false,
          },
          plotOptions: {
             area: {
                stacking: 'normal',
                lineWidth: 0.5,
+               marker: {
+                  enabled: false,
+               },
             },
             line: {
                lineWidth: 1.2,
+               marker: {
+                  enabled: false,
+               },
             },
             series: {
                animation: false,
-               events: {
-                  hide: (e) => this.toggleForum(e),
-                  show: (e) => this.toggleForum(e),
+               states: {
+                  inactive: {
+                     opacity: 0.65,
+                  },
                },
             },
          },
@@ -159,94 +202,77 @@ export class ForumHighchartsComponent implements OnInit, OnChanges {
             enabled: false,
          },
       });
-   }
-
-   public ngOnChanges(changes: ComponentChanges<ForumHighchartsComponent>): void {
-      const transformedData = this.transformData();
-      if (changes.originalData) {
-         this.displayAllSeries(transformedData);
-      }
-      if (isSoloChange(changes, 'resolution')) {
-         this.displayAllSeries(transformedData);
-         return;
-      }
-      if (isSoloChange(changes, 'type')) {
-         this.createChart();
-         this.displayAllSeries(transformedData);
-         return;
-      }
-      if (changes.loading) {
-         const loading = changes.loading.currentValue;
-         this.chart?.ref$.subscribe((ref) => {
-            if (loading) {
-               ref.showLoading();
-            } else {
-               ref.hideLoading();
-            }
-         });
-      }
+      this.changeDetectorRef.markForCheck();
    }
 
    public ngOnInit(): void {
-      this.createChart();
-      this.chart?.ref$.subscribe((ref) => {
-         if (this.loading) {
-            ref.showLoading();
-         } else {
-            ref.hideLoading();
-         }
-      });
-
-      this.themeService.themeChanged.pipe(untilDestroyed(this)).subscribe((t) => {
-         this.createChart();
-         this.displayAllSeries(this.transformData());
-      });
+      const type = this.type();
+      this.activeType = type;
+      this.createChart(type);
+      this.displayAllSeries(this.chartSeries());
    }
 
    // #endregion Public Methods (3)
 
    // #region Private Methods (4)
 
-   private displayAllSeries(series: IHighchartsForumData[]) {
-      this.chart.ref$?.pipe(take(1)).subscribe((ref: any) => {
-         const disabledForumIds = this.store.selectSnapshot(ChartState.getHiddenForumIds);
-         for (let {} of series) {
-            this.chart.removeSeries(0);
-         }
-         for (const serie of series) {
-            this.setVisibilityOfSerie(serie, disabledForumIds);
-            this.chart.addSeries(serie as any, true, false);
-         }
+   private displayAllSeries(series: IHighchartsForumData[]): void {
+      this.chart.ref$.pipe(take(1)).subscribe((ref) => {
+         const chartSeries: Highcharts.SeriesOptionsType[] = series.map((serie) => ({
+            id: serie.key,
+            type: this.type(),
+            name: serie.name,
+            color: serie.color,
+            visible: serie.visible,
+            data: serie.data,
+            events: {
+               hide: () => this.toggleForum(serie.key),
+               show: () => this.toggleForum(serie.key),
+            },
+         }));
+         ref.update({ series: chartSeries }, false, true, false);
+         ref.redraw(false);
       });
    }
 
-   private setVisibilityOfSerie(serie: IHighchartsForumData, disabledForumIds: string[]) {
-      serie.visible = !disabledForumIds.includes(serie.key);
+   private toggleForum(forumId: string): void {
+      this.store.dispatch(new ToggleForumDisabled(forumId));
    }
 
-   private toggleForum(e: Event) {
-      const forumName = (e as any).target.name;
-      const forumDataForChart = findFirst(
-         this.originalData,
-         (highchartsForumData) => highchartsForumData.name === forumName,
-      );
-      this.store.dispatch(new ToggleForumDisabled(forumDataForChart.key));
+   private refreshChart(): void {
+      const type = this.type();
+      this.activeType = type;
+      this.createChart(type);
+      this.displayAllSeries(this.chartSeries());
    }
 
-   private transformData(): IHighchartsForumData[] {
-      const resolution = Number(this.resolution);
-      const disabledForumIds = this.store.selectSnapshot(ChartState.getHiddenForumIds);
-      if (this.resolution === 1) {
-         return this.originalData;
+   private transformData(
+      originalData: IHighchartsForumData[],
+      resolutionValue: number,
+      hiddenForumIds: Set<string>,
+   ): IHighchartsForumData[] {
+      const resolution = Number(resolutionValue);
+      if (!Number.isInteger(resolution) || resolution < 1) {
+         throw new RangeError('Chart resolution must be a positive integer.');
       }
-      const newData = this.originalData.map((s) => ({
-         ...s,
-         visible: !disabledForumIds.includes(s.key),
-         data: chunk(s.data, resolution)
-            .filter((x) => x.length === resolution)
-            .map((x) => [x?.[0]?.[0], x?.[0]?.[1] / x.length]),
-      }));
-      return newData;
+
+      return originalData.map((serie) => {
+         if (resolution === 1) {
+            return { ...serie, visible: !hiddenForumIds.has(serie.key) };
+         }
+
+         const data: [number, number][] = [];
+         for (let index = 0; index + resolution <= serie.data.length; index += resolution) {
+            const point = serie.data[index];
+            data.push([point[0], point[1] / resolution]);
+         }
+
+         return {
+            ...serie,
+            visible: !hiddenForumIds.has(serie.key),
+            data,
+         };
+      });
    }
 
    // #endregion Private Methods (4)
