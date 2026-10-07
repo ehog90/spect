@@ -91,7 +91,7 @@ services:
   spect-media-converter:
     build:
       context: ./spect-backend
-      dockerfile: SpectMediaConverter/Dockerfile
+      dockerfile: SpectMediaConverterGo/Dockerfile
     deploy:
       replicas: 4
     networks:
