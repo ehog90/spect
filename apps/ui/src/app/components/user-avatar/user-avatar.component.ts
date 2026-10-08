@@ -20,7 +20,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
          class="main"
          [tooltipHtml]="tooltipTemplate"
          containerClass="user-tooltip-container"
-         role="button"
+         role="img"
+         [attr.aria-label]="nameToDisplay()"
          [ngStyle]="avatarContainerStyles()"
       >
          @if (!userStatus()) {
@@ -53,15 +54,15 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserAvatarComponent extends WithUserStatus {
-   public visualData = input<IVisualData | null>(null);
-   public userMissing = computed(() => {
+   public readonly visualData = input<IVisualData | null>(null);
+   public readonly userMissing = computed(() => {
       const fetchedUserStatus = this.fetchedUserStatus();
       if (fetchedUserStatus) {
          return fetchedUserStatus.userData === null;
       }
       return false;
    });
-   public avatarContainerStyles = computed(() => {
+   public readonly avatarContainerStyles = computed(() => {
       if (!this.visualData()) {
          return null;
       }
@@ -69,23 +70,23 @@ export class UserAvatarComponent extends WithUserStatus {
          border: `.12em solid ${this.visualData().foregroundColor}`,
       };
    });
-   public customName = computed(() => {
+   public readonly customName = computed(() => {
       return this.userStatus()?.customName;
    });
-   public displayName = computed(() => {
+   public readonly displayName = computed(() => {
       return this.userStatus()?.lastKnownNames?.displayName;
    });
-   public name = computed(() => {
+   public readonly name = computed(() => {
       return this.customName() ? `${this.customName()} (${this.displayName()})` : this.displayName();
    });
-   public userId = model.required<string>();
-   public nameToDisplay = computed(() => {
+   public override readonly userId = model.required<string>();
+   public readonly nameToDisplay = computed(() => {
       if (this.name()) {
          return this.name();
       }
       return `Felhasználó ID: : ${this.userId()}`;
    });
-   public userName = computed(() => {
+   public readonly userName = computed(() => {
       return this.userStatus()?.lastKnownNames?.userName;
    });
 }

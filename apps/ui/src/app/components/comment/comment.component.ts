@@ -39,7 +39,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgStyle, DatePipe, CommonModule } from '@angular/common';
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 import { RoundedButtonComponent } from '../rounded-button/rounded-button.component';
-import { VoteGlyphComponent } from '../vote-glyph/vote-glyph.component';
 import { SvgGlyphComponent } from '../svg-glyph/svg-glyph.component';
 import { SpeechIconComponent } from '../icons/speech-icon/speech-icon.component';
 import { DisqusIconComponent } from '../icons/disqus-icon/disqus-icon.component';
@@ -67,7 +66,6 @@ function escapeRegExp(value: string): string {
       NgStyle,
       ProfilePictureDirective,
       RoundedButtonComponent,
-      VoteGlyphComponent,
       SvgGlyphComponent,
       SpeechIconComponent,
       DisqusIconComponent,

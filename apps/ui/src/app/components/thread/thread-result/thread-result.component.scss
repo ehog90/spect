@@ -33,7 +33,7 @@
 
 .thread-header {
    display: flex;
-   align-items: center;
+   align-items: flex-start;
    gap: 0.45rem;
    font-size: 1.05rem;
    font-weight: 600;
@@ -46,13 +46,12 @@
 
 .thread-glyph {
    flex: 0 0 auto;
+   margin-top: 0.1em;
 }
 
 .thread-title {
    min-width: 0;
-   overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: nowrap;
+   overflow-wrap: anywhere;
 }
 
 .thread-body {

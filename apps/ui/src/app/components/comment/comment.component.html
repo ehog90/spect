@@ -147,7 +147,7 @@
                      } @else {
                         {{
                            userStatus()?.lastKnownNames?.displayName ||
-                              comment().commentBody.author.displayName | textLimit: 25
+                              comment().commentBody.author.displayName
                         }}
                      }
                      @if (userStatus()?.customName) {
@@ -187,23 +187,30 @@
             </div>
          }
          <div class="toolbar-menu">
-            <div class="votes" role="button" (click)="toggleVotes()">
-               @if (votesData()?.upvotes.length > 0) {
-                  <regor-vote-glyph
-                     [class.vote-gap]="votesData()?.downvotes.length > 0"
-                     [visualData]="visualData()"
-                     [voteDirection]="1"
-                     [votes]="votesData()?.upvotes.length"
-                  />
-               }
-               @if (votesData()?.downvotes.length > 0) {
-                  <regor-vote-glyph
-                     [voteDirection]="-1"
-                     [visualData]="visualData()"
-                     [votes]="votesData()?.downvotes.length"
-                  />
-               }
-            </div>
+            @if (hasUpvotes() || hasDownvotes()) {
+               <button
+                  class="votes"
+                  type="button"
+                  (click)="toggleVotes()"
+                  [attr.aria-expanded]="votesVisible()"
+                  aria-label="Szavazók megjelenítése"
+                  regorForumColoring
+                  [fgColor]="forumForeground()"
+               >
+                  @if (hasUpvotes()) {
+                     <span class="vote-trigger">
+                        <fa-icon [icon]="['fas', 'thumbs-up']" />
+                        <span>{{ upvotes() }}</span>
+                     </span>
+                  }
+                  @if (hasDownvotes()) {
+                     <span class="vote-trigger">
+                        <fa-icon [icon]="['fas', 'thumbs-down']" />
+                        <span>{{ downvotes() }}</span>
+                     </span>
+                  }
+               </button>
+            }
 
             <div class="bottom-right-actions">
                @if (!blocking()) {
@@ -286,26 +293,37 @@
       @if (votesVisible()) {
          <div class="votes-container">
             @if (hasUpvotes()) {
-               <div class="votes-label" regorForumColoring [fgColor]="forumForeground()">
-                  Upvote-ok ({{ upvotes() }} db)
-               </div>
-               <div class="votes-avatars">
-                  @for (upvoterId of votesData().upvotes; track upvoterId) {
-                     <regor-user-avatar [visualData]="visualData()" [userId]="upvoterId"></regor-user-avatar>
-                  }
+               <div class="vote-group">
+                  <div class="votes-label" regorForumColoring [visualDataInverse]="visualData()">
+                     <fa-icon [icon]="['fas', 'thumbs-up']" />
+                     <span>Upvote-ok</span>
+                     <span class="vote-count">{{ upvotes() }}</span>
+                  </div>
+                  <div class="votes-avatars">
+                     @for (upvoterId of votesData().upvotes; track upvoterId) {
+                        <regor-user-avatar
+                           [visualData]="visualData()"
+                           [userId]="upvoterId"
+                        ></regor-user-avatar>
+                     }
+                  </div>
                </div>
             }
             @if (hasDownvotes()) {
-               <div class="votes-label" regorForumColoring [fgColor]="forumForeground()">
-                  Downvote-ok ({{ downvotes() }} db)
-               </div>
-               <div class="votes-avatars">
-                  @for (downvoterId of votesData().downvotes; track downvoterId) {
-                     <regor-user-avatar
-                        [userId]="downvoterId"
-                        [visualData]="visualData()"
-                     ></regor-user-avatar>
-                  }
+               <div class="vote-group vote-group-downvotes">
+                  <div class="votes-label" regorForumColoring [visualDataInverse]="visualData()">
+                     <fa-icon [icon]="['fas', 'thumbs-down']" />
+                     <span>Downvote-ok</span>
+                     <span class="vote-count">{{ downvotes() }}</span>
+                  </div>
+                  <div class="votes-avatars">
+                     @for (downvoterId of votesData().downvotes; track downvoterId) {
+                        <regor-user-avatar
+                           [userId]="downvoterId"
+                           [visualData]="visualData()"
+                        ></regor-user-avatar>
+                     }
+                  </div>
                </div>
             }
          </div>
