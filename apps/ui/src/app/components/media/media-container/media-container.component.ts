@@ -147,8 +147,10 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       }
    }
 
-   public get detailLevel(): 'none' | 'compact' | 'full' {
-      return this.tileSize < 104 ? 'none' : this.tileSize < 168 ? 'compact' : 'full';
+   public detailLevel: 'none' | 'compact' | 'full' = 'full';
+
+   private levelFor(cell: number): 'none' | 'compact' | 'full' {
+      return cell < 84 ? 'none' : cell < 112 ? 'compact' : 'full';
    }
 
    /** Inserted by Angular inject() migration for backwards compatibility */
@@ -494,11 +496,14 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       const start = first?.index ?? 0;
       const end = last ? last.index + 1 : 0;
 
-      const key = `${cols}|${gap}|${Math.round(rowH)}|${start}|${end}|${this.media.length}|${this.media[0]?.media.name}`;
+      const level = this.levelFor(rowH - gap);
+
+      const key = `${cols}|${gap}|${Math.round(rowH)}|${level}|${start}|${end}|${this.media.length}|${this.media[0]?.media.name}`;
       if (key === this.visibleKey) {
          return false;
       }
       this.visibleKey = key;
+      this.detailLevel = level;
       this.cols = cols;
       this.gap = gap;
       this.padTop = first ? first.start - scrollMargin : 0;
