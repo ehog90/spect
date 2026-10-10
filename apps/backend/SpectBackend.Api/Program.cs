@@ -27,7 +27,11 @@ builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
 
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
-builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.ExcludedMimeTypes = new[] { "text/event-stream" };
+});
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProxies();
 builder.Services.AddControllers(options => options.Filters.Add<ValidateModelStateAttribute>())

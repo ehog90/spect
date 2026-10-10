@@ -30,50 +30,33 @@ namespace SpectBackend.Controllers
         [HttpGet("all/last-day")]
         public async Task<IEnumerable<BasicMediaInfo>> GetSavedMediaLastDay(CancellationToken cancellationToken,
             [FromQuery] int limit = 200,
-            [FromQuery] int offset = 0,
+            [FromQuery] DateTime? before = null,
+            [FromQuery] string beforeName = null,
             [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL)
         {
-            var results = (await _mongoDao.GetSavedMediaAsync(cancellationToken, TimeSpan.FromDays(1), imageKind,
-                    forumId,
-                    limit,
-                    offset))
-                .Select(BasicMediaInfo.FromMediaObject);
-
-            //Temporary solution
-            return forumId switch
-            {
-                "ALL" => results,
-                _ => results.Where(r => r.LastForum == forumId)
-            };
+            var results = await _mongoDao.GetSavedMediaAsync(cancellationToken, TimeSpan.FromDays(1), imageKind,
+                forumId, limit, ToCursor(before, beforeName));
+            return results.Select(BasicMediaInfo.FromMediaObject);
         }
+
+        private static MediaCursor ToCursor(DateTime? before, string beforeName) =>
+            before.HasValue ? new MediaCursor(before.Value, beforeName ?? string.Empty) : null;
 
         [HttpGet("all/last-day/stream")]
         public async Task GetSavedMediaLastDayStream(CancellationToken cancellationToken,
             [FromQuery] int limit = 200,
-            [FromQuery] int offset = 0,
+            [FromQuery] DateTime? before = null,
+            [FromQuery] string beforeName = null,
             [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL)
         {
             await SseHelper.InitAsync(Response, cancellationToken);
 
             var stream = _mongoDao.GetSavedMediaStreamAsync(cancellationToken, TimeSpan.FromDays(1), imageKind,
-                forumId, limit, offset);
+                forumId, limit, ToCursor(before, beforeName));
 
-            await SseHelper.WriteItemsAsync(Response, ProjectAndFilter(stream, forumId), cancellationToken);
-        }
-
-        private static async IAsyncEnumerable<BasicMediaInfo> ProjectAndFilter(
-            IAsyncEnumerable<MediaWithComments> source,
-            string forumId,
-            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
-        {
-            await foreach (var item in source.WithCancellation(cancellationToken))
-            {
-                var info = BasicMediaInfo.FromMediaObject(item);
-                if (forumId == "ALL" || info.LastForum == forumId)
-                    yield return info;
-            }
+            await SseHelper.WriteItemsAsync(Response, Project(stream), cancellationToken);
         }
 
         [HttpGet("by-user/{userId}")]
@@ -81,10 +64,11 @@ namespace SpectBackend.Controllers
             [FromRoute] string userId,
             [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL,
-            [FromQuery] int limit = 200, [FromQuery] int offset = 0)
+            [FromQuery] int limit = 200, [FromQuery] DateTime? before = null,
+            [FromQuery] string beforeName = null)
         {
             return (await _mongoDao.GetSavedMediaByUserIdAsync(cancellationToken, userId, imageKind, forumId, limit,
-                    offset))
+                    ToCursor(before, beforeName)))
                 .Select(BasicMediaInfo.FromMediaObject);
         }
 
@@ -93,12 +77,13 @@ namespace SpectBackend.Controllers
             [FromRoute] string userId,
             [FromQuery] string forumId = "ALL",
             [FromQuery] ImageKind imageKind = ImageKind.ALL,
-            [FromQuery] int limit = 200, [FromQuery] int offset = 0)
+            [FromQuery] int limit = 200, [FromQuery] DateTime? before = null,
+            [FromQuery] string beforeName = null)
         {
             await SseHelper.InitAsync(Response, cancellationToken);
 
             var stream = _mongoDao.GetSavedMediaByUserIdStreamAsync(cancellationToken, userId, imageKind, forumId,
-                limit, offset);
+                limit, ToCursor(before, beforeName));
 
             await SseHelper.WriteItemsAsync(Response, Project(stream), cancellationToken);
         }

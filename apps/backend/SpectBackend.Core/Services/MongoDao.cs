@@ -217,46 +217,54 @@ namespace SpectBackend.Services
 
         public async Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
-            int offset = 0)
+            MediaCursor before = null)
         {
-            var earliestDate = DateTime.Now.Subtract(timeSpan);
-            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
-            var filter = Builders<MediaWithComments>.Filter
-                .Gte(x => x.LastTime, earliestDate);
+            var (filter, findOptions) = BuildRecentMediaQuery(timeSpan, imageKind, forumId, limit, before);
+            using var cursor = await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
 
+        private const int StreamBatchSize = 20;
 
-            filter = imageKind switch
+        private static (FilterDefinition<MediaWithComments>, FindOptions<MediaWithComments>) BuildRecentMediaQuery(
+            TimeSpan? timeSpan, ImageKind imageKind, string forumId, int limit, MediaCursor before,
+            string userId = null)
+        {
+            var fb = Builders<MediaWithComments>.Filter;
+            var filters = new List<FilterDefinition<MediaWithComments>>();
+
+            if (timeSpan.HasValue)
+                filters.Add(fb.Gte(x => x.LastTime, DateTime.Now.Subtract(timeSpan.Value)));
+            if (userId != null)
+                filters.Add(fb.AnyEq(x => x.UsersPostedThis, userId));
+
+            if (before != null)
+                filters.Add(fb.Or(
+                    fb.Lt(x => x.LastTime, before.LastTime),
+                    fb.And(fb.Eq(x => x.LastTime, before.LastTime), fb.Lt(x => x.Name, before.Name))));
+            if (imageKind != ImageKind.ALL)
+                filters.Add(fb.Eq(x => x.IsAnimated, imageKind == ImageKind.ANIMATED));
+            if (!string.IsNullOrEmpty(forumId) && forumId != "ALL")
+                filters.Add(fb.Eq(x => x.LastForum, forumId));
+
+            var findOptions = new FindOptions<MediaWithComments>
             {
-                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
-                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
-                _ => filter
+                Sort = Builders<MediaWithComments>.Sort
+                    .Descending(x => x.LastTime).Descending(x => x.Name)
             };
-            findOptions.Sort = sort;
-            return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken))
-                .ToList();
+            if (limit > 0)
+                findOptions.Limit = limit;
+
+            return (filters.Count == 0 ? FilterDefinition<MediaWithComments>.Empty : fb.And(filters), findOptions);
         }
 
         public async IAsyncEnumerable<MediaWithComments> GetSavedMediaStreamAsync(
             [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken,
             TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
-            int limit = 0, int offset = 0)
+            int limit = 0, MediaCursor before = null)
         {
-            var earliestDate = DateTime.Now.Subtract(timeSpan);
-            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
-            var filter = Builders<MediaWithComments>.Filter.Gte(x => x.LastTime, earliestDate);
-            filter = imageKind switch
-            {
-                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
-                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
-                _ => filter
-            };
-            findOptions.Sort = sort;
+            var (filter, findOptions) = BuildRecentMediaQuery(timeSpan, imageKind, forumId, limit, before);
+            findOptions.BatchSize = StreamBatchSize;
             using var cursor = await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
             while (await cursor.MoveNextAsync(cancellationToken))
                 foreach (var item in cursor.Current)
@@ -270,43 +278,20 @@ namespace SpectBackend.Services
 
         public async Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken,
             string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
-            int offset = 0)
+            MediaCursor before = null)
         {
-            var filter =
-                Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
-            filter = imageKind switch
-            {
-                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
-                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
-                _ => filter
-            };
-            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
-            findOptions.Sort = sort;
-
-
-            return (await _savedMedia.FindAsync(filter, findOptions, cancellationToken)).ToList();
+            var (filter, findOptions) = BuildRecentMediaQuery(null, imageKind, forumId, limit, before, userId);
+            using var cursor = await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
         }
 
         public async IAsyncEnumerable<MediaWithComments> GetSavedMediaByUserIdStreamAsync(
             [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken,
             string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
-            int limit = 0, int offset = 0)
+            int limit = 0, MediaCursor before = null)
         {
-            var filter = Builders<MediaWithComments>.Filter.AnyEq(x => x.UsersPostedThis, userId);
-            filter = imageKind switch
-            {
-                ImageKind.STATIC => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, false)),
-                ImageKind.ANIMATED => Builders<MediaWithComments>.Filter.And(filter,
-                    Builders<MediaWithComments>.Filter.Eq(x => x.IsAnimated, true)),
-                _ => filter
-            };
-            var sort = Builders<MediaWithComments>.Sort.Descending(x => x.LastTime);
-            var findOptions = new FindOptions<MediaWithComments>().AddLimitAndOffset(limit, offset);
-            findOptions.Sort = sort;
+            var (filter, findOptions) = BuildRecentMediaQuery(null, imageKind, forumId, limit, before, userId);
+            findOptions.BatchSize = StreamBatchSize;
             using var cursor = await _savedMedia.FindAsync(filter, findOptions, cancellationToken);
             while (await cursor.MoveNextAsync(cancellationToken))
                 foreach (var item in cursor.Current)

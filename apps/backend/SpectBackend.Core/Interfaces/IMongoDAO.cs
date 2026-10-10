@@ -52,19 +52,19 @@ namespace SpectBackend.Interfaces
 
         Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
             ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
-            int limit = 0, int offset = 0);
+            int limit = 0, MediaCursor before = null);
 
         IAsyncEnumerable<MediaWithComments> GetSavedMediaStreamAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
-            int limit = 0, int offset = 0);
+            int limit = 0, MediaCursor before = null);
 
         Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId,
             ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
-            int limit = 0, int offset = 0);
+            int limit = 0, MediaCursor before = null);
 
         IAsyncEnumerable<MediaWithComments> GetSavedMediaByUserIdStreamAsync(CancellationToken cancellationToken,
             string userId, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
-            int limit = 0, int offset = 0);
+            int limit = 0, MediaCursor before = null);
 
         Task<MediaWithComments> GetSavedMediaByIdAsync(string name, CancellationToken cancellationToken = default);
         Task RemoveSavedMediaAsync(string name, CancellationToken cancellationToken);
