@@ -12,6 +12,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 using SpectBackend.ActionFilters;
+using SpectBackend.Endpoints;
 using SpectBackend.Interfaces;
 using SpectBackend.Services;
 var credsDir = Environment.GetEnvironmentVariable("CREDENTIALS_DIR") ?? AppContext.BaseDirectory;
@@ -34,6 +35,11 @@ builder.Services.AddResponseCompression(options =>
 });
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProxies();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 builder.Services.AddControllers(options => options.Filters.Add<ValidateModelStateAttribute>())
     .AddJsonOptions(options =>
     {
@@ -82,6 +88,7 @@ app.UseRouting();
 app.UseCors("AllowSpecificOrigin");
 app.UseCors("allowProdSite");
 app.UseSwagger(options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
+new MediaEndpoints().Map(app);
 app.MapControllers();
 app.UseSwaggerUI(options =>
 {

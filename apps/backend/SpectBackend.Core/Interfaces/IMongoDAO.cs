@@ -50,12 +50,12 @@ namespace SpectBackend.Interfaces
         Task<FirebaseRegistration> GetFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
         Task<FirebaseCheckResponse> TouchFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 
-        Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
+        Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken, TimeSpan? timeSpan,
             ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, MediaCursor before = null);
 
         IAsyncEnumerable<MediaWithComments> GetSavedMediaStreamAsync(CancellationToken cancellationToken,
-            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
+            TimeSpan? timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, MediaCursor before = null);
 
         Task<List<MediaWithComments>> GetSavedMediaByUserIdAsync(CancellationToken cancellationToken, string userId,

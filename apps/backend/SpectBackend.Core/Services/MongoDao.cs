@@ -216,7 +216,7 @@ namespace SpectBackend.Services
 
 
         public async Task<List<MediaWithComments>> GetSavedMediaAsync(CancellationToken cancellationToken,
-            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
+            TimeSpan? timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL", int limit = 0,
             MediaCursor before = null)
         {
             var (filter, findOptions) = BuildRecentMediaQuery(timeSpan, imageKind, forumId, limit, before);
@@ -260,7 +260,7 @@ namespace SpectBackend.Services
 
         public async IAsyncEnumerable<MediaWithComments> GetSavedMediaStreamAsync(
             [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken,
-            TimeSpan timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
+            TimeSpan? timeSpan, ImageKind imageKind = ImageKind.ALL, string forumId = "ALL",
             int limit = 0, MediaCursor before = null)
         {
             var (filter, findOptions) = BuildRecentMediaQuery(timeSpan, imageKind, forumId, limit, before);
