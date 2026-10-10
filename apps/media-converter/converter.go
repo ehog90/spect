@@ -47,16 +47,12 @@ func (c *ImageConverter) Convert(sourceURL string, data []byte) (*ConvertedMedia
 	md5sum := md5.Sum(data)
 	legacyName := hex.EncodeToString(md5sum[:]) + "." + format
 
-	full, animated, err := load(data)
+	probe, animated, err := load(data)
 	if err != nil {
 		return nil, err
 	}
-	defer full.Close()
-	thumb, _, err := load(data)
-	if err != nil {
-		return nil, err
-	}
-	defer thumb.Close()
+	width, height := probe.Width(), probe.PageHeight()
+	probe.Close()
 
 	thumbMax := thumbnailSize
 	fullQuality, fullMethod := 60, 6
@@ -64,13 +60,16 @@ func (c *ImageConverter) Convert(sourceURL string, data []byte) (*ConvertedMedia
 		thumbMax = thumbnailSizeAnimated
 		fullQuality = 45
 	}
-	if err := resize(thumb, thumbMax); err != nil {
+	full, err := render(data, width, height, fullImageSize)
+	if err != nil {
 		return nil, err
 	}
-	if err := resize(full, fullImageSize); err != nil {
+	defer full.Close()
+	thumb, err := render(data, width, height, thumbMax)
+	if err != nil {
 		return nil, err
 	}
-
+	defer thumb.Close()
 	fullBytes, err := export(full, fullQuality, fullMethod)
 	if err != nil {
 		return nil, err
@@ -120,20 +119,24 @@ func load(data []byte) (*vips.ImageRef, bool, error) {
 	return img, img.Pages() > 1, nil
 }
 
-func resize(img *vips.ImageRef, max int) error {
-	width, height := img.Width(), img.PageHeight()
-	if width <= max && height <= max {
-		return nil
+// render loads all frames and downsizes them with the thumbnailer, which keeps
+// the page height of animated images consistent. Like the original converter,
+// only one side is constrained: the width if it exceeds max, otherwise the height.
+func render(data []byte, width, height, max int) (*vips.ImageRef, error) {
+	params := vips.NewImportParams()
+	params.NumPages.Set(-1)
+	const unbounded = 10_000_000
+	w, h := unbounded, unbounded
+	switch {
+	case width > max:
+		w = max
+	case height > max:
+		h = max
+	default:
+		return vips.LoadImageFromBuffer(data, params)
 	}
-	var scale float64
-	if width > max {
-		scale = float64(max) / float64(width)
-	} else {
-		scale = float64(max) / float64(height)
-	}
-	return img.Resize(scale, vips.KernelLanczos3)
+	return vips.LoadThumbnailFromBuffer(data, w, h, vips.InterestingNone, vips.SizeDown, params)
 }
-
 func export(img *vips.ImageRef, quality, method int) ([]byte, error) {
 	out, _, err := img.ExportWebp(&vips.WebpExportParams{
 		Quality:         quality,
