@@ -10,12 +10,12 @@ import {
    toSelectableedMedia,
 } from '@helpers/media.helper';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { Observable, Subscription, from, mergeMap } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
-import { ImageKind, MediaDataService } from './../../../services/data/media-data.service';
+import { ImageKind, MediaCursor, MediaDataService } from './../../../services/data/media-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -61,7 +61,6 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private mediaSubscription?: Subscription;
    private observer?: IntersectionObserver;
    private sentinelEl?: HTMLElement;
-   private receivedTotal = 0;
    private loading = false;
    public freshMediaNames = new Set<string>();
 
@@ -86,8 +85,6 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    @Input()
    public limit = 250;
    public media: ISelectableMedia[] = [];
-   @Input()
-   public offset = 0;
    public selectableImages = false;
    public streamMonitor = createMonitorSignal();
    @Input()
@@ -158,7 +155,6 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       this.mediaSubscription?.unsubscribe();
       this.loading = false;
       this.clearMediaItems();
-      this.receivedTotal = 0;
       this.hasMore = true;
       this.loadMore();
    }
@@ -199,13 +195,13 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       }
       this.loading = true;
       let received = 0;
-      this.mediaSubscription = this.source(this.receivedTotal)
+      const cursor = this.nextCursor();
+      this.mediaSubscription = this.source(cursor)
          .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe(
             (item) => {
                ++received;
-               ++this.receivedTotal;
-               // Live inserts shift server offsets, so pages can overlap.
+               // A live insert may also arrive via the page; skip duplicates.
                if (!this.hasMedia(item.name)) {
                   this.media.push(toSelectableedMedia(item));
                }
@@ -215,8 +211,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
             },
             () => {
                this.loading = false;
-               // The server may cap the page size below limit, so only an empty page ends the list.
-               this.hasMore = received > 0;
+               this.hasMore = received >= this.limit;
                // Re-observe so a still-visible sentinel triggers the next page.
                this.observeSentinel();
             },
@@ -251,10 +246,6 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    }
 
    private onLiveMedia(media: IMedia) {
-      // Only the first page is live; a non-zero start offset is not the newest items.
-      if (this.offset !== 0) {
-         return;
-      }
       if (this.userId && media.lastUserId !== this.userId) {
          return;
       }
@@ -285,23 +276,25 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       }
    }
 
-   private source(skip = 0): Observable<IMedia> {
+   private nextCursor(): MediaCursor | undefined {
+      const last = this.media[this.media.length - 1]?.media;
+      if (!last) {
+         return undefined;
+      }
+      const before = last.lastTime instanceof Date ? last.lastTime.toISOString() : last.lastTime;
+      return { before, beforeName: last.name };
+   }
+
+   private source(cursor?: MediaCursor): Observable<IMedia> {
       return this.userId
-         ? this.mediaDataService
-              .getSavedMediaByUserId(
-                 this.userId,
-                 this.imageKind,
-                 this.forumId,
-                 this.limit,
-                 this.offset + skip,
-              )
-              .pipe(mergeMap((items) => from(items)))
-         : this.mediaDataService.getSavedMediaLastDayStream(
+         ? this.mediaDataService.getSavedMediaByUserIdStream(
+              this.userId,
               this.imageKind,
               this.forumId,
               this.limit,
-              this.offset + skip,
-           );
+              cursor,
+           )
+         : this.mediaDataService.getSavedMediaLastDayStream(this.imageKind, this.forumId, this.limit, cursor);
    }
 
    // #endregion Private Methods (3)

@@ -9,6 +9,14 @@ import { environment } from '../../../environments/environment';
 
 export type ImageKind = 'ALL' | 'STATIC' | 'ANIMATED';
 
+export type MediaCursor = {
+   before: string;
+   beforeName: string;
+};
+
+const cursorParams = (cursor?: MediaCursor): Record<string, string> =>
+   cursor ? { before: cursor.before, beforeName: cursor.beforeName } : {};
+
 @Injectable({
    providedIn: 'root',
 })
@@ -22,13 +30,13 @@ export class MediaDataService {
       imageKind: ImageKind,
       forumId: string,
       limit: number,
-      offset: number,
+      cursor?: MediaCursor,
    ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/by-user/${userId}`, {
             params: {
                limit: limit.toString(),
-               offset: offset.toString(),
+               ...cursorParams(cursor),
                imageKind,
                forumId,
             },
@@ -41,11 +49,11 @@ export class MediaDataService {
       imageKind: ImageKind,
       forumId: string,
       limit: number,
-      offset: number,
+      cursor?: MediaCursor,
    ): Observable<IMedia> {
       const params = new URLSearchParams({
          limit: limit.toString(),
-         offset: offset.toString(),
+         ...cursorParams(cursor),
          imageKind,
          forumId,
       });
@@ -58,13 +66,13 @@ export class MediaDataService {
       imageKind: ImageKind,
       forumId: string,
       limit: number,
-      offset: number,
+      cursor?: MediaCursor,
    ): Observable<IMedia[]> {
       return this.http
          .get<IMedia[]>(`/api/media/all/last-day`, {
             params: {
                limit: limit.toString(),
-               offset: offset.toString(),
+               ...cursorParams(cursor),
                imageKind,
                forumId,
             },
@@ -76,11 +84,11 @@ export class MediaDataService {
       imageKind: ImageKind,
       forumId: string,
       limit: number,
-      offset: number,
+      cursor?: MediaCursor,
    ): Observable<IMedia> {
       const params = new URLSearchParams({
          limit: limit.toString(),
-         offset: offset.toString(),
+         ...cursorParams(cursor),
          imageKind,
          forumId,
       });
