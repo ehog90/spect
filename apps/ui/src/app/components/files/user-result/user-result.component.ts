@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUserNameWithId } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -9,124 +9,82 @@ import { ModalWindowService } from '@services/modal-window.service';
 
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
-import { RoundedButtonComponent } from '../../rounded-button/rounded-button.component';
+import { UiIconButtonComponent } from '../../ui/icon-button/ui-icon-button.component';
 import { UserFileComponent } from '../user-file/user-file.component';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 @Component({
    selector: 'regor-user-result',
    template: `
-      <div class="row mb-2">
-         <div class="col-12">
-            <div
-               class="card bg-dark text-primary"
-               [class.box-shadow-green-dark]="userStatus()?.status === 'ALIVE'"
-               [class.box-shadow-red-dark]="isUserDeleted()"
-            >
-               <div
-                  class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
-               >
-                  <div
-                     class="data d-flex align-items-center flex-row flex-grow-1"
-                     [class.text-secondary]="userStatusStreamMonitor().isActive"
-                  >
-                     <img
-                        class="img-fluid rounded-circle avatar me-2"
-                        [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
-                        pictureTarget="SRC"
-                        [alt]="userStatus()?.lastKnownNames?.displayName"
-                        [class.d-none]="isUserDeleted()"
-                     />
-                     <div class="flex-grow-1">
-                        <div
-                           (click)="openFiles()"
-                           class="mb-0 mb-md-1 user-header"
-                           [class.text-secondary]="userStatusStreamMonitor().isActive"
-                        >
-                           {{
-                              userStatus()?.customName ||
-                                 userStatus()?.lastKnownNames?.displayName ||
-                                 user?.customName ||
-                                 user?.displayName
-                           }}
-                           @if (isUserDeleted()) {
-                              <fa-icon icon="skull-crossbones" class="ms-1 me-1" />
-                           }
-                           @if (userStatus()?.label) {
-                              <fa-icon icon="tag" [tooltip]="userStatus()?.label" class="ms-1 me-1" />
-                           }
-                           @if (userStatus()?.flagbot) {
-                              <fa-icon icon="flag" class="ms-1 me-1" />
-                           }
-                        </div>
-                        <div class="meta d-flex flex-row align-items-center justify-content-between">
-                           <div>
-                              <span
-                                 class="secondary-info text-secondary font-weight-light"
-                                 [class.d-none]="!userStatus()?.lastSeen"
-                              >
-                                 {{ userForumActivity()?.mostCommonForums?.length }} fórum
-                                 @for (forum of userForumActivity()?.mostCommonForums; track forum) {
-                                    <span class="ms-1"><regor-forum-glyph [forumId]="forum" /></span>
-                                 }
-                              </span>
-                              <span class="secondary-info text-secondary font-weight-light ms-1"> </span>
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="data d-flex flex-row mt-1 mt-md-0 align-items-center justify-content-end">
-                     <div
-                        class="d-flex align-items-end align-items-md-center flex-column flex-md-row justify-content-md-end mt-1 mt-md-0"
-                     >
-                        <div class="ms-2 mt-1 mt-md-0 d-flex">
-                           @if (showStatsButton) {
-                              <regor-rounded-button
-                                 class="me-1"
-                                 faIcon="chess-board"
-                                 (action)="displayHeatmap()"
-                              />
-                           }
-                           <regor-rounded-button class="me-1" faIcon="images" (action)="openImagesDialog()" />
-                           <regor-rounded-button faIcon="file" (action)="openFiles()" />
-                        </div>
-                     </div>
-                  </div>
-               </div>
-               @if (extraContent) {
-                  <div class="card-body">
-                     <ng-content />
-                  </div>
+      <article
+         class="ur-card"
+         [class.ur-alive]="userStatus()?.status === 'ALIVE'"
+         [class.ur-deleted]="isUserDeleted()"
+      >
+         <div class="ur-main" [class.ur-loading]="userStatusStreamMonitor().isActive">
+            @if (!isUserDeleted()) {
+               <img
+                  class="ur-avatar"
+                  [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
+                  pictureTarget="SRC"
+                  [alt]="userStatus()?.lastKnownNames?.displayName"
+               />
+            }
+            <div class="ur-texts">
+               <button type="button" class="ur-name" (click)="openFiles()">
+                  {{
+                     userStatus()?.customName ||
+                        userStatus()?.lastKnownNames?.displayName ||
+                        user()?.customName ||
+                        user()?.displayName
+                  }}
+                  @if (isUserDeleted()) {
+                     <fa-icon icon="skull-crossbones" />
+                  }
+                  @if (userStatus()?.label; as label) {
+                     <fa-icon icon="tag" [title]="label" />
+                  }
+                  @if (userStatus()?.flagbot) {
+                     <fa-icon icon="flag" />
+                  }
+               </button>
+               @if (userStatus()?.lastSeen) {
+                  <span class="ur-meta">
+                     {{ userForumActivity()?.mostCommonForums?.length }} fórum
+                     @for (forum of userForumActivity()?.mostCommonForums; track forum) {
+                        <regor-forum-glyph [forumId]="forum" />
+                     }
+                  </span>
                }
             </div>
+            <div class="ur-actions">
+               @if (showStatsButton()) {
+                  <regor-ui-icon-button icon="chess-board" ariaLabel="Hőtérkép" (click)="displayHeatmap()" />
+               }
+               <regor-ui-icon-button icon="images" ariaLabel="Képek" (click)="openImagesDialog()" />
+               <regor-ui-icon-button icon="file" ariaLabel="Akta" (click)="openFiles()" />
+            </div>
          </div>
-      </div>
+         @if (extraContent()) {
+            <div class="ur-extra">
+               <ng-content />
+            </div>
+         }
+      </article>
    `,
-   styleUrls: ['./user-result.component.scss'],
-   imports: [
-      ProfilePictureDirective,
-      FaIconComponent,
-      TooltipModule,
-      ForumGlyphComponent,
-      RoundedButtonComponent,
-   ],
+   styleUrl: './user-result.component.scss',
+   changeDetection: ChangeDetectionStrategy.OnPush,
+   imports: [ProfilePictureDirective, FaIconComponent, ForumGlyphComponent, UiIconButtonComponent],
 })
 export class UserResultComponent extends WithUserStatus implements OnInit {
-   private modalWindowService = inject(ModalWindowService);
-   private router = inject(Router);
+   private readonly modalWindowService = inject(ModalWindowService);
+   private readonly router = inject(Router);
 
-   @Input()
-   public allowRefresh = false;
-   @Input()
-   public extraContent = false;
-   @Input()
-   public hideProps = false;
-   @Input()
-   public showStatsButton = true;
-   @Input()
-   public user: IUserNameWithId;
+   public readonly allowRefresh = input(false);
+   public readonly extraContent = input(false);
+   public readonly hideProps = input(false);
+   public readonly showStatsButton = input(true);
+   public readonly user = input<IUserNameWithId>();
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
          HeatmapDialogComponent,
@@ -135,16 +93,13 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       );
    }
 
-   public ngOnInit() {
+   public override ngOnInit() {
       this.fetchUserForumActivity.set(true);
-      if (this.userStatus()) {
-         this.userId.set(this.userStatus()?.userId);
-      } else if (this.user) {
-         this.userId.set(this.user.userId);
+      const userId = this.user()?.userId;
+      if (userId) {
+         this.userId.set(userId);
       }
-      if (this.userId || this.allowRefresh) {
-         super.ngOnInit();
-      }
+      super.ngOnInit();
    }
 
    public openFiles() {
@@ -161,11 +116,10 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    }
 
    public openUserFileDialog() {
-      const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
+      this.modalWindowService.showModalWindow<UserFileComponent>(
          UserFileComponent,
          { displayedInDialog: true, userId: this.userId() },
          'modal-lg full-dialog-solid',
       );
-      userFiles.init();
    }
 }

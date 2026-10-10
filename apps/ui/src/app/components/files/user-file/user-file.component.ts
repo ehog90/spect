@@ -1,48 +1,52 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IComment, IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
-import { AddUser } from '@app/store/user/user.actions';
+import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
 import {
-   CommentResultDialogComponent,
-   CommentsSource,
-} from '@components/comment-result-dialog/comment-result-dialog.component';
+   ChangeDetectionStrategy,
+   Component,
+   DestroyRef,
+   computed,
+   inject,
+   input,
+   signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
+import { AddUser } from '@app/store/user/user.actions';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
+import { ReputationPipe } from '@pipes/reputation.pipe';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastrService } from 'ngx-toastr';
-import { forkJoin } from 'rxjs';
+import { EMPTY, Observable, forkJoin, merge } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
-import { concatMap } from 'rxjs/operators';
-import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
-import { UserSearchTypeaheadComponent } from '../../search/user-search-typeahead/user-search-typeahead.component';
-import { UserHeaderComponent } from '../user-header/user-header.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { AccordionComponent } from '../../accordion/accordion.component';
+import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { DisqusReputationStylingDirective } from '../../../directives/disqus-reputation-styling.directive';
-import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
 import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
+import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
-import { FormsModule } from '@angular/forms';
+import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { UiButtonComponent } from '../../ui/button/ui-button.component';
+import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
+import { UserHeaderComponent } from '../user-header/user-header.component';
 import { UserResultComponent } from '../user-result/user-result.component';
-import { DecimalPipe, DatePipe, KeyValuePipe } from '@angular/common';
-import { ReputationPipe } from '@pipes/reputation.pipe';
 
-@UntilDestroy()
 @Component({
    selector: 'regor-user-file',
    templateUrl: './user-file.component.html',
-   styleUrls: ['./user-file.component.scss'],
+   styleUrl: './user-file.component.scss',
+   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [
       LoadingDecoratorComponent,
-      UserSearchTypeaheadComponent,
+      UiUserSearchComponent,
+      UiButtonComponent,
       UserHeaderComponent,
       FaIconComponent,
-      AccordionComponent,
       DisqusReputationStylingDirective,
       BenchmarkChartComponent,
       ForumColoringDirective,
@@ -56,281 +60,210 @@ import { ReputationPipe } from '@pipes/reputation.pipe';
       ReputationPipe,
    ],
 })
-export class UserFileComponent implements OnInit {
-   private userManagementService = inject(UserManagementService);
-   private backendService = inject(BackendService);
-   private userDataService = inject(UserDataService);
-   private essentialDataService = inject(EssentialDataService);
-   private activatedRoute = inject(ActivatedRoute);
-   private modalWindowService = inject(ModalWindowService);
-   private router = inject(Router);
-   private toastrService = inject(ToastrService);
+export class UserFileComponent {
+   private readonly userManagementService = inject(UserManagementService);
+   private readonly backendService = inject(BackendService);
+   private readonly userDataService = inject(UserDataService);
+   private readonly essentialDataService = inject(EssentialDataService);
+   private readonly modalWindowService = inject(ModalWindowService);
+   private readonly router = inject(Router);
+   private readonly toastrService = inject(ToastrService);
    private readonly store = inject(Store);
+   private readonly destroyRef = inject(DestroyRef);
 
-   // #region Properties (11)
+   private readonly routeUserId = toSignal(
+      inject(ActivatedRoute).params.pipe(map((params) => (params['userId'] as string | undefined) ?? null)),
+      { initialValue: null },
+   );
+   private readonly reloadTick = signal(0);
 
-   public commentStreamMonitor = createMonitorSignal();
-   public comments: IComment[] | null = null;
-   public displayedInDialog = false;
-   public forumData: { [key: string]: IWatchedForum } = {};
-   public idVisible = false;
-   public labelActivity: IUserActivity | null = null;
-   public labelStreamMonitor = createMonitorSignal();
-   public mainStreamMonitor = createMonitorSignal();
-   public profilesUnderLabel: IUser[] | null = null;
-   public userId: string;
-   public userStatus: IUser | null;
+   public readonly displayedInDialog = input(false);
+   public readonly userId = input<string | null>(null);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
+   public readonly currentUserId = computed(() =>
+      this.displayedInDialog() ? this.userId() : this.routeUserId(),
+   );
 
-   // #endregion Properties (11)
+   public readonly mainStreamMonitor = createMonitorSignal();
+   public readonly labelStreamMonitor = createMonitorSignal();
 
-   // #region Constructors (1)
+   public readonly userStatus = signal<IUser | null>(null);
+   public readonly forumData = signal<Record<string, IWatchedForum>>({});
+   public readonly labelActivity = signal<IUserActivity | null>(null);
+   public readonly profilesUnderLabel = signal<IUser[] | null>(null);
+   public readonly idVisible = signal(false);
+   public readonly customNameDraft = signal<string | null>(null);
+   public readonly labelDraft = signal<string | null>(null);
 
-   constructor() {}
-
-   // #endregion Constructors (1)
-
-   // #region Public Accessors (4)
-
-   public get customName(): string | null {
-      if (this.userStatus) {
-         return this.userStatus.customName;
-      }
-      return null;
+   constructor() {
+      toObservable(computed(() => ({ userId: this.currentUserId(), tick: this.reloadTick() })))
+         .pipe(
+            map(({ userId }) => userId),
+            filter((userId): userId is string => !!userId),
+            switchMap((userId) => this.load(userId)),
+            takeUntilDestroyed(),
+         )
+         .subscribe();
    }
 
-   public set customName(value: string | null) {
-      if (this.userStatus) {
-         this.userStatus.customName = value;
-      }
+   public blockUser() {
+      this.runAction((id) => this.userManagementService.blockUser(id));
    }
 
-   public get label() {
-      if (this.userStatus) {
-         return this.userStatus.label;
-      }
-      return null;
+   public blockUserDisqus() {
+      this.runAction((id) => this.userManagementService.blockUserDisqus(id));
    }
 
-   public set label(value) {
-      if (this.userStatus) {
-         this.userStatus.label = value;
-      }
+   public unblockUser() {
+      this.runAction((id) => this.userManagementService.unblockUser(id));
    }
 
-   // #endregion Public Accessors (4)
-
-   // #region Public Methods (16)
-
-   public async blockUser() {
-      if (!this.userStatus) {
-         return;
-      }
-      this.userManagementService.blockUser(this.userStatus.userId).subscribe((_) => {
-         this.queryUserStatus();
-      });
+   public unblockUserDisqus() {
+      this.runAction((id) => this.userManagementService.unblockUserDisqus(id));
    }
 
-   public async blockUserDisqus() {
-      if (!this.userStatus) {
-         return;
-      }
-      this.userManagementService.blockUserDisqus(this.userStatus.userId).subscribe((_) => {
-         this.queryUserStatus();
-      });
+   public flagbotUser() {
+      this.runAction((id) => this.userManagementService.flagbotUser(id));
+   }
+
+   public unflagbotUser() {
+      this.runAction((id) => this.userManagementService.unFlagbotUser(id));
    }
 
    public displayHeatmap(label = false) {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
-         userData: this.userStatus,
-         activity: label ? this.labelActivity : undefined,
+         userData: this.userStatus(),
+         activity: label ? this.labelActivity() : undefined,
       });
    }
 
    public downloadSavedComments() {
-      if (!this.userStatus) {
-         return;
+      const user = this.userStatus();
+      if (user) {
+         this.backendService.downloadFiles(user.userId);
       }
-      this.backendService.downloadFiles(this.userStatus.userId);
-   }
-
-   public async flagbotUser() {
-      if (!this.userStatus) {
-         return;
-      }
-      this.userManagementService.flagbotUser(this.userStatus.userId).subscribe((_) => {
-         this.queryUserStatus();
-      });
    }
 
    public mapUser(user: IUser): IUserNameWithId {
       return { userId: user.userId, ...user.lastKnownNames, customName: user.customName };
    }
 
-   public init() {
-      forkJoin([
-         this.essentialDataService.getWatchedForums(),
-         this.userDataService.getUserData(this.userId, false, true, true),
-      ])
-         .pipe(monitorSignal(this.mainStreamMonitor))
-         .subscribe(([watchedForums, userStatus]) => {
-            this.labelActivity = null;
-            this.userStatus = userStatus;
-            if (userStatus.label) {
-               this.userDataService
-                  .getUsersUnderLabel(userStatus.label, this.userId, false, true, false)
-                  .pipe(monitorSignal(this.labelStreamMonitor))
-                  .subscribe((x) => (this.profilesUnderLabel = x));
-            }
-            watchedForums.forEach((forum) => {
-               this.forumData[forum.disqusID] = forum;
-            });
-            if (this.userStatus) {
-               this.store.dispatch(
-                  new AddUser({
-                     userId: this.userStatus.userId,
-                     customName: this.userStatus.customName,
-                     displayName: this.userStatus.lastKnownNames.displayName,
-                     userName: this.userStatus.lastKnownNames.userName,
-                  }),
-               );
-               if (this.userStatus.label) {
-                  this.backendService
-                     .getAggregatedHeatmapForLabel(this.userStatus.label)
-                     .pipe()
-                     .subscribe((activity) => (this.labelActivity = activity));
-               }
-            }
-            this.comments = null;
-         });
-   }
-
-   public ngOnInit() {
-      if (!this.displayedInDialog) {
-         this.activatedRoute.params.pipe(untilDestroyed(this)).subscribe((params) => {
-            if (params.userId) {
-               this.userId = params.userId;
-               this.init();
-            }
-         });
-      }
-   }
-
-   public onUsersHeatmapEntryClick(value: any, source: CommentsSource) {
-      const commentsComponent = this.modalWindowService.showModalWindow<CommentResultDialogComponent>(
-         CommentResultDialogComponent,
-         {},
-         'modal-lg full-dialog-solid',
-      );
-      commentsComponent.displayComments(
-         source === 'USER' ? (this.userId as string) : (this.label as string),
-         value.time,
-         source,
-         value.forumId,
-      );
-   }
-
    public removeCustomName() {
-      if (!this.userStatus) {
-         return;
-      }
-      this.userDataService.removeCustomNameFromUser(this.userStatus.userId).subscribe(() => {
-         this.toastrService.info(`Egyedi név törölve.`, this.userStatus?.lastKnownNames.displayName);
-         this.customName = null;
-      });
-   }
-
-   public removeLabel() {
-      if (!this.userStatus) {
+      const user = this.userStatus();
+      if (!user) {
          return;
       }
       this.userDataService
-         .removeLabelFromUser(this.userStatus.userId)
-         .pipe(
-            concatMap((x) =>
-               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false),
-            ),
-            monitorSignal(this.labelStreamMonitor),
-         )
+         .removeCustomNameFromUser(user.userId)
+         .pipe(takeUntilDestroyed(this.destroyRef))
          .subscribe(() => {
-            this.init();
-            this.profilesUnderLabel = null;
+            this.toastrService.info('Egyedi név törölve.', user.lastKnownNames.displayName);
+            this.customNameDraft.set(null);
+            this.userStatus.update((current) => current && { ...current, customName: null });
          });
-   }
-
-   public resetUserComments() {
-      this.comments = [];
    }
 
    public saveCustomName() {
-      if (!this.userStatus || !this.customName) {
-         return;
-      }
-      this.userDataService.addCustomNameToUser(this.userStatus.userId, this.customName).subscribe(() => {
-         this.toastrService.info(
-            `"${this.customName}" beállítva, mint egyedi név.`,
-            this.userStatus?.lastKnownNames.displayName,
-         );
-      });
-   }
-
-   public saveLabel() {
-      if (!this.userStatus || !this.label) {
+      const user = this.userStatus();
+      const customName = this.customNameDraft();
+      if (!user || !customName) {
          return;
       }
       this.userDataService
-         .addLabelToUser(this.userStatus.userId, this.label)
-         .pipe(
-            concatMap((x) =>
-               this.userDataService.getUsersUnderLabel(x.label as string, this.userId, true, false, false),
-            ),
-            monitorSignal(this.labelStreamMonitor),
-         )
+         .addCustomNameToUser(user.userId, customName)
+         .pipe(takeUntilDestroyed(this.destroyRef))
          .subscribe(() => {
-            this.init();
+            this.toastrService.info(
+               `"${customName}" beállítva, mint egyedi név.`,
+               user.lastKnownNames.displayName,
+            );
+            this.userStatus.update((current) => current && { ...current, customName });
          });
    }
 
-   public async unblockUser() {
-      if (!this.userStatus) {
+   public saveLabel() {
+      const user = this.userStatus();
+      const label = this.labelDraft();
+      if (!user || !label) {
          return;
       }
-      this.userManagementService.unblockUser(this.userStatus.userId).subscribe((_) => {
-         this.queryUserStatus();
-      });
+      this.userDataService
+         .addLabelToUser(user.userId, label)
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe(() => this.reload());
    }
 
-   public async unblockUserDisqus() {
-      if (!this.userStatus) {
+   public removeLabel() {
+      const user = this.userStatus();
+      if (!user) {
          return;
       }
-      this.userManagementService.unblockUserDisqus(this.userStatus.userId).subscribe((_) => {
-         this.queryUserStatus();
-      });
-   }
-
-   public async unflagbotUser() {
-      if (!this.userStatus) {
-         return;
-      }
-      this.userManagementService.unFlagbotUser(this.userStatus.userId).subscribe((_) => {
-         this.queryUserStatus();
-      });
+      this.userDataService
+         .removeLabelFromUser(user.userId)
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe(() => this.reload());
    }
 
    public userSelected(user: IUser) {
       this.router.navigate(['user-file', user.userId]);
    }
 
-   // #endregion Public Methods (16)
-
-   // #region Protected Methods (1)
-
-   protected queryUserStatus(): void {
-      this.userDataService.getUserData(this.userId, true, true, true).subscribe((x) => (this.userStatus = x));
+   private reload() {
+      this.reloadTick.update((tick) => tick + 1);
    }
 
-   // #endregion Protected Methods (1)
+   private load(userId: string): Observable<unknown> {
+      return forkJoin([
+         this.essentialDataService.getWatchedForums(),
+         this.userDataService.getUserData(userId, false, true, true),
+      ]).pipe(
+         monitorSignal(this.mainStreamMonitor),
+         tap(([watchedForums, user]) => this.apply(watchedForums, user)),
+         switchMap(([, user]) => (user.label ? this.loadLabelData(userId, user.label) : EMPTY)),
+      );
+   }
+
+   private loadLabelData(userId: string, label: string): Observable<unknown> {
+      return merge(
+         this.userDataService.getUsersUnderLabel(label, userId, false, true, false).pipe(
+            monitorSignal(this.labelStreamMonitor),
+            tap((profiles) => this.profilesUnderLabel.set(profiles)),
+         ),
+         this.backendService
+            .getAggregatedHeatmapForLabel(label)
+            .pipe(tap((activity) => this.labelActivity.set(activity))),
+      );
+   }
+
+   private apply(watchedForums: IWatchedForum[], user: IUser) {
+      this.userStatus.set(user);
+      this.customNameDraft.set(user.customName);
+      this.labelDraft.set(user.label);
+      this.labelActivity.set(null);
+      this.profilesUnderLabel.set(null);
+      const forums: Record<string, IWatchedForum> = {};
+      watchedForums.forEach((forum) => (forums[forum.disqusID] = forum));
+      this.forumData.set(forums);
+      this.store.dispatch(
+         new AddUser({
+            userId: user.userId,
+            customName: user.customName,
+            displayName: user.lastKnownNames.displayName,
+            userName: user.lastKnownNames.userName,
+         }),
+      );
+   }
+
+   private runAction(action: (userId: string) => Observable<unknown>) {
+      const user = this.userStatus();
+      if (!user) {
+         return;
+      }
+      action(user.userId)
+         .pipe(
+            switchMap(() => this.userDataService.getUserData(user.userId, true, true, true)),
+            takeUntilDestroyed(this.destroyRef),
+         )
+         .subscribe((updated) => this.userStatus.set(updated));
+   }
 }

@@ -294,7 +294,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    }
 
    public openUserFileDialog() {
-      const userFiles = this.modalWindowService.showModalWindow<UserFileComponent>(
+      this.modalWindowService.showModalWindow<UserFileComponent>(
          UserFileComponent,
          {
             displayedInDialog: true,
@@ -302,7 +302,6 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          },
          'modal-lg full-dialog-solid',
       );
-      userFiles.init();
    }
 
    public speech() {

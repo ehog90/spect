@@ -1,113 +1,179 @@
 @import '../../../../styling/loaders/rasta-loader.nontheme';
-@import '../../../../styling/bs-imports';
 
-$scroll-size: 0.5rem;
+:host {
+   display: block;
+   color: var(--bs-primary);
+}
 
-div {
-   &.heatmap-holder {
-      overflow-x: scroll;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: $scroll-size * 0.3;
-   }
+.hm-toolbar {
+   display: inline-flex;
+   margin-bottom: 0.6rem;
+   padding: 0.2rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+}
 
-   &.daily {
-      &.weekend {
-         background-color: lighten($dark, 10%);
+.hm-toggle {
+   padding: 0.25rem 0.9rem;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: inherit;
+   font-size: 0.78rem;
+   font-weight: 700;
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease;
 
-         &>.date {
-            background-color: lighten($dark, 3%);
-         }
-
-         >.hour-entry {}
-      }
-
-      &>.date {
-         font-size: 0.7rem;
-         height: 2rem;
-         background-color: darken($dark, 10%);
-         color: $primary;
-         cursor: pointer;
-      }
-
-      margin-bottom: 1rem;
-
-      &>.hour-entry {
-         width: 1rem;
-         height: 1rem;
-         font-size: 0.7rem;
-
-         &.zero {
-            opacity: 0.5;
-         }
-
-         &.axis {
-            width: 1.5rem;
-            margin-right: 0.1rem;
-            background-color: darken($dark, 20%);
-            color: $primary;
-
-            &.top {
-               height: 2rem;
-            }
-         }
-      }
+   &.hm-toggle-active {
+      background: rgba(var(--bs-primary-rgb), 0.9);
+      color: #14171a;
    }
 }
 
-svg.heatmap {
-   &.hidden {
-      height: 0 !important;
+.hm-scroll {
+   min-height: 4rem;
+   overflow-x: auto;
+   overflow-y: hidden;
+   -webkit-overflow-scrolling: touch;
+   padding-bottom: 0.3rem;
+}
+
+.hm-svg {
+   display: block;
+   font-family: inherit;
+
+   .hm-axis {
+      fill: rgba(var(--bs-primary-rgb), 0.06);
    }
 
-   .hour-label {
-      font-size: 0.7rem;
-      fill: darken($dark, 10%);
-      cursor: pointer;
+   .hm-axis-band {
+      fill: transparent;
+
+      &.hm-alternate {
+         fill: rgba(var(--bs-primary-rgb), 0.07);
+      }
    }
 
-   .axis {
-      fill: darken($dark, 15%);
+   .hm-axis-text {
+      fill: rgba(var(--bs-primary-rgb), 0.8);
+      font-size: 0.68rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      dominant-baseline: central;
+      pointer-events: none;
    }
 
-   .business-hours {
-      fill: #191c1eaa;
+   .hm-hour-text {
+      text-anchor: middle;
    }
 
-   .weekend {
-      fill: #191c1eaa;
+   .hm-business {
+      fill: rgba(var(--bs-primary-rgb), 0.06);
    }
 
-   .border-line {
-      stroke: lighten($dark, 25%);
+   .hm-weekend {
+      fill: rgba(0, 0, 0, 0.22);
+      pointer-events: none;
    }
 
-   .grid-line {
-      stroke: lighten($dark, 5%);
+   .hm-grid {
+      stroke: rgba(var(--bs-primary-rgb), 0.07);
       stroke-width: 0.6;
 
-      &.primary {
-         stroke: lighten($dark, 20%);
+      &.hm-grid-major {
+         stroke: rgba(var(--bs-primary-rgb), 0.2);
          stroke-width: 0.8;
       }
    }
 
-   .header-background {
-      fill: lighten($dark, 5%);
+   .hm-border {
+      fill: none;
+      stroke: rgba(var(--bs-primary-rgb), 0.2);
    }
 
-   .axis-text {
-      fill: lighten($dark, 25%);
-      font-size: 0.7rem;
-      text-align: center;
-   }
-
-   .empty-entry {
-      opacity: 0.5;
-      fill: hsl(210, 100%, 50%);
-   }
-
-   .entry {
+   .hm-cell {
       cursor: pointer;
+      outline: none;
+
+      &:hover .hm-cell-rect,
+      &:focus-visible .hm-cell-rect {
+         stroke: #fff;
+         stroke-width: 1.5;
+      }
    }
+
+   .hm-count {
+      fill: #14171a;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-anchor: middle;
+      pointer-events: none;
+   }
+
+   &.hm-animated .hm-cell {
+      animation: hm-pop 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      transform-box: fill-box;
+      transform-origin: center;
+   }
+}
+
+@keyframes hm-pop {
+   from {
+      opacity: 0;
+      transform: scale(0.4);
+   }
+
+   to {
+      opacity: 1;
+      transform: scale(1);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-svg.hm-animated .hm-cell {
+      animation: none;
+   }
+}
+
+.hm-controls {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.4rem;
+   margin: 0.7rem 0 0.3rem;
+}
+
+.hm-forum {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.38rem 0.8rem;
+   border: 1px solid transparent;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.15);
+   font-size: 0.8rem;
+   font-weight: 700;
+   cursor: pointer;
+   opacity: 0.8;
+   transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+
+   &:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+   }
+
+   &.hm-forum-active {
+      opacity: 1;
+      box-shadow: 0 0 0 0.18rem rgba(var(--bs-primary-rgb), 0.45);
+   }
+}
+
+.hm-empty {
+   margin: 0.8rem 0;
+   font-weight: 600;
 }

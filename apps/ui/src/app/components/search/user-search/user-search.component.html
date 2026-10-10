@@ -1,0 +1,54 @@
+<h2 class="cs-title">Akták keresése</h2>
+
+<section class="cs-section">
+   <h5 class="cs-section-title"><fa-icon icon="user" />Felhasználó</h5>
+   <div class="cs-input">
+      <input
+         type="text"
+         class="cs-text"
+         placeholder="Keresés"
+         [(ngModel)]="searchString"
+         (keyup.enter)="search()"
+      />
+      @if (searchString()) {
+         <button type="button" class="cs-icon-btn cs-icon-btn-danger" (click)="clear()" title="Törlés">
+            <fa-icon icon="trash" />
+         </button>
+      }
+      <button type="button" class="cs-icon-btn" (click)="search()" title="Keresés">
+         <fa-icon icon="search" />
+      </button>
+   </div>
+</section>
+
+<div class="cs-grid">
+   <div class="cs-results">
+      @let found = results();
+      @if (found === null && !streamMonitor().isActive) {
+         <h5 class="cs-result-status">
+            <fa-icon icon="search" />
+            A keresési eredmények itt jelennek meg.
+         </h5>
+      }
+      @if (!streamMonitor().isActive && found) {
+         @if (found.length === 0) {
+            <h5 class="cs-result-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</h5>
+         } @else {
+            <h5 class="cs-result-status"><fa-icon icon="users" /> {{ found.length }} találat</h5>
+         }
+      }
+      <regor-loading-decorator [streamMonitor]="streamMonitor()" />
+      @for (result of found; track result.userId) {
+         <regor-user-result [user]="result" [allowRefresh]="true" [extraContent]="false" />
+      }
+   </div>
+
+   @if (lastCheckedUsers()?.length) {
+      <div class="cs-results">
+         <h5 class="cs-result-status"><fa-icon icon="eye" /> Legutolsó megtekintések</h5>
+         @for (user of lastCheckedUsers(); track user.userId) {
+            <regor-user-result [user]="user" [allowRefresh]="true" [extraContent]="false" />
+         }
+      </div>
+   }
+</div>

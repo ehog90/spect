@@ -1,5 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
+import {
+   ComponentInputs,
+   FullScreenDialogWrapperComponent,
+} from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
 import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Injectable({
@@ -15,7 +18,7 @@ export class ModalWindowService {
 
    public showModalWindow<T>(
       component: any,
-      parameters: Partial<T>,
+      parameters: ComponentInputs<T>,
       wrapperClass = 'modal-lg full-dialog-transparent',
       header = '',
    ): T {

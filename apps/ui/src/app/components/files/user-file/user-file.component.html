@@ -1,259 +1,196 @@
 <regor-loading-decorator [streamMonitor]="mainStreamMonitor()" />
-@if (!mainStreamMonitor().isActive && userStatus) {
-   <div>
-      @if (!displayedInDialog) {
-         <div class="mt-0 mb-3">
-            <div class="input-group spect-input">
-               <regor-user-search-typeahead
-                  (userSelected)="userSelected($event)"
-                  placeholder="Felhasználó keresése"
-               />
-            </div>
-         </div>
-      }
-      <div class="mb-3">
-         @if (!mainStreamMonitor().isActive && userStatus !== null) {
-            <regor-user-header [userStatus]="userStatus" />
+@if (!mainStreamMonitor().isActive && userStatus(); as user) {
+   @if (!displayedInDialog()) {
+      <regor-ui-user-search
+         class="uf-search"
+         placeholder="Felhasználó keresése"
+         (userSelected)="userSelected($event)"
+      />
+   }
+
+   <regor-user-header [userStatus]="user" />
+
+   <section class="uf-section">
+      <h5 class="uf-section-title"><fa-icon icon="chart-bar" />Hőtérképek</h5>
+      <div class="uf-actions">
+         <regor-ui-button [icon]="['fas', 'chart-bar']" (click)="displayHeatmap()">
+            Ez a felhasználó
+         </regor-ui-button>
+         @if (labelActivity()) {
+            <regor-ui-button [icon]="['fas', 'chart-bar']" (click)="displayHeatmap(true)"
+               >Címke</regor-ui-button
+            >
          }
       </div>
-      @if (!mainStreamMonitor().isActive && userStatus !== null) {
-         <div class="card bg-dark mb-3">
-            <div class="card-header text-primary">
-               <h5>Hőtérképek</h5>
-            </div>
-            <div class="card-body">
-               <button class="btn btn-sm btn-primary mb-1 me-1" (click)="displayHeatmap()">
-                  <fa-icon [icon]="['fas', 'chart-bar']" /> Ez a felhasználó
-               </button>
-               @if (labelActivity !== null) {
-                  <button class="btn btn-sm btn-primary mb-1 me-1" (click)="displayHeatmap(true)">
-                     <fa-icon [icon]="['fas', 'chart-bar']" /> Címke
-                  </button>
+   </section>
+
+   @if ((user.benchmarkHistory?.length ?? 0) > 1) {
+      <section class="uf-section">
+         <h5 class="uf-section-title">
+            <fa-icon icon="chart-line" />Elfogadottság
+            <span
+               class="badge rounded-pill watched"
+               regorDisqusReputationStyling
+               [reputation]="user.benchmark?.label"
+            >
+               {{ user.benchmark?.reputation | number: '1.3-3' }} ({{ user.benchmark?.label | reputation }})
+            </span>
+         </h5>
+         <regor-benchmark-chart [benchmarkHistory]="user.benchmarkHistory" />
+      </section>
+   }
+
+   <details class="uf-section uf-details">
+      <summary class="uf-section-title"><fa-icon icon="id-card" />Adatok, ismert nicknevek</summary>
+      <div class="uf-data">
+         <div class="uf-row">
+            <span class="uf-label">Disqus azonosító</span>
+            <span class="uf-value">
+               <regor-ui-button
+                  size="sm"
+                  [icon]="['fas', idVisible() ? 'eye-slash' : 'eye']"
+                  (click)="idVisible.set(!idVisible())"
+               >
+                  {{ idVisible() ? 'Elrejtés' : 'Mutatás' }}
+               </regor-ui-button>
+               @if (idVisible()) {
+                  <span>{{ user.userId }}</span>
                }
-            </div>
+            </span>
          </div>
-      }
-      @if (!mainStreamMonitor().isActive && userStatus !== null && userStatus?.benchmarkHistory?.length > 1) {
-         <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none">
-            <div accordion-title>
-               <h5>
-                  Elfogadottság:
-                  <span
-                     class="badge rounded-pill watched"
-                     regorDisqusReputationStyling
-                     [reputation]="userStatus?.benchmark?.label"
-                  >
-                     {{ userStatus?.benchmark?.reputation | number: '1.3-3' }} ({{
-                        userStatus?.benchmark?.label | reputation
-                     }})
-                  </span>
-               </h5>
-            </div>
-            <div accordion-content>
-               @if (userStatus) {
-                  <regor-benchmark-chart [benchmarkHistory]="userStatus?.benchmarkHistory" />
-               }
-            </div>
-         </regor-accordion>
-      }
-      @if (!mainStreamMonitor().isActive && userStatus !== null) {
-         <regor-accordion [isTextPrimary]="true" [expanded]="false" footer="none">
-            <div accordion-title>
-               <h5>Adatok, Ismert nickenevek</h5>
-            </div>
-            <div accordion-content>
-               <div class="row">
-                  <div class="col-12 col-md-4 title">Disqus azonosító</div>
-                  <div class="col-12 col-md-8 d-flex align-items-center">
-                     <button class="btn btn-primary btn-sm me-2" (click)="idVisible = !idVisible">
-                        {{ idVisible ? 'Elrejtés' : 'Mutatás' }}
-                     </button>
-                     @if (idVisible) {
-                        <span>{{ userStatus.userId }}</span>
-                     }
-                  </div>
-               </div>
-               <div class="row">
-                  <div class="col-12 col-md-4 title">Regisztrált</div>
-                  <div class="col-12 col-md-8 d-flex align-items-center">
-                     {{ userStatus.joinDate | date: 'yyyy-MM-dd HH:mm' }}
-                  </div>
-               </div>
-               <div class="row">
-                  <div class="col-12 col-md-4 title">Utolsó észlelt tevékenység</div>
-                  <div class="col-12 col-md-8">
-                     {{ userStatus.lastSeen | date: 'yyyy-MM-dd HH:mm' }}
-                  </div>
-               </div>
-               <h5>Kommentszekciónkénti tevékenység</h5>
-               @for (byForum of userStatus.activityByForum | keyvalue; track byForum) {
-                  <div class="row mb-2 mt-1">
-                     <div class="col-12 col-md-4 title">
-                        @if (!forumData[byForum.key]) {
-                           <span class="badge rounded-pill bg-primary">{{ byForum.key }}</span>
-                        } @else {
-                           <span
-                              class="badge rounded-pill"
-                              regorForumColoring
-                              [class.bg-primary]="!forumData[byForum.key]?.visualData?.foregroundColor"
-                              [bgColor]="forumData[byForum.key]?.visualData?.backgroundColor"
-                              [fgColor]="forumData[byForum.key]?.visualData?.foregroundColor"
-                              [brColor]="forumData[byForum.key]?.visualData?.foregroundColor"
-                           >
-                              <regor-forum-glyph
-                                 [forumId]="byForum.key"
-                                 [showFallback]="false"
-                                 class="me-1"
-                              />
-                              {{ forumData[byForum.key]?.name }}
-                           </span>
-                        }
-                     </div>
-                     <div class="col-12 col-md-8">
-                        @for (byForumEntry of byForum.value; track byForumEntry) {
-                           <div>
-                              <b>{{ byForumEntry.displayName }}</b> ({{ byForumEntry.userName }}):
-                              {{ byForumEntry.count }} komment, utoljára aktív
-                              <b>{{ byForumEntry.lastActivity | date: 'yyyy-MM-dd HH:mm' }}</b>
-                           </div>
-                        }
-                     </div>
-                  </div>
-               }
-            </div>
-         </regor-accordion>
-      }
-      @if (!mainStreamMonitor().isActive && userStatus !== null) {
-         <regor-accordion [isTextPrimary]="true" [expanded]="true" footer="none">
-            <div accordion-title>
-               <h5>Műveletek</h5>
-            </div>
-            <div accordion-content>
-               <div class="row">
-                  <div class="col-12 col-md-6 md-d-flex md-align-items-center">
-                     @if (userStatus?.blocked) {
-                        <button
-                           class="btn btn-sm btn-primary mb-1 me-1"
-                           (click)="unblockUser()"
-                           [disabled]=""
-                        >
-                           <fa-icon [icon]="['fas', 'unlock']" /> Spect blokk feloldása
-                        </button>
-                     }
-                     @if (!userStatus?.blocked) {
-                        <button class="btn btn-sm btn-primary mb-1 me-1" (click)="blockUser()" [disabled]="">
-                           <fa-icon [icon]="['fas', 'ban']" /> Spect blokk
-                        </button>
-                     }
-                     <button
-                        class="btn btn-sm btn-primary mb-1 me-1"
-                        (click)="blockUserDisqus()"
-                        [disabled]=""
-                     >
-                        <fa-icon [icon]="['fas', 'ban']" /> Disqus blokk
-                     </button>
-                     <button
-                        class="btn btn-sm btn-primary mb-1 me-1"
-                        (click)="unblockUserDisqus()"
-                        [disabled]=""
-                     >
-                        <fa-icon [icon]="['fas', 'unlock']" /> Disqus blokk levétele
-                     </button>
-                     @if (!userStatus?.flagbot) {
-                        <button
-                           class="btn btn-sm btn-primary mb-1 me-1"
-                           (click)="flagbotUser()"
-                           [disabled]=""
-                        >
-                           <fa-icon [icon]="['fas', 'flag']" /> Flagbotok bekapcsolása
-                        </button>
-                     }
-                     @if (userStatus?.flagbot) {
-                        <button
-                           class="btn btn-sm btn-primary mb-1 me-1"
-                           (click)="unflagbotUser()"
-                           [disabled]=""
-                        >
-                           <fa-icon [icon]="['fas', 'flag']" /> Flagbotok levétele
-                        </button>
-                     }
-                     <button
-                        class="btn btn-sm btn-primary mb-1 me-1"
-                        [routerLink]="['/media-view', userStatus?.userId, { expand: true }]"
-                     >
-                        <fa-icon class="me-1" [icon]="['fas', 'images']" /> Feltöltött képek megtekintése
-                     </button>
-                  </div>
-                  <div class="col-12 col-md-6">
-                     <div class="input-group spect-input">
-                        <div class="input-group-text">Egyedi név</div>
-                        <input
-                           type="text"
-                           [(ngModel)]="customName"
-                           placeholder="Egyedi név beállítása"
-                           class="form-control spect-input"
-                        />
-                        <span class="input-group-text text-md-center" (click)="saveCustomName()">
-                           <fa-icon [icon]="['fas', 'save']" />
-                        </span>
-                        <span class="input-group-text text-md-center" (click)="removeCustomName()">
-                           <fa-icon [icon]="['fas', 'trash']" />
-                        </span>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </regor-accordion>
-      }
-      @if (!mainStreamMonitor().isActive && userStatus !== null) {
-         <div class="card bg-dark mb-3">
-            <div class="card-header text-primary">
-               <h5>Címke, és társított profilok</h5>
-            </div>
-            <div class="card-body">
-               <div class="row">
-                  <div class="col-12">
-                     <regor-loading-decorator [streamMonitor]="labelStreamMonitor()">
-                        <div class="input-group spect-input">
-                           <div class="input-group-text">Címke</div>
-                           <input
-                              [(ngModel)]="label"
-                              type="text"
-                              placeholder="Címke hozzáadása"
-                              class="form-control spect-input"
-                           />
-                           <span class="input-group-text text-md-center" (click)="saveLabel()">
-                              <fa-icon [icon]="['fas', 'save']" />
-                           </span>
-                           <span class="input-group-text text-md-center" (click)="removeLabel()">
-                              <fa-icon [icon]="['fas', 'trash']" />
-                           </span>
-                        </div>
-                        <div class="pb-2 pt-2">
-                           @if (label && profilesUnderLabel?.length === 0) {
-                              <div class="text-primary">Nincs másik társított profil a címke mögött.</div>
-                           }
-                           @if (profilesUnderLabel?.length > 0) {
-                              <div>
-                                 @for (user of profilesUnderLabel; track user) {
-                                    <regor-user-result
-                                       [hideProps]="true"
-                                       [user]="mapUser(user)"
-                                       [extraContent]="false"
-                                       [showStatsButton]="true"
-                                    />
-                                 }
-                              </div>
-                           }
-                        </div>
-                     </regor-loading-decorator>
-                  </div>
-               </div>
-            </div>
-            @if (userStatus === null) {
-               <h5 class="text-primary">Nincs információ</h5>
-            }
+         <div class="uf-row">
+            <span class="uf-label">Regisztrált</span>
+            <span class="uf-value">{{ user.joinDate | date: 'yyyy-MM-dd HH:mm' }}</span>
          </div>
-      }
-   </div>
+         <div class="uf-row">
+            <span class="uf-label">Utolsó észlelt tevékenység</span>
+            <span class="uf-value">{{ user.lastSeen | date: 'yyyy-MM-dd HH:mm' }}</span>
+         </div>
+
+         <h6 class="uf-subtitle">Kommentszekciónkénti tevékenység</h6>
+         @for (byForum of user.activityByForum | keyvalue; track byForum.key) {
+            @let forum = forumData()[byForum.key];
+            <div class="uf-row">
+               <span class="uf-label">
+                  @if (!forum) {
+                     <span class="badge rounded-pill bg-primary">{{ byForum.key }}</span>
+                  } @else {
+                     <span
+                        class="badge rounded-pill"
+                        regorForumColoring
+                        [class.bg-primary]="!forum.visualData?.foregroundColor"
+                        [bgColor]="forum.visualData?.backgroundColor"
+                        [fgColor]="forum.visualData?.foregroundColor"
+                        [brColor]="forum.visualData?.foregroundColor"
+                     >
+                        <regor-forum-glyph [forumId]="byForum.key" [showFallback]="false" class="me-1" />
+                        {{ forum.name }}
+                     </span>
+                  }
+               </span>
+               <span class="uf-value uf-value-stack">
+                  @for (entry of byForum.value; track $index) {
+                     <span>
+                        <b>{{ entry.displayName }}</b> ({{ entry.userName }}): {{ entry.count }} komment,
+                        utoljára aktív <b>{{ entry.lastActivity | date: 'yyyy-MM-dd HH:mm' }}</b>
+                     </span>
+                  }
+               </span>
+            </div>
+         }
+      </div>
+   </details>
+
+   <section class="uf-section">
+      <h5 class="uf-section-title"><fa-icon icon="tools" />Műveletek</h5>
+      <div class="uf-actions">
+         @if (user.blocked) {
+            <regor-ui-button [icon]="['fas', 'unlock']" (click)="unblockUser()">
+               Spect blokk feloldása
+            </regor-ui-button>
+         } @else {
+            <regor-ui-button [icon]="['fas', 'ban']" (click)="blockUser()">Spect blokk</regor-ui-button>
+         }
+         <regor-ui-button [icon]="['fas', 'ban']" (click)="blockUserDisqus()">Disqus blokk</regor-ui-button>
+         <regor-ui-button [icon]="['fas', 'unlock']" (click)="unblockUserDisqus()">
+            Disqus blokk levétele
+         </regor-ui-button>
+         @if (user.flagbot) {
+            <regor-ui-button [icon]="['fas', 'flag']" (click)="unflagbotUser()"
+               >Flagbotok levétele</regor-ui-button
+            >
+         } @else {
+            <regor-ui-button [icon]="['fas', 'flag']" (click)="flagbotUser()">
+               Flagbotok bekapcsolása
+            </regor-ui-button>
+         }
+         <regor-ui-button
+            [icon]="['fas', 'images']"
+            [routerLink]="['/media-view', user.userId, { expand: true }]"
+         >
+            Feltöltött képek megtekintése
+         </regor-ui-button>
+      </div>
+
+      <div class="uf-input">
+         <span class="uf-input-label">Egyedi név</span>
+         <input
+            type="text"
+            class="uf-text"
+            placeholder="Egyedi név beállítása"
+            [(ngModel)]="customNameDraft"
+            (keyup.enter)="saveCustomName()"
+         />
+         <button type="button" class="uf-icon-btn" (click)="saveCustomName()" title="Mentés">
+            <fa-icon icon="save" />
+         </button>
+         <button
+            type="button"
+            class="uf-icon-btn uf-icon-btn-danger"
+            (click)="removeCustomName()"
+            title="Törlés"
+         >
+            <fa-icon icon="trash" />
+         </button>
+      </div>
+   </section>
+
+   <section class="uf-section">
+      <h5 class="uf-section-title"><fa-icon icon="tag" />Címke, és társított profilok</h5>
+      <regor-loading-decorator [streamMonitor]="labelStreamMonitor()">
+         <div class="uf-input">
+            <span class="uf-input-label">Címke</span>
+            <input
+               type="text"
+               class="uf-text"
+               placeholder="Címke hozzáadása"
+               [(ngModel)]="labelDraft"
+               (keyup.enter)="saveLabel()"
+            />
+            <button type="button" class="uf-icon-btn" (click)="saveLabel()" title="Mentés">
+               <fa-icon icon="save" />
+            </button>
+            <button
+               type="button"
+               class="uf-icon-btn uf-icon-btn-danger"
+               (click)="removeLabel()"
+               title="Törlés"
+            >
+               <fa-icon icon="trash" />
+            </button>
+         </div>
+         @let profiles = profilesUnderLabel();
+         @if (user.label && profiles?.length === 0) {
+            <p class="uf-empty">Nincs másik társított profil a címke mögött.</p>
+         }
+         @for (profile of profiles; track profile.userId) {
+            <regor-user-result
+               [hideProps]="true"
+               [user]="mapUser(profile)"
+               [extraContent]="false"
+               [showStatsButton]="true"
+            />
+         }
+      </regor-loading-decorator>
+   </section>
 }

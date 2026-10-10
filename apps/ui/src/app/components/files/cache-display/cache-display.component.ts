@@ -1,28 +1,18 @@
-import { Component, Input } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
    selector: 'regor-cache-display',
    template: `
-      <div class="row">
-         <div class="col-12">
-            <div class="card bg-dark text-primary">
-               <div class="card-body">
-                  <div>Cache ideje</div>
-                  <div>{{ time | date: 'MM-dd HH:mm:ss' }}</div>
-               </div>
-            </div>
-         </div>
+      <div class="cache-display">
+         <span class="cache-label">Cache ideje</span>
+         <span class="cache-time">{{ time() | date: 'MM-dd HH:mm:ss' }}</span>
       </div>
    `,
-   styleUrls: ['./cache-display.component.scss'],
+   styleUrl: './cache-display.component.scss',
+   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [DatePipe],
 })
 export class CacheDisplayComponent {
-   // #region Properties (1)
-
-   @Input()
-   public time: string | Date | null;
-
-   // #endregion Properties (1)
+   public readonly time = input<string | Date | null>(null);
 }

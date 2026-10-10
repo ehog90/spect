@@ -1,0 +1,196 @@
+@if (allow3d() && userActivity()?.allComments) {
+   <div class="hm-toolbar" role="group" aria-label="Nézet">
+      <button type="button" class="hm-toggle" [class.hm-toggle-active]="!is3d()" (click)="is3d.set(false)">
+         2D
+      </button>
+      <button type="button" class="hm-toggle" [class.hm-toggle-active]="is3d()" (click)="is3d.set(true)">
+         3D
+      </button>
+   </div>
+}
+
+@if (is3d() && allow3d()) {
+   <regor-heatmap-3d [cells]="cells3d()" [dayCount]="days().length" (cellClick)="click3dCell($event)" />
+} @else {
+   <div class="hm-scroll" [class.placeholder-animation]="streamMonitor().isActive">
+      @if (userActivity()?.allComments) {
+         <svg
+            class="hm-svg"
+            [class.hm-animated]="animations()"
+            [attr.width]="svgWidth()"
+            [attr.height]="svgHeight()"
+            [attr.viewBox]="'0 0 ' + svgWidth() + ' ' + svgHeight()"
+            role="img"
+            aria-label="Hőtérkép"
+         >
+            <!-- Business hours -->
+            <rect
+               class="hm-business"
+               [attr.x]="hourAxisSize()"
+               [attr.y]="dateAxisSize() + gridBlockSize() * 8"
+               [attr.width]="gridWidth()"
+               [attr.height]="gridBlockSize() * 9"
+            />
+
+            <!-- Weekends -->
+            @for (column of columns(); track column.index) {
+               @if (column.weekend) {
+                  <rect
+                     class="hm-weekend"
+                     [attr.x]="column.x"
+                     [attr.y]="dateAxisSize()"
+                     [attr.width]="gridBlockSize()"
+                     [attr.height]="gridHeight()"
+                  />
+               }
+            }
+
+            <!-- Axes -->
+            @if (displayDateAxis()) {
+               <rect
+                  class="hm-axis"
+                  x="0"
+                  y="0"
+                  [attr.width]="hourAxisSize() + gridWidth()"
+                  [attr.height]="dateAxisSize()"
+               />
+               @for (column of columns(); track column.index) {
+                  <rect
+                     class="hm-axis-band"
+                     [class.hm-alternate]="column.index % 2 === 0"
+                     [attr.x]="column.x"
+                     y="0"
+                     [attr.width]="gridBlockSize()"
+                     [attr.height]="dateAxisSize()"
+                  />
+                  <text
+                     class="hm-axis-text"
+                     [attr.x]="column.x + gridBlockSize() / 2"
+                     [attr.y]="dateAxisSize() - 6"
+                     [attr.transform]="
+                        'rotate(-90 ' + (column.x + gridBlockSize() / 2) + ' ' + (dateAxisSize() - 6) + ')'
+                     "
+                  >
+                     {{ column.label }}
+                  </text>
+               }
+            }
+            @if (displayHourAxis()) {
+               <rect
+                  class="hm-axis"
+                  x="0"
+                  [attr.y]="dateAxisSize()"
+                  [attr.width]="hourAxisSize()"
+                  [attr.height]="gridHeight()"
+               />
+               @for (hour of hours; track hour) {
+                  <text
+                     class="hm-axis-text"
+                     class="hm-axis-text hm-hour-text"
+                     [attr.x]="hourAxisSize() / 2"
+                     [attr.y]="dateAxisSize() + gridBlockSize() * hour + gridBlockSize() / 2"
+                  >
+                     {{ hour }}h
+                  </text>
+               }
+            }
+
+            <!-- Grid -->
+            @if (showGridLines()) {
+               @for (hour of hours; track hour) {
+                  <line
+                     class="hm-grid"
+                     [class.hm-grid-major]="hour % 6 === 0"
+                     x1="0"
+                     [attr.y1]="dateAxisSize() + gridBlockSize() * hour"
+                     [attr.x2]="hourAxisSize() + gridWidth()"
+                     [attr.y2]="dateAxisSize() + gridBlockSize() * hour"
+                  />
+               }
+               @for (column of columns(); track column.index) {
+                  <line
+                     class="hm-grid"
+                     [attr.x1]="column.x"
+                     [attr.y1]="dateAxisSize()"
+                     [attr.x2]="column.x"
+                     [attr.y2]="dateAxisSize() + gridHeight()"
+                  />
+               }
+               <rect
+                  class="hm-border"
+                  [attr.x]="hourAxisSize()"
+                  [attr.y]="dateAxisSize()"
+                  [attr.width]="gridWidth()"
+                  [attr.height]="gridHeight()"
+               />
+               <line
+                  class="hm-border"
+                  x1="0"
+                  [attr.y1]="dateAxisSize() + gridHeight()"
+                  [attr.x2]="hourAxisSize()"
+                  [attr.y2]="dateAxisSize() + gridHeight()"
+               />
+            }
+
+            <!-- Entries -->
+            @for (cell of cells(); track cell.key) {
+               <g
+                  class="hm-cell"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-label]="cell.label"
+                  [style.animation-delay.ms]="cell.delay"
+                  (click)="clickCell(cell)"
+                  (keydown.enter)="clickCell(cell)"
+               >
+                  <title>{{ cell.label }}</title>
+                  <rect
+                     class="hm-cell-rect"
+                     [attr.x]="cell.x + 1"
+                     [attr.y]="cell.y + 1"
+                     [attr.width]="gridBlockSize() - 2"
+                     [attr.height]="gridBlockSize() - 2"
+                     rx="3"
+                     [attr.fill]="cell.color"
+                  />
+                  @if (displayCounts()) {
+                     <text
+                        class="hm-count"
+                        [attr.x]="cell.x + gridBlockSize() / 2"
+                        [attr.y]="cell.y + gridBlockSize() - 4"
+                     >
+                        {{ cell.count }}
+                     </text>
+                  }
+               </g>
+            }
+         </svg>
+      }
+   </div>
+}
+
+@if (displayControls() && userActivity()?.allComments) {
+   <div class="hm-controls">
+      <regor-ui-button [active]="currentForum() === null" (click)="selectForum(null)"
+         >Mindenhol</regor-ui-button
+      >
+      @for (forum of activeForums(); track forum.disqusID) {
+         <button
+            type="button"
+            class="hm-forum"
+            [class.hm-forum-active]="currentForum() === forum.disqusID"
+            regorForumColoring
+            [bgColor]="forum.visualData.backgroundColor"
+            [fgColor]="forum.visualData.foregroundColor"
+            (click)="selectForum(forum.disqusID)"
+         >
+            <regor-forum-glyph [forumId]="forum.disqusID" [showFallback]="false" />
+            {{ forum.name }}
+         </button>
+      }
+   </div>
+}
+
+@if (!streamMonitor().isActive && userActivity()?.allComments === 0) {
+   <p class="hm-empty">Nincs megjeleníthető adat.</p>
+}

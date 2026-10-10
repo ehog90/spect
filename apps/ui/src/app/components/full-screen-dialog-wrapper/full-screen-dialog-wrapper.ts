@@ -3,15 +3,22 @@ import {
    HostListener,
    inject,
    OnInit,
+   InputSignal,
+   ModelSignal,
    ViewContainerRef,
    viewChild,
    ViewChild,
+   reflectComponentType,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MediaModalViewComponent } from '@components/media/media-modal-view/media-modal-view.component';
+
+export type ComponentInputs<T> = {
+   [K in keyof T]?: T[K] extends InputSignal<infer V> | ModelSignal<infer V> ? V : T[K];
+};
 
 @UntilDestroy()
 @Component({
@@ -64,11 +71,18 @@ export class FullScreenDialogWrapperComponent implements OnInit {
       }
    }
 
-   public addComponent<T>(component, initialConfig: Partial<T>, headerText = '') {
+   public addComponent<T>(component, initialConfig: ComponentInputs<T>, headerText = '') {
       this.headerText = headerText;
       const componentRef = this.viewContainerRef.createComponent(component);
       const componentInstance = componentRef.instance as T;
-      Object.assign(componentInstance, initialConfig);
+      const inputNames = new Set(reflectComponentType(component)?.inputs.map((input) => input.propName));
+      for (const [key, value] of Object.entries(initialConfig)) {
+         if (inputNames.has(key)) {
+            componentRef.setInput(key, value);
+         } else {
+            componentInstance[key] = value;
+         }
+      }
       return componentInstance;
    }
 
