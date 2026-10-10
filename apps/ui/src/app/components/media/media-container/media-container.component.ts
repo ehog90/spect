@@ -1,4 +1,15 @@
-import { Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import {
+   ChangeDetectorRef,
+   Component,
+   ElementRef,
+   Input,
+   NgZone,
+   OnChanges,
+   OnDestroy,
+   OnInit,
+   ViewChild,
+   inject,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
 import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
@@ -10,6 +21,15 @@ import {
    toSelectableedMedia,
 } from '@helpers/media.helper';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import {
+   Virtualizer,
+   elementScroll,
+   observeElementOffset,
+   observeElementRect,
+   observeWindowOffset,
+   observeWindowRect,
+   windowScroll,
+} from '@tanstack/virtual-core';
 import { Observable, Subscription } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
 
@@ -30,6 +50,8 @@ import { Store } from '@ngxs/store';
 import { MediaState } from '@app/store/media/media.state';
 import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
 import { LiveDataService } from '@app/services/live-data.service';
+
+const TILE_SIZE_KEY = 'media.tileSize';
 
 @UntilDestroy()
 @Component({
@@ -91,6 +113,43 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    public userId!: string;
 
    public mediaDetailsVisibility = this.store.selectSignal(MediaState.getMediaDetailsVisibility);
+
+   public readonly minTileSize = 56;
+   public readonly maxTileSize = 360;
+   public tileSize = this.loadTileSize();
+   public cols = 1;
+   public gap = 8;
+   public padTop = 0;
+   public padBottom = 0;
+   public visibleMedia: ISelectableMedia[] = [];
+
+   private cdr = inject(ChangeDetectorRef);
+   private zone = inject(NgZone);
+   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+   private gridEl?: HTMLElement;
+   private scrollerEl?: HTMLElement | null;
+   private resizeObserver?: ResizeObserver;
+   private lastWidth = 0;
+   private rafId = 0;
+   private destroyed = false;
+   private cleanups: (() => void)[] = [];
+   private visibleKey = '';
+
+   @ViewChild('grid')
+   public set grid(ref: ElementRef<HTMLElement> | undefined) {
+      if (ref?.nativeElement === this.gridEl) {
+         return;
+      }
+      this.detachGrid();
+      this.gridEl = ref?.nativeElement;
+      if (this.gridEl) {
+         this.attachGrid(this.gridEl);
+      }
+   }
+
+   public get detailLevel(): 'none' | 'compact' | 'full' {
+      return this.tileSize < 104 ? 'none' : this.tileSize < 168 ? 'compact' : 'full';
+   }
 
    /** Inserted by Angular inject() migration for backwards compatibility */
    constructor(...args: unknown[]);
@@ -182,11 +241,35 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
          .pipe(untilDestroyed(this))
          .subscribe((media) => this.onLiveMedia(media));
       this.liveDataService.startLiveMedia().catch(() => {});
+      this.zone.runOutsideAngular(() => this.registerZoomGestures());
    }
 
    public ngOnDestroy() {
+      this.destroyed = true;
+      cancelAnimationFrame(this.rafId);
+      this.detachGrid();
+      this.cleanups.forEach((fn) => fn());
       this.observer?.disconnect();
       this.liveDataService.stopLiveMedia();
+   }
+
+   public setTileSize(size: number) {
+      const next = Math.round(Math.min(this.maxTileSize, Math.max(this.minTileSize, size)));
+      if (next === this.tileSize) {
+         return;
+      }
+      const anchor = this.captureAnchor();
+      this.tileSize = next;
+      try {
+         localStorage.setItem(TILE_SIZE_KEY, String(next));
+      } catch {}
+      this.updateWindow();
+      this.cdr.detectChanges();
+      if (anchor) {
+         this.restoreAnchor(anchor);
+         this.updateWindow();
+         this.cdr.detectChanges();
+      }
    }
 
    public loadMore() {
@@ -204,6 +287,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
                // A live insert may also arrive via the page; skip duplicates.
                if (!this.hasMedia(item.name)) {
                   this.media.push(toSelectableedMedia(item));
+                  this.scheduleUpdate();
                }
             },
             () => {
@@ -242,6 +326,10 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
 
    private clearMediaItems() {
       this.media = [];
+      this.visibleMedia = [];
+      this.visibleKey = '';
+      this.padTop = 0;
+      this.padBottom = 0;
       this.freshMediaNames.clear();
    }
 
@@ -263,6 +351,220 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       }
       this.freshMediaNames.add(media.name);
       this.media = [toSelectableedMedia(media), ...this.media];
+      this.scheduleUpdate();
+   }
+
+   private loadTileSize() {
+      try {
+         const stored = Number(localStorage.getItem(TILE_SIZE_KEY));
+         if (stored >= this.minTileSize && stored <= this.maxTileSize) {
+            return stored;
+         }
+      } catch {}
+      return 136;
+   }
+
+   private layout(width: number, size: number) {
+      const gap = size < 100 ? 3 : size < 200 ? 8 : 12;
+      const cols = Math.max(1, Math.floor((width + gap) / (size + gap)));
+      const cell = (width - gap * (cols - 1)) / cols;
+      return { gap, cols, rowH: cell + gap };
+   }
+
+   private findScroller(el: HTMLElement): HTMLElement | null {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+         const overflowY = getComputedStyle(p).overflowY;
+         if ((overflowY === 'auto' || overflowY === 'scroll') && p.scrollHeight > p.clientHeight) {
+            return p;
+         }
+      }
+      return null;
+   }
+
+   private viewport() {
+      const s = this.scrollerEl;
+      if (s) {
+         const r = s.getBoundingClientRect();
+         return { top: r.top, height: s.clientHeight };
+      }
+      return { top: 0, height: window.innerHeight };
+   }
+
+   private attachGrid(grid: HTMLElement) {
+      this.scrollerEl = this.findScroller(grid);
+      const scroller = this.scrollerEl;
+      const base = {
+         count: 0,
+         overscan: 2,
+         estimateSize: () => 100,
+         onChange: () => this.scheduleUpdate(),
+      };
+      // TanStack Virtual drives the row window; one virtual item == one grid row.
+      this.virtualizer = (
+         scroller
+            ? new Virtualizer<HTMLElement, Element>({
+                 ...base,
+                 getScrollElement: () => scroller,
+                 observeElementRect,
+                 observeElementOffset,
+                 scrollToFn: elementScroll,
+              })
+            : new Virtualizer<Window, Element>({
+                 ...base,
+                 getScrollElement: () => window,
+                 observeElementRect: observeWindowRect,
+                 observeElementOffset: observeWindowOffset,
+                 scrollToFn: windowScroll,
+              })
+      ) as Virtualizer<HTMLElement | Window, Element>;
+      this.zone.runOutsideAngular(() => {
+         this.gridCleanup = this.virtualizer?._didMount();
+         this.virtualizer?._willUpdate();
+         this.resizeObserver = new ResizeObserver(() => {
+            if (grid.clientWidth !== this.lastWidth) {
+               this.scheduleUpdate();
+            }
+         });
+         this.resizeObserver.observe(grid);
+      });
+      this.scheduleUpdate();
+   }
+
+   private gridCleanup?: () => void;
+   private virtualizer?: Virtualizer<HTMLElement | Window, Element>;
+   private lastRowH = 0;
+
+   private detachGrid() {
+      this.gridCleanup?.();
+      this.gridCleanup = undefined;
+      this.virtualizer = undefined;
+      this.lastRowH = 0;
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = undefined;
+      this.scrollerEl = undefined;
+   }
+
+   private scheduleUpdate() {
+      if (this.rafId || this.destroyed) {
+         return;
+      }
+      this.rafId = requestAnimationFrame(() => {
+         this.rafId = 0;
+         if (this.destroyed) {
+            return;
+         }
+         if (this.updateWindow()) {
+            this.cdr.detectChanges();
+         }
+      });
+   }
+
+   /** Computes the rendered slice of rows; returns true if the view model changed. */
+   private updateWindow(): boolean {
+      const grid = this.gridEl;
+      if (!grid) {
+         return false;
+      }
+      const width = grid.clientWidth;
+      this.lastWidth = width;
+      const { gap, cols, rowH } = this.layout(width, this.tileSize);
+      const rows = Math.ceil(this.media.length / cols);
+      const virtualizer = this.virtualizer;
+      if (!virtualizer) {
+         return false;
+      }
+      const gridTop = grid.getBoundingClientRect().top;
+      const scrollMargin = this.scrollerEl
+         ? gridTop - this.scrollerEl.getBoundingClientRect().top + this.scrollerEl.scrollTop
+         : gridTop + window.scrollY;
+      virtualizer.setOptions({
+         ...virtualizer.options,
+         count: rows,
+         estimateSize: () => rowH,
+         scrollMargin,
+      });
+      if (Math.abs(rowH - this.lastRowH) > 0.01) {
+         this.lastRowH = rowH;
+         virtualizer.measure();
+      }
+      virtualizer._willUpdate();
+      const items = virtualizer.getVirtualItems();
+      const first = items[0];
+      const last = items[items.length - 1];
+      const start = first?.index ?? 0;
+      const end = last ? last.index + 1 : 0;
+
+      const key = `${cols}|${gap}|${Math.round(rowH)}|${start}|${end}|${this.media.length}|${this.media[0]?.media.name}`;
+      if (key === this.visibleKey) {
+         return false;
+      }
+      this.visibleKey = key;
+      this.cols = cols;
+      this.gap = gap;
+      this.padTop = first ? first.start - scrollMargin : 0;
+      this.padBottom = last ? virtualizer.getTotalSize() - last.end : 0;
+      this.visibleMedia = this.media.slice(start * cols, end * cols);
+      return true;
+   }
+
+   private captureAnchor() {
+      const grid = this.gridEl;
+      if (!grid) {
+         return null;
+      }
+      const { cols, rowH } = this.layout(grid.clientWidth, this.tileSize);
+      const offset = this.viewport().top - grid.getBoundingClientRect().top;
+      if (offset <= 0) {
+         return null;
+      }
+      return { index: Math.floor(offset / rowH) * cols, offset };
+   }
+
+   private restoreAnchor(anchor: { index: number; offset: number }) {
+      const grid = this.gridEl;
+      if (!grid) {
+         return;
+      }
+      const { cols, rowH } = this.layout(grid.clientWidth, this.tileSize);
+      const delta = Math.floor(anchor.index / cols) * rowH - anchor.offset;
+      if (this.scrollerEl) {
+         this.scrollerEl.scrollTop += delta;
+      } else {
+         window.scrollBy(0, delta);
+      }
+   }
+
+   private registerZoomGestures() {
+      const host = this.host.nativeElement;
+      const onWheel = (e: WheelEvent) => {
+         if (!e.ctrlKey) {
+            return;
+         }
+         e.preventDefault();
+         this.setTileSize(this.tileSize * Math.exp(-e.deltaY * 0.004));
+      };
+      let pinch: { dist: number; size: number } | null = null;
+      const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      const onTouchStart = (e: TouchEvent) => {
+         pinch = e.touches.length === 2 ? { dist: dist(e.touches), size: this.tileSize } : null;
+      };
+      const onTouchMove = (e: TouchEvent) => {
+         if (pinch && e.touches.length === 2) {
+            e.preventDefault();
+            this.setTileSize(pinch.size * (dist(e.touches) / pinch.dist));
+         }
+      };
+      const onTouchEnd = () => (pinch = null);
+      host.addEventListener('wheel', onWheel, { passive: false });
+      host.addEventListener('touchstart', onTouchStart, { passive: true });
+      host.addEventListener('touchmove', onTouchMove, { passive: false });
+      host.addEventListener('touchend', onTouchEnd, { passive: true });
+      this.cleanups.push(() => {
+         host.removeEventListener('wheel', onWheel);
+         host.removeEventListener('touchstart', onTouchStart);
+         host.removeEventListener('touchmove', onTouchMove);
+         host.removeEventListener('touchend', onTouchEnd);
+      });
    }
 
    private hasMedia(name: string) {

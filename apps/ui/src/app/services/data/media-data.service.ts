@@ -92,9 +92,7 @@ export class MediaDataService {
          imageKind,
          forumId,
       });
-      return this.serverSentEvents.serverSendEventsFetch(
-         `/api/media/all/last-day/stream?${params.toString()}`,
-      );
+      return this.serverSentEvents.serverSendEventsFetch(`/api/media/all/last/stream?${params.toString()}`);
    }
 
    public bulkDeleteMedia(mediaNames: string[]): Observable<unknown> {

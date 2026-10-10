@@ -50,6 +50,19 @@
          [disabled]="streamMonitor().isActive"
       />
 
+      <label class="media-zoom" title="Nagyítás (Ctrl + görgő / csippentés)">
+         <fa-icon [icon]="['fas', 'images']" size="xs" />
+         <input
+            type="range"
+            [min]="minTileSize"
+            [max]="maxTileSize"
+            step="1"
+            [value]="tileSize"
+            (input)="setTileSize(+$any($event.target).value)"
+         />
+         <fa-icon [icon]="['fas', 'images']" />
+      </label>
+
       <div class="media-actions-group media-actions-end">
          @if (streamMonitor().isActive) {
             <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="media-spinner" />
@@ -71,12 +84,21 @@
 }
 
 @if (media.length > 0 || !streamMonitor().isActive) {
-   <div class="image-grid" [@tileStagger]="media.length">
-      @for (mediaWithSelecion of media; track mediaWithSelecion) {
+   <div
+      #grid
+      class="image-grid"
+      [style.grid-template-columns]="'repeat(' + cols + ', minmax(0, 1fr))'"
+      [style.gap.px]="gap"
+      [style.padding-top.px]="padTop"
+      [style.padding-bottom.px]="padBottom"
+      [@tileStagger]="media.length"
+   >
+      @for (mediaWithSelecion of visibleMedia; track mediaWithSelecion.media.name) {
          <div class="image-grid-cell" [class.live-new]="freshMediaNames.has(mediaWithSelecion.media.name)">
             <regor-media-item
-               [hideDetails]="!mediaDetailsVisibility()"
-               [hideType]="!mediaDetailsVisibility()"
+               [hideDetails]="!mediaDetailsVisibility() || detailLevel === 'none'"
+               [hideType]="!mediaDetailsVisibility() || detailLevel === 'none'"
+               [detailLevel]="detailLevel === 'compact' ? 'compact' : 'full'"
                [selectable]="selectableImages"
                [savedMedia]="mediaWithSelecion.media"
                (displayAction)="displayMedia(mediaWithSelecion.media, mediaWithoutSelection)"

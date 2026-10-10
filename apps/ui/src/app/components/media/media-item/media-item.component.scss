@@ -98,6 +98,22 @@
    top: 0;
 }
 
+.tile-top-end {
+   justify-content: flex-end;
+}
+
+.tile-group {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.25rem;
+   min-width: 0;
+}
+
+.tile-ago {
+   font-weight: 600;
+   opacity: 0.9;
+}
+
 .tile-bottom {
    bottom: 0;
 }

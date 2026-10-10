@@ -77,12 +77,18 @@ $media-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 
 .image-grid {
    display: grid;
-   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-   gap: 0.7rem;
+   touch-action: pan-x pan-y;
+}
 
-   @media (max-width: 575.98px) {
-      grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr));
-      gap: 0.5rem;
+.media-zoom {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   margin: 0;
+
+   input {
+      width: 7rem;
+      accent-color: var(--bs-primary);
    }
 }
 
@@ -90,8 +96,6 @@ $media-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
    aspect-ratio: 1;
    min-width: 0;
    border-radius: $media-radius;
-   content-visibility: auto;
-   contain-intrinsic-size: auto 10rem;
 
    &.live-new {
       animation: live-new-glow 2.4s ease-out;

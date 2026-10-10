@@ -11,6 +11,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RouterLink } from '@angular/router';
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
 import { SizePipe } from '@pipes/size.pipe';
+import { ShortAgoPipe } from '@pipes/short-ago.pipe';
 
 @Component({
    selector: 'regor-media-item',
@@ -29,7 +30,20 @@ import { SizePipe } from '@pipes/size.pipe';
          }
          <div class="tile-scrim"></div>
 
-         @if (!hideDetails() && !selectable()) {
+         @if (!hideDetails() && !selectable() && detailLevel() === 'compact') {
+            @if (savedMedia().isAnimated) {
+               <div class="tile-row tile-top tile-top-end">
+                  <span class="tile-chip"><fa-icon [icon]="['fas', 'running']" /></span>
+               </div>
+            }
+            @if (savedMedia().commentsCount > 1) {
+               <div class="tile-row tile-bottom">
+                  <span class="tile-chip">{{ savedMedia().commentsCount }}x</span>
+               </div>
+            }
+         }
+
+         @if (!hideDetails() && !selectable() && detailLevel() === 'full') {
             <div class="tile-row tile-top">
                <span class="tile-chip tile-chip-glyph">
                   <regor-forum-glyph [showFallback]="false" [forumId]="savedMedia().lastForum" />
@@ -42,11 +56,12 @@ import { SizePipe } from '@pipes/size.pipe';
                </span>
             </div>
             <div class="tile-row tile-bottom">
-               @if (savedMedia().commentsCount > 1) {
-                  <span class="tile-chip">{{ savedMedia().commentsCount }}x</span>
-               } @else {
-                  <span></span>
-               }
+               <span class="tile-group">
+                  @if (savedMedia().commentsCount > 1) {
+                     <span class="tile-chip">{{ savedMedia().commentsCount }}x</span>
+                  }
+                  <span class="tile-chip tile-ago">{{ savedMedia().lastTime | shortAgo }}</span>
+               </span>
                <a
                   class="tile-avatar"
                   [routerLink]="['/media-view', savedMedia().lastUserId]"
@@ -97,6 +112,7 @@ import { SizePipe } from '@pipes/size.pipe';
       ProfilePictureDirective,
       SizePipe,
       StillImageComponent,
+      ShortAgoPipe,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -110,6 +126,7 @@ export class MediaItemComponent {
    public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    public displayAction = output<IMedia>();
    public displayedAsStill = computed(() => !this.animatedImagesEnabled() && this.savedMedia().isAnimated);
+   public detailLevel = input<'full' | 'compact'>('full');
    public hideDetails = input(false);
    public hideType = input(false);
    public savedMedia = input.required<IMedia>();
