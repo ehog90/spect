@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { StreamMonitor } from 'rxjs-stream-monitor';
+import { StreamMonitor } from '@rx/stream-monitor';
 import { NgClass } from '@angular/common';
 
 @Component({

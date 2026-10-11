@@ -17,8 +17,10 @@
 @import 'texts/texts.nontheme';
 @import 'texts/texts.dark';
 @import 'badge/badge.dark';
-@import 'modal/modal.nontheme';
-@import 'modal/modal.dark';
+@import 'overlays/tooltip';
+@import 'overlays/popover';
+@import 'overlays/typeahead';
+@import 'overlays/modal';
 @import 'buttons/buttons.notheme';
 @import 'buttons/buttons.dark';
 @import 'scrollbar/scrollbar.dark';

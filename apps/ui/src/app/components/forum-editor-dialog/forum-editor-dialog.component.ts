@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnInit, ViewChild, inject } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
-import { BsModalRef } from 'ngx-bootstrap/modal';
+import { RegorModalRef } from '@app/overlays/modal-ref';
 import { FormsModule } from '@angular/forms';
 import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -14,15 +14,12 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
    imports: [FormsModule, ForumColoringDirective, FaIconComponent, SafeHtmlPipe],
 })
 export class ForumEditorDialogComponent implements OnInit {
-   bsModalRef = inject(BsModalRef);
+   bsModalRef = inject(RegorModalRef);
 
    // #region Properties (2)
 
    public save = new EventEmitter<IWatchedForum>();
    public watchedForum: IWatchedForum;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (2)
 

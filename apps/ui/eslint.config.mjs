@@ -29,8 +29,8 @@ export default [{
         sourceType: "script",
 
         parserOptions: {
-            createDefaultProgram: true,
-            project: ["./tsconfig.json"],
+            projectService: true,
+            tsconfigRootDir: __dirname,
         },
     },
 

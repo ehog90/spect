@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { IFirebaseCheckingResult, IFirebaseEntity } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -10,10 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class FirebaseDataService {
    private http = inject(HttpClient);
-   private toastr = inject(ToastrService);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
+   private toastr = inject(ToastService);
 
    // #region Constructors (1)
 

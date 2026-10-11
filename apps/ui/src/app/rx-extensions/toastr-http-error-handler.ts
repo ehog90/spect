@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 
-export function defaultHttpErrorHandlingToastr<T>(toastr: ToastrService) {
+export function defaultHttpErrorHandlingToastr<T>(toastr: ToastService) {
    return (source$: Observable<T>): Observable<T> =>
       new Observable<T>((observer) => {
          const wrapper = {

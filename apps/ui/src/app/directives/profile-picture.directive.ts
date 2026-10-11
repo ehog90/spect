@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Input, OnChanges, Renderer2, inject } from '@angular/core';
+import { Directive, ElementRef, OnChanges, Renderer2, inject, input } from '@angular/core';
 
 @Directive({
    selector: '[regorProfilePicture]',
@@ -10,14 +10,11 @@ export class ProfilePictureDirective implements OnChanges {
 
    // #region Properties (1)
 
-   @Input('regorProfilePicture') public userName: string;
+   public readonly userName = input<string>(undefined, { alias: 'regorProfilePicture' });
 
-   @Input() public pictureTarget: 'BG' | 'SRC' = 'SRC';
+   public readonly pictureTarget = input<'BG' | 'SRC'>('SRC');
 
-   @Input() public pictureEnabled = true;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
+   public readonly pictureEnabled = input(true);
 
    // #endregion Properties (1)
 
@@ -30,20 +27,21 @@ export class ProfilePictureDirective implements OnChanges {
    // #region Public Methods (1)
 
    public ngOnChanges(): void {
-      if (!this.userName || !this.pictureEnabled) {
+      const userName = this.userName();
+      if (!userName || !this.pictureEnabled()) {
          return;
       }
-      if (this.pictureTarget === 'SRC') {
+      if (this.pictureTarget() === 'SRC') {
          this.renderer.setAttribute(
             this.element.nativeElement,
             'src',
-            'https://disqus.com/api/users/avatars/' + this.userName + '.jpg',
+            'https://disqus.com/api/users/avatars/' + userName + '.jpg',
          );
       } else {
          this.renderer.setStyle(
             this.element.nativeElement,
             'background-image',
-            'url(https://disqus.com/api/users/avatars/' + this.userName + '.jpg)',
+            'url(https://disqus.com/api/users/avatars/' + userName + '.jpg)',
          );
       }
    }

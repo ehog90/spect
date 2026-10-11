@@ -5,7 +5,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    selector: 'regor-ui-chip',
    template: `
       <span class="ui-chip">
-         <ng-content></ng-content>
+         <ng-content />
          @if (removable()) {
             <button type="button" class="ui-chip-remove" (click)="removed.emit()" aria-label="Eltávolítás">
                <fa-icon [icon]="['fas', 'times']" />

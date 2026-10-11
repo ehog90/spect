@@ -1,10 +1,9 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
-import { UserStatusService } from '@services/user-status.service';
-import { createMonitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal } from '@rx/stream-monitor';
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
 
 @Component({
    selector: 'regor-user-entry',
@@ -40,7 +39,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
                               <fa-icon icon="trash" class="me-1 me-1" />
                            }
                            @if (userStatus()?.label) {
-                              <fa-icon icon="tag" [tooltip]="userStatus()?.label" class="me-1 me-1" />
+                              <fa-icon icon="tag" [regorTooltip]="userStatus()?.label" class="me-1 me-1" />
                            }
                         </div>
                      </div>
@@ -51,19 +50,10 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
       </div>
    `,
    styleUrls: ['./user-entry.component.scss'],
-   imports: [ProfilePictureDirective, FaIconComponent, TooltipModule],
+   imports: [ProfilePictureDirective, FaIconComponent, RegorTooltipDirective],
 })
 export class UserEntryComponent extends WithUserStatus implements OnInit {
    public streamMonitor = createMonitorSignal();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
-   constructor() {
-      const userStatusHelperService = inject(UserStatusService);
-
-      super(userStatusHelperService);
-   }
 
    public ngOnInit() {
       super.ngOnInit();

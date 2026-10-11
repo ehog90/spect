@@ -1,4 +1,4 @@
-import { enableProdMode, importProvidersFrom } from '@angular/core';
+import { enableProdMode, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 
 import { environment } from './environments/environment';
 import { BackendService } from '@services/backend.service';
@@ -20,15 +20,8 @@ import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideMessaging, getMessaging } from '@angular/fire/messaging';
 import { CommonModule } from '@angular/common';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { withHashLocation, withInMemoryScrolling, provideRouter } from '@angular/router';
 import { routes } from '@eouting/routes';
-import { AccordionModule } from 'ngx-bootstrap/accordion';
-import { ModalModule } from 'ngx-bootstrap/modal';
-import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
-import { ToastrModule } from 'ngx-toastr';
-import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
-import { PopoverModule } from 'ngx-bootstrap/popover';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -61,15 +54,9 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
    providers: [
+      provideZoneChangeDetection(),
       importProvidersFrom(
          CommonModule,
-         TooltipModule.forRoot(),
-         AccordionModule.forRoot(),
-         ModalModule.forRoot(),
-         BsDropdownModule.forRoot(),
-         ToastrModule.forRoot(),
-         TypeaheadModule.forRoot(),
-         PopoverModule.forRoot(),
          FontAwesomeFasModule,
          BrowserModule,
          FormsModule,

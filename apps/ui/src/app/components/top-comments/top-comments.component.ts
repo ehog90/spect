@@ -4,7 +4,7 @@ import { SetMaxHours } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
 import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../comment/comment.component';
@@ -58,9 +58,6 @@ export class TopCommentsComponent {
    public limit = 100;
    public maxHours = this.store.selectSignal(CommentState.getMaxHours);
    public streamMonitor = createMonitorSignal();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (4)
 

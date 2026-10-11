@@ -22,9 +22,9 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { EMPTY, Observable, forkJoin, merge } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { DisqusReputationStylingDirective } from '../../../directives/disqus-reputation-styling.directive';
 import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
@@ -67,7 +67,7 @@ export class UserFileComponent {
    private readonly essentialDataService = inject(EssentialDataService);
    private readonly modalWindowService = inject(ModalWindowService);
    private readonly router = inject(Router);
-   private readonly toastrService = inject(ToastrService);
+   private readonly toastrService = inject(ToastService);
    private readonly store = inject(Store);
    private readonly destroyRef = inject(DestroyRef);
 

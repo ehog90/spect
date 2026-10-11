@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { IBackfillResult } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -64,8 +64,6 @@ export class BackfillPageComponent {
    public hours = 10;
    public backfillResult: IBackfillResult | null = null;
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
    constructor() {}
 
    public initiateBackfill() {

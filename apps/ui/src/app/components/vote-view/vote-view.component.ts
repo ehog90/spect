@@ -3,7 +3,7 @@ import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { IComment, IUser, IVote } from './../../interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -67,9 +67,6 @@ export class VoteViewComponent implements OnInit {
    public userData: IUser;
    @Input()
    public vote: IVote;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (4)
 

@@ -6,11 +6,17 @@ import { IVisualData } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
 
 @Component({
    selector: 'regor-user-avatar',
-   imports: [FaIconComponent, ProfilePictureDirective, TooltipModule, ForumColoringDirective, CommonModule],
+   imports: [
+      FaIconComponent,
+      ProfilePictureDirective,
+      RegorTooltipDirective,
+      ForumColoringDirective,
+      CommonModule,
+   ],
    template: ` <ng-template #tooltipTemplate
          ><div class="user-tooltip" regorForumColoring [visualDataInverse]="visualData()">
             {{ nameToDisplay() }}
@@ -18,8 +24,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
       >
       <div
          class="main"
-         [tooltipHtml]="tooltipTemplate"
-         containerClass="user-tooltip-container"
+         [regorTooltip]="tooltipTemplate"
+         regorTooltipClass="user-tooltip-container"
          role="img"
          [attr.aria-label]="nameToDisplay()"
          [ngStyle]="avatarContainerStyles()"

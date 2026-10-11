@@ -58,9 +58,6 @@ export class LiveStatInfoboxComponent {
       (tick) => tick.eventType === 'VOTE' && tick.voteDirection === 1,
    );
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #endregion Properties (4)
 
    // #region Constructors (1)

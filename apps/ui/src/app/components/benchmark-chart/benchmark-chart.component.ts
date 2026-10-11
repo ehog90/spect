@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, inject, input } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
@@ -16,13 +16,9 @@ export class BenchmarkChartComponent implements OnChanges {
 
    // #region Properties (2)
 
-   @Input()
-   public benchmarkHistory: IUserBenchmark[];
+   public readonly benchmarkHistory = input<IUserBenchmark[]>(undefined);
 
    public chart: Chart;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (2)
 
@@ -194,9 +190,11 @@ export class BenchmarkChartComponent implements OnChanges {
             enabled: false,
          },
       } as any);
-      const reputation = this.benchmarkHistory.map((x) => [Date.parse(x.at as string), x.reputation] as any);
-      const upvotes = this.benchmarkHistory.map((x) => [Date.parse(x.at as string), x.likes] as any);
-      const posts = this.benchmarkHistory.map((x) => [Date.parse(x.at as string), x.posts] as any);
+      const reputation = this.benchmarkHistory().map(
+         (x) => [Date.parse(x.at as string), x.reputation] as any,
+      );
+      const upvotes = this.benchmarkHistory().map((x) => [Date.parse(x.at as string), x.likes] as any);
+      const posts = this.benchmarkHistory().map((x) => [Date.parse(x.at as string), x.posts] as any);
       this.chart.addSeries(
          {
             name: 'Elfogadottság',

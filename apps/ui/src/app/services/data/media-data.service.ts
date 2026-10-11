@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { IMedia } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { environment } from '../../../environments/environment';
@@ -22,7 +22,7 @@ const cursorParams = (cursor?: MediaCursor): Record<string, string> =>
 })
 export class MediaDataService {
    private http = inject(HttpClient);
-   private toastr = inject(ToastrService);
+   private toastr = inject(ToastService);
    private serverSentEvents = inject(ServerSentEventsService);
 
    public getSavedMediaByUserId(

@@ -1,5 +1,5 @@
-import { inject, output } from '@angular/core';
-import { Component, Input, OnInit } from '@angular/core';
+import { inject, output, input } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -13,9 +13,9 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
          @if (!forumName) {
             <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="chip-spinner" />
          } @else {
-            <regor-forum-glyph [showFallback]="false" [forumId]="forumId" class="chip-glyph" />
-            <span class="chip-text"> {{ forumName }} {{ textToAppend | parenthesis }}</span>
-            @if (!hideActions) {
+            <regor-forum-glyph [showFallback]="false" [forumId]="forumId()" class="chip-glyph" />
+            <span class="chip-text"> {{ forumName }} {{ textToAppend() | parenthesis }}</span>
+            @if (!hideActions()) {
                <button type="button" class="chip-remove" (click)="remove.emit()" aria-label="Eltávolítás">
                   <fa-icon [icon]="['fas', 'trash']" />
                </button>
@@ -31,18 +31,12 @@ export class ForumBadgeComponent implements OnInit {
 
    // #region Properties (3)
 
-   @Input()
-   public forumId: string;
+   public readonly forumId = input<string>(undefined);
    public forumName: string;
-   @Input()
-   public hideActions = false;
-   @Input()
-   public textToAppend: number | string = '';
+   public readonly hideActions = input(false);
+   public readonly textToAppend = input<number | string>('');
    // #endregion Public Methods (1)
    public remove = output();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (3)
 
@@ -56,7 +50,7 @@ export class ForumBadgeComponent implements OnInit {
 
    public ngOnInit(): void {
       this.essentialDataService
-         .getForumInfo(this.forumId)
+         .getForumInfo(this.forumId())
          .pipe(untilDestroyed(this))
          .subscribe((forumInfo) => (this.forumName = forumInfo.name));
    }

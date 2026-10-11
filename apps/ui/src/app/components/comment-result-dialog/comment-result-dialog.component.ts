@@ -1,8 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { BsModalRef } from 'ngx-bootstrap/modal';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { UserHeaderComponent } from '../files/user-header/user-header.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../comment/comment.component';
@@ -38,7 +37,6 @@ export type CommentsSource = 'USER' | 'LABEL';
    imports: [UserHeaderComponent, LoadingDecoratorComponent, CommentComponent, DatePipe],
 })
 export class CommentResultDialogComponent {
-   bsModalRef = inject(BsModalRef);
    private commentDataService = inject(CommentDataService);
 
    // #region Properties (4)
@@ -47,9 +45,6 @@ export class CommentResultDialogComponent {
    public streamMonitor = createMonitorSignal();
    public time: number;
    public userId: string | null = null;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (4)
 

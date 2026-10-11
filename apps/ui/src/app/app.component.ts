@@ -12,6 +12,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
 import { ThemeSelectorComponent } from './components/theme-selector/theme-selector.component';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
+import { ToastContainerComponent } from './components/toast/toast-container.component';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 
@@ -29,6 +30,7 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
       ThemeSelectorComponent,
       AnnouncementComponent,
       RouterOutlet,
+      ToastContainerComponent,
    ],
 })
 export class AppComponent implements OnInit {
@@ -43,9 +45,6 @@ export class AppComponent implements OnInit {
    public firebaseStatus: FirebaseStatus = 'UNKNOWN';
    public searchString = '';
    public readonly sidebarOpen = signal(false);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (2)
 
@@ -135,7 +134,7 @@ export class AppComponent implements OnInit {
    }
 
    // eslint-disable-next-line @typescript-eslint/member-ordering
-   @HostListener('document:visibilitychange', ['$event'])
+   @HostListener('document:visibilitychange')
    public visibilitychange() {
       this.handleVisibilityChanges();
    }

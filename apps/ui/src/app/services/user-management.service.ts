@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 
@@ -13,10 +13,7 @@ import { UserDataService } from './data/user-data.service';
 export class UserManagementService {
    private backendService = inject(BackendService);
    private userDataService = inject(UserDataService);
-   private toastr = inject(ToastrService);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
+   private toastr = inject(ToastService);
 
    // #region Constructors (1)
 

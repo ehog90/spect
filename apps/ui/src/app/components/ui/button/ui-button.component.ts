@@ -20,7 +20,7 @@ export type UiButtonSize = 'sm' | 'lg';
          @if (icon(); as resolvedIcon) {
             <fa-icon [icon]="resolvedIcon" />
          }
-         <ng-content></ng-content>
+         <ng-content />
       </button>
    `,
    styleUrls: ['./ui-button.component.scss'],

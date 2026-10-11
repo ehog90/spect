@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { ThreadSearchTypeaheadComponent } from '../thread-search-typeahead/thread-search-typeahead.component';
 import { ThreadResultComponent } from '../thread-result/thread-result.component';
 @Component({
@@ -34,9 +34,6 @@ export class ThreadsComponent implements OnInit {
 
    public lastThreads: IThread[] = [];
    public streamMonitor = createMonitorSignal();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (2)
 

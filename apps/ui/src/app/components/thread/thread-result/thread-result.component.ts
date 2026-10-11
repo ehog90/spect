@@ -128,9 +128,6 @@ export class ThreadResultComponent implements OnInit {
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #endregion Properties (8)
 
    // #region Constructors (1)

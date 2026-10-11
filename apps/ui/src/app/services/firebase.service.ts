@@ -26,9 +26,6 @@ export class FirebaseService {
 
    public currentMessage = new BehaviorSubject(null);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #endregion Properties (4)
 
    // #region Constructors (1)

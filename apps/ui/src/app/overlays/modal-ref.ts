@@ -1,0 +1,42 @@
+import { InputSignal, ModelSignal } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
+
+/**
+ * Maps a component's public members to assignable inputs: an InputSignal/ModelSignal key
+ * accepts its unwrapped value type; any other key accepts the property type as-is.
+ * (Ported from the old FullScreenDialogWrapperComponent.)
+ */
+export type ComponentInputs<T> = {
+   [K in keyof T]?: T[K] extends InputSignal<infer V> | ModelSignal<infer V> ? V : T[K];
+};
+
+export type RegorModalVariant = 'transparent' | 'solid' | 'opaque';
+
+/**
+ * Handle to an open modal (replaces ngx-bootstrap `BsModalRef`).
+ * Injected into modal content components; `hide()`/`close()` dismiss the modal.
+ */
+export class RegorModalRef<T = unknown> {
+   /** The instance of the content component shown in the modal. */
+   public content!: T;
+
+   private readonly closed = new Subject<void>();
+   public readonly onClose: Observable<void> = this.closed.asObservable();
+   private isClosed = false;
+
+   constructor(private readonly closer: (ref: RegorModalRef) => void) {}
+
+   public hide(): void {
+      this.close();
+   }
+
+   public close(): void {
+      if (this.isClosed) {
+         return;
+      }
+      this.isClosed = true;
+      this.closer(this);
+      this.closed.next();
+      this.closed.complete();
+   }
+}

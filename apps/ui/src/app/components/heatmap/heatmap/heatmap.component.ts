@@ -6,7 +6,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { format } from 'date-fns/format';
 import { Observable, forkJoin, of } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
 import { Heatmap3dComponent } from '../heatmap-3d/heatmap-3d.component';

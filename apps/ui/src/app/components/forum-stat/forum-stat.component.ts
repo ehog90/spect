@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { ChartType } from '@app/types';
 import { Subscription } from 'rxjs';
-import { createMonitorSignal, monitor, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitor, monitorSignal } from '@rx/stream-monitor';
 
 import { IHighchartsForumData } from './../../interfaces';
 import { HighchartsDataService } from './../../services/data/highcharts-data.service';
@@ -98,9 +98,6 @@ export class ForumStatComponent implements AfterContentInit {
    public resolutionRangeState: RangeSelectorState = 'STABLE';
    public statStreamMonitor = createMonitorSignal();
    public streamMonitor = createMonitorSignal();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (12)
 

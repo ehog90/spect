@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
    selector: 'regor-svg-glyph',
@@ -9,7 +9,7 @@ import { Component, Input } from '@angular/core';
 export class SvgGlyphComponent {
    // #region Properties (1)
 
-   @Input() public tooltip = '';
+   public readonly tooltip = input('');
 
    // #endregion Properties (1)
 }

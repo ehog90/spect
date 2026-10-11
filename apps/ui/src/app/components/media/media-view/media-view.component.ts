@@ -18,9 +18,6 @@ export class MediaViewComponent implements OnInit {
 
    public userId!: string;
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #endregion Properties (1)
 
    // #region Constructors (1)

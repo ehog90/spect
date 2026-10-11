@@ -4,7 +4,7 @@ import { IChronologyView } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { map } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
@@ -68,9 +68,6 @@ export class ThreadViewComponent implements OnInit {
    public currentChronology: IChronologyView | null;
    public streamMonitor = createMonitorSignal();
    public threadId: string;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (3)
 

@@ -8,7 +8,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
 import { UserDataService } from '@services/data/user-data.service';
 import { Subject } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { UserResultComponent } from '../../files/user-result/user-result.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';

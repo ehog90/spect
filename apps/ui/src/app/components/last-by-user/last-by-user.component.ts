@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { SetMaxComments } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
@@ -6,7 +6,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { UserHeaderComponent } from '../files/user-header/user-header.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { CommentComponent } from '../comment/comment.component';
@@ -16,7 +16,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
 @Component({
    selector: 'regor-last-by-user',
    template: `
-      <regor-user-header [userId]="userId" />
+      <regor-user-header [userId]="userId()" />
       <div class="mb-3 mt-3">
          <regor-range-selector
             [value]="maxComments()"
@@ -57,15 +57,11 @@ export class LastByUserComponent {
 
    public comments: IComment[] = [];
    public streamMonitor = createMonitorSignal();
-   @Input()
-   public userId: string;
+   public readonly userId = input<string>(undefined);
 
    public maxComments = this.store.selectSignal(CommentState.getMaxComments);
 
    private querySubscription: Subscription;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (3)
 
@@ -81,7 +77,7 @@ export class LastByUserComponent {
       this.comments = [];
       this.querySubscription?.unsubscribe();
       this.querySubscription = this.commentDataService
-         .getLastCommentsByUserEventStream(this.userId, this.maxComments())
+         .getLastCommentsByUserEventStream(this.userId(), this.maxComments())
          .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
          .subscribe((c) => this.comments.push(c));
    }

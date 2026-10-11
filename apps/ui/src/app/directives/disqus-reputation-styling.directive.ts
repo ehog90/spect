@@ -8,9 +8,6 @@ export class DisqusReputationStylingDirective {
    private element = inject(ElementRef);
    private renderer = inject(Renderer2);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #region Constructors (1)
 
    constructor() {}

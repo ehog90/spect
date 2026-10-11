@@ -1,10 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { IUser, IWatchedForum } from '@app/interfaces';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
-import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
+import { ModalWindowService } from '@services/modal-window.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { createMonitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal } from '@rx/stream-monitor';
 import { mergeMap, take } from 'rxjs/operators';
 
 import { WatchedForumDataService } from './../../services/data/watched-forum-data.service';
@@ -118,7 +117,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 })
 export class WatchSettingsComponent implements OnInit {
    private watchedForumDataService = inject(WatchedForumDataService);
-   private bsModalService = inject(BsModalService);
+   private modalWindowService = inject(ModalWindowService);
    private essentialDataService = inject(EssentialDataService);
 
    // #region Properties (3)
@@ -126,9 +125,6 @@ export class WatchSettingsComponent implements OnInit {
    public allUsers: IUser[] = [];
    public streamMonitor = createMonitorSignal();
    public watchedForums: IWatchedForum[] = [];
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (3)
 
@@ -159,19 +155,13 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public editForum(watchedForum: IWatchedForum | null = null) {
-      const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
-         class: 'modal-lg full-dialog-opaque',
-         animated: false,
-      }).content as FullScreenDialogWrapperComponent;
-      const forumDialog = modalRef.addComponent<ForumEditorDialogComponent>(
+      const header = watchedForum ? 'Figyelt Fórum Szerkesztése' : 'Figyelt Fórum Hozzáadása';
+      const forumDialog = this.modalWindowService.showModalWindow<ForumEditorDialogComponent>(
          ForumEditorDialogComponent,
-         {},
-         'Figyelt Fórum Hozzáadása',
+         watchedForum ? { watchedForum } : {},
+         'full-dialog-opaque',
+         header,
       );
-      if (watchedForum) {
-         forumDialog.watchedForum = watchedForum;
-         modalRef.headerText = 'Figyelt Fórum Szerkesztése';
-      }
       forumDialog.save
          .pipe(
             take(1),

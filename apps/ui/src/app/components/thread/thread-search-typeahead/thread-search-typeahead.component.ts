@@ -1,9 +1,9 @@
-import { Component, Input, OnInit, inject, input, model, output } from '@angular/core';
+import { Component, OnInit, inject, input, model, output } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subject, debounceTime, switchMap } from 'rxjs';
-import { MonitorSignal, StreamMonitor, monitorSignal } from 'rxjs-stream-monitor';
+import { MonitorSignal, StreamMonitor, monitorSignal } from '@rx/stream-monitor';
 import { NgClass } from '@angular/common';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 
@@ -18,7 +18,7 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
                class="form-control form-control-lg empty spect-input"
                (keyup)="search(input.value)"
                [ngClass]="{ empty: true }"
-               [placeholder]="placeholder"
+               [placeholder]="placeholder()"
             />
          </div>
          <div class="mt-2 mb-2">
@@ -37,15 +37,12 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
 
    public search$ = new Subject<string>();
 
-   @Input() public placeholder = 'Thread keresése';
-   @Input() public limit = 10;
+   public readonly placeholder = input('Thread keresése');
+   public readonly limit = input(10);
    public searchString = '';
    // #endregion Public Methods (3)
    public resultsFetched = output<IThread[]>();
    monitor = input.required<MonitorSignal>();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (3)
 
@@ -63,7 +60,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
             debounceTime(500),
             untilDestroyed(this),
             switchMap((s) =>
-               this.threadDataService.searchThread(s, this.limit).pipe(monitorSignal(this.monitor())),
+               this.threadDataService.searchThread(s, this.limit()).pipe(monitorSignal(this.monitor())),
             ),
          )
          .subscribe((threads) => {

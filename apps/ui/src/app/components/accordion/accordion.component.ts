@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, input } from '@angular/core';
 import { accordionAnimations } from '@constants/animations';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
@@ -22,16 +22,16 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
             (@visibility.done)="onToggleAnimationDone()"
             style="overflow: hidden"
          >
-            <div class="card-body" [class.text-primary]="isTextPrimary">
+            <div class="card-body" [class.text-primary]="isTextPrimary()">
                <ng-content select="[accordion-content]" />
             </div>
-            @if (footer === 'collapsable') {
+            @if (footer() === 'collapsable') {
                <div class="card-footer text-muted">
                   <ng-content select="[accordion-footer]" />
                </div>
             }
          </div>
-         @if (footer === 'fixed') {
+         @if (footer() === 'fixed') {
             <div class="card-footer text-muted">
                <ng-content select="regor-accordion-footer-fixed" />
             </div>
@@ -47,10 +47,10 @@ export class AccordionComponent implements OnInit {
 
    @Input() public expanded = false;
    public expandedAndNotAnimating = false;
-   @Input() public footer: 'none' | 'fixed' | 'collapsable' = 'collapsable';
-   @Input() public icon: string;
-   @Input() public isTextPrimary = false;
-   @Input() public title: string;
+   public readonly footer = input<'none' | 'fixed' | 'collapsable'>('collapsable');
+   public readonly icon = input<string>(undefined);
+   public readonly isTextPrimary = input(false);
+   public readonly title = input<string>(undefined);
 
    // #endregion Properties (6)
 

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { IVotesForComment } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -11,10 +11,7 @@ import { map } from 'rxjs/operators';
 })
 export class VoteService {
    private http = inject(HttpClient);
-   private toastr = inject(ToastrService);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
+   private toastr = inject(ToastService);
 
    constructor() {}
 

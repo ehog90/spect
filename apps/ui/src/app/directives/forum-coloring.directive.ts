@@ -8,9 +8,6 @@ import { IVisualData } from '@app/interfaces';
 export class ForumColoringDirective {
    private element = inject(ElementRef);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #region Constructors (1)
 
    constructor() {}

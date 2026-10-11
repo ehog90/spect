@@ -3,9 +3,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { IFirebaseEntity } from '@app/interfaces';
 import { FirebaseService } from '@services/firebase.service';
 import { TimezoneService } from '@services/timezone.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { from, lastValueFrom, of } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { mergeMap } from 'rxjs/operators';
 
 import { FirebaseDataService } from './../../services/data/firebase-data.service';
@@ -39,7 +39,7 @@ export class SettingsComponent implements OnInit {
    private readonly firebaseDataService = inject(FirebaseDataService);
    readonly firebaseService = inject(FirebaseService);
    private readonly timezoneService = inject(TimezoneService);
-   private readonly toastr = inject(ToastrService);
+   private readonly toastr = inject(ToastService);
    private readonly store = inject(Store);
 
    // #region Properties (6)
@@ -64,9 +64,6 @@ export class SettingsComponent implements OnInit {
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
    public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (6)
 

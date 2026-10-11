@@ -1,7 +1,7 @@
 import { Directive, ModelSignal, OnInit, computed, inject, model, signal } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { IUser, IUserForumActivity } from '../interfaces';
 import { UserStatusService } from './../services/user-status.service';

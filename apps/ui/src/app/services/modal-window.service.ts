@@ -1,31 +1,39 @@
-import { Injectable, inject } from '@angular/core';
-import {
-   ComponentInputs,
-   FullScreenDialogWrapperComponent,
-} from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import { Injectable, inject, Type } from '@angular/core';
+import { ComponentInputs, RegorModalVariant } from '@app/overlays/modal-ref';
+import { RegorModalService } from '@app/overlays/modal.service';
 
 @Injectable({
    providedIn: 'root',
 })
 export class ModalWindowService {
-   private bsModalService = inject(BsModalService);
+   private readonly modalService = inject(RegorModalService);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
-   constructor() {}
-
+   /**
+    * Opens `component` in a full-screen modal and returns its instance.
+    * `wrapperClass` keeps the legacy `full-dialog-{transparent|solid|opaque}` strings for
+    * backwards compatibility with existing call sites; it is mapped to a modal variant.
+    */
    public showModalWindow<T>(
-      component: any,
+      component: Type<T>,
       parameters: ComponentInputs<T>,
-      wrapperClass = 'modal-lg full-dialog-transparent',
+      wrapperClass = 'full-dialog-transparent',
       header = '',
    ): T {
-      const wrapperRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
-         class: wrapperClass,
-         animated: false,
-      }).content as FullScreenDialogWrapperComponent;
-      return wrapperRef.addComponent<T>(component as T, parameters, header);
+      const ref = this.modalService.open<T>(component, {
+         variant: this.resolveVariant(wrapperClass),
+         header,
+         inputs: parameters,
+      });
+      return ref.content;
+   }
+
+   private resolveVariant(wrapperClass: string): RegorModalVariant {
+      if (wrapperClass.includes('opaque')) {
+         return 'opaque';
+      }
+      if (wrapperClass.includes('solid')) {
+         return 'solid';
+      }
+      return 'transparent';
    }
 }

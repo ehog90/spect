@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { IEssentialData } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 
@@ -13,14 +13,11 @@ import { IMentionToken, IWatchedForum } from './../../interfaces';
 })
 export class EssentialDataService {
    private http = inject(HttpClient);
-   private toastr = inject(ToastrService);
+   private toastr = inject(ToastService);
 
    // #region Properties (2)
 
    private essentialData: Observable<IEssentialData> | null;
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (2)
 

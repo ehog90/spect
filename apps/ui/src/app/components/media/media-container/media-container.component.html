@@ -4,7 +4,7 @@
 
 <div class="media-toolbar">
    <div class="media-toolbar-searches">
-      @if (!displayedInDialog) {
+      @if (!displayedInDialog()) {
          <regor-ui-user-search
             (userSelected)="userSelected($event)"
             placeholder="Felhasználó képeinek keresése"

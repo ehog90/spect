@@ -9,10 +9,11 @@ import {
    OnInit,
    ViewChild,
    inject,
+   input,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
-import { FullScreenDialogWrapperComponent } from '@components/full-screen-dialog-wrapper/full-screen-dialog-wrapper';
+import { ModalWindowService } from '@services/modal-window.service';
 import { tileStaggeringAnimations } from '@constants/animations';
 import {
    extractMediaName,
@@ -20,7 +21,6 @@ import {
    toRawMedia,
    toSelectableedMedia,
 } from '@helpers/media.helper';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import {
    Virtualizer,
    elementScroll,
@@ -31,7 +31,7 @@ import {
    windowScroll,
 } from '@tanstack/virtual-core';
 import { Observable, Subscription } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
@@ -74,7 +74,7 @@ const TILE_SIZE_KEY = 'media.tileSize';
 export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private mediaDataService = inject(MediaDataService);
    private liveDataService = inject(LiveDataService);
-   private bsModalService = inject(BsModalService);
+   private modalWindowService = inject(ModalWindowService);
    private store = inject(Store);
    private router = inject(Router);
 
@@ -94,8 +94,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    }
 
    public deleteStreamMonitor = createMonitorSignal();
-   @Input()
-   public displayedInDialog;
+   public readonly displayedInDialog = input(undefined);
    public forum: IWatchedForum | null = null;
    public hasMore = true;
    public imageKind: ImageKind = 'ALL';
@@ -104,8 +103,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       { id: 'STATIC', label: 'Állóképek', icon: ['fas', 'images'] },
       { id: 'ANIMATED', label: 'Mozgóképek (GIF)', icon: ['fas', 'play'] },
    ];
-   @Input()
-   public limit = 250;
+   public readonly limit = input(250);
    public media: ISelectableMedia[] = [];
    public selectableImages = false;
    public streamMonitor = createMonitorSignal();
@@ -152,9 +150,6 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private levelFor(cell: number): 'none' | 'compact' | 'full' {
       return cell < 84 ? 'none' : cell < 112 ? 'compact' : 'full';
    }
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (12)
 
@@ -204,11 +199,11 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    }
 
    public displayMedia(media: IMedia, entries: IMedia[]) {
-      const modalRef = this.bsModalService.show(FullScreenDialogWrapperComponent, {
-         class: 'modal-lg full-dialog-opaque',
-         animated: false,
-      }).content as FullScreenDialogWrapperComponent;
-      const imageDialog = modalRef.addComponent<MediaModalViewComponent>(MediaModalViewComponent, {});
+      const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
+         MediaModalViewComponent,
+         {},
+         'full-dialog-opaque',
+      );
       imageDialog.setMedia(media, entries);
    }
 
@@ -297,7 +292,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
             },
             () => {
                this.loading = false;
-               this.hasMore = received >= this.limit;
+               this.hasMore = received >= this.limit();
                // Re-observe so a still-visible sentinel triggers the next page.
                this.observeSentinel();
             },
@@ -598,10 +593,15 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
               this.userId,
               this.imageKind,
               this.forumId,
-              this.limit,
+              this.limit(),
               cursor,
            )
-         : this.mediaDataService.getSavedMediaLastDayStream(this.imageKind, this.forumId, this.limit, cursor);
+         : this.mediaDataService.getSavedMediaLastDayStream(
+              this.imageKind,
+              this.forumId,
+              this.limit(),
+              cursor,
+           );
    }
 
    // #endregion Private Methods (3)

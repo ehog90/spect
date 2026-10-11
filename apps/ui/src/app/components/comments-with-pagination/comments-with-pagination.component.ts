@@ -1,24 +1,24 @@
-import { Component, Input, OnInit, output } from '@angular/core';
+import { Component, OnInit, output, input } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { regoringArrivalAnimation } from '@constants/animations';
 import { CommentComponent } from '../comment/comment.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
-import { createMonitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal } from '@rx/stream-monitor';
 @Component({
    selector: 'regor-comments-with-pagination',
    template: `
-      @for (comment of comments; track comment.commentBody.disqusId) {
-         <regor-comment @regoringArrival [comment]="comment" [highlights]="highlights" />
+      @for (comment of comments(); track comment.commentBody.disqusId) {
+         <regor-comment @regoringArrival [comment]="comment" [highlights]="highlights()" />
       }
 
-      <regor-loading-decorator [streamMonitor]="streamMonitor()" />
-      @if (!streamMonitor().isActive && comments !== null && comments.length > 0) {
+      <regor-loading-decorator [streamMonitor]="streamMonitor()()" />
+      @if (!streamMonitor()().isActive && comments() !== null && comments().length > 0) {
          <div class="card text-white bg-dark mb-3">
             <div class="card-header text-center">
-               @if (!hasMoreResults) {
+               @if (!hasMoreResults()) {
                   <h5 class="text-primary">Ennyi volt.</h5>
                }
-               @if (hasMoreResults) {
+               @if (hasMoreResults()) {
                   <button class="btn btn-lg btn-primary" (click)="nextPage.emit(true)">
                      Még többet akarok!
                   </button>
@@ -34,14 +34,14 @@ import { createMonitorSignal } from 'rxjs-stream-monitor';
 export class CommentsWithPaginationComponent implements OnInit {
    // #region Properties (7)
 
-   @Input() public comments: IComment[] = [];
-   @Input() public hasMoreResults = false;
-   @Input() public highlights: string[] | null;
-   @Input() public limit = 0;
+   public readonly comments = input<IComment[]>([]);
+   public readonly hasMoreResults = input(false);
+   public readonly highlights = input<string[] | null>(undefined);
+   public readonly limit = input(0);
    // #endregion Public Methods (1)
    public nextPage = output<boolean>();
-   @Input() public offset = 0;
-   @Input() public streamMonitor = createMonitorSignal();
+   public readonly offset = input(0);
+   public readonly streamMonitor = input(createMonitorSignal());
 
    // #endregion Properties (7)
 

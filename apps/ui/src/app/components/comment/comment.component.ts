@@ -42,10 +42,10 @@ import { RoundedButtonComponent } from '../rounded-button/rounded-button.compone
 import { SvgGlyphComponent } from '../svg-glyph/svg-glyph.component';
 import { SpeechIconComponent } from '../icons/speech-icon/speech-icon.component';
 import { DisqusIconComponent } from '../icons/disqus-icon/disqus-icon.component';
-import { PopoverModule } from 'ngx-bootstrap/popover';
+import { RegorPopoverDirective } from '@app/overlays/popover.directive';
 import { AppsMoreIconComponent } from '../icons/apps-more-icon/apps-more-icon.component';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
-import { TextLimitPipe } from '@pipes/text-limit.pipe';
+
 import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 import { StillImageComponent } from '../still-image/still-image.component';
@@ -69,11 +69,10 @@ function escapeRegExp(value: string): string {
       SvgGlyphComponent,
       SpeechIconComponent,
       DisqusIconComponent,
-      PopoverModule,
+      RegorPopoverDirective,
       AppsMoreIconComponent,
       DatePipe,
       SafeHtmlPipe,
-      TextLimitPipe,
       FormatToNowPipe,
       UserAvatarComponent,
       CommonModule,
@@ -202,8 +201,6 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    });
 
    public watchedForum = signal<IWatchedForum | null>(null);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
 
    // #endregion Properties (23)
 

@@ -14,8 +14,10 @@
 @import 'texts/texts.nontheme';
 @import 'texts/texts.light';
 @import 'badge/badge.light';
-@import 'modal/modal.nontheme';
-@import 'modal/modal.light';
+@import 'overlays/tooltip';
+@import 'overlays/popover';
+@import 'overlays/typeahead';
+@import 'overlays/modal';
 @import 'buttons/buttons.notheme';
 @import 'buttons/buttons.light';
 @import 'main-layout/main-layout.nontheme';

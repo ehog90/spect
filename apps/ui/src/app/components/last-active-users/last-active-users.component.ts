@@ -5,7 +5,7 @@ import { tileStaggeringAnimations } from '@constants/animations';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { map } from 'rxjs/operators';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
@@ -52,9 +52,6 @@ export class LastActiveUsersComponent implements OnInit {
    public forums: IWatchedForum[] = [];
    public forumsAndActivity: [IWatchedForum | null, IRecentUserActivityUserEntry[]][] = [];
    public streamMonitor = createMonitorSignal();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (4)
 

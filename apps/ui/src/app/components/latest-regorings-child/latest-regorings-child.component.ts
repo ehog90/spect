@@ -6,7 +6,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { LiveDataService } from '@services/live-data.service';
 import { appendUniqueComment, prependUniqueComment } from '@helpers/comment.helper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { CommentsWithPaginationComponent } from '../comments-with-pagination/comments-with-pagination.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
 
@@ -55,9 +55,6 @@ export class LatestRegoringsChildComponent implements OnInit {
    // TODO: Create a backend service for this.
    public regorHighlights: string[] | null = [];
    public streamMonitor = createMonitorSignal();
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (7)
 

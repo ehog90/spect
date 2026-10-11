@@ -6,9 +6,9 @@ import { MediaDataService } from '@services/data/media-data.service';
 import { Store } from '@ngxs/store';
 import { SettingsState } from '@app/store/settings/settings.state';
 import slice from 'lodash/slice';
-import { BsModalRef } from 'ngx-bootstrap/modal';
-import { ToastrService } from 'ngx-toastr';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { RegorModalRef } from '@app/overlays/modal-ref';
+import { ToastService } from '@services/toast.service';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { MediaItemComponent } from '../media-item/media-item.component';
 import { StillImageComponent } from '../../still-image/still-image.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
@@ -130,11 +130,11 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
    ],
 })
 export class MediaModalViewComponent {
-   readonly modalRef = inject(BsModalRef);
+   readonly modalRef = inject(RegorModalRef);
    readonly backendService = inject(BackendService);
    readonly mediaDataService = inject(MediaDataService);
    private readonly commentDataService = inject(CommentDataService);
-   private readonly toastr = inject(ToastrService);
+   private readonly toastr = inject(ToastService);
    private readonly changeDetection = inject(ChangeDetectorRef);
    private readonly store = inject(Store);
 
@@ -150,9 +150,6 @@ export class MediaModalViewComponent {
    public upperArray: IMedia[] = [];
 
    public urlDisplayed = signal(true);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (7)
 

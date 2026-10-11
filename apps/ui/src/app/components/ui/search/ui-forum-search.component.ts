@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IWatchedForum } from '@app/interfaces';
 import { ToggleEnableInactiveForums } from '@app/store/search/search.actions';
@@ -6,9 +6,9 @@ import { SearchState } from '@app/store/search/search.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
 import deburr from 'lodash/deburr';
-import { TypeaheadMatch, TypeaheadModule } from 'ngx-bootstrap/typeahead';
+import { RegorTypeaheadDirective } from '@app/overlays/typeahead.directive';
 import { Observable } from 'rxjs';
-import { map, mergeMap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
@@ -28,15 +28,13 @@ import { EssentialDataService } from '@services/data/essential-data.service';
          <input
             type="search"
             class="ui-search-input"
-            [typeaheadAsync]="true"
-            [isAnimated]="true"
-            [typeahead]="forumDataSource"
+            [regorTypeahead]="search"
             [typeaheadOptionsLimit]="10"
             [typeaheadWaitMs]="500"
+            [typeaheadItemTemplate]="forumTemplate"
             (typeaheadLoading)="changeTypeaheadLoading($event)"
             (typeaheadNoResults)="typeaheadNoResults($event)"
             (typeaheadOnSelect)="typeaheadOnSelect($event)"
-            [typeaheadItemTemplate]="forumTemplate"
             [(ngModel)]="keyword"
             [placeholder]="placeholder()"
          />
@@ -82,16 +80,15 @@ import { EssentialDataService } from '@services/data/essential-data.service';
       </ng-template>
    `,
    styleUrls: ['./search-box.scss'],
-   imports: [FaIconComponent, FormsModule, TypeaheadModule, ForumGlyphComponent],
+   imports: [FaIconComponent, FormsModule, RegorTypeaheadDirective, ForumGlyphComponent],
 })
-export class UiForumSearchComponent implements OnInit {
+export class UiForumSearchComponent {
    private eds = inject(EssentialDataService);
    private store = inject(Store);
 
    // #region Properties (7)
 
    public readonly enableInactiveForums = this.store.selectSignal(SearchState.getEnableInactiveForums);
-   public forumDataSource: Observable<IWatchedForum[]>;
    public readonly allForumsSelected = output<void>();
    public readonly forumSelected = output<IWatchedForum>();
    public readonly keyword = signal('');
@@ -100,11 +97,20 @@ export class UiForumSearchComponent implements OnInit {
    public readonly placeholder = input('Fórum keresése');
    public readonly showAllForumsButton = input(false);
 
-   public deburredKeyword = computed(() => deburr(this.keyword().toLocaleLowerCase()));
-
    // #endregion Properties (7)
 
    // #region Public Methods (6)
+
+   public readonly search = (term: string): Observable<IWatchedForum[]> =>
+      this.eds
+         .getEssentialData()
+         .pipe(
+            map((ed) =>
+               ed.watchedForums.filter((x) =>
+                  this.filterForum(x, deburr(term.toLocaleLowerCase()), this.enableInactiveForums()),
+               ),
+            ),
+         );
 
    public changeTypeaheadLoading(loading: boolean): void {
       this.loading.set(loading);
@@ -115,19 +121,6 @@ export class UiForumSearchComponent implements OnInit {
       this.keyword.set('');
    }
 
-   public ngOnInit() {
-      this.forumDataSource = new Observable((observer: any) => {
-         observer.next(this.keyword());
-      }).pipe(
-         mergeMap(() => this.eds.getEssentialData()),
-         map((ed) =>
-            ed.watchedForums.filter((x) =>
-               this.filterForum(x, this.deburredKeyword(), this.enableInactiveForums()),
-            ),
-         ),
-      );
-   }
-
    public toggleInactiveForums() {
       this.store.dispatch(new ToggleEnableInactiveForums(!this.enableInactiveForums()));
    }
@@ -136,8 +129,8 @@ export class UiForumSearchComponent implements OnInit {
       this.noResult.set(noResult);
    }
 
-   public typeaheadOnSelect(e: TypeaheadMatch): void {
-      this.forumSelected.emit(e.item);
+   public typeaheadOnSelect(forum: IWatchedForum): void {
+      this.forumSelected.emit(forum);
       this.keyword.set('');
    }
 

@@ -23,9 +23,6 @@ import { UiForumSearchComponent } from '../ui/search/ui-forum-search.component';
 export class LatestRegoringsComponent {
    private router = inject(Router);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #region Properties (1)
 
    // #endregion Properties (1)

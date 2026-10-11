@@ -22,8 +22,6 @@ export class AnnouncementComponent implements OnInit {
 
    public essentialData: IEssentialData | null = null;
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
    // #region Constructors (1)
 
    constructor() {}

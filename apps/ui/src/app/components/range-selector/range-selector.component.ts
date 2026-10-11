@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, TemplateRef, output } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, TemplateRef, output, input } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 import { ComponentChanges } from './../../utils/component-change';
@@ -13,11 +13,11 @@ import { NgTemplateOutlet } from '@angular/common';
          <input
             type="range"
             #range
-            [disabled]="disabled"
-            [min]="min"
-            [max]="max"
+            [disabled]="disabled()"
+            [min]="min()"
+            [max]="max()"
             [value]="value"
-            [step]="step"
+            [step]="step()"
             (input)="rangeChanged$.next(range.value)"
             (change)="rangeChanged$.next(range.value)"
          />
@@ -42,29 +42,23 @@ export class RangeSelectorComponent implements OnInit, OnChanges {
 
    @Input()
    public dirtyValue: number;
-   @Input()
-   public disabled = false;
-   @Input()
-   public max = 100;
-   @Input()
-   public min = 1;
+   public readonly disabled = input(false);
+   public readonly max = input(100);
+   public readonly min = input(1);
    // #endregion Public Methods (2)
    public rangeChanged = output<number>();
    public rangeChanged$ = new Subject<string>();
    // #endregion Public Methods (2)
    public rangeChangedDirty = output<number>();
-   @Input()
-   public state: RangeSelectorState = 'STABLE';
+   public readonly state = input<RangeSelectorState>('STABLE');
    // #endregion Public Methods (2)
    public stateChange = output<RangeSelectorState>();
-   @Input()
-   public step = 1;
+   public readonly step = input(1);
    @Input()
    public textTemplateDirty: TemplateRef<IRangeSelectorDirtyContext | any>;
    @Input()
    public textTemplateStable: TemplateRef<IRangeSelectorStableContext | any>;
-   @Input()
-   public throttling = 500;
+   public readonly throttling = input(500);
    @Input()
    public value: number;
    // #endregion Public Methods (2)
@@ -85,7 +79,7 @@ export class RangeSelectorComponent implements OnInit, OnChanges {
       this.dirtyValue = this.value;
       this.rangeChanged.emit(this.value);
       this.rangeChanged$
-         .pipe(debounceTime(this.throttling), map(Number), untilDestroyed(this))
+         .pipe(debounceTime(this.throttling()), map(Number), untilDestroyed(this))
          .subscribe((value) => {
             this.value = this.dirtyValue = value;
             this.valueChange.emit(value);

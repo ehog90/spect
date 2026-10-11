@@ -8,9 +8,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 export class SafeHtmlPipe implements PipeTransform {
    private sanitizer = inject(DomSanitizer);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #region Constructors (1)
 
    constructor() {}

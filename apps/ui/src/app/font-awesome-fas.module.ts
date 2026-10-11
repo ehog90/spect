@@ -8,9 +8,6 @@ import { fas } from '@fortawesome/free-solid-svg-icons';
    bootstrap: [],
 })
 export class FontAwesomeFasModule {
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    constructor() {
       const library = inject(FaIconLibrary);
 

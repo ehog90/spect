@@ -7,9 +7,6 @@ import { Observable, timer } from 'rxjs';
 export class ServerSentEventsService {
    private zone = inject(NgZone);
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #region Constructors (1)
 
    constructor() {}

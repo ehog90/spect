@@ -276,11 +276,11 @@
                   /></a>
                   <a
                      class="action-link"
-                     #pop="bs-popover"
-                     [popover]="actions"
+                     #pop="regorPopover"
+                     [regorPopover]="actions"
                      tabindex="1"
-                     placement="left"
-                     containerClass="toolbar-tooltip-container"
+                     regorPopoverPlacement="left"
+                     regorPopoverClass="toolbar-tooltip-container"
                      regorForumColoring
                      [fgColor]="forumForeground()"
                   >
@@ -301,10 +301,7 @@
                   </div>
                   <div class="votes-avatars">
                      @for (upvoterId of votesData().upvotes; track upvoterId) {
-                        <regor-user-avatar
-                           [visualData]="visualData()"
-                           [userId]="upvoterId"
-                        ></regor-user-avatar>
+                        <regor-user-avatar [visualData]="visualData()" [userId]="upvoterId" />
                      }
                   </div>
                </div>
@@ -318,10 +315,7 @@
                   </div>
                   <div class="votes-avatars">
                      @for (downvoterId of votesData().downvotes; track downvoterId) {
-                        <regor-user-avatar
-                           [userId]="downvoterId"
-                           [visualData]="visualData()"
-                        ></regor-user-avatar>
+                        <regor-user-avatar [userId]="downvoterId" [visualData]="visualData()" />
                      }
                   </div>
                </div>

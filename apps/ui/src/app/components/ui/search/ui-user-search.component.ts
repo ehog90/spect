@@ -1,15 +1,12 @@
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IUser } from '@app/interfaces';
 import { ProfilePictureDirective } from '@directives/profile-picture.directive';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UserDataService } from '@services/data/user-data.service';
-import { TypeaheadMatch, TypeaheadModule } from 'ngx-bootstrap/typeahead';
+import { RegorTypeaheadDirective } from '@app/overlays/typeahead.directive';
 import { Observable } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
 
-@UntilDestroy()
 @Component({
    selector: 'regor-ui-user-search',
    template: `
@@ -26,15 +23,13 @@ import { mergeMap } from 'rxjs/operators';
          <input
             type="search"
             class="ui-search-input"
-            [typeaheadAsync]="true"
-            [isAnimated]="true"
-            [typeahead]="userDataSource"
+            [regorTypeahead]="search"
             [typeaheadOptionsLimit]="10"
             [typeaheadWaitMs]="500"
+            [typeaheadItemTemplate]="userTemplate"
             (typeaheadLoading)="changeTypeaheadLoading($event)"
             (typeaheadNoResults)="typeaheadNoResults($event)"
             (typeaheadOnSelect)="typeaheadOnSelect($event)"
-            [typeaheadItemTemplate]="userTemplate"
             [(ngModel)]="keyword"
             [placeholder]="placeholder()"
          />
@@ -77,9 +72,9 @@ import { mergeMap } from 'rxjs/operators';
       </ng-template>
    `,
    styleUrls: ['./search-box.scss'],
-   imports: [FaIconComponent, FormsModule, TypeaheadModule, ProfilePictureDirective],
+   imports: [FaIconComponent, FormsModule, RegorTypeaheadDirective, ProfilePictureDirective],
 })
-export class UiUserSearchComponent implements OnInit {
+export class UiUserSearchComponent {
    private userDataService = inject(UserDataService);
 
    // #region Properties (6)
@@ -88,12 +83,14 @@ export class UiUserSearchComponent implements OnInit {
    public readonly loading = signal(false);
    public readonly noResult = signal(false);
    public readonly placeholder = input('Felhasználó keresése');
-   public userDataSource: Observable<IUser[]>;
    public readonly userSelected = output<IUser>();
 
    // #endregion Properties (6)
 
    // #region Public Methods (5)
+
+   public readonly search = (term: string): Observable<IUser[]> =>
+      this.userDataService.searchUserCache(term, 5);
 
    public changeTypeaheadLoading(loading: boolean): void {
       this.loading.set(loading);
@@ -104,21 +101,12 @@ export class UiUserSearchComponent implements OnInit {
       this.keyword.set('');
    }
 
-   public ngOnInit() {
-      this.userDataSource = new Observable((observer: any) => {
-         observer.next(this.keyword());
-      }).pipe(
-         untilDestroyed(this),
-         mergeMap((keyword: string) => this.userDataService.searchUserCache(keyword, 5)),
-      );
-   }
-
    public typeaheadNoResults(noResult: boolean): void {
       this.noResult.set(noResult);
    }
 
-   public typeaheadOnSelect(e: TypeaheadMatch): void {
-      this.userSelected.emit(e.item);
+   public typeaheadOnSelect(user: IUser): void {
+      this.userSelected.emit(user);
       this.keyword.set('');
    }
 

@@ -2,7 +2,7 @@ import { Component, Input, OnInit, model } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
 
 @Component({
    selector: 'regor-active-user',
@@ -11,7 +11,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
          class="recent-active-user d-flex me-1 mb-1 align-content-end justify-content-end"
          [regorProfilePicture]="userStatus()?.lastKnownNames.userName"
          pictureTarget="BG"
-         [tooltip]="userStatus()?.lastKnownNames.displayName"
+         [regorTooltip]="userStatus()?.lastKnownNames.displayName"
       >
          @if (badgeText) {
             <div
@@ -23,14 +23,13 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
       </div>
    `,
    styleUrls: ['./active-user.component.scss'],
-   imports: [ProfilePictureDirective, TooltipModule],
+   imports: [ProfilePictureDirective, RegorTooltipDirective],
 })
 export class ActiveUserComponent extends WithUserStatus implements OnInit {
    @Input()
    public badgeText: number | string | null;
    public userId = model.required<string>();
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
    public ngOnInit() {
       super.ngOnInit();
    }

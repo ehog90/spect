@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
@@ -72,9 +72,6 @@ export class MainScreenComponent implements OnInit {
    public todayOnly$ = this.store.select(MainScreenState.getTodayOnly);
 
    public search = this.store.selectSignal(MainScreenState.getSearch);
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (13)
 

@@ -1,0 +1,100 @@
+/* Self-contained full-screen modal (replaces ngx-bootstrap modal + .full-dialog-* classes).
+   Body-attached; one .regor-modal per open dialog. */
+.regor-modal {
+   position: fixed;
+   inset: 0;
+   z-index: 10000;
+   display: flex;
+   justify-content: center;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+   -webkit-overflow-scrolling: touch;
+   background: rgba(0, 0, 0, 0.8);
+   animation: regor-modal-fade 0.15s ease-out;
+   contain: layout paint style;
+
+   &--transparent {
+      background: rgba(0, 0, 0, 0.8);
+   }
+
+   &--opaque {
+      background: rgba(0, 0, 0, 0.92);
+   }
+
+   &--solid {
+      background: var(--bs-body-bg);
+   }
+
+   &__dialog {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 60rem;
+      min-height: 100%;
+      padding: 0 0.75rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+   }
+
+   &__bar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: calc(0.75rem + env(safe-area-inset-top, 0px)) 0.25rem 0.75rem;
+   }
+
+   &__title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: var(--bs-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+
+   &__close {
+      flex: 0 0 auto;
+      padding: 0 0.5rem;
+      background: none;
+      border: 0;
+      outline: none;
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--bs-danger);
+      cursor: pointer;
+   }
+
+   &__content {
+      flex: 1 1 auto;
+      min-height: 0;
+   }
+}
+
+body.regor-modal-open {
+   overflow: hidden;
+}
+
+@keyframes regor-modal-fade {
+   from {
+      opacity: 0;
+   }
+
+   to {
+      opacity: 1;
+   }
+}
+
+@media (max-width: 575.98px) {
+   .regor-modal__dialog {
+      padding-left: 0.4rem;
+      padding-right: 0.4rem;
+   }
+
+   .regor-modal__title {
+      font-size: 1.2rem;
+   }
+}

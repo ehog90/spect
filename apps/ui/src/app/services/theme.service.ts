@@ -37,9 +37,6 @@ export class ThemeService {
 
    public themeChanged = new Subject<string>();
 
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
-
    // #endregion Properties (3)
 
    // #region Constructors (1)

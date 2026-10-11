@@ -6,7 +6,7 @@ import { countLines } from '@app/utils/text';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { merge, Subject, Subscription } from 'rxjs';
-import { createMonitorSignal, monitorSignal } from 'rxjs-stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
@@ -56,9 +56,6 @@ export class CommentSearchComponent {
       { id: 'OR', label: 'Valamelyik', icon: ['fas', 'chevron-down'] },
       { id: 'AND', label: 'Mindegyik', icon: ['fas', 'chevron-up'] },
    ];
-
-   /** Inserted by Angular inject() migration for backwards compatibility */
-   constructor(...args: unknown[]);
 
    // #endregion Properties (6)
 
