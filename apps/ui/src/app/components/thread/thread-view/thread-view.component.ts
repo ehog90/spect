@@ -16,7 +16,7 @@ import { NgTemplateOutlet } from '@angular/common';
       @if (!streamMonitor().isActive) {
          <h2 class="text-primary">
             <b>
-               <regor-forum-glyph class="me-1" [forumId]="currentChronology.thread.forumId" />
+               <regor-forum-glyph class="mr-1" [forumId]="currentChronology.thread.forumId" />
             </b>
             {{ currentChronology.thread.cleanTitle }}
          </h2>
@@ -29,7 +29,7 @@ import { NgTemplateOutlet } from '@angular/common';
       <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor()" />
 
       @if (!streamMonitor().isActive && currentChronology !== null) {
-         <div class="mt-1 mt-md-2">
+         <div class="mt-1 md:mt-2">
             <ng-template #chronologyTree let-chronologies>
                @for (chronology of chronologies; track chronology) {
                   <div>
@@ -39,7 +39,7 @@ import { NgTemplateOutlet } from '@angular/common';
                         [showHeader]="false"
                      />
                      @if (chronology.children.length > 0) {
-                        <div class="thread-subpart border-left border-primary ps-2 ps-lg-3">
+                        <div class="thread-subpart border-l border-primary pl-2 lg:pl-4">
                            <ng-container
                               *ngTemplateOutlet="chronologyTree; context: { $implicit: chronology.children }"
                            />

@@ -1,0 +1,9 @@
+////
+/// Themed text helper. Was texts/{dark,light} (`.spect-text-on-pic`).
+/// The structural text rules (`.strike`, `.pointer`, headings, links) moved to
+/// `_base.scss`.
+////
+
+.spect-text-on-pic {
+   color: var(--text-on-pic);
+}

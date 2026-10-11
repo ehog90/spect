@@ -1,24 +1,24 @@
 <form name="forumForm" #forumForm>
    <div class="card bg-dark mb-1" regorForumColoring [brColor]="watchedForum.visualData.backgroundColor">
       <div
-         class="card-header d-flex"
+         class="card-header flex"
          regorForumColoring
          [bgColor]="watchedForum.visualData.backgroundColor"
          [fgColor]="watchedForum.visualData.foregroundColor"
       >
          @if (watchedForum.name && watchedForum.disqusID) {
-            <div class="d-flex">
-               <h5 class="me-2">{{ watchedForum.name }}</h5>
+            <div class="flex">
+               <h5 class="mr-2">{{ watchedForum.name }}</h5>
                ({{ watchedForum.disqusID }})
             </div>
          } @else {
-            <h5 class="me-2">Elnevezés és Disqus-azonosító</h5>
+            <h5 class="mr-2">Elnevezés és Disqus-azonosító</h5>
          }
       </div>
       <div class="card-body" regorForumColoring [bgColorOpaque]="watchedForum.visualData.backgroundColor">
-         <div class="row">
-            <div class="col-sm-12 col-md-6 col-lg-3">
-               <div class="mt-1 mb-1 mt-md-2 mb-md-2">
+         <div class="flex flex-wrap -mx-3">
+            <div class="w-full md:w-1/2 lg:w-1/4 px-3">
+               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
                   <label for="disqusId" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
                      >Fórum Disqus-azonosítója:
                   </label>
@@ -35,8 +35,8 @@
                   />
                </div>
             </div>
-            <div class="col-sm-12 col-md-6 col-lg-3 mt-2 mt-md-0">
-               <div class="mt-1 mb-1 mt-md-2 mb-md-2">
+            <div class="w-full md:w-1/2 lg:w-1/4 px-3 mt-2 md:mt-0">
+               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
                   <label for="name" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
                      >Fórum Elnevezése:
                   </label>
@@ -53,8 +53,8 @@
                   />
                </div>
             </div>
-            <div class="col-sm-12 col-md-6 col-lg-3">
-               <div class="mt-1 mb-1 mt-md-2 mb-md-2">
+            <div class="w-full md:w-1/2 lg:w-1/4 px-3">
+               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
                   <label
                      for="backgroundColor"
                      regorForumColoring
@@ -64,7 +64,7 @@
                   <div>
                      <input
                         type="color"
-                        class="me-2"
+                        class="mr-2"
                         [(ngModel)]="watchedForum.visualData.backgroundColor"
                         name="backgroundColor"
                         id="backgroundColor"
@@ -73,8 +73,8 @@
                   </div>
                </div>
             </div>
-            <div class="col-sm-12 col-md-6 col-lg-3">
-               <div class="mt-1 mb-1 mt-md-2 mb-md-2">
+            <div class="w-full md:w-1/2 lg:w-1/4 px-3">
+               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
                   <label
                      for="foregroundColor"
                      regorForumColoring
@@ -84,7 +84,7 @@
                   <div>
                      <input
                         type="color"
-                        class="me-2"
+                        class="mr-2"
                         [(ngModel)]="watchedForum.visualData.foregroundColor"
                         name="foregroundColor"
                         id="foregroundColor"
@@ -94,9 +94,9 @@
                </div>
             </div>
          </div>
-         <div class="row">
-            <div class="col-sm-12 col-md-6">
-               <div class="mt-1 mb-1 mt-md-2 mb-md-2">
+         <div class="flex flex-wrap -mx-3">
+            <div class="w-full md:w-1/2 px-3">
+               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
                   <label for="svg" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
                      >Ikon:
                   </label>
@@ -122,12 +122,12 @@
                         [fgColor]="watchedForum.visualData.backgroundColor"
                         [brColor]="watchedForum.visualData.foregroundColor"
                      >
-                        <fa-icon icon="trash" class="me-1" /> Ikon eltávolítása
+                        <fa-icon icon="trash" class="mr-1" /> Ikon eltávolítása
                      </button>
                   </div>
                </div>
             </div>
-            <div class="col-sm-12 col-md-6">
+            <div class="w-full md:w-1/2 px-3">
                <label
                   for="svg-container"
                   regorForumColoring
@@ -145,8 +145,8 @@
          </div>
       </div>
    </div>
-   <div class="row mt-2">
-      <div class="col">
+   <div class="flex flex-wrap -mx-3 mt-2">
+      <div class="flex-1 px-3">
          <button
             id="save-forum-details"
             class="btn btn-primary"

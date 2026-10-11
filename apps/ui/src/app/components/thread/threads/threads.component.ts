@@ -15,9 +15,9 @@ import { ThreadResultComponent } from '../thread-result/thread-result.component'
             [monitor]="streamMonitor"
          />
       </div>
-      <div class="row">
+      <div class="flex flex-wrap -mx-3">
          @for (thread of lastThreads; track thread) {
-            <div class="col-12">
+            <div class="w-full px-3">
                <regor-thread-result [thread]="thread" />
             </div>
          }

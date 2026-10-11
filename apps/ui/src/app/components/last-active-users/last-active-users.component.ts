@@ -17,15 +17,15 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
       <h2 class="text-primary">Éppen aktív felhasználók</h2>
       <regor-loading-decorator [streamMonitor]="streamMonitor()" />
       @for (forumActivity of forumsAndActivity; track forumActivity) {
-         <div class="card text-primary bg-dark mb-3">
+         <div class="card text-primary bg-dark mb-4">
             <div class="card-header">
                <h5>
                   <regor-forum-glyph [showFallback]="false" [forumId]="forumActivity[0].disqusID" />
                   {{ forumActivity[0].name }}
                </h5>
             </div>
-            <div class="card-body d-flex flex-row flex-wrap">
-               <div class="users-grid w-100" [@tileStagger]="forumActivity[1]">
+            <div class="card-body flex flex-row flex-wrap">
+               <div class="users-grid w-full" [@tileStagger]="forumActivity[1]">
                   @for (recentActive of forumActivity[1]; track recentActive) {
                      <regor-active-user
                         [userId]="recentActive.userId"

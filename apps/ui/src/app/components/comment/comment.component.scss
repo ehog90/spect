@@ -1,5 +1,5 @@
 @use 'sass:math';
-@import '../../../styling/_variables/variables.nontheme';
+@use '../../../styling/_variables/variables.nontheme' as *;
 
 @mixin avatar-picture($base-size) {
    height: $base-size;

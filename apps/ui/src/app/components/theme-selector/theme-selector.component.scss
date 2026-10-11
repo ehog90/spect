@@ -1,5 +1,3 @@
-@import '../../../styling/bs-imports';
-
 div {
   &.selector-host {
     cursor: pointer;
@@ -9,7 +7,7 @@ div {
       width: $size;
       height: $size;
 
-      @include media-breakpoint-down(sm) {
+      @media (max-width: 575.98px) {
         $size : 3rem;
         width: $size;
         height: $size;

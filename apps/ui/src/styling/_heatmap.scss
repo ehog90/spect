@@ -1,0 +1,74 @@
+@use 'mixins' as *;
+
+////
+/// Heatmap SVG. Replaces heatmap/{nontheme,dark,light}. Light and dark differ
+/// substantially (orange-alpha grid vs grayscale, overlay opacities, label
+/// weight), so all themed values come from `--heat-*` custom properties set in
+/// `_palette.scss`.
+////
+
+div.heatmap-holder {
+   @include menu-scrollbar(var(--heat-sb-track), var(--heat-sb-thumb), var(--heat-sb-hover), 0.5rem);
+
+   svg.heatmap {
+      &.hidden {
+         height: 0 !important;
+      }
+
+      .hour-label {
+         font-size: 0.7rem;
+         cursor: pointer;
+         fill: var(--heat-hour-label);
+         font-weight: var(--heat-hour-weight);
+      }
+
+      .axis {
+         fill: var(--heat-axis);
+      }
+
+      .business-hours {
+         fill: var(--heat-business);
+      }
+
+      .weekend {
+         fill: var(--heat-weekend);
+      }
+
+      .border-line {
+         stroke: var(--heat-border);
+      }
+
+      .grid-line {
+         stroke: var(--heat-grid);
+         stroke-width: 0.6;
+
+         &.primary {
+            stroke: var(--heat-grid-primary);
+            stroke-width: 0.8;
+         }
+      }
+
+      .header-background {
+         fill: var(--heat-header-bg);
+
+         &.alternate {
+            fill: var(--heat-header-alt);
+         }
+      }
+
+      .axis-text {
+         font-size: 0.7rem;
+         text-align: center;
+         fill: var(--heat-axis-text);
+         font-weight: var(--heat-axis-text-weight);
+
+         &.alternate {
+            fill: var(--heat-axis-text-alt);
+         }
+      }
+
+      .entry {
+         cursor: pointer;
+      }
+   }
+}

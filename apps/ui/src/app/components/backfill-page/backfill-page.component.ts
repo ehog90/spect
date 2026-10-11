@@ -12,7 +12,7 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
    selector: 'regor-backfill-page',
    template: `
       <h3 class="text-primary">Kommentek visszatöltése</h3>
-      <div class="card bg-dark text-primary mb-3">
+      <div class="card bg-dark text-primary mb-4">
          <div class="card-header">
             <h5>Visszatöltés</h5>
          </div>
@@ -21,25 +21,25 @@ import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
                <regor-loading-decorator [streamMonitor]="streamMonitor()" />
             }
             @if (!streamMonitor().isActive) {
-               <div class="row mb-2 mb-md-3">
-                  <div class="col-12 col-md-4 d-flex align-items-center">Elmúlt adott óraszám</div>
-                  <div class="col-12 col-md-8 d-flex">
+               <div class="flex flex-wrap -mx-3 mb-2 md:mb-4">
+                  <div class="w-full md:w-1/3 px-3 flex items-center">Elmúlt adott óraszám</div>
+                  <div class="w-full md:w-2/3 px-3 flex">
                      <div class="input-group spect-input">
                         <input
                            type="number"
                            class="form-control form-control-lg empty spect-input"
                            [(ngModel)]="hours"
                         />
-                        <span class="input-group-text text-lg-center search" (click)="initiateBackfill()">
-                           <fa-icon [icon]="['fas', 'download']" class="ps-2 pe-2" />
+                        <span class="input-group-text lg:text-center search" (click)="initiateBackfill()">
+                           <fa-icon [icon]="['fas', 'download']" class="pl-2 pr-2" />
                         </span>
                      </div>
                   </div>
                </div>
             }
             @if (backfillResult && !streamMonitor().isActive) {
-               <div class="row">
-                  <div class="col-12 d-flex flex-wrap">
+               <div class="flex flex-wrap -mx-3">
+                  <div class="w-full px-3 flex flex-wrap">
                      @for (backfilled of backfillResult.backfilled; track backfilled) {
                         <regor-forum-badge
                            [hideActions]="true"

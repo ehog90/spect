@@ -1,0 +1,24 @@
+////
+/// Badge. Replaces Bootstrap `.badge` + the badge/{dark,light} pair.
+/// `.spect-badge-outer` outline colour is `--badge-outline` (primary in dark,
+/// `$dark` in light). `.rounded-pill` is provided in `_compat.scss`.
+////
+
+.badge {
+   display: inline-block;
+   padding: 0.35em 0.65em;
+   font-size: 0.75em;
+   font-weight: 700;
+   line-height: 1;
+   color: #fff;
+   text-align: center;
+   white-space: nowrap;
+   vertical-align: baseline;
+   border-radius: 0.375rem;
+
+   &.spect-badge-outer {
+      background-color: transparent;
+      border: 0.1rem solid var(--badge-outline);
+      color: var(--badge-outline);
+   }
+}

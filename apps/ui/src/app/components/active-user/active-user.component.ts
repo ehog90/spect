@@ -8,15 +8,13 @@ import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
    selector: 'regor-active-user',
    template: `
       <div
-         class="recent-active-user d-flex me-1 mb-1 align-content-end justify-content-end"
+         class="recent-active-user flex mr-1 mb-1 content-end justify-end"
          [regorProfilePicture]="userStatus()?.lastKnownNames.userName"
          pictureTarget="BG"
          [regorTooltip]="userStatus()?.lastKnownNames.displayName"
       >
          @if (badgeText) {
-            <div
-               class="counter align-self-end d-flex justify-content-center align-items-center bg-primary text-dark"
-            >
+            <div class="counter self-end flex justify-center items-center bg-primary text-dark">
                {{ badgeText }}
             </div>
          }

@@ -26,7 +26,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                [class.text-white]="vote?.vote === 0"
             >
                <h5>
-                  <span class="me-1">
+                  <span class="mr-1">
                      @if (vote?.vote === 1) {
                         <fa-icon [icon]="['fas', 'chevron-circle-up']" />
                      }

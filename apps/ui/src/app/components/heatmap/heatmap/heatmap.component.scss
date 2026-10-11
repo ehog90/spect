@@ -1,4 +1,4 @@
-@import '../../../../styling/loaders/rasta-loader.nontheme';
+@use '../../../../styling/loaders/rasta-loader.nontheme' as *;
 
 :host {
    display: block;

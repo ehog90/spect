@@ -13,7 +13,7 @@ import { createMonitorSignal } from '@rx/stream-monitor';
 
       <regor-loading-decorator [streamMonitor]="streamMonitor()()" />
       @if (!streamMonitor()().isActive && comments() !== null && comments().length > 0) {
-         <div class="card text-white bg-dark mb-3">
+         <div class="card text-white bg-dark mb-4">
             <div class="card-header text-center">
                @if (!hasMoreResults()) {
                   <h5 class="text-primary">Ennyi volt.</h5>

@@ -18,29 +18,29 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
       <h2 class="text-primary">Megfigyelés</h2>
 
       <regor-accordion id="accordion-watched-forums" [expanded]="true">
-         <div accordion-title><fa-icon [icon]="['fas', 'star']" class="me-1" /> Figyelt fórumok</div>
+         <div accordion-title><fa-icon [icon]="['fas', 'star']" class="mr-1" /> Figyelt fórumok</div>
          <div accordion-content>
             <div>
                @if (watchedForums.length === 0) {
                   <span class="text-primary">Nincs figyelt fórum.</span>
                }
-               <div class="row">
+               <div class="flex flex-wrap -mx-3">
                   @for (forum of watchedForums; track forum) {
-                     <div class="col-12 col-md-6 col-lg-4">
+                     <div class="w-full md:w-1/2 lg:w-1/3 px-3">
                         <div
                            class="card bg-dark mb-1"
                            regorForumColoring
                            [brColor]="forum.visualData.backgroundColor"
                         >
                            <div
-                              class="card-header d-flex"
+                              class="card-header flex"
                               regorForumColoring
                               [visualData]="forum.visualData"
                               [class.strike]="forum.deactivated"
                            >
-                              <h5 class="me-2">
+                              <h5 class="mr-2">
                                  <regor-forum-glyph
-                                    class="me-1"
+                                    class="mr-1"
                                     [showFallback]="false"
                                     [forumId]="forum.disqusID"
                                     [visualData]="forum?.visualData"
@@ -56,36 +56,36 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                            >
                               <button
                                  (click)="removeForum(forum.disqusID)"
-                                 class="btn btn-sm me-2"
+                                 class="btn btn-sm mr-2"
                                  regorForumColoring
                                  [brColor]="forum.visualData.backgroundColor"
                                  [fgColor]="forum.visualData.backgroundColor"
                                  [bgColorOpaque]="forum.visualData.foregroundColor"
                               >
-                                 <fa-icon [icon]="['fas', 'trash']" class="me-1" />Törlés
+                                 <fa-icon [icon]="['fas', 'trash']" class="mr-1" />Törlés
                               </button>
                               @if (!forum.deactivated) {
                                  <button
                                     (click)="deactivateForum(forum.disqusID)"
-                                    class="btn btn-sm me-2"
+                                    class="btn btn-sm mr-2"
                                     regorForumColoring
                                     [brColor]="forum.visualData.backgroundColor"
                                     [fgColor]="forum.visualData.backgroundColor"
                                     [bgColorOpaque]="forum.visualData.foregroundColor"
                                  >
-                                    <fa-icon [icon]="['fas', 'toggle-off']" class="me-1" />Deaktiválás
+                                    <fa-icon [icon]="['fas', 'toggle-off']" class="mr-1" />Deaktiválás
                                  </button>
                               }
                               @if (forum.deactivated) {
                                  <button
                                     (click)="activateForum(forum.disqusID)"
-                                    class="btn btn-sm me-2"
+                                    class="btn btn-sm mr-2"
                                     regorForumColoring
                                     [brColor]="forum.visualData.backgroundColor"
                                     [fgColor]="forum.visualData.backgroundColor"
                                     [bgColorOpaque]="forum.visualData.foregroundColor"
                                  >
-                                    <fa-icon [icon]="['fas', 'toggle-on']" class="me-1" />Aktiválás
+                                    <fa-icon [icon]="['fas', 'toggle-on']" class="mr-1" />Aktiválás
                                  </button>
                               }
                               <button
@@ -96,7 +96,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
                                  (click)="editForum(forum)"
                                  class="btn btn-primary btn-sm"
                               >
-                                 <fa-icon [icon]="['fas', 'edit']" class="me-1" />Szerkesztés
+                                 <fa-icon [icon]="['fas', 'edit']" class="mr-1" />Szerkesztés
                               </button>
                            </div>
                         </div>

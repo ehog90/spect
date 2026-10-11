@@ -13,8 +13,8 @@ import { CommentComponent } from '../comment/comment.component';
    selector: 'regor-top-comments',
    template: `
       <h2 class="text-primary">Topkommentek</h2>
-      <div class="row mb-4">
-         <div class="col-12">
+      <div class="flex flex-wrap -mx-3 mb-6">
+         <div class="w-full px-3">
             <regor-range-selector
                [value]="maxHours()"
                (valueChange)="setMaxHours($event)"

@@ -8,38 +8,36 @@ import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
 @Component({
    selector: 'regor-user-entry',
    template: `
-      <div class="row mb-2">
-         <div class="col-12">
+      <div class="flex flex-wrap -mx-3 mb-2">
+         <div class="w-full px-3">
             <div
                class="card bg-dark text-primary"
                [class.box-shadow-green-dark]="userStatus()?.status === 'ALIVE'"
                [class.box-shadow-red-dark]="userStatus()?.status === 'DELETED'"
             >
-               <div
-                  class="card-header last-checked-header d-flex flex-column flex-md-row justify-content-md-between"
-               >
+               <div class="card-header last-checked-header flex flex-col md:flex-row md:justify-between">
                   <div
-                     class="data d-flex align-items-center flex-row flex-grow-1"
+                     class="data flex items-center flex-row grow"
                      [class.text-secondary]="streamMonitor().isActive"
                   >
                      <img
-                        class="img-fluid rounded-circle avatar me-2"
+                        class="img-fluid rounded-circle avatar mr-2"
                         [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
                         pictureTarget="SRC"
                         [alt]="userStatus()?.lastKnownNames?.displayName"
-                        [class.d-none]="userStatus()?.status === 'DELETED'"
+                        [class.hidden]="userStatus()?.status === 'DELETED'"
                      />
-                     <div class="flex-grow-1">
+                     <div class="grow">
                         <div
-                           class="mb-0 mb-md-1 user-header"
+                           class="mb-0 md:mb-1 user-header"
                            [class.text-secondary]="userStatusStreamMonitor().isActive"
                         >
                            {{ userStatus()?.customName || userStatus()?.lastKnownNames?.displayName }}
                            @if (userStatus()?.status === 'DELETED') {
-                              <fa-icon icon="trash" class="me-1 me-1" />
+                              <fa-icon icon="trash" class="mr-1 mr-1" />
                            }
                            @if (userStatus()?.label) {
-                              <fa-icon icon="tag" [regorTooltip]="userStatus()?.label" class="me-1 me-1" />
+                              <fa-icon icon="tag" [regorTooltip]="userStatus()?.label" class="mr-1 mr-1" />
                            }
                         </div>
                      </div>

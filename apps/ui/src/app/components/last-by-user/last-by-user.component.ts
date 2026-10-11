@@ -17,7 +17,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
    selector: 'regor-last-by-user',
    template: `
       <regor-user-header [userId]="userId()" />
-      <div class="mb-3 mt-3">
+      <div class="mb-4 mt-4">
          <regor-range-selector
             [value]="maxComments()"
             (valueChange)="setMaxComments($event)"
@@ -42,7 +42,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
       @for (comment of comments; track comment) {
          <regor-comment [comment]="comment" [showBtnHistory]="false" />
       }
-      <div class="mt-1 mt-md-2 mb-1 mb-md-2">
+      <div class="mt-1 md:mt-2 mb-1 md:mb-2">
          <regor-loading-decorator [streamMonitor]="streamMonitor()" />
       </div>
    `,

@@ -7,13 +7,19 @@
       <link rel="manifest" href="public/manifest.json" crossorigin="use-credentials" />
       <meta name="robots" content="noindex,nofollow" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <link rel="stylesheet" href="dark-style.css?x=_--_-__BUILD_HASH__-_--_" title="dark-style" />
-      <link
-         rel="stylesheet"
-         href="light-style.css?x=_--_-__BUILD_HASH__-_--_"
-         title="light-style"
-         disabled=""
-      />
+      <script>
+         // Set the theme class on <html> before first paint to avoid a flash.
+         // Mirrors ThemeService: persisted NGXS 'generic' slice holds { theme }.
+         (function () {
+            try {
+               var raw = localStorage.getItem('generic');
+               var theme = raw ? JSON.parse(raw).theme : 'dark-style';
+               document.documentElement.classList.add(theme === 'light-style' ? 'light' : 'dark');
+            } catch (e) {
+               document.documentElement.classList.add('dark');
+            }
+         })();
+      </script>
 
       <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png" />
       <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png" />

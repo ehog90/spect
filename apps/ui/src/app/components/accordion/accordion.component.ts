@@ -5,7 +5,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 @Component({
    selector: 'regor-accordion',
    template: `
-      <div class="card bg-dark mb-3">
+      <div class="card bg-dark mb-4">
          <div class="card-header" (click)="expanded = !expanded" [class.collapsed]="!expandedAndNotAnimating">
             <div class="mb-0 text-primary">
                <h5 class="title">

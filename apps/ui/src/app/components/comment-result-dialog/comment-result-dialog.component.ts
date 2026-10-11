@@ -17,12 +17,12 @@ export type CommentsSource = 'USER' | 'LABEL';
       }
 
       @if (time) {
-         <h5 class="modal-title mb-2 mb-md-4 mt-2 mt-md-4">
+         <h5 class="modal-title mb-2 md:mb-6 mt-2 md:mt-6">
             Kommentek az adott órában: {{ time | date: 'yyyy-MM-dd HH' }}h
          </h5>
       }
       @if (!time) {
-         <h5 class="modal-title mb-2 mb-md-4">Kommentek az adott órában</h5>
+         <h5 class="modal-title mb-2 md:mb-6">Kommentek az adott órában</h5>
       }
       <regor-loading-decorator [streamMonitor]="streamMonitor()">
          @if (comments?.length === 0) {

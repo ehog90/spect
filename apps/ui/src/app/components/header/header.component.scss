@@ -1,5 +1,5 @@
 @use "sass:math";
-@import "../../../styling/_variables/variables.nontheme";
+@use "../../../styling/_variables/variables.nontheme" as *;
 
 $logo-width: 15rem;
 $navbar-height: 4.25rem;

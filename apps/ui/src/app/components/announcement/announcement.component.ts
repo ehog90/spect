@@ -8,8 +8,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
    selector: 'regor-announcement',
    template: `
       @if (essentialData?.userNameCacheUpdating) {
-         <div class="alert alert-warning d-flex" role="alert">
-            <fa-icon icon="exclamation-triangle" class="me-2" />
+         <div class="alert alert-warning flex" role="alert">
+            <fa-icon icon="exclamation-triangle" class="mr-2" />
             A felhasználónév-gyorsítótár éppen épül, a felhasználó-keresés ezen idő alatt nem működik.
          </div>
       }

@@ -1,4 +1,4 @@
-@import '../../../styling/_variables/variables.nontheme';
+@use '../../../styling/_variables/variables.nontheme' as *;
 
 span.rounded-button {
    width: $rounded-button-size;

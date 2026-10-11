@@ -6,6 +6,8 @@ import { Store } from '@ngxs/store';
 import { GenericState } from '@app/store/generic/generic.state';
 import { SetTheme } from '@app/store/generic/generic.actions';
 
+type ThemeName = 'dark-style' | 'light-style';
+
 @Injectable({
    providedIn: 'root',
 })
@@ -16,6 +18,11 @@ export class ThemeService {
 
    private theme = this.store.selectSignal(GenericState.getTheme);
 
+   /**
+    * Preview metadata for the theme selector. Live colours (charts etc.) are
+    * read from the CSS custom properties set in styling/_palette.scss via the
+    * `colors` getter, so this is only the small static set the selector needs.
+    */
    public readonly allThemes: ITheme[] = [
       {
          chartMain: '#ffc107',
@@ -47,41 +54,41 @@ export class ThemeService {
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (5)
+   // #region Public Accessors (3)
 
-   public get activeStyles(): HTMLLinkElement[] {
-      return this.stylesheetResources.filter((s) => !s.disabled);
-   }
-
-   public get colors() {
-      const theme = this.firstActiveStyle;
-      return this.allThemes.filter((t) => t.name === theme.name)?.[0];
+   /**
+    * Live theme colours, read from CSS custom properties on <html>. Single
+    * source of truth shared with the stylesheet (no more duplicated palette).
+    */
+   public get colors(): ITheme {
+      const cs = getComputedStyle(document.documentElement);
+      const read = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+      return {
+         chartMain: read('--chart-main', '#ffc107'),
+         chartLegendBg: read('--chart-legend-bg', 'transparent'),
+         chartLegendFg: read('--chart-legend-fg', '#ffc107'),
+         foregroundColor: read('--chart-foreground', '#ffc107'),
+         backgroundColor: read('--chart-background', '#3c4248'),
+         name: this.activeName,
+      };
    }
 
    public get firstActiveStyle(): ITheme {
-      const themeName = this.activeStyles.length > 0 ? this.activeStyles[0].title : 'dark-style';
-      return this.allThemes.filter((t) => t.name === themeName)?.[0];
-   }
-
-   public get stylesheetResources(): HTMLLinkElement[] {
-      const elements = Array.from(document.getElementsByTagName('link'));
-      return elements.filter((e) => e.rel.indexOf('stylesheet') !== -1 && e.title);
+      return this.allThemes.find((t) => t.name === this.activeName) ?? this.allThemes[0];
    }
 
    public get unselectedThemes() {
-      const theme = this.firstActiveStyle;
-      return this.allThemes.filter((t) => t.name !== theme.name);
+      return this.allThemes.filter((t) => t.name !== this.activeName);
    }
 
-   // #endregion Public Accessors (5)
+   // #endregion Public Accessors (3)
 
    // #region Public Methods (2)
 
-   public switchStyle(name: 'dark-style' | 'light-style') {
-      if (!this.containsStyle(name)) {
-         return;
-      }
-      this.stylesheetResources.filter((s) => s.title).map((s) => (s.disabled = s.title !== name));
+   public switchStyle(name: ThemeName) {
+      const el = document.documentElement;
+      el.classList.remove('dark', 'light');
+      el.classList.add(name === 'light-style' ? 'light' : 'dark');
       this.themeChanged.next(name);
       this.store.dispatch(new SetTheme(name));
    }
@@ -92,11 +99,11 @@ export class ThemeService {
 
    // #endregion Public Methods (2)
 
-   // #region Private Methods (1)
+   // #region Private Accessors (1)
 
-   private containsStyle(name: string) {
-      return this.stylesheetResources.filter((s) => s.title === name).length > 0;
+   private get activeName(): ThemeName {
+      return document.documentElement.classList.contains('light') ? 'light-style' : 'dark-style';
    }
 
-   // #endregion Private Methods (1)
+   // #endregion Private Accessors (1)
 }

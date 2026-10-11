@@ -1,0 +1,18 @@
+////
+/// Compatibility utilities. These Bootstrap class names are kept (now defined by
+/// us, not Bootstrap) so markup using them doesn't need churning. `.rounded-pill`
+/// is also relied on by `.badge.spect-badge-outer` in markup.
+////
+
+.rounded-pill {
+   border-radius: 50rem;
+}
+
+.rounded-circle {
+   border-radius: 50%;
+}
+
+.img-fluid {
+   max-width: 100%;
+   height: auto;
+}

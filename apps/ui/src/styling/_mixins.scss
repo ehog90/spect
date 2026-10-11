@@ -1,0 +1,72 @@
+////
+/// Shared SCSS mixins for the global stylesheet.
+/// Replaces `_common-mixins.scss` and the Bootstrap-coupled scrollbar mixin.
+////
+
+/// Cross-browser placeholder styling.
+@mixin placeholder {
+   &::placeholder {
+      @content;
+   }
+   &::-webkit-input-placeholder {
+      @content;
+   }
+   &:-moz-placeholder {
+      @content;
+   }
+   &::-moz-placeholder {
+      @content;
+   }
+   &:-ms-input-placeholder {
+      @content;
+   }
+}
+
+/// Range `<input>` thumb styling.
+@mixin range-thumb($bg-color, $border-color, $border: 0.15rem) {
+   &::-webkit-slider-thumb {
+      background: $bg-color;
+      border-style: solid;
+      border-color: $border-color;
+      border-width: $border;
+   }
+   &::-moz-range-thumb {
+      background: $bg-color;
+      border-style: solid;
+      border-color: $border-color;
+      border-width: $border;
+   }
+}
+
+/// Scoped webkit scrollbar. Colours are resolved (usually CSS custom
+/// properties) rather than computed, so the scrollbar is theme-reactive in a
+/// single stylesheet. Was previously `menu-scrollbar($color, $size)` which
+/// darkened `$color` at build time.
+@mixin menu-scrollbar($track, $thumb, $hover, $size: 0.5rem) {
+   &::-webkit-scrollbar {
+      width: $size;
+      height: $size;
+   }
+   &::-webkit-scrollbar-corner {
+      background-color: transparent;
+   }
+   &::-webkit-scrollbar-track {
+      background: $track;
+   }
+   &::-webkit-scrollbar-thumb {
+      background: $thumb;
+   }
+   &::-webkit-scrollbar-thumb:hover {
+      background: $hover;
+   }
+   &::-webkit-resizer {
+      background: $hover;
+   }
+}
+
+/// Small-screen breakpoint (replaces Bootstrap `media-breakpoint-down(sm)`).
+@mixin media-down-sm {
+   @media (max-width: 575.98px) {
+      @content;
+   }
+}

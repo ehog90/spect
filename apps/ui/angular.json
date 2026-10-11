@@ -64,22 +64,10 @@
               "src/manifest.json"
             ],
             "styles": [
-              {
-                "inject": false,
-                "input": "src/styling/dark-style.scss",
-                "bundleName": "dark-style"
-              },
-              {
-                "inject": false,
-                "input": "src/styling/light-style.scss",
-                "bundleName": "light-style"
-              }
+              "src/styling/tailwind.css",
+              "src/styling/styles.scss"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.slim.js",
-              "node_modules/popper.js/dist/umd/popper.js",
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
-            ],
+            "scripts": [],
             "browser": "src/main.ts"
           },
           "configurations": {
