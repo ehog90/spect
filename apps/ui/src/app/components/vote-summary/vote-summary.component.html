@@ -2,7 +2,11 @@
 
 <section class="vs-section">
    <div class="vs-mode">
-      <regor-ui-segmented [options]="dataModeOptions" [(selected)]="dataMode" />
+      <regor-ui-segmented
+         [options]="dataModeOptions"
+         [selected]="dataMode()"
+         (selectedChange)="onDataModeChange($event)"
+      />
    </div>
 
    @if (dataMode() === 'user') {
@@ -188,7 +192,11 @@
          @if (dataMode() === 'forum') {
             <regor-ui-segmented [options]="voteFilterOptions" [(selected)]="voteFilter" />
          }
-         <regor-ui-segmented [options]="viewOptions" [(selected)]="viewMode" />
+         <regor-ui-segmented
+            [options]="viewOptions"
+            [selected]="viewMode()"
+            (selectedChange)="onViewChange($event)"
+         />
       </div>
 
       @if (dataMode() === 'user') {

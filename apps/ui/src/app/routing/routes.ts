@@ -57,6 +57,7 @@ export const routes: Routes = [
       component: UserSearchComponent,
    },
    { path: 'vote-summary', component: VoteSummaryComponent },
+   { path: 'vote-summary/:target/:mode/:view', component: VoteSummaryComponent },
    { path: 'user-file/:userId', component: UserFileComponent },
    { path: 'playground', component: PlaygroundComponent },
    { path: 'backfill', component: BackfillPageComponent },

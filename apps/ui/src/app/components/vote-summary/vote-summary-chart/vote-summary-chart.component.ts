@@ -20,7 +20,7 @@ import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 
 /** How many counterparties to show per side before bucketing the rest into "Egyéb". */
-const MAX_COUNTERPARTIES_PER_SIDE = 30;
+const MAX_COUNTERPARTIES_PER_SIDE = 120;
 
 interface ISankeyLink {
    from: string;

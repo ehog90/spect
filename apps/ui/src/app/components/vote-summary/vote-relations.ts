@@ -18,7 +18,7 @@ export interface IVoteRelationGraph {
 }
 
 /** Keep the chart legible — only the strongest relations are drawn. */
-const MAX_EDGES = 90;
+const MAX_EDGES = 350;
 
 export type VoteFilter = 'all' | 'up' | 'down';
 

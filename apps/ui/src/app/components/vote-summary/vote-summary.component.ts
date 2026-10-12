@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { IForumVoteRelations, IUserNameWithId, IUserVoteSummary, IWatchedForum } from '@app/interfaces';
 import { SetVoteDaysBack } from '@app/store/vote/vote.actions';
 import { VoteState } from '@app/store/vote/vote.state';
@@ -12,7 +12,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { Subject, Subscription } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, map, switchMap, take, tap } from 'rxjs/operators';
 
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
@@ -52,6 +52,8 @@ export class VoteSummaryComponent {
    private readonly voteService = inject(VoteService);
    private readonly essentialData = inject(EssentialDataService);
    private readonly store = inject(Store);
+   private readonly router = inject(Router);
+   private readonly route = inject(ActivatedRoute);
    private readonly destroyRef = inject(DestroyRef);
    private readonly searchRequests$ = new Subject<string>();
 
@@ -156,6 +158,11 @@ export class VoteSummaryComponent {
          .getWatchedForums()
          .pipe(takeUntilDestroyed())
          .subscribe((forums) => this.forums.set(forums ?? []));
+
+      // Restore state from a deep link (/vote-summary/:target/:mode/:view).
+      this.route.paramMap
+         .pipe(take(1), takeUntilDestroyed())
+         .subscribe((params) => this.restoreFromRoute(params));
    }
 
    /** Re-run the active mode's query when the days-back window changes. */
@@ -169,6 +176,67 @@ export class VoteSummaryComponent {
 
    public setDaysBack(value: number): void {
       this.store.dispatch(new SetVoteDaysBack(value));
+   }
+
+   public onViewChange(view: string): void {
+      this.viewMode.set(view);
+      this.syncUrl();
+   }
+
+   public onDataModeChange(mode: string): void {
+      this.dataMode.set(mode);
+      this.syncUrl();
+   }
+
+   /** Reflect the current selection in the URL so it can be shared/bookmarked. */
+   private syncUrl(): void {
+      const mode = this.dataMode();
+      const target = mode === 'forum' ? this.selectedForum()?.disqusID : this.selectedUser()?.userId;
+      const view = this.viewMode() === 'graph3d' ? '3d' : 'diagram';
+      const commands = target ? ['/vote-summary', target, mode, view] : ['/vote-summary'];
+      this.router.navigate(commands, { replaceUrl: true });
+   }
+
+   /** Apply /vote-summary/:target/:mode/:view params on first load. */
+   private restoreFromRoute(params: ParamMap): void {
+      const mode = params.get('mode');
+      const view = params.get('view');
+      const target = params.get('target');
+      if (mode === 'user' || mode === 'forum') {
+         this.dataMode.set(mode);
+      }
+      if (view === '3d' || view === 'diagram') {
+         this.viewMode.set(view === '3d' ? 'graph3d' : 'sankey');
+      }
+      if (!target) {
+         return;
+      }
+      if (this.dataMode() === 'forum') {
+         this.essentialData
+            .getWatchedForums()
+            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+            .subscribe((forums) => {
+               const forum = (forums ?? []).find((f) => f.disqusID === target);
+               if (forum) {
+                  this.selectedForum.set(forum);
+                  this.loadForumRelations();
+               }
+            });
+      } else {
+         this.userDataService
+            .getBulkUserInfo([target])
+            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+            .subscribe((users) => {
+               const user = users?.[0];
+               this.selectedUser.set({
+                  userId: target,
+                  userName: user?.lastKnownNames?.userName ?? '',
+                  displayName: user?.lastKnownNames?.displayName ?? user?.customName ?? target,
+                  customName: user?.customName ?? null,
+               });
+               this.loadSummary();
+            });
+      }
    }
 
    // --- User search -------------------------------------------------------
@@ -207,6 +275,7 @@ export class VoteSummaryComponent {
       this.results.set(null);
       this.dropdownOpen.set(false);
       this.loadSummary();
+      this.syncUrl();
    }
 
    public clearSelection(): void {
@@ -214,6 +283,7 @@ export class VoteSummaryComponent {
       this.summary.set(null);
       this.nameLookup.set({});
       this.summarySubscription?.unsubscribe();
+      this.syncUrl();
    }
 
    public loadSummary(): void {
@@ -259,6 +329,7 @@ export class VoteSummaryComponent {
       this.forumSearch.set('');
       this.forumDropdownOpen.set(false);
       this.loadForumRelations();
+      this.syncUrl();
    }
 
    public clearForum(): void {
@@ -266,6 +337,7 @@ export class VoteSummaryComponent {
       this.forumRelations.set(null);
       this.forumNameLookup.set({});
       this.forumSubscription?.unsubscribe();
+      this.syncUrl();
    }
 
    public loadForumRelations(): void {

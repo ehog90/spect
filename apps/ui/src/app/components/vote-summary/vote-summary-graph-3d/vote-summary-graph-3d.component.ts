@@ -33,7 +33,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 /** How many counterparties to show per side before bucketing the rest into "Egyéb". */
-const MAX_COUNTERPARTIES_PER_SIDE = 24;
+const MAX_COUNTERPARTIES_PER_SIDE = 100;
 
 type NodeSide = 'center' | 'in' | 'out';
 
