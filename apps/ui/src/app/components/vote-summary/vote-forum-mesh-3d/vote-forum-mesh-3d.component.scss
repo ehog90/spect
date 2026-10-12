@@ -5,7 +5,7 @@
 .g3-wrap {
    position: relative;
    width: 100%;
-   height: 34rem;
+   height: clamp(28rem, 82vh, 62rem);
    border-radius: 0.9rem;
    overflow: hidden;
    background:

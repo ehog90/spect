@@ -4,7 +4,7 @@
 
 .vfn-wrapper {
    position: relative;
-   min-height: 22rem;
+   min-height: clamp(22rem, 60vh, 44rem);
 }
 
 // Round the avatar image markers (SVG <image>) that Highcharts renders for nodes.
@@ -73,7 +73,7 @@
 .chart-container {
    display: block;
    width: 100%;
-   min-height: 22rem;
+   min-height: clamp(22rem, 60vh, 44rem);
 
    &.is-loading {
       opacity: 0.35;
@@ -87,7 +87,7 @@
    align-items: center;
    justify-content: center;
    gap: 0.6rem;
-   min-height: 22rem;
+   min-height: clamp(22rem, 60vh, 44rem);
    color: rgba(var(--bs-primary-rgb), 0.65);
    font-weight: 600;
    text-align: center;

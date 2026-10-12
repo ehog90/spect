@@ -146,7 +146,11 @@ export class VoteForumNetworkComponent implements OnChanges {
          chart: {
             type: 'networkgraph',
             backgroundColor: 'transparent',
-            height: 600,
+            // Big but viewport-relative so it stays usable on phones.
+            height: Math.min(
+               1000,
+               Math.max(520, Math.round((typeof window !== 'undefined' ? window.innerHeight : 900) * 0.82)),
+            ),
             spacing: [12, 12, 12, 12],
          },
          title: { text: '' },

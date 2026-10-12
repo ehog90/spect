@@ -145,7 +145,11 @@ export class VoteSummaryChartComponent implements OnChanges {
       const inNodes = nodes.filter((n) => n.id.startsWith('in:')).length;
       const outNodes = nodes.filter((n) => n.id.startsWith('out:')).length;
       const perSide = Math.max(inNodes, outNodes, 1);
-      const chartHeight = Math.min(1600, Math.max(560, perSide * 34 + 90));
+      // Fill most of the viewport, taller when there are many rows; the width is
+      // already fluid, so this stays mobile-friendly (vh-based, clamped).
+      const viewportH = typeof window !== 'undefined' ? window.innerHeight : 900;
+      const base = Math.max(620, Math.round(viewportH * 0.8));
+      const chartHeight = Math.min(1800, Math.max(base, perSide * 42 + 120));
 
       this.chart = new Chart({
          chart: {
