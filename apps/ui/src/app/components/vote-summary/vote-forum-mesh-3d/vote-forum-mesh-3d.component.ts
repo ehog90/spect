@@ -286,11 +286,11 @@ export class VoteForumMesh3dComponent {
                Math.cos(theta) * Math.sin(phi),
                Math.cos(phi),
                Math.sin(theta) * Math.sin(phi),
-            ).multiplyScalar(14),
+            ).multiplyScalar(24),
          );
       });
 
-      const k = 7; // ideal edge length
+      const k = 14; // ideal edge length
       const iterations = 320;
       let temp = k * 1.5;
       const forces = new Map<string, Vector3>(ids.map((id) => [id, new Vector3()]));
@@ -376,7 +376,7 @@ export class VoteForumMesh3dComponent {
       const ndir = dir.clone().normalize();
       const up = new Vector3(0, 1, 0);
       const ratio = weight / maxWeight;
-      const shaftRadius = 0.08 + 0.7 * Math.sqrt(ratio);
+      const shaftRadius = 0.03 + 0.26 * Math.sqrt(ratio);
 
       const gap = 1.2;
       const coneHeight = Math.min(len * 0.4, 0.9 + shaftRadius * 1.6);
@@ -454,7 +454,9 @@ export class VoteForumMesh3dComponent {
             /* tainted — keep the initials tile */
          }
       };
-      img.src = `https://disqus.com/api/users/avatars/${encodeURIComponent(userName)}.jpg`;
+      // Proxied through our own origin (Caddy /avatars) so the texture is
+      // CORS-clean and WebGL can use it.
+      img.src = `/avatars/${encodeURIComponent(userName)}.jpg`;
    }
 
    private resize(): void {

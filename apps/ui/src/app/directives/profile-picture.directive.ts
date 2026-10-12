@@ -32,16 +32,12 @@ export class ProfilePictureDirective implements OnChanges {
          return;
       }
       if (this.pictureTarget() === 'SRC') {
-         this.renderer.setAttribute(
-            this.element.nativeElement,
-            'src',
-            'https://disqus.com/api/users/avatars/' + userName + '.jpg',
-         );
+         this.renderer.setAttribute(this.element.nativeElement, 'src', '/avatars/' + userName + '.jpg');
       } else {
          this.renderer.setStyle(
             this.element.nativeElement,
             'background-image',
-            'url(https://disqus.com/api/users/avatars/' + userName + '.jpg)',
+            'url(/avatars/' + userName + '.jpg)',
          );
       }
    }

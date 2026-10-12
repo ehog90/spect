@@ -36,6 +36,30 @@
         file_server
     }
 
+    # Proxy Disqus avatars through our own origin so they are CORS-clean and
+    # usable as WebGL textures in the 3D vote visualizations. Disqus answers
+    # with a 302 to its CDN, so we rewrite that redirect back onto our own
+    # origin (/cdn-avatars) and proxy the CDN too — keeping the whole chain
+    # same-origin. (Verify the CDN host below matches what Disqus returns.)
+    handle_path /avatars/* {
+        rewrite * /api/users/avatars{path}
+        reverse_proxy https://disqus.com {
+            header_up Host disqus.com
+            header_down Location "https://c.disquscdn.com" "/cdn-avatars"
+        }
+        header Access-Control-Allow-Origin "*"
+        header Cache-Control "public, max-age=86400"
+    }
+
+    handle_path /cdn-avatars/* {
+        rewrite * {path}
+        reverse_proxy https://c.disquscdn.com {
+            header_up Host c.disquscdn.com
+        }
+        header Access-Control-Allow-Origin "*"
+        header Cache-Control "public, max-age=86400"
+    }
+
     @static path_regexp static ^/.+\.(?:jpg|webp|png|gif|ico|css|svg|js|eot|woff|woff2)$
     handle @static {
         root * /ui

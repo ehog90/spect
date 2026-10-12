@@ -276,9 +276,7 @@ export class VoteSummaryChartComponent implements OnChanges {
    }
 
    private avatarUrl(userName?: string): string | undefined {
-      return userName
-         ? `https://disqus.com/api/users/avatars/${encodeURIComponent(userName)}.jpg`
-         : undefined;
+      return userName ? `/avatars/${encodeURIComponent(userName)}.jpg` : undefined;
    }
 
    private cssVar(name: string, fallback: string): string {

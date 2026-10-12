@@ -223,7 +223,7 @@ export class VoteSummaryGraph3dComponent {
          ...received.flatMap((n) => [n.up, n.down]),
          ...given.flatMap((n) => [n.up, n.down]),
       );
-      const radius = Math.min(26, Math.max(11, Math.max(received.length, given.length) * 1.1 + 8));
+      const radius = Math.min(46, Math.max(18, Math.max(received.length, given.length) * 1.9 + 12));
 
       const group = new Group();
 
@@ -376,7 +376,7 @@ export class VoteSummaryGraph3dComponent {
 
       // Thickness scales with the vote count — more votes, clearly thicker.
       const ratio = weight / maxWeight;
-      const shaftRadius = 0.12 + 1.0 * Math.sqrt(ratio);
+      const shaftRadius = 0.04 + 0.34 * Math.sqrt(ratio);
 
       // Arrowhead sits just short of the target node and points along the flow.
       const gap = 1.4;
@@ -457,7 +457,9 @@ export class VoteSummaryGraph3dComponent {
             /* tainted — keep the initials tile */
          }
       };
-      img.src = `https://disqus.com/api/users/avatars/${encodeURIComponent(userName)}.jpg`;
+      // Proxied through our own origin (Caddy /avatars) so the texture is
+      // CORS-clean and WebGL can use it.
+      img.src = `/avatars/${encodeURIComponent(userName)}.jpg`;
    }
 
    private resize(): void {

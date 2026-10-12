@@ -6,5 +6,12 @@
    "/microservice": {
       "target": "http://localhost:5010",
       "secure": false
+   },
+   "/avatars": {
+      "target": "https://disqus.com",
+      "secure": true,
+      "changeOrigin": true,
+      "followRedirects": true,
+      "pathRewrite": { "^/avatars": "/api/users/avatars" }
    }
 }

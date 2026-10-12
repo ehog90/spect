@@ -106,9 +106,7 @@ export class VoteForumNetworkComponent implements OnChanges {
          const weight = graph.weightById[id] ?? 0;
          const ratio = Math.sqrt(weight / maxWeight);
          const role = (outWeight[id] ?? 0) >= (inWeight[id] ?? 0) ? this.tintVoter : this.tintAuthor;
-         const avatar = entry?.userName
-            ? `https://disqus.com/api/users/avatars/${encodeURIComponent(entry.userName)}.jpg`
-            : undefined;
+         const avatar = entry?.userName ? `/avatars/${encodeURIComponent(entry.userName)}.jpg` : undefined;
          // Image markers size by width/height (radius is ignored for `url()`),
          // so set an explicit small diameter; they're rounded via the stylesheet.
          const diameter = 20 + 18 * ratio;

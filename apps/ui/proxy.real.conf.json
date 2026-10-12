@@ -2,5 +2,12 @@
    "/api": {
       "target": "http://192.168.1.22:5003",
       "secure": false
+   },
+   "/avatars": {
+      "target": "https://disqus.com",
+      "secure": true,
+      "changeOrigin": true,
+      "followRedirects": true,
+      "pathRewrite": { "^/avatars": "/api/users/avatars" }
    }
 }
