@@ -1131,6 +1131,104 @@ namespace SpectBackend.Services
             return map;
         }
 
+        public async Task<ForumVoteRelations> GetForumVoteRelationsAsync(CancellationToken cancellationToken,
+            string forumId, TimeSpan timeSpan)
+        {
+            var cutoff = DateTime.Now - timeSpan;
+
+            // Same single-pass shape as the per-user summary: one comment.time range scan (the only index we
+            // can rely on) narrowed to this forum, then a $facet that unwinds the up/down vote arrays and groups
+            // by (voter, author) so every directed vote relation in the forum is counted in one pass.
+            var pipeline = new[]
+            {
+                new BsonDocument("$match", new BsonDocument
+                {
+                    { "forum", forumId },
+                    { "comment.time", new BsonDocument("$gte", cutoff) }
+                }),
+                new BsonDocument("$project", new BsonDocument
+                {
+                    { "author", "$comment.author.userId" },
+                    { "up", new BsonDocument("$ifNull", new BsonArray { "$votes.up", new BsonArray() }) },
+                    { "down", new BsonDocument("$ifNull", new BsonArray { "$votes.down", new BsonArray() }) }
+                }),
+                new BsonDocument("$facet", new BsonDocument
+                {
+                    {
+                        "up", new BsonArray
+                        {
+                            new BsonDocument("$unwind", "$up"),
+                            new BsonDocument("$group", new BsonDocument
+                            {
+                                { "_id", new BsonDocument { { "v", "$up" }, { "a", "$author" } } },
+                                { "c", new BsonDocument("$sum", 1) }
+                            })
+                        }
+                    },
+                    {
+                        "down", new BsonArray
+                        {
+                            new BsonDocument("$unwind", "$down"),
+                            new BsonDocument("$group", new BsonDocument
+                            {
+                                { "_id", new BsonDocument { { "v", "$down" }, { "a", "$author" } } },
+                                { "c", new BsonDocument("$sum", 1) }
+                            })
+                        }
+                    }
+                })
+            };
+
+            var facet = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(pipeline,
+                new AggregateOptions { AllowDiskUse = true }, cancellationToken)).FirstOrDefaultAsync(cancellationToken);
+
+            var upvotesByVoter = PairBucketsToNestedMap(facet, "up");
+            var downvotesByVoter = PairBucketsToNestedMap(facet, "down");
+
+            return new ForumVoteRelations
+            {
+                ForumId = forumId,
+                DaysBack = (int) timeSpan.TotalDays,
+                TotalUpvotes = upvotesByVoter.Values.Sum(inner => inner.Values.Sum()),
+                TotalDownvotes = downvotesByVoter.Values.Sum(inner => inner.Values.Sum()),
+                UpvotesByVoter = upvotesByVoter,
+                DownvotesByVoter = downvotesByVoter
+            };
+        }
+
+        // Turns a facet field holding an array of { _id: { v: voterId, a: authorId }, c: count } buckets into a
+        // nested voterId → (authorId → count) map, skipping buckets with a missing voter or author.
+        private static Dictionary<string, Dictionary<string, int>> PairBucketsToNestedMap(BsonDocument facet,
+            string field)
+        {
+            var map = new Dictionary<string, Dictionary<string, int>>();
+            if (facet == null)
+            {
+                return map;
+            }
+
+            foreach (var bucket in facet.GetValue(field, new BsonArray()).AsBsonArray)
+            {
+                var id = bucket["_id"].AsBsonDocument;
+                var voter = id.GetValue("v", BsonNull.Value);
+                var author = id.GetValue("a", BsonNull.Value);
+                if (voter.IsBsonNull || author.IsBsonNull)
+                {
+                    continue;
+                }
+
+                if (!map.TryGetValue(voter.AsString, out var inner))
+                {
+                    inner = new Dictionary<string, int>();
+                    map[voter.AsString] = inner;
+                }
+
+                inner[author.AsString] = bucket.AsBsonDocument.GetValue("c", 0).ToInt32();
+            }
+
+            return map;
+        }
+
         public async Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken)
         {
             var findAsync = await _robots.FindAsync(x => true, cancellationToken: cancellationToken);
