@@ -2,57 +2,71 @@
 
 <section class="vs-section">
    <h5 class="vs-section-title"><fa-icon icon="user" /> Felhasználó</h5>
-   <div class="vs-input">
-      <input
-         type="text"
-         class="vs-text"
-         placeholder="Keresés felhasználóra"
-         [(ngModel)]="searchString"
-         (keyup.enter)="search()"
-      />
-      @if (searchString()) {
-         <button type="button" class="vs-icon-btn vs-icon-btn-danger" (click)="clear()" title="Törlés">
-            <fa-icon icon="trash" />
-         </button>
-      }
-      <button type="button" class="vs-icon-btn" (click)="search()" title="Keresés">
-         <fa-icon icon="search" />
-      </button>
-   </div>
+   <div class="vs-combobox" (focusout)="scheduleClose()">
+      <div class="vs-input">
+         <input
+            type="text"
+            class="vs-text"
+            placeholder="Keresés felhasználóra"
+            autocomplete="off"
+            role="combobox"
+            [attr.aria-expanded]="dropdownOpen()"
+            [(ngModel)]="searchString"
+            (ngModelChange)="onType()"
+            (focus)="openDropdown()"
+         />
+         @if (searchString()) {
+            <button type="button" class="vs-icon-btn vs-icon-btn-danger" (click)="clear()" title="Törlés">
+               <fa-icon icon="trash" />
+            </button>
+         }
+         <span class="vs-icon-btn vs-icon-static"><fa-icon icon="search" /></span>
+      </div>
 
-   @if (searchMonitor().isActive) {
-      <div class="vs-search-status"><fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Keresés...</div>
-   }
-
-   @let found = results();
-   @if (!searchMonitor().isActive && found) {
-      @if (found.length === 0) {
-         <div class="vs-search-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</div>
-      } @else {
-         <ul class="vs-results">
-            @for (user of found; track user.userId) {
-               <li>
-                  <button type="button" class="vs-result" (click)="selectUser(user)">
+      @let found = results();
+      @if (dropdownOpen() && searchString().trim()) {
+         <div class="vs-dropdown" role="listbox">
+            @if (searchMonitor().isActive) {
+               <div class="vs-dropdown-status">
+                  <fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Keresés...
+               </div>
+            } @else if (found && found.length === 0) {
+               <div class="vs-dropdown-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</div>
+            } @else if (found) {
+               @for (user of found; track user.userId) {
+                  <button type="button" class="vs-option" role="option" (mousedown)="selectUser(user)">
                      <img
                         class="vs-avatar"
                         [regorProfilePicture]="user.userName"
                         pictureTarget="SRC"
                         [alt]="user.displayName"
                      />
-                     <span class="vs-result-name">{{ user.displayName || user.userName }}</span>
-                     <fa-icon icon="chevron-right" />
+                     <span class="vs-option-text">
+                        <span class="vs-option-name">{{ user.displayName || user.userName }}</span>
+                        <span class="vs-option-id">#{{ user.userId }}</span>
+                     </span>
                   </button>
-               </li>
+               }
             }
-         </ul>
+         </div>
       }
-   }
+   </div>
 </section>
 
 @if (selectedUser(); as user) {
    <section class="vs-section">
       <div class="vs-selected">
-         <regor-user-badge [userId]="user.userId" [removeEnabled]="true" (remove)="clearSelection()" />
+         <!-- Keyed on userId so the badge is recreated (and re-fetches) on change. -->
+         @for (badgeUser of [user]; track badgeUser.userId) {
+            <regor-user-badge
+               [userId]="badgeUser.userId"
+               [removeEnabled]="true"
+               (remove)="clearSelection()"
+            />
+         }
+         <a class="vs-user-link" [routerLink]="['/user-file', user.userId]" title="Akta megnyitása">
+            <fa-icon icon="file" /> #{{ user.userId }}
+         </a>
       </div>
 
       <div class="vs-range">
@@ -103,6 +117,7 @@
       <regor-vote-summary-chart
          [summary]="summary()"
          [centerLabel]="centerLabel()"
+         [centerUserName]="centerUserName()"
          [nameLookup]="nameLookup()"
          [loading]="summaryMonitor().isActive"
       />

@@ -36,6 +36,7 @@ import { MainScreenState } from './app/store/main-screen/main-screen.state';
 import { SpeechState } from './app/store/speech/speech.state';
 import { GenericState } from './app/store/generic/generic.state';
 import { CommentState } from './app/store/comment/comment.state';
+import { VoteState } from './app/store/vote/vote.state';
 import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
 import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
 import { AppComponent } from './app/app.component';
@@ -71,13 +72,14 @@ bootstrapApplication(AppComponent, {
             SpeechState,
             GenericState,
             CommentState,
+            VoteState,
             MediaState,
             SearchState,
             SettingsState,
          ]),
          NgxsReduxDevtoolsPluginModule.forRoot(),
          NgxsStoragePluginModule.forRoot({
-            keys: ['chart', 'user', 'mainScreen', 'tts', 'generic', 'comment', 'media', 'settings'],
+            keys: ['chart', 'user', 'mainScreen', 'tts', 'generic', 'comment', 'vote', 'media', 'settings'],
          }),
       ),
       BackendService,

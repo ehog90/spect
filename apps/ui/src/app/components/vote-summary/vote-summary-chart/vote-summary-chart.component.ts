@@ -20,7 +20,7 @@ import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 
 /** How many counterparties to show per side before bucketing the rest into "Egyéb". */
-const MAX_COUNTERPARTIES_PER_SIDE = 12;
+const MAX_COUNTERPARTIES_PER_SIDE = 30;
 
 interface ISankeyLink {
    from: string;
@@ -33,6 +33,7 @@ interface ISankeyNode {
    id: string;
    name: string;
    color: string;
+   custom?: { avatar?: string };
 }
 
 @UntilDestroy()
@@ -66,7 +67,8 @@ export class VoteSummaryChartComponent implements OnChanges {
 
    public readonly summary = input<IUserVoteSummary | null>(null);
    public readonly centerLabel = input('');
-   public readonly nameLookup = input<Record<string, string>>({});
+   public readonly centerUserName = input('');
+   public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
 
    public readonly loading = input(false);
 
@@ -78,7 +80,7 @@ export class VoteSummaryChartComponent implements OnChanges {
    }
 
    public ngOnChanges(changes: SimpleChanges): void {
-      if (changes.summary || changes.centerLabel || changes.nameLookup) {
+      if (changes.summary || changes.centerLabel || changes.centerUserName || changes.nameLookup) {
          this.buildChart();
       }
    }
@@ -107,7 +109,14 @@ export class VoteSummaryChartComponent implements OnChanges {
       const centerId = summary.userId;
       const centerName = this.centerLabel() || 'Felhasználó';
 
-      const nodes: ISankeyNode[] = [{ id: centerId, name: centerName, color: primary }];
+      const nodes: ISankeyNode[] = [
+         {
+            id: centerId,
+            name: centerName,
+            color: primary,
+            custom: { avatar: this.avatarUrl(this.centerUserName()) },
+         },
+      ];
       const links: ISankeyLink[] = [];
 
       // Received: others voted on this user → <voter> → user
@@ -131,12 +140,19 @@ export class VoteSummaryChartComponent implements OnChanges {
          { success, danger, neutral: neutralNode },
       );
 
+      // Height scales with the busier side so even an expanded "Egyéb" list has
+      // room to breathe; clamped so it never gets absurdly tall or too short.
+      const inNodes = nodes.filter((n) => n.id.startsWith('in:')).length;
+      const outNodes = nodes.filter((n) => n.id.startsWith('out:')).length;
+      const perSide = Math.max(inNodes, outNodes, 1);
+      const chartHeight = Math.min(1600, Math.max(560, perSide * 34 + 90));
+
       this.chart = new Chart({
          chart: {
             type: 'sankey',
             backgroundColor: 'transparent',
             animation: false,
-            height: 440,
+            height: chartHeight,
             spacing: [16, 110, 16, 110],
          },
          title: { text: '' },
@@ -166,14 +182,28 @@ export class VoteSummaryChartComponent implements OnChanges {
                data: links,
                dataLabels: {
                   enabled: true,
-                  nodeFormat: '{point.name}: {point.sum}',
-                  // A halo in the chart background colour keeps labels readable
-                  // over nodes and coloured links in both light and dark themes.
-                  style: {
-                     color: labelColor,
-                     fontSize: '0.78rem',
-                     fontWeight: '700',
-                     textOutline: `3px ${background}`,
+                  useHTML: true,
+                  // Render an avatar next to each node name. useHTML labels are
+                  // created outside Angular's view encapsulation, so all styling
+                  // is inline; a -webkit-text-stroke edge (textOutline has no
+                  // effect on HTML labels) keeps text readable over nodes and
+                  // coloured links in both themes.
+                  nodeFormatter: function (this: any) {
+                     const avatar = this?.options?.custom?.avatar as string | undefined;
+                     const name = escapeHtml(this?.name ?? '');
+                     const sum = this?.sum ?? 0;
+                     const img = avatar
+                        ? `<img src="${avatar}" referrerpolicy="no-referrer" ` +
+                          `onerror="this.style.display='none'" ` +
+                          `style="width:20px;height:20px;border-radius:50%;object-fit:cover;` +
+                          `flex:0 0 auto;background:rgba(128,128,128,0.3);" />`
+                        : '';
+                     return (
+                        `<span style="display:inline-flex;align-items:center;gap:5px;">` +
+                        `${img}<span style="color:${labelColor};font-weight:700;font-size:0.78rem;` +
+                        `paint-order:stroke;-webkit-text-stroke:3px ${background};">` +
+                        `${name}: ${sum}</span></span>`
+                     );
                   },
                },
             },
@@ -222,7 +252,13 @@ export class VoteSummaryChartComponent implements OnChanges {
 
       for (const id of kept) {
          const nodeId = `${prefix}:${id}`;
-         nodes.push({ id: nodeId, name: this.nameLookup()[id] || id, color: colors.neutral });
+         const entry = this.nameLookup()[id];
+         nodes.push({
+            id: nodeId,
+            name: entry?.name || id,
+            color: colors.neutral,
+            custom: { avatar: this.avatarUrl(entry?.userName) },
+         });
          addLinks(nodeId, up[id] ?? 0, down[id] ?? 0);
       }
 
@@ -235,8 +271,18 @@ export class VoteSummaryChartComponent implements OnChanges {
       }
    }
 
+   private avatarUrl(userName?: string): string | undefined {
+      return userName
+         ? `https://disqus.com/api/users/avatars/${encodeURIComponent(userName)}.jpg`
+         : undefined;
+   }
+
    private cssVar(name: string, fallback: string): string {
       const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
       return value || fallback;
    }
+}
+
+function escapeHtml(value: string): string {
+   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }

@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { IUserNameWithId, IUserVoteSummary } from '@app/interfaces';
+import { SetVoteDaysBack } from '@app/store/vote/vote.actions';
+import { VoteState } from '@app/store/vote/vote.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { Store } from '@ngxs/store';
 import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { Subject, Subscription } from 'rxjs';
-import { filter, map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, map, switchMap, tap } from 'rxjs/operators';
 
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
@@ -22,6 +26,7 @@ import { VoteSummaryChartComponent } from './vote-summary-chart/vote-summary-cha
    imports: [
       FaIconComponent,
       FormsModule,
+      RouterLink,
       ProfilePictureDirective,
       RangeSelectorComponent,
       UserBadgeComponent,
@@ -31,29 +36,38 @@ import { VoteSummaryChartComponent } from './vote-summary-chart/vote-summary-cha
 export class VoteSummaryComponent {
    private readonly userDataService = inject(UserDataService);
    private readonly voteService = inject(VoteService);
+   private readonly store = inject(Store);
    private readonly destroyRef = inject(DestroyRef);
    private readonly searchRequests$ = new Subject<string>();
 
    public readonly searchString = signal('');
    public readonly results = signal<IUserNameWithId[] | null>(null);
+   public readonly dropdownOpen = signal(false);
    public readonly selectedUser = signal<IUserNameWithId | null>(null);
-   public readonly daysBack = signal(7);
    public readonly summary = signal<IUserVoteSummary | null>(null);
-   public readonly nameLookup = signal<Record<string, string>>({});
+   public readonly nameLookup = signal<Record<string, { name: string; userName: string }>>({});
+
+   /** Trailing window in days — persisted in NGXS so it survives reloads. */
+   public readonly daysBack = this.store.selectSignal(VoteState.getDaysBack);
 
    public readonly centerLabel = computed(() => {
       const user = this.selectedUser();
       return user ? user.displayName || user.userName : '';
    });
 
+   public readonly centerUserName = computed(() => this.selectedUser()?.userName ?? '');
+
    public readonly searchMonitor = createMonitorSignal();
    public readonly summaryMonitor = createMonitorSignal();
 
    private summarySubscription?: Subscription;
+   private closeTimer?: ReturnType<typeof setTimeout>;
 
    constructor() {
       this.searchRequests$
          .pipe(
+            debounceTime(250),
+            distinctUntilChanged(),
             tap(() => this.results.set(null)),
             switchMap((term) =>
                this.userDataService.searchUserCache(term, 10).pipe(monitorSignal(this.searchMonitor)),
@@ -74,23 +88,42 @@ export class VoteSummaryComponent {
          .subscribe((users) => this.results.set(users));
    }
 
-   public search(): void {
+   /** Fired as the user types — debounced search feeding the dropdown. */
+   public onType(): void {
       const term = this.searchString().trim();
+      this.dropdownOpen.set(true);
       if (!term) {
          this.results.set(null);
+         this.searchMonitor.setInactive();
          return;
       }
       this.searchRequests$.next(term);
    }
 
+   public openDropdown(): void {
+      if (this.searchString().trim() && this.results() !== null) {
+         this.dropdownOpen.set(true);
+      }
+   }
+
+   /** Close shortly after blur so a result click (mousedown) still registers. */
+   public scheduleClose(): void {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = setTimeout(() => this.dropdownOpen.set(false), 150);
+   }
+
    public clear(): void {
       this.searchString.set('');
       this.results.set(null);
+      this.dropdownOpen.set(false);
    }
 
    public selectUser(user: IUserNameWithId): void {
+      clearTimeout(this.closeTimer);
       this.selectedUser.set(user);
+      this.searchString.set('');
       this.results.set(null);
+      this.dropdownOpen.set(false);
       this.loadSummary();
    }
 
@@ -102,7 +135,7 @@ export class VoteSummaryComponent {
    }
 
    public setDaysBack(value: number): void {
-      this.daysBack.set(value);
+      this.store.dispatch(new SetVoteDaysBack(value));
    }
 
    public loadSummary(): void {
@@ -138,10 +171,16 @@ export class VoteSummaryComponent {
          .getBulkUserInfo(ids)
          .pipe(takeUntilDestroyed(this.destroyRef))
          .subscribe((users) => {
-            const lookup: Record<string, string> = {};
+            const lookup: Record<string, { name: string; userName: string }> = {};
             for (const user of users ?? []) {
-               lookup[user.userId] =
-                  user.customName || user.lastKnownNames?.displayName || user.lastKnownNames?.userName;
+               lookup[user.userId] = {
+                  name:
+                     user.customName ||
+                     user.lastKnownNames?.displayName ||
+                     user.lastKnownNames?.userName ||
+                     user.userId,
+                  userName: user.lastKnownNames?.userName ?? '',
+               };
             }
             this.nameLookup.set(lookup);
          });
