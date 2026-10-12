@@ -114,13 +114,27 @@
          </div>
       }
 
-      <regor-vote-summary-chart
-         [summary]="summary()"
-         [centerLabel]="centerLabel()"
-         [centerUserName]="centerUserName()"
-         [nameLookup]="nameLookup()"
-         [loading]="summaryMonitor().isActive"
-      />
+      <div class="vs-viewtoggle">
+         <regor-ui-segmented [options]="viewOptions" [(selected)]="viewMode" />
+      </div>
+
+      @if (viewMode() === 'graph3d') {
+         <regor-vote-summary-graph-3d
+            [summary]="summary()"
+            [centerLabel]="centerLabel()"
+            [centerUserName]="centerUserName()"
+            [nameLookup]="nameLookup()"
+            [loading]="summaryMonitor().isActive"
+         />
+      } @else {
+         <regor-vote-summary-chart
+            [summary]="summary()"
+            [centerLabel]="centerLabel()"
+            [centerUserName]="centerUserName()"
+            [nameLookup]="nameLookup()"
+            [loading]="summaryMonitor().isActive"
+         />
+      }
    </section>
 } @else {
    <div class="vs-placeholder">

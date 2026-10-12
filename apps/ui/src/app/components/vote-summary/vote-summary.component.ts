@@ -15,8 +15,10 @@ import { debounceTime, distinctUntilChanged, filter, map, switchMap, tap } from 
 
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { VoteSummaryChartComponent } from './vote-summary-chart/vote-summary-chart.component';
+import { VoteSummaryGraph3dComponent } from './vote-summary-graph-3d/vote-summary-graph-3d.component';
 
 @Component({
    selector: 'regor-vote-summary',
@@ -29,8 +31,10 @@ import { VoteSummaryChartComponent } from './vote-summary-chart/vote-summary-cha
       RouterLink,
       ProfilePictureDirective,
       RangeSelectorComponent,
+      UiSegmentedComponent,
       UserBadgeComponent,
       VoteSummaryChartComponent,
+      VoteSummaryGraph3dComponent,
    ],
 })
 export class VoteSummaryComponent {
@@ -56,6 +60,13 @@ export class VoteSummaryComponent {
    });
 
    public readonly centerUserName = computed(() => this.selectedUser()?.userName ?? '');
+
+   /** Which visualization is shown. */
+   public readonly viewMode = signal<string>('sankey');
+   public readonly viewOptions: UiSegmentedOption[] = [
+      { id: 'sankey', label: 'Diagram', icon: ['fas', 'diagram-project'] },
+      { id: 'graph3d', label: '3D', icon: ['fas', 'cube'] },
+   ];
 
    public readonly searchMonitor = createMonitorSignal();
    public readonly summaryMonitor = createMonitorSignal();

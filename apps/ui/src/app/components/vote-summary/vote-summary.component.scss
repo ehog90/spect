@@ -261,6 +261,12 @@
    margin: 1rem 0;
 }
 
+.vs-viewtoggle {
+   display: flex;
+   justify-content: flex-end;
+   margin: 0.4rem 0 0.8rem;
+}
+
 .vs-selected {
    display: flex;
    align-items: center;
