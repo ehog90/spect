@@ -996,6 +996,110 @@ namespace SpectBackend.Services
             return await aggregation.ToListAsync(cancellationToken);
         }
 
+        public async Task<UserVoteSummary> GetUserVoteSummaryAsync(CancellationToken cancellationToken, string userId,
+            TimeSpan timeSpan)
+        {
+            var cutoff = DateTime.Now - timeSpan;
+
+            // Received: votes on comments this user authored, posted within the window.
+            var receivedPipe = new[]
+            {
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            { "comment.author.userId", userId },
+                            { "comment.time", new BsonDocument { { "$gte", cutoff } } }
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$group", new BsonDocument
+                        {
+                            { "_id", BsonNull.Value },
+                            {
+                                "up",
+                                new BsonDocument
+                                {
+                                    { "$sum", new BsonDocument { { "$size", new BsonDocument { { "$ifNull", new BsonArray { "$votes.up", new BsonArray() } } } } } }
+                                }
+                            },
+                            {
+                                "down",
+                                new BsonDocument
+                                {
+                                    { "$sum", new BsonDocument { { "$size", new BsonDocument { { "$ifNull", new BsonArray { "$votes.down", new BsonArray() } } } } } }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            // Given: votes this user cast on any comment posted within the window.
+            // Votes carry no individual timestamp, so the window is applied to the comment's post time.
+            var givenPipe = new[]
+            {
+                new BsonDocument
+                {
+                    {
+                        "$match", new BsonDocument
+                        {
+                            { "comment.time", new BsonDocument { { "$gte", cutoff } } },
+                            {
+                                "$or", new BsonArray
+                                {
+                                    new BsonDocument { { "votes.up", userId } },
+                                    new BsonDocument { { "votes.down", userId } }
+                                }
+                            }
+                        }
+                    }
+                },
+                new BsonDocument
+                {
+                    {
+                        "$group", new BsonDocument
+                        {
+                            { "_id", BsonNull.Value },
+                            {
+                                "up",
+                                new BsonDocument
+                                {
+                                    { "$sum", new BsonDocument { { "$cond", new BsonArray { new BsonDocument { { "$in", new BsonArray { userId, new BsonDocument { { "$ifNull", new BsonArray { "$votes.up", new BsonArray() } } } } } }, 1, 0 } } } }
+                                }
+                            },
+                            {
+                                "down",
+                                new BsonDocument
+                                {
+                                    { "$sum", new BsonDocument { { "$cond", new BsonArray { new BsonDocument { { "$in", new BsonArray { userId, new BsonDocument { { "$ifNull", new BsonArray { "$votes.down", new BsonArray() } } } } } }, 1, 0 } } } }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            var received = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(receivedPipe,
+                cancellationToken: cancellationToken)).FirstOrDefaultAsync(cancellationToken);
+            var given = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(givenPipe,
+                cancellationToken: cancellationToken)).FirstOrDefaultAsync(cancellationToken);
+
+            return new UserVoteSummary
+            {
+                UserId = userId,
+                DaysBack = (int) timeSpan.TotalDays,
+                ReceivedUpvotes = received?.GetValue("up", 0).ToInt32() ?? 0,
+                ReceivedDownvotes = received?.GetValue("down", 0).ToInt32() ?? 0,
+                GivenUpvotes = given?.GetValue("up", 0).ToInt32() ?? 0,
+                GivenDownvotes = given?.GetValue("down", 0).ToInt32() ?? 0
+            };
+        }
+
         public async Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken)
         {
             var findAsync = await _robots.FindAsync(x => true, cancellationToken: cancellationToken);

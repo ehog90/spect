@@ -32,5 +32,17 @@ namespace SpectBackend.Controllers
         {
             return await _mongoDao.GetTopTrollsAsync(cancellationToken, TimeSpan.FromHours(hours));
         }
+
+        /// <summary>
+        /// Returns the upvotes/downvotes received and given by a single user over a trailing window.
+        /// </summary>
+        /// <param name="userId">Disqus user id to summarise.</param>
+        /// <param name="daysBack">Size of the trailing window in days (defaults to 7).</param>
+        [HttpGet("user-summary")]
+        public async Task<UserVoteSummary> GetUserVoteSummary(CancellationToken cancellationToken,
+            [FromQuery] string userId, [FromQuery] int daysBack = 7)
+        {
+            return await _mongoDao.GetUserVoteSummaryAsync(cancellationToken, userId, TimeSpan.FromDays(daysBack));
+        }
     }
 }

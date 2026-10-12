@@ -136,6 +136,9 @@ namespace SpectBackend.Interfaces
         Task<List<TrollInformation>> GetTopTrollsAsync(CancellationToken cancellationToken,
             TimeSpan timeSpan);
 
+        Task<UserVoteSummary> GetUserVoteSummaryAsync(CancellationToken cancellationToken, string userId,
+            TimeSpan timeSpan);
+
         Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken);
         Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential);
         Task RemoveRobotAsync(CancellationToken cancellationToken, string apiKey);
