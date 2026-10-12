@@ -110,8 +110,7 @@ func (c *ImageConverter) Convert(sourceURL string, data []byte) (*ConvertedMedia
 
 // load decodes all frames; libvips composites animated frames into a single tall strip.
 func load(data []byte) (*vips.ImageRef, bool, error) {
-	params := vips.NewImportParams()
-	params.NumPages.Set(-1)
+	params := importParams(data)
 	img, err := vips.LoadImageFromBuffer(data, params)
 	if err != nil {
 		return nil, false, err
@@ -123,8 +122,7 @@ func load(data []byte) (*vips.ImageRef, bool, error) {
 // the page height of animated images consistent. Like the original converter,
 // only one side is constrained: the width if it exceeds max, otherwise the height.
 func render(data []byte, width, height, max int) (*vips.ImageRef, error) {
-	params := vips.NewImportParams()
-	params.NumPages.Set(-1)
+	params := importParams(data)
 	const unbounded = 10_000_000
 	w, h := unbounded, unbounded
 	switch {
@@ -137,6 +135,18 @@ func render(data []byte, width, height, max int) (*vips.ImageRef, error) {
 	}
 	return vips.LoadThumbnailFromBuffer(data, w, h, vips.InterestingNone, vips.SizeDown, params)
 }
+
+// importParams requests all frames only for formats whose loaders accept the
+// "n" option; others (e.g. JPEG) fail with "no property named `n'".
+func importParams(data []byte) *vips.ImportParams {
+	params := vips.NewImportParams()
+	switch vips.DetermineImageType(data) {
+	case vips.ImageTypeGIF, vips.ImageTypeWEBP:
+		params.NumPages.Set(-1)
+	}
+	return params
+}
+
 func export(img *vips.ImageRef, quality, method int) ([]byte, error) {
 	out, _, err := img.ExportWebp(&vips.WebpExportParams{
 		Quality:         quality,
