@@ -310,6 +310,19 @@ export interface IBackfillResult {
    startTime: string | Date;
    endTime: string | Date;
 }
+
+export interface IUserVoteSummary {
+   userId: string;
+   daysBack: number;
+   receivedUpvotes: number;
+   receivedDownvotes: number;
+   givenUpvotes: number;
+   givenDownvotes: number;
+   receivedUpvotesByUser: Record<string, number>;
+   receivedDownvotesByUser: Record<string, number>;
+   givenUpvotesByUser: Record<string, number>;
+   givenDownvotesByUser: Record<string, number>;
+}
 export interface ITheme {
    chartMain: string;
    chartLegendBg: string;

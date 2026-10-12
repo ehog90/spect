@@ -1,0 +1,115 @@
+<h2 class="vs-title">Szavazatok</h2>
+
+<section class="vs-section">
+   <h5 class="vs-section-title"><fa-icon icon="user" /> Felhasználó</h5>
+   <div class="vs-input">
+      <input
+         type="text"
+         class="vs-text"
+         placeholder="Keresés felhasználóra"
+         [(ngModel)]="searchString"
+         (keyup.enter)="search()"
+      />
+      @if (searchString()) {
+         <button type="button" class="vs-icon-btn vs-icon-btn-danger" (click)="clear()" title="Törlés">
+            <fa-icon icon="trash" />
+         </button>
+      }
+      <button type="button" class="vs-icon-btn" (click)="search()" title="Keresés">
+         <fa-icon icon="search" />
+      </button>
+   </div>
+
+   @if (searchMonitor().isActive) {
+      <div class="vs-search-status"><fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Keresés...</div>
+   }
+
+   @let found = results();
+   @if (!searchMonitor().isActive && found) {
+      @if (found.length === 0) {
+         <div class="vs-search-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</div>
+      } @else {
+         <ul class="vs-results">
+            @for (user of found; track user.userId) {
+               <li>
+                  <button type="button" class="vs-result" (click)="selectUser(user)">
+                     <img
+                        class="vs-avatar"
+                        [regorProfilePicture]="user.userName"
+                        pictureTarget="SRC"
+                        [alt]="user.displayName"
+                     />
+                     <span class="vs-result-name">{{ user.displayName || user.userName }}</span>
+                     <fa-icon icon="chevron-right" />
+                  </button>
+               </li>
+            }
+         </ul>
+      }
+   }
+</section>
+
+@if (selectedUser(); as user) {
+   <section class="vs-section">
+      <div class="vs-selected">
+         <regor-user-badge [userId]="user.userId" [removeEnabled]="true" (remove)="clearSelection()" />
+      </div>
+
+      <div class="vs-range">
+         <regor-range-selector
+            [value]="daysBack()"
+            (valueChange)="setDaysBack($event)"
+            [min]="1"
+            [max]="30"
+            [step]="1"
+            [textTemplateStable]="textTemplateStable"
+            [textTemplateDirty]="textTemplateDirty"
+            (rangeChanged)="loadSummary()"
+         />
+         <ng-template let-value #textTemplateStable>
+            <span class="text-primary"
+               >Az elmúlt <b>{{ value }}</b> nap</span
+            >
+         </ng-template>
+         <ng-template let-dirtyValue #textTemplateDirty>
+            <span class="text-secondary"
+               >Az elmúlt <b>{{ dirtyValue }}</b> nap</span
+            >
+         </ng-template>
+      </div>
+
+      @let data = summary();
+      @if (data && !summaryMonitor().isActive) {
+         <div class="vs-stats">
+            <div class="vs-stat">
+               <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Kapott upvote</span>
+               <span class="vs-stat-value vs-up">{{ data.receivedUpvotes }}</span>
+            </div>
+            <div class="vs-stat">
+               <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Kapott downvote</span>
+               <span class="vs-stat-value vs-down">{{ data.receivedDownvotes }}</span>
+            </div>
+            <div class="vs-stat">
+               <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Adott upvote</span>
+               <span class="vs-stat-value vs-up">{{ data.givenUpvotes }}</span>
+            </div>
+            <div class="vs-stat">
+               <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Adott downvote</span>
+               <span class="vs-stat-value vs-down">{{ data.givenDownvotes }}</span>
+            </div>
+         </div>
+      }
+
+      <regor-vote-summary-chart
+         [summary]="summary()"
+         [centerLabel]="centerLabel()"
+         [nameLookup]="nameLookup()"
+         [loading]="summaryMonitor().isActive"
+      />
+   </section>
+} @else {
+   <div class="vs-placeholder">
+      <fa-icon icon="search" />
+      Válassz egy felhasználót a szavazati összegzés megtekintéséhez.
+   </div>
+}

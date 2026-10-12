@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { IVotesForComment } from '@app/interfaces';
+import { IUserVoteSummary, IVotesForComment } from '@app/interfaces';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
@@ -24,5 +24,16 @@ export class VoteService {
             map((r) => (r.status === 204 ? null : r.body)),
             defaultHttpErrorHandlingToastr(this.toastr),
          );
+   }
+
+   public getUserVoteSummary(userId: string, daysBack = 7): Observable<IUserVoteSummary> {
+      return this.http
+         .get<IUserVoteSummary>('/api/votes/user-summary', {
+            params: {
+               userId,
+               daysBack,
+            } as any,
+         })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 }

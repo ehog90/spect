@@ -24,6 +24,11 @@
             </a>
          </li>
          <li>
+            <a [routerLinkActive]="['active']" [routerLink]="['vote-summary']" (click)="closeSidebar()">
+               <fa-icon [icon]="['fas', 'scale-balanced']" /> <span>Szavazatok</span>
+            </a>
+         </li>
+         <li>
             <a [routerLinkActive]="['active']" [routerLink]="['forum-stat', 'all']" (click)="closeSidebar()">
                <fa-icon [icon]="['fas', 'chart-line']" /> <span>Statisztikák</span>
             </a>
