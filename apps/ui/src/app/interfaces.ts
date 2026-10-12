@@ -323,6 +323,16 @@ export interface IUserVoteSummary {
    givenUpvotesByUser: Record<string, number>;
    givenDownvotesByUser: Record<string, number>;
 }
+
+export interface IForumVoteRelations {
+   forumId: string;
+   daysBack: number;
+   totalUpvotes: number;
+   totalDownvotes: number;
+   // voterId → { authorId → count }
+   upvotesByVoter: Record<string, Record<string, number>>;
+   downvotesByVoter: Record<string, Record<string, number>>;
+}
 export interface ITheme {
    chartMain: string;
    chartLegendBg: string;

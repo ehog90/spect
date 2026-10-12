@@ -1,73 +1,127 @@
 <h2 class="vs-title">Szavazatok</h2>
 
 <section class="vs-section">
-   <h5 class="vs-section-title"><fa-icon icon="user" /> Felhasználó</h5>
-   <div class="vs-combobox" (focusout)="scheduleClose()">
-      <div class="vs-input">
-         <input
-            type="text"
-            class="vs-text"
-            placeholder="Keresés felhasználóra"
-            autocomplete="off"
-            role="combobox"
-            [attr.aria-expanded]="dropdownOpen()"
-            [(ngModel)]="searchString"
-            (ngModelChange)="onType()"
-            (focus)="openDropdown()"
-         />
-         @if (searchString()) {
-            <button type="button" class="vs-icon-btn vs-icon-btn-danger" (click)="clear()" title="Törlés">
-               <fa-icon icon="trash" />
-            </button>
-         }
-         <span class="vs-icon-btn vs-icon-static"><fa-icon icon="search" /></span>
-      </div>
+   <div class="vs-mode">
+      <regor-ui-segmented [options]="dataModeOptions" [(selected)]="dataMode" />
+   </div>
 
-      @let found = results();
-      @if (dropdownOpen() && searchString().trim()) {
-         <div class="vs-dropdown" role="listbox">
-            @if (searchMonitor().isActive) {
-               <div class="vs-dropdown-status">
-                  <fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Keresés...
-               </div>
-            } @else if (found && found.length === 0) {
-               <div class="vs-dropdown-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</div>
-            } @else if (found) {
-               @for (user of found; track user.userId) {
-                  <button type="button" class="vs-option" role="option" (mousedown)="selectUser(user)">
-                     <img
-                        class="vs-avatar"
-                        [regorProfilePicture]="user.userName"
-                        pictureTarget="SRC"
-                        [alt]="user.displayName"
-                     />
+   @if (dataMode() === 'user') {
+      <h5 class="vs-section-title"><fa-icon icon="user" /> Felhasználó</h5>
+      <div class="vs-combobox" (focusout)="scheduleClose()">
+         <div class="vs-input">
+            <input
+               type="text"
+               class="vs-text"
+               placeholder="Keresés felhasználóra"
+               autocomplete="off"
+               role="combobox"
+               [attr.aria-expanded]="dropdownOpen()"
+               [(ngModel)]="searchString"
+               (ngModelChange)="onType()"
+               (focus)="openDropdown()"
+            />
+            @if (searchString()) {
+               <button type="button" class="vs-icon-btn vs-icon-btn-danger" (click)="clear()" title="Törlés">
+                  <fa-icon icon="trash" />
+               </button>
+            }
+            <span class="vs-icon-btn vs-icon-static"><fa-icon icon="search" /></span>
+         </div>
+
+         @let found = results();
+         @if (dropdownOpen() && searchString().trim()) {
+            <div class="vs-dropdown" role="listbox">
+               @if (searchMonitor().isActive) {
+                  <div class="vs-dropdown-status">
+                     <fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Keresés...
+                  </div>
+               } @else if (found && found.length === 0) {
+                  <div class="vs-dropdown-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</div>
+               } @else if (found) {
+                  @for (user of found; track user.userId) {
+                     <button type="button" class="vs-option" role="option" (mousedown)="selectUser(user)">
+                        <img
+                           class="vs-avatar"
+                           [regorProfilePicture]="user.userName"
+                           pictureTarget="SRC"
+                           [alt]="user.displayName"
+                        />
+                        <span class="vs-option-text">
+                           <span class="vs-option-name">{{ user.displayName || user.userName }}</span>
+                           <span class="vs-option-id">#{{ user.userId }}</span>
+                        </span>
+                     </button>
+                  }
+               }
+            </div>
+         }
+      </div>
+   } @else {
+      <h5 class="vs-section-title"><fa-icon icon="comments" /> Fórum</h5>
+      <div class="vs-combobox" (focusout)="scheduleForumClose()">
+         <div class="vs-input">
+            <input
+               type="text"
+               class="vs-text"
+               placeholder="Fórum keresése"
+               autocomplete="off"
+               role="combobox"
+               [attr.aria-expanded]="forumDropdownOpen()"
+               [(ngModel)]="forumSearch"
+               (ngModelChange)="onForumType()"
+               (focus)="openForumDropdown()"
+            />
+            <span class="vs-icon-btn vs-icon-static"><fa-icon icon="search" /></span>
+         </div>
+
+         @if (forumDropdownOpen()) {
+            <div class="vs-dropdown" role="listbox">
+               @for (forum of filteredForums(); track forum.disqusID) {
+                  <button type="button" class="vs-option" role="option" (mousedown)="selectForum(forum)">
+                     <regor-forum-glyph [forumId]="forum.disqusID" [visualData]="forum.visualData" />
                      <span class="vs-option-text">
-                        <span class="vs-option-name">{{ user.displayName || user.userName }}</span>
-                        <span class="vs-option-id">#{{ user.userId }}</span>
+                        <span class="vs-option-name">{{ forum.name || forum.disqusID }}</span>
+                        <span class="vs-option-id">{{ forum.disqusID }}</span>
                      </span>
                   </button>
+               } @empty {
+                  <div class="vs-dropdown-status"><fa-icon icon="exclamation-triangle" /> Nincs fórum.</div>
                }
-            }
-         </div>
-      }
-   </div>
+            </div>
+         }
+      </div>
+   }
 </section>
 
-@if (selectedUser(); as user) {
+@if (dataMode() === 'user' ? !!selectedUser() : !!selectedForum()) {
    <section class="vs-section">
-      <div class="vs-selected">
-         <!-- Keyed on userId so the badge is recreated (and re-fetches) on change. -->
-         @for (badgeUser of [user]; track badgeUser.userId) {
-            <regor-user-badge
-               [userId]="badgeUser.userId"
-               [removeEnabled]="true"
-               (remove)="clearSelection()"
-            />
+      @if (dataMode() === 'user') {
+         @if (selectedUser(); as user) {
+            <div class="vs-selected">
+               <!-- Keyed on userId so the badge is recreated (and re-fetches) on change. -->
+               @for (badgeUser of [user]; track badgeUser.userId) {
+                  <regor-user-badge
+                     [userId]="badgeUser.userId"
+                     [removeEnabled]="true"
+                     (remove)="clearSelection()"
+                  />
+               }
+               <a class="vs-user-link" [routerLink]="['/user-file', user.userId]" title="Akta megnyitása">
+                  <fa-icon icon="file" /> #{{ user.userId }}
+               </a>
+            </div>
          }
-         <a class="vs-user-link" [routerLink]="['/user-file', user.userId]" title="Akta megnyitása">
-            <fa-icon icon="file" /> #{{ user.userId }}
-         </a>
-      </div>
+      } @else if (selectedForum(); as forum) {
+         <div class="vs-selected">
+            <span class="vs-forum-chip">
+               <regor-forum-glyph [forumId]="forum.disqusID" [visualData]="forum.visualData" />
+               <span>{{ forum.name || forum.disqusID }}</span>
+               <button type="button" class="vs-chip-remove" (click)="clearForum()" aria-label="Törlés">
+                  <fa-icon icon="trash" />
+               </button>
+            </span>
+         </div>
+      }
 
       <div class="vs-range">
          <regor-range-selector
@@ -78,7 +132,7 @@
             [step]="1"
             [textTemplateStable]="textTemplateStable"
             [textTemplateDirty]="textTemplateDirty"
-            (rangeChanged)="loadSummary()"
+            (rangeChanged)="onRangeChanged()"
          />
          <ng-template let-value #textTemplateStable>
             <span class="text-primary"
@@ -92,53 +146,92 @@
          </ng-template>
       </div>
 
-      @let data = summary();
-      @if (data && !summaryMonitor().isActive) {
-         <div class="vs-stats">
-            <div class="vs-stat">
-               <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Kapott upvote</span>
-               <span class="vs-stat-value vs-up">{{ data.receivedUpvotes }}</span>
+      @if (dataMode() === 'user') {
+         @let data = summary();
+         @if (data && !summaryMonitor().isActive) {
+            <div class="vs-stats">
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Kapott upvote</span>
+                  <span class="vs-stat-value vs-up">{{ data.receivedUpvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Kapott downvote</span>
+                  <span class="vs-stat-value vs-down">{{ data.receivedDownvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Adott upvote</span>
+                  <span class="vs-stat-value vs-up">{{ data.givenUpvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Adott downvote</span>
+                  <span class="vs-stat-value vs-down">{{ data.givenDownvotes }}</span>
+               </div>
             </div>
-            <div class="vs-stat">
-               <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Kapott downvote</span>
-               <span class="vs-stat-value vs-down">{{ data.receivedDownvotes }}</span>
+         }
+      } @else {
+         @let rel = forumRelations();
+         @if (rel && !forumMonitor().isActive) {
+            <div class="vs-stats vs-stats-forum">
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Összes upvote</span>
+                  <span class="vs-stat-value vs-up">{{ rel.totalUpvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Összes downvote</span>
+                  <span class="vs-stat-value vs-down">{{ rel.totalDownvotes }}</span>
+               </div>
             </div>
-            <div class="vs-stat">
-               <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Adott upvote</span>
-               <span class="vs-stat-value vs-up">{{ data.givenUpvotes }}</span>
-            </div>
-            <div class="vs-stat">
-               <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Adott downvote</span>
-               <span class="vs-stat-value vs-down">{{ data.givenDownvotes }}</span>
-            </div>
-         </div>
+         }
       }
 
       <div class="vs-viewtoggle">
+         @if (dataMode() === 'forum') {
+            <regor-ui-segmented [options]="voteFilterOptions" [(selected)]="voteFilter" />
+         }
          <regor-ui-segmented [options]="viewOptions" [(selected)]="viewMode" />
       </div>
 
-      @if (viewMode() === 'graph3d') {
-         <regor-vote-summary-graph-3d
-            [summary]="summary()"
-            [centerLabel]="centerLabel()"
-            [centerUserName]="centerUserName()"
-            [nameLookup]="nameLookup()"
-            [loading]="summaryMonitor().isActive"
-         />
+      @if (dataMode() === 'user') {
+         @if (viewMode() === 'graph3d') {
+            <regor-vote-summary-graph-3d
+               [summary]="summary()"
+               [centerLabel]="centerLabel()"
+               [centerUserName]="centerUserName()"
+               [nameLookup]="nameLookup()"
+               [loading]="summaryMonitor().isActive"
+            />
+         } @else {
+            <regor-vote-summary-chart
+               [summary]="summary()"
+               [centerLabel]="centerLabel()"
+               [centerUserName]="centerUserName()"
+               [nameLookup]="nameLookup()"
+               [loading]="summaryMonitor().isActive"
+            />
+         }
       } @else {
-         <regor-vote-summary-chart
-            [summary]="summary()"
-            [centerLabel]="centerLabel()"
-            [centerUserName]="centerUserName()"
-            [nameLookup]="nameLookup()"
-            [loading]="summaryMonitor().isActive"
-         />
+         @if (viewMode() === 'graph3d') {
+            <regor-vote-forum-mesh-3d
+               [graph]="forumGraph()"
+               [nameLookup]="forumNameLookup()"
+               [loading]="forumMonitor().isActive"
+            />
+         } @else {
+            <regor-vote-forum-network
+               [graph]="forumGraph()"
+               [nameLookup]="forumNameLookup()"
+               [loading]="forumMonitor().isActive"
+            />
+         }
       }
    </section>
 } @else {
    <div class="vs-placeholder">
       <fa-icon icon="search" />
-      Válassz egy felhasználót a szavazati összegzés megtekintéséhez.
+      @if (dataMode() === 'user') {
+         Válassz egy felhasználót a szavazati összegzés megtekintéséhez.
+      } @else {
+         Válassz egy fórumot a szavazati kapcsolatok megtekintéséhez.
+      }
    </div>
 }

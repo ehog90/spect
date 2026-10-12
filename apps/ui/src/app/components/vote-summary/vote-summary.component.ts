@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IUserNameWithId, IUserVoteSummary } from '@app/interfaces';
+import { IForumVoteRelations, IUserNameWithId, IUserVoteSummary, IWatchedForum } from '@app/interfaces';
 import { SetVoteDaysBack } from '@app/store/vote/vote.actions';
 import { VoteState } from '@app/store/vote/vote.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
+import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
@@ -14,11 +15,17 @@ import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, switchMap, tap } from 'rxjs/operators';
 
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
+import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
+import { VoteForumMesh3dComponent } from './vote-forum-mesh-3d/vote-forum-mesh-3d.component';
+import { VoteForumNetworkComponent } from './vote-forum-network/vote-forum-network.component';
+import { buildForumRelationGraph, VoteFilter } from './vote-relations';
 import { VoteSummaryChartComponent } from './vote-summary-chart/vote-summary-chart.component';
 import { VoteSummaryGraph3dComponent } from './vote-summary-graph-3d/vote-summary-graph-3d.component';
+
+type NameLookup = Record<string, { name: string; userName: string }>;
 
 @Component({
    selector: 'regor-vote-summary',
@@ -30,49 +37,96 @@ import { VoteSummaryGraph3dComponent } from './vote-summary-graph-3d/vote-summar
       FormsModule,
       RouterLink,
       ProfilePictureDirective,
+      ForumGlyphComponent,
       RangeSelectorComponent,
       UiSegmentedComponent,
       UserBadgeComponent,
       VoteSummaryChartComponent,
       VoteSummaryGraph3dComponent,
+      VoteForumNetworkComponent,
+      VoteForumMesh3dComponent,
    ],
 })
 export class VoteSummaryComponent {
    private readonly userDataService = inject(UserDataService);
    private readonly voteService = inject(VoteService);
+   private readonly essentialData = inject(EssentialDataService);
    private readonly store = inject(Store);
    private readonly destroyRef = inject(DestroyRef);
    private readonly searchRequests$ = new Subject<string>();
 
-   public readonly searchString = signal('');
-   public readonly results = signal<IUserNameWithId[] | null>(null);
-   public readonly dropdownOpen = signal(false);
-   public readonly selectedUser = signal<IUserNameWithId | null>(null);
-   public readonly summary = signal<IUserVoteSummary | null>(null);
-   public readonly nameLookup = signal<Record<string, { name: string; userName: string }>>({});
+   /** 'user' = one user's summary, 'forum' = whole-forum relations. */
+   public readonly dataMode = signal<string>('user');
+   public readonly dataModeOptions: UiSegmentedOption[] = [
+      { id: 'user', label: 'Felhasználó', icon: ['fas', 'user'] },
+      { id: 'forum', label: 'Fórum', icon: ['fas', 'comments'] },
+   ];
 
-   /** Trailing window in days — persisted in NGXS so it survives reloads. */
-   public readonly daysBack = this.store.selectSignal(VoteState.getDaysBack);
-
-   public readonly centerLabel = computed(() => {
-      const user = this.selectedUser();
-      return user ? user.displayName || user.userName : '';
-   });
-
-   public readonly centerUserName = computed(() => this.selectedUser()?.userName ?? '');
-
-   /** Which visualization is shown. */
+   /** Which visualization is shown within the active mode. */
    public readonly viewMode = signal<string>('sankey');
    public readonly viewOptions: UiSegmentedOption[] = [
       { id: 'sankey', label: 'Diagram', icon: ['fas', 'diagram-project'] },
       { id: 'graph3d', label: '3D', icon: ['fas', 'cube'] },
    ];
 
+   // --- User mode ---------------------------------------------------------
+   public readonly searchString = signal('');
+   public readonly results = signal<IUserNameWithId[] | null>(null);
+   public readonly dropdownOpen = signal(false);
+   public readonly selectedUser = signal<IUserNameWithId | null>(null);
+   public readonly summary = signal<IUserVoteSummary | null>(null);
+   public readonly nameLookup = signal<NameLookup>({});
    public readonly searchMonitor = createMonitorSignal();
    public readonly summaryMonitor = createMonitorSignal();
 
+   public readonly centerLabel = computed(() => {
+      const user = this.selectedUser();
+      return user ? user.displayName || user.userName : '';
+   });
+   public readonly centerUserName = computed(() => this.selectedUser()?.userName ?? '');
+
+   // --- Forum mode --------------------------------------------------------
+   public readonly forums = signal<IWatchedForum[]>([]);
+   public readonly forumSearch = signal('');
+   public readonly forumDropdownOpen = signal(false);
+   public readonly selectedForum = signal<IWatchedForum | null>(null);
+   public readonly forumRelations = signal<IForumVoteRelations | null>(null);
+   public readonly forumNameLookup = signal<NameLookup>({});
+   public readonly forumMonitor = createMonitorSignal();
+
+   public readonly forumGraph = computed(() =>
+      buildForumRelationGraph(this.forumRelations(), this.voteFilter() as VoteFilter),
+   );
+
+   /** Up/down filter for the forum relations (network + 3D mesh). */
+   public readonly voteFilter = signal<string>('all');
+   public readonly voteFilterOptions: UiSegmentedOption[] = [
+      { id: 'all', label: 'Mind' },
+      { id: 'up', label: 'Upvote', icon: ['fas', 'arrow-up'] },
+      { id: 'down', label: 'Downvote', icon: ['fas', 'arrow-down'] },
+   ];
+   public readonly filteredForums = computed(() => {
+      const term = this.forumSearch().trim().toLowerCase();
+      // Only active (non-deactivated) forums are selectable.
+      const list = this.forums().filter((f) => !f.deactivated);
+      if (!term) {
+         return list.slice(0, 50);
+      }
+      return list
+         .filter(
+            (f) =>
+               (f.name ?? f.disqusID).toLowerCase().includes(term) || f.disqusID.toLowerCase().includes(term),
+         )
+         .slice(0, 50);
+   });
+
+   /** Trailing window in days — persisted in NGXS so it survives reloads. */
+   public readonly daysBack = this.store.selectSignal(VoteState.getDaysBack);
+
    private summarySubscription?: Subscription;
+   private forumSubscription?: Subscription;
    private closeTimer?: ReturnType<typeof setTimeout>;
+   private forumCloseTimer?: ReturnType<typeof setTimeout>;
 
    constructor() {
       this.searchRequests$
@@ -97,9 +151,27 @@ export class VoteSummaryComponent {
             takeUntilDestroyed(),
          )
          .subscribe((users) => this.results.set(users));
+
+      this.essentialData
+         .getWatchedForums()
+         .pipe(takeUntilDestroyed())
+         .subscribe((forums) => this.forums.set(forums ?? []));
    }
 
-   /** Fired as the user types — debounced search feeding the dropdown. */
+   /** Re-run the active mode's query when the days-back window changes. */
+   public onRangeChanged(): void {
+      if (this.dataMode() === 'forum') {
+         this.loadForumRelations();
+      } else {
+         this.loadSummary();
+      }
+   }
+
+   public setDaysBack(value: number): void {
+      this.store.dispatch(new SetVoteDaysBack(value));
+   }
+
+   // --- User search -------------------------------------------------------
    public onType(): void {
       const term = this.searchString().trim();
       this.dropdownOpen.set(true);
@@ -117,7 +189,6 @@ export class VoteSummaryComponent {
       }
    }
 
-   /** Close shortly after blur so a result click (mousedown) still registers. */
    public scheduleClose(): void {
       clearTimeout(this.closeTimer);
       this.closeTimer = setTimeout(() => this.dropdownOpen.set(false), 150);
@@ -145,10 +216,6 @@ export class VoteSummaryComponent {
       this.summarySubscription?.unsubscribe();
    }
 
-   public setDaysBack(value: number): void {
-      this.store.dispatch(new SetVoteDaysBack(value));
-   }
-
    public loadSummary(): void {
       const user = this.selectedUser();
       if (!user) {
@@ -162,27 +229,73 @@ export class VoteSummaryComponent {
          .pipe(monitorSignal(this.summaryMonitor), takeUntilDestroyed(this.destroyRef))
          .subscribe((summary) => {
             this.summary.set(summary);
-            this.resolveCounterpartyNames(summary);
+            const ids = [
+               ...Object.keys(summary.receivedUpvotesByUser ?? {}),
+               ...Object.keys(summary.receivedDownvotesByUser ?? {}),
+               ...Object.keys(summary.givenUpvotesByUser ?? {}),
+               ...Object.keys(summary.givenDownvotesByUser ?? {}),
+            ];
+            this.resolveNames(ids, this.nameLookup);
          });
    }
 
-   private resolveCounterpartyNames(summary: IUserVoteSummary): void {
-      const ids = Array.from(
-         new Set([
-            ...Object.keys(summary.receivedUpvotesByUser ?? {}),
-            ...Object.keys(summary.receivedDownvotesByUser ?? {}),
-            ...Object.keys(summary.givenUpvotesByUser ?? {}),
-            ...Object.keys(summary.givenDownvotesByUser ?? {}),
-         ]),
-      );
-      if (ids.length === 0) {
+   // --- Forum selection ---------------------------------------------------
+   public onForumType(): void {
+      this.forumDropdownOpen.set(true);
+   }
+
+   public openForumDropdown(): void {
+      this.forumDropdownOpen.set(true);
+   }
+
+   public scheduleForumClose(): void {
+      clearTimeout(this.forumCloseTimer);
+      this.forumCloseTimer = setTimeout(() => this.forumDropdownOpen.set(false), 150);
+   }
+
+   public selectForum(forum: IWatchedForum): void {
+      clearTimeout(this.forumCloseTimer);
+      this.selectedForum.set(forum);
+      this.forumSearch.set('');
+      this.forumDropdownOpen.set(false);
+      this.loadForumRelations();
+   }
+
+   public clearForum(): void {
+      this.selectedForum.set(null);
+      this.forumRelations.set(null);
+      this.forumNameLookup.set({});
+      this.forumSubscription?.unsubscribe();
+   }
+
+   public loadForumRelations(): void {
+      const forum = this.selectedForum();
+      if (!forum) {
+         return;
+      }
+      this.forumRelations.set(null);
+      this.forumNameLookup.set({});
+      this.forumSubscription?.unsubscribe();
+      this.forumSubscription = this.voteService
+         .getForumVoteRelations(forum.disqusID, this.daysBack())
+         .pipe(monitorSignal(this.forumMonitor), takeUntilDestroyed(this.destroyRef))
+         .subscribe((relations) => {
+            this.forumRelations.set(relations);
+            this.resolveNames(buildForumRelationGraph(relations).nodeIds, this.forumNameLookup);
+         });
+   }
+
+   /** Resolve a set of user ids to display names + usernames for avatars. */
+   private resolveNames(ids: string[], target: { set: (value: NameLookup) => void }): void {
+      const unique = Array.from(new Set(ids));
+      if (unique.length === 0) {
          return;
       }
       this.userDataService
-         .getBulkUserInfo(ids)
+         .getBulkUserInfo(unique)
          .pipe(takeUntilDestroyed(this.destroyRef))
          .subscribe((users) => {
-            const lookup: Record<string, { name: string; userName: string }> = {};
+            const lookup: NameLookup = {};
             for (const user of users ?? []) {
                lookup[user.userId] = {
                   name:
@@ -193,7 +306,7 @@ export class VoteSummaryComponent {
                   userName: user.lastKnownNames?.userName ?? '',
                };
             }
-            this.nameLookup.set(lookup);
+            target.set(lookup);
          });
    }
 }
