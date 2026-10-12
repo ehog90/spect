@@ -24,7 +24,7 @@ public sealed class MediaEndpoints
         var media = endpoints.MapGroup("/api/media");
 
         media.MapGet("all/last", async (
-                IMongoDao mongoDao,
+                IMediaCache mediaCache,
                 CancellationToken cancellationToken,
                 int limit = 200,
                 DateTime? before = null,
@@ -32,7 +32,7 @@ public sealed class MediaEndpoints
                 string forumId = "ALL",
                 ImageKind imageKind = ImageKind.ALL) =>
             {
-                var results = await mongoDao.GetSavedMediaAsync(cancellationToken, null, imageKind,
+                var results = await mediaCache.GetSavedMediaAsync(cancellationToken, null, imageKind,
                     forumId, limit, ToCursor(before, beforeName));
                 return results.Select(BasicMediaInfo.FromMediaObject);
             })
@@ -42,7 +42,7 @@ public sealed class MediaEndpoints
 
         media.MapGet("all/last/stream", async (
                 HttpContext context,
-                IMongoDao mongoDao,
+                IMediaCache mediaCache,
                 CancellationToken cancellationToken,
                 int limit = 200,
                 DateTime? before = null,
@@ -52,7 +52,7 @@ public sealed class MediaEndpoints
             {
                 await SseHelper.InitAsync(context.Response, cancellationToken);
 
-                var stream = mongoDao.GetSavedMediaStreamAsync(cancellationToken, null, imageKind,
+                var stream = mediaCache.GetSavedMediaStreamAsync(cancellationToken, null, imageKind,
                     forumId, limit, ToCursor(before, beforeName));
 
                 await SseHelper.WriteItemsAsync(context.Response, Project(stream), cancellationToken);
@@ -122,12 +122,14 @@ public sealed class MediaEndpoints
                 BulkDeleteMediaRequest request,
                 IMongoDao mongoDao,
                 IMediaHandlerService mediaHandlerService,
+                IMediaCache mediaCache,
                 CancellationToken cancellationToken) =>
             {
                 foreach (var mediaName in request.MediaNames)
                 {
                     mediaHandlerService.UnlinkMedia(mediaName);
                     await mongoDao.RemoveSavedMediaAsync(mediaName, cancellationToken);
+                    await mediaCache.RemoveFromLatestAsync(mediaName);
                 }
             })
             .WithName("BulkDeleteMedia")

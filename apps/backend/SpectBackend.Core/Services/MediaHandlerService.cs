@@ -29,13 +29,15 @@ namespace SpectBackend.Services
 
         private readonly IMongoDao _mongoDao;
         private readonly IKafkaMessagingService _kafkaMessagingService;
+        private readonly IMediaCache _mediaCache;
         private readonly ILogger<MediaHandlerService> _logger;
 
         public MediaHandlerService(IMongoDao mongoDao, IKafkaMessagingService kafkaMessagingService,
-            ILogger<MediaHandlerService> logger)
+            IMediaCache mediaCache, ILogger<MediaHandlerService> logger)
         {
             _mongoDao = mongoDao;
             _kafkaMessagingService = kafkaMessagingService;
+            _mediaCache = mediaCache;
             _logger = logger;
         }
 
@@ -69,6 +71,7 @@ namespace SpectBackend.Services
                     {
                         RemoveLegacyFiles(legacy.Name);
                         await _mongoDao.RemoveSavedMediaAsync(converted.LegacyName, CancellationToken.None);
+                        await _mediaCache.RemoveFromLatestAsync(converted.LegacyName);
                     }
 
                     var mediaWithComments = new MediaWithComments
@@ -88,6 +91,7 @@ namespace SpectBackend.Services
                     };
                     var savedMedia =
                         await _mongoDao.AddSavedMediaAsync(CancellationToken.None, mediaWithComments, comment);
+                    await _mediaCache.AddToLatestAsync(savedMedia);
                     await _kafkaMessagingService.PublishAsync(SavedMediaTopic,
                         BasicMediaInfo.FromMediaObject(savedMedia));
                 }

@@ -13,8 +13,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 using SpectBackend.ActionFilters;
 using SpectBackend.Endpoints;
+using SpectBackend.HostedServices;
 using SpectBackend.Interfaces;
 using SpectBackend.Services;
+using StackExchange.Redis;
 var credsDir = Environment.GetEnvironmentVariable("CREDENTIALS_DIR") ?? AppContext.BaseDirectory;
 FirebaseApp.Create(new AppOptions
 {
@@ -46,7 +48,11 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidateModelStat
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 builder.Services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+    ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost"));
 builder.Services.AddSingleton<IMongoDao, MongoDao>();
+builder.Services.AddSingleton<IMediaCache, MediaCache>();
+builder.Services.AddHostedService<MediaCacheWarmer>();
 builder.Services.AddSingleton<IFirebaseService, FirebaseService>();
 builder.Services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
 builder.Services.AddSingleton<IDataEnricher, DataEnricher>();
