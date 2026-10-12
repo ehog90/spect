@@ -1001,95 +1001,89 @@ namespace SpectBackend.Services
         {
             var cutoff = DateTime.Now - timeSpan;
 
-            // Received: for each comment this user authored within the window, unwind the up/down
-            // vote arrays and group by voter so we get a per-voter breakdown (the Sankey "voter → user" links).
-            var receivedPipe = new[]
+            // Only an ascending index on comment.time exists, so author/voter are not selectable from the
+            // index — any variant has to scan the comments newer than the cutoff. We therefore do it in a
+            // SINGLE pass: one comment.time range scan feeds a $facet that computes both the received and
+            // given breakdowns, instead of scanning (and fetching) the same window twice.
+            // $project up front keeps only the three fields the facet needs, so the buffered docs stay small.
+            var pipeline = new[]
             {
                 new BsonDocument("$match", new BsonDocument
                 {
-                    { "comment.author.userId", userId },
                     { "comment.time", new BsonDocument("$gte", cutoff) }
                 }),
                 new BsonDocument("$project", new BsonDocument
                 {
+                    { "author", "$comment.author.userId" },
                     { "up", new BsonDocument("$ifNull", new BsonArray { "$votes.up", new BsonArray() }) },
                     { "down", new BsonDocument("$ifNull", new BsonArray { "$votes.down", new BsonArray() }) }
                 }),
                 new BsonDocument("$facet", new BsonDocument
                 {
+                    // Received: comments this user authored, unwound per voter (Sankey "voter → user" links).
                     {
-                        "up", new BsonArray
+                        "receivedUp", new BsonArray
                         {
+                            new BsonDocument("$match", new BsonDocument("author", userId)),
                             new BsonDocument("$unwind", "$up"),
                             new BsonDocument("$group", new BsonDocument { { "_id", "$up" }, { "c", new BsonDocument("$sum", 1) } })
                         }
                     },
                     {
-                        "down", new BsonArray
+                        "receivedDown", new BsonArray
                         {
+                            new BsonDocument("$match", new BsonDocument("author", userId)),
                             new BsonDocument("$unwind", "$down"),
                             new BsonDocument("$group", new BsonDocument { { "_id", "$down" }, { "c", new BsonDocument("$sum", 1) } })
                         }
-                    }
-                })
-            };
-
-            // Given: votes this user cast on any comment posted within the window, grouped by the comment's
-            // author (the Sankey "user → author" links). Each matched comment carries at most one vote from
-            // this user. Votes carry no individual timestamp, so the window is applied to the comment's post time.
-            var givenPipe = new[]
-            {
-                new BsonDocument("$match", new BsonDocument
-                {
-                    { "comment.time", new BsonDocument("$gte", cutoff) },
+                    },
+                    // Given: comments this user voted on, grouped by the comment's author (Sankey "user → author"
+                    // links). Each comment carries at most one vote from this user. Votes have no timestamp, so
+                    // the window is applied to the comment's post time.
                     {
-                        "$or", new BsonArray
+                        "given", new BsonArray
                         {
-                            new BsonDocument("votes.up", userId),
-                            new BsonDocument("votes.down", userId)
+                            new BsonDocument("$match", new BsonDocument("$or", new BsonArray
+                            {
+                                new BsonDocument("up", userId),
+                                new BsonDocument("down", userId)
+                            })),
+                            new BsonDocument("$group", new BsonDocument
+                            {
+                                { "_id", "$author" },
+                                { "up", new BsonDocument("$sum", new BsonDocument("$cond", new BsonArray
+                                {
+                                    new BsonDocument("$in", new BsonArray { userId, "$up" }), 1, 0
+                                })) },
+                                { "down", new BsonDocument("$sum", new BsonDocument("$cond", new BsonArray
+                                {
+                                    new BsonDocument("$in", new BsonArray { userId, "$down" }), 1, 0
+                                })) }
+                            })
                         }
                     }
-                }),
-                new BsonDocument("$group", new BsonDocument
-                {
-                    { "_id", "$comment.author.userId" },
-                    {
-                        "up", new BsonDocument("$sum", new BsonDocument("$cond", new BsonArray
-                        {
-                            new BsonDocument("$in", new BsonArray { userId, new BsonDocument("$ifNull", new BsonArray { "$votes.up", new BsonArray() }) }),
-                            1, 0
-                        }))
-                    },
-                    {
-                        "down", new BsonDocument("$sum", new BsonDocument("$cond", new BsonArray
-                        {
-                            new BsonDocument("$in", new BsonArray { userId, new BsonDocument("$ifNull", new BsonArray { "$votes.down", new BsonArray() }) }),
-                            1, 0
-                        }))
-                    }
                 })
             };
 
-            var receivedFacet = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(receivedPipe,
-                cancellationToken: cancellationToken)).FirstOrDefaultAsync(cancellationToken);
-            var givenGroups = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(givenPipe,
-                cancellationToken: cancellationToken)).ToListAsync(cancellationToken);
+            var facet = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(pipeline,
+                new AggregateOptions { AllowDiskUse = true }, cancellationToken)).FirstOrDefaultAsync(cancellationToken);
 
-            var receivedUpByUser = FacetBucketsToMap(receivedFacet, "up");
-            var receivedDownByUser = FacetBucketsToMap(receivedFacet, "down");
+            var receivedUpByUser = BucketsToMap(facet, "receivedUp");
+            var receivedDownByUser = BucketsToMap(facet, "receivedDown");
 
             var givenUpByUser = new Dictionary<string, int>();
             var givenDownByUser = new Dictionary<string, int>();
-            foreach (var group in givenGroups)
+            foreach (var group in facet?.GetValue("given", new BsonArray()).AsBsonArray ?? new BsonArray())
             {
-                if (group["_id"].IsBsonNull)
+                var doc = group.AsBsonDocument;
+                if (doc["_id"].IsBsonNull)
                 {
                     continue;
                 }
 
-                var authorId = group["_id"].AsString;
-                var up = group.GetValue("up", 0).ToInt32();
-                var down = group.GetValue("down", 0).ToInt32();
+                var authorId = doc["_id"].AsString;
+                var up = doc.GetValue("up", 0).ToInt32();
+                var down = doc.GetValue("down", 0).ToInt32();
                 if (up > 0)
                 {
                     givenUpByUser[authorId] = up;
@@ -1116,9 +1110,8 @@ namespace SpectBackend.Services
             };
         }
 
-        // Turns one side ("up"/"down") of the received facet — an array of { _id: voterId, c: count }
-        // buckets — into a voterId → count map.
-        private static Dictionary<string, int> FacetBucketsToMap(BsonDocument facet, string side)
+        // Turns a facet field holding an array of { _id: userId, c: count } buckets into a userId → count map.
+        private static Dictionary<string, int> BucketsToMap(BsonDocument facet, string field)
         {
             var map = new Dictionary<string, int>();
             if (facet == null)
@@ -1126,7 +1119,7 @@ namespace SpectBackend.Services
                 return map;
             }
 
-            foreach (var bucket in facet.GetValue(side, new BsonArray()).AsBsonArray)
+            foreach (var bucket in facet.GetValue(field, new BsonArray()).AsBsonArray)
             {
                 var id = bucket["_id"];
                 if (!id.IsBsonNull)

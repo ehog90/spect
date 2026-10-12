@@ -80,3 +80,12 @@ curl "https://<host>/api/votes/user-summary?userId=123456789&daysBack=30"
   counts are the number of in-window comments on which the user appears as a voter.
 - Counts reflect current vote state. A vote that was switched (up → down) or removed is
   not double-counted and not retained in history.
+
+## Performance
+
+The query relies only on the existing ascending `comment.time` index: a single `$gte`
+range scan over that index bounds the work to comments newer than the cutoff, and one
+`$facet` computes the received and given breakdowns in the same pass (no second scan of
+the window). Cost therefore scales with how many comments were posted in the window, so
+larger `daysBack` values are proportionally heavier.
+
