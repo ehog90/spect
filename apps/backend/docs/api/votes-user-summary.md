@@ -27,20 +27,42 @@ GET /api/votes/user-summary
   "receivedUpvotes": 412,
   "receivedDownvotes": 37,
   "givenUpvotes": 88,
-  "givenDownvotes": 12
+  "givenDownvotes": 12,
+  "receivedUpvotesByUser": { "987": 20, "654": 9 },
+  "receivedDownvotesByUser": { "321": 4 },
+  "givenUpvotesByUser": { "111": 15, "222": 7 },
+  "givenDownvotesByUser": { "333": 12 }
 }
 ```
 
-| Field              | Type   | Description                                                        |
-|--------------------|--------|--------------------------------------------------------------------|
-| `userId`           | string | Echoes the requested user id.                                      |
-| `daysBack`         | int    | Echoes the window used.                                            |
-| `receivedUpvotes`  | int    | Upvotes on comments the user authored within the window.           |
-| `receivedDownvotes`| int    | Downvotes on comments the user authored within the window.         |
-| `givenUpvotes`     | int    | Upvotes the user cast on comments posted within the window.        |
-| `givenDownvotes`   | int    | Downvotes the user cast on comments posted within the window.      |
+| Field                     | Type              | Description                                                              |
+|---------------------------|-------------------|--------------------------------------------------------------------------|
+| `userId`                  | string            | Echoes the requested user id.                                            |
+| `daysBack`                | int               | Echoes the window used.                                                  |
+| `receivedUpvotes`         | int               | Upvotes on comments the user authored within the window.                 |
+| `receivedDownvotes`       | int               | Downvotes on comments the user authored within the window.               |
+| `givenUpvotes`            | int               | Upvotes the user cast on comments posted within the window.              |
+| `givenDownvotes`          | int               | Downvotes the user cast on comments posted within the window.            |
+| `receivedUpvotesByUser`   | map<string,int>   | Voter userId → how many of this user's comments that voter upvoted.      |
+| `receivedDownvotesByUser` | map<string,int>   | Voter userId → how many of this user's comments that voter downvoted.    |
+| `givenUpvotesByUser`      | map<string,int>   | Author userId → how many of their comments this user upvoted.            |
+| `givenDownvotesByUser`    | map<string,int>   | Author userId → how many of their comments this user downvoted.          |
 
-An unknown user, or one with no activity in the window, returns the same shape with all counts `0`.
+Each `*ByUser` map's values sum to the matching scalar total (e.g. the values of
+`receivedUpvotesByUser` sum to `receivedUpvotes`). Users with a zero count are omitted
+from the maps. An unknown user, or one with no activity in the window, returns all
+scalars `0` and all maps empty (`{}`).
+
+#### Building a Sankey chart
+
+The four maps are the chart's links. Keyed by the counterparty user id, they give both
+the endpoints and the flow weight:
+
+- **Received** maps → links **`<key>` → `userId`** (someone voted on this user).
+- **Given** maps → links **`userId` → `<key>`** (this user voted on someone).
+
+Use up vs. down maps to colour or stack the two link types.
+
 
 ### Example
 
