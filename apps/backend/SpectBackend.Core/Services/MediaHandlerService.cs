@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -21,6 +23,24 @@ namespace SpectBackend.Services
         private const string ConvertRequestTopic = "media_convert_requests";
         private const string SavedMediaTopic = "saved_media";
         private const int MediaVersion = 2;
+
+        // Disqus media type for a plain image (same bucket the converter already handles).
+        private const string ImageMediaType = "1";
+        private const string InlineMediaProvider = "inline";
+
+        // Matches image URLs embedded directly in the comment body (plain text or <a>/<img> markup),
+        // optionally followed by a query string, e.g. https://i.imgur.com/abc.webp?foo=bar.
+        private static readonly Regex InlineImageUrlRegex = new(
+            @"https?://[^\s""'<>]+?\.(?:png|jpe?g|gif|webp|bmp|avif)(?:\?[^\s""'<>]*)?",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        // Disqus-hosted images are served from *.disquscdn.com and often carry no file extension,
+        // so match the host directly and treat any such URL as an image.
+        private static readonly Regex DisqusCdnImageUrlRegex = new(
+            @"https?://[a-z0-9.-]*disquscdn\.com/[^\s""'<>]+",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        private static readonly Regex[] InlineMediaUrlRegexes = [InlineImageUrlRegex, DisqusCdnImageUrlRegex];
 
         private static readonly JsonSerializerSettings SerializerSettings = new()
         {
@@ -43,7 +63,9 @@ namespace SpectBackend.Services
 
         public async Task RequestConversionAsync(Comment comment)
         {
-            var allMedia = comment.UnsavedMedia?.ToArray() ?? Array.Empty<LegacyMedia>();
+            var existingMedia = comment.UnsavedMedia?.ToArray() ?? Array.Empty<LegacyMedia>();
+            var inlineMedia = ExtractInlineImageMedia(comment, existingMedia);
+            var allMedia = inlineMedia.Length == 0 ? existingMedia : existingMedia.Concat(inlineMedia).ToArray();
             var images = allMedia.Where(x => x.DisqusMediaType == "1" || x.DisqusMediaType == "2").ToArray();
             comment.UnsavedMedia = allMedia.Where(x => x.DisqusMediaType == "3");
             comment.Images = Array.Empty<MediaWithComments>();
@@ -57,6 +79,58 @@ namespace SpectBackend.Services
             using var json = JsonDocument.Parse(JsonConvert.SerializeObject(forConversion, SerializerSettings));
             await _kafkaMessagingService.PublishAsync(ConvertRequestTopic,
                 new MediaConversionRequest(json.RootElement.Clone(), images.Select(x => x.ResolvedUrl).ToList()));
+        }
+
+        // Some comments carry images only as a link in the body (ending .png/.jpg/.webp/...) instead of
+        // as a proper media attachment. Synthesise a LegacyMedia for each such URL that isn't already
+        // present so it flows through the normal conversion path and gets saved.
+        private LegacyMedia[] ExtractInlineImageMedia(Comment comment, IReadOnlyCollection<LegacyMedia> existingMedia)
+        {
+            var message = comment.CommentBody?.Message;
+            if (message is null)
+            {
+                return Array.Empty<LegacyMedia>();
+            }
+
+            var known = new HashSet<string>(
+                existingMedia.Select(x => x.ResolvedUrl).Where(url => !string.IsNullOrEmpty(url)),
+                StringComparer.OrdinalIgnoreCase);
+
+            var discovered = new List<LegacyMedia>();
+            foreach (var source in new[] { message.Formatted, message.Raw })
+            {
+                if (string.IsNullOrEmpty(source))
+                {
+                    continue;
+                }
+
+                foreach (var regex in InlineMediaUrlRegexes)
+                {
+                    foreach (Match match in regex.Matches(source))
+                    {
+                        // known doubles as the dedup set across both regexes, both message fields and all matches.
+                        if (!known.Add(match.Value))
+                        {
+                            continue;
+                        }
+
+                        discovered.Add(new LegacyMedia
+                        {
+                            ProviderName = InlineMediaProvider,
+                            ResolvedUrl = match.Value,
+                            ThumbnailUrl = match.Value,
+                            DisqusMediaType = ImageMediaType
+                        });
+                    }
+                }
+            }
+
+            if (discovered.Count > 0)
+            {
+                _logger.LogInformation("🖼️ Found {Count} inline image URL(s) in comment body", discovered.Count);
+            }
+
+            return discovered.ToArray();
         }
 
         public async Task SaveConvertedMediaAsync(MediaConversionResult result)
