@@ -1,4 +1,4 @@
-<h2 class="vs-title">Szavazati Hálózat</h2>
+<h2 class="vs-title">Interakciók</h2>
 
 <section class="vs-section">
    <div class="vs-mode">
@@ -231,7 +231,7 @@
 
       @if (dataMode() === 'user') {
          @if (viewMode() === 'graph3d') {
-            <regor-vote-summary-graph-3d
+            <regor-interaction-graph-3d
                [summary]="summary()"
                [centerLabel]="centerLabel()"
                [centerUserName]="centerUserName()"
@@ -239,7 +239,7 @@
                [loading]="summaryMonitor().isActive"
             />
          } @else {
-            <regor-vote-summary-chart
+            <regor-interaction-chart
                [summary]="summary()"
                [centerLabel]="centerLabel()"
                [centerUserName]="centerUserName()"
@@ -248,7 +248,7 @@
             />
          }
       } @else {
-         <regor-vote-forum-mesh-3d
+         <regor-forum-interaction-mesh-3d
             [graph]="forumGraph()"
             [nameLookup]="forumNameLookup()"
             [loading]="forumMonitor().isActive"

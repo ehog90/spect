@@ -20,7 +20,7 @@ import { IVoteRelationGraph } from '../vote-relations';
 
 @UntilDestroy()
 @Component({
-   selector: 'regor-vote-forum-network',
+   selector: 'regor-forum-interaction-network',
    template: `
       <div class="vfn-wrapper" [attr.aria-busy]="loading()">
          @if (hasData) {
@@ -50,7 +50,7 @@ import { IVoteRelationGraph } from '../vote-relations';
    imports: [ChartModule, FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class VoteForumNetworkComponent implements OnChanges {
+export class ForumInteractionNetworkComponent implements OnChanges {
    private readonly themeService = inject(ThemeService);
    private readonly changeDetectorRef = inject(ChangeDetectorRef);
 

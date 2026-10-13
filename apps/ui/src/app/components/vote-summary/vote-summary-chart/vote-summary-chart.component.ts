@@ -38,7 +38,7 @@ interface ISankeyNode {
 
 @UntilDestroy()
 @Component({
-   selector: 'regor-vote-summary-chart',
+   selector: 'regor-interaction-chart',
    template: `
       <div class="vsc-wrapper" [attr.aria-busy]="loading()">
          @if (hasData) {
@@ -61,7 +61,7 @@ interface ISankeyNode {
    imports: [ChartModule, FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class VoteSummaryChartComponent implements OnChanges {
+export class InteractionChartComponent implements OnChanges {
    private readonly themeService = inject(ThemeService);
    private readonly changeDetectorRef = inject(ChangeDetectorRef);
 

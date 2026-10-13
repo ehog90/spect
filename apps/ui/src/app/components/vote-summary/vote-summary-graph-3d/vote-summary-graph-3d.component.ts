@@ -61,7 +61,7 @@ interface IEdge {
 }
 
 @Component({
-   selector: 'regor-vote-summary-graph-3d',
+   selector: 'regor-interaction-graph-3d',
    template: `
       <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" #wrap>
          <canvas #canvas class="g3-canvas"></canvas>
@@ -168,7 +168,7 @@ interface IEdge {
    imports: [FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class VoteSummaryGraph3dComponent {
+export class InteractionGraph3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
 

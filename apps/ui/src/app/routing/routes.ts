@@ -14,7 +14,7 @@ import { UserSearchComponent } from '@components/search/user-search/user-search.
 import { SettingsComponent } from '@components/settings/settings.component';
 import { ThreadViewComponent } from '@components/thread/thread-view/thread-view.component';
 import { ThreadsComponent } from '@components/thread/threads/threads.component';
-import { VoteSummaryComponent } from '@components/vote-summary/vote-summary.component';
+import { InteractionsComponent } from '@components/vote-summary/vote-summary.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 
 import { TopCommentsComponent } from './../components/top-comments/top-comments.component';
@@ -56,8 +56,8 @@ export const routes: Routes = [
       path: 'user-search',
       component: UserSearchComponent,
    },
-   { path: 'vote-summary', component: VoteSummaryComponent },
-   { path: 'vote-summary/:target/:mode/:view', component: VoteSummaryComponent },
+   { path: 'interactions', component: InteractionsComponent },
+   { path: 'interactions/:target/:mode/:view', component: InteractionsComponent },
    { path: 'user-file/:userId', component: UserFileComponent },
    { path: 'playground', component: PlaygroundComponent },
    { path: 'backfill', component: BackfillPageComponent },

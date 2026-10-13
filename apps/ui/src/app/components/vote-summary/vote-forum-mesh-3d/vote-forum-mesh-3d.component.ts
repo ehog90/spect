@@ -58,7 +58,7 @@ interface IEdge {
 }
 
 @Component({
-   selector: 'regor-vote-forum-mesh-3d',
+   selector: 'regor-forum-interaction-mesh-3d',
    template: `
       <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" #wrap>
          <canvas #canvas class="g3-canvas"></canvas>
@@ -166,7 +166,7 @@ interface IEdge {
    imports: [FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class VoteForumMesh3dComponent {
+export class ForumInteractionMesh3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
 

@@ -19,15 +19,15 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
-import { VoteForumMesh3dComponent } from './vote-forum-mesh-3d/vote-forum-mesh-3d.component';
+import { ForumInteractionMesh3dComponent } from './vote-forum-mesh-3d/vote-forum-mesh-3d.component';
 import { buildForumRelationGraph } from './vote-relations';
-import { VoteSummaryChartComponent } from './vote-summary-chart/vote-summary-chart.component';
-import { VoteSummaryGraph3dComponent } from './vote-summary-graph-3d/vote-summary-graph-3d.component';
+import { InteractionChartComponent } from './vote-summary-chart/vote-summary-chart.component';
+import { InteractionGraph3dComponent } from './vote-summary-graph-3d/vote-summary-graph-3d.component';
 
 type NameLookup = Record<string, { name: string; userName: string }>;
 
 @Component({
-   selector: 'regor-vote-summary',
+   selector: 'regor-interactions',
    templateUrl: './vote-summary.component.html',
    styleUrl: './vote-summary.component.scss',
    changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,12 +40,12 @@ type NameLookup = Record<string, { name: string; userName: string }>;
       RangeSelectorComponent,
       UiSegmentedComponent,
       UserBadgeComponent,
-      VoteSummaryChartComponent,
-      VoteSummaryGraph3dComponent,
-      VoteForumMesh3dComponent,
+      InteractionChartComponent,
+      InteractionGraph3dComponent,
+      ForumInteractionMesh3dComponent,
    ],
 })
-export class VoteSummaryComponent {
+export class InteractionsComponent {
    private readonly userDataService = inject(UserDataService);
    private readonly voteService = inject(VoteService);
    private readonly essentialData = inject(EssentialDataService);
@@ -192,7 +192,7 @@ export class VoteSummaryComponent {
       const mode = this.dataMode();
       const target = mode === 'forum' ? this.selectedForum()?.disqusID : this.selectedUser()?.userId;
       const view = mode === 'forum' ? '3d' : this.viewMode() === 'graph3d' ? '3d' : 'diagram';
-      const commands = target ? ['/vote-summary', target, mode, view] : ['/vote-summary'];
+      const commands = target ? ['/interactions', target, mode, view] : ['/interactions'];
       this.router.navigate(commands, { replaceUrl: true });
    }
 
