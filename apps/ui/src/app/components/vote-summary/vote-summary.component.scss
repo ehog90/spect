@@ -155,7 +155,7 @@
 }
 
 .vs-stats-forum {
-   grid-template-columns: repeat(2, 1fr);
+   grid-template-columns: repeat(3, 1fr);
 }
 
 .vs-icon-static {
@@ -309,6 +309,54 @@
    margin: 0.4rem 0 0.8rem;
 }
 
+.vs-type-toggles {
+   display: flex;
+   gap: 0.45rem;
+   flex-wrap: wrap;
+}
+
+.vs-type-btn {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.32rem;
+   padding: 0.3rem 0.7rem;
+   border-radius: 2rem;
+   border: 1.5px solid currentColor;
+   background: transparent;
+   font-size: 0.76rem;
+   font-weight: 600;
+   cursor: pointer;
+   opacity: 0.35;
+   transition:
+      opacity 0.14s,
+      background 0.14s;
+
+   &.active {
+      opacity: 1;
+   }
+
+   &.vs-up {
+      color: var(--bs-success);
+      &.active {
+         background: rgba(var(--bs-success-rgb), 0.12);
+      }
+   }
+
+   &.vs-down {
+      color: var(--bs-danger);
+      &.active {
+         background: rgba(var(--bs-danger-rgb), 0.12);
+      }
+   }
+
+   &.vs-reply {
+      color: var(--bs-info);
+      &.active {
+         background: rgba(var(--bs-info-rgb), 0.12);
+      }
+   }
+}
+
 .vs-selected {
    display: flex;
    align-items: center;
@@ -360,6 +408,10 @@
 
    &.vs-down {
       color: var(--bs-danger);
+   }
+
+   &.vs-reply {
+      color: var(--bs-info);
    }
 }
 

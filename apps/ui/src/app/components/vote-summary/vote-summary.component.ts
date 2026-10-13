@@ -20,8 +20,7 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { VoteForumMesh3dComponent } from './vote-forum-mesh-3d/vote-forum-mesh-3d.component';
-import { VoteForumNetworkComponent } from './vote-forum-network/vote-forum-network.component';
-import { buildForumRelationGraph, VoteFilter } from './vote-relations';
+import { buildForumRelationGraph } from './vote-relations';
 import { VoteSummaryChartComponent } from './vote-summary-chart/vote-summary-chart.component';
 import { VoteSummaryGraph3dComponent } from './vote-summary-graph-3d/vote-summary-graph-3d.component';
 
@@ -43,7 +42,6 @@ type NameLookup = Record<string, { name: string; userName: string }>;
       UserBadgeComponent,
       VoteSummaryChartComponent,
       VoteSummaryGraph3dComponent,
-      VoteForumNetworkComponent,
       VoteForumMesh3dComponent,
    ],
 })
@@ -97,16 +95,17 @@ export class VoteSummaryComponent {
    public readonly forumMonitor = createMonitorSignal();
 
    public readonly forumGraph = computed(() =>
-      buildForumRelationGraph(this.forumRelations(), this.voteFilter() as VoteFilter),
+      buildForumRelationGraph(this.forumRelations(), {
+         up: this.showUp(),
+         down: this.showDown(),
+         reply: this.showReply(),
+      }),
    );
 
-   /** Up/down filter for the forum relations (network + 3D mesh). */
-   public readonly voteFilter = signal<string>('all');
-   public readonly voteFilterOptions: UiSegmentedOption[] = [
-      { id: 'all', label: 'Mind' },
-      { id: 'up', label: 'Upvote', icon: ['fas', 'arrow-up'] },
-      { id: 'down', label: 'Downvote', icon: ['fas', 'arrow-down'] },
-   ];
+   /** Independent edge-type toggles for the forum relations view. */
+   public readonly showUp = signal(true);
+   public readonly showDown = signal(true);
+   public readonly showReply = signal(true);
    public readonly filteredForums = computed(() => {
       const term = this.forumSearch().trim().toLowerCase();
       // Only active (non-deactivated) forums are selectable.
@@ -192,7 +191,7 @@ export class VoteSummaryComponent {
    private syncUrl(): void {
       const mode = this.dataMode();
       const target = mode === 'forum' ? this.selectedForum()?.disqusID : this.selectedUser()?.userId;
-      const view = this.viewMode() === 'graph3d' ? '3d' : 'diagram';
+      const view = mode === 'forum' ? '3d' : this.viewMode() === 'graph3d' ? '3d' : 'diagram';
       const commands = target ? ['/vote-summary', target, mode, view] : ['/vote-summary'];
       this.router.navigate(commands, { replaceUrl: true });
    }

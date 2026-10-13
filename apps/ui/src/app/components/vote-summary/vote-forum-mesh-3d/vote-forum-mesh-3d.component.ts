@@ -39,6 +39,8 @@ interface IMeshNode {
    userName?: string;
    inWeight: number;
    outWeight: number;
+   replyOut: number;
+   replyIn: number;
    total: number;
 }
 
@@ -71,6 +73,9 @@ interface IPickable {
                <strong>{{ h.name }}</strong>
                <span class="g3-tt-row g3-up"><fa-icon icon="arrow-up" /> ad {{ h.outWeight }}</span>
                <span class="g3-tt-row g3-in"><fa-icon icon="arrow-down" /> kap {{ h.inWeight }}</span>
+               @if (h.replyOut > 0) {
+                  <span class="g3-tt-row g3-reply"><fa-icon icon="reply" /> válaszolt {{ h.replyOut }}</span>
+               }
             </div>
          }
 
@@ -78,6 +83,7 @@ interface IPickable {
             <div class="g3-legend">
                <span><i class="g3-dot g3-up"></i> Upvote</span>
                <span><i class="g3-dot g3-down"></i> Downvote</span>
+               <span><i class="g3-dot g3-reply"></i> Válasz</span>
                <span><i class="g3-ring g3-voter"></i> Inkább szavaz</span>
                <span><i class="g3-ring g3-author"></i> Inkább kap</span>
                <span
@@ -188,7 +194,7 @@ export class VoteForumMesh3dComponent {
       const nodes = this.buildNodes(graph);
       const positions = this.layout(graph);
       const maxTotal = Math.max(1, ...nodes.map((n) => n.total));
-      const maxWeight = Math.max(1, ...graph.edges.flatMap((e) => [e.up, e.down]));
+      const maxWeight = Math.max(1, ...graph.edges.flatMap((e) => [e.up, e.down, e.reply]));
 
       const group = new Group();
 
@@ -200,7 +206,9 @@ export class VoteForumMesh3dComponent {
          this.addNode(group, node, pos, scale, ring);
       }
 
-      // Directed edges (voter → author), up/down on parallel offset strands.
+      // Directed edges (actor → recipient).
+      // Up/down votes are offset horizontally; replies are offset vertically
+      // so all three strands remain visible when they share the same pair.
       for (const edge of graph.edges) {
          const from = positions.get(edge.from);
          const to = positions.get(edge.to);
@@ -213,6 +221,14 @@ export class VoteForumMesh3dComponent {
             perp = new Vector3(1, 0, 0);
          }
          perp.normalize().multiplyScalar(0.5);
+
+         // Vertical offset for reply strand (perpendicular to both axis and perp).
+         let perp2 = new Vector3().crossVectors(axis, perp);
+         if (perp2.lengthSq() < 1e-4) {
+            perp2 = new Vector3(0, 1, 0);
+         }
+         perp2.normalize().multiplyScalar(0.5);
+
          if (edge.up > 0) {
             this.addEdge(
                group,
@@ -231,6 +247,16 @@ export class VoteForumMesh3dComponent {
                edge.down,
                maxWeight,
                this.downColor,
+            );
+         }
+         if (edge.reply > 0) {
+            this.addEdge(
+               group,
+               from.clone().add(perp2),
+               to.clone().add(perp2),
+               edge.reply,
+               maxWeight,
+               this.replyColor,
             );
          }
       }
@@ -254,9 +280,13 @@ export class VoteForumMesh3dComponent {
    private buildNodes(graph: IVoteRelationGraph): IMeshNode[] {
       const inW: Record<string, number> = {};
       const outW: Record<string, number> = {};
+      const replyOut: Record<string, number> = {};
+      const replyIn: Record<string, number> = {};
       for (const edge of graph.edges) {
          outW[edge.from] = (outW[edge.from] ?? 0) + edge.total;
          inW[edge.to] = (inW[edge.to] ?? 0) + edge.total;
+         replyOut[edge.from] = (replyOut[edge.from] ?? 0) + edge.reply;
+         replyIn[edge.to] = (replyIn[edge.to] ?? 0) + edge.reply;
       }
       return graph.nodeIds.map((id) => {
          const entry = this.nameLookup()[id];
@@ -266,6 +296,8 @@ export class VoteForumMesh3dComponent {
             userName: entry?.userName,
             inWeight: inW[id] ?? 0,
             outWeight: outW[id] ?? 0,
+            replyOut: replyOut[id] ?? 0,
+            replyIn: replyIn[id] ?? 0,
             total: graph.weightById[id] ?? 0,
          };
       });
@@ -376,11 +408,11 @@ export class VoteForumMesh3dComponent {
       const ndir = dir.clone().normalize();
       const up = new Vector3(0, 1, 0);
       const ratio = weight / maxWeight;
-      const shaftRadius = 0.03 + 0.26 * Math.sqrt(ratio);
+      const shaftRadius = 0.01 + 0.1 * Math.sqrt(ratio);
 
-      const gap = 1.2;
-      const coneHeight = Math.min(len * 0.4, 0.9 + shaftRadius * 1.6);
-      const coneRadius = Math.max(shaftRadius * 2, coneHeight * 0.5);
+      const gap = 1.0;
+      const coneHeight = Math.min(len * 0.35, 0.55 + shaftRadius * 1.4);
+      const coneRadius = Math.max(shaftRadius * 1.8, coneHeight * 0.44);
       const tip = to.clone().addScaledVector(ndir, -gap);
       const base = tip.clone().addScaledVector(ndir, -coneHeight);
 
@@ -554,6 +586,7 @@ export class VoteForumMesh3dComponent {
 
    private readonly upColor = this.cssVar('--bs-success', '#198754');
    private readonly downColor = this.cssVar('--bs-danger', '#dc3545');
+   private readonly replyColor = this.cssVar('--bs-info', '#0dcaf0');
 
    private cssVar(name: string, fallback: string): string {
       const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();

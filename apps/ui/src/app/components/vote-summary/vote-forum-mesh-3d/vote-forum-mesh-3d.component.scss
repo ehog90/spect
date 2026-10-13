@@ -90,6 +90,10 @@
    .g3-tt-row.g3-in {
       color: #f0a35e;
    }
+
+   .g3-tt-row.g3-reply {
+      color: var(--bs-info);
+   }
 }
 
 .g3-legend {
@@ -124,6 +128,10 @@
 
    &.g3-down {
       background: var(--bs-danger);
+   }
+
+   &.g3-reply {
+      background: var(--bs-info);
    }
 }
 

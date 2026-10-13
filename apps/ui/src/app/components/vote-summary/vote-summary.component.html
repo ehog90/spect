@@ -184,19 +184,49 @@
                   <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Összes downvote</span>
                   <span class="vs-stat-value vs-down">{{ rel.totalDownvotes }}</span>
                </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="reply" /> Összes válasz</span>
+                  <span class="vs-stat-value vs-reply">{{ rel.totalReplies }}</span>
+               </div>
             </div>
          }
       }
 
       <div class="vs-viewtoggle">
          @if (dataMode() === 'forum') {
-            <regor-ui-segmented [options]="voteFilterOptions" [(selected)]="voteFilter" />
+            <div class="vs-type-toggles">
+               <button
+                  type="button"
+                  class="vs-type-btn vs-up"
+                  [class.active]="showUp()"
+                  (click)="showUp.set(!showUp())"
+               >
+                  <fa-icon icon="arrow-up" /> Upvote
+               </button>
+               <button
+                  type="button"
+                  class="vs-type-btn vs-down"
+                  [class.active]="showDown()"
+                  (click)="showDown.set(!showDown())"
+               >
+                  <fa-icon icon="arrow-down" /> Downvote
+               </button>
+               <button
+                  type="button"
+                  class="vs-type-btn vs-reply"
+                  [class.active]="showReply()"
+                  (click)="showReply.set(!showReply())"
+               >
+                  <fa-icon icon="reply" /> Válasz
+               </button>
+            </div>
+         } @else {
+            <regor-ui-segmented
+               [options]="viewOptions"
+               [selected]="viewMode()"
+               (selectedChange)="onViewChange($event)"
+            />
          }
-         <regor-ui-segmented
-            [options]="viewOptions"
-            [selected]="viewMode()"
-            (selectedChange)="onViewChange($event)"
-         />
       </div>
 
       @if (dataMode() === 'user') {
@@ -218,19 +248,11 @@
             />
          }
       } @else {
-         @if (viewMode() === 'graph3d') {
-            <regor-vote-forum-mesh-3d
-               [graph]="forumGraph()"
-               [nameLookup]="forumNameLookup()"
-               [loading]="forumMonitor().isActive"
-            />
-         } @else {
-            <regor-vote-forum-network
-               [graph]="forumGraph()"
-               [nameLookup]="forumNameLookup()"
-               [loading]="forumMonitor().isActive"
-            />
-         }
+         <regor-vote-forum-mesh-3d
+            [graph]="forumGraph()"
+            [nameLookup]="forumNameLookup()"
+            [loading]="forumMonitor().isActive"
+         />
       }
    </section>
 } @else {
