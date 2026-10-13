@@ -74,7 +74,8 @@
    border-radius: 0.55rem;
    pointer-events: none;
    white-space: nowrap;
-   background: rgba(var(--bs-primary-rgb), 0.12);
+   background: var(--card-body-bg, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
    color: var(--bs-primary);
    font-size: 0.8rem;
    box-shadow: 0 0.5rem 1.2rem -0.6rem rgba(0, 0, 0, 0.35);
