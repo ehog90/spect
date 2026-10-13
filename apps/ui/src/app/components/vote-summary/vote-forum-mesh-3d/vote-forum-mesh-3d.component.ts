@@ -5,6 +5,7 @@ import {
    ElementRef,
    NgZone,
    afterNextRender,
+   computed,
    effect,
    inject,
    input,
@@ -49,10 +50,17 @@ interface IPickable {
    node: IMeshNode;
 }
 
+interface IEdge {
+   shaft: Mesh;
+   arrow: Mesh;
+   fromId: string;
+   toId: string;
+}
+
 @Component({
    selector: 'regor-vote-forum-mesh-3d',
    template: `
-      <div class="g3-wrap" #wrap>
+      <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" #wrap>
          <canvas #canvas class="g3-canvas"></canvas>
 
          @if (!hasData() && !loading()) {
@@ -90,8 +98,68 @@ interface IPickable {
                   ><fa-icon icon="arrow-right-long" /> A nyíl: szavazó → szerző · vastagság = mennyiség</span
                >
             </div>
-            <span class="g3-hint">Húzás: forgatás · Görgő: nagyítás · Jobb gomb: eltolás</span>
          }
+
+         @if (hasData()) {
+            <div class="g3-search-wrap">
+               <div class="g3-search-row">
+                  <fa-icon icon="search" />
+                  <input
+                     type="search"
+                     class="g3-search-text"
+                     placeholder="Keresés..."
+                     autocomplete="off"
+                     [value]="searchQuery()"
+                     (input)="onSearchInput($event)"
+                  />
+                  @if (searchQuery()) {
+                     <button type="button" class="g3-search-clear" (click)="clearSearch()">
+                        <fa-icon icon="times" />
+                     </button>
+                  }
+               </div>
+               @if (searchResults().length) {
+                  <div class="g3-search-dropdown">
+                     @for (r of searchResults(); track r.id) {
+                        <button type="button" class="g3-search-item" (click)="selectSearchResult(r.id)">
+                           {{ r.name }}
+                        </button>
+                     }
+                  </div>
+               }
+            </div>
+         }
+
+         <div class="g3-top-right">
+            @if (hasData()) {
+               <div class="g3-controls">
+                  <button type="button" class="g3-ctrl-btn" (click)="zoomOut()" title="Kicsinyítés">
+                     <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
+                  </button>
+                  <button type="button" class="g3-ctrl-btn" (click)="zoomIn()" title="Nagyítás">
+                     <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     [class.active]="autoRotate()"
+                     (click)="toggleAutoRotate()"
+                     title="Automatikus forgás"
+                  >
+                     <fa-icon [icon]="['fas', 'rotate']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     (click)="toggleFullscreen()"
+                     [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
+                  >
+                     <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
+                  </button>
+               </div>
+            }
+            <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
+         </div>
       </div>
    `,
    styleUrl: './vote-forum-mesh-3d.component.scss',
@@ -109,6 +177,19 @@ export class VoteForumMesh3dComponent {
    protected readonly hasData = signal(false);
    protected readonly hovered = signal<IMeshNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
+   protected readonly isFullscreen = signal(false);
+   protected readonly fakeFullscreen = signal(false);
+   protected readonly autoRotate = signal(false);
+   protected readonly searchQuery = signal('');
+   private selectedNodeId: string | null = null;
+   protected readonly nodeList = signal<Array<{ id: string; name: string }>>([]);
+   protected readonly searchResults = computed(() => {
+      const q = this.searchQuery().toLowerCase().trim();
+      if (q.length < 1) return [];
+      return this.nodeList()
+         .filter((n) => n.name.toLowerCase().includes(q) || n.id.toLowerCase().includes(q))
+         .slice(0, 8);
+   });
 
    private readonly wrap = viewChild.required<ElementRef<HTMLDivElement>>('wrap');
    private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -119,6 +200,11 @@ export class VoteForumMesh3dComponent {
    private controls?: OrbitControls;
    private graphGroup?: Group;
    private pickables: IPickable[] = [];
+   private edges: IEdge[] = [];
+   private nodePositions = new Map<string, Vector3>();
+   private flyFrame = 0;
+   private pointerDownPos = { x: 0, y: 0 };
+   private isDragging = false;
    private readonly raycaster = new Raycaster();
    private readonly pointer = new Vector2();
    private frame = 0;
@@ -162,6 +248,8 @@ export class VoteForumMesh3dComponent {
 
          canvas.addEventListener('pointermove', this.onPointerMove);
          canvas.addEventListener('pointerleave', this.onPointerLeave);
+         canvas.addEventListener('pointerdown', this.onPointerDown);
+         canvas.addEventListener('pointerup', this.onPointerUp);
 
          const observer = new ResizeObserver(() => this.resize());
          observer.observe(wrap);
@@ -172,6 +260,9 @@ export class VoteForumMesh3dComponent {
 
       this.ready.set(true);
       this.rebuild();
+
+      document.addEventListener('fullscreenchange', this.onFsChange);
+      document.addEventListener('webkitfullscreenchange', this.onFsChange);
    }
 
    private rebuild(): void {
@@ -193,6 +284,8 @@ export class VoteForumMesh3dComponent {
 
       const nodes = this.buildNodes(graph);
       const positions = this.layout(graph);
+      this.nodePositions = positions;
+      this.nodeList.set(nodes.map((n) => ({ id: n.id, name: n.name })));
       const maxTotal = Math.max(1, ...nodes.map((n) => n.total));
       const maxWeight = Math.max(1, ...graph.edges.flatMap((e) => [e.up, e.down, e.reply]));
 
@@ -230,7 +323,7 @@ export class VoteForumMesh3dComponent {
          perp2.normalize().multiplyScalar(0.5);
 
          if (edge.up > 0) {
-            this.addEdge(
+            const e = this.addEdge(
                group,
                from.clone().add(perp),
                to.clone().add(perp),
@@ -238,9 +331,10 @@ export class VoteForumMesh3dComponent {
                maxWeight,
                this.upColor,
             );
+            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
          }
          if (edge.down > 0) {
-            this.addEdge(
+            const e = this.addEdge(
                group,
                from.clone().sub(perp),
                to.clone().sub(perp),
@@ -248,9 +342,10 @@ export class VoteForumMesh3dComponent {
                maxWeight,
                this.downColor,
             );
+            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
          }
          if (edge.reply > 0) {
-            this.addEdge(
+            const e = this.addEdge(
                group,
                from.clone().add(perp2),
                to.clone().add(perp2),
@@ -258,11 +353,13 @@ export class VoteForumMesh3dComponent {
                maxWeight,
                this.replyColor,
             );
+            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
          }
       }
 
       scene.add(group);
       this.graphGroup = group;
+      this.updateHighlights();
 
       // Frame the camera around the laid-out cloud.
       const bound = new Vector3();
@@ -399,11 +496,11 @@ export class VoteForumMesh3dComponent {
       weight: number,
       maxWeight: number,
       color: string,
-   ): void {
+   ): { shaft: Mesh; arrow: Mesh } | null {
       const dir = new Vector3().subVectors(to, from);
       const len = dir.length();
       if (len < 1e-4) {
-         return;
+         return null;
       }
       const ndir = dir.clone().normalize();
       const up = new Vector3(0, 1, 0);
@@ -432,6 +529,7 @@ export class VoteForumMesh3dComponent {
       arrow.position.copy(base.clone().lerp(tip, 0.5));
       arrow.quaternion.setFromUnitVectors(up, ndir);
       group.add(arrow);
+      return { shaft, arrow };
    }
 
    private initialsCanvas(name: string, ring: string): HTMLCanvasElement {
@@ -512,13 +610,18 @@ export class VoteForumMesh3dComponent {
       this.frame = requestAnimationFrame(() => {
          this.frame = 0;
          if (this.renderer && this.scene && this.camera) {
+            if (this.autoRotate()) this.controls?.update();
             this.renderer.render(this.scene, this.camera);
+            if (this.autoRotate()) this.requestRender();
          }
       });
    }
 
    private readonly onPointerMove = (event: PointerEvent) => {
       if (event.buttons) {
+         const dx = event.clientX - this.pointerDownPos.x;
+         const dy = event.clientY - this.pointerDownPos.y;
+         if (dx * dx + dy * dy > 9) this.isDragging = true;
          return;
       }
       const rect = this.canvas().nativeElement.getBoundingClientRect();
@@ -543,6 +646,23 @@ export class VoteForumMesh3dComponent {
       if (this.hovered()) {
          this.zone.run(() => this.hovered.set(null));
       }
+   };
+
+   private readonly onPointerDown = (event: PointerEvent) => {
+      this.pointerDownPos = { x: event.clientX, y: event.clientY };
+      this.isDragging = false;
+   };
+
+   private readonly onPointerUp = (event: PointerEvent) => {
+      if (event.button !== 0 || this.isDragging) return;
+      const rect = this.canvas().nativeElement.getBoundingClientRect();
+      this.pointer.set(
+         ((event.clientX - rect.left) / rect.width) * 2 - 1,
+         -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      const node = this.pick();
+      this.selectedNodeId = node?.id ?? null;
+      this.updateHighlights();
    };
 
    private pick(): IMeshNode | null {
@@ -572,17 +692,183 @@ export class VoteForumMesh3dComponent {
       });
       this.graphGroup = undefined;
       this.pickables = [];
+      this.edges = [];
+      cancelAnimationFrame(this.flyFrame);
+      this.flyFrame = 0;
+      this.nodePositions.clear();
+      this.nodeList.set([]);
+      this.selectedNodeId = null;
    }
 
    private dispose(): void {
       cancelAnimationFrame(this.frame);
+      cancelAnimationFrame(this.flyFrame);
       const canvas = this.canvas().nativeElement;
       canvas.removeEventListener('pointermove', this.onPointerMove);
       canvas.removeEventListener('pointerleave', this.onPointerLeave);
+      canvas.removeEventListener('pointerdown', this.onPointerDown);
+      canvas.removeEventListener('pointerup', this.onPointerUp);
+      document.removeEventListener('fullscreenchange', this.onFsChange);
+      document.removeEventListener('webkitfullscreenchange', this.onFsChange);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => void 0);
       this.disposeGraph();
       this.controls?.dispose();
       this.renderer?.dispose();
    }
+
+   // ---- Fullscreen --------------------------------------------------------
+
+   public toggleFullscreen(): void {
+      if (this.isFullscreen()) {
+         if (this.fakeFullscreen()) {
+            this.fakeFullscreen.set(false);
+            this.isFullscreen.set(false);
+            setTimeout(() => this.resize());
+         } else {
+            const docEx = document as Document & { webkitExitFullscreen?: () => void };
+            if (document.exitFullscreen) {
+               document.exitFullscreen().catch(() => void 0);
+            } else {
+               docEx.webkitExitFullscreen?.();
+            }
+         }
+      } else {
+         const el = this.wrap().nativeElement;
+         const elEx = el as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
+         const req = el.requestFullscreen?.bind(el) ?? elEx.webkitRequestFullscreen?.bind(elEx);
+         if (req) {
+            req().catch(() => {
+               this.zone.run(() => {
+                  this.fakeFullscreen.set(true);
+                  this.isFullscreen.set(true);
+                  setTimeout(() => this.resize());
+               });
+            });
+         } else {
+            this.fakeFullscreen.set(true);
+            this.isFullscreen.set(true);
+            setTimeout(() => this.resize());
+         }
+      }
+   }
+
+   private readonly onFsChange = () => {
+      const docEx = document as Document & { webkitFullscreenElement?: Element };
+      const active = !!(document.fullscreenElement || docEx.webkitFullscreenElement);
+      if (!active && this.isFullscreen() && !this.fakeFullscreen()) {
+         this.zone.run(() => {
+            this.isFullscreen.set(false);
+            setTimeout(() => this.resize());
+         });
+      }
+      if (active && !this.isFullscreen()) {
+         this.zone.run(() => this.isFullscreen.set(true));
+      }
+   };
+
+   // ---- Auto-rotation -----------------------------------------------------
+
+   public toggleAutoRotate(): void {
+      const next = !this.autoRotate();
+      if (this.controls) {
+         this.controls.autoRotate = next;
+         this.controls.autoRotateSpeed = 1.5;
+      }
+      this.autoRotate.set(next);
+      if (next) this.requestRender();
+   }
+
+   // ---- Search + zoom -----------------------------------------------------
+
+   public onSearchInput(event: Event): void {
+      this.searchQuery.set((event.target as HTMLInputElement).value);
+      this.updateHighlights();
+   }
+
+   public clearSearch(): void {
+      this.searchQuery.set('');
+      this.updateHighlights();
+   }
+
+   public selectSearchResult(id: string): void {
+      const pos = this.nodePositions.get(id);
+      if (pos) this.flyTo(pos);
+   }
+
+   private updateHighlights(): void {
+      const sel = this.selectedNodeId;
+      const q = this.searchQuery().toLowerCase().trim();
+      let matchedIds: Set<string>;
+      if (sel) {
+         matchedIds = new Set([sel]);
+      } else if (q) {
+         matchedIds = new Set(
+            this.nodeList()
+               .filter((n) => n.name.toLowerCase().includes(q) || n.id.toLowerCase().includes(q))
+               .map((n) => n.id),
+         );
+      } else {
+         matchedIds = new Set();
+      }
+      const hasFilter = sel !== null || q.length > 0;
+      for (const { sprite, node } of this.pickables) {
+         sprite.material.opacity = !hasFilter || matchedIds.has(node.id) ? 1 : 0.12;
+      }
+      for (const edge of this.edges) {
+         const visible = !hasFilter || matchedIds.has(edge.fromId) || matchedIds.has(edge.toId);
+         (edge.shaft.material as MeshBasicMaterial).opacity = visible ? 0.62 : 0.05;
+         (edge.arrow.material as MeshBasicMaterial).opacity = visible ? 0.9 : 0.05;
+      }
+      this.requestRender();
+   }
+
+   private flyTo(pos: Vector3): void {
+      cancelAnimationFrame(this.flyFrame);
+      const camera = this.camera;
+      const controls = this.controls;
+      const renderer = this.renderer;
+      const scene = this.scene;
+      if (!camera || !controls || !renderer || !scene) return;
+
+      const startCamPos = camera.position.clone();
+      const startTarget = controls.target.clone();
+      const offset = startCamPos.clone().sub(startTarget);
+      const dist = Math.max(6, Math.min(18, offset.length() * 0.6));
+      const endCamPos = pos.clone().addScaledVector(offset.normalize(), dist);
+
+      let t = 0;
+      const step = () => {
+         t = Math.min(t + 0.05, 1);
+         const ease = 1 - (1 - t) ** 3;
+         camera.position.lerpVectors(startCamPos, endCamPos, ease);
+         controls.target.lerpVectors(startTarget, pos, ease);
+         controls.update();
+         renderer.render(scene, camera);
+         this.flyFrame = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      this.flyFrame = requestAnimationFrame(step);
+   }
+
+   public zoomIn(): void {
+      const camera = this.camera;
+      const controls = this.controls;
+      if (!camera || !controls) return;
+      camera.position.lerp(controls.target, 0.18);
+      controls.update();
+      this.requestRender();
+   }
+
+   public zoomOut(): void {
+      const camera = this.camera;
+      const controls = this.controls;
+      if (!camera || !controls) return;
+      const offset = camera.position.clone().sub(controls.target);
+      camera.position.copy(controls.target).addScaledVector(offset, 1.22);
+      controls.update();
+      this.requestRender();
+   }
+
+   // ---- Colors + helpers --------------------------------------------------
 
    private readonly upColor = this.cssVar('--bs-success', '#198754');
    private readonly downColor = this.cssVar('--bs-danger', '#dc3545');

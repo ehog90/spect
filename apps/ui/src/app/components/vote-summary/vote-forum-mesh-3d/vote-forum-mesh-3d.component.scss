@@ -160,3 +160,140 @@
    color: #d8d8d8;
    font-size: 0.68rem;
 }
+
+.g3-top-right {
+   position: absolute;
+   top: 0.7rem;
+   right: 0.7rem;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 0.4rem;
+
+   .g3-hint {
+      position: static;
+   }
+}
+
+.g3-controls {
+   display: flex;
+   gap: 0.4rem;
+}
+
+.g3-ctrl-btn {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.4rem;
+   height: 2.4rem;
+   border-radius: 0.5rem;
+   background: rgba(20, 24, 28, 0.55);
+   color: #d8d8d8;
+   border: none;
+   cursor: pointer;
+   font-size: 0.9rem;
+   transition:
+      background 0.15s,
+      color 0.15s;
+
+   &:hover {
+      background: rgba(20, 24, 28, 0.85);
+      color: #fff;
+   }
+
+   &.active {
+      background: rgba(var(--bs-primary-rgb), 0.35);
+      color: var(--bs-primary);
+   }
+}
+
+.g3-wrap.g3-fakescreen {
+   position: fixed;
+   inset: 0;
+   height: 100% !important;
+   max-height: 100dvh;
+   border-radius: 0 !important;
+   z-index: 9000;
+}
+
+.g3-search-wrap {
+   position: absolute;
+   top: 0.7rem;
+   left: 0.7rem;
+   width: min(16rem, calc(100% - 9rem));
+   z-index: 4;
+}
+
+.g3-search-row {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.3rem 0.55rem;
+   border-radius: 0.5rem;
+   background: rgba(20, 24, 28, 0.75);
+   color: #d8d8d8;
+
+   fa-icon {
+      font-size: 0.75rem;
+      opacity: 0.6;
+      flex-shrink: 0;
+   }
+}
+
+.g3-search-text {
+   flex: 1;
+   min-width: 0;
+   background: transparent;
+   border: none;
+   outline: none;
+   color: #f0f0f0;
+   font-size: 0.78rem;
+
+   &::-webkit-search-cancel-button {
+      display: none;
+   }
+
+   &::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+   }
+}
+
+.g3-search-clear {
+   background: none;
+   border: none;
+   color: #d8d8d8;
+   cursor: pointer;
+   padding: 0;
+   font-size: 0.72rem;
+   line-height: 1;
+   opacity: 0.6;
+   flex-shrink: 0;
+
+   &:hover {
+      opacity: 1;
+   }
+}
+
+.g3-search-dropdown {
+   margin-top: 0.25rem;
+   background: rgba(20, 24, 28, 0.9);
+   border-radius: 0.5rem;
+   overflow-y: auto;
+   max-height: 12rem;
+}
+
+.g3-search-item {
+   display: block;
+   width: 100%;
+   text-align: left;
+   padding: 0.35rem 0.65rem;
+   background: transparent;
+   border: none;
+   color: #f0f0f0;
+   font-size: 0.78rem;
+   cursor: pointer;
+
+   &:hover {
+      background: rgba(255, 255, 255, 0.08);
+   }
+}
