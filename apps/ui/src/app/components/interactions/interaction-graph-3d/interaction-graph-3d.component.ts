@@ -12,6 +12,7 @@ import {
    signal,
    viewChild,
 } from '@angular/core';
+import { IUserVoteSummary } from '@app/interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
    CanvasTexture,
@@ -32,22 +33,24 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-import { IVoteRelationGraph } from '../vote-relations';
+/** How many counterparties to show per side before bucketing the rest into "Egyéb". */
+const MAX_COUNTERPARTIES_PER_SIDE = 100;
 
-interface IMeshNode {
+type NodeSide = 'center' | 'in' | 'out';
+
+interface IGraphNode {
    id: string;
    name: string;
    userName?: string;
-   inWeight: number;
-   outWeight: number;
-   replyOut: number;
-   replyIn: number;
+   side: NodeSide;
+   up: number;
+   down: number;
    total: number;
 }
 
 interface IPickable {
    sprite: Sprite;
-   node: IMeshNode;
+   node: IGraphNode;
 }
 
 interface IEdge {
@@ -58,7 +61,7 @@ interface IEdge {
 }
 
 @Component({
-   selector: 'regor-forum-interaction-mesh-3d',
+   selector: 'regor-interaction-graph-3d',
    template: `
       <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" #wrap>
          <canvas #canvas class="g3-canvas"></canvas>
@@ -66,24 +69,24 @@ interface IEdge {
          @if (!hasData() && !loading()) {
             <div class="g3-empty">
                <fa-icon [icon]="['fas', 'inbox']" />
-               <span>Nincs megjeleníthető szavazati kapcsolat ebben az időszakban.</span>
+               <span>Nincs megjeleníthető szavazat ebben az időszakban.</span>
             </div>
          }
          @if (loading()) {
             <div class="g3-loading" role="status" aria-live="polite">
                <span class="g3-spinner" aria-hidden="true"></span>
-               3D háló töltése...
+               3D nézet töltése...
             </div>
          }
 
          @if (hovered(); as h) {
             <div class="g3-tooltip" [style.left.px]="hoverPos().x" [style.top.px]="hoverPos().y">
                <strong>{{ h.name }}</strong>
-               <span class="g3-tt-row g3-up"><fa-icon icon="arrow-up" /> ad {{ h.outWeight }}</span>
-               <span class="g3-tt-row g3-in"><fa-icon icon="arrow-down" /> kap {{ h.inWeight }}</span>
-               @if (h.replyOut > 0) {
-                  <span class="g3-tt-row g3-reply"><fa-icon icon="reply" /> válaszolt {{ h.replyOut }}</span>
-               }
+               <span class="g3-tt-side">{{
+                  h.side === 'in' ? 'Kapott' : h.side === 'out' ? 'Adott' : ''
+               }}</span>
+               <span class="g3-tt-row g3-up"><fa-icon icon="arrow-up" /> {{ h.up }}</span>
+               <span class="g3-tt-row g3-down"><fa-icon icon="arrow-down" /> {{ h.down }}</span>
             </div>
          }
 
@@ -91,11 +94,10 @@ interface IEdge {
             <div class="g3-legend">
                <span><i class="g3-dot g3-up"></i> Upvote</span>
                <span><i class="g3-dot g3-down"></i> Downvote</span>
-               <span><i class="g3-dot g3-reply"></i> Válasz</span>
-               <span><i class="g3-ring g3-voter"></i> Inkább szavaz</span>
-               <span><i class="g3-ring g3-author"></i> Inkább kap</span>
+               <span><i class="g3-ring g3-in"></i> Kapott (balra)</span>
+               <span><i class="g3-ring g3-out"></i> Adott (jobbra)</span>
                <span
-                  ><fa-icon icon="arrow-right-long" /> A nyíl: szavazó → szerző · vastagság = mennyiség</span
+                  ><fa-icon icon="arrow-right-long" /> A nyíl a szavazat iránya · vastagság = mennyiség</span
                >
             </div>
          }
@@ -162,20 +164,22 @@ interface IEdge {
          </div>
       </div>
    `,
-   styleUrl: './vote-forum-mesh-3d.component.scss',
+   styleUrl: './interaction-graph-3d.component.scss',
    imports: [FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ForumInteractionMesh3dComponent {
+export class InteractionGraph3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
 
-   public readonly graph = input<IVoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
+   public readonly summary = input<IUserVoteSummary | null>(null);
+   public readonly centerLabel = input('');
+   public readonly centerUserName = input('');
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
 
    protected readonly hasData = signal(false);
-   protected readonly hovered = signal<IMeshNode | null>(null);
+   protected readonly hovered = signal<IGraphNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
@@ -198,7 +202,7 @@ export class ForumInteractionMesh3dComponent {
    private scene?: Scene;
    private camera?: PerspectiveCamera;
    private controls?: OrbitControls;
-   private graphGroup?: Group;
+   private graph?: Group;
    private pickables: IPickable[] = [];
    private edges: IEdge[] = [];
    private nodePositions = new Map<string, Vector3>();
@@ -210,14 +214,18 @@ export class ForumInteractionMesh3dComponent {
    private frame = 0;
    private readonly ready = signal(false);
 
-   private readonly tintVoter = '#5aa9e6';
-   private readonly tintAuthor = '#f0a35e';
+   // Side ring tints (decorative, readable on both themes).
+   private readonly tintIn = '#5aa9e6';
+   private readonly tintOut = '#f0a35e';
 
    constructor() {
       afterNextRender(() => this.init());
 
       effect(() => {
-         this.graph();
+         // Re-read the inputs so the effect tracks them.
+         this.summary();
+         this.centerLabel();
+         this.centerUserName();
          this.nameLookup();
          if (this.ready()) {
             this.rebuild();
@@ -235,7 +243,7 @@ export class ForumInteractionMesh3dComponent {
          const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
          const scene = new Scene();
-         const camera = new PerspectiveCamera(45, 1, 0.1, 4000);
+         const camera = new PerspectiveCamera(45, 1, 0.1, 2000);
 
          const controls = new OrbitControls(camera, canvas);
          controls.enableDamping = false;
@@ -275,208 +283,168 @@ export class ForumInteractionMesh3dComponent {
 
       this.disposeGraph();
 
-      const graph = this.graph();
-      this.hasData.set(graph.edges.length > 0);
-      if (graph.edges.length === 0) {
+      const summary = this.summary();
+      const total =
+         (summary?.receivedUpvotes ?? 0) +
+         (summary?.receivedDownvotes ?? 0) +
+         (summary?.givenUpvotes ?? 0) +
+         (summary?.givenDownvotes ?? 0);
+      this.hasData.set(!!summary && total > 0);
+
+      if (!summary || total === 0) {
          this.requestRender();
          return;
       }
 
-      const nodes = this.buildNodes(graph);
-      const positions = this.layout(graph);
-      this.nodePositions = positions;
-      this.nodeList.set(nodes.map((n) => ({ id: n.id, name: n.name })));
-      const maxTotal = Math.max(1, ...nodes.map((n) => n.total));
-      const maxWeight = Math.max(1, ...graph.edges.flatMap((e) => [e.up, e.down, e.reply]));
+      const centerNode: IGraphNode = {
+         id: summary.userId,
+         name: this.centerLabel() || 'Felhasználó',
+         userName: this.centerUserName(),
+         side: 'center',
+         up: 0,
+         down: 0,
+         total: 0,
+      };
+      const received = this.sideNodes('in', summary.receivedUpvotesByUser, summary.receivedDownvotesByUser);
+      const given = this.sideNodes('out', summary.givenUpvotesByUser, summary.givenDownvotesByUser);
+
+      const maxTotal = Math.max(1, ...received.map((n) => n.total), ...given.map((n) => n.total));
+      const maxWeight = Math.max(
+         1,
+         ...received.flatMap((n) => [n.up, n.down]),
+         ...given.flatMap((n) => [n.up, n.down]),
+      );
+      const radius = Math.min(46, Math.max(18, Math.max(received.length, given.length) * 1.9 + 12));
 
       const group = new Group();
 
-      // Nodes.
-      for (const node of nodes) {
-         const pos = positions.get(node.id)!;
-         const scale = 1.5 + 2.1 * Math.sqrt(node.total / maxTotal);
-         const ring = node.outWeight >= node.inWeight ? this.tintVoter : this.tintAuthor;
-         this.addNode(group, node, pos, scale, ring);
-      }
+      // Center node.
+      const centerPos = new Vector3(0, 0, 0);
+      this.nodePositions.clear();
+      this.nodePositions.set(centerNode.id, centerPos.clone());
+      this.addNode(group, centerNode, centerPos, 3.2);
 
-      // Directed edges (actor → recipient).
-      // Up/down votes are offset horizontally; replies are offset vertically
-      // so all three strands remain visible when they share the same pair.
-      for (const edge of graph.edges) {
-         const from = positions.get(edge.from);
-         const to = positions.get(edge.to);
-         if (!from || !to) {
-            continue;
-         }
-         const axis = new Vector3().subVectors(to, from).normalize();
-         let perp = new Vector3().crossVectors(axis, new Vector3(0, 1, 0));
-         if (perp.lengthSq() < 1e-4) {
-            perp = new Vector3(1, 0, 0);
-         }
-         perp.normalize().multiplyScalar(0.5);
+      // Counterparty nodes + edges. `toCenter` is the flow direction: received
+      // votes flow from the voter into the user; given votes flow out to the author.
+      const place = (list: IGraphNode[], sign: 1 | -1, toCenter: boolean) => {
+         list.forEach((node, index) => {
+            const pos = this.hemispherePoint(index, list.length, sign).multiplyScalar(radius);
+            this.nodePositions.set(node.id, pos.clone());
+            const scale = 1.6 + 1.9 * Math.sqrt(node.total / maxTotal);
+            this.addNode(group, node, pos, scale);
 
-         // Vertical offset for reply strand (perpendicular to both axis and perp).
-         let perp2 = new Vector3().crossVectors(axis, perp);
-         if (perp2.lengthSq() < 1e-4) {
-            perp2 = new Vector3(0, 1, 0);
-         }
-         perp2.normalize().multiplyScalar(0.5);
+            // Perpendicular offset so up/down edges run parallel and both show.
+            const axis = new Vector3().subVectors(centerPos, pos).normalize();
+            let perp = new Vector3().crossVectors(axis, new Vector3(0, 1, 0));
+            if (perp.lengthSq() < 1e-4) {
+               perp = new Vector3(1, 0, 0);
+            }
+            perp.normalize().multiplyScalar(0.55);
 
-         if (edge.up > 0) {
-            const e = this.addEdge(
-               group,
-               from.clone().add(perp),
-               to.clone().add(perp),
-               edge.up,
-               maxWeight,
-               this.upColor,
-            );
-            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
-         }
-         if (edge.down > 0) {
-            const e = this.addEdge(
-               group,
-               from.clone().sub(perp),
-               to.clone().sub(perp),
-               edge.down,
-               maxWeight,
-               this.downColor,
-            );
-            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
-         }
-         if (edge.reply > 0) {
-            const e = this.addEdge(
-               group,
-               from.clone().add(perp2),
-               to.clone().add(perp2),
-               edge.reply,
-               maxWeight,
-               this.replyColor,
-            );
-            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
-         }
-      }
+            const from = toCenter ? pos : centerPos;
+            const to = toCenter ? centerPos : pos;
+            const fromId = toCenter ? node.id : centerNode.id;
+            const toId = toCenter ? centerNode.id : node.id;
 
-      scene.add(group);
-      this.graphGroup = group;
+            if (node.up > 0) {
+               const e = this.addEdge(
+                  group,
+                  from.clone().add(perp),
+                  to.clone().add(perp),
+                  node.up,
+                  maxWeight,
+                  this.upColor,
+               );
+               if (e) this.edges.push({ ...e, fromId, toId });
+            }
+            if (node.down > 0) {
+               const e = this.addEdge(
+                  group,
+                  from.clone().sub(perp),
+                  to.clone().sub(perp),
+                  node.down,
+                  maxWeight,
+                  this.downColor,
+               );
+               if (e) this.edges.push({ ...e, fromId, toId });
+            }
+         });
+      };
+      place(received, -1, true);
+      place(given, 1, false);
+
+      this.nodeList.set(
+         [centerNode, ...received, ...given]
+            .filter((n) => !n.id.endsWith(':__other__'))
+            .map((n) => ({ id: n.id, name: n.name })),
+      );
       this.updateHighlights();
 
-      // Frame the camera around the laid-out cloud.
-      const bound = new Vector3();
-      positions.forEach((p) => bound.max(new Vector3(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z))));
-      const extent = Math.max(bound.length(), 10);
-      const distance = extent * 2.2 + 8;
-      camera.far = distance * 8;
+      scene.add(group);
+      this.graph = group;
+
+      // Frame the camera around the whole graph.
+      const distance = radius * 2.4 + 6;
+      camera.far = distance * 6;
       camera.updateProjectionMatrix();
       controls.target.set(0, 0, 0);
-      camera.position.set(extent * 0.3, extent * 0.5, distance);
+      camera.position.set(radius * 0.2, radius * 0.55, distance);
       controls.update();
       this.requestRender();
    }
 
-   private buildNodes(graph: IVoteRelationGraph): IMeshNode[] {
-      const inW: Record<string, number> = {};
-      const outW: Record<string, number> = {};
-      const replyOut: Record<string, number> = {};
-      const replyIn: Record<string, number> = {};
-      for (const edge of graph.edges) {
-         outW[edge.from] = (outW[edge.from] ?? 0) + edge.total;
-         inW[edge.to] = (inW[edge.to] ?? 0) + edge.total;
-         replyOut[edge.from] = (replyOut[edge.from] ?? 0) + edge.reply;
-         replyIn[edge.to] = (replyIn[edge.to] ?? 0) + edge.reply;
-      }
-      return graph.nodeIds.map((id) => {
+   private sideNodes(
+      side: 'in' | 'out',
+      upMap: Record<string, number>,
+      downMap: Record<string, number>,
+   ): IGraphNode[] {
+      const up = upMap ?? {};
+      const down = downMap ?? {};
+      const ids = Array.from(new Set([...Object.keys(up), ...Object.keys(down)]));
+      const nodeFor = (id: string): IGraphNode => {
          const entry = this.nameLookup()[id];
+         const u = up[id] ?? 0;
+         const d = down[id] ?? 0;
          return {
             id,
             name: entry?.name || id,
             userName: entry?.userName,
-            inWeight: inW[id] ?? 0,
-            outWeight: outW[id] ?? 0,
-            replyOut: replyOut[id] ?? 0,
-            replyIn: replyIn[id] ?? 0,
-            total: graph.weightById[id] ?? 0,
+            side,
+            up: u,
+            down: d,
+            total: u + d,
          };
-      });
-   }
-
-   /** Lightweight 3D force-directed layout (Fruchterman–Reingold style). */
-   private layout(graph: IVoteRelationGraph): Map<string, Vector3> {
-      const ids = graph.nodeIds;
-      const n = ids.length;
-      const pos = new Map<string, Vector3>();
-      // Seed on a sphere so the simulation starts spread out and deterministic-ish.
-      ids.forEach((id, i) => {
-         const phi = Math.acos(1 - (2 * (i + 0.5)) / n);
-         const theta = Math.PI * (3 - Math.sqrt(5)) * i;
-         pos.set(
-            id,
-            new Vector3(
-               Math.cos(theta) * Math.sin(phi),
-               Math.cos(phi),
-               Math.sin(theta) * Math.sin(phi),
-            ).multiplyScalar(24),
-         );
-      });
-
-      const k = 14; // ideal edge length
-      const iterations = 320;
-      let temp = k * 1.5;
-      const forces = new Map<string, Vector3>(ids.map((id) => [id, new Vector3()]));
-      const delta = new Vector3();
-
-      for (let step = 0; step < iterations; step++) {
-         forces.forEach((f) => f.set(0, 0, 0));
-
-         // Repulsion between every pair.
-         for (let i = 0; i < n; i++) {
-            const a = pos.get(ids[i])!;
-            const fa = forces.get(ids[i])!;
-            for (let j = i + 1; j < n; j++) {
-               const b = pos.get(ids[j])!;
-               delta.subVectors(a, b);
-               let dist = delta.length();
-               if (dist < 0.05) {
-                  delta.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5);
-                  dist = delta.length() || 0.05;
-               }
-               const rep = (k * k) / dist;
-               delta.multiplyScalar(rep / dist);
-               fa.add(delta);
-               forces.get(ids[j])!.sub(delta);
-            }
-         }
-
-         // Attraction along edges.
-         for (const edge of graph.edges) {
-            const a = pos.get(edge.from);
-            const b = pos.get(edge.to);
-            if (!a || !b) {
-               continue;
-            }
-            delta.subVectors(a, b);
-            const dist = delta.length() || 0.05;
-            const att = (dist * dist) / k;
-            delta.multiplyScalar(att / dist);
-            forces.get(edge.from)!.sub(delta);
-            forces.get(edge.to)!.add(delta);
-         }
-
-         // Apply with cooling + mild gravity to keep it centred.
-         for (const id of ids) {
-            const p = pos.get(id)!;
-            const f = forces.get(id)!;
-            const len = f.length() || 1;
-            p.addScaledVector(f, Math.min(len, temp) / len);
-            p.addScaledVector(p, -0.012);
-         }
-         temp = Math.max(k * 0.1, temp * 0.985);
+      };
+      const all = ids.map(nodeFor).sort((a, b) => b.total - a.total);
+      const kept = all.slice(0, MAX_COUNTERPARTIES_PER_SIDE);
+      const rest = all.slice(MAX_COUNTERPARTIES_PER_SIDE);
+      if (rest.length > 0) {
+         const u = rest.reduce((sum, n) => sum + n.up, 0);
+         const d = rest.reduce((sum, n) => sum + n.down, 0);
+         kept.push({
+            id: `${side}:__other__`,
+            name: `Egyéb (${rest.length})`,
+            side,
+            up: u,
+            down: d,
+            total: u + d,
+         });
       }
-
-      return pos;
+      return kept;
    }
 
-   private addNode(group: Group, node: IMeshNode, position: Vector3, scale: number, ring: string): void {
+   /** A point on a hemisphere whose pole points along ±X (sign), spread over Y/Z. */
+   private hemispherePoint(index: number, count: number, sign: 1 | -1): Vector3 {
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      const ax = 0.15 + 0.85 * (1 - (index + 0.5) / Math.max(count, 1));
+      const r = Math.sqrt(Math.max(0, 1 - ax * ax));
+      const theta = golden * index;
+      return new Vector3(ax * sign, Math.cos(theta) * r, Math.sin(theta) * r);
+   }
+
+   private addNode(group: Group, node: IGraphNode, position: Vector3, scale: number): void {
+      const ring =
+         node.side === 'center' ? this.primaryColor : node.side === 'in' ? this.tintIn : this.tintOut;
       const texture = new CanvasTexture(this.initialsCanvas(node.name, ring));
       texture.colorSpace = SRGBColorSpace;
       const sprite = new Sprite(new SpriteMaterial({ map: texture, transparent: true }));
@@ -484,8 +452,10 @@ export class ForumInteractionMesh3dComponent {
       sprite.scale.set(scale, scale, 1);
       group.add(sprite);
       this.pickables.push({ sprite, node });
+
+      // Upgrade to the real avatar if it loads CORS-clean.
       if (node.userName) {
-         this.loadAvatar(node.userName, ring, texture);
+         this.loadAvatar(node.userName, node.name, ring, texture);
       }
    }
 
@@ -504,27 +474,28 @@ export class ForumInteractionMesh3dComponent {
       }
       const ndir = dir.clone().normalize();
       const up = new Vector3(0, 1, 0);
-      const ratio = weight / maxWeight;
-      const shaftRadius = 0.01 + 0.1 * Math.sqrt(ratio);
 
-      const gap = 1.0;
-      const coneHeight = Math.min(len * 0.35, 0.55 + shaftRadius * 1.4);
-      const coneRadius = Math.max(shaftRadius * 1.8, coneHeight * 0.44);
+      const ratio = weight / maxWeight;
+      const shaftRadius = 0.04 + 0.34 * Math.sqrt(ratio);
+
+      const gap = 1.4;
+      const coneHeight = Math.min(len * 0.4, 1.1 + shaftRadius * 1.6);
+      const coneRadius = Math.max(shaftRadius * 2, coneHeight * 0.5);
       const tip = to.clone().addScaledVector(ndir, -gap);
       const base = tip.clone().addScaledVector(ndir, -coneHeight);
 
       const shaftLen = Math.max(0.05, from.distanceTo(base));
       const shaft = new Mesh(
-         new CylinderGeometry(shaftRadius, shaftRadius, shaftLen, 8, 1, true),
-         new MeshBasicMaterial({ color, transparent: true, opacity: 0.62 }),
+         new CylinderGeometry(shaftRadius, shaftRadius, shaftLen, 10, 1, true),
+         new MeshBasicMaterial({ color, transparent: true, opacity: 0.72 }),
       );
       shaft.position.copy(from.clone().lerp(base, 0.5));
       shaft.quaternion.setFromUnitVectors(up, ndir);
       group.add(shaft);
 
       const arrow = new Mesh(
-         new ConeGeometry(coneRadius, coneHeight, 12),
-         new MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }),
+         new ConeGeometry(coneRadius, coneHeight, 14),
+         new MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }),
       );
       arrow.position.copy(base.clone().lerp(tip, 0.5));
       arrow.quaternion.setFromUnitVectors(up, ndir);
@@ -532,6 +503,7 @@ export class ForumInteractionMesh3dComponent {
       return { shaft, arrow };
    }
 
+   /** Fallback circular tile with the name initial — always CORS-clean. */
    private initialsCanvas(name: string, ring: string): HTMLCanvasElement {
       const size = 128;
       const canvas = document.createElement('canvas');
@@ -555,7 +527,7 @@ export class ForumInteractionMesh3dComponent {
       return canvas;
    }
 
-   private loadAvatar(userName: string, ring: string, texture: CanvasTexture): void {
+   private loadAvatar(userName: string, name: string, ring: string, texture: CanvasTexture): void {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -576,6 +548,7 @@ export class ForumInteractionMesh3dComponent {
          ctx.arc(cx, cx, cx - 5, 0, Math.PI * 2);
          ctx.stroke();
          try {
+            // Throws if the image tainted the canvas (no CORS) — keep the fallback.
             ctx.getImageData(0, 0, 1, 1);
             texture.image = canvas;
             texture.needsUpdate = true;
@@ -631,14 +604,15 @@ export class ForumInteractionMesh3dComponent {
       );
       const node = this.pick();
       this.canvas().nativeElement.style.cursor = node ? 'pointer' : 'grab';
-      const pos = { x: event.clientX - rect.left + 12, y: event.clientY - rect.top + 12 };
       if (node !== this.hovered()) {
          this.zone.run(() => {
             this.hovered.set(node);
-            this.hoverPos.set(pos);
+            this.hoverPos.set({ x: event.clientX - rect.left + 12, y: event.clientY - rect.top + 12 });
          });
       } else if (node) {
-         this.zone.run(() => this.hoverPos.set(pos));
+         this.zone.run(() =>
+            this.hoverPos.set({ x: event.clientX - rect.left + 12, y: event.clientY - rect.top + 12 }),
+         );
       }
    };
 
@@ -665,7 +639,7 @@ export class ForumInteractionMesh3dComponent {
       this.updateHighlights();
    };
 
-   private pick(): IMeshNode | null {
+   private pick(): IGraphNode | null {
       if (!this.camera || this.pickables.length === 0) {
          return null;
       }
@@ -678,10 +652,10 @@ export class ForumInteractionMesh3dComponent {
    }
 
    private disposeGraph(): void {
-      if (this.graphGroup && this.scene) {
-         this.scene.remove(this.graphGroup);
+      if (this.graph && this.scene) {
+         this.scene.remove(this.graph);
       }
-      this.graphGroup?.traverse((object) => {
+      this.graph?.traverse((object) => {
          if (object instanceof Mesh) {
             object.geometry.dispose();
             (object.material as MeshBasicMaterial).dispose();
@@ -690,7 +664,7 @@ export class ForumInteractionMesh3dComponent {
             object.material.dispose();
          }
       });
-      this.graphGroup = undefined;
+      this.graph = undefined;
       this.pickables = [];
       this.edges = [];
       cancelAnimationFrame(this.flyFrame);
@@ -725,19 +699,17 @@ export class ForumInteractionMesh3dComponent {
             this.isFullscreen.set(false);
             setTimeout(() => this.resize());
          } else {
-            const docEx = document as Document & { webkitExitFullscreen?: () => void };
             if (document.exitFullscreen) {
                document.exitFullscreen().catch(() => void 0);
             } else {
-               docEx.webkitExitFullscreen?.();
+               (document as Document & { webkitExitFullscreen?: () => void }).webkitExitFullscreen?.();
             }
          }
       } else {
          const el = this.wrap().nativeElement;
-         const elEx = el as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
-         const req = el.requestFullscreen?.bind(el) ?? elEx.webkitRequestFullscreen?.bind(elEx);
+         const req = el.requestFullscreen?.bind(el) ?? (el as any).webkitRequestFullscreen?.bind(el);
          if (req) {
-            req().catch(() => {
+            (req() as Promise<void>).catch(() => {
                this.zone.run(() => {
                   this.fakeFullscreen.set(true);
                   this.isFullscreen.set(true);
@@ -753,8 +725,7 @@ export class ForumInteractionMesh3dComponent {
    }
 
    private readonly onFsChange = () => {
-      const docEx = document as Document & { webkitFullscreenElement?: Element };
-      const active = !!(document.fullscreenElement || docEx.webkitFullscreenElement);
+      const active = !!(document.fullscreenElement || (document as any).webkitFullscreenElement);
       if (!active && this.isFullscreen() && !this.fakeFullscreen()) {
          this.zone.run(() => {
             this.isFullscreen.set(false);
@@ -816,8 +787,8 @@ export class ForumInteractionMesh3dComponent {
       }
       for (const edge of this.edges) {
          const visible = !hasFilter || matchedIds.has(edge.fromId) || matchedIds.has(edge.toId);
-         (edge.shaft.material as MeshBasicMaterial).opacity = visible ? 0.62 : 0.05;
-         (edge.arrow.material as MeshBasicMaterial).opacity = visible ? 0.9 : 0.05;
+         (edge.shaft.material as MeshBasicMaterial).opacity = visible ? 0.72 : 0.05;
+         (edge.arrow.material as MeshBasicMaterial).opacity = visible ? 0.95 : 0.05;
       }
       this.requestRender();
    }
@@ -833,7 +804,7 @@ export class ForumInteractionMesh3dComponent {
       const startCamPos = camera.position.clone();
       const startTarget = controls.target.clone();
       const offset = startCamPos.clone().sub(startTarget);
-      const dist = Math.max(6, Math.min(18, offset.length() * 0.6));
+      const dist = Math.max(6, Math.min(22, offset.length() * 0.6));
       const endCamPos = pos.clone().addScaledVector(offset.normalize(), dist);
 
       let t = 0;
@@ -870,9 +841,10 @@ export class ForumInteractionMesh3dComponent {
 
    // ---- Colors + helpers --------------------------------------------------
 
+   // Colours resolved once from the stylesheet so the graph matches the theme.
    private readonly upColor = this.cssVar('--bs-success', '#198754');
    private readonly downColor = this.cssVar('--bs-danger', '#dc3545');
-   private readonly replyColor = this.cssVar('--bs-info', '#0dcaf0');
+   private readonly primaryColor = this.cssVar('--bs-primary', '#cc4b00');
 
    private cssVar(name: string, fallback: string): string {
       const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();

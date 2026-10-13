@@ -57,7 +57,7 @@ interface ISankeyNode {
          }
       </div>
    `,
-   styleUrl: './vote-summary-chart.component.scss',
+   styleUrl: './interaction-chart.component.scss',
    imports: [ChartModule, FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })

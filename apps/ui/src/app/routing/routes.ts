@@ -14,7 +14,7 @@ import { UserSearchComponent } from '@components/search/user-search/user-search.
 import { SettingsComponent } from '@components/settings/settings.component';
 import { ThreadViewComponent } from '@components/thread/thread-view/thread-view.component';
 import { ThreadsComponent } from '@components/thread/threads/threads.component';
-import { InteractionsComponent } from '@components/vote-summary/vote-summary.component';
+import { InteractionsComponent } from '@components/interactions/interactions.component';
 import { WatchSettingsComponent } from '@components/watch-settings/watch-settings.component';
 
 import { TopCommentsComponent } from './../components/top-comments/top-comments.component';

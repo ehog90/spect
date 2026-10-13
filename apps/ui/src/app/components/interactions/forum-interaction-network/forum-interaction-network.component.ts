@@ -16,7 +16,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 
-import { IVoteRelationGraph } from '../vote-relations';
+import { IVoteRelationGraph } from '../interaction-relations';
 
 @UntilDestroy()
 @Component({
@@ -46,7 +46,7 @@ import { IVoteRelationGraph } from '../vote-relations';
          }
       </div>
    `,
-   styleUrl: './vote-forum-network.component.scss',
+   styleUrl: './forum-interaction-network.component.scss',
    imports: [ChartModule, FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })

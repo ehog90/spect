@@ -19,17 +19,17 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
-import { ForumInteractionMesh3dComponent } from './vote-forum-mesh-3d/vote-forum-mesh-3d.component';
-import { buildForumRelationGraph } from './vote-relations';
-import { InteractionChartComponent } from './vote-summary-chart/vote-summary-chart.component';
-import { InteractionGraph3dComponent } from './vote-summary-graph-3d/vote-summary-graph-3d.component';
+import { ForumInteractionMesh3dComponent } from './forum-interaction-mesh-3d/forum-interaction-mesh-3d.component';
+import { buildForumRelationGraph } from './interaction-relations';
+import { InteractionChartComponent } from './interaction-chart/interaction-chart.component';
+import { InteractionGraph3dComponent } from './interaction-graph-3d/interaction-graph-3d.component';
 
 type NameLookup = Record<string, { name: string; userName: string }>;
 
 @Component({
    selector: 'regor-interactions',
-   templateUrl: './vote-summary.component.html',
-   styleUrl: './vote-summary.component.scss',
+   templateUrl: './interactions.component.html',
+   styleUrl: './interactions.component.scss',
    changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [
       FaIconComponent,
