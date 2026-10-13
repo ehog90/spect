@@ -83,9 +83,15 @@ curl "https://<host>/api/votes/user-summary?userId=123456789&daysBack=30"
 
 ## Performance
 
-The query relies only on the existing ascending `comment.time` index: a single `$gte`
-range scan over that index bounds the work to comments newer than the cutoff, and one
-`$facet` computes the received and given breakdowns in the same pass (no second scan of
-the window). Cost therefore scales with how many comments were posted in the window, so
-larger `daysBack` values are proportionally heavier.
+The two halves use different indexes and run in parallel:
+
+- **Received** (votes on this user's comments) seeks straight to the user via the
+  `comment.author.userId` index, then filters the window — it touches only this user's
+  comments, not the whole window.
+- **Given** (votes this user cast) can't use an index: `votes.up`/`votes.down` are not
+  indexed, so it is bounded only by the `comment.time` range and scans the comments posted
+  in the window. This is the dominant cost, so latency scales with how many comments were
+  posted in the window (larger `daysBack` is proportionally heavier). A multikey index on
+  `votes.up` / `votes.down` would be required to make this a seek.
+
 

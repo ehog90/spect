@@ -139,8 +139,8 @@ namespace SpectBackend.Interfaces
         Task<UserVoteSummary> GetUserVoteSummaryAsync(CancellationToken cancellationToken, string userId,
             TimeSpan timeSpan);
 
-        Task<ForumVoteRelations> GetForumVoteRelationsAsync(CancellationToken cancellationToken, string forumId,
-            TimeSpan timeSpan);
+        Task<ForumEngagementRelations> GetForumEngagementRelationsAsync(CancellationToken cancellationToken,
+            string forumId, TimeSpan timeSpan);
 
         Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken);
         Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential);

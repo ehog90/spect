@@ -46,15 +46,17 @@ namespace SpectBackend.Controllers
         }
 
         /// <summary>
-        /// Returns every directed vote relation (voter → author) between users in a forum over a trailing window.
+        /// Returns every engagement relation (votes voter → author, and replies replier → parent author)
+        /// between users in a forum over a trailing window.
         /// </summary>
         /// <param name="forumId">Forum to summarise.</param>
         /// <param name="daysBack">Size of the trailing window in days (defaults to 7).</param>
         [HttpGet("forum-relations")]
-        public async Task<ForumVoteRelations> GetForumVoteRelations(CancellationToken cancellationToken,
+        public async Task<ForumEngagementRelations> GetForumEngagementRelations(CancellationToken cancellationToken,
             [FromQuery] string forumId, [FromQuery] int daysBack = 7)
         {
-            return await _mongoDao.GetForumVoteRelationsAsync(cancellationToken, forumId, TimeSpan.FromDays(daysBack));
+            return await _mongoDao.GetForumEngagementRelationsAsync(cancellationToken, forumId,
+                TimeSpan.FromDays(daysBack));
         }
     }
 }
