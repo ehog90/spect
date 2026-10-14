@@ -21,9 +21,9 @@ export class DisqusVote {
     vote.vote = lv.vote.vote;
     vote.votePrev = lv.vote.vote_prev;
     vote.voterUserId = lv.vote.voter_id;
-    vote.recipientUserId = lv.vote.recipient_post_id;
+    vote.recipientUserId = lv.vote.recipient_user_id;
     vote.forumId = forumId;
-    return vote;
+    return vote
   }
 
   public voteType(): VoteType {
