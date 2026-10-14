@@ -58,5 +58,20 @@ namespace SpectBackend.Controllers
             return await _mongoDao.GetForumEngagementRelationsAsync(cancellationToken, forumId,
                 TimeSpan.FromDays(daysBack));
         }
+
+        /// <summary>
+        /// Returns a merged, time-ordered stream of vote and comment events over a trailing window, so a
+        /// client can replay activity along an elapsed-time slider. Votes are unique per (comment, user)
+        /// and retracted votes are absent (see <see cref="IMongoDao.AppendVoteAsync"/>).
+        /// </summary>
+        /// <param name="forumId">Optional forum to scope to; omit for all forums.</param>
+        /// <param name="minutes">Size of the trailing window in minutes (defaults to 1440 = 24h).</param>
+        [HttpGet("timeline")]
+        public async Task<VoteTimeline> GetVoteTimeline(CancellationToken cancellationToken,
+            [FromQuery] string forumId = null, [FromQuery] int minutes = 1440)
+        {
+            return await _mongoDao.GetVoteTimelineAsync(cancellationToken, forumId,
+                TimeSpan.FromMinutes(minutes));
+        }
     }
 }

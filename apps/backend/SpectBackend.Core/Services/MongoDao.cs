@@ -35,6 +35,7 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<SavedThread> _threads;
         private readonly IMongoCollection<SavedThread> _threadsTtl;
         private readonly IMongoCollection<DisqusCredential> _robots;
+        private readonly IMongoCollection<TimestampedVote> _votesWithTime;
 
         public MongoDao()
         {
@@ -69,6 +70,17 @@ namespace SpectBackend.Services
             _threads = database.GetCollection<SavedThread>("threads");
             _threadsTtl = database.GetCollection<SavedThread>("threads-ttl");
             _robots = database.GetCollection<DisqusCredential>("robots");
+            _votesWithTime = database.GetCollection<TimestampedVote>("votesWithTime");
+
+            // Uniqueness per (comment, voter) is enforced by the composite _id, so the only secondary index
+            // is for the timeline query: "forum == X (optional) AND ts >= cutoff". A compound { f: 1, ts: 1 }
+            // — equality prefix, then the time range — serves the forum-scoped slider (the primary pattern)
+            // optimally. The rarer all-forums query (no forum predicate) can't use it as a bounded prefix and
+            // falls back to a scan; results are time-sorted in memory either way. CreateOne is idempotent.
+            _votesWithTime.Indexes.CreateOne(new CreateIndexModel<TimestampedVote>(
+                Builders<TimestampedVote>.IndexKeys
+                    .Ascending(v => v.ForumId)
+                    .Ascending(v => v.Time)));
         }
 
         public async Task<IEnumerable<Comment>> GetLatestRegoringsAsync(CancellationToken cancellationToken,
@@ -834,6 +846,28 @@ namespace SpectBackend.Services
 
         public async Task AppendVoteAsync(DisqusVote vote)
         {
+            // Timed vote state, unique per (comment, voter) via the composite _id: a cast (±1) upserts the
+            // user's current vote with its ingestion time, a retraction (anything else, matching the embedded
+            // logic below) deletes it. The embedded votes.up/down stays the source of truth for vote counts.
+            var voteKey = Builders<TimestampedVote>.Filter.Eq(v => v.Id,
+                new TimestampedVoteKey { CommentId = vote.CommentId, VoterUserId = vote.VoterUserId });
+            if (vote.Vote is 1 or -1)
+            {
+                await _votesWithTime.ReplaceOneAsync(voteKey, new TimestampedVote
+                {
+                    Id = new TimestampedVoteKey { CommentId = vote.CommentId, VoterUserId = vote.VoterUserId },
+                    ForumId = vote.ForumId,
+                    ThreadId = vote.ThreadId,
+                    Vote = vote.Vote,
+                    RecipientUserId = vote.RecipientUserId,
+                    Time = DateTime.UtcNow
+                }, new ReplaceOptions { IsUpsert = true });
+            }
+            else
+            {
+                await _votesWithTime.DeleteOneAsync(voteKey);
+            }
+
             var commentQuery = await _savedCommentsAll
                 .FindAsync(c => c.CommentBody.DisqusId == vote.CommentId);
             var comment = await commentQuery.FirstOrDefaultAsync();
@@ -1246,6 +1280,72 @@ namespace SpectBackend.Services
                 UpvotesByVoter = upvotesByVoter,
                 DownvotesByVoter = downvotesByVoter,
                 RepliesByReplier = repliesByReplier
+            };
+        }
+
+        public async Task<VoteTimeline> GetVoteTimelineAsync(CancellationToken cancellationToken, string forumId,
+            TimeSpan timeSpan)
+        {
+            // votesWithTime.Time is captured as UTC on ingestion, and comment.time is deserialized as UTC,
+            // so both are filtered against the same UTC cutoff.
+            var to = DateTime.UtcNow;
+            var from = to - timeSpan;
+            var hasForum = !string.IsNullOrWhiteSpace(forumId);
+
+            var voteFilter = Builders<TimestampedVote>.Filter.Gte(v => v.Time, from);
+            if (hasForum)
+            {
+                voteFilter = Builders<TimestampedVote>.Filter.And(voteFilter,
+                    Builders<TimestampedVote>.Filter.Eq(v => v.ForumId, forumId));
+            }
+
+            var voteDocs = await (await _votesWithTime.FindAsync(voteFilter, cancellationToken: cancellationToken))
+                .ToListAsync(cancellationToken);
+
+            var commentFilter = Builders<Comment>.Filter.Gte(c => c.CommentBody.Time, from);
+            if (hasForum)
+            {
+                commentFilter = Builders<Comment>.Filter.And(commentFilter,
+                    Builders<Comment>.Filter.Eq(c => c.ForumId, forumId));
+            }
+
+            var commentDocs = await (await _savedCommentsAll.FindAsync(commentFilter,
+                    new FindOptions<Comment> { Projection = Builders<Comment>.Projection.Exclude(c => c.Images) },
+                    cancellationToken))
+                .ToListAsync(cancellationToken);
+
+            var events = new List<VoteTimelineEvent>(voteDocs.Count + commentDocs.Count);
+            events.AddRange(voteDocs.Select(v => new VoteTimelineEvent
+            {
+                Type = "vote",
+                Time = v.Time,
+                ForumId = v.ForumId,
+                ThreadId = v.ThreadId,
+                CommentId = v.Id.CommentId,
+                VoterUserId = v.Id.VoterUserId,
+                RecipientUserId = v.RecipientUserId,
+                Vote = v.Vote
+            }));
+            events.AddRange(commentDocs.Select(c => new VoteTimelineEvent
+            {
+                Type = "comment",
+                Time = c.CommentBody.Time,
+                ForumId = c.ForumId,
+                ThreadId = c.ThreadBody?.ThreadId,
+                CommentId = c.CommentBody.DisqusId,
+                AuthorUserId = c.CommentBody.Author?.UserId,
+                AuthorDisplayName = c.CommentBody.Author?.DisplayName
+            }));
+            events.Sort((a, b) => a.Time.CompareTo(b.Time));
+
+            return new VoteTimeline
+            {
+                ForumId = forumId,
+                From = from,
+                To = to,
+                TotalVotes = voteDocs.Count,
+                TotalComments = commentDocs.Count,
+                Events = events
             };
         }
 

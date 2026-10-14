@@ -44,15 +44,11 @@ namespace SpectBackend.Services
         public async Task<List<UserData>> GetUserData(HashSet<string> userIds)
         {
             var request = new RestRequest("/cache/user", Method.Post)
-                .AddJsonBody(new RedisUserRequest { UserIds = new HashSet<string>(userIds) });
-            var response =
-                await _client.ExecuteAsync<RedisUserResponse>(request);
-            if (response.Data?.Users != null)
-                return response.IsSuccessfulAndHasData()
-                    ? new List<UserData>(response.Data.Users)
-                    : new List<UserData>();
-            else
-                return new List<UserData>();
+                .AddJsonBody(new RedisUserRequest { UserIds = userIds });
+            var response = await _client.ExecuteAsync<RedisUserResponse>(request);
+            return response.IsSuccessfulAndHasData() && response.Data?.Users != null
+                ? response.Data.Users
+                : new List<UserData>();
         }
     }
 }

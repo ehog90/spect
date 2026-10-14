@@ -175,6 +175,9 @@ namespace SpectBackend.Controllers
         public async Task<ActionResult<IEnumerable<User>>> BulkFindUsers(
             [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
         {
+            if (bulkUserInfoRequest?.UserIds == null || !bulkUserInfoRequest.UserIds.Any())
+                return new OkObjectResult(Array.Empty<UserData>());
+
             var result = await _redisCacheClient.GetUserData(bulkUserInfoRequest.UserIds.ToHashSet());
             return new OkObjectResult(result);
         }
