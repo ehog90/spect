@@ -183,6 +183,84 @@
    gap: 0.4rem;
 }
 
+.g3-glow-wrap {
+   position: relative;
+}
+
+.g3-glow-menu {
+   position: absolute;
+   top: calc(100% + 0.35rem);
+   right: 0;
+   z-index: 6;
+   display: flex;
+   flex-direction: column;
+   min-width: 11rem;
+   padding: 0.3rem;
+   border-radius: 0.6rem;
+   background: var(--card-body-bg, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   box-shadow: 0 0.6rem 1.4rem -0.7rem rgba(0, 0, 0, 0.4);
+
+   button {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: none;
+      border-radius: 0.4rem;
+      background: transparent;
+      color: var(--bs-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+         background: rgba(var(--bs-primary-rgb), 0.1);
+      }
+
+      &.active {
+         background: rgba(var(--bs-primary-rgb), 0.2);
+      }
+   }
+
+   .g3-glow-off {
+      margin-top: 0.2rem;
+      border-top: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+      border-radius: 0;
+      opacity: 0.75;
+      font-weight: 500;
+
+      fa-icon {
+         font-size: 0.7rem;
+      }
+   }
+}
+
+.g3-swatch {
+   width: 0.7rem;
+   height: 0.7rem;
+   border-radius: 50%;
+   flex-shrink: 0;
+
+   &.g3-loved {
+      background: var(--bs-success);
+   }
+
+   &.g3-hated {
+      background: var(--bs-danger);
+   }
+
+   &.g3-engaged {
+      background: #ffd24a;
+   }
+
+   &.g3-all {
+      background: conic-gradient(var(--bs-success), var(--bs-danger), #ffd24a, var(--bs-success));
+   }
+}
+
 .g3-ctrl-btn {
    display: flex;
    align-items: center;

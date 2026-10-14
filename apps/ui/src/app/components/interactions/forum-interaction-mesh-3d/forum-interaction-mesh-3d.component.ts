@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
+   AdditiveBlending,
    CanvasTexture,
    ConeGeometry,
    CylinderGeometry,
@@ -42,8 +43,15 @@ interface IMeshNode {
    outWeight: number;
    replyOut: number;
    replyIn: number;
+   /** Upvotes received — ranks the "most loved" opinion leaders. */
+   upIn: number;
+   /** Downvotes received — ranks the "most hated" opinion leaders. */
+   downIn: number;
    total: number;
 }
+
+/** Which opinion-leader cohort is currently highlighted with a glow. */
+type GlowCategory = 'loved' | 'hated' | 'engaged' | 'all';
 
 interface IPickable {
    sprite: Sprite;
@@ -152,6 +160,54 @@ interface IEdge {
                   >
                      <fa-icon [icon]="['fas', 'rotate']" />
                   </button>
+                  <div class="g3-glow-wrap">
+                     <button
+                        type="button"
+                        class="g3-ctrl-btn"
+                        [class.active]="glowCategory()"
+                        (click)="toggleGlowMenu()"
+                        title="Véleményvezérek kiemelése"
+                     >
+                        <fa-icon [icon]="['fas', 'crown']" />
+                     </button>
+                     @if (glowMenuOpen()) {
+                        <div class="g3-glow-menu">
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'loved'"
+                              (click)="setGlow('loved')"
+                           >
+                              <i class="g3-swatch g3-loved"></i> Legtöbb pozitív
+                           </button>
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'hated'"
+                              (click)="setGlow('hated')"
+                           >
+                              <i class="g3-swatch g3-hated"></i> Legtöbb negatív
+                           </button>
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'engaged'"
+                              (click)="setGlow('engaged')"
+                           >
+                              <i class="g3-swatch g3-engaged"></i> Legaktívabb
+                           </button>
+                           <button
+                              type="button"
+                              [class.active]="glowCategory() === 'all'"
+                              (click)="setGlow('all')"
+                           >
+                              <i class="g3-swatch g3-all"></i> Mind
+                           </button>
+                           @if (glowCategory()) {
+                              <button type="button" class="g3-glow-off" (click)="setGlow(null)">
+                                 <fa-icon icon="times" /> Kikapcsolás
+                              </button>
+                           }
+                        </div>
+                     }
+                  </div>
                   <button
                      type="button"
                      class="g3-ctrl-btn"
@@ -184,6 +240,8 @@ export class ForumInteractionMesh3dComponent {
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
    protected readonly autoRotate = signal(false);
+   protected readonly glowCategory = signal<GlowCategory | null>(null);
+   protected readonly glowMenuOpen = signal(false);
    protected readonly searchQuery = signal('');
    private selectedNodeId: string | null = null;
    protected readonly nodeList = signal<Array<{ id: string; name: string }>>([]);
@@ -224,8 +282,19 @@ export class ForumInteractionMesh3dComponent {
    private ringTexture?: CanvasTexture;
    private dotTexture?: CanvasTexture;
 
+   // Opinion-leader glow: soft colored halos behind the top users of a cohort.
+   private meshNodes: IMeshNode[] = [];
+   private leaderGroup?: Group;
+   private leaderGlows: Sprite[] = [];
+   private glowTexture?: CanvasTexture;
+   /** How many users per cohort receive a glow. */
+   private readonly leaderCount = 3;
+
    private readonly tintVoter = '#5aa9e6';
    private readonly tintAuthor = '#f0a35e';
+   private readonly lovedColor = this.cssVar('--bs-success', '#198754');
+   private readonly hatedColor = this.cssVar('--bs-danger', '#dc3545');
+   private readonly engagedColor = '#ffd24a';
 
    constructor() {
       afterNextRender(() => this.init());
@@ -297,6 +366,7 @@ export class ForumInteractionMesh3dComponent {
       }
 
       const nodes = this.buildNodes(graph);
+      this.meshNodes = nodes;
       const positions = this.layout(graph);
       this.nodePositions = positions;
       this.nodeList.set(nodes.map((n) => ({ id: n.id, name: n.name })));
@@ -375,7 +445,10 @@ export class ForumInteractionMesh3dComponent {
       this.graphGroup = group;
       this.selectionGroup = new Group();
       group.add(this.selectionGroup);
+      this.leaderGroup = new Group();
+      group.add(this.leaderGroup);
       this.updateHighlights();
+      this.updateLeaderGlows();
 
       // Frame the camera around the laid-out cloud.
       const bound = new Vector3();
@@ -395,11 +468,15 @@ export class ForumInteractionMesh3dComponent {
       const outW: Record<string, number> = {};
       const replyOut: Record<string, number> = {};
       const replyIn: Record<string, number> = {};
+      const upIn: Record<string, number> = {};
+      const downIn: Record<string, number> = {};
       for (const edge of graph.edges) {
          outW[edge.from] = (outW[edge.from] ?? 0) + edge.total;
          inW[edge.to] = (inW[edge.to] ?? 0) + edge.total;
          replyOut[edge.from] = (replyOut[edge.from] ?? 0) + edge.reply;
          replyIn[edge.to] = (replyIn[edge.to] ?? 0) + edge.reply;
+         upIn[edge.to] = (upIn[edge.to] ?? 0) + edge.up;
+         downIn[edge.to] = (downIn[edge.to] ?? 0) + edge.down;
       }
       return graph.nodeIds.map((id) => {
          const entry = this.nameLookup()[id];
@@ -411,6 +488,8 @@ export class ForumInteractionMesh3dComponent {
             outWeight: outW[id] ?? 0,
             replyOut: replyOut[id] ?? 0,
             replyIn: replyIn[id] ?? 0,
+            upIn: upIn[id] ?? 0,
+            downIn: downIn[id] ?? 0,
             total: graph.weightById[id] ?? 0,
          };
       });
@@ -696,7 +775,9 @@ export class ForumInteractionMesh3dComponent {
    private disposeGraph(): void {
       this.stopSelectAnimation();
       this.clearSelectionDecorations();
+      this.clearLeaderGlows();
       this.selectionGroup = undefined;
+      this.leaderGroup = undefined;
       if (this.graphGroup && this.scene) {
          this.scene.remove(this.graphGroup);
       }
@@ -734,6 +815,7 @@ export class ForumInteractionMesh3dComponent {
       this.disposeGraph();
       this.ringTexture?.dispose();
       this.dotTexture?.dispose();
+      this.glowTexture?.dispose();
       this.controls?.dispose();
       this.renderer?.dispose();
    }
@@ -866,8 +948,7 @@ export class ForumInteractionMesh3dComponent {
       const sel = this.selectedNodeId;
       const group = this.selectionGroup;
       if (!sel || !group) {
-         this.stopSelectAnimation();
-         this.requestRender();
+         this.ensureDecorAnimation();
          return;
       }
 
@@ -886,13 +967,17 @@ export class ForumInteractionMesh3dComponent {
       partnerIds.delete(sel);
 
       // Circle on the selected user (white) and on each partner (gold).
+      // Partner rings are kept smaller and dimmer so the focused node leads.
       for (const id of [sel, ...partnerIds]) {
          const sprite = spriteById.get(id);
          if (!sprite) continue;
-         const ring = this.makeRing(id === sel);
+         const isSel = id === sel;
+         const ring = this.makeRing(isSel);
          ring.position.copy(sprite.position);
-         ring.userData['baseScale'] = sprite.scale.x * 1.35;
-         ring.scale.set(sprite.scale.x * 1.35, sprite.scale.x * 1.35, 1);
+         const base = sprite.scale.x * (isSel ? 1.35 : 1.18);
+         ring.userData['baseScale'] = base;
+         ring.userData['selected'] = isSel;
+         ring.scale.set(base, base, 1);
          group.add(ring);
          this.highlightRings.push(ring);
       }
@@ -907,10 +992,21 @@ export class ForumInteractionMesh3dComponent {
          }
       }
 
-      this.startSelectAnimation();
+      this.ensureDecorAnimation();
    }
 
-   private startSelectAnimation(): void {
+   /**
+    * Runs a single rAF loop that animates whatever decorations are live:
+    * selection flow-dots + pulsing rings, and the opinion-leader glow halos.
+    * It self-terminates once every decoration array is empty.
+    */
+   private ensureDecorAnimation(): void {
+      const active = this.flowDots.length || this.highlightRings.length || this.leaderGlows.length;
+      if (!active) {
+         this.stopSelectAnimation();
+         this.requestRender();
+         return;
+      }
       if (this.selectAnimFrame || !this.renderer || !this.scene || !this.camera) {
          return;
       }
@@ -927,11 +1023,24 @@ export class ForumInteractionMesh3dComponent {
          for (const ring of this.highlightRings) {
             const base = ring.userData['baseScale'] as number;
             ring.scale.set(base * scalePulse, base * scalePulse, 1);
-            ring.material.opacity = 0.6 + 0.4 * wave;
+            // Partner rings glow more softly than the focused (white) ring.
+            ring.material.opacity = ring.userData['selected'] ? 0.6 + 0.4 * wave : 0.2 + 0.2 * wave;
+         }
+         const glowWave = 0.5 + 0.5 * Math.sin(t * 2);
+         const glowPulse = 0.92 + 0.08 * Math.sin(t * 2);
+         for (const glow of this.leaderGlows) {
+            const base = glow.userData['baseScale'] as number;
+            const peak = glow.userData['opacity'] as number;
+            glow.scale.set(base * glowPulse, base * glowPulse, 1);
+            glow.material.opacity = peak * (0.82 + 0.18 * glowWave);
          }
          if (this.autoRotate()) this.controls?.update();
          this.renderer!.render(this.scene!, this.camera!);
-         this.selectAnimFrame = requestAnimationFrame(loop);
+         if (this.flowDots.length || this.highlightRings.length || this.leaderGlows.length) {
+            this.selectAnimFrame = requestAnimationFrame(loop);
+         } else {
+            this.selectAnimFrame = 0;
+         }
       };
       this.selectAnimFrame = requestAnimationFrame(loop);
    }
@@ -978,6 +1087,121 @@ export class ForumInteractionMesh3dComponent {
       const dot = new Sprite(material);
       dot.scale.set(0.85, 0.85, 1);
       return dot;
+   }
+
+   // ---- Opinion-leader glow -----------------------------------------------
+
+   public toggleGlowMenu(): void {
+      this.glowMenuOpen.update((open) => !open);
+   }
+
+   public setGlow(category: GlowCategory | null): void {
+      this.glowCategory.set(category);
+      this.glowMenuOpen.set(false);
+      this.updateLeaderGlows();
+   }
+
+   /** Top `leaderCount` user ids for a cohort, strongest first, zero scores dropped. */
+   private topLeaders(category: Exclude<GlowCategory, 'all'>): string[] {
+      const score = (n: IMeshNode) =>
+         category === 'loved' ? n.upIn : category === 'hated' ? n.downIn : n.total;
+      return this.meshNodes
+         .map((n) => ({ id: n.id, value: score(n) }))
+         .filter((s) => s.value > 0)
+         .sort((a, b) => b.value - a.value)
+         .slice(0, this.leaderCount)
+         .map((s) => s.id);
+   }
+
+   /** Rebuilds the leader-glow halos from the current `glowCategory`. */
+   private updateLeaderGlows(): void {
+      this.clearLeaderGlows();
+      const category = this.glowCategory();
+      const group = this.leaderGroup;
+      if (!category || !group) {
+         this.ensureDecorAnimation();
+         return;
+      }
+
+      const cohorts: Array<[Exclude<GlowCategory, 'all'>, string]> =
+         category === 'all'
+            ? [
+                 ['loved', this.lovedColor],
+                 ['hated', this.hatedColor],
+                 ['engaged', this.engagedColor],
+              ]
+            : [[category, this.glowColor(category)]];
+
+      const spriteById = new Map(this.pickables.map((p) => [p.node.id, p.sprite]));
+      for (const [cohort, color] of cohorts) {
+         for (const id of this.topLeaders(cohort)) {
+            const sprite = spriteById.get(id);
+            if (!sprite) continue;
+            const glow = this.makeGlow(color);
+            glow.position.copy(sprite.position);
+            const base = sprite.scale.x * 3.4;
+            glow.userData['baseScale'] = base;
+            glow.userData['opacity'] = 1;
+            glow.scale.set(base, base, 1);
+            group.add(glow);
+            this.leaderGlows.push(glow);
+         }
+      }
+
+      this.ensureDecorAnimation();
+   }
+
+   private glowColor(category: Exclude<GlowCategory, 'all'>): string {
+      return category === 'loved'
+         ? this.lovedColor
+         : category === 'hated'
+           ? this.hatedColor
+           : this.engagedColor;
+   }
+
+   private clearLeaderGlows(): void {
+      for (const glow of this.leaderGlows) {
+         this.leaderGroup?.remove(glow);
+         glow.material.dispose();
+      }
+      this.leaderGlows = [];
+   }
+
+   private makeGlow(color: string): Sprite {
+      if (!this.glowTexture) this.glowTexture = this.buildGlowTexture();
+      const material = new SpriteMaterial({
+         map: this.glowTexture,
+         color,
+         transparent: true,
+         depthWrite: false,
+         // Additive blending makes the colored halo read as a true glow
+         // against both the dark cloud and the avatars it sits behind.
+         blending: AdditiveBlending,
+         opacity: 1,
+      });
+      const glow = new Sprite(material);
+      glow.renderOrder = -1; // keep the avatar sprite drawn on top of the halo
+      return glow;
+   }
+
+   private buildGlowTexture(): CanvasTexture {
+      const size = 160;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const cx = size / 2;
+      const grad = ctx.createRadialGradient(cx, cx, 0, cx, cx, cx);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.25, 'rgba(255,255,255,0.85)');
+      grad.addColorStop(0.55, 'rgba(255,255,255,0.4)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cx, cx, 0, Math.PI * 2);
+      ctx.fill();
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      return texture;
    }
 
    private buildRingTexture(): CanvasTexture {
