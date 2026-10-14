@@ -160,6 +160,24 @@ interface IEdge {
                   >
                      <fa-icon [icon]="['fas', 'rotate']" />
                   </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     [class.active]="clusterCliques()"
+                     (click)="toggleClusterCliques()"
+                     title="Klikkek összehúzása (egymásra szavazók közelebb)"
+                  >
+                     <fa-icon [icon]="['fas', 'user-group']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     [class.active]="bridgeLovedHated()"
+                     (click)="toggleBridgeLovedHated()"
+                     title="Egymást kölcsönösen fel- (zöld) / leszavazó (piros) párok kiemelése"
+                  >
+                     <fa-icon [icon]="['fas', 'heart-crack']" />
+                  </button>
                   <div class="g3-glow-wrap">
                      <button
                         type="button"
@@ -240,6 +258,8 @@ export class ForumInteractionMesh3dComponent {
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
    protected readonly autoRotate = signal(false);
+   protected readonly clusterCliques = signal(false);
+   protected readonly bridgeLovedHated = signal(false);
    protected readonly glowCategory = signal<GlowCategory | null>(null);
    protected readonly glowMenuOpen = signal(false);
    protected readonly searchQuery = signal('');
@@ -295,6 +315,14 @@ export class ForumInteractionMesh3dComponent {
    private readonly lovedColor = this.cssVar('--bs-success', '#198754');
    private readonly hatedColor = this.cssVar('--bs-danger', '#dc3545');
    private readonly engagedColor = '#ffd24a';
+   // Mutual-sentiment overlay: bold tubes between users who vote each other the
+   // same way — green when they upvote each other, red when they downvote.
+   private readonly mutualLoveColor = '#2ee06a';
+   private readonly mutualHateColor = '#ff3838';
+   /** Show only the strongest love/hate relations: top-N pairs per color. */
+   private readonly mutualPairCap = 2;
+   private bridgeGroup?: Group;
+   private bridgeTubes: Mesh[] = [];
 
    constructor() {
       afterNextRender(() => this.init());
@@ -348,7 +376,7 @@ export class ForumInteractionMesh3dComponent {
       document.addEventListener('webkitfullscreenchange', this.onFsChange);
    }
 
-   private rebuild(): void {
+   private rebuild(preserveCamera = false): void {
       const scene = this.scene;
       const camera = this.camera;
       const controls = this.controls;
@@ -447,18 +475,23 @@ export class ForumInteractionMesh3dComponent {
       group.add(this.selectionGroup);
       this.leaderGroup = new Group();
       group.add(this.leaderGroup);
+      this.bridgeGroup = new Group();
+      group.add(this.bridgeGroup);
       this.updateHighlights();
       this.updateLeaderGlows();
 
-      // Frame the camera around the laid-out cloud.
+      // Frame the camera around the laid-out cloud. Skipped on an in-place
+      // relayout (e.g. toggling cliques) so the user keeps their current view.
       const bound = new Vector3();
       positions.forEach((p) => bound.max(new Vector3(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z))));
       const extent = Math.max(bound.length(), 10);
       const distance = extent * 2.2 + 8;
       camera.far = distance * 8;
       camera.updateProjectionMatrix();
-      controls.target.set(0, 0, 0);
-      camera.position.set(extent * 0.3, extent * 0.5, distance);
+      if (!preserveCamera) {
+         controls.target.set(0, 0, 0);
+         camera.position.set(extent * 0.3, extent * 0.5, distance);
+      }
       controls.update();
       this.requestRender();
    }
@@ -499,6 +532,10 @@ export class ForumInteractionMesh3dComponent {
    private layout(graph: IVoteRelationGraph): Map<string, Vector3> {
       const ids = graph.nodeIds;
       const n = ids.length;
+      // When clique mode is on, upvote edges pull harder so users who vote
+      // each other up collapse into tight clusters (mutual upvotes pull twice).
+      const cluster = this.clusterCliques();
+      const maxUp = cluster ? Math.max(1, ...graph.edges.map((e) => e.up)) : 1;
       const pos = new Map<string, Vector3>();
       // Seed on a sphere so the simulation starts spread out and deterministic-ish.
       ids.forEach((id, i) => {
@@ -551,7 +588,10 @@ export class ForumInteractionMesh3dComponent {
             }
             delta.subVectors(a, b);
             const dist = delta.length() || 0.05;
-            const att = (dist * dist) / k;
+            let att = (dist * dist) / k;
+            if (cluster && edge.up > 0) {
+               att *= 1 + 3 * Math.sqrt(edge.up / maxUp);
+            }
             delta.multiplyScalar(att / dist);
             forces.get(edge.from)!.sub(delta);
             forces.get(edge.to)!.add(delta);
@@ -793,6 +833,8 @@ export class ForumInteractionMesh3dComponent {
       this.graphGroup = undefined;
       this.pickables = [];
       this.edges = [];
+      this.clearBridgeTubes();
+      this.bridgeGroup = undefined;
       cancelAnimationFrame(this.flyFrame);
       this.flyFrame = 0;
       this.nodePositions.clear();
@@ -882,6 +924,20 @@ export class ForumInteractionMesh3dComponent {
       if (next) this.requestRender();
    }
 
+   // ---- Clique clustering -------------------------------------------------
+
+   /** Relayout so mutual upvoters cluster together, keeping the current view. */
+   public toggleClusterCliques(): void {
+      this.clusterCliques.update((v) => !v);
+      this.rebuild(true);
+   }
+
+   /** Light only the lines connecting net-loved and net-hated users. */
+   public toggleBridgeLovedHated(): void {
+      this.bridgeLovedHated.update((v) => !v);
+      this.updateHighlights();
+   }
+
    // ---- Search + zoom -----------------------------------------------------
 
    public onSearchInput(event: Event): void {
@@ -904,38 +960,146 @@ export class ForumInteractionMesh3dComponent {
    private updateHighlights(): void {
       const sel = this.selectedNodeId;
       const q = this.searchQuery().toLowerCase().trim();
-      let matchedIds: Set<string>;
+
+      // Clear any mutual-sentiment tubes; the bridge branch rebuilds them.
+      this.clearBridgeTubes();
+
+      // Resolve the active emphasis into a set of lit nodes (null = everyone
+      // lit) and a per-edge predicate for which lines stay fully drawn.
+      // Precedence: an explicit selection, then search, then the mutual
+      // love/hate view, then the default (nothing dimmed).
+      let litNodes: Set<string> | null;
+      let edgeLit: (edge: IEdge) => boolean;
+
       if (sel) {
          // Keep the selected user and everyone they interact with lit.
-         matchedIds = new Set([sel]);
+         const matched = new Set([sel]);
          for (const edge of this.edges) {
-            if (edge.fromId === sel) matchedIds.add(edge.toId);
-            else if (edge.toId === sel) matchedIds.add(edge.fromId);
+            if (edge.fromId === sel) matched.add(edge.toId);
+            else if (edge.toId === sel) matched.add(edge.fromId);
          }
+         litNodes = matched;
+         edgeLit = (edge) => edge.fromId === sel || edge.toId === sel;
       } else if (q) {
-         matchedIds = new Set(
+         const matched = new Set(
             this.nodeList()
                .filter((n) => n.name.toLowerCase().includes(q) || n.id.toLowerCase().includes(q))
                .map((n) => n.id),
          );
+         litNodes = matched;
+         edgeLit = (edge) => matched.has(edge.fromId) || matched.has(edge.toId);
+      } else if (this.bridgeLovedHated()) {
+         // Draw bold tubes between users who vote each other the same way:
+         // green for mutual upvotes, red for mutual downvotes. All original
+         // edges are dimmed so the overlay stands out.
+         const matched = this.buildMutualTubes();
+         litNodes = matched;
+         edgeLit = () => false;
       } else {
-         matchedIds = new Set();
+         litNodes = null;
+         edgeLit = () => true;
       }
-      const hasFilter = sel !== null || q.length > 0;
+
       for (const { sprite, node } of this.pickables) {
-         sprite.material.opacity = !hasFilter || matchedIds.has(node.id) ? 1 : 0.12;
+         sprite.material.opacity = !litNodes || litNodes.has(node.id) ? 1 : 0.12;
       }
       for (const edge of this.edges) {
-         // When a user is selected, only lines directly touching them stay lit;
-         // for search we fall back to matching either endpoint.
-         const visible = sel
-            ? edge.fromId === sel || edge.toId === sel
-            : !hasFilter || matchedIds.has(edge.fromId) || matchedIds.has(edge.toId);
+         const visible = edgeLit(edge);
          (edge.shaft.material as MeshBasicMaterial).opacity = visible ? 0.62 : 0.05;
          (edge.arrow.material as MeshBasicMaterial).opacity = visible ? 0.9 : 0.05;
       }
       this.updateSelectionDecorations();
       this.requestRender();
+   }
+
+   /**
+    * Builds the sentiment overlay tubes and returns the users they touch.
+    * Green tubes mark the pairs exchanging the most upvotes (loving each other),
+    * red tubes the pairs exchanging the most downvotes (hating each other).
+    * Votes in either direction count; only the strongest `mutualPairCap` pairs
+    * per color are drawn so the view stays legible.
+    */
+   private buildMutualTubes(): Set<string> {
+      interface IPairAgg {
+         a: string;
+         b: string;
+         up: number;
+         down: number;
+      }
+      // Fold both directions of every pair into one aggregate from the raw
+      // graph edges, which carry the real up/down vote counts.
+      const pairs = new Map<string, IPairAgg>();
+      for (const edge of this.graph().edges) {
+         if (edge.from === edge.to) continue;
+         const [a, b] = edge.from < edge.to ? [edge.from, edge.to] : [edge.to, edge.from];
+         const key = `${a}\u0000${b}`;
+         let agg = pairs.get(key);
+         if (!agg) {
+            agg = { a, b, up: 0, down: 0 };
+            pairs.set(key, agg);
+         }
+         agg.up += edge.up;
+         agg.down += edge.down;
+      }
+
+      const loveList = [...pairs.values()].filter((p) => p.up > 0);
+      const hateList = [...pairs.values()].filter((p) => p.down > 0);
+      loveList.sort((x, y) => y.up - x.up).splice(this.mutualPairCap);
+      hateList.sort((x, y) => y.down - x.down).splice(this.mutualPairCap);
+
+      const matched = new Set<string>();
+      const draw = (list: IPairAgg[], color: string, offset: number) => {
+         for (const agg of list) {
+            const from = this.nodePositions.get(agg.a);
+            const to = this.nodePositions.get(agg.b);
+            if (!from || !to) continue;
+            const tube = this.makeBridgeTube(from, to, color, offset);
+            if (!tube) continue;
+            this.bridgeGroup?.add(tube);
+            this.bridgeTubes.push(tube);
+            matched.add(agg.a);
+            matched.add(agg.b);
+         }
+      };
+      // Nudge the red tube sideways so a pair strong in both still shows both.
+      draw(loveList, this.mutualLoveColor, 0);
+      draw(hateList, this.mutualHateColor, 0.5);
+      return matched;
+   }
+
+   private makeBridgeTube(from: Vector3, to: Vector3, color: string, offset = 0): Mesh | null {
+      const dir = new Vector3().subVectors(to, from);
+      const len = dir.length();
+      if (len < 1e-4) return null;
+      const ndir = dir.clone().normalize();
+      const geometry = new CylinderGeometry(0.32, 0.32, len, 12, 1, true);
+      const material = new MeshBasicMaterial({
+         color,
+         transparent: true,
+         opacity: 0.95,
+         depthTest: false, // always visible, never hidden behind nodes
+         depthWrite: false,
+      });
+      const tube = new Mesh(geometry, material);
+      const mid = from.clone().lerp(to, 0.5);
+      if (offset) {
+         let perp = new Vector3().crossVectors(ndir, new Vector3(0, 1, 0));
+         if (perp.lengthSq() < 1e-4) perp = new Vector3(1, 0, 0);
+         mid.addScaledVector(perp.normalize(), offset);
+      }
+      tube.position.copy(mid);
+      tube.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), ndir);
+      tube.renderOrder = 3;
+      return tube;
+   }
+
+   private clearBridgeTubes(): void {
+      for (const tube of this.bridgeTubes) {
+         this.bridgeGroup?.remove(tube);
+         tube.geometry.dispose();
+         (tube.material as MeshBasicMaterial).dispose();
+      }
+      this.bridgeTubes = [];
    }
 
    /**
@@ -1001,7 +1165,11 @@ export class ForumInteractionMesh3dComponent {
     * It self-terminates once every decoration array is empty.
     */
    private ensureDecorAnimation(): void {
-      const active = this.flowDots.length || this.highlightRings.length || this.leaderGlows.length;
+      const active =
+         this.flowDots.length ||
+         this.highlightRings.length ||
+         this.leaderGlows.length ||
+         this.bridgeTubes.length;
       if (!active) {
          this.stopSelectAnimation();
          this.requestRender();
@@ -1034,9 +1202,18 @@ export class ForumInteractionMesh3dComponent {
             glow.scale.set(base * glowPulse, base * glowPulse, 1);
             glow.material.opacity = peak * (0.82 + 0.18 * glowWave);
          }
+         const bridgeWave = 0.5 + 0.5 * Math.sin(t * 4.5);
+         for (const tube of this.bridgeTubes) {
+            (tube.material as MeshBasicMaterial).opacity = 0.5 + 0.5 * bridgeWave;
+         }
          if (this.autoRotate()) this.controls?.update();
          this.renderer!.render(this.scene!, this.camera!);
-         if (this.flowDots.length || this.highlightRings.length || this.leaderGlows.length) {
+         if (
+            this.flowDots.length ||
+            this.highlightRings.length ||
+            this.leaderGlows.length ||
+            this.bridgeTubes.length
+         ) {
             this.selectAnimFrame = requestAnimationFrame(loop);
          } else {
             this.selectAnimFrame = 0;
