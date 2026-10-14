@@ -1,0 +1,1288 @@
+import {
+   ChangeDetectionStrategy,
+   Component,
+   DestroyRef,
+   ElementRef,
+   NgZone,
+   afterNextRender,
+   computed,
+   effect,
+   inject,
+   input,
+   output,
+   signal,
+   viewChild,
+} from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import {
+   CanvasTexture,
+   ConeGeometry,
+   CylinderGeometry,
+   Group,
+   Mesh,
+   MeshBasicMaterial,
+   PerspectiveCamera,
+   Raycaster,
+   Scene,
+   Sprite,
+   SpriteMaterial,
+   SRGBColorSpace,
+   Vector2,
+   Vector3,
+   WebGLRenderer,
+} from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+import { ITimelineEvent, ITimelineVoteEvent, IVotesTimeline } from '@app/interfaces';
+import { DEFAULT_REPLAY_MINUTES, MIN_REPLAY_MINUTES, MAX_REPLAY_MINUTES } from '../interaction-relations';
+import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
+
+// ---- Internal types -------------------------------------------------------
+
+interface IReplayNode {
+   id: string;
+   name: string;
+   userName?: string;
+}
+
+interface IPickable {
+   sprite: Sprite;
+   node: IReplayNode;
+}
+
+/** A precomputed event record used by the animation loop. */
+interface IReplayEventRecord {
+   /** Event time as a UNIX ms timestamp. */
+   timeMs: number;
+   type: 'vote' | 'comment';
+   /** Voter position (votes only). */
+   fromPos?: Vector3;
+   /** Recipient / author position. */
+   toPos: Vector3;
+   /** Author node id (for comment burst / node scale). */
+   nodeId: string;
+   color: string;
+   commentId: string | null;
+   /** +1 / -1 for vote events, 0 otherwise. */
+   voteDir: number;
+}
+
+/** A transient animated pulse created when the cursor crosses an event. */
+interface IPulse {
+   /** Performance.now() timestamp at birth. */
+   birthMs: number;
+   type: 'dot' | 'ring';
+   /** For flowing dot: start position. */
+   from?: Vector3;
+   /** For flowing dot: end position; for ring: center. */
+   to: Vector3;
+   sprite: Sprite;
+   /** The static edge mesh to brighten then fade (votes). */
+   edgeMesh?: Mesh;
+}
+
+// ---- Hot-comment tally entry shown in the panel --------------------------
+interface IHotComment {
+   commentId: string;
+   authorId: string;
+   score: number;
+}
+
+@Component({
+   selector: 'regor-forum-interaction-replay-3d',
+   template: `
+      <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" #wrap>
+         <canvas #canvas class="g3-canvas"></canvas>
+
+         @if (!hasData() && !loading()) {
+            <div class="g3-empty">
+               <fa-icon [icon]="['fas', 'inbox']" />
+               <span>Nincs megjeleníthető aktivitás ebben az időszakban.</span>
+            </div>
+         }
+         @if (loading()) {
+            <div class="g3-loading" role="status" aria-live="polite">
+               <span class="g3-spinner" aria-hidden="true"></span>
+               Élő visszajátszás betöltése...
+            </div>
+         }
+
+         @if (hovered(); as h) {
+            <div class="g3-tooltip" [style.left.px]="hoverPos().x" [style.top.px]="hoverPos().y">
+               <strong>{{ h.name }}</strong>
+            </div>
+         }
+
+         @if (hasData()) {
+            <div class="g3-legend">
+               <span><i class="g3-dot g3-up"></i> Upvote</span>
+               <span><i class="g3-dot g3-down"></i> Downvote</span>
+               <span><i class="g3-dot g3-reply"></i> Hozzászólás</span>
+            </div>
+
+            <!-- Tally panel (hot comments) -->
+            <div class="rp-tally">
+               <div class="rp-tally-title">
+                  <fa-icon [icon]="['fas', 'fire']" />
+                  <span>Aktív szálak</span>
+               </div>
+               @let hot = hotComments();
+               @if (hot.length) {
+                  <div class="rp-hot">
+                     @for (item of hot; track item.commentId) {
+                        <div class="rp-hot-row">
+                           <span class="rp-hot-name">{{ authorName(item.authorId) }}</span>
+                           <span
+                              class="rp-hot-score"
+                              [class.rp-pos]="item.score > 0"
+                              [class.rp-neg]="item.score < 0"
+                              >{{ item.score > 0 ? '+' : '' }}{{ item.score }}</span
+                           >
+                        </div>
+                     }
+                  </div>
+               } @else {
+                  <div class="rp-hot-empty">Még nincs szavazat</div>
+               }
+            </div>
+
+            <!-- Transport bar -->
+            <div class="rp-transport">
+               <button
+                  type="button"
+                  class="rp-play"
+                  (click)="togglePlay()"
+                  [attr.aria-label]="playing() ? 'Pause' : 'Play'"
+               >
+                  <fa-icon [icon]="['fas', playing() ? 'pause' : 'play']" />
+               </button>
+
+               <input
+                  type="range"
+                  class="rp-slider"
+                  [min]="0"
+                  [max]="eventCount()"
+                  [value]="cursorIndex()"
+                  (input)="onSliderInput($event)"
+                  aria-label="Visszajátszás idő"
+               />
+
+               <div class="rp-readout">
+                  <span class="rp-time">{{ cursorTimeLabel() }}</span>
+                  <div class="rp-counts">
+                     <span class="rp-c-up"><fa-icon icon="arrow-up" /> {{ upCount() }}</span>
+                     <span class="rp-c-down"><fa-icon icon="arrow-down" /> {{ downCount() }}</span>
+                     <span class="rp-c-comment"><fa-icon icon="comment" /> {{ commentCount() }}</span>
+                  </div>
+               </div>
+
+               <div
+                  class="g3-ctrl-btn g3-ctrl-speed"
+                  (click)="cycleSpeed()"
+                  style="cursor:pointer"
+                  [title]="'Sebesség: ' + playSpeed() + 'x'"
+               >
+                  {{ playSpeed() }}×
+               </div>
+            </div>
+         }
+
+         <div class="g3-top-right">
+            @if (hasData()) {
+               <div class="g3-controls">
+                  <button type="button" class="g3-ctrl-btn" (click)="zoomOut()" title="Kicsinyítés">
+                     <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
+                  </button>
+                  <button type="button" class="g3-ctrl-btn" (click)="zoomIn()" title="Nagyítás">
+                     <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     [class.active]="autoRotate()"
+                     (click)="toggleAutoRotate()"
+                     title="Automatikus forgás"
+                  >
+                     <fa-icon [icon]="['fas', 'rotate']" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn"
+                     (click)="toggleFullscreen()"
+                     [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
+                  >
+                     <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
+                  </button>
+               </div>
+               <div class="g3-conn">
+                  <regor-range-selector
+                     [value]="minutes()"
+                     (valueChange)="onMinutesChange($event)"
+                     [min]="minutesMin"
+                     [max]="minutesMax"
+                     [step]="minutesStep"
+                     ariaLabel="Ablak (perc)"
+                     [textTemplateStable]="connStable"
+                     [textTemplateDirty]="connDirty"
+                  />
+                  <ng-template let-value #connStable>
+                     <span class="g3-conn-label">{{ value }} perc ablak</span>
+                  </ng-template>
+                  <ng-template let-value #connDirty>
+                     <span class="g3-conn-label g3-conn-dirty">{{ value }} perc ablak</span>
+                  </ng-template>
+               </div>
+            }
+            <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
+         </div>
+      </div>
+   `,
+   styleUrl: './forum-interaction-replay-3d.component.scss',
+   imports: [FaIconComponent, RangeSelectorComponent],
+   changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ForumInteractionReplay3dComponent {
+   private readonly zone = inject(NgZone);
+   private readonly destroyRef = inject(DestroyRef);
+
+   public readonly timeline = input<IVotesTimeline | null>(null);
+   public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
+   public readonly loading = input(false);
+
+   public readonly minutes = input<number>(DEFAULT_REPLAY_MINUTES);
+   public readonly minutesChange = output<number>();
+
+   protected readonly minutesMin = MIN_REPLAY_MINUTES;
+   protected readonly minutesMax = MAX_REPLAY_MINUTES;
+   protected readonly minutesStep = 30;
+
+   // --- Scene state --------------------------------------------------------
+   private renderer?: WebGLRenderer;
+   private scene?: Scene;
+   private camera?: PerspectiveCamera;
+   private controls?: OrbitControls;
+   private graphGroup?: Group;
+   private pulseGroup?: Group;
+   private pickables: IPickable[] = [];
+   /** Edge meshes keyed by 'voterId_recipientId_up|down'. */
+   private edgeMeshes = new Map<string, Mesh>();
+   private nodePositions = new Map<string, Vector3>();
+   private nodeSprites = new Map<string, Sprite>();
+   private nodeBaseScale = new Map<string, number>();
+   private events: IReplayEventRecord[] = [];
+   private activePulses: IPulse[] = [];
+   private animFrame = 0;
+   private animClock = 0;
+   private flyFrame = 0;
+   private pointerDownPos = { x: 0, y: 0 };
+   private isDragging = false;
+   private readonly raycaster = new Raycaster();
+   private readonly pointer = new Vector2();
+   private dotTexture?: CanvasTexture;
+   private ringTexture?: CanvasTexture;
+
+   private readonly wrap = viewChild.required<ElementRef<HTMLDivElement>>('wrap');
+   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+
+   // --- Replay signals -----------------------------------------------------
+   protected readonly hasData = signal(false);
+   protected readonly ready = signal(false);
+   protected readonly playing = signal(false);
+   protected readonly playSpeed = signal<1 | 2 | 4>(1);
+   protected readonly cursorIndex = signal(0);
+   protected readonly hovered = signal<IReplayNode | null>(null);
+   protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
+   protected readonly isFullscreen = signal(false);
+   protected readonly fakeFullscreen = signal(false);
+   protected readonly autoRotate = signal(false);
+
+   // Per-event counters computed from cursorIndex
+   protected readonly eventCount = computed(() => this.events.length);
+
+   protected readonly upCount = computed(() => {
+      const max = this.cursorIndex();
+      let n = 0;
+      for (let i = 0; i < max && i < this.events.length; i++) {
+         if (this.events[i].type === 'vote' && this.events[i].voteDir === 1) n++;
+      }
+      return n;
+   });
+
+   protected readonly downCount = computed(() => {
+      const max = this.cursorIndex();
+      let n = 0;
+      for (let i = 0; i < max && i < this.events.length; i++) {
+         if (this.events[i].type === 'vote' && this.events[i].voteDir === -1) n++;
+      }
+      return n;
+   });
+
+   protected readonly commentCount = computed(() => {
+      const max = this.cursorIndex();
+      let n = 0;
+      for (let i = 0; i < max && i < this.events.length; i++) {
+         if (this.events[i].type === 'comment') n++;
+      }
+      return n;
+   });
+
+   /** Live per-comment vote tally up to cursor. */
+   protected readonly hotComments = computed((): IHotComment[] => {
+      const max = this.cursorIndex();
+      const byComment = new Map<string, { authorId: string; byVoter: Map<string, number> }>();
+      const tl = this.timeline();
+      if (!tl) return [];
+
+      // Build from original events (authorUserId correlation)
+      for (let i = 0; i < max && i < tl.events.length; i++) {
+         const ev = tl.events[i];
+         if (ev.type !== 'vote' || !ev.commentId) continue;
+         const ve = ev as ITimelineVoteEvent;
+         let entry = byComment.get(ev.commentId);
+         if (!entry) {
+            entry = { authorId: ve.recipientUserId, byVoter: new Map() };
+            byComment.set(ev.commentId, entry);
+         }
+         entry.byVoter.set(ve.voterUserId, ve.vote);
+      }
+
+      const list: IHotComment[] = [];
+      for (const [commentId, { authorId, byVoter }] of byComment) {
+         let score = 0;
+         for (const v of byVoter.values()) score += v;
+         if (score !== 0) list.push({ commentId, authorId, score });
+      }
+      list.sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
+      return list.slice(0, 5);
+   });
+
+   protected readonly cursorTimeLabel = computed(() => {
+      const tl = this.timeline();
+      if (!tl || !this.events.length) return '--:--';
+      const idx = Math.max(0, Math.min(this.cursorIndex() - 1, this.events.length - 1));
+      if (this.cursorIndex() === 0) {
+         return this.formatTime(new Date(tl.from).getTime());
+      }
+      return this.formatTime(this.events[idx].timeMs);
+   });
+
+   // Auto-play: maps wall-clock delta to window-time delta at the chosen speed.
+   // The whole window (from→to) plays in ~30 s at 1×.
+   private playStartWall = 0;
+   private playStartIdx = 0;
+   private totalWindowMs = 0;
+   private readonly PLAY_DURATION_S = 30;
+
+   constructor() {
+      afterNextRender(() => this.init());
+
+      effect(() => {
+         this.timeline();
+         this.nameLookup();
+         if (this.ready()) {
+            this.rebuild();
+         }
+      });
+
+      this.destroyRef.onDestroy(() => this.dispose());
+   }
+
+   // ---- Helpers ------------------------------------------------------------
+
+   protected authorName(userId: string): string {
+      const nl = this.nameLookup();
+      return nl[userId]?.name || userId;
+   }
+
+   private formatTime(ms: number): string {
+      const d = new Date(ms);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+   }
+
+   // ---- Init ---------------------------------------------------------------
+
+   private init(): void {
+      const canvas = this.canvas().nativeElement;
+      const wrap = this.wrap().nativeElement;
+
+      this.zone.runOutsideAngular(() => {
+         const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+         const scene = new Scene();
+         const camera = new PerspectiveCamera(45, 1, 0.1, 4000);
+
+         const controls = new OrbitControls(camera, canvas);
+         controls.enableDamping = false;
+         controls.addEventListener('change', () => this.requestRender());
+
+         this.renderer = renderer;
+         this.scene = scene;
+         this.camera = camera;
+         this.controls = controls;
+
+         canvas.addEventListener('pointermove', this.onPointerMove);
+         canvas.addEventListener('pointerleave', this.onPointerLeave);
+         canvas.addEventListener('pointerdown', this.onPointerDown);
+         canvas.addEventListener('pointerup', this.onPointerUp);
+
+         const observer = new ResizeObserver(() => this.resize());
+         observer.observe(wrap);
+         this.destroyRef.onDestroy(() => observer.disconnect());
+
+         this.resize();
+      });
+
+      this.ready.set(true);
+
+      if (this.autoRotate() && this.controls) {
+         this.controls.autoRotate = true;
+         this.controls.autoRotateSpeed = 1.5;
+      }
+
+      document.addEventListener('fullscreenchange', this.onFsChange);
+      document.addEventListener('webkitfullscreenchange', this.onFsChange);
+   }
+
+   // ---- Graph build --------------------------------------------------------
+
+   private rebuild(): void {
+      const scene = this.scene;
+      const camera = this.camera;
+      const controls = this.controls;
+      if (!scene || !camera || !controls) return;
+
+      this.disposeGraph();
+
+      const tl = this.timeline();
+      if (!tl || tl.events.length === 0) {
+         this.hasData.set(false);
+         this.zone.run(() => this.playing.set(false));
+         this.requestRender();
+         return;
+      }
+
+      this.hasData.set(true);
+      this.totalWindowMs = new Date(tl.to).getTime() - new Date(tl.from).getTime() || 1;
+
+      // --- Build node set and vote edge counts from events -----------------
+      const nodeSet = new Set<string>();
+      // edge key → { up, down }
+      const edgeCounts = new Map<string, { up: number; down: number }>();
+
+      for (const ev of tl.events) {
+         if (ev.type === 'vote') {
+            nodeSet.add(ev.voterUserId);
+            nodeSet.add(ev.recipientUserId);
+            const key = `${ev.voterUserId}\u0000${ev.recipientUserId}`;
+            let e = edgeCounts.get(key);
+            if (!e) {
+               e = { up: 0, down: 0 };
+               edgeCounts.set(key, e);
+            }
+            if (ev.vote === 1) e.up++;
+            else e.down++;
+         } else {
+            nodeSet.add(ev.authorUserId);
+         }
+      }
+
+      const nodeIds = Array.from(nodeSet);
+      const positions = this.layout(nodeIds, edgeCounts);
+      this.nodePositions = positions;
+
+      const group = new Group();
+      const pulseGroup = new Group();
+      scene.add(group);
+      scene.add(pulseGroup);
+      this.graphGroup = group;
+      this.pulseGroup = pulseGroup;
+
+      // --- Draw nodes -------------------------------------------------------
+      const nl = this.nameLookup();
+      const maxEdgeWeight = Math.max(1, ...Array.from(edgeCounts.values()).map((e) => e.up + e.down));
+
+      for (const id of nodeIds) {
+         const entry = nl[id];
+         const name = entry?.name || id;
+         const pos = positions.get(id)!;
+         const scale = 2.5;
+         const sprite = this.addNodeSprite(group, name, pos, scale, '#5aa9e6');
+         this.nodeSprites.set(id, sprite);
+         this.nodeBaseScale.set(id, scale);
+         const node: IReplayNode = { id, name, userName: entry?.userName };
+         this.pickables.push({ sprite, node });
+         if (entry?.userName) {
+            this.loadAvatar(entry.userName, '#5aa9e6', sprite.material.map as CanvasTexture);
+         }
+      }
+
+      // --- Draw faint base edge lines for all vote edges -------------------
+      for (const [key, counts] of edgeCounts) {
+         const [fromId, toId] = key.split('\u0000');
+         const fromPos = positions.get(fromId);
+         const toPos = positions.get(toId);
+         if (!fromPos || !toPos) continue;
+
+         const weight = counts.up + counts.down;
+         if (counts.up > 0) {
+            const mesh = this.makeEdgeLine(group, fromPos, toPos, this.upColor, weight, maxEdgeWeight);
+            if (mesh) this.edgeMeshes.set(`${key}_up`, mesh);
+         }
+         if (counts.down > 0) {
+            const mesh = this.makeEdgeLine(group, fromPos, toPos, this.downColor, weight, maxEdgeWeight);
+            if (mesh) this.edgeMeshes.set(`${key}_down`, mesh);
+         }
+      }
+
+      // --- Precompute event records -----------------------------------------
+      this.events = tl.events.map((ev) => {
+         const timeMs = new Date(ev.time).getTime();
+         if (ev.type === 'vote') {
+            const fromPos = positions.get(ev.voterUserId);
+            const toPos = positions.get(ev.recipientUserId);
+            const edgeKey = `${ev.voterUserId}\u0000${ev.recipientUserId}_${ev.vote === 1 ? 'up' : 'down'}`;
+            return {
+               timeMs,
+               type: 'vote' as const,
+               fromPos,
+               toPos: toPos ?? new Vector3(),
+               nodeId: ev.recipientUserId,
+               color: ev.vote === 1 ? this.upColor : this.downColor,
+               commentId: ev.commentId,
+               voteDir: ev.vote,
+               edgeKey,
+            } as IReplayEventRecord & { edgeKey: string };
+         } else {
+            return {
+               timeMs,
+               type: 'comment' as const,
+               toPos: positions.get(ev.authorUserId) ?? new Vector3(),
+               nodeId: ev.authorUserId,
+               color: this.commentColor,
+               commentId: ev.commentId,
+               voteDir: 0,
+            };
+         }
+      });
+
+      // Frame camera
+      const bound = new Vector3();
+      positions.forEach((p) => bound.max(new Vector3(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z))));
+      const extent = Math.max(bound.length(), 10);
+      const distance = extent * 2.2 + 8;
+      camera.far = distance * 8;
+      camera.updateProjectionMatrix();
+      controls.target.set(0, 0, 0);
+      camera.position.set(extent * 0.3, extent * 0.5, distance);
+      controls.update();
+
+      // Set cursor to start
+      this.zone.run(() => {
+         this.cursorIndex.set(0);
+      });
+
+      this.requestRender();
+   }
+
+   /** Lightweight force-directed layout (no clique mode needed here). */
+   private layout(nodeIds: string[], edges: Map<string, { up: number; down: number }>): Map<string, Vector3> {
+      const n = nodeIds.length;
+      const pos = new Map<string, Vector3>();
+      nodeIds.forEach((id, i) => {
+         const phi = Math.acos(1 - (2 * (i + 0.5)) / n);
+         const theta = Math.PI * (3 - Math.sqrt(5)) * i;
+         pos.set(
+            id,
+            new Vector3(
+               Math.cos(theta) * Math.sin(phi),
+               Math.cos(phi),
+               Math.sin(theta) * Math.sin(phi),
+            ).multiplyScalar(24),
+         );
+      });
+
+      const k = 14;
+      const iterations = Math.max(50, Math.min(320, Math.round(80000 / Math.max(1, n))));
+      let temp = k * 1.5;
+      const forces = new Map<string, Vector3>(nodeIds.map((id) => [id, new Vector3()]));
+      const delta = new Vector3();
+
+      for (let step = 0; step < iterations; step++) {
+         forces.forEach((f) => f.set(0, 0, 0));
+
+         for (let i = 0; i < n; i++) {
+            const a = pos.get(nodeIds[i])!;
+            const fa = forces.get(nodeIds[i])!;
+            for (let j = i + 1; j < n; j++) {
+               const b = pos.get(nodeIds[j])!;
+               delta.subVectors(a, b);
+               let dist = delta.length();
+               if (dist < 0.05) {
+                  delta.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5);
+                  dist = delta.length() || 0.05;
+               }
+               const rep = (k * k) / dist;
+               delta.multiplyScalar(rep / dist);
+               fa.add(delta);
+               forces.get(nodeIds[j])!.sub(delta);
+            }
+         }
+
+         for (const [key] of edges) {
+            const [fromId, toId] = key.split('\u0000');
+            const a = pos.get(fromId);
+            const b = pos.get(toId);
+            if (!a || !b) continue;
+            delta.subVectors(a, b);
+            const dist = delta.length() || 0.05;
+            const att = (dist * dist) / k;
+            delta.multiplyScalar(att / dist);
+            forces.get(fromId)!.sub(delta);
+            forces.get(toId)!.add(delta);
+         }
+
+         for (const id of nodeIds) {
+            const p = pos.get(id)!;
+            const f = forces.get(id)!;
+            const len = f.length() || 1;
+            p.addScaledVector(f, Math.min(len, temp) / len);
+            p.addScaledVector(p, -0.012);
+         }
+         temp = Math.max(k * 0.1, temp * 0.985);
+      }
+
+      return pos;
+   }
+
+   private addNodeSprite(group: Group, name: string, position: Vector3, scale: number, ring: string): Sprite {
+      const texture = new CanvasTexture(this.initialsCanvas(name, ring));
+      texture.colorSpace = SRGBColorSpace;
+      const mat = new SpriteMaterial({ map: texture, transparent: true });
+      const sprite = new Sprite(mat);
+      sprite.position.copy(position);
+      sprite.scale.set(scale, scale, 1);
+      group.add(sprite);
+      return sprite;
+   }
+
+   private makeEdgeLine(
+      group: Group,
+      from: Vector3,
+      to: Vector3,
+      color: string,
+      weight: number,
+      maxWeight: number,
+   ): Mesh | null {
+      const dir = new Vector3().subVectors(to, from);
+      const len = dir.length();
+      if (len < 1e-4) return null;
+      const ndir = dir.clone().normalize();
+      const ratio = weight / maxWeight;
+      const r = 0.04 + 0.06 * Math.sqrt(ratio);
+      const geo = new CylinderGeometry(r, r, len, 6, 1, true);
+      const mat = new MeshBasicMaterial({
+         color,
+         transparent: true,
+         opacity: 0.08,
+         depthWrite: false,
+      });
+      const mesh = new Mesh(geo, mat);
+      mesh.position.copy(from.clone().lerp(to, 0.5));
+      mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), ndir);
+      group.add(mesh);
+      return mesh;
+   }
+
+   // ---- Replay: cursor + play/pause ----------------------------------------
+
+   public togglePlay(): void {
+      if (this.playing()) {
+         this.zone.run(() => this.playing.set(false));
+         this.stopAnimation();
+      } else {
+         // If at end, restart
+         if (this.cursorIndex() >= this.events.length) {
+            this.zone.run(() => this.cursorIndex.set(0));
+            this.clearPulses();
+            this.resetEdgeOpacities();
+         }
+         this.zone.run(() => this.playing.set(true));
+         this.playStartIdx = this.cursorIndex();
+         this.playStartWall = performance.now();
+         this.startAnimation();
+      }
+   }
+
+   public cycleSpeed(): void {
+      const next = this.playSpeed() === 1 ? 2 : this.playSpeed() === 2 ? 4 : 1;
+      this.zone.run(() => this.playSpeed.set(next as 1 | 2 | 4));
+      // Rebase the play clock so there's no jump
+      this.playStartIdx = this.cursorIndex();
+      this.playStartWall = performance.now();
+   }
+
+   public onSliderInput(event: Event): void {
+      const newIdx = parseInt((event.target as HTMLInputElement).value, 10);
+      this.zone.run(() => {
+         this.playing.set(false);
+      });
+      this.stopAnimation();
+      this.seekTo(newIdx);
+   }
+
+   private seekTo(newIdx: number): void {
+      const oldIdx = this.cursorIndex();
+      if (newIdx < oldIdx) {
+         // Scrub backward: clear all pulses and edge brightening, then replay revealed edges
+         this.clearPulses();
+         this.resetEdgeOpacities();
+      }
+      this.zone.run(() => this.cursorIndex.set(newIdx));
+      this.requestRender();
+   }
+
+   // ---- Animation loop -----------------------------------------------------
+
+   private startAnimation(): void {
+      if (this.animFrame) return;
+      this.animClock = performance.now();
+      const loop = () => {
+         const now = performance.now();
+         if (this.playing()) {
+            this.tickPlayback(now);
+         }
+         this.tickPulses(now);
+         if (this.autoRotate()) this.controls?.update();
+         if (this.renderer && this.scene && this.camera) {
+            this.renderer.render(this.scene, this.camera);
+         }
+         if (this.activePulses.length || this.playing() || this.autoRotate()) {
+            this.animFrame = requestAnimationFrame(loop);
+         } else {
+            this.animFrame = 0;
+         }
+      };
+      this.animFrame = requestAnimationFrame(loop);
+   }
+
+   private stopAnimation(): void {
+      if (this.animFrame) {
+         cancelAnimationFrame(this.animFrame);
+         this.animFrame = 0;
+      }
+   }
+
+   /** Advance cursor based on elapsed wall time. */
+   private tickPlayback(now: number): void {
+      const wallMs = now - this.playStartWall;
+      const speed = this.playSpeed();
+      const windowMs = this.totalWindowMs;
+      const startTimeMs = this.events.length ? (this.events[this.playStartIdx]?.timeMs ?? 0) : 0;
+
+      // How much window time has passed
+      const windowMsPerWallMs = (windowMs / (this.PLAY_DURATION_S * 1000)) * speed;
+      const curTimeMs = startTimeMs + wallMs * windowMsPerWallMs;
+
+      let idx = this.playStartIdx;
+      while (idx < this.events.length && this.events[idx].timeMs <= curTimeMs) {
+         // Emit a pulse for this event
+         this.emitPulse(idx);
+         idx++;
+      }
+
+      if (idx !== this.cursorIndex()) {
+         this.zone.run(() => this.cursorIndex.set(idx));
+      }
+
+      if (idx >= this.events.length) {
+         this.zone.run(() => this.playing.set(false));
+      }
+   }
+
+   /** Animate all active pulses; remove expired ones. */
+   private tickPulses(now: number): void {
+      const PULSE_LIFE_MS = 2000;
+      const remaining: IPulse[] = [];
+      for (const pulse of this.activePulses) {
+         const age = now - pulse.birthMs;
+         const frac = Math.min(age / PULSE_LIFE_MS, 1);
+
+         if (pulse.type === 'dot' && pulse.from) {
+            // Flow along edge
+            const t = frac;
+            pulse.sprite.position.lerpVectors(pulse.from, pulse.to, t);
+            pulse.sprite.material.opacity = 0.2 + 0.8 * Math.sin(t * Math.PI);
+            pulse.sprite.scale.setScalar(0.6 + 0.4 * Math.sin(t * Math.PI));
+         } else if (pulse.type === 'ring') {
+            // Expand and fade
+            const ringScale = 1 + 3 * frac;
+            pulse.sprite.scale.setScalar(ringScale * 2.8);
+            pulse.sprite.material.opacity = (1 - frac) * 0.85;
+         }
+
+         // Bright edge → fade back to faint
+         if (pulse.edgeMesh) {
+            const mat = pulse.edgeMesh.material as MeshBasicMaterial;
+            mat.opacity = 0.08 + 0.55 * Math.max(0, 1 - frac * 1.5);
+         }
+
+         if (age < PULSE_LIFE_MS) {
+            remaining.push(pulse);
+         } else {
+            this.pulseGroup?.remove(pulse.sprite);
+            pulse.sprite.material.dispose();
+            if (pulse.edgeMesh) {
+               // Settle edge to faint revealed state
+               (pulse.edgeMesh.material as MeshBasicMaterial).opacity = 0.22;
+            }
+         }
+      }
+      this.activePulses = remaining;
+   }
+
+   /** Emit a visual pulse for the event at `idx`. */
+   private emitPulse(idx: number): void {
+      if (!this.pulseGroup) return;
+      const ev = this.events[idx] as IReplayEventRecord & { edgeKey?: string };
+      const now = performance.now();
+
+      if (ev.type === 'vote' && ev.fromPos) {
+         // Flowing dot along the edge
+         const dot = this.makeDotSprite(ev.color);
+         dot.position.copy(ev.fromPos);
+         this.pulseGroup.add(dot);
+
+         const edgeMesh = ev.edgeKey ? this.edgeMeshes.get(ev.edgeKey) : undefined;
+
+         this.activePulses.push({
+            birthMs: now,
+            type: 'dot',
+            from: ev.fromPos.clone(),
+            to: ev.toPos.clone(),
+            sprite: dot,
+            edgeMesh,
+         });
+
+         // Briefly brighten the edge
+         if (edgeMesh) {
+            (edgeMesh.material as MeshBasicMaterial).opacity = 0.7;
+         }
+      } else if (ev.type === 'comment') {
+         // Expanding ring at author node
+         const ring = this.makeRingSprite(this.commentColor);
+         ring.position.copy(ev.toPos);
+         ring.scale.setScalar(2.8);
+         this.pulseGroup.add(ring);
+
+         this.activePulses.push({
+            birthMs: now,
+            type: 'ring',
+            to: ev.toPos.clone(),
+            sprite: ring,
+         });
+      }
+
+      // Node glow burst
+      this.nodeGlowBurst(ev.nodeId, now);
+   }
+
+   private nodeGlowBurst(nodeId: string, now: number): void {
+      const sprite = this.nodeSprites.get(nodeId);
+      const base = this.nodeBaseScale.get(nodeId) ?? 2.5;
+      if (!sprite) return;
+      // Create a brief expanding ring at the node position
+      const ring = this.makeRingSprite('#ffffff');
+      ring.position.copy(sprite.position);
+      ring.scale.setScalar(base * 1.2);
+      this.pulseGroup?.add(ring);
+      this.activePulses.push({
+         birthMs: now - 300, // short-lived
+         type: 'ring',
+         to: sprite.position.clone(),
+         sprite: ring,
+      });
+   }
+
+   private clearPulses(): void {
+      for (const pulse of this.activePulses) {
+         this.pulseGroup?.remove(pulse.sprite);
+         pulse.sprite.material.dispose();
+      }
+      this.activePulses = [];
+   }
+
+   private resetEdgeOpacities(): void {
+      for (const mesh of this.edgeMeshes.values()) {
+         (mesh.material as MeshBasicMaterial).opacity = 0.08;
+      }
+   }
+
+   // ---- Rendering ----------------------------------------------------------
+
+   private requestRender(): void {
+      if (this.animFrame) return;
+      requestAnimationFrame(() => {
+         if (this.renderer && this.scene && this.camera) {
+            if (this.autoRotate()) this.controls?.update();
+            this.renderer.render(this.scene, this.camera);
+            if (this.autoRotate()) this.requestRender();
+         }
+      });
+   }
+
+   // ---- Pointer events / picking -------------------------------------------
+
+   private readonly onPointerMove = (event: PointerEvent) => {
+      if (event.buttons) {
+         const dx = event.clientX - this.pointerDownPos.x;
+         const dy = event.clientY - this.pointerDownPos.y;
+         if (dx * dx + dy * dy > 9) this.isDragging = true;
+         return;
+      }
+      const rect = this.canvas().nativeElement.getBoundingClientRect();
+      this.pointer.set(
+         ((event.clientX - rect.left) / rect.width) * 2 - 1,
+         -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      const node = this.pick();
+      this.canvas().nativeElement.style.cursor = node ? 'pointer' : 'grab';
+      const pos = { x: event.clientX - rect.left + 12, y: event.clientY - rect.top + 12 };
+      if (node !== this.hovered()) {
+         this.zone.run(() => {
+            this.hovered.set(node);
+            this.hoverPos.set(pos);
+         });
+      } else if (node) {
+         this.zone.run(() => this.hoverPos.set(pos));
+      }
+   };
+
+   private readonly onPointerLeave = () => {
+      if (this.hovered()) {
+         this.zone.run(() => this.hovered.set(null));
+      }
+   };
+
+   private readonly onPointerDown = (event: PointerEvent) => {
+      this.pointerDownPos = { x: event.clientX, y: event.clientY };
+      this.isDragging = false;
+   };
+
+   private readonly onPointerUp = (_event: PointerEvent) => {
+      // click-to-focus could be added here
+   };
+
+   private pick(): IReplayNode | null {
+      if (!this.camera || this.pickables.length === 0) return null;
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hit = this.raycaster.intersectObjects(this.pickables.map((p) => p.sprite))[0];
+      if (!hit) return null;
+      return this.pickables.find((p) => p.sprite === hit.object)?.node ?? null;
+   }
+
+   // ---- Resize + fullscreen ------------------------------------------------
+
+   private resize(): void {
+      if (!this.renderer || !this.camera) return;
+      const { clientWidth, clientHeight } = this.wrap().nativeElement;
+      if (!clientWidth || !clientHeight) return;
+      this.renderer.setSize(clientWidth, clientHeight, false);
+      this.camera.aspect = clientWidth / clientHeight;
+      this.camera.updateProjectionMatrix();
+      this.requestRender();
+   }
+
+   public toggleFullscreen(): void {
+      if (this.isFullscreen()) {
+         if (this.fakeFullscreen()) {
+            this.fakeFullscreen.set(false);
+            this.isFullscreen.set(false);
+            setTimeout(() => this.resize());
+         } else {
+            const docEx = document as Document & { webkitExitFullscreen?: () => void };
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => void 0);
+            else docEx.webkitExitFullscreen?.();
+         }
+      } else {
+         const el = this.wrap().nativeElement;
+         const elEx = el as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
+         const req = el.requestFullscreen?.bind(el) ?? elEx.webkitRequestFullscreen?.bind(elEx);
+         if (req) {
+            req().catch(() => {
+               this.zone.run(() => {
+                  this.fakeFullscreen.set(true);
+                  this.isFullscreen.set(true);
+                  setTimeout(() => this.resize());
+               });
+            });
+         } else {
+            this.fakeFullscreen.set(true);
+            this.isFullscreen.set(true);
+            setTimeout(() => this.resize());
+         }
+      }
+   }
+
+   private readonly onFsChange = () => {
+      const docEx = document as Document & { webkitFullscreenElement?: Element };
+      const active = !!(document.fullscreenElement || docEx.webkitFullscreenElement);
+      if (!active && this.isFullscreen() && !this.fakeFullscreen()) {
+         this.zone.run(() => {
+            this.isFullscreen.set(false);
+            setTimeout(() => this.resize());
+         });
+      }
+      if (active && !this.isFullscreen()) {
+         this.zone.run(() => this.isFullscreen.set(true));
+      }
+   };
+
+   // ---- Auto-rotate + zoom -------------------------------------------------
+
+   public toggleAutoRotate(): void {
+      const next = !this.autoRotate();
+      if (this.controls) {
+         this.controls.autoRotate = next;
+         this.controls.autoRotateSpeed = 1.5;
+      }
+      this.autoRotate.set(next);
+      if (next) this.startAnimation();
+   }
+
+   public zoomIn(): void {
+      const camera = this.camera;
+      const controls = this.controls;
+      if (!camera || !controls) return;
+      camera.position.lerp(controls.target, 0.18);
+      controls.update();
+      this.requestRender();
+   }
+
+   public zoomOut(): void {
+      const camera = this.camera;
+      const controls = this.controls;
+      if (!camera || !controls) return;
+      const offset = camera.position.clone().sub(controls.target);
+      camera.position.copy(controls.target).addScaledVector(offset, 1.22);
+      controls.update();
+      this.requestRender();
+   }
+
+   // ---- Minutes window control ---------------------------------------------
+
+   public onMinutesChange(value: number): void {
+      this.minutesChange.emit(value);
+   }
+
+   // ---- Dispose ------------------------------------------------------------
+
+   private disposeGraph(): void {
+      this.stopAnimation();
+      this.clearPulses();
+      if (this.graphGroup && this.scene) {
+         this.scene.remove(this.graphGroup);
+      }
+      if (this.pulseGroup && this.scene) {
+         this.scene.remove(this.pulseGroup);
+      }
+      this.graphGroup?.traverse((obj) => {
+         if (obj instanceof Mesh) {
+            obj.geometry.dispose();
+            (obj.material as MeshBasicMaterial).dispose();
+         } else if (obj instanceof Sprite) {
+            obj.material.map?.dispose();
+            obj.material.dispose();
+         }
+      });
+      this.graphGroup = undefined;
+      this.pulseGroup = undefined;
+      this.pickables = [];
+      this.edgeMeshes.clear();
+      this.nodePositions.clear();
+      this.nodeSprites.clear();
+      this.nodeBaseScale.clear();
+      this.events = [];
+      cancelAnimationFrame(this.flyFrame);
+      this.flyFrame = 0;
+   }
+
+   private dispose(): void {
+      this.stopAnimation();
+      cancelAnimationFrame(this.flyFrame);
+      const canvas = this.canvas().nativeElement;
+      canvas.removeEventListener('pointermove', this.onPointerMove);
+      canvas.removeEventListener('pointerleave', this.onPointerLeave);
+      canvas.removeEventListener('pointerdown', this.onPointerDown);
+      canvas.removeEventListener('pointerup', this.onPointerUp);
+      document.removeEventListener('fullscreenchange', this.onFsChange);
+      document.removeEventListener('webkitfullscreenchange', this.onFsChange);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => void 0);
+      this.disposeGraph();
+      this.dotTexture?.dispose();
+      this.ringTexture?.dispose();
+      this.controls?.dispose();
+      this.renderer?.dispose();
+   }
+
+   // ---- Canvas helpers (lifted from mesh component) ------------------------
+
+   private initialsCanvas(name: string, ring: string): HTMLCanvasElement {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const cx = size / 2;
+      ctx.clearRect(0, 0, size, size);
+      ctx.beginPath();
+      ctx.arc(cx, cx, cx - 6, 0, Math.PI * 2);
+      ctx.fillStyle = ring;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cx, cx - 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#1f2429';
+      ctx.fill();
+      ctx.fillStyle = '#f5f5f5';
+      ctx.font = '600 56px manrope, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((name.trim()[0] || '?').toUpperCase(), cx, cx + 2);
+      return canvas;
+   }
+
+   private loadAvatar(userName: string, ring: string, texture: CanvasTexture): void {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+         const size = 128;
+         const canvas = document.createElement('canvas');
+         canvas.width = canvas.height = size;
+         const ctx = canvas.getContext('2d')!;
+         const cx = size / 2;
+         ctx.save();
+         ctx.beginPath();
+         ctx.arc(cx, cx, cx - 6, 0, Math.PI * 2);
+         ctx.clip();
+         ctx.drawImage(img, 0, 0, size, size);
+         ctx.restore();
+         ctx.lineWidth = 7;
+         ctx.strokeStyle = ring;
+         ctx.beginPath();
+         ctx.arc(cx, cx, cx - 5, 0, Math.PI * 2);
+         ctx.stroke();
+         try {
+            ctx.getImageData(0, 0, 1, 1);
+            texture.image = canvas;
+            texture.needsUpdate = true;
+            this.requestRender();
+         } catch {
+            /* tainted */
+         }
+      };
+      img.src = `/avatars/${encodeURIComponent(userName)}.jpg`;
+   }
+
+   private makeDotSprite(color: string): Sprite {
+      if (!this.dotTexture) this.dotTexture = this.buildDotTexture();
+      const mat = new SpriteMaterial({
+         map: this.dotTexture,
+         color,
+         transparent: true,
+         depthWrite: false,
+      });
+      const dot = new Sprite(mat);
+      dot.scale.setScalar(0.85);
+      return dot;
+   }
+
+   private makeRingSprite(color: string): Sprite {
+      if (!this.ringTexture) this.ringTexture = this.buildRingTexture();
+      const mat = new SpriteMaterial({
+         map: this.ringTexture,
+         color,
+         transparent: true,
+         depthWrite: false,
+      });
+      return new Sprite(mat);
+   }
+
+   private buildDotTexture(): CanvasTexture {
+      const size = 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const cx = size / 2;
+      const grad = ctx.createRadialGradient(cx, cx, 0, cx, cx, cx);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.4, 'rgba(255,255,255,0.9)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cx, cx, 0, Math.PI * 2);
+      ctx.fill();
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      return texture;
+   }
+
+   private buildRingTexture(): CanvasTexture {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const cx = size / 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 9;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cx, cx - 12, 0, Math.PI * 2);
+      ctx.stroke();
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      return texture;
+   }
+
+   // ---- Arrow edges (cones) for visible relations --------------------------
+
+   private makeArrowEdge(group: Group, from: Vector3, to: Vector3, color: string): void {
+      const dir = new Vector3().subVectors(to, from);
+      const len = dir.length();
+      if (len < 1e-4) return;
+      const ndir = dir.clone().normalize();
+      const up = new Vector3(0, 1, 0);
+
+      const gap = 1.0;
+      const coneHeight = Math.min(len * 0.35, 0.55);
+      const coneRadius = Math.max(0.12, coneHeight * 0.44);
+      const tip = to.clone().addScaledVector(ndir, -gap);
+      const base = tip.clone().addScaledVector(ndir, -coneHeight);
+
+      const shaftLen = Math.max(0.05, from.distanceTo(base));
+      const shaft = new Mesh(
+         new CylinderGeometry(0.04, 0.04, shaftLen, 6, 1, true),
+         new MeshBasicMaterial({ color, transparent: true, opacity: 0.45, depthWrite: false }),
+      );
+      shaft.position.copy(from.clone().lerp(base, 0.5));
+      shaft.quaternion.setFromUnitVectors(up, ndir);
+      group.add(shaft);
+
+      const arrow = new Mesh(
+         new ConeGeometry(coneRadius, coneHeight, 10),
+         new MeshBasicMaterial({ color, transparent: true, opacity: 0.75, depthWrite: false }),
+      );
+      arrow.position.copy(base.clone().lerp(tip, 0.5));
+      arrow.quaternion.setFromUnitVectors(up, ndir);
+      group.add(arrow);
+   }
+
+   // ---- Colors -------------------------------------------------------------
+
+   private readonly upColor = this.cssVar('--bs-success', '#198754');
+   private readonly downColor = this.cssVar('--bs-danger', '#dc3545');
+   private readonly commentColor = this.cssVar('--bs-info', '#0dcaf0');
+
+   private cssVar(name: string, fallback: string): string {
+      const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return value || fallback;
+   }
+}

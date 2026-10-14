@@ -1,7 +1,10 @@
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import * as voteActions from './vote.actions';
 import { VoteStateModel } from './vote.model';
-import { DEFAULT_MAX_EDGES } from '@app/components/interactions/interaction-relations';
+import {
+   DEFAULT_MAX_EDGES,
+   DEFAULT_REPLAY_MINUTES,
+} from '@app/components/interactions/interaction-relations';
 
 @State<VoteStateModel>({
    name: 'vote',
@@ -15,6 +18,8 @@ import { DEFAULT_MAX_EDGES } from '@app/components/interactions/interaction-rela
       clusterCliques: false,
       bridgeLovedHated: false,
       glowCategory: null,
+      forumView: 'mesh',
+      replayMinutes: DEFAULT_REPLAY_MINUTES,
    },
 })
 export class VoteState {
@@ -63,6 +68,16 @@ export class VoteState {
    @Selector([VoteState])
    public static getGlowCategory(state: VoteStateModel) {
       return state.glowCategory ?? null;
+   }
+
+   @Selector([VoteState])
+   public static getForumView(state: VoteStateModel) {
+      return state.forumView ?? 'mesh';
+   }
+
+   @Selector([VoteState])
+   public static getReplayMinutes(state: VoteStateModel) {
+      return state.replayMinutes ?? DEFAULT_REPLAY_MINUTES;
    }
 
    // #endregion Selectors
@@ -136,6 +151,22 @@ export class VoteState {
       { glowCategory }: voteActions.SetVoteGlowCategory,
    ) {
       patchState({ glowCategory });
+   }
+
+   @Action(voteActions.SetVoteForumView)
+   public setForumView(
+      { patchState }: StateContext<VoteStateModel>,
+      { forumView }: voteActions.SetVoteForumView,
+   ) {
+      patchState({ forumView });
+   }
+
+   @Action(voteActions.SetVoteReplayMinutes)
+   public setReplayMinutes(
+      { patchState }: StateContext<VoteStateModel>,
+      { replayMinutes }: voteActions.SetVoteReplayMinutes,
+   ) {
+      patchState({ replayMinutes });
    }
 
    // #endregion Actions

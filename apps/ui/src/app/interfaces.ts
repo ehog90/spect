@@ -336,6 +336,54 @@ export interface IForumVoteRelations {
    // replierId → { parentAuthorId → count }
    repliesByReplier: Record<string, Record<string, number>>;
 }
+
+// --- Vote/comment timeline (replay endpoint) -----------------------------
+// GET /api/votes/timeline — votes + comments from a trailing window, merged
+// into one stream ascending by `time`. Type-specific fields are present but
+// null when not applicable, so the union discriminates on `type`.
+export type TimelineEventType = 'vote' | 'comment';
+
+interface ITimelineEventCommon {
+   /** UTC ISO timestamp (vote = ingestion time, comment = Disqus post time). */
+   time: string;
+   forumId: string;
+   threadId: string | null;
+   commentId: string | null;
+}
+
+export interface ITimelineVoteEvent extends ITimelineEventCommon {
+   type: 'vote';
+   voterUserId: string;
+   /** The voted comment's author. */
+   recipientUserId: string;
+   /** 1 = up, -1 = down. */
+   vote: number;
+   authorUserId: null;
+   authorDisplayName: null;
+}
+
+export interface ITimelineCommentEvent extends ITimelineEventCommon {
+   type: 'comment';
+   authorUserId: string;
+   authorDisplayName: string | null;
+   voterUserId: null;
+   recipientUserId: null;
+   vote: null;
+}
+
+export type ITimelineEvent = ITimelineVoteEvent | ITimelineCommentEvent;
+
+export interface IVotesTimeline {
+   /** The scoped forum, or null when all forums are merged. */
+   forumId: string | null;
+   from: string;
+   to: string;
+   totalVotes: number;
+   totalComments: number;
+   /** Ascending by `time`. */
+   events: ITimelineEvent[];
+}
+
 export interface ITheme {
    chartMain: string;
    chartLegendBg: string;

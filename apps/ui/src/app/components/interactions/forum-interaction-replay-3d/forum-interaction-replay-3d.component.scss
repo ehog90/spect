@@ -1,0 +1,439 @@
+:host {
+   display: block;
+}
+
+.g3-wrap {
+   position: relative;
+   width: 100%;
+   height: clamp(28rem, 82vh, 62rem);
+   border-radius: 0.9rem;
+   overflow: hidden;
+   background:
+      radial-gradient(120% 90% at 50% 0%, rgba(var(--bs-primary-rgb), 0.08), transparent 60%),
+      var(--card-body-bg, transparent);
+}
+
+.g3-canvas {
+   display: block;
+   width: 100%;
+   height: 100%;
+   touch-action: none;
+}
+
+.g3-empty {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 0.6rem;
+   color: rgba(var(--bs-primary-rgb), 0.65);
+   font-weight: 600;
+   text-align: center;
+
+   fa-icon {
+      font-size: 1.75rem;
+      opacity: 0.7;
+   }
+}
+
+.g3-loading {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.6rem;
+   color: var(--bs-primary);
+   font-weight: 600;
+}
+
+.g3-spinner {
+   width: 1.1rem;
+   height: 1.1rem;
+   border: 0.18rem solid rgba(var(--bs-primary-rgb), 0.3);
+   border-top-color: var(--bs-primary);
+   border-radius: 50%;
+   animation: g3-spin 0.7s linear infinite;
+}
+
+@keyframes g3-spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+.g3-tooltip {
+   position: absolute;
+   z-index: 5;
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.35rem 0.6rem;
+   border-radius: 0.55rem;
+   pointer-events: none;
+   white-space: nowrap;
+   background: var(--card-body-bg, var(--bs-body-bg));
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+   box-shadow: 0 0.5rem 1.2rem -0.6rem rgba(0, 0, 0, 0.35);
+
+   strong {
+      font-weight: 700;
+   }
+
+   .g3-tt-row.g3-up {
+      color: var(--bs-success);
+   }
+
+   .g3-tt-row.g3-down {
+      color: var(--bs-danger);
+   }
+
+   .g3-tt-row.g3-reply {
+      color: var(--bs-info);
+   }
+}
+
+.g3-legend {
+   position: absolute;
+   left: 0.7rem;
+   bottom: 4.1rem;
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.4rem 0.9rem;
+   padding: 0.45rem 0.7rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+   font-size: 0.72rem;
+   font-weight: 600;
+
+   span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+   }
+}
+
+.g3-dot {
+   width: 0.7rem;
+   height: 0.7rem;
+   border-radius: 50%;
+
+   &.g3-up {
+      background: var(--bs-success);
+   }
+
+   &.g3-down {
+      background: var(--bs-danger);
+   }
+
+   &.g3-reply {
+      background: var(--bs-info);
+   }
+}
+
+.g3-hint {
+   position: absolute;
+   right: 0.7rem;
+   top: 0.7rem;
+   padding: 0.3rem 0.55rem;
+   border-radius: 0.5rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+   font-size: 0.68rem;
+}
+
+.g3-top-right {
+   position: absolute;
+   top: 0.7rem;
+   right: 0.7rem;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 0.4rem;
+   max-width: calc(100% - 1.4rem);
+
+   .g3-hint {
+      position: static;
+   }
+}
+
+.g3-controls {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: flex-end;
+   gap: 0.4rem;
+   max-width: 100%;
+}
+
+.g3-ctrl-sep {
+   width: 1px;
+   align-self: stretch;
+   margin: 0.15rem 0.1rem;
+   background: rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.g3-conn {
+   display: flex;
+   flex-direction: column;
+   gap: 0.15rem;
+   width: min(14rem, 70vw);
+   padding: 0.45rem 0.6rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+}
+
+.g3-conn-label {
+   font-size: 0.7rem;
+   font-weight: 600;
+   color: var(--bs-primary);
+
+   &.g3-conn-dirty {
+      opacity: 0.7;
+   }
+}
+
+.g3-ctrl-btn {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.4rem;
+   height: 2.4rem;
+   border-radius: 0.5rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   cursor: pointer;
+   font-size: 0.9rem;
+   transition:
+      background 0.15s,
+      color 0.15s;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.22);
+      color: var(--bs-primary);
+   }
+
+   &.active {
+      background: rgba(var(--bs-primary-rgb), 0.35);
+      color: var(--bs-primary);
+   }
+
+   &.g3-ctrl-play.active {
+      background: color-mix(in srgb, var(--bs-success) 32%, transparent);
+      border-color: var(--bs-success);
+      color: var(--bs-success);
+   }
+
+   &.g3-ctrl-speed {
+      width: auto;
+      min-width: 2.4rem;
+      padding: 0 0.5rem;
+      font-weight: 700;
+      font-size: 0.78rem;
+   }
+}
+
+.g3-wrap.g3-fakescreen {
+   position: fixed;
+   inset: 0;
+   height: 100% !important;
+   max-height: 100dvh;
+   border-radius: 0 !important;
+   z-index: 9000;
+}
+
+// --- Live tally panel (top-left) -----------------------------------------
+.rp-tally {
+   position: absolute;
+   top: 0.7rem;
+   left: 0.7rem;
+   z-index: 4;
+   width: min(15rem, calc(100% - 14rem));
+   padding: 0.5rem 0.65rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
+   color: var(--bs-primary);
+}
+
+.rp-tally-title {
+   display: flex;
+   align-items: center;
+   gap: 0.35rem;
+   font-size: 0.7rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.03em;
+   opacity: 0.8;
+   margin-bottom: 0.35rem;
+}
+
+.rp-hot {
+   display: flex;
+   flex-direction: column;
+   gap: 0.25rem;
+}
+
+.rp-hot-row {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   font-size: 0.74rem;
+}
+
+.rp-hot-name {
+   flex: 1;
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   font-weight: 600;
+}
+
+.rp-hot-score {
+   font-variant-numeric: tabular-nums;
+   font-weight: 700;
+
+   &.rp-pos {
+      color: var(--bs-success);
+   }
+
+   &.rp-neg {
+      color: var(--bs-danger);
+   }
+}
+
+.rp-hot-empty {
+   font-size: 0.72rem;
+   opacity: 0.6;
+}
+
+// --- Transport bar (bottom) ----------------------------------------------
+.rp-transport {
+   position: absolute;
+   left: 0.7rem;
+   right: 0.7rem;
+   bottom: 0.7rem;
+   z-index: 5;
+   display: flex;
+   align-items: center;
+   gap: 0.7rem;
+   padding: 0.5rem 0.75rem;
+   border-radius: 0.7rem;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   backdrop-filter: blur(4px);
+}
+
+.rp-play {
+   flex-shrink: 0;
+   width: 2.6rem;
+   height: 2.6rem;
+   border-radius: 50%;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   border: none;
+   background: var(--bs-primary);
+   color: var(--bs-body-bg, #fff);
+   cursor: pointer;
+   font-size: 1rem;
+
+   &:hover {
+      filter: brightness(1.1);
+   }
+}
+
+.rp-slider {
+   flex: 1;
+   min-width: 0;
+   accent-color: var(--bs-primary);
+   cursor: pointer;
+}
+
+.rp-readout {
+   flex-shrink: 0;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 0.1rem;
+   color: var(--bs-primary);
+   font-variant-numeric: tabular-nums;
+}
+
+.rp-time {
+   font-size: 0.82rem;
+   font-weight: 700;
+}
+
+.rp-counts {
+   display: flex;
+   gap: 0.6rem;
+   font-size: 0.68rem;
+   font-weight: 600;
+
+   .rp-c-up {
+      color: var(--bs-success);
+   }
+
+   .rp-c-down {
+      color: var(--bs-danger);
+   }
+
+   .rp-c-comment {
+      color: var(--bs-info);
+   }
+}
+
+// --- Mobile --------------------------------------------------------------
+@media (max-width: 36rem) {
+   .rp-tally {
+      width: min(11rem, calc(100% - 10rem));
+      padding: 0.4rem 0.5rem;
+   }
+
+   .g3-top-right {
+      gap: 0.3rem;
+      z-index: 3;
+
+      .g3-hint {
+         display: none;
+      }
+   }
+
+   .g3-controls {
+      gap: 0.3rem;
+   }
+
+   .g3-ctrl-btn {
+      width: 2rem;
+      height: 2rem;
+      font-size: 0.78rem;
+   }
+
+   .g3-conn {
+      width: min(12rem, 60vw);
+      padding: 0.35rem 0.5rem;
+   }
+
+   .g3-legend {
+      display: none;
+   }
+
+   .rp-transport {
+      gap: 0.5rem;
+      padding: 0.4rem 0.55rem;
+   }
+
+   .rp-counts {
+      display: none;
+   }
+}

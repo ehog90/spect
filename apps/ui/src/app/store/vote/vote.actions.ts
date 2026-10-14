@@ -1,4 +1,4 @@
-import { GlowCategory } from './vote.model';
+import { ForumView, GlowCategory } from './vote.model';
 
 export class SetVoteDaysBack {
    static readonly type = '[Vote] Set Days Back';
@@ -52,4 +52,16 @@ export class SetVoteGlowCategory {
    static readonly type = '[Vote] Set Glow Category';
 
    constructor(public readonly glowCategory: GlowCategory | null) {}
+}
+
+export class SetVoteForumView {
+   static readonly type = '[Vote] Set Forum View';
+
+   constructor(public readonly forumView: ForumView) {}
+}
+
+export class SetVoteReplayMinutes {
+   static readonly type = '[Vote] Set Replay Minutes';
+
+   constructor(public readonly replayMinutes: number) {}
 }

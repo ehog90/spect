@@ -28,6 +28,15 @@ export const DEFAULT_MAX_EDGES = 2000;
 export const MIN_MAX_EDGES = 200;
 export const MAX_MAX_EDGES = 12000;
 
+/**
+ * Default and bounds for the live-replay trailing window (minutes). Kept here
+ * so the store default, the replay slider range and the component stay in sync.
+ * Modest by default — a long window on a busy/all-forums query is large.
+ */
+export const DEFAULT_REPLAY_MINUTES = 120;
+export const MIN_REPLAY_MINUTES = 30;
+export const MAX_REPLAY_MINUTES = 240;
+
 export interface IVoteFilter {
    up: boolean;
    down: boolean;

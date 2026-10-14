@@ -11,13 +11,21 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
-import { IForumVoteRelations, IUserNameWithId, IUserVoteSummary, IWatchedForum } from '@app/interfaces';
+import {
+   IForumVoteRelations,
+   IUserNameWithId,
+   IUserVoteSummary,
+   IVotesTimeline,
+   IWatchedForum,
+} from '@app/interfaces';
 import {
    SetVoteDaysBack,
    SetVoteConnectionLimit,
    SetVoteShowUp,
    SetVoteShowDown,
    SetVoteShowReply,
+   SetVoteForumView,
+   SetVoteReplayMinutes,
 } from '@app/store/vote/vote.actions';
 import { VoteState } from '@app/store/vote/vote.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -35,6 +43,7 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { ForumInteractionMesh3dComponent } from './forum-interaction-mesh-3d/forum-interaction-mesh-3d.component';
+import { ForumInteractionReplay3dComponent } from './forum-interaction-replay-3d/forum-interaction-replay-3d.component';
 import { buildForumRelationGraph } from './interaction-relations';
 import { InteractionChartComponent } from './interaction-chart/interaction-chart.component';
 import { InteractionGraph3dComponent } from './interaction-graph-3d/interaction-graph-3d.component';
@@ -58,6 +67,7 @@ type NameLookup = Record<string, { name: string; userName: string }>;
       InteractionChartComponent,
       InteractionGraph3dComponent,
       ForumInteractionMesh3dComponent,
+      ForumInteractionReplay3dComponent,
    ],
 })
 export class InteractionsComponent {
@@ -145,6 +155,20 @@ export class InteractionsComponent {
 
    /** Max relations/profiles drawn — persisted in NGXS, driven by the mesh slider. */
    public readonly connectionLimit = this.store.selectSignal(VoteState.getConnectionLimit);
+
+   // --- Forum view toggle (mesh vs live replay) ----------------------------
+   public readonly forumView = this.store.selectSignal(VoteState.getForumView);
+   public readonly replayMinutes = this.store.selectSignal(VoteState.getReplayMinutes);
+
+   public readonly forumViewOptions: UiSegmentedOption[] = [
+      { id: 'mesh', label: 'Kapcsolatok', icon: ['fas', 'diagram-project'] },
+      { id: 'replay', label: 'Élő', icon: ['fas', 'tower-broadcast'] },
+   ];
+
+   public readonly forumTimeline = signal<IVotesTimeline | null>(null);
+   public readonly forumTimelineNameLookup = signal<NameLookup>({});
+   public readonly forumTimelineMonitor = createMonitorSignal();
+   private timelineSubscription?: Subscription;
 
    // --- Keyboard navigation for dropdowns -----------------------------------
    public readonly activeUserIndex = signal(-1);
@@ -272,6 +296,9 @@ export class InteractionsComponent {
                if (forum) {
                   this.selectedForum.set(forum);
                   this.loadForumRelations();
+                  if (this.forumView() === 'replay') {
+                     this.loadForumTimeline();
+                  }
                }
             });
       } else {
@@ -504,6 +531,9 @@ export class InteractionsComponent {
       this.forumSearch.set('');
       this.forumDropdownOpen.set(false);
       this.loadForumRelations();
+      if (this.forumView() === 'replay') {
+         this.loadForumTimeline();
+      }
       this.syncUrl();
    }
 
@@ -511,7 +541,10 @@ export class InteractionsComponent {
       this.selectedForum.set(null);
       this.forumRelations.set(null);
       this.forumNameLookup.set({});
+      this.forumTimeline.set(null);
+      this.forumTimelineNameLookup.set({});
       this.forumSubscription?.unsubscribe();
+      this.timelineSubscription?.unsubscribe();
       this.syncUrl();
    }
 
@@ -530,6 +563,47 @@ export class InteractionsComponent {
             this.forumRelations.set(relations);
             this.resolveNames(buildForumRelationGraph(relations).nodeIds, this.forumNameLookup);
          });
+   }
+
+   /** Load the timeline for the live replay view. */
+   public loadForumTimeline(): void {
+      const forum = this.selectedForum();
+      if (!forum) {
+         return;
+      }
+      this.forumTimeline.set(null);
+      this.forumTimelineNameLookup.set({});
+      this.timelineSubscription?.unsubscribe();
+      this.timelineSubscription = this.voteService
+         .getVotesTimeline(forum.disqusID, this.replayMinutes())
+         .pipe(monitorSignal(this.forumTimelineMonitor), takeUntilDestroyed(this.destroyRef))
+         .subscribe((tl) => {
+            this.forumTimeline.set(tl);
+            // Collect all user ids from the timeline events
+            const ids: string[] = [];
+            for (const ev of tl.events) {
+               if (ev.type === 'vote') {
+                  ids.push(ev.voterUserId, ev.recipientUserId);
+               } else {
+                  ids.push(ev.authorUserId);
+               }
+            }
+            this.resolveNames(ids, this.forumTimelineNameLookup);
+         });
+   }
+
+   /** Switch between the static relations mesh and the live replay view. */
+   public onForumViewChange(view: string): void {
+      this.store.dispatch(new SetVoteForumView(view as 'mesh' | 'replay'));
+      if (view === 'replay' && this.selectedForum() && !this.forumTimeline()) {
+         this.loadForumTimeline();
+      }
+   }
+
+   /** Update the replay window and reload. */
+   public onReplayMinutesChange(minutes: number): void {
+      this.store.dispatch(new SetVoteReplayMinutes(minutes));
+      this.loadForumTimeline();
    }
 
    /** Resolve a set of user ids to display names + usernames for avatars. */

@@ -239,12 +239,19 @@
       }
 
       <div class="vs-viewtoggle">
-         @if (dataMode() !== 'forum') {
+         @if (dataMode() === 'user') {
             <regor-ui-segmented
                [options]="viewOptions"
                [selected]="viewMode()"
                ariaLabel="Megjelenítés"
                (selectedChange)="onViewChange($event)"
+            />
+         } @else {
+            <regor-ui-segmented
+               [options]="forumViewOptions"
+               [selected]="forumView()"
+               ariaLabel="Fórum nézet"
+               (selectedChange)="onForumViewChange($event)"
             />
          }
       </div>
@@ -268,17 +275,27 @@
             />
          }
       } @else {
-         <regor-forum-interaction-mesh-3d
-            [graph]="forumGraph()"
-            [nameLookup]="forumNameLookup()"
-            [loading]="forumMonitor().isActive"
-            [connectionLimit]="connectionLimit()"
-            (connectionLimitChange)="setConnectionLimit($event)"
-            [showUp]="showUp()"
-            [showDown]="showDown()"
-            [showReply]="showReply()"
-            (voteFilterToggle)="onVoteFilterToggle($event)"
-         />
+         @if (forumView() === 'replay') {
+            <regor-forum-interaction-replay-3d
+               [timeline]="forumTimeline()"
+               [nameLookup]="forumTimelineNameLookup()"
+               [loading]="forumTimelineMonitor().isActive"
+               [minutes]="replayMinutes()"
+               (minutesChange)="onReplayMinutesChange($event)"
+            />
+         } @else {
+            <regor-forum-interaction-mesh-3d
+               [graph]="forumGraph()"
+               [nameLookup]="forumNameLookup()"
+               [loading]="forumMonitor().isActive"
+               [connectionLimit]="connectionLimit()"
+               (connectionLimitChange)="setConnectionLimit($event)"
+               [showUp]="showUp()"
+               [showDown]="showDown()"
+               [showReply]="showReply()"
+               (voteFilterToggle)="onVoteFilterToggle($event)"
+            />
+         }
       }
    </section>
 } @else {
