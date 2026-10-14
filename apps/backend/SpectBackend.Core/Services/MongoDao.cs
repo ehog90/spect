@@ -1326,16 +1326,36 @@ namespace SpectBackend.Services
                 RecipientUserId = v.RecipientUserId,
                 Vote = v.Vote
             }));
-            events.AddRange(commentDocs.Select(c => new VoteTimelineEvent
+
+            // A reply is a comment with a parent (p). Resolve the parent's author (the reply's recipient)
+            // from the comments already in the window — best-effort, null when the parent predates the window.
+            // No extra query: this reuses the comments we fetched.
+            var authorByCommentId = commentDocs
+                .Where(c => c.CommentBody?.DisqusId != null)
+                .GroupBy(c => c.CommentBody.DisqusId)
+                .ToDictionary(g => g.Key, g => g.First().CommentBody.Author?.UserId);
+
+            var comments = 0;
+            var replies = 0;
+            foreach (var c in commentDocs)
             {
-                Type = "comment",
-                Time = c.CommentBody.Time,
-                ForumId = c.ForumId,
-                ThreadId = c.ThreadBody?.ThreadId,
-                CommentId = c.CommentBody.DisqusId,
-                AuthorUserId = c.CommentBody.Author?.UserId,
-                AuthorDisplayName = c.CommentBody.Author?.DisplayName
-            }));
+                var isReply = !string.IsNullOrEmpty(c.ParentCommentId);
+                if (isReply) replies++; else comments++;
+                events.Add(new VoteTimelineEvent
+                {
+                    Type = isReply ? "reply" : "comment",
+                    Time = c.CommentBody.Time,
+                    ForumId = c.ForumId,
+                    ThreadId = c.ThreadBody?.ThreadId,
+                    CommentId = c.CommentBody.DisqusId,
+                    AuthorUserId = c.CommentBody.Author?.UserId,
+                    AuthorDisplayName = c.CommentBody.Author?.DisplayName,
+                    ParentCommentId = isReply ? c.ParentCommentId : null,
+                    RecipientUserId = isReply && authorByCommentId.TryGetValue(c.ParentCommentId, out var parentAuthor)
+                        ? parentAuthor
+                        : null
+                });
+            }
             events.Sort((a, b) => a.Time.CompareTo(b.Time));
 
             return new VoteTimeline
@@ -1344,7 +1364,8 @@ namespace SpectBackend.Services
                 From = from,
                 To = to,
                 TotalVotes = voteDocs.Count,
-                TotalComments = commentDocs.Count,
+                TotalComments = comments,
+                TotalReplies = replies,
                 Events = events
             };
         }

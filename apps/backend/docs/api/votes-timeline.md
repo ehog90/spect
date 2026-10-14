@@ -1,9 +1,13 @@
 # Votes — Activity Timeline
 
-A merged, time-ordered stream of **votes cast** and **comments posted** over a trailing window,
-so the UI can replay activity along an elapsed-time slider. Both event kinds carry the `time`
-they occurred; the client scrubs a single slider over `[from, to]` and reveals each event as its
-`time` is passed.
+A merged, time-ordered stream of **votes cast**, **comments posted**, and **replies** over a
+trailing window, so the UI can replay activity along an elapsed-time slider. Every event carries
+the `time` it occurred; the client scrubs a single slider over `[from, to]` and reveals each event
+as its `time` is passed.
+
+A **reply** is a comment that has a parent, emitted as its own `reply` event (not `comment`),
+carrying the comment it answers (`parentCommentId`) and that parent's author (`recipientUserId`) —
+mirroring a vote's voter → recipient.
 
 Votes come from the `votesWithTime` collection, which keeps **one entry per (comment, voter)** —
 the voter's *current* vote. Re-voting updates it in place; a retraction removes it. So the stream
@@ -34,6 +38,7 @@ GET /api/votes/timeline
   "to": "2026-10-14T09:00:00Z",
   "totalVotes": 2,
   "totalComments": 1,
+  "totalReplies": 1,
   "events": [
     {
       "type": "comment",
@@ -45,7 +50,8 @@ GET /api/votes/timeline
       "recipientUserId": null,
       "vote": null,
       "authorUserId": "222",
-      "authorDisplayName": "Jane"
+      "authorDisplayName": "Jane",
+      "parentCommentId": null
     },
     {
       "type": "vote",
@@ -57,7 +63,21 @@ GET /api/votes/timeline
       "recipientUserId": "222",
       "vote": 1,
       "authorUserId": null,
-      "authorDisplayName": null
+      "authorDisplayName": null,
+      "parentCommentId": null
+    },
+    {
+      "type": "reply",
+      "time": "2026-10-14T08:14:20Z",
+      "forumId": "exampleforum",
+      "threadId": "9988776655",
+      "commentId": "6150000002",
+      "voterUserId": null,
+      "recipientUserId": "222",
+      "vote": null,
+      "authorUserId": "333",
+      "authorDisplayName": "Bob",
+      "parentCommentId": "6150000001"
     },
     {
       "type": "vote",
@@ -69,7 +89,8 @@ GET /api/votes/timeline
       "recipientUserId": "222",
       "vote": -1,
       "authorUserId": null,
-      "authorDisplayName": null
+      "authorDisplayName": null,
+      "parentCommentId": null
     }
   ]
 }
@@ -81,7 +102,8 @@ GET /api/votes/timeline
 | `from`          | datetime (UTC)     | Start of the window (`to − minutes`).                              |
 | `to`            | datetime (UTC)     | End of the window (server time the request was handled).           |
 | `totalVotes`    | int                | Number of `vote` events in `events`.                               |
-| `totalComments` | int                | Number of `comment` events in `events`.                            |
+| `totalComments` | int                | Number of top-level `comment` events in `events`.                  |
+| `totalReplies`  | int                | Number of `reply` events in `events`.                              |
 | `events`        | array              | All events, **ascending by `time`**. See below.                    |
 
 #### Event object
@@ -90,18 +112,19 @@ Every event has `type`, `time`, `forumId`, `threadId`, `commentId`. The remainin
 populated per type; **fields not relevant to the event's type are `null`** (they are present in
 the JSON, not omitted).
 
-| Field               | Type           | Present for | Description                                               |
-|---------------------|----------------|-------------|-----------------------------------------------------------|
-| `type`              | string         | all         | `"vote"` or `"comment"`.                                  |
-| `time`              | datetime (UTC) | all         | When the event occurred — the value to position on the slider. |
-| `forumId`           | string         | all         | Forum of the comment.                                     |
-| `threadId`          | string         | all         | Thread of the comment.                                    |
-| `commentId`         | string         | all         | Disqus id of the comment voted on / posted.               |
-| `voterUserId`       | string         | vote        | User who cast the vote.                                   |
-| `recipientUserId`   | string         | vote        | Author of the voted comment (the vote's recipient).       |
-| `vote`              | int            | vote        | `1` (up) or `-1` (down). Retractions never appear.        |
-| `authorUserId`      | string         | comment     | User who posted the comment.                              |
-| `authorDisplayName` | string         | comment     | Display name of the comment author.                       |
+| Field               | Type           | Present for    | Description                                               |
+|---------------------|----------------|----------------|-----------------------------------------------------------|
+| `type`              | string         | all            | `"vote"`, `"comment"`, or `"reply"`.                      |
+| `time`              | datetime (UTC) | all            | When the event occurred — the value to position on the slider. |
+| `forumId`           | string         | all            | Forum of the comment.                                     |
+| `threadId`          | string         | all            | Thread of the comment.                                    |
+| `commentId`         | string         | all            | Disqus id of the comment voted on / posted / replied with. |
+| `voterUserId`       | string         | vote           | User who cast the vote.                                   |
+| `recipientUserId`   | string         | vote, reply    | Vote: author of the voted comment. Reply: author of the parent comment (best-effort — `null` if the parent predates the window). |
+| `vote`              | int            | vote           | `1` (up) or `-1` (down). Retractions never appear.        |
+| `authorUserId`      | string         | comment, reply | User who posted the comment / reply.                      |
+| `authorDisplayName` | string         | comment, reply | Display name of that author.                              |
+| `parentCommentId`   | string         | reply          | The comment this reply answers.                           |
 
 ### Example
 
@@ -132,8 +155,13 @@ For a running vote tally per comment, fold the `vote` events up to `cur`, keyed 
   slider at the new time); a **retraction deletes it**, so retracted votes are absent from the
   stream entirely.
 - **Vote time is ingestion time** (UTC, when the backend processed the vote). Disqus vote events
-  carry no timestamp of their own, so this is the closest available "when". Comment time is the
-  Disqus **post time** (`comment.time`), also treated as UTC.
+  carry no timestamp of their own, so this is the closest available "when". Comment and reply time
+  is the Disqus **post time** (`comment.time`), also treated as UTC.
+- **Comment vs reply.** Both come from the comments collection; an event is a `reply` when the
+  comment has a parent, otherwise a top-level `comment`. The reply's `recipientUserId` (parent
+  author) is resolved from comments **inside the same window** — if the parent was posted earlier
+  than `from`, it isn't fetched and `recipientUserId` is `null` (the `parentCommentId` is always
+  present). Each event's `commentId` is the comment/reply's own id.
 - **Window reference.** `from`/`to` and both event streams are filtered against the same UTC
   cutoff (`to − minutes`).
 - **No pagination.** The full window is returned in one response. A long window on a busy forum
@@ -143,10 +171,12 @@ For a running vote tally per comment, fold the `vote` events up to `cur`, keyed 
 
 ## Performance
 
-- **Votes** use the ascending `ts` index on `votesWithTime`: one range scan over the window
-  (`forumId`, when given, is filtered within that already-bounded set). Uniqueness and the
-  per-vote upsert/delete ride the composite `_id` (`{commentId, voterId}`), so no extra index.
-- **Comments** use the existing ascending `comment.time` index: one range scan over the window,
-  narrowed to `forum` when given; the heavy `images` field is projected out.
+- **Votes** use the compound `{ forumId, ts }` index on `votesWithTime`: a forum-scoped query is an
+  equality-prefix + time-range scan (optimal); an all-forums query falls back to a scan over the
+  window. Uniqueness and the per-vote upsert/delete ride the composite `_id` (`{commentId, voterId}`),
+  so no extra index.
+- **Comments & replies** use the existing ascending `comment.time` index: one range scan over the
+  window, narrowed to `forum` when given; the heavy `images` field is projected out. Replies are
+  split out and their parent author resolved in memory from that same result set — no extra query.
 
-Cost scales with how many votes and comments fell inside the window.
+Cost scales with how many votes, comments, and replies fell inside the window.
