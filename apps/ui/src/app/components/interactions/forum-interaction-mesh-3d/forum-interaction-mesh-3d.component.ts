@@ -9,6 +9,7 @@ import {
    effect,
    inject,
    input,
+   output,
    signal,
    viewChild,
 } from '@angular/core';
@@ -33,7 +34,21 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-import { IVoteRelationGraph } from '../interaction-relations';
+import {
+   IVoteRelationGraph,
+   MIN_MAX_EDGES,
+   MAX_MAX_EDGES,
+   DEFAULT_MAX_EDGES,
+} from '../interaction-relations';
+import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
+import { Store } from '@ngxs/store';
+import { VoteState } from '@app/store/vote/vote.state';
+import {
+   SetVoteAutoRotate,
+   SetVoteClusterCliques,
+   SetVoteBridgeLovedHated,
+   SetVoteGlowCategory,
+} from '@app/store/vote/vote.actions';
 
 interface IMeshNode {
    id: string;
@@ -145,6 +160,34 @@ interface IEdge {
          <div class="g3-top-right">
             @if (hasData()) {
                <div class="g3-controls">
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn g3-vt g3-vt-up"
+                     [class.active]="showUp()"
+                     (click)="voteFilterToggle.emit('up')"
+                     title="Upvote-ok mutatása"
+                  >
+                     <fa-icon icon="arrow-up" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn g3-vt g3-vt-down"
+                     [class.active]="showDown()"
+                     (click)="voteFilterToggle.emit('down')"
+                     title="Downvote-ok mutatása"
+                  >
+                     <fa-icon icon="arrow-down" />
+                  </button>
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn g3-vt g3-vt-reply"
+                     [class.active]="showReply()"
+                     (click)="voteFilterToggle.emit('reply')"
+                     title="Válaszok mutatása"
+                  >
+                     <fa-icon icon="reply" />
+                  </button>
+                  <span class="g3-ctrl-sep"></span>
                   <button type="button" class="g3-ctrl-btn" (click)="zoomOut()" title="Kicsinyítés">
                      <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
                   </button>
@@ -235,32 +278,67 @@ interface IEdge {
                      <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
                   </button>
                </div>
+               <div class="g3-conn">
+                  <regor-range-selector
+                     [value]="connectionLimit()"
+                     (valueChange)="connectionLimitChange.emit($event)"
+                     [min]="connMin"
+                     [max]="connMax"
+                     [step]="connStep"
+                     ariaLabel="Kapcsolatok száma"
+                     [textTemplateStable]="connStable"
+                     [textTemplateDirty]="connDirty"
+                  />
+                  <ng-template let-value #connStable>
+                     <span class="g3-conn-label">{{ value }} kapcsolat</span>
+                  </ng-template>
+                  <ng-template let-value #connDirty>
+                     <span class="g3-conn-label g3-conn-dirty">{{ value }} kapcsolat</span>
+                  </ng-template>
+               </div>
             }
             <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
          </div>
       </div>
    `,
    styleUrl: './forum-interaction-mesh-3d.component.scss',
-   imports: [FaIconComponent],
+   imports: [FaIconComponent, RangeSelectorComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForumInteractionMesh3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
+   private readonly store = inject(Store);
 
    public readonly graph = input<IVoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
+
+   /** Max relations/profiles to draw; two-way bound + persisted by the parent. */
+   public readonly connectionLimit = input<number>(DEFAULT_MAX_EDGES);
+   public readonly connectionLimitChange = output<number>();
+
+   /** Vote-type filter state, owned by the parent; the toolbar toggles emit. */
+   public readonly showUp = input(true);
+   public readonly showDown = input(true);
+   public readonly showReply = input(true);
+   public readonly voteFilterToggle = output<'up' | 'down' | 'reply'>();
+
+   protected readonly connMin = MIN_MAX_EDGES;
+   protected readonly connMax = MAX_MAX_EDGES;
+   protected readonly connStep = 100;
 
    protected readonly hasData = signal(false);
    protected readonly hovered = signal<IMeshNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
-   protected readonly autoRotate = signal(false);
-   protected readonly clusterCliques = signal(false);
-   protected readonly bridgeLovedHated = signal(false);
-   protected readonly glowCategory = signal<GlowCategory | null>(null);
+   protected readonly autoRotate = signal(this.store.selectSnapshot(VoteState.getAutoRotate));
+   protected readonly clusterCliques = signal(this.store.selectSnapshot(VoteState.getClusterCliques));
+   protected readonly bridgeLovedHated = signal(this.store.selectSnapshot(VoteState.getBridgeLovedHated));
+   protected readonly glowCategory = signal<GlowCategory | null>(
+      this.store.selectSnapshot(VoteState.getGlowCategory),
+   );
    protected readonly glowMenuOpen = signal(false);
    protected readonly searchQuery = signal('');
    private selectedNodeId: string | null = null;
@@ -370,7 +448,14 @@ export class ForumInteractionMesh3dComponent {
       });
 
       this.ready.set(true);
+
+      // Apply a persisted auto-rotate preference now that controls exist.
+      if (this.autoRotate() && this.controls) {
+         this.controls.autoRotate = true;
+         this.controls.autoRotateSpeed = 1.5;
+      }
       this.rebuild();
+      if (this.autoRotate()) this.requestRender();
 
       document.addEventListener('fullscreenchange', this.onFsChange);
       document.addEventListener('webkitfullscreenchange', this.onFsChange);
@@ -552,7 +637,10 @@ export class ForumInteractionMesh3dComponent {
       });
 
       const k = 14; // ideal edge length
-      const iterations = 320;
+      // Repulsion is O(n²) per step, so scale the step count down as the graph
+      // grows to keep large layouts (thousands of profiles) from freezing the
+      // tab. Small graphs still get the full, high-quality pass.
+      const iterations = Math.max(50, Math.min(320, Math.round(80000 / Math.max(1, n))));
       let temp = k * 1.5;
       const forces = new Map<string, Vector3>(ids.map((id) => [id, new Vector3()]));
       const delta = new Vector3();
@@ -921,6 +1009,7 @@ export class ForumInteractionMesh3dComponent {
          this.controls.autoRotateSpeed = 1.5;
       }
       this.autoRotate.set(next);
+      this.store.dispatch(new SetVoteAutoRotate(next));
       if (next) this.requestRender();
    }
 
@@ -929,12 +1018,14 @@ export class ForumInteractionMesh3dComponent {
    /** Relayout so mutual upvoters cluster together, keeping the current view. */
    public toggleClusterCliques(): void {
       this.clusterCliques.update((v) => !v);
+      this.store.dispatch(new SetVoteClusterCliques(this.clusterCliques()));
       this.rebuild(true);
    }
 
    /** Light only the lines connecting net-loved and net-hated users. */
    public toggleBridgeLovedHated(): void {
       this.bridgeLovedHated.update((v) => !v);
+      this.store.dispatch(new SetVoteBridgeLovedHated(this.bridgeLovedHated()));
       this.updateHighlights();
    }
 
@@ -1274,6 +1365,7 @@ export class ForumInteractionMesh3dComponent {
 
    public setGlow(category: GlowCategory | null): void {
       this.glowCategory.set(category);
+      this.store.dispatch(new SetVoteGlowCategory(category));
       this.glowMenuOpen.set(false);
       this.updateLeaderGlows();
    }

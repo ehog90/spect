@@ -12,7 +12,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { IForumVoteRelations, IUserNameWithId, IUserVoteSummary, IWatchedForum } from '@app/interfaces';
-import { SetVoteDaysBack } from '@app/store/vote/vote.actions';
+import {
+   SetVoteDaysBack,
+   SetVoteConnectionLimit,
+   SetVoteShowUp,
+   SetVoteShowDown,
+   SetVoteShowReply,
+} from '@app/store/vote/vote.actions';
 import { VoteState } from '@app/store/vote/vote.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
@@ -104,17 +110,21 @@ export class InteractionsComponent {
    public readonly forumMonitor = createMonitorSignal();
 
    public readonly forumGraph = computed(() =>
-      buildForumRelationGraph(this.forumRelations(), {
-         up: this.showUp(),
-         down: this.showDown(),
-         reply: this.showReply(),
-      }),
+      buildForumRelationGraph(
+         this.forumRelations(),
+         {
+            up: this.showUp(),
+            down: this.showDown(),
+            reply: this.showReply(),
+         },
+         this.connectionLimit(),
+      ),
    );
 
-   /** Independent edge-type toggles for the forum relations view. */
-   public readonly showUp = signal(true);
-   public readonly showDown = signal(true);
-   public readonly showReply = signal(true);
+   /** Independent edge-type toggles for the forum relations view — persisted. */
+   public readonly showUp = this.store.selectSignal(VoteState.getShowUp);
+   public readonly showDown = this.store.selectSignal(VoteState.getShowDown);
+   public readonly showReply = this.store.selectSignal(VoteState.getShowReply);
    public readonly filteredForums = computed(() => {
       const term = this.forumSearch().trim().toLowerCase();
       // Only active (non-deactivated) forums are selectable.
@@ -132,6 +142,9 @@ export class InteractionsComponent {
 
    /** Trailing window in days — persisted in NGXS so it survives reloads. */
    public readonly daysBack = this.store.selectSignal(VoteState.getDaysBack);
+
+   /** Max relations/profiles drawn — persisted in NGXS, driven by the mesh slider. */
+   public readonly connectionLimit = this.store.selectSignal(VoteState.getConnectionLimit);
 
    // --- Keyboard navigation for dropdowns -----------------------------------
    public readonly activeUserIndex = signal(-1);
@@ -205,6 +218,16 @@ export class InteractionsComponent {
 
    public setDaysBack(value: number): void {
       this.store.dispatch(new SetVoteDaysBack(value));
+   }
+
+   public setConnectionLimit(value: number): void {
+      this.store.dispatch(new SetVoteConnectionLimit(value));
+   }
+
+   public onVoteFilterToggle(type: 'up' | 'down' | 'reply'): void {
+      if (type === 'up') this.store.dispatch(new SetVoteShowUp(!this.showUp()));
+      else if (type === 'down') this.store.dispatch(new SetVoteShowDown(!this.showDown()));
+      else this.store.dispatch(new SetVoteShowReply(!this.showReply()));
    }
 
    public onViewChange(view: string): void {

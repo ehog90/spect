@@ -239,37 +239,7 @@
       }
 
       <div class="vs-viewtoggle">
-         @if (dataMode() === 'forum') {
-            <div class="vs-type-toggles" role="group" aria-label="Él típusok">
-               <button
-                  type="button"
-                  class="vs-type-btn vs-up"
-                  [class.active]="showUp()"
-                  [attr.aria-pressed]="showUp()"
-                  (click)="showUp.set(!showUp())"
-               >
-                  <fa-icon icon="arrow-up" /> Upvote
-               </button>
-               <button
-                  type="button"
-                  class="vs-type-btn vs-down"
-                  [class.active]="showDown()"
-                  [attr.aria-pressed]="showDown()"
-                  (click)="showDown.set(!showDown())"
-               >
-                  <fa-icon icon="arrow-down" /> Downvote
-               </button>
-               <button
-                  type="button"
-                  class="vs-type-btn vs-reply"
-                  [class.active]="showReply()"
-                  [attr.aria-pressed]="showReply()"
-                  (click)="showReply.set(!showReply())"
-               >
-                  <fa-icon icon="reply" /> Válasz
-               </button>
-            </div>
-         } @else {
+         @if (dataMode() !== 'forum') {
             <regor-ui-segmented
                [options]="viewOptions"
                [selected]="viewMode()"
@@ -302,6 +272,12 @@
             [graph]="forumGraph()"
             [nameLookup]="forumNameLookup()"
             [loading]="forumMonitor().isActive"
+            [connectionLimit]="connectionLimit()"
+            (connectionLimitChange)="setConnectionLimit($event)"
+            [showUp]="showUp()"
+            [showDown]="showDown()"
+            [showReply]="showReply()"
+            (voteFilterToggle)="onVoteFilterToggle($event)"
          />
       }
    </section>

@@ -18,8 +18,15 @@ export interface IVoteRelationGraph {
    weightById: Record<string, number>;
 }
 
-/** Keep the chart legible — only the strongest relations are drawn. */
-const MAX_EDGES = 600;
+/**
+ * Default and bounds for how many of the strongest relations are drawn.
+ * Exposed so the store default, the slider range and the graph builder stay
+ * in sync. Higher values show dramatically more connections and profiles at
+ * the cost of a heavier force-layout pass.
+ */
+export const DEFAULT_MAX_EDGES = 2000;
+export const MIN_MAX_EDGES = 200;
+export const MAX_MAX_EDGES = 12000;
 
 export interface IVoteFilter {
    up: boolean;
@@ -32,11 +39,13 @@ const ALL_FILTER: IVoteFilter = { up: true, down: true, reply: true };
 /**
  * Flattens the forum-relations maps into a capped, ranked directed edge list
  * shared by the 2D network chart and the 3D mesh. Each field in `filter`
- * independently enables or disables that edge type.
+ * independently enables or disables that edge type. `maxEdges` caps how many
+ * of the strongest relations survive (and so, indirectly, the profile count).
  */
 export function buildForumRelationGraph(
    relations: IForumVoteRelations | null,
    filter: IVoteFilter = ALL_FILTER,
+   maxEdges: number = DEFAULT_MAX_EDGES,
 ): IVoteRelationGraph {
    if (!relations) {
       return { edges: [], nodeIds: [], weightById: {} };
@@ -78,7 +87,7 @@ export function buildForumRelationGraph(
 
    const edges = Array.from(byPair.values())
       .sort((a, b) => b.total - a.total)
-      .slice(0, MAX_EDGES);
+      .slice(0, Math.max(1, Math.floor(maxEdges)));
 
    const weightById: Record<string, number> = {};
    for (const edge of edges) {
