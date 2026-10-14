@@ -36,6 +36,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ITimelineEvent, IVotesTimeline } from '@app/interfaces';
 import { DEFAULT_REPLAY_MINUTES, MIN_REPLAY_MINUTES, MAX_REPLAY_MINUTES } from '../interaction-relations';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
+import { computeLayout } from './layout-core';
 
 // ---- Internal types -------------------------------------------------------
 
@@ -91,13 +92,13 @@ interface IPulse {
       <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" #wrap>
          <canvas #canvas class="g3-canvas"></canvas>
 
-         @if (!hasData() && !loading()) {
+         @if (!hasData() && !loading() && !computing()) {
             <div class="g3-empty">
                <fa-icon [icon]="['fas', 'inbox']" />
                <span>Nincs megjeleníthető aktivitás ebben az időszakban.</span>
             </div>
          }
-         @if (loading()) {
+         @if (loading() || computing()) {
             <div class="g3-loading" role="status" aria-live="polite">
                <span class="g3-spinner" aria-hidden="true"></span>
                Élő visszajátszás betöltése...
@@ -244,6 +245,12 @@ export class ForumInteractionReplay3dComponent {
    private nodePositions = new Map<string, Vector3>();
    private nodeSprites = new Map<string, Sprite>();
    private nodeBaseScale = new Map<string, number>();
+   /** Count of interactions a node has accumulated up to the cursor. */
+   private nodeInteractions = new Map<string, number>();
+   /** Scale each node is animating toward (grows with interaction count). */
+   private nodeTargetScale = new Map<string, number>();
+   /** True while any node sprite is still easing toward its target scale. */
+   private nodeScalesDirty = false;
    private events: IReplayEventRecord[] = [];
    private activePulses: IPulse[] = [];
    private animFrame = 0;
@@ -256,12 +263,28 @@ export class ForumInteractionReplay3dComponent {
    private dotTexture?: CanvasTexture;
    private ringTexture?: CanvasTexture;
 
+   /** Off-main-thread force-layout worker; computed positions arrive async. */
+   private layoutWorker?: Worker;
+   /** Incremented per rebuild so stale worker results can be discarded. */
+   private buildToken = 0;
+   /** Context captured at rebuild, consumed when the worker returns positions. */
+   private pendingBuild?: {
+      tl: IVotesTimeline;
+      nodeIds: string[];
+      edgeCounts: Map<string, { up: number; down: number }>;
+      replyCounts: Map<string, number>;
+   };
+   /** Avatars to fetch lazily — populated per node, loaded on first reveal. */
+   private avatarPending = new Map<string, { userName: string; ring: string }>();
+
    private readonly wrap = viewChild.required<ElementRef<HTMLDivElement>>('wrap');
    private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
    // --- Replay signals -----------------------------------------------------
    protected readonly hasData = signal(false);
    protected readonly ready = signal(false);
+   /** True while the layout worker is computing node positions. */
+   protected readonly computing = signal(false);
    protected readonly playing = signal(false);
    protected readonly playSpeed = signal<1 | 2 | 4>(1);
    /**
@@ -427,12 +450,12 @@ export class ForumInteractionReplay3dComponent {
       const tl = this.timeline();
       if (!tl || tl.events.length === 0) {
          this.hasData.set(false);
+         this.computing.set(false);
          this.zone.run(() => this.playing.set(false));
          this.requestRender();
          return;
       }
 
-      this.hasData.set(true);
       this._fromMs = new Date(tl.from).getTime();
       this.windowMs = new Date(tl.to).getTime() - this._fromMs || 1;
 
@@ -470,7 +493,67 @@ export class ForumInteractionReplay3dComponent {
       }
 
       const nodeIds = Array.from(nodeSet);
-      const positions = this.layout(nodeIds, edgeCounts);
+
+      // Build a flat edge-index array for the layout worker. Attraction uses
+      // edge endpoints only (weights are applied later when drawing), so the
+      // worker needs nothing but the node count and these index pairs.
+      const indexOf = new Map<string, number>();
+      nodeIds.forEach((id, i) => indexOf.set(id, i));
+      const edgeKeys = Array.from(edgeCounts.keys());
+      const edgeIdx = new Int32Array(edgeKeys.length * 2);
+      for (let e = 0; e < edgeKeys.length; e++) {
+         const sep = edgeKeys[e].indexOf('\u0000');
+         edgeIdx[e * 2] = indexOf.get(edgeKeys[e].slice(0, sep))!;
+         edgeIdx[e * 2 + 1] = indexOf.get(edgeKeys[e].slice(sep + 1))!;
+      }
+
+      this.pendingBuild = { tl, nodeIds, edgeCounts, replyCounts };
+      const token = ++this.buildToken;
+      this.computing.set(true);
+      this.requestRender();
+      this.runLayout(token, nodeIds.length, edgeIdx);
+   }
+
+   /** Run the force layout off the main thread, falling back to inline compute. */
+   private runLayout(token: number, n: number, edges: Int32Array): void {
+      if (typeof Worker !== 'undefined') {
+         if (!this.layoutWorker) {
+            this.layoutWorker = new Worker(new URL('./layout.worker', import.meta.url));
+            this.layoutWorker.onmessage = ({
+               data,
+            }: MessageEvent<{ reqId: number; positions: Float32Array }>) => {
+               this.onLayoutResult(data.reqId, data.positions);
+            };
+         }
+         this.layoutWorker.postMessage({ reqId: token, n, edges }, [edges.buffer]);
+      } else {
+         this.onLayoutResult(token, computeLayout(n, edges));
+      }
+   }
+
+   /** Receive computed positions and finish building the scene (ignores stale results). */
+   private onLayoutResult(token: number, flat: Float32Array): void {
+      if (token !== this.buildToken || !this.pendingBuild) return;
+      const { nodeIds } = this.pendingBuild;
+      const positions = new Map<string, Vector3>();
+      for (let i = 0; i < nodeIds.length; i++) {
+         positions.set(nodeIds[i], new Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]));
+      }
+      this.zone.run(() => this.computing.set(false));
+      this.finishBuild(positions);
+   }
+
+   /** Build sprites, edges and event records once node positions are known. */
+   private finishBuild(positions: Map<string, Vector3>): void {
+      const scene = this.scene;
+      const camera = this.camera;
+      const controls = this.controls;
+      const ctx = this.pendingBuild;
+      if (!scene || !camera || !controls || !ctx) return;
+      const { tl, nodeIds, edgeCounts, replyCounts } = ctx;
+      this.pendingBuild = undefined;
+
+      this.hasData.set(true);
       this.nodePositions = positions;
 
       const group = new Group();
@@ -494,8 +577,9 @@ export class ForumInteractionReplay3dComponent {
          this.nodeBaseScale.set(id, scale);
          const node: IReplayNode = { id, name, userName: entry?.userName };
          this.pickables.push({ sprite, node });
+         // Defer avatar fetch until the node first appears during playback.
          if (entry?.userName) {
-            this.loadAvatar(entry.userName, '#4da6ff', sprite.material.map as CanvasTexture);
+            this.avatarPending.set(id, { userName: entry.userName, ring: '#4da6ff' });
          }
       }
 
@@ -601,76 +685,6 @@ export class ForumInteractionReplay3dComponent {
       this.requestRender();
    }
 
-   /** Lightweight force-directed layout (no clique mode needed here). */
-   private layout(nodeIds: string[], edges: Map<string, { up: number; down: number }>): Map<string, Vector3> {
-      const n = nodeIds.length;
-      const pos = new Map<string, Vector3>();
-      nodeIds.forEach((id, i) => {
-         const phi = Math.acos(1 - (2 * (i + 0.5)) / n);
-         const theta = Math.PI * (3 - Math.sqrt(5)) * i;
-         pos.set(
-            id,
-            new Vector3(
-               Math.cos(theta) * Math.sin(phi),
-               Math.cos(phi),
-               Math.sin(theta) * Math.sin(phi),
-            ).multiplyScalar(24),
-         );
-      });
-
-      const k = 14;
-      const iterations = Math.max(50, Math.min(320, Math.round(80000 / Math.max(1, n))));
-      let temp = k * 1.5;
-      const forces = new Map<string, Vector3>(nodeIds.map((id) => [id, new Vector3()]));
-      const delta = new Vector3();
-
-      for (let step = 0; step < iterations; step++) {
-         forces.forEach((f) => f.set(0, 0, 0));
-
-         for (let i = 0; i < n; i++) {
-            const a = pos.get(nodeIds[i])!;
-            const fa = forces.get(nodeIds[i])!;
-            for (let j = i + 1; j < n; j++) {
-               const b = pos.get(nodeIds[j])!;
-               delta.subVectors(a, b);
-               let dist = delta.length();
-               if (dist < 0.05) {
-                  delta.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5);
-                  dist = delta.length() || 0.05;
-               }
-               const rep = (k * k) / dist;
-               delta.multiplyScalar(rep / dist);
-               fa.add(delta);
-               forces.get(nodeIds[j])!.sub(delta);
-            }
-         }
-
-         for (const [key] of edges) {
-            const [fromId, toId] = key.split('\u0000');
-            const a = pos.get(fromId);
-            const b = pos.get(toId);
-            if (!a || !b) continue;
-            delta.subVectors(a, b);
-            const dist = delta.length() || 0.05;
-            const att = (dist * dist) / k;
-            delta.multiplyScalar(att / dist);
-            forces.get(fromId)!.sub(delta);
-            forces.get(toId)!.add(delta);
-         }
-
-         for (const id of nodeIds) {
-            const p = pos.get(id)!;
-            const f = forces.get(id)!;
-            const len = f.length() || 1;
-            p.addScaledVector(f, Math.min(len, temp) / len);
-            p.addScaledVector(p, -0.012);
-         }
-         temp = Math.max(k * 0.1, temp * 0.985);
-      }
-
-      return pos;
-   }
-
    private addNodeSprite(group: Group, name: string, position: Vector3, scale: number, ring: string): Sprite {
       const texture = new CanvasTexture(this.initialsCanvas(name, ring));
       texture.colorSpace = SRGBColorSpace;
@@ -759,6 +773,7 @@ export class ForumInteractionReplay3dComponent {
          // Scrub backward: clear pulses, reset edge opacities, re-scan from start
          this.clearPulses();
          this.resetEdgeOpacities();
+         this.resetNodeScales();
          this._cursorIdx = 0;
       }
       // Find the event count corresponding to this time offset
@@ -774,8 +789,8 @@ export class ForumInteractionReplay3dComponent {
                const mesh = this.edgeMeshes.get(evRec.edgeKey);
                if (mesh) (mesh.material as MeshBasicMaterial).opacity = 0.5;
             }
-            this.revealNode(evRec.nodeId);
-            if (evRec.otherNodeId) this.revealNode(evRec.otherNodeId);
+            this.revealNode(evRec.nodeId, false);
+            if (evRec.otherNodeId) this.revealNode(evRec.otherNodeId, false);
          }
       }
       this._cursorIdx = newIdx;
@@ -797,11 +812,12 @@ export class ForumInteractionReplay3dComponent {
             this.tickPlayback(now);
          }
          this.tickPulses(now);
+         this.tickNodeScales();
          if (this.autoRotate()) this.controls?.update();
          if (this.renderer && this.scene && this.camera) {
             this.renderer.render(this.scene, this.camera);
          }
-         if (this.activePulses.length || this.playing() || this.autoRotate()) {
+         if (this.activePulses.length || this.playing() || this.autoRotate() || this.nodeScalesDirty) {
             this.animFrame = requestAnimationFrame(loop);
          } else {
             this.animFrame = 0;
@@ -937,19 +953,68 @@ export class ForumInteractionReplay3dComponent {
       this.nodeGlowBurst(ev.nodeId, now);
    }
 
-   private revealNode(nodeId: string): void {
+   private revealNode(nodeId: string, animate = true): void {
       const sprite = this.nodeSprites.get(nodeId);
-      if (sprite && sprite.material.opacity === 0) sprite.material.opacity = 1;
+      if (!sprite) return;
+      if (sprite.material.opacity === 0) sprite.material.opacity = 1;
+      // Fetch the avatar the first time this node becomes visible.
+      const pending = this.avatarPending.get(nodeId);
+      if (pending) {
+         this.avatarPending.delete(nodeId);
+         this.loadAvatar(pending.userName, pending.ring, sprite.material.map as CanvasTexture);
+      }
+      // Grow the node as it accumulates interactions (position/distance unchanged).
+      const count = (this.nodeInteractions.get(nodeId) ?? 0) + 1;
+      this.nodeInteractions.set(nodeId, count);
+      const base = this.nodeBaseScale.get(nodeId) ?? 3.5;
+      const target = base * (1 + Math.min(7, Math.sqrt(count) * 0.9));
+      this.nodeTargetScale.set(nodeId, target);
+      if (animate) {
+         this.nodeScalesDirty = true;
+      } else {
+         sprite.scale.set(target, target, 1);
+      }
+   }
+
+   /** Ease every node sprite toward its interaction-driven target scale. */
+   private tickNodeScales(): void {
+      if (!this.nodeScalesDirty) return;
+      let moving = false;
+      for (const [id, target] of this.nodeTargetScale) {
+         const sprite = this.nodeSprites.get(id);
+         if (!sprite) continue;
+         const cur = sprite.scale.x;
+         const diff = target - cur;
+         if (Math.abs(diff) > 0.01) {
+            const next = cur + diff * 0.14;
+            sprite.scale.set(next, next, 1);
+            moving = true;
+         } else if (cur !== target) {
+            sprite.scale.set(target, target, 1);
+         }
+      }
+      this.nodeScalesDirty = moving;
+   }
+
+   /** Snap all nodes back to base scale (used on backward scrub / rebuild). */
+   private resetNodeScales(): void {
+      this.nodeInteractions.clear();
+      this.nodeTargetScale.clear();
+      for (const [id, sprite] of this.nodeSprites) {
+         const base = this.nodeBaseScale.get(id) ?? 3.5;
+         sprite.scale.set(base, base, 1);
+      }
+      this.nodeScalesDirty = false;
    }
 
    private nodeGlowBurst(nodeId: string, now: number): void {
       const sprite = this.nodeSprites.get(nodeId);
-      const base = this.nodeBaseScale.get(nodeId) ?? 3.5;
       if (!sprite) return;
-      // Create a brief expanding ring at the node position
+      // Match the burst to the node's current (grown) size.
+      const current = sprite.scale.x || this.nodeBaseScale.get(nodeId) || 3.5;
       const ring = this.makeRingSprite('#4da6ff');
       ring.position.copy(sprite.position);
-      ring.scale.setScalar(base * 1.2);
+      ring.scale.setScalar(current * 1.2);
       this.pulseGroup?.add(ring);
       this.activePulses.push({
          birthMs: now - 300, // short-lived
@@ -1160,6 +1225,10 @@ export class ForumInteractionReplay3dComponent {
       this.nodePositions.clear();
       this.nodeSprites.clear();
       this.nodeBaseScale.clear();
+      this.nodeInteractions.clear();
+      this.nodeTargetScale.clear();
+      this.nodeScalesDirty = false;
+      this.avatarPending.clear();
       this.events = [];
       cancelAnimationFrame(this.flyFrame);
       this.flyFrame = 0;
@@ -1177,6 +1246,8 @@ export class ForumInteractionReplay3dComponent {
       document.removeEventListener('webkitfullscreenchange', this.onFsChange);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => void 0);
       this.disposeGraph();
+      this.layoutWorker?.terminate();
+      this.layoutWorker = undefined;
       this.dotTexture?.dispose();
       this.ringTexture?.dispose();
       this.controls?.dispose();
@@ -1192,19 +1263,32 @@ export class ForumInteractionReplay3dComponent {
       const ctx = canvas.getContext('2d')!;
       const cx = size / 2;
       ctx.clearRect(0, 0, size, size);
+
+      // Vivid gradient disc so the placeholder is clearly visible against the
+      // dark scene (the old flat near-black fill was hard to make out).
+      const grad = ctx.createLinearGradient(0, 10, 0, size - 10);
+      grad.addColorStop(0, '#5db4ff');
+      grad.addColorStop(1, '#275f93');
       ctx.beginPath();
-      ctx.arc(cx, cx, cx - 6, 0, Math.PI * 2);
-      ctx.fillStyle = ring;
+      ctx.arc(cx, cx, cx - 8, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
       ctx.fill();
+
+      // Bright ring for separation from neighbours.
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = ring;
       ctx.beginPath();
-      ctx.arc(cx, cx, cx - 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#1f2429';
-      ctx.fill();
-      ctx.fillStyle = '#f5f5f5';
-      ctx.font = '600 56px manrope, sans-serif';
+      ctx.arc(cx, cx, cx - 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Bold, high-contrast initial with a soft shadow for legibility.
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 72px manrope, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText((name.trim()[0] || '?').toUpperCase(), cx, cx + 2);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+      ctx.shadowBlur = 6;
+      ctx.fillText((name.trim()[0] || '?').toUpperCase(), cx, cx + 4);
       return canvas;
    }
 
