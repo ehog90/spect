@@ -50,18 +50,17 @@
          [disabled]="streamMonitor().isActive"
       />
 
-      <label class="media-zoom" title="Nagyítás (Ctrl + görgő / csippentés)">
+      <div class="media-zoom" title="Nagyítás (Ctrl + görgő / csippentés)">
          <fa-icon [icon]="['fas', 'images']" size="xs" />
-         <input
-            type="range"
+         <regor-range-selector
+            [value]="tileSize"
+            (rangeChangedDirty)="setTileSize($event)"
             [min]="minTileSize"
             [max]="maxTileSize"
-            step="1"
-            [value]="tileSize"
-            (input)="setTileSize(+$any($event.target).value)"
+            [step]="1"
          />
          <fa-icon [icon]="['fas', 'images']" />
-      </label>
+      </div>
 
       <div class="media-actions-group media-actions-end">
          @if (streamMonitor().isActive) {

@@ -7,54 +7,92 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
+import { UiButtonComponent } from '../ui/button/ui-button.component';
+import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 
 @Component({
    selector: 'regor-backfill-page',
    template: `
-      <h3 class="text-primary">Kommentek visszatöltése</h3>
-      <div class="card bg-dark text-primary mb-4">
-         <div class="card-header">
-            <h5>Visszatöltés</h5>
+      <h2 class="bf-title">Kommentek visszatöltése</h2>
+      <section class="bf-section">
+         <div class="bf-section-header">
+            <h5 class="bf-section-title"><fa-icon [icon]="['fas', 'download']" />Visszatöltés</h5>
+            <button
+               type="button"
+               class="bf-icon-btn"
+               (click)="rangeMode = !rangeMode"
+               [title]="rangeMode ? 'Kézi bevitel' : 'Csúszka'"
+            >
+               <fa-icon [icon]="['fas', rangeMode ? 'keyboard' : 'sliders-h']" />
+            </button>
          </div>
-         <div class="card-body">
-            @if (streamMonitor().isActive) {
-               <regor-loading-decorator [streamMonitor]="streamMonitor()" />
-            }
-            @if (!streamMonitor().isActive) {
-               <div class="flex flex-wrap -mx-3 mb-2 md:mb-4">
-                  <div class="w-full md:w-1/3 px-3 flex items-center">Elmúlt adott óraszám</div>
-                  <div class="w-full md:w-2/3 px-3 flex">
-                     <div class="input-group spect-input">
-                        <input
-                           type="number"
-                           class="form-control form-control-lg empty spect-input"
-                           [(ngModel)]="hours"
-                        />
-                        <span class="input-group-text lg:text-center search" (click)="initiateBackfill()">
-                           <fa-icon [icon]="['fas', 'download']" class="pl-2 pr-2" />
-                        </span>
-                     </div>
+         @if (streamMonitor().isActive) {
+            <regor-loading-decorator [streamMonitor]="streamMonitor()" />
+         }
+         @if (!streamMonitor().isActive) {
+            @if (rangeMode) {
+               <regor-range-selector
+                  [value]="hours"
+                  (valueChange)="hours = $event"
+                  [min]="1"
+                  [max]="72"
+                  [textTemplateStable]="textStable"
+                  [textTemplateDirty]="textDirty"
+               />
+               <ng-template let-v #textStable>
+                  <span class="bf-range-label"
+                     >Elmúlt <b>{{ v }}</b> óra</span
+                  >
+               </ng-template>
+               <ng-template let-v #textDirty>
+                  <span class="bf-range-label bf-range-label-dirty"
+                     >Elmúlt <b>{{ v }}</b> óra</span
+                  >
+               </ng-template>
+               <div class="bf-submit-row">
+                  <regor-ui-button [icon]="['fas', 'download']" (click)="initiateBackfill()">
+                     Visszatöltés
+                  </regor-ui-button>
+               </div>
+            } @else {
+               <div class="bf-row">
+                  <span class="bf-label">Elmúlt adott óraszám</span>
+                  <div class="bf-input">
+                     <input type="number" class="bf-number-input" [(ngModel)]="hours" />
+                     <button
+                        type="button"
+                        class="bf-icon-btn"
+                        (click)="initiateBackfill()"
+                        title="Visszatöltés"
+                     >
+                        <fa-icon [icon]="['fas', 'download']" />
+                     </button>
                   </div>
                </div>
             }
-            @if (backfillResult && !streamMonitor().isActive) {
-               <div class="flex flex-wrap -mx-3">
-                  <div class="w-full px-3 flex flex-wrap">
-                     @for (backfilled of backfillResult.backfilled; track backfilled) {
-                        <regor-forum-badge
-                           [hideActions]="true"
-                           [forumId]="backfilled.forumId"
-                           [textToAppend]="backfilled.count"
-                        />
-                     }
-                  </div>
-               </div>
-            }
-         </div>
-      </div>
+         }
+         @if (backfillResult && !streamMonitor().isActive) {
+            <div class="bf-badges">
+               @for (backfilled of backfillResult.backfilled; track backfilled) {
+                  <regor-forum-badge
+                     [hideActions]="true"
+                     [forumId]="backfilled.forumId"
+                     [textToAppend]="backfilled.count"
+                  />
+               }
+            </div>
+         }
+      </section>
    `,
    styleUrls: ['./backfill-page.component.scss'],
-   imports: [LoadingDecoratorComponent, FormsModule, FaIconComponent, ForumBadgeComponent],
+   imports: [
+      LoadingDecoratorComponent,
+      FormsModule,
+      FaIconComponent,
+      ForumBadgeComponent,
+      RangeSelectorComponent,
+      UiButtonComponent,
+   ],
 })
 @UntilDestroy()
 export class BackfillPageComponent {
@@ -62,6 +100,7 @@ export class BackfillPageComponent {
 
    public streamMonitor = createMonitorSignal();
    public hours = 10;
+   public rangeMode = true;
    public backfillResult: IBackfillResult | null = null;
 
    constructor() {}

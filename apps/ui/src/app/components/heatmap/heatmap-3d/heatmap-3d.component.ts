@@ -29,6 +29,7 @@ import {
    WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 
 export interface IHeatmap3dCell {
    count: number;
@@ -48,22 +49,22 @@ const MAX_BAR_HEIGHT = 10;
          @if (hovered(); as cell) {
             <div class="h3-tooltip">{{ cell.label }}</div>
          }
-         <label class="h3-scale">
+         <div class="h3-scale">
             <span>Négyzetméret</span>
-            <input
-               type="range"
-               min="0.2"
-               max="2"
-               step="0.05"
+            <regor-range-selector
                [value]="squareScale()"
-               (input)="onScale($event)"
+               (rangeChangedDirty)="squareScale.set($event)"
+               [min]="0.2"
+               [max]="2"
+               [step]="0.05"
             />
-         </label>
+         </div>
          <span class="h3-hint">Húzás: forgatás · Görgő: nagyítás · Jobb gomb: eltolás</span>
       </div>
    `,
    styleUrl: './heatmap-3d.component.scss',
    changeDetection: ChangeDetectionStrategy.OnPush,
+   imports: [RangeSelectorComponent],
 })
 export class Heatmap3dComponent {
    private readonly zone = inject(NgZone);
@@ -76,10 +77,6 @@ export class Heatmap3dComponent {
 
    protected readonly hovered = signal<IHeatmap3dCell | null>(null);
    protected readonly squareScale = signal(1);
-
-   protected onScale(event: Event) {
-      this.squareScale.set(Number((event.target as HTMLInputElement).value));
-   }
 
    private readonly wrap = viewChild.required<ElementRef<HTMLDivElement>>('wrap');
    private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');

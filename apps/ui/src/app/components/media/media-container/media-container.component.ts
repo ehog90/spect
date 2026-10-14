@@ -50,6 +50,7 @@ import { Store } from '@ngxs/store';
 import { MediaState } from '@app/store/media/media.state';
 import { SetMediaDetailsVisibility } from '@app/store/media/media.actions';
 import { LiveDataService } from '@app/services/live-data.service';
+import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 
 const TILE_SIZE_KEY = 'media.tileSize';
 
@@ -69,6 +70,7 @@ const TILE_SIZE_KEY = 'media.tileSize';
       FaIconComponent,
       UserHeaderComponent,
       MediaItemComponent,
+      RangeSelectorComponent,
    ],
 })
 export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
