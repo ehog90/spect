@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+   ChangeDetectionStrategy,
+   Component,
+   DestroyRef,
+   ElementRef,
+   ViewChild,
+   computed,
+   inject,
+   signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
@@ -124,10 +133,31 @@ export class InteractionsComponent {
    /** Trailing window in days — persisted in NGXS so it survives reloads. */
    public readonly daysBack = this.store.selectSignal(VoteState.getDaysBack);
 
+   // --- Keyboard navigation for dropdowns -----------------------------------
+   public readonly activeUserIndex = signal(-1);
+   public readonly activeForumIndex = signal(-1);
+
+   public readonly activeUserOptionId = computed(() => {
+      const idx = this.activeUserIndex();
+      const users = this.results();
+      if (idx < 0 || !users?.[idx]) return null;
+      return `user-opt-${users[idx].userId}`;
+   });
+
+   public readonly activeForumOptionId = computed(() => {
+      const idx = this.activeForumIndex();
+      const forums = this.filteredForums();
+      if (idx < 0 || !forums?.[idx]) return null;
+      return `forum-opt-${forums[idx].disqusID}`;
+   });
+
    private summarySubscription?: Subscription;
    private forumSubscription?: Subscription;
    private closeTimer?: ReturnType<typeof setTimeout>;
    private forumCloseTimer?: ReturnType<typeof setTimeout>;
+
+   @ViewChild('searchInput') private searchInput?: ElementRef<HTMLInputElement>;
+   @ViewChild('forumSearchInput') private forumSearchInput?: ElementRef<HTMLInputElement>;
 
    constructor() {
       this.searchRequests$
@@ -258,13 +288,74 @@ export class InteractionsComponent {
 
    public scheduleClose(): void {
       clearTimeout(this.closeTimer);
-      this.closeTimer = setTimeout(() => this.dropdownOpen.set(false), 150);
+      this.closeTimer = setTimeout(() => {
+         this.dropdownOpen.set(false);
+         this.activeUserIndex.set(-1);
+      }, 150);
+   }
+
+   public cancelClose(): void {
+      clearTimeout(this.closeTimer);
    }
 
    public clear(): void {
       this.searchString.set('');
       this.results.set(null);
       this.dropdownOpen.set(false);
+      this.activeUserIndex.set(-1);
+   }
+
+   public onSearchKeydown(event: KeyboardEvent): void {
+      const results = this.results();
+      if (!this.dropdownOpen()) {
+         if (event.key === 'Escape') this.dropdownOpen.set(false);
+         return;
+      }
+      const count = results?.length ?? 0;
+      switch (event.key) {
+         case 'ArrowDown':
+            event.preventDefault();
+            this.activeUserIndex.update((i) => Math.min(i + 1, count - 1));
+            this.scrollUserOptionIntoView();
+            break;
+         case 'ArrowUp':
+            event.preventDefault();
+            this.activeUserIndex.update((i) => Math.max(i - 1, -1));
+            this.scrollUserOptionIntoView();
+            break;
+         case 'Enter': {
+            const idx = this.activeUserIndex();
+            if (idx >= 0 && results?.[idx]) {
+               event.preventDefault();
+               this.selectUser(results[idx]);
+            }
+            break;
+         }
+         case 'Escape':
+            event.preventDefault();
+            this.dropdownOpen.set(false);
+            this.activeUserIndex.set(-1);
+            break;
+      }
+   }
+
+   public onOptionKeydown(event: KeyboardEvent, user: IUserNameWithId): void {
+      if (event.key === 'Enter' || event.key === ' ') {
+         event.preventDefault();
+         this.selectUser(user);
+      } else if (event.key === 'Escape') {
+         event.preventDefault();
+         this.dropdownOpen.set(false);
+         this.activeUserIndex.set(-1);
+         this.searchInput?.nativeElement.focus();
+      }
+   }
+
+   private scrollUserOptionIntoView(): void {
+      setTimeout(() => {
+         const el = document.getElementById(`user-opt-${this.results()?.[this.activeUserIndex()]?.userId}`);
+         el?.scrollIntoView({ block: 'nearest' });
+      }, 0);
    }
 
    public selectUser(user: IUserNameWithId): void {
@@ -319,7 +410,69 @@ export class InteractionsComponent {
 
    public scheduleForumClose(): void {
       clearTimeout(this.forumCloseTimer);
-      this.forumCloseTimer = setTimeout(() => this.forumDropdownOpen.set(false), 150);
+      this.forumCloseTimer = setTimeout(() => {
+         this.forumDropdownOpen.set(false);
+         this.activeForumIndex.set(-1);
+      }, 150);
+   }
+
+   public cancelForumClose(): void {
+      clearTimeout(this.forumCloseTimer);
+   }
+
+   public onForumKeydown(event: KeyboardEvent): void {
+      const forums = this.filteredForums();
+      if (!this.forumDropdownOpen()) {
+         if (event.key === 'Escape') this.forumDropdownOpen.set(false);
+         return;
+      }
+      const count = forums.length;
+      switch (event.key) {
+         case 'ArrowDown':
+            event.preventDefault();
+            this.activeForumIndex.update((i) => Math.min(i + 1, count - 1));
+            this.scrollForumOptionIntoView();
+            break;
+         case 'ArrowUp':
+            event.preventDefault();
+            this.activeForumIndex.update((i) => Math.max(i - 1, -1));
+            this.scrollForumOptionIntoView();
+            break;
+         case 'Enter': {
+            const idx = this.activeForumIndex();
+            if (idx >= 0 && forums[idx]) {
+               event.preventDefault();
+               this.selectForum(forums[idx]);
+            }
+            break;
+         }
+         case 'Escape':
+            event.preventDefault();
+            this.forumDropdownOpen.set(false);
+            this.activeForumIndex.set(-1);
+            break;
+      }
+   }
+
+   public onForumOptionKeydown(event: KeyboardEvent, forum: IWatchedForum): void {
+      if (event.key === 'Enter' || event.key === ' ') {
+         event.preventDefault();
+         this.selectForum(forum);
+      } else if (event.key === 'Escape') {
+         event.preventDefault();
+         this.forumDropdownOpen.set(false);
+         this.activeForumIndex.set(-1);
+         this.forumSearchInput?.nativeElement.focus();
+      }
+   }
+
+   private scrollForumOptionIntoView(): void {
+      setTimeout(() => {
+         const el = document.getElementById(
+            `forum-opt-${this.filteredForums()[this.activeForumIndex()]?.disqusID}`,
+         );
+         el?.scrollIntoView({ block: 'nearest' });
+      }, 0);
    }
 
    public selectForum(forum: IWatchedForum): void {

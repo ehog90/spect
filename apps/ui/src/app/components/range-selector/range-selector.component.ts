@@ -1,115 +1,119 @@
-import { Component, Input, OnChanges, OnInit, TemplateRef, output, input } from '@angular/core';
+import {
+   Component,
+   DestroyRef,
+   TemplateRef,
+   computed,
+   effect,
+   inject,
+   input,
+   output,
+   signal,
+   untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { Subject } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
-import { ComponentChanges } from './../../utils/component-change';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { NgTemplateOutlet } from '@angular/common';
 
-@UntilDestroy()
+export type RangeSelectorState = 'STABLE' | 'DIRTY';
+
+export interface IRangeSelectorStableContext {
+   $implicit: number;
+}
+
+export interface IRangeSelectorDirtyContext {
+   $implicit: number;
+}
+
 @Component({
    selector: 'regor-range-selector',
    template: `
       <div class="rs-track">
          <input
             type="range"
-            #range
             [disabled]="disabled()"
             [min]="min()"
             [max]="max()"
-            [value]="value"
+            [value]="dirtyValue()"
             [step]="step()"
-            (input)="rangeChanged$.next(range.value)"
-            (change)="rangeChanged$.next(range.value)"
+            [style.--fill-pct]="fillPct()"
+            [attr.aria-label]="ariaLabel() || null"
+            [attr.aria-labelledby]="
+               !ariaLabel() && (textTemplateStable() || textTemplateDirty()) ? 'rs-label' : null
+            "
+            (input)="onInput($event)"
+            (change)="onInput($event)"
          />
       </div>
 
-      @if (dirtyValue === value && textTemplateStable) {
-         <div class="rs-label">
-            <ng-container *ngTemplateOutlet="textTemplateStable; context: { $implicit: value }" />
+      @if (!isDirty() && textTemplateStable(); as tmpl) {
+         <div class="rs-label" id="rs-label">
+            <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: value() }" />
          </div>
       }
-      @if (dirtyValue !== value && textTemplateDirty) {
-         <div class="rs-label">
-            <ng-container *ngTemplateOutlet="textTemplateDirty; context: { $implicit: dirtyValue }" />
+      @if (isDirty() && textTemplateDirty(); as tmpl) {
+         <div class="rs-label" id="rs-label">
+            <ng-container [ngTemplateOutlet]="tmpl" [ngTemplateOutletContext]="{ $implicit: dirtyValue() }" />
          </div>
       }
    `,
    styleUrls: ['./range-selector.component.scss'],
    imports: [NgTemplateOutlet],
 })
-export class RangeSelectorComponent implements OnInit, OnChanges {
-   // #region Properties (15)
+export class RangeSelectorComponent {
+   readonly value = input.required<number>();
+   readonly min = input(1);
+   readonly max = input(100);
+   readonly step = input(1);
+   readonly disabled = input(false);
+   readonly throttling = input(500);
+   readonly ariaLabel = input<string>();
+   readonly textTemplateStable = input<TemplateRef<IRangeSelectorStableContext>>();
+   readonly textTemplateDirty = input<TemplateRef<IRangeSelectorDirtyContext>>();
 
-   @Input()
-   public dirtyValue: number;
-   public readonly disabled = input(false);
-   public readonly max = input(100);
-   public readonly min = input(1);
-   // #endregion Public Methods (2)
-   public rangeChanged = output<number>();
-   public rangeChanged$ = new Subject<string>();
-   // #endregion Public Methods (2)
-   public rangeChangedDirty = output<number>();
-   public readonly state = input<RangeSelectorState>('STABLE');
-   // #endregion Public Methods (2)
-   public stateChange = output<RangeSelectorState>();
-   public readonly step = input(1);
-   @Input()
-   public textTemplateDirty: TemplateRef<IRangeSelectorDirtyContext | any>;
-   @Input()
-   public textTemplateStable: TemplateRef<IRangeSelectorStableContext | any>;
-   public readonly throttling = input(500);
-   @Input()
-   public value: number;
-   // #endregion Public Methods (2)
-   public valueChange = output<number>();
+   readonly valueChange = output<number>();
+   readonly rangeChanged = output<number>();
+   readonly rangeChangedDirty = output<number>();
+   readonly stateChange = output<RangeSelectorState>();
 
-   // #endregion Properties (15)
+   readonly dirtyValue = signal(0);
+   readonly isDirty = computed(() => this.dirtyValue() !== this.value());
+   readonly fillPct = computed(() => {
+      const v = this.dirtyValue();
+      const range = this.max() - this.min();
+      return `${range > 0 ? ((v - this.min()) / range) * 100 : 0}%`;
+   });
 
-   // #region Public Methods (2)
+   private readonly rangeInput$ = new Subject<string>();
 
-   public ngOnChanges(changes: ComponentChanges<RangeSelectorComponent>): void {
-      if (changes?.value?.currentValue) {
-         this.dirtyValue = changes.value.currentValue;
-         this.rangeChanged.emit(changes.value.currentValue);
-      }
-   }
+   constructor() {
+      const destroyRef = inject(DestroyRef);
 
-   public ngOnInit(): void {
-      this.dirtyValue = this.value;
-      this.rangeChanged.emit(this.value);
-      this.rangeChanged$
-         .pipe(debounceTime(this.throttling()), map(Number), untilDestroyed(this))
-         .subscribe((value) => {
-            this.value = this.dirtyValue = value;
-            this.valueChange.emit(value);
-            this.stateChange.emit('STABLE');
-            this.rangeChanged.emit(value);
+      // Keep dirtyValue in sync with external value changes and emit rangeChanged.
+      effect(() => {
+         const v = this.value();
+         untracked(() => {
+            this.dirtyValue.set(v);
+            this.rangeChanged.emit(v);
          });
-      this.rangeChanged$.pipe(map(Number), untilDestroyed(this)).subscribe((value) => {
-         this.dirtyValue = value;
-         this.stateChange.emit('DIRTY');
-         this.rangeChangedDirty.emit(value);
       });
+
+      this.rangeInput$.pipe(map(Number), takeUntilDestroyed(destroyRef)).subscribe((v) => {
+         this.dirtyValue.set(v);
+         this.stateChange.emit('DIRTY');
+         this.rangeChangedDirty.emit(v);
+      });
+
+      this.rangeInput$
+         .pipe(debounceTime(this.throttling()), map(Number), takeUntilDestroyed(destroyRef))
+         .subscribe((v) => {
+            this.valueChange.emit(v);
+            this.stateChange.emit('STABLE');
+            this.rangeChanged.emit(v);
+         });
    }
 
-   // #endregion Public Methods (2)
-}
-
-export type RangeSelectorState = 'STABLE' | 'DIRTY';
-
-export interface IRangeSelectorStableContext {
-   // #region Properties (1)
-
-   $implicit: number;
-
-   // #endregion Properties (1)
-}
-
-export interface IRangeSelectorDirtyContext {
-   // #region Properties (1)
-
-   $implicit: number;
-
-   // #endregion Properties (1)
+   onInput(event: Event): void {
+      this.rangeInput$.next((event.target as HTMLInputElement).value);
+   }
 }

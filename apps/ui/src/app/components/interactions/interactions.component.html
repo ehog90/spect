@@ -5,45 +5,68 @@
       <regor-ui-segmented
          [options]="dataModeOptions"
          [selected]="dataMode()"
+         ariaLabel="Adatmód"
          (selectedChange)="onDataModeChange($event)"
       />
    </div>
 
    @if (dataMode() === 'user') {
       <h5 class="vs-section-title"><fa-icon icon="user" /> Felhasználó</h5>
-      <div class="vs-combobox" (focusout)="scheduleClose()">
+      <div class="vs-combobox" (focusout)="scheduleClose()" (focusin)="cancelClose()">
          <div class="vs-input">
             <input
+               #searchInput
                type="text"
                class="vs-text"
                placeholder="Keresés felhasználóra"
                autocomplete="off"
                role="combobox"
+               aria-autocomplete="list"
+               aria-haspopup="listbox"
+               aria-controls="user-listbox"
                [attr.aria-expanded]="dropdownOpen()"
+               [attr.aria-activedescendant]="activeUserOptionId()"
                [(ngModel)]="searchString"
                (ngModelChange)="onType()"
                (focus)="openDropdown()"
+               (keydown)="onSearchKeydown($event)"
             />
             @if (searchString()) {
-               <button type="button" class="vs-icon-btn vs-icon-btn-danger" (click)="clear()" title="Törlés">
+               <button
+                  type="button"
+                  class="vs-icon-btn vs-icon-btn-danger"
+                  (click)="clear()"
+                  aria-label="Törlés"
+               >
                   <fa-icon icon="trash" />
                </button>
             }
-            <span class="vs-icon-btn vs-icon-static"><fa-icon icon="search" /></span>
+            <span class="vs-icon-btn vs-icon-static" aria-hidden="true"><fa-icon icon="search" /></span>
          </div>
 
          @let found = results();
          @if (dropdownOpen() && searchString().trim()) {
-            <div class="vs-dropdown" role="listbox">
+            <div class="vs-dropdown" role="listbox" id="user-listbox">
                @if (searchMonitor().isActive) {
-                  <div class="vs-dropdown-status">
+                  <div class="vs-dropdown-status" role="status">
                      <fa-icon [icon]="['fas', 'spinner']" animation="spin" /> Keresés...
                   </div>
                } @else if (found && found.length === 0) {
-                  <div class="vs-dropdown-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</div>
+                  <div class="vs-dropdown-status" role="status">
+                     <fa-icon icon="exclamation-triangle" /> Nincs találat.
+                  </div>
                } @else if (found) {
-                  @for (user of found; track user.userId) {
-                     <button type="button" class="vs-option" role="option" (mousedown)="selectUser(user)">
+                  @for (user of found; track user.userId; let i = $index) {
+                     <button
+                        type="button"
+                        class="vs-option"
+                        role="option"
+                        [id]="'user-opt-' + user.userId"
+                        [attr.aria-selected]="activeUserIndex() === i"
+                        [class.vs-option-active]="activeUserIndex() === i"
+                        (mousedown)="selectUser(user)"
+                        (keydown)="onOptionKeydown($event, user)"
+                     >
                         <img
                            class="vs-avatar"
                            [regorProfilePicture]="user.userName"
@@ -62,26 +85,41 @@
       </div>
    } @else {
       <h5 class="vs-section-title"><fa-icon icon="comments" /> Fórum</h5>
-      <div class="vs-combobox" (focusout)="scheduleForumClose()">
+      <div class="vs-combobox" (focusout)="scheduleForumClose()" (focusin)="cancelForumClose()">
          <div class="vs-input">
             <input
+               #forumSearchInput
                type="text"
                class="vs-text"
                placeholder="Fórum keresése"
                autocomplete="off"
                role="combobox"
+               aria-autocomplete="list"
+               aria-haspopup="listbox"
+               aria-controls="forum-listbox"
                [attr.aria-expanded]="forumDropdownOpen()"
+               [attr.aria-activedescendant]="activeForumOptionId()"
                [(ngModel)]="forumSearch"
                (ngModelChange)="onForumType()"
                (focus)="openForumDropdown()"
+               (keydown)="onForumKeydown($event)"
             />
-            <span class="vs-icon-btn vs-icon-static"><fa-icon icon="search" /></span>
+            <span class="vs-icon-btn vs-icon-static" aria-hidden="true"><fa-icon icon="search" /></span>
          </div>
 
          @if (forumDropdownOpen()) {
-            <div class="vs-dropdown" role="listbox">
-               @for (forum of filteredForums(); track forum.disqusID) {
-                  <button type="button" class="vs-option" role="option" (mousedown)="selectForum(forum)">
+            <div class="vs-dropdown" role="listbox" id="forum-listbox">
+               @for (forum of filteredForums(); track forum.disqusID; let i = $index) {
+                  <button
+                     type="button"
+                     class="vs-option"
+                     role="option"
+                     [id]="'forum-opt-' + forum.disqusID"
+                     [attr.aria-selected]="activeForumIndex() === i"
+                     [class.vs-option-active]="activeForumIndex() === i"
+                     (mousedown)="selectForum(forum)"
+                     (keydown)="onForumOptionKeydown($event, forum)"
+                  >
                      <regor-forum-glyph [forumId]="forum.disqusID" [visualData]="forum.visualData" />
                      <span class="vs-option-text">
                         <span class="vs-option-name">{{ forum.name || forum.disqusID }}</span>
@@ -89,7 +127,9 @@
                      </span>
                   </button>
                } @empty {
-                  <div class="vs-dropdown-status"><fa-icon icon="exclamation-triangle" /> Nincs fórum.</div>
+                  <div class="vs-dropdown-status" role="status">
+                     <fa-icon icon="exclamation-triangle" /> Nincs fórum.
+                  </div>
                }
             </div>
          }
@@ -120,7 +160,12 @@
             <span class="vs-forum-chip">
                <regor-forum-glyph [forumId]="forum.disqusID" [visualData]="forum.visualData" />
                <span>{{ forum.name || forum.disqusID }}</span>
-               <button type="button" class="vs-chip-remove" (click)="clearForum()" aria-label="Törlés">
+               <button
+                  type="button"
+                  class="vs-chip-remove"
+                  (click)="clearForum()"
+                  aria-label="Fórum eltávolítása"
+               >
                   <fa-icon icon="trash" />
                </button>
             </span>
@@ -134,6 +179,7 @@
             [min]="1"
             [max]="30"
             [step]="1"
+            ariaLabel="Napok száma"
             [textTemplateStable]="textTemplateStable"
             [textTemplateDirty]="textTemplateDirty"
             (rangeChanged)="onRangeChanged()"
@@ -194,11 +240,12 @@
 
       <div class="vs-viewtoggle">
          @if (dataMode() === 'forum') {
-            <div class="vs-type-toggles">
+            <div class="vs-type-toggles" role="group" aria-label="Él típusok">
                <button
                   type="button"
                   class="vs-type-btn vs-up"
                   [class.active]="showUp()"
+                  [attr.aria-pressed]="showUp()"
                   (click)="showUp.set(!showUp())"
                >
                   <fa-icon icon="arrow-up" /> Upvote
@@ -207,6 +254,7 @@
                   type="button"
                   class="vs-type-btn vs-down"
                   [class.active]="showDown()"
+                  [attr.aria-pressed]="showDown()"
                   (click)="showDown.set(!showDown())"
                >
                   <fa-icon icon="arrow-down" /> Downvote
@@ -215,6 +263,7 @@
                   type="button"
                   class="vs-type-btn vs-reply"
                   [class.active]="showReply()"
+                  [attr.aria-pressed]="showReply()"
                   (click)="showReply.set(!showReply())"
                >
                   <fa-icon icon="reply" /> Válasz
@@ -224,6 +273,7 @@
             <regor-ui-segmented
                [options]="viewOptions"
                [selected]="viewMode()"
+               ariaLabel="Megjelenítés"
                (selectedChange)="onViewChange($event)"
             />
          }
