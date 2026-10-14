@@ -18,6 +18,7 @@ import {
    getDiscussionUrlFromComment,
    getDiscussionUrlWithCommentAnchor,
 } from '@helpers/string.helper';
+import { transformLinksInHtml } from '@helpers/link-badge.helper';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
@@ -149,7 +150,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
             mediaUrls.some((url) => url && anchor.includes(url)) ? '' : anchor,
          );
       }
-      return highlightedMessage;
+      return transformLinksInHtml(highlightedMessage);
    });
    public forumBackground = computed(() => {
       return this.visualData().backgroundColor;

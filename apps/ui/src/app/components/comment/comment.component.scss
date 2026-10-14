@@ -386,9 +386,38 @@ h5.title {
    padding-right: 0.3rem;
 }
 
-::ng-deep a,
-::ng-deep a:link {
-   color: initial;
+::ng-deep a.link-badge-wrap,
+::ng-deep a:has(.link-badge) {
+   text-decoration: none;
+}
+
+::ng-deep .link-badge {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.28em;
+   padding: 0.1em 0.45em 0.1em 0.3em;
+   border-radius: 0.4em;
+   background: color-mix(in srgb, currentColor 11%, transparent);
+   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+   font-size: 0.82em;
+   font-weight: 600;
+   vertical-align: middle;
+   line-height: 1.4;
+   transition: background 0.15s ease;
+
+   &:hover {
+      background: color-mix(in srgb, currentColor 18%, transparent);
+   }
+
+   .link-badge-icon {
+      width: 0.9em;
+      height: 0.9em;
+      flex: 0 0 auto;
+   }
+
+   .link-badge-text {
+      text-decoration: none;
+   }
 }
 
 ::ng-deep pre {
@@ -398,7 +427,7 @@ h5.title {
 }
 
 ::ng-deep spoiler {
-   background-color: rgba(var(--bs-primary-rgb), 0.14);
+   background-color: color-mix(in srgb, var(--regor-forum-fg, var(--bs-primary)) 14%, transparent);
    border-radius: $highlight-border-radius;
    padding-left: 0.3rem;
    padding-right: 0.3rem;
@@ -407,7 +436,7 @@ h5.title {
    &:hover,
    &:active,
    &:focus {
-      color: var(--bs-primary);
+      color: var(--regor-forum-fg, var(--bs-primary));
    }
 }
 

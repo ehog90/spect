@@ -47,7 +47,12 @@
       </div>
    }
    <div [@visibility]="expanded() ? 'expanded' : 'collapsed'" style="overflow: hidden">
-      <div class="comment-body" regorForumColoring [visualData]="visualData()">
+      <div
+         class="comment-body"
+         regorForumColoring
+         [visualData]="visualData()"
+         [style.--regor-forum-fg]="forumForeground()"
+      >
          @if (!blocking()) {
             <div>
                <div class="comment-text" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
