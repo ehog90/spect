@@ -158,6 +158,19 @@ interface IPulse {
                >
                   {{ playSpeed() }}×
                </div>
+
+               @if (canRecord) {
+                  <button
+                     type="button"
+                     class="g3-ctrl-btn g3-ctrl-rec"
+                     [class.active]="recording()"
+                     (click)="toggleRecord()"
+                     [title]="recording() ? 'Felvétel leállítása' : 'Videó rögzítése (.webm)'"
+                     [attr.aria-label]="recording() ? 'Felvétel leállítása' : 'Videó rögzítése'"
+                  >
+                     <fa-icon [icon]="['fas', recording() ? 'stop' : 'video']" />
+                  </button>
+               }
             </div>
          }
 
@@ -263,6 +276,15 @@ export class ForumInteractionReplay3dComponent {
    private dotTexture?: CanvasTexture;
    private ringTexture?: CanvasTexture;
 
+   /** Canvas-capture recorder; writes a .webm of a full playback pass. */
+   private mediaRecorder?: MediaRecorder;
+   private recordedChunks: Blob[] = [];
+   private recordMime = 'video/webm';
+   /** Renderer pixel ratio saved while recording at a boosted resolution. */
+   private savedPixelRatio?: number;
+   /** Long-edge pixel target for recordings (upscaled unless the display is already larger). */
+   private readonly RECORD_LONG_EDGE = 1920;
+
    /** Off-main-thread force-layout worker; computed positions arrive async. */
    private layoutWorker?: Worker;
    /** Incremented per rebuild so stale worker results can be discarded. */
@@ -286,6 +308,9 @@ export class ForumInteractionReplay3dComponent {
    /** True while the layout worker is computing node positions. */
    protected readonly computing = signal(false);
    protected readonly playing = signal(false);
+   /** True while a canvas recording is in progress. */
+   protected readonly recording = signal(false);
+   protected readonly canRecord = typeof MediaRecorder !== 'undefined';
    protected readonly playSpeed = signal<1 | 2 | 4>(1);
    /**
     * ms offset from tl.from (0 = start of window, windowMs = end).
@@ -758,6 +783,108 @@ export class ForumInteractionReplay3dComponent {
       this.playStartWall = performance.now();
    }
 
+   /** Start/stop recording the canvas to a downloadable .webm. */
+   public toggleRecord(): void {
+      if (this.recording()) {
+         this.stopRecording();
+         return;
+      }
+      const canvas = this.canvas().nativeElement;
+      if (!this.canRecord || !canvas.captureStream) return;
+
+      this.recordMime =
+         ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) =>
+            MediaRecorder.isTypeSupported(m),
+         ) ?? 'video/webm';
+
+      // Boost the render resolution before opening the stream so the capture
+      // is hi-res regardless of the display size.
+      this.applyRecordResolution();
+
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, {
+         mimeType: this.recordMime,
+         videoBitsPerSecond: 16_000_000,
+      });
+      this.recordedChunks = [];
+      recorder.ondataavailable = (e) => {
+         if (e.data.size) this.recordedChunks.push(e.data);
+      };
+      recorder.onstop = () => {
+         this.restoreResolution();
+         this.downloadRecording();
+      };
+      this.mediaRecorder = recorder;
+      this.zone.run(() => this.recording.set(true));
+      recorder.start();
+
+      // Play the whole window from the start so the full pass is captured.
+      this.restartPlayback();
+   }
+
+   /** Reset the cursor to 0 and begin playback (used when recording starts). */
+   private restartPlayback(): void {
+      this._cursorIdx = 0;
+      this.clearPulses();
+      this.resetEdgeOpacities();
+      this.resetNodeScales();
+      this._playStartMs = 0;
+      this.playStartWall = performance.now();
+      this.zone.run(() => {
+         this.cursorIndex.set(0);
+         this.cursorMs.set(0);
+         this.playing.set(true);
+      });
+      this.startAnimation();
+   }
+
+   private stopRecording(): void {
+      this.zone.run(() => {
+         this.recording.set(false);
+         this.playing.set(false);
+      });
+      const recorder = this.mediaRecorder;
+      this.mediaRecorder = undefined;
+      if (recorder && recorder.state !== 'inactive') {
+         recorder.stop(); // fires onstop → downloadRecording
+      }
+   }
+
+   private downloadRecording(): void {
+      if (!this.recordedChunks.length) return;
+      const blob = new Blob(this.recordedChunks, { type: this.recordMime });
+      this.recordedChunks = [];
+      const url = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `visszajatszas-${stamp}.webm`;
+      a.click();
+      URL.revokeObjectURL(url);
+   }
+
+   /** Raise the backing-store resolution for a crisp recording (never downgrades). */
+   private applyRecordResolution(): void {
+      if (!this.renderer || !this.camera) return;
+      const { clientWidth, clientHeight } = this.wrap().nativeElement;
+      if (!clientWidth || !clientHeight) return;
+      const needed = this.RECORD_LONG_EDGE / Math.max(clientWidth, clientHeight);
+      this.savedPixelRatio = this.renderer.getPixelRatio();
+      this.renderer.setPixelRatio(Math.max(this.savedPixelRatio, needed));
+      this.renderer.setSize(clientWidth, clientHeight, false);
+      this.camera.aspect = clientWidth / clientHeight;
+      this.camera.updateProjectionMatrix();
+      this.requestRender();
+   }
+
+   /** Restore the display pixel ratio after a recording ends. */
+   private restoreResolution(): void {
+      if (!this.renderer || this.savedPixelRatio == null) return;
+      this.renderer.setPixelRatio(this.savedPixelRatio);
+      this.savedPixelRatio = undefined;
+      this.resize();
+   }
+
    public onSliderInput(event: Event): void {
       const newMs = parseInt((event.target as HTMLInputElement).value, 10);
       this.zone.run(() => {
@@ -821,6 +948,8 @@ export class ForumInteractionReplay3dComponent {
             this.animFrame = requestAnimationFrame(loop);
          } else {
             this.animFrame = 0;
+            // Playback finished and the scene has settled — finalize any recording.
+            if (this.recording()) this.stopRecording();
          }
       };
       this.animFrame = requestAnimationFrame(loop);
@@ -1245,6 +1374,10 @@ export class ForumInteractionReplay3dComponent {
       document.removeEventListener('fullscreenchange', this.onFsChange);
       document.removeEventListener('webkitfullscreenchange', this.onFsChange);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => void 0);
+      if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+         this.mediaRecorder.stop();
+      }
+      this.mediaRecorder = undefined;
       this.disposeGraph();
       this.layoutWorker?.terminate();
       this.layoutWorker = undefined;

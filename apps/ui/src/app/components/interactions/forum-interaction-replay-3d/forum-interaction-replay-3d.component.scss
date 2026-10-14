@@ -64,6 +64,16 @@
    }
 }
 
+@keyframes g3-rec-pulse {
+   0%,
+   100% {
+      opacity: 1;
+   }
+   50% {
+      opacity: 0.45;
+   }
+}
+
 .g3-tooltip {
    position: absolute;
    z-index: 5;
@@ -235,6 +245,13 @@
       background: color-mix(in srgb, var(--bs-success) 32%, transparent);
       border-color: var(--bs-success);
       color: var(--bs-success);
+   }
+
+   &.g3-ctrl-rec.active {
+      background: color-mix(in srgb, var(--bs-danger) 32%, transparent);
+      border-color: var(--bs-danger);
+      color: var(--bs-danger);
+      animation: g3-rec-pulse 1.4s ease-in-out infinite;
    }
 
    &.g3-ctrl-speed {
