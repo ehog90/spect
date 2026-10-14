@@ -341,7 +341,7 @@ export interface IForumVoteRelations {
 // GET /api/votes/timeline — votes + comments from a trailing window, merged
 // into one stream ascending by `time`. Type-specific fields are present but
 // null when not applicable, so the union discriminates on `type`.
-export type TimelineEventType = 'vote' | 'comment';
+export type TimelineEventType = 'vote' | 'comment' | 'reply';
 
 interface ITimelineEventCommon {
    /** UTC ISO timestamp (vote = ingestion time, comment = Disqus post time). */
@@ -360,6 +360,7 @@ export interface ITimelineVoteEvent extends ITimelineEventCommon {
    vote: number;
    authorUserId: null;
    authorDisplayName: null;
+   parentCommentId: null;
 }
 
 export interface ITimelineCommentEvent extends ITimelineEventCommon {
@@ -369,9 +370,22 @@ export interface ITimelineCommentEvent extends ITimelineEventCommon {
    voterUserId: null;
    recipientUserId: null;
    vote: null;
+   parentCommentId: null;
 }
 
-export type ITimelineEvent = ITimelineVoteEvent | ITimelineCommentEvent;
+export interface ITimelineReplyEvent extends ITimelineEventCommon {
+   type: 'reply';
+   /** The replier. */
+   authorUserId: string;
+   authorDisplayName: string | null;
+   /** Parent comment's author; null when the parent predates the window. */
+   recipientUserId: string | null;
+   parentCommentId: string;
+   voterUserId: null;
+   vote: null;
+}
+
+export type ITimelineEvent = ITimelineVoteEvent | ITimelineCommentEvent | ITimelineReplyEvent;
 
 export interface IVotesTimeline {
    /** The scoped forum, or null when all forums are merged. */
@@ -380,6 +394,7 @@ export interface IVotesTimeline {
    to: string;
    totalVotes: number;
    totalComments: number;
+   totalReplies: number;
    /** Ascending by `time`. */
    events: ITimelineEvent[];
 }

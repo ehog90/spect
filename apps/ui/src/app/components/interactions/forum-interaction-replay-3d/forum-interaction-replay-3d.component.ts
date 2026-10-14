@@ -33,7 +33,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-import { ITimelineEvent, ITimelineVoteEvent, IVotesTimeline } from '@app/interfaces';
+import { ITimelineEvent, IVotesTimeline } from '@app/interfaces';
 import { DEFAULT_REPLAY_MINUTES, MIN_REPLAY_MINUTES, MAX_REPLAY_MINUTES } from '../interaction-relations';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 
@@ -54,7 +54,7 @@ interface IPickable {
 interface IReplayEventRecord {
    /** Event time as a UNIX ms timestamp. */
    timeMs: number;
-   type: 'vote' | 'comment';
+   type: 'vote' | 'comment' | 'reply';
    /** Voter position (votes only). */
    fromPos?: Vector3;
    /** Recipient / author position. */
@@ -82,11 +82,6 @@ interface IPulse {
 }
 
 // ---- Hot-comment tally entry shown in the panel --------------------------
-interface IHotComment {
-   commentId: string;
-   authorId: string;
-   score: number;
-}
 
 @Component({
    selector: 'regor-forum-interaction-replay-3d',
@@ -118,32 +113,7 @@ interface IHotComment {
                <span><i class="g3-dot g3-up"></i> Upvote</span>
                <span><i class="g3-dot g3-down"></i> Downvote</span>
                <span><i class="g3-dot g3-reply"></i> Hozzászólás</span>
-            </div>
-
-            <!-- Tally panel (hot comments) -->
-            <div class="rp-tally">
-               <div class="rp-tally-title">
-                  <fa-icon [icon]="['fas', 'fire']" />
-                  <span>Aktív szálak</span>
-               </div>
-               @let hot = hotComments();
-               @if (hot.length) {
-                  <div class="rp-hot">
-                     @for (item of hot; track item.commentId) {
-                        <div class="rp-hot-row">
-                           <span class="rp-hot-name">{{ authorName(item.authorId) }}</span>
-                           <span
-                              class="rp-hot-score"
-                              [class.rp-pos]="item.score > 0"
-                              [class.rp-neg]="item.score < 0"
-                              >{{ item.score > 0 ? '+' : '' }}{{ item.score }}</span
-                           >
-                        </div>
-                     }
-                  </div>
-               } @else {
-                  <div class="rp-hot-empty">Még nincs szavazat</div>
-               }
+               <span><i class="g3-dot g3-rsp"></i> Válasz</span>
             </div>
 
             <!-- Transport bar -->
@@ -152,7 +122,7 @@ interface IHotComment {
                   type="button"
                   class="rp-play"
                   (click)="togglePlay()"
-                  [attr.aria-label]="playing() ? 'Pause' : 'Play'"
+                  [attr.aria-label]="playing() ? 'Szünet' : 'Lejátszás'"
                >
                   <fa-icon [icon]="['fas', playing() ? 'pause' : 'play']" />
                </button>
@@ -161,8 +131,8 @@ interface IHotComment {
                   type="range"
                   class="rp-slider"
                   [min]="0"
-                  [max]="eventCount()"
-                  [value]="cursorIndex()"
+                  [max]="windowMs"
+                  [value]="cursorMs()"
                   (input)="onSliderInput($event)"
                   aria-label="Visszajátszás idő"
                />
@@ -173,6 +143,7 @@ interface IHotComment {
                      <span class="rp-c-up"><fa-icon icon="arrow-up" /> {{ upCount() }}</span>
                      <span class="rp-c-down"><fa-icon icon="arrow-down" /> {{ downCount() }}</span>
                      <span class="rp-c-comment"><fa-icon icon="comment" /> {{ commentCount() }}</span>
+                     <span class="rp-c-reply"><fa-icon icon="reply" /> {{ replyCount() }}</span>
                   </div>
                </div>
 
@@ -289,6 +260,17 @@ export class ForumInteractionReplay3dComponent {
    protected readonly ready = signal(false);
    protected readonly playing = signal(false);
    protected readonly playSpeed = signal<1 | 2 | 4>(1);
+   /**
+    * ms offset from tl.from (0 = start of window, windowMs = end).
+    * Drives the time-slider and the clock label; updated every rAF frame
+    * while playing for smooth motion.
+    */
+   protected readonly cursorMs = signal(0);
+   /**
+    * Number of events revealed (≤ cursor). Only updated when events are
+    * actually crossed — drives counters and tally so those computed signals
+    * don't run 60× per second.
+    */
    protected readonly cursorIndex = signal(0);
    protected readonly hovered = signal<IReplayNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -296,8 +278,10 @@ export class ForumInteractionReplay3dComponent {
    protected readonly fakeFullscreen = signal(false);
    protected readonly autoRotate = signal(false);
 
-   // Per-event counters computed from cursorIndex
-   protected readonly eventCount = computed(() => this.events.length);
+   /** Duration of the loaded window in ms; used as slider max. */
+   protected windowMs = 0;
+
+   // Per-event counters computed from cursorIndex (only re-run when events are crossed)
 
    protected readonly upCount = computed(() => {
       const max = this.cursorIndex();
@@ -326,51 +310,29 @@ export class ForumInteractionReplay3dComponent {
       return n;
    });
 
-   /** Live per-comment vote tally up to cursor. */
-   protected readonly hotComments = computed((): IHotComment[] => {
+   protected readonly replyCount = computed(() => {
       const max = this.cursorIndex();
-      const byComment = new Map<string, { authorId: string; byVoter: Map<string, number> }>();
-      const tl = this.timeline();
-      if (!tl) return [];
-
-      // Build from original events (authorUserId correlation)
-      for (let i = 0; i < max && i < tl.events.length; i++) {
-         const ev = tl.events[i];
-         if (ev.type !== 'vote' || !ev.commentId) continue;
-         const ve = ev as ITimelineVoteEvent;
-         let entry = byComment.get(ev.commentId);
-         if (!entry) {
-            entry = { authorId: ve.recipientUserId, byVoter: new Map() };
-            byComment.set(ev.commentId, entry);
-         }
-         entry.byVoter.set(ve.voterUserId, ve.vote);
+      let n = 0;
+      for (let i = 0; i < max && i < this.events.length; i++) {
+         if (this.events[i].type === 'reply') n++;
       }
-
-      const list: IHotComment[] = [];
-      for (const [commentId, { authorId, byVoter }] of byComment) {
-         let score = 0;
-         for (const v of byVoter.values()) score += v;
-         if (score !== 0) list.push({ commentId, authorId, score });
-      }
-      list.sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
-      return list.slice(0, 5);
+      return n;
    });
 
    protected readonly cursorTimeLabel = computed(() => {
-      const tl = this.timeline();
-      if (!tl || !this.events.length) return '--:--';
-      const idx = Math.max(0, Math.min(this.cursorIndex() - 1, this.events.length - 1));
-      if (this.cursorIndex() === 0) {
-         return this.formatTime(new Date(tl.from).getTime());
-      }
-      return this.formatTime(this.events[idx].timeMs);
+      if (!this._fromMs) return '--:--';
+      return this.formatTime(this._fromMs + this.cursorMs());
    });
 
    // Auto-play: maps wall-clock delta to window-time delta at the chosen speed.
    // The whole window (from→to) plays in ~30 s at 1×.
    private playStartWall = 0;
-   private playStartIdx = 0;
-   private totalWindowMs = 0;
+   /** cursorMs value when playback started (ms offset from _fromMs). */
+   private _playStartMs = 0;
+   /** Private scan pointer — only advances forward; reset to 0 on rebuild or backward scrub. */
+   private _cursorIdx = 0;
+   /** Absolute ms timestamp of tl.from. */
+   private _fromMs = 0;
    private readonly PLAY_DURATION_S = 30;
 
    constructor() {
@@ -396,7 +358,7 @@ export class ForumInteractionReplay3dComponent {
 
    private formatTime(ms: number): string {
       const d = new Date(ms);
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' });
    }
 
    // ---- Init ---------------------------------------------------------------
@@ -462,7 +424,8 @@ export class ForumInteractionReplay3dComponent {
       }
 
       this.hasData.set(true);
-      this.totalWindowMs = new Date(tl.to).getTime() - new Date(tl.from).getTime() || 1;
+      this._fromMs = new Date(tl.from).getTime();
+      this.windowMs = new Date(tl.to).getTime() - this._fromMs || 1;
 
       // --- Build node set and vote edge counts from events -----------------
       const nodeSet = new Set<string>();
@@ -481,6 +444,14 @@ export class ForumInteractionReplay3dComponent {
             }
             if (ev.vote === 1) e.up++;
             else e.down++;
+         } else if (ev.type === 'reply') {
+            nodeSet.add(ev.authorUserId);
+            if (ev.recipientUserId) {
+               nodeSet.add(ev.recipientUserId);
+               // replies with a known recipient are laid out as a weak edge
+               const key = `${ev.authorUserId}\u0000${ev.recipientUserId}`;
+               if (!edgeCounts.has(key)) edgeCounts.set(key, { up: 0, down: 0 });
+            }
          } else {
             nodeSet.add(ev.authorUserId);
          }
@@ -505,14 +476,14 @@ export class ForumInteractionReplay3dComponent {
          const entry = nl[id];
          const name = entry?.name || id;
          const pos = positions.get(id)!;
-         const scale = 2.5;
-         const sprite = this.addNodeSprite(group, name, pos, scale, '#5aa9e6');
+         const scale = 3.5;
+         const sprite = this.addNodeSprite(group, name, pos, scale, '#4da6ff');
          this.nodeSprites.set(id, sprite);
          this.nodeBaseScale.set(id, scale);
          const node: IReplayNode = { id, name, userName: entry?.userName };
          this.pickables.push({ sprite, node });
          if (entry?.userName) {
-            this.loadAvatar(entry.userName, '#5aa9e6', sprite.material.map as CanvasTexture);
+            this.loadAvatar(entry.userName, '#4da6ff', sprite.material.map as CanvasTexture);
          }
       }
 
@@ -552,6 +523,21 @@ export class ForumInteractionReplay3dComponent {
                voteDir: ev.vote,
                edgeKey,
             } as IReplayEventRecord & { edgeKey: string };
+         } else if (ev.type === 'reply') {
+            const fromPos = ev.recipientUserId ? positions.get(ev.authorUserId) : undefined;
+            const toPos = ev.recipientUserId
+               ? (positions.get(ev.recipientUserId) ?? new Vector3())
+               : (positions.get(ev.authorUserId) ?? new Vector3());
+            return {
+               timeMs,
+               type: 'reply' as const,
+               fromPos,
+               toPos,
+               nodeId: ev.authorUserId,
+               color: this.replyColor,
+               commentId: ev.commentId,
+               voteDir: 0,
+            };
          } else {
             return {
                timeMs,
@@ -577,8 +563,10 @@ export class ForumInteractionReplay3dComponent {
       controls.update();
 
       // Set cursor to start
+      this._cursorIdx = 0;
       this.zone.run(() => {
          this.cursorIndex.set(0);
+         this.cursorMs.set(0);
       });
 
       this.requestRender();
@@ -678,12 +666,12 @@ export class ForumInteractionReplay3dComponent {
       if (len < 1e-4) return null;
       const ndir = dir.clone().normalize();
       const ratio = weight / maxWeight;
-      const r = 0.04 + 0.06 * Math.sqrt(ratio);
+      const r = 0.18 + 0.28 * Math.sqrt(ratio);
       const geo = new CylinderGeometry(r, r, len, 6, 1, true);
       const mat = new MeshBasicMaterial({
          color,
          transparent: true,
-         opacity: 0.08,
+         opacity: 0.35,
          depthWrite: false,
       });
       const mesh = new Mesh(geo, mat);
@@ -700,15 +688,20 @@ export class ForumInteractionReplay3dComponent {
          this.zone.run(() => this.playing.set(false));
          this.stopAnimation();
       } else {
-         // If at end, restart
-         if (this.cursorIndex() >= this.events.length) {
-            this.zone.run(() => this.cursorIndex.set(0));
+         // If at end, restart from beginning
+         if (this.cursorMs() >= this.windowMs || this.cursorIndex() >= this.events.length) {
+            this._cursorIdx = 0;
+            this.zone.run(() => {
+               this.cursorIndex.set(0);
+               this.cursorMs.set(0);
+            });
             this.clearPulses();
             this.resetEdgeOpacities();
          }
-         this.zone.run(() => this.playing.set(true));
-         this.playStartIdx = this.cursorIndex();
+         this._cursorIdx = this.cursorIndex();
+         this._playStartMs = this.cursorMs();
          this.playStartWall = performance.now();
+         this.zone.run(() => this.playing.set(true));
          this.startAnimation();
       }
    }
@@ -716,28 +709,38 @@ export class ForumInteractionReplay3dComponent {
    public cycleSpeed(): void {
       const next = this.playSpeed() === 1 ? 2 : this.playSpeed() === 2 ? 4 : 1;
       this.zone.run(() => this.playSpeed.set(next as 1 | 2 | 4));
-      // Rebase the play clock so there's no jump
-      this.playStartIdx = this.cursorIndex();
+      // Rebase the play clock so speed change takes effect from current position
+      this._playStartMs = this.cursorMs();
+      this._cursorIdx = this.cursorIndex();
       this.playStartWall = performance.now();
    }
 
    public onSliderInput(event: Event): void {
-      const newIdx = parseInt((event.target as HTMLInputElement).value, 10);
+      const newMs = parseInt((event.target as HTMLInputElement).value, 10);
       this.zone.run(() => {
          this.playing.set(false);
       });
       this.stopAnimation();
-      this.seekTo(newIdx);
+      this.seekTo(newMs);
    }
 
-   private seekTo(newIdx: number): void {
-      const oldIdx = this.cursorIndex();
-      if (newIdx < oldIdx) {
-         // Scrub backward: clear all pulses and edge brightening, then replay revealed edges
+   private seekTo(newMs: number): void {
+      const oldMs = this.cursorMs();
+      if (newMs < oldMs) {
+         // Scrub backward: clear pulses, reset edge opacities, re-scan from start
          this.clearPulses();
          this.resetEdgeOpacities();
+         this._cursorIdx = 0;
       }
-      this.zone.run(() => this.cursorIndex.set(newIdx));
+      // Find the event count corresponding to this time offset
+      const targetAbsMs = this._fromMs + newMs;
+      let newIdx = this._cursorIdx;
+      while (newIdx < this.events.length && this.events[newIdx].timeMs <= targetAbsMs) newIdx++;
+      this._cursorIdx = newIdx;
+      this.zone.run(() => {
+         this.cursorIndex.set(newIdx);
+         this.cursorMs.set(newMs);
+      });
       this.requestRender();
    }
 
@@ -776,25 +779,27 @@ export class ForumInteractionReplay3dComponent {
    private tickPlayback(now: number): void {
       const wallMs = now - this.playStartWall;
       const speed = this.playSpeed();
-      const windowMs = this.totalWindowMs;
-      const startTimeMs = this.events.length ? (this.events[this.playStartIdx]?.timeMs ?? 0) : 0;
 
-      // How much window time has passed
-      const windowMsPerWallMs = (windowMs / (this.PLAY_DURATION_S * 1000)) * speed;
-      const curTimeMs = startTimeMs + wallMs * windowMsPerWallMs;
+      // How much window-ms has elapsed since play was started
+      const windowMsPerWallMs = (this.windowMs / (this.PLAY_DURATION_S * 1000)) * speed;
+      const newCursorMs = Math.min(this._playStartMs + wallMs * windowMsPerWallMs, this.windowMs);
 
-      let idx = this.playStartIdx;
-      while (idx < this.events.length && this.events[idx].timeMs <= curTimeMs) {
-         // Emit a pulse for this event
+      // Update slider every frame for smooth motion
+      this.zone.run(() => this.cursorMs.set(newCursorMs));
+
+      // Advance scan pointer — only forward, never re-scan from the beginning
+      const targetAbsMs = this._fromMs + newCursorMs;
+      let idx = this._cursorIdx;
+      while (idx < this.events.length && this.events[idx].timeMs <= targetAbsMs) {
          this.emitPulse(idx);
          idx++;
       }
-
-      if (idx !== this.cursorIndex()) {
+      if (idx !== this._cursorIdx) {
+         this._cursorIdx = idx;
          this.zone.run(() => this.cursorIndex.set(idx));
       }
 
-      if (idx >= this.events.length) {
+      if (newCursorMs >= this.windowMs) {
          this.zone.run(() => this.playing.set(false));
       }
    }
@@ -823,7 +828,7 @@ export class ForumInteractionReplay3dComponent {
          // Bright edge → fade back to faint
          if (pulse.edgeMesh) {
             const mat = pulse.edgeMesh.material as MeshBasicMaterial;
-            mat.opacity = 0.08 + 0.55 * Math.max(0, 1 - frac * 1.5);
+            mat.opacity = 0.35 + 0.55 * Math.max(0, 1 - frac * 1.5);
          }
 
          if (age < PULSE_LIFE_MS) {
@@ -833,7 +838,7 @@ export class ForumInteractionReplay3dComponent {
             pulse.sprite.material.dispose();
             if (pulse.edgeMesh) {
                // Settle edge to faint revealed state
-               (pulse.edgeMesh.material as MeshBasicMaterial).opacity = 0.22;
+               (pulse.edgeMesh.material as MeshBasicMaterial).opacity = 0.5;
             }
          }
       }
@@ -846,7 +851,7 @@ export class ForumInteractionReplay3dComponent {
       const ev = this.events[idx] as IReplayEventRecord & { edgeKey?: string };
       const now = performance.now();
 
-      if (ev.type === 'vote' && ev.fromPos) {
+      if ((ev.type === 'vote' || ev.type === 'reply') && ev.fromPos) {
          // Flowing dot along the edge
          const dot = this.makeDotSprite(ev.color);
          dot.position.copy(ev.fromPos);
@@ -867,7 +872,7 @@ export class ForumInteractionReplay3dComponent {
          if (edgeMesh) {
             (edgeMesh.material as MeshBasicMaterial).opacity = 0.7;
          }
-      } else if (ev.type === 'comment') {
+      } else if (ev.type === 'comment' || (ev.type === 'reply' && !ev.fromPos)) {
          // Expanding ring at author node
          const ring = this.makeRingSprite(this.commentColor);
          ring.position.copy(ev.toPos);
@@ -888,10 +893,10 @@ export class ForumInteractionReplay3dComponent {
 
    private nodeGlowBurst(nodeId: string, now: number): void {
       const sprite = this.nodeSprites.get(nodeId);
-      const base = this.nodeBaseScale.get(nodeId) ?? 2.5;
+      const base = this.nodeBaseScale.get(nodeId) ?? 3.5;
       if (!sprite) return;
       // Create a brief expanding ring at the node position
-      const ring = this.makeRingSprite('#ffffff');
+      const ring = this.makeRingSprite('#4da6ff');
       ring.position.copy(sprite.position);
       ring.scale.setScalar(base * 1.2);
       this.pulseGroup?.add(ring);
@@ -913,7 +918,7 @@ export class ForumInteractionReplay3dComponent {
 
    private resetEdgeOpacities(): void {
       for (const mesh of this.edgeMeshes.values()) {
-         (mesh.material as MeshBasicMaterial).opacity = 0.08;
+         (mesh.material as MeshBasicMaterial).opacity = 0.35;
       }
    }
 
@@ -1230,10 +1235,10 @@ export class ForumInteractionReplay3dComponent {
       canvas.width = canvas.height = size;
       const ctx = canvas.getContext('2d')!;
       const cx = size / 2;
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = '#4da6ff';
       ctx.lineWidth = 9;
-      ctx.shadowColor = '#ffffff';
-      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#4da6ff';
+      ctx.shadowBlur = 6;
       ctx.beginPath();
       ctx.arc(cx, cx, cx - 12, 0, Math.PI * 2);
       ctx.stroke();
@@ -1280,6 +1285,7 @@ export class ForumInteractionReplay3dComponent {
    private readonly upColor = this.cssVar('--bs-success', '#198754');
    private readonly downColor = this.cssVar('--bs-danger', '#dc3545');
    private readonly commentColor = this.cssVar('--bs-info', '#0dcaf0');
+   private readonly replyColor = this.cssVar('--bs-warning', '#ffc107');
 
    private cssVar(name: string, fallback: string): string {
       const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
