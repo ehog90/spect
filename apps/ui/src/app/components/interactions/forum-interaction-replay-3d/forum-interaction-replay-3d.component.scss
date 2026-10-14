@@ -93,7 +93,7 @@
    }
 
    .g3-tt-row.g3-reply {
-      color: var(--bs-info);
+      color: var(--bs-info, #0dcaf0);
    }
 }
 
@@ -134,11 +134,11 @@
    }
 
    &.g3-reply {
-      background: var(--bs-info);
+      background: var(--bs-info, #0dcaf0);
    }
 
    &.g3-rsp {
-      background: var(--bs-warning);
+      background: var(--bs-warning, #ffc107);
    }
 }
 
@@ -394,11 +394,11 @@
    }
 
    .rp-c-comment {
-      color: var(--bs-info);
+      color: var(--bs-info, #0dcaf0);
    }
 
    .rp-c-reply {
-      color: var(--bs-warning);
+      color: var(--bs-warning, #ffc107);
    }
 }
 

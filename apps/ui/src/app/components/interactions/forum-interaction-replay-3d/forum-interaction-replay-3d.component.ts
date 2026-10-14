@@ -55,12 +55,14 @@ interface IReplayEventRecord {
    /** Event time as a UNIX ms timestamp. */
    timeMs: number;
    type: 'vote' | 'comment' | 'reply';
-   /** Voter position (votes only). */
+   /** Voter / replier position (votes and replies with a known recipient). */
    fromPos?: Vector3;
    /** Recipient / author position. */
    toPos: Vector3;
-   /** Author node id (for comment burst / node scale). */
+   /** Primary node id (recipient for votes, author for comments/replies). */
    nodeId: string;
+   /** Second node involved — voter for votes, recipient for replies. Revealed alongside nodeId. */
+   otherNodeId?: string;
    color: string;
    commentId: string | null;
    /** +1 / -1 for vote events, 0 otherwise. */
@@ -197,10 +199,12 @@ interface IPulse {
                      [textTemplateDirty]="connDirty"
                   />
                   <ng-template let-value #connStable>
-                     <span class="g3-conn-label">{{ value }} perc ablak</span>
+                     <span class="g3-conn-label">{{ value >= 1440 ? '1 nap' : value + ' perc' }} ablak</span>
                   </ng-template>
                   <ng-template let-value #connDirty>
-                     <span class="g3-conn-label g3-conn-dirty">{{ value }} perc ablak</span>
+                     <span class="g3-conn-label g3-conn-dirty"
+                        >{{ value >= 1440 ? '1 nap' : value + ' perc' }} ablak</span
+                     >
                   </ng-template>
                </div>
             }
@@ -225,7 +229,7 @@ export class ForumInteractionReplay3dComponent {
 
    protected readonly minutesMin = MIN_REPLAY_MINUTES;
    protected readonly minutesMax = MAX_REPLAY_MINUTES;
-   protected readonly minutesStep = 30;
+   protected readonly minutesStep = 60;
 
    // --- Scene state --------------------------------------------------------
    private renderer?: WebGLRenderer;
@@ -358,7 +362,12 @@ export class ForumInteractionReplay3dComponent {
 
    private formatTime(ms: number): string {
       const d = new Date(ms);
-      return d.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleString('hu-HU', {
+         month: 'short',
+         day: 'numeric',
+         hour: '2-digit',
+         minute: '2-digit',
+      });
    }
 
    // ---- Init ---------------------------------------------------------------
@@ -431,6 +440,8 @@ export class ForumInteractionReplay3dComponent {
       const nodeSet = new Set<string>();
       // edge key → { up, down }
       const edgeCounts = new Map<string, { up: number; down: number }>();
+      // reply edge key → count
+      const replyCounts = new Map<string, number>();
 
       for (const ev of tl.events) {
          if (ev.type === 'vote') {
@@ -448,8 +459,9 @@ export class ForumInteractionReplay3dComponent {
             nodeSet.add(ev.authorUserId);
             if (ev.recipientUserId) {
                nodeSet.add(ev.recipientUserId);
-               // replies with a known recipient are laid out as a weak edge
                const key = `${ev.authorUserId}\u0000${ev.recipientUserId}`;
+               replyCounts.set(key, (replyCounts.get(key) ?? 0) + 1);
+               // also add a weak layout edge so the nodes pull together
                if (!edgeCounts.has(key)) edgeCounts.set(key, { up: 0, down: 0 });
             }
          } else {
@@ -505,6 +517,17 @@ export class ForumInteractionReplay3dComponent {
          }
       }
 
+      // --- Draw faint base edge lines for reply edges ----------------------
+      const maxReplyWeight = Math.max(1, ...Array.from(replyCounts.values()));
+      for (const [key, count] of replyCounts) {
+         const [fromId, toId] = key.split('\u0000');
+         const fromPos = positions.get(fromId);
+         const toPos = positions.get(toId);
+         if (!fromPos || !toPos) continue;
+         const mesh = this.makeEdgeLine(group, fromPos, toPos, this.replyColor, count, maxReplyWeight);
+         if (mesh) this.edgeMeshes.set(`${key}_reply`, mesh);
+      }
+
       // --- Precompute event records -----------------------------------------
       this.events = tl.events.map((ev) => {
          const timeMs = new Date(ev.time).getTime();
@@ -518,6 +541,7 @@ export class ForumInteractionReplay3dComponent {
                fromPos,
                toPos: toPos ?? new Vector3(),
                nodeId: ev.recipientUserId,
+               otherNodeId: ev.voterUserId,
                color: ev.vote === 1 ? this.upColor : this.downColor,
                commentId: ev.commentId,
                voteDir: ev.vote,
@@ -528,16 +552,21 @@ export class ForumInteractionReplay3dComponent {
             const toPos = ev.recipientUserId
                ? (positions.get(ev.recipientUserId) ?? new Vector3())
                : (positions.get(ev.authorUserId) ?? new Vector3());
+            const edgeKey = ev.recipientUserId
+               ? `${ev.authorUserId}\u0000${ev.recipientUserId}_reply`
+               : undefined;
             return {
                timeMs,
                type: 'reply' as const,
                fromPos,
                toPos,
                nodeId: ev.authorUserId,
+               otherNodeId: ev.recipientUserId ?? undefined,
                color: this.replyColor,
                commentId: ev.commentId,
                voteDir: 0,
-            };
+               edgeKey,
+            } as IReplayEventRecord & { edgeKey?: string };
          } else {
             return {
                timeMs,
@@ -645,7 +674,7 @@ export class ForumInteractionReplay3dComponent {
    private addNodeSprite(group: Group, name: string, position: Vector3, scale: number, ring: string): Sprite {
       const texture = new CanvasTexture(this.initialsCanvas(name, ring));
       texture.colorSpace = SRGBColorSpace;
-      const mat = new SpriteMaterial({ map: texture, transparent: true });
+      const mat = new SpriteMaterial({ map: texture, transparent: true, opacity: 0 });
       const sprite = new Sprite(mat);
       sprite.position.copy(position);
       sprite.scale.set(scale, scale, 1);
@@ -671,7 +700,7 @@ export class ForumInteractionReplay3dComponent {
       const mat = new MeshBasicMaterial({
          color,
          transparent: true,
-         opacity: 0.35,
+         opacity: 0,
          depthWrite: false,
       });
       const mesh = new Mesh(geo, mat);
@@ -734,8 +763,21 @@ export class ForumInteractionReplay3dComponent {
       }
       // Find the event count corresponding to this time offset
       const targetAbsMs = this._fromMs + newMs;
+      const prevIdx = this._cursorIdx;
       let newIdx = this._cursorIdx;
       while (newIdx < this.events.length && this.events[newIdx].timeMs <= targetAbsMs) newIdx++;
+      // Instantly reveal edges and nodes for events crossed during a forward scrub (no animation)
+      if (newIdx > prevIdx) {
+         for (let i = prevIdx; i < newIdx; i++) {
+            const evRec = this.events[i] as IReplayEventRecord & { edgeKey?: string };
+            if (evRec.edgeKey) {
+               const mesh = this.edgeMeshes.get(evRec.edgeKey);
+               if (mesh) (mesh.material as MeshBasicMaterial).opacity = 0.5;
+            }
+            this.revealNode(evRec.nodeId);
+            if (evRec.otherNodeId) this.revealNode(evRec.otherNodeId);
+         }
+      }
       this._cursorIdx = newIdx;
       this.zone.run(() => {
          this.cursorIndex.set(newIdx);
@@ -817,7 +859,7 @@ export class ForumInteractionReplay3dComponent {
             const t = frac;
             pulse.sprite.position.lerpVectors(pulse.from, pulse.to, t);
             pulse.sprite.material.opacity = 0.2 + 0.8 * Math.sin(t * Math.PI);
-            pulse.sprite.scale.setScalar(0.6 + 0.4 * Math.sin(t * Math.PI));
+            pulse.sprite.scale.setScalar(4.0 + 4.0 * Math.sin(t * Math.PI));
          } else if (pulse.type === 'ring') {
             // Expand and fade
             const ringScale = 1 + 3 * frac;
@@ -825,10 +867,10 @@ export class ForumInteractionReplay3dComponent {
             pulse.sprite.material.opacity = (1 - frac) * 0.85;
          }
 
-         // Bright edge → fade back to faint
+         // Bright flash → smooth fade to settled opacity
          if (pulse.edgeMesh) {
             const mat = pulse.edgeMesh.material as MeshBasicMaterial;
-            mat.opacity = 0.35 + 0.55 * Math.max(0, 1 - frac * 1.5);
+            mat.opacity = 0.5 + 0.4 * Math.max(0, 1 - frac * 1.5);
          }
 
          if (age < PULSE_LIFE_MS) {
@@ -887,8 +929,17 @@ export class ForumInteractionReplay3dComponent {
          });
       }
 
+      // Reveal nodes involved in this event
+      this.revealNode(ev.nodeId);
+      if (ev.otherNodeId) this.revealNode(ev.otherNodeId);
+
       // Node glow burst
       this.nodeGlowBurst(ev.nodeId, now);
+   }
+
+   private revealNode(nodeId: string): void {
+      const sprite = this.nodeSprites.get(nodeId);
+      if (sprite && sprite.material.opacity === 0) sprite.material.opacity = 1;
    }
 
    private nodeGlowBurst(nodeId: string, now: number): void {
@@ -918,7 +969,10 @@ export class ForumInteractionReplay3dComponent {
 
    private resetEdgeOpacities(): void {
       for (const mesh of this.edgeMeshes.values()) {
-         (mesh.material as MeshBasicMaterial).opacity = 0.35;
+         (mesh.material as MeshBasicMaterial).opacity = 0;
+      }
+      for (const sprite of this.nodeSprites.values()) {
+         sprite.material.opacity = 0;
       }
    }
 
@@ -1195,7 +1249,7 @@ export class ForumInteractionReplay3dComponent {
          depthWrite: false,
       });
       const dot = new Sprite(mat);
-      dot.scale.setScalar(0.85);
+      dot.scale.setScalar(5.0);
       return dot;
    }
 

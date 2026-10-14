@@ -33,9 +33,9 @@ export const MAX_MAX_EDGES = 12000;
  * so the store default, the replay slider range and the component stay in sync.
  * Modest by default — a long window on a busy/all-forums query is large.
  */
-export const DEFAULT_REPLAY_MINUTES = 120;
-export const MIN_REPLAY_MINUTES = 30;
-export const MAX_REPLAY_MINUTES = 240;
+export const DEFAULT_REPLAY_MINUTES = 1440;
+export const MIN_REPLAY_MINUTES = 60;
+export const MAX_REPLAY_MINUTES = 1440;
 
 export interface IVoteFilter {
    up: boolean;
