@@ -268,7 +268,7 @@ export class InteractionsComponent {
    private syncUrl(): void {
       const mode = this.dataMode();
       const target = mode === 'forum' ? this.selectedForum()?.disqusID : this.selectedUser()?.userId;
-      const view = mode === 'forum' ? '3d' : this.viewMode() === 'graph3d' ? '3d' : 'diagram';
+      const view = mode === 'forum' ? this.forumView() : this.viewMode() === 'graph3d' ? '3d' : 'diagram';
       const commands = target ? ['/interactions', target, mode, view] : ['/interactions'];
       this.router.navigate(commands, { replaceUrl: true });
    }
@@ -281,8 +281,15 @@ export class InteractionsComponent {
       if (mode === 'user' || mode === 'forum') {
          this.dataMode.set(mode);
       }
-      if (view === '3d' || view === 'diagram') {
-         this.viewMode.set(view === '3d' ? 'graph3d' : 'sankey');
+      if (mode === 'forum') {
+         if (view === 'replay') {
+            this.store.dispatch(new SetVoteForumView('replay'));
+         } else if (view === 'mesh' || view === '3d') {
+            this.store.dispatch(new SetVoteForumView('mesh'));
+         }
+      } else {
+         if (view === '3d') this.viewMode.set('graph3d');
+         else if (view === 'diagram') this.viewMode.set('sankey');
       }
       if (!target) {
          return;
@@ -598,6 +605,7 @@ export class InteractionsComponent {
       if (view === 'replay' && this.selectedForum() && !this.forumTimeline()) {
          this.loadForumTimeline();
       }
+      this.syncUrl();
    }
 
    /** Update the replay window and reload. */

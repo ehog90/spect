@@ -127,176 +127,216 @@ interface IEdge {
             </div>
          }
 
-         @if (hasData()) {
-            <div class="g3-search-wrap">
-               <div class="g3-search-row">
-                  <fa-icon icon="search" />
-                  <input
-                     type="search"
-                     class="g3-search-text"
-                     placeholder="Keresés..."
-                     autocomplete="off"
-                     [value]="searchQuery()"
-                     (input)="onSearchInput($event)"
-                  />
-                  @if (searchQuery()) {
-                     <button type="button" class="g3-search-clear" (click)="clearSearch()">
-                        <fa-icon icon="times" />
+         <div class="g3-search-wrap">
+            <div class="g3-search-row">
+               <fa-icon icon="search" />
+               <input
+                  type="search"
+                  class="g3-search-text"
+                  placeholder="Keresés..."
+                  autocomplete="off"
+                  [disabled]="ctrlsDisabled()"
+                  [value]="searchQuery()"
+                  (input)="onSearchInput($event)"
+               />
+               @if (searchQuery()) {
+                  <button type="button" class="g3-search-clear" (click)="clearSearch()">
+                     <fa-icon icon="times" />
+                  </button>
+               }
+            </div>
+            @if (searchResults().length) {
+               <div class="g3-search-dropdown">
+                  @for (r of searchResults(); track r.id) {
+                     <button type="button" class="g3-search-item" (click)="selectSearchResult(r.id)">
+                        {{ r.name }}
                      </button>
                   }
                </div>
-               @if (searchResults().length) {
-                  <div class="g3-search-dropdown">
-                     @for (r of searchResults(); track r.id) {
-                        <button type="button" class="g3-search-item" (click)="selectSearchResult(r.id)">
-                           {{ r.name }}
-                        </button>
-                     }
-                  </div>
-               }
-            </div>
-         }
+            }
+         </div>
 
          <div class="g3-top-right">
-            @if (hasData()) {
-               <div class="g3-controls">
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn g3-vt g3-vt-up"
-                     [class.active]="showUp()"
-                     (click)="voteFilterToggle.emit('up')"
-                     title="Upvote-ok mutatása"
-                  >
-                     <fa-icon icon="arrow-up" />
-                  </button>
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn g3-vt g3-vt-down"
-                     [class.active]="showDown()"
-                     (click)="voteFilterToggle.emit('down')"
-                     title="Downvote-ok mutatása"
-                  >
-                     <fa-icon icon="arrow-down" />
-                  </button>
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn g3-vt g3-vt-reply"
-                     [class.active]="showReply()"
-                     (click)="voteFilterToggle.emit('reply')"
-                     title="Válaszok mutatása"
-                  >
-                     <fa-icon icon="reply" />
-                  </button>
-                  <span class="g3-ctrl-sep"></span>
-                  <button type="button" class="g3-ctrl-btn" (click)="zoomOut()" title="Kicsinyítés">
-                     <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
-                  </button>
-                  <button type="button" class="g3-ctrl-btn" (click)="zoomIn()" title="Nagyítás">
-                     <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
-                  </button>
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn"
-                     [class.active]="autoRotate()"
-                     (click)="toggleAutoRotate()"
-                     title="Automatikus forgás"
-                  >
-                     <fa-icon [icon]="['fas', 'rotate']" />
-                  </button>
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn"
-                     [class.active]="clusterCliques()"
-                     (click)="toggleClusterCliques()"
-                     title="Klikkek összehúzása (egymásra szavazók közelebb)"
-                  >
-                     <fa-icon [icon]="['fas', 'user-group']" />
-                  </button>
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn"
-                     [class.active]="bridgeLovedHated()"
-                     (click)="toggleBridgeLovedHated()"
-                     title="Egymást kölcsönösen fel- (zöld) / leszavazó (piros) párok kiemelése"
-                  >
-                     <fa-icon [icon]="['fas', 'heart-crack']" />
-                  </button>
-                  <div class="g3-glow-wrap">
-                     <button
-                        type="button"
-                        class="g3-ctrl-btn"
-                        [class.active]="glowCategory()"
-                        (click)="toggleGlowMenu()"
-                        title="Véleményvezérek kiemelése"
-                     >
-                        <fa-icon [icon]="['fas', 'crown']" />
-                     </button>
-                     @if (glowMenuOpen()) {
-                        <div class="g3-glow-menu">
-                           <button
-                              type="button"
-                              [class.active]="glowCategory() === 'loved'"
-                              (click)="setGlow('loved')"
-                           >
-                              <i class="g3-swatch g3-loved"></i> Legtöbb pozitív
-                           </button>
-                           <button
-                              type="button"
-                              [class.active]="glowCategory() === 'hated'"
-                              (click)="setGlow('hated')"
-                           >
-                              <i class="g3-swatch g3-hated"></i> Legtöbb negatív
-                           </button>
-                           <button
-                              type="button"
-                              [class.active]="glowCategory() === 'engaged'"
-                              (click)="setGlow('engaged')"
-                           >
-                              <i class="g3-swatch g3-engaged"></i> Legaktívabb
-                           </button>
-                           <button
-                              type="button"
-                              [class.active]="glowCategory() === 'all'"
-                              (click)="setGlow('all')"
-                           >
-                              <i class="g3-swatch g3-all"></i> Mind
-                           </button>
-                           @if (glowCategory()) {
-                              <button type="button" class="g3-glow-off" (click)="setGlow(null)">
-                                 <fa-icon icon="times" /> Kikapcsolás
-                              </button>
-                           }
-                        </div>
-                     }
-                  </div>
+            <div class="g3-controls">
+               <button
+                  type="button"
+                  class="g3-ctrl-btn g3-vt g3-vt-up"
+                  [class.active]="showUp()"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="voteFilterToggle.emit('up')"
+                  title="Upvote-ok mutatása"
+               >
+                  <fa-icon icon="arrow-up" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn g3-vt g3-vt-down"
+                  [class.active]="showDown()"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="voteFilterToggle.emit('down')"
+                  title="Downvote-ok mutatása"
+               >
+                  <fa-icon icon="arrow-down" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn g3-vt g3-vt-reply"
+                  [class.active]="showReply()"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="voteFilterToggle.emit('reply')"
+                  title="Válaszok mutatása"
+               >
+                  <fa-icon icon="reply" />
+               </button>
+               <span class="g3-ctrl-sep"></span>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="zoomOut()"
+                  title="Kicsinyítés"
+               >
+                  <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="zoomIn()"
+                  title="Nagyítás"
+               >
+                  <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  [class.active]="autoRotate()"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="toggleAutoRotate()"
+                  title="Automatikus forgás"
+               >
+                  <fa-icon [icon]="['fas', 'rotate']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  [class.active]="clusterCliques()"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="toggleClusterCliques()"
+                  title="Klikkek összehúzása (egymásra szavazók közelebb)"
+               >
+                  <fa-icon [icon]="['fas', 'user-group']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  [class.active]="bridgeLovedHated()"
+                  [disabled]="ctrlsDisabled()"
+                  (click)="toggleBridgeLovedHated()"
+                  title="Egymást kölcsönösen fel- (zöld) / leszavazó (piros) párok kiemelése"
+               >
+                  <fa-icon [icon]="['fas', 'heart-crack']" />
+               </button>
+               <div class="g3-glow-wrap">
                   <button
                      type="button"
                      class="g3-ctrl-btn"
-                     (click)="toggleFullscreen()"
-                     [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
+                     [class.active]="glowCategory()"
+                     [disabled]="ctrlsDisabled()"
+                     (click)="toggleGlowMenu()"
+                     title="Véleményvezérek kiemelése"
                   >
-                     <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
+                     <fa-icon [icon]="['fas', 'crown']" />
                   </button>
+                  @if (glowMenuOpen()) {
+                     <div class="g3-glow-menu">
+                        <button
+                           type="button"
+                           [class.active]="glowCategory() === 'loved'"
+                           (click)="setGlow('loved')"
+                        >
+                           <i class="g3-swatch g3-loved"></i> Legtöbb pozitív
+                        </button>
+                        <button
+                           type="button"
+                           [class.active]="glowCategory() === 'hated'"
+                           (click)="setGlow('hated')"
+                        >
+                           <i class="g3-swatch g3-hated"></i> Legtöbb negatív
+                        </button>
+                        <button
+                           type="button"
+                           [class.active]="glowCategory() === 'engaged'"
+                           (click)="setGlow('engaged')"
+                        >
+                           <i class="g3-swatch g3-engaged"></i> Legaktívabb
+                        </button>
+                        <button
+                           type="button"
+                           [class.active]="glowCategory() === 'all'"
+                           (click)="setGlow('all')"
+                        >
+                           <i class="g3-swatch g3-all"></i> Mind
+                        </button>
+                        @if (glowCategory()) {
+                           <button type="button" class="g3-glow-off" (click)="setGlow(null)">
+                              <fa-icon icon="times" /> Kikapcsolás
+                           </button>
+                        }
+                     </div>
+                  }
                </div>
-               <div class="g3-conn">
-                  <regor-range-selector
-                     [value]="connectionLimit()"
-                     (valueChange)="connectionLimitChange.emit($event)"
-                     [min]="connMin"
-                     [max]="connMax"
-                     [step]="connStep"
-                     ariaLabel="Kapcsolatok száma"
-                     [textTemplateStable]="connStable"
-                     [textTemplateDirty]="connDirty"
-                  />
-                  <ng-template let-value #connStable>
-                     <span class="g3-conn-label">{{ value }} kapcsolat</span>
-                  </ng-template>
-                  <ng-template let-value #connDirty>
-                     <span class="g3-conn-label g3-conn-dirty">{{ value }} kapcsolat</span>
-                  </ng-template>
-               </div>
-            }
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  (click)="toggleFullscreen()"
+                  [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
+               >
+                  <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
+               </button>
+            </div>
+            <div class="g3-conn" [class.g3-conn--disabled]="ctrlsDisabled()">
+               <regor-range-selector
+                  [value]="connectionLimit()"
+                  (valueChange)="connectionLimitChange.emit($event)"
+                  [min]="connMin"
+                  [max]="connMax"
+                  [step]="connStep"
+                  [disabled]="ctrlsDisabled()"
+                  ariaLabel="Kapcsolatok száma"
+                  [textTemplateStable]="connStable"
+                  [textTemplateDirty]="connDirty"
+               />
+               <ng-template let-value #connStable>
+                  <span class="g3-conn-label">{{ value }} kapcsolat</span>
+               </ng-template>
+               <ng-template let-value #connDirty>
+                  <span class="g3-conn-label g3-conn-dirty">{{ value }} kapcsolat</span>
+               </ng-template>
+            </div>
+            <div class="g3-conn">
+               <regor-range-selector
+                  [value]="daysBack()"
+                  (valueChange)="daysBackChange.emit($event)"
+                  (rangeChanged)="daysBackConfirmed.emit()"
+                  [min]="1"
+                  [max]="30"
+                  [step]="1"
+                  ariaLabel="Napok száma"
+                  [textTemplateStable]="daysStable"
+                  [textTemplateDirty]="daysDirty"
+               />
+               <ng-template let-value #daysStable>
+                  <span class="g3-conn-label"
+                     >Elmúlt <b>{{ value }}</b> nap</span
+                  >
+               </ng-template>
+               <ng-template let-value #daysDirty>
+                  <span class="g3-conn-label g3-conn-dirty"
+                     >Elmúlt <b>{{ value }}</b> nap</span
+                  >
+               </ng-template>
+            </div>
             <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
          </div>
       </div>
@@ -318,6 +358,11 @@ export class ForumInteractionMesh3dComponent {
    public readonly connectionLimit = input<number>(DEFAULT_MAX_EDGES);
    public readonly connectionLimitChange = output<number>();
 
+   /** Days-back window; two-way bound + reloaded on commit by the parent. */
+   public readonly daysBack = input<number>(30);
+   public readonly daysBackChange = output<number>();
+   public readonly daysBackConfirmed = output<void>();
+
    /** Vote-type filter state, owned by the parent; the toolbar toggles emit. */
    public readonly showUp = input(true);
    public readonly showDown = input(true);
@@ -329,6 +374,7 @@ export class ForumInteractionMesh3dComponent {
    protected readonly connStep = 100;
 
    protected readonly hasData = signal(false);
+   protected readonly ctrlsDisabled = computed(() => !this.hasData() || this.loading());
    protected readonly hovered = signal<IMeshNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);

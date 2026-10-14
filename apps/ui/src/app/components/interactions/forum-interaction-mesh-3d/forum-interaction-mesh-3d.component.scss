@@ -344,6 +344,16 @@
       background: rgba(var(--bs-primary-rgb), 0.35);
       color: var(--bs-primary);
    }
+
+   &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+   }
+}
+
+.g3-conn--disabled {
+   opacity: 0.35;
+   pointer-events: none;
 }
 
 .g3-wrap.g3-fakescreen {
@@ -395,6 +405,11 @@
 
    &::placeholder {
       color: rgba(var(--bs-primary-rgb), 0.4);
+   }
+
+   &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
    }
 }
 

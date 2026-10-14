@@ -172,29 +172,31 @@
          </div>
       }
 
-      <div class="vs-range">
-         <regor-range-selector
-            [value]="daysBack()"
-            (valueChange)="setDaysBack($event)"
-            [min]="1"
-            [max]="30"
-            [step]="1"
-            ariaLabel="Napok száma"
-            [textTemplateStable]="textTemplateStable"
-            [textTemplateDirty]="textTemplateDirty"
-            (rangeChanged)="onRangeChanged()"
-         />
-         <ng-template let-value #textTemplateStable>
-            <span class="text-primary"
-               >Az elmúlt <b>{{ value }}</b> nap</span
-            >
-         </ng-template>
-         <ng-template let-dirtyValue #textTemplateDirty>
-            <span class="text-secondary"
-               >Az elmúlt <b>{{ dirtyValue }}</b> nap</span
-            >
-         </ng-template>
-      </div>
+      @if (dataMode() === 'user') {
+         <div class="vs-range">
+            <regor-range-selector
+               [value]="daysBack()"
+               (valueChange)="setDaysBack($event)"
+               [min]="1"
+               [max]="30"
+               [step]="1"
+               ariaLabel="Napok száma"
+               [textTemplateStable]="textTemplateStable"
+               [textTemplateDirty]="textTemplateDirty"
+               (rangeChanged)="onRangeChanged()"
+            />
+            <ng-template let-value #textTemplateStable>
+               <span class="text-primary"
+                  >Az elmúlt <b>{{ value }}</b> nap</span
+               >
+            </ng-template>
+            <ng-template let-dirtyValue #textTemplateDirty>
+               <span class="text-secondary"
+                  >Az elmúlt <b>{{ dirtyValue }}</b> nap</span
+               >
+            </ng-template>
+         </div>
+      }
 
       @if (dataMode() === 'user') {
          @let data = summary();
@@ -294,6 +296,9 @@
                [showDown]="showDown()"
                [showReply]="showReply()"
                (voteFilterToggle)="onVoteFilterToggle($event)"
+               [daysBack]="daysBack()"
+               (daysBackChange)="setDaysBack($event)"
+               (daysBackConfirmed)="onRangeChanged()"
             />
          }
       }
