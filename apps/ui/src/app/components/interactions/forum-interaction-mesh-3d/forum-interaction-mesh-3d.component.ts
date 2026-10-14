@@ -55,6 +55,10 @@ interface IEdge {
    arrow: Mesh;
    fromId: string;
    toId: string;
+   /** Shaft endpoints (actor → recipient), used to animate flow dots. */
+   from: Vector3;
+   to: Vector3;
+   color: string;
 }
 
 @Component({
@@ -210,6 +214,16 @@ export class ForumInteractionMesh3dComponent {
    private frame = 0;
    private readonly ready = signal(false);
 
+   // Selection decorations: circles around the focused user + their partners,
+   // and dots that stream along the connecting lines.
+   private selectionGroup?: Group;
+   private highlightRings: Sprite[] = [];
+   private flowDots: Array<{ sprite: Sprite; from: Vector3; to: Vector3; phase: number }> = [];
+   private selectAnimFrame = 0;
+   private selectClock = 0;
+   private ringTexture?: CanvasTexture;
+   private dotTexture?: CanvasTexture;
+
    private readonly tintVoter = '#5aa9e6';
    private readonly tintAuthor = '#f0a35e';
 
@@ -331,7 +345,7 @@ export class ForumInteractionMesh3dComponent {
                maxWeight,
                this.upColor,
             );
-            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
+            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to, color: this.upColor });
          }
          if (edge.down > 0) {
             const e = this.addEdge(
@@ -342,7 +356,7 @@ export class ForumInteractionMesh3dComponent {
                maxWeight,
                this.downColor,
             );
-            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
+            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to, color: this.downColor });
          }
          if (edge.reply > 0) {
             const e = this.addEdge(
@@ -353,12 +367,14 @@ export class ForumInteractionMesh3dComponent {
                maxWeight,
                this.replyColor,
             );
-            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to });
+            if (e) this.edges.push({ ...e, fromId: edge.from, toId: edge.to, color: this.replyColor });
          }
       }
 
       scene.add(group);
       this.graphGroup = group;
+      this.selectionGroup = new Group();
+      group.add(this.selectionGroup);
       this.updateHighlights();
 
       // Frame the camera around the laid-out cloud.
@@ -496,7 +512,7 @@ export class ForumInteractionMesh3dComponent {
       weight: number,
       maxWeight: number,
       color: string,
-   ): { shaft: Mesh; arrow: Mesh } | null {
+   ): { shaft: Mesh; arrow: Mesh; from: Vector3; to: Vector3 } | null {
       const dir = new Vector3().subVectors(to, from);
       const len = dir.length();
       if (len < 1e-4) {
@@ -529,7 +545,7 @@ export class ForumInteractionMesh3dComponent {
       arrow.position.copy(base.clone().lerp(tip, 0.5));
       arrow.quaternion.setFromUnitVectors(up, ndir);
       group.add(arrow);
-      return { shaft, arrow };
+      return { shaft, arrow, from: from.clone(), to: base.clone() };
    }
 
    private initialsCanvas(name: string, ring: string): HTMLCanvasElement {
@@ -604,7 +620,7 @@ export class ForumInteractionMesh3dComponent {
    }
 
    private requestRender(): void {
-      if (this.frame) {
+      if (this.frame || this.selectAnimFrame) {
          return;
       }
       this.frame = requestAnimationFrame(() => {
@@ -678,6 +694,9 @@ export class ForumInteractionMesh3dComponent {
    }
 
    private disposeGraph(): void {
+      this.stopSelectAnimation();
+      this.clearSelectionDecorations();
+      this.selectionGroup = undefined;
       if (this.graphGroup && this.scene) {
          this.scene.remove(this.graphGroup);
       }
@@ -703,6 +722,7 @@ export class ForumInteractionMesh3dComponent {
    private dispose(): void {
       cancelAnimationFrame(this.frame);
       cancelAnimationFrame(this.flyFrame);
+      this.stopSelectAnimation();
       const canvas = this.canvas().nativeElement;
       canvas.removeEventListener('pointermove', this.onPointerMove);
       canvas.removeEventListener('pointerleave', this.onPointerLeave);
@@ -712,6 +732,8 @@ export class ForumInteractionMesh3dComponent {
       document.removeEventListener('webkitfullscreenchange', this.onFsChange);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => void 0);
       this.disposeGraph();
+      this.ringTexture?.dispose();
+      this.dotTexture?.dispose();
       this.controls?.dispose();
       this.renderer?.dispose();
    }
@@ -791,6 +813,8 @@ export class ForumInteractionMesh3dComponent {
    }
 
    public selectSearchResult(id: string): void {
+      this.selectedNodeId = id;
+      this.updateHighlights();
       const pos = this.nodePositions.get(id);
       if (pos) this.flyTo(pos);
    }
@@ -800,7 +824,12 @@ export class ForumInteractionMesh3dComponent {
       const q = this.searchQuery().toLowerCase().trim();
       let matchedIds: Set<string>;
       if (sel) {
+         // Keep the selected user and everyone they interact with lit.
          matchedIds = new Set([sel]);
+         for (const edge of this.edges) {
+            if (edge.fromId === sel) matchedIds.add(edge.toId);
+            else if (edge.toId === sel) matchedIds.add(edge.fromId);
+         }
       } else if (q) {
          matchedIds = new Set(
             this.nodeList()
@@ -815,11 +844,177 @@ export class ForumInteractionMesh3dComponent {
          sprite.material.opacity = !hasFilter || matchedIds.has(node.id) ? 1 : 0.12;
       }
       for (const edge of this.edges) {
-         const visible = !hasFilter || matchedIds.has(edge.fromId) || matchedIds.has(edge.toId);
+         // When a user is selected, only lines directly touching them stay lit;
+         // for search we fall back to matching either endpoint.
+         const visible = sel
+            ? edge.fromId === sel || edge.toId === sel
+            : !hasFilter || matchedIds.has(edge.fromId) || matchedIds.has(edge.toId);
          (edge.shaft.material as MeshBasicMaterial).opacity = visible ? 0.62 : 0.05;
          (edge.arrow.material as MeshBasicMaterial).opacity = visible ? 0.9 : 0.05;
       }
+      this.updateSelectionDecorations();
       this.requestRender();
+   }
+
+   /**
+    * Draws a pulsing circle around the selected user and each partner, and
+    * seeds dots that stream along every line touching the selection.
+    * Rebuilt from scratch whenever the selection changes.
+    */
+   private updateSelectionDecorations(): void {
+      this.clearSelectionDecorations();
+      const sel = this.selectedNodeId;
+      const group = this.selectionGroup;
+      if (!sel || !group) {
+         this.stopSelectAnimation();
+         this.requestRender();
+         return;
+      }
+
+      const spriteById = new Map(this.pickables.map((p) => [p.node.id, p.sprite]));
+      const partnerIds = new Set<string>();
+      const connected: IEdge[] = [];
+      for (const edge of this.edges) {
+         if (edge.fromId === sel) {
+            connected.push(edge);
+            partnerIds.add(edge.toId);
+         } else if (edge.toId === sel) {
+            connected.push(edge);
+            partnerIds.add(edge.fromId);
+         }
+      }
+      partnerIds.delete(sel);
+
+      // Circle on the selected user (white) and on each partner (gold).
+      for (const id of [sel, ...partnerIds]) {
+         const sprite = spriteById.get(id);
+         if (!sprite) continue;
+         const ring = this.makeRing(id === sel);
+         ring.position.copy(sprite.position);
+         ring.userData['baseScale'] = sprite.scale.x * 1.35;
+         ring.scale.set(sprite.scale.x * 1.35, sprite.scale.x * 1.35, 1);
+         group.add(ring);
+         this.highlightRings.push(ring);
+      }
+
+      // Flow dots along each connecting line.
+      for (const edge of connected) {
+         const count = Math.max(2, Math.round(edge.from.distanceTo(edge.to) / 6));
+         for (let i = 0; i < count; i++) {
+            const dot = this.makeDot(edge.color);
+            group.add(dot);
+            this.flowDots.push({ sprite: dot, from: edge.from, to: edge.to, phase: i / count });
+         }
+      }
+
+      this.startSelectAnimation();
+   }
+
+   private startSelectAnimation(): void {
+      if (this.selectAnimFrame || !this.renderer || !this.scene || !this.camera) {
+         return;
+      }
+      this.selectClock = performance.now();
+      const loop = () => {
+         const t = (performance.now() - this.selectClock) / 1000;
+         for (const dot of this.flowDots) {
+            const frac = (t * 0.4 + dot.phase) % 1;
+            dot.sprite.position.lerpVectors(dot.from, dot.to, frac);
+            dot.sprite.material.opacity = 0.2 + 0.8 * Math.sin(frac * Math.PI);
+         }
+         const wave = 0.5 + 0.5 * Math.sin(t * 3);
+         const scalePulse = 1 + 0.08 * Math.sin(t * 3);
+         for (const ring of this.highlightRings) {
+            const base = ring.userData['baseScale'] as number;
+            ring.scale.set(base * scalePulse, base * scalePulse, 1);
+            ring.material.opacity = 0.6 + 0.4 * wave;
+         }
+         if (this.autoRotate()) this.controls?.update();
+         this.renderer!.render(this.scene!, this.camera!);
+         this.selectAnimFrame = requestAnimationFrame(loop);
+      };
+      this.selectAnimFrame = requestAnimationFrame(loop);
+   }
+
+   private stopSelectAnimation(): void {
+      if (this.selectAnimFrame) {
+         cancelAnimationFrame(this.selectAnimFrame);
+         this.selectAnimFrame = 0;
+      }
+   }
+
+   private clearSelectionDecorations(): void {
+      for (const ring of this.highlightRings) {
+         this.selectionGroup?.remove(ring);
+         ring.material.dispose();
+      }
+      for (const dot of this.flowDots) {
+         this.selectionGroup?.remove(dot.sprite);
+         dot.sprite.material.dispose();
+      }
+      this.highlightRings = [];
+      this.flowDots = [];
+   }
+
+   private makeRing(selected: boolean): Sprite {
+      if (!this.ringTexture) this.ringTexture = this.buildRingTexture();
+      const material = new SpriteMaterial({
+         map: this.ringTexture,
+         color: selected ? 0xffffff : 0xffcf5c,
+         transparent: true,
+         depthWrite: false,
+      });
+      return new Sprite(material);
+   }
+
+   private makeDot(color: string): Sprite {
+      if (!this.dotTexture) this.dotTexture = this.buildDotTexture();
+      const material = new SpriteMaterial({
+         map: this.dotTexture,
+         color,
+         transparent: true,
+         depthWrite: false,
+      });
+      const dot = new Sprite(material);
+      dot.scale.set(0.85, 0.85, 1);
+      return dot;
+   }
+
+   private buildRingTexture(): CanvasTexture {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const cx = size / 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 9;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cx, cx - 12, 0, Math.PI * 2);
+      ctx.stroke();
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      return texture;
+   }
+
+   private buildDotTexture(): CanvasTexture {
+      const size = 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const cx = size / 2;
+      const grad = ctx.createRadialGradient(cx, cx, 0, cx, cx, cx);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.4, 'rgba(255,255,255,0.9)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cx, cx, 0, Math.PI * 2);
+      ctx.fill();
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      return texture;
    }
 
    private flyTo(pos: Vector3): void {
