@@ -392,6 +392,10 @@ export class ForumInteractionReplay3dComponent {
    /** Absolute ms timestamp of tl.from. */
    private _fromMs = 0;
    private readonly PLAY_DURATION_S = 30;
+   /** Revealed node sprite opacity — slightly see-through so overlaps stay legible. */
+   private readonly NODE_OPACITY = 0.85;
+   /** Settled edge opacity once an interaction has been revealed. */
+   private readonly EDGE_OPACITY = 0.72;
 
    constructor() {
       afterNextRender(() => this.init());
@@ -747,7 +751,7 @@ export class ForumInteractionReplay3dComponent {
       if (len < 1e-4) return null;
       const ndir = dir.clone().normalize();
       const ratio = weight / maxWeight;
-      const r = 0.18 + 0.28 * Math.sqrt(ratio);
+      const r = 0.24 + 0.4 * Math.sqrt(ratio);
       const geo = new CylinderGeometry(r, r, len, 6, 1, true);
       const mat = new MeshBasicMaterial({
          color,
@@ -929,7 +933,7 @@ export class ForumInteractionReplay3dComponent {
             const evRec = this.events[i] as IReplayEventRecord & { edgeKey?: string };
             if (evRec.edgeKey) {
                const mesh = this.edgeMeshes.get(evRec.edgeKey);
-               if (mesh) (mesh.material as MeshBasicMaterial).opacity = 0.5;
+               if (mesh) (mesh.material as MeshBasicMaterial).opacity = this.EDGE_OPACITY;
             }
             this.revealNode(evRec.nodeId, false);
             if (evRec.otherNodeId) this.revealNode(evRec.otherNodeId, false);
@@ -1030,7 +1034,7 @@ export class ForumInteractionReplay3dComponent {
          // Bright flash → smooth fade to settled opacity
          if (pulse.edgeMesh) {
             const mat = pulse.edgeMesh.material as MeshBasicMaterial;
-            mat.opacity = 0.5 + 0.4 * Math.max(0, 1 - frac * 1.5);
+            mat.opacity = this.EDGE_OPACITY + (1 - this.EDGE_OPACITY) * Math.max(0, 1 - frac * 1.5);
          }
 
          if (age < PULSE_LIFE_MS) {
@@ -1040,7 +1044,7 @@ export class ForumInteractionReplay3dComponent {
             pulse.sprite.material.dispose();
             if (pulse.edgeMesh) {
                // Settle edge to faint revealed state
-               (pulse.edgeMesh.material as MeshBasicMaterial).opacity = 0.5;
+               (pulse.edgeMesh.material as MeshBasicMaterial).opacity = this.EDGE_OPACITY;
             }
          }
       }
@@ -1072,7 +1076,7 @@ export class ForumInteractionReplay3dComponent {
 
          // Briefly brighten the edge
          if (edgeMesh) {
-            (edgeMesh.material as MeshBasicMaterial).opacity = 0.7;
+            (edgeMesh.material as MeshBasicMaterial).opacity = 1;
          }
       } else if (ev.type === 'comment' || (ev.type === 'reply' && !ev.fromPos)) {
          // Expanding ring at author node
@@ -1100,7 +1104,7 @@ export class ForumInteractionReplay3dComponent {
    private revealNode(nodeId: string, animate = true): void {
       const sprite = this.nodeSprites.get(nodeId);
       if (!sprite) return;
-      if (sprite.material.opacity === 0) sprite.material.opacity = 1;
+      if (sprite.material.opacity === 0) sprite.material.opacity = this.NODE_OPACITY;
       // Fetch the avatar the first time this node becomes visible.
       const pending = this.avatarPending.get(nodeId);
       if (pending) {
