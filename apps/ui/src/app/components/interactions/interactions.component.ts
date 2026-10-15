@@ -591,6 +591,9 @@ export class InteractionsComponent {
             for (const ev of tl.events) {
                if (ev.type === 'vote') {
                   ids.push(ev.voterUserId, ev.recipientUserId);
+               } else if (ev.type === 'reply') {
+                  ids.push(ev.authorUserId);
+                  if (ev.recipientUserId) ids.push(ev.recipientUserId);
                } else {
                   ids.push(ev.authorUserId);
                }

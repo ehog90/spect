@@ -258,6 +258,10 @@ export class ForumInteractionReplay3dComponent {
    private nodePositions = new Map<string, Vector3>();
    private nodeSprites = new Map<string, Sprite>();
    private nodeBaseScale = new Map<string, number>();
+   /** Distance to the nearest neighbour per node (from the layout), for sizing. */
+   private nodeNeighborDist = new Map<string, number>();
+   /** Upper bound on a node's scale so growth never overlaps a neighbour. */
+   private nodeMaxScale = new Map<string, number>();
    /** Count of interactions a node has accumulated up to the cursor. */
    private nodeInteractions = new Map<string, number>();
    /** Scale each node is animating toward (grows with interaction count). */
@@ -267,6 +271,8 @@ export class ForumInteractionReplay3dComponent {
    private events: IReplayEventRecord[] = [];
    private activePulses: IPulse[] = [];
    private animFrame = 0;
+   /** Guards one-off renders so a single rAF is ever queued at a time. */
+   private renderRequested = false;
    private animClock = 0;
    private flyFrame = 0;
    private pointerDownPos = { x: 0, y: 0 };
@@ -546,23 +552,26 @@ export class ForumInteractionReplay3dComponent {
             this.layoutWorker = new Worker(new URL('./layout.worker', import.meta.url));
             this.layoutWorker.onmessage = ({
                data,
-            }: MessageEvent<{ reqId: number; positions: Float32Array }>) => {
-               this.onLayoutResult(data.reqId, data.positions);
+            }: MessageEvent<{ reqId: number; positions: Float32Array; neighborDist: Float32Array }>) => {
+               this.onLayoutResult(data.reqId, data.positions, data.neighborDist);
             };
          }
          this.layoutWorker.postMessage({ reqId: token, n, edges }, [edges.buffer]);
       } else {
-         this.onLayoutResult(token, computeLayout(n, edges));
+         const { positions, neighborDist } = computeLayout(n, edges);
+         this.onLayoutResult(token, positions, neighborDist);
       }
    }
 
    /** Receive computed positions and finish building the scene (ignores stale results). */
-   private onLayoutResult(token: number, flat: Float32Array): void {
+   private onLayoutResult(token: number, flat: Float32Array, neighborDist: Float32Array): void {
       if (token !== this.buildToken || !this.pendingBuild) return;
       const { nodeIds } = this.pendingBuild;
       const positions = new Map<string, Vector3>();
+      this.nodeNeighborDist.clear();
       for (let i = 0; i < nodeIds.length; i++) {
          positions.set(nodeIds[i], new Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]));
+         this.nodeNeighborDist.set(nodeIds[i], neighborDist[i] || 48);
       }
       this.zone.run(() => this.computing.set(false));
       this.finishBuild(positions);
@@ -596,7 +605,11 @@ export class ForumInteractionReplay3dComponent {
          const entry = nl[id];
          const name = entry?.name || id;
          const pos = positions.get(id)!;
-         const scale = 3.5;
+         // Size each node to its local spacing so dense clusters don't collide.
+         const gap = this.nodeNeighborDist.get(id) ?? 48;
+         const scale = Math.min(6, Math.max(1.4, gap * 0.42));
+         // Growth (with interactions) may approach but not exceed the neighbour gap.
+         this.nodeMaxScale.set(id, Math.max(scale, gap * 0.92));
          const sprite = this.addNodeSprite(group, name, pos, scale, '#4da6ff');
          this.nodeSprites.set(id, sprite);
          this.nodeBaseScale.set(id, scale);
@@ -890,8 +903,10 @@ export class ForumInteractionReplay3dComponent {
       this.zone.run(() => {
          this.playing.set(false);
       });
-      this.stopAnimation();
       this.seekTo(newMs);
+      // Keep the render loop running for autorotate; seekTo already issued a
+      // one-off render for the paused case.
+      if (this.autoRotate()) this.startAnimation();
    }
 
    private seekTo(newMs: number): void {
@@ -1092,11 +1107,13 @@ export class ForumInteractionReplay3dComponent {
          this.avatarPending.delete(nodeId);
          this.loadAvatar(pending.userName, pending.ring, sprite.material.map as CanvasTexture);
       }
-      // Grow the node as it accumulates interactions (position/distance unchanged).
+      // Grow the node as it accumulates interactions (position/distance unchanged),
+      // capped at its neighbour gap so growth can't cause overlaps.
       const count = (this.nodeInteractions.get(nodeId) ?? 0) + 1;
       this.nodeInteractions.set(nodeId, count);
       const base = this.nodeBaseScale.get(nodeId) ?? 3.5;
-      const target = base * (1 + Math.min(7, Math.sqrt(count) * 0.9));
+      const cap = this.nodeMaxScale.get(nodeId) ?? base * 2.5;
+      const target = Math.min(cap, base * (1 + Math.min(7, Math.sqrt(count) * 0.9)));
       this.nodeTargetScale.set(nodeId, target);
       if (animate) {
          this.nodeScalesDirty = true;
@@ -1173,12 +1190,15 @@ export class ForumInteractionReplay3dComponent {
    // ---- Rendering ----------------------------------------------------------
 
    private requestRender(): void {
-      if (this.animFrame) return;
+      // The continuous animation loop (startAnimation) owns rendering while it
+      // runs; otherwise schedule exactly one frame. Autorotate keeps the loop
+      // alive, so requestRender never needs to re-arm itself here.
+      if (this.animFrame || this.renderRequested) return;
+      this.renderRequested = true;
       requestAnimationFrame(() => {
+         this.renderRequested = false;
          if (this.renderer && this.scene && this.camera) {
-            if (this.autoRotate()) this.controls?.update();
             this.renderer.render(this.scene, this.camera);
-            if (this.autoRotate()) this.requestRender();
          }
       });
    }
@@ -1354,6 +1374,8 @@ export class ForumInteractionReplay3dComponent {
       this.nodePositions.clear();
       this.nodeSprites.clear();
       this.nodeBaseScale.clear();
+      this.nodeNeighborDist.clear();
+      this.nodeMaxScale.clear();
       this.nodeInteractions.clear();
       this.nodeTargetScale.clear();
       this.nodeScalesDirty = false;

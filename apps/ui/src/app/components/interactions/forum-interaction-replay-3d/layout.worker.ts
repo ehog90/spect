@@ -9,8 +9,9 @@ interface LayoutRequest {
 }
 
 addEventListener('message', ({ data }: MessageEvent<LayoutRequest>) => {
-   const positions = computeLayout(data.n, data.edges);
-   (postMessage as (message: unknown, transfer: Transferable[]) => void)({ reqId: data.reqId, positions }, [
-      positions.buffer,
-   ]);
+   const { positions, neighborDist } = computeLayout(data.n, data.edges);
+   (postMessage as (message: unknown, transfer: Transferable[]) => void)(
+      { reqId: data.reqId, positions, neighborDist },
+      [positions.buffer, neighborDist.buffer],
+   );
 });

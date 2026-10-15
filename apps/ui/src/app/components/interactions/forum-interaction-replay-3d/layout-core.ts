@@ -5,9 +5,16 @@
  *
  * The math mirrors a Fruchterman–Reingold pass: Fibonacci-sphere seeding,
  * O(n²) repulsion, per-edge attraction, cooling temperature and a weak pull
- * toward the origin.
+ * toward the origin. It also returns each node's nearest-neighbour distance
+ * (local density) so the caller can size sprites to avoid collisions.
  */
-export function computeLayout(n: number, edges: Int32Array): Float32Array {
+export interface LayoutResult {
+   positions: Float32Array;
+   /** Distance from each node to its closest neighbour, length n. */
+   neighborDist: Float32Array;
+}
+
+export function computeLayout(n: number, edges: Int32Array): LayoutResult {
    const pos = new Float32Array(n * 3);
    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
    for (let i = 0; i < n; i++) {
@@ -17,7 +24,9 @@ export function computeLayout(n: number, edges: Int32Array): Float32Array {
       pos[i * 3 + 1] = Math.cos(phi) * 24;
       pos[i * 3 + 2] = Math.sin(theta) * Math.sin(phi) * 24;
    }
-   if (n < 2) return pos;
+   if (n < 2) {
+      return { positions: pos, neighborDist: new Float32Array(n).fill(48) };
+   }
 
    const k = 14;
    const iterations = Math.max(50, Math.min(320, Math.round(80000 / Math.max(1, n))));
@@ -89,5 +98,23 @@ export function computeLayout(n: number, edges: Int32Array): Float32Array {
       temp = Math.max(k * 0.1, temp * 0.985);
    }
 
-   return pos;
+   // Nearest-neighbour distance on the settled layout (local density).
+   const neighborDist = new Float32Array(n);
+   for (let i = 0; i < n; i++) {
+      const ax = pos[i * 3];
+      const ay = pos[i * 3 + 1];
+      const az = pos[i * 3 + 2];
+      let best = Infinity;
+      for (let j = 0; j < n; j++) {
+         if (j === i) continue;
+         const dx = ax - pos[j * 3];
+         const dy = ay - pos[j * 3 + 1];
+         const dz = az - pos[j * 3 + 2];
+         const d2 = dx * dx + dy * dy + dz * dz;
+         if (d2 < best) best = d2;
+      }
+      neighborDist[i] = Math.sqrt(best);
+   }
+
+   return { positions: pos, neighborDist };
 }
