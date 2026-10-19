@@ -9,6 +9,7 @@ import { DisqusUser, DisqusUserResponse } from '../../entities/user';
 export class UserFetcherService {
   private readonly logger = new Logger(UserFetcherService.name);
   private readonly disqusBaseUrl = 'http://disqus.com/api/3.0';
+  private readonly requestTimeoutMs = 10_000;
   private readonly genericApiKey =
     process.env.GENERIC_API_KEY ??
     'E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F';
@@ -25,6 +26,7 @@ export class UserFetcherService {
         `${this.disqusBaseUrl}/users/details.json`,
         {
           params,
+          timeout: this.requestTimeoutMs,
         },
       );
       const response = await lastValueFrom(responseObservable);
@@ -37,7 +39,7 @@ export class UserFetcherService {
         return ['ALIVE', null];
       }
     } catch (error) {
-      const statusMessage: string = error.response.data.response ?? '';
+      const statusMessage: string = error?.response?.data?.response ?? '';
       this.logger.warn(
         `Failed to obtain user information for id ${userId}: '${statusMessage}'`,
       );

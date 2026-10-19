@@ -1,7 +1,7 @@
 import { DisqusComment } from '@ehog90/spect-entities';
 import { User, UserDocument } from '@ehog90/spect-entities/mongo';
 import { UserStatus } from '@ehog90/spect-entities/user';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { createHash } from 'crypto';
 import moment from 'moment';
@@ -9,14 +9,29 @@ import { Model } from 'mongoose';
 
 import { DisqusUser } from '../../../disqus-fetcher/entities/user';
 @Injectable()
-export class DaoService {
+export class DaoService implements OnModuleInit {
+  // #region Properties (1)
+
+  private readonly logger = new Logger(DaoService.name);
+
+  // #endregion Properties (1)
+
   // #region Constructors (1)
 
   constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
 
   // #endregion Constructors (1)
 
-  // #region Public Methods (6)
+  // #region Public Methods (7)
+
+  // The schema declares no userId index, so every user lookup would scan the collection.
+  public async onModuleInit(): Promise<void> {
+    try {
+      await this.userModel.collection.createIndex({ userId: 1 });
+    } catch (error) {
+      this.logger.warn(`Could not ensure index on users.userId: ${error}`);
+    }
+  }
 
   public getAllUsers() {
     return this.userModel.aggregate([]);
@@ -46,8 +61,11 @@ export class DaoService {
     ]);
   }
 
-  public async getUser(userId: string): Promise<User> {
-    return await this.userModel.findOne({ userId }).lean();
+  // Excludes the large, ever-growing histogram, per-forum and benchmark-history fields.
+  public async getUserSummary(userId: string): Promise<User> {
+    return await this.userModel
+      .findOne({ userId }, { hs: 0, abf: 0, bh: 0 })
+      .lean();
   }
 
   public async updateUserStatistics(comment: DisqusComment) {

@@ -9,8 +9,8 @@ import { ICachedUser } from '@ehog90/spect-entities/user';
 import {
   Injectable,
   Logger,
-  OnModuleInit,
   OnApplicationShutdown,
+  OnModuleInit,
 } from '@nestjs/common';
 import { orderBy, toPairs, uniq } from 'lodash';
 import { createClient, RedisClientType } from 'redis';
@@ -20,9 +20,7 @@ import { tokenizeKeywords } from '../../../../utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 
 @Injectable()
-export class RedisCacheService
-  implements OnModuleInit, OnApplicationShutdown
-{
+export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
   // #region Properties (3)
 
   private readonly logger = new Logger(RedisCacheService.name);
@@ -63,7 +61,9 @@ export class RedisCacheService
       await this.processUserData(user);
       ++count;
       if (count % 100 === 0) {
-        this.logger.debug(`Cache rebuild in progress: ${count} users processed`);
+        this.logger.debug(
+          `Cache rebuild in progress: ${count} users processed`,
+        );
       }
     }
     this.logger.log(
@@ -111,10 +111,13 @@ export class RedisCacheService
     };
   }
 
-  public async updateUser(userId: string): Promise<string> {
-    const userData = await this.dao.getUser(userId);
+  public async updateUser(userId: string, user?: User): Promise<string | null> {
+    const userData = user ?? (await this.dao.getUserSummary(userId));
+    if (!userData) {
+      return null;
+    }
     await this.processUserData(userData);
-    return userData.userId;
+    return userId;
   }
 
   public isReady(): boolean {
