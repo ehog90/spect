@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 
@@ -60,7 +61,9 @@ func (c *ImageConverter) Convert(sourceURL string, data []byte) (*ConvertedMedia
 	probe.Close()
 
 	size, saved := c.savedSize(relativePath, legacyName)
-	if !saved {
+	if saved {
+		slog.Info("♻️ File already exists, skipping conversion", "url", sourceURL, "name", sha+"."+extension)
+	} else {
 		if size, err = c.encode(data, width, height, animated, relativePath); err != nil {
 			return nil, err
 		}

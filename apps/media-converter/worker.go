@@ -159,19 +159,20 @@ func (w *ConversionWorker) handle(ctx context.Context, message []byte) error {
 	failures := make([]kafka.Message, 0)
 	for _, url := range request.MediaURLs {
 		slog.Info("🔄 Converting", "url", url)
+		started := time.Now()
 		data, err := w.download(ctx, url)
 		if err == nil {
 			var media *ConvertedMedia
 			if media, err = w.convert(ctx, url, data); err == nil {
 				converted = append(converted, *media)
-				slog.Info("✅ Converted", "url", url)
+				slog.Info("✅ Converted", "url", url, "duration", time.Since(started))
 				continue
 			}
 		}
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		slog.Error("🖼️ Failed to convert", "url", url, "error", err)
+		slog.Error("🖼️ Failed to convert", "url", url, "duration", time.Since(started), "error", err)
 		failure, marshalErr := json.Marshal(MediaConversionError{
 			Comment:   request.Comment,
 			SourceURL: url,
