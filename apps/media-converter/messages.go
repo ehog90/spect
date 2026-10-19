@@ -26,6 +26,12 @@ type MediaConversionResult struct {
 	Media   []ConvertedMedia `json:"media"`
 }
 
+type MediaConversionError struct {
+	Comment   json.RawMessage `json:"comment"`
+	SourceURL string          `json:"sourceUrl"`
+	Error     string          `json:"error"`
+}
+
 // Kept in sync with SpectBackend's TickEvent wire format (camelCase).
 type MediaTick struct {
 	EventType     string  `json:"eventType"`
