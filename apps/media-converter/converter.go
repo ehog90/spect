@@ -47,6 +47,11 @@ func (c *ImageConverter) Convert(sourceURL string, data []byte) (*ConvertedMedia
 	md5sum := md5.Sum(data)
 	legacyName := hex.EncodeToString(md5sum[:]) + "." + format
 
+	sum := sha256.Sum256(data)
+	sha := hex.EncodeToString(sum[:])
+	folder := filepath.Join(sha[:3], sha[3:6], sha[6:9])
+	relativePath := filepath.Join(folder, sha+"."+extension)
+
 	probe, animated, err := load(data)
 	if err != nil {
 		return nil, err
@@ -54,44 +59,9 @@ func (c *ImageConverter) Convert(sourceURL string, data []byte) (*ConvertedMedia
 	width, height := probe.Width(), probe.PageHeight()
 	probe.Close()
 
-	thumbMax := thumbnailSize
-	fullQuality, fullMethod := 60, 6
-	if animated {
-		thumbMax = thumbnailSizeAnimated
-		fullQuality = 45
-	}
-	full, err := render(data, width, height, fullImageSize)
-	if err != nil {
-		return nil, err
-	}
-	defer full.Close()
-	thumb, err := render(data, width, height, thumbMax)
-	if err != nil {
-		return nil, err
-	}
-	defer thumb.Close()
-	fullBytes, err := export(full, fullQuality, fullMethod)
-	if err != nil {
-		return nil, err
-	}
-	thumbBytes, err := export(thumb, 45, 0)
-	if err != nil {
-		return nil, err
-	}
-
-	sum := sha256.Sum256(data)
-	sha := hex.EncodeToString(sum[:])
-	folder := filepath.Join(sha[:3], sha[3:6], sha[6:9])
-	relativePath := filepath.Join(folder, sha+"."+extension)
-
-	for _, target := range []struct {
-		root string
-		data []byte
-	}{{c.fullImagesDir, fullBytes}, {c.thumbnailsDir, thumbBytes}} {
-		if err := os.MkdirAll(filepath.Join(target.root, folder), 0o755); err != nil {
-			return nil, err
-		}
-		if err := os.WriteFile(filepath.Join(target.root, relativePath), target.data, 0o644); err != nil {
+	size, saved := c.savedSize(relativePath, legacyName)
+	if !saved {
+		if size, err = c.encode(data, width, height, animated, relativePath); err != nil {
 			return nil, err
 		}
 	}
@@ -102,10 +72,73 @@ func (c *ImageConverter) Convert(sourceURL string, data []byte) (*ConvertedMedia
 		Name:       sha + "." + extension,
 		Path:       relativePath,
 		Checksum:   sha,
-		Size:       int64(len(fullBytes)),
+		Size:       size,
 		IsAnimated: animated,
 		Extension:  extension,
 	}, nil
+}
+
+// savedSize reports the full-size file size when the media is already saved in the
+// current format. Media still present under its legacy name is in the old format and
+// is not reused, so it gets converted and replaces the legacy files.
+func (c *ImageConverter) savedSize(relativePath, legacyName string) (int64, bool) {
+	if _, ok := fileSize(filepath.Join(c.fullImagesDir, legacyName)); ok {
+		return 0, false
+	}
+	if _, ok := fileSize(filepath.Join(c.thumbnailsDir, relativePath)); !ok {
+		return 0, false
+	}
+	return fileSize(filepath.Join(c.fullImagesDir, relativePath))
+}
+
+func fileSize(path string) (int64, bool) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return 0, false
+	}
+	return info.Size(), true
+}
+
+// encode renders the full-size image and thumbnail, writes both under relativePath,
+// and returns the size of the full-size file.
+func (c *ImageConverter) encode(data []byte, width, height int, animated bool, relativePath string) (int64, error) {
+	thumbMax := thumbnailSize
+	fullQuality, fullMethod := 60, 6
+	if animated {
+		thumbMax = thumbnailSizeAnimated
+		fullQuality = 45
+	}
+	full, err := render(data, width, height, fullImageSize)
+	if err != nil {
+		return 0, err
+	}
+	defer full.Close()
+	thumb, err := render(data, width, height, thumbMax)
+	if err != nil {
+		return 0, err
+	}
+	defer thumb.Close()
+	fullBytes, err := export(full, fullQuality, fullMethod)
+	if err != nil {
+		return 0, err
+	}
+	thumbBytes, err := export(thumb, 45, 0)
+	if err != nil {
+		return 0, err
+	}
+
+	for _, target := range []struct {
+		root string
+		data []byte
+	}{{c.fullImagesDir, fullBytes}, {c.thumbnailsDir, thumbBytes}} {
+		if err := os.MkdirAll(filepath.Join(target.root, filepath.Dir(relativePath)), 0o755); err != nil {
+			return 0, err
+		}
+		if err := os.WriteFile(filepath.Join(target.root, relativePath), target.data, 0o644); err != nil {
+			return 0, err
+		}
+	}
+	return int64(len(fullBytes)), nil
 }
 
 // load decodes all frames; libvips composites animated frames into a single tall strip.
