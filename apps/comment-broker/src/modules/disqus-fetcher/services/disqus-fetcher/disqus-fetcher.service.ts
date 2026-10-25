@@ -10,6 +10,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import moment from 'moment';
 import { lastValueFrom } from 'rxjs';
 
+import { wait } from '../../../../utils/wait';
+
+const maxFailedAttempts = 3;
+const retryDelayMs = 1000;
+
 @Injectable()
 export class DisqusFetcherService {
   private readonly logger = new Logger(DisqusFetcherService.name);
@@ -29,7 +34,8 @@ export class DisqusFetcherService {
     let cursor: Cursor = null;
     let latestComment = new Date();
     const oldestPossible = fromDate;
-    do {
+    let failedAttempts = 0;
+    while (true) {
       const params: any = {
         api_key: this.genericApiKey,
         forum: forumId,
@@ -51,6 +57,7 @@ export class DisqusFetcherService {
         });
         const response = await lastValueFrom(response$);
         if (response.status < 300 && response.status >= 200) {
+          failedAttempts = 0;
           const { data } = response;
           for (const comment of data.response) {
             latestComment = moment.utc(comment.createdAt).toDate();
@@ -61,18 +68,33 @@ export class DisqusFetcherService {
           }
           cursor = data.cursor;
         } else {
+          failedAttempts++;
           this.logger.warn(
-            `Failed to check comments from ${forumId}: ${response.status}`,
+            `⚠️ Failed to check comments from ${forumId}: ${response.status}`,
           );
         }
       } catch (error) {
-        this.logger.warn(`Failed to check comments from ${forumId}`);
+        failedAttempts++;
+        this.logger.warn(`⚠️ Failed to check comments from ${forumId}`);
       }
-    } while (
-      cursor != null &&
-      cursor.hasNext &&
-      latestComment.getTime() >= oldestPossible.getTime()
-    );
+      if (failedAttempts >= maxFailedAttempts) {
+        this.logger.error(
+          `🛑 Giving up on comments from ${forumId} after ${failedAttempts} failed attempts`,
+        );
+        break;
+      }
+      if (failedAttempts > 0) {
+        await wait(retryDelayMs * failedAttempts);
+        continue;
+      }
+      if (
+        cursor == null ||
+        !cursor.hasNext ||
+        latestComment.getTime() < oldestPossible.getTime()
+      ) {
+        break;
+      }
+    }
     return comments;
   }
   public async getLatestThreadsFromForum(

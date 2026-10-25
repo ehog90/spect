@@ -16,6 +16,23 @@ export function arrayDiff<T>(
   return { firstOnly, secondOnly, commonBoth };
 }
 
+export async function forEachWithConcurrency<T>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      await fn(item);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, items.length) }, worker),
+  );
+}
+
 export function arrayDiffBy<T>(
   first: T[],
   second: T[],

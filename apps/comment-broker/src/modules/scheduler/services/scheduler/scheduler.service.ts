@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 
-import { hours, minutes } from '../../../../utils/time';
+import { minutes } from '../../../../utils/time';
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
@@ -14,7 +14,6 @@ import { RedisCacheService } from '../../../redis-cache/services/redis-cache/red
 
 const COMMENT_CHECK_INTERVAL_MS = minutes(1, 'MS');
 const COMMENT_LOOKBACK_MULTIPLIER = 1.5;
-const CACHE_BACKFILL_BATCH_SIZE = 100;
 
 @Injectable()
 export class SchedulerService implements OnModuleInit, OnModuleDestroy {
@@ -82,31 +81,12 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async backfillCommentCache() {
-    let processed = 0;
-    let commentIds: string[] = [];
-    this.logger.log(`Start backfilling of comments from database...`);
-
-    for await (const comment of this.daoService
-      .getLatestComments(new Date(Date.now() - hours(5, 'MS')))
-      .cursor()) {
-      commentIds.push(comment.comment.disqusId);
-      ++processed;
-
-      if (commentIds.length === CACHE_BACKFILL_BATCH_SIZE) {
-        await this.cacheCommentIds(commentIds);
-        commentIds = [];
-      }
-    }
-
-    await this.cacheCommentIds(commentIds);
-    this.logger.log(`Backfilled comments from database: ${processed}`);
-  }
-
-  private async cacheCommentIds(commentIds: string[]) {
-    await Promise.all(
-      commentIds.map((commentId) =>
-        this.redisCacheService.addCommentKeyToCache(commentId),
-      ),
+    this.logger.log(`🔄 Start backfilling of comments from database...`);
+    const processed = await this.redisCacheService.cacheCommentKeysFrom(
+      this.daoService
+        .getLatestComments(this.redisCacheService.commentCacheWindowStart())
+        .cursor(),
     );
+    this.logger.log(`🗄️ Backfilled comments from database: ${processed}`);
   }
 }

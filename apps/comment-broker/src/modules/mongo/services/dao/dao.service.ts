@@ -32,6 +32,9 @@ export class DaoService {
           'comment.time': { $gt: startsFrom },
         },
       },
+      {
+        $project: { 'comment.disqusId': 1 },
+      },
     ]);
   }
 

@@ -26,7 +26,20 @@ describe('SchedulerService', () => {
       .mockResolvedValue([{ id: 'comment-id' }]),
   };
   const commentManager = { addCommentFromRest: jest.fn() };
-  const redisCacheService = { addCommentKeyToCache: jest.fn() };
+  const redisCacheService = {
+    cacheCommentKeysFrom: jest.fn(
+      async (comments: AsyncIterable<{ comment: { disqusId: string } }>) => {
+        const streamed: unknown[] = [];
+        for await (const comment of comments) {
+          streamed.push(comment);
+        }
+        return streamed.length;
+      },
+    ),
+    commentCacheWindowStart: jest.fn(
+      () => new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+    ),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -46,16 +59,16 @@ describe('SchedulerService', () => {
   it('warms the cache before immediately polling active forums', async () => {
     await service.onModuleInit();
 
-    expect(daoService.getLatestComments).toHaveBeenCalled();
-    expect(redisCacheService.addCommentKeyToCache).toHaveBeenCalledWith(
-      'cached-comment-id',
+    expect(daoService.getLatestComments).toHaveBeenCalledWith(
+      redisCacheService.commentCacheWindowStart.mock.results[0].value,
     );
+    expect(redisCacheService.cacheCommentKeysFrom).toHaveBeenCalledTimes(1);
     expect(disqusFetcherService.getLatestCommentFromForum).toHaveBeenCalledWith(
       'forum-id',
       expect.any(Date),
     );
     expect(
-      redisCacheService.addCommentKeyToCache.mock.invocationCallOrder[0],
+      redisCacheService.cacheCommentKeysFrom.mock.invocationCallOrder[0],
     ).toBeLessThan(
       disqusFetcherService.getLatestCommentFromForum.mock
         .invocationCallOrder[0],

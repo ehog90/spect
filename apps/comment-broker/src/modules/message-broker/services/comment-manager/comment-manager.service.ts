@@ -66,11 +66,30 @@ export class CommentManagerService {
   }
 
   public async bulkAddComments(comments: DisqusComment[]) {
+    const cachedIds = await this.redisCacheService.getCommentIdsInCache(
+      comments.map((comment) => comment.commentBody.disqusId),
+    );
+    const seenIds = new Set<string>();
+    const newCommentIds = new Set<string>();
     for (const comment of comments) {
-      const isInCache = await this.redisCacheService.isCommentInCache(
-        comment.commentBody.disqusId,
-      );
-      if (!isInCache) {
+      const commentId = comment.commentBody.disqusId;
+      if (!cachedIds.has(commentId) && !seenIds.has(commentId)) {
+        newCommentIds.add(commentId);
+      }
+      seenIds.add(commentId);
+    }
+    const newComments = comments.filter((comment) =>
+      newCommentIds.has(comment.commentBody.disqusId),
+    );
+    await this.threadEnricherService.warmThreadInfo(
+      newComments.map((comment) => comment.threadBody?.threadId),
+    );
+
+    const addedIds = new Set<string>();
+    for (const comment of comments) {
+      const commentId = comment.commentBody.disqusId;
+      if (newCommentIds.has(commentId) && !addedIds.has(commentId)) {
+        addedIds.add(commentId);
         await this.threadEnricherService.enrichCommentWithThreadInfo(comment);
         this.eventBus.publish(new NewCommentEvent(comment));
       }

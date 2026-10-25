@@ -1,7 +1,6 @@
 import { DisqusComment } from '@ehog90/spect-entities';
 import { Controller, Get, Logger, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import moment from 'moment';
 
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
@@ -38,10 +37,22 @@ export class BackfillController {
   public async backfillForHours(
     @Query('hours') hours: number,
   ): Promise<BackfillStatus> {
-    this.logger.log(`Backfill process started for ${hours} hours`);
+    this.logger.log(`🚀 Backfill process started for ${hours} hours`);
     const watchedForums = await this.dao.getActiveWatchedForums();
     const startDate = new Date();
-    const earliestTime = moment().subtract(hours, 'hours').toDate();
+    const maxHours = this.redisCacheService.commentExpirationTimeoutSec / 3600;
+    const lookbackHours = Math.min(Number(hours), maxHours);
+    if (lookbackHours < Number(hours)) {
+      this.logger.warn(
+        `⚠️ Requested ${hours}h exceeds the ${maxHours}h comment cache window, clamping`,
+      );
+    }
+    const earliestTime = new Date(Date.now() - lookbackHours * 60 * 60 * 1000);
+    await this.redisCacheService.cacheCommentKeysFrom(
+      this.dao
+        .getLatestComments(this.redisCacheService.commentCacheWindowStart())
+        .cursor(),
+    );
     const backfillStatusesForForum = await Promise.all(
       watchedForums.map(async (forum) => {
         const comments = await this.fetcherService.getLatestCommentFromForum(
@@ -49,23 +60,16 @@ export class BackfillController {
           earliestTime,
         );
         this.logger.log(
-          `Obtained comments for ${forum.name}: ${comments.length}`,
+          `📥 Obtained comments for ${forum.name}: ${comments.length}`,
         );
         const mappedComments = comments.map((c) =>
           DisqusComment.fromRestPost(c),
         );
-        for await (const comment of this.dao
-          .getLatestComments(moment().subtract(5, 'hours').toDate())
-          .cursor()) {
-          await this.redisCacheService.addCommentKeyToCache(
-            comment.comment.disqusId,
-          );
-        }
         await this.commentManagerService.bulkAddComments(mappedComments);
         return new BackfillStatusForForum(forum.disqusId, comments.length);
       }),
     );
-    this.logger.log(`Backfill is done`);
+    this.logger.log(`✅ Backfill is done`);
     return new BackfillStatus(
       backfillStatusesForForum,
       startDate,

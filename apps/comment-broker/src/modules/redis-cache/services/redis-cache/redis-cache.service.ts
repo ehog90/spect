@@ -15,8 +15,10 @@ import {
 } from '@nestjs/common';
 import { createClient, RedisClientType } from 'redis';
 
-import { hours, minutes } from '../../../../utils/time';
+import { days, hours, minutes } from '../../../../utils/time';
 import { wait } from '../../../../utils/wait';
+
+const COMMENT_KEY_BATCH_SIZE = 1000;
 
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
@@ -27,7 +29,7 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
     process.env.REDIS_HOST ?? 'localhost'
   }`;
 
-  public readonly commentExpirationTimeoutSec = hours(5, 'S');
+  public readonly commentExpirationTimeoutSec = days(7, 'S');
   public readonly threadExpirationTimeoutSec = hours(5, 'S');
   public readonly threadInfoExpirationTimeoutSec = hours(48, 'S');
   public readonly voteExpirationTimeoutSec = minutes(1, 'S');
@@ -58,6 +60,55 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
       this.commentExpirationTimeoutSec,
       'TRUE',
     );
+  }
+
+  public async addCommentKeysToCache(commentIds: string[]) {
+    if (commentIds.length === 0) {
+      return;
+    }
+    const multi = this.redisClient.multi();
+    for (const commentId of commentIds) {
+      multi.setEx(
+        getRedisKey(RedisKey.COMMENT, commentId),
+        this.commentExpirationTimeoutSec,
+        'TRUE',
+      );
+    }
+    await multi.exec();
+  }
+
+  // Streams comment IDs from the database into the cache in batches.
+  public async cacheCommentKeysFrom(
+    comments: AsyncIterable<{ comment: { disqusId: string } }>,
+  ): Promise<number> {
+    let processed = 0;
+    let commentIds: string[] = [];
+    for await (const { comment } of comments) {
+      commentIds.push(comment.disqusId);
+      ++processed;
+      if (commentIds.length === COMMENT_KEY_BATCH_SIZE) {
+        await this.addCommentKeysToCache(commentIds);
+        commentIds = [];
+      }
+    }
+    await this.addCommentKeysToCache(commentIds);
+    return processed;
+  }
+
+  public commentCacheWindowStart(): Date {
+    return new Date(Date.now() - this.commentExpirationTimeoutSec * 1000);
+  }
+
+  public async getCommentIdsInCache(
+    commentIds: string[],
+  ): Promise<Set<string>> {
+    if (commentIds.length === 0) {
+      return new Set();
+    }
+    const results = await this.redisClient.mGet(
+      commentIds.map((commentId) => getRedisKey(RedisKey.COMMENT, commentId)),
+    );
+    return new Set(commentIds.filter((_, index) => results[index] != null));
   }
 
   public async addCommentToCache(comment: DisqusComment) {

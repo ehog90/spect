@@ -1,14 +1,18 @@
 import { HttpService } from '@nestjs/axios';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
+import { wait } from '../../../../utils/wait';
 import { DisqusFetcherService } from './disqus-fetcher.service';
+
+jest.mock('../../../../utils/wait', () => ({ wait: jest.fn() }));
 
 describe('DisqusFetcherService', () => {
   let service: DisqusFetcherService;
   let httpGet: jest.Mock;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     httpGet = jest.fn();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -47,5 +51,54 @@ describe('DisqusFetcherService', () => {
     }
 
     await expect(result).resolves.toEqual([]);
+  });
+
+  describe('getLatestCommentFromForum', () => {
+    const page = (hasNext: boolean, next = 'next-cursor') => ({
+      status: 200,
+      data: {
+        response: [],
+        cursor: { hasNext, next, prev: null, more: hasNext, id: next },
+      },
+    });
+
+    it('retries a failed later page with backoff and continues', async () => {
+      httpGet
+        .mockReturnValueOnce(of(page(true)))
+        .mockReturnValueOnce(throwError(() => new Error('timeout')))
+        .mockReturnValueOnce(of(page(false)));
+
+      await expect(
+        service.getLatestCommentFromForum('forum', new Date(0)),
+      ).resolves.toEqual([]);
+
+      expect(httpGet).toHaveBeenCalledTimes(3);
+      expect(wait).toHaveBeenCalledTimes(1);
+      expect(wait).toHaveBeenCalledWith(1000);
+    });
+
+    it('retries a failed first page', async () => {
+      httpGet
+        .mockReturnValueOnce(throwError(() => new Error('timeout')))
+        .mockReturnValueOnce(of(page(false)));
+
+      await service.getLatestCommentFromForum('forum', new Date(0));
+
+      expect(httpGet).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives up after repeated failures instead of looping forever', async () => {
+      httpGet
+        .mockReturnValueOnce(of(page(true)))
+        .mockReturnValue(throwError(() => new Error('timeout')));
+
+      await expect(
+        service.getLatestCommentFromForum('forum', new Date(0)),
+      ).resolves.toEqual([]);
+
+      expect(httpGet).toHaveBeenCalledTimes(4);
+      expect(wait).toHaveBeenNthCalledWith(1, 1000);
+      expect(wait).toHaveBeenNthCalledWith(2, 2000);
+    });
   });
 });
