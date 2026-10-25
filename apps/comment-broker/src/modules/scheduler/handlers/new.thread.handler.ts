@@ -11,6 +11,8 @@ export class NewThreadEventHandler implements IEventHandler<NewThreadEvent> {
     await this.liveStreamService.ensureLiveStream(
       event.threadId,
       event.forumId,
+      undefined,
+      event.createdAt,
     );
   }
 }

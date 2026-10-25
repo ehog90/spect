@@ -16,6 +16,14 @@ export class LiveStreamStore {
     });
   }
 
+  public get size() {
+    return Object.keys(this.store).length;
+  }
+
+  public getStreams(): LiveStream[] {
+    return Object.values(this.store);
+  }
+
   constructor() {
     this.store = {};
   }
@@ -41,11 +49,6 @@ export class LiveStreamStore {
       this.store[stream.threadId] = stream;
     } else {
       stream.stop();
-    }
-  }
-  public addStreams(streams: LiveStream[]) {
-    for (const stream of streams) {
-      this.addStream(stream);
     }
   }
 

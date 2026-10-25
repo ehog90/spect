@@ -38,7 +38,11 @@ export class CommentManagerService {
       await this.threadEnricherService.enrichCommentWithThreadInfo(comment);
       this.eventBus.publish(new NewCommentEvent(comment));
       this.eventBus.publish(
-        new NewThreadEvent(comment.threadBody.threadId, comment.forumId),
+        new NewThreadEvent(
+          comment.threadBody.threadId,
+          comment.forumId,
+          comment.threadBody.created,
+        ),
       );
     }
   }
@@ -95,7 +99,11 @@ export class CommentManagerService {
       }
       await this.redisCacheService.addCommentWithThreadToCache(comment);
       this.eventBus.publish(
-        new NewThreadEvent(comment.threadBody.threadId, comment.forumId),
+        new NewThreadEvent(
+          comment.threadBody.threadId,
+          comment.forumId,
+          comment.threadBody.created,
+        ),
       );
     }
   }

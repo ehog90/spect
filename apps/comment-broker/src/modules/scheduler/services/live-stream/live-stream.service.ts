@@ -19,11 +19,29 @@ import { LiveStream } from '../../live-stream';
 import { InternetTestService } from '../internet-test/internet-test.service';
 import { LiveStreamStore } from '../live-stream.store';
 
+const DEFAULT_MAX_STREAMS = 100;
+
+function parseMaxStreams(value: string | undefined): number {
+  const parsed = Number(value);
+  return value && Number.isInteger(parsed) && parsed > 0
+    ? parsed
+    : DEFAULT_MAX_STREAMS;
+}
+
+function toTimestamp(value: Date | string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  const ms = moment.utc(value).valueOf();
+  return Number.isNaN(ms) ? undefined : ms;
+}
+
 @Injectable()
 export class LiveStreamService implements OnModuleDestroy {
   // #region Properties (4)
 
   private readonly logger = new Logger(LiveStreamService.name);
+  private readonly maxStreams = parseMaxStreams(
+    process.env.LIVE_STREAM_MAX_THREADS,
+  );
   private readonly scheduleMs = minutes(1, 'MS');
   private readonly shutdownWaitMs = seconds(10, 'MS');
   private scheduleInterval?: NodeJS.Timeout;
@@ -70,14 +88,27 @@ export class LiveStreamService implements OnModuleDestroy {
     threadId: string,
     forumId: string,
     slug?: string,
+    createdAt?: Date | string,
   ): Promise<LiveStream | undefined> {
     if (this.shuttingDown) return undefined;
     const pending = this.pendingStreams.get(threadId);
     if (pending) return pending;
+    if (this.streamStore.isStreamInStore(threadId)) return undefined;
+    const created = toTimestamp(createdAt);
+    if (!this.hasFreeStreamSlot() && !this.evictOldestStreamFor(created)) {
+      this.logger.warn(
+        `⏸️ Stream limit of ${this.maxStreams} reached, not streaming thread ${threadId} (forum: ${forumId})`,
+      );
+      return undefined;
+    }
 
     const task = (async () => {
-      if (this.streamStore.isStreamInStore(threadId)) return undefined;
-      const stream = await this.generateThread(threadId, forumId, slug);
+      const stream = await this.generateThread(
+        threadId,
+        forumId,
+        slug,
+        created,
+      );
       if (!stream) return undefined;
       if (this.shuttingDown) {
         stream.stop();
@@ -85,7 +116,7 @@ export class LiveStreamService implements OnModuleDestroy {
       }
       this.streamStore.addStream(stream);
       this.logger.log(
-        `🚀 Live stream started on demand for thread ${threadId} (forum: ${forumId})`,
+        `🚀 Live stream started for thread ${threadId} (forum: ${forumId})`,
       );
       return stream;
     })();
@@ -102,12 +133,46 @@ export class LiveStreamService implements OnModuleDestroy {
 
   // #region Private Methods (8)
 
+  private occupiedStreamSlots(): number {
+    return this.streamStore.size + this.pendingStreams.size;
+  }
+
+  private hasFreeStreamSlot(): boolean {
+    return this.occupiedStreamSlots() < this.maxStreams;
+  }
+
+  // Frees a slot by stopping the oldest known stream, but only if the incoming thread is newer.
+  private evictOldestStreamFor(created: number | undefined): boolean {
+    if (created === undefined) return false;
+    const known = this.streamStore
+      .getStreams()
+      .filter(
+        (stream): stream is LiveStream & { createdAt: number } =>
+          stream.createdAt !== undefined,
+      );
+    if (known.length === 0) return false;
+    const oldest = known.reduce((a, b) => (b.createdAt < a.createdAt ? b : a));
+    if (created <= oldest.createdAt) return false;
+    this.logger.log(
+      `♻️ Stopping stream for thread ${oldest.threadId} to make room for a newer thread`,
+    );
+    this.streamStore.removeStream(oldest.threadId);
+    return true;
+  }
+
   private async generateThread(
     threadId: string,
     forumId: string,
     slug?: string,
+    createdAt?: number,
   ) {
-    const liveStream = new LiveStream(this.messages, threadId, forumId, slug);
+    const liveStream = new LiveStream(
+      this.messages,
+      threadId,
+      forumId,
+      slug,
+      createdAt,
+    );
     try {
       await liveStream.start();
       return liveStream;
@@ -117,15 +182,6 @@ export class LiveStreamService implements OnModuleDestroy {
       );
       return undefined;
     }
-  }
-
-  private async generateThreads(
-    threads: { threadId: string; forumId: string; slug?: string }[],
-  ) {
-    const generated = await Promise.all(
-      threads.map((t) => this.generateThread(t.threadId, t.forumId, t.slug)),
-    );
-    return generated.filter((s): s is LiveStream => !!s);
   }
 
   private onCommentReceived(
@@ -177,8 +233,10 @@ export class LiveStreamService implements OnModuleDestroy {
     if (this.shuttingDown) return;
     const activeThreadIdsInCache = activeThreadsInCache.map((x) => x.threadId);
 
-    // get new thread data
-    const newThreadData = this.streamStore.getNewStreams(activeThreadsInCache);
+    // get new thread data, only as many as the stream limit allows
+    const newThreadData = this.streamStore
+      .getNewStreams(activeThreadsInCache)
+      .slice(0, Math.max(0, this.maxStreams - this.occupiedStreamSlots()));
 
     // generate and save new threads (shares in-flight creations with on-demand starts)
     const newThreads = (
@@ -243,18 +301,15 @@ export class LiveStreamService implements OnModuleDestroy {
     );
     await this.redisCacheService.addThreadsToCache(latestThreads);
     if (this.shuttingDown) return;
-    const newThreads = await this.generateThreads(
-      latestThreads.map((t) => ({
-        forumId: t.forum,
-        threadId: t.id,
-        slug: t.slug,
-      })),
+    const mostRecentThreads = [...latestThreads]
+      .sort((a, b) => moment.utc(b.createdAt).diff(moment.utc(a.createdAt)))
+      .slice(0, this.maxStreams);
+    await Promise.all(
+      mostRecentThreads.map((t) =>
+        this.ensureLiveStream(t.id, t.forum, t.slug, t.createdAt),
+      ),
     );
-    if (this.shuttingDown) {
-      newThreads.forEach((stream) => stream.stop());
-      return;
-    }
-    this.streamStore.addStreams(newThreads);
+    if (this.shuttingDown) return;
     this.logger.log(`✅ Threads are initialized.`);
     this.scheduleInterval = setInterval(
       () => this.runSchedulerTick(),

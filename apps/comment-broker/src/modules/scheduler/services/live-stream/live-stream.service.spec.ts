@@ -1,6 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
+import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
+import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
+import { LiveStream } from '../../live-stream';
+import { InternetTestService } from '../internet-test/internet-test.service';
 import { LiveStreamService } from './live-stream.service';
+
+// tsconfig lacks esModuleInterop, so ts-jest compiles `import moment from 'moment'` to a missing `.default`.
+jest.mock('moment', () => ({
+  __esModule: true,
+  default: jest.requireActual('moment'),
+}));
 
 describe('LiveStreamService', () => {
   let service: LiveStreamService;
@@ -15,5 +27,191 @@ describe('LiveStreamService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+});
+
+describe('LiveStreamService stream limit', () => {
+  const originalMaxThreads = process.env.LIVE_STREAM_MAX_THREADS;
+  let services: LiveStreamService[];
+
+  const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
+
+  function createService(
+    latestThreads: { id: string; forum: string; createdAt: Date }[] = [],
+  ) {
+    const service = new LiveStreamService(
+      {
+        addThreadsToCache: jest.fn().mockResolvedValue(undefined),
+        getActiveThreads: jest.fn().mockResolvedValue([]),
+      } as unknown as RedisCacheService,
+      {
+        getActiveWatchedForums: jest
+          .fn()
+          .mockResolvedValue([{ disqusId: 'forum' }]),
+      } as unknown as DaoService,
+      {
+        getLatestThreadsForForums: jest.fn().mockResolvedValue(latestThreads),
+      } as unknown as DisqusFetcherService,
+      {} as CommentManagerService,
+      {} as InternetTestService,
+    );
+    services.push(service);
+    return service;
+  }
+
+  beforeEach(() => {
+    services = [];
+    jest.spyOn(LiveStream.prototype, 'start').mockResolvedValue(undefined);
+  });
+
+  afterEach(async () => {
+    for (const service of services) {
+      await service.onModuleDestroy();
+    }
+    jest.restoreAllMocks();
+    if (originalMaxThreads === undefined) {
+      delete process.env.LIVE_STREAM_MAX_THREADS;
+    } else {
+      process.env.LIVE_STREAM_MAX_THREADS = originalMaxThreads;
+    }
+  });
+
+  it('starts streams up to the limit and rejects the rest', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '2';
+    const service = createService();
+    await flushPromises();
+
+    const results = await Promise.all([
+      service.ensureLiveStream('a', 'forum'),
+      service.ensureLiveStream('b', 'forum'),
+      service.ensureLiveStream('c', 'forum'),
+    ]);
+
+    expect(results.filter(Boolean)).toHaveLength(2);
+    expect(service.streamStore.size).toBe(2);
+    expect(LiveStream.prototype.start).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts a new stream once a slot is freed', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '1';
+    const service = createService();
+    await flushPromises();
+
+    await service.ensureLiveStream('a', 'forum');
+    expect(await service.ensureLiveStream('b', 'forum')).toBeUndefined();
+
+    service.streamStore.removeStream('a');
+    expect(await service.ensureLiveStream('b', 'forum')).toBeDefined();
+  });
+
+  it('falls back to 100 when the env var is not a positive integer', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = 'not-a-number';
+    const service = createService();
+    await flushPromises();
+
+    const results = await Promise.all(
+      Array.from({ length: 101 }, (_, i) =>
+        service.ensureLiveStream(`thread-${i}`, 'forum'),
+      ),
+    );
+
+    expect(results.filter(Boolean)).toHaveLength(100);
+  });
+
+  it('starts the most recent threads on startup', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '2';
+    const service = createService([
+      { id: 'oldest', forum: 'forum', createdAt: new Date('2026-01-01') },
+      { id: 'newest', forum: 'forum', createdAt: new Date('2026-01-03') },
+      { id: 'middle', forum: 'forum', createdAt: new Date('2026-01-02') },
+    ]);
+    await flushPromises();
+
+    const startedIds = service.streamStore.streamInfo
+      .map((s) => s.threadId)
+      .sort();
+    expect(startedIds).toEqual(['middle', 'newest']);
+  });
+
+  it('evicts the oldest stream when a newer thread arrives and the limit is full', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '2';
+    const service = createService();
+    await flushPromises();
+
+    await service.ensureLiveStream(
+      'a',
+      'forum',
+      undefined,
+      new Date('2026-01-01'),
+    );
+    await service.ensureLiveStream(
+      'b',
+      'forum',
+      undefined,
+      new Date('2026-01-02'),
+    );
+    const newer = await service.ensureLiveStream(
+      'c',
+      'forum',
+      undefined,
+      new Date('2026-01-03'),
+    );
+
+    expect(newer).toBeDefined();
+    expect(
+      service.streamStore
+        .getStreams()
+        .map((s) => s.threadId)
+        .sort(),
+    ).toEqual(['b', 'c']);
+  });
+
+  it('does not evict for a thread older than the oldest stream', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '2';
+    const service = createService();
+    await flushPromises();
+
+    await service.ensureLiveStream(
+      'a',
+      'forum',
+      undefined,
+      new Date('2026-01-02'),
+    );
+    await service.ensureLiveStream(
+      'b',
+      'forum',
+      undefined,
+      new Date('2026-01-03'),
+    );
+    const older = await service.ensureLiveStream(
+      'c',
+      'forum',
+      undefined,
+      new Date('2026-01-01'),
+    );
+
+    expect(older).toBeUndefined();
+    expect(
+      service.streamStore
+        .getStreams()
+        .map((s) => s.threadId)
+        .sort(),
+    ).toEqual(['a', 'b']);
+  });
+
+  it('does not evict for a thread without a creation date', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '1';
+    const service = createService();
+    await flushPromises();
+
+    await service.ensureLiveStream(
+      'a',
+      'forum',
+      undefined,
+      new Date('2026-01-01'),
+    );
+
+    expect(await service.ensureLiveStream('b', 'forum')).toBeUndefined();
+    expect(service.streamStore.isStreamInStore('a')).toBe(true);
   });
 });

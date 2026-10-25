@@ -29,6 +29,7 @@ export class LiveStream {
     public readonly threadId: string,
     public readonly forumId: string,
     public readonly slug?: string,
+    public readonly createdAt?: number,
   ) {}
 
   public async start() {
