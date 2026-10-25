@@ -35,7 +35,7 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
                   [value]="hours"
                   (valueChange)="hours = $event"
                   [min]="1"
-                  [max]="72"
+                  [max]="168"
                   [textTemplateStable]="textStable"
                   [textTemplateDirty]="textDirty"
                />
