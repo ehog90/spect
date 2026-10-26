@@ -153,10 +153,15 @@
 }
 
 .tile-avatar {
+   flex: none;
+
    img {
       display: block;
+      flex: none;
       width: 1.9rem;
       height: 1.9rem;
+      aspect-ratio: 1;
+      object-fit: cover;
       border-radius: 50%;
       border: 2px solid var(--bs-primary);
       box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.45);

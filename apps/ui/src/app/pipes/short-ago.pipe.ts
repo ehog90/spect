@@ -1,12 +1,12 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 const UNITS: [number, string][] = [
-   [365 * 86400, 'éve'],
-   [30 * 86400, 'hónapja'],
-   [7 * 86400, 'hete'],
-   [86400, 'napja'],
-   [3600, 'órája'],
-   [60, 'perce'],
+   [365 * 86400, 'é'],
+   [30 * 86400, 'hó'],
+   [7 * 86400, 'h'],
+   [86400, 'n'],
+   [3600, 'ó'],
+   [60, 'p'],
 ];
 
 @Pipe({
@@ -26,6 +26,6 @@ export class ShortAgoPipe implements PipeTransform {
             return `${Math.floor(seconds / size)} ${label}`;
          }
       }
-      return 'most';
+      return 'm';
    }
 }
