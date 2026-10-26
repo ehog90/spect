@@ -1,6 +1,7 @@
 import {
    ChangeDetectorRef,
    Component,
+   DestroyRef,
    ElementRef,
    Input,
    NgZone,
@@ -11,6 +12,7 @@ import {
    inject,
    input,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
 import { ModalWindowService } from '@services/modal-window.service';
@@ -36,7 +38,6 @@ import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
 import { ImageKind, MediaCursor, MediaDataService } from './../../../services/data/media-data.service';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UserHeaderComponent } from '../../files/user-header/user-header.component';
@@ -54,7 +55,6 @@ import { RangeSelectorComponent } from '../../range-selector/range-selector.comp
 
 const TILE_SIZE_KEY = 'media.tileSize';
 
-@UntilDestroy()
 @Component({
    selector: 'regor-media-container',
    templateUrl: './media-container.component.html',
@@ -79,6 +79,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private modalWindowService = inject(ModalWindowService);
    private store = inject(Store);
    private router = inject(Router);
+   private destroyRef = inject(DestroyRef);
 
    // #region Properties (12)
 
@@ -191,13 +192,13 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       this.mediaDataService
          .bulkDeleteMedia(this.selectedMedia.map(extractMediaName))
          .pipe(monitorSignal(this.deleteStreamMonitor))
-         .subscribe(
-            () => {
+         .subscribe({
+            next: () => {
                this.selectableImages = false;
                this.displayView();
             },
-            () => {},
-         );
+            error: () => {},
+         });
    }
 
    public displayMedia(media: IMedia, entries: IMedia[]) {
@@ -237,7 +238,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       );
       this.observeSentinel();
       this.liveDataService.mediaEvents
-         .pipe(untilDestroyed(this))
+         .pipe(takeUntilDestroyed(this.destroyRef))
          .subscribe((media) => this.onLiveMedia(media));
       this.liveDataService.startLiveMedia().catch(() => {});
       this.zone.runOutsideAngular(() => this.registerZoomGestures());
@@ -279,9 +280,9 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       let received = 0;
       const cursor = this.nextCursor();
       this.mediaSubscription = this.source(cursor)
-         .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
-         .subscribe(
-            (item) => {
+         .pipe(monitorSignal(this.streamMonitor), takeUntilDestroyed(this.destroyRef))
+         .subscribe({
+            next: (item) => {
                ++received;
                // A live insert may also arrive via the page; skip duplicates.
                if (!this.hasMedia(item.name)) {
@@ -289,16 +290,16 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
                   this.scheduleUpdate();
                }
             },
-            () => {
+            error: () => {
                this.loading = false;
             },
-            () => {
+            complete: () => {
                this.loading = false;
                this.hasMore = received >= this.limit();
                // Re-observe so a still-visible sentinel triggers the next page.
                this.observeSentinel();
             },
-         );
+         });
    }
 
    public removeForum() {
@@ -345,11 +346,14 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       ) {
          return;
       }
-      if (this.hasMedia(media.name)) {
-         return;
-      }
+      const existing = this.media.find((m) => m.media.name === media.name);
       this.freshMediaNames.add(media.name);
-      this.media = [toSelectableedMedia(media), ...this.media];
+      this.media = [
+         toSelectableedMedia(media, existing?.selected),
+         ...this.media.filter((m) => m.media.name !== media.name),
+      ];
+      // Force a window recompute: a moved item at index 0 leaves the cache key unchanged otherwise.
+      this.visibleKey = '';
       this.scheduleUpdate();
    }
 
