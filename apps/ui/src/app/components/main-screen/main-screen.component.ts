@@ -1,10 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { switchMap, tap } from 'rxjs/operators';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
+import { startOfDay, subHours } from 'date-fns';
 
-import { IComment, IThread } from './../../interfaces';
+import { IActivityRange, IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
 import { ThreadDataService } from './../../services/data/thread-data.service';
 import { LiveDataService } from '@services/live-data.service';
@@ -27,12 +28,14 @@ import { ThreadResultComponent } from '../thread/thread-result/thread-result.com
 import { RouterLink } from '@angular/router';
 import { CommentComponent } from '../comment/comment.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
+import { ActivityScaleService } from '../thread/thread-activity-histogram/activity-scale.service';
 
 @UntilDestroy()
 @Component({
    selector: 'regor-main-screen',
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
+   providers: [ActivityScaleService],
    imports: [
       FaIconComponent,
       InputThrottleDirective,
@@ -51,11 +54,13 @@ export class MainScreenComponent implements OnInit {
    private readonly liveDataService = inject(LiveDataService);
    private readonly store = inject(Store);
 
-   // #region Properties (13)
+   // #region Properties (14)
 
    private viewportScroller = inject(ViewportScroller);
    private search$ = this.store.select(MainScreenState.getSearch);
 
+   /** Time axis shared by every thread card's histogram; mirrors the window the list was queried with. */
+   public activityRange = signal<IActivityRange | null>(null);
    public hoursBackward = this.store.selectSignal(MainScreenState.getHousBackward);
    public hoursBackward$ = this.store.select(MainScreenState.getHousBackward);
    public lastRegorings: IComment[] = [];
@@ -71,7 +76,7 @@ export class MainScreenComponent implements OnInit {
 
    public search = this.store.selectSignal(MainScreenState.getSearch);
 
-   // #endregion Properties (13)
+   // #endregion Properties (14)
 
    // #region Constructors (1)
 
@@ -99,6 +104,7 @@ export class MainScreenComponent implements OnInit {
       search: string | null = null,
    ) {
       return this.getThreadsDataSource(enabledForToday, maxResults, hoursBackward, search).pipe(
+         tap(() => this.activityRange.set(this.buildActivityRange(enabledForToday, hoursBackward))),
          monitorSignal(this.threadsMonitor),
       );
    }
@@ -179,11 +185,17 @@ export class MainScreenComponent implements OnInit {
 
    // #endregion Public Methods (10)
 
-   // #region Private Methods (1)
+   // #region Private Methods (2)
 
    private addLiveRegoring(regoring: IComment) {
       this.lastRegorings = prependUniqueComment(this.lastRegorings, regoring, 50);
    }
 
-   // #endregion Private Methods (1)
+   /** Same window the backend used for the list: start of today, or `hoursBackward` hours back, up to now. */
+   private buildActivityRange(enabledForToday: boolean, hoursBackward: number): IActivityRange {
+      const end = new Date();
+      return { start: enabledForToday ? startOfDay(end) : subHours(end, hoursBackward), end };
+   }
+
+   // #endregion Private Methods (2)
 }

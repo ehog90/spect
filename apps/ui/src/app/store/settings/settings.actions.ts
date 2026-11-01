@@ -17,3 +17,9 @@ export class SetHeaderFlowEnabled {
 
    constructor(public readonly enabled: boolean) {}
 }
+
+export class SetThreadSearchLimit {
+   static readonly type = '[Settings] Set Thread Search Limit';
+
+   constructor(public readonly limit: number) {}
+}

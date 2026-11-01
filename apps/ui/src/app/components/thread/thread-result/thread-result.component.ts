@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, input, signal, in
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { debounceTime, filter } from 'rxjs/operators';
 
-import { IThread, ITickEvent, IWatchedForum } from './../../../interfaces';
+import { IActivityRange, IThread, ITickEvent, IWatchedForum } from './../../../interfaces';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
 import { LiveDataService } from './../../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -16,6 +16,7 @@ import { SvgGlyphComponent } from '../../svg-glyph/svg-glyph.component';
 import { DisqusIconComponent } from '../../icons/disqus-icon/disqus-icon.component';
 import { DatePipe } from '@angular/common';
 import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
+import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/thread-activity-histogram.component';
 @UntilDestroy()
 @Component({
    selector: 'regor-thread-result',
@@ -24,74 +25,89 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
          class="thread-card"
          regorForumColoring
          [bgColor]="watchedForum()?.visualData?.backgroundColor"
-         regorForumColoring
          [fgColor]="watchedForum()?.visualData?.foregroundColor"
       >
-         <div class="thread-content">
-            <div class="thread-header">
-               <regor-forum-glyph [forumId]="thread().forumId" class="thread-glyph" />
-               <span class="thread-title">{{ thread().cleanTitle }}</span>
+         <header class="thread-head">
+            <regor-forum-glyph [forumId]="thread().forumId" class="thread-glyph" />
+            <div class="thread-heading">
+               <div class="thread-title">{{ thread().cleanTitle }}</div>
+               @if (thread().message) {
+                  <div class="thread-body">{{ thread().message }}</div>
+               }
             </div>
-            @if (thread().message) {
-               <div class="thread-body">{{ thread().message }}</div>
-            }
-         </div>
-         <div class="thread-toolbar">
-            <a
-               class="thread-action"
+            <div class="thread-date">
+               <span class="thread-date-rel">{{ thread().created | formatToNow }}</span>
+               <span class="thread-date-abs">{{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}</span>
+            </div>
+         </header>
+
+         <regor-thread-activity-histogram
+            class="thread-activity"
+            [threadId]="thread().threadId"
+            [range]="activityRange()"
+            [visualData]="watchedForum()?.visualData"
+         />
+
+         <footer class="thread-toolbar">
+            <div
+               class="thread-actions"
                regorForumColoring
                [fgColor]="watchedForum()?.visualData?.foregroundColor"
-               [href]="originalUrl()"
-               (click)="$event.stopPropagation()"
-               target="_blank"
-               title="Eredeti oldal"
             >
-               <fa-icon icon="globe" />
-            </a>
-            <a
-               class="thread-action"
-               regorForumColoring
-               [fgColor]="watchedForum()?.visualData?.foregroundColor"
-               [href]="'/api/threads/chronology/' + thread().threadId + '/txt'"
-               (click)="$event.stopPropagation()"
-               download
-               title="Letöltés TXT"
-            >
-               <fa-icon [icon]="['fas', 'file-alt']" />
-            </a>
-            <a
-               class="thread-action thread-comments"
-               regorForumColoring
-               [fgColor]="watchedForum()?.visualData?.foregroundColor"
-               [href]="discussionUrl()"
-               (click)="$event.stopPropagation()"
-               target="_blank"
-            >
-               <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph>
-               {{ commentCount() }}
-            </a>
-            <span class="thread-date">
-               <fa-icon icon="calendar" />
-               {{ thread().created | formatToNow }} | {{ thread().created | date: 'yyyy.MM.dd. HH:mm' }}
-            </span>
+               <a
+                  class="thread-action"
+                  regorForumColoring
+                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
+                  [href]="originalUrl()"
+                  (click)="$event.stopPropagation()"
+                  target="_blank"
+                  title="Eredeti oldal"
+               >
+                  <fa-icon icon="globe" />
+                  <span>Eredeti</span>
+               </a>
+               <a
+                  class="thread-action"
+                  regorForumColoring
+                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
+                  [href]="'/api/threads/chronology/' + thread().threadId + '/txt'"
+                  (click)="$event.stopPropagation()"
+                  download
+                  title="Letöltés TXT"
+               >
+                  <fa-icon [icon]="['fas', 'file-alt']" />
+                  <span>TXT</span>
+               </a>
+               <a
+                  class="thread-action thread-comments"
+                  regorForumColoring
+                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
+                  [href]="discussionUrl()"
+                  (click)="$event.stopPropagation()"
+                  target="_blank"
+               >
+                  <regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph>
+                  <span>{{ commentCount() }}</span>
+               </a>
+            </div>
             <span class="thread-ticks">
                @if (upvote()) {
-                  <span class="thread-tick">
+                  <span class="thread-tick thread-tick-up">
                      <fa-icon icon="thumbs-up" />
                   </span>
                }
                @if (downvote()) {
-                  <span class="thread-tick">
+                  <span class="thread-tick thread-tick-down">
                      <fa-icon icon="thumbs-down" />
                   </span>
                }
                @if (comment()) {
-                  <span class="thread-tick">
+                  <span class="thread-tick thread-tick-comment">
                      <fa-icon icon="comment" />
                   </span>
                }
             </span>
-         </div>
+         </footer>
       </article>
    `,
    styleUrls: ['./thread-result.component.scss'],
@@ -104,6 +120,7 @@ import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
       DisqusIconComponent,
       DatePipe,
       FormatToNowPipe,
+      ThreadActivityHistogramComponent,
    ],
 })
 export class ThreadResultComponent implements OnInit {
@@ -118,6 +135,8 @@ export class ThreadResultComponent implements OnInit {
    public downvote = signal(false);
    public upvote = signal(false);
    public thread = input.required<IThread>();
+   /** Shared histogram axis; `null` lets each card fit its own activity span. */
+   public activityRange = input<IActivityRange | null>(null);
    public watchedForum = signal<IWatchedForum | null>(null);
    public newComments$ = new Observable<ITickEvent>();
    public newUpvotes$ = new Observable<ITickEvent>();

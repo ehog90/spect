@@ -1,0 +1,189 @@
+:host {
+   display: block;
+   min-width: 0;
+}
+
+:host.tah-empty {
+   display: none;
+}
+
+.tah {
+   display: grid;
+   grid-template-columns: auto minmax(0, 1fr) auto;
+   align-items: center;
+   gap: 0.5rem;
+   color: inherit;
+}
+
+.tah-rails,
+.tah-totals {
+   display: grid;
+   grid-auto-rows: var(--tah-lane, 14px);
+   row-gap: 4px;
+   font-size: 0.62rem;
+   line-height: var(--tah-lane, 14px);
+   opacity: 0.6;
+   user-select: none;
+}
+
+.tah-rail {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 0.9rem;
+}
+
+.tah-totals {
+   min-width: 1.4rem;
+   text-align: right;
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+   letter-spacing: 0.02em;
+}
+
+.tah-plot {
+   position: relative;
+   display: flex;
+   align-items: center;
+   min-width: 0;
+   /* Two lanes (14–30px each) plus the gap; taller on large screens. */
+   height: clamp(2rem, 1.2rem + 1.6vw, 4.5rem);
+}
+
+.tah-svg {
+   display: block;
+   flex: none;
+   overflow: visible;
+   touch-action: pan-y;
+}
+
+.tah-bar {
+   fill: currentColor;
+   transform-box: fill-box;
+   transform-origin: center;
+   animation: tah-grow 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+   transition: opacity 0.18s ease;
+}
+
+.tah-lane-comments {
+   opacity: 0.92;
+}
+
+.tah-lane-votes {
+   opacity: 0.5;
+}
+
+.tah-dot {
+   fill: currentColor;
+   opacity: 0.22;
+}
+
+.tah-hover-col {
+   fill: currentColor;
+   opacity: 0.1;
+}
+
+.tah-has-hover {
+   .tah-bar {
+      opacity: 0.38;
+   }
+
+   .tah-col-hovered .tah-bar {
+      opacity: 1;
+   }
+}
+
+.tah-skeleton {
+   position: absolute;
+   inset: 0;
+   border-radius: 7px;
+   background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, currentColor 10%, transparent) 50%,
+      transparent 100%
+   );
+   background-size: 220% 100%;
+   animation: tah-shimmer 1.5s ease-in-out infinite;
+}
+
+.tah-tip {
+   display: grid;
+   gap: 0.1rem;
+   padding: 0.4rem 0.6rem;
+   border-radius: 0.65rem;
+   border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+   /* Fallback when no forum colours are set; the forum background (inline) overrides it and the scrim darkens it. */
+   background-color: #16181d;
+   background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45));
+   color: #f1f3f5;
+   box-shadow: 0 0.6rem 1.4rem -0.7rem rgba(0, 0, 0, 0.65);
+   font-size: 0.7rem;
+   line-height: 1.25;
+   white-space: nowrap;
+   pointer-events: none;
+   animation: tah-tip-in 0.15s ease-out both;
+}
+
+.tah-tip-time {
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+   opacity: 0.85;
+}
+
+.tah-tip-row {
+   display: flex;
+   align-items: center;
+   gap: 0.35rem;
+   font-variant-numeric: tabular-nums;
+
+   fa-icon {
+      width: 0.85rem;
+      opacity: 0.7;
+   }
+
+   span {
+      opacity: 0.75;
+   }
+}
+
+@keyframes tah-grow {
+   from {
+      transform: scaleY(0.15);
+      opacity: 0;
+   }
+
+   to {
+      transform: scaleY(1);
+   }
+}
+
+@keyframes tah-shimmer {
+   from {
+      background-position: 120% 0;
+   }
+
+   to {
+      background-position: -120% 0;
+   }
+}
+
+@keyframes tah-tip-in {
+   from {
+      opacity: 0;
+      transform: translateY(3px);
+   }
+
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .tah-bar,
+   .tah-skeleton,
+   .tah-tip {
+      animation: none;
+   }
+}

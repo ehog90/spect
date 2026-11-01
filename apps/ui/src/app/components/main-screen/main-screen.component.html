@@ -101,7 +101,7 @@
 
       <regor-loading-decorator [streamMonitor]="threadsMonitor()">
          @for (thread of lastThreads; track thread) {
-            <regor-thread-result [thread]="thread" />
+            <regor-thread-result [thread]="thread" [activityRange]="activityRange()" />
          }
       </regor-loading-decorator>
    </section>

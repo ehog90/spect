@@ -131,9 +131,11 @@ export class UiTypeaheadComponent<T = unknown> {
    public readonly panelWidth = input<number | string | null>(null);
    public readonly placeholder = input('Keresés');
    public readonly search = input.required<(term: string) => Observable<T[]>>();
+   public readonly showPanel = input(true);
 
    public readonly keyword = model('');
    public readonly selected = output<T>();
+   public readonly resultsChanged = output<T[] | null>();
 
    public readonly activeIndex = signal(0);
    public readonly loading = signal(false);
@@ -184,9 +186,12 @@ export class UiTypeaheadComponent<T = unknown> {
             if (items === null) {
                this.loading.set(false);
                this.reset();
+               this.resultsChanged.emit(null);
                return;
             }
-            this.showResults(items.slice(0, this.limit()));
+            const visible = items.slice(0, this.limit());
+            this.showResults(visible);
+            this.resultsChanged.emit(visible);
          });
    }
 
@@ -287,6 +292,9 @@ export class UiTypeaheadComponent<T = unknown> {
    }
 
    private openPanel(): void {
+      if (!this.showPanel()) {
+         return;
+      }
       const pill = this.pill().nativeElement.getBoundingClientRect();
       const leading = this.leading().nativeElement.getBoundingClientRect();
       const input = this.field().nativeElement.getBoundingClientRect();

@@ -3,11 +3,14 @@ import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { SettingsStateModel } from './settings.model';
 import * as settingsActions from './settings.actions';
 
+export const DEFAULT_THREAD_SEARCH_LIMIT = 10;
+
 @State<SettingsStateModel>({
    name: 'settings',
    defaults: {
       animatedImagesEnabled: true,
       headerFlowEnabled: true,
+      threadSearchLimit: DEFAULT_THREAD_SEARCH_LIMIT,
    },
 })
 @Injectable()
@@ -24,9 +27,23 @@ export class SettingsState {
       return state.headerFlowEnabled;
    }
 
+   @Selector([SettingsState])
+   public static getThreadSearchLimit(state: SettingsStateModel) {
+      // Settings persisted before this key existed have no threadSearchLimit.
+      return state.threadSearchLimit ?? DEFAULT_THREAD_SEARCH_LIMIT;
+   }
+
    // #endregion Public Static Methods (1)
 
    // #region Public Methods (2)
+
+   @Action(settingsActions.SetThreadSearchLimit)
+   public setThreadSearchLimit(
+      { patchState }: StateContext<SettingsStateModel>,
+      { limit }: settingsActions.SetThreadSearchLimit,
+   ) {
+      patchState({ threadSearchLimit: limit });
+   }
 
    @Action(settingsActions.SetAnimatedImagesEnabled)
    public setAnimatedImagesEnabled(

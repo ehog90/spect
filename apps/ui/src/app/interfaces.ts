@@ -258,6 +258,21 @@ export interface IThread {
    message: string;
 }
 
+/** One 10-minute activity bucket of a thread, as returned by `GET /api/threads/{id}/stats`. */
+export interface IThreadStatPoint {
+   /** ISO-8601 UTC start of the 10-minute window. */
+   bucket: string;
+   comments: number;
+   /** Votes cast (up or down), bucketed by ingestion time. */
+   votes: number;
+}
+
+/** Absolute time window a histogram should cover (inclusive start, exclusive end). */
+export interface IActivityRange {
+   start: Date;
+   end: Date;
+}
+
 export interface ICommentChronology {
    comment: IComment;
    children: ICommentChronology[];
