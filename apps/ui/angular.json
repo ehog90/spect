@@ -126,6 +126,34 @@
               "src/**/*.html"
             ]
           }
+        },
+        "storybook": {
+          "builder": "@storybook/angular:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "spect-ui:build",
+            "tsConfig": ".storybook/tsconfig.json",
+            "styles": [
+              "node_modules/@angular/cdk/overlay-prebuilt.css",
+              "src/styling/styles.scss"
+            ],
+            "compodoc": false,
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "spect-ui:build",
+            "tsConfig": ".storybook/tsconfig.json",
+            "styles": [
+              "node_modules/@angular/cdk/overlay-prebuilt.css",
+              "src/styling/styles.scss"
+            ],
+            "compodoc": false,
+            "outputDir": "storybook-static"
+          }
         }
       }
     }

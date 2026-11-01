@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { GenericStateModel } from './generic.model';
 import * as genericActions from './generic.actions';
@@ -9,6 +10,7 @@ import * as genericActions from './generic.actions';
       theme: 'dark-style',
    },
 })
+@Injectable()
 export class GenericState {
    // #region Public Static Methods (3)
 

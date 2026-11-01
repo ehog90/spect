@@ -1,7 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IRecentUserActivityUserEntry, IWatchedForum } from '@app/interfaces';
-import { tileStaggeringAnimations } from '@constants/animations';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
@@ -25,9 +24,11 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
                </h5>
             </div>
             <div class="card-body flex flex-row flex-wrap">
-               <div class="users-grid w-full" [@tileStagger]="forumActivity[1]">
+               <div class="users-grid w-full">
                   @for (recentActive of forumActivity[1]; track recentActive) {
                      <regor-active-user
+                        animate.enter="tile-enter"
+                        [style.--tile-index]="$index"
                         [userId]="recentActive.userId"
                         [badgeText]="recentActive.count"
                         (click)="openUser(recentActive.userId)"
@@ -39,7 +40,6 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
       }
    `,
    styleUrls: ['./last-active-users.component.scss'],
-   animations: [tileStaggeringAnimations],
    imports: [LoadingDecoratorComponent, ForumGlyphComponent, ActiveUserComponent],
 })
 export class LastActiveUsersComponent implements OnInit {

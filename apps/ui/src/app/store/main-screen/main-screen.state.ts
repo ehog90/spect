@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { MainScreenStateModel } from './main-screen.model';
 import * as mainScreenActions from './main-screen.actions';
@@ -11,6 +12,7 @@ import * as mainScreenActions from './main-screen.actions';
       search: '',
    },
 })
+@Injectable()
 export class MainScreenState {
    @Selector([MainScreenState])
    static getHousBackward(state: MainScreenStateModel) {

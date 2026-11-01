@@ -32,6 +32,11 @@ export class ThreadDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public searchThreadStream(searchString: string, limit = 10): Observable<IThread> {
+      const params = new URLSearchParams({ searchString, limit: limit.toString() });
+      return this.serverSentEvents.serverSendEventsFetch<IThread>(`/api/threads/search/stream?${params}`);
+   }
+
    public getLastThreads(hours = 24, limit = 100, search: string | null = null): Observable<IThread[]> {
       return this.http
          .get<IThread[]>(`/api/threads`, {

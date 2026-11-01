@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import * as voteActions from './vote.actions';
 import { VoteStateModel } from './vote.model';
@@ -22,6 +23,7 @@ import {
       replayMinutes: DEFAULT_REPLAY_MINUTES,
    },
 })
+@Injectable()
 export class VoteState {
    // #region Selectors
 

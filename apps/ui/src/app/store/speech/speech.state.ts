@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { SpeechStateModel } from './speech.model';
 import * as speechActions from './speech.actions';
@@ -14,6 +15,7 @@ import * as speechActions from './speech.actions';
       },
    },
 })
+@Injectable()
 export class SpeechState {
    @Selector([SpeechState])
    static getPitch(state: SpeechStateModel) {

@@ -9,11 +9,13 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
 @Component({
    selector: 'regor-forum-badge',
    template: `
-      <span class="chip">
+      <span class="chip" [class.chip-compact]="compact()">
          @if (!forumName) {
             <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="chip-spinner" />
          } @else {
-            <regor-forum-glyph [showFallback]="false" [forumId]="forumId()" class="chip-glyph" />
+            @if (!compact()) {
+               <regor-forum-glyph [showFallback]="false" [forumId]="forumId()" class="chip-glyph" />
+            }
             <span class="chip-text"> {{ forumName }} {{ textToAppend() | parenthesis }}</span>
             @if (!hideActions()) {
                <button type="button" class="chip-remove" (click)="remove.emit()" aria-label="Eltávolítás">
@@ -34,6 +36,7 @@ export class ForumBadgeComponent implements OnInit {
    public readonly forumId = input<string>(undefined);
    public forumName: string;
    public readonly hideActions = input(false);
+   public readonly compact = input(false);
    public readonly textToAppend = input<number | string>('');
    // #endregion Public Methods (1)
    public remove = output();

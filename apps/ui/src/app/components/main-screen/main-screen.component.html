@@ -113,7 +113,7 @@
       </div>
       <div class="ms-comments">
          @for (comment of lastRegorings; track comment.commentBody.disqusId) {
-            <regor-comment @regoringArrival [comment]="comment" [highlights]="regorTokens" />
+            <regor-comment animate.enter="regoring-arrival" [comment]="comment" [highlights]="regorTokens" />
          }
          <regor-loading-decorator [streamMonitor]="regoringsMonitor()" />
       </div>

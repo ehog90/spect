@@ -1,4 +1,3 @@
-import { animate, AUTO_STYLE, state, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectionStrategy, Component, Signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ITickEvent } from '@app/interfaces';
@@ -14,19 +13,19 @@ const FLASH_TIMEOUT_MS = 200;
       <div class="ls-panel">
          <span class="ls-title">Megnyitás óta</span>
          <div class="ls-stats">
-            <span [@tick]="commentsIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Kommentek">
+            <span [class.incoming]="commentsIncoming()" class="ls-stat" title="Kommentek">
                <fa-icon icon="comments" class="ls-ico" />
                <b>{{ liveDataService.commentsCount() }}</b>
             </span>
-            <span [@tick]="upvotesIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Upvote-ok">
+            <span [class.incoming]="upvotesIncoming()" class="ls-stat" title="Upvote-ok">
                <fa-icon icon="thumbs-up" class="ls-ico" />
                <b>{{ liveDataService.upvotesCount() }}</b>
             </span>
-            <span [@tick]="downvotesIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Downvote-ok">
+            <span [class.incoming]="downvotesIncoming()" class="ls-stat" title="Downvote-ok">
                <fa-icon icon="thumbs-down" class="ls-ico" />
                <b>{{ liveDataService.downvotesCount() }}</b>
             </span>
-            <span [@tick]="typingsIncoming() ? 'incoming' : 'none'" class="ls-stat" title="Gépelések">
+            <span [class.incoming]="typingsIncoming()" class="ls-stat" title="Gépelések">
                <fa-icon icon="keyboard" class="ls-ico" />
                <b>{{ liveDataService.typingsCount() }}</b>
             </span>
@@ -34,13 +33,6 @@ const FLASH_TIMEOUT_MS = 200;
       </div>
    `,
    styleUrls: ['./live-stat-infobox.component.scss'],
-   animations: [
-      trigger('tick', [
-         state('incoming', style({ opacity: '0.5' })),
-         state('none', style({ opacity: AUTO_STYLE })),
-         transition('* <=> *', animate(200)),
-      ]),
-   ],
    imports: [FaIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })

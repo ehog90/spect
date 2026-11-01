@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { ChartStateModel } from './chart.model';
 import { ChartType } from '@app/types';
@@ -13,6 +14,7 @@ import { insertItem, patch, removeItem } from '@ngxs/store/operators';
       hours: 24,
    },
 })
+@Injectable()
 export class ChartState {
    @Selector([ChartState])
    static getHiddenForumIds(state: ChartStateModel) {

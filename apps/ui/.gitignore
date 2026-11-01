@@ -47,3 +47,6 @@ Thumbs.db
 #docker
 
 /docker-compose.local.yaml
+# storybook
+/storybook-static
+/debug-storybook.log

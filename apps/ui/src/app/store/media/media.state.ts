@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { MediaStateModel } from './media.model';
 import * as mediaActions from './media.actions';
@@ -8,6 +9,7 @@ import * as mediaActions from './media.actions';
       mediaDetailsVisibility: true,
    },
 })
+@Injectable()
 export class MediaState {
    @Selector([MediaState])
    static getMediaDetailsVisibility(state: MediaStateModel) {

@@ -1,0 +1,73 @@
+////
+/// Shared CSS replacements for the former @angular/animations triggers.
+/// Enter animations are attached with `animate.enter="<class>"`.
+////
+
+@keyframes regoring-arrival {
+   from {
+      opacity: 0;
+      transform: translateY(-16px);
+   }
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
+}
+
+@keyframes tile-enter {
+   from {
+      opacity: 0;
+      transform: rotateY(90deg);
+   }
+   to {
+      opacity: 1;
+      transform: rotateY(0deg);
+   }
+}
+
+.regoring-arrival {
+   animation: regoring-arrival 400ms ease-out;
+}
+
+.tile-enter {
+   animation: tile-enter 300ms ease-out backwards;
+   animation-delay: calc(min(var(--tile-index, 0), 40) * 5ms);
+}
+
+// Height auto-animation: wrap the content in `.collapsible-inner` and toggle `.collapsible-closed`.
+.collapsible {
+   display: grid;
+   grid-template-rows: 1fr;
+   transition: grid-template-rows 200ms ease-out;
+
+   &.collapsible-closed {
+      grid-template-rows: 0fr;
+      transition-timing-function: ease-in;
+   }
+
+   > .collapsible-inner {
+      min-height: 0;
+      overflow: hidden;
+   }
+}
+
+.chevron-flip {
+   transition: transform 200ms ease-out;
+
+   &.chevron-flip-collapsed {
+      transform: rotate(180deg);
+      transition-timing-function: ease-in;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .regoring-arrival,
+   .tile-enter {
+      animation: none;
+   }
+
+   .collapsible,
+   .chevron-flip {
+      transition: none;
+   }
+}

@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import * as userActions from './user.actions';
 import { insertItem, patch, removeItem } from '@ngxs/store/operators';
@@ -10,6 +11,7 @@ import { UserStateModel } from './user.model';
       maxUsers: 50,
    },
 })
+@Injectable()
 export class UserState {
    @Selector([UserState])
    static getUsers(state: UserStateModel) {

@@ -1,10 +1,12 @@
-:host {
+// ViewEncapsulation.None: the results panel lives in the CDK overlay container and the action
+// buttons / item templates are projected from the consumer, so these classes are intentionally global.
+
+.ui-typeahead-host {
    display: block;
-   position: relative;
    min-width: 0;
 }
 
-.ui-search {
+.ui-typeahead {
    display: flex;
    align-items: center;
    gap: 0.5rem;
@@ -25,7 +27,7 @@
    }
 }
 
-.ui-search-leading {
+.ui-typeahead__leading {
    display: inline-flex;
    align-items: center;
    justify-content: center;
@@ -34,7 +36,7 @@
    opacity: 0.75;
 }
 
-.ui-search-input {
+.ui-typeahead__input {
    flex: 1 1 auto;
    min-width: 0;
    padding: 0.3rem 0;
@@ -55,7 +57,7 @@
    }
 }
 
-.ui-search-action {
+.ui-typeahead__action {
    display: inline-flex;
    align-items: center;
    justify-content: center;
@@ -81,18 +83,50 @@
       background: var(--bs-primary);
       color: var(--bs-dark);
    }
+
+   &--text {
+      width: auto;
+      padding: 0 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+   }
 }
 
-.ui-search-all {
-   width: auto;
-   padding: 0 0.6rem;
-   border-radius: 999px;
-   font-size: 0.78rem;
-   font-weight: 700;
-   white-space: nowrap;
+// Results panel (width is set by the overlay: icon + input unless `panelWidth` is given).
+.ui-typeahead-panel {
+   box-sizing: border-box;
+   width: 100%;
+   max-width: calc(100vw - 1rem);
+   max-height: min(60vh, 26rem);
+   overflow-x: hidden;
+   overflow-y: auto;
+   padding: 0.3rem;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
+   background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+   backdrop-filter: blur(16px) saturate(1.3);
+   -webkit-backdrop-filter: blur(16px) saturate(1.3);
+   color: var(--bs-primary);
+   box-shadow: 0 1.2rem 2.6rem -0.9rem rgba(0, 0, 0, 0.65);
 }
 
-.ui-match {
+.ui-typeahead-option {
+   min-width: 0;
+   border-radius: 0.6rem;
+   padding: 0.45rem 0.6rem;
+   cursor: pointer;
+   overflow: hidden;
+
+   &.active,
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.16);
+   }
+}
+
+// Reusable item layout for `itemTemplate`s: avatar + two ellipsised text lines.
+.ui-typeahead-match {
    display: flex;
    align-items: center;
    gap: 0.6rem;
@@ -100,7 +134,7 @@
    min-width: 0;
 }
 
-.ui-match-avatar {
+.ui-typeahead-match__avatar {
    display: inline-flex;
    align-items: center;
    justify-content: center;
@@ -109,20 +143,20 @@
    border-radius: 50%;
    flex: 0 0 auto;
    overflow: hidden;
+
+   &--deleted {
+      background: rgba(var(--bs-primary-rgb), 0.1);
+   }
 }
 
-.ui-match-deleted {
-   background: rgba(var(--bs-primary-rgb), 0.1);
-}
-
-.ui-match-texts {
+.ui-typeahead-match__texts {
    display: flex;
    flex-direction: column;
    flex: 1 1 auto;
    min-width: 0;
 }
 
-.ui-match-title {
+.ui-typeahead-match__title {
    font-weight: 700;
    line-height: 1.25;
    overflow: hidden;
@@ -130,7 +164,7 @@
    white-space: nowrap;
 }
 
-.ui-match-sub {
+.ui-typeahead-match__sub {
    font-size: 0.72rem;
    line-height: 1.2;
    opacity: 0.7;
@@ -139,7 +173,7 @@
    white-space: nowrap;
 }
 
-.ui-match-flag {
+.ui-typeahead-match__flag {
    margin-left: 0.35rem;
    opacity: 0.7;
 }

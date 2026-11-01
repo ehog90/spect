@@ -8,7 +8,6 @@ import { IComment, IThread } from './../../interfaces';
 import { CommentDataService } from './../../services/data/comment-data.service';
 import { ThreadDataService } from './../../services/data/thread-data.service';
 import { LiveDataService } from '@services/live-data.service';
-import { regoringArrivalAnimation } from '@constants/animations';
 import { appendUniqueComment, prependUniqueComment } from '@helpers/comment.helper';
 import { Store } from '@ngxs/store';
 import { MainScreenState } from '@app/store/main-screen/main-screen.state';
@@ -34,7 +33,6 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
    selector: 'regor-main-screen',
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
-   animations: [regoringArrivalAnimation],
    imports: [
       FaIconComponent,
       InputThrottleDirective,

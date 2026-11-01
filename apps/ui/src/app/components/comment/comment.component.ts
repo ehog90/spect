@@ -50,7 +50,6 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 import { StillImageComponent } from '../still-image/still-image.component';
-import { accordionAnimations } from '@constants/animations';
 
 function escapeRegExp(value: string): string {
    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -80,7 +79,6 @@ function escapeRegExp(value: string): string {
       StillImageComponent,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
-   animations: accordionAnimations(200),
 })
 export class CommentComponent extends WithUserStatus implements OnInit {
    readonly backendService = inject(BackendService);

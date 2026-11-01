@@ -22,7 +22,6 @@ import { provideMessaging, getMessaging } from '@angular/fire/messaging';
 import { CommonModule } from '@angular/common';
 import { withHashLocation, withInMemoryScrolling, provideRouter } from '@angular/router';
 import { routes } from '@eouting/routes';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { ChartModule } from 'angular-highcharts';
@@ -102,6 +101,5 @@ bootstrapApplication(AppComponent, {
       provideHttpClient(withInterceptorsFromDi()),
       provideMessaging(() => getMessaging()),
       provideRouter(routes, withHashLocation(), withInMemoryScrolling({ anchorScrolling: 'enabled' })),
-      provideAnimations(),
    ],
 }).catch((err) => console.error(err));

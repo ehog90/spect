@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { SettingsStateModel } from './settings.model';
 import * as settingsActions from './settings.actions';
@@ -9,6 +10,7 @@ import * as settingsActions from './settings.actions';
       headerFlowEnabled: true,
    },
 })
+@Injectable()
 export class SettingsState {
    // #region Public Static Methods (1)
 

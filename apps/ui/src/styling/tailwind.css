@@ -7,6 +7,9 @@
 @import '@fontsource/manrope/500.css';
 @import '@fontsource/manrope/700.css';
 
+/* CDK overlay base layout (connected overlays: typeahead). */
+@import '@angular/cdk/overlay-prebuilt.css';
+
 /*
  * Class-based dark mode. The app toggles `html.dark` / `html.light`
  * (ThemeService), so Tailwind's `dark:` variant keys off `html.dark`.

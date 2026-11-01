@@ -16,7 +16,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { IUser } from '@app/interfaces';
 import { ModalWindowService } from '@services/modal-window.service';
-import { tileStaggeringAnimations } from '@constants/animations';
 import {
    extractMediaName,
    filterSelectedMedia,
@@ -59,7 +58,6 @@ const TILE_SIZE_KEY = 'media.tileSize';
    selector: 'regor-media-container',
    templateUrl: './media-container.component.html',
    styleUrls: ['./media-container.component.scss'],
-   animations: [tileStaggeringAnimations],
    imports: [
       UiUserSearchComponent,
       UiForumSearchComponent,

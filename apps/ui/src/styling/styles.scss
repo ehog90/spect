@@ -22,12 +22,13 @@
 @use 'main-layout';
 @use 'heatmap';
 @use 'compat';
+@use 'animations';
 
 // Loaders (shimmer placeholder — unchanged, hardcoded rasta palette).
 @use 'loaders/rasta-loader.nontheme' as rasta;
 
-// Self-contained overlay chrome (modal / tooltip / popover / typeahead).
+// Self-contained overlay chrome (modal / tooltip / popover) + CDK overlay layer (typeahead).
 @use 'overlays/tooltip' as tooltip;
 @use 'overlays/popover' as popover;
-@use 'overlays/typeahead' as typeahead;
+@use 'overlays/cdk-overlay' as cdk-overlay;
 @use 'overlays/modal' as modal;

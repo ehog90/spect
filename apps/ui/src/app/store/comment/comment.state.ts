@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import * as commentActions from './comment.actions';
 import { CommentStateModel } from './comment.model';
@@ -9,6 +10,7 @@ import { CommentStateModel } from './comment.model';
       maxHours: 24,
    },
 })
+@Injectable()
 export class CommentState {
    // #region Public Static Methods (2)
 

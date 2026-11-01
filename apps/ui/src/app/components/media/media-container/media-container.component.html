@@ -90,10 +90,14 @@
       [style.gap.px]="gap"
       [style.padding-top.px]="padTop"
       [style.padding-bottom.px]="padBottom"
-      [@tileStagger]="media.length"
    >
-      @for (mediaWithSelecion of visibleMedia; track mediaWithSelecion.media.name) {
-         <div class="image-grid-cell" [class.live-new]="freshMediaNames.has(mediaWithSelecion.media.name)">
+      @for (mediaWithSelecion of visibleMedia; track mediaWithSelecion.media.name; let i = $index) {
+         <div
+            class="image-grid-cell"
+            animate.enter="tile-enter"
+            [style.--tile-index]="i"
+            [class.live-new]="freshMediaNames.has(mediaWithSelecion.media.name)"
+         >
             <regor-media-item
                [hideDetails]="!mediaDetailsVisibility() || detailLevel === 'none'"
                [hideType]="!mediaDetailsVisibility() || detailLevel === 'none'"

@@ -32,6 +32,11 @@
    gap: 0.45rem;
    font-size: 0.85rem;
    line-height: 1;
+   transition: opacity 200ms;
+
+   &.incoming {
+      opacity: 0.5;
+   }
 
    b {
       font-weight: 700;
