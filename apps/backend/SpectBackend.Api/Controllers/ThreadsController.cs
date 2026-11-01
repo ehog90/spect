@@ -8,11 +8,12 @@ using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Controllers
 {
     [Route("/api/threads")]
-    public class ThreadsController
+    public class ThreadsController : Controller
     {
         private readonly IMongoDao _mongoDao;
 
@@ -32,6 +33,21 @@ namespace SpectBackend.Controllers
 
             var result = await _mongoDao.SearchThreadAsync(searchString, limit, cancellationToken);
             return new OkObjectResult(result);
+        }
+
+        [HttpGet("search/stream")]
+        public async Task SearchThreadsStream(CancellationToken cancellationToken, [FromQuery] string searchString,
+            [FromQuery] int limit = 100)
+        {
+            await SseHelper.InitAsync(Response, cancellationToken);
+            if (string.IsNullOrEmpty(searchString))
+            {
+                await SseHelper.WriteItemsAsync(Response, Array.Empty<SavedThread>(), cancellationToken);
+                return;
+            }
+
+            using var cursor = await _mongoDao.SearchThreadCursorAsync(searchString, limit, cancellationToken);
+            await SseHelper.WriteItemsAsync(Response, cursor, cancellationToken);
         }
 
         [HttpGet("")]

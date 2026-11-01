@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using MongoDB.Driver;
 
 namespace SpectBackend.Utils
 {
@@ -40,6 +41,21 @@ namespace SpectBackend.Utils
                 var json = JsonSerializer.Serialize(item, SerializerOptions);
                 await response.WriteAsync($"data: {json}\n\n", cancellationToken);
                 await response.Body.FlushAsync(cancellationToken);
+            }
+
+            await WriteDoneAsync(response, cancellationToken);
+        }
+
+        public static async Task WriteItemsAsync<T>(HttpResponse response, IAsyncCursor<T> cursor, CancellationToken cancellationToken)
+        {
+            while (await cursor.MoveNextAsync(cancellationToken))
+            {
+                foreach (var item in cursor.Current)
+                {
+                    var json = JsonSerializer.Serialize(item, SerializerOptions);
+                    await response.WriteAsync($"data: {json}\n\n", cancellationToken);
+                    await response.Body.FlushAsync(cancellationToken);
+                }
             }
 
             await WriteDoneAsync(response, cancellationToken);

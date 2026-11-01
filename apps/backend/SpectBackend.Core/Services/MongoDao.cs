@@ -81,6 +81,12 @@ namespace SpectBackend.Services
                 Builders<TimestampedVote>.IndexKeys
                     .Ascending(v => v.ForumId)
                     .Ascending(v => v.Time)));
+
+            // Thread search sorts by Created descending. This index lets MongoDB walk threads newest-first and
+            // stop once `limit` matches are found, instead of sorting every match in memory. The regex filter
+            // itself is unanchored and case-insensitive, so it can't use the index for bounds.
+            _threads.Indexes.CreateOne(new CreateIndexModel<SavedThread>(
+                Builders<SavedThread>.IndexKeys.Descending(x => x.Created)));
         }
 
         public async Task<IEnumerable<Comment>> GetLatestRegoringsAsync(CancellationToken cancellationToken,
@@ -670,19 +676,33 @@ namespace SpectBackend.Services
         public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,
             CancellationToken cancellationToken = default)
         {
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
+            var result =
+                await _threads.FindAsync(BuildThreadSearchFilter(searchString),
+                    new FindOptions<SavedThread> { Sort = sort, Limit = limit },
+                    cancellationToken);
+            
+            return await result.ToListAsync(cancellationToken);
+        }
+
+        public async Task<IAsyncCursor<SavedThread>> SearchThreadCursorAsync(string searchString, int limit = 100,
+            CancellationToken cancellationToken = default)
+        {
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
+            return await _threads.FindAsync(BuildThreadSearchFilter(searchString),
+                new FindOptions<SavedThread> { Sort = sort, Limit = limit, BatchSize = 10 },
+                cancellationToken);
+        }
+
+        private static FilterDefinition<SavedThread> BuildThreadSearchFilter(string searchString)
+        {
             var searchFilterTitle =
                 Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
                     new BsonRegularExpression($"/{searchString}/i"));
             var searchFilterSlug =
                 Builders<SavedThread>.Filter.Regex(x => x.Slug,
                     new BsonRegularExpression($"/{searchString}/i"));
-            var filterUnion = Builders<SavedThread>.Filter.Or(searchFilterTitle, searchFilterSlug);
-            var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
-            var result =
-                await _threads.FindAsync(filterUnion, new FindOptions<SavedThread> { Sort = sort, Limit = limit },
-                    cancellationToken);
-            
-            return await result.ToListAsync(cancellationToken);
+            return Builders<SavedThread>.Filter.Or(searchFilterTitle, searchFilterSlug);
         }
 
         public async Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
