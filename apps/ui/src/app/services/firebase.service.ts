@@ -5,10 +5,8 @@ import { AngularFireDatabase } from '@angular/fire/compat/database';
 import { BehaviorSubject, lastValueFrom } from 'rxjs';
 import { take } from 'rxjs/operators';
 
-import { getToken } from '@firebase/messaging';
 import { environment } from 'environments/environment';
-import { isSupported } from '@firebase/messaging';
-import { Messaging } from '@angular/fire/messaging';
+import { getToken, isSupported, Messaging } from '@angular/fire/messaging';
 
 @Injectable({
    providedIn: 'root',

@@ -1,7 +1,18 @@
-importScripts('https://www.gstatic.com/firebasejs/3.9.0/firebase-app.js');
-importScripts('https://www.gstatic.com/firebasejs/3.9.0/firebase-messaging.js');
+// Bundled by esbuild (IIFE, no imports at runtime) into src/firebase-messaging-sw.js, served at /firebase-messaging-sw.js.
+import { initializeApp } from 'firebase/app';
+import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw';
 
-firebase.initializeApp({
+interface SwNotificationAction {
+   action: string;
+   title: string;
+}
+
+interface RegorNotificationOptions extends NotificationOptions {
+   actions: SwNotificationAction[];
+   renotify?: boolean;
+}
+
+const app = initializeApp({
    apiKey: 'AIzaSyBG4pD7EOyUeKV3o-GYwNydrHH6EvFw8oE',
    authDomain: 'regospy.firebaseapp.com',
    databaseURL: 'https://regospy.firebaseio.com',
@@ -10,36 +21,36 @@ firebase.initializeApp({
    messagingSenderId: '532425915591',
    appId: '1:532425915591:web:becabcb9e5500992db12e2',
    measurementId: 'G-6Q3J0WJZLE',
-   vapidKey: 'BGKm_LyT1eOdaX1_v6JO-XsVlu_i6GvLKO_99Hnc9m0xc_234SH3HIP-WXH7tDYOa6CtwD1hpaKM0TOg2NtmR6U',
 });
 
-const messaging = firebase.messaging();
+const messaging = getMessaging(app);
+const serviceWorker = self as unknown as ServiceWorkerGlobalScope;
 
-self.addEventListener(
+serviceWorker.addEventListener(
    'notificationclick',
-   function (event) {
+   (event) => {
       console.log(event);
       event.notification.close();
       if (event.action === 'showRegoring') {
-         clients.openWindow('/#/latest/all');
+         serviceWorker.clients.openWindow('/#/latest/all');
       } else if (event.action === 'showPaste') {
-         clients.openWindow('/#/pastes');
+         serviceWorker.clients.openWindow('/#/pastes');
       } else if (event.action === 'openComment') {
-         clients.openWindow(event.notification.data.l);
+         serviceWorker.clients.openWindow(event.notification.data.l);
       }
    },
    false,
 );
 
-messaging.setBackgroundMessageHandler((payload) => {
+onBackgroundMessage(messaging, (payload) => {
    console.log('[firebase-messaging-sw.js] Received background message: ', payload);
-   const message = payload.data;
+   const message = payload.data ?? {};
    const blocked = message.b === 'false' ? false : true;
    if (blocked) {
       return;
    }
    let notificationTitle = 'regorozás: ' + message.f + ' - ' + (blocked ? '(blokkolt)' : message.dn);
-   const notificationOptions = {
+   const notificationOptions: RegorNotificationOptions = {
       body: message.m,
       icon: 'public/regor-badge-01.png',
       renotify: false,
@@ -66,5 +77,5 @@ messaging.setBackgroundMessageHandler((payload) => {
       });
    }
    notificationOptions.data = message;
-   return self.registration.showNotification(notificationTitle, notificationOptions);
+   return serviceWorker.registration.showNotification(notificationTitle, notificationOptions);
 });
