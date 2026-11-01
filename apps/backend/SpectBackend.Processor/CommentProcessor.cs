@@ -23,6 +23,8 @@ public sealed class CommentProcessor(
         await mediaHandlerService.RequestConversionAsync(comment);
         await mongoDao.SaveCommentAsync(comment);
         await mongoDao.UpdateThreadLastPushAsync(comment.ThreadBody.ThreadId, comment.CommentBody.Time);
+        await mongoDao.IncrementThreadStatsAsync(comment.ThreadBody.ThreadId, comment.CommentBody.Time,
+            comments: 1, votes: 0);
 
         if (comment.IsAuthorOf(referenceData.FlagbottedUsers))
         {

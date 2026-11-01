@@ -113,6 +113,7 @@ namespace SpectBackend.Interfaces
         Task<UserData> GetUserAsync(string userId, CancellationToken cancellationToken = default);
         Task SaveThreadAsync(SavedThread savedThread);
         Task UpdateThreadLastPushAsync(string threadId, DateTime dateTime);
+        Task IncrementThreadStatsAsync(string threadId, DateTime time, int comments, int votes);
         Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default);
         Task<SavedThread> GetThreadTtlAsync(string threadId, CancellationToken cancellationToken = default);
         Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,

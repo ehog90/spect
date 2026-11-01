@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace SpectBackend.Entities.Mongo
@@ -27,6 +29,25 @@ namespace SpectBackend.Entities.Mongo
         [BsonElement("lp")] public DateTime LastPush { get; set; }
 
         [BsonElement("cc")] public int CommentCount { get; set; }
+
+        /// <summary>
+        /// Activity per 10-minute window, keyed by <see cref="ThreadStatBucket.KeyFor"/>. Written with $inc from
+        /// the processor; excluded from list/search queries and exposed via the thread stats endpoint.
+        /// </summary>
+        [BsonElement("st")]
+        [BsonIgnoreIfNull]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public Dictionary<string, ThreadStatBucket> Stats { get; set; }
+
+        public List<ThreadStatPoint> GetStatPoints(DateTime? from = null)
+        {
+            if (Stats is null) return new List<ThreadStatPoint>();
+            return Stats
+                .Select(kv => new ThreadStatPoint(ThreadStatBucket.ParseKey(kv.Key), kv.Value.Comments, kv.Value.Votes))
+                .Where(p => from is null || p.Bucket >= from)
+                .OrderBy(p => p.Bucket)
+                .ToList();
+        }
 
         public ThreadBody ToSavedThreadBody()
         {

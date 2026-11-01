@@ -204,6 +204,12 @@ public sealed class KafkaConsumerWorker(
         await kafka.PublishAsync("votes", vote);
         await kafka.PublishAsync("ticks", TickEvent.Of(vote));
         await mongoDao.AppendVoteAsync(vote);
+
+        // Only cast votes (±1) count as activity; a retraction (0) is not a new vote on the thread.
+        if (vote.Vote is 1 or -1)
+        {
+            await mongoDao.IncrementThreadStatsAsync(vote.ThreadId, DateTime.UtcNow, comments: 0, votes: 1);
+        }
     }
 
     private async Task ProcessCommentAsync(string message)

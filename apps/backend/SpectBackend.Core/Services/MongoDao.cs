@@ -663,6 +663,23 @@ namespace SpectBackend.Services
             await _threadsTtl.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
         }
 
+        public async Task IncrementThreadStatsAsync(string threadId, DateTime time, int comments, int votes)
+        {
+            if (string.IsNullOrEmpty(threadId) || (comments == 0 && votes == 0)) return;
+
+            // $inc creates the missing "st.<bucket>" sub-document on first write, so a single atomic update
+            // covers both the new-bucket and existing-bucket cases without a read.
+            var key = ThreadStatBucket.KeyFor(time);
+            var filter = Builders<SavedThread>.Filter.Eq(s => s.ThreadId, threadId);
+            var updates = new List<UpdateDefinition<SavedThread>>();
+            if (comments != 0) updates.Add(Builders<SavedThread>.Update.Inc($"st.{key}.c", comments));
+            if (votes != 0) updates.Add(Builders<SavedThread>.Update.Inc($"st.{key}.v", votes));
+            var update = Builders<SavedThread>.Update.Combine(updates);
+
+            await _threads.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
+            await _threadsTtl.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
+        }
+
         public async Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default)
         {
             return await _threads.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync(cancellationToken);
@@ -673,13 +690,18 @@ namespace SpectBackend.Services
             return await _threadsTtl.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync(cancellationToken);
         }
 
+        // Thread list/search responses never need the per-bucket stats map (it grows by up to 144 entries a
+        // day per thread); GetThreadAsync returns the full document for the stats endpoint.
+        private static readonly ProjectionDefinition<SavedThread, SavedThread> ThreadListProjection =
+            Builders<SavedThread>.Projection.Exclude(x => x.Stats);
+
         public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,
             CancellationToken cancellationToken = default)
         {
             var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
             var result =
                 await _threads.FindAsync(BuildThreadSearchFilter(searchString),
-                    new FindOptions<SavedThread> { Sort = sort, Limit = limit },
+                    new FindOptions<SavedThread> { Sort = sort, Limit = limit, Projection = ThreadListProjection },
                     cancellationToken);
             
             return await result.ToListAsync(cancellationToken);
@@ -689,8 +711,10 @@ namespace SpectBackend.Services
             CancellationToken cancellationToken = default)
         {
             var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
+            // BatchSize 1 so each match is sent as soon as Mongo finds it instead of waiting for a full batch.
             return await _threads.FindAsync(BuildThreadSearchFilter(searchString),
-                new FindOptions<SavedThread> { Sort = sort, Limit = limit, BatchSize = 10 },
+                new FindOptions<SavedThread>
+                    { Sort = sort, Limit = limit, BatchSize = 1, Projection = ThreadListProjection },
                 cancellationToken);
         }
 
@@ -711,7 +735,7 @@ namespace SpectBackend.Services
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
-            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
+            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit, Projection = ThreadListProjection };
             var result =
                 await _threads.FindAsync(gte, findOptions, cancellationToken);
             return await result.ToListAsync(cancellationToken);
@@ -732,7 +756,7 @@ namespace SpectBackend.Services
             var filterString = Builders<SavedThread>.Filter.Or(searchFilterSlug, searchFilterTitle);
             var filterUnion = Builders<SavedThread>.Filter.And(gte, filterString);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
-            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
+            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit, Projection = ThreadListProjection };
             var result =
                 await _threads.FindAsync(filterUnion, findOptions, cancellationToken);
             return await result.ToListAsync(cancellationToken);
@@ -743,7 +767,7 @@ namespace SpectBackend.Services
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Today);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
-            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
+            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit, Projection = ThreadListProjection };
             var result =
                 await _threads.FindAsync(gte, findOptions, cancellationToken);
             return await result.ToListAsync(cancellationToken);
@@ -762,7 +786,7 @@ namespace SpectBackend.Services
             var filterString = Builders<SavedThread>.Filter.Or(searchFilterSlug, searchFilterTitle);
             var filterUnion = Builders<SavedThread>.Filter.And(gte, filterString);
             var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
-            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit };
+            var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit, Projection = ThreadListProjection };
             var result =
                 await _threads.FindAsync(filterUnion, findOptions, cancellationToken);
             return await result.ToListAsync(cancellationToken);

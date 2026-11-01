@@ -89,6 +89,20 @@ namespace SpectBackend.Controllers
             }
         }
 
+        [HttpGet("{threadId}/stats")]
+        public async Task<ActionResult<IEnumerable<ThreadStatPoint>>> GetThreadStats([FromRoute] string threadId,
+            CancellationToken cancellationToken, [FromQuery] int hours = 0)
+        {
+            var thread = await _mongoDao.GetThreadAsync(threadId, cancellationToken);
+            if (thread == null)
+            {
+                return new NotFoundResult();
+            }
+
+            DateTime? from = hours > 0 ? DateTime.UtcNow.AddHours(-hours) : null;
+            return new OkObjectResult(thread.GetStatPoints(from));
+        }
+
         [HttpGet("chronology/{threadId}")]
         public async Task<ActionResult<CommentChronologyView>> GetChronology([FromRoute] string threadId,
             CancellationToken cancellationToken)

@@ -12,6 +12,12 @@ namespace SpectBackend.Extensions
                 dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, dateTime.Minute, 0, 0, dateTime.Kind);
         }
 
+        public static DateTime FloorToMinutes(this DateTime dateTime, int minutes)
+        {
+            var ticksPerBucket = TimeSpan.TicksPerMinute * minutes;
+            return new DateTime(dateTime.Ticks - dateTime.Ticks % ticksPerBucket, dateTime.Kind);
+        }
+
         public static long ToUnixMilliseconds(this DateTime dateTime)
         {
             var univDateTime = dateTime.ToUniversalTime();
