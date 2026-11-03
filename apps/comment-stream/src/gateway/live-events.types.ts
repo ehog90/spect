@@ -1,5 +1,6 @@
 import type {
   Comment,
+  LiveThreadsMessage,
   SavedMedia,
   TickEvent,
   Vote,
@@ -11,6 +12,7 @@ export const LIVE_EVENT_ROOMS = {
   ticks: 'ticks',
   votes: 'votes',
   regorings: 'regorings',
+  live_threads: 'live_threads',
 } as const;
 
 export type LiveEventRoom =
@@ -27,4 +29,5 @@ export interface LiveEventsServerEvents {
   ticks: (tick: TickEvent) => void;
   votes: (vote: Vote) => void;
   regorings: (comment: Comment) => void;
+  live_threads: (message: LiveThreadsMessage) => void;
 }

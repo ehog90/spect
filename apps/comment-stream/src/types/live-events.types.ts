@@ -76,6 +76,18 @@ export type Vote = {
    voterUserId: string;
 };
 
+export type LiveThread = {
+   threadId: string;
+   forumId: string;
+};
+
+export type LiveThreadsMessage = {
+   threads: LiveThread[];
+   added: string[];
+   removed: string[];
+   updatedAt: string;
+};
+
 export type TickEvent = {
    readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE' | 'MEDIA';
    readonly voteDirection?: number | null;

@@ -13,6 +13,7 @@ import type {
 import type { Server, Socket } from 'socket.io';
 import type {
   Comment,
+  LiveThreadsMessage,
   SavedMedia,
   TickEvent,
   Vote,
@@ -32,6 +33,7 @@ export class LiveEventsGateway
   implements OnGatewayConnection, OnGatewayDisconnect
 {
   private readonly logger = new Logger(LiveEventsGateway.name);
+  private liveThreads: LiveThreadsMessage | null = null;
 
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;
@@ -40,6 +42,10 @@ export class LiveEventsGateway
     client: Socket<LiveEventsClientEvents, LiveEventsServerEvents>,
   ): void {
     this.logger.log(`🔌 Client connected: ${client.id}`);
+    void client.join(LIVE_EVENT_ROOMS.live_threads);
+    if (this.liveThreads) {
+      client.emit('live_threads', this.liveThreads);
+    }
   }
 
   handleDisconnect(
@@ -100,6 +106,14 @@ export class LiveEventsGateway
     const author = comment.commentBody.author;
     this.logger.log(
       `🔁 Emitted regoring ${comment.commentBody.disqusId} by ${author.displayName || author.userName || author.userId} in thread ${comment.threadBody.threadId}`,
+    );
+  }
+
+  emitLiveThreads(message: LiveThreadsMessage): void {
+    this.liveThreads = message;
+    this.server.to(LIVE_EVENT_ROOMS.live_threads).emit('live_threads', message);
+    this.logger.log(
+      `📡 Emitted live threads: ${message.threads.length} live (+${message.added.length} -${message.removed.length})`,
     );
   }
 }
