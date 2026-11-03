@@ -24,8 +24,10 @@ namespace SpectBackend.Services
         private const string SavedMediaTopic = "saved_media";
         private const int MediaVersion = 2;
 
-        // Disqus media type for a plain image (same bucket the converter already handles).
+        // Disqus media type codes ("dMt"): "1" and "2" are converted and saved, "3" is kept as unsaved media.
         private const string ImageMediaType = "1";
+        private const string UnsavedMediaType = "3";
+        private static readonly HashSet<string> ConvertibleMediaTypes = new() { ImageMediaType, "2" };
         private const string InlineMediaProvider = "inline";
 
         // Matches image URLs embedded directly in the comment body (plain text or <a>/<img> markup),
@@ -66,8 +68,8 @@ namespace SpectBackend.Services
             var existingMedia = comment.UnsavedMedia?.ToArray() ?? Array.Empty<LegacyMedia>();
             var inlineMedia = ExtractInlineImageMedia(comment, existingMedia);
             var allMedia = inlineMedia.Length == 0 ? existingMedia : existingMedia.Concat(inlineMedia).ToArray();
-            var images = allMedia.Where(x => x.DisqusMediaType == "1" || x.DisqusMediaType == "2").ToArray();
-            comment.UnsavedMedia = allMedia.Where(x => x.DisqusMediaType == "3");
+            var images = allMedia.Where(x => ConvertibleMediaTypes.Contains(x.DisqusMediaType)).ToArray();
+            comment.UnsavedMedia = allMedia.Where(x => x.DisqusMediaType == UnsavedMediaType).ToArray();
             comment.Images = Array.Empty<MediaWithComments>();
             if (images.Length == 0)
             {
@@ -136,36 +138,19 @@ namespace SpectBackend.Services
         public async Task SaveConvertedMediaAsync(MediaConversionResult result)
         {
             var comment = JsonConvert.DeserializeObject<Comment>(result.Comment.GetRawText(), SerializerSettings);
+            if (comment is null)
+            {
+                _logger.LogWarning("⚠️ Ignoring converted media with an empty comment");
+                return;
+            }
+
+            var savedMediaList = new List<MediaWithComments>();
             foreach (var converted in result.Media)
             {
                 try
                 {
-                    var legacy = await _mongoDao.GetSavedMediaByIdAsync(converted.LegacyName);
-                    if (legacy is { Version: null })
-                    {
-                        RemoveLegacyFiles(legacy.Name);
-                        await _mongoDao.RemoveSavedMediaAsync(converted.LegacyName, CancellationToken.None);
-                        await _mediaCache.RemoveFromLatestAsync(converted.LegacyName);
-                    }
-
-                    var mediaWithComments = new MediaWithComments
-                    {
-                        Author = comment.CommentBody.Author,
-                        Checksum = converted.Checksum,
-                        Version = MediaVersion,
-                        MediaInfo = comment.UnsavedMedia?.FirstOrDefault(x => x.ResolvedUrl == converted.SourceUrl),
-                        Name = converted.Name,
-                        Path = converted.Path,
-                        LastTime = comment.CommentBody.Time,
-                        LastForum = comment.ForumId,
-                        IsAnimated = converted.IsAnimated,
-                        Extension = converted.Extension,
-                        Size = converted.Size,
-                        Comments = legacy?.Comments ?? Array.Empty<Comment>()
-                    };
-                    var savedMedia =
-                        await _mongoDao.AddSavedMediaAsync(CancellationToken.None, mediaWithComments, comment);
-                    await _mediaCache.AddToLatestAsync(savedMedia);
+                    var savedMedia = await PersistConvertedMediaAsync(converted, comment);
+                    savedMediaList.Add(savedMedia);
                     await _kafkaMessagingService.PublishAsync(SavedMediaTopic,
                         BasicMediaInfo.FromMediaObject(savedMedia));
                 }
@@ -181,6 +166,43 @@ namespace SpectBackend.Services
                     }
                 }
             }
+
+            // Regorings are stored before conversion finishes, so link the saved media onto them here.
+            if (savedMediaList.Count > 0 && comment.IsRegorable())
+            {
+                await _mongoDao.SetRegoringImagesAsync(comment.CommentBody.DisqusId, savedMediaList);
+            }
+        }
+
+        private async Task<MediaWithComments> PersistConvertedMediaAsync(ConvertedMedia converted, Comment comment)
+        {
+            var legacy = await _mongoDao.GetSavedMediaByIdAsync(converted.LegacyName);
+            if (legacy is { Version: null })
+            {
+                RemoveLegacyFiles(legacy.Name);
+                await _mongoDao.RemoveSavedMediaAsync(converted.LegacyName, CancellationToken.None);
+                await _mediaCache.RemoveFromLatestAsync(converted.LegacyName);
+            }
+
+            var mediaWithComments = new MediaWithComments
+            {
+                Author = comment.CommentBody.Author,
+                Checksum = converted.Checksum,
+                Version = MediaVersion,
+                MediaInfo = comment.UnsavedMedia?.FirstOrDefault(x => x.ResolvedUrl == converted.SourceUrl),
+                Name = converted.Name,
+                Path = converted.Path,
+                LastTime = comment.CommentBody.Time,
+                LastForum = comment.ForumId,
+                IsAnimated = converted.IsAnimated,
+                Extension = converted.Extension,
+                Size = converted.Size,
+                Comments = legacy?.Comments ?? Array.Empty<Comment>()
+            };
+            var savedMedia =
+                await _mongoDao.AddSavedMediaAsync(CancellationToken.None, mediaWithComments, comment);
+            await _mediaCache.AddToLatestAsync(savedMedia);
+            return savedMedia;
         }
 
         private void RemoveLegacyFiles(string name)
@@ -188,8 +210,8 @@ namespace SpectBackend.Services
             _logger.LogWarning("♻️ {Name}: Media is already saved in old format, removing...", name);
             try
             {
-                File.Delete(Path.Join(FullImagesDir, name));
-                File.Delete(Path.Join(ThumbnailsDir, $"{name}.jpg"));
+                File.Delete(Path.Combine(FullImagesDir, name));
+                File.Delete(Path.Combine(ThumbnailsDir, $"{name}.jpg"));
             }
             catch (Exception exception)
             {
@@ -206,7 +228,7 @@ namespace SpectBackend.Services
             }
             catch (Exception e)
             {
-                _logger.LogError("🔗 Media unlink error: {E}", e);
+                _logger.LogError(e, "🔗 Media unlink error");
             }
         }
     }

@@ -18,7 +18,7 @@ namespace SpectBackend.Entities.Mongo
 
         [BsonElement("lf")] public string LastForum { get; set; }
 
-        [BsonElement("mediaInfo")] public LegacyMedia MediaInfo { get; set; }
+        [BsonElement("mediaInfo")] public LegacyMedia? MediaInfo { get; set; }
 
         [BsonElement("lt")] public DateTime LastTime { get; set; }
 

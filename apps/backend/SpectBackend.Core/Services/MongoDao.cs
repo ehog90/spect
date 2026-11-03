@@ -391,6 +391,13 @@ namespace SpectBackend.Services
             }
         }
 
+        public async Task SetRegoringImagesAsync(string disqusId, IEnumerable<MediaWithComments> images)
+        {
+            var filter = Builders<Comment>.Filter.Eq(c => c.CommentBody.DisqusId, disqusId);
+            var update = Builders<Comment>.Update.Set(c => c.Images, images.ToList());
+            await _regorings.UpdateOneAsync(filter, update);
+        }
+
 
         public async Task SaveCommentAsync(Comment comment)
         {
