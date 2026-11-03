@@ -1,10 +1,4 @@
-@use 'sass:math';
 @use '../../../styling/_variables/variables.nontheme' as *;
-
-@mixin avatar-picture($base-size) {
-   height: $base-size;
-   width: $base-size;
-}
 
 :host {
    display: block;
@@ -108,133 +102,193 @@
 .comment-footer-row {
    display: flex;
    align-items: center;
-   justify-content: space-between;
-   gap: 0.5rem;
-
-   @media (max-width: 767.98px) {
-      align-items: stretch;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-   }
-}
-
-.commenter-avatar {
-   border-radius: 50%;
-   max-width: 100%;
-
-   &.avatar-hidden {
-      visibility: hidden;
-   }
-}
-
-.meta-icon {
-   margin-left: 0.25rem;
-}
-
-.meta-time {
-   font-weight: 400;
-}
-
-.comment-actions-popover {
-   display: flex;
-   align-items: center;
-   gap: 0.4rem;
-   padding: 0.7rem 0.5rem 0.7rem 0.8rem;
-   border-radius: 0.8rem;
-   box-shadow: 0 0.65rem 1.3rem -0.8rem rgba(0, 0, 0, 0.65);
-}
-
-.popover-caret {
-   margin-left: 0.4rem;
-}
-
-.action-link {
-   cursor: pointer;
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   width: 2rem;
-   height: 2rem;
-   border: 1px solid rgba(255, 255, 255, 0.3);
-   border-radius: 999px;
-   background: rgba(255, 255, 255, 0.14);
-   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
-   text-decoration: none;
-   transition:
-      opacity 0.2s ease,
-      background-color 0.2s ease;
-
-   &:hover {
-      opacity: 1;
-      background: rgba(255, 255, 255, 0.28);
-   }
+   min-width: 0;
 }
 
 .opaq {
    opacity: 0.7;
 }
 
-::ng-deep .toolbar-tooltip-container {
-   background-color: transparent;
-   max-width: 24rem;
-   border: 0;
-   padding: 0;
-   margin: 0;
+// The single actions button, projected into the user badge; it takes the badge's (glass or forum) text colour.
+.actions-trigger {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: 0.45rem;
+   flex: 0 0 auto;
+   height: 2.4rem;
+   min-width: 2.4rem;
+   padding: 0 0.75rem;
+   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+   border-radius: 999px;
+   background: color-mix(in srgb, currentColor 12%, transparent);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+   color: inherit;
+   font: inherit;
+   font-size: 0.82rem;
+   font-weight: 700;
    line-height: 1;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition:
+      background-color 0.2s ease,
+      transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
 
-   .popover-arrow {
+   // Grows the hit area to a comfortable touch target without changing the visual size.
+   &::after {
+      content: '';
+      position: absolute;
+      inset: -0.3rem;
+   }
+
+   &:hover,
+   &[aria-expanded='true'] {
+      background: color-mix(in srgb, currentColor 22%, transparent);
+   }
+
+   &:active {
+      transform: scale(0.95);
+   }
+
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+   }
+
+   @media (max-width: 575.98px) {
+      gap: 0.35rem;
+      height: 2.2rem;
+      min-width: 2.2rem;
+      padding: 0 0.6rem;
+   }
+}
+
+.trigger-votes {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.3rem;
+   font-variant-numeric: tabular-nums;
+
+   // On the narrowest phones the name gets the room; the counts are still in the menu.
+   @media (max-width: 359.98px) {
       display: none;
    }
 }
 
-.toolbar-menu {
-   display: flex;
-   align-items: center;
-   gap: 0.5rem;
-   font-size: 1.3rem;
-   line-height: 1;
-   flex: 0 0 auto;
+.trigger-icon {
+   font-size: 1.1rem;
+}
 
-   .bottom-right-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding-left: 0.65rem;
+// Rendered in the CDK overlay, but still scoped to this component's styles.
+.actions-menu {
+   // Fallbacks for browsers without relative colour syntax.
+   --menu-surface: #121419;
+   --menu-text: #f3f4f6;
+   --menu-accent: #ffffff;
+
+   display: flex;
+   flex-direction: column;
+   min-width: min(15rem, calc(100vw - 1rem));
+   max-width: min(20rem, calc(100vw - 1rem));
+   padding: 0.35rem;
+   border: 1px solid color-mix(in srgb, var(--menu-text) 14%, transparent);
+   border-radius: 1rem;
+   color: var(--menu-text);
+   background-color: color-mix(in srgb, var(--menu-surface) 95%, transparent);
+   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%);
+   -webkit-backdrop-filter: blur(16px) saturate(150%);
+   backdrop-filter: blur(16px) saturate(150%);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 1.2rem 2.4rem -1rem rgba(0, 0, 0, 0.8);
+   transform-origin: top right;
+   animation: actions-menu-in 0.14s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   // A deep shade of the forum colour, clamped dark enough that the near-white text stays readable
+   // whatever the forum palette is; the icons pick up a lightened forum foreground as an accent.
+   @supports (color: oklch(from red l c h)) {
+      --menu-surface: oklch(from var(--menu-bg) min(l, 0.22) min(c, 0.07) h);
+      --menu-text: oklch(from var(--menu-bg) 0.96 min(c, 0.02) h);
+      --menu-accent: oklch(from var(--menu-fg) max(l, 0.82) min(c, 0.14) h);
    }
 
-   @media (max-width: 767.98px) {
-      width: 100%;
-      justify-content: space-between;
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
    }
 }
 
-.votes {
-   display: inline-flex;
+@keyframes actions-menu-in {
+   from {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.97);
+   }
+}
+
+.menu-item {
+   display: flex;
    align-items: center;
-   gap: 0.3rem;
-   margin: 0 0.5rem 0 0;
-   padding: 0.25rem;
-   border: 1px solid rgba(255, 255, 255, 0.3);
-   border-radius: 999px;
-   background: rgba(255, 255, 255, 0.14);
-   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+   gap: 0.75rem;
+   width: 100%;
+   min-height: 2.5rem;
+   padding: 0.5rem 0.75rem;
+   border: 0;
+   border-radius: 0.65rem;
+   background: transparent;
    color: inherit;
    font: inherit;
-   line-height: 1;
+   font-size: 0.92rem;
+   font-weight: 600;
+   line-height: 1.2;
+   text-align: left;
    cursor: pointer;
-   transition:
-      background 0.2s ease,
-      border-color 0.2s ease;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 0.15s ease;
 
    &:hover,
-   &[aria-expanded='true'] {
-      border-color: rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.26);
+   &:focus-visible {
+      outline: none;
+      background: color-mix(in srgb, var(--menu-text) 10%, transparent);
    }
 
-   @media (max-width: 575.98px) {
-      gap: 0.2rem;
+   &:active {
+      background: color-mix(in srgb, var(--menu-text) 16%, transparent);
    }
+
+   // Finger-sized rows on touch devices.
+   @media (pointer: coarse) {
+      min-height: 2.9rem;
+      font-size: 1rem;
+   }
+}
+
+.menu-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 1.25rem;
+   width: 1.25rem;
+   font-size: 1rem;
+   color: var(--menu-accent);
+}
+
+.menu-label {
+   flex: 1 1 auto;
+   min-width: 0;
+}
+
+.menu-meta {
+   display: inline-flex;
+   gap: 0.6rem;
+   flex: 0 0 auto;
+   font-size: 0.8rem;
+   font-variant-numeric: tabular-nums;
+   opacity: 0.75;
+}
+
+.menu-separator {
+   height: 1px;
+   margin: 0.3rem 0.5rem;
+   background: color-mix(in srgb, var(--menu-text) 12%, transparent);
 }
 
 div {
@@ -256,17 +310,6 @@ div {
          }
       }
    }
-}
-
-.vote-trigger {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.3rem;
-   min-width: 1.8rem;
-   padding: 0.25rem 0.5rem;
-   border-radius: 999px;
-   font-size: 0.82rem;
-   font-weight: 700;
 }
 
 $highlight-border-radius: 0.1rem;
@@ -378,67 +421,6 @@ h5.title {
    cursor: pointer;
 }
 
-.commenter-data {
-   display: flex;
-   flex-direction: row;
-   align-items: center;
-   min-width: 0;
-
-   @media (max-width: 767.98px) {
-      flex: 1 1 100%;
-   }
-
-   fa-icon {
-      margin-right: 0.2rem;
-   }
-
-   & > img {
-      &.commenter-avatar {
-         margin-right: math.div($toolbar-height, 8);
-         @include avatar-picture($toolbar-height * 0.9 * 1.15);
-
-         @media (max-width: 575.98px) {
-            @include avatar-picture($toolbar-height * 0.8 * 1.15);
-         }
-      }
-   }
-
-   div.meta {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: stretch;
-      color: white;
-      min-width: 0;
-      padding: 0.28rem 0.65rem;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-
-      @media (max-width: 767.98px) {
-         flex: 1 1 auto;
-         align-self: stretch;
-      }
-
-      & > .meta-row {
-         &.user {
-            font-size: $toolbar-height * 0.39;
-            font-weight: 600;
-
-            @media (max-width: 575.98px) {
-               font-size: $toolbar-height * 0.34;
-            }
-         }
-
-         font-size: $toolbar-height * 0.34;
-
-         @media (max-width: 575.98px) {
-            font-size: $toolbar-height * 0.28;
-         }
-      }
-   }
-}
-
 .blocked-message {
    display: flex;
    align-items: center;
@@ -502,12 +484,6 @@ h5.title {
    }
 }
 
-regor-rounded-button {
-   &:not(:last-of-type) {
-      margin-right: 0.2rem;
-   }
-}
-
 .chevron {
    cursor: pointer;
    display: inline-flex;
@@ -515,8 +491,4 @@ regor-rounded-button {
    padding: 0.3rem 0.4rem;
    margin-left: 0.5rem;
    flex: 0 0 auto;
-}
-
-.name-switcher {
-   cursor: pointer;
 }

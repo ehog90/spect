@@ -130,179 +130,146 @@
       </div>
       <div class="comment-footer">
          <div class="comment-footer-row">
-            @if (!blocking()) {
-               <div class="commenter-data">
-                  @if (!isUserDeleted()) {
-                     <img
-                        [ngStyle]="avatarStyles()"
-                        class="commenter-avatar"
-                        loading="lazy"
-                        [class.avatar-hidden]="!avatarLoaded()"
-                        [regorProfilePicture]="userStatus()?.lastKnownNames?.userName"
-                        (load)="avatarLoad()"
-                        pictureTarget="SRC"
-                     />
-                  }
-                  <div class="meta" regorForumColoring [fgColor]="forumForeground()">
-                     <div class="meta-row user">
-                        @if (customNameDisplayed() && userStatus()?.customName) {
-                           <span>
-                              {{ userStatus()?.customName }}
-                           </span>
-                        } @else {
-                           {{
-                              userStatus()?.lastKnownNames?.displayName ||
-                                 comment().commentBody.author.displayName
-                           }}
-                        }
-                        @if (userStatus()?.customName) {
-                           <fa-icon
-                              [icon]="['fas', 'id-card']"
-                              (click)="toggleCustomNameDisplayed()"
-                              class="meta-icon name-switcher"
-                           />
-                        }
-                        @if (isUserDeleted()) {
-                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
-                        }
-                     </div>
-                     <div class="meta-row meta-time">
-                        <fa-icon [icon]="['fas', 'clock']" />
-                        {{ comment().commentBody?.time | formatToNow }} |
-                        {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
-                     </div>
-                  </div>
-               </div>
-            } @else {
-               <div class="commenter-data">
-                  <div class="meta" regorForumColoring [fgColor]="forumForeground()">
-                     <div class="meta-row user">
-                        <span> Blokkolt felhasználó </span>
-
-                        @if (isUserDeleted()) {
-                           <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
-                        }
-                     </div>
-                     <div class="meta-row meta-time">
-                        <fa-icon [icon]="['fas', 'clock']" />
-                        {{ comment().commentBody?.time | formatToNow }} |
-                        {{ comment().commentBody.time | date: 'yyyy.MM.dd. HH:mm' }}
-                     </div>
-                  </div>
-               </div>
-            }
-            <div class="toolbar-menu">
-               @if (hasUpvotes() || hasDownvotes()) {
+            <regor-comment-user-badge
+               [user]="userStatus()"
+               [fallbackName]="comment().commentBody.author.displayName"
+               [time]="comment().commentBody.time"
+               [foreground]="forumForeground()"
+               [blocked]="blocking()"
+            >
+               @if (hasMenu()) {
                   <button
-                     class="votes"
+                     class="actions-trigger"
                      type="button"
-                     (click)="toggleVotes()"
-                     [attr.aria-expanded]="votesVisible()"
-                     aria-label="Szavazók megjelenítése"
-                     regorForumColoring
-                     [fgColor]="forumForeground()"
+                     aria-label="Műveletek"
+                     [cdkMenuTriggerFor]="actionsMenu"
+                     [cdkMenuPosition]="menuPositions"
                   >
                      @if (hasUpvotes()) {
-                        <span class="vote-trigger">
-                           <fa-icon [icon]="['fas', 'thumbs-up']" />
-                           <span>{{ upvotes() }}</span>
+                        <span class="trigger-votes">
+                           <fa-icon [icon]="['fas', 'thumbs-up']" />{{ upvotes() }}
                         </span>
                      }
                      @if (hasDownvotes()) {
-                        <span class="vote-trigger">
-                           <fa-icon [icon]="['fas', 'thumbs-down']" />
-                           <span>{{ downvotes() }}</span>
+                        <span class="trigger-votes">
+                           <fa-icon [icon]="['fas', 'thumbs-down']" />{{ downvotes() }}
                         </span>
                      }
+                     <fa-icon class="trigger-icon" [icon]="['fas', 'ellipsis']" />
                   </button>
                }
-
-               <div class="bottom-right-actions">
+            </regor-comment-user-badge>
+            <ng-template #actionsMenu>
+               <div
+                  class="actions-menu"
+                  cdkMenu
+                  [style.--menu-bg]="menuColors().bg"
+                  [style.--menu-fg]="menuColors().fg"
+               >
+                  @if (hasUpvotes() || hasDownvotes()) {
+                     <button
+                        class="menu-item"
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="toggleVotes()"
+                     >
+                        <fa-icon class="menu-icon" [icon]="['fas', 'users']" />
+                        <span class="menu-label">{{
+                           votesVisible() ? 'Szavazók elrejtése' : 'Szavazók'
+                        }}</span>
+                        <span class="menu-meta">
+                           @if (hasUpvotes()) {
+                              <span><fa-icon [icon]="['fas', 'thumbs-up']" /> {{ upvotes() }}</span>
+                           }
+                           @if (hasDownvotes()) {
+                              <span><fa-icon [icon]="['fas', 'thumbs-down']" /> {{ downvotes() }}</span>
+                           }
+                        </span>
+                     </button>
+                  }
                   @if (!blocking()) {
-                     <ng-template #actions>
-                        @if (showActions()) {
-                           <div
-                              class="comment-actions-popover"
-                              regorForumColoring
-                              [bgColor]="forumForeground()"
+                     @if (hasUpvotes() || hasDownvotes()) {
+                        <div class="menu-separator" role="separator"></div>
+                     }
+                     <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="speech()">
+                        <regor-svg-glyph class="menu-icon"><regor-speech-icon /></regor-svg-glyph>
+                        <span class="menu-label">Felolvasás</span>
+                     </button>
+                     <button
+                        class="menu-item"
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="navigateToComment()"
+                     >
+                        <regor-svg-glyph class="menu-icon"><regor-disqus-icon /></regor-svg-glyph>
+                        <span class="menu-label">Megnyitás Disqus-on</span>
+                     </button>
+                     <button
+                        class="menu-item"
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="navigateToOriginalPage()"
+                     >
+                        <fa-icon class="menu-icon" icon="globe" />
+                        <span class="menu-label">Eredeti oldal</span>
+                     </button>
+                     @if (showActions()) {
+                        <div class="menu-separator" role="separator"></div>
+                        <button
+                           class="menu-item"
+                           type="button"
+                           cdkMenuItem
+                           (cdkMenuItemTriggered)="openUserFileDialog()"
+                        >
+                           <fa-icon class="menu-icon" icon="file" />
+                           <span class="menu-label">Felhasználói adatlap</span>
+                        </button>
+                        <button
+                           class="menu-item"
+                           type="button"
+                           cdkMenuItem
+                           (cdkMenuItemTriggered)="openImages()"
+                        >
+                           <fa-icon class="menu-icon" icon="images" />
+                           <span class="menu-label">Képek</span>
+                        </button>
+                        @if (userStatus()) {
+                           <button
+                              class="menu-item"
+                              type="button"
+                              cdkMenuItem
+                              (cdkMenuItemTriggered)="displayHeatmap()"
                            >
-                              <regor-rounded-button
-                                 [visualData]="visualData()"
-                                 faIcon="file"
-                                 (action)="pop.hide(); openUserFileDialog()"
-                              />
-                              <regor-rounded-button
-                                 [visualData]="visualData()"
-                                 faIcon="images"
-                                 (action)="pop.hide(); openImages()"
-                              />
-                              @if (userStatus()) {
-                                 <regor-rounded-button
-                                    [visualData]="visualData()"
-                                    faIcon="chess-board"
-                                    (action)="pop.hide(); displayHeatmap()"
-                                 />
-                              }
-                              @if (showBtnChronology()) {
-                                 <regor-rounded-button
-                                    [visualData]="visualData()"
-                                    faIcon="comments"
-                                    (action)="pop.hide(); displayChronology()"
-                                 />
-                              }
-                              @if (showBtnHistory()) {
-                                 <regor-rounded-button
-                                    [visualData]="visualData()"
-                                    faIcon="history"
-                                    (action)="pop.hide(); displayHistory()"
-                                 />
-                              }
-                              <fa-icon
-                                 class="popover-caret"
-                                 icon="chevron-right"
-                                 regorForumColoring
-                                 [fgColor]="forumBackground()"
-                              />
-                           </div>
+                              <fa-icon class="menu-icon" icon="chess-board" />
+                              <span class="menu-label">Aktivitási hőtérkép</span>
+                           </button>
                         }
-                     </ng-template>
-                     <a
-                        class="action-link"
-                        (click)="speech()"
-                        regorForumColoring
-                        [fgColor]="forumForeground()"
-                     >
-                        <regor-svg-glyph><regor-speech-icon /></regor-svg-glyph>
-                     </a>
-                     <a
-                        class="action-link"
-                        regorForumColoring
-                        [fgColor]="forumForeground()"
-                        (click)="navigateToComment(); pop.hide()"
-                        ><regor-svg-glyph><regor-disqus-icon /></regor-svg-glyph
-                     ></a>
-                     <a
-                        class="action-link"
-                        regorForumColoring
-                        [fgColor]="forumForeground()"
-                        (click)="navigateToOriginalPage(); pop.hide()"
-                        ><fa-icon icon="globe"
-                     /></a>
-                     <a
-                        class="action-link"
-                        #pop="regorPopover"
-                        [regorPopover]="actions"
-                        tabindex="1"
-                        regorPopoverPlacement="left"
-                        regorPopoverClass="toolbar-tooltip-container"
-                        regorForumColoring
-                        [fgColor]="forumForeground()"
-                     >
-                        <regor-svg-glyph><regor-apps-more-icon /></regor-svg-glyph>
-                     </a>
+                        @if (showBtnChronology()) {
+                           <button
+                              class="menu-item"
+                              type="button"
+                              cdkMenuItem
+                              (cdkMenuItemTriggered)="displayChronology()"
+                           >
+                              <fa-icon class="menu-icon" icon="comments" />
+                              <span class="menu-label">Szál kronológiája</span>
+                           </button>
+                        }
+                        @if (showBtnHistory()) {
+                           <button
+                              class="menu-item"
+                              type="button"
+                              cdkMenuItem
+                              (cdkMenuItemTriggered)="displayHistory()"
+                           >
+                              <fa-icon class="menu-icon" icon="history" />
+                              <span class="menu-label">Legutóbbi kommentjei</span>
+                           </button>
+                        }
+                     }
                   }
                </div>
-            </div>
+            </ng-template>
          </div>
          @if (votesVisible()) {
             <regor-comment-votes

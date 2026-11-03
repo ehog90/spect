@@ -1,0 +1,43 @@
+<div
+   class="badge"
+   [class.badge-glass]="palette()"
+   [style.--badge-dark]="palette()?.dark"
+   [style.--badge-light]="palette()?.light"
+   [style.color]="textColor()"
+>
+   @if (blocked()) {
+      <div class="meta">
+         <div class="meta-row user">
+            <span class="name">Blokkolt felhasználó</span>
+            @if (isDeleted()) {
+               <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
+            }
+         </div>
+         <regor-comment-time [time]="time()" />
+      </div>
+   } @else {
+      @if (!isDeleted()) {
+         <span class="avatar" [class.avatar-loaded]="avatarLoaded()" [ngStyle]="avatarStyles()">
+            <img class="avatar-image" alt="" [regorAvatar]="userName()" />
+         </span>
+      }
+      <div class="meta">
+         <div class="meta-row user">
+            <span class="name">{{ displayName() }}</span>
+            @if (user()?.customName) {
+               <fa-icon
+                  [icon]="['fas', 'id-card']"
+                  (click)="toggleCustomNameDisplayed()"
+                  class="meta-icon name-switcher"
+               />
+            }
+            @if (isDeleted()) {
+               <fa-icon [icon]="['fas', 'skull-crossbones']" class="meta-icon" />
+            }
+         </div>
+         <regor-comment-time [time]="time()" />
+      </div>
+   }
+   <!-- Trailing actions (e.g. the comment's menu button) inherit the badge's text colour. -->
+   <div class="badge-actions"><ng-content /></div>
+</div>

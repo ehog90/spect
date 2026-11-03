@@ -27,23 +27,33 @@ import { MediaDataService } from '@services/data/media-data.service';
 import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { NgStyle, DatePipe, CommonModule } from '@angular/common';
-import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
-import { RoundedButtonComponent } from '../rounded-button/rounded-button.component';
+import { CommonModule } from '@angular/common';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { ConnectedPosition } from '@angular/cdk/overlay';
 import { SvgGlyphComponent } from '../svg-glyph/svg-glyph.component';
 import { SpeechIconComponent } from '../icons/speech-icon/speech-icon.component';
 import { DisqusIconComponent } from '../icons/disqus-icon/disqus-icon.component';
-import { RegorPopoverDirective } from '@app/overlays/popover.directive';
-import { AppsMoreIconComponent } from '../icons/apps-more-icon/apps-more-icon.component';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
-import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
 import { CommentVotesComponent } from './comment-votes/comment-votes.component';
+import { CommentUserBadgeComponent } from './comment-user-badge/comment-user-badge.component';
 import { StillImageComponent } from '../still-image/still-image.component';
 
 function escapeRegExp(value: string): string {
    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+
+/** Same fallbacks as the comment card, for forums without their own colours. */
+const DEFAULT_MENU_BG = '#1c1f27';
+const DEFAULT_MENU_FG = '#ffffff';
+
+// The trigger sits at the badge's trailing edge, so the menu aligns to its end first.
+const MENU_POSITIONS: ConnectedPosition[] = [
+   { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 6 },
+   { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -6 },
+   { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6 },
+   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },
+];
 
 @Component({
    selector: 'regor-comment',
@@ -53,18 +63,15 @@ function escapeRegExp(value: string): string {
       ForumColoringDirective,
       ForumGlyphComponent,
       FaIconComponent,
-      NgStyle,
-      ProfilePictureDirective,
-      RoundedButtonComponent,
       SvgGlyphComponent,
       SpeechIconComponent,
       DisqusIconComponent,
-      RegorPopoverDirective,
-      AppsMoreIconComponent,
-      DatePipe,
+      CdkMenu,
+      CdkMenuItem,
+      CdkMenuTrigger,
       SafeHtmlPipe,
-      FormatToNowPipe,
       CommentVotesComponent,
+      CommentUserBadgeComponent,
       CommonModule,
       StillImageComponent,
    ],
@@ -79,10 +86,8 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    // #region Properties (23)
    public overrideBlocking = input(false);
-   public avatarLoaded = signal(false);
    public chevronAction = output();
    public comment = input.required<IComment>();
-   public customNameDisplayed = signal(true);
    public discussionUrl = computed(() => {
       const link = getDiscussionUrlFromComment(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;
@@ -102,6 +107,16 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    public hasUpvotes = computed(() => this.comment().votesData.upvotes.length > 0);
    public downvotes = computed(() => this.comment().votesData.downvotes.length);
    public hasDownvotes = computed(() => this.comment().votesData.downvotes.length > 0);
+   /** Blocked users only get the votes entry; with no votes either, there is nothing to show. */
+   public hasMenu = computed(() => !this.blocking() || this.hasUpvotes() || this.hasDownvotes());
+   public readonly menuPositions = MENU_POSITIONS;
+   public menuColors = computed(() => {
+      const { backgroundColor, foregroundColor } = this.visualData();
+      return {
+         bg: backgroundColor && backgroundColor !== 'initial' ? backgroundColor : DEFAULT_MENU_BG,
+         fg: foregroundColor && foregroundColor !== 'initial' ? foregroundColor : DEFAULT_MENU_FG,
+      };
+   });
 
    public expanded = model(true);
    public votesVisible = signal(false);
@@ -179,14 +194,6 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          }
       );
    });
-   public avatarStyles = computed(() => {
-      if (!this.visualData()) {
-         return null;
-      }
-      return {
-         border: `.18em solid ${this.visualData().foregroundColor}`,
-      };
-   });
 
    public watchedForum = signal<IWatchedForum | null>(null);
 
@@ -196,11 +203,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (17)
-
-   public avatarLoad() {
-      this.avatarLoaded.set(true);
-   }
+   // #region Public Methods (15)
 
    public displayChronology() {
       this.router.navigate(['thread-view'], {
@@ -316,10 +319,6 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       speechSynthesis.speak(utterance);
    }
 
-   public toggleCustomNameDisplayed() {
-      this.customNameDisplayed.update((v) => !v);
-   }
-
    public toggleExpanded() {
       this.expanded.update((v) => !v);
    }
@@ -328,5 +327,5 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       this.votesVisible.update((value) => !value);
    }
 
-   // #endregion Public Methods (17)
+   // #endregion Public Methods (15)
 }
