@@ -265,6 +265,8 @@ export interface IThreadStatPoint {
    comments: number;
    /** Votes cast (up or down), bucketed by ingestion time. */
    votes: number;
+   /** Downvotes only (a subset of `votes`); absent until the backend reports it. */
+   downvotes?: number;
 }
 
 /** Absolute time window a histogram should cover (inclusive start, exclusive end). */

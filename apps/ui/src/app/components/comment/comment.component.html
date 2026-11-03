@@ -1,11 +1,10 @@
-<article class="comment-card" regorForumColoring [brColor]="forumBackground()">
+<article
+   class="comment-card"
+   [style.--comment-bg]="forumBackground()"
+   [style.--comment-fg]="forumForeground()"
+>
    @if (showHeader()) {
-      <div
-         regorForumColoring
-         [bgColorOpaque]="forumBackground()"
-         class="comment-header"
-         (click)="toggleExpanded()"
-      >
+      <div class="comment-header" (click)="toggleExpanded()">
          <div class="text-and-glyphs" regorForumColoring [fgColor]="forumForeground()">
             <h5 class="title" [class.strike]="watchedForum()?.deactivated">
                <regor-forum-glyph class="title-glyph" [showFallback]="true" [forumId]="comment().forumId" />
@@ -42,7 +41,7 @@
       </div>
    }
    @if (hasExcessiveLineBreaks() && !expanded()) {
-      <div class="comment-body" regorForumColoring [visualData]="visualData()">
+      <div class="comment-body" regorForumColoring [fgColor]="forumForeground()">
          <div><fa-icon icon="water" class="body-icon" />Ez a komment túl sok sortörést tartalmaz.</div>
       </div>
    }
@@ -51,7 +50,7 @@
          <div
             class="comment-body"
             regorForumColoring
-            [visualData]="visualData()"
+            [fgColor]="forumForeground()"
             [style.--regor-forum-fg]="forumForeground()"
          >
             @if (!blocking()) {
@@ -129,7 +128,7 @@
             }
          </div>
       </div>
-      <div class="comment-footer" regorForumColoring [bgColorOpaque]="forumBackground()">
+      <div class="comment-footer">
          <div class="comment-footer-row">
             @if (!blocking()) {
                <div class="commenter-data">
@@ -306,36 +305,11 @@
             </div>
          </div>
          @if (votesVisible()) {
-            <div class="votes-container">
-               @if (hasUpvotes()) {
-                  <div class="vote-group">
-                     <div class="votes-label" regorForumColoring [visualDataInverse]="visualData()">
-                        <fa-icon [icon]="['fas', 'thumbs-up']" />
-                        <span>Upvote-ok</span>
-                        <span class="vote-count">{{ upvotes() }}</span>
-                     </div>
-                     <div class="votes-avatars">
-                        @for (upvoterId of votesData().upvotes; track upvoterId) {
-                           <regor-user-avatar [visualData]="visualData()" [userId]="upvoterId" />
-                        }
-                     </div>
-                  </div>
-               }
-               @if (hasDownvotes()) {
-                  <div class="vote-group vote-group-downvotes">
-                     <div class="votes-label" regorForumColoring [visualDataInverse]="visualData()">
-                        <fa-icon [icon]="['fas', 'thumbs-down']" />
-                        <span>Downvote-ok</span>
-                        <span class="vote-count">{{ downvotes() }}</span>
-                     </div>
-                     <div class="votes-avatars">
-                        @for (downvoterId of votesData().downvotes; track downvoterId) {
-                           <regor-user-avatar [userId]="downvoterId" [visualData]="visualData()" />
-                        }
-                     </div>
-                  </div>
-               }
-            </div>
+            <regor-comment-votes
+               [upvoters]="votesData().upvotes"
+               [downvoters]="votesData().downvotes"
+               [visualData]="visualData()"
+            />
          }
       </div>
    </div>

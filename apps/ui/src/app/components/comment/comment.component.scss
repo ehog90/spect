@@ -14,21 +14,21 @@
 }
 
 .comment-card {
-   border-radius: 0.9rem;
-   overflow: hidden;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.14);
-   background: linear-gradient(
-      160deg,
-      rgba(var(--bs-primary-rgb), 0.06),
-      rgba(var(--bs-primary-rgb), 0.02) 45%,
-      transparent
-   );
-   box-shadow: 0 0.5rem 1.2rem -0.9rem rgba(0, 0, 0, 0.5);
-   transition: border-color 0.25s ease;
+   --comment-bg-resolved: var(--comment-bg, #1c1f27);
+   --comment-fg-resolved: var(--comment-fg, #ffffff);
 
-   &:hover {
-      border-color: rgba(var(--bs-primary-rgb), 0.3);
-   }
+   border-radius: 1.3rem;
+   overflow: hidden;
+   border: 1px solid color-mix(in srgb, var(--comment-fg-resolved) 32%, var(--comment-bg-resolved));
+   // One continuous glass surface: header, body and footer are transparent and share this fill and sheen.
+   background-color: var(--comment-bg-resolved);
+   background-image:
+      radial-gradient(110% 70% at 0% 0%, rgba(255, 255, 255, 0.3), transparent 60%),
+      radial-gradient(90% 60% at 100% 100%, rgba(255, 255, 255, 0.16), transparent 65%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12);
 }
 
 .comment-header {
@@ -37,7 +37,7 @@
    flex-direction: row;
    justify-content: space-between;
    gap: 0.5rem;
-   padding: 0.5rem 0.85rem;
+   padding: 0.55rem 0.95rem;
    cursor: pointer;
 }
 
@@ -102,8 +102,7 @@
 }
 
 .comment-footer {
-   padding: 0.55rem 0.85rem 0.65rem;
-   background: rgba(var(--bs-primary-rgb), 0.035);
+   padding: 0.6rem 0.95rem 0.7rem;
 }
 
 .comment-footer-row {
@@ -156,79 +155,18 @@
    justify-content: center;
    width: 2rem;
    height: 2rem;
-   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-   border-radius: 0.65rem;
-   background: color-mix(in srgb, currentColor 8%, transparent);
+   border: 1px solid rgba(255, 255, 255, 0.3);
+   border-radius: 999px;
+   background: rgba(255, 255, 255, 0.14);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
    text-decoration: none;
    transition:
       opacity 0.2s ease,
-      transform 0.2s ease;
+      background-color 0.2s ease;
 
    &:hover {
       opacity: 1;
-      transform: translateY(-1px);
-      background: color-mix(in srgb, currentColor 17%, transparent);
-      border-color: color-mix(in srgb, currentColor 55%, transparent);
-      box-shadow: 0 0.3rem 0.75rem -0.55rem color-mix(in srgb, currentColor 80%, transparent);
-   }
-}
-
-.votes-container {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.65rem;
-   padding: 0.65rem 0 0.15rem;
-}
-
-.votes-label {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.35rem;
-   margin-bottom: 0.35rem;
-   padding: 0.22rem 0.55rem;
-   border-radius: 999px;
-   font-size: 0.75rem;
-   font-weight: 600;
-   letter-spacing: 0.01em;
-}
-
-.vote-group {
-   min-width: min(100%, 12rem);
-}
-
-.vote-group-downvotes {
-   flex-basis: 100%;
-}
-
-.vote-count {
-   padding: 0.05rem 0.35rem;
-   border-radius: 999px;
-   font-size: 0.7rem;
-}
-
-.votes-avatars {
-   display: flex;
-   align-items: center;
-   gap: 0.35rem;
-   flex-wrap: wrap;
-
-   regor-user-avatar {
-      display: inline-flex;
-      flex: 0 0 1.85rem;
-      width: 1.85rem;
-      height: 1.85rem;
-      aspect-ratio: 1;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border-radius: 50%;
-   }
-
-   ::ng-deep regor-user-avatar .main {
-      width: 100%;
-      height: 100%;
-      aspect-ratio: 1;
-      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
    }
 }
 
@@ -276,26 +214,22 @@
    gap: 0.3rem;
    margin: 0 0.5rem 0 0;
    padding: 0.25rem;
-   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-   border-radius: 0.65rem;
-   background: color-mix(in srgb, currentColor 8%, transparent);
+   border: 1px solid rgba(255, 255, 255, 0.3);
+   border-radius: 999px;
+   background: rgba(255, 255, 255, 0.14);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
    color: inherit;
    font: inherit;
    line-height: 1;
    cursor: pointer;
    transition:
       background 0.2s ease,
-      border-color 0.2s ease,
-      transform 0.2s ease;
+      border-color 0.2s ease;
 
    &:hover,
    &[aria-expanded='true'] {
-      border-color: color-mix(in srgb, currentColor 55%, transparent);
-      background: color-mix(in srgb, currentColor 16%, transparent);
-   }
-
-   &:hover {
-      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.26);
    }
 
    @media (max-width: 575.98px) {
@@ -329,8 +263,8 @@ div {
    align-items: center;
    gap: 0.3rem;
    min-width: 1.8rem;
-   padding: 0.25rem 0.4rem;
-   border-radius: 0.42rem;
+   padding: 0.25rem 0.5rem;
+   border-radius: 999px;
    font-size: 0.82rem;
    font-weight: 700;
 }
@@ -476,9 +410,10 @@ h5.title {
       color: white;
       min-width: 0;
       padding: 0.28rem 0.65rem;
-      border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
-      border-radius: 0.7rem;
-      background: color-mix(in srgb, currentColor 8%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 
       @media (max-width: 767.98px) {
          flex: 1 1 auto;
@@ -584,13 +519,4 @@ regor-rounded-button {
 
 .name-switcher {
    cursor: pointer;
-}
-
-.votes-container {
-   font-weight: 500;
-   font-size: 0.8rem;
-
-   @media (max-width: 575.98px) {
-      font-size: 0.7rem;
-   }
 }

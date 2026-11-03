@@ -1,0 +1,72 @@
+:host {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.65rem;
+   margin-top: 0.65rem;
+   padding: 0.6rem 0.7rem;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(255, 255, 255, 0.2);
+   background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
+      rgba(0, 0, 0, 0.12);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+   font-size: 0.8rem;
+   font-weight: 500;
+
+   @media (max-width: 575.98px) {
+      font-size: 0.7rem;
+   }
+}
+
+.vote-group {
+   min-width: min(100%, 12rem);
+}
+
+.vote-group-downvotes {
+   flex-basis: 100%;
+}
+
+.votes-label {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   margin-bottom: 0.4rem;
+   padding: 0.22rem 0.6rem;
+   border-radius: 999px;
+   font-size: 0.75rem;
+   font-weight: 600;
+   letter-spacing: 0.01em;
+}
+
+.vote-count {
+   padding: 0.05rem 0.4rem;
+   border-radius: 999px;
+   background: rgba(255, 255, 255, 0.22);
+   font-size: 0.7rem;
+}
+
+.votes-avatars {
+   display: flex;
+   align-items: center;
+   gap: 0.35rem;
+   flex-wrap: wrap;
+
+   regor-user-avatar {
+      display: inline-flex;
+      flex: 0 0 1.85rem;
+      width: 1.85rem;
+      height: 1.85rem;
+      aspect-ratio: 1;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 50%;
+   }
+
+   ::ng-deep regor-user-avatar .main {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+   }
+}

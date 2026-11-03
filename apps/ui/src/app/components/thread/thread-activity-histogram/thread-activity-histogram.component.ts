@@ -3,6 +3,7 @@ import {
    DestroyRef,
    ElementRef,
    afterNextRender,
+   afterRenderEffect,
    computed,
    effect,
    inject,
@@ -44,15 +45,27 @@ const BAR_RATIO = 0.64;
 const MIN_BAR_WIDTH = 2;
 
 interface HistogramLane {
-   key: 'comments' | 'votes';
+   key: 'comments' | 'votes' | 'downvotes';
    icon: IconProp;
    label: string;
+   /** Bar gradient colour; `currentColor` follows the card's text colour. */
+   color: string;
+   /** Gradient stop opacities, top to bottom. */
+   opacity: [number, number];
+}
+
+interface ActiveLane {
+   lane: HistogramLane;
+   /** Index into `LANES` and into bar values; the drawn row is the position in the active list. */
+   index: number;
 }
 
 interface HistogramBar {
    x: number;
    start: number;
    end: number;
+   /** Entirely before the thread was created; its empty dots are not drawn. */
+   beforeStart: boolean;
    /** One value per lane, in `LANES` order. */
    values: number[];
 }
@@ -68,6 +81,8 @@ interface HistogramModel {
    spansDays: boolean;
    maxima: number[];
    totals: number[];
+   /** X of the thread's creation time; `null` when it is outside the axis. */
+   startX: number | null;
 }
 
 interface HistogramHover {
@@ -79,8 +94,9 @@ interface HistogramHover {
 type LaneCounts = ActivityLaneCounts;
 
 const LANES: HistogramLane[] = [
-   { key: 'comments', icon: 'comment', label: 'komment' },
-   { key: 'votes', icon: 'thumbs-up', label: 'szavazat' },
+   { key: 'comments', icon: 'comment', label: 'komment', color: 'currentColor', opacity: [1, 0.55] },
+   { key: 'votes', icon: 'thumbs-up', label: 'szavazat', color: 'currentColor', opacity: [0.7, 0.3] },
+   { key: 'downvotes', icon: 'thumbs-down', label: 'negatív', color: '#ff6b6b', opacity: [0.95, 0.5] },
 ];
 
 const floorBucket = (t: number) => Math.floor(t / BUCKET_MS) * BUCKET_MS;
@@ -106,17 +122,28 @@ const TIP_POSITIONS: ConnectedPosition[] = [
 @Component({
    selector: 'regor-thread-activity-histogram',
    template: `
-      <div class="tah" [class.tah-has-hover]="hover() !== null" [style.--tah-lane]="laneSize() + 'px'">
+      <div
+         class="tah"
+         [class.tah-has-hover]="hover() !== null"
+         [class.tah-compact]="activeLanes().length < lanes.length"
+         [style.--tah-lane]="laneSize() + 'px'"
+      >
          <div class="tah-rails" aria-hidden="true">
-            @for (lane of lanes; track lane.key) {
-               <span class="tah-rail" [title]="lane.label">
-                  <fa-icon [icon]="lane.icon" />
+            @for (entry of activeLanes(); track entry.lane.key) {
+               <span class="tah-rail" [title]="entry.lane.label">
+                  <fa-icon [icon]="entry.lane.icon" />
                </span>
             }
          </div>
 
+         <div class="tah-totals" aria-hidden="true">
+            @for (entry of activeLanes(); track entry.lane.key) {
+               <span class="tah-total">{{ chart()?.totals?.[entry.index] ?? '' }}</span>
+            }
+         </div>
+
          <div class="tah-plot" #plot>
-            @if (model(); as m) {
+            @if (chart(); as m) {
                <svg
                   class="tah-svg"
                   [attr.width]="m.width"
@@ -127,6 +154,31 @@ const TIP_POSITIONS: ConnectedPosition[] = [
                   (pointermove)="onPointerMove($event, m)"
                   (pointerleave)="hover.set(null)"
                >
+                  <defs>
+                     @for (lane of lanes; track lane.key) {
+                        <linearGradient [attr.id]="gradientId + '-' + lane.key" x1="0" y1="0" x2="0" y2="1">
+                           <stop
+                              offset="0"
+                              [attr.stop-color]="lane.color"
+                              [attr.stop-opacity]="lane.opacity[0]"
+                           />
+                           <stop
+                              offset="1"
+                              [attr.stop-color]="lane.color"
+                              [attr.stop-opacity]="lane.opacity[1]"
+                           />
+                        </linearGradient>
+                     }
+                  </defs>
+                  @if (m.startX !== null) {
+                     <line
+                        class="tah-start"
+                        [attr.x1]="m.startX"
+                        [attr.x2]="m.startX"
+                        y1="0"
+                        [attr.y2]="m.height"
+                     />
+                  }
                   @if (hover(); as h) {
                      <rect
                         class="tah-hover-col"
@@ -139,21 +191,26 @@ const TIP_POSITIONS: ConnectedPosition[] = [
                   }
                   @for (bar of m.bars; track bar.start; let bi = $index) {
                      <g class="tah-col" [class.tah-col-hovered]="hover()?.index === bi">
-                        @for (lane of lanes; track lane.key; let li = $index) {
-                           @if (bar.values[li] > 0) {
+                        @for (entry of activeLanes(); track entry.lane.key; let pi = $index) {
+                           @if (bar.values[entry.index] > 0) {
                               <rect
-                                 [class]="'tah-bar tah-lane-' + lane.key"
+                                 [class]="'tah-bar tah-lane-' + entry.lane.key"
+                                 [attr.fill]="'url(#' + gradientId + '-' + entry.lane.key + ')'"
                                  [attr.x]="bar.x"
-                                 [attr.y]="barY(bar.values[li], m.maxima[li], m.barWidth, li)"
+                                 [attr.y]="
+                                    barY(bar.values[entry.index], m.maxima[entry.index], m.barWidth, pi)
+                                 "
                                  [attr.width]="m.barWidth"
-                                 [attr.height]="barHeight(bar.values[li], m.maxima[li], m.barWidth)"
+                                 [attr.height]="
+                                    barHeight(bar.values[entry.index], m.maxima[entry.index], m.barWidth)
+                                 "
                                  [attr.rx]="m.barWidth / 2"
                               />
-                           } @else {
+                           } @else if (!bar.beforeStart) {
                               <circle
                                  class="tah-dot"
                                  [attr.cx]="bar.x + m.barWidth / 2"
-                                 [attr.cy]="laneCenter(li)"
+                                 [attr.cy]="laneCenter(pi)"
                                  [attr.r]="Math.min(1.1, m.barWidth / 4)"
                               />
                            }
@@ -161,8 +218,6 @@ const TIP_POSITIONS: ConnectedPosition[] = [
                      </g>
                   }
                </svg>
-            } @else if (counts() === null) {
-               <div class="tah-skeleton" aria-hidden="true"></div>
             }
          </div>
 
@@ -174,31 +229,28 @@ const TIP_POSITIONS: ConnectedPosition[] = [
             [cdkConnectedOverlayOffsetX]="tipOffsetX()"
          >
             @if (hover(); as h) {
-               @if (model(); as m) {
+               @if (chart(); as m) {
                   <div class="tah-tip" regorForumColoring [visualData]="visualData()">
                      <div class="tah-tip-time">{{ h.time }}</div>
-                     @for (lane of lanes; track lane.key; let li = $index) {
-                        <div class="tah-tip-row">
-                           <fa-icon [icon]="lane.icon" />
-                           <b>{{ m.bars[h.index].values[li] }}</b>
-                           <span>{{ lane.label }}</span>
+                     @for (entry of activeLanes(); track entry.lane.key) {
+                        <div
+                           class="tah-tip-row"
+                           [class.tah-tip-row-muted]="m.bars[h.index].values[entry.index] === 0"
+                        >
+                           <fa-icon [icon]="entry.lane.icon" />
+                           <b>{{ m.bars[h.index].values[entry.index] }}</b>
+                           <span>{{ entry.lane.label }}</span>
                         </div>
                      }
                   </div>
                }
             }
          </ng-template>
-
-         <div class="tah-totals" aria-hidden="true">
-            @for (lane of lanes; track lane.key; let li = $index) {
-               <span class="tah-total">{{ model()?.totals?.[li] ?? '' }}</span>
-            }
-         </div>
       </div>
    `,
    styleUrls: ['./thread-activity-histogram.component.scss'],
    host: {
-      '[class.tah-empty]': 'isEmpty()',
+      '[class.tah-idle]': 'chart() === null',
    },
    imports: [CdkConnectedOverlay, FaIconComponent, ForumColoringDirective],
 })
@@ -209,6 +261,7 @@ export class ThreadActivityHistogramComponent {
    private readonly threadDataService = inject(ThreadDataService);
 
    readonly plotRef = viewChild.required<ElementRef<HTMLDivElement>>('plot');
+   private readonly overlay = viewChild(CdkConnectedOverlay);
 
    private readonly visible = signal(false);
    private readonly width = signal(0);
@@ -217,6 +270,7 @@ export class ThreadActivityHistogramComponent {
    private readonly loads = new Subject<boolean>();
    private readonly refreshes = new Subject<void>();
    private readonly reportId = `histogram-${++instanceSequence}`;
+   public readonly gradientId = `tah-grad-${instanceSequence}`;
    private readonly scale = inject(ActivityScaleService, { optional: true });
 
    // #region Properties (7)
@@ -224,6 +278,8 @@ export class ThreadActivityHistogramComponent {
    public readonly threadId = input.required<string>();
    /** Fixed axis; `null` means "fit the thread's own data". */
    public readonly range = input<IActivityRange | null>(null);
+   /** When the thread was created; empty buckets before it are not drawn and a start marker is shown. */
+   public readonly created = input<Date | string | null>(null);
    /** Forum colours for the tooltip; the tooltip stays unstyled until these arrive. */
    public readonly visualData = input<IVisualData | undefined>(undefined);
 
@@ -240,6 +296,12 @@ export class ThreadActivityHistogramComponent {
 
    constructor() {
       afterNextRender(() => this.observe());
+
+      // The CDK only repositions on origin changes; re-apply it so the tooltip follows the hovered bar.
+      afterRenderEffect(() => {
+         this.tipOffsetX();
+         this.overlay()?.overlayRef?.updatePosition();
+      });
 
       effect(() => {
          const request = { visible: this.visible(), threadId: this.threadId(), hours: this.hours() };
@@ -278,7 +340,14 @@ export class ThreadActivityHistogramComponent {
             if (this.counts() === null) {
                return;
             }
-            this.bump(e.eventType === 'COMMENT' ? 0 : 1);
+            if (e.eventType === 'COMMENT') {
+               this.bump(0);
+            } else {
+               this.bump(1);
+               if (e.voteDirection === -1) {
+                  this.bump(2);
+               }
+            }
             this.refreshes.next();
          });
 
@@ -304,9 +373,29 @@ export class ThreadActivityHistogramComponent {
       return range ? Math.ceil((Date.now() - range.start.getTime()) / 3_600_000) + 1 : 0;
    });
 
+   /** Lanes to draw. The downvotes lane only appears once the thread has downvotes within the axis. */
+   public readonly activeLanes = computed<ActiveLane[]>(() => {
+      const counts = this.counts();
+      const range = this.range();
+      const from = range ? floorBucket(range.start.getTime()) : -Infinity;
+      const downvotesIndex = LANES.findIndex((lane) => lane.key === 'downvotes');
+      let hasDownvotes = false;
+      for (const [bucket, laneCounts] of counts ?? []) {
+         if (bucket >= from && (laneCounts[downvotesIndex] ?? 0) > 0) {
+            hasDownvotes = true;
+            break;
+         }
+      }
+      return LANES.map((lane, index) => ({ lane, index })).filter(
+         (entry) => entry.index !== downvotesIndex || hasDownvotes,
+      );
+   });
+
    /** Lane height that fills the measured plot; the plot's own height is responsive in CSS. */
    public readonly laneSize = computed(() => {
-      const fit = Math.floor((this.plotHeight() - LANE_GAP * (LANES.length - 1)) / LANES.length);
+      // Sized for the lanes in use; the plot's own height follows the lane count in CSS, so lanes keep the same size.
+      const count = this.activeLanes().length;
+      const fit = Math.floor((this.plotHeight() - LANE_GAP * (count - 1)) / count);
       return Math.min(MAX_LANE_HEIGHT, Math.max(MIN_LANE_HEIGHT, fit));
    });
 
@@ -318,6 +407,11 @@ export class ThreadActivityHistogramComponent {
          return null;
       }
       const laneSize = this.laneSize();
+      // Thread payloads arrive as JSON, so `created` may be a string even though it is typed as a Date.
+      const createdValue = this.created();
+      const createdTime = createdValue ? new Date(createdValue).getTime() : NaN;
+      const createdMs = Number.isNaN(createdTime) ? null : createdTime;
+      const createdBucket = createdMs === null ? null : floorBucket(createdMs);
 
       let start: number;
       let end: number;
@@ -329,7 +423,8 @@ export class ThreadActivityHistogramComponent {
             return null;
          }
          const keys = [...counts.keys()];
-         start = Math.min(...keys);
+         const first = Math.min(...keys);
+         start = createdBucket !== null && createdBucket < first ? createdBucket : first;
          end = Math.max(...keys) + BUCKET_MS;
       }
 
@@ -340,14 +435,17 @@ export class ThreadActivityHistogramComponent {
       const barWidth = Math.max(MIN_BAR_WIDTH, slot * BAR_RATIO);
       const step = merge * BUCKET_MS;
       const laneCount = LANES.length;
+      const activeCount = this.activeLanes().length;
 
       const bars: HistogramBar[] = Array.from({ length: barCount }, (_, i) => {
          const barStart = start + i * step;
+         const barEnd = Math.min(barStart + step, end);
          // Newest bucket goes leftmost: chronological index i is drawn at slot (barCount - 1 - i).
          return {
             x: (barCount - 1 - i) * slot + (slot - barWidth) / 2,
             start: barStart,
-            end: Math.min(barStart + step, end),
+            end: barEnd,
+            beforeStart: createdBucket !== null && barEnd <= createdBucket,
             values: new Array<number>(laneCount).fill(0),
          };
       });
@@ -362,6 +460,13 @@ export class ThreadActivityHistogramComponent {
          }
       }
 
+      let startX: number | null = null;
+      if (createdMs !== null && createdBucket !== null && createdBucket >= start && createdMs < end) {
+         // Snap to the centre of the bar holding the creation time, so the line lines up with the first item drawn.
+         const index = Math.floor((createdBucket - start) / step);
+         startX = bars[index].x + barWidth / 2;
+      }
+
       const localMaxima = LANES.map((_, li) => Math.max(0, ...bars.map((b) => b.values[li])));
       const shared = this.scale && range ? this.scale.maxima(start, end, step, laneCount) : null;
       const maxima = localMaxima.map((value, li) => Math.max(value, shared?.[li] ?? 0));
@@ -372,18 +477,19 @@ export class ThreadActivityHistogramComponent {
          barWidth,
          slot,
          width: Math.round(barCount * slot),
-         height: laneCount * laneSize + (laneCount - 1) * LANE_GAP,
+         height: activeCount * laneSize + (activeCount - 1) * LANE_GAP,
          step,
          spansDays: end - start > 24 * 3_600_000,
          maxima,
          totals,
+         startX,
       };
    });
 
-   /** Nothing to show and no fixed axis to honour: collapse the host so the card does not keep an empty row. */
-   public readonly isEmpty = computed(() => {
-      const counts = this.counts();
-      return counts !== null && counts.size === 0 && this.range() === null;
+   /** The model once there is activity to draw; `null` keeps the histogram collapsed (no data yet, or none at all). */
+   public readonly chart = computed<HistogramModel | null>(() => {
+      const m = this.model();
+      return m && m.totals.some((total) => total > 0) ? m : null;
    });
 
    public readonly ariaLabel = computed(() => {
@@ -391,7 +497,9 @@ export class ThreadActivityHistogramComponent {
       if (!m) {
          return 'Aktivitás';
       }
-      return LANES.map((lane, li) => `${m.totals[li]} ${lane.label}`).join(', ');
+      return this.activeLanes()
+         .map(({ lane, index }) => `${m.totals[index]} ${lane.label}`)
+         .join(', ');
    });
 
    /** Horizontal shift from the plot's centre to the hovered bar; the tooltip is centred on the bar. */

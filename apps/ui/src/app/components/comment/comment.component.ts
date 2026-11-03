@@ -38,7 +38,7 @@ import { AppsMoreIconComponent } from '../icons/apps-more-icon/apps-more-icon.co
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
 import { FormatToNowPipe } from '../../pipes/format-to-now.pipe';
-import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
+import { CommentVotesComponent } from './comment-votes/comment-votes.component';
 import { StillImageComponent } from '../still-image/still-image.component';
 
 function escapeRegExp(value: string): string {
@@ -64,7 +64,7 @@ function escapeRegExp(value: string): string {
       DatePipe,
       SafeHtmlPipe,
       FormatToNowPipe,
-      UserAvatarComponent,
+      CommentVotesComponent,
       CommonModule,
       StillImageComponent,
    ],

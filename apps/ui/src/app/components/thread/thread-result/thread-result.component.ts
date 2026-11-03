@@ -24,7 +24,7 @@ import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/t
       <article
          class="thread-card"
          regorForumColoring
-         [bgColor]="watchedForum()?.visualData?.backgroundColor"
+         [style.--thread-card-tint]="watchedForum()?.visualData?.backgroundColor"
          [fgColor]="watchedForum()?.visualData?.foregroundColor"
       >
          <header class="thread-head">
@@ -42,9 +42,9 @@ import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/t
          </header>
 
          <regor-thread-activity-histogram
-            class="thread-activity"
             [threadId]="thread().threadId"
             [range]="activityRange()"
+            [created]="thread().created"
             [visualData]="watchedForum()?.visualData"
          />
 
