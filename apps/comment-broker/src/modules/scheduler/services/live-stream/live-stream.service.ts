@@ -6,7 +6,7 @@ import {
 } from '@ehog90/spect-entities';
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import moment from 'moment';
-import { Subject, Subscription } from 'rxjs';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 
 import { minutes, seconds } from '../../../../utils/time';
 import { wait } from '../../../../utils/wait';
@@ -18,6 +18,7 @@ import { LiveMessage } from '../../entities/live-message';
 import { LiveStream } from '../../live-stream';
 import { InternetTestService } from '../internet-test/internet-test.service';
 import { LiveStreamStore } from '../live-stream.store';
+import { LiveThreadsDistributorService } from '../live-threads/live-threads-distributor.service';
 
 const DEFAULT_MAX_STREAMS = 100;
 
@@ -44,6 +45,7 @@ export class LiveStreamService implements OnModuleDestroy {
   );
   private readonly scheduleMs = minutes(1, 'MS');
   private readonly shutdownWaitMs = seconds(10, 'MS');
+  private readonly liveThreadsDebounceMs = seconds(1, 'MS');
   private scheduleInterval?: NodeJS.Timeout;
   private syncTask?: Promise<void>;
   private readonly pendingStreams = new Map<
@@ -51,6 +53,7 @@ export class LiveStreamService implements OnModuleDestroy {
     Promise<LiveStream | undefined>
   >();
   private messageSubscription?: Subscription;
+  private liveThreadsSubscription?: Subscription;
   private shuttingDown = false;
   public messages = new Subject<LiveMessage>();
   public streamStore = new LiveStreamStore();
@@ -65,7 +68,11 @@ export class LiveStreamService implements OnModuleDestroy {
     private readonly disqusFetcherService: DisqusFetcherService,
     private readonly commentManager: CommentManagerService,
     private readonly internetTester: InternetTestService,
+    private readonly liveThreadsDistributor: LiveThreadsDistributorService,
   ) {
+    this.liveThreadsSubscription = this.streamStore.changes
+      .pipe(debounceTime(this.liveThreadsDebounceMs))
+      .subscribe(() => this.distributeLiveThreads());
     this.setup().catch((error) =>
       this.logger.error(`❌ Failed to set up live streams: ${error}`),
     );
@@ -76,8 +83,14 @@ export class LiveStreamService implements OnModuleDestroy {
     clearInterval(this.scheduleInterval);
     await Promise.race([this.syncTask, wait(this.shutdownWaitMs)]);
     this.messageSubscription?.unsubscribe();
+    this.liveThreadsSubscription?.unsubscribe();
     this.messages.complete();
     this.streamStore.cleanStore();
+    // Best effort: tell consumers nothing is streamed anymore.
+    await Promise.race([
+      this.liveThreadsDistributor.distribute([]),
+      wait(this.shutdownWaitMs),
+    ]);
   }
 
   // #endregion Constructors (1)
@@ -135,6 +148,11 @@ export class LiveStreamService implements OnModuleDestroy {
 
   private occupiedStreamSlots(): number {
     return this.streamStore.size + this.pendingStreams.size;
+  }
+
+  private distributeLiveThreads() {
+    if (this.shuttingDown) return Promise.resolve();
+    return this.liveThreadsDistributor.distribute(this.streamStore.liveThreads);
   }
 
   private hasFreeStreamSlot(): boolean {
@@ -253,6 +271,8 @@ export class LiveStreamService implements OnModuleDestroy {
       activeThreadIdsInCache,
     );
     const nonWorkingThreads = this.streamStore.removeNonWorkingThreads();
+    // Also refreshes the Redis TTL when nothing changed.
+    await this.distributeLiveThreads();
 
     this.logger.log(
       `✅ Threads successfully synced. New threads: ${newThreads.length}, Non-working: ${nonWorkingThreads.length}, Outdated: ${outdatedStreams.length}`,
@@ -310,6 +330,7 @@ export class LiveStreamService implements OnModuleDestroy {
       ),
     );
     if (this.shuttingDown) return;
+    await this.distributeLiveThreads();
     this.logger.log(`✅ Threads are initialized.`);
     this.scheduleInterval = setInterval(
       () => this.runSchedulerTick(),

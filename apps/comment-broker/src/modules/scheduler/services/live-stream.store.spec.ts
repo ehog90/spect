@@ -15,4 +15,23 @@ describe('LiveStreamStore', () => {
     expect(stream.working).toBe(false);
     expect(store.streamInfo).toHaveLength(0);
   });
+
+  it('signals changes only when the set of streams changes', () => {
+    const store = new LiveStreamStore();
+    const onChange = jest.fn();
+    store.changes.subscribe(onChange);
+    const stream = new LiveStream(new Subject(), 'thread-id', 'forum-id');
+
+    store.addStream(stream);
+    store.addStream(new LiveStream(new Subject(), 'thread-id', 'forum-id'));
+    store.removeStream('missing');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(store.liveThreads).toEqual([
+      { threadId: 'thread-id', forumId: 'forum-id' },
+    ]);
+
+    store.removeStream('thread-id');
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(store.liveThreads).toEqual([]);
+  });
 });

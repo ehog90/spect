@@ -6,6 +6,7 @@ import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { LiveStream } from '../../live-stream';
 import { InternetTestService } from '../internet-test/internet-test.service';
+import { LiveThreadsDistributorService } from '../live-threads/live-threads-distributor.service';
 import { LiveStreamService } from './live-stream.service';
 
 // tsconfig lacks esModuleInterop, so ts-jest compiles `import moment from 'moment'` to a missing `.default`.
@@ -33,6 +34,7 @@ describe('LiveStreamService', () => {
 describe('LiveStreamService stream limit', () => {
   const originalMaxThreads = process.env.LIVE_STREAM_MAX_THREADS;
   let services: LiveStreamService[];
+  let distribute: jest.Mock;
 
   const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -54,6 +56,7 @@ describe('LiveStreamService stream limit', () => {
       } as unknown as DisqusFetcherService,
       {} as CommentManagerService,
       {} as InternetTestService,
+      { distribute } as unknown as LiveThreadsDistributorService,
     );
     services.push(service);
     return service;
@@ -61,6 +64,7 @@ describe('LiveStreamService stream limit', () => {
 
   beforeEach(() => {
     services = [];
+    distribute = jest.fn().mockResolvedValue(undefined);
     jest.spyOn(LiveStream.prototype, 'start').mockResolvedValue(undefined);
   });
 
@@ -213,5 +217,51 @@ describe('LiveStreamService stream limit', () => {
 
     expect(await service.ensureLiveStream('b', 'forum')).toBeUndefined();
     expect(service.streamStore.isStreamInStore('a')).toBe(true);
+  });
+
+  it('distributes the live threads once initialized', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '2';
+    createService([
+      { id: 'a', forum: 'forum', createdAt: new Date('2026-01-01') },
+    ]);
+    await flushPromises();
+
+    expect(distribute).toHaveBeenCalledWith([
+      { threadId: 'a', forumId: 'forum' },
+    ]);
+  });
+
+  it('distributes debounced store changes', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    try {
+      const service = createService();
+      await flushPromises();
+      distribute.mockClear();
+
+      await service.ensureLiveStream('a', 'forum');
+      await service.ensureLiveStream('b', 'forum');
+      service.streamStore.removeStream('a');
+      expect(distribute).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(1000);
+      expect(distribute).toHaveBeenCalledTimes(1);
+      expect(distribute).toHaveBeenCalledWith([
+        { threadId: 'b', forumId: 'forum' },
+      ]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('distributes an empty set on shutdown', async () => {
+    const service = createService();
+    await flushPromises();
+    await service.ensureLiveStream('a', 'forum');
+    distribute.mockClear();
+
+    await service.onModuleDestroy();
+
+    expect(distribute).toHaveBeenCalledTimes(1);
+    expect(distribute).toHaveBeenCalledWith([]);
   });
 });

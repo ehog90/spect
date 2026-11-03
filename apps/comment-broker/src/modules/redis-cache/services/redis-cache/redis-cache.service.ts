@@ -20,6 +20,15 @@ import { wait } from '../../../../utils/wait';
 
 const COMMENT_KEY_BATCH_SIZE = 1000;
 
+// Hash of threadId -> forumId for threads that currently have a live stream.
+// Must not start with any RedisKey prefix (e.g. "T."), otherwise pattern scans would pick it up.
+export const LIVE_THREADS_REDIS_KEY = 'LIVE_THREADS';
+
+export interface LiveThread {
+  threadId: string;
+  forumId: string;
+}
+
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
   // #region Properties (6)
@@ -33,6 +42,7 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
   public readonly threadExpirationTimeoutSec = hours(5, 'S');
   public readonly threadInfoExpirationTimeoutSec = hours(48, 'S');
   public readonly voteExpirationTimeoutSec = minutes(1, 'S');
+  public readonly liveThreadsExpirationTimeoutSec = minutes(5, 'S');
 
   public redisClient: RedisClientType;
 
@@ -190,6 +200,28 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
       }),
     );
     return threads;
+  }
+
+  // Atomically replaces the live thread hash so readers never see a partial set.
+  public async setLiveThreads(threads: LiveThread[]) {
+    const multi = this.redisClient.multi().del(LIVE_THREADS_REDIS_KEY);
+    if (threads.length > 0) {
+      multi
+        .hSet(
+          LIVE_THREADS_REDIS_KEY,
+          Object.fromEntries(threads.map((t) => [t.threadId, t.forumId])),
+        )
+        .expire(LIVE_THREADS_REDIS_KEY, this.liveThreadsExpirationTimeoutSec);
+    }
+    await multi.exec();
+  }
+
+  public async getLiveThreads(): Promise<LiveThread[]> {
+    const hash = await this.redisClient.hGetAll(LIVE_THREADS_REDIS_KEY);
+    return Object.entries(hash).map(([threadId, forumId]) => ({
+      threadId,
+      forumId,
+    }));
   }
 
   public async getCachedCommentKeys(): Promise<string[]> {

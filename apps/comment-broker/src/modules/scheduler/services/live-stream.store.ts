@@ -1,9 +1,12 @@
 import { RedisCachedThread } from '@ehog90/spect-entities';
+import { Subject } from 'rxjs';
 
 import { LiveStream } from '../live-stream';
 
 export class LiveStreamStore {
   private readonly store: { [key: string]: LiveStream };
+  // Emits whenever the set of streamed threads changes.
+  public readonly changes = new Subject<void>();
 
   public get streamInfo() {
     return Object.keys(this.store).map((k) => {
@@ -18,6 +21,13 @@ export class LiveStreamStore {
 
   public get size() {
     return Object.keys(this.store).length;
+  }
+
+  public get liveThreads() {
+    return this.getStreams().map((stream) => ({
+      threadId: stream.threadId,
+      forumId: stream.forumId,
+    }));
   }
 
   public getStreams(): LiveStream[] {
@@ -36,17 +46,20 @@ export class LiveStreamStore {
     if (this.isStreamInStore(threadId)) {
       this.store[threadId].stop();
       delete this.store[threadId];
+      this.changes.next();
     }
   }
 
   public upsertStream(stream: LiveStream) {
     this.removeStream(stream.threadId);
     this.store[stream.threadId] = stream;
+    this.changes.next();
   }
 
   public addStream(stream: LiveStream) {
     if (!this.isStreamInStore(stream.threadId)) {
       this.store[stream.threadId] = stream;
+      this.changes.next();
     } else {
       stream.stop();
     }

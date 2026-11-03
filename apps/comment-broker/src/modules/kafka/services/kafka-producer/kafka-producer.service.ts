@@ -17,6 +17,17 @@ export enum KafkaTopic {
   COMMENTS_RAW = 'comments_raw',
   VOTES_RAW = 'votes_raw',
   TYPING_RAW = 'typing_raw',
+  LIVE_THREADS = 'live_threads',
+}
+
+// Constant key keeps every snapshot on one partition (ordered) and makes the topic compactable.
+export const LIVE_THREADS_MESSAGE_KEY = 'live_threads';
+
+export interface LiveThreadsMessage {
+  threads: { threadId: string; forumId: string }[];
+  added: string[];
+  removed: string[];
+  updatedAt: string;
 }
 
 @Injectable()
@@ -60,6 +71,14 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
       ...typing,
       forumId,
     });
+  }
+
+  public async publishLiveThreads(message: LiveThreadsMessage) {
+    await this.publish(
+      KafkaTopic.LIVE_THREADS,
+      LIVE_THREADS_MESSAGE_KEY,
+      message,
+    );
   }
 
   private async publish(topic: KafkaTopic, key: string, value: unknown) {
