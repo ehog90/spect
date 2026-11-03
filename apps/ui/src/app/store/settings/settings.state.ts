@@ -11,6 +11,8 @@ export const DEFAULT_THREAD_SEARCH_LIMIT = 10;
       animatedImagesEnabled: true,
       headerFlowEnabled: true,
       threadSearchLimit: DEFAULT_THREAD_SEARCH_LIMIT,
+      statBulkTogglesEnabled: true,
+      sunTimesEnabled: true,
    },
 })
 @Injectable()
@@ -33,9 +35,31 @@ export class SettingsState {
       return state.threadSearchLimit ?? DEFAULT_THREAD_SEARCH_LIMIT;
    }
 
+   @Selector([SettingsState])
+   public static getStatBulkTogglesEnabled(state: SettingsStateModel) {
+      // Settings persisted before this key existed have no statBulkTogglesEnabled.
+      return state.statBulkTogglesEnabled ?? true;
+   }
+
+   @Selector([SettingsState])
+   public static getSunTimesEnabled(state: SettingsStateModel) {
+      // Settings persisted before this key existed have no sunTimesEnabled.
+      return state.sunTimesEnabled ?? true;
+   }
+
    // #endregion Public Static Methods (1)
 
    // #region Public Methods (2)
+
+   @Action(settingsActions.ToggleStatBulkToggles)
+   public toggleStatBulkToggles({ patchState, getState }: StateContext<SettingsStateModel>) {
+      patchState({ statBulkTogglesEnabled: !SettingsState.getStatBulkTogglesEnabled(getState()) });
+   }
+
+   @Action(settingsActions.ToggleSunTimes)
+   public toggleSunTimes({ patchState, getState }: StateContext<SettingsStateModel>) {
+      patchState({ sunTimesEnabled: !SettingsState.getSunTimesEnabled(getState()) });
+   }
 
    @Action(settingsActions.SetThreadSearchLimit)
    public setThreadSearchLimit(

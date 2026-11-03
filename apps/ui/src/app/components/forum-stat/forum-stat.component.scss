@@ -64,13 +64,56 @@
    opacity: 0.75;
 }
 
+.stat-forums {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.4rem;
+   margin-bottom: 0.8rem;
+}
+
+.stat-forum-bulk {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.4rem;
+   margin-bottom: 0.6rem;
+}
+
+.stat-sun-toggle {
+   margin-bottom: 0.6rem;
+}
+
+.stat-controls {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+   gap: 0.9rem;
+   margin-bottom: 0.9rem;
+
+   .stat-section {
+      margin-bottom: 0;
+   }
+}
+
 .stat-range-text {
-   font-size: 0.88rem;
-   font-weight: 300;
+   font-family: 'manrope', sans-serif;
+   font-size: 0.9rem;
+   font-weight: 500;
+   letter-spacing: 0.01em;
+   font-variant-numeric: tabular-nums;
 
    b {
       font-weight: 700;
    }
+}
+
+.stat-range-value {
+   display: inline-block;
+   min-width: 2.2rem;
+   padding: 0.05rem 0.45rem;
+   border-radius: 999px;
+   text-align: center;
+   color: var(--bs-primary);
+   background: rgba(var(--bs-primary-rgb), 0.14);
 }
 
 .stat-range-dirty {

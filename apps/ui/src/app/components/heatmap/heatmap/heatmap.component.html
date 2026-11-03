@@ -175,18 +175,11 @@
          >Mindenhol</regor-ui-button
       >
       @for (forum of activeForums(); track forum.disqusID) {
-         <button
-            type="button"
-            class="hm-forum"
-            [class.hm-forum-active]="currentForum() === forum.disqusID"
-            regorForumColoring
-            [bgColor]="forum.visualData.backgroundColor"
-            [fgColor]="forum.visualData.foregroundColor"
-            (click)="selectForum(forum.disqusID)"
-         >
-            <regor-forum-glyph [forumId]="forum.disqusID" [showFallback]="false" />
-            {{ forum.name }}
-         </button>
+         <regor-forum-toggle
+            [forum]="forum"
+            [active]="currentForum() === forum.disqusID"
+            (toggled)="selectForum(forum.disqusID)"
+         />
       }
    </div>
 }

@@ -109,7 +109,36 @@
 </section>
 
 <section class="set-section">
+   <h5 class="set-section-title">Statisztika</h5>
+   <div class="set-row">
+      <div class="set-label">Fórumszűrő gombok</div>
+      <div class="set-control">
+         <regor-toggle
+            id="statBulkToggles"
+            [toggleValue]="statBulkTogglesEnabled()"
+            labelToggleOn="Mind be / Mind ki / Invertálás gombok látszanak"
+            labelToggleOff="Mind be / Mind ki / Invertálás gombok rejtve"
+            (changed)="toggleStatBulkToggles()"
+         />
+      </div>
+   </div>
+   <div class="set-row">
+      <div class="set-label">Napkelte / napnyugta</div>
+      <div class="set-control">
+         <regor-toggle
+            id="sunTimes"
+            [toggleValue]="sunTimesEnabled()"
+            labelToggleOn="Napkelte, napnyugta és nappali sáv látszik"
+            labelToggleOff="Napkelte, napnyugta és nappali sáv rejtve"
+            (changed)="toggleSunTimes()"
+         />
+      </div>
+   </div>
+</section>
+
+<section class="set-section">
    <h5 class="set-section-title">Dereferer</h5>
+
    <div class="set-row">
       <div class="set-label">Mi legyen dereferálva?</div>
       <div class="set-control set-control-stack">

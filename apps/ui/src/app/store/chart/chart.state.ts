@@ -73,4 +73,48 @@ export class ChartState {
          );
       }
    }
+
+   @Action(chartActions.SetForumsVisibility)
+   setForumsVisibility(
+      { setState }: StateContext<ChartStateModel>,
+      { forumIds, visible }: chartActions.SetForumsVisibility,
+   ) {
+      setState(
+         patch<ChartStateModel>({
+            hiddenForumIds: (hidden) => {
+               const next = new Set(hidden);
+               for (const forumId of forumIds) {
+                  if (visible) {
+                     next.delete(forumId);
+                  } else {
+                     next.add(forumId);
+                  }
+               }
+               return [...next];
+            },
+         }),
+      );
+   }
+
+   @Action(chartActions.InvertForumsVisibility)
+   invertForumsVisibility(
+      { setState }: StateContext<ChartStateModel>,
+      { forumIds }: chartActions.InvertForumsVisibility,
+   ) {
+      setState(
+         patch<ChartStateModel>({
+            hiddenForumIds: (hidden) => {
+               const next = new Set(hidden);
+               for (const forumId of forumIds) {
+                  if (next.has(forumId)) {
+                     next.delete(forumId);
+                  } else {
+                     next.add(forumId);
+                  }
+               }
+               return [...next];
+            },
+         }),
+      );
+   }
 }

@@ -18,6 +18,21 @@ export class ToggleForumDisabled {
    constructor(public readonly forumId: string) {}
 }
 
+export class SetForumsVisibility {
+   static readonly type = '[Chart] Set Forums Visibility';
+
+   constructor(
+      public readonly forumIds: string[],
+      public readonly visible: boolean,
+   ) {}
+}
+
+export class InvertForumsVisibility {
+   static readonly type = '[Chart] Invert Forums Visibility';
+
+   constructor(public readonly forumIds: string[]) {}
+}
+
 export class SetChartType {
    static readonly type = '[Chart] Set Chart Type';
 

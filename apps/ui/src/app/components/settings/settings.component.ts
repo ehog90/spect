@@ -22,7 +22,11 @@ import {
 import { GenericState } from '../../store/generic/generic.state';
 import { ToggleDerefererForDisqus, ToggleDerefererForExternal } from '../../store/generic/generic.actions';
 import { SettingsState } from '../../store/settings/settings.state';
-import { ToggleAnimatedImages } from '../../store/settings/settings.actions';
+import {
+   ToggleAnimatedImages,
+   ToggleStatBulkToggles,
+   ToggleSunTimes,
+} from '../../store/settings/settings.actions';
 import { ToggleComponent } from '../toggle/toggle.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
@@ -64,6 +68,8 @@ export class SettingsComponent implements OnInit {
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
    public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
+   public statBulkTogglesEnabled = this.store.selectSignal(SettingsState.getStatBulkTogglesEnabled);
+   public sunTimesEnabled = this.store.selectSignal(SettingsState.getSunTimesEnabled);
 
    // #endregion Properties (6)
 
@@ -110,6 +116,14 @@ export class SettingsComponent implements OnInit {
 
    public toggleAnimatedImages() {
       this.store.dispatch(new ToggleAnimatedImages());
+   }
+
+   public toggleStatBulkToggles() {
+      this.store.dispatch(new ToggleStatBulkToggles());
+   }
+
+   public toggleSunTimes() {
+      this.store.dispatch(new ToggleSunTimes());
    }
 
    public togglePushNotifications() {

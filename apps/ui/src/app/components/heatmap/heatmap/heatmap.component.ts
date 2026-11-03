@@ -8,9 +8,8 @@ import { format } from 'date-fns/format';
 import { Observable, forkJoin, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
 import { Heatmap3dComponent } from '../heatmap-3d/heatmap-3d.component';
-import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
+import { ForumToggleComponent } from '../../forum-toggle/forum-toggle.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 
 export interface IHeatMapEntry {
@@ -50,7 +49,7 @@ interface IHeatmapColumn {
    selector: 'regor-heatmap',
    templateUrl: './heatmap.component.html',
    styleUrl: './heatmap.component.scss',
-   imports: [ForumColoringDirective, ForumGlyphComponent, UiButtonComponent, Heatmap3dComponent],
+   imports: [ForumToggleComponent, UiButtonComponent, Heatmap3dComponent],
 })
 export class HeatmapComponent {
    private readonly backendService = inject(BackendService);

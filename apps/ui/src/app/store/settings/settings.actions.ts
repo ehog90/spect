@@ -23,3 +23,11 @@ export class SetThreadSearchLimit {
 
    constructor(public readonly limit: number) {}
 }
+
+export class ToggleStatBulkToggles {
+   static readonly type = '[Settings] Toggle Stat Bulk Toggles';
+}
+
+export class ToggleSunTimes {
+   static readonly type = '[Settings] Toggle Sun Times';
+}

@@ -1,21 +1,53 @@
-import { AfterContentInit, Component, inject, signal } from '@angular/core';
+import { AfterContentInit, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { IComment } from '@app/interfaces';
+import { IComment, IWatchedForum } from '@app/interfaces';
 import { ChartType } from '@app/types';
 import { Subscription } from 'rxjs';
 import { createMonitorSignal, monitor, monitorSignal } from '@rx/stream-monitor';
 
 import { IHighchartsForumData } from './../../interfaces';
 import { HighchartsDataService } from './../../services/data/highcharts-data.service';
+import { EssentialDataService } from './../../services/data/essential-data.service';
 import { RangeSelectorState } from './../range-selector/range-selector.component';
 import { Store } from '@ngxs/store';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ChartState } from '@app/store/chart/chart.state';
-import { SetChartHours, SetChartResolution, SetChartType } from '@app/store/chart/chart.actions';
+import {
+   InvertForumsVisibility,
+   SetChartHours,
+   SetChartResolution,
+   SetChartType,
+   SetForumsVisibility,
+   ToggleForumDisabled,
+} from '@app/store/chart/chart.actions';
+import { SettingsState } from '@app/store/settings/settings.state';
+import { ToggleSunTimes } from '@app/store/settings/settings.actions';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.component';
+import { ForumToggleComponent } from '../forum-toggle/forum-toggle.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
+import { ToggleComponent } from '../toggle/toggle.component';
+
+const MONTH_HOURS = 24 * 30;
+// Roughly log-spaced, so short windows get finer steps. The slider runs up to one month.
+const HOUR_STEPS = [6, 9, 12, 18, 24, 36, 48, 72, 96, 120, 168, 240, 336, 504, MONTH_HOURS];
+
+function nearestHourIndex(hours: number): number {
+   return HOUR_STEPS.reduce(
+      (best, step, index) => (Math.abs(step - hours) < Math.abs(HOUR_STEPS[best] - hours) ? index : best),
+      0,
+   );
+}
+
+function formatHours(hours: number): string {
+   if (hours === MONTH_HOURS) return '1 hónap';
+   if (hours < 24) return `${hours} óra`;
+   if (hours % 168 === 0) return `${hours / 168} hét`;
+   if (hours % 24 === 0) return `${hours / 24} nap`;
+   return `${Math.floor(hours / 24)} nap ${hours % 24} óra`;
+}
 
 @Component({
    selector: 'regor-forum-stat',
@@ -30,9 +62,6 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
          </div>
          <div class="stat-toolbar-actions">
             @if (!streamMonitor().isActive) {
-               <regor-ui-button (click)="changeChartHours()" [icon]="['fas', 'calendar']">
-                  {{ chartHours() === 24 ? '1 hetes' : '24 órás' }} nézet…
-               </regor-ui-button>
                <regor-ui-button (click)="changeChartType()" [icon]="['fas', 'pencil-alt']">
                   Stílusváltás
                </regor-ui-button>
@@ -40,50 +69,114 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
          </div>
       </div>
 
-      <section class="stat-section">
-         <h5 class="stat-section-title">Mozgóátlag beállítása</h5>
-         <regor-range-selector
-            [value]="chartResolution()"
-            (valueChange)="chartResolutionChanged($event)"
-            [min]="1"
-            [max]="60"
-            [step]="1"
-            [textTemplateStable]="textTemplateStable"
-            [textTemplateDirty]="textTemplateDirty"
-         />
-         <ng-template let-value #textTemplateStable>
-            <span class="stat-range-text"
-               >Mozgóátlag <b>{{ value }}</b> perc</span
-            >
-         </ng-template>
-         <ng-template let-dirtyValue #textTemplateDirty>
-            <span class="stat-range-text stat-range-dirty"
-               >Mozgóátlag: <b>{{ dirtyValue }}</b> perc</span
-            >
-         </ng-template>
-      </section>
+      <div class="stat-controls">
+         <section class="stat-section">
+            <h5 class="stat-section-title">Időszak</h5>
+            <regor-range-selector
+               [value]="hoursIndex()"
+               (valueChange)="chartHoursChanged($event)"
+               [min]="0"
+               [max]="hoursMaxIndex"
+               [step]="1"
+               [textTemplateStable]="hoursTextStable"
+               [textTemplateDirty]="hoursTextDirty"
+            />
+            <ng-template let-index #hoursTextStable>
+               <span class="stat-range-text"
+                  >Elmúlt <b class="stat-range-value">{{ hoursLabel(index) }}</b></span
+               >
+            </ng-template>
+            <ng-template let-index #hoursTextDirty>
+               <span class="stat-range-text stat-range-dirty"
+                  >Elmúlt <b class="stat-range-value">{{ hoursLabel(index) }}</b></span
+               >
+            </ng-template>
+         </section>
+
+         <section class="stat-section">
+            <h5 class="stat-section-title">Mozgóátlag</h5>
+            <regor-range-selector
+               [value]="chartResolution()"
+               (valueChange)="chartResolutionChanged($event)"
+               [min]="1"
+               [max]="60"
+               [step]="1"
+               [textTemplateStable]="textTemplateStable"
+               [textTemplateDirty]="textTemplateDirty"
+            />
+            <ng-template let-value #textTemplateStable>
+               <span class="stat-range-text"
+                  >Ablak <b class="stat-range-value">{{ value }}</b> perc</span
+               >
+            </ng-template>
+            <ng-template let-dirtyValue #textTemplateDirty>
+               <span class="stat-range-text stat-range-dirty"
+                  >Ablak <b class="stat-range-value">{{ dirtyValue }}</b> perc</span
+               >
+            </ng-template>
+         </section>
+      </div>
 
       <section class="stat-section">
-         <h5 class="stat-section-title">Kommentek az elmúlt {{ chartHours() }} órában</h5>
+         <h5 class="stat-section-title">Kommentek az elmúlt {{ hoursText() }}</h5>
+         <div class="stat-sun-toggle">
+            <regor-toggle
+               id="statSunTimes"
+               [toggleValue]="sunTimesEnabled()"
+               labelToggleOn="Napkelte, napnyugta és nappali sáv látszik"
+               labelToggleOff="Napkelte, napnyugta és nappali sáv rejtve"
+               (changed)="toggleSunTimes()"
+            />
+         </div>
+         @if (statForums().length) {
+            @if (statBulkTogglesEnabled()) {
+               <div class="stat-forum-bulk" role="group" aria-label="Fórumok tömeges kezelése">
+                  <regor-ui-button (click)="showAllForums()" [icon]="['fas', 'eye']">Mind be</regor-ui-button>
+                  <regor-ui-button (click)="hideAllForums()" [icon]="['fas', 'eye-slash']">
+                     Mind ki
+                  </regor-ui-button>
+                  <regor-ui-button (click)="invertForums()" [icon]="['fas', 'arrows-rotate']">
+                     Invertálás
+                  </regor-ui-button>
+               </div>
+            }
+            <div class="stat-forums" role="group" aria-label="Fórumok megjelenítése">
+               @for (forum of statForums(); track forum.disqusID) {
+                  <regor-forum-toggle
+                     [forum]="forum"
+                     [active]="!hiddenForumIds().includes(forum.disqusID)"
+                     (toggled)="toggleForum(forum.disqusID)"
+                  />
+               }
+            </div>
+         }
          <regor-forum-highcharts
             [loading]="statStreamMonitor().isActive"
             [type]="chartType()"
-            [originalData]="highchartsData()"
+            [originalData]="populatedForumData()"
             [resolution]="chartResolution()"
             [hours]="chartHours()"
          />
       </section>
    `,
    styleUrls: ['./forum-stat.component.scss'],
-   imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent, UiButtonComponent],
+   imports: [
+      FaIconComponent,
+      RangeSelectorComponent,
+      ForumHighchartsComponent,
+      ForumToggleComponent,
+      UiButtonComponent,
+      ToggleComponent,
+   ],
 })
 @UntilDestroy()
 export class ForumStatComponent implements AfterContentInit {
    private activatedRoute = inject(ActivatedRoute);
+   private essentialDataService = inject(EssentialDataService);
    private highchartsDataService = inject(HighchartsDataService);
    private readonly store = inject(Store);
 
-   // #region Properties (12)
+   // #region Properties (14)
 
    private highchartsDataSubscrition: Subscription | null = null;
 
@@ -93,13 +186,33 @@ export class ForumStatComponent implements AfterContentInit {
    public comments: IComment[] = [];
    public commentsLoaded: boolean;
    public commentsTitle: string;
+   public readonly hiddenForumIds = this.store.selectSignal(ChartState.getHiddenForumIds);
    public highchartsData = signal<IHighchartsForumData[]>([]);
    public highlights: string[] | null;
    public resolutionRangeState: RangeSelectorState = 'STABLE';
    public statStreamMonitor = createMonitorSignal();
    public streamMonitor = createMonitorSignal();
+   public readonly watchedForums = toSignal(this.essentialDataService.getWatchedForums(), {
+      initialValue: [] as IWatchedForum[],
+   });
 
-   // #endregion Properties (12)
+   public readonly populatedForumData = computed(() =>
+      this.highchartsData().filter((serie) => serie.data.some(([, value]) => value > 0)),
+   );
+
+   public readonly statForums = computed(() => {
+      const datasetKeys = new Set(this.populatedForumData().map((serie) => serie.key));
+      return this.watchedForums().filter((forum) => datasetKeys.has(forum.disqusID));
+   });
+
+   public readonly statForumIds = computed(() => this.statForums().map((forum) => forum.disqusID));
+   public readonly statBulkTogglesEnabled = this.store.selectSignal(SettingsState.getStatBulkTogglesEnabled);
+   public readonly sunTimesEnabled = this.store.selectSignal(SettingsState.getSunTimesEnabled);
+   public readonly hoursIndex = computed(() => nearestHourIndex(this.chartHours()));
+   public readonly hoursMaxIndex = HOUR_STEPS.length - 1;
+   public readonly hoursText = computed(() => formatHours(this.chartHours()));
+
+   // #endregion Properties (14)
 
    // #region Constructors (1)
 
@@ -107,12 +220,15 @@ export class ForumStatComponent implements AfterContentInit {
 
    // #endregion Constructors (1)
 
-   // #region Public Methods (4)
+   // #region Public Methods (5)
 
-   public changeChartHours() {
-      const hours = this.store.selectSnapshot(ChartState.getChartHours);
-      this.store.dispatch(new SetChartHours(hours === 24 ? 24 * 7 : 24));
+   public chartHoursChanged(index: number) {
+      this.store.dispatch(new SetChartHours(HOUR_STEPS[index]));
       this.loadHighchartsData();
+   }
+
+   public hoursLabel(index: number): string {
+      return formatHours(HOUR_STEPS[index]);
    }
 
    public changeChartType() {
@@ -124,6 +240,18 @@ export class ForumStatComponent implements AfterContentInit {
       this.store.dispatch(new SetChartResolution(value));
    }
 
+   public hideAllForums() {
+      this.store.dispatch(new SetForumsVisibility(this.statForumIds(), false));
+   }
+
+   public invertForums() {
+      this.store.dispatch(new InvertForumsVisibility(this.statForumIds()));
+   }
+
+   public toggleSunTimes() {
+      this.store.dispatch(new ToggleSunTimes());
+   }
+
    public ngAfterContentInit() {
       this.activatedRoute.params.pipe(untilDestroyed(this)).subscribe(() => {
          this.comments = [];
@@ -132,7 +260,15 @@ export class ForumStatComponent implements AfterContentInit {
       });
    }
 
-   // #endregion Public Methods (4)
+   public showAllForums() {
+      this.store.dispatch(new SetForumsVisibility(this.statForumIds(), true));
+   }
+
+   public toggleForum(forumId: string) {
+      this.store.dispatch(new ToggleForumDisabled(forumId));
+   }
+
+   // #endregion Public Methods (5)
 
    // #region Private Methods (1)
 
