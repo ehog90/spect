@@ -81,6 +81,7 @@ function formatHours(hours: number): string {
                [min]="0"
                [max]="hoursMaxIndex"
                [step]="1"
+               [commitOnRelease]="true"
                [textTemplateStable]="hoursTextStable"
                [textTemplateDirty]="hoursTextDirty"
             />
@@ -104,6 +105,7 @@ function formatHours(hours: number): string {
                [min]="1"
                [max]="60"
                [step]="1"
+               [commitOnRelease]="true"
                [textTemplateStable]="textTemplateStable"
                [textTemplateDirty]="textTemplateDirty"
             />

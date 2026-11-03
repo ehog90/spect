@@ -145,12 +145,51 @@
    }
 }
 
-
 .thread-ticks {
    display: inline-flex;
    align-items: center;
    gap: 0.35rem;
    margin-left: auto;
+}
+
+.thread-live {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   padding: 0.2rem 0.6rem;
+   border-radius: 999px;
+   background-color: var(--bs-danger);
+   color: #fff;
+   font-size: 0.7rem;
+   font-weight: 700;
+   letter-spacing: 0.05em;
+   text-transform: uppercase;
+   box-shadow: 0 0 0.6rem color-mix(in srgb, var(--bs-danger) 50%, transparent);
+}
+
+.thread-live-dot {
+   width: 0.45rem;
+   height: 0.45rem;
+   border-radius: 50%;
+   background-color: #fff;
+   animation: thread-live-pulse 1.5s ease-in-out infinite;
+
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
+   }
+}
+
+@keyframes thread-live-pulse {
+   0%,
+   100% {
+      opacity: 1;
+      transform: scale(1);
+   }
+
+   50% {
+      opacity: 0.35;
+      transform: scale(0.7);
+   }
 }
 
 .thread-tick {

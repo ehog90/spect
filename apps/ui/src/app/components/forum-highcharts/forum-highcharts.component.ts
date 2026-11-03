@@ -35,7 +35,7 @@ const areaStyle: Omit<Highcharts.SeriesAreaOptions, 'type'> = {
    ...lineStyle,
    stacking: 'normal',
    lineWidth: 1.5,
-   fillOpacity: 0.28,
+   fillOpacity: 0.8,
 };
 
 const columnStyle: Omit<Highcharts.SeriesColumnOptions, 'type'> = {

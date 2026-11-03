@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { IComment, IMedia, ITickEvent, IVote } from '@app/interfaces';
+import { IComment, IMedia, ITickEvent, IVote, LiveThreadsMessage } from '@app/interfaces';
 import { io, type Socket } from 'socket.io-client';
 import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
@@ -13,6 +13,7 @@ interface LiveServerEvents {
    votes: (vote: IVote) => void;
    saved_media: (media: IMedia) => void;
    regorings: (comment: IComment) => void;
+   live_threads: (message: LiveThreadsMessage) => void;
 }
 
 interface LiveClientEvents {
@@ -29,6 +30,7 @@ export class LiveDataService {
    private _commentsCount = signal(0);
    private _connected = signal(false);
    private _downvotesCount = signal(0);
+   private _liveThreadIds = signal<ReadonlySet<string>>(new Set());
    private _typingsCount = signal(0);
    private _upvotesCount = signal(0);
    private _votesCount = signal(0);
@@ -56,6 +58,11 @@ export class LiveDataService {
 
    public get downvotesCount() {
       return this._downvotesCount.asReadonly();
+   }
+
+   /** IDs of threads that currently have a Disqus live stream. Empty while disconnected. */
+   public get liveThreadIds() {
+      return this._liveThreadIds.asReadonly();
    }
 
    public get typingsCount() {
@@ -184,12 +191,18 @@ export class LiveDataService {
          this._connected.set(true);
          this.activeRooms.forEach((room) => socket.emit('join-room', room));
       });
-      socket.on('disconnect', () => this._connected.set(false));
+      socket.on('disconnect', () => {
+         this._connected.set(false);
+         this._liveThreadIds.set(new Set());
+      });
       socket.on('comments', (comment: IComment) => this.commentEvents.next(comment));
       socket.on('ticks', (tickEvent: ITickEvent) => this.handleTick(tickEvent));
       socket.on('votes', (vote: IVote) => this.voteEvents.next(vote));
       socket.on('saved_media', (media: IMedia) => this.mediaEvents.next(media));
       socket.on('regorings', (comment: IComment) => this.regoringEvents.next(comment));
+      socket.on('live_threads', (message: LiveThreadsMessage) =>
+         this._liveThreadIds.set(new Set(message.threads.map((thread) => thread.threadId))),
+      );
       this.socket = socket;
       return socket;
    }

@@ -309,6 +309,14 @@ export type ITickEvent = {
    readonly sourceUrl?: string;
 };
 
+/** Payload of the `live_threads` Socket.IO event: threads that currently have a Disqus live stream. */
+export interface LiveThreadsMessage {
+   threads: { threadId: string; forumId: string }[];
+   added: string[];
+   removed: string[];
+   updatedAt: string;
+}
+
 export interface IHighchartsForumData {
    key: string;
    color: string;

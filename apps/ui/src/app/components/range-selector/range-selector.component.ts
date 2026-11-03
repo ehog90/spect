@@ -13,7 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { Subject } from 'rxjs';
-import { debounceTime, map } from 'rxjs/operators';
+import { debounceTime, filter, map } from 'rxjs/operators';
 
 export type RangeSelectorState = 'STABLE' | 'DIRTY';
 
@@ -42,7 +42,7 @@ export interface IRangeSelectorDirtyContext {
                !ariaLabel() && (textTemplateStable() || textTemplateDirty()) ? 'rs-label' : null
             "
             (input)="onInput($event)"
-            (change)="onInput($event)"
+            (change)="onChange($event)"
          />
       </div>
 
@@ -67,6 +67,7 @@ export class RangeSelectorComponent {
    readonly step = input(1);
    readonly disabled = input(false);
    readonly throttling = input(500);
+   readonly commitOnRelease = input(false);
    readonly ariaLabel = input<string>();
    readonly textTemplateStable = input<TemplateRef<IRangeSelectorStableContext>>();
    readonly textTemplateDirty = input<TemplateRef<IRangeSelectorDirtyContext>>();
@@ -105,15 +106,31 @@ export class RangeSelectorComponent {
       });
 
       this.rangeInput$
-         .pipe(debounceTime(this.throttling()), map(Number), takeUntilDestroyed(destroyRef))
-         .subscribe((v) => {
-            this.valueChange.emit(v);
-            this.stateChange.emit('STABLE');
-            this.rangeChanged.emit(v);
-         });
+         .pipe(
+            debounceTime(this.throttling()),
+            filter(() => !this.commitOnRelease()),
+            map(Number),
+            takeUntilDestroyed(destroyRef),
+         )
+         .subscribe((v) => this.commit(v));
    }
 
    onInput(event: Event): void {
       this.rangeInput$.next((event.target as HTMLInputElement).value);
+   }
+
+   // With commitOnRelease, the value is only committed when the drag ends.
+   onChange(event: Event): void {
+      if (this.commitOnRelease()) {
+         this.commit(Number((event.target as HTMLInputElement).value));
+      } else {
+         this.onInput(event);
+      }
+   }
+
+   private commit(v: number): void {
+      this.valueChange.emit(v);
+      this.stateChange.emit('STABLE');
+      this.rangeChanged.emit(v);
    }
 }

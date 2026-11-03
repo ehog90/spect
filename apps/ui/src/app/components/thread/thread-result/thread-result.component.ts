@@ -91,6 +91,12 @@ import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/t
                </a>
             </div>
             <span class="thread-ticks">
+               @if (isLive()) {
+                  <span class="thread-live" title="Élő közvetítés" aria-label="Élő közvetítés">
+                     <span class="thread-live-dot"></span>
+                     <span>Élő</span>
+                  </span>
+               }
                @if (upvote()) {
                   <span class="thread-tick thread-tick-up">
                      <fa-icon icon="thumbs-up" />
@@ -167,6 +173,8 @@ export class ThreadResultComponent implements OnInit {
          getDiscussionUrl(this.watchedForum().disqusID, this.thread().slug);
       return this.externalDereferer() ? dereferLink(link) : link;
    });
+
+   public isLive = computed(() => this.liveDataService.liveThreadIds().has(this.thread().threadId));
 
    public originalUrl = computed(() => {
       const link = this.thread().link;
