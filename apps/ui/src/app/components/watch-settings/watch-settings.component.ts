@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { IUser, IWatchedForum } from '@app/interfaces';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { ModalWindowService } from '@services/modal-window.service';
@@ -113,6 +113,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
       </regor-accordion>
    `,
    styleUrls: ['./watch-settings.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [AccordionComponent, FaIconComponent, ForumColoringDirective, ForumGlyphComponent],
 })
 export class WatchSettingsComponent implements OnInit {

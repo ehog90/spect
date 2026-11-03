@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { IRecentUserActivityUserEntry, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -40,6 +40,7 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
       }
    `,
    styleUrls: ['./last-active-users.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [LoadingDecoratorComponent, ForumGlyphComponent, ActiveUserComponent],
 })
 export class LastActiveUsersComponent implements OnInit {

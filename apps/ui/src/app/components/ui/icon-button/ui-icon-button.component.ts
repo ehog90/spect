@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 
@@ -16,6 +16,7 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
       </button>
    `,
    styleUrls: ['./ui-icon-button.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent],
 })
 export class UiIconButtonComponent {

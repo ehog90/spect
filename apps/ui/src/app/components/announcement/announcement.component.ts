@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
 import { IEssentialData } from './../../interfaces';
@@ -15,6 +15,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       }
    `,
    styleUrls: ['./announcement.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent],
 })
 export class AnnouncementComponent implements OnInit {

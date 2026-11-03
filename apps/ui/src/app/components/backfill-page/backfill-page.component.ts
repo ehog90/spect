@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { IBackfillResult } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
@@ -85,6 +85,7 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
       </section>
    `,
    styleUrls: ['./backfill-page.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       LoadingDecoratorComponent,
       FormsModule,

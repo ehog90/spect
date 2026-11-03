@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment } from '@app/interfaces';
@@ -25,6 +25,7 @@ import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-s
    selector: 'regor-comment-search',
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       FaIconComponent,
       FormsModule,

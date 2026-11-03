@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { RegorModalRef } from '@app/overlays/modal-ref';
@@ -11,6 +11,7 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
    selector: 'regor-forum-editor-dialog',
    templateUrl: './forum-editor-dialog.component.html',
    styleUrls: ['./forum-editor-dialog.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FormsModule, ForumColoringDirective, FaIconComponent, SafeHtmlPipe],
 })
 export class ForumEditorDialogComponent implements OnInit {

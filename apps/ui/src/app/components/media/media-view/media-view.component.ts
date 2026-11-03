@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MediaContainerComponent } from '../media-container/media-container.component';
@@ -7,6 +7,7 @@ import { MediaContainerComponent } from '../media-container/media-container.comp
    selector: 'regor-media-view',
    template: ` <regor-media-container [userId]="userId" /> `,
    styleUrls: ['./media-view.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [MediaContainerComponent],
 })
 export class MediaViewComponent implements OnInit {

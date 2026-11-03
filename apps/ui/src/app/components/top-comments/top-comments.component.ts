@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { SetMaxHours } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
@@ -45,6 +45,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       </div>
    `,
    styleUrls: ['./top-comments.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [RangeSelectorComponent, LoadingDecoratorComponent, CommentComponent, FaIconComponent],
 })
 export class TopCommentsComponent {

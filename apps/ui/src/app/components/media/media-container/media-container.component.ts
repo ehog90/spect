@@ -11,6 +11,7 @@ import {
    ViewChild,
    inject,
    input,
+   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -58,6 +59,7 @@ const TILE_SIZE_KEY = 'media.tileSize';
    selector: 'regor-media-container',
    templateUrl: './media-container.component.html',
    styleUrls: ['./media-container.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       UiUserSearchComponent,
       UiForumSearchComponent,

@@ -1,4 +1,4 @@
-import { Component, OnChanges, SimpleChanges, inject, input } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
@@ -8,6 +8,7 @@ import { Chart, ChartModule } from 'angular-highcharts';
    selector: 'regor-benchmark-chart',
    template: ` <div [chart]="chart" class="chart-container">ggg</div> `,
    styleUrls: ['./benchmark-chart.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ChartModule],
 })
 @UntilDestroy()

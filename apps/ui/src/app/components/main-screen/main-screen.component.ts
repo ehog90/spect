@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
@@ -36,6 +36,7 @@ import { ActivityScaleService } from '../thread/thread-activity-histogram/activi
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
    providers: [ActivityScaleService],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       FaIconComponent,
       InputThrottleDirective,

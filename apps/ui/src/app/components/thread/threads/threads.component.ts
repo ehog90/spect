@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { SetThreadSearchLimit } from '@app/store/settings/settings.actions';
 import { SettingsState } from '@app/store/settings/settings.state';
@@ -48,6 +48,7 @@ import { Subscription } from 'rxjs';
       </div>
    `,
    styleUrls: ['./threads.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ThreadResultComponent, FaIconComponent, UiThreadSearchComponent, RangeSelectorComponent],
 })
 @UntilDestroy()

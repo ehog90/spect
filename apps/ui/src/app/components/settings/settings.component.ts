@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { IFirebaseEntity } from '@app/interfaces';
 import { FirebaseService } from '@services/firebase.service';
@@ -33,6 +33,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
    selector: 'regor-settings',
    templateUrl: './settings.component.html',
    styleUrls: ['./settings.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ToggleComponent, RangeSelectorComponent, FormsModule, UiButtonComponent],
 })
 export class SettingsComponent implements OnInit {

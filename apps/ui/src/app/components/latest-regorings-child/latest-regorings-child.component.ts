@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -37,6 +37,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
       />
    `,
    styleUrls: ['./latest-regorings-child.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [CommentsWithPaginationComponent, UiButtonComponent],
 })
 export class LatestRegoringsChildComponent implements OnInit {

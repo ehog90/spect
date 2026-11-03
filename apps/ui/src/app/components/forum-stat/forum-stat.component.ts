@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, inject } from '@angular/core';
+import { AfterContentInit, Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { ChartType } from '@app/types';
@@ -75,6 +75,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
       </section>
    `,
    styleUrls: ['./forum-stat.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent, UiButtonComponent],
 })
 @UntilDestroy()

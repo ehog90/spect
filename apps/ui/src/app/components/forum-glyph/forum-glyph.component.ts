@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input } from '@angular/core';
+import { Component, OnInit, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { IVisualData, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
@@ -19,6 +19,7 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
       }
    `,
    styleUrls: ['./forum-glyph.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [RegorTooltipDirective, SafeHtmlPipe],
 })
 export class ForumGlyphComponent implements OnInit {

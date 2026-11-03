@@ -1,4 +1,4 @@
-import { Component, Input, output, input } from '@angular/core';
+import { Component, Input, output, input, ChangeDetectionStrategy } from '@angular/core';
 import { IVisualData } from '@app/interfaces';
 import { StreamMonitor } from '@rx/stream-monitor';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
@@ -29,6 +29,7 @@ declare const window;
       </span>
    `,
    styleUrls: ['./rounded-button.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ForumColoringDirective, FaIconComponent],
 })
 export class RoundedButtonComponent {

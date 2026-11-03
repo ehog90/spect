@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Observable, scan } from 'rxjs';
@@ -42,6 +42,7 @@ import { UiTypeaheadComponent } from '../typeahead/ui-typeahead.component';
       ':host { display: block; min-width: 0; }',
       '.thread-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.4rem; min-width: 0; }',
    ],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [UiTypeaheadComponent, ForumGlyphComponent, ForumBadgeComponent, DatePipe],
 })
 export class UiThreadSearchComponent {

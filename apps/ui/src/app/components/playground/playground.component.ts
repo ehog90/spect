@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
    selector: 'regor-playground',
@@ -77,6 +77,7 @@ import { Component, OnInit } from '@angular/core';
       </svg>
    `,
    styleUrls: ['./playground.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    standalone: true,
 })
 export class PlaygroundComponent implements OnInit {

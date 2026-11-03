@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, signal, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { IComment, IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -119,6 +119,7 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
       }
    `,
    styleUrls: ['./media-modal-view.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       MediaItemComponent,
       NgxCopyPasteDirective,

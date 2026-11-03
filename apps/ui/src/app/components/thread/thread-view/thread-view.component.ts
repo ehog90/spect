@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -55,6 +55,7 @@ import { NgTemplateOutlet } from '@angular/common';
       }
    `,
    styleUrls: ['./thread-view.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ForumGlyphComponent, LoadingDecoratorComponent, CommentComponent, NgTemplateOutlet],
 })
 @UntilDestroy()

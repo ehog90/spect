@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
    selector: 'regor-apps-more-icon',
@@ -44,6 +44,7 @@ import { Component } from '@angular/core';
          stroke-linejoin="round"
       />
    </svg>`,
+   changeDetection: ChangeDetectionStrategy.Eager,
    standalone: true,
 })
 export class AppsMoreIconComponent {}

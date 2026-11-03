@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
@@ -20,6 +20,7 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
    selector: 'regor-root',
    templateUrl: './app.component.html',
    styleUrls: ['./app.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       HeaderComponent,
       SpectLogoComponent,

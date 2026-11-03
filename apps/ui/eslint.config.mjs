@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
 import { FlatCompat } from "@eslint/eslintrc";
+import angular from "angular-eslint";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,14 +16,16 @@ export default [{
     ignores: ["projects/**/*"],
 }, ...compat.extends("prettier", "plugin:prettier/recommended"), ...compat.extends(
     "plugin:@typescript-eslint/recommended",
-    "plugin:@angular-eslint/recommended",
-    "plugin:@angular-eslint/template/process-inline-templates",
     "plugin:prettier/recommended",
 ).map(config => ({
     ...config,
     files: ["**/*.ts"],
+})), ...angular.configs.tsRecommended.map(config => ({
+    ...config,
+    files: ["**/*.ts"],
 })), {
     files: ["**/*.ts"],
+    processor: angular.processInlineTemplates,
 
     languageOptions: {
         ecmaVersion: 5,
@@ -38,6 +41,8 @@ export default [{
         "@typescript-eslint/no-empty-function": "warn",
         "@typescript-eslint/no-inferrable-types": "warn",
         "@angular-eslint/no-empty-lifecycle-method": "warn",
+        // Migration sets ChangeDetectionStrategy.Eager to keep current behavior; OnPush is a separate change.
+        "@angular-eslint/prefer-on-push-component-change-detection": "off",
         "@typescript-eslint/no-explicit-any": "warn",
         "@typescript-eslint/no-unused-vars": "warn",
 
@@ -75,7 +80,7 @@ export default [{
         "prefer-arrow/prefer-arrow-functions": "off",
         "no-underscore-dangle": 0,
     },
-}, ...compat.extends("plugin:@angular-eslint/template/recommended").map(config => ({
+}, ...angular.configs.templateRecommended.map(config => ({
     ...config,
     files: ["**/*.html"],
 })), {

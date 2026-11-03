@@ -1,4 +1,4 @@
-import { Component, OnInit, output, input } from '@angular/core';
+import { Component, OnInit, output, input, ChangeDetectionStrategy } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { CommentComponent } from '../comment/comment.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
@@ -27,6 +27,7 @@ import { createMonitorSignal } from '@rx/stream-monitor';
       }
    `,
    styleUrls: ['./comments-with-pagination.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [CommentComponent, LoadingDecoratorComponent],
 })
 export class CommentsWithPaginationComponent implements OnInit {

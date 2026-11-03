@@ -1,4 +1,4 @@
-import { inject, output, input } from '@angular/core';
+import { inject, output, input, ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -26,6 +26,7 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
       </span>
    `,
    styleUrls: ['./forum-badge.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent, ForumGlyphComponent, ParenthesisPipe],
 })
 export class ForumBadgeComponent implements OnInit {

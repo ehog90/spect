@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { SetMaxComments } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
@@ -47,6 +47,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
       </div>
    `,
    styleUrls: ['./last-by-user.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [UserHeaderComponent, RangeSelectorComponent, CommentComponent, LoadingDecoratorComponent],
 })
 export class LastByUserComponent {

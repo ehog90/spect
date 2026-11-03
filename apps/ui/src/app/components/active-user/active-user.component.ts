@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, model } from '@angular/core';
+import { Component, Input, OnInit, model, ChangeDetectionStrategy } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
@@ -21,6 +21,7 @@ import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
       </div>
    `,
    styleUrls: ['./active-user.component.scss'],
+   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ProfilePictureDirective, RegorTooltipDirective],
 })
 export class ActiveUserComponent extends WithUserStatus implements OnInit {
