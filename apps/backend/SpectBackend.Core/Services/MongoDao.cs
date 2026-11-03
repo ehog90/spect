@@ -27,7 +27,6 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<Comment> _savedCommentsTtl;
         private readonly IMongoCollection<MediaWithComments> _savedMedia;
         private readonly IMongoCollection<StatisticsEntry> _statistics;
-        private readonly IMongoCollection<StatisticsEntry> _statisticsTtl;
         private readonly IMongoCollection<FullUserData> _users;
         private readonly IMongoCollection<UserData> _usersBase;
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
@@ -57,7 +56,6 @@ namespace SpectBackend.Services
             var database = client.GetDatabase("disqus-finder-dotnet");
             _regorings = database.GetCollection<Comment>("regorings");
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
-            _statisticsTtl = database.GetCollection<StatisticsEntry>("statistics-ttl");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
             _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
             _savedCommentsAll = database.GetCollection<Comment>("comments-all");
@@ -87,6 +85,11 @@ namespace SpectBackend.Services
             // itself is unanchored and case-insensitive, so it can't use the index for bounds.
             _threads.Indexes.CreateOne(new CreateIndexModel<SavedThread>(
                 Builders<SavedThread>.IndexKeys.Descending(x => x.Created)));
+
+            // Forum statistics are read by time range (and sorted by time). A descending time index covers the
+            // range and lets the ascending sort walk the index backwards.
+            _statistics.Indexes.CreateOne(new CreateIndexModel<StatisticsEntry>(
+                Builders<StatisticsEntry>.IndexKeys.Descending(x => x.Time)));
         }
 
         public async Task<IEnumerable<Comment>> GetLatestRegoringsAsync(CancellationToken cancellationToken,
@@ -228,7 +231,7 @@ namespace SpectBackend.Services
                 Builders<StatisticsEntry>.Filter.Eq(x => x.StatType, StatisticsType.OVERALL),
                 Builders<StatisticsEntry>.Filter.Gte(x => x.Time, oldestPossible)
             );
-            return await (await _statisticsTtl.FindAsync(filter, options, cancellationToken)).ToListAsync(
+            return await (await _statistics.FindAsync(filter, options, cancellationToken)).ToListAsync(
                 cancellationToken);
         }
 
@@ -444,7 +447,6 @@ namespace SpectBackend.Services
 
             var allUpdateDefs = new UpdateDefinitionBuilder<StatisticsEntry>().Combine(updateDefinitions);
             await _statistics.UpdateOneAsync(allFilterDefs, allUpdateDefs, new UpdateOptions { IsUpsert = true });
-            await _statisticsTtl.UpdateOneAsync(allFilterDefs, allUpdateDefs, new UpdateOptions { IsUpsert = true });
         }
 
         public async Task<MediaWithComments> AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
