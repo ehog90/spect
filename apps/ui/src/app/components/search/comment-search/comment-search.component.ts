@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { IComment } from '@app/interfaces';
@@ -25,7 +25,6 @@ import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-s
    selector: 'regor-comment-search',
    templateUrl: './comment-search.component.html',
    styleUrls: ['./comment-search.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       FaIconComponent,
       FormsModule,
@@ -44,12 +43,13 @@ export class CommentSearchComponent {
    private readonly commentDataService = inject(CommentDataService);
    private readonly activatedRoute = inject(ActivatedRoute);
    private readonly router = inject(Router);
+   private readonly cdr = inject(ChangeDetectorRef);
 
    // #region Properties (6)
 
    public commentSearchSubscription: Subscription | null = null;
    public countLines = countLines;
-   public results: IComment[] | null = null;
+   public readonly results = signal<IComment[] | null>(null);
    public searchContext = CommentSearchContext.create();
    public searchTriggered$ = new Subject<ParamMap>();
    public streamMonitor = createMonitorSignal();
@@ -71,12 +71,15 @@ export class CommentSearchComponent {
          )
          .subscribe((base64searchContext) => {
             this.searchContext = CommentSearchContext.fromBase64(base64searchContext);
-            this.results = [];
+            this.results.set([]);
+            this.cdr.markForCheck();
             this.commentSearchSubscription?.unsubscribe();
             this.commentSearchSubscription = this.commentDataService
                .searchCommentsV2EventStream(this.searchContext)
                .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
-               .subscribe((result) => this.results?.push(result));
+               .subscribe((result) =>
+                  this.results.update((results) => (results ? [...results, result] : results)),
+               );
          });
    }
 

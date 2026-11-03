@@ -1,4 +1,4 @@
-import { Component, OnChanges, SimpleChanges, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, inject, input, signal } from '@angular/core';
 import { IUserBenchmark } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
@@ -6,9 +6,8 @@ import { Chart, ChartModule } from 'angular-highcharts';
 
 @Component({
    selector: 'regor-benchmark-chart',
-   template: ` <div [chart]="chart" class="chart-container">ggg</div> `,
+   template: ` <div [chart]="chart()" class="chart-container">ggg</div> `,
    styleUrls: ['./benchmark-chart.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ChartModule],
 })
 @UntilDestroy()
@@ -19,7 +18,7 @@ export class BenchmarkChartComponent implements OnChanges {
 
    public readonly benchmarkHistory = input<IUserBenchmark[]>(undefined);
 
-   public chart: Chart;
+   public readonly chart = signal<Chart | undefined>(undefined);
 
    // #endregion Properties (2)
 
@@ -36,7 +35,7 @@ export class BenchmarkChartComponent implements OnChanges {
    // #region Public Methods (2)
 
    public drawChart() {
-      this.chart = new Chart({
+      const chart = new Chart({
          time: {
             timezoneOffset: new Date().getTimezoneOffset(),
          },
@@ -196,7 +195,7 @@ export class BenchmarkChartComponent implements OnChanges {
       );
       const upvotes = this.benchmarkHistory().map((x) => [Date.parse(x.at as string), x.likes] as any);
       const posts = this.benchmarkHistory().map((x) => [Date.parse(x.at as string), x.posts] as any);
-      this.chart.addSeries(
+      chart.addSeries(
          {
             name: 'Elfogadottság',
             color: '#f3f3f3',
@@ -207,7 +206,7 @@ export class BenchmarkChartComponent implements OnChanges {
          true,
          false,
       );
-      this.chart.addSeries(
+      chart.addSeries(
          {
             name: 'Upvote-ok',
             color: '#f3f3f3',
@@ -219,7 +218,7 @@ export class BenchmarkChartComponent implements OnChanges {
          true,
          false,
       );
-      this.chart.addSeries(
+      chart.addSeries(
          {
             name: 'Kommentek',
             color: '#f3f3f3',
@@ -231,6 +230,7 @@ export class BenchmarkChartComponent implements OnChanges {
          true,
          false,
       );
+      this.chart.set(chart);
    }
 
    public ngOnChanges(changes: SimpleChanges): void {

@@ -3,7 +3,6 @@ import { IVisualData } from '@app/interfaces';
 
 @Directive({
    selector: '[regorForumColoring]',
-   standalone: true,
 })
 export class ForumColoringDirective {
    private element = inject(ElementRef);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, input, model, output } from '@angular/core';
+import { Component, OnInit, computed, input, model, output } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
@@ -37,7 +37,6 @@ import { IUser } from '../../interfaces';
    `,
    styleUrls: ['./user-badge.component.scss'],
    imports: [FaIconComponent, ProfilePictureDirective],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserBadgeComponent extends WithUserStatus implements OnInit {
    public customName = computed(() => {

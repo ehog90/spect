@@ -1,4 +1,4 @@
-import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { IWatchedForum } from '@app/interfaces';
 import { ToggleEnableInactiveForums } from '@app/store/search/search.actions';
 import { SearchState } from '@app/store/search/search.state';
@@ -63,7 +63,6 @@ import { EssentialDataService } from '@services/data/essential-data.service';
       </ng-template>
    `,
    styles: [':host { display: block; min-width: 0; }'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent, UiTypeaheadComponent, ForumGlyphComponent],
 })
 export class UiForumSearchComponent {

@@ -1,5 +1,4 @@
 import {
-   ChangeDetectionStrategy,
    Component,
    DestroyRef,
    ElementRef,
@@ -228,7 +227,6 @@ interface IPulse {
    `,
    styleUrl: './forum-interaction-replay-3d.component.scss',
    imports: [FaIconComponent, RangeSelectorComponent],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForumInteractionReplay3dComponent {
    private readonly zone = inject(NgZone);

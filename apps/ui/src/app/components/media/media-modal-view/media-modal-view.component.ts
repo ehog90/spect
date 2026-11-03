@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, signal, inject } from '@angular/core';
 import { IComment, IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -119,7 +119,6 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
       }
    `,
    styleUrls: ['./media-modal-view.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       MediaItemComponent,
       NgxCopyPasteDirective,
@@ -175,7 +174,10 @@ export class MediaModalViewComponent {
       this.commentDataService
          .getCommentsForSavedMedia(this.currentMedia.name)
          .pipe(monitorSignal(this.streamMonitor))
-         .subscribe((x) => (this.mediaComments = x));
+         .subscribe((x) => {
+            this.mediaComments = x;
+            this.changeDetection.markForCheck();
+         });
    }
 
    // #endregion Public Accessors (3)
@@ -213,6 +215,7 @@ export class MediaModalViewComponent {
       this.images = allEntries;
       this.index = this.images.findIndex((x) => x.name === currentMedia.name);
       this.setSubArrays();
+      this.changeDetection.markForCheck();
    }
 
    public toggleComments() {

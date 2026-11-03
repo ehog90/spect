@@ -1,5 +1,4 @@
 import {
-   ChangeDetectionStrategy,
    Component,
    HostListener,
    inject,
@@ -19,7 +18,6 @@ import { ComponentInputs, RegorModalRef, RegorModalVariant } from './modal-ref';
  */
 @Component({
    selector: 'regor-dialog',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [FaIconComponent],
    template: `
       <div class="regor-modal regor-modal--{{ variant }}" (click)="onBackdrop()">

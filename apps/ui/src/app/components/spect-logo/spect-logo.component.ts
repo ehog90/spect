@@ -1,13 +1,4 @@
-import {
-   ChangeDetectionStrategy,
-   Component,
-   DestroyRef,
-   ElementRef,
-   OnInit,
-   inject,
-   input,
-   viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, inject, input, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ITickEvent } from '../../interfaces';
 import { LiveDataService } from './../../services/live-data.service';
@@ -29,7 +20,6 @@ const GLYPH_BY_EVENT: Partial<Record<ITickEvent['eventType'], string>> = {
    selector: 'regor-spect-logo',
    templateUrl: './spect-logo.component.html',
    styleUrls: ['./spect-logo.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpectLogoComponent implements OnInit {
    private readonly liveDataService = inject(LiveDataService);

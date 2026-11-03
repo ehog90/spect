@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IChronologyView } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -16,19 +16,19 @@ import { NgTemplateOutlet } from '@angular/common';
       @if (!streamMonitor().isActive) {
          <h2 class="text-primary">
             <b>
-               <regor-forum-glyph class="mr-1" [forumId]="currentChronology.thread.forumId" />
+               <regor-forum-glyph class="mr-1" [forumId]="currentChronology().thread.forumId" />
             </b>
-            {{ currentChronology.thread.cleanTitle }}
+            {{ currentChronology().thread.cleanTitle }}
          </h2>
       }
 
       @if (streamMonitor().isActive) {
-         <h2 class="text-primary">Thread: {{ threadId }}</h2>
+         <h2 class="text-primary">Thread: {{ threadId() }}</h2>
       }
 
       <regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor()" />
 
-      @if (!streamMonitor().isActive && currentChronology !== null) {
+      @if (!streamMonitor().isActive && currentChronology() !== null) {
          <div class="mt-1 md:mt-2">
             <ng-template #chronologyTree let-chronologies>
                @for (chronology of chronologies; track chronology) {
@@ -49,13 +49,12 @@ import { NgTemplateOutlet } from '@angular/common';
                }
             </ng-template>
             <ng-container
-               *ngTemplateOutlet="chronologyTree; context: { $implicit: currentChronology.chronology }"
+               *ngTemplateOutlet="chronologyTree; context: { $implicit: currentChronology().chronology }"
             />
          </div>
       }
    `,
    styleUrls: ['./thread-view.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ForumGlyphComponent, LoadingDecoratorComponent, CommentComponent, NgTemplateOutlet],
 })
 @UntilDestroy()
@@ -66,9 +65,9 @@ export class ThreadViewComponent implements OnInit {
    // #region Properties (3)
 
    public chronologyQuery: Subscription;
-   public currentChronology: IChronologyView | null;
+   public readonly currentChronology = signal<IChronologyView | null>(null);
    public streamMonitor = createMonitorSignal();
-   public threadId: string;
+   public readonly threadId = signal<string>(undefined);
 
    // #endregion Properties (3)
 
@@ -81,7 +80,7 @@ export class ThreadViewComponent implements OnInit {
    // #region Public Methods (3)
 
    public cleanChronology() {
-      this.currentChronology = null;
+      this.currentChronology.set(null);
    }
 
    public ngOnInit() {
@@ -92,7 +91,7 @@ export class ThreadViewComponent implements OnInit {
          )
          .subscribe((threadId) => {
             if (threadId) {
-               this.threadId = threadId;
+               this.threadId.set(threadId);
                this.showThreadChronology(threadId);
             } else {
                this.cleanChronology();
@@ -105,7 +104,7 @@ export class ThreadViewComponent implements OnInit {
       this.chronologyQuery = this.threadDataService
          .getThreadCronology(threadId)
          .pipe(monitorSignal(this.streamMonitor))
-         .subscribe((c) => (this.currentChronology = c));
+         .subscribe((c) => this.currentChronology.set(c));
    }
 
    // #endregion Public Methods (3)

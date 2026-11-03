@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { IFirebaseEntity } from '@app/interfaces';
 import { FirebaseService } from '@services/firebase.service';
@@ -33,7 +33,6 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
    selector: 'regor-settings',
    templateUrl: './settings.component.html',
    styleUrls: ['./settings.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ToggleComponent, RangeSelectorComponent, FormsModule, UiButtonComponent],
 })
 export class SettingsComponent implements OnInit {
@@ -53,7 +52,7 @@ export class SettingsComponent implements OnInit {
       hash: '_--_-__LAST_COMMIT_HASH__-_--_',
       time: '_--_-__LAST_COMMIT_TIME__-_--_',
    };
-   public serviceWorkerRegistered = false;
+   public readonly serviceWorkerRegistered = signal(false);
    public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';
    public streamMonitor = createMonitorSignal();
 
@@ -114,7 +113,7 @@ export class SettingsComponent implements OnInit {
    }
 
    public togglePushNotifications() {
-      if (this.serviceWorkerRegistered) {
+      if (this.serviceWorkerRegistered()) {
          this.disablePushNotifications();
       } else {
          this.enablePushNotifications();
@@ -154,8 +153,8 @@ export class SettingsComponent implements OnInit {
    }
 
    public async ngOnInit() {
-      this.serviceWorkerRegistered = await this.firebaseService.isFirebaseServiceRegistered();
-      if (this.serviceWorkerRegistered) {
+      this.serviceWorkerRegistered.set(await this.firebaseService.isFirebaseServiceRegistered());
+      if (this.serviceWorkerRegistered()) {
          this.fcmToken = await this.firebaseService.getFirebasePermissionAndUpdate();
          if (this.fcmToken) {
             this.fcmSettings = await lastValueFrom(
@@ -207,8 +206,8 @@ export class SettingsComponent implements OnInit {
 
    private async checkRegistrationStatus() {
       if (this.fcmToken) {
-         this.serviceWorkerRegistered = await this.firebaseService.isFirebaseServiceRegistered();
-         if (this.serviceWorkerRegistered) {
+         this.serviceWorkerRegistered.set(await this.firebaseService.isFirebaseServiceRegistered());
+         if (this.serviceWorkerRegistered()) {
             this.fcmSettings = await lastValueFrom(
                this.firebaseDataService.getFirebaseRegistration(this.fcmToken),
             );

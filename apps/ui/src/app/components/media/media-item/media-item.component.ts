@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
+import { Component, computed, inject, input, model, output } from '@angular/core';
 import { IMedia } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
 import { MediaDataService } from '@services/data/media-data.service';
@@ -114,7 +114,6 @@ import { ShortAgoPipe } from '@pipes/short-ago.pipe';
       StillImageComponent,
       ShortAgoPipe,
    ],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MediaItemComponent {
    // #region Properties (9)

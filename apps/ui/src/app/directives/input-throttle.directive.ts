@@ -5,7 +5,6 @@ import { debounceTime, Subject } from 'rxjs';
 @UntilDestroy()
 @Directive({
    selector: 'input[regorInputThrottle]',
-   standalone: true,
 })
 export class InputThrottleDirective implements OnInit {
    private readonly elementRef = inject<ElementRef<HTMLInputElement>>(ElementRef);

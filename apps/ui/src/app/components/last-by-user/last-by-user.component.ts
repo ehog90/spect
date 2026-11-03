@@ -1,4 +1,4 @@
-import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { SetMaxComments } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
@@ -39,7 +39,7 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
             >
          </ng-template>
       </div>
-      @for (comment of comments; track comment) {
+      @for (comment of comments(); track comment) {
          <regor-comment [comment]="comment" [showBtnHistory]="false" />
       }
       <div class="mt-1 md:mt-2 mb-1 md:mb-2">
@@ -47,7 +47,6 @@ import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorato
       </div>
    `,
    styleUrls: ['./last-by-user.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [UserHeaderComponent, RangeSelectorComponent, CommentComponent, LoadingDecoratorComponent],
 })
 export class LastByUserComponent {
@@ -56,7 +55,7 @@ export class LastByUserComponent {
 
    // #region Properties (3)
 
-   public comments: IComment[] = [];
+   public comments = signal<IComment[]>([]);
    public streamMonitor = createMonitorSignal();
    public readonly userId = input<string>(undefined);
 
@@ -75,12 +74,12 @@ export class LastByUserComponent {
    // #region Public Methods (1)
 
    public loadComments() {
-      this.comments = [];
+      this.comments.set([]);
       this.querySubscription?.unsubscribe();
       this.querySubscription = this.commentDataService
          .getLastCommentsByUserEventStream(this.userId(), this.maxComments())
          .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
-         .subscribe((c) => this.comments.push(c));
+         .subscribe((c) => this.comments.update((comments) => [...comments, c]));
    }
 
    public setMaxComments(value: number) {

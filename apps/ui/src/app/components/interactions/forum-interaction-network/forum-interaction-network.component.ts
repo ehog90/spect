@@ -2,15 +2,7 @@
 // instance angular-highcharts uses (see sankey chart for the rationale).
 import 'highcharts/esm/modules/networkgraph.src.js';
 
-import {
-   ChangeDetectionStrategy,
-   ChangeDetectorRef,
-   Component,
-   OnChanges,
-   SimpleChanges,
-   inject,
-   input,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnChanges, SimpleChanges, inject, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
@@ -48,7 +40,6 @@ import { IVoteRelationGraph } from '../interaction-relations';
    `,
    styleUrl: './forum-interaction-network.component.scss',
    imports: [ChartModule, FaIconComponent],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForumInteractionNetworkComponent implements OnChanges {
    private readonly themeService = inject(ThemeService);

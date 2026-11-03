@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 
 import { IWatchedForum } from './../../interfaces';
@@ -18,7 +18,6 @@ import { UiForumSearchComponent } from '../ui/search/ui-forum-search.component';
       <router-outlet />
    `,
    styleUrls: ['./latest-regorings.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [UiForumSearchComponent, RouterOutlet],
 })
 export class LatestRegoringsComponent {

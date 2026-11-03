@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, input, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, input, viewChild } from '@angular/core';
 
 /**
  * Renders the first (still) frame of an image — including animated GIF/WebP —
@@ -43,7 +43,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, effect, input, viewChil
          }
       `,
    ],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StillImageComponent {
    // #region Properties (2)

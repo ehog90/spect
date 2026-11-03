@@ -1,13 +1,4 @@
-import {
-   ChangeDetectionStrategy,
-   ChangeDetectorRef,
-   Component,
-   OnInit,
-   computed,
-   effect,
-   inject,
-   input,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChartType } from '@app/types';
 import { ThemeService } from '@services/theme.service';
@@ -42,7 +33,6 @@ import { ToggleForumDisabled } from '@app/store/chart/chart.actions';
    `,
    styleUrls: ['./forum-highcharts.component.scss'],
    imports: [ChartModule],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForumHighchartsComponent implements OnInit {
    private readonly themeService = inject(ThemeService);

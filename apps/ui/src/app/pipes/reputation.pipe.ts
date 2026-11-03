@@ -2,7 +2,6 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
    name: 'reputation',
-   standalone: true,
 })
 export class ReputationPipe implements PipeTransform {
    // #region Public Methods (1)

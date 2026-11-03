@@ -1,13 +1,5 @@
 import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
-import {
-   ChangeDetectionStrategy,
-   Component,
-   DestroyRef,
-   computed,
-   inject,
-   input,
-   signal,
-} from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -40,7 +32,6 @@ import { UserResultComponent } from '../user-result/user-result.component';
    selector: 'regor-user-file',
    templateUrl: './user-file.component.html',
    styleUrl: './user-file.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [
       LoadingDecoratorComponent,
       UiUserSearchComponent,

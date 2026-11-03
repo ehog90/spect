@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
@@ -36,7 +36,6 @@ import { ActivityScaleService } from '../thread/thread-activity-histogram/activi
    templateUrl: './main-screen.component.html',
    styleUrls: ['./main-screen.component.scss'],
    providers: [ActivityScaleService],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       FaIconComponent,
       InputThrottleDirective,
@@ -64,11 +63,11 @@ export class MainScreenComponent implements OnInit {
    public activityRange = signal<IActivityRange | null>(null);
    public hoursBackward = this.store.selectSignal(MainScreenState.getHousBackward);
    public hoursBackward$ = this.store.select(MainScreenState.getHousBackward);
-   public lastRegorings: IComment[] = [];
-   public lastThreads: IThread[] = [];
+   public lastRegorings = signal<IComment[]>([]);
+   public lastThreads = signal<IThread[]>([]);
    public maxResults = this.store.selectSignal(MainScreenState.getMaxResults);
    public maxResults$ = this.store.select(MainScreenState.getMaxResults);
-   public regorTokens: string[] = [];
+   public regorTokens = signal<string[]>([]);
    public regoringsMonitor = createMonitorSignal();
    public targetElement: Element;
    public threadsMonitor = createMonitorSignal();
@@ -115,16 +114,18 @@ export class MainScreenComponent implements OnInit {
    }
 
    public loadComments() {
-      this.lastRegorings = [];
+      this.lastRegorings.set([]);
       this.commentsDataService
          .getLastRegoringsStream('all', 50)
          .pipe(monitorSignal(this.regoringsMonitor))
-         .subscribe((regoring) => (this.lastRegorings = appendUniqueComment(this.lastRegorings, regoring)));
+         .subscribe((regoring) =>
+            this.lastRegorings.update((regorings) => appendUniqueComment(regorings, regoring)),
+         );
    }
 
    public loadThreads(enabledForToday: boolean, maxResults: number, hoursBackward: number) {
-      this.getThreadsQuery(enabledForToday, maxResults, hoursBackward).subscribe(
-         (threads) => (this.lastThreads = threads),
+      this.getThreadsQuery(enabledForToday, maxResults, hoursBackward).subscribe((threads) =>
+         this.lastThreads.set(threads),
       );
    }
 
@@ -132,7 +133,7 @@ export class MainScreenComponent implements OnInit {
       this.targetElement = document.querySelector('html');
       this.essentialDataService
          .getRegorTokens()
-         .subscribe((tokens) => (this.regorTokens = tokens.map((t) => t.token)));
+         .subscribe((tokens) => this.regorTokens.set(tokens.map((t) => t.token)));
 
       this.loadComments();
 
@@ -149,7 +150,7 @@ export class MainScreenComponent implements OnInit {
             ),
          )
          .subscribe((threads) => {
-            this.lastThreads = threads;
+            this.lastThreads.set(threads);
          });
    }
 
@@ -189,7 +190,7 @@ export class MainScreenComponent implements OnInit {
    // #region Private Methods (2)
 
    private addLiveRegoring(regoring: IComment) {
-      this.lastRegorings = prependUniqueComment(this.lastRegorings, regoring, 50);
+      this.lastRegorings.update((regorings) => prependUniqueComment(regorings, regoring, 50));
    }
 
    /** Same window the backend used for the list: start of today, or `hoursBackward` hours back, up to now. */

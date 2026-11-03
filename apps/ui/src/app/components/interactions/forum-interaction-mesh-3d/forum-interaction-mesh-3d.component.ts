@@ -1,5 +1,4 @@
 import {
-   ChangeDetectionStrategy,
    Component,
    DestroyRef,
    ElementRef,
@@ -343,7 +342,6 @@ interface IEdge {
    `,
    styleUrl: './forum-interaction-mesh-3d.component.scss',
    imports: [FaIconComponent, RangeSelectorComponent],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForumInteractionMesh3dComponent {
    private readonly zone = inject(NgZone);

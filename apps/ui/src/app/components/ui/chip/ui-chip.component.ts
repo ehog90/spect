@@ -1,4 +1,4 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
@@ -14,7 +14,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       </span>
    `,
    styleUrls: ['./ui-chip.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent],
 })
 export class UiChipComponent {

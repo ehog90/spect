@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -23,21 +23,20 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
             <span class="lrc-refresh-label">Frissítés</span>
          </regor-ui-button>
       </div>
-      @if (latestRegorings !== null && latestRegorings.length === 0 && !streamMonitor().isActive) {
-         <h5 class="text-primary">Nincs mentett komment. {{ latestRegorings }}</h5>
+      @if (latestRegorings()?.length === 0 && !streamMonitor().isActive) {
+         <h5 class="text-primary">Nincs mentett komment. {{ latestRegorings() }}</h5>
       }
       <regor-comments-with-pagination
          [limit]="limit"
-         [offset]="offset"
-         [comments]="latestRegorings"
+         [offset]="offset()"
+         [comments]="latestRegorings()"
          [streamMonitor]="streamMonitor"
-         [hasMoreResults]="hasMoreResults"
-         [highlights]="regorHighlights"
+         [hasMoreResults]="hasMoreResults()"
+         [highlights]="regorHighlights()"
          (nextPage)="incrementOffset(); getRegorings()"
       />
    `,
    styleUrls: ['./latest-regorings-child.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [CommentsWithPaginationComponent, UiButtonComponent],
 })
 export class LatestRegoringsChildComponent implements OnInit {
@@ -49,12 +48,12 @@ export class LatestRegoringsChildComponent implements OnInit {
    // #region Properties (7)
 
    public forumId: string | null = null;
-   public hasMoreResults = false;
-   public latestRegorings: IComment[] | null = null;
+   public hasMoreResults = signal(false);
+   public latestRegorings = signal<IComment[] | null>(null);
    public limit = 100;
-   public offset = 0;
+   public offset = signal(0);
    // TODO: Create a backend service for this.
-   public regorHighlights: string[] | null = [];
+   public regorHighlights = signal<string[] | null>([]);
    public streamMonitor = createMonitorSignal();
 
    // #endregion Properties (7)
@@ -73,24 +72,21 @@ export class LatestRegoringsChildComponent implements OnInit {
       }
       let count = 0;
       return this.commentDataService
-         .getLastRegoringsStream(this.forumId, this.limit, this.offset)
+         .getLastRegoringsStream(this.forumId, this.limit, this.offset())
          .pipe(monitorSignal(this.streamMonitor))
          .subscribe({
             next: (regoring) => {
-               if (this.latestRegorings == null) {
-                  this.latestRegorings = [];
-               }
-               this.latestRegorings = appendUniqueComment(this.latestRegorings, regoring);
+               this.latestRegorings.update((regorings) => appendUniqueComment(regorings ?? [], regoring));
                count++;
             },
             complete: () => {
-               this.hasMoreResults = count === this.limit;
+               this.hasMoreResults.set(count === this.limit);
             },
          });
    }
 
    public incrementOffset() {
-      this.offset += this.limit;
+      this.offset.update((offset) => offset + this.limit);
    }
 
    public ngOnInit() {
@@ -99,23 +95,23 @@ export class LatestRegoringsChildComponent implements OnInit {
          .pipe(untilDestroyed(this))
          .subscribe((regoring) => this.addLiveRegoring(regoring));
       this.activatedRoute.params.subscribe((params) => {
-         this.hasMoreResults = true;
-         this.offset = 0;
-         this.latestRegorings = null;
+         this.hasMoreResults.set(true);
+         this.offset.set(0);
+         this.latestRegorings.set(null);
          this.forumId = params.forumId;
          this.essentialDataService
             .getRegorAllTokens()
             .pipe(monitorSignal(this.streamMonitor))
             .subscribe((regorAllTokens) => {
-               this.regorHighlights = regorAllTokens.map((x) => x.token);
+               this.regorHighlights.set(regorAllTokens.map((x) => x.token));
                this.getRegorings();
             });
       });
    }
 
    public resetAndUpdate() {
-      this.latestRegorings = [];
-      this.offset = 0;
+      this.latestRegorings.set([]);
+      this.offset.set(0);
       this.getRegorings();
    }
 
@@ -124,13 +120,14 @@ export class LatestRegoringsChildComponent implements OnInit {
    // #region Private Methods (1)
 
    private addLiveRegoring(regoring: IComment) {
-      if (this.latestRegorings === null) {
+      const latestRegorings = this.latestRegorings();
+      if (latestRegorings === null) {
          return;
       }
       if (this.forumId && this.forumId !== 'all' && regoring.forumId !== this.forumId) {
          return;
       }
-      this.latestRegorings = prependUniqueComment(this.latestRegorings, regoring);
+      this.latestRegorings.set(prependUniqueComment(latestRegorings, regoring));
    }
 
    // #endregion Private Methods (1)

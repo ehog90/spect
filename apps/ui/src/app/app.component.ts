@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
@@ -20,7 +20,6 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
    selector: 'regor-root',
    templateUrl: './app.component.html',
    styleUrls: ['./app.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       HeaderComponent,
       SpectLogoComponent,
@@ -43,7 +42,7 @@ export class AppComponent implements OnInit {
 
    // #region Properties (2)
 
-   public firebaseStatus: FirebaseStatus = 'UNKNOWN';
+   public readonly firebaseStatus = signal<FirebaseStatus>('UNKNOWN');
    public searchString = '';
    public readonly sidebarOpen = signal(false);
 
@@ -88,22 +87,22 @@ export class AppComponent implements OnInit {
          if (isRegistered) {
             const token = await this.firebaseService.getFirebasePermissionAndUpdate();
             if (!token) {
-               this.firebaseStatus = 'ERROR';
+               this.firebaseStatus.set('ERROR');
                return;
             }
             this.firebaseDataService.touchFirebaseRegistration(token).subscribe(
-               (result) => (this.firebaseStatus = 'OK'),
+               (result) => this.firebaseStatus.set('OK'),
                (error) => {
                   if (error.status === 404) {
-                     this.firebaseStatus = 'EXPIRED';
+                     this.firebaseStatus.set('EXPIRED');
                   } else {
-                     this.firebaseStatus = 'ERROR';
+                     this.firebaseStatus.set('ERROR');
                   }
                },
             );
          }
       } catch (e) {
-         this.firebaseStatus = 'ERROR';
+         this.firebaseStatus.set('ERROR');
       }
    }
 

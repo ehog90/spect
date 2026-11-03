@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { IVisualData, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
@@ -8,18 +8,17 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 @Component({
    selector: 'regor-forum-glyph',
    template: `
-      @if (forumInfo?.visualData?.icon) {
-         <span class="inline-icon" [regorTooltip]="forumInfo?.name">
-            <svg [innerHTML]="forumInfo?.visualData?.icon | safeHtml"></svg>
+      @if (forumInfo()?.visualData?.icon) {
+         <span class="inline-icon" [regorTooltip]="forumInfo()?.name">
+            <svg [innerHTML]="forumInfo()?.visualData?.icon | safeHtml"></svg>
          </span>
       } @else {
          @if (showFallback()) {
-            <button class="abbr" [regorTooltip]="forumInfo?.name || forumId()">{{ abbr }}</button>
+            <button class="abbr" [regorTooltip]="forumInfo()?.name || forumId()">{{ abbr }}</button>
          }
       }
    `,
    styleUrls: ['./forum-glyph.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [RegorTooltipDirective, SafeHtmlPipe],
 })
 export class ForumGlyphComponent implements OnInit {
@@ -28,12 +27,12 @@ export class ForumGlyphComponent implements OnInit {
    // #region Properties (4)
 
    public readonly forumId = input<string>(undefined);
-   public forumInfo?: IWatchedForum;
+   public readonly forumInfo = signal<IWatchedForum | undefined>(undefined);
    public readonly showFallback = input(true);
    public readonly visualData = input<IVisualData>(undefined);
 
    public get abbr() {
-      return this.forumInfo?.name?.substring(0, 2) ?? this.forumId().substring(0, 2) ?? '--';
+      return this.forumInfo()?.name?.substring(0, 2) ?? this.forumId().substring(0, 2) ?? '--';
    }
 
    // #endregion Properties (4)
@@ -49,7 +48,7 @@ export class ForumGlyphComponent implements OnInit {
    public ngOnInit(): void {
       this.essentialDataService
          .getForumInfo(this.forumId())
-         .subscribe((forumInfo) => (this.forumInfo = forumInfo));
+         .subscribe((forumInfo) => this.forumInfo.set(forumInfo ?? undefined));
    }
 
    // #endregion Public Methods (1)

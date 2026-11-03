@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { IRecentUserActivityUserEntry, IWatchedForum } from '@app/interfaces';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -15,7 +15,7 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
    template: `
       <h2 class="text-primary">Éppen aktív felhasználók</h2>
       <regor-loading-decorator [streamMonitor]="streamMonitor()" />
-      @for (forumActivity of forumsAndActivity; track forumActivity) {
+      @for (forumActivity of forumsAndActivity(); track forumActivity) {
          <div class="card text-primary bg-dark mb-4">
             <div class="card-header">
                <h5>
@@ -40,7 +40,6 @@ import { ActiveUserComponent } from '../active-user/active-user.component';
       }
    `,
    styleUrls: ['./last-active-users.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [LoadingDecoratorComponent, ForumGlyphComponent, ActiveUserComponent],
 })
 export class LastActiveUsersComponent implements OnInit {
@@ -51,7 +50,7 @@ export class LastActiveUsersComponent implements OnInit {
    // #region Properties (4)
 
    public forums: IWatchedForum[] = [];
-   public forumsAndActivity: [IWatchedForum | null, IRecentUserActivityUserEntry[]][] = [];
+   public forumsAndActivity = signal<[IWatchedForum | null, IRecentUserActivityUserEntry[]][]>([]);
    public streamMonitor = createMonitorSignal();
 
    // #endregion Properties (4)
@@ -76,7 +75,7 @@ export class LastActiveUsersComponent implements OnInit {
             ),
          )
          .subscribe((data) => {
-            this.forumsAndActivity = data;
+            this.forumsAndActivity.set(data);
          });
    }
 

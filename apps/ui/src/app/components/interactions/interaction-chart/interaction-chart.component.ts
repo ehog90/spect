@@ -4,15 +4,7 @@
 // instance and would silently fail.)
 import 'highcharts/esm/modules/sankey.src.js';
 
-import {
-   ChangeDetectionStrategy,
-   ChangeDetectorRef,
-   Component,
-   OnChanges,
-   SimpleChanges,
-   inject,
-   input,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnChanges, SimpleChanges, inject, input } from '@angular/core';
 import { IUserVoteSummary } from '@app/interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -59,7 +51,6 @@ interface ISankeyNode {
    `,
    styleUrl: './interaction-chart.component.scss',
    imports: [ChartModule, FaIconComponent],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InteractionChartComponent implements OnChanges {
    private readonly themeService = inject(ThemeService);

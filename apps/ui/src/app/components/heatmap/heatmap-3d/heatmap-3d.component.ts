@@ -1,5 +1,4 @@
 import {
-   ChangeDetectionStrategy,
    Component,
    DestroyRef,
    ElementRef,
@@ -63,7 +62,6 @@ const MAX_BAR_HEIGHT = 10;
       </div>
    `,
    styleUrl: './heatmap-3d.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [RangeSelectorComponent],
 })
 export class Heatmap3dComponent {

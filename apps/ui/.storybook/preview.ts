@@ -1,4 +1,4 @@
-import { importProvidersFrom } from '@angular/core';
+import { importProvidersFrom, provideZonelessChangeDetection } from '@angular/core';
 import { applicationConfig, type Decorator, type Preview } from '@storybook/angular';
 import { FontAwesomeFasModule } from '../src/app/font-awesome-fas.module';
 
@@ -11,7 +11,12 @@ const withTheme: Decorator = (story, context) => {
 };
 
 const preview: Preview = {
-   decorators: [applicationConfig({ providers: [importProvidersFrom(FontAwesomeFasModule)] }), withTheme],
+   decorators: [
+      applicationConfig({
+         providers: [provideZonelessChangeDetection(), importProvidersFrom(FontAwesomeFasModule)],
+      }),
+      withTheme,
+   ],
    initialGlobals: { theme: 'dark' },
    globalTypes: {
       theme: {

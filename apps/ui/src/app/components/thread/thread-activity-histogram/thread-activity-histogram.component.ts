@@ -1,5 +1,4 @@
 import {
-   ChangeDetectionStrategy,
    Component,
    DestroyRef,
    ElementRef,
@@ -198,7 +197,6 @@ const TIP_POSITIONS: ConnectedPosition[] = [
       </div>
    `,
    styleUrls: ['./thread-activity-histogram.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
    host: {
       '[class.tah-empty]': 'isEmpty()',
    },

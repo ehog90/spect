@@ -1,4 +1,4 @@
-import { Component, OnInit, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, input } from '@angular/core';
 
 @Component({
    selector: 'regor-theme-selector',
@@ -12,8 +12,6 @@ import { Component, OnInit, input, ChangeDetectionStrategy } from '@angular/core
       </div>
    `,
    styleUrls: ['./theme-selector.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
-   standalone: true,
 })
 export class ThemeSelectorComponent implements OnInit {
    // #region Properties (3)

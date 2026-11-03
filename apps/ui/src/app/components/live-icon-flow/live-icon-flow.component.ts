@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ITickEvent } from '@app/interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -44,7 +44,6 @@ const REGORING_ICON = 'quote-left';
       }
    `,
    styleUrls: ['./live-icon-flow.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [FaIconComponent],
    host: { 'aria-hidden': 'true' },
 })

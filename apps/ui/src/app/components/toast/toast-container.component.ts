@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ToastService } from '@services/toast.service';
 
 @Component({
    selector: 'regor-toast-container',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    template: `
       <div class="regor-toast-stack" role="status" aria-live="polite">
          @for (toast of toastService.toasts(); track toast.id) {

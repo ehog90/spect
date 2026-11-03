@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 
 import { IVisualData } from './../../interfaces';
 
@@ -65,8 +65,6 @@ import { IVisualData } from './../../interfaces';
       }
    `,
    styleUrls: ['./vote-glyph.component.scss'],
-   standalone: true,
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VoteGlyphComponent implements OnInit {
    @Input()

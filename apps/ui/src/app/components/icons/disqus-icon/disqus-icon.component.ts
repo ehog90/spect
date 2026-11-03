@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
    selector: 'regor-disqus-icon',
@@ -20,7 +20,5 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
       </g>
       <g id="Layer_1" />
    </svg>`,
-   changeDetection: ChangeDetectionStrategy.Eager,
-   standalone: true,
 })
 export class DisqusIconComponent {}

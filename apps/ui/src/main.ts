@@ -1,4 +1,4 @@
-import { enableProdMode, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
+import { enableProdMode, importProvidersFrom, provideZonelessChangeDetection } from '@angular/core';
 
 import { environment } from './environments/environment';
 import { BackendService } from '@services/backend.service';
@@ -54,7 +54,7 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
    providers: [
-      provideZoneChangeDetection(),
+      provideZonelessChangeDetection(),
       importProvidersFrom(
          CommonModule,
          FontAwesomeFasModule,

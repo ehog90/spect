@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
    selector: 'regor-cache-display',
@@ -10,7 +10,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       </div>
    `,
    styleUrl: './cache-display.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [DatePipe],
 })
 export class CacheDisplayComponent {

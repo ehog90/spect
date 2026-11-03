@@ -100,7 +100,7 @@
       </div>
 
       <regor-loading-decorator [streamMonitor]="threadsMonitor()">
-         @for (thread of lastThreads; track thread) {
+         @for (thread of lastThreads(); track thread) {
             <regor-thread-result [thread]="thread" [activityRange]="activityRange()" />
          }
       </regor-loading-decorator>
@@ -112,8 +112,8 @@
          <regor-ui-button [routerLink]="['../latest', 'all']">Összes</regor-ui-button>
       </div>
       <div class="ms-comments">
-         @for (comment of lastRegorings; track comment.commentBody.disqusId) {
-            <regor-comment animate.enter="regoring-arrival" [comment]="comment" [highlights]="regorTokens" />
+         @for (comment of lastRegorings(); track comment.commentBody.disqusId) {
+                     <regor-comment animate.enter="regoring-arrival" [comment]="comment" [highlights]="regorTokens()" />
          }
          <regor-loading-decorator [streamMonitor]="regoringsMonitor()" />
       </div>

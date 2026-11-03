@@ -1,7 +1,6 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
-   ChangeDetectionStrategy,
    Component,
    ElementRef,
    TemplateRef,
@@ -108,7 +107,6 @@ let nextId = 0;
    `,
    styleUrls: ['./ui-typeahead.component.scss'],
    encapsulation: ViewEncapsulation.None,
-   changeDetection: ChangeDetectionStrategy.OnPush,
    host: { class: 'ui-typeahead-host' },
    imports: [CdkConnectedOverlay, CdkOverlayOrigin, FaIconComponent, NgTemplateOutlet],
 })

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { IUser, IWatchedForum } from '@app/interfaces';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { ModalWindowService } from '@services/modal-window.service';
@@ -21,11 +21,11 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
          <div accordion-title><fa-icon [icon]="['fas', 'star']" class="mr-1" /> Figyelt fórumok</div>
          <div accordion-content>
             <div>
-               @if (watchedForums.length === 0) {
+               @if (watchedForums().length === 0) {
                   <span class="text-primary">Nincs figyelt fórum.</span>
                }
                <div class="flex flex-wrap -mx-3">
-                  @for (forum of watchedForums; track forum) {
+                  @for (forum of watchedForums(); track forum) {
                      <div class="w-full md:w-1/2 lg:w-1/3 px-3">
                         <div
                            class="card bg-dark mb-1"
@@ -113,7 +113,6 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
       </regor-accordion>
    `,
    styleUrls: ['./watch-settings.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [AccordionComponent, FaIconComponent, ForumColoringDirective, ForumGlyphComponent],
 })
 export class WatchSettingsComponent implements OnInit {
@@ -125,7 +124,7 @@ export class WatchSettingsComponent implements OnInit {
 
    public allUsers: IUser[] = [];
    public streamMonitor = createMonitorSignal();
-   public watchedForums: IWatchedForum[] = [];
+   public readonly watchedForums = signal<IWatchedForum[]>([]);
 
    // #endregion Properties (3)
 
@@ -174,7 +173,7 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public getAllForums() {
-      this.essentialDataService.getEssentialData().subscribe((f) => (this.watchedForums = f.watchedForums));
+      this.essentialDataService.getEssentialData().subscribe((f) => this.watchedForums.set(f.watchedForums));
    }
 
    public ngOnInit() {

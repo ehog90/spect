@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Signal, inject } from '@angular/core';
+import { Component, Signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ITickEvent } from '@app/interfaces';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -34,7 +34,6 @@ const FLASH_TIMEOUT_MS = 200;
    `,
    styleUrls: ['./live-stat-infobox.component.scss'],
    imports: [FaIconComponent],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LiveStatInfoboxComponent {
    liveDataService = inject(LiveDataService);

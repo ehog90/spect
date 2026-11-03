@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input } from '@angular/core';
+import { Component, OnInit, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IUserNameWithId } from '@app/interfaces';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -72,7 +72,6 @@ import { UserFileComponent } from '../user-file/user-file.component';
       </article>
    `,
    styleUrl: './user-result.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [ProfilePictureDirective, FaIconComponent, ForumGlyphComponent, UiIconButtonComponent],
 })
 export class UserResultComponent extends WithUserStatus implements OnInit {

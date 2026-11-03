@@ -1,4 +1,4 @@
-import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { IUser } from '@app/interfaces';
 import { ProfilePictureDirective } from '@directives/profile-picture.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -51,7 +51,6 @@ import { UiTypeaheadComponent } from '../typeahead/ui-typeahead.component';
       </ng-template>
    `,
    styles: [':host { display: block; min-width: 0; }'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent, UiTypeaheadComponent, ProfilePictureDirective],
 })
 export class UiUserSearchComponent {

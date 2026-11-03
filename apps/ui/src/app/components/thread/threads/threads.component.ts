@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { IThread } from '@app/interfaces';
 import { SetThreadSearchLimit } from '@app/store/settings/settings.actions';
 import { SettingsState } from '@app/store/settings/settings.state';
@@ -42,13 +42,12 @@ import { Subscription } from 'rxjs';
          </div>
       </section>
       <div class="th-results">
-         @for (thread of lastThreads; track thread) {
+         @for (thread of lastThreads(); track thread) {
             <regor-thread-result [thread]="thread" />
          }
       </div>
    `,
    styleUrls: ['./threads.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [ThreadResultComponent, FaIconComponent, UiThreadSearchComponent, RangeSelectorComponent],
 })
 @UntilDestroy()
@@ -57,7 +56,7 @@ export class ThreadsComponent implements OnInit {
    private store = inject(Store);
    private lastThreadsSub?: Subscription;
 
-   public lastThreads: IThread[] = [];
+   public readonly lastThreads = signal<IThread[]>([]);
    public streamMonitor = createMonitorSignal();
    public threadLimit = this.store.selectSignal(SettingsState.getThreadSearchLimit);
 
@@ -70,7 +69,7 @@ export class ThreadsComponent implements OnInit {
    public onSearchResults(threads: IThread[] | null) {
       this.lastThreadsSub?.unsubscribe();
       if (threads) {
-         this.lastThreads = threads;
+         this.lastThreads.set(threads);
       } else {
          this.loadLastThreads();
       }
@@ -84,6 +83,6 @@ export class ThreadsComponent implements OnInit {
       this.lastThreadsSub = this.threadDataService
          .getLastThreads()
          .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
-         .subscribe((t) => (this.lastThreads = t));
+         .subscribe((t) => this.lastThreads.set(t));
    }
 }

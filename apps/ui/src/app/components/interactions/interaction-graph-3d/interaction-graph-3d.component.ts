@@ -1,5 +1,4 @@
 import {
-   ChangeDetectionStrategy,
    Component,
    DestroyRef,
    ElementRef,
@@ -166,7 +165,6 @@ interface IEdge {
    `,
    styleUrl: './interaction-graph-3d.component.scss',
    imports: [FaIconComponent],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InteractionGraph3dComponent {
    private readonly zone = inject(NgZone);

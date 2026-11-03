@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { AfterContentInit, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IComment } from '@app/interfaces';
 import { ChartType } from '@app/types';
@@ -68,14 +68,13 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
          <regor-forum-highcharts
             [loading]="statStreamMonitor().isActive"
             [type]="chartType()"
-            [originalData]="highchartsData"
+            [originalData]="highchartsData()"
             [resolution]="chartResolution()"
             [hours]="chartHours()"
          />
       </section>
    `,
    styleUrls: ['./forum-stat.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent, RangeSelectorComponent, ForumHighchartsComponent, UiButtonComponent],
 })
 @UntilDestroy()
@@ -94,7 +93,7 @@ export class ForumStatComponent implements AfterContentInit {
    public comments: IComment[] = [];
    public commentsLoaded: boolean;
    public commentsTitle: string;
-   public highchartsData: IHighchartsForumData[] = [];
+   public highchartsData = signal<IHighchartsForumData[]>([]);
    public highlights: string[] | null;
    public resolutionRangeState: RangeSelectorState = 'STABLE';
    public statStreamMonitor = createMonitorSignal();
@@ -143,7 +142,7 @@ export class ForumStatComponent implements AfterContentInit {
       this.highchartsDataSubscrition = this.highchartsDataService
          .getForumStatistics(hours)
          .pipe(untilDestroyed(this), monitorSignal(this.statStreamMonitor))
-         .subscribe((x) => (this.highchartsData = x));
+         .subscribe((x) => this.highchartsData.set(x));
    }
 
    // #endregion Private Methods (1)

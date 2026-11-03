@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -17,7 +17,6 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
    selector: 'regor-user-search',
    templateUrl: './user-search.component.html',
    styleUrl: './user-search.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [FaIconComponent, FormsModule, LoadingDecoratorComponent, UserResultComponent],
 })
 export class UserSearchComponent {

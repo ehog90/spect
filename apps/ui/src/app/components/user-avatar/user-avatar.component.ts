@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
 import { IVisualData } from '@app/interfaces';
@@ -57,7 +57,6 @@ import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
          }
       </div>`,
    styleUrl: './user-avatar.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserAvatarComponent extends WithUserStatus {
    public readonly visualData = input<IVisualData | null>(null);

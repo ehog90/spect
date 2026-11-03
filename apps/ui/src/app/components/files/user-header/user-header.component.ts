@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { IUser } from '@app/interfaces';
 import { UserDataService } from '@services/data/user-data.service';
@@ -56,7 +56,6 @@ import { distinctUntilChanged, of, startWith, switchMap } from 'rxjs';
    `,
    styleUrl: './user-header.component.scss',
    imports: [ProfilePictureDirective, FaIconComponent],
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserHeaderComponent {
    private readonly userDataService = inject(UserDataService);

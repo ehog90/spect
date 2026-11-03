@@ -1,13 +1,4 @@
-import {
-   ChangeDetectionStrategy,
-   Component,
-   DestroyRef,
-   ElementRef,
-   ViewChild,
-   computed,
-   inject,
-   signal,
-} from '@angular/core';
+import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
@@ -54,7 +45,6 @@ type NameLookup = Record<string, { name: string; userName: string }>;
    selector: 'regor-interactions',
    templateUrl: './interactions.component.html',
    styleUrl: './interactions.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [
       FaIconComponent,
       FormsModule,

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
@@ -35,7 +35,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       </div>
    `,
    styleUrls: ['./accordion.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent],
 })
 export class AccordionComponent implements OnInit {

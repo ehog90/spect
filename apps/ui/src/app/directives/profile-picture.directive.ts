@@ -2,7 +2,6 @@ import { Directive, ElementRef, OnChanges, Renderer2, inject, input } from '@ang
 
 @Directive({
    selector: '[regorProfilePicture]',
-   standalone: true,
 })
 export class ProfilePictureDirective implements OnChanges {
    private element = inject(ElementRef);

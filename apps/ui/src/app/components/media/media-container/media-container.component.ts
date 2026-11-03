@@ -11,7 +11,6 @@ import {
    ViewChild,
    inject,
    input,
-   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -59,7 +58,6 @@ const TILE_SIZE_KEY = 'media.tileSize';
    selector: 'regor-media-container',
    templateUrl: './media-container.component.html',
    styleUrls: ['./media-container.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       UiUserSearchComponent,
       UiForumSearchComponent,
@@ -196,6 +194,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
             next: () => {
                this.selectableImages = false;
                this.displayView();
+               this.cdr.markForCheck();
             },
             error: () => {},
          });
@@ -288,16 +287,19 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
                if (!this.hasMedia(item.name)) {
                   this.media.push(toSelectableedMedia(item));
                   this.scheduleUpdate();
+                  this.cdr.markForCheck();
                }
             },
             error: () => {
                this.loading = false;
+               this.cdr.markForCheck();
             },
             complete: () => {
                this.loading = false;
                this.hasMore = received >= this.limit();
                // Re-observe so a still-visible sentinel triggers the next page.
                this.observeSentinel();
+               this.cdr.markForCheck();
             },
          });
    }
@@ -355,6 +357,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       // Force a window recompute: a moved item at index 0 leaves the cache key unchanged otherwise.
       this.visibleKey = '';
       this.scheduleUpdate();
+      this.cdr.markForCheck();
    }
 
    private loadTileSize() {

@@ -2,7 +2,6 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
    name: 'textLimit',
-   standalone: true,
 })
 export class TextLimitPipe implements PipeTransform {
    // #region Public Methods (1)

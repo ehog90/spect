@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { StreamMonitor } from '@rx/stream-monitor';
 import { NgClass } from '@angular/common';
 
@@ -49,7 +49,6 @@ import { NgClass } from '@angular/common';
       }
    `,
    styleUrls: ['./loading-decorator.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [NgClass],
 })
 export class LoadingDecoratorComponent {

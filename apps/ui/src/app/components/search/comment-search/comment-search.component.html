@@ -134,22 +134,22 @@
    @if (streamMonitor().isActive) {
       <h5 class="cs-result-status">
          <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
-         {{ results?.length }} találat, és még nincs vége&#8230;
+         {{ results()?.length }} találat, és még nincs vége&#8230;
       </h5>
    }
-   @if (!streamMonitor().isActive && results?.length === 0) {
+   @if (!streamMonitor().isActive && results()?.length === 0) {
       <h5 class="cs-result-status"><fa-icon [icon]="['fas', 'exclamation-triangle']" /> Nincs találat.</h5>
    }
-   @if (!streamMonitor().isActive && (results?.length ?? 0) >= searchContext.l) {
+   @if (!streamMonitor().isActive && (results()?.length ?? 0) >= searchContext.l) {
       <h5 class="cs-result-status">
          <fa-icon [icon]="['fas', 'exclamation-triangle']" />
          {{ searchContext.l }}+ találat, finomítsd.
       </h5>
    }
-   @if (!streamMonitor().isActive && (results?.length ?? 0) > 0 && (results?.length ?? 0) < searchContext.l) {
-      <h5 class="cs-result-status"><fa-icon [icon]="['fas', 'comments']" /> {{ results?.length }} találat</h5>
+   @if (!streamMonitor().isActive && (results()?.length ?? 0) > 0 && (results()?.length ?? 0) < searchContext.l) {
+      <h5 class="cs-result-status"><fa-icon [icon]="['fas', 'comments']" /> {{ results()?.length }} találat</h5>
    }
-   @for (comment of results; track comment) {
+   @for (comment of results(); track comment) {
       <regor-comment
          [comment]="comment"
          [highlights]="searchContext.t"

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, input, signal, inject } from '@angular/core';
+import { Component, OnInit, computed, input, signal, inject } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { debounceTime, filter } from 'rxjs/operators';
 
@@ -111,7 +111,6 @@ import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/t
       </article>
    `,
    styleUrls: ['./thread-result.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [
       ForumColoringDirective,
       ForumGlyphComponent,

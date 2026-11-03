@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 @Component({
    selector: 'regor-toggle',
@@ -20,8 +20,6 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
       </label>
    `,
    styleUrl: './toggle.component.scss',
-   standalone: true,
-   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToggleComponent {
    id = input.required<string>();

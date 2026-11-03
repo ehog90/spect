@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -53,7 +53,6 @@ type VoteCommentState = 'loading' | 'found' | 'missing';
       }
    `,
    styleUrls: ['./vote-event.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [CommentComponent, UserBadgeComponent, ForumGlyphComponent, FaIconComponent],
 })
 export class VoteEventComponent implements OnInit {

@@ -1,12 +1,4 @@
-import {
-   Component,
-   ElementRef,
-   QueryList,
-   ViewChildren,
-   input,
-   model,
-   ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, ElementRef, QueryList, ViewChildren, input, model } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 
@@ -46,7 +38,6 @@ export interface UiSegmentedOption {
       </div>
    `,
    styleUrls: ['./ui-segmented.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent],
 })
 export class UiSegmentedComponent {

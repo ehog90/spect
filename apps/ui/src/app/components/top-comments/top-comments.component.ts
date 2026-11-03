@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { IComment } from '@app/interfaces';
 import { SetMaxHours } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
@@ -38,14 +38,13 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
       </section>
       <div class="tc-results">
          <regor-loading-decorator [streamMonitor]="streamMonitor()">
-            @for (comment of comments; track comment) {
+            @for (comment of comments(); track comment) {
                <regor-comment [comment]="comment" />
             }
          </regor-loading-decorator>
       </div>
    `,
    styleUrls: ['./top-comments.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [RangeSelectorComponent, LoadingDecoratorComponent, CommentComponent, FaIconComponent],
 })
 export class TopCommentsComponent {
@@ -54,7 +53,7 @@ export class TopCommentsComponent {
 
    // #region Properties (4)
 
-   public comments: IComment[] = [];
+   public readonly comments = signal<IComment[]>([]);
    public limit = 100;
    public maxHours = this.store.selectSignal(CommentState.getMaxHours);
    public streamMonitor = createMonitorSignal();
@@ -73,7 +72,7 @@ export class TopCommentsComponent {
       this.commentDataService
          .getMostUpvotedComments(this.maxHours(), this.limit)
          .pipe(monitorSignal(this.streamMonitor))
-         .subscribe((comments) => (this.comments = comments));
+         .subscribe((comments) => this.comments.set(comments));
    }
 
    public setMaxHours(hours: number) {

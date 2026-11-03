@@ -9,7 +9,6 @@ import {
    output,
    signal,
    untracked,
-   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
@@ -59,7 +58,6 @@ export interface IRangeSelectorDirtyContext {
       }
    `,
    styleUrls: ['./range-selector.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [NgTemplateOutlet],
 })
 export class RangeSelectorComponent {

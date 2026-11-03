@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { IBackfillResult } from '@app/interfaces';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
@@ -71,9 +71,9 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
                </div>
             }
          }
-         @if (backfillResult && !streamMonitor().isActive) {
+         @if (backfillResult() && !streamMonitor().isActive) {
             <div class="bf-badges">
-               @for (backfilled of backfillResult.backfilled; track backfilled) {
+               @for (backfilled of backfillResult().backfilled; track backfilled) {
                   <regor-forum-badge
                      [hideActions]="true"
                      [forumId]="backfilled.forumId"
@@ -85,7 +85,6 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
       </section>
    `,
    styleUrls: ['./backfill-page.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [
       LoadingDecoratorComponent,
       FormsModule,
@@ -102,7 +101,7 @@ export class BackfillPageComponent {
    public streamMonitor = createMonitorSignal();
    public hours = 10;
    public rangeMode = true;
-   public backfillResult: IBackfillResult | null = null;
+   public readonly backfillResult = signal<IBackfillResult | null>(null);
 
    constructor() {}
 
@@ -110,6 +109,6 @@ export class BackfillPageComponent {
       this.commentBackfillDataService
          .backfillCommentsAsync(this.hours)
          .pipe(untilDestroyed(this), monitorSignal(this.streamMonitor))
-         .subscribe((result) => (this.backfillResult = result));
+         .subscribe((result) => this.backfillResult.set(result));
    }
 }

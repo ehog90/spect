@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
+import { Component, model, output } from '@angular/core';
 import { LiveIconFlowComponent } from '../live-icon-flow/live-icon-flow.component';
 import { LiveStatInfoboxComponent } from '../live-stat-infobox/live-stat-infobox.component';
 import { SpectLogoComponent } from '../spect-logo/spect-logo.component';
@@ -54,7 +54,6 @@ import { SpectLogoComponent } from '../spect-logo/spect-logo.component';
       </nav>
    `,
    styleUrls: ['./header.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [LiveIconFlowComponent, LiveStatInfoboxComponent, SpectLogoComponent],
 })
 export class HeaderComponent {

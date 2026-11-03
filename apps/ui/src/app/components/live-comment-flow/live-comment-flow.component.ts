@@ -1,5 +1,4 @@
 import {
-   ChangeDetectionStrategy,
    Component,
    DestroyRef,
    OnDestroy,
@@ -122,7 +121,6 @@ const VOTE_FLOW_ANIMATION = 'vote-float';
       </div>
    `,
    styleUrls: ['./live-comment-flow.component.scss'],
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [
       CommentComponent,
       UserBadgeComponent,

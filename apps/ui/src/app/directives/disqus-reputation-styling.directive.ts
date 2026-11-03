@@ -2,7 +2,6 @@ import { Directive, ElementRef, Input, Renderer2, inject } from '@angular/core';
 
 @Directive({
    selector: '[regorDisqusReputationStyling]',
-   standalone: true,
 })
 export class DisqusReputationStylingDirective {
    private element = inject(ElementRef);

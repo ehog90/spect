@@ -119,13 +119,13 @@
          <li>
             <a [routerLinkActive]="['active']" [routerLink]="['settings']" (click)="closeSidebar()">
                <fa-icon [icon]="['fas', 'cog']" />
-               @if (firebaseStatus === 'OK') {
+               @if (firebaseStatus() === 'OK') {
                   <fa-icon [icon]="['fas', 'bell']" />
                }
-               @if (firebaseStatus === 'EXPIRED' || firebaseStatus === 'UNKNOWN') {
+               @if (firebaseStatus() === 'EXPIRED' || firebaseStatus() === 'UNKNOWN') {
                   <fa-icon [icon]="['fas', 'bell-slash']" />
                }
-               @if (firebaseStatus === 'ERROR') {
+               @if (firebaseStatus() === 'ERROR') {
                   <fa-icon [icon]="['fas', 'times-octagon']" />
                }
                <span>Beállítások</span>

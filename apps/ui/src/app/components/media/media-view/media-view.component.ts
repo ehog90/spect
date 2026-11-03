@@ -1,13 +1,12 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MediaContainerComponent } from '../media-container/media-container.component';
 @UntilDestroy()
 @Component({
    selector: 'regor-media-view',
-   template: ` <regor-media-container [userId]="userId" /> `,
+   template: ` <regor-media-container [userId]="userId()" /> `,
    styleUrls: ['./media-view.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [MediaContainerComponent],
 })
 export class MediaViewComponent implements OnInit {
@@ -15,7 +14,7 @@ export class MediaViewComponent implements OnInit {
 
    // #region Properties (1)
 
-   public userId!: string;
+   public userId = signal<string>(undefined);
 
    // #endregion Properties (1)
 
@@ -29,7 +28,7 @@ export class MediaViewComponent implements OnInit {
 
    public ngOnInit() {
       this.activatedRoute.params.pipe(untilDestroyed(this)).subscribe((x) => {
-         this.userId = x?.userId === 'all' ? null : x?.userId;
+         this.userId.set(x?.userId === 'all' ? null : x?.userId);
       });
    }
 

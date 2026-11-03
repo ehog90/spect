@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { IUser, IUserActivity } from '@app/interfaces';
 import { HeatmapComponent } from '../heatmap/heatmap.component';
 
@@ -17,7 +17,6 @@ import { HeatmapComponent } from '../heatmap/heatmap.component';
       </div>
    `,
    styleUrl: './heatmap-dialog.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [HeatmapComponent],
 })
 export class HeatmapDialogComponent {

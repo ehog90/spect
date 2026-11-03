@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
 import { BackendService } from '@services/backend.service';
@@ -50,7 +50,6 @@ interface IHeatmapColumn {
    selector: 'regor-heatmap',
    templateUrl: './heatmap.component.html',
    styleUrl: './heatmap.component.scss',
-   changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [ForumColoringDirective, ForumGlyphComponent, UiButtonComponent, Heatmap3dComponent],
 })
 export class HeatmapComponent {

@@ -1,4 +1,4 @@
-import { inject, output, input, ChangeDetectionStrategy } from '@angular/core';
+import { inject, output, input, signal } from '@angular/core';
 import { Component, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -10,13 +10,13 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
    selector: 'regor-forum-badge',
    template: `
       <span class="chip" [class.chip-compact]="compact()">
-         @if (!forumName) {
+         @if (!forumName()) {
             <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="chip-spinner" />
          } @else {
             @if (!compact()) {
                <regor-forum-glyph [showFallback]="false" [forumId]="forumId()" class="chip-glyph" />
             }
-            <span class="chip-text"> {{ forumName }} {{ textToAppend() | parenthesis }}</span>
+            <span class="chip-text"> {{ forumName() }} {{ textToAppend() | parenthesis }}</span>
             @if (!hideActions()) {
                <button type="button" class="chip-remove" (click)="remove.emit()" aria-label="Eltávolítás">
                   <fa-icon [icon]="['fas', 'trash']" />
@@ -26,7 +26,6 @@ import { ParenthesisPipe } from '../../pipes/parenthesis.pipe';
       </span>
    `,
    styleUrls: ['./forum-badge.component.scss'],
-   changeDetection: ChangeDetectionStrategy.Eager,
    imports: [FaIconComponent, ForumGlyphComponent, ParenthesisPipe],
 })
 export class ForumBadgeComponent implements OnInit {
@@ -35,7 +34,7 @@ export class ForumBadgeComponent implements OnInit {
    // #region Properties (3)
 
    public readonly forumId = input<string>(undefined);
-   public forumName: string;
+   public readonly forumName = signal<string | undefined>(undefined);
    public readonly hideActions = input(false);
    public readonly compact = input(false);
    public readonly textToAppend = input<number | string>('');
@@ -56,7 +55,7 @@ export class ForumBadgeComponent implements OnInit {
       this.essentialDataService
          .getForumInfo(this.forumId())
          .pipe(untilDestroyed(this))
-         .subscribe((forumInfo) => (this.forumName = forumInfo.name));
+         .subscribe((forumInfo) => this.forumName.set(forumInfo.name));
    }
 
    // #endregion Public Methods (1)
