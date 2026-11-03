@@ -105,6 +105,7 @@
 }
 
 .thread-toolbar {
+   position: relative;
    display: flex;
    align-items: center;
    flex-wrap: wrap;
@@ -189,47 +190,6 @@
    50% {
       opacity: 0.35;
       transform: scale(0.7);
-   }
-}
-
-.thread-tick {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   width: 1.6rem;
-   height: 1.6rem;
-   border-radius: 50%;
-   border: 1px solid rgba(255, 255, 255, 0.18);
-   background-color: rgba(255, 255, 255, 0.1);
-   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-   animation: tick-pop 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
-
-   @media (prefers-reduced-motion: reduce) {
-      animation: none;
-   }
-}
-
-.thread-tick-up {
-   color: var(--bs-success);
-}
-
-.thread-tick-down {
-   color: var(--bs-danger);
-}
-
-.thread-tick-comment {
-   color: var(--bs-info);
-}
-
-@keyframes tick-pop {
-   from {
-      transform: scale(0.6);
-      opacity: 0;
-   }
-
-   to {
-      transform: scale(1);
-      opacity: 1;
    }
 }
 

@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, input, signal, inject } from '@angular/core';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
-import { debounceTime, filter } from 'rxjs/operators';
+import { filter } from 'rxjs/operators';
 
 import { IActivityRange, IThread, ITickEvent, IWatchedForum } from './../../../interfaces';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
@@ -17,6 +17,8 @@ import { DisqusIconComponent } from '../../icons/disqus-icon/disqus-icon.compone
 import { DatePipe } from '@angular/common';
 import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
 import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/thread-activity-histogram.component';
+import { ThreadTickFlowComponent } from '../thread-tick-flow/thread-tick-flow.component';
+
 @UntilDestroy()
 @Component({
    selector: 'regor-thread-result',
@@ -97,22 +99,8 @@ import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/t
                      <span>Élő</span>
                   </span>
                }
-               @if (upvote()) {
-                  <span class="thread-tick thread-tick-up">
-                     <fa-icon icon="thumbs-up" />
-                  </span>
-               }
-               @if (downvote()) {
-                  <span class="thread-tick thread-tick-down">
-                     <fa-icon icon="thumbs-down" />
-                  </span>
-               }
-               @if (comment()) {
-                  <span class="thread-tick thread-tick-comment">
-                     <fa-icon icon="comment" />
-                  </span>
-               }
             </span>
+            <regor-thread-tick-flow [threadId]="thread().threadId" />
          </footer>
       </article>
    `,
@@ -126,6 +114,7 @@ import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/t
       DatePipe,
       FormatToNowPipe,
       ThreadActivityHistogramComponent,
+      ThreadTickFlowComponent,
    ],
 })
 export class ThreadResultComponent implements OnInit {
@@ -136,19 +125,11 @@ export class ThreadResultComponent implements OnInit {
    // #region Properties (8)
 
    private commentsFromLive = signal(0);
-   public comment = signal(false);
-   public downvote = signal(false);
-   public upvote = signal(false);
    public thread = input.required<IThread>();
    /** Shared histogram axis; `null` lets each card fit its own activity span. */
    public activityRange = input<IActivityRange | null>(null);
    public watchedForum = signal<IWatchedForum | null>(null);
    public newComments$ = new Observable<ITickEvent>();
-   public newUpvotes$ = new Observable<ITickEvent>();
-   public newDownvotes$ = new Observable<ITickEvent>();
-   public newCommentsDebounced$ = new Observable<ITickEvent>();
-   public newUpvotesDebounced$ = new Observable<ITickEvent>();
-   public newDownvotesDebounced$ = new Observable<ITickEvent>();
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
 
@@ -190,37 +171,9 @@ export class ThreadResultComponent implements OnInit {
          filter((l) => l.threadId === this.thread().threadId && l.eventType == 'COMMENT'),
       );
 
-      this.newUpvotes$ = this.liveDataService.tickEvents.pipe(
-         filter(
-            (l) => l.threadId === this.thread().threadId && l.eventType == 'VOTE' && l.voteDirection === 1,
-         ),
-      );
-      this.newDownvotes$ = this.liveDataService.tickEvents.pipe(
-         filter(
-            (l) => l.threadId === this.thread().threadId && l.eventType == 'VOTE' && l.voteDirection === -1,
-         ),
-      );
-
-      this.newCommentsDebounced$ = this.newComments$.pipe(debounceTime(300));
-      this.newDownvotesDebounced$ = this.newDownvotes$.pipe(debounceTime(300));
-      this.newUpvotesDebounced$ = this.newUpvotes$.pipe(debounceTime(300));
-
-      this.newComments$.pipe(untilDestroyed(this)).subscribe((_) => {
-         this.comment.set(true);
+      this.newComments$.pipe(untilDestroyed(this)).subscribe(() => {
          this.commentsFromLive.update((v) => v + 1);
       });
-
-      this.newUpvotes$.pipe(untilDestroyed(this)).subscribe((_) => {
-         this.upvote.set(true);
-      });
-
-      this.newDownvotes$.pipe(untilDestroyed(this)).subscribe((_) => {
-         this.downvote.set(true);
-      });
-
-      this.newCommentsDebounced$.pipe(untilDestroyed(this)).subscribe(() => this.comment.set(false));
-      this.newUpvotesDebounced$.pipe(untilDestroyed(this)).subscribe(() => this.upvote.set(false));
-      this.newDownvotesDebounced$.pipe(untilDestroyed(this)).subscribe(() => this.downvote.set(false));
 
       this.essentialDataService.getForumInfo(this.thread().forumId).subscribe((x) => {
          this.watchedForum.set(x);
