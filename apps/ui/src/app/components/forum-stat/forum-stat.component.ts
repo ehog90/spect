@@ -28,6 +28,7 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
 import { ForumHighchartsComponent } from '../forum-highcharts/forum-highcharts.component';
 import { ForumToggleComponent } from '../forum-toggle/forum-toggle.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
+import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 import { ToggleComponent } from '../toggle/toggle.component';
 
 const MONTH_HOURS = 24 * 30;
@@ -61,11 +62,13 @@ function formatHours(hours: number): string {
             }
          </div>
          <div class="stat-toolbar-actions">
-            @if (!streamMonitor().isActive) {
-               <regor-ui-button (click)="changeChartType()" [icon]="['fas', 'pencil-alt']">
-                  Stílusváltás
-               </regor-ui-button>
-            }
+            <regor-ui-segmented
+               ariaLabel="Diagram típusa"
+               [options]="chartTypeOptions"
+               [selected]="chartType()"
+               (selectedChange)="chartTypeChanged($event)"
+               [disabled]="streamMonitor().isActive"
+            />
          </div>
       </div>
 
@@ -166,6 +169,7 @@ function formatHours(hours: number): string {
       ForumHighchartsComponent,
       ForumToggleComponent,
       UiButtonComponent,
+      UiSegmentedComponent,
       ToggleComponent,
    ],
 })
@@ -182,6 +186,13 @@ export class ForumStatComponent implements AfterContentInit {
 
    public chartHours = this.store.selectSignal(ChartState.getChartHours);
    public chartType = this.store.selectSignal(ChartState.getChartType);
+   public readonly chartTypeOptions: UiSegmentedOption[] = [
+      { id: ChartType.Line, label: 'Vonal', icon: ['fas', 'chart-line'] },
+      { id: ChartType.Spline, label: 'Görbe', icon: ['fas', 'arrow-trend-up'] },
+      { id: ChartType.Area, label: 'Terület', icon: ['fas', 'chart-area'] },
+      { id: ChartType.Areaspline, label: 'Görbe terület', icon: ['fas', 'water'] },
+      { id: ChartType.Column, label: 'Oszlop', icon: ['fas', 'chart-column'] },
+   ];
    public chartResolution = this.store.selectSignal(ChartState.getChartResolution);
    public comments: IComment[] = [];
    public commentsLoaded: boolean;
@@ -231,9 +242,8 @@ export class ForumStatComponent implements AfterContentInit {
       return formatHours(HOUR_STEPS[index]);
    }
 
-   public changeChartType() {
-      const type = this.store.selectSnapshot(ChartState.getChartType);
-      this.store.dispatch(new SetChartType(type === ChartType.Area ? ChartType.Line : ChartType.Area));
+   public chartTypeChanged(id: string) {
+      this.store.dispatch(new SetChartType(id as ChartType));
    }
 
    public chartResolutionChanged(value: number) {

@@ -21,6 +21,42 @@ import { ChartState } from '@app/store/chart/chart.state';
 import { SettingsState } from '@app/store/settings/settings.state';
 import { buildTimeBands } from './chart-time-bands';
 
+const lineStyle: Omit<Highcharts.SeriesLineOptions, 'type'> = {
+   lineWidth: 1.8,
+   linecap: 'round',
+   marker: {
+      enabled: false,
+      states: { hover: { enabled: true, radius: 3 } },
+   },
+};
+
+// Stacked, so the total at each point reads as the sum of the forums.
+const areaStyle: Omit<Highcharts.SeriesAreaOptions, 'type'> = {
+   ...lineStyle,
+   stacking: 'normal',
+   lineWidth: 1.5,
+   fillOpacity: 0.28,
+};
+
+const columnStyle: Omit<Highcharts.SeriesColumnOptions, 'type'> = {
+   stacking: 'normal',
+   borderWidth: 0,
+   pointPadding: 0.05,
+   groupPadding: 0,
+};
+
+const HIGHCHARTS_TYPE: Record<ChartType, 'line' | 'spline' | 'area' | 'areaspline' | 'column'> = {
+   [ChartType.Line]: 'line',
+   [ChartType.Spline]: 'spline',
+   [ChartType.Area]: 'area',
+   [ChartType.Areaspline]: 'areaspline',
+   [ChartType.Column]: 'column',
+};
+
+// Falls back to a line for a stored chart type that no longer exists (e.g. a removed option).
+const toHighchartsType = (type: ChartType): (typeof HIGHCHARTS_TYPE)[ChartType] =>
+   HIGHCHARTS_TYPE[type] ?? 'line';
+
 const SUBTITLE_WITH_SUN = '▲ napkelte · ▼ napnyugta · sötét sáv: nappal · mozgóátlag szerint';
 const SUBTITLE_WITHOUT_SUN = 'mozgóátlag szerint';
 
@@ -172,7 +208,7 @@ export class ForumHighchartsComponent implements OnInit {
          chart: {
             backgroundColor: 'transparent',
             animation: false,
-            type,
+            type: toHighchartsType(type),
             spacing: [16, 12, 12, 8],
             style: { fontFamily: 'manrope, sans-serif' },
          },
@@ -275,24 +311,11 @@ export class ForumHighchartsComponent implements OnInit {
             },
          },
          plotOptions: {
-            area: {
-               stacking: 'normal',
-               lineWidth: 1.5,
-               fillOpacity: 0.28,
-               linecap: 'round',
-               marker: {
-                  enabled: false,
-                  states: { hover: { enabled: true, radius: 3 } },
-               },
-            },
-            line: {
-               lineWidth: 1.8,
-               linecap: 'round',
-               marker: {
-                  enabled: false,
-                  states: { hover: { enabled: true, radius: 3 } },
-               },
-            },
+            area: { ...areaStyle, lineWidth: 0 },
+            areaspline: { ...areaStyle, lineWidth: 0 },
+            column: { ...columnStyle },
+            line: { ...lineStyle },
+            spline: { ...lineStyle },
             series: {
                animation: false,
                states: {
@@ -348,7 +371,7 @@ export class ForumHighchartsComponent implements OnInit {
             const hidden = new Set(this.store.selectSnapshot(ChartState.getHiddenForumIds));
             const chartSeries: Highcharts.SeriesOptionsType[] = series.map((serie) => ({
                id: serie.key,
-               type: this.type(),
+               type: toHighchartsType(this.type()),
                name: serie.name,
                color: serie.color,
                visible: !hidden.has(serie.key),
