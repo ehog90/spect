@@ -11,7 +11,7 @@ import {
    Type,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { ComponentInputs, RegorModalRef, RegorModalVariant } from './modal-ref';
+import { ComponentInputs, RegorModalRef, RegorModalSize } from './modal-ref';
 import { RegorDialogComponent } from './regor-dialog.component';
 
 type ModalEntry = {
@@ -20,7 +20,9 @@ type ModalEntry = {
 };
 
 export type RegorModalOptions<T> = {
-   variant?: RegorModalVariant;
+   size?: RegorModalSize;
+   /** Set to false when the content manages its own padding (e.g. sticky headers and footers). */
+   padded?: boolean;
    header?: string;
    inputs?: ComponentInputs<T>;
 };
@@ -66,7 +68,8 @@ export class RegorModalService {
       this.appRef.attachView(cmpRef.hostView);
       document.body.appendChild(cmpRef.location.nativeElement);
 
-      cmpRef.instance.variant = options.variant ?? 'transparent';
+      cmpRef.instance.size = options.size ?? 'md';
+      cmpRef.instance.padded = options.padded ?? true;
       cmpRef.instance.header = options.header ?? '';
       cmpRef.changeDetectorRef.detectChanges(); // render chrome + resolve contentHost
 

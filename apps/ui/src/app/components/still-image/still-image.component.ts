@@ -8,6 +8,7 @@ import { Component, ElementRef, effect, input, viewChild } from '@angular/core';
  * Display modes via host classes:
  * - `still-cover`: fills the host like `background-size: cover`
  * - `still-contain`: scales like an `<img>` honoring the host's max-width/max-height
+ * - `still-fill`: fills the host like `object-fit: contain`, so the host's box never depends on the image
  */
 @Component({
    selector: 'regor-still-image',
@@ -40,6 +41,17 @@ import { Component, ElementRef, effect, input, viewChild } from '@angular/core';
          :host(.still-contain) canvas {
             max-width: 100%;
             max-height: inherit;
+         }
+
+         :host(.still-fill) {
+            width: 100%;
+            height: 100%;
+         }
+
+         :host(.still-fill) canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
          }
       `,
    ],

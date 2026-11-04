@@ -10,7 +10,8 @@ export type ComponentInputs<T> = {
    [K in keyof T]?: T[K] extends InputSignal<infer V> | ModelSignal<infer V> ? V : T[K];
 };
 
-export type RegorModalVariant = 'transparent' | 'solid' | 'opaque';
+/** `md` suits forms; `lg` suits wide content such as heatmaps, galleries and user files. */
+export type RegorModalSize = 'md' | 'lg';
 
 /**
  * Handle to an open modal (replaces ngx-bootstrap `BsModalRef`).

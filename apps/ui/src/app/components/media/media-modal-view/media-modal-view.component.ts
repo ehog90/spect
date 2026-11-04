@@ -96,7 +96,7 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
          @if (imageView) {
             @if (!animatedImagesEnabled() && currentMedia?.isAnimated) {
                <regor-still-image
-                  class="mv-image still-contain"
+                  class="mv-image still-fill"
                   [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
                   (click)="$event.stopPropagation()"
                />

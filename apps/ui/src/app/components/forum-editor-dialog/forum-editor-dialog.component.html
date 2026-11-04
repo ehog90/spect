@@ -1,160 +1,151 @@
-<form name="forumForm" #forumForm>
-   <div class="card bg-dark mb-1" regorForumColoring [brColor]="watchedForum.visualData.backgroundColor">
-      <div
-         class="card-header flex"
-         regorForumColoring
-         [bgColor]="watchedForum.visualData.backgroundColor"
-         [fgColor]="watchedForum.visualData.foregroundColor"
-      >
-         @if (watchedForum.name && watchedForum.disqusID) {
-            <div class="flex">
-               <h5 class="mr-2">{{ watchedForum.name }}</h5>
-               ({{ watchedForum.disqusID }})
-            </div>
-         } @else {
-            <h5 class="mr-2">Elnevezés és Disqus-azonosító</h5>
-         }
+<div class="fe">
+   <div class="fe-scroll">
+      <div class="fe-preview">
+         <regor-watched-forum-card [forum]="preview()">
+            <p wfc-body class="fe-sample">
+               Így fog kinézni egy komment ebből a fórumból. <b>Félkövér</b> és
+               <span class="fe-link">link</span>
+               is látszik.
+            </p>
+            <regor-comment-user-badge
+               fallbackName="Minta Elek"
+               [time]="sampleTime"
+               [foreground]="foregroundColor()"
+            />
+         </regor-watched-forum-card>
+         <p class="fe-hint" [class.is-warning]="isLowContrast()">
+            <fa-icon [icon]="['fas', isLowContrast() ? 'exclamation-triangle' : 'check-circle']" />
+            Kontraszt: {{ contrast().toFixed(1) }}:1
+            @if (isLowContrast()) {
+               – nehezen olvasható színkombináció
+            }
+         </p>
       </div>
-      <div class="card-body" regorForumColoring [bgColorOpaque]="watchedForum.visualData.backgroundColor">
-         <div class="flex flex-wrap -mx-3">
-            <div class="w-full md:w-1/2 lg:w-1/4 px-3">
-               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
-                  <label for="disqusId" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
-                     >Fórum Disqus-azonosítója:
-                  </label>
-                  <input
-                     type="text"
-                     class="form-control"
-                     regorForumColoring
-                     [bgColor]="watchedForum.visualData.foregroundColor"
-                     [fgColor]="watchedForum.visualData.backgroundColor"
-                     [brColor]="watchedForum.visualData.foregroundColor"
-                     [(ngModel)]="watchedForum.disqusID"
-                     name="disqusId"
-                     required
-                  />
-               </div>
+
+      <section class="fe-section">
+         <h5 class="fe-section-title"><fa-icon [icon]="['fas', 'id-card']" />Alapadatok</h5>
+         <div class="fe-grid">
+            <div class="fe-field">
+               <label class="fe-label" for="disqusId">Disqus-azonosító</label>
+               <input
+                  id="disqusId"
+                  name="disqusId"
+                  type="text"
+                  class="fe-input"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="pl. regor"
+                  [value]="disqusId()"
+                  (input)="disqusId.set(inputValue($event))"
+                  (keydown.enter)="submit()"
+                  required
+               />
             </div>
-            <div class="w-full md:w-1/2 lg:w-1/4 px-3 mt-2 md:mt-0">
-               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
-                  <label for="name" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
-                     >Fórum Elnevezése:
-                  </label>
-                  <input
-                     type="text"
-                     class="form-control spect-input"
-                     regorForumColoring
-                     [bgColor]="watchedForum.visualData.foregroundColor"
-                     [fgColor]="watchedForum.visualData.backgroundColor"
-                     [brColor]="watchedForum.visualData.foregroundColor"
-                     [(ngModel)]="watchedForum.name"
-                     name="name"
-                     required
-                  />
-               </div>
-            </div>
-            <div class="w-full md:w-1/2 lg:w-1/4 px-3">
-               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
-                  <label
-                     for="backgroundColor"
-                     regorForumColoring
-                     [fgColor]="watchedForum.visualData.foregroundColor"
-                     >Háttérszín:
-                  </label>
-                  <div>
-                     <input
-                        type="color"
-                        class="mr-2"
-                        [(ngModel)]="watchedForum.visualData.backgroundColor"
-                        name="backgroundColor"
-                        id="backgroundColor"
-                        required
-                     />
-                  </div>
-               </div>
-            </div>
-            <div class="w-full md:w-1/2 lg:w-1/4 px-3">
-               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
-                  <label
-                     for="foregroundColor"
-                     regorForumColoring
-                     [fgColor]="watchedForum.visualData.foregroundColor"
-                     >Betűszín:
-                  </label>
-                  <div>
-                     <input
-                        type="color"
-                        class="mr-2"
-                        [(ngModel)]="watchedForum.visualData.foregroundColor"
-                        name="foregroundColor"
-                        id="foregroundColor"
-                        required
-                     />
-                  </div>
-               </div>
+            <div class="fe-field">
+               <label class="fe-label" for="name">Elnevezés</label>
+               <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  class="fe-input"
+                  autocomplete="off"
+                  placeholder="pl. Regor"
+                  [value]="name()"
+                  (input)="name.set(inputValue($event))"
+                  (keydown.enter)="submit()"
+                  required
+               />
             </div>
          </div>
-         <div class="flex flex-wrap -mx-3">
-            <div class="w-full md:w-1/2 px-3">
-               <div class="mt-1 mb-1 md:mt-2 md:mb-2">
-                  <label for="svg" regorForumColoring [fgColor]="watchedForum.visualData.foregroundColor"
-                     >Ikon:
-                  </label>
-                  <div>
-                     <input
-                        type="file"
-                        name="svg"
-                        id="svg"
-                        regorForumColoring
-                        [bgColor]="watchedForum.visualData.foregroundColor"
-                        [fgColor]="watchedForum.visualData.backgroundColor"
-                        [brColor]="watchedForum.visualData.foregroundColor"
-                        #svgUpload
-                        (change)="uploadSvg(svgUpload)"
-                     />
-                  </div>
-                  <div class="mt-1">
-                     <button
-                        (click)="removeSvg()"
-                        regorForumColoring
-                        class="btn btn-sm"
-                        [bgColor]="watchedForum.visualData.foregroundColor"
-                        [fgColor]="watchedForum.visualData.backgroundColor"
-                        [brColor]="watchedForum.visualData.foregroundColor"
-                     >
-                        <fa-icon icon="trash" class="mr-1" /> Ikon eltávolítása
-                     </button>
-                  </div>
-               </div>
+      </section>
+
+      <section class="fe-section">
+         <h5 class="fe-section-title"><fa-icon [icon]="['fas', 'palette']" />Színek</h5>
+         <div class="fe-grid">
+            <label class="fe-color" for="backgroundColor">
+               <span class="fe-swatch" [style.background]="backgroundColor()">
+                  <input
+                     id="backgroundColor"
+                     name="backgroundColor"
+                     type="color"
+                     [value]="backgroundColor()"
+                     (input)="backgroundColor.set(inputValue($event))"
+                  />
+               </span>
+               <span class="fe-color-text">
+                  <span class="fe-color-name">Háttérszín</span>
+                  <span class="fe-hex">{{ backgroundColor() }}</span>
+               </span>
+            </label>
+            <label class="fe-color" for="foregroundColor">
+               <span class="fe-swatch" [style.background]="foregroundColor()">
+                  <input
+                     id="foregroundColor"
+                     name="foregroundColor"
+                     type="color"
+                     [value]="foregroundColor()"
+                     (input)="foregroundColor.set(inputValue($event))"
+                  />
+               </span>
+               <span class="fe-color-text">
+                  <span class="fe-color-name">Betűszín</span>
+                  <span class="fe-hex">{{ foregroundColor() }}</span>
+               </span>
+            </label>
+         </div>
+      </section>
+
+      <section class="fe-section">
+         <h5 class="fe-section-title"><fa-icon [icon]="['fas', 'image']" />Ikon</h5>
+         <div class="fe-icon-row">
+            <div
+               class="fe-icon-preview"
+               [style.background]="backgroundColor()"
+               [style.color]="foregroundColor()"
+            >
+               @if (icon()) {
+                  <svg [style.fill]="foregroundColor()" [innerHTML]="icon() | safeHtml"></svg>
+               } @else {
+                  <fa-icon [icon]="['fas', 'image']" class="fe-icon-empty" />
+               }
             </div>
-            <div class="w-full md:w-1/2 px-3">
-               <label
-                  for="svg-container"
-                  regorForumColoring
-                  [fgColor]="watchedForum.visualData.foregroundColor"
-                  >Előnézet:
+            <div class="fe-icon-actions">
+               <label class="fe-upload" for="svg">
+                  <fa-icon [icon]="['fas', 'upload']" />
+                  <span>{{ icon() ? 'Ikon cseréje' : 'SVG-ikon feltöltése' }}</span>
+                  <input
+                     id="svg"
+                     name="svg"
+                     type="file"
+                     accept=".svg,image/svg+xml"
+                     #svgUpload
+                     (change)="uploadSvg(svgUpload)"
+                  />
                </label>
-               <div class="svg-container" id="svg-container">
-                  <svg
-                     regorForumColoring
-                     [fgColorSvg]="watchedForum.visualData.foregroundColor"
-                     [innerHTML]="watchedForum.visualData.icon | safeHtml"
-                  ></svg>
-               </div>
+               @if (icon()) {
+                  <regor-ui-button variant="danger" [icon]="['fas', 'trash']" (click)="removeSvg()">
+                     Eltávolítás
+                  </regor-ui-button>
+               }
             </div>
          </div>
-      </div>
+         @if (iconError(); as error) {
+            <p class="fe-hint is-warning"><fa-icon [icon]="['fas', 'exclamation-triangle']" />{{ error }}</p>
+         }
+      </section>
    </div>
-   <div class="flex flex-wrap -mx-3 mt-2">
-      <div class="flex-1 px-3">
-         <button
-            id="save-forum-details"
-            class="btn btn-primary"
-            (click)="save.emit(watchedForum); bsModalRef.hide()"
-            [disabled]="!(watchedForum.name && watchedForum.disqusID)"
-         >
-            <fa-icon [icon]="['fas', 'save']" /> Mentés
-         </button>
-      </div>
+
+   <div class="fe-footer">
+      <regor-ui-button (click)="cancel()">Mégse</regor-ui-button>
+      <regor-ui-button
+         id="save-forum-details"
+         variant="primary"
+         [icon]="['fas', 'save']"
+         [disabled]="!isValid()"
+         (click)="submit()"
+      >
+         Mentés
+      </regor-ui-button>
    </div>
-</form>
+</div>

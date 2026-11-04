@@ -88,7 +88,8 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
          HeatmapDialogComponent,
          { userData: this.userStatus() },
-         'modal-lg full-dialog-transparent',
+         'lg',
+         'Hőtérkép',
       );
    }
 
@@ -109,7 +110,8 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
          MediaContainerComponent,
          { displayedInDialog: true, userId: this.userStatus()?.userId },
-         'modal-lg full-dialog-solid',
+         'lg',
+         'Képek',
       );
       mediaContainer.displayView();
    }
@@ -118,7 +120,8 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       this.modalWindowService.showModalWindow<UserFileComponent>(
          UserFileComponent,
          { displayedInDialog: true, userId: this.userId() },
-         'modal-lg full-dialog-solid',
+         'lg',
+         'Felhasználó',
       );
    }
 }

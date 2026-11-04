@@ -1,40 +1,99 @@
-@use "../../../styling/_variables/variables.nontheme" as *;
+:host {
+   display: block;
+}
 
-.regor-entry {
-  background-color: #f9f9f9;
-  border: 1px solid #919191;
-  border-radius: 3px;
-  margin-bottom: 1px;
-  padding-top: 3px;
-  padding-bottom: 3px;
+.ws-title {
+   margin: 0.4rem 0 0.8rem;
+   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+   font-weight: 800;
+   letter-spacing: -0.02em;
+   background: linear-gradient(115deg, var(--bs-primary) 25%, rgba(var(--bs-primary-rgb), 0.55));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
+   color: transparent;
 }
-div.comment {
-  font-size: 110%;
-  font-style: italic;
-  margin-bottom: 3px;
-  margin-top: 3px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #3f3f3f;
+
+.ws-section {
+   margin-bottom: 0.9rem;
+   padding: 0.9rem 1rem;
+   border-radius: 1.1rem;
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
+   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
 }
-.card-body,
-.card-footer {
-  padding: 0.6rem;
+
+.ws-section-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0 0 0.8rem;
+   font-size: 0.82rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.85;
 }
-.user-title {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
+
+.ws-toolbar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.8rem;
+   flex-wrap: wrap;
+   margin: 0 0 0.9rem;
 }
-.watch-rule-container {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-  padding: $padding-topbottom $padding-leftright;
-  border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) calc(0.25rem - 1px)
-    calc(0.25rem - 1px);
-  h5 {
-    font-size: 110%;
-    .action {
-      cursor: pointer;
-    }
-  }
+
+.ws-summary {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.55rem;
+   color: var(--bs-primary);
+   font-weight: 600;
+   opacity: 0.85;
+}
+
+.ws-count {
+   padding: 0.05rem 0.55rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.18);
+   font-size: 0.75rem;
+   font-variant-numeric: tabular-nums;
+}
+
+.ws-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+   gap: 0.8rem;
+}
+
+.ws-toggle {
+   font-size: 0.85rem;
+}
+
+.ws-spacer {
+   flex: 1 1 0;
+}
+
+.ws-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 0.6rem;
+   padding: 2rem 1rem;
+   border-radius: 0.9rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.3);
+   font-weight: 600;
+   opacity: 0.8;
+}
+
+.ws-empty-icon {
+   font-size: 1.8rem;
+   opacity: 0.6;
 }

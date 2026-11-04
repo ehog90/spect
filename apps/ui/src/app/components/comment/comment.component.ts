@@ -214,16 +214,19 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    }
 
    public displayHeatmap() {
-      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
-         userData: this.userStatus(),
-      });
+      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
+         HeatmapDialogComponent,
+         { userData: this.userStatus() },
+         'lg',
+         'Hőtérkép',
+      );
    }
 
    public displayHistory() {
       this.modalWindowService.showModalWindow<LastByUserComponent>(
          LastByUserComponent,
          { userId: this.comment().commentBody.author.userId },
-         'modal-lg full-dialog-solid',
+         'lg',
          'Felhasználó legutóbbi kommentjei',
       );
    }
@@ -232,7 +235,8 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
          {},
-         'modal-lg full-dialog-opaque',
+         'lg',
+         'Média',
       );
       imageDialog.setMedia(media, this.comment().images);
    }
@@ -278,7 +282,8 @@ export class CommentComponent extends WithUserStatus implements OnInit {
             displayedInDialog: true,
             userId: this.fetchedUserStatus().userId,
          },
-         'modal-lg full-dialog-solid',
+         'lg',
+         'Képek',
       );
       mediaContainer.displayView();
    }
@@ -290,7 +295,8 @@ export class CommentComponent extends WithUserStatus implements OnInit {
             displayedInDialog: true,
             userId: this.comment().commentBody.author.userId,
          },
-         'modal-lg full-dialog-solid',
+         'lg',
+         'Felhasználó',
       );
    }
 

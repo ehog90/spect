@@ -1,5 +1,5 @@
 import { Injectable, inject, Type } from '@angular/core';
-import { ComponentInputs, RegorModalVariant } from '@app/overlays/modal-ref';
+import { ComponentInputs, RegorModalSize } from '@app/overlays/modal-ref';
 import { RegorModalService } from '@app/overlays/modal.service';
 
 @Injectable({
@@ -8,32 +8,20 @@ import { RegorModalService } from '@app/overlays/modal.service';
 export class ModalWindowService {
    private readonly modalService = inject(RegorModalService);
 
-   /**
-    * Opens `component` in a full-screen modal and returns its instance.
-    * `wrapperClass` keeps the legacy `full-dialog-{transparent|solid|opaque}` strings for
-    * backwards compatibility with existing call sites; it is mapped to a modal variant.
-    */
+   /** Opens `component` in a modal panel (a bottom sheet on phones) and returns its instance. */
    public showModalWindow<T>(
       component: Type<T>,
       parameters: ComponentInputs<T>,
-      wrapperClass = 'full-dialog-transparent',
+      size: RegorModalSize = 'md',
       header = '',
+      padded = true,
    ): T {
       const ref = this.modalService.open<T>(component, {
-         variant: this.resolveVariant(wrapperClass),
+         size,
          header,
+         padded,
          inputs: parameters,
       });
       return ref.content;
-   }
-
-   private resolveVariant(wrapperClass: string): RegorModalVariant {
-      if (wrapperClass.includes('opaque')) {
-         return 'opaque';
-      }
-      if (wrapperClass.includes('solid')) {
-         return 'solid';
-      }
-      return 'transparent';
    }
 }

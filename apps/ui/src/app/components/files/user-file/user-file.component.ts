@@ -123,10 +123,15 @@ export class UserFileComponent {
    }
 
    public displayHeatmap(label = false) {
-      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(HeatmapDialogComponent, {
-         userData: this.userStatus(),
-         activity: label ? this.labelActivity() : undefined,
-      });
+      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
+         HeatmapDialogComponent,
+         {
+            userData: this.userStatus(),
+            activity: label ? this.labelActivity() : undefined,
+         },
+         'lg',
+         'Hőtérkép',
+      );
    }
 
    public downloadSavedComments() {

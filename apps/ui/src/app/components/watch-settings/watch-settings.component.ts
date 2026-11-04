@@ -1,158 +1,138 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { WatchedForum } from '@app/types/forum.type';
-import { User } from '@app/types/user.type';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { ModalWindowService } from '@services/modal-window.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
-import { createMonitorSignal } from '@rx/stream-monitor';
+import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { mergeMap, take } from 'rxjs/operators';
 
 import { WatchedForumDataService } from './../../services/data/watched-forum-data.service';
-import { AccordionComponent } from '../accordion/accordion.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
-import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
+import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
+import { ToggleComponent } from '../toggle/toggle.component';
+import { UiButtonComponent } from '../ui/button/ui-button.component';
+import { WatchedForumCardComponent } from './watched-forum-card/watched-forum-card.component';
+
+type ForumGroup = {
+   key: 'active' | 'inactive';
+   title: string;
+   icon: IconProp;
+   forums: WatchedForum[];
+};
 
 @Component({
    selector: 'regor-watch-settings',
    template: `
-      <h2 class="text-primary">Megfigyelés</h2>
+      <h2 class="ws-title">Megfigyelés</h2>
 
-      <regor-accordion id="accordion-watched-forums" [expanded]="true">
-         <div accordion-title><fa-icon [icon]="['fas', 'star']" class="mr-1" /> Figyelt fórumok</div>
-         <div accordion-content>
-            <div>
-               @if (watchedForums().length === 0) {
-                  <span class="text-primary">Nincs figyelt fórum.</span>
-               }
-               <div class="flex flex-wrap -mx-3">
-                  @for (forum of watchedForums(); track forum) {
-                     <div class="w-full md:w-1/2 lg:w-1/3 px-3">
-                        <div
-                           class="card bg-dark mb-1"
-                           regorForumColoring
-                           [brColor]="forum.visualData.backgroundColor"
+      <div class="ws-toolbar">
+         <span class="ws-summary">
+            <fa-icon [icon]="['fas', 'star']" />{{ watchedForums().length }} figyelt fórum
+         </span>
+         <regor-ui-button
+            id="new-watched-forum"
+            variant="primary"
+            [icon]="['fas', 'plus']"
+            (click)="editForum()"
+         >
+            Új figyelt fórum
+         </regor-ui-button>
+      </div>
+
+      <regor-loading-decorator [streamMonitor]="streamMonitor()">
+         @if (loaded() && watchedForums().length === 0) {
+            <section class="ws-section">
+               <div class="ws-empty">
+                  <fa-icon [icon]="['fas', 'star']" class="ws-empty-icon" />
+                  <span>Nincs figyelt fórum.</span>
+               </div>
+            </section>
+         }
+         @for (group of groups(); track group.key) {
+            <section class="ws-section" [id]="'watched-forums-' + group.key">
+               <h5 class="ws-section-title">
+                  <fa-icon [icon]="group.icon" />{{ group.title }}
+                  <span class="ws-count">{{ group.forums.length }}</span>
+               </h5>
+               <div class="ws-grid">
+                  @for (forum of group.forums; track forum.disqusID) {
+                     <regor-watched-forum-card [forum]="forum">
+                        <regor-toggle
+                           class="ws-toggle"
+                           [id]="'ws-active-' + forum.disqusID"
+                           [toggleValue]="!forum.deactivated"
+                           labelToggleOn="Aktív"
+                           labelToggleOff="Inaktív"
+                           (changed)="toggleForum(forum)"
+                        />
+                        <span class="ws-spacer"></span>
+                        <regor-ui-button [icon]="['fas', 'edit']" (click)="editForum(forum)">
+                           Szerkesztés
+                        </regor-ui-button>
+                        <regor-ui-button
+                           variant="danger"
+                           [icon]="['fas', 'trash']"
+                           (click)="removeForum(forum.disqusID)"
                         >
-                           <div
-                              class="card-header flex"
-                              regorForumColoring
-                              [visualData]="forum.visualData"
-                              [class.strike]="forum.deactivated"
-                           >
-                              <h5 class="mr-2">
-                                 <regor-forum-glyph
-                                    class="mr-1"
-                                    [showFallback]="false"
-                                    [forumId]="forum.disqusID"
-                                    [visualData]="forum?.visualData"
-                                 />
-                                 {{ forum.name }}
-                              </h5>
-                              ({{ forum.disqusID }})
-                           </div>
-                           <div
-                              class="card-body"
-                              regorForumColoring
-                              [bgColorOpaque]="forum.visualData.backgroundColor"
-                           >
-                              <button
-                                 (click)="removeForum(forum.disqusID)"
-                                 class="btn btn-sm mr-2"
-                                 regorForumColoring
-                                 [brColor]="forum.visualData.backgroundColor"
-                                 [fgColor]="forum.visualData.backgroundColor"
-                                 [bgColorOpaque]="forum.visualData.foregroundColor"
-                              >
-                                 <fa-icon [icon]="['fas', 'trash']" class="mr-1" />Törlés
-                              </button>
-                              @if (!forum.deactivated) {
-                                 <button
-                                    (click)="deactivateForum(forum.disqusID)"
-                                    class="btn btn-sm mr-2"
-                                    regorForumColoring
-                                    [brColor]="forum.visualData.backgroundColor"
-                                    [fgColor]="forum.visualData.backgroundColor"
-                                    [bgColorOpaque]="forum.visualData.foregroundColor"
-                                 >
-                                    <fa-icon [icon]="['fas', 'toggle-off']" class="mr-1" />Deaktiválás
-                                 </button>
-                              }
-                              @if (forum.deactivated) {
-                                 <button
-                                    (click)="activateForum(forum.disqusID)"
-                                    class="btn btn-sm mr-2"
-                                    regorForumColoring
-                                    [brColor]="forum.visualData.backgroundColor"
-                                    [fgColor]="forum.visualData.backgroundColor"
-                                    [bgColorOpaque]="forum.visualData.foregroundColor"
-                                 >
-                                    <fa-icon [icon]="['fas', 'toggle-on']" class="mr-1" />Aktiválás
-                                 </button>
-                              }
-                              <button
-                                 regorForumColoring
-                                 [brColor]="forum.visualData.backgroundColor"
-                                 [fgColor]="forum.visualData.backgroundColor"
-                                 [bgColorOpaque]="forum.visualData.foregroundColor"
-                                 (click)="editForum(forum)"
-                                 class="btn btn-primary btn-sm"
-                              >
-                                 <fa-icon [icon]="['fas', 'edit']" class="mr-1" />Szerkesztés
-                              </button>
-                           </div>
-                        </div>
-                     </div>
+                           Törlés
+                        </regor-ui-button>
+                     </regor-watched-forum-card>
                   }
                </div>
-            </div>
-         </div>
-         <div accordion-footer>
-            <button id="new-watched-forum" class="btn btn-primary" (click)="editForum()">
-               Új figyelt fórum...
-            </button>
-         </div>
-      </regor-accordion>
+            </section>
+         }
+      </regor-loading-decorator>
    `,
    styleUrls: ['./watch-settings.component.scss'],
-   imports: [AccordionComponent, FaIconComponent, ForumColoringDirective, ForumGlyphComponent],
+   imports: [
+      FaIconComponent,
+      LoadingDecoratorComponent,
+      ToggleComponent,
+      UiButtonComponent,
+      WatchedForumCardComponent,
+   ],
 })
 export class WatchSettingsComponent implements OnInit {
    private watchedForumDataService = inject(WatchedForumDataService);
    private modalWindowService = inject(ModalWindowService);
    private essentialDataService = inject(EssentialDataService);
 
-   // #region Properties (3)
+   // #region Properties (4)
 
-   public allUsers: User[] = [];
+   public readonly groups = computed<ForumGroup[]>(() => {
+      const forums = this.watchedForums();
+      return [
+         {
+            key: 'active',
+            title: 'Aktív fórumok',
+            icon: ['fas', 'toggle-on'],
+            forums: forums.filter((forum) => !forum.deactivated),
+         },
+         {
+            key: 'inactive',
+            title: 'Inaktív fórumok',
+            icon: ['fas', 'toggle-off'],
+            forums: forums.filter((forum) => forum.deactivated),
+         },
+      ].filter((group) => group.forums.length > 0) as ForumGroup[];
+   });
+   public readonly loaded = signal(false);
    public streamMonitor = createMonitorSignal();
    public readonly watchedForums = signal<WatchedForum[]>([]);
 
-   // #endregion Properties (3)
-
-   // #region Constructors (1)
-
-   constructor() {}
-
-   // #endregion Constructors (1)
+   // #endregion Properties (4)
 
    // #region Public Methods (6)
 
-   public activateForum(id: string) {
-      this.watchedForumDataService.activateWatchedForum(id).subscribe(
-         () => {
-            this.getAllForums();
-         },
-         (_) => {},
-      );
-   }
-
-   public deactivateForum(id: string) {
-      this.watchedForumDataService.deactivateWatchedForum(id).subscribe(
-         () => {
-            this.getAllForums();
-         },
-         (_) => {},
-      );
+   public toggleForum(forum: WatchedForum) {
+      const request = forum.deactivated
+         ? this.watchedForumDataService.activateWatchedForum(forum.disqusID)
+         : this.watchedForumDataService.deactivateWatchedForum(forum.disqusID);
+      request.subscribe({
+         next: () => this.getAllForums(),
+         error: () => this.getAllForums(),
+      });
    }
 
    public editForum(watchedForum: WatchedForum | null = null) {
@@ -160,13 +140,14 @@ export class WatchSettingsComponent implements OnInit {
       const forumDialog = this.modalWindowService.showModalWindow<ForumEditorDialogComponent>(
          ForumEditorDialogComponent,
          watchedForum ? { watchedForum } : {},
-         'full-dialog-opaque',
+         'md',
          header,
+         false,
       );
       forumDialog.save
          .pipe(
             take(1),
-            mergeMap((x: any) => this.watchedForumDataService.putWatchedForum(x)),
+            mergeMap((forum) => this.watchedForumDataService.putWatchedForum(forum)),
          )
          .subscribe(() => {
             this.getAllForums();
@@ -174,7 +155,12 @@ export class WatchSettingsComponent implements OnInit {
    }
 
    public getAllForums() {
-      this.essentialDataService.getEssentialData().subscribe((f) => this.watchedForums.set(f.watchedForums));
+      // The loader replaces the content, so only show it on the first load.
+      const request = this.essentialDataService.getEssentialData();
+      (this.loaded() ? request : request.pipe(monitorSignal(this.streamMonitor))).subscribe((f) => {
+         this.watchedForums.set(f.watchedForums);
+         this.loaded.set(true);
+      });
    }
 
    public ngOnInit() {
@@ -185,12 +171,10 @@ export class WatchSettingsComponent implements OnInit {
       if (!confirm(`Biztosan törlöd ezt: ${id}?`)) {
          return;
       }
-      this.watchedForumDataService.deleteWatchedForum(id).subscribe(
-         () => {
-            this.getAllForums();
-         },
-         (_) => {},
-      );
+      this.watchedForumDataService.deleteWatchedForum(id).subscribe({
+         next: () => this.getAllForums(),
+         error: () => this.getAllForums(),
+      });
    }
 
    // #endregion Public Methods (6)
