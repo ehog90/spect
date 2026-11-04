@@ -1,22 +1,6 @@
-export interface Small {
-  permalink: string;
-  cache: string;
-}
+import type { Avatar } from './shared/avatar.types';
 
-export interface Large {
-  permalink: string;
-  cache: string;
-}
-
-export interface Avatar {
-  small: Small;
-  isCustom: boolean;
-  permalink: string;
-  cache: string;
-  large: Large;
-}
-
-export interface DisqusUser {
+export type DisqusUser = {
   disable3rdPartyTrackers: boolean;
   isPowerContributor: boolean;
   isPrimary: boolean;
@@ -40,9 +24,9 @@ export interface DisqusUser {
   avatar: Avatar;
   signedUrl: string;
   isAnonymous: boolean;
-}
+};
 
-export interface DisqusUserResponse {
+export type DisqusUserResponse = {
   code: number;
   response: DisqusUser;
-}
+};

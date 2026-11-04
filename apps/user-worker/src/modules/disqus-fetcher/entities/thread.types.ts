@@ -1,4 +1,4 @@
-export interface DisqusThread {
+export type DisqusThread = {
   feed: string;
   dislikes: number;
   likes: number;
@@ -25,4 +25,4 @@ export interface DisqusThread {
   validateAllPosts: boolean;
   title: string;
   highlightedPost?: any;
-}
+};

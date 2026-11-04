@@ -2,7 +2,7 @@ import { UserStatus } from '@ehog90/spect-entities/user';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
-import { DisqusUser } from '../../../disqus-fetcher/entities/user';
+import { DisqusUser } from '../../../disqus-fetcher/entities/user.types';
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';

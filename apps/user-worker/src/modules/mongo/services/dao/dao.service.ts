@@ -7,7 +7,7 @@ import { createHash } from 'crypto';
 import moment from 'moment';
 import { Model } from 'mongoose';
 
-import { DisqusUser } from '../../../disqus-fetcher/entities/user';
+import { DisqusUser } from '../../../disqus-fetcher/entities/user.types';
 @Injectable()
 export class DaoService implements OnModuleInit {
   // #region Properties (1)

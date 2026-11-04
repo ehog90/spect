@@ -1,0 +1,30 @@
+import type { Author } from './shared/author.types';
+import type { Medium } from './shared/medium.types';
+
+export type DisqusPost = {
+  editableUntil: Date;
+  dislikes: number;
+  thread: string;
+  numReports: number;
+  likes: number;
+  message: string;
+  id: string;
+  createdAt: Date;
+  author: Author;
+  media: Medium[];
+  isSpam: boolean;
+  isDeletedByAuthor: boolean;
+  isHighlighted: boolean;
+  parent?: string;
+  isApproved: boolean;
+  isDeleted: boolean;
+  isFlagged: boolean;
+  raw_message: string;
+  isAtFlagLimit: boolean;
+  canVote: boolean;
+  forum: string;
+  points: number;
+  moderationLabels: string[];
+  isEdited: boolean;
+  sb: boolean;
+};
