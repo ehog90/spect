@@ -9,7 +9,7 @@ import {
    linkedSignal,
    signal,
 } from '@angular/core';
-import { IAvatarPalette } from '@app/utils/avatar-palette';
+import { AvatarPalette } from '@app/utils/avatar-palette';
 import { AvatarPaletteService } from '@services/avatar-palette.service';
 import { ViewportObserverService } from '@services/viewport-observer.service';
 
@@ -38,7 +38,7 @@ export class AvatarImageDirective {
       return this.nearViewport() && userName ? `/avatars/${encodeURIComponent(userName)}.jpg` : null;
    });
    private readonly loadedState = linkedSignal({ source: this.src, computation: () => false });
-   private readonly paletteState = linkedSignal<string | null, IAvatarPalette | null>({
+   private readonly paletteState = linkedSignal<string | null, AvatarPalette | null>({
       source: this.src,
       computation: () => null,
    });

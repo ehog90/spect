@@ -3,7 +3,7 @@ import { ToastService } from '@services/toast.service';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 
-import { IUser } from '../interfaces';
+import { User } from '@app/types/user.type';
 import { BackendService } from './backend.service';
 import { UserDataService } from './data/user-data.service';
 
@@ -23,7 +23,7 @@ export class UserManagementService {
 
    // #region Public Methods (4)
 
-   public blockUser(userId: string): Observable<IUser> {
+   public blockUser(userId: string): Observable<User> {
       return this.userDataService.blockUser(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás sikertelen!');
@@ -35,7 +35,7 @@ export class UserManagementService {
       );
    }
 
-   public blockUserDisqus(userId: string): Observable<IUser> {
+   public blockUserDisqus(userId: string): Observable<User> {
       return this.userDataService.blockUserDisqus(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás sikertelen!');
@@ -47,7 +47,7 @@ export class UserManagementService {
       );
    }
 
-   public unblockUser(userId: string): Observable<IUser> {
+   public unblockUser(userId: string): Observable<User> {
       return this.userDataService.unblockUser(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás feloldása sikertelen!');
@@ -57,7 +57,7 @@ export class UserManagementService {
       );
    }
 
-   public unblockUserDisqus(userId: string): Observable<IUser> {
+   public unblockUserDisqus(userId: string): Observable<User> {
       return this.userDataService.unblockUserDisqus(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás feloldása sikertelen!');
@@ -67,7 +67,7 @@ export class UserManagementService {
       );
    }
 
-   public flagbotUser(userId: string): Observable<IUser> {
+   public flagbotUser(userId: string): Observable<User> {
       return this.userDataService.flagbotUser(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Flagbot beállítása sikertelen!');
@@ -79,7 +79,7 @@ export class UserManagementService {
       );
    }
 
-   public unFlagbotUser(userId: string): Observable<IUser> {
+   public unFlagbotUser(userId: string): Observable<User> {
       return this.userDataService.unflagbotUser(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Flagbot levétele sikertelen!');

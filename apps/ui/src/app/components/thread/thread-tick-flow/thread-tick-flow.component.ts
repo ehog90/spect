@@ -3,17 +3,17 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { filter } from 'rxjs/operators';
 
-import { ITickEvent } from '../../../interfaces';
+import { TickEvent } from '@app/types/live.type';
 import { LiveDataService } from '../../../services/live-data.service';
 
 type TickTone = 'thread-flow-up' | 'thread-flow-down' | 'thread-flow-comment';
 
-interface IThreadFlowParticle {
+type ThreadFlowParticle = {
    readonly id: number;
    readonly icon: string;
    readonly tone: TickTone;
    readonly offset: string;
-}
+};
 
 const MAX_FLOW_PARTICLES = 12;
 
@@ -40,7 +40,7 @@ export class ThreadTickFlowComponent implements OnInit {
    private nextId = 0;
 
    public readonly threadId = input.required<string>();
-   public readonly particles = signal<IThreadFlowParticle[]>([]);
+   public readonly particles = signal<ThreadFlowParticle[]>([]);
 
    public ngOnInit(): void {
       this.liveDataService.tickEvents
@@ -60,7 +60,7 @@ export class ThreadTickFlowComponent implements OnInit {
       this.particles.update((list) => list.filter((particle) => particle.id !== id));
    }
 
-   private flowOf(tick: ITickEvent): { icon: string; tone: TickTone } | null {
+   private flowOf(tick: TickEvent): { icon: string; tone: TickTone } | null {
       if (tick.eventType === 'COMMENT') {
          return { icon: 'comment', tone: 'thread-flow-comment' };
       }
@@ -74,7 +74,7 @@ export class ThreadTickFlowComponent implements OnInit {
    }
 
    private spawn(icon: string, tone: TickTone): void {
-      const particle: IThreadFlowParticle = {
+      const particle: ThreadFlowParticle = {
          id: this.nextId++,
          icon,
          tone,

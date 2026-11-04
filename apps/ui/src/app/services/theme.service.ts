@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 
-import { ITheme } from './../interfaces';
+import { Theme } from '@app/types/theme.type';
 import { Store } from '@ngxs/store';
 import { GenericState } from '@app/store/generic/generic.state';
 import { SetTheme } from '@app/store/generic/generic.actions';
@@ -23,7 +23,7 @@ export class ThemeService {
     * read from the CSS custom properties set in styling/_palette.scss via the
     * `colors` getter, so this is only the small static set the selector needs.
     */
-   public readonly allThemes: ITheme[] = [
+   public readonly allThemes: Theme[] = [
       {
          chartMain: '#ffc107',
          chartLegendBg: 'transparent',
@@ -60,7 +60,7 @@ export class ThemeService {
     * Live theme colours, read from CSS custom properties on <html>. Single
     * source of truth shared with the stylesheet (no more duplicated palette).
     */
-   public get colors(): ITheme {
+   public get colors(): Theme {
       const cs = getComputedStyle(document.documentElement);
       const read = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
       return {
@@ -73,7 +73,7 @@ export class ThemeService {
       };
    }
 
-   public get firstActiveStyle(): ITheme {
+   public get firstActiveStyle(): Theme {
       return this.allThemes.find((t) => t.name === this.activeName) ?? this.allThemes[0];
    }
 

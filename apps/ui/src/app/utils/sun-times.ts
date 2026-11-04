@@ -5,10 +5,10 @@ const J2000 = 2451545;
 // Sun centre 0.833° below the horizon: solar disc radius plus atmospheric refraction.
 const SUNRISE_ALTITUDE = -0.833 * RAD;
 
-export interface ISunTimes {
+export type SunTimes = {
    sunrise: Date;
    sunset: Date;
-}
+};
 
 const fromJulian = (j: number): Date => new Date((j + 0.5 - J1970) * DAY_MS);
 
@@ -16,7 +16,7 @@ const fromJulian = (j: number): Date => new Date((j + 0.5 - J1970) * DAY_MS);
  * Sunrise and sunset for the calendar day of `day` at the given location.
  * Pass a time near local noon. Not valid inside the polar circles.
  */
-export function sunTimes(day: Date, lat: number, lon: number): ISunTimes {
+export function sunTimes(day: Date, lat: number, lon: number): SunTimes {
    const lw = -lon * RAD;
    const phi = lat * RAD;
    const d = day.valueOf() / DAY_MS - 0.5 + J1970 - J2000;

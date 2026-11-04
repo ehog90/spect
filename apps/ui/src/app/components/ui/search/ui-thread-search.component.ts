@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, input, output } from '@angular/core';
-import { IThread } from '@app/interfaces';
+import { Thread } from '@app/types/thread.type';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Observable, scan } from 'rxjs';
 import { ForumBadgeComponent } from '../../forum-badge/forum-badge.component';
@@ -49,10 +49,10 @@ export class UiThreadSearchComponent {
 
    public readonly placeholder = input('Thread keresése');
    public readonly limit = input(10);
-   public readonly resultsChanged = output<IThread[] | null>();
+   public readonly resultsChanged = output<Thread[] | null>();
 
-   public readonly search = (term: string): Observable<IThread[]> =>
+   public readonly search = (term: string): Observable<Thread[]> =>
       this.threadDataService
          .searchThreadStream(term, this.limit())
-         .pipe(scan((threads, thread) => [...threads, thread], [] as IThread[]));
+         .pipe(scan((threads, thread) => [...threads, thread], [] as Thread[]));
 }

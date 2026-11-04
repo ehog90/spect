@@ -1,5 +1,5 @@
 import * as Highcharts from 'highcharts';
-import { ITheme } from '@app/interfaces';
+import { Theme } from '@app/types/theme.type';
 import { sunTimes } from '@app/utils/sun-times';
 
 // Budapest, since the stats are for a Hungarian forum. Change here to follow another city.
@@ -16,10 +16,10 @@ const dayFormat = new Intl.DateTimeFormat('hu-HU', { weekday: 'long', month: 'sh
 const shortDayFormat = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' });
 const clockFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
 
-export interface ITimeBands {
+export type TimeBands = {
    plotBands: Highcharts.XAxisPlotBandsOptions[];
    plotLines: Highcharts.XAxisPlotLinesOptions[];
-}
+};
 
 const addDays = (day: Date, offset: number): Date =>
    new Date(day.getFullYear(), day.getMonth(), day.getDate() + offset);
@@ -94,7 +94,7 @@ function sunMarker(
  * sunrise/sunset markers when `showSun` is set. Longer windows label every nth day and
  * drop the sun clock times so the labels stay readable.
  */
-export function buildTimeBands(fromMs: number, toMs: number, colors: ITheme, showSun: boolean): ITimeBands {
+export function buildTimeBands(fromMs: number, toMs: number, colors: Theme, showSun: boolean): TimeBands {
    const plotBands: Highcharts.XAxisPlotBandsOptions[] = [];
    const plotLines: Highcharts.XAxisPlotLinesOptions[] = [];
    const dayColor = Highcharts.color(colors.chartMain).setOpacity(0.08).get() as string;

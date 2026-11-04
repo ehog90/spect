@@ -11,7 +11,7 @@ import {
    signal,
    viewChild,
 } from '@angular/core';
-import { IUserVoteSummary } from '@app/interfaces';
+import { UserVoteSummary } from '@app/types/vote.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
    CanvasTexture,
@@ -37,7 +37,7 @@ const MAX_COUNTERPARTIES_PER_SIDE = 100;
 
 type NodeSide = 'center' | 'in' | 'out';
 
-interface IGraphNode {
+type GraphNode = {
    id: string;
    name: string;
    userName?: string;
@@ -45,19 +45,19 @@ interface IGraphNode {
    up: number;
    down: number;
    total: number;
-}
+};
 
-interface IPickable {
+type Pickable = {
    sprite: Sprite;
-   node: IGraphNode;
-}
+   node: GraphNode;
+};
 
-interface IEdge {
+type Edge = {
    shaft: Mesh;
    arrow: Mesh;
    fromId: string;
    toId: string;
-}
+};
 
 @Component({
    selector: 'regor-interaction-graph-3d',
@@ -170,14 +170,14 @@ export class InteractionGraph3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
 
-   public readonly summary = input<IUserVoteSummary | null>(null);
+   public readonly summary = input<UserVoteSummary | null>(null);
    public readonly centerLabel = input('');
    public readonly centerUserName = input('');
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
 
    protected readonly hasData = signal(false);
-   protected readonly hovered = signal<IGraphNode | null>(null);
+   protected readonly hovered = signal<GraphNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
@@ -201,8 +201,8 @@ export class InteractionGraph3dComponent {
    private camera?: PerspectiveCamera;
    private controls?: OrbitControls;
    private graph?: Group;
-   private pickables: IPickable[] = [];
-   private edges: IEdge[] = [];
+   private pickables: Pickable[] = [];
+   private edges: Edge[] = [];
    private nodePositions = new Map<string, Vector3>();
    private flyFrame = 0;
    private pointerDownPos = { x: 0, y: 0 };
@@ -294,7 +294,7 @@ export class InteractionGraph3dComponent {
          return;
       }
 
-      const centerNode: IGraphNode = {
+      const centerNode: GraphNode = {
          id: summary.userId,
          name: this.centerLabel() || 'Felhasználó',
          userName: this.centerUserName(),
@@ -324,7 +324,7 @@ export class InteractionGraph3dComponent {
 
       // Counterparty nodes + edges. `toCenter` is the flow direction: received
       // votes flow from the voter into the user; given votes flow out to the author.
-      const place = (list: IGraphNode[], sign: 1 | -1, toCenter: boolean) => {
+      const place = (list: GraphNode[], sign: 1 | -1, toCenter: boolean) => {
          list.forEach((node, index) => {
             const pos = this.hemispherePoint(index, list.length, sign).multiplyScalar(radius);
             this.nodePositions.set(node.id, pos.clone());
@@ -395,11 +395,11 @@ export class InteractionGraph3dComponent {
       side: 'in' | 'out',
       upMap: Record<string, number>,
       downMap: Record<string, number>,
-   ): IGraphNode[] {
+   ): GraphNode[] {
       const up = upMap ?? {};
       const down = downMap ?? {};
       const ids = Array.from(new Set([...Object.keys(up), ...Object.keys(down)]));
-      const nodeFor = (id: string): IGraphNode => {
+      const nodeFor = (id: string): GraphNode => {
          const entry = this.nameLookup()[id];
          const u = up[id] ?? 0;
          const d = down[id] ?? 0;
@@ -440,7 +440,7 @@ export class InteractionGraph3dComponent {
       return new Vector3(ax * sign, Math.cos(theta) * r, Math.sin(theta) * r);
    }
 
-   private addNode(group: Group, node: IGraphNode, position: Vector3, scale: number): void {
+   private addNode(group: Group, node: GraphNode, position: Vector3, scale: number): void {
       const ring =
          node.side === 'center' ? this.primaryColor : node.side === 'in' ? this.tintIn : this.tintOut;
       const texture = new CanvasTexture(this.initialsCanvas(node.name, ring));
@@ -637,7 +637,7 @@ export class InteractionGraph3dComponent {
       this.updateHighlights();
    };
 
-   private pick(): IGraphNode | null {
+   private pick(): GraphNode | null {
       if (!this.camera || this.pickables.length === 0) {
          return null;
       }

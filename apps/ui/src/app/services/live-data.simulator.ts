@@ -1,20 +1,22 @@
-import { IComment, ITickEvent, IVote } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
+import { TickEvent } from '@app/types/live.type';
+import { Vote } from '@app/types/vote.type';
 
 type SimulatedRoom = 'comments' | 'ticks' | 'votes' | 'regorings';
 
-export interface ILiveSimulationSinks {
-   emitComment: (comment: IComment) => void;
-   emitRegoring: (comment: IComment) => void;
-   emitTick: (tick: ITickEvent) => void;
-   emitVote: (vote: IVote) => void;
+export type LiveSimulationSinks = {
+   emitComment: (comment: Comment) => void;
+   emitRegoring: (comment: Comment) => void;
+   emitTick: (tick: TickEvent) => void;
+   emitVote: (vote: Vote) => void;
    isRoomActive: (room: SimulatedRoom) => boolean;
-}
+};
 
-interface ISimulatedUser {
+type SimulatedUser = {
    displayName: string;
    userId: string;
    userName: string;
-}
+};
 
 const SIMULATED_FORUMS = ['preshaz-1'];
 
@@ -39,7 +41,7 @@ const SIMULATED_THREADS = [
    { threadId: 'sim-thread-3', name: 'Heti off-topic', slug: 'heti-off-topic' },
 ];
 
-const SIMULATED_USERS: ISimulatedUser[] = [
+const SIMULATED_USERS: SimulatedUser[] = [
    { userName: 'kovacsbela', displayName: 'Kovács Béla', userId: 'sim-user-1' },
    { userName: 'nagygabi', displayName: 'Nagy Gabi', userId: 'sim-user-2' },
    { userName: 'szabolika', displayName: 'Szabolcsika', userId: 'sim-user-3' },
@@ -64,7 +66,7 @@ export class LiveDataSimulator {
 
    // #region Constructors (1)
 
-   constructor(private readonly sinks: ILiveSimulationSinks) {}
+   constructor(private readonly sinks: LiveSimulationSinks) {}
 
    // #endregion Constructors (1)
 
@@ -91,7 +93,7 @@ export class LiveDataSimulator {
       const thread = pickRandom(SIMULATED_THREADS);
       const message = pickRandom(SIMULATED_MESSAGES);
       const commentId = this.nextId('comment');
-      const comment: IComment = {
+      const comment: Comment = {
          forumId,
          threadBody: {
             threadId: thread.threadId,
@@ -134,7 +136,7 @@ export class LiveDataSimulator {
       }
    }
 
-   private emitTick(tick: ITickEvent) {
+   private emitTick(tick: TickEvent) {
       if (this.sinks.isRoomActive('ticks')) {
          this.sinks.emitTick(tick);
       }

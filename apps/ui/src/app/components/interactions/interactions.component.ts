@@ -2,13 +2,10 @@ import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
-import {
-   IForumVoteRelations,
-   IUserNameWithId,
-   IUserVoteSummary,
-   IVotesTimeline,
-   IWatchedForum,
-} from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
+import { VotesTimeline } from '@app/types/timeline.type';
+import { UserNameWithId } from '@app/types/user.type';
+import { ForumVoteRelations, UserVoteSummary } from '@app/types/vote.type';
 import {
    SetVoteDaysBack,
    SetVoteConnectionLimit,
@@ -86,10 +83,10 @@ export class InteractionsComponent {
 
    // --- User mode ---------------------------------------------------------
    public readonly searchString = signal('');
-   public readonly results = signal<IUserNameWithId[] | null>(null);
+   public readonly results = signal<UserNameWithId[] | null>(null);
    public readonly dropdownOpen = signal(false);
-   public readonly selectedUser = signal<IUserNameWithId | null>(null);
-   public readonly summary = signal<IUserVoteSummary | null>(null);
+   public readonly selectedUser = signal<UserNameWithId | null>(null);
+   public readonly summary = signal<UserVoteSummary | null>(null);
    public readonly nameLookup = signal<NameLookup>({});
    public readonly searchMonitor = createMonitorSignal();
    public readonly summaryMonitor = createMonitorSignal();
@@ -101,11 +98,11 @@ export class InteractionsComponent {
    public readonly centerUserName = computed(() => this.selectedUser()?.userName ?? '');
 
    // --- Forum mode --------------------------------------------------------
-   public readonly forums = signal<IWatchedForum[]>([]);
+   public readonly forums = signal<WatchedForum[]>([]);
    public readonly forumSearch = signal('');
    public readonly forumDropdownOpen = signal(false);
-   public readonly selectedForum = signal<IWatchedForum | null>(null);
-   public readonly forumRelations = signal<IForumVoteRelations | null>(null);
+   public readonly selectedForum = signal<WatchedForum | null>(null);
+   public readonly forumRelations = signal<ForumVoteRelations | null>(null);
    public readonly forumNameLookup = signal<NameLookup>({});
    public readonly forumMonitor = createMonitorSignal();
 
@@ -155,7 +152,7 @@ export class InteractionsComponent {
       { id: 'replay', label: 'Élő', icon: ['fas', 'tower-broadcast'] },
    ];
 
-   public readonly forumTimeline = signal<IVotesTimeline | null>(null);
+   public readonly forumTimeline = signal<VotesTimeline | null>(null);
    public readonly forumTimelineNameLookup = signal<NameLookup>({});
    public readonly forumTimelineMonitor = createMonitorSignal();
    private timelineSubscription?: Subscription;
@@ -203,7 +200,7 @@ export class InteractionsComponent {
                         userId: user.userId,
                         userName: user.lastKnownNames.userName,
                         displayName: user.lastKnownNames.displayName,
-                     }) as IUserNameWithId,
+                     }) as UserNameWithId,
                ),
             ),
             takeUntilDestroyed(),
@@ -386,7 +383,7 @@ export class InteractionsComponent {
       }
    }
 
-   public onOptionKeydown(event: KeyboardEvent, user: IUserNameWithId): void {
+   public onOptionKeydown(event: KeyboardEvent, user: UserNameWithId): void {
       if (event.key === 'Enter' || event.key === ' ') {
          event.preventDefault();
          this.selectUser(user);
@@ -405,7 +402,7 @@ export class InteractionsComponent {
       }, 0);
    }
 
-   public selectUser(user: IUserNameWithId): void {
+   public selectUser(user: UserNameWithId): void {
       clearTimeout(this.closeTimer);
       this.selectedUser.set(user);
       this.searchString.set('');
@@ -501,7 +498,7 @@ export class InteractionsComponent {
       }
    }
 
-   public onForumOptionKeydown(event: KeyboardEvent, forum: IWatchedForum): void {
+   public onForumOptionKeydown(event: KeyboardEvent, forum: WatchedForum): void {
       if (event.key === 'Enter' || event.key === ' ') {
          event.preventDefault();
          this.selectForum(forum);
@@ -522,7 +519,7 @@ export class InteractionsComponent {
       }, 0);
    }
 
-   public selectForum(forum: IWatchedForum): void {
+   public selectForum(forum: WatchedForum): void {
       clearTimeout(this.forumCloseTimer);
       this.selectedForum.set(forum);
       this.forumSearch.set('');

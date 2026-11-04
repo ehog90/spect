@@ -1,9 +1,9 @@
-import { IUserNameWithId } from '@app/interfaces';
+import { UserNameWithId } from '@app/types/user.type';
 
 export class AddUser {
    static readonly type = '[User] Add User';
 
-   constructor(public readonly user: IUserNameWithId) {}
+   constructor(public readonly user: UserNameWithId) {}
 }
 
 export class ClearUsers {

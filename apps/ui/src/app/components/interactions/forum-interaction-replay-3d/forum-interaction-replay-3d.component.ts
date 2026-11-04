@@ -32,26 +32,26 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-import { ITimelineEvent, IVotesTimeline } from '@app/interfaces';
+import { TimelineEvent, VotesTimeline } from '@app/types/timeline.type';
 import { DEFAULT_REPLAY_MINUTES, MIN_REPLAY_MINUTES, MAX_REPLAY_MINUTES } from '../interaction-relations';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { computeLayout } from './layout-core';
 
 // ---- Internal types -------------------------------------------------------
 
-interface IReplayNode {
+type ReplayNode = {
    id: string;
    name: string;
    userName?: string;
-}
+};
 
-interface IPickable {
+type Pickable = {
    sprite: Sprite;
-   node: IReplayNode;
-}
+   node: ReplayNode;
+};
 
 /** A precomputed event record used by the animation loop. */
-interface IReplayEventRecord {
+type ReplayEventRecord = {
    /** Event time as a UNIX ms timestamp. */
    timeMs: number;
    type: 'vote' | 'comment' | 'reply';
@@ -67,10 +67,10 @@ interface IReplayEventRecord {
    commentId: string | null;
    /** +1 / -1 for vote events, 0 otherwise. */
    voteDir: number;
-}
+};
 
 /** A transient animated pulse created when the cursor crosses an event. */
-interface IPulse {
+type Pulse = {
    /** Performance.now() timestamp at birth. */
    birthMs: number;
    type: 'dot' | 'ring';
@@ -81,7 +81,7 @@ interface IPulse {
    sprite: Sprite;
    /** The static edge mesh to brighten then fade (votes). */
    edgeMesh?: Mesh;
-}
+};
 
 // ---- Hot-comment tally entry shown in the panel --------------------------
 
@@ -232,7 +232,7 @@ export class ForumInteractionReplay3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
 
-   public readonly timeline = input<IVotesTimeline | null>(null);
+   public readonly timeline = input<VotesTimeline | null>(null);
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
 
@@ -250,7 +250,7 @@ export class ForumInteractionReplay3dComponent {
    private controls?: OrbitControls;
    private graphGroup?: Group;
    private pulseGroup?: Group;
-   private pickables: IPickable[] = [];
+   private pickables: Pickable[] = [];
    /** Edge meshes keyed by 'voterId_recipientId_up|down'. */
    private edgeMeshes = new Map<string, Mesh>();
    private nodePositions = new Map<string, Vector3>();
@@ -266,8 +266,8 @@ export class ForumInteractionReplay3dComponent {
    private nodeTargetScale = new Map<string, number>();
    /** True while any node sprite is still easing toward its target scale. */
    private nodeScalesDirty = false;
-   private events: IReplayEventRecord[] = [];
-   private activePulses: IPulse[] = [];
+   private events: ReplayEventRecord[] = [];
+   private activePulses: Pulse[] = [];
    private animFrame = 0;
    /** Guards one-off renders so a single rAF is ever queued at a time. */
    private renderRequested = false;
@@ -295,7 +295,7 @@ export class ForumInteractionReplay3dComponent {
    private buildToken = 0;
    /** Context captured at rebuild, consumed when the worker returns positions. */
    private pendingBuild?: {
-      tl: IVotesTimeline;
+      tl: VotesTimeline;
       nodeIds: string[];
       edgeCounts: Map<string, { up: number; down: number }>;
       replyCounts: Map<string, number>;
@@ -328,7 +328,7 @@ export class ForumInteractionReplay3dComponent {
     * don't run 60× per second.
     */
    protected readonly cursorIndex = signal(0);
-   protected readonly hovered = signal<IReplayNode | null>(null);
+   protected readonly hovered = signal<ReplayNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
@@ -615,7 +615,7 @@ export class ForumInteractionReplay3dComponent {
          const sprite = this.addNodeSprite(group, name, pos, scale, '#4da6ff');
          this.nodeSprites.set(id, sprite);
          this.nodeBaseScale.set(id, scale);
-         const node: IReplayNode = { id, name, userName: entry?.userName };
+         const node: ReplayNode = { id, name, userName: entry?.userName };
          this.pickables.push({ sprite, node });
          // Defer avatar fetch until the node first appears during playback.
          if (entry?.userName) {
@@ -670,7 +670,7 @@ export class ForumInteractionReplay3dComponent {
                commentId: ev.commentId,
                voteDir: ev.vote,
                edgeKey,
-            } as IReplayEventRecord & { edgeKey: string };
+            } as ReplayEventRecord & { edgeKey: string };
          } else if (ev.type === 'reply') {
             const fromPos = ev.recipientUserId ? positions.get(ev.authorUserId) : undefined;
             const toPos = ev.recipientUserId
@@ -690,7 +690,7 @@ export class ForumInteractionReplay3dComponent {
                commentId: ev.commentId,
                voteDir: 0,
                edgeKey,
-            } as IReplayEventRecord & { edgeKey?: string };
+            } as ReplayEventRecord & { edgeKey?: string };
          } else {
             return {
                timeMs,
@@ -928,7 +928,7 @@ export class ForumInteractionReplay3dComponent {
       // Instantly reveal edges and nodes for events crossed during a forward scrub (no animation)
       if (newIdx > prevIdx) {
          for (let i = prevIdx; i < newIdx; i++) {
-            const evRec = this.events[i] as IReplayEventRecord & { edgeKey?: string };
+            const evRec = this.events[i] as ReplayEventRecord & { edgeKey?: string };
             if (evRec.edgeKey) {
                const mesh = this.edgeMeshes.get(evRec.edgeKey);
                if (mesh) (mesh.material as MeshBasicMaterial).opacity = this.EDGE_OPACITY;
@@ -1011,7 +1011,7 @@ export class ForumInteractionReplay3dComponent {
    /** Animate all active pulses; remove expired ones. */
    private tickPulses(now: number): void {
       const PULSE_LIFE_MS = 2000;
-      const remaining: IPulse[] = [];
+      const remaining: Pulse[] = [];
       for (const pulse of this.activePulses) {
          const age = now - pulse.birthMs;
          const frac = Math.min(age / PULSE_LIFE_MS, 1);
@@ -1052,7 +1052,7 @@ export class ForumInteractionReplay3dComponent {
    /** Emit a visual pulse for the event at `idx`. */
    private emitPulse(idx: number): void {
       if (!this.pulseGroup) return;
-      const ev = this.events[idx] as IReplayEventRecord & { edgeKey?: string };
+      const ev = this.events[idx] as ReplayEventRecord & { edgeKey?: string };
       const now = performance.now();
 
       if ((ev.type === 'vote' || ev.type === 'reply') && ev.fromPos) {
@@ -1247,7 +1247,7 @@ export class ForumInteractionReplay3dComponent {
       // click-to-focus could be added here
    };
 
-   private pick(): IReplayNode | null {
+   private pick(): ReplayNode | null {
       if (!this.camera || this.pickables.length === 0) return null;
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const hit = this.raycaster.intersectObjects(this.pickables.map((p) => p.sprite))[0];

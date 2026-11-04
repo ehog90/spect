@@ -2,7 +2,10 @@ import { Component, OnInit, computed, input, signal, inject } from '@angular/cor
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { filter } from 'rxjs/operators';
 
-import { IActivityRange, IThread, ITickEvent, IWatchedForum } from './../../../interfaces';
+import { ActivityRange } from '@app/types/chart.type';
+import { WatchedForum } from '@app/types/forum.type';
+import { TickEvent } from '@app/types/live.type';
+import { Thread } from '@app/types/thread.type';
 import { EssentialDataService } from './../../../services/data/essential-data.service';
 import { LiveDataService } from './../../../services/live-data.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -125,11 +128,11 @@ export class ThreadResultComponent implements OnInit {
    // #region Properties (8)
 
    private commentsFromLive = signal(0);
-   public thread = input.required<IThread>();
+   public thread = input.required<Thread>();
    /** Shared histogram axis; `null` lets each card fit its own activity span. */
-   public activityRange = input<IActivityRange | null>(null);
-   public watchedForum = signal<IWatchedForum | null>(null);
-   public newComments$ = new Observable<ITickEvent>();
+   public activityRange = input<ActivityRange | null>(null);
+   public watchedForum = signal<WatchedForum | null>(null);
+   public newComments$ = new Observable<TickEvent>();
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
 

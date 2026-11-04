@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { IComment } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { LiveDataService } from '@services/live-data.service';
@@ -49,7 +49,7 @@ export class LatestRegoringsChildComponent implements OnInit {
 
    public forumId: string | null = null;
    public hasMoreResults = signal(false);
-   public latestRegorings = signal<IComment[] | null>(null);
+   public latestRegorings = signal<Comment[] | null>(null);
    public limit = 100;
    public offset = signal(0);
    // TODO: Create a backend service for this.
@@ -119,7 +119,7 @@ export class LatestRegoringsChildComponent implements OnInit {
 
    // #region Private Methods (1)
 
-   private addLiveRegoring(regoring: IComment) {
+   private addLiveRegoring(regoring: Comment) {
       const latestRegorings = this.latestRegorings();
       if (latestRegorings === null) {
          return;

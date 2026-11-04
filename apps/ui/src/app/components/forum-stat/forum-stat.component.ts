@@ -1,12 +1,13 @@
 import { AfterContentInit, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { IComment, IWatchedForum } from '@app/interfaces';
-import { ChartType } from '@app/types';
+import { Comment } from '@app/types/comment.type';
+import { WatchedForum } from '@app/types/forum.type';
+import { ChartType } from '@app/types/chart.type';
 import { Subscription } from 'rxjs';
 import { createMonitorSignal, monitor, monitorSignal } from '@rx/stream-monitor';
 
-import { IHighchartsForumData } from './../../interfaces';
+import { HighchartsForumData } from '@app/types/chart.type';
 import { HighchartsDataService } from './../../services/data/highcharts-data.service';
 import { EssentialDataService } from './../../services/data/essential-data.service';
 import { RangeSelectorState } from './../range-selector/range-selector.component';
@@ -196,17 +197,17 @@ export class ForumStatComponent implements AfterContentInit {
       { id: ChartType.Column, label: 'Oszlop', icon: ['fas', 'chart-column'] },
    ];
    public chartResolution = this.store.selectSignal(ChartState.getChartResolution);
-   public comments: IComment[] = [];
+   public comments: Comment[] = [];
    public commentsLoaded: boolean;
    public commentsTitle: string;
    public readonly hiddenForumIds = this.store.selectSignal(ChartState.getHiddenForumIds);
-   public highchartsData = signal<IHighchartsForumData[]>([]);
+   public highchartsData = signal<HighchartsForumData[]>([]);
    public highlights: string[] | null;
    public resolutionRangeState: RangeSelectorState = 'STABLE';
    public statStreamMonitor = createMonitorSignal();
    public streamMonitor = createMonitorSignal();
    public readonly watchedForums = toSignal(this.essentialDataService.getWatchedForums(), {
-      initialValue: [] as IWatchedForum[],
+      initialValue: [] as WatchedForum[],
    });
 
    public readonly populatedForumData = computed(() =>

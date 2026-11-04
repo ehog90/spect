@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { IForumVoteRelations, IUserVoteSummary, IVotesForComment, IVotesTimeline } from '@app/interfaces';
+import { VotesTimeline } from '@app/types/timeline.type';
+import { ForumVoteRelations, UserVoteSummary, VotesForComment } from '@app/types/vote.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
@@ -15,9 +16,9 @@ export class VoteService {
 
    constructor() {}
 
-   public getVotesForComment(commentDisqusId: string): Observable<IVotesForComment | null> {
+   public getVotesForComment(commentDisqusId: string): Observable<VotesForComment | null> {
       return this.http
-         .get<IVotesForComment>(`/api/votes/${commentDisqusId}`, {
+         .get<VotesForComment>(`/api/votes/${commentDisqusId}`, {
             observe: 'response',
          })
          .pipe(
@@ -26,9 +27,9 @@ export class VoteService {
          );
    }
 
-   public getUserVoteSummary(userId: string, daysBack = 7): Observable<IUserVoteSummary> {
+   public getUserVoteSummary(userId: string, daysBack = 7): Observable<UserVoteSummary> {
       return this.http
-         .get<IUserVoteSummary>('/api/votes/user-summary', {
+         .get<UserVoteSummary>('/api/votes/user-summary', {
             params: {
                userId,
                daysBack,
@@ -37,9 +38,9 @@ export class VoteService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getForumVoteRelations(forumId: string, daysBack = 7): Observable<IForumVoteRelations> {
+   public getForumVoteRelations(forumId: string, daysBack = 7): Observable<ForumVoteRelations> {
       return this.http
-         .get<IForumVoteRelations>('/api/votes/forum-relations', {
+         .get<ForumVoteRelations>('/api/votes/forum-relations', {
             params: {
                forumId,
                daysBack,
@@ -53,13 +54,13 @@ export class VoteService {
     * replay view. Omit `forumId` to merge all forums; `minutes` is the trailing
     * window size (default 24h). The whole window comes back in one response.
     */
-   public getVotesTimeline(forumId: string | undefined, minutes = 1440): Observable<IVotesTimeline> {
+   public getVotesTimeline(forumId: string | undefined, minutes = 1440): Observable<VotesTimeline> {
       const params: Record<string, string | number> = { minutes };
       if (forumId) {
          params['forumId'] = forumId;
       }
       return this.http
-         .get<IVotesTimeline>('/api/votes/timeline', { params: params as any })
+         .get<VotesTimeline>('/api/votes/timeline', { params: params as any })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 }

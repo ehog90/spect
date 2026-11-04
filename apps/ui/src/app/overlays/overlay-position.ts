@@ -1,19 +1,19 @@
 export type OverlayPlacement = 'top' | 'bottom' | 'left' | 'right';
 
-export interface PositionOptions {
+export type PositionOptions = {
    /** gap in px between anchor and floating element */
    offset?: number;
    /** min distance from the viewport edge */
    viewportPadding?: number;
-}
+};
 
-export interface PositionResult {
+export type PositionResult = {
    top: number;
    left: number;
    placement: OverlayPlacement;
    /** distance (px) of the anchor centre from the top/left of the floating box — for arrow alignment */
    arrowOffset: number;
-}
+};
 
 const OPPOSITE: Record<OverlayPlacement, OverlayPlacement> = {
    top: 'bottom',

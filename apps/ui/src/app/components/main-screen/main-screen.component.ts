@@ -5,7 +5,9 @@ import { switchMap, tap } from 'rxjs/operators';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { startOfDay, subHours } from 'date-fns';
 
-import { IActivityRange, IComment, IThread } from './../../interfaces';
+import { ActivityRange } from '@app/types/chart.type';
+import { Comment } from '@app/types/comment.type';
+import { Thread } from '@app/types/thread.type';
 import { CommentDataService } from './../../services/data/comment-data.service';
 import { ThreadDataService } from './../../services/data/thread-data.service';
 import { LiveDataService } from '@services/live-data.service';
@@ -60,11 +62,11 @@ export class MainScreenComponent implements OnInit {
    private search$ = this.store.select(MainScreenState.getSearch);
 
    /** Time axis shared by every thread card's histogram; mirrors the window the list was queried with. */
-   public activityRange = signal<IActivityRange | null>(null);
+   public activityRange = signal<ActivityRange | null>(null);
    public hoursBackward = this.store.selectSignal(MainScreenState.getHousBackward);
    public hoursBackward$ = this.store.select(MainScreenState.getHousBackward);
-   public lastRegorings = signal<IComment[]>([]);
-   public lastThreads = signal<IThread[]>([]);
+   public lastRegorings = signal<Comment[]>([]);
+   public lastThreads = signal<Thread[]>([]);
    public maxResults = this.store.selectSignal(MainScreenState.getMaxResults);
    public maxResults$ = this.store.select(MainScreenState.getMaxResults);
    public regorTokens = signal<string[]>([]);
@@ -91,7 +93,7 @@ export class MainScreenComponent implements OnInit {
       maxResults: number,
       hoursBackward: number,
       search: string | null = null,
-   ): Observable<IThread[]> {
+   ): Observable<Thread[]> {
       return enabledForToday
          ? this.threadDataService.getThreadsForToday(maxResults, search)
          : this.threadDataService.getLastThreads(hoursBackward, maxResults, search);
@@ -189,12 +191,12 @@ export class MainScreenComponent implements OnInit {
 
    // #region Private Methods (2)
 
-   private addLiveRegoring(regoring: IComment) {
+   private addLiveRegoring(regoring: Comment) {
       this.lastRegorings.update((regorings) => prependUniqueComment(regorings, regoring, 50));
    }
 
    /** Same window the backend used for the list: start of today, or `hoursBackward` hours back, up to now. */
-   private buildActivityRange(enabledForToday: boolean, hoursBackward: number): IActivityRange {
+   private buildActivityRange(enabledForToday: boolean, hoursBackward: number): ActivityRange {
       const end = new Date();
       return { start: enabledForToday ? startOfDay(end) : subHours(end, hoursBackward), end };
    }

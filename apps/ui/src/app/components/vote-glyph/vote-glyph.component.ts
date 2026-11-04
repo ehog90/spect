@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 
-import { IVisualData } from './../../interfaces';
+import { VisualData } from '@app/types/forum.type';
 
 @Component({
    selector: 'regor-vote-glyph',
@@ -74,7 +74,7 @@ export class VoteGlyphComponent implements OnInit {
    public voteDirection = 1;
 
    @Input()
-   public visualData: IVisualData;
+   public visualData: VisualData;
 
    // #region Constructors (1)
 

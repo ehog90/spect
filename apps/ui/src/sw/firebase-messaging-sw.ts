@@ -2,15 +2,15 @@
 import { initializeApp } from 'firebase/app';
 import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw';
 
-interface SwNotificationAction {
+type SwNotificationAction = {
    action: string;
    title: string;
-}
+};
 
-interface RegorNotificationOptions extends NotificationOptions {
+type RegorNotificationOptions = {
    actions: SwNotificationAction[];
    renotify?: boolean;
-}
+} & NotificationOptions;
 
 const app = initializeApp({
    apiKey: 'AIzaSyBG4pD7EOyUeKV3o-GYwNydrHH6EvFw8oE',

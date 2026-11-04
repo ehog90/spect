@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ITickEvent } from '@app/interfaces';
+import { TickEvent } from '@app/types/live.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { environment } from 'environments/environment';
 import { LiveDataService } from './../../services/live-data.service';
 
-interface IFlowParticle {
+type FlowParticle = {
    readonly id: number;
    readonly icon: string | null;
    readonly thumbUrl: string | null;
@@ -14,7 +14,7 @@ interface IFlowParticle {
    readonly duration: string;
    readonly bobDuration: string;
    readonly bobDelay: string;
-}
+};
 
 const MAX_PARTICLES = 30;
 const TRAVEL_ANIMATION_NAME = 'flow-travel';
@@ -50,7 +50,7 @@ const REGORING_ICON = 'quote-left';
 export class LiveIconFlowComponent {
    // #region Properties (2)
 
-   public readonly particles = signal<IFlowParticle[]>([]);
+   public readonly particles = signal<FlowParticle[]>([]);
    private nextId = 0;
 
    // #endregion Properties (2)
@@ -85,7 +85,7 @@ export class LiveIconFlowComponent {
 
    // #region Private Methods (4)
 
-   private spawn(tick: ITickEvent) {
+   private spawn(tick: TickEvent) {
       const icon = this.iconOf(tick);
       const thumbUrl = this.mediaThumbUrlOf(tick);
       this.spawnParticle(icon, thumbUrl);
@@ -95,7 +95,7 @@ export class LiveIconFlowComponent {
       if (!icon && !thumbUrl) {
          return;
       }
-      const particle: IFlowParticle = {
+      const particle: FlowParticle = {
          id: this.nextId++,
          icon,
          thumbUrl,
@@ -111,7 +111,7 @@ export class LiveIconFlowComponent {
       });
    }
 
-   private iconOf(tick: ITickEvent): string | null {
+   private iconOf(tick: TickEvent): string | null {
       if (tick.eventType === 'COMMENT') {
          return 'comments';
       }
@@ -125,7 +125,7 @@ export class LiveIconFlowComponent {
    }
 
    // Mirrors MediaDataService.getSavedMediaSrc for a thumbnail resolved by media name.
-   private mediaThumbUrlOf(tick: ITickEvent): string | null {
+   private mediaThumbUrlOf(tick: TickEvent): string | null {
       if (tick.eventType !== 'MEDIA' || !tick.mediaPath) {
          return null;
       }

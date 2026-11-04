@@ -4,7 +4,8 @@ import { CommentDataService } from '@services/data/comment-data.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 
-import { IComment, IVote } from '../../../interfaces';
+import { Comment } from '@app/types/comment.type';
+import { Vote } from '@app/types/vote.type';
 import { CommentComponent } from '../../comment/comment.component';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { UserBadgeComponent } from '../../user-badge/user-badge.component';
@@ -59,9 +60,9 @@ export class VoteEventComponent implements OnInit {
    private readonly commentDataService = inject(CommentDataService);
    private readonly destroyRef = inject(DestroyRef);
 
-   public readonly vote = input.required<IVote>();
+   public readonly vote = input.required<Vote>();
 
-   public readonly comment = signal<IComment | null>(null);
+   public readonly comment = signal<Comment | null>(null);
    public readonly commentState = signal<VoteCommentState>('loading');
 
    public ngOnInit(): void {

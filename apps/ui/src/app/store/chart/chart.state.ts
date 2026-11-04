@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { ChartStateModel } from './chart.model';
-import { ChartType } from '@app/types';
+import { ChartType } from '@app/types/chart.type';
 import * as chartActions from './chart.actions';
 import { insertItem, patch, removeItem } from '@ngxs/store/operators';
 

@@ -5,7 +5,8 @@ import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { IComment, IUserActivity, IUserForumActivity } from '../interfaces';
+import { Comment } from '@app/types/comment.type';
+import { UserActivity, UserForumActivity } from '@app/types/user.type';
 import { TimezoneService } from './timezone.service';
 
 declare const window: Window;
@@ -30,35 +31,35 @@ export class BackendService {
       );
    }
 
-   public getAggregatedHeatmapForLabel(label: string): Observable<IUserActivity> {
+   public getAggregatedHeatmapForLabel(label: string): Observable<UserActivity> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       return this.http
-         .get<IUserActivity>(`/api/heatmap/label/${label}`, {
+         .get<UserActivity>(`/api/heatmap/label/${label}`, {
             params: { ianaTimeZoneId },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getBulkUserForumActivity(userIds: string[]): Observable<IUserForumActivity[]> {
+   public getBulkUserForumActivity(userIds: string[]): Observable<UserForumActivity[]> {
       return this.http
-         .post<IUserForumActivity[]>(`/api/users/bulk-fetch-activities`, {
+         .post<UserForumActivity[]>(`/api/users/bulk-fetch-activities`, {
             userIds,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getUserActivityForHeatmap(userId: string): Observable<IUserActivity> {
+   public getUserActivityForHeatmap(userId: string): Observable<UserActivity> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       return this.http
-         .get<IUserActivity>(`/api/heatmap/user/${userId}`, {
+         .get<UserActivity>(`/api/heatmap/user/${userId}`, {
             params: { ianaTimeZoneId },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getWatchedUserComments(id: string, limit = 0, offset = 0): Observable<IComment[]> {
+   public getWatchedUserComments(id: string, limit = 0, offset = 0): Observable<Comment[]> {
       return this.http
-         .get<IComment[]>(`/api/watched-user-comments/${id}`, {
+         .get<Comment[]>(`/api/watched-user-comments/${id}`, {
             params: {
                limit: limit + '',
                offset: offset + '',

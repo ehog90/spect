@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { IChronologyView } from '@app/interfaces';
+import { ChronologyView } from '@app/types/comment.type';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subscription } from 'rxjs';
@@ -65,7 +65,7 @@ export class ThreadViewComponent implements OnInit {
    // #region Properties (3)
 
    public chronologyQuery: Subscription;
-   public readonly currentChronology = signal<IChronologyView | null>(null);
+   public readonly currentChronology = signal<ChronologyView | null>(null);
    public streamMonitor = createMonitorSignal();
    public readonly threadId = signal<string>(undefined);
 

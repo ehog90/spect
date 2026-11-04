@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { IUserNameWithId } from '@app/interfaces';
+import { UserNameWithId } from '@app/types/user.type';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { MediaContainerComponent } from '@components/media/media-container/media-container.component';
@@ -82,7 +82,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
    public readonly extraContent = input(false);
    public readonly hideProps = input(false);
    public readonly showStatsButton = input(true);
-   public readonly user = input<IUserNameWithId>();
+   public readonly user = input<UserNameWithId>();
 
    public displayHeatmap() {
       this.modalWindowService.showModalWindow<HeatmapDialogComponent>(

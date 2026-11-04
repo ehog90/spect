@@ -1,18 +1,18 @@
-import { IMedia, ISelectableMedia } from '@app/interfaces';
+import { Media, SelectableMedia } from '@app/types/media.type';
 
-export function toSelectableedMedia(media: IMedia, selected?: boolean): ISelectableMedia;
-export function toSelectableedMedia(media: IMedia, selected = false): ISelectableMedia {
+export function toSelectableedMedia(media: Media, selected?: boolean): SelectableMedia;
+export function toSelectableedMedia(media: Media, selected = false): SelectableMedia {
    return { selected: selected || false, media };
 }
 
-export function toRawMedia(media: ISelectableMedia): IMedia {
+export function toRawMedia(media: SelectableMedia): Media {
    return media.media;
 }
 
-export function filterSelectedMedia(media: ISelectableMedia): boolean {
+export function filterSelectedMedia(media: SelectableMedia): boolean {
    return media.selected === true;
 }
 
-export function extractMediaName(media: ISelectableMedia): string {
+export function extractMediaName(media: SelectableMedia): string {
    return media.media.name;
 }

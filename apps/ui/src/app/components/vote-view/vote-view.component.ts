@@ -5,7 +5,9 @@ import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
-import { IComment, IUser, IVote } from './../../interfaces';
+import { Comment } from '@app/types/comment.type';
+import { User } from '@app/types/user.type';
+import { Vote } from '@app/types/vote.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CommentComponent } from '../comment/comment.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
@@ -62,11 +64,11 @@ export class VoteViewComponent implements OnInit {
 
    // #region Properties (4)
 
-   public comment: IComment;
+   public comment: Comment;
    public streamMonitor = createMonitorSignal();
-   public userData: IUser;
+   public userData: User;
    @Input()
-   public vote: IVote;
+   public vote: Vote;
 
    // #endregion Properties (4)
 

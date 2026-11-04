@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { IVisualData } from '@app/interfaces';
+import { VisualData } from '@app/types/forum.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
 import { UserAvatarComponent } from '../../user-avatar/user-avatar.component';
@@ -43,5 +43,5 @@ import { UserAvatarComponent } from '../../user-avatar/user-avatar.component';
 export class CommentVotesComponent {
    public readonly upvoters = input<string[]>([]);
    public readonly downvoters = input<string[]>([]);
-   public readonly visualData = input<IVisualData | null>(null);
+   public readonly visualData = input<VisualData | null>(null);
 }

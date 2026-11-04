@@ -4,7 +4,7 @@ import uniq from 'lodash/uniq';
 import { merge, Subject } from 'rxjs';
 import { bufferTime } from 'rxjs/operators';
 
-import { IUser, IUserForumActivity } from '../interfaces';
+import { User, UserForumActivity } from '@app/types/user.type';
 import { BackendService } from './backend.service';
 import { UserDataService } from './data/user-data.service';
 
@@ -17,8 +17,8 @@ export class UserStatusService {
 
    private readonly chunkSize = 20;
 
-   public readonly fetchedForumActivities = new Subject<IUserForumActivity>();
-   public readonly fetchedUserStatuses = new Subject<{ userId: string; userData: IUser | null }>();
+   public readonly fetchedForumActivities = new Subject<UserForumActivity>();
+   public readonly fetchedUserStatuses = new Subject<{ userId: string; userData: User | null }>();
 
    constructor() {
       this.setupBufferedSubscriptions();
@@ -49,7 +49,7 @@ export class UserStatusService {
       if (!userIds.length) return;
 
       this.userDataService.getBulkUserInfo(userIds).subscribe((userData) => {
-         const fetchedUserData: { userId: string; userData: IUser | null }[] = userIds.map((userId) => ({
+         const fetchedUserData: { userId: string; userData: User | null }[] = userIds.map((userId) => ({
             userId,
             userData: userData.find((ud) => ud.userId === userId) ?? null,
          }));

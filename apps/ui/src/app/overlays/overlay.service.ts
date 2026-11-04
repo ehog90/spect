@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { computeOverlayPosition, OverlayPlacement } from './overlay-position';
 
-export interface OverlayHandle {
+export type OverlayHandle = {
    /** The body-attached host element to render overlay content into. */
    readonly hostEl: HTMLElement;
    /** Reposition the overlay against an anchor element. Call after content is rendered/sized. */
    position(anchor: HTMLElement, placement: OverlayPlacement, offset?: number): void;
    /** Remove the overlay host from the DOM. */
    destroy(): void;
-}
+};
 
 /**
  * Minimal, self-contained overlay host: creates a fixed-position `<div>` on `document.body`,

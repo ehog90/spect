@@ -45,6 +45,7 @@ export default [{
         "@angular-eslint/prefer-on-push-component-change-detection": "off",
         "@typescript-eslint/no-explicit-any": "warn",
         "@typescript-eslint/no-unused-vars": "warn",
+        "@typescript-eslint/consistent-type-definitions": ["error", "type"],
 
         "@angular-eslint/component-selector": ["error", {
             type: "element",

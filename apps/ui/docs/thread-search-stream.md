@@ -35,15 +35,15 @@ data: {}
 
 ```ts
 import { Observable } from 'rxjs';
-import { IThread } from '@app/interfaces';
+import { Thread } from '@app/types/thread.type';
 
-export function streamThreadSearch(searchString: string, limit = 100): Observable<IThread> {
-  return new Observable<IThread>(observer => {
+export function streamThreadSearch(searchString: string, limit = 100): Observable<Thread> {
+  return new Observable<Thread>(observer => {
     const url = `/api/threads/search/stream?searchString=${encodeURIComponent(searchString)}&limit=${limit}`;
     const source = new EventSource(url);
 
     source.onmessage = (event: MessageEvent) => {
-      observer.next(JSON.parse(event.data) as IThread);
+      observer.next(JSON.parse(event.data) as Thread);
     };
 
     source.addEventListener('done', () => {
@@ -65,4 +65,4 @@ Notes:
 - Use `encodeURIComponent` on `searchString`, as shown.
 - Unsubscribing closes the stream early. The teardown function does this.
 - Run the callbacks inside `NgZone.runOutsideAngular` the same way `server-sent-events.service.ts` does if you want to avoid change detection on every thread.
-- Check the property names in `IThread` against the JSON the backend returns; the regular search response uses the same shape.
+- Check the property names in `Thread` against the JSON the backend returns; the regular search response uses the same shape.

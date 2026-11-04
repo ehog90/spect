@@ -2,7 +2,7 @@ import { NgStyle } from '@angular/common';
 import { Component, computed, input, signal, viewChild } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { AvatarImageDirective } from '@app/directives/avatar-image.directive';
-import { IUser } from '@app/interfaces';
+import { User } from '@app/types/user.type';
 
 import { CommentTimeComponent } from '../comment-time/comment-time.component';
 
@@ -14,7 +14,7 @@ import { CommentTimeComponent } from '../comment-time/comment-time.component';
    imports: [NgStyle, FaIconComponent, CommentTimeComponent, AvatarImageDirective],
 })
 export class CommentUserBadgeComponent {
-   public readonly user = input<IUser | null | undefined>(null);
+   public readonly user = input<User | null | undefined>(null);
    public readonly fallbackName = input('');
    public readonly time = input.required<Date>();
    /** Forum foreground colour, used until (or unless) the avatar palette is available. */

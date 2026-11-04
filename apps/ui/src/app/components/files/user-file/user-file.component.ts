@@ -3,7 +3,8 @@ import { Component, DestroyRef, computed, inject, input, signal } from '@angular
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IUser, IUserActivity, IUserNameWithId, IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
+import { User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
 import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -78,10 +79,10 @@ export class UserFileComponent {
    public readonly mainStreamMonitor = createMonitorSignal();
    public readonly labelStreamMonitor = createMonitorSignal();
 
-   public readonly userStatus = signal<IUser | null>(null);
-   public readonly forumData = signal<Record<string, IWatchedForum>>({});
-   public readonly labelActivity = signal<IUserActivity | null>(null);
-   public readonly profilesUnderLabel = signal<IUser[] | null>(null);
+   public readonly userStatus = signal<User | null>(null);
+   public readonly forumData = signal<Record<string, WatchedForum>>({});
+   public readonly labelActivity = signal<UserActivity | null>(null);
+   public readonly profilesUnderLabel = signal<User[] | null>(null);
    public readonly idVisible = signal(false);
    public readonly customNameDraft = signal<string | null>(null);
    public readonly labelDraft = signal<string | null>(null);
@@ -135,7 +136,7 @@ export class UserFileComponent {
       }
    }
 
-   public mapUser(user: IUser): IUserNameWithId {
+   public mapUser(user: User): UserNameWithId {
       return { userId: user.userId, ...user.lastKnownNames, customName: user.customName };
    }
 
@@ -195,7 +196,7 @@ export class UserFileComponent {
          .subscribe(() => this.reload());
    }
 
-   public userSelected(user: IUser) {
+   public userSelected(user: User) {
       this.router.navigate(['user-file', user.userId]);
    }
 
@@ -226,13 +227,13 @@ export class UserFileComponent {
       );
    }
 
-   private apply(watchedForums: IWatchedForum[], user: IUser) {
+   private apply(watchedForums: WatchedForum[], user: User) {
       this.userStatus.set(user);
       this.customNameDraft.set(user.customName);
       this.labelDraft.set(user.label);
       this.labelActivity.set(null);
       this.profilesUnderLabel.set(null);
-      const forums: Record<string, IWatchedForum> = {};
+      const forums: Record<string, WatchedForum> = {};
       watchedForums.forEach((forum) => (forums[forum.disqusID] = forum));
       this.forumData.set(forums);
       this.store.dispatch(

@@ -16,7 +16,7 @@ export type StreamMonitor = {
    pumps: number;
 };
 
-export interface MonitorSignal extends Signal<StreamMonitor> {
+export type MonitorSignal = {
    decrementPumps(): void;
    incrementPumps(): void;
    reset(): void;
@@ -25,7 +25,7 @@ export interface MonitorSignal extends Signal<StreamMonitor> {
    setError(error: unknown | null): void;
    setInactive(): void;
    setPumps(pumps: number): void;
-}
+} & Signal<StreamMonitor>;
 
 const initialState = (): StreamMonitor => ({ isActive: false, pumps: 0, error: null });
 

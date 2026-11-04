@@ -3,7 +3,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
-import { IUser, IUserForumActivity } from '../interfaces';
+import { User, UserForumActivity } from '@app/types/user.type';
 import { UserStatusService } from './../services/user-status.service';
 import { filter } from 'rxjs/operators';
 
@@ -15,11 +15,11 @@ export class WithUserStatus implements OnInit {
    protected userId: ModelSignal<string> = model<string>();
 
    public fetchUserForumActivity = signal(false);
-   public fetchedUserStatus = signal<{ userId: string; userData: IUser | null } | null>(null);
+   public fetchedUserStatus = signal<{ userId: string; userData: User | null } | null>(null);
    public userStatus = computed(() => this.fetchedUserStatus()?.userData);
    public isUserBlocked = computed(() => this.userStatus()?.blocked);
    public isUserDeleted = computed(() => this.userStatus()?.status === 'DELETED');
-   public userForumActivity = signal<IUserForumActivity | null>(null);
+   public userForumActivity = signal<UserForumActivity | null>(null);
    public userForumActivityMonitor = createMonitorSignal();
    public userStatusStreamMonitor = createMonitorSignal();
 

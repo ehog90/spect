@@ -1,6 +1,6 @@
-import { IUserNameWithId } from '@app/interfaces';
+import { UserNameWithId } from '@app/types/user.type';
 
 export type UserStateModel = {
-   users: IUserNameWithId[];
+   users: UserNameWithId[];
    maxUsers: number;
 };

@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, model, output } from '@angular/core';
-import { IMedia } from '@app/interfaces';
+import { Media } from '@app/types/media.type';
 import { BackendService } from '@services/backend.service';
 import { MediaDataService } from '@services/data/media-data.service';
 import { Store } from '@ngxs/store';
@@ -123,12 +123,12 @@ export class MediaItemComponent {
    private readonly store = inject(Store);
 
    public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
-   public displayAction = output<IMedia>();
+   public displayAction = output<Media>();
    public displayedAsStill = computed(() => !this.animatedImagesEnabled() && this.savedMedia().isAnimated);
    public detailLevel = input<'full' | 'compact'>('full');
    public hideDetails = input(false);
    public hideType = input(false);
-   public savedMedia = input.required<IMedia>();
+   public savedMedia = input.required<Media>();
    public savedMediaUrl = computed(() => this.mediaDataService.getSavedMediaSrc(this.savedMedia(), true));
    public savedMediaSource = computed(() => {
       return {

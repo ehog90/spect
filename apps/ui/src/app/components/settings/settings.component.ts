@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 
-import { IFirebaseEntity } from '@app/interfaces';
+import { FirebaseEntity } from '@app/types/firebase.type';
 import { FirebaseService } from '@services/firebase.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
@@ -49,7 +49,7 @@ export class SettingsComponent implements OnInit {
    // #region Properties (6)
 
    public buildVersion = '_--_-__BUILD__-_--_';
-   public fcmSettings: IFirebaseEntity | null;
+   public fcmSettings: FirebaseEntity | null;
    public fcmToken: string | null = null;
    public lastCommit = {
       subject: '_--_-__LAST_COMMIT_SUBJECT__-_--_',

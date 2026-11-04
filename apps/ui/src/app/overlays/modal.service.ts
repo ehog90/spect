@@ -14,16 +14,16 @@ import { Router } from '@angular/router';
 import { ComponentInputs, RegorModalRef, RegorModalVariant } from './modal-ref';
 import { RegorDialogComponent } from './regor-dialog.component';
 
-interface ModalEntry {
+type ModalEntry = {
    ref: RegorModalRef;
    cmpRef: ComponentRef<RegorDialogComponent>;
-}
+};
 
-export interface RegorModalOptions<T> {
+export type RegorModalOptions<T> = {
    variant?: RegorModalVariant;
    header?: string;
    inputs?: ComponentInputs<T>;
-}
+};
 
 /**
  * Self-contained modal manager (replaces ngx-bootstrap `BsModalService`).

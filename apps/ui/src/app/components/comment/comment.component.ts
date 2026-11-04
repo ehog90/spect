@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, input, model, output, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IComment, ILegacyMedia, IMedia, IWatchedForum } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
+import { WatchedForum } from '@app/types/forum.type';
+import { LegacyMedia, Media } from '@app/types/media.type';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import {
@@ -87,7 +89,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
    // #region Properties (23)
    public overrideBlocking = input(false);
    public chevronAction = output();
-   public comment = input.required<IComment>();
+   public comment = input.required<Comment>();
    public discussionUrl = computed(() => {
       const link = getDiscussionUrlFromComment(this.comment());
       return this.disqusDereferer() ? dereferLink(link) : link;
@@ -195,7 +197,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       );
    });
 
-   public watchedForum = signal<IWatchedForum | null>(null);
+   public watchedForum = signal<WatchedForum | null>(null);
 
    // #endregion Properties (23)
 
@@ -226,7 +228,7 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       );
    }
 
-   public displayMedia(media: IMedia) {
+   public displayMedia(media: Media) {
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
          {},
@@ -235,11 +237,11 @@ export class CommentComponent extends WithUserStatus implements OnInit {
       imageDialog.setMedia(media, this.comment().images);
    }
 
-   public getSavedImageUrl(image: IMedia): string {
+   public getSavedImageUrl(image: Media): string {
       return this.mediaDataService.getSavedMediaSrc(image, true);
    }
 
-   public isMediaSupported(media: ILegacyMedia): boolean {
+   public isMediaSupported(media: LegacyMedia): boolean {
       return media.disqusMediaType === '1' || media.disqusMediaType === '2' || media.disqusMediaType === '3';
    }
 

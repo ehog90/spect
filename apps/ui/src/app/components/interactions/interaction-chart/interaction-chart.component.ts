@@ -5,7 +5,7 @@
 import 'highcharts/esm/modules/sankey.src.js';
 
 import { ChangeDetectorRef, Component, OnChanges, SimpleChanges, inject, input } from '@angular/core';
-import { IUserVoteSummary } from '@app/interfaces';
+import { UserVoteSummary } from '@app/types/vote.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
@@ -14,19 +14,19 @@ import { Chart, ChartModule } from 'angular-highcharts';
 /** How many counterparties to show per side before bucketing the rest into "Egyéb". */
 const MAX_COUNTERPARTIES_PER_SIDE = 120;
 
-interface ISankeyLink {
+type SankeyLink = {
    from: string;
    to: string;
    weight: number;
    color: string;
-}
+};
 
-interface ISankeyNode {
+type SankeyNode = {
    id: string;
    name: string;
    color: string;
    custom?: { avatar?: string };
-}
+};
 
 @UntilDestroy()
 @Component({
@@ -56,7 +56,7 @@ export class InteractionChartComponent implements OnChanges {
    private readonly themeService = inject(ThemeService);
    private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-   public readonly summary = input<IUserVoteSummary | null>(null);
+   public readonly summary = input<UserVoteSummary | null>(null);
    public readonly centerLabel = input('');
    public readonly centerUserName = input('');
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
@@ -100,7 +100,7 @@ export class InteractionChartComponent implements OnChanges {
       const centerId = summary.userId;
       const centerName = this.centerLabel() || 'Felhasználó';
 
-      const nodes: ISankeyNode[] = [
+      const nodes: SankeyNode[] = [
          {
             id: centerId,
             name: centerName,
@@ -108,7 +108,7 @@ export class InteractionChartComponent implements OnChanges {
             custom: { avatar: this.avatarUrl(this.centerUserName()) },
          },
       ];
-      const links: ISankeyLink[] = [];
+      const links: SankeyLink[] = [];
 
       // Received: others voted on this user → <voter> → user
       this.addSide(
@@ -214,8 +214,8 @@ export class InteractionChartComponent implements OnChanges {
     * into a single "Egyéb" node so the chart stays readable.
     */
    private addSide(
-      nodes: ISankeyNode[],
-      links: ISankeyLink[],
+      nodes: SankeyNode[],
+      links: SankeyLink[],
       prefix: 'in' | 'out',
       upMap: Record<string, number>,
       downMap: Record<string, number>,

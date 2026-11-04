@@ -1,18 +1,18 @@
-export interface IAvatarPalette {
+export type AvatarPalette = {
    dark: string;
    light: string;
-}
+};
 
 type Rgb = [number, number, number];
 type Hsl = [number, number, number];
 
-interface IColorFamily {
+type ColorFamily = {
    /** The family's bright shade: what the text is coloured with. */
    bright: Rgb;
    /** The family's average shade: what a surface is derived from. */
    average: Rgb;
    share: number;
-}
+};
 
 /** WCAG AAA for normal text, measured against the worst-case rendered glass surface. */
 const MIN_CONTRAST = 7;
@@ -41,7 +41,7 @@ const LIGHTNESS_STEP = 0.01;
  * dominant colour, or a deep shade of the text's own hue. Contrast is then guaranteed by
  * deepening the surface first, so the text colour stays recognisable wherever possible.
  */
-export function extractAvatarPalette(pixels: Uint8ClampedArray): IAvatarPalette | null {
+export function extractAvatarPalette(pixels: Uint8ClampedArray): AvatarPalette | null {
    const opaque = readOpaquePixels(pixels);
    if (opaque.length === 0) {
       return null;
@@ -76,7 +76,7 @@ function readOpaquePixels(pixels: Uint8ClampedArray): Rgb[] {
    return opaque;
 }
 
-function groupByHue(opaque: Rgb[]): IColorFamily[] {
+function groupByHue(opaque: Rgb[]): ColorFamily[] {
    const bins: Rgb[][] = Array.from({ length: HUE_BINS }, () => []);
    for (const pixel of opaque) {
       if (saturation(pixel) >= MIN_SATURATION && brightness(pixel) >= MIN_VALUE) {
@@ -89,7 +89,7 @@ function groupByHue(opaque: Rgb[]): IColorFamily[] {
       .filter((index) => bins[index].length > 0)
       .sort((a, b) => bins[b].length - bins[a].length);
    const taken = new Set<number>();
-   const families: IColorFamily[] = [];
+   const families: ColorFamily[] = [];
    for (const peak of peaks) {
       if (taken.has(peak)) {
          continue;
@@ -113,10 +113,10 @@ function groupByHue(opaque: Rgb[]): IColorFamily[] {
  * but much brighter family can win over a large dull one.
  */
 function pickBest(
-   families: IColorFamily[],
-   appeal: (family: IColorFamily) => number,
-): IColorFamily | undefined {
-   let best: IColorFamily | undefined;
+   families: ColorFamily[],
+   appeal: (family: ColorFamily) => number,
+): ColorFamily | undefined {
+   let best: ColorFamily | undefined;
    let bestScore = -Infinity;
    for (const family of families) {
       const score = Math.sqrt(family.share) * appeal(family);

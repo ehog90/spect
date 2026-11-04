@@ -2,7 +2,7 @@ import { Component, ElementRef, QueryList, ViewChildren, input, model } from '@a
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 
-export interface UiSegmentedOption {
+export type UiSegmentedOption = {
    // #region Properties (3)
 
    id: string;
@@ -10,7 +10,7 @@ export interface UiSegmentedOption {
    icon?: IconProp;
 
    // #endregion Properties (3)
-}
+};
 
 @Component({
    selector: 'regor-ui-segmented',

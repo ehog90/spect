@@ -1,4 +1,4 @@
-import { ChartType } from '@app/types';
+import { ChartType } from '@app/types/chart.type';
 
 export class SetChartHours {
    static readonly type = '[Chart] Set Chart Hours';

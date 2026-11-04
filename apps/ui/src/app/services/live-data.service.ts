@@ -1,25 +1,30 @@
 import { Injectable, signal } from '@angular/core';
-import { IComment, IMedia, ITickEvent, IVote, LiveThreadsMessage } from '@app/interfaces';
+import { BackfillProgressMessage } from '@app/types/backfill.type';
+import { Comment } from '@app/types/comment.type';
+import { TickEvent, LiveThreadsMessage } from '@app/types/live.type';
+import { Media } from '@app/types/media.type';
+import { Vote } from '@app/types/vote.type';
 import { io, type Socket } from 'socket.io-client';
 import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
 import { LiveDataSimulator } from './live-data.simulator';
 
-type LiveRoom = 'comments' | 'ticks' | 'votes' | 'saved_media' | 'regorings';
+type LiveRoom = 'comments' | 'ticks' | 'votes' | 'saved_media' | 'regorings' | 'backfill_progress';
 
-interface LiveServerEvents {
-   comments: (comment: IComment) => void;
-   ticks: (tickEvent: ITickEvent) => void;
-   votes: (vote: IVote) => void;
-   saved_media: (media: IMedia) => void;
-   regorings: (comment: IComment) => void;
+type LiveServerEvents = {
+   comments: (comment: Comment) => void;
+   ticks: (tickEvent: TickEvent) => void;
+   votes: (vote: Vote) => void;
+   saved_media: (media: Media) => void;
+   regorings: (comment: Comment) => void;
    live_threads: (message: LiveThreadsMessage) => void;
-}
+   backfill_progress: (message: BackfillProgressMessage) => void;
+};
 
-interface LiveClientEvents {
+type LiveClientEvents = {
    'join-room': (room: LiveRoom) => void;
    'leave-room': (room: LiveRoom) => void;
-}
+};
 
 @Injectable({
    providedIn: 'root',
@@ -34,15 +39,16 @@ export class LiveDataService {
    private _typingsCount = signal(0);
    private _upvotesCount = signal(0);
    private _votesCount = signal(0);
+   private _backfillProgress = signal<BackfillProgressMessage | null>(null);
    private activeRooms = new Set<LiveRoom>();
    private simulator?: LiveDataSimulator;
    private socket?: Socket<LiveServerEvents, LiveClientEvents>;
 
-   public readonly commentEvents = new Subject<IComment>();
-   public readonly mediaEvents = new Subject<IMedia>();
-   public readonly regoringEvents = new Subject<IComment>();
-   public readonly tickEvents = new Subject<ITickEvent>();
-   public readonly voteEvents = new Subject<IVote>();
+   public readonly commentEvents = new Subject<Comment>();
+   public readonly mediaEvents = new Subject<Media>();
+   public readonly regoringEvents = new Subject<Comment>();
+   public readonly tickEvents = new Subject<TickEvent>();
+   public readonly voteEvents = new Subject<Vote>();
 
    // #endregion Properties (11)
 
@@ -50,6 +56,11 @@ export class LiveDataService {
 
    public get commentsCount() {
       return this._commentsCount.asReadonly();
+   }
+
+   /** Latest backfill progress snapshot, or null if none has been received since connecting. */
+   public get backfillProgress() {
+      return this._backfillProgress.asReadonly();
    }
 
    public get connected() {
@@ -107,6 +118,14 @@ export class LiveDataService {
 
    public async startTicks() {
       await this.startRoom('ticks');
+   }
+
+   public async startBackfillProgress() {
+      await this.startRoom('backfill_progress');
+   }
+
+   public async stopBackfillProgress() {
+      this.stopRoom('backfill_progress');
    }
 
    public async stopLiveComments() {
@@ -194,20 +213,24 @@ export class LiveDataService {
       socket.on('disconnect', () => {
          this._connected.set(false);
          this._liveThreadIds.set(new Set());
+         this._backfillProgress.set(null);
       });
-      socket.on('comments', (comment: IComment) => this.commentEvents.next(comment));
-      socket.on('ticks', (tickEvent: ITickEvent) => this.handleTick(tickEvent));
-      socket.on('votes', (vote: IVote) => this.voteEvents.next(vote));
-      socket.on('saved_media', (media: IMedia) => this.mediaEvents.next(media));
-      socket.on('regorings', (comment: IComment) => this.regoringEvents.next(comment));
+      socket.on('comments', (comment: Comment) => this.commentEvents.next(comment));
+      socket.on('ticks', (tickEvent: TickEvent) => this.handleTick(tickEvent));
+      socket.on('votes', (vote: Vote) => this.voteEvents.next(vote));
+      socket.on('saved_media', (media: Media) => this.mediaEvents.next(media));
+      socket.on('regorings', (comment: Comment) => this.regoringEvents.next(comment));
       socket.on('live_threads', (message: LiveThreadsMessage) =>
          this._liveThreadIds.set(new Set(message.threads.map((thread) => thread.threadId))),
+      );
+      socket.on('backfill_progress', (message: BackfillProgressMessage) =>
+         this._backfillProgress.set(message),
       );
       this.socket = socket;
       return socket;
    }
 
-   private handleTick(tickEvent: ITickEvent) {
+   private handleTick(tickEvent: TickEvent) {
       switch (tickEvent.eventType) {
          case 'COMMENT':
             this._commentsCount.update((count) => count + 1);

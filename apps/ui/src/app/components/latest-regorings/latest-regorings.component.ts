@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 
-import { IWatchedForum } from './../../interfaces';
+import { WatchedForum } from '@app/types/forum.type';
 import { UiForumSearchComponent } from '../ui/search/ui-forum-search.component';
 
 @Component({
@@ -39,7 +39,7 @@ export class LatestRegoringsComponent {
       this.router.navigate(['latest', forumId]);
    }
 
-   public forumSelected(forum: IWatchedForum) {
+   public forumSelected(forum: WatchedForum) {
       this.router.navigate(['latest', forum.disqusID]);
    }
 

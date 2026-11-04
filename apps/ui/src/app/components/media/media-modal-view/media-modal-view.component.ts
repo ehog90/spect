@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, signal, inject } from '@angular/core';
-import { IComment, IMedia } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
+import { Media } from '@app/types/media.type';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { MediaDataService } from '@services/data/media-data.service';
@@ -142,12 +143,12 @@ export class MediaModalViewComponent {
 
    private _index = 0;
    public imageView = true;
-   public images: IMedia[] = [];
-   public lowerArray: IMedia[] = [];
-   public mediaComments: IComment[] = [];
+   public images: Media[] = [];
+   public lowerArray: Media[] = [];
+   public mediaComments: Comment[] = [];
    public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    public streamMonitor = createMonitorSignal();
-   public upperArray: IMedia[] = [];
+   public upperArray: Media[] = [];
 
    public urlDisplayed = signal(true);
 
@@ -161,7 +162,7 @@ export class MediaModalViewComponent {
 
    // #region Public Accessors (3)
 
-   public get currentMedia(): IMedia {
+   public get currentMedia(): Media {
       return this.images[this.index];
    }
 
@@ -205,13 +206,13 @@ export class MediaModalViewComponent {
       link.click();
    }
 
-   public selectMedia(media: IMedia) {
+   public selectMedia(media: Media) {
       this.index = this.images.findIndex((x) => x.name === media.name);
       this.setSubArrays();
       this.imageView = true;
    }
 
-   public setMedia(currentMedia: IMedia, allEntries: IMedia[]) {
+   public setMedia(currentMedia: Media, allEntries: Media[]) {
       this.images = allEntries;
       this.index = this.images.findIndex((x) => x.name === currentMedia.name);
       this.setSubArrays();

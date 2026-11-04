@@ -18,11 +18,11 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { EMPTY, Observable, Subject, concat, defer, of, timer } from 'rxjs';
 import { catchError, debounce, switchMap, tap } from 'rxjs/operators';
 
-export interface UiTypeaheadItemContext<T> {
+export type UiTypeaheadItemContext<T> = {
    $implicit: T;
    item: T;
    index: number;
-}
+};
 
 let nextId = 0;
 

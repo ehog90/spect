@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { IUser, IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
+import { User } from '@app/types/user.type';
 import { ForumEditorDialogComponent } from '@components/forum-editor-dialog/forum-editor-dialog.component';
 import { ModalWindowService } from '@services/modal-window.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
@@ -122,9 +123,9 @@ export class WatchSettingsComponent implements OnInit {
 
    // #region Properties (3)
 
-   public allUsers: IUser[] = [];
+   public allUsers: User[] = [];
    public streamMonitor = createMonitorSignal();
-   public readonly watchedForums = signal<IWatchedForum[]>([]);
+   public readonly watchedForums = signal<WatchedForum[]>([]);
 
    // #endregion Properties (3)
 
@@ -154,7 +155,7 @@ export class WatchSettingsComponent implements OnInit {
       );
    }
 
-   public editForum(watchedForum: IWatchedForum | null = null) {
+   public editForum(watchedForum: WatchedForum | null = null) {
       const header = watchedForum ? 'Figyelt Fórum Szerkesztése' : 'Figyelt Fórum Hozzáadása';
       const forumDialog = this.modalWindowService.showModalWindow<ForumEditorDialogComponent>(
          ForumEditorDialogComponent,

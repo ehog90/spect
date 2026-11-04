@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { IVisualData, IWatchedForum } from '@app/interfaces';
+import { VisualData, WatchedForum } from '@app/types/forum.type';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
 import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
@@ -27,9 +27,9 @@ export class ForumGlyphComponent implements OnInit {
    // #region Properties (4)
 
    public readonly forumId = input<string>(undefined);
-   public readonly forumInfo = signal<IWatchedForum | undefined>(undefined);
+   public readonly forumInfo = signal<WatchedForum | undefined>(undefined);
    public readonly showFallback = input(true);
-   public readonly visualData = input<IVisualData>(undefined);
+   public readonly visualData = input<VisualData>(undefined);
 
    public get abbr() {
       return this.forumInfo()?.name?.substring(0, 2) ?? this.forumId().substring(0, 2) ?? '--';

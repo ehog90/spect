@@ -1,5 +1,5 @@
 import { Component, inject, input, signal } from '@angular/core';
-import { IComment } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
 import { SetMaxComments } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -55,7 +55,7 @@ export class LastByUserComponent {
 
    // #region Properties (3)
 
-   public comments = signal<IComment[]>([]);
+   public comments = signal<Comment[]>([]);
    public streamMonitor = createMonitorSignal();
    public readonly userId = input<string>(undefined);
 

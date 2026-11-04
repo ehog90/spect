@@ -1,5 +1,5 @@
 import { Component, OnInit, output, input } from '@angular/core';
-import { IComment } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
 import { CommentComponent } from '../comment/comment.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { createMonitorSignal } from '@rx/stream-monitor';
@@ -32,7 +32,7 @@ import { createMonitorSignal } from '@rx/stream-monitor';
 export class CommentsWithPaginationComponent implements OnInit {
    // #region Properties (7)
 
-   public readonly comments = input<IComment[]>([]);
+   public readonly comments = input<Comment[]>([]);
    public readonly hasMoreResults = input(false);
    public readonly highlights = input<string[] | null>(undefined);
    public readonly limit = input(0);

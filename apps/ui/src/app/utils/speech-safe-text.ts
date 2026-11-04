@@ -1,5 +1,6 @@
 import { stripHtml } from 'string-strip-html';
-import { IComment, IUser } from '../interfaces';
+import { Comment } from '@app/types/comment.type';
+import { User } from '@app/types/user.type';
 import { format } from 'date-fns/format';
 
 export const convertToSpeechSafeText = (text: string) => {
@@ -7,8 +8,8 @@ export const convertToSpeechSafeText = (text: string) => {
 };
 
 export const commentToSpeech = (
-   comment: IComment,
-   user: IUser,
+   comment: Comment,
+   user: User,
    spellCommenterName: boolean,
    spellCommentTime: boolean,
 ) => {

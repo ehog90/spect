@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, OnInit, inject, input, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ITickEvent } from '../../interfaces';
+import { TickEvent } from '@app/types/live.type';
 import { LiveDataService } from './../../services/live-data.service';
 
 const BLINK_KEYFRAMES: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }];
@@ -10,7 +10,7 @@ const BLINK_TIMING: KeyframeAnimationOptions = {
    easing: 'ease-in-out',
 };
 
-const GLYPH_BY_EVENT: Partial<Record<ITickEvent['eventType'], string>> = {
+const GLYPH_BY_EVENT: Partial<Record<TickEvent['eventType'], string>> = {
    COMMENT: 'spect-c',
    MEDIA: 'spect-e',
    TYPING: 'spect-t',
@@ -58,7 +58,7 @@ export class SpectLogoComponent implements OnInit {
          });
    }
 
-   private glyphFor(tick: ITickEvent): string | null {
+   private glyphFor(tick: TickEvent): string | null {
       if (tick.eventType === 'VOTE') {
          return tick.voteDirection === 1 ? 'spect-s' : tick.voteDirection === -1 ? 'spect-p' : null;
       }

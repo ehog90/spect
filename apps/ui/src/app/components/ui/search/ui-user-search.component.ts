@@ -1,5 +1,5 @@
 import { Component, inject, input, output } from '@angular/core';
-import { IUser } from '@app/interfaces';
+import { User } from '@app/types/user.type';
 import { ProfilePictureDirective } from '@directives/profile-picture.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UserDataService } from '@services/data/user-data.service';
@@ -59,10 +59,10 @@ export class UiUserSearchComponent {
    // #region Properties (2)
 
    public readonly placeholder = input('Felhasználó keresése');
-   public readonly userSelected = output<IUser>();
+   public readonly userSelected = output<User>();
 
    // #endregion Properties (2)
 
-   public readonly search = (term: string): Observable<IUser[]> =>
+   public readonly search = (term: string): Observable<User[]> =>
       this.userDataService.searchUserCache(term, 5);
 }

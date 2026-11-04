@@ -1,6 +1,6 @@
 import { Component, Signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ITickEvent } from '@app/interfaces';
+import { TickEvent } from '@app/types/live.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { concat, filter, map, of, switchMap, timer } from 'rxjs';
 import { LiveDataService } from './../../services/live-data.service';
@@ -60,7 +60,7 @@ export class LiveStatInfoboxComponent {
    // #region Private Methods (1)
 
    /** Flips to true on each matching tick, then back to false after a short flash. */
-   private flashOn(predicate: (tick: ITickEvent) => boolean): Signal<boolean> {
+   private flashOn(predicate: (tick: TickEvent) => boolean): Signal<boolean> {
       return toSignal(
          this.liveDataService.tickEvents.pipe(
             filter(predicate),

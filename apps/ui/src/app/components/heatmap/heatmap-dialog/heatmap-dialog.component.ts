@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { IUser, IUserActivity } from '@app/interfaces';
+import { User, UserActivity } from '@app/types/user.type';
 import { HeatmapComponent } from '../heatmap/heatmap.component';
 
 @Component({
@@ -20,6 +20,6 @@ import { HeatmapComponent } from '../heatmap/heatmap.component';
    imports: [HeatmapComponent],
 })
 export class HeatmapDialogComponent {
-   public readonly activity = input<IUserActivity | null | undefined>(null);
-   public readonly userData = input<IUser | null | undefined>(null);
+   public readonly activity = input<UserActivity | null | undefined>(null);
+   public readonly userData = input<User | null | undefined>(null);
 }

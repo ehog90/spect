@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { IRecentUserActivity, IUser } from '@app/interfaces';
+import { RecentUserActivity, User } from '@app/types/user.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -23,35 +23,35 @@ export class UserDataService {
    // #endregion Constructors (1)
    // #region Public Methods (16)
 
-   public addCustomNameToUser(userId: string, customName: string): Observable<IUser> {
+   public addCustomNameToUser(userId: string, customName: string): Observable<User> {
       return this.http
-         .put<IUser>(`/api/users/${userId}/custom-name`, {}, { params: { customName } })
+         .put<User>(`/api/users/${userId}/custom-name`, {}, { params: { customName } })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public addLabelToUser(userId: string, label: string): Observable<IUser> {
+   public addLabelToUser(userId: string, label: string): Observable<User> {
       return this.http
-         .put<IUser>(`/api/users/${userId}/label`, {}, { params: { label } })
+         .put<User>(`/api/users/${userId}/label`, {}, { params: { label } })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public blockUser(userId: string): Observable<IUser> {
-      return this.http.put<IUser>(`/api/users/${userId}/block`, {});
+   public blockUser(userId: string): Observable<User> {
+      return this.http.put<User>(`/api/users/${userId}/block`, {});
    }
 
-   public blockUserDisqus(userId: string): Observable<IUser> {
-      return this.http.post<IUser>(`/api/direct-disqus/forum/blocking/${userId}`, {});
+   public blockUserDisqus(userId: string): Observable<User> {
+      return this.http.post<User>(`/api/direct-disqus/forum/blocking/${userId}`, {});
    }
 
-   public getBulkUserInfo(userIds: string[]): Observable<IUser[]> {
+   public getBulkUserInfo(userIds: string[]): Observable<User[]> {
       return this.http
-         .post<IUser[]>(`/api/users/bulk-find-users`, {
+         .post<User[]>(`/api/users/bulk-find-users`, {
             userIds,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getBulkUserInfoAsync(userIds: string[]): Observable<IUser> {
+   public getBulkUserInfoAsync(userIds: string[]): Observable<User> {
       const searchParams = new URLSearchParams();
       userIds.forEach((u) => searchParams.append('u', u));
       return this.serverSentEvents.serverSendEventsFetch(
@@ -59,9 +59,9 @@ export class UserDataService {
       );
    }
 
-   public getRecentUserActivity(): Observable<IRecentUserActivity[]> {
+   public getRecentUserActivity(): Observable<RecentUserActivity[]> {
       return this.http
-         .get<IRecentUserActivity[]>(`/api/users/recent-user-activity`)
+         .get<RecentUserActivity[]>(`/api/users/recent-user-activity`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
@@ -70,9 +70,9 @@ export class UserDataService {
       includeHourlyStat = false,
       includeForumActivity = false,
       includeBenchmarkHistory = false,
-   ): Observable<IUser> {
+   ): Observable<User> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
-      return this.http.get<IUser>(`/api/users/${userId}`, {
+      return this.http.get<User>(`/api/users/${userId}`, {
          params: {
             includeHourlyStat,
             includeForumActivity,
@@ -88,9 +88,9 @@ export class UserDataService {
       includeHourlyStat = false,
       includeForumActivity = false,
       includeBenchmarkHistory = false,
-   ): Observable<IUser[]> {
+   ): Observable<User[]> {
       return this.http
-         .get<IUser[]>(`/api/users/labels/${label}/`, {
+         .get<User[]>(`/api/users/labels/${label}/`, {
             params: {
                excludedUserId,
                includeHourlyStat,
@@ -101,21 +101,21 @@ export class UserDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public removeCustomNameFromUser(userId: string): Observable<IUser> {
+   public removeCustomNameFromUser(userId: string): Observable<User> {
       return this.http
-         .delete<IUser>(`/api/users/${userId}/custom-name`)
+         .delete<User>(`/api/users/${userId}/custom-name`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public removeLabelFromUser(userId: string): Observable<IUser> {
+   public removeLabelFromUser(userId: string): Observable<User> {
       return this.http
-         .delete<IUser>(`/api/users/${userId}/label`)
+         .delete<User>(`/api/users/${userId}/label`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public searchUser(keyword: string, limit = 100): Observable<IUser[]> {
+   public searchUser(keyword: string, limit = 100): Observable<User[]> {
       return this.http
-         .get<IUser[]>('/api/users/search-users', {
+         .get<User[]>('/api/users/search-users', {
             params: {
                keyword,
                limit,
@@ -124,9 +124,9 @@ export class UserDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public searchUserCache(keyword: string, limit = 100): Observable<IUser[]> {
+   public searchUserCache(keyword: string, limit = 100): Observable<User[]> {
       return this.http
-         .get<IUser[]>('/api/users/search-users-cache', {
+         .get<User[]>('/api/users/search-users-cache', {
             params: {
                keyword,
                limit,
@@ -135,28 +135,28 @@ export class UserDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public unblockUser(userId: string): Observable<IUser> {
-      return this.http.delete<IUser>(`/api/users/${userId}/unblock`, {});
+   public unblockUser(userId: string): Observable<User> {
+      return this.http.delete<User>(`/api/users/${userId}/unblock`, {});
    }
 
-   public unblockUserDisqus(userId: string): Observable<IUser> {
-      return this.http.delete<IUser>(`/api/direct-disqus/forum/blocking/${userId}`, {});
+   public unblockUserDisqus(userId: string): Observable<User> {
+      return this.http.delete<User>(`/api/direct-disqus/forum/blocking/${userId}`, {});
    }
 
-   public unwatchUser(userId: string): Observable<IUser> {
-      return this.http.delete<IUser>(`/api/users/${userId}/unwatch`);
+   public unwatchUser(userId: string): Observable<User> {
+      return this.http.delete<User>(`/api/users/${userId}/unwatch`);
    }
 
-   public watchUser(userId: string): Observable<IUser> {
-      return this.http.put<IUser>(`/api/users/${userId}/watch`, {});
+   public watchUser(userId: string): Observable<User> {
+      return this.http.put<User>(`/api/users/${userId}/watch`, {});
    }
 
-   public flagbotUser(userId: string): Observable<IUser> {
-      return this.http.put<IUser>(`/api/users/${userId}/flagbot`, {});
+   public flagbotUser(userId: string): Observable<User> {
+      return this.http.put<User>(`/api/users/${userId}/flagbot`, {});
    }
 
-   public unflagbotUser(userId: string): Observable<IUser> {
-      return this.http.delete<IUser>(`/api/users/${userId}/unflagbot`, {});
+   public unflagbotUser(userId: string): Observable<User> {
+      return this.http.delete<User>(`/api/users/${userId}/unflagbot`, {});
    }
 
    // #endregion Public Methods (16)

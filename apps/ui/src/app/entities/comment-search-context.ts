@@ -5,7 +5,7 @@ import { encode, decode } from '@frsource/base64';
 
 export type TextSearchLogicalOperator = 'AND' | 'OR';
 
-export interface ICommentSearchContext {
+export type CommentSearchContextData = {
    // #region Properties (6)
 
    f: string[];
@@ -16,9 +16,9 @@ export interface ICommentSearchContext {
    u: string[];
 
    // #endregion Properties (6)
-}
+};
 
-export class CommentSearchContext implements ICommentSearchContext {
+export class CommentSearchContext implements CommentSearchContextData {
    // #region Properties (6)
 
    public f: string[] = [];
@@ -32,7 +32,7 @@ export class CommentSearchContext implements ICommentSearchContext {
 
    // #region Constructors (1)
 
-   constructor(context: ICommentSearchContext) {
+   constructor(context: CommentSearchContextData) {
       this.op = context.op;
       this.o = context.o;
       this.f = context.f;
@@ -117,7 +117,7 @@ export class CommentSearchContext implements ICommentSearchContext {
    }
 
    public static fromBase64(base64string: string): CommentSearchContext {
-      const obj = JSON.parse(decode(base64string)) as ICommentSearchContext;
+      const obj = JSON.parse(decode(base64string)) as CommentSearchContextData;
       return new CommentSearchContext(obj);
    }
 
@@ -184,7 +184,7 @@ export class CommentSearchContext implements ICommentSearchContext {
       return encode(JSON.stringify(this.toSimpleObject()));
    }
 
-   public toSimpleObject(): ICommentSearchContext {
+   public toSimpleObject(): CommentSearchContextData {
       return {
          f: this.f,
          u: this.u,

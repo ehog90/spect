@@ -1,5 +1,5 @@
 import { Component, inject, input, output } from '@angular/core';
-import { IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
 import { ToggleEnableInactiveForums } from '@app/store/search/search.actions';
 import { SearchState } from '@app/store/search/search.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -73,7 +73,7 @@ export class UiForumSearchComponent {
 
    public readonly enableInactiveForums = this.store.selectSignal(SearchState.getEnableInactiveForums);
    public readonly allForumsSelected = output<void>();
-   public readonly forumSelected = output<IWatchedForum>();
+   public readonly forumSelected = output<WatchedForum>();
    public readonly placeholder = input('Fórum keresése');
    public readonly showAllForumsButton = input(false);
 
@@ -81,7 +81,7 @@ export class UiForumSearchComponent {
 
    // #region Public Methods (3)
 
-   public readonly search = (term: string): Observable<IWatchedForum[]> =>
+   public readonly search = (term: string): Observable<WatchedForum[]> =>
       this.eds
          .getEssentialData()
          .pipe(
@@ -100,7 +100,7 @@ export class UiForumSearchComponent {
 
    // #region Private Methods (1)
 
-   private filterForum(forum: IWatchedForum, keyword: string, inactives: boolean) {
+   private filterForum(forum: WatchedForum, keyword: string, inactives: boolean) {
       return (
          deburr(forum.name.toLocaleLowerCase()).indexOf(keyword) > -1 &&
          (inactives ? true : !forum.deactivated)

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { ICommentSearchContext } from '@app/entities/comment-search-context';
-import { IComment, ICommentWithPastes } from '@app/interfaces';
+import { CommentSearchContextData } from '@app/entities/comment-search-context';
+import { Comment, CommentWithPastes } from '@app/types/comment.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -25,9 +25,9 @@ export class CommentDataService {
 
    // #region Public Methods (11)
 
-   public getCommentById(commentId: string): Observable<IComment> {
+   public getCommentById(commentId: string): Observable<Comment> {
       return this.http
-         .get<IComment>(`/api/comments/${commentId}`)
+         .get<Comment>(`/api/comments/${commentId}`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
@@ -35,61 +35,61 @@ export class CommentDataService {
       label: string,
       date: number,
       forumId?: string,
-   ): Observable<IComment[]> {
+   ): Observable<Comment[]> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       const params = { ianaTimeZoneId } as any;
       if (forumId) {
          params.forumId = forumId;
       }
       return this.http
-         .get<IComment[]>(`/api/heatmap/label/${label}/comments/${date}`, {
+         .get<Comment[]>(`/api/heatmap/label/${label}/comments/${date}`, {
             params,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getCommentsForSavedMedia(mediaName: string): Observable<IComment[]> {
+   public getCommentsForSavedMedia(mediaName: string): Observable<Comment[]> {
       return this.http
-         .get<IComment[]>(`/api/media/${mediaName}/comments`)
+         .get<Comment[]>(`/api/media/${mediaName}/comments`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<IComment[]> {
+   public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<Comment[]> {
       const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
       const params = { ianaTimeZoneId } as any;
       if (forumId) {
          params.forumId = forumId;
       }
       return this.http
-         .get<IComment[]>(`/api/heatmap/user/${userId}/comments/${date}`, {
+         .get<Comment[]>(`/api/heatmap/user/${userId}/comments/${date}`, {
             params,
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastComments(seconds = 60): Observable<IComment[]> {
+   public getLastComments(seconds = 60): Observable<Comment[]> {
       return this.http
-         .get<IComment[]>(`/api/comments/recent`, {
+         .get<Comment[]>(`/api/comments/recent`, {
             params: { seconds: seconds.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastCommentsByUser(userId: string): Observable<IComment[]> {
+   public getLastCommentsByUser(userId: string): Observable<Comment[]> {
       return this.http
-         .get<IComment[]>(`/api/comments/last-by-user/${userId}`, {})
+         .get<Comment[]>(`/api/comments/last-by-user/${userId}`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastCommentsByUserEventStream(userId: string, limit = 100): Observable<IComment> {
+   public getLastCommentsByUserEventStream(userId: string, limit = 100): Observable<Comment> {
       return this.serverSentEvents.serverSendEventsFetch(
          `/api/comments/last-by-user-sse/${userId}?limit=${limit}`,
       );
    }
 
-   public getLastRegorings(forumId: string, limit = 0, offset = 0): Observable<IComment[]> {
+   public getLastRegorings(forumId: string, limit = 0, offset = 0): Observable<Comment[]> {
       return this.http
-         .get<IComment[]>(
+         .get<Comment[]>(
             '/api/comments/last-regorings',
             forumId !== 'all'
                ? {
@@ -111,7 +111,7 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastRegoringsStream(forumId: string, limit = 0, offset = 0): Observable<IComment> {
+   public getLastRegoringsStream(forumId: string, limit = 0, offset = 0): Observable<Comment> {
       const params = new URLSearchParams({
          limit: limit.toString(),
          offset: offset.toString(),
@@ -125,21 +125,21 @@ export class CommentDataService {
       );
    }
 
-   public getMostUpvotedComments(hours = 24, limit = 24): Observable<IComment[]> {
+   public getMostUpvotedComments(hours = 24, limit = 24): Observable<Comment[]> {
       return this.http
-         .get<IComment[]>(`/api/votes/most-upvoted`, {
+         .get<Comment[]>(`/api/votes/most-upvoted`, {
             params: { limit: limit.toString(), hours: hours.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getPastes(): Observable<ICommentWithPastes[]> {
+   public getPastes(): Observable<CommentWithPastes[]> {
       return this.http
-         .get<ICommentWithPastes[]>(`/api/comments/pastes`, {})
+         .get<CommentWithPastes[]>(`/api/comments/pastes`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public searchCommentsV2EventStream(searchContext: ICommentSearchContext): Observable<IComment> {
+   public searchCommentsV2EventStream(searchContext: CommentSearchContextData): Observable<Comment> {
       const searchParams = new URLSearchParams();
       searchContext.t.forEach((text) => searchParams.append('texts', text));
       searchContext.u.forEach((userId) => searchParams.append('userIds', userId));

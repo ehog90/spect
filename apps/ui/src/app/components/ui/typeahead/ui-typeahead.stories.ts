@@ -3,11 +3,11 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { Observable, delay, of, throwError } from 'rxjs';
 import { UiTypeaheadComponent } from './ui-typeahead.component';
 
-interface Person {
+type Person = {
    id: string;
    name: string;
    detail: string;
-}
+};
 
 const PEOPLE: Person[] = [
    { id: 'ada', name: 'Ada Lovelace', detail: 'ada.lovelace · analytical engine' },

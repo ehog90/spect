@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { IComment } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { UserHeaderComponent } from '../files/user-header/user-header.component';
@@ -41,7 +41,7 @@ export class CommentResultDialogComponent {
 
    // #region Properties (4)
 
-   public comments: IComment[];
+   public comments: Comment[];
    public streamMonitor = createMonitorSignal();
    public time: number;
    public userId: string | null = null;

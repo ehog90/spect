@@ -1,5 +1,5 @@
 import { Component, OnChanges, SimpleChanges, inject, input, signal } from '@angular/core';
-import { IUserBenchmark } from '@app/interfaces';
+import { UserBenchmark } from '@app/types/user.type';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
@@ -16,7 +16,7 @@ export class BenchmarkChartComponent implements OnChanges {
 
    // #region Properties (2)
 
-   public readonly benchmarkHistory = input<IUserBenchmark[]>(undefined);
+   public readonly benchmarkHistory = input<UserBenchmark[]>(undefined);
 
    public readonly chart = signal<Chart | undefined>(undefined);
 

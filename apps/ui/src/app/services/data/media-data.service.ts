@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { IMedia } from '@app/interfaces';
+import { Media } from '@app/types/media.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
@@ -31,9 +31,9 @@ export class MediaDataService {
       forumId: string,
       limit: number,
       cursor?: MediaCursor,
-   ): Observable<IMedia[]> {
+   ): Observable<Media[]> {
       return this.http
-         .get<IMedia[]>(`/api/media/by-user/${userId}`, {
+         .get<Media[]>(`/api/media/by-user/${userId}`, {
             params: {
                limit: limit.toString(),
                ...cursorParams(cursor),
@@ -50,7 +50,7 @@ export class MediaDataService {
       forumId: string,
       limit: number,
       cursor?: MediaCursor,
-   ): Observable<IMedia> {
+   ): Observable<Media> {
       const params = new URLSearchParams({
          limit: limit.toString(),
          ...cursorParams(cursor),
@@ -67,9 +67,9 @@ export class MediaDataService {
       forumId: string,
       limit: number,
       cursor?: MediaCursor,
-   ): Observable<IMedia[]> {
+   ): Observable<Media[]> {
       return this.http
-         .get<IMedia[]>(`/api/media/all/last-day`, {
+         .get<Media[]>(`/api/media/all/last-day`, {
             params: {
                limit: limit.toString(),
                ...cursorParams(cursor),
@@ -85,7 +85,7 @@ export class MediaDataService {
       forumId: string,
       limit: number,
       cursor?: MediaCursor,
-   ): Observable<IMedia> {
+   ): Observable<Media> {
       const params = new URLSearchParams({
          limit: limit.toString(),
          ...cursorParams(cursor),
@@ -101,7 +101,7 @@ export class MediaDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getSavedMediaSrc(media: IMedia, isThumb = false): string {
+   public getSavedMediaSrc(media: Media, isThumb = false): string {
       const baseUrl = environment.mediaBaseUrl;
       if (!media.version || !media.path) {
          return `${baseUrl}/spect-media/${isThumb ? 'thumbnails' : 'full-images'}/${media.name}${isThumb ? '.jpg' : ''}`;

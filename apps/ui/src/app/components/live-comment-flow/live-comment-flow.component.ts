@@ -13,7 +13,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { distinctUntilChanged } from 'rxjs/operators';
 
-import { EventType, IComment, ILiveCommentEvent, IVote } from './../../interfaces';
+import { Comment } from '@app/types/comment.type';
+import { EventType, LiveCommentEvent } from '@app/types/live.type';
+import { Vote } from '@app/types/vote.type';
 import { LiveDataService } from './../../services/live-data.service';
 import { Store } from '@ngxs/store';
 import { CommentComponent } from '../comment/comment.component';
@@ -22,11 +24,11 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
 import { InputThrottleDirective } from '../../directives/input-throttle.directive';
 import { VoteEventComponent } from './vote-event/vote-event.component';
 
-interface IVoteFlowItem {
+type VoteFlowItem = {
    readonly id: number;
    readonly userId: string | null;
    readonly direction: 'up' | 'down';
-}
+};
 
 const MAX_EVENTS = 250;
 const MAX_FLOW_ITEMS = 20;
@@ -137,10 +139,10 @@ export class LiveCommentFlowComponent implements OnInit, OnDestroy {
 
    // #region Properties (5)
 
-   public readonly events = signal<ILiveCommentEvent[]>([]);
+   public readonly events = signal<LiveCommentEvent[]>([]);
    public readonly displayedEventTypes = signal<EventType[]>(['vote', 'comment']);
    public readonly filter = model('');
-   public readonly voteFlow = signal<IVoteFlowItem[]>([]);
+   public readonly voteFlow = signal<VoteFlowItem[]>([]);
 
    private nextFlowId = 0;
 
@@ -186,11 +188,11 @@ export class LiveCommentFlowComponent implements OnInit, OnDestroy {
 
    // #region Public Methods (9)
 
-   public isComment(eventType: EventType, event: IComment | IVote): event is IComment {
+   public isComment(eventType: EventType, event: Comment | Vote): event is Comment {
       return eventType === 'comment';
    }
 
-   public isVote(eventType: EventType, event: IComment | IVote): event is IVote {
+   public isVote(eventType: EventType, event: Comment | Vote): event is Vote {
       return eventType === 'vote';
    }
 
@@ -221,7 +223,7 @@ export class LiveCommentFlowComponent implements OnInit, OnDestroy {
       this.filter.set('');
    }
 
-   public pushEvent(event: ILiveCommentEvent): void {
+   public pushEvent(event: LiveCommentEvent): void {
       this.events.update((list) => [event, ...list.slice(0, MAX_EVENTS - 1)]);
       if (this.isVote(event.type, event.event)) {
          this.pushVoteFlow(event.event);
@@ -256,11 +258,11 @@ export class LiveCommentFlowComponent implements OnInit, OnDestroy {
 
    // #region Private Methods (2)
 
-   private pushVoteFlow(vote: IVote): void {
+   private pushVoteFlow(vote: Vote): void {
       if (vote.vote !== 1 && vote.vote !== -1) {
          return;
       }
-      const item: IVoteFlowItem = {
+      const item: VoteFlowItem = {
          id: this.nextFlowId++,
          userId: vote.voterUserId || null,
          direction: vote.vote === 1 ? 'up' : 'down',

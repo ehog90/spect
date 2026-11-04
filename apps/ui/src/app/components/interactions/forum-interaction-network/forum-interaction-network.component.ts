@@ -8,7 +8,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 
-import { IVoteRelationGraph } from '../interaction-relations';
+import { VoteRelationGraph } from '../interaction-relations';
 
 @UntilDestroy()
 @Component({
@@ -45,7 +45,7 @@ export class ForumInteractionNetworkComponent implements OnChanges {
    private readonly themeService = inject(ThemeService);
    private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-   public readonly graph = input<IVoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
+   public readonly graph = input<VoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
 

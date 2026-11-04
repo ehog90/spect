@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { IFirebaseCheckingResult, IFirebaseEntity } from '@app/interfaces';
+import { FirebaseCheckingResult, FirebaseEntity } from '@app/types/firebase.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
@@ -20,27 +20,27 @@ export class FirebaseDataService {
 
    // #region Public Methods (4)
 
-   public deleteFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
+   public deleteFirebaseRegistration(regId: string): Observable<FirebaseEntity> {
       return this.http
-         .delete<IFirebaseEntity>(`/api/firebase/registration/${regId}`)
+         .delete<FirebaseEntity>(`/api/firebase/registration/${regId}`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getFirebaseRegistration(regId: string): Observable<IFirebaseEntity> {
+   public getFirebaseRegistration(regId: string): Observable<FirebaseEntity> {
       return this.http
-         .get<IFirebaseEntity>(`/api/firebase/registration/${regId}`)
+         .get<FirebaseEntity>(`/api/firebase/registration/${regId}`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public putFirebaseRegistration(firebaseEntity: IFirebaseEntity): Observable<IFirebaseEntity> {
+   public putFirebaseRegistration(firebaseEntity: FirebaseEntity): Observable<FirebaseEntity> {
       return this.http
          .put<any>(`/api/firebase/registration`, firebaseEntity)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public touchFirebaseRegistration(regId: string): Observable<IFirebaseCheckingResult> {
+   public touchFirebaseRegistration(regId: string): Observable<FirebaseCheckingResult> {
       return this.http
-         .put<IFirebaseCheckingResult>(`/api/firebase/registration/${regId}`, {})
+         .put<FirebaseCheckingResult>(`/api/firebase/registration/${regId}`, {})
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 

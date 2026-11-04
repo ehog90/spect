@@ -1,5 +1,5 @@
 import { Component, Input, output, input } from '@angular/core';
-import { IVisualData } from '@app/interfaces';
+import { VisualData } from '@app/types/forum.type';
 import { StreamMonitor } from '@rx/stream-monitor';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { ForumColoringDirective } from '../../directives/forum-coloring.directive';
@@ -42,7 +42,7 @@ export class RoundedButtonComponent {
    public readonly invert = input(false);
    public readonly streamMonitor = input<StreamMonitor>(undefined);
    public readonly tooltip = input<string>(undefined);
-   public readonly visualData = input<IVisualData>(undefined);
+   public readonly visualData = input<VisualData>(undefined);
 
    // #endregion Properties (7)
 

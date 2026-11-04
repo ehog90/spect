@@ -8,11 +8,11 @@
  * toward the origin. It also returns each node's nearest-neighbour distance
  * (local density) so the caller can size sprites to avoid collisions.
  */
-export interface LayoutResult {
+export type LayoutResult = {
    positions: Float32Array;
    /** Distance from each node to its closest neighbour, length n. */
    neighborDist: Float32Array;
-}
+};
 
 export function computeLayout(n: number, edges: Int32Array): LayoutResult {
    const pos = new Float32Array(n * 3);

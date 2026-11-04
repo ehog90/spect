@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, input, model } from '@angular/core';
 import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
-import { IVisualData } from '@app/interfaces';
+import { VisualData } from '@app/types/forum.type';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
@@ -59,7 +59,7 @@ import { RegorTooltipDirective } from '@app/overlays/tooltip.directive';
    styleUrl: './user-avatar.component.scss',
 })
 export class UserAvatarComponent extends WithUserStatus {
-   public readonly visualData = input<IVisualData | null>(null);
+   public readonly visualData = input<VisualData | null>(null);
    public readonly userMissing = computed(() => {
       const fetchedUserStatus = this.fetchedUserStatus();
       if (fetchedUserStatus) {

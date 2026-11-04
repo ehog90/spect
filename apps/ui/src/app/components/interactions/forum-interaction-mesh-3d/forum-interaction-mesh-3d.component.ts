@@ -34,7 +34,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import {
-   IVoteRelationGraph,
+   VoteRelationGraph,
    MIN_MAX_EDGES,
    MAX_MAX_EDGES,
    DEFAULT_MAX_EDGES,
@@ -49,7 +49,7 @@ import {
    SetVoteGlowCategory,
 } from '@app/store/vote/vote.actions';
 
-interface IMeshNode {
+type MeshNode = {
    id: string;
    name: string;
    userName?: string;
@@ -62,17 +62,17 @@ interface IMeshNode {
    /** Downvotes received — ranks the "most hated" opinion leaders. */
    downIn: number;
    total: number;
-}
+};
 
 /** Which opinion-leader cohort is currently highlighted with a glow. */
 type GlowCategory = 'loved' | 'hated' | 'engaged' | 'all';
 
-interface IPickable {
+type Pickable = {
    sprite: Sprite;
-   node: IMeshNode;
-}
+   node: MeshNode;
+};
 
-interface IEdge {
+type Edge = {
    shaft: Mesh;
    arrow: Mesh;
    fromId: string;
@@ -81,7 +81,7 @@ interface IEdge {
    from: Vector3;
    to: Vector3;
    color: string;
-}
+};
 
 @Component({
    selector: 'regor-forum-interaction-mesh-3d',
@@ -348,7 +348,7 @@ export class ForumInteractionMesh3dComponent {
    private readonly destroyRef = inject(DestroyRef);
    private readonly store = inject(Store);
 
-   public readonly graph = input<IVoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
+   public readonly graph = input<VoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
 
@@ -373,7 +373,7 @@ export class ForumInteractionMesh3dComponent {
 
    protected readonly hasData = signal(false);
    protected readonly ctrlsDisabled = computed(() => !this.hasData() || this.loading());
-   protected readonly hovered = signal<IMeshNode | null>(null);
+   protected readonly hovered = signal<MeshNode | null>(null);
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
@@ -403,8 +403,8 @@ export class ForumInteractionMesh3dComponent {
    private camera?: PerspectiveCamera;
    private controls?: OrbitControls;
    private graphGroup?: Group;
-   private pickables: IPickable[] = [];
-   private edges: IEdge[] = [];
+   private pickables: Pickable[] = [];
+   private edges: Edge[] = [];
    private nodePositions = new Map<string, Vector3>();
    private flyFrame = 0;
    private pointerDownPos = { x: 0, y: 0 };
@@ -425,7 +425,7 @@ export class ForumInteractionMesh3dComponent {
    private dotTexture?: CanvasTexture;
 
    // Opinion-leader glow: soft colored halos behind the top users of a cohort.
-   private meshNodes: IMeshNode[] = [];
+   private meshNodes: MeshNode[] = [];
    private leaderGroup?: Group;
    private leaderGlows: Sprite[] = [];
    private glowTexture?: CanvasTexture;
@@ -625,7 +625,7 @@ export class ForumInteractionMesh3dComponent {
       this.requestRender();
    }
 
-   private buildNodes(graph: IVoteRelationGraph): IMeshNode[] {
+   private buildNodes(graph: VoteRelationGraph): MeshNode[] {
       const inW: Record<string, number> = {};
       const outW: Record<string, number> = {};
       const replyOut: Record<string, number> = {};
@@ -658,7 +658,7 @@ export class ForumInteractionMesh3dComponent {
    }
 
    /** Lightweight 3D force-directed layout (Fruchterman–Reingold style). */
-   private layout(graph: IVoteRelationGraph): Map<string, Vector3> {
+   private layout(graph: VoteRelationGraph): Map<string, Vector3> {
       const ids = graph.nodeIds;
       const n = ids.length;
       // When clique mode is on, upvote edges pull harder so users who vote
@@ -743,7 +743,7 @@ export class ForumInteractionMesh3dComponent {
       return pos;
    }
 
-   private addNode(group: Group, node: IMeshNode, position: Vector3, scale: number, ring: string): void {
+   private addNode(group: Group, node: MeshNode, position: Vector3, scale: number, ring: string): void {
       const texture = new CanvasTexture(this.initialsCanvas(node.name, ring));
       texture.colorSpace = SRGBColorSpace;
       const sprite = new Sprite(new SpriteMaterial({ map: texture, transparent: true }));
@@ -932,7 +932,7 @@ export class ForumInteractionMesh3dComponent {
       this.updateHighlights();
    };
 
-   private pick(): IMeshNode | null {
+   private pick(): MeshNode | null {
       if (!this.camera || this.pickables.length === 0) {
          return null;
       }
@@ -1104,7 +1104,7 @@ export class ForumInteractionMesh3dComponent {
       // Precedence: an explicit selection, then search, then the mutual
       // love/hate view, then the default (nothing dimmed).
       let litNodes: Set<string> | null;
-      let edgeLit: (edge: IEdge) => boolean;
+      let edgeLit: (edge: Edge) => boolean;
 
       if (sel) {
          // Keep the selected user and everyone they interact with lit.
@@ -1155,12 +1155,12 @@ export class ForumInteractionMesh3dComponent {
     * per color are drawn so the view stays legible.
     */
    private buildMutualTubes(): Set<string> {
-      interface IPairAgg {
+      type IPairAgg = {
          a: string;
          b: string;
          up: number;
          down: number;
-      }
+      };
       // Fold both directions of every pair into one aggregate from the raw
       // graph edges, which carry the real up/down vote counts.
       const pairs = new Map<string, IPairAgg>();
@@ -1253,7 +1253,7 @@ export class ForumInteractionMesh3dComponent {
 
       const spriteById = new Map(this.pickables.map((p) => [p.node.id, p.sprite]));
       const partnerIds = new Set<string>();
-      const connected: IEdge[] = [];
+      const connected: Edge[] = [];
       for (const edge of this.edges) {
          if (edge.fromId === sel) {
             connected.push(edge);
@@ -1416,7 +1416,7 @@ export class ForumInteractionMesh3dComponent {
 
    /** Top `leaderCount` user ids for a cohort, strongest first, zero scores dropped. */
    private topLeaders(category: Exclude<GlowCategory, 'all'>): string[] {
-      const score = (n: IMeshNode) =>
+      const score = (n: MeshNode) =>
          category === 'loved' ? n.upIn : category === 'hated' ? n.downIn : n.total;
       return this.meshNodes
          .map((n) => ({ id: n.id, value: score(n) }))

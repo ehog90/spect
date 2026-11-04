@@ -3,7 +3,7 @@ import { WithUserStatus } from '@app/mixins/with-user-status';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { ProfilePictureDirective } from '../../directives/profile-picture.directive';
-import { IUser } from '../../interfaces';
+import { User } from '@app/types/user.type';
 
 @Component({
    selector: 'regor-user-badge',
@@ -48,7 +48,7 @@ export class UserBadgeComponent extends WithUserStatus implements OnInit {
    public name = computed(() => {
       return this.customName() ? `${this.customName()} (${this.displayName()})` : this.displayName();
    });
-   public remove = output<IUser>();
+   public remove = output<User>();
    public removeEnabled = input(true);
    public userId = model.required<string>();
    public userName = computed(() => {

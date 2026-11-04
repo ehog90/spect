@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IRecentUserActivityUserEntry, IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
+import { RecentUserActivityUserEntry } from '@app/types/user.type';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { forkJoin } from 'rxjs';
@@ -49,8 +50,8 @@ export class LastActiveUsersComponent implements OnInit {
 
    // #region Properties (4)
 
-   public forums: IWatchedForum[] = [];
-   public forumsAndActivity = signal<[IWatchedForum | null, IRecentUserActivityUserEntry[]][]>([]);
+   public forums: WatchedForum[] = [];
+   public forumsAndActivity = signal<[WatchedForum | null, RecentUserActivityUserEntry[]][]>([]);
    public streamMonitor = createMonitorSignal();
 
    // #endregion Properties (4)
@@ -68,7 +69,7 @@ export class LastActiveUsersComponent implements OnInit {
          .pipe(
             monitorSignal(this.streamMonitor),
             map(([watchedForums, userActivity]) =>
-               userActivity.map<[IWatchedForum | null, IRecentUserActivityUserEntry[]]>((a) => [
+               userActivity.map<[WatchedForum | null, RecentUserActivityUserEntry[]]>((a) => [
                   watchedForums.find((forum) => forum.disqusID === a.forumId) ?? null,
                   a.activity,
                ]),

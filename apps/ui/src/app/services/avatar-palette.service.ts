@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { IAvatarPalette, extractAvatarPalette } from '@app/utils/avatar-palette';
+import { AvatarPalette, extractAvatarPalette } from '@app/utils/avatar-palette';
 
 const SAMPLE_SIZE = 32;
 const MAX_CACHE_ENTRIES = 500;
@@ -7,10 +7,10 @@ const MAX_CACHE_ENTRIES = 500;
 /** Reads dominant dark/light colours from loaded avatar images, cached per image URL. */
 @Injectable({ providedIn: 'root' })
 export class AvatarPaletteService {
-   private readonly cache = new Map<string, IAvatarPalette | null>();
+   private readonly cache = new Map<string, AvatarPalette | null>();
    private context: CanvasRenderingContext2D | null = null;
 
-   public fromImage(image: HTMLImageElement): IAvatarPalette | null {
+   public fromImage(image: HTMLImageElement): AvatarPalette | null {
       const key = image.currentSrc || image.src;
       if (!key || !image.complete || image.naturalWidth === 0) {
          return null;
@@ -27,7 +27,7 @@ export class AvatarPaletteService {
       return palette;
    }
 
-   private extract(image: HTMLImageElement): IAvatarPalette | null {
+   private extract(image: HTMLImageElement): AvatarPalette | null {
       const context = this.getContext();
       if (!context) {
          return null;

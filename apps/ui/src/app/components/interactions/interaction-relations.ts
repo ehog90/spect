@@ -1,22 +1,22 @@
-import { IForumVoteRelations } from '@app/interfaces';
+import { ForumVoteRelations } from '@app/types/vote.type';
 
 /** A directed actor → recipient relation with up/down vote and reply counts. */
-export interface IVoteRelationEdge {
+export type VoteRelationEdge = {
    from: string;
    to: string;
    up: number;
    down: number;
    reply: number;
    total: number;
-}
+};
 
-export interface IVoteRelationGraph {
-   edges: IVoteRelationEdge[];
+export type VoteRelationGraph = {
+   edges: VoteRelationEdge[];
    /** Every distinct user id referenced by the kept edges. */
    nodeIds: string[];
    /** Summed incident weight per node id (for sizing). */
    weightById: Record<string, number>;
-}
+};
 
 /**
  * Default and bounds for how many of the strongest relations are drawn.
@@ -37,13 +37,13 @@ export const DEFAULT_REPLAY_MINUTES = 1440;
 export const MIN_REPLAY_MINUTES = 60;
 export const MAX_REPLAY_MINUTES = 1440;
 
-export interface IVoteFilter {
+export type VoteFilter = {
    up: boolean;
    down: boolean;
    reply: boolean;
-}
+};
 
-const ALL_FILTER: IVoteFilter = { up: true, down: true, reply: true };
+const ALL_FILTER: VoteFilter = { up: true, down: true, reply: true };
 
 /**
  * Flattens the forum-relations maps into a capped, ranked directed edge list
@@ -52,15 +52,15 @@ const ALL_FILTER: IVoteFilter = { up: true, down: true, reply: true };
  * of the strongest relations survive (and so, indirectly, the profile count).
  */
 export function buildForumRelationGraph(
-   relations: IForumVoteRelations | null,
-   filter: IVoteFilter = ALL_FILTER,
+   relations: ForumVoteRelations | null,
+   filter: VoteFilter = ALL_FILTER,
    maxEdges: number = DEFAULT_MAX_EDGES,
-): IVoteRelationGraph {
+): VoteRelationGraph {
    if (!relations) {
       return { edges: [], nodeIds: [], weightById: {} };
    }
 
-   const byPair = new Map<string, IVoteRelationEdge>();
+   const byPair = new Map<string, VoteRelationEdge>();
    const absorb = (source: Record<string, Record<string, number>>, kind: 'up' | 'down' | 'reply') => {
       for (const voter of Object.keys(source ?? {})) {
          const authors = source[voter] ?? {};

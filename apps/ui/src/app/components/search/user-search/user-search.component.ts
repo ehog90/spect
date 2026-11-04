@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { IUserNameWithId } from '@app/interfaces';
+import { UserNameWithId } from '@app/types/user.type';
 import { UserState } from '@app/store/user/user.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
@@ -26,7 +26,7 @@ export class UserSearchComponent {
    private readonly searchRequests$ = new Subject<string>();
 
    public readonly lastCheckedUsers = this.store.selectSignal(UserState.getUsers);
-   public readonly results = signal<IUserNameWithId[] | null>(null);
+   public readonly results = signal<UserNameWithId[] | null>(null);
    public readonly searchString = signal('');
    public readonly streamMonitor = createMonitorSignal();
 
@@ -45,7 +45,7 @@ export class UserSearchComponent {
                         userId: user.userId,
                         userName: user.lastKnownNames.userName,
                         displayName: user.lastKnownNames.displayName,
-                     }) as IUserNameWithId,
+                     }) as UserNameWithId,
                ),
             ),
             takeUntilDestroyed(),

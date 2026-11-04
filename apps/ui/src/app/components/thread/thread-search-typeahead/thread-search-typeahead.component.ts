@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, model, output } from '@angular/core';
-import { IThread } from '@app/interfaces';
+import { Thread } from '@app/types/thread.type';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subject, debounceTime, switchMap } from 'rxjs';
@@ -41,7 +41,7 @@ export class ThreadSearchTypeaheadComponent implements OnInit {
    public readonly limit = input(10);
    public searchString = '';
    // #endregion Public Methods (3)
-   public resultsFetched = output<IThread[]>();
+   public resultsFetched = output<Thread[]>();
    monitor = input.required<MonitorSignal>();
 
    // #endregion Properties (3)

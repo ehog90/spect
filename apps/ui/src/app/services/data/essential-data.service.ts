@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { IEssentialData } from '@app/interfaces';
+import { EssentialData } from '@app/types/search.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 
-import { IMentionToken, IWatchedForum } from './../../interfaces';
+import { WatchedForum } from '@app/types/forum.type';
+import { MentionToken } from '@app/types/search.type';
 
 @Injectable({
    providedIn: 'root',
@@ -17,7 +18,7 @@ export class EssentialDataService {
 
    // #region Properties (2)
 
-   private essentialData: Observable<IEssentialData> | null;
+   private essentialData: Observable<EssentialData> | null;
 
    // #endregion Properties (2)
 
@@ -33,39 +34,39 @@ export class EssentialDataService {
       this.essentialData = null;
    }
 
-   public getEssentialData(): Observable<IEssentialData> {
+   public getEssentialData(): Observable<EssentialData> {
       if (!this.essentialData) {
          this.essentialData = this.http
-            .get<IEssentialData>(`/api/essential/all`)
+            .get<EssentialData>(`/api/essential/all`)
             .pipe(defaultHttpErrorHandlingToastr(this.toastr))
             .pipe(shareReplay(1));
       }
       return this.essentialData;
    }
 
-   public forceGetEssentialData(): Observable<IEssentialData> {
+   public forceGetEssentialData(): Observable<EssentialData> {
       this.essentialData = this.http
-         .get<IEssentialData>(`/api/essential/all`)
+         .get<EssentialData>(`/api/essential/all`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr))
          .pipe(shareReplay(1));
       return this.essentialData;
    }
 
-   public getWatchedForums(): Observable<IWatchedForum[]> {
+   public getWatchedForums(): Observable<WatchedForum[]> {
       return this.getEssentialData().pipe(map((essentialData) => essentialData.watchedForums));
    }
 
-   public getForumInfo(forumId: string): Observable<IWatchedForum | null> {
+   public getForumInfo(forumId: string): Observable<WatchedForum | null> {
       return this.getWatchedForums().pipe(
          map((forums) => forums?.find((forum) => forumId === forum.disqusID) ?? null),
       );
    }
 
-   public getRegorTokens(): Observable<IMentionToken[]> {
+   public getRegorTokens(): Observable<MentionToken[]> {
       return this.getEssentialData().pipe(map((essentialData) => essentialData.regorTokens));
    }
 
-   public getRegorAllTokens(): Observable<IMentionToken[]> {
+   public getRegorAllTokens(): Observable<MentionToken[]> {
       return this.getEssentialData().pipe(map((essentialData) => essentialData.regorAllTokens));
    }
 

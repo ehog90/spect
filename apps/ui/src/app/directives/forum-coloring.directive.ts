@@ -1,5 +1,5 @@
 import { Directive, ElementRef, Input, inject } from '@angular/core';
-import { IVisualData } from '@app/interfaces';
+import { VisualData } from '@app/types/forum.type';
 
 @Directive({
    selector: '[regorForumColoring]',
@@ -56,7 +56,7 @@ export class ForumColoringDirective {
    }
 
    @Input()
-   public set visualData(value: IVisualData) {
+   public set visualData(value: VisualData) {
       if (!value) {
          return;
       }
@@ -65,7 +65,7 @@ export class ForumColoringDirective {
    }
 
    @Input()
-   public set visualDataInverse(value: IVisualData) {
+   public set visualDataInverse(value: VisualData) {
       if (!value) {
          return;
       }

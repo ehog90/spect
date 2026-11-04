@@ -1,14 +1,14 @@
-import { IComment } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
 
-export function commentKey(comment: IComment): string {
+export function commentKey(comment: Comment): string {
    return comment.commentBody.disqusId;
 }
 
 export function prependUniqueComment(
-   comments: IComment[],
-   comment: IComment,
+   comments: Comment[],
+   comment: Comment,
    maxLength?: number,
-): IComment[] {
+): Comment[] {
    if (comments.some((existing) => commentKey(existing) === commentKey(comment))) {
       return comments;
    }
@@ -16,7 +16,7 @@ export function prependUniqueComment(
    return maxLength === undefined ? result : result.slice(0, maxLength);
 }
 
-export function appendUniqueComment(comments: IComment[], comment: IComment): IComment[] {
+export function appendUniqueComment(comments: Comment[], comment: Comment): Comment[] {
    if (comments.some((existing) => commentKey(existing) === commentKey(comment))) {
       return comments;
    }

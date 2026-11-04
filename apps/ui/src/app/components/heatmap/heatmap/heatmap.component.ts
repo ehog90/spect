@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { IUserActivity, IUserDailyActivity, IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
+import { UserActivity, UserDailyActivity } from '@app/types/user.type';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
@@ -12,20 +13,20 @@ import { Heatmap3dComponent } from '../heatmap-3d/heatmap-3d.component';
 import { ForumToggleComponent } from '../../forum-toggle/forum-toggle.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 
-export interface IHeatMapEntry {
+export type HeatMapEntry = {
    entry: number;
    forumId?: string;
    index: number;
    time: Date;
    userId: string;
-}
+};
 
-export interface IDayData {
+export type DayData = {
    dayOfWeek: number;
    index: number;
-}
+};
 
-interface IHeatmapCell {
+type HeatmapCell = {
    key: string;
    day: number;
    hour: number;
@@ -36,14 +37,14 @@ interface IHeatmapCell {
    delay: number;
    label: string;
    time: Date;
-}
+};
 
-interface IHeatmapColumn {
+type HeatmapColumn = {
    index: number;
    x: number;
    label: string;
    weekend: boolean;
-}
+};
 
 @Component({
    selector: 'regor-heatmap',
@@ -56,7 +57,7 @@ export class HeatmapComponent {
    private readonly essentialDataService = inject(EssentialDataService);
    private readonly userDataService = inject(UserDataService);
 
-   public readonly activity = input<IUserActivity | null>(null);
+   public readonly activity = input<UserActivity | null>(null);
    public readonly animations = input(true);
    public readonly allow3d = input(true);
    public readonly displayControls = input(true);
@@ -71,11 +72,11 @@ export class HeatmapComponent {
    public readonly showGridLines = input(true);
    public readonly userId = input<string | null>(null);
 
-   public readonly heatmapEntryClick = output<IHeatMapEntry>();
+   public readonly heatmapEntryClick = output<HeatMapEntry>();
 
    public readonly streamMonitor = createMonitorSignal();
-   public readonly userActivity = signal<IUserActivity | null>(null);
-   public readonly watchedForums = signal<IWatchedForum[]>([]);
+   public readonly userActivity = signal<UserActivity | null>(null);
+   public readonly watchedForums = signal<WatchedForum[]>([]);
    public readonly currentForum = signal<string | null>(null);
    public readonly is3d = signal(false);
 
@@ -91,7 +92,7 @@ export class HeatmapComponent {
       }
       return activity.activeForums
          .map((active) => watched.find((forum) => forum.disqusID === active.forumId))
-         .filter((forum): forum is IWatchedForum => !!forum);
+         .filter((forum): forum is WatchedForum => !!forum);
    });
 
    public readonly hourAxisSize = computed(() => (this.displayHourAxis() ? this.gridBlockSize() * 1.5 : 0));
@@ -108,7 +109,7 @@ export class HeatmapComponent {
    );
    public readonly svgHeight = computed(() => this.dateAxisSize() + this.gridHeight() + this.extraPadding());
 
-   public readonly columns = computed<IHeatmapColumn[]>(() => {
+   public readonly columns = computed<HeatmapColumn[]>(() => {
       const block = this.gridBlockSize();
       const origin = this.hourAxisSize();
       return this.days().map((day, index) => ({
@@ -121,13 +122,13 @@ export class HeatmapComponent {
 
    private readonly hueMap = computed(() => this.generateHueMap(this.days()));
 
-   public readonly cells = computed<IHeatmapCell[]>(() => {
+   public readonly cells = computed<HeatmapCell[]>(() => {
       const block = this.gridBlockSize();
       const originX = this.hourAxisSize();
       const originY = this.dateAxisSize();
       const forumId = this.currentForum();
       const hues = this.hueMap();
-      const cells: IHeatmapCell[] = [];
+      const cells: HeatmapCell[] = [];
 
       this.days().forEach((day, dayIndex) => {
          this.hourlyCounts(day, forumId).forEach((count, hour) => {
@@ -189,7 +190,7 @@ export class HeatmapComponent {
       this.currentForum.set(forumId);
    }
 
-   public clickCell(cell: IHeatmapCell) {
+   public clickCell(cell: HeatmapCell) {
       this.heatmapEntryClick.emit({
          entry: cell.count,
          forumId: this.currentForum() ?? undefined,
@@ -201,9 +202,9 @@ export class HeatmapComponent {
 
    private activitySource(
       userId: string,
-      activity: IUserActivity | null,
+      activity: UserActivity | null,
       fromUserProfile: boolean,
-   ): Observable<IUserActivity> {
+   ): Observable<UserActivity> {
       if (activity && fromUserProfile) {
          return of(activity);
       }
@@ -212,11 +213,11 @@ export class HeatmapComponent {
          : this.backendService.getUserActivityForHeatmap(userId);
    }
 
-   private hourlyCounts(day: IUserDailyActivity, forumId: string | null): number[] {
+   private hourlyCounts(day: UserDailyActivity, forumId: string | null): number[] {
       return forumId ? day.hourlyCommentsByForum.map((byForum) => byForum[forumId] || 0) : day.hourlyComments;
    }
 
-   private generateHueMap(days: IUserDailyActivity[]): Record<number, number> {
+   private generateHueMap(days: UserDailyActivity[]): Record<number, number> {
       const unique = new Set<number>();
       days.forEach((day) => day.hourlyComments.forEach((value) => value > 0 && unique.add(value)));
       const values: number[] = [];

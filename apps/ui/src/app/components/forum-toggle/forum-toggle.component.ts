@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
 import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
@@ -25,7 +25,7 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 })
 export class ForumToggleComponent {
    public readonly active = input(false);
-   public readonly forum = input.required<IWatchedForum>();
+   public readonly forum = input.required<WatchedForum>();
 
    public readonly toggled = output<void>();
 }

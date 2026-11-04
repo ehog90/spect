@@ -30,13 +30,13 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 
-export interface IHeatmap3dCell {
+export type Heatmap3dCell = {
    count: number;
    color: string;
    day: number;
    hour: number;
    label: string;
-}
+};
 
 const MAX_BAR_HEIGHT = 10;
 
@@ -68,12 +68,12 @@ export class Heatmap3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
 
-   public readonly cells = input<IHeatmap3dCell[]>([]);
+   public readonly cells = input<Heatmap3dCell[]>([]);
    public readonly dayCount = input(0);
 
-   public readonly cellClick = output<IHeatmap3dCell>();
+   public readonly cellClick = output<Heatmap3dCell>();
 
-   protected readonly hovered = signal<IHeatmap3dCell | null>(null);
+   protected readonly hovered = signal<Heatmap3dCell | null>(null);
    protected readonly squareScale = signal(1);
 
    private readonly wrap = viewChild.required<ElementRef<HTMLDivElement>>('wrap');
@@ -85,7 +85,7 @@ export class Heatmap3dComponent {
    private controls?: OrbitControls;
    private mesh?: InstancedMesh;
    private grid?: GridHelper;
-   private shownCells: IHeatmap3dCell[] = [];
+   private shownCells: Heatmap3dCell[] = [];
    private readonly raycaster = new Raycaster();
    private readonly pointer = new Vector2();
    private frame = 0;
@@ -145,7 +145,7 @@ export class Heatmap3dComponent {
       this.ready.set(true);
    }
 
-   private rebuild(cells: IHeatmap3dCell[], days: number) {
+   private rebuild(cells: Heatmap3dCell[], days: number) {
       const scene = this.scene;
       if (!scene || !this.camera || !this.controls) {
          return;
@@ -242,7 +242,7 @@ export class Heatmap3dComponent {
       });
    }
 
-   private pick(event: MouseEvent): IHeatmap3dCell | null {
+   private pick(event: MouseEvent): Heatmap3dCell | null {
       if (!this.mesh || !this.camera) {
          return null;
       }

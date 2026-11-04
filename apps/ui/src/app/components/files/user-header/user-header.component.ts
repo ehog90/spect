@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IUser } from '@app/interfaces';
+import { User } from '@app/types/user.type';
 import { UserDataService } from '@services/data/user-data.service';
 import { AvatarImageDirective } from '../../../directives/avatar-image.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -66,11 +66,11 @@ import { distinctUntilChanged, of, startWith, switchMap } from 'rxjs';
 })
 export class UserHeaderComponent {
    private readonly userDataService = inject(UserDataService);
-   private readonly fetchedUserStatus = signal<IUser | null>(null);
+   private readonly fetchedUserStatus = signal<User | null>(null);
 
    readonly headerClick = output<boolean>();
    readonly userId = input<string | null>(null);
-   readonly userStatus = input<IUser | null>(null);
+   readonly userStatus = input<User | null>(null);
    readonly displayedUserStatus = computed(() => this.fetchedUserStatus() ?? this.userStatus());
    readonly isDeleted = computed(() => this.displayedUserStatus()?.status === 'DELETED');
    protected readonly primaryName = computed(() => {

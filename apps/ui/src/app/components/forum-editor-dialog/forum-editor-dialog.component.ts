@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, EventEmitter, OnInit, ViewChild, inject } from '@angular/core';
-import { IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
 import { BackendService } from '@services/backend.service';
 import { RegorModalRef } from '@app/overlays/modal-ref';
 import { FormsModule } from '@angular/forms';
@@ -19,8 +19,8 @@ export class ForumEditorDialogComponent implements OnInit {
 
    // #region Properties (2)
 
-   public save = new EventEmitter<IWatchedForum>();
-   public watchedForum: IWatchedForum;
+   public save = new EventEmitter<WatchedForum>();
+   public watchedForum: WatchedForum;
 
    // #endregion Properties (2)
 

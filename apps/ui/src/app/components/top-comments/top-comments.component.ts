@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { IComment } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
 import { SetMaxHours } from '@app/store/comment/comment.actions';
 import { CommentState } from '@app/store/comment/comment.state';
 import { Store } from '@ngxs/store';
@@ -53,7 +53,7 @@ export class TopCommentsComponent {
 
    // #region Properties (4)
 
-   public readonly comments = signal<IComment[]>([]);
+   public readonly comments = signal<Comment[]>([]);
    public limit = 100;
    public maxHours = this.store.selectSignal(CommentState.getMaxHours);
    public streamMonitor = createMonitorSignal();

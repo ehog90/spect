@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { EssentialDataService } from '@services/data/essential-data.service';
 
-import { IEssentialData } from './../../interfaces';
+import { EssentialData } from '@app/types/search.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
@@ -20,7 +20,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 export class AnnouncementComponent implements OnInit {
    private essentialdataService = inject(EssentialDataService);
 
-   public readonly essentialData = signal<IEssentialData | null>(null);
+   public readonly essentialData = signal<EssentialData | null>(null);
 
    // #region Constructors (1)
 

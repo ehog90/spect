@@ -1,7 +1,7 @@
 import { Component, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
-import { IComment } from '@app/interfaces';
+import { Comment } from '@app/types/comment.type';
 import { countLines } from '@app/utils/text';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
@@ -49,7 +49,7 @@ export class CommentSearchComponent {
 
    public commentSearchSubscription: Subscription | null = null;
    public countLines = countLines;
-   public readonly results = signal<IComment[] | null>(null);
+   public readonly results = signal<Comment[] | null>(null);
    public searchContext = CommentSearchContext.create();
    public searchTriggered$ = new Subject<ParamMap>();
    public streamMonitor = createMonitorSignal();

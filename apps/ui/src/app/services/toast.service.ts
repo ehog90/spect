@@ -2,20 +2,20 @@ import { Injectable, signal } from '@angular/core';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
-export interface ToastConfig {
+export type ToastConfig = {
    /** Dismiss the toast when it is clicked. Defaults to true. */
    tapToDismiss?: boolean;
    /** Auto-dismiss delay in ms. 0 disables auto-dismiss. Defaults to 5000. */
    timeOut?: number;
-}
+};
 
-export interface Toast {
+export type Toast = {
    id: number;
    type: ToastType;
    message: string;
    title?: string;
    tapToDismiss: boolean;
-}
+};
 
 /**
  * In-place replacement for ngx-toastr's `ToastrService`. API-compatible with the

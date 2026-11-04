@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { IThread } from '@app/interfaces';
+import { Thread } from '@app/types/thread.type';
 import { SetThreadSearchLimit } from '@app/store/settings/settings.actions';
 import { SettingsState } from '@app/store/settings/settings.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -56,7 +56,7 @@ export class ThreadsComponent implements OnInit {
    private store = inject(Store);
    private lastThreadsSub?: Subscription;
 
-   public readonly lastThreads = signal<IThread[]>([]);
+   public readonly lastThreads = signal<Thread[]>([]);
    public streamMonitor = createMonitorSignal();
    public threadLimit = this.store.selectSignal(SettingsState.getThreadSearchLimit);
 
@@ -66,7 +66,7 @@ export class ThreadsComponent implements OnInit {
       this.store.dispatch(new SetThreadSearchLimit(limit));
    }
 
-   public onSearchResults(threads: IThread[] | null) {
+   public onSearchResults(threads: Thread[] | null) {
       this.lastThreadsSub?.unsubscribe();
       if (threads) {
          this.lastThreads.set(threads);

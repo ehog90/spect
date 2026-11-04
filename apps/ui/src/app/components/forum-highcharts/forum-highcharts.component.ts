@@ -9,13 +9,14 @@ import {
    untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ChartType } from '@app/types';
+import { ChartType } from '@app/types/chart.type';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 import * as Highcharts from 'highcharts';
 import { take } from 'rxjs/operators';
 
-import { IHighchartsForumData, ITheme } from './../../interfaces';
+import { HighchartsForumData } from '@app/types/chart.type';
+import { Theme } from '@app/types/theme.type';
 import { Store } from '@ngxs/store';
 import { ChartState } from '@app/store/chart/chart.state';
 import { SettingsState } from '@app/store/settings/settings.state';
@@ -86,7 +87,7 @@ function escapeHtml(value: string): string {
       .replace(/'/g, '&#39;');
 }
 
-function renderTooltip(hovered: Highcharts.Point, colors: ITheme): string {
+function renderTooltip(hovered: Highcharts.Point, colors: Theme): string {
    const points = (hovered.points ?? [hovered])
       .slice()
       .sort((a, b) => a.series.name.localeCompare(b.series.name, 'hu'));
@@ -154,7 +155,7 @@ export class ForumHighchartsComponent implements OnInit {
    public readonly sunTimesEnabled = this.store.selectSignal(SettingsState.getSunTimesEnabled);
    public readonly hours = input<number>();
    public readonly loading = input(false);
-   public readonly originalData = input<IHighchartsForumData[]>([]);
+   public readonly originalData = input<HighchartsForumData[]>([]);
    public readonly resolution = input(30);
    public readonly type = input<ChartType>(ChartType.Line);
 
@@ -358,7 +359,7 @@ export class ForumHighchartsComponent implements OnInit {
       ref.redraw(false);
    }
 
-   private displayAllSeries(series: IHighchartsForumData[]): void {
+   private displayAllSeries(series: HighchartsForumData[]): void {
       this.chart.ref$.pipe(take(1)).subscribe((ref) => {
          const currentIds = ref.series.map((serie) => serie.options.id);
          const sameLayout =
@@ -384,7 +385,7 @@ export class ForumHighchartsComponent implements OnInit {
       });
    }
 
-   private applyTimeBands(ref: Highcharts.Chart, series: IHighchartsForumData[]): void {
+   private applyTimeBands(ref: Highcharts.Chart, series: HighchartsForumData[]): void {
       const showSun = this.store.selectSnapshot(SettingsState.getSunTimesEnabled);
       const range = series.reduce(
          (acc, serie) =>
@@ -419,9 +420,9 @@ export class ForumHighchartsComponent implements OnInit {
    }
 
    private aggregateData(
-      originalData: IHighchartsForumData[],
+      originalData: HighchartsForumData[],
       resolutionValue: number,
-   ): IHighchartsForumData[] {
+   ): HighchartsForumData[] {
       const resolution = Number(resolutionValue);
       if (!Number.isInteger(resolution) || resolution < 1) {
          throw new RangeError('Chart resolution must be a positive integer.');

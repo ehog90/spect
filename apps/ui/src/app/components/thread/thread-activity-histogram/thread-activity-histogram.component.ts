@@ -13,7 +13,9 @@ import {
    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { IActivityRange, IThreadStatPoint, IVisualData } from '@app/interfaces';
+import { ActivityRange } from '@app/types/chart.type';
+import { VisualData } from '@app/types/forum.type';
+import { ThreadStatPoint } from '@app/types/thread.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { ThreadDataService } from '@services/data/thread-data.service';
@@ -44,7 +46,7 @@ const MIN_SLOT = 4;
 const BAR_RATIO = 0.64;
 const MIN_BAR_WIDTH = 2;
 
-interface HistogramLane {
+type HistogramLane = {
    key: 'comments' | 'votes' | 'downvotes';
    icon: IconProp;
    label: string;
@@ -52,15 +54,15 @@ interface HistogramLane {
    color: string;
    /** Gradient stop opacities, top to bottom. */
    opacity: [number, number];
-}
+};
 
-interface ActiveLane {
+type ActiveLane = {
    lane: HistogramLane;
    /** Index into `LANES` and into bar values; the drawn row is the position in the active list. */
    index: number;
-}
+};
 
-interface HistogramBar {
+type HistogramBar = {
    x: number;
    start: number;
    end: number;
@@ -68,9 +70,9 @@ interface HistogramBar {
    beforeStart: boolean;
    /** One value per lane, in `LANES` order. */
    values: number[];
-}
+};
 
-interface HistogramModel {
+type HistogramModel = {
    bars: HistogramBar[];
    barWidth: number;
    slot: number;
@@ -83,13 +85,13 @@ interface HistogramModel {
    totals: number[];
    /** X of the thread's creation time; `null` when it is outside the axis. */
    startX: number | null;
-}
+};
 
-interface HistogramHover {
+type HistogramHover = {
    index: number;
    left: number;
    time: string;
-}
+};
 
 type LaneCounts = ActivityLaneCounts;
 
@@ -277,11 +279,11 @@ export class ThreadActivityHistogramComponent {
 
    public readonly threadId = input.required<string>();
    /** Fixed axis; `null` means "fit the thread's own data". */
-   public readonly range = input<IActivityRange | null>(null);
+   public readonly range = input<ActivityRange | null>(null);
    /** When the thread was created; empty buckets before it are not drawn and a start marker is shown. */
    public readonly created = input<Date | string | null>(null);
    /** Forum colours for the tooltip; the tooltip stays unstyled until these arrive. */
-   public readonly visualData = input<IVisualData | undefined>(undefined);
+   public readonly visualData = input<VisualData | undefined>(undefined);
 
    /** Bucket start (ms) → counts per lane. `null` until the first response arrives. */
    public readonly counts = signal<Map<number, LaneCounts> | null>(null);
@@ -595,7 +597,7 @@ export class ThreadActivityHistogramComponent {
       });
    }
 
-   private toCounts(points: IThreadStatPoint[]): Map<number, LaneCounts> {
+   private toCounts(points: ThreadStatPoint[]): Map<number, LaneCounts> {
       const map = new Map<number, LaneCounts>();
       for (const p of points) {
          const bucket = floorBucket(new Date(p.bucket).getTime());

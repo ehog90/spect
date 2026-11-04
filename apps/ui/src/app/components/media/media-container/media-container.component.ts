@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { IUser } from '@app/interfaces';
+import { User } from '@app/types/user.type';
 import { ModalWindowService } from '@services/modal-window.service';
 import {
    extractMediaName,
@@ -35,7 +35,8 @@ import { Observable, Subscription } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
-import { IMedia, ISelectableMedia, IWatchedForum } from './../../../interfaces';
+import { WatchedForum } from '@app/types/forum.type';
+import { Media, SelectableMedia } from '@app/types/media.type';
 import { ImageKind, MediaCursor, MediaDataService } from './../../../services/data/media-data.service';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -96,7 +97,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
 
    public deleteStreamMonitor = createMonitorSignal();
    public readonly displayedInDialog = input(undefined);
-   public forum: IWatchedForum | null = null;
+   public forum: WatchedForum | null = null;
    public hasMore = true;
    public imageKind: ImageKind = 'ALL';
    public readonly imageKindOptions: UiSegmentedOption[] = [
@@ -105,7 +106,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       { id: 'ANIMATED', label: 'Mozgóképek (GIF)', icon: ['fas', 'play'] },
    ];
    public readonly limit = input(250);
-   public media: ISelectableMedia[] = [];
+   public media: SelectableMedia[] = [];
    public selectableImages = false;
    public streamMonitor = createMonitorSignal();
    @Input()
@@ -120,7 +121,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    public gap = 8;
    public padTop = 0;
    public padBottom = 0;
-   public visibleMedia: ISelectableMedia[] = [];
+   public visibleMedia: SelectableMedia[] = [];
 
    private cdr = inject(ChangeDetectorRef);
    private zone = inject(NgZone);
@@ -170,7 +171,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       return this.media.filter(filterSelectedMedia);
    }
 
-   public get mediaWithoutSelection(): IMedia[] {
+   public get mediaWithoutSelection(): Media[] {
       return this.media.map(toRawMedia);
    }
 
@@ -200,7 +201,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
          });
    }
 
-   public displayMedia(media: IMedia, entries: IMedia[]) {
+   public displayMedia(media: Media, entries: Media[]) {
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
          {},
@@ -217,7 +218,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       this.loadMore();
    }
 
-   public forumSelected(forum: IWatchedForum) {
+   public forumSelected(forum: WatchedForum) {
       this.forum = forum;
       this.displayView();
    }
@@ -318,7 +319,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       this.selectableImages = !this.selectableImages;
    }
 
-   public userSelected(user: IUser) {
+   public userSelected(user: User) {
       this.router.navigate(['media-view', user.userId]);
    }
 
@@ -335,7 +336,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       this.freshMediaNames.clear();
    }
 
-   private onLiveMedia(media: IMedia) {
+   private onLiveMedia(media: Media) {
       if (this.userId && media.lastUserId !== this.userId) {
          return;
       }
@@ -596,7 +597,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       return { before, beforeName: last.name };
    }
 
-   private source(cursor?: MediaCursor): Observable<IMedia> {
+   private source(cursor?: MediaCursor): Observable<Media> {
       return this.userId
          ? this.mediaDataService.getSavedMediaByUserIdStream(
               this.userId,

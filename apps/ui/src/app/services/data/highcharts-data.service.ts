@@ -4,7 +4,7 @@ import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
 
-import { IHighchartsForumData } from './../../interfaces';
+import { HighchartsForumData } from '@app/types/chart.type';
 
 @Injectable({
    providedIn: 'root',
@@ -15,9 +15,9 @@ export class HighchartsDataService {
 
    constructor() {}
 
-   public getForumStatistics(hours = 24): Observable<IHighchartsForumData[]> {
+   public getForumStatistics(hours = 24): Observable<HighchartsForumData[]> {
       return this.http
-         .get<IHighchartsForumData[]>(`/api/highcharts/forums`, {
+         .get<HighchartsForumData[]>(`/api/highcharts/forums`, {
             params: { hours: hours.toString() },
          })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));

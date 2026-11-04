@@ -17,13 +17,13 @@ import { debounceTime, filter, map } from 'rxjs/operators';
 
 export type RangeSelectorState = 'STABLE' | 'DIRTY';
 
-export interface IRangeSelectorStableContext {
+export type RangeSelectorStableContext = {
    $implicit: number;
-}
+};
 
-export interface IRangeSelectorDirtyContext {
+export type RangeSelectorDirtyContext = {
    $implicit: number;
-}
+};
 
 @Component({
    selector: 'regor-range-selector',
@@ -69,8 +69,8 @@ export class RangeSelectorComponent {
    readonly throttling = input(500);
    readonly commitOnRelease = input(false);
    readonly ariaLabel = input<string>();
-   readonly textTemplateStable = input<TemplateRef<IRangeSelectorStableContext>>();
-   readonly textTemplateDirty = input<TemplateRef<IRangeSelectorDirtyContext>>();
+   readonly textTemplateStable = input<TemplateRef<RangeSelectorStableContext>>();
+   readonly textTemplateDirty = input<TemplateRef<RangeSelectorDirtyContext>>();
 
    readonly valueChange = output<number>();
    readonly rangeChanged = output<number>();

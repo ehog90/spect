@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { IWatchedForum } from '@app/interfaces';
+import { WatchedForum } from '@app/types/forum.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
@@ -40,10 +40,10 @@ export class WatchedForumDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public putWatchedForum(watchedForum: IWatchedForum): Observable<IWatchedForum> {
+   public putWatchedForum(watchedForum: WatchedForum): Observable<WatchedForum> {
       this.essentialDataService.invalidateEssentialData();
       return this.http
-         .put<IWatchedForum>(`/api/watched-forums`, watchedForum)
+         .put<WatchedForum>(`/api/watched-forums`, watchedForum)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
