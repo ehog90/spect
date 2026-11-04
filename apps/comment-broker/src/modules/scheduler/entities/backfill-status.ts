@@ -1,34 +1,65 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class BackfillStatusForForum {
-  @ApiProperty()
-  forumId: string;
-  @ApiProperty()
-  count: number;
+import {
+  BackfillProgressForum,
+  BackfillProgressMessage,
+  BackfillProgressStatus,
+} from '../../kafka/services/kafka-producer/kafka-producer.service';
 
-  constructor(forumId: string, count: number) {
-    this.forumId = forumId;
-    this.count = count;
-  }
-}
-
-export class BackfillStatus {
+export class BackfillStarted {
   @ApiProperty()
-  backfilled: BackfillStatusForForum[];
+  backfillId: string;
   @ApiProperty()
   startTime: Date;
   @ApiProperty()
   earliestTime: Date;
 
-  constructor(
-    backfilled: BackfillStatusForForum[],
-    startTime: Date,
-    earliestTime: Date,
-  ) {
-    this.backfilled = backfilled
-      .filter((bf) => !!bf.count)
-      .sort((a, b) => b.count - a.count);
+  constructor(backfillId: string, startTime: Date, earliestTime: Date) {
+    this.backfillId = backfillId;
     this.startTime = startTime;
     this.earliestTime = earliestTime;
   }
+}
+
+export class BackfillProgressForumDto implements BackfillProgressForum {
+  @ApiProperty()
+  forumId: string;
+  @ApiProperty()
+  count: number;
+  @ApiProperty()
+  completed: boolean;
+}
+
+export class BackfillProgressDto implements BackfillProgressMessage {
+  @ApiProperty()
+  backfillId: string;
+  @ApiProperty({ enum: ['started', 'in_progress', 'completed', 'failed'] })
+  status: BackfillProgressStatus;
+  @ApiProperty()
+  hours: number;
+  @ApiProperty()
+  startedAt: string;
+  @ApiProperty()
+  earliestTime: string;
+  @ApiProperty()
+  updatedAt: string;
+  @ApiProperty({ nullable: true, type: String })
+  finishedAt: string | null;
+  @ApiProperty()
+  forumsTotal: number;
+  @ApiProperty()
+  forumsCompleted: number;
+  @ApiProperty()
+  totalComments: number;
+  @ApiProperty({ type: [BackfillProgressForumDto] })
+  forums: BackfillProgressForumDto[];
+  @ApiProperty({ nullable: true, type: String })
+  error: string | null;
+}
+
+export class BackfillCurrentStatus {
+  @ApiProperty()
+  running: boolean;
+  @ApiProperty({ nullable: true, type: BackfillProgressDto })
+  progress: BackfillProgressDto | null;
 }

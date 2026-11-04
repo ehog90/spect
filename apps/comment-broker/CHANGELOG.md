@@ -1,5 +1,107 @@
 # Changelog
 
+## 2026-11-4.1
+
+### Added
+
+- Kafka topic `backfill_progress`: progress reporting for backfills. A message is published when a backfill starts, whenever a forum has finished (with its comment count), and once more when the backfill completes or fails. Each message is a full snapshot (backfill status, per-forum comment counts, totals, timestamps, error). Consumer guide: [docs/consumers.md](docs/consumers.md#backfill-progress).
+- `GET /backfill/status` returns whether a backfill is running and the latest progress snapshot (`{ running, progress }`, `progress` is `null` if no backfill ran since startup).
+- `BackfillService` (`src/modules/scheduler/services/backfill/backfill.service.ts`) owns the backfill logic and state.
+- JSON Schema for the `backfill_progress` Kafka message (`BackfillProgressMessage`):
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BackfillProgressMessage",
+  "type": "object",
+  "required": [
+    "backfillId",
+    "status",
+    "hours",
+    "startedAt",
+    "earliestTime",
+    "updatedAt",
+    "finishedAt",
+    "forumsTotal",
+    "forumsCompleted",
+    "totalComments",
+    "forums",
+    "error"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "backfillId": {
+      "type": "string",
+      "description": "Unique ID (UUID) of the backfill run. Equals the backfillId returned by the HTTP request."
+    },
+    "status": {
+      "enum": ["started", "in_progress", "completed", "failed"],
+      "description": "started: accepted, forums not loaded yet. in_progress: forums are being fetched. completed / failed: terminal states."
+    },
+    "hours": {
+      "type": "number",
+      "description": "Effective lookback in hours (after clamping to the comment cache window)."
+    },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "earliestTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Comments older than this are not backfilled."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this message was produced."
+    },
+    "finishedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Set in the terminal states (completed / failed), otherwise null."
+    },
+    "forumsTotal": { "type": "integer", "minimum": 0 },
+    "forumsCompleted": { "type": "integer", "minimum": 0 },
+    "totalComments": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sum of the comment counts of the completed forums."
+    },
+    "forums": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["forumId", "count", "completed"],
+        "additionalProperties": false,
+        "properties": {
+          "forumId": { "type": "string" },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comments obtained for the forum. 0 until completed is true."
+          },
+          "completed": { "type": "boolean" }
+        }
+      }
+    },
+    "error": {
+      "type": ["string", "null"],
+      "description": "Error message when status is failed, otherwise null."
+    }
+  }
+}
+```
+
+### Removed
+
+- Redis hash `LIVE_THREADS` (and `RedisCacheService.setLiveThreads` / `getLiveThreads`). Other services do not read Redis data, so live threads are now distributed through the Kafka topic `live_threads` only. The message format is unchanged. The snapshot is no longer refreshed on every scheduler tick; it is published on changes (and retried after a failed publish). Configure the topic with `cleanup.policy=compact` so new consumers can read the latest snapshot.
+
+### Changed
+
+- Backfill: `GET /backfill/backfill?hours=N` no longer blocks the HTTP request. It validates the input and responds immediately with `202 Accepted` and `{ backfillId, startTime, earliestTime }`; the backfill runs in the background. Previously the response was held until every forum was fetched and returned the per-forum counts, which are now published to `backfill_progress`.
+- Only one backfill can run at a time. While one is in progress, further requests are rejected with `409 Conflict`. Backfilling is enabled again when the run completes or fails.
+- `hours` must now be a positive number, otherwise `400 Bad Request` is returned.
+- A failure in the background run (e.g. Disqus API error) is logged and reported as a `failed` message; Kafka publish errors never abort a backfill.
+- The `backfill_progress` topic must exist on the cluster (or topic auto-creation must be enabled).
+
 ## 2026-11-4
 
 ### Changed

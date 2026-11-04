@@ -1,27 +1,22 @@
 import { KafkaProducerService } from '../../../kafka/services/kafka-producer/kafka-producer.service';
-import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { LiveThreadsDistributorService } from './live-threads-distributor.service';
 
 describe('LiveThreadsDistributorService', () => {
-  let setLiveThreads: jest.Mock;
   let publishLiveThreads: jest.Mock;
   let service: LiveThreadsDistributorService;
 
   const thread = (threadId: string) => ({ threadId, forumId: 'forum' });
 
   beforeEach(() => {
-    setLiveThreads = jest.fn().mockResolvedValue(undefined);
     publishLiveThreads = jest.fn().mockResolvedValue(undefined);
-    service = new LiveThreadsDistributorService(
-      { setLiveThreads } as unknown as RedisCacheService,
-      { publishLiveThreads } as unknown as KafkaProducerService,
-    );
+    service = new LiveThreadsDistributorService({
+      publishLiveThreads,
+    } as unknown as KafkaProducerService);
   });
 
-  it('writes the sorted threads to redis and publishes the first snapshot', async () => {
+  it('publishes the sorted threads as the first snapshot', async () => {
     await service.distribute([thread('b'), thread('a')]);
 
-    expect(setLiveThreads).toHaveBeenCalledWith([thread('a'), thread('b')]);
     expect(publishLiveThreads).toHaveBeenCalledWith(
       expect.objectContaining({
         threads: [thread('a'), thread('b')],
@@ -53,11 +48,10 @@ describe('LiveThreadsDistributorService', () => {
     );
   });
 
-  it('refreshes redis but does not notify when nothing changed', async () => {
+  it('does not notify when nothing changed', async () => {
     await service.distribute([thread('a')]);
     await service.distribute([thread('a')]);
 
-    expect(setLiveThreads).toHaveBeenCalledTimes(2);
     expect(publishLiveThreads).toHaveBeenCalledTimes(1);
   });
 
@@ -75,21 +69,21 @@ describe('LiveThreadsDistributorService', () => {
 
   it('applies concurrent distributions in call order', async () => {
     let releaseFirst: () => void;
-    setLiveThreads.mockImplementationOnce(
+    publishLiveThreads.mockImplementationOnce(
       () => new Promise<void>((resolve) => (releaseFirst = resolve)),
     );
 
     const first = service.distribute([thread('a')]);
     const second = service.distribute([thread('b')]);
     await new Promise((resolve) => setImmediate(resolve));
-    expect(setLiveThreads).toHaveBeenCalledTimes(1);
+    expect(publishLiveThreads).toHaveBeenCalledTimes(1);
 
     releaseFirst();
     await Promise.all([first, second]);
 
-    expect(setLiveThreads.mock.calls).toEqual([
-      [[thread('a')]],
-      [[thread('b')]],
+    expect(publishLiveThreads.mock.calls.map(([m]) => m.threads)).toEqual([
+      [thread('a')],
+      [thread('b')],
     ]);
     expect(publishLiveThreads).toHaveBeenLastCalledWith(
       expect.objectContaining({ added: ['b'], removed: ['a'] }),

@@ -4,10 +4,10 @@ import { hours, minutes } from '../../utils/time';
 
 export type ThreadStats = Record<string, ThreadStat>;
 
-export interface ThreadRank {
+export type ThreadRank = {
   score: number;
   createdAt?: number;
-}
+};
 
 export const BUCKET_MS = minutes(10, 'MS');
 // Buckets older than this are ignored.

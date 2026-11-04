@@ -1,12 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { KafkaProducerService } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 import {
+  KafkaProducerService,
   LiveThread,
-  RedisCacheService,
-} from '../../../redis-cache/services/redis-cache/redis-cache.service';
+} from '../../../kafka/services/kafka-producer/kafka-producer.service';
 
-// Distributes the set of live-streamed threads to Redis and notifies consumers via Kafka.
+// Notifies consumers of the set of live-streamed threads via Kafka.
 @Injectable()
 export class LiveThreadsDistributorService {
   private readonly logger = new Logger(LiveThreadsDistributorService.name);
@@ -14,12 +13,9 @@ export class LiveThreadsDistributorService {
   private lastPublished?: Set<string>;
   private queue: Promise<void> = Promise.resolve();
 
-  constructor(
-    private readonly redisCacheService: RedisCacheService,
-    private readonly kafkaProducerService: KafkaProducerService,
-  ) {}
+  constructor(private readonly kafkaProducerService: KafkaProducerService) {}
 
-  // Syncs are serialized so snapshots reach Redis and Kafka in order.
+  // Syncs are serialized so snapshots reach Kafka in order.
   public distribute(threads: LiveThread[]): Promise<void> {
     const task = this.queue.then(() => this.doDistribute(threads));
     this.queue = task;
@@ -32,9 +28,6 @@ export class LiveThreadsDistributorService {
     );
     const current = new Set(sorted.map((t) => t.threadId));
     try {
-      // Always written (even if unchanged) to refresh the key's TTL.
-      await this.redisCacheService.setLiveThreads(sorted);
-
       const previous = this.lastPublished;
       const added = [...current].filter((id) => !previous?.has(id));
       const removed = previous

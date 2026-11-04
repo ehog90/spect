@@ -341,7 +341,7 @@ export class LiveStreamService implements OnModuleDestroy {
       activeThreadIdsInCache,
     );
     const nonWorkingThreads = this.streamStore.removeNonWorkingThreads();
-    // Also refreshes the Redis TTL when nothing changed.
+    // Retries the Kafka notification if an earlier publish failed.
     await this.distributeLiveThreads();
 
     this.logger.log(

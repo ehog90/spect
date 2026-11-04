@@ -18,17 +18,48 @@ export enum KafkaTopic {
   VOTES_RAW = 'votes_raw',
   TYPING_RAW = 'typing_raw',
   LIVE_THREADS = 'live_threads',
+  BACKFILL_PROGRESS = 'backfill_progress',
 }
 
 // Constant key keeps every snapshot on one partition (ordered) and makes the topic compactable.
 export const LIVE_THREADS_MESSAGE_KEY = 'live_threads';
+export const BACKFILL_PROGRESS_MESSAGE_KEY = 'backfill_progress';
 
-export interface LiveThreadsMessage {
-  threads: { threadId: string; forumId: string }[];
+export type BackfillProgressStatus =
+  | 'started'
+  | 'in_progress'
+  | 'completed'
+  | 'failed';
+
+export type BackfillProgressForum = {
+  forumId: string;
+  count: number;
+  completed: boolean;
+};
+
+export type BackfillProgressMessage = {
+  backfillId: string;
+  status: BackfillProgressStatus;
+  hours: number;
+  startedAt: string;
+  earliestTime: string;
+  updatedAt: string;
+  finishedAt: string | null;
+  forumsTotal: number;
+  forumsCompleted: number;
+  totalComments: number;
+  forums: BackfillProgressForum[];
+  error: string | null;
+};
+
+export type LiveThread = { threadId: string; forumId: string };
+
+export type LiveThreadsMessage = {
+  threads: LiveThread[];
   added: string[];
   removed: string[];
   updatedAt: string;
-}
+};
 
 @Injectable()
 export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
@@ -77,6 +108,14 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
     await this.publish(
       KafkaTopic.LIVE_THREADS,
       LIVE_THREADS_MESSAGE_KEY,
+      message,
+    );
+  }
+
+  public async publishBackfillProgress(message: BackfillProgressMessage) {
+    await this.publish(
+      KafkaTopic.BACKFILL_PROGRESS,
+      BACKFILL_PROGRESS_MESSAGE_KEY,
       message,
     );
   }
