@@ -12,7 +12,8 @@ document itself (field `st`) but is **never serialized** in thread responses —
 flattened, via the stats endpoint.
 
 Related: `GET /api/threads/search` (non-streaming search), `GET /api/threads` and
-`GET /api/threads/today` (thread lists), `GET /api/threads/chronology/{threadId}`.
+`GET /api/threads/today` (thread lists), `GET /api/threads/chronology/{threadId}` (paged comment tree, see
+[`chronology.md`](chronology.md)).
 
 ---
 

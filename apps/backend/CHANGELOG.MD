@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-04-1
+
+### Added
+- `GET /api/threads/chronology/{threadId}` now pages root comments. New query parameters: `limit` (default 50, 1–200) and `cursor` (opaque token from the previous response's `nextCursor`). The response gains `nextCursor`, which is `null` on the last page. Contract: [`docs/api/chronology.md`](docs/api/chronology.md).
+- `comments-all` compound index `{ thread.threadId: 1, p: 1, comment.time: -1, comment.disqusId: -1 }`, used by the chronology page query and reply lookup. Compatible with MongoDB 4.4.
+- `comments-all` descending index `{ comment.time: -1 }` for newest-first sorts and time-range filters across all threads.
+
+### Changed
+- **Breaking:** the chronology response is one page of root comments with their full reply trees, not the whole thread. Clients must follow `nextCursor` to read the rest. Requests with an invalid `limit` or `cursor` return 400.
+- The chronology is read from the `comments-all` collection through a MongoDB aggregation (`$match`, `$sort`, `$limit`, `$graphLookup`) instead of loading every thread comment into memory. `comments-ttl` is no longer read for chronology or the txt export.
+- `participatedUsers` is computed with a MongoDB `$group` over the thread's comments in the thread's time window. It is returned on the first page only (no `cursor`) and is `null` on later pages. It counts every thread comment, including replies whose parent is missing, which the previous in-memory tree dropped.
+- `GET /api/threads/chronology/{threadId}/txt` still exports the full thread, unpaginated, but reads from `comments-all`.
+
+### Notes
+- The `comments-all` index is created with `CreateOne` at startup of the API and the Processor. On a large collection the first build can take a long time and adds write load, so plan the rollout.
+- Each page is bounded by the `limit` on root comments, not by reply count. A single root with a very large reply tree is limited by MongoDB's 16 MB document size and the 100 MB memory limit of `$graphLookup`.
+
 ## 2026.11-2
 
 ### Added

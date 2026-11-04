@@ -20,7 +20,6 @@ namespace SpectBackend.Services
 {
     public class MongoDao : IMongoDao
     {
-        private static readonly TimeSpan TtlTimeSpan = TimeSpan.FromDays(20);
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
@@ -98,6 +97,19 @@ namespace SpectBackend.Services
             // range and lets the ascending sort walk the index backwards.
             _statistics.Indexes.CreateOne(new CreateIndexModel<StatisticsEntry>(
                 Builders<StatisticsEntry>.IndexKeys.Descending(x => x.Time)));
+
+            // Chronology pages roots by (time, disqusId) desc within one thread, and $graphLookup walks replies by
+            // parent id within that thread. Both are served by this prefix: thread, parent, time, disqusId.
+            _savedCommentsAll.Indexes.CreateOne(new CreateIndexModel<Comment>(
+                Builders<Comment>.IndexKeys
+                    .Ascending(x => x.ThreadBody.ThreadId)
+                    .Ascending(x => x.ParentCommentId)
+                    .Descending(x => x.CommentBody.Time)
+                    .Descending(x => x.CommentBody.DisqusId)));
+
+            // Time-only index for newest-first sorts and time-range filters on comments-all across all threads.
+            _savedCommentsAll.Indexes.CreateOne(new CreateIndexModel<Comment>(
+                Builders<Comment>.IndexKeys.Descending(x => x.CommentBody.Time)));
         }
 
         public async Task<IEnumerable<Comment>> GetLatestRegoringsAsync(CancellationToken cancellationToken,
@@ -861,14 +873,92 @@ namespace SpectBackend.Services
         public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from,
             CancellationToken cancellationToken = default)
         {
-            var source = DateTime.Now - from <= TtlTimeSpan ? _savedCommentsTtl : _savedCommentsAll;
             var filterId =
                 Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId);
             var filterTime =
                 Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from);
             var filterUnion = Builders<Comment>.Filter.And(filterTime, filterId);
-            var result = await source.FindAsync(filterUnion, cancellationToken: cancellationToken);
+            var result = await _savedCommentsAll.FindAsync(filterUnion, cancellationToken: cancellationToken);
             return await result.ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<CommentChronologyRow>> GetChronologyRootsAsync(string threadId, DateTime from,
+            ChronologyCursor after, int limit, CancellationToken cancellationToken = default)
+        {
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId),
+                Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from),
+                Builders<Comment>.Filter.In(x => x.ParentCommentId, new string[] { null, "" }));
+
+            if (after != null)
+            {
+                filter = Builders<Comment>.Filter.And(filter, Builders<Comment>.Filter.Or(
+                    Builders<Comment>.Filter.Lt(x => x.CommentBody.Time, after.Time),
+                    Builders<Comment>.Filter.And(
+                        Builders<Comment>.Filter.Eq(x => x.CommentBody.Time, after.Time),
+                        Builders<Comment>.Filter.Lt(x => x.CommentBody.DisqusId, after.DisqusId))));
+            }
+
+            var sort = Builders<Comment>.Sort
+                .Descending(x => x.CommentBody.Time)
+                .Descending(x => x.CommentBody.DisqusId);
+
+            var graphLookup = new BsonDocument("$graphLookup", new BsonDocument
+            {
+                { "from", _savedCommentsAll.CollectionNamespace.CollectionName },
+                { "startWith", "$comment.disqusId" },
+                { "connectFromField", "comment.disqusId" },
+                { "connectToField", "p" },
+                { "as", "replies" },
+                { "restrictSearchWithMatch", new BsonDocument("thread.threadId", threadId) }
+            });
+
+            var roots = await (await _savedCommentsAll.FindAsync(filter,
+                new FindOptions<Comment> { Sort = sort, Limit = limit }, cancellationToken))
+                .ToListAsync(cancellationToken);
+            if (roots.Count == 0)
+            {
+                return new List<CommentChronologyRow>();
+            }
+
+            var rootIds = new BsonArray(roots.Select(x => (BsonValue)x.CommentBody.DisqusId));
+            var pipeline = new BsonDocumentStagePipelineDefinition<Comment, CommentChronologyRow>(
+                new[]
+                {
+                    new BsonDocument("$match", new BsonDocument
+                    {
+                        { "thread.threadId", threadId },
+                        { "comment.disqusId", new BsonDocument("$in", rootIds) }
+                    }),
+                    graphLookup
+                },
+                MongoDB.Bson.Serialization.BsonSerializer.LookupSerializer<CommentChronologyRow>());
+
+            var rows = await (await _savedCommentsAll.AggregateAsync(pipeline, cancellationToken: cancellationToken))
+                .ToListAsync(cancellationToken);
+
+            var rowsById = rows.GroupBy(x => x.CommentBody.DisqusId).ToDictionary(g => g.Key, g => g.First());
+            return roots
+                .Where(x => rowsById.ContainsKey(x.CommentBody.DisqusId))
+                .Select(x => rowsById[x.CommentBody.DisqusId])
+                .ToList();
+        }
+
+        public async Task<Dictionary<string, int>> GetParticipatedUsersAsync(string threadId, DateTime from,
+            CancellationToken cancellationToken = default)
+        {
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId),
+                Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from));
+
+            var groups = await _savedCommentsAll.Aggregate()
+                .Match(filter)
+                .Group(x => x.CommentBody.Author.UserId, g => new { UserId = g.Key, Count = g.Count() })
+                .ToListAsync(cancellationToken);
+
+            return groups
+                .Where(g => g.UserId != null)
+                .ToDictionary(g => g.UserId, g => g.Count);
         }
 
         public async Task<List<Comment>> GetLastCommentsForUserAsync(string userId,

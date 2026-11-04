@@ -124,6 +124,10 @@ namespace SpectBackend.Interfaces
         Task<int> BackfillThreadSearchKeysAsync(CancellationToken cancellationToken = default);
         Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from,
             CancellationToken cancellationToken = default);
+        Task<List<CommentChronologyRow>> GetChronologyRootsAsync(string threadId, DateTime from,
+            ChronologyCursor after, int limit, CancellationToken cancellationToken = default);
+        Task<Dictionary<string, int>> GetParticipatedUsersAsync(string threadId, DateTime from,
+            CancellationToken cancellationToken = default);
         Task<Comment> GetCommentAsync(string commentId, CancellationToken cancellationToken = default);
 
         Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,

@@ -105,18 +105,42 @@ namespace SpectBackend.Controllers
 
         [HttpGet("chronology/{threadId}")]
         public async Task<ActionResult<CommentChronologyView>> GetChronology([FromRoute] string threadId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, [FromQuery] int limit = 50, [FromQuery] string cursor = null)
         {
+            if (limit < 1 || limit > 200)
+            {
+                return new BadRequestObjectResult("limit must be between 1 and 200.");
+            }
+
+            ChronologyCursor after = null;
+            if (!string.IsNullOrEmpty(cursor) && !ChronologyCursor.TryParse(cursor, out after))
+            {
+                return new BadRequestObjectResult("cursor is invalid.");
+            }
+
             var result = await _mongoDao.GetThreadAsync(threadId, cancellationToken);
             if (result == null)
             {
                 return new NotFoundResult();
             }
 
-            var comments = await _mongoDao.GetCommentsForThreadAsync(threadId, result.Created, cancellationToken);
-            var chronology = CommentChronology.InitTree(comments);
+            // Fetch one extra root to learn whether another page exists without a separate count query.
+            var rows = await _mongoDao.GetChronologyRootsAsync(threadId, result.Created, after, limit + 1,
+                cancellationToken);
+            var hasMore = rows.Count > limit;
+            var page = rows.Take(limit).ToList();
+
+            var participatedUsers = after == null
+                ? await _mongoDao.GetParticipatedUsersAsync(threadId, result.Created, cancellationToken)
+                : null;
+
             return new CommentChronologyView
-                {Chronology = chronology, Thread = result, ParticipatedUsers = chronology.GetParticipatedUsers()};
+            {
+                Chronology = CommentChronology.BuildPage(page),
+                Thread = result,
+                ParticipatedUsers = participatedUsers,
+                NextCursor = hasMore ? ChronologyCursor.From(page[^1].CommentBody).Encode() : null
+            };
         }
 
         [HttpGet("chronology/{threadId}/txt")]
