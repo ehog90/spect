@@ -185,6 +185,16 @@ body.regor-modal-open {
          &--flush {
             padding: 0;
          }
+
+         // Fixed-height sheets: the content takes the leftover height so the viewer can fill it.
+         &--fill {
+            display: flex;
+            flex-direction: column;
+         }
+      }
+
+      &__dialog--fill {
+         height: 94dvh;
       }
    }
 }

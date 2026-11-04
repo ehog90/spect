@@ -207,6 +207,8 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
          {},
          'lg',
          'Média',
+         true,
+         true,
       );
       imageDialog.setMedia(media, entries);
    }

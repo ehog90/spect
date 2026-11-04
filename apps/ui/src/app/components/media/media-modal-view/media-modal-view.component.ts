@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, signal, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, signal, inject, viewChild } from '@angular/core';
 import { Comment } from '@app/types/comment.type';
 import { Media } from '@app/types/media.type';
 import { BackendService } from '@services/backend.service';
@@ -13,10 +13,31 @@ import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { MediaItemComponent } from '../media-item/media-item.component';
 import { CommentComponent } from '../../comment/comment.component';
 import { StillImageComponent } from '../../still-image/still-image.component';
-import { UiButtonComponent } from '../../ui/button/ui-button.component';
-import { UiIconButtonComponent } from '../../ui/icon-button/ui-icon-button.component';
 import { NgxCopyPasteDirective } from 'ngx-copypaste';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Subscription } from 'rxjs';
+
+type SwipeState = {
+   x: number;
+   y: number;
+   dx: number;
+   lastX: number;
+   lastTime: number;
+   velocity: number;
+   axis?: 'x' | 'y';
+};
+
+const swipeMinDistance = 50;
+const swipeDirectionLock = 8;
+const swipeEdgeResistance = 0.3;
+const swipeCommitRatio = 0.2;
+const swipeFlickMinDistance = 24;
+const swipeFlickVelocity = 0.4;
+const swipeBackMs = 220;
+const swipeOutMs = 180;
+const swipeInMs = 240;
+const swipeEaseOut = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const swipeEaseIn = 'cubic-bezier(0.4, 0, 1, 1)';
 
 @Component({
    selector: 'regor-media-modal-view',
@@ -33,18 +54,24 @@ import { Subscription } from 'rxjs';
                }
             </div>
             <div class="mv-nav">
-               <regor-ui-icon-button
-                  [icon]="['fas', 'chevron-left']"
+               <button
+                  type="button"
+                  class="mv-nav-btn"
+                  aria-label="Előző"
                   [disabled]="lowerArray.length === 0"
-                  ariaLabel="Előző"
                   (click)="$event.stopPropagation(); changeIndex(-1)"
-               />
-               <regor-ui-icon-button
-                  [icon]="['fas', 'chevron-right']"
+               >
+                  <fa-icon [icon]="['fas', 'chevron-left']" />
+               </button>
+               <button
+                  type="button"
+                  class="mv-nav-btn"
+                  aria-label="Következő"
                   [disabled]="upperArray.length === 0"
-                  ariaLabel="Következő"
                   (click)="$event.stopPropagation(); changeIndex(1)"
-               />
+               >
+                  <fa-icon [icon]="['fas', 'chevron-right']" />
+               </button>
             </div>
             <div class="mv-previews mv-previews-right">
                @for (media of upperArray; track media) {
@@ -58,57 +85,88 @@ import { Subscription } from 'rxjs';
          </div>
       }
       <div class="mv-actions" (click)="modalRef.hide()">
-         <regor-ui-button [icon]="['fas', 'times-circle']" (click)="modalRef.hide()">
-            Bezárás
-         </regor-ui-button>
+         <button type="button" class="mv-btn" aria-label="Bezárás" (click)="modalRef.hide()">
+            <fa-icon [icon]="['fas', 'times-circle']" />
+            <span class="mv-btn-label">Bezárás</span>
+         </button>
 
-         <regor-ui-button [icon]="['fas', 'download']" (click)="$event.stopPropagation(); downloadImg()">
-            Letöltés
-         </regor-ui-button>
+         <button
+            type="button"
+            class="mv-btn"
+            aria-label="Letöltés"
+            (click)="$event.stopPropagation(); downloadImg()"
+         >
+            <fa-icon [icon]="['fas', 'download']" />
+            <span class="mv-btn-label">Letöltés</span>
+         </button>
 
-         <regor-ui-button
-            [icon]="['fas', 'clipboard']"
+         <button
+            type="button"
+            class="mv-btn"
+            aria-label="Kép URL Másolása"
             (click)="
                $event.stopPropagation(); cp.copy(); displayCopySuccessMessage(currentMedia?.resolvedUrl)
             "
          >
-            Kép URL Másolása
-         </regor-ui-button>
+            <fa-icon [icon]="['fas', 'clipboard']" />
+            <span class="mv-btn-label">Kép URL Másolása</span>
+         </button>
 
          @if (imageView) {
-            <regor-ui-button
-               [icon]="['fas', 'comments']"
+            <button
+               type="button"
+               class="mv-btn mv-btn-primary"
+               aria-label="Kommentek"
                (click)="$event.stopPropagation(); toggleComments()"
             >
-               Kommentek
-            </regor-ui-button>
+               <fa-icon [icon]="['fas', 'comments']" />
+               <span class="mv-btn-label">Kommentek</span>
+            </button>
          }
          @if (!imageView) {
-            <regor-ui-button [icon]="['fas', 'image']" (click)="$event.stopPropagation(); toggleComments()">
-               Teljes kép
-            </regor-ui-button>
+            <button
+               type="button"
+               class="mv-btn mv-btn-primary"
+               aria-label="Teljes kép"
+               (click)="$event.stopPropagation(); toggleComments()"
+            >
+               <fa-icon [icon]="['fas', 'image']" />
+               <span class="mv-btn-label">Teljes kép</span>
+            </button>
          }
       </div>
       <div hidden ngxCopyPaste #cp="copy">
          {{ currentMedia?.resolvedUrl }}
       </div>
-      <div class="mv-stage" (click)="modalRef.hide()">
+      <div
+         class="mv-stage"
+         [class.mv-stage-plain]="!imageView"
+         (click)="modalRef.hide()"
+         (touchstart)="onSwipeStart($event)"
+         (touchmove)="onSwipeMove($event)"
+         (touchend)="onSwipeEnd($event)"
+         (touchcancel)="onSwipeEnd($event)"
+      >
          @if (imageView) {
-            @if (!animatedImagesEnabled() && currentMedia?.isAnimated) {
-               <regor-still-image
-                  class="mv-image still-fill"
-                  [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
-                  (settled)="imageMonitor.setInactive()"
-                  (click)="$event.stopPropagation()"
-               />
-            } @else {
-               <img
-                  class="mv-image"
-                  (load)="imageMonitor.setInactive()"
-                  (error)="imageMonitor.setInactive()"
-                  (click)="$event.stopPropagation()"
-                  [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
-               />
+            @for (media of pictureList; track media.name) {
+               <div class="mv-picture" #picture>
+                  @if (!animatedImagesEnabled() && media.isAnimated) {
+                     <regor-still-image
+                        class="mv-image still-fill"
+                        [src]="mediaDataService.getSavedMediaSrc(media, false)"
+                        (settled)="imageMonitor.setInactive()"
+                        (click)="$event.stopPropagation()"
+                     />
+                  } @else {
+                     <img
+                        class="mv-image"
+                        (load)="imageMonitor.setInactive()"
+                        (error)="imageMonitor.setInactive()"
+                        (click)="$event.stopPropagation()"
+                        [src]="mediaDataService.getSavedMediaSrc(media, false)"
+                     />
+                  }
+               </div>
             }
             @if (imageMonitor().isActive) {
                <div class="mv-image-loader">
@@ -137,8 +195,7 @@ import { Subscription } from 'rxjs';
       MediaItemComponent,
       NgxCopyPasteDirective,
       CommentComponent,
-      UiButtonComponent,
-      UiIconButtonComponent,
+      FaIconComponent,
       StillImageComponent,
    ],
 })
@@ -166,6 +223,10 @@ export class MediaModalViewComponent {
 
    private readonly commentCache = new Map<string, Comment[]>();
    private commentsSub?: Subscription;
+   private swipe: SwipeState | null = null;
+   private swipeOffset = 0;
+   private swipeBusy = false;
+   private readonly picture = viewChild<ElementRef<HTMLElement>>('picture');
    public readonly imageMonitor = createMonitorSignal();
 
    // #endregion Properties (7)
@@ -180,6 +241,10 @@ export class MediaModalViewComponent {
 
    public get currentMedia(): Media {
       return this.images[this.index];
+   }
+
+   public get pictureList(): Media[] {
+      return this.currentMedia ? [this.currentMedia] : [];
    }
 
    public get index() {
@@ -240,6 +305,139 @@ export class MediaModalViewComponent {
       if (!this.imageView) {
          this.loadComments();
       }
+   }
+
+   /** Horizontal swipe on the picture follows the finger, then slides to the previous/next image. */
+   public onSwipeStart(event: TouchEvent) {
+      const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+      this.swipe =
+         touch && this.imageView && !this.swipeBusy
+            ? {
+                 x: touch.clientX,
+                 y: touch.clientY,
+                 dx: 0,
+                 lastX: touch.clientX,
+                 lastTime: event.timeStamp,
+                 velocity: 0,
+              }
+            : null;
+   }
+
+   public onSwipeMove(event: TouchEvent) {
+      const swipe = this.swipe;
+      const touch = event.touches[0];
+      if (!swipe || !touch) {
+         return;
+      }
+      const dx = touch.clientX - swipe.x;
+      const dy = touch.clientY - swipe.y;
+      if (!swipe.axis) {
+         if (Math.max(Math.abs(dx), Math.abs(dy)) < swipeDirectionLock) {
+            return;
+         }
+         swipe.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+      if (swipe.axis !== 'x') {
+         return;
+      }
+      const elapsed = event.timeStamp - swipe.lastTime;
+      if (elapsed > 0) {
+         swipe.velocity = (touch.clientX - swipe.lastX) / elapsed;
+      }
+      swipe.lastX = touch.clientX;
+      swipe.lastTime = event.timeStamp;
+      swipe.dx = dx;
+
+      const blocked = (dx < 0 && !this.hasNext) || (dx > 0 && !this.hasPrev);
+      this.setPictureOffset(blocked ? dx * swipeEdgeResistance : dx);
+   }
+
+   public onSwipeEnd(event: TouchEvent) {
+      const swipe = this.swipe;
+      this.swipe = null;
+      if (!swipe || swipe.axis !== 'x') {
+         return;
+      }
+      const dx = swipe.dx;
+      const direction = dx < 0 ? 1 : -1;
+      const canMove = direction > 0 ? this.hasNext : this.hasPrev;
+      const width = this.picture()?.nativeElement.offsetWidth ?? 0;
+      const far = Math.abs(dx) > Math.max(swipeMinDistance, width * swipeCommitRatio);
+      const flick =
+         Math.abs(dx) > swipeFlickMinDistance &&
+         Math.abs(swipe.velocity) > swipeFlickVelocity &&
+         Math.sign(swipe.velocity) === Math.sign(dx);
+      const from = this.swipeOffset;
+
+      if (event.type === 'touchend' && canMove && (far || flick)) {
+         this.slideOut(from, direction, width);
+      } else {
+         this.springBack(from);
+      }
+   }
+
+   private get hasPrev(): boolean {
+      return this.index > 0;
+   }
+
+   private get hasNext(): boolean {
+      return this.index < this.images.length - 1;
+   }
+
+   private setPictureOffset(offset: number) {
+      this.swipeOffset = offset;
+      const el = this.picture()?.nativeElement;
+      if (el) {
+         el.style.transform = `translateX(${offset}px)`;
+      }
+   }
+
+   private springBack(from: number) {
+      this.swipeOffset = 0;
+      const el = this.picture()?.nativeElement;
+      if (el) {
+         el.style.transform = '';
+         el.animate([{ transform: `translateX(${from}px)` }, { transform: 'translateX(0px)' }], {
+            duration: this.motion(swipeBackMs),
+            easing: swipeEaseOut,
+         });
+      }
+   }
+
+   private slideOut(from: number, direction: 1 | -1, width: number) {
+      const el = this.picture()?.nativeElement;
+      this.swipeOffset = 0;
+      this.swipeBusy = true;
+      if (!el) {
+         this.showNeighbour(direction, width);
+         return;
+      }
+      el.style.transform = '';
+      const out = el.animate(
+         [{ transform: `translateX(${from}px)` }, { transform: `translateX(${-direction * width}px)` }],
+         { duration: this.motion(swipeOutMs), easing: swipeEaseIn },
+      );
+      out.onfinish = () => this.showNeighbour(direction, width);
+   }
+
+   private showNeighbour(direction: 1 | -1, width: number) {
+      this.changeIndex(direction);
+      this.changeDetection.detectChanges();
+      const next = this.picture()?.nativeElement;
+      if (next) {
+         next.animate(
+            [{ transform: `translateX(${direction * width}px)` }, { transform: 'translateX(0px)' }],
+            {
+               duration: this.motion(swipeInMs),
+               easing: swipeEaseOut,
+            },
+         );
+      }
+      this.swipeBusy = false;
+   }
+
+   private motion(ms: number): number {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
    }
 
    // #endregion Public Methods (6)

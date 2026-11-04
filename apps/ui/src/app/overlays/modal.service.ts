@@ -23,6 +23,8 @@ export type RegorModalOptions<T> = {
    size?: RegorModalSize;
    /** Set to false when the content manages its own padding (e.g. sticky headers and footers). */
    padded?: boolean;
+   /** On phones, makes the bottom sheet a fixed tall height so the content can fill it. */
+   fill?: boolean;
    header?: string;
    inputs?: ComponentInputs<T>;
 };
@@ -70,6 +72,7 @@ export class RegorModalService {
 
       cmpRef.instance.size = options.size ?? 'md';
       cmpRef.instance.padded = options.padded ?? true;
+      cmpRef.instance.fill = options.fill ?? false;
       cmpRef.instance.header = options.header ?? '';
       cmpRef.changeDetectorRef.detectChanges(); // render chrome + resolve contentHost
 

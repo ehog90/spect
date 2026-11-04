@@ -15,11 +15,13 @@ export class ModalWindowService {
       size: RegorModalSize = 'md',
       header = '',
       padded = true,
+      fill = false,
    ): T {
       const ref = this.modalService.open<T>(component, {
          size,
          header,
          padded,
+         fill,
          inputs: parameters,
       });
       return ref.content;

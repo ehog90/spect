@@ -25,6 +25,7 @@ import { ComponentInputs, RegorModalRef, RegorModalSize } from './modal-ref';
          <div
             #sheet
             class="regor-modal__dialog"
+            [class.regor-modal__dialog--fill]="fill"
             role="dialog"
             aria-modal="true"
             [attr.aria-label]="header"
@@ -42,7 +43,11 @@ import { ComponentInputs, RegorModalRef, RegorModalSize } from './modal-ref';
                   <fa-icon [icon]="['fas', 'times']" />
                </button>
             </div>
-            <div class="regor-modal__content" [class.regor-modal__content--flush]="!padded">
+            <div
+               class="regor-modal__content"
+               [class.regor-modal__content--flush]="!padded"
+               [class.regor-modal__content--fill]="fill"
+            >
                <ng-template #contentHost />
             </div>
          </div>
@@ -66,6 +71,7 @@ export class RegorDialogComponent {
    public size: RegorModalSize = 'md';
    public header = '';
    public padded = true;
+   public fill = false;
 
    @HostListener('document:keydown.escape')
    public close(): void {
