@@ -1,6 +1,6 @@
 {
   "name": "@ehog90/spect-entities",
-  "version": "2.3.1",
+  "version": "3.0.0",
   "description": "Entity package for spect.",
   "scripts": {
     "prebuild": "rimraf dist/ *.tgz",
@@ -23,7 +23,7 @@
   },
   "homepage": "https://github.com/ehog90/spect-entities#readme",
   "devDependencies": {
-    "@nestjs/mongoose": "10.0.5",
+    "@nestjs/mongoose": "12.0.0",
     "@typescript-eslint/eslint-plugin": "7.5.0",
     "@typescript-eslint/parser": "7.5.0",
     "copyfiles": "^2.4.1",
@@ -33,15 +33,15 @@
     "husky": "9.0.11",
     "is-ci": "^3.0.1",
     "lint-staged": "15.2.2",
-    "mongoose": "8.3.0",
+    "mongoose": "9.11.4",
     "prettier": "3.2.5",
     "rimraf": "^5.0.5",
     "rxjs": "^7.8.1",
     "typescript": "^5.4.4"
   },
   "peerDependencies": {
-    "@nestjs/mongoose": "^10.0.0",
-    "mongoose": "^7.0.0 || ^8.0.0"
+    "@nestjs/mongoose": "^12.0.0",
+    "mongoose": "^9.0.0"
   },
   "lint-staged": {
     "src/**/*.ts": [
