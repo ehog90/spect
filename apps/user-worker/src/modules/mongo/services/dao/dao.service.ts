@@ -65,7 +65,7 @@ export class DaoService implements OnModuleInit {
   public async getUserSummary(userId: string): Promise<User> {
     return await this.userModel
       .findOne({ userId }, { hs: 0, abf: 0, bh: 0 })
-      .lean();
+      .lean<User>();
   }
 
   public async updateUserStatistics(comment: DisqusComment) {

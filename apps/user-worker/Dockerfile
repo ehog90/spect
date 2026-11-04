@@ -12,7 +12,7 @@ RUN apk del tzdata
 COPY package.json package-lock.json tsconfig* .swcrc nest-cli.json /app/
 COPY .npmrc.actions .npmrc
 
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 COPY src/ /app/src/
 

@@ -1,6 +1,7 @@
 {
   "collection": "@nestjs/schematics",
   "sourceRoot": "src",
+  "deleteOutDir": true,
   "compilerOptions": {
     "plugins": [
       "@nestjs/swagger"

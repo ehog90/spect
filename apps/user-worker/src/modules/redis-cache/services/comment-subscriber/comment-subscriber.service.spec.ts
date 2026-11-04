@@ -1,3 +1,4 @@
+import { EventBus } from '@nestjs/cqrs';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { CommentSubscriberService } from './comment-subscriber.service';
@@ -7,7 +8,10 @@ describe('CommentSubscriberService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [CommentSubscriberService],
+      providers: [
+        CommentSubscriberService,
+        { provide: EventBus, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<CommentSubscriberService>(CommentSubscriberService);

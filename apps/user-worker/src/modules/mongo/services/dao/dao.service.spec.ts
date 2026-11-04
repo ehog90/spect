@@ -1,3 +1,5 @@
+import { User } from '@ehog90/spect-entities/mongo';
+import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { DaoService } from './dao.service';
@@ -7,7 +9,10 @@ describe('DaoService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [DaoService],
+      providers: [
+        DaoService,
+        { provide: getModelToken(User.name), useValue: {} },
+      ],
     }).compile();
 
     service = module.get<DaoService>(DaoService);

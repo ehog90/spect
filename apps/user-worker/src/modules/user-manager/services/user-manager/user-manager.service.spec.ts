@@ -1,5 +1,6 @@
 import { DisqusComment } from '@ehog90/spect-entities';
 import { Test, TestingModule } from '@nestjs/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
@@ -11,24 +12,24 @@ const makeComment = (userId: string) =>
 
 describe('UserManagerService', () => {
   let service: UserManagerService;
-  let userFetcher: { getUserInfo: jest.Mock };
-  let redisCache: { updateUser: jest.Mock };
+  let userFetcher: { getUserInfo: ReturnType<typeof vi.fn> };
+  let redisCache: { updateUser: ReturnType<typeof vi.fn> };
   let dao: {
-    getUserSummary: jest.Mock;
-    upsertUser: jest.Mock;
-    updateUserStatistics: jest.Mock;
+    getUserSummary: ReturnType<typeof vi.fn>;
+    upsertUser: ReturnType<typeof vi.fn>;
+    updateUserStatistics: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     userFetcher = {
-      getUserInfo: jest.fn().mockResolvedValue(['ok', { userId: 'u' }]),
+      getUserInfo: vi.fn().mockResolvedValue(['ok', { userId: 'u' }]),
     };
-    redisCache = { updateUser: jest.fn().mockResolvedValue(undefined) };
+    redisCache = { updateUser: vi.fn().mockResolvedValue(undefined) };
     dao = {
-      getUserSummary: jest.fn().mockResolvedValue(null),
-      upsertUser: jest.fn().mockResolvedValue(undefined),
-      updateUserStatistics: jest.fn().mockResolvedValue(undefined),
+      getUserSummary: vi.fn().mockResolvedValue(null),
+      upsertUser: vi.fn().mockResolvedValue(undefined),
+      updateUserStatistics: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -44,7 +45,7 @@ describe('UserManagerService', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('should be defined', () => {
@@ -55,14 +56,14 @@ describe('UserManagerService', () => {
     dao.getUserSummary.mockResolvedValue({ userId: 'u1', status: 'ALIVE' });
 
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(30_000);
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(30_000);
 
     expect(dao.updateUserStatistics).toHaveBeenCalledTimes(2);
     expect(redisCache.updateUser).not.toHaveBeenCalled();
 
-    await jest.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(30_000);
 
     expect(redisCache.updateUser).toHaveBeenCalledTimes(1);
   });
@@ -76,7 +77,7 @@ describe('UserManagerService', () => {
     await service.handleCommentReceived(makeComment('u1'));
     await service.handleCommentReceived(makeComment('u2'));
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(redisCache.updateUser).toHaveBeenCalledTimes(2);
     expect(redisCache.updateUser).toHaveBeenCalledWith(
@@ -93,16 +94,16 @@ describe('UserManagerService', () => {
     dao.getUserSummary.mockResolvedValue({ userId: 'u1', status: 'ALIVE' });
 
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(redisCache.updateUser).toHaveBeenCalledTimes(2);
   });
 
   it('fetches and saves a new user from Disqus before caching', async () => {
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(userFetcher.getUserInfo).toHaveBeenCalledWith('u1');
     expect(dao.upsertUser).toHaveBeenCalledTimes(1);
@@ -116,7 +117,7 @@ describe('UserManagerService', () => {
     });
 
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(userFetcher.getUserInfo).toHaveBeenCalledWith('u1');
     expect(dao.upsertUser).toHaveBeenCalledTimes(1);
@@ -127,7 +128,7 @@ describe('UserManagerService', () => {
     dao.getUserSummary.mockResolvedValueOnce(savedUser);
 
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(dao.getUserSummary).toHaveBeenCalledTimes(1);
     expect(userFetcher.getUserInfo).not.toHaveBeenCalled();
@@ -140,9 +141,9 @@ describe('UserManagerService', () => {
     redisCache.updateUser.mockRejectedValueOnce(new Error('redis down'));
 
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     await service.handleCommentReceived(makeComment('u1'));
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(redisCache.updateUser).toHaveBeenCalledTimes(2);
   });

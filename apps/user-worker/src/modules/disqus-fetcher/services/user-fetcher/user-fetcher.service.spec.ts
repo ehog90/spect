@@ -1,3 +1,4 @@
+import { HttpService } from '@nestjs/axios';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { UserFetcherService } from './user-fetcher.service';
@@ -7,7 +8,7 @@ describe('UserFetcherService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [UserFetcherService],
+      providers: [UserFetcherService, { provide: HttpService, useValue: {} }],
     }).compile();
 
     service = module.get<UserFetcherService>(UserFetcherService);

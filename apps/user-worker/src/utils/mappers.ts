@@ -23,8 +23,6 @@ export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
       pc: user?.bm?.pc,
     },
   };
-
-  return null;
 }
 
 export function mapCachedUserToRestResponse(
