@@ -1,4 +1,5 @@
 import type {
+  BackfillProgressMessage,
   Comment,
   LiveThreadsMessage,
   SavedMedia,
@@ -13,21 +14,23 @@ export const LIVE_EVENT_ROOMS = {
   votes: 'votes',
   regorings: 'regorings',
   live_threads: 'live_threads',
+  backfill_progress: 'backfill_progress',
 } as const;
 
 export type LiveEventRoom =
   (typeof LIVE_EVENT_ROOMS)[keyof typeof LIVE_EVENT_ROOMS];
 
-export interface LiveEventsClientEvents {
+export type LiveEventsClientEvents = {
   'join-room': (room: LiveEventRoom) => void;
   'leave-room': (room: LiveEventRoom) => void;
-}
+};
 
-export interface LiveEventsServerEvents {
+export type LiveEventsServerEvents = {
   comments: (comment: Comment) => void;
   saved_media: (media: SavedMedia) => void;
   ticks: (tick: TickEvent) => void;
   votes: (vote: Vote) => void;
   regorings: (comment: Comment) => void;
   live_threads: (message: LiveThreadsMessage) => void;
-}
+  backfill_progress: (message: BackfillProgressMessage) => void;
+};

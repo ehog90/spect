@@ -88,6 +88,29 @@ export type LiveThreadsMessage = {
    updatedAt: string;
 };
 
+export type BackfillStatus = 'started' | 'in_progress' | 'completed' | 'failed';
+
+export type BackfillForumProgress = {
+   forumId: string;
+   count: number;
+   completed: boolean;
+};
+
+export type BackfillProgressMessage = {
+   backfillId: string;
+   status: BackfillStatus;
+   hours: number;
+   startedAt: string;
+   earliestTime: string;
+   updatedAt: string;
+   finishedAt: string | null;
+   forumsTotal: number;
+   forumsCompleted: number;
+   totalComments: number;
+   forums: BackfillForumProgress[];
+   error: string | null;
+};
+
 export type TickEvent = {
    readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE' | 'MEDIA';
    readonly voteDirection?: number | null;

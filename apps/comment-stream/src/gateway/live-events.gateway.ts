@@ -12,6 +12,7 @@ import type {
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import type {
+  BackfillProgressMessage,
   Comment,
   LiveThreadsMessage,
   SavedMedia,
@@ -34,6 +35,7 @@ export class LiveEventsGateway
 {
   private readonly logger = new Logger(LiveEventsGateway.name);
   private liveThreads: LiveThreadsMessage | null = null;
+  private backfillProgress: BackfillProgressMessage | null = null;
 
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;
@@ -43,8 +45,12 @@ export class LiveEventsGateway
   ): void {
     this.logger.log(`🔌 Client connected: ${client.id}`);
     void client.join(LIVE_EVENT_ROOMS.live_threads);
+    void client.join(LIVE_EVENT_ROOMS.backfill_progress);
     if (this.liveThreads) {
       client.emit('live_threads', this.liveThreads);
+    }
+    if (this.backfillProgress) {
+      client.emit('backfill_progress', this.backfillProgress);
     }
   }
 
@@ -114,6 +120,16 @@ export class LiveEventsGateway
     this.server.to(LIVE_EVENT_ROOMS.live_threads).emit('live_threads', message);
     this.logger.log(
       `📡 Emitted live threads: ${message.threads.length} live (+${message.added.length} -${message.removed.length})`,
+    );
+  }
+
+  emitBackfillProgress(message: BackfillProgressMessage): void {
+    this.backfillProgress = message;
+    this.server
+      .to(LIVE_EVENT_ROOMS.backfill_progress)
+      .emit('backfill_progress', message);
+    this.logger.log(
+      `🗂️ Emitted backfill progress ${message.backfillId}: ${message.status} (${message.forumsCompleted}/${message.forumsTotal} forums, ${message.totalComments} comments)`,
     );
   }
 }

@@ -1,4 +1,8 @@
-# Live thread consumers
+# Consumers
+
+Data that other SPECT services and UIs need is published in Redis and Kafka. This service reads some of these topics and relays them to Socket.IO clients.
+
+## Live threads
 
 The set of threads that currently have a Disqus live stream is published for other SPECT services in two forms: a Redis hash and a Kafka topic. This service reads the Kafka topic and relays it to Socket.IO clients.
 
@@ -100,3 +104,118 @@ socket.on('live_threads', (message: LiveThreadsMessage) => {
 - If no snapshot has been received yet, nothing is sent on connect. The client receives the first snapshot when the Kafka catch-up completes or when the set next changes.
 - Each later Kafka message is broadcast to the room as a `live_threads` event with the same payload.
 - Clients can still leave the room with `leave-room` and `live_threads` as the room name.
+
+## Backfill progress
+
+Progress of a comment backfill is published on the Kafka topic `backfill_progress`. Consumers receive a message when a backfill starts, each time a forum finishes (with its comment count), and once more when the backfill completes or fails.
+
+- Every message carries the full snapshot: status, per-forum counts, totals, timestamps, and error. A consumer never needs to combine earlier messages.
+- The `backfillId` equals the `backfillId` returned by the HTTP request that started the backfill.
+- The current state is also available over HTTP with `GET /backfill/status`, which returns `{ running, progress }`. `progress` is the latest snapshot, or `null` if no backfill has run since startup.
+
+### Status values
+
+- `started`: the backfill was accepted, forums are not loaded yet.
+- `in_progress`: forums are being fetched.
+- `completed` and `failed` are terminal. `finishedAt` is set only in these states, and `error` is set only when the status is `failed`.
+
+### JSON Schema
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BackfillProgressMessage",
+  "type": "object",
+  "required": [
+    "backfillId",
+    "status",
+    "hours",
+    "startedAt",
+    "earliestTime",
+    "updatedAt",
+    "finishedAt",
+    "forumsTotal",
+    "forumsCompleted",
+    "totalComments",
+    "forums",
+    "error"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "backfillId": {
+      "type": "string",
+      "description": "Unique ID (UUID) of the backfill run. Equals the backfillId returned by the HTTP request."
+    },
+    "status": {
+      "enum": ["started", "in_progress", "completed", "failed"],
+      "description": "started: accepted, forums not loaded yet. in_progress: forums are being fetched. completed / failed: terminal states."
+    },
+    "hours": {
+      "type": "number",
+      "description": "Effective lookback in hours (after clamping to the comment cache window)."
+    },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "earliestTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Comments older than this are not backfilled."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this message was produced."
+    },
+    "finishedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Set in the terminal states (completed / failed), otherwise null."
+    },
+    "forumsTotal": { "type": "integer", "minimum": 0 },
+    "forumsCompleted": { "type": "integer", "minimum": 0 },
+    "totalComments": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sum of the comment counts of the completed forums."
+    },
+    "forums": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["forumId", "count", "completed"],
+        "additionalProperties": false,
+        "properties": {
+          "forumId": { "type": "string" },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comments obtained for the forum. 0 until completed is true."
+          },
+          "completed": { "type": "boolean" }
+        }
+      }
+    },
+    "error": {
+      "type": ["string", "null"],
+      "description": "Error message when status is failed, otherwise null."
+    }
+  }
+}
+```
+
+### How this service consumes the topic
+
+It uses the same snapshot consumer as live threads: a new consumer group per process start, reading from the beginning of the topic, holding messages back until catch-up completes, and skipping malformed JSON. Keep the topic compacted or its retention short, as described for `live_threads`.
+
+### Socket.IO
+
+Use the `backfill_progress` event on the `/live` path:
+
+```ts
+socket.on('backfill_progress', (message: BackfillProgressMessage) => {
+  // message has the same shape as the Kafka BackfillProgressMessage above
+});
+```
+
+- Every client is joined to the `backfill_progress` room automatically when it connects.
+- If a snapshot has already been received, the client gets it immediately on connect.
+- Each later Kafka message is broadcast to the room as a `backfill_progress` event with the same payload.
