@@ -53,6 +53,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 builder.Services.AddSingleton<IMongoDao, MongoDao>();
 builder.Services.AddSingleton<IMediaCache, MediaCache>();
 builder.Services.AddHostedService<MediaCacheWarmer>();
+builder.Services.AddHostedService<ThreadSearchKeyBackfill>();
 builder.Services.AddSingleton<IFirebaseService, FirebaseService>();
 builder.Services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
 builder.Services.AddSingleton<IDataEnricher, DataEnricher>();

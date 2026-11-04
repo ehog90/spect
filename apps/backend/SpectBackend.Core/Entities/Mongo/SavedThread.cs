@@ -39,6 +39,15 @@ namespace SpectBackend.Entities.Mongo
         [System.Text.Json.Serialization.JsonIgnore]
         public Dictionary<string, ThreadStatBucket> Stats { get; set; }
 
+        /// <summary>
+        /// Distinct trigrams of the lowercased title and slug, used as a multikey index prefilter for search.
+        /// Derived from <see cref="CleanTitle"/> and <see cref="Slug"/>; maintained by the DAO.
+        /// </summary>
+        [BsonElement("sk")]
+        [BsonIgnoreIfNull]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public List<string> SearchKeys { get; set; }
+
         public List<ThreadStatPoint> GetStatPoints(DateTime? from = null)
         {
             if (Stats is null) return new List<ThreadStatPoint>();

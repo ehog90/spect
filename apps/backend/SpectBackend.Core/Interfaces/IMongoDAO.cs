@@ -121,6 +121,7 @@ namespace SpectBackend.Interfaces
             CancellationToken cancellationToken = default);
         Task<IAsyncCursor<SavedThread>> SearchThreadCursorAsync(string searchString, int limit = 100,
             CancellationToken cancellationToken = default);
+        Task<int> BackfillThreadSearchKeysAsync(CancellationToken cancellationToken = default);
         Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from,
             CancellationToken cancellationToken = default);
         Task<Comment> GetCommentAsync(string commentId, CancellationToken cancellationToken = default);

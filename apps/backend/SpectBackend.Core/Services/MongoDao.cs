@@ -14,6 +14,7 @@ using SpectBackend.Entities.RestRequests;
 using SpectBackend.Enums;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Services
 {
@@ -33,6 +34,8 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<SavedThread> _threads;
         private readonly IMongoCollection<SavedThread> _threadsTtl;
+        private readonly IMongoCollection<BsonDocument> _threadsRaw;
+        private volatile bool _threadSearchKeysReady;
         private readonly IMongoCollection<DisqusCredential> _robots;
         private readonly IMongoCollection<TimestampedVote> _votesWithTime;
 
@@ -67,6 +70,7 @@ namespace SpectBackend.Services
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
             _threadsTtl = database.GetCollection<SavedThread>("threads-ttl");
+            _threadsRaw = database.GetCollection<BsonDocument>("threads");
             _robots = database.GetCollection<DisqusCredential>("robots");
             _votesWithTime = database.GetCollection<TimestampedVote>("votesWithTime");
 
@@ -85,6 +89,10 @@ namespace SpectBackend.Services
             // itself is unanchored and case-insensitive, so it can't use the index for bounds.
             _threads.Indexes.CreateOne(new CreateIndexModel<SavedThread>(
                 Builders<SavedThread>.IndexKeys.Descending(x => x.Created)));
+
+            // Multikey index over trigram keys; used as a prefilter once the backfill has completed.
+            _threads.Indexes.CreateOne(new CreateIndexModel<SavedThread>(
+                Builders<SavedThread>.IndexKeys.Ascending(x => x.SearchKeys)));
 
             // Forum statistics are read by time range (and sorted by time). A descending time index covers the
             // range and lets the ascending sort walk the index backwards.
@@ -655,6 +663,7 @@ namespace SpectBackend.Services
 
         public async Task SaveThreadAsync(SavedThread savedThread)
         {
+            savedThread.SearchKeys = ThreadSearchKeys.Build(savedThread.CleanTitle, savedThread.Slug);
             await _threads.ReplaceOneAsync(x => x.ThreadId == savedThread.ThreadId, savedThread,
                 options: new ReplaceOptions { IsUpsert = true });
 
@@ -702,7 +711,9 @@ namespace SpectBackend.Services
         // Thread list/search responses never need the per-bucket stats map (it grows by up to 144 entries a
         // day per thread); GetThreadAsync returns the full document for the stats endpoint.
         private static readonly ProjectionDefinition<SavedThread, SavedThread> ThreadListProjection =
-            Builders<SavedThread>.Projection.Exclude(x => x.Stats);
+            Builders<SavedThread>.Projection.Combine(
+                Builders<SavedThread>.Projection.Exclude(x => x.Stats),
+                Builders<SavedThread>.Projection.Exclude(x => x.SearchKeys));
 
         public async Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,
             CancellationToken cancellationToken = default)
@@ -727,7 +738,7 @@ namespace SpectBackend.Services
                 cancellationToken);
         }
 
-        private static FilterDefinition<SavedThread> BuildThreadSearchFilter(string searchString)
+        private FilterDefinition<SavedThread> BuildThreadSearchFilter(string searchString)
         {
             var searchFilterTitle =
                 Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
@@ -735,7 +746,66 @@ namespace SpectBackend.Services
             var searchFilterSlug =
                 Builders<SavedThread>.Filter.Regex(x => x.Slug,
                     new BsonRegularExpression($"/{searchString}/i"));
-            return Builders<SavedThread>.Filter.Or(searchFilterTitle, searchFilterSlug);
+            var regexFilter = Builders<SavedThread>.Filter.Or(searchFilterTitle, searchFilterSlug);
+
+            // The trigram prefilter is only a valid necessary condition once every thread has keys.
+            if (!_threadSearchKeysReady || !ThreadSearchKeys.TryGetQueryKeys(searchString, out var keys))
+                return regexFilter;
+
+            return Builders<SavedThread>.Filter.And(
+                Builders<SavedThread>.Filter.All(x => x.SearchKeys, keys),
+                regexFilter);
+        }
+
+        public async Task<int> BackfillThreadSearchKeysAsync(CancellationToken cancellationToken = default)
+        {
+            const int batchSize = 500;
+            var updated = 0;
+            BsonValue lastId = null;
+
+            while (true)
+            {
+                var filter = Builders<BsonDocument>.Filter.Exists("sk", false);
+                if (lastId is not null)
+                    filter = Builders<BsonDocument>.Filter.And(filter,
+                        Builders<BsonDocument>.Filter.Gt("_id", lastId));
+
+                var batch = await _threadsRaw.Find(filter)
+                    .Sort(Builders<BsonDocument>.Sort.Ascending("_id"))
+                    .Limit(batchSize)
+                    .Project(Builders<BsonDocument>.Projection.Include("cT").Include("s"))
+                    .ToListAsync(cancellationToken);
+                if (batch.Count == 0) break;
+
+                var writes = new List<WriteModel<BsonDocument>>(batch.Count);
+                foreach (var doc in batch)
+                {
+                    var id = doc["_id"];
+                    var cleanTitle = doc.GetValue("cT", BsonNull.Value);
+                    var slug = doc.GetValue("s", BsonNull.Value);
+                    var keys = ThreadSearchKeys.Build(
+                        cleanTitle.IsString ? cleanTitle.AsString : null,
+                        slug.IsString ? slug.AsString : null);
+
+                    // Guarded on the fields the keys were computed from, so a concurrent save that changed them wins.
+                    writes.Add(new UpdateOneModel<BsonDocument>(
+                        Builders<BsonDocument>.Filter.And(
+                            Builders<BsonDocument>.Filter.Eq("_id", id),
+                            Builders<BsonDocument>.Filter.Eq("cT", cleanTitle),
+                            Builders<BsonDocument>.Filter.Eq("s", slug)),
+                        Builders<BsonDocument>.Update.Set("sk", new BsonArray(keys.Select(k => (BsonValue)k)))));
+                }
+
+                var result = await _threadsRaw.BulkWriteAsync(writes,
+                    new BulkWriteOptions { IsOrdered = false }, cancellationToken);
+                updated += (int)result.ModifiedCount;
+                lastId = batch[^1]["_id"];
+
+                if (batch.Count < batchSize) break;
+            }
+
+            _threadSearchKeysReady = true;
+            return updated;
         }
 
         public async Task<List<SavedThread>> GetLastThreadsAsync(CancellationToken cancellationToken, TimeSpan timeSpan,
@@ -756,15 +826,8 @@ namespace SpectBackend.Services
         {
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Now - timeSpan);
-            var searchFilterTitle =
-                Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
-                    new BsonRegularExpression($"/{search}/i"));
-            var searchFilterSlug =
-                Builders<SavedThread>.Filter.Regex(x => x.Slug,
-                    new BsonRegularExpression($"/{search}/i"));
-            var filterString = Builders<SavedThread>.Filter.Or(searchFilterSlug, searchFilterTitle);
-            var filterUnion = Builders<SavedThread>.Filter.And(gte, filterString);
-            var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
+            var filterUnion = Builders<SavedThread>.Filter.And(gte, BuildThreadSearchFilter(search));
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
             var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit, Projection = ThreadListProjection };
             var result =
                 await _threads.FindAsync(filterUnion, findOptions, cancellationToken);
@@ -786,15 +849,8 @@ namespace SpectBackend.Services
         {
             var gte =
                 Builders<SavedThread>.Filter.Gte(x => x.Created, DateTime.Today);
-            var searchFilterTitle =
-                Builders<SavedThread>.Filter.Regex(x => x.CleanTitle,
-                    new BsonRegularExpression($"/{search}/i"));
-            var searchFilterSlug =
-                Builders<SavedThread>.Filter.Regex(x => x.Slug,
-                    new BsonRegularExpression($"/{search}/i"));
-            var filterString = Builders<SavedThread>.Filter.Or(searchFilterSlug, searchFilterTitle);
-            var filterUnion = Builders<SavedThread>.Filter.And(gte, filterString);
-            var sort = Builders<SavedThread>.Sort.Descending(x => x.CommentCount);
+            var filterUnion = Builders<SavedThread>.Filter.And(gte, BuildThreadSearchFilter(search));
+            var sort = Builders<SavedThread>.Sort.Descending(x => x.Created);
             var findOptions = new FindOptions<SavedThread> { Sort = sort, Limit = limit, Projection = ThreadListProjection };
             var result =
                 await _threads.FindAsync(filterUnion, findOptions, cancellationToken);
