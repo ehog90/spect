@@ -1,7 +1,6 @@
 import { DisqusComment } from '@ehog90/spect-entities';
 import { EventBus } from '@nestjs/cqrs';
 import { Test, TestingModule } from '@nestjs/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ThreadEnricherService } from '../../../enricher/services/thread-enricher/thread-enricher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';

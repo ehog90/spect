@@ -1,5 +1,4 @@
 import { BadRequestException, ConflictException, Logger } from '@nestjs/common';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BackfillProgressMessage } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 import { BackfillService } from './backfill.service';
@@ -27,9 +26,9 @@ describe('BackfillService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(Logger.prototype, 'log').mockImplementation();
-    vi.spyOn(Logger.prototype, 'warn').mockImplementation();
-    vi.spyOn(Logger.prototype, 'error').mockImplementation();
+    vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     published = [];
     fetchGate = new Promise((resolve) => (releaseFetch = resolve));
     dao.getActiveWatchedForums.mockResolvedValue([

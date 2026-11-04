@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, type Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
 import { KafkaProducerService } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 import { LiveThreadsDistributorService } from './live-threads-distributor.service';

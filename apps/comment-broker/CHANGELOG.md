@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-4.3
+
+### Changed
+
+- TypeScript target raised to `es2025` in `tsconfig.json`. `useDefineForClassFields` is set to `false` so class fields keep the legacy semantics that NestJS dependency injection relies on.
+- Vitest transform (`vitest.config.ts`, `unplugin-swc`) targets `esnext`, with `useDefineForClassFields: false`. SWC does not accept `es2025` as a target name yet, and `esnext` is its newest option.
+- Vitest globals are enabled (`globals: true`). Spec files no longer import `describe`, `it`, `expect`, `beforeEach`, `afterEach`, or `vi` from `vitest`. Only the `Mock` type is still imported.
+- `tsconfig.json` excludes spec files and `vitest.config.ts`, so `nest build` never sees them.
+- Vitest `hookTimeout` and `testTimeout` raised to 30 seconds. Cold module imports on the WSL mount can exceed the 10-second default when test files run in parallel.
+
+### Added
+
+- `tsconfig.spec.json`: type-checks the spec files and `vitest.config.ts` with `vitest/globals` types (`noEmit`, `skipLibCheck`). Run it with `npx tsc -p tsconfig.spec.json`.
+
+### Fixed
+
+- `backfill.service.spec.ts` passes explicit no-op implementations to the mocked `Logger` methods, which Vitest 5 types require.
+
 ## 2026-11-4.2
 
 ### Changed

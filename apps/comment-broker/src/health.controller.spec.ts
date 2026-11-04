@@ -1,5 +1,4 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import { beforeEach, describe, expect, it } from 'vitest';
 import { Connection } from 'mongoose';
 
 import { HealthController } from './health.controller';

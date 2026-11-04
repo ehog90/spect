@@ -1,5 +1,4 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
 
 import { RedisCacheService } from './redis-cache.service';
 

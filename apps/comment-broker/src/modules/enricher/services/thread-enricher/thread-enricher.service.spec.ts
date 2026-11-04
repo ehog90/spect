@@ -1,6 +1,5 @@
 import { DisqusComment, ThreadBody } from '@ehog90/spect-entities';
 import type { Mock } from 'vitest';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
