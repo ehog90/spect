@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, input, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 
 /**
  * Renders the first (still) frame of an image — including animated GIF/WebP —
@@ -61,6 +61,9 @@ export class StillImageComponent {
 
    public src = input.required<string>();
 
+   // Emits once the frame is painted, or when the image fails to load, so the caller can hide its spinner.
+   public settled = output<void>();
+
    private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
    // #endregion Properties (2)
@@ -82,7 +85,9 @@ export class StillImageComponent {
          canvas.width = image.naturalWidth;
          canvas.height = image.naturalHeight;
          canvas.getContext('2d')?.drawImage(image, 0, 0);
+         this.settled.emit();
       };
+      image.onerror = () => this.settled.emit();
       image.src = src;
    }
 

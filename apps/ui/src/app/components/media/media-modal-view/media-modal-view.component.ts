@@ -11,9 +11,8 @@ import { RegorModalRef } from '@app/overlays/modal-ref';
 import { ToastService } from '@services/toast.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { MediaItemComponent } from '../media-item/media-item.component';
-import { StillImageComponent } from '../../still-image/still-image.component';
-import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../../comment/comment.component';
+import { StillImageComponent } from '../../still-image/still-image.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiIconButtonComponent } from '../../ui/icon-button/ui-icon-button.component';
 import { NgxCopyPasteDirective } from 'ngx-copypaste';
@@ -99,14 +98,22 @@ import { Subscription } from 'rxjs';
                <regor-still-image
                   class="mv-image still-fill"
                   [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
+                  (settled)="imageMonitor.setInactive()"
                   (click)="$event.stopPropagation()"
                />
             } @else {
                <img
                   class="mv-image"
+                  (load)="imageMonitor.setInactive()"
+                  (error)="imageMonitor.setInactive()"
                   (click)="$event.stopPropagation()"
                   [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
                />
+            }
+            @if (imageMonitor().isActive) {
+               <div class="mv-image-loader">
+                  <div class="mv-spinner" role="status" aria-label="Kép betöltése"></div>
+               </div>
             }
          } @else {
             <div
@@ -114,11 +121,13 @@ import { Subscription } from 'rxjs';
                [class.mv-loading]="streamMonitor().isActive"
                (click)="$event.stopPropagation()"
             >
-               <regor-loading-decorator [streamMonitor]="streamMonitor()">
+               @if (streamMonitor().isActive) {
+                  <div class="mv-spinner" role="status" aria-label="Kommentek betöltése"></div>
+               } @else {
                   @for (comment of mediaComments; track comment) {
                      <regor-comment [comment]="comment" />
                   }
-               </regor-loading-decorator>
+               }
             </div>
          }
       </div>
@@ -127,7 +136,6 @@ import { Subscription } from 'rxjs';
    imports: [
       MediaItemComponent,
       NgxCopyPasteDirective,
-      LoadingDecoratorComponent,
       CommentComponent,
       UiButtonComponent,
       UiIconButtonComponent,
@@ -158,6 +166,7 @@ export class MediaModalViewComponent {
 
    private readonly commentCache = new Map<string, Comment[]>();
    private commentsSub?: Subscription;
+   public readonly imageMonitor = createMonitorSignal();
 
    // #endregion Properties (7)
 
@@ -178,7 +187,13 @@ export class MediaModalViewComponent {
    }
 
    public set index(value: number) {
-      this._index = this.getIndex(value);
+      const next = this.getIndex(value);
+      if (next === this._index) {
+         return;
+      }
+      this._index = next;
+      this.cancelCommentLoading();
+      this.imageMonitor.setActive();
    }
 
    // #endregion Public Accessors (3)
@@ -214,6 +229,7 @@ export class MediaModalViewComponent {
 
    public setMedia(currentMedia: Media, allEntries: Media[]) {
       this.images = allEntries;
+      this.imageMonitor.setActive();
       this.index = this.images.findIndex((x) => x.name === currentMedia.name);
       this.setSubArrays();
       this.changeDetection.markForCheck();
@@ -230,13 +246,18 @@ export class MediaModalViewComponent {
 
    // #region Private Methods (3)
 
+   private cancelCommentLoading() {
+      this.commentsSub?.unsubscribe();
+      this.commentsSub = undefined;
+      this.streamMonitor.reset();
+   }
+
    private loadComments() {
       const name = this.currentMedia.name;
-      this.commentsSub?.unsubscribe();
+      this.cancelCommentLoading();
 
       const cached = this.commentCache.get(name);
       if (cached) {
-         this.streamMonitor.reset();
          this.mediaComments = cached;
          return;
       }
