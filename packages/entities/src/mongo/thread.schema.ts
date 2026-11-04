@@ -1,6 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 export type ThreadDocument = Thread & Document;
+
+export type ThreadStat = {
+  v?: number;
+  c?: number;
+};
+
 @Schema({ collection: 'threads' })
 export class Thread {
   @Prop()
@@ -35,6 +41,9 @@ export class Thread {
 
   @Prop()
   cc: number;
+
+  @Prop({ type: Object })
+  st: Record<string, ThreadStat>;
 }
 
 @Schema({ collection: 'threads-ttl' })
