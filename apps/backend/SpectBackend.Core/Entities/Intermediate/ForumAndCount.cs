@@ -7,4 +7,3 @@
         public int CommentsCount { get; set; }
     }
 }
-
