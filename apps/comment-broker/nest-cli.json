@@ -6,6 +6,7 @@
       "@nestjs/swagger"
     ],
     "builder": "swc",
-    "typeCheck": true
+    "typeCheck": true,
+    "deleteOutDir": true
   }
 }

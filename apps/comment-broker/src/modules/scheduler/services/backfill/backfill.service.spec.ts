@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Logger } from '@nestjs/common';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BackfillProgressMessage } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 import { BackfillService } from './backfill.service';
@@ -10,25 +11,25 @@ describe('BackfillService', () => {
   let fetchGate: Promise<void>;
 
   const dao = {
-    getActiveWatchedForums: jest.fn(),
-    getLatestComments: jest.fn(),
+    getActiveWatchedForums: vi.fn(),
+    getLatestComments: vi.fn(),
   };
-  const fetcher = { getLatestCommentFromForum: jest.fn() };
-  const commentManager = { bulkAddComments: jest.fn() };
+  const fetcher = { getLatestCommentFromForum: vi.fn() };
+  const commentManager = { bulkAddComments: vi.fn() };
   const redisCache = {
     commentExpirationTimeoutSec: 7 * 24 * 60 * 60,
-    commentCacheWindowStart: jest.fn(() => new Date(0)),
-    cacheCommentKeysFrom: jest.fn(),
+    commentCacheWindowStart: vi.fn(() => new Date(0)),
+    cacheCommentKeysFrom: vi.fn(),
   };
-  const kafka = { publishBackfillProgress: jest.fn() };
+  const kafka = { publishBackfillProgress: vi.fn() };
 
   const settle = () => new Promise((resolve) => setImmediate(resolve));
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(Logger.prototype, 'log').mockImplementation();
-    jest.spyOn(Logger.prototype, 'warn').mockImplementation();
-    jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    vi.clearAllMocks();
+    vi.spyOn(Logger.prototype, 'log').mockImplementation();
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation();
+    vi.spyOn(Logger.prototype, 'error').mockImplementation();
     published = [];
     fetchGate = new Promise((resolve) => (releaseFetch = resolve));
     dao.getActiveWatchedForums.mockResolvedValue([
@@ -58,7 +59,7 @@ describe('BackfillService', () => {
     );
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('returns immediately and rejects a second start while running', async () => {
     const started = service.start(24);
@@ -101,9 +102,13 @@ describe('BackfillService', () => {
         return forumId === 'a' ? [{}, {}] : [{}];
       },
     );
-    const bulk = jest
+    const bulk = vi
       .spyOn(
-        jest.requireActual('@ehog90/spect-entities').DisqusComment,
+        (
+          await vi.importActual<typeof import('@ehog90/spect-entities')>(
+            '@ehog90/spect-entities',
+          )
+        ).DisqusComment,
         'fromRestPost',
       )
       .mockReturnValue({});

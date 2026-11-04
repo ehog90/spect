@@ -1,4 +1,5 @@
 import { Subject } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { LiveStream } from '../live-stream';
 import { LiveStreamStore } from './live-stream.store';
@@ -18,7 +19,7 @@ describe('LiveStreamStore', () => {
 
   it('signals changes only when the set of streams changes', () => {
     const store = new LiveStreamStore();
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     store.changes.subscribe(onChange);
     const stream = new LiveStream(new Subject(), 'thread-id', 'forum-id');
 

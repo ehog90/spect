@@ -1,4 +1,6 @@
 import { DisqusComment, ThreadBody } from '@ehog90/spect-entities';
+import type { Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
@@ -7,13 +9,13 @@ import { ThreadEnricherService } from './thread-enricher.service';
 describe('ThreadEnricherService', () => {
   let service: ThreadEnricherService;
   let fetcher: {
-    getThreadInfo: jest.Mock;
-    extractThreadDescription: jest.Mock;
+    getThreadInfo: Mock;
+    extractThreadDescription: Mock;
   };
   let cache: {
-    isThreadInfoInCache: jest.Mock;
-    getThreadInfoFromCache: jest.Mock;
-    addThreadInfoToCache: jest.Mock;
+    isThreadInfoInCache: Mock;
+    getThreadInfoFromCache: Mock;
+    addThreadInfoToCache: Mock;
   };
 
   const restThread = (id: string) =>
@@ -21,17 +23,17 @@ describe('ThreadEnricherService', () => {
 
   beforeEach(() => {
     fetcher = {
-      getThreadInfo: jest.fn(async (id: string) => restThread(id)),
-      extractThreadDescription: jest.fn(async () => 'description'),
+      getThreadInfo: vi.fn(async (id: string) => restThread(id)),
+      extractThreadDescription: vi.fn(async () => 'description'),
     };
     cache = {
-      isThreadInfoInCache: jest.fn(async () => false),
-      getThreadInfoFromCache: jest.fn(),
-      addThreadInfoToCache: jest.fn(async () => undefined),
+      isThreadInfoInCache: vi.fn(async () => false),
+      getThreadInfoFromCache: vi.fn(),
+      addThreadInfoToCache: vi.fn(async () => undefined),
     };
-    jest
-      .spyOn(ThreadBody, 'fromRestThread')
-      .mockImplementation((thread: any) => ({ threadId: thread.id }) as any);
+    vi.spyOn(ThreadBody, 'fromRestThread').mockImplementation(
+      (thread: any) => ({ threadId: thread.id }) as any,
+    );
 
     service = new ThreadEnricherService(
       fetcher as unknown as DisqusFetcherService,
@@ -40,7 +42,7 @@ describe('ThreadEnricherService', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('enrichCommentWithThreadInfo', () => {

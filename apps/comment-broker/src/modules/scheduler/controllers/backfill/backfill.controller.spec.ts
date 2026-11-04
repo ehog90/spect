@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BackfillService } from '../../services/backfill/backfill.service';
 import { BackfillController } from './backfill.controller';
@@ -6,12 +7,12 @@ import { BackfillController } from './backfill.controller';
 describe('BackfillController', () => {
   let controller: BackfillController;
   const backfillService = {
-    start: jest.fn().mockReturnValue({ backfillId: 'id' }),
-    getStatus: jest.fn().mockReturnValue({ running: false, progress: null }),
+    start: vi.fn().mockReturnValue({ backfillId: 'id' }),
+    getStatus: vi.fn().mockReturnValue({ running: false, progress: null }),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BackfillController],
       providers: [{ provide: BackfillService, useValue: backfillService }],

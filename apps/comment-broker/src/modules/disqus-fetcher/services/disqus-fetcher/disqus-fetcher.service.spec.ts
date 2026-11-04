@@ -1,19 +1,20 @@
 import { HttpService } from '@nestjs/axios';
 import { Test, TestingModule } from '@nestjs/testing';
 import { of, Subject, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { wait } from '../../../../utils/wait';
 import { DisqusFetcherService } from './disqus-fetcher.service';
 
-jest.mock('../../../../utils/wait', () => ({ wait: jest.fn() }));
+vi.mock('../../../../utils/wait', () => ({ wait: vi.fn() }));
 
 describe('DisqusFetcherService', () => {
   let service: DisqusFetcherService;
-  let httpGet: jest.Mock;
+  let httpGet: Mock;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    httpGet = jest.fn();
+    vi.clearAllMocks();
+    httpGet = vi.fn();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DisqusFetcherService,

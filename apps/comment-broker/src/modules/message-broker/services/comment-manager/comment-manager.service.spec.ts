@@ -1,6 +1,7 @@
 import { DisqusComment } from '@ehog90/spect-entities';
 import { EventBus } from '@nestjs/cqrs';
 import { Test, TestingModule } from '@nestjs/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ThreadEnricherService } from '../../../enricher/services/thread-enricher/thread-enricher.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
@@ -18,17 +19,17 @@ const makeComment = (disqusId: string, threadId: string) =>
 describe('CommentManagerService', () => {
   let service: CommentManagerService;
   const redisCacheService = {
-    getCommentIdsInCache: jest.fn(),
-    addCommentWithThreadToCache: jest.fn(),
+    getCommentIdsInCache: vi.fn(),
+    addCommentWithThreadToCache: vi.fn(),
   };
   const threadEnricherService = {
-    enrichCommentWithThreadInfo: jest.fn(),
-    warmThreadInfo: jest.fn(),
+    enrichCommentWithThreadInfo: vi.fn(),
+    warmThreadInfo: vi.fn(),
   };
-  const eventBus = { publish: jest.fn() };
+  const eventBus = { publish: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     redisCacheService.getCommentIdsInCache.mockResolvedValue(
       new Set(['cached']),
     );

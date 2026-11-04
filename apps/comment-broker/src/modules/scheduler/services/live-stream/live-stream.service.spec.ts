@@ -1,4 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from 'vitest';
 
 import { DisqusFetcherService } from '../../../disqus-fetcher/services/disqus-fetcher/disqus-fetcher.service';
 import { CommentManagerService } from '../../../message-broker/services/comment-manager/comment-manager.service';
@@ -9,10 +18,9 @@ import { InternetTestService } from '../internet-test/internet-test.service';
 import { LiveThreadsDistributorService } from '../live-threads/live-threads-distributor.service';
 import { LiveStreamService } from './live-stream.service';
 
-// tsconfig lacks esModuleInterop, so ts-jest compiles `import moment from 'moment'` to a missing `.default`.
-jest.mock('moment', () => ({
+vi.mock('moment', async () => ({
   __esModule: true,
-  default: jest.requireActual('moment'),
+  default: (await vi.importActual<{ default: unknown }>('moment')).default,
 }));
 
 describe('LiveStreamService', () => {
@@ -20,7 +28,15 @@ describe('LiveStreamService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [LiveStreamService],
+      providers: [
+        LiveStreamService,
+        { provide: RedisCacheService, useValue: {} },
+        { provide: DaoService, useValue: {} },
+        { provide: DisqusFetcherService, useValue: {} },
+        { provide: CommentManagerService, useValue: {} },
+        { provide: InternetTestService, useValue: {} },
+        { provide: LiveThreadsDistributorService, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<LiveStreamService>(LiveStreamService);
@@ -34,7 +50,7 @@ describe('LiveStreamService', () => {
 describe('LiveStreamService stream limit', () => {
   const originalMaxThreads = process.env.LIVE_STREAM_MAX_THREADS;
   let services: LiveStreamService[];
-  let distribute: jest.Mock;
+  let distribute: Mock;
 
   const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -44,17 +60,17 @@ describe('LiveStreamService stream limit', () => {
   ) {
     const service = new LiveStreamService(
       {
-        addThreadsToCache: jest.fn().mockResolvedValue(undefined),
-        getActiveThreads: jest.fn().mockResolvedValue([]),
+        addThreadsToCache: vi.fn().mockResolvedValue(undefined),
+        getActiveThreads: vi.fn().mockResolvedValue([]),
       } as unknown as RedisCacheService,
       {
-        getActiveWatchedForums: jest
+        getActiveWatchedForums: vi
           .fn()
           .mockResolvedValue([{ disqusId: 'forum' }]),
-        getThreadStats: jest.fn().mockResolvedValue(threadStats),
+        getThreadStats: vi.fn().mockResolvedValue(threadStats),
       } as unknown as DaoService,
       {
-        getLatestThreadsForForums: jest.fn().mockResolvedValue(latestThreads),
+        getLatestThreadsForForums: vi.fn().mockResolvedValue(latestThreads),
       } as unknown as DisqusFetcherService,
       {} as CommentManagerService,
       {} as InternetTestService,
@@ -66,15 +82,15 @@ describe('LiveStreamService stream limit', () => {
 
   beforeEach(() => {
     services = [];
-    distribute = jest.fn().mockResolvedValue(undefined);
-    jest.spyOn(LiveStream.prototype, 'start').mockResolvedValue(undefined);
+    distribute = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(LiveStream.prototype, 'start').mockResolvedValue(undefined);
   });
 
   afterEach(async () => {
     for (const service of services) {
       await service.onModuleDestroy();
     }
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     if (originalMaxThreads === undefined) {
       delete process.env.LIVE_STREAM_MAX_THREADS;
     } else {
@@ -286,7 +302,15 @@ describe('LiveStreamService stream limit', () => {
   });
 
   it('distributes debounced store changes', async () => {
-    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    vi.useFakeTimers({
+      toFake: [
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval',
+        'Date',
+      ],
+    });
     try {
       const service = createService();
       await flushPromises();
@@ -297,13 +321,13 @@ describe('LiveStreamService stream limit', () => {
       service.streamStore.removeStream('a');
       expect(distribute).not.toHaveBeenCalled();
 
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
       expect(distribute).toHaveBeenCalledTimes(1);
       expect(distribute).toHaveBeenCalledWith([
         { threadId: 'b', forumId: 'forum' },
       ]);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

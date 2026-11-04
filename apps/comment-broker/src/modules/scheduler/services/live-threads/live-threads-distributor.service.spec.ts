@@ -1,14 +1,16 @@
+import { describe, expect, it, vi, beforeEach, type Mock } from 'vitest';
+
 import { KafkaProducerService } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 import { LiveThreadsDistributorService } from './live-threads-distributor.service';
 
 describe('LiveThreadsDistributorService', () => {
-  let publishLiveThreads: jest.Mock;
+  let publishLiveThreads: Mock;
   let service: LiveThreadsDistributorService;
 
   const thread = (threadId: string) => ({ threadId, forumId: 'forum' });
 
   beforeEach(() => {
-    publishLiveThreads = jest.fn().mockResolvedValue(undefined);
+    publishLiveThreads = vi.fn().mockResolvedValue(undefined);
     service = new LiveThreadsDistributorService({
       publishLiveThreads,
     } as unknown as KafkaProducerService);
