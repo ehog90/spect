@@ -11,7 +11,7 @@ RUN npm run build
 COPY .git .git
 RUN npm run stamp-build
 
-FROM caddy:2.11.8sss-alpine
+FROM caddy:2.11.8-alpine
 
 RUN apk add --no-cache wget
 
