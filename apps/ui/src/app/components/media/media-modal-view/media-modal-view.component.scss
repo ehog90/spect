@@ -2,11 +2,19 @@ $preview-size: 2.9rem;
 $preview-gap: 0.35rem;
 $mv-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 
+// Disables the browser's double-tap zoom for everything inside the viewer, so quick
+// navigation taps don't zoom the page.
+:host {
+   display: block;
+   touch-action: manipulation;
+}
+
 .mv-strip {
    display: flex;
    align-items: center;
    justify-content: center;
    gap: 0.9rem;
+   max-width: 100%;
    margin-bottom: 1rem;
 }
 
@@ -14,6 +22,7 @@ $mv-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
    display: flex;
    align-items: center;
    gap: $preview-gap;
+   min-width: 0;
    width: ($preview-size * 5) + ($preview-gap * 4);
 
    &.mv-previews-left {
@@ -81,10 +90,24 @@ $mv-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
    object-fit: contain;
 }
 
+// Sits inside the fixed-size stage, so the comments scroll instead of changing the modal height.
 .mv-comments {
-   max-width: 46rem;
-   margin: 0 auto;
-   padding: 0 0.6rem;
+   position: absolute;
+   inset: 0;
+   display: flex;
+   flex-direction: column;
+   box-sizing: border-box;
+   padding: 0.9rem;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+
+   &.mv-loading {
+      justify-content: center;
+   }
+
+   regor-loading-decorator {
+      width: 100%;
+   }
 }
 
 @media (max-width: 575px) {
@@ -99,9 +122,19 @@ $mv-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
          width: $preview-size * 0.72;
          height: $preview-size * 0.72;
       }
+
+      // Phones show two thumbnails per side, nearest to the nav buttons, so the strip fits narrow screens.
+      &.mv-previews-left regor-media-item:nth-last-child(n + 3) {
+         display: none;
+      }
+
+      &.mv-previews-right regor-media-item:nth-child(n + 3) {
+         display: none;
+      }
    }
 
-   .mv-nav regor-ui-icon-button {
-      transform: scale(0.92);
+   .mv-nav {
+      --ui-icon-btn-size: 2.9rem;
+      gap: 0.6rem;
    }
 }

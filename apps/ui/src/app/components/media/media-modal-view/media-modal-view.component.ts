@@ -17,6 +17,7 @@ import { CommentComponent } from '../../comment/comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiIconButtonComponent } from '../../ui/icon-button/ui-icon-button.component';
 import { NgxCopyPasteDirective } from 'ngx-copypaste';
+import { Subscription } from 'rxjs';
 
 @Component({
    selector: 'regor-media-modal-view',
@@ -107,17 +108,20 @@ import { NgxCopyPasteDirective } from 'ngx-copypaste';
                   [src]="mediaDataService.getSavedMediaSrc(currentMedia, false)"
                />
             }
+         } @else {
+            <div
+               class="mv-comments"
+               [class.mv-loading]="streamMonitor().isActive"
+               (click)="$event.stopPropagation()"
+            >
+               <regor-loading-decorator [streamMonitor]="streamMonitor()">
+                  @for (comment of mediaComments; track comment) {
+                     <regor-comment [comment]="comment" />
+                  }
+               </regor-loading-decorator>
+            </div>
          }
       </div>
-      @if (!imageView) {
-         <div class="mv-comments">
-            <regor-loading-decorator [streamMonitor]="streamMonitor()">
-               @for (comment of mediaComments; track comment) {
-                  <regor-comment [comment]="comment" />
-               }
-            </regor-loading-decorator>
-         </div>
-      }
    `,
    styleUrls: ['./media-modal-view.component.scss'],
    imports: [
@@ -152,6 +156,9 @@ export class MediaModalViewComponent {
 
    public urlDisplayed = signal(true);
 
+   private readonly commentCache = new Map<string, Comment[]>();
+   private commentsSub?: Subscription;
+
    // #endregion Properties (7)
 
    // #region Constructors (1)
@@ -172,13 +179,6 @@ export class MediaModalViewComponent {
 
    public set index(value: number) {
       this._index = this.getIndex(value);
-      this.commentDataService
-         .getCommentsForSavedMedia(this.currentMedia.name)
-         .pipe(monitorSignal(this.streamMonitor))
-         .subscribe((x) => {
-            this.mediaComments = x;
-            this.changeDetection.markForCheck();
-         });
    }
 
    // #endregion Public Accessors (3)
@@ -221,11 +221,38 @@ export class MediaModalViewComponent {
 
    public toggleComments() {
       this.imageView = !this.imageView;
+      if (!this.imageView) {
+         this.loadComments();
+      }
    }
 
    // #endregion Public Methods (6)
 
-   // #region Private Methods (2)
+   // #region Private Methods (3)
+
+   private loadComments() {
+      const name = this.currentMedia.name;
+      this.commentsSub?.unsubscribe();
+
+      const cached = this.commentCache.get(name);
+      if (cached) {
+         this.streamMonitor.reset();
+         this.mediaComments = cached;
+         return;
+      }
+
+      this.mediaComments = [];
+      this.commentsSub = this.commentDataService
+         .getCommentsForSavedMedia(name)
+         .pipe(monitorSignal(this.streamMonitor))
+         .subscribe((x) => {
+            this.commentCache.set(name, x);
+            if (this.currentMedia?.name === name) {
+               this.mediaComments = x;
+            }
+            this.changeDetection.markForCheck();
+         });
+   }
 
    private getIndex(value: number, lastAppend = false) {
       if (value > this.images.length - 1) {

@@ -6,14 +6,14 @@
    display: inline-flex;
    align-items: center;
    justify-content: center;
-   width: 2.4rem;
-   height: 2.4rem;
+   width: var(--ui-icon-btn-size, 2.4rem);
+   height: var(--ui-icon-btn-size, 2.4rem);
    padding: 0;
    border-radius: 50%;
    border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
    background: rgba(var(--bs-primary-rgb), 0.08);
    color: var(--bs-primary);
-   font-size: 1rem;
+   font-size: calc(var(--ui-icon-btn-size, 2.4rem) * 0.42);
    cursor: pointer;
    transition:
       background 0.22s ease,
