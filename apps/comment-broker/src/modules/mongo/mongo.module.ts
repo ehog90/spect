@@ -1,6 +1,8 @@
 import {
   Comment,
   CommentTtlSchema,
+  Thread,
+  ThreadSchema,
   WatchedForum,
   WatchedForumSchema,
 } from '@ehog90/spect-entities/mongo';
@@ -16,6 +18,7 @@ const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
     MongooseModule.forFeature([
       { name: Comment.name, schema: CommentTtlSchema },
       { name: WatchedForum.name, schema: WatchedForumSchema },
+      { name: Thread.name, schema: ThreadSchema },
     ]),
   ],
   providers: [DaoService],

@@ -1,6 +1,9 @@
 import {
   Comment,
   CommentDocument,
+  Thread,
+  ThreadDocument,
+  ThreadStat,
   WatchedForum,
   WatchedForumDocument,
 } from '@ehog90/spect-entities/mongo';
@@ -15,7 +18,25 @@ export class DaoService {
     private readonly watchedForumModel: Model<WatchedForumDocument>,
     @InjectModel(Comment.name)
     private readonly commentsTtlModel: Model<CommentDocument>,
+    @InjectModel(Thread.name)
+    private readonly threadModel: Model<ThreadDocument>,
   ) {}
+
+  // Per-thread activity buckets (`st`), keyed by thread ID. Threads without stats are omitted.
+  public async getThreadStats(
+    threadIds: string[],
+  ): Promise<Map<string, Record<string, ThreadStat>>> {
+    const result = new Map<string, Record<string, ThreadStat>>();
+    if (threadIds.length === 0) return result;
+    const threads = await this.threadModel
+      .find({ tId: { $in: threadIds } })
+      .select({ tId: 1, st: 1 })
+      .lean();
+    for (const thread of threads) {
+      if (thread.st) result.set(thread.tId, thread.st);
+    }
+    return result;
+  }
 
   public async getAllWatchedForums(): Promise<WatchedForum[]> {
     return await this.watchedForumModel.find().lean();

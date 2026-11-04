@@ -16,11 +16,20 @@ import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { LiveMessage } from '../../entities/live-message';
 import { LiveStream } from '../../live-stream';
+import {
+  compareRank,
+  outranks,
+  rankThread,
+  ThreadRank,
+  ThreadStats,
+} from '../../thread-activity';
 import { InternetTestService } from '../internet-test/internet-test.service';
 import { LiveStreamStore } from '../live-stream.store';
 import { LiveThreadsDistributorService } from '../live-threads/live-threads-distributor.service';
 
 const DEFAULT_MAX_STREAMS = 100;
+// At most this many running streams are replaced by more active threads per scheduler tick.
+const MAX_SWAPS_PER_TICK = 3;
 
 function parseMaxStreams(value: string | undefined): number {
   const parsed = Number(value);
@@ -55,6 +64,8 @@ export class LiveStreamService implements OnModuleDestroy {
   private messageSubscription?: Subscription;
   private liveThreadsSubscription?: Subscription;
   private shuttingDown = false;
+  // Latest activity buckets of the candidate and streamed threads, refreshed on every tick.
+  private threadStats = new Map<string, ThreadStats>();
   public messages = new Subject<LiveMessage>();
   public streamStore = new LiveStreamStore();
 
@@ -108,7 +119,10 @@ export class LiveStreamService implements OnModuleDestroy {
     if (pending) return pending;
     if (this.streamStore.isStreamInStore(threadId)) return undefined;
     const created = toTimestamp(createdAt);
-    if (!this.hasFreeStreamSlot() && !this.evictOldestStreamFor(created)) {
+    if (
+      !this.hasFreeStreamSlot() &&
+      !this.evictWeakestStreamFor(threadId, created)
+    ) {
       this.logger.warn(
         `⏸️ Stream limit of ${this.maxStreams} reached, not streaming thread ${threadId} (forum: ${forumId})`,
       );
@@ -159,23 +173,59 @@ export class LiveStreamService implements OnModuleDestroy {
     return this.occupiedStreamSlots() < this.maxStreams;
   }
 
-  // Frees a slot by stopping the oldest known stream, but only if the incoming thread is newer.
-  private evictOldestStreamFor(created: number | undefined): boolean {
-    if (created === undefined) return false;
-    const known = this.streamStore
-      .getStreams()
-      .filter(
-        (stream): stream is LiveStream & { createdAt: number } =>
-          stream.createdAt !== undefined,
-      );
-    if (known.length === 0) return false;
-    const oldest = known.reduce((a, b) => (b.createdAt < a.createdAt ? b : a));
-    if (created <= oldest.createdAt) return false;
+  private rankOf(
+    threadId: string,
+    createdAt: number | undefined,
+    now = Date.now(),
+  ): ThreadRank {
+    return rankThread(this.threadStats.get(threadId), createdAt, now);
+  }
+
+  private findWeakestStream(
+    now: number,
+  ): { stream: LiveStream; rank: ThreadRank } | undefined {
+    let weakest: { stream: LiveStream; rank: ThreadRank } | undefined;
+    for (const stream of this.streamStore.getStreams()) {
+      const rank = this.rankOf(stream.threadId, stream.createdAt, now);
+      if (!weakest || compareRank(rank, weakest.rank) > 0) {
+        weakest = { stream, rank };
+      }
+    }
+    return weakest;
+  }
+
+  // Whether starting this thread would stop a less active running stream.
+  private canReplaceWeakestStream(thread: ThreadRank, now: number): boolean {
+    const weakest = this.findWeakestStream(now);
+    return !!weakest && outranks(thread, weakest.rank);
+  }
+
+  // Frees a slot by stopping the least active stream, but only if the incoming thread clearly outranks it.
+  private evictWeakestStreamFor(
+    threadId: string,
+    created: number | undefined,
+  ): boolean {
+    const now = Date.now();
+    const weakest = this.findWeakestStream(now);
+    if (
+      !weakest ||
+      !outranks(this.rankOf(threadId, created, now), weakest.rank)
+    )
+      return false;
     this.logger.log(
-      `♻️ Stopping stream for thread ${oldest.threadId} to make room for a newer thread`,
+      `♻️ Stopping stream for thread ${weakest.stream.threadId} (score ${weakest.rank.score.toFixed(2)}) to make room for a more active thread`,
     );
-    this.streamStore.removeStream(oldest.threadId);
+    this.streamStore.removeStream(weakest.stream.threadId);
     return true;
+  }
+
+  // Fresh activity buckets for ranking; on failure the previous stats (or recency alone) are used.
+  private async refreshThreadStats(threadIds: string[]) {
+    try {
+      this.threadStats = await this.dao.getThreadStats(threadIds);
+    } catch (error) {
+      this.logger.warn(`⚠️ Failed to load thread activity stats: ${error}`);
+    }
   }
 
   private async generateThread(
@@ -251,10 +301,30 @@ export class LiveStreamService implements OnModuleDestroy {
     if (this.shuttingDown) return;
     const activeThreadIdsInCache = activeThreadsInCache.map((x) => x.threadId);
 
-    // get new thread data, only as many as the stream limit allows
+    // rank threads by recent activity, then fill free slots and swap in clearly more active ones
+    await this.refreshThreadStats([
+      ...new Set([
+        ...activeThreadIdsInCache,
+        ...this.streamStore.getStreams().map((s) => s.threadId),
+      ]),
+    ]);
+    if (this.shuttingDown) return;
+    const now = Date.now();
+    const freeSlots = Math.max(0, this.maxStreams - this.occupiedStreamSlots());
     const newThreadData = this.streamStore
       .getNewStreams(activeThreadsInCache)
-      .slice(0, Math.max(0, this.maxStreams - this.occupiedStreamSlots()));
+      .map((thread) => ({
+        thread,
+        rank: this.rankOf(thread.threadId, toTimestamp(thread.created), now),
+      }))
+      .sort((a, b) => compareRank(a.rank, b.rank))
+      .filter(
+        (candidate, index) =>
+          index < freeSlots ||
+          this.canReplaceWeakestStream(candidate.rank, now),
+      )
+      .slice(0, freeSlots + MAX_SWAPS_PER_TICK)
+      .map((candidate) => candidate.thread);
 
     // generate and save new threads (shares in-flight creations with on-demand starts)
     const newThreads = (
@@ -321,11 +391,19 @@ export class LiveStreamService implements OnModuleDestroy {
     );
     await this.redisCacheService.addThreadsToCache(latestThreads);
     if (this.shuttingDown) return;
-    const mostRecentThreads = [...latestThreads]
-      .sort((a, b) => moment.utc(b.createdAt).diff(moment.utc(a.createdAt)))
-      .slice(0, this.maxStreams);
+    await this.refreshThreadStats(latestThreads.map((t) => t.id));
+    if (this.shuttingDown) return;
+    const now = Date.now();
+    const mostActiveThreads = latestThreads
+      .map((thread) => ({
+        thread,
+        rank: this.rankOf(thread.id, toTimestamp(thread.createdAt), now),
+      }))
+      .sort((a, b) => compareRank(a.rank, b.rank))
+      .slice(0, this.maxStreams)
+      .map((candidate) => candidate.thread);
     await Promise.all(
-      mostRecentThreads.map((t) =>
+      mostActiveThreads.map((t) =>
         this.ensureLiveStream(t.id, t.forum, t.slug, t.createdAt),
       ),
     );

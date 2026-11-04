@@ -40,6 +40,7 @@ describe('LiveStreamService stream limit', () => {
 
   function createService(
     latestThreads: { id: string; forum: string; createdAt: Date }[] = [],
+    threadStats = new Map<string, Record<string, { c?: number; v?: number }>>(),
   ) {
     const service = new LiveStreamService(
       {
@@ -50,6 +51,7 @@ describe('LiveStreamService stream limit', () => {
         getActiveWatchedForums: jest
           .fn()
           .mockResolvedValue([{ disqusId: 'forum' }]),
+        getThreadStats: jest.fn().mockResolvedValue(threadStats),
       } as unknown as DaoService,
       {
         getLatestThreadsForForums: jest.fn().mockResolvedValue(latestThreads),
@@ -135,6 +137,58 @@ describe('LiveStreamService stream limit', () => {
       .map((s) => s.threadId)
       .sort();
     expect(startedIds).toEqual(['middle', 'newest']);
+  });
+
+  it('starts the most active threads on startup, ahead of newer quiet ones', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '2';
+    const bucket = String(Date.now() - 5 * 60 * 1000);
+    const service = createService(
+      [
+        { id: 'busy-old', forum: 'forum', createdAt: new Date('2026-01-01') },
+        { id: 'quiet-new', forum: 'forum', createdAt: new Date('2026-01-03') },
+        { id: 'busy-mid', forum: 'forum', createdAt: new Date('2026-01-02') },
+      ],
+      new Map([
+        ['busy-old', { [bucket]: { c: 40 } }],
+        ['busy-mid', { [bucket]: { c: 10, v: 20 } }],
+      ]),
+    );
+    await flushPromises();
+
+    const startedIds = service.streamStore.streamInfo
+      .map((s) => s.threadId)
+      .sort();
+    expect(startedIds).toEqual(['busy-mid', 'busy-old']);
+  });
+
+  it('evicts the least active stream for a clearly more active thread', async () => {
+    process.env.LIVE_STREAM_MAX_THREADS = '2';
+    const bucket = String(Date.now() - 5 * 60 * 1000);
+    const service = createService(
+      [
+        { id: 'busy', forum: 'forum', createdAt: new Date('2026-01-01') },
+        { id: 'quiet', forum: 'forum', createdAt: new Date('2026-01-03') },
+      ],
+      new Map([['busy', { [bucket]: { c: 20 } }]]),
+    );
+    await flushPromises();
+
+    // the stats cache is refreshed by the scheduler tick; seed it the way a tick would
+    (service as any).threadStats.set('busier', { [bucket]: { c: 60 } });
+    const started = await service.ensureLiveStream(
+      'busier',
+      'forum',
+      undefined,
+      new Date('2026-01-02'),
+    );
+
+    expect(started).toBeDefined();
+    expect(
+      service.streamStore
+        .getStreams()
+        .map((s) => s.threadId)
+        .sort(),
+    ).toEqual(['busier', 'busy']);
   });
 
   it('evicts the oldest stream when a newer thread arrives and the limit is full', async () => {
