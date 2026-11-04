@@ -5,9 +5,7 @@ import { TickEvent, LiveThreadsMessage } from '@app/types/live.type';
 import { Media } from '@app/types/media.type';
 import { Vote } from '@app/types/vote.type';
 import { io, type Socket } from 'socket.io-client';
-import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
-import { LiveDataSimulator } from './live-data.simulator';
 
 type LiveRoom = 'comments' | 'ticks' | 'votes' | 'saved_media' | 'regorings' | 'backfill_progress';
 
@@ -41,7 +39,6 @@ export class LiveDataService {
    private _votesCount = signal(0);
    private _backfillProgress = signal<BackfillProgressMessage | null>(null);
    private activeRooms = new Set<LiveRoom>();
-   private simulator?: LiveDataSimulator;
    private socket?: Socket<LiveServerEvents, LiveClientEvents>;
 
    public readonly commentEvents = new Subject<Comment>();
@@ -142,10 +139,6 @@ export class LiveDataService {
 
    private async startRoom(room: LiveRoom) {
       this.activeRooms.add(room);
-      if (environment.simulateLiveData) {
-         this.startSimulator();
-         return;
-      }
       const socket = this.socket ?? this.createSocket();
       if (!socket.connected) {
          await this.waitForConnection(socket);
@@ -183,14 +176,6 @@ export class LiveDataService {
 
    private stopRoom(room: LiveRoom) {
       this.activeRooms.delete(room);
-      if (environment.simulateLiveData) {
-         if (this.activeRooms.size === 0) {
-            this.simulator?.stop();
-            this.simulator = undefined;
-            this._connected.set(false);
-         }
-         return;
-      }
       if (this.socket?.connected) {
          this.socket.emit('leave-room', room);
       }
@@ -202,9 +187,9 @@ export class LiveDataService {
    }
 
    private createSocket(): Socket<LiveServerEvents, LiveClientEvents> {
-      const socket = io(environment.production ? undefined : 'http://localhost:5011', {
+      const socket = io({
          autoConnect: false,
-         path: environment.production ? '/api/socket' : '/live',
+         path: '/api/socket',
       }) as Socket<LiveServerEvents, LiveClientEvents>;
       socket.on('connect', () => {
          this._connected.set(true);
@@ -248,18 +233,6 @@ export class LiveDataService {
             break;
       }
       this.tickEvents.next(tickEvent);
-   }
-
-   private startSimulator() {
-      this.simulator ??= new LiveDataSimulator({
-         isRoomActive: (room) => this.activeRooms.has(room),
-         emitComment: (comment) => this.commentEvents.next(comment),
-         emitRegoring: (comment) => this.regoringEvents.next(comment),
-         emitTick: (tick) => this.handleTick(tick),
-         emitVote: (vote) => this.voteEvents.next(vote),
-      });
-      this.simulator.start();
-      this._connected.set(true);
    }
 
    // #endregion Public Methods (8)

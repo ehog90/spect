@@ -1,4 +1,10 @@
 {
+   "/api/socket": {
+      "target": "https://spect.regor",
+      "secure": false,
+      "changeOrigin": true,
+      "ws": true
+   },
    "/api": {
       "target": "http://localhost:5010",
       "secure": false

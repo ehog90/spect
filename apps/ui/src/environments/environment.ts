@@ -5,7 +5,6 @@
 
 export const environment = {
    production: false,
-   simulateLiveData: true,
    mediaBaseUrl: 'https://spect.regor',
    firebase: {
       apiKey: 'AIzaSyBG4pD7EOyUeKV3o-GYwNydrHH6EvFw8oE',

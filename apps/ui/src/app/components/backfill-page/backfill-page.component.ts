@@ -1,94 +1,20 @@
 import { Component, computed, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { backfillPercent, isBackfillRunning } from '@helpers/backfill-progress.helper';
+import { isBackfillRunning } from '@helpers/backfill-progress.helper';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
 import { LiveDataService } from '@services/live-data.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { ForumBadgeComponent } from '../forum-badge/forum-badge.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
+import { BackfillProgressPanelComponent } from '../backfill-progress-panel/backfill-progress-panel.component';
 
 @Component({
    selector: 'regor-backfill-page',
    template: `
       <h2 class="bf-title">Kommentek visszatöltése</h2>
-      @if (progress(); as p) {
-         <section
-            class="bf-section bf-status"
-            [class.is-running]="running()"
-            [class.is-completed]="p.status === 'completed'"
-            [class.is-failed]="p.status === 'failed'"
-            aria-live="polite"
-         >
-            <div class="bf-status-header">
-               <span class="bf-status-pill">
-                  <span class="bf-status-dot"></span>
-                  {{ statusLabel() }}
-               </span>
-               <span class="bf-status-meta">{{ p.updatedAt | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
-            </div>
-            <div
-               class="bf-progress"
-               role="progressbar"
-               aria-label="Visszatöltés állapota"
-               [attr.aria-valuenow]="percent()"
-               aria-valuemin="0"
-               aria-valuemax="100"
-            >
-               <div
-                  class="bf-progress-fill"
-                  [class.is-indeterminate]="p.forumsTotal === 0 && running()"
-                  [style.width.%]="percent()"
-               ></div>
-            </div>
-            <div class="bf-stats">
-               <div class="bf-stat">
-                  <span class="bf-stat-value">{{ p.forumsCompleted }}/{{ p.forumsTotal }}</span>
-                  <span class="bf-stat-label">fórum</span>
-               </div>
-               <div class="bf-stat">
-                  <span class="bf-stat-value">{{ p.totalComments }}</span>
-                  <span class="bf-stat-label">komment</span>
-               </div>
-               <div class="bf-stat">
-                  <span class="bf-stat-value">{{ p.hours }} óra</span>
-                  <span class="bf-stat-label">időablak</span>
-               </div>
-               <div class="bf-stat">
-                  <span class="bf-stat-value">{{ p.startedAt | date: 'HH:mm' }}</span>
-                  <span class="bf-stat-label">indítva</span>
-               </div>
-            </div>
-            @if (p.forums.length) {
-               <ul class="bf-forums">
-                  @for (forum of p.forums; track forum.forumId) {
-                     <li class="bf-forum" [class.is-done]="forum.completed">
-                        <regor-forum-badge
-                           [hideActions]="true"
-                           [forumId]="forum.forumId"
-                           [textToAppend]="forum.count"
-                        />
-                        <fa-icon
-                           class="bf-forum-state"
-                           [icon]="forum.completed ? ['fas', 'circle-check'] : ['fas', 'spinner']"
-                           [animation]="forum.completed ? undefined : 'spin'"
-                        />
-                     </li>
-                  }
-               </ul>
-            }
-            @if (p.error) {
-               <div class="bf-error" role="alert">
-                  <fa-icon [icon]="['fas', 'triangle-exclamation']" />
-                  <span>{{ p.error }}</span>
-               </div>
-            }
-         </section>
-      }
       <section class="bf-section">
          <div class="bf-section-header">
             <h5 class="bf-section-title"><fa-icon [icon]="['fas', 'download']" />Visszatöltés</h5>
@@ -102,15 +28,13 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
                <fa-icon [icon]="['fas', rangeMode ? 'keyboard' : 'sliders-h']" />
             </button>
          </div>
+         <div class="bf-stage">
          <div
             class="bf-controls"
             [class.is-locked]="running()"
+            [class.is-loading]="streamMonitor().isActive"
             [attr.inert]="running() || streamMonitor().isActive ? '' : null"
          >
-            @if (streamMonitor().isActive) {
-               <regor-loading-decorator [streamMonitor]="streamMonitor()" />
-            }
-            @if (!streamMonitor().isActive) {
             @if (rangeMode) {
                <regor-range-selector
                   [value]="hours"
@@ -151,25 +75,34 @@ import { RangeSelectorComponent } from '../range-selector/range-selector.compone
                   </div>
                </div>
             }
+         </div>
+         @if (streamMonitor().isActive) {
+            <div class="bf-loader">
+               <regor-loading-decorator [streamMonitor]="streamMonitor()" />
+            </div>
          }
          </div>
-         @if (running()) {
-            <p class="bf-notice">
-               <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
-               A visszatöltés fut, új indítás a befejezése után lehetséges.
-            </p>
-         }
+         <p
+            class="bf-notice"
+            [class.is-hidden]="!running()"
+            [attr.aria-hidden]="!running()"
+         >
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+            A visszatöltés fut, új indítás a befejezése után lehetséges.
+         </p>
       </section>
+      @if (progress(); as p) {
+         <regor-backfill-progress-panel [progress]="p" />
+      }
    `,
    styleUrls: ['./backfill-page.component.scss'],
    imports: [
       LoadingDecoratorComponent,
       FormsModule,
       FaIconComponent,
-      ForumBadgeComponent,
       RangeSelectorComponent,
       UiButtonComponent,
-      DatePipe,
+      BackfillProgressPanelComponent,
    ],
 })
 @UntilDestroy()
@@ -179,21 +112,6 @@ export class BackfillPageComponent {
 
    public readonly progress = this.liveDataService.backfillProgress;
    public readonly running = computed(() => isBackfillRunning(this.progress()));
-   public readonly percent = computed(() => backfillPercent(this.progress()));
-   public readonly statusLabel = computed(() => {
-      switch (this.progress()?.status) {
-         case 'started':
-            return 'Indítás';
-         case 'in_progress':
-            return 'Folyamatban';
-         case 'completed':
-            return 'Kész';
-         case 'failed':
-            return 'Sikertelen';
-         default:
-            return '';
-      }
-   });
 
    public streamMonitor = createMonitorSignal();
    public hours = 10;
