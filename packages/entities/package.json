@@ -1,6 +1,6 @@
 {
   "name": "@ehog90/spect-entities",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Entity package for spect.",
   "scripts": {
     "prebuild": "rimraf dist/ *.tgz",
