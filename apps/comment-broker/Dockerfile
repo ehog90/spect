@@ -10,7 +10,7 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig* .swcrc nest-cli.json ./
 COPY .npmrc.actions .npmrc
 
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 COPY src/ ./src/
 

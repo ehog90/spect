@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-4.2
+
+### Changed
+
+- NestJS upgraded to 12 (`@nestjs/core`, `common`, `platform-express`, `testing`, `cqrs`, `mongoose`, `schedule`, `swagger`, `axios`, `cli`, `schematics`). Minimum Node.js is now 20.19; the project runs on the version pinned in `.nvmrc`.
+- Mongoose upgraded from 8 to 9 (`9.11.4`).
+- `@ehog90/spect-entities` upgraded to `^4.0.0`, which supports `@nestjs/mongoose` 12 and Mongoose 9. The `overrides` workaround for the old peer range has been removed.
+- TypeScript upgraded to 6 and `@types/node` to 26. `tsconfig.json` sets `strict: false` and no longer uses the deprecated `baseUrl`.
+- `tsconfig.build.json` sets `rootDir: ./src` and excludes spec files and `vitest.config.ts` from the build.
+- `nest-cli.json` sets `deleteOutDir: true`, replacing the `rimraf` prebuild step.
+- Unit tests moved from Jest to Vitest (`vitest.config.ts`, SWC via `unplugin-swc` for decorator metadata). Commands are unchanged: `npm test`, `npm run test:watch`, `npm run test:cov`, `npm run test:debug`. Failing DI specs now provide their dependencies.
+- Linting moved from ESLint to oxlint (`.oxlintrc.json`). `npm run lint` runs `oxlint --fix src`.
+- Git hooks moved from Husky and lint-staged to lefthook (`lefthook.yml`). Staged `src/**/*.ts` files are linted with oxlint and formatted with Prettier on commit. `npm install` installs the hooks through the `prepare` script.
+- `Dockerfile`: the build stage runs `npm ci --ignore-scripts`, so `lefthook install` is not run inside the image (it needs a git repository).
+- `axios` is a direct dependency (`^1.21.0`), so `@nestjs/axios` no longer picks up an older nested copy.
+
+### Removed
+
+- Dependencies: `jest`, `ts-jest`, `@types/jest`, the ESLint packages (and `.eslintrc.js`), `husky` (and `.husky/`), `lint-staged`, `ts-loader`, `ts-node`, `tsconfig-paths`, `rimraf`, `supertest`, `@types/supertest`.
+- The `test:e2e` script, `test/jest-e2e.json`, and the e2e test. The project had no e2e tests, so the README e2e section is also gone.
+
 ## 2026-11-4.1
 
 ### Added
