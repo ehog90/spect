@@ -124,6 +124,8 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
    public votesVisible = signal(false);
    public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
+   public swipeProgress = signal(0);
+   public swipeDirection = signal<'left' | 'right' | null>(null);
    // TODO: Ugly, refactor this
    public formattedCommentMessage = computed(() => {
       let highlightedMessage = this.comment().commentBody.message.formatted;
@@ -274,6 +276,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       const cardElement = this.elementRef.nativeElement.querySelector('.comment-card');
       if (cardElement) {
          this.gestureService.attachToElement(cardElement);
+
          this.gestureService
             .getSwipeEvents()
             .pipe(untilDestroyed(this))
@@ -283,6 +286,15 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
                } else if (event.direction === 'right') {
                   this.openUserFileDialog();
                }
+               this.resetSwipeState();
+            });
+
+         this.gestureService
+            .getSwipeProgress()
+            .pipe(untilDestroyed(this))
+            .subscribe((event) => {
+               this.swipeProgress.set(event.progress);
+               this.swipeDirection.set(event.direction);
             });
       }
    }
@@ -353,6 +365,13 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
 
    public toggleVotes() {
       this.votesVisible.update((value) => !value);
+   }
+
+   private resetSwipeState(): void {
+      setTimeout(() => {
+         this.swipeProgress.set(0);
+         this.swipeDirection.set(null);
+      }, 300);
    }
 
    // #endregion Public Methods (15)

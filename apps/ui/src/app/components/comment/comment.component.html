@@ -2,7 +2,26 @@
    class="comment-card"
    [style.--comment-bg]="forumBackground()"
    [style.--comment-fg]="forumForeground()"
+   [class.swipe-active]="swipeProgress() > 0"
+   [style.--swipe-progress]="swipeProgress()"
 >
+   <!-- Swipe Indicators -->
+   @if (swipeProgress() > 0) {
+      <div class="swipe-overlay" [class]="'swipe-' + swipeDirection()">
+         <div class="swipe-indicator left">
+            <div class="swipe-icon">
+               <fa-icon [icon]="['fas', 'arrow-left']" />
+            </div>
+            <div class="swipe-label">Disqus</div>
+         </div>
+         <div class="swipe-indicator right">
+            <div class="swipe-icon">
+               <fa-icon [icon]="['fas', 'arrow-right']" />
+            </div>
+            <div class="swipe-label">Fájlok</div>
+         </div>
+      </div>
+   }
    @if (showHeader()) {
       <div class="comment-header" (click)="toggleExpanded()">
          <regor-comment-header
