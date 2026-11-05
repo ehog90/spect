@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { ThemeSelectorComponent } from './components/theme-selector/theme-selector.component';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
 import { ToastContainerComponent } from './components/toast/toast-container.component';
+import { RouteLoadingIndicatorComponent } from './components/route-loading-indicator/route-loading-indicator.component';
 
 type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
 
@@ -31,6 +32,7 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
       AnnouncementComponent,
       RouterOutlet,
       ToastContainerComponent,
+      RouteLoadingIndicatorComponent,
    ],
 })
 export class AppComponent implements OnInit {
