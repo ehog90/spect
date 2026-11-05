@@ -23,7 +23,7 @@
     "generate-interfaces": "npm run get-sw && node ./swagger-gen.js && npm run generate-barrels",
     "get-sw": "wget http://localhost:5003/api/sw/v1/sw.json -d swagger.json",
     "stats": "ng build --configuration=production --stats-json && webpack-bundle-analyzer ./dist/stats.json",
-    "stamp-build": "node os.js",
+    "stamp-build": "node build-info.mjs",
     "knip": "knip",
     "storybook": "ng run spect-ui:storybook",
     "build-storybook": "ng run spect-ui:build-storybook"
