@@ -83,4 +83,9 @@ export class CommentActionsComponent extends WithUserStatus {
    });
 
    public disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);
+
+   public override ngOnInit(): void {
+      this.userId.set(this.comment().commentBody.author.userId);
+      super.ngOnInit();
+   }
 }

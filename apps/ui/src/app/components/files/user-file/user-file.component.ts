@@ -1,29 +1,30 @@
 import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
-import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { WatchedForum } from '@app/types/forum.type';
+import { Media } from '@app/types/media.type';
 import { User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
-import { HeatmapDialogComponent } from '@components/heatmap/heatmap-dialog/heatmap-dialog.component';
+import { HeatmapComponent } from '@components/heatmap/heatmap/heatmap.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
-import { ReputationPipe } from '@pipes/reputation.pipe';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { MediaDataService } from '@services/data/media-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastService } from '@services/toast.service';
 import { EMPTY, Observable, forkJoin, merge } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { filter, map, switchMap, tap } from 'rxjs/operators';
-import { DisqusReputationStylingDirective } from '../../../directives/disqus-reputation-styling.directive';
+import { catchError, distinctUntilChanged, filter, map, scan, switchMap, tap } from 'rxjs/operators';
 import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
-import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { MediaItemComponent } from '../../media/media-item/media-item.component';
+import { MediaModalViewComponent } from '../../media/media-modal-view/media-modal-view.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
 import { UserHeaderComponent } from '../user-header/user-header.component';
@@ -39,8 +40,8 @@ import { UserResultComponent } from '../user-result/user-result.component';
       UiButtonComponent,
       UserHeaderComponent,
       FaIconComponent,
-      DisqusReputationStylingDirective,
-      BenchmarkChartComponent,
+      HeatmapComponent,
+      MediaItemComponent,
       ForumColoringDirective,
       ForumGlyphComponent,
       RouterLink,
@@ -49,12 +50,12 @@ import { UserResultComponent } from '../user-result/user-result.component';
       DecimalPipe,
       DatePipe,
       KeyValuePipe,
-      ReputationPipe,
    ],
 })
 export class UserFileComponent {
    private readonly userManagementService = inject(UserManagementService);
    private readonly backendService = inject(BackendService);
+   private readonly mediaDataService = inject(MediaDataService);
    private readonly userDataService = inject(UserDataService);
    private readonly essentialDataService = inject(EssentialDataService);
    private readonly modalWindowService = inject(ModalWindowService);
@@ -62,6 +63,7 @@ export class UserFileComponent {
    private readonly toastrService = inject(ToastService);
    private readonly store = inject(Store);
    private readonly destroyRef = inject(DestroyRef);
+   private readonly elementRef = inject(ElementRef);
 
    private readonly routeUserId = toSignal(
       inject(ActivatedRoute).params.pipe(map((params) => (params['userId'] as string | undefined) ?? null)),
@@ -86,6 +88,8 @@ export class UserFileComponent {
    public readonly idVisible = signal(false);
    public readonly customNameDraft = signal<string | null>(null);
    public readonly labelDraft = signal<string | null>(null);
+   public readonly recentImages = signal<Media[]>([]);
+   private readonly imageCount = signal(0);
 
    constructor() {
       toObservable(computed(() => ({ userId: this.currentUserId(), tick: this.reloadTick() })))
@@ -96,6 +100,58 @@ export class UserFileComponent {
             takeUntilDestroyed(),
          )
          .subscribe();
+
+      let lastUserId: string | null = null;
+      toObservable(computed(() => ({ userId: this.currentUserId(), count: this.imageCount() })))
+         .pipe(
+            filter(({ userId, count }) => !!userId && count > 0),
+            distinctUntilChanged((a, b) => a.userId === b.userId && a.count === b.count),
+            tap(({ userId, count }) => {
+               if (userId !== lastUserId) {
+                  this.recentImages.set([]);
+                  lastUserId = userId;
+               } else {
+                  const current = this.recentImages();
+                  if (current.length > count) {
+                     this.recentImages.set(current.slice(0, count));
+                  }
+               }
+            }),
+            filter(({ count }) => this.recentImages().length < count),
+            switchMap(({ userId, count }) =>
+               this.mediaDataService
+                  .getSavedMediaByUserIdStream(userId!, 'ALL', 'ALL', count)
+                  .pipe(
+                     scan((acc: Media[], item: Media) => [...acc, item], []),
+                     tap((images) => this.recentImages.set(images)),
+                     catchError(() => EMPTY),
+                  ),
+            ),
+            takeUntilDestroyed(),
+         )
+         .subscribe();
+
+      afterNextRender(() => {
+         const el = this.elementRef.nativeElement as HTMLElement;
+         const minColPx = 2.8 * 16;
+         const gapPx = 0.25 * 16;
+         let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+         const measure = () => {
+            if (debounceTimer) clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+               const cols = Math.max(1, Math.floor((el.clientWidth + gapPx) / (minColPx + gapPx)));
+               this.imageCount.set(cols * 2);
+               debounceTimer = null;
+            }, 200);
+         };
+         measure();
+         const observer = new ResizeObserver(measure);
+         observer.observe(el);
+         this.destroyRef.onDestroy(() => {
+            if (debounceTimer) clearTimeout(debounceTimer);
+            observer.disconnect();
+         });
+      });
    }
 
    public blockUser() {
@@ -122,16 +178,14 @@ export class UserFileComponent {
       this.runAction((id) => this.userManagementService.unFlagbotUser(id));
    }
 
-   public displayHeatmap(label = false) {
-      this.modalWindowService.showModalWindow<HeatmapDialogComponent>(
-         HeatmapDialogComponent,
-         {
-            userData: this.userStatus(),
-            activity: label ? this.labelActivity() : undefined,
-         },
+   public openImage(media: Media): void {
+      const modal = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
+         MediaModalViewComponent,
+         {},
          'lg',
-         'Hőtérkép',
+         'Kép',
       );
+      modal.setMedia(media, this.recentImages());
    }
 
    public downloadSavedComments() {

@@ -11,32 +11,28 @@
    <regor-user-header [userStatus]="user" />
 
    <section class="uf-section">
-      <h5 class="uf-section-title"><fa-icon icon="chart-bar" />Hőtérképek</h5>
-      <div class="uf-actions">
-         <regor-ui-button [icon]="['fas', 'chart-bar']" (click)="displayHeatmap()">
-            Ez a felhasználó
-         </regor-ui-button>
-         @if (labelActivity()) {
-            <regor-ui-button [icon]="['fas', 'chart-bar']" (click)="displayHeatmap(true)"
-               >Címke</regor-ui-button
-            >
-         }
-      </div>
+      <h5 class="uf-section-title"><fa-icon icon="fire" />Hőtérkép</h5>
+      <regor-heatmap [userId]="user.userId" [animations]="false" />
+      @if (labelActivity()) {
+         <h6 class="uf-subtitle">Címke hőtérkép</h6>
+         <regor-heatmap [userId]="user.userId" [activity]="labelActivity()" [animations]="false" />
+      }
    </section>
 
-   @if ((user.benchmarkHistory?.length ?? 0) > 1) {
+   @if (recentImages().length > 0) {
       <section class="uf-section">
          <h5 class="uf-section-title">
-            <fa-icon icon="chart-line" />Elfogadottság
-            <span
-               class="badge rounded-pill watched"
-               regorDisqusReputationStyling
-               [reputation]="user.benchmark?.label"
-            >
-               {{ user.benchmark?.reputation | number: '1.3-3' }} ({{ user.benchmark?.label | reputation }})
-            </span>
+            <fa-icon icon="images" />Legutolsó képek
          </h5>
-         <regor-benchmark-chart [benchmarkHistory]="user.benchmarkHistory" />
+         <div class="uf-image-grid">
+            @for (image of recentImages(); track image.name) {
+               <regor-media-item
+                  [savedMedia]="image"
+                  [hideDetails]="true"
+                  (displayAction)="openImage($event)"
+               />
+            }
+         </div>
       </section>
    }
 

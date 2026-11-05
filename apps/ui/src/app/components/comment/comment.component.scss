@@ -13,7 +13,6 @@
    --swipe-progress: 0;
 
    border-radius: 1.3rem;
-   overflow: hidden;
    border: 1px solid color-mix(in srgb, var(--comment-fg-resolved) 32%, var(--comment-bg-resolved));
    background-color: var(--comment-bg-resolved);
    background-image:
@@ -39,12 +38,44 @@
 
 .comment-header {
    display: flex;
-   align-items: center;
+   align-items: flex-start;
    flex-direction: row;
    justify-content: space-between;
    gap: 0.5rem;
-   padding: 0;
+   padding: 0 0.7rem 0 0;
    cursor: pointer;
+}
+
+.comment-controls {
+   flex: 0 0 auto;
+   display: flex;
+   align-items: center;
+   gap: 0.15rem;
+   padding-top: 0.9rem;
+
+   @media (max-width: 575.98px) {
+      gap: 0.5rem;
+   }
+}
+
+.arrow-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.7rem;
+   height: 1.7rem;
+   border-radius: 0.45rem;
+   background: color-mix(in srgb, currentColor 12%, transparent);
+   border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+   font-size: 0.8rem;
+   color: inherit;
+   text-decoration: none;
+   transition: background 0.15s ease, transform 0.15s ease;
+
+   &:hover {
+      background: color-mix(in srgb, currentColor 22%, transparent);
+      transform: scale(1.1);
+   }
 }
 
 .collapsible {
@@ -83,7 +114,6 @@
    display: inline-flex;
    align-items: center;
    padding: 0.3rem 0.4rem;
-   margin-left: 0.5rem;
    flex: 0 0 auto;
 }
 

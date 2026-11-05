@@ -6,7 +6,7 @@
    [style.--swipe-progress]="swipeProgress()"
    [regorSwipeable]="{
       leftLabel: 'Disqus',
-      rightLabel: 'Fájlok',
+      rightLabel: 'Akta',
       onSwipeLeft: navigateToComment.bind(this),
       onSwipeRight: openUserFileDialog.bind(this)
    }"
@@ -17,8 +17,12 @@
       [progress]="swipeProgress()"
       [direction]="swipeDirection()"
       leftLabel="Disqus"
-      rightLabel="Fájlok"
-   />
+      rightLabel="Akta"
+      [accentColor]="forumForeground()"
+   >
+      <fa-icon [icon]="['fas', 'briefcase']" swipe-right-icon />
+      <regor-svg-glyph swipe-left-icon><regor-disqus-icon /></regor-svg-glyph>
+   </regor-swipe-overlay>
    @if (showHeader()) {
       <div class="comment-header" (click)="toggleExpanded()">
          <regor-comment-header
@@ -28,14 +32,26 @@
             [forumForeground]="forumForeground()"
             [disqusDereferer]="disqusDereferer()"
          />
-         <span
-            class="chevron chevron-flip"
-            [class.chevron-flip-collapsed]="!expanded()"
-            regorForumColoring
-            [fgColor]="forumForeground()"
-         >
-            <fa-icon [icon]="['fas', 'chevron-up']" [class.chevron-primary]="!watchedForum()" />
-         </span>
+         <div class="comment-controls">
+            <a
+               class="arrow-icon"
+               [href]="disqusPageLink()"
+               (click)="$event.stopPropagation()"
+               target="_blank"
+               regorForumColoring
+               [fgColor]="forumForeground()"
+            >
+               <fa-icon icon="external-link-square-alt" />
+            </a>
+            <span
+               class="chevron chevron-flip"
+               [class.chevron-flip-collapsed]="!expanded()"
+               regorForumColoring
+               [fgColor]="forumForeground()"
+            >
+               <fa-icon [icon]="['fas', 'chevron-up']" [class.chevron-primary]="!watchedForum()" />
+            </span>
+         </div>
       </div>
    }
    @if (hasExcessiveLineBreaks() && !expanded()) {

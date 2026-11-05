@@ -49,7 +49,11 @@ import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.
             [direction]="swipeDirection()"
             leftLabel="Disqus"
             rightLabel="Cikk"
-         />
+            [accentColor]="watchedForum()?.visualData?.foregroundColor"
+         >
+            <fa-icon [icon]="['fas', 'newspaper']" swipe-right-icon />
+            <regor-svg-glyph swipe-left-icon><regor-disqus-icon /></regor-svg-glyph>
+         </regor-swipe-overlay>
          <header class="thread-head">
             <regor-forum-glyph [forumId]="thread().forumId" class="thread-glyph" />
             <div class="thread-heading">

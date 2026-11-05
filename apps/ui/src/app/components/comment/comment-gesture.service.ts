@@ -35,38 +35,12 @@ export class CommentGestureService {
    attachToElement(element: HTMLElement): void {
       this.hammer = new Hammer.Manager(element, {
          recognizers: [
-            [
-               Hammer.Swipe,
-               {
-                  direction: Hammer.DIRECTION_HORIZONTAL,
-                  threshold: this.SWIPE_THRESHOLD,
-                  velocity: 0.3,
-               },
-            ],
-            [
-               Hammer.Pan,
-               {
-                  direction: Hammer.DIRECTION_HORIZONTAL,
-                  threshold: 0,
-               },
-            ],
+            [Hammer.Pan, { direction: Hammer.DIRECTION_HORIZONTAL, threshold: 0 }],
          ],
       });
 
-      // Handle pan (ongoing swipe motion)
       this.hammer.on('pan', (e) => this.onPan(e));
-
-      // Handle swipe end
-      this.hammer.on('swipe', (e) => this.onSwipe(e));
-
-      // Reset progress on pan end
-      this.hammer.on('panend', () => {
-         this.swipeProgress$.next({
-            direction: null,
-            progress: 0,
-            deltaX: 0,
-         });
-      });
+      this.hammer.on('panend', (e) => this.onPanEnd(e));
    }
 
    detachFromElement(): void {
@@ -91,24 +65,24 @@ export class CommentGestureService {
       });
    }
 
-   private onSwipe(e: HammerInput): void {
-      const direction = e.direction === Hammer.DIRECTION_LEFT ? 'left' : 'right';
-      const distance = Math.abs(e.distance);
-      const velocity = e.velocity;
+   private onPanEnd(e: HammerInput): void {
+      const distance = Math.abs(e.deltaX);
+      const velocity = Math.abs(e.velocityX ?? e.velocity);
 
-      this.swipe$.next({
-         direction: direction as 'left' | 'right',
-         distance,
-         velocity,
-         progress: 1,
-      });
+      if (distance > this.SWIPE_THRESHOLD || (distance > 30 && velocity > 0.5)) {
+         const direction = e.deltaX > 0 ? 'right' : 'left';
+         this.swipe$.next({
+            direction: direction as 'left' | 'right',
+            distance,
+            velocity,
+            progress: 1,
+         });
+      }
 
-      this.swipeProgress$.next({
-         direction: null,
-         progress: 0,
-         deltaX: 0,
-      });
+      this.swipeProgress$.next({ direction: null, progress: 0, deltaX: 0 });
    }
+
+   private onSwipe(_e: HammerInput): void {}
 
    destroy(): void {
       this.detachFromElement();

@@ -75,6 +75,8 @@ const MENU_POSITIONS: ConnectedPosition[] = [
       CommonModule,
       SwipeableDirective,
       SwipeOverlayComponent,
+      SvgGlyphComponent,
+      DisqusIconComponent,
    ],
 })
 export class CommentComponent extends WithUserStatus implements OnInit, OnDestroy {
