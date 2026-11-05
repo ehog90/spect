@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, computed, input, model, output, signal, inject, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, computed, input, model, output, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
@@ -15,7 +15,6 @@ import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { map } from 'rxjs/operators';
-import { CommentGestureService } from './comment-gesture.service';
 
 import { UserFileComponent } from '../files/user-file/user-file.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
@@ -44,7 +43,8 @@ import { CommentHeaderComponent } from './comment-header/comment-header.componen
 import { CommentBodyComponent } from './comment-body/comment-body.component';
 import { CommentActionsComponent } from './comment-actions/comment-actions.component';
 import { StillImageComponent } from '../still-image/still-image.component';
-import { untilDestroyed } from '@ngneat/until-destroy';
+import { SwipeableDirective } from '@app/directives/swipeable.directive';
+import { SwipeOverlayComponent } from '../common/swipe-overlay/swipe-overlay.component';
 
 function escapeRegExp(value: string): string {
    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -66,7 +66,6 @@ const MENU_POSITIONS: ConnectedPosition[] = [
    selector: 'regor-comment',
    templateUrl: './comment.component.html',
    styleUrls: ['./comment.component.scss'],
-   providers: [CommentGestureService],
    imports: [
       ForumColoringDirective,
       FaIconComponent,
@@ -74,6 +73,8 @@ const MENU_POSITIONS: ConnectedPosition[] = [
       CommentBodyComponent,
       CommentActionsComponent,
       CommonModule,
+      SwipeableDirective,
+      SwipeOverlayComponent,
    ],
 })
 export class CommentComponent extends WithUserStatus implements OnInit, OnDestroy {
@@ -83,8 +84,6 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
    private readonly router = inject(Router);
    private readonly modalWindowService = inject(ModalWindowService);
    private readonly store = inject(Store);
-   private readonly gestureService = inject(CommentGestureService);
-   private readonly elementRef = inject(ElementRef);
 
    // #region Properties (23)
    public overrideBlocking = input(false);
@@ -126,12 +125,6 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
    public swipeProgress = signal(0);
    public swipeDirection = signal<'left' | 'right' | null>(null);
-   public swipeActions: SwipeIndicator = {
-      leftLabel: 'Disqus',
-      rightLabel: 'Fájlok',
-      onSwipeLeft: () => this.navigateToComment(),
-      onSwipeRight: () => this.openUserFileDialog(),
-   };
    // TODO: Ugly, refactor this
    public formattedCommentMessage = computed(() => {
       let highlightedMessage = this.comment().commentBody.message.formatted;
@@ -277,36 +270,10 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
          this.expanded.set(false);
       }
       super.ngOnInit();
-
-      // Setup gesture detection
-      const cardElement = this.elementRef.nativeElement.querySelector('.comment-card');
-      if (cardElement) {
-         this.gestureService.attachToElement(cardElement);
-
-         this.gestureService
-            .getSwipeEvents()
-            .pipe(untilDestroyed(this))
-            .subscribe((event) => {
-               if (event.direction === 'left') {
-                  this.navigateToComment();
-               } else if (event.direction === 'right') {
-                  this.openUserFileDialog();
-               }
-               this.resetSwipeState();
-            });
-
-         this.gestureService
-            .getSwipeProgress()
-            .pipe(untilDestroyed(this))
-            .subscribe((event) => {
-               this.swipeProgress.set(event.progress);
-               this.swipeDirection.set(event.direction);
-            });
-      }
    }
 
    public ngOnDestroy(): void {
-      this.gestureService.destroy();
+      // Cleanup handled by SwipeableDirective
    }
 
    public async openFiles() {
@@ -378,6 +345,11 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
          this.swipeProgress.set(0);
          this.swipeDirection.set(null);
       }, 300);
+   }
+
+   public onSwipeProgress(event: { progress: number; direction: 'left' | 'right' | null }): void {
+      this.swipeProgress.set(event.progress);
+      this.swipeDirection.set(event.direction);
    }
 
    // #endregion Public Methods (15)

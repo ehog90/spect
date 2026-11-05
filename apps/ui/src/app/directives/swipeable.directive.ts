@@ -1,5 +1,5 @@
 import { Directive, ElementRef, EventEmitter, Input, OnInit, OnDestroy, Output, inject } from '@angular/core';
-import { CommentGestureService } from './comment-gesture.service';
+import { CommentGestureService } from '@components/comment/comment-gesture.service';
 import { untilDestroyed } from '@ngneat/until-destroy';
 
 export interface SwipeAction {

@@ -4,24 +4,21 @@
    [style.--comment-fg]="forumForeground()"
    [class.swipe-active]="swipeProgress() > 0"
    [style.--swipe-progress]="swipeProgress()"
+   [regorSwipeable]="{
+      leftLabel: 'Disqus',
+      rightLabel: 'Fájlok',
+      onSwipeLeft: navigateToComment.bind(this),
+      onSwipeRight: openUserFileDialog.bind(this)
+   }"
+   (swipeProgress)="onSwipeProgress($event)"
 >
    <!-- Swipe Indicators -->
-   @if (swipeProgress() > 0) {
-      <div class="swipe-overlay" [class]="'swipe-' + swipeDirection()">
-         <div class="swipe-indicator left">
-            <div class="swipe-icon">
-               <fa-icon [icon]="['fas', 'arrow-left']" />
-            </div>
-            <div class="swipe-label">Disqus</div>
-         </div>
-         <div class="swipe-indicator right">
-            <div class="swipe-icon">
-               <fa-icon [icon]="['fas', 'arrow-right']" />
-            </div>
-            <div class="swipe-label">Fájlok</div>
-         </div>
-      </div>
-   }
+   <regor-swipe-overlay
+      [progress]="swipeProgress()"
+      [direction]="swipeDirection()"
+      leftLabel="Disqus"
+      rightLabel="Fájlok"
+   />
    @if (showHeader()) {
       <div class="comment-header" (click)="toggleExpanded()">
          <regor-comment-header

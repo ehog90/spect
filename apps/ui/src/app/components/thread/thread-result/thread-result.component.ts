@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy, computed, input, signal, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { dereferLink, getDiscussionUrl } from '@helpers/string.helper';
 import { filter } from 'rxjs/operators';
 
@@ -22,8 +21,8 @@ import { DatePipe } from '@angular/common';
 import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
 import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/thread-activity-histogram.component';
 import { ThreadTickFlowComponent } from '../thread-tick-flow/thread-tick-flow.component';
-import { CommentGestureService } from '../../comment/comment-gesture.service';
-import { ElementRef } from '@angular/core';
+import { SwipeableDirective } from '@app/directives/swipeable.directive';
+import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.component';
 
 @UntilDestroy()
 @Component({
@@ -36,24 +35,21 @@ import { ElementRef } from '@angular/core';
          regorForumColoring
          [style.--thread-card-tint]="watchedForum()?.visualData?.backgroundColor"
          [fgColor]="watchedForum()?.visualData?.foregroundColor"
+         [regorSwipeable]="{
+            leftLabel: 'Disqus',
+            rightLabel: 'Cikk',
+            onSwipeLeft: openDisqus.bind(this),
+            onSwipeRight: openArticle.bind(this)
+         }"
+         (swipeProgress)="onSwipeProgress($event)"
       >
          <!-- Swipe Indicators -->
-         @if (swipeProgress() > 0) {
-            <div class="swipe-overlay" [class]="'swipe-' + swipeDirection()">
-               <div class="swipe-indicator left">
-                  <div class="swipe-icon">
-                     <fa-icon [icon]="['fas', 'arrow-left']" />
-                  </div>
-                  <div class="swipe-label">Disqus</div>
-               </div>
-               <div class="swipe-indicator right">
-                  <div class="swipe-icon">
-                     <fa-icon [icon]="['fas', 'arrow-right']" />
-                  </div>
-                  <div class="swipe-label">Cikk</div>
-               </div>
-            </div>
-         }
+         <regor-swipe-overlay
+            [progress]="swipeProgress()"
+            [direction]="swipeDirection()"
+            leftLabel="Disqus"
+            rightLabel="Cikk"
+         />
          <header class="thread-head">
             <regor-forum-glyph [forumId]="thread().forumId" class="thread-glyph" />
             <div class="thread-heading">
@@ -130,7 +126,6 @@ import { ElementRef } from '@angular/core';
       </article>
    `,
    styleUrls: ['./thread-result.component.scss'],
-   providers: [CommentGestureService],
    imports: [
       ForumColoringDirective,
       ForumGlyphComponent,
@@ -141,14 +136,14 @@ import { ElementRef } from '@angular/core';
       FormatToNowPipe,
       ThreadActivityHistogramComponent,
       ThreadTickFlowComponent,
+      SwipeableDirective,
+      SwipeOverlayComponent,
    ],
 })
 export class ThreadResultComponent implements OnInit, OnDestroy {
    readonly essentialDataService = inject(EssentialDataService);
    readonly liveDataService = inject(LiveDataService);
    private readonly store = inject(Store);
-   private readonly gestureService = inject(CommentGestureService);
-   private readonly elementRef = inject(ElementRef);
 
    // #region Properties (8)
 
@@ -208,43 +203,23 @@ export class ThreadResultComponent implements OnInit, OnDestroy {
       this.essentialDataService.getForumInfo(this.thread().forumId).subscribe((x) => {
          this.watchedForum.set(x);
       });
-
-      // Setup gesture detection
-      const cardElement = this.elementRef.nativeElement.querySelector('.thread-card');
-      if (cardElement) {
-         this.gestureService.attachToElement(cardElement);
-
-         this.gestureService
-            .getSwipeEvents()
-            .pipe(untilDestroyed(this))
-            .subscribe((event) => {
-               if (event.direction === 'left') {
-                  window.open(this.discussionUrl(), '_blank');
-               } else if (event.direction === 'right') {
-                  window.open(this.originalUrl(), '_blank');
-               }
-               this.resetSwipeState();
-            });
-
-         this.gestureService
-            .getSwipeProgress()
-            .pipe(untilDestroyed(this))
-            .subscribe((event) => {
-               this.swipeProgress.set(event.progress);
-               this.swipeDirection.set(event.direction);
-            });
-      }
    }
 
    public ngOnDestroy(): void {
-      this.gestureService.destroy();
+      // Cleanup handled by SwipeableDirective
    }
 
-   private resetSwipeState(): void {
-      setTimeout(() => {
-         this.swipeProgress.set(0);
-         this.swipeDirection.set(null);
-      }, 300);
+   public onSwipeProgress(event: { progress: number; direction: 'left' | 'right' | null }): void {
+      this.swipeProgress.set(event.progress);
+      this.swipeDirection.set(event.direction);
+   }
+
+   public openDisqus(): void {
+      window.open(this.discussionUrl(), '_blank');
+   }
+
+   public openArticle(): void {
+      window.open(this.originalUrl(), '_blank');
    }
 
    // #endregion Public Methods (1)
