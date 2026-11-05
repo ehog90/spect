@@ -16,11 +16,9 @@ import { MediaDataService } from './app/services/data/media-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
-import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { provideMessaging, getMessaging } from '@angular/fire/messaging';
 import { CommonModule } from '@angular/common';
 import { withHashLocation, withInMemoryScrolling, provideRouter } from '@angular/router';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { routes } from '@eouting/routes';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -56,14 +54,14 @@ bootstrapApplication(AppComponent, {
    providers: [
       provideZonelessChangeDetection(),
       importProvidersFrom(
+         AngularFireModule.initializeApp(environment.firebase),
+         AngularFireDatabaseModule,
+         AngularFireAuthModule,
          CommonModule,
          FontAwesomeFasModule,
          BrowserModule,
          FormsModule,
          ChartModule,
-         AngularFireModule.initializeApp(environment.firebase),
-         AngularFireDatabaseModule,
-         AngularFireAuthModule,
          NgxsModule.forRoot([
             ChartState,
             UserState,
@@ -81,6 +79,8 @@ bootstrapApplication(AppComponent, {
             keys: ['chart', 'user', 'mainScreen', 'tts', 'generic', 'comment', 'vote', 'media', 'settings'],
          }),
       ),
+      provideHttpClient(withInterceptorsFromDi()),
+      provideRouter(routes, withHashLocation(), withInMemoryScrolling({ anchorScrolling: 'enabled' })),
       BackendService,
       UserManagementService,
       UserStatusService,
@@ -97,9 +97,5 @@ bootstrapApplication(AppComponent, {
       VoteService,
       FirebaseService,
       CommentBackfillDataService,
-      provideFirebaseApp(() => initializeApp(environment.firebase)),
-      provideHttpClient(withInterceptorsFromDi()),
-      provideMessaging(() => getMessaging()),
-      provideRouter(routes, withHashLocation(), withInMemoryScrolling({ anchorScrolling: 'enabled' })),
    ],
 }).catch((err) => console.error(err));

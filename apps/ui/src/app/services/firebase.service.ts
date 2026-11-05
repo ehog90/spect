@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/compat/auth';
 import { AngularFireDatabase } from '@angular/fire/compat/database';
+import { Injector } from '@angular/core';
 
 import { BehaviorSubject, lastValueFrom } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -12,13 +13,26 @@ import { getToken, isSupported, Messaging } from '@angular/fire/messaging';
    providedIn: 'root',
 })
 export class FirebaseService {
-   private readonly db = inject(AngularFireDatabase);
-   private readonly afAuth = inject(AngularFireAuth);
+   private injector = inject(Injector);
+   private db?: AngularFireDatabase;
+   private afAuth?: AngularFireAuth;
+   private messaging?: Messaging;
+
+   private get database() {
+      return (this.db ??= this.injector.get(AngularFireDatabase));
+   }
+
+   private get auth() {
+      return (this.afAuth ??= this.injector.get(AngularFireAuth));
+   }
+
+   private get messagingInstance() {
+      return (this.messaging ??= this.injector.get(Messaging));
+   }
 
    // #region Properties (4)
 
    private readonly firebaseServiceLocation = '/firebase-messaging-sw.js';
-   private messaging = inject(Messaging);
 
    private _isFirebaseSupported = false;
 
@@ -83,7 +97,7 @@ export class FirebaseService {
    public async requestPermission(retry = 3) {
       for (let attempt = 0; attempt < retry; ++attempt) {
          try {
-            const currentToken = await getToken(this.messaging, {
+            const currentToken = await getToken(this.messagingInstance, {
                vapidKey: environment.firebase.vapidKey,
             });
             console.log('Firebase Token', currentToken);
@@ -110,12 +124,12 @@ export class FirebaseService {
    }
 
    public async updateToken(token) {
-      const user = await lastValueFrom(this.afAuth.authState.pipe(take(1)));
+      const user = await lastValueFrom(this.auth.authState.pipe(take(1)));
       if (!user) {
          return;
       }
       const data = { [user.uid]: token };
-      await this.db.object('fcmTokens/').update(data);
+      await this.database.object('fcmTokens/').update(data);
    }
 
    // #endregion Public Methods (5)
