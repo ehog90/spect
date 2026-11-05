@@ -164,19 +164,19 @@
    <h5 class="set-section-title">Fejlesztési információk</h5>
    <div class="set-row">
       <div class="set-label">Build</div>
-      <div class="set-control set-text">{{ buildVersion }}</div>
+      <div class="set-control set-text">{{ buildVersion() }}</div>
    </div>
    <div class="set-row">
       <div class="set-label">Utolsó commit hash</div>
-      <div class="set-control set-text">{{ lastCommit.hash }}</div>
+      <div class="set-control set-text">{{ lastCommit().hash }}</div>
    </div>
    <div class="set-row">
       <div class="set-label">Utolsó commit leírása</div>
-      <div class="set-control set-text">{{ lastCommit.subject }}</div>
+      <div class="set-control set-text">{{ lastCommit().subject }}</div>
    </div>
    <div class="set-row">
       <div class="set-label">Utolsó commit ideje</div>
-      <div class="set-control set-text">{{ lastCommit.time }}</div>
+      <div class="set-control set-text">{{ lastCommit().time }}</div>
    </div>
 </section>
 

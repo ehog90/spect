@@ -4,6 +4,7 @@ import { FirebaseEntity } from '@app/types/firebase.type';
 import { FirebaseService } from '@services/firebase.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
+import { BuildInfoService, type BuildInfo } from '@services/build-info.service';
 import { from, lastValueFrom, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { mergeMap } from 'rxjs/operators';
@@ -45,17 +46,15 @@ export class SettingsComponent implements OnInit {
    private readonly timezoneService = inject(TimezoneService);
    private readonly toastr = inject(ToastService);
    private readonly store = inject(Store);
+   private readonly buildInfoService = inject(BuildInfoService);
 
    // #region Properties (6)
 
-   public buildVersion = '_--_-__BUILD__-_--_';
+   public buildVersion = signal<string>('');
    public fcmSettings: FirebaseEntity | null;
    public fcmToken: string | null = null;
-   public lastCommit = {
-      subject: '_--_-__LAST_COMMIT_SUBJECT__-_--_',
-      hash: '_--_-__LAST_COMMIT_HASH__-_--_',
-      time: '_--_-__LAST_COMMIT_TIME__-_--_',
-   };
+   public lastCommit = signal<Partial<BuildInfo['gitCommit']>>({});
+
    public readonly serviceWorkerRegistered = signal(false);
    public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';
    public streamMonitor = createMonitorSignal();
@@ -167,6 +166,10 @@ export class SettingsComponent implements OnInit {
    }
 
    public async ngOnInit() {
+      const buildInfo = this.buildInfoService.getBuildInfo();
+      this.buildVersion.set(`${buildInfo.platform}, ${buildInfo.arch}, ${buildInfo.buildDate}`);
+      this.lastCommit.set(buildInfo.gitCommit);
+
       this.serviceWorkerRegistered.set(await this.firebaseService.isFirebaseServiceRegistered());
       if (this.serviceWorkerRegistered()) {
          this.fcmToken = await this.firebaseService.getFirebasePermissionAndUpdate();
