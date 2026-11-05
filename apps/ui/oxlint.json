@@ -1,0 +1,25 @@
+{
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2022": true
+  },
+  "settings": {
+    "import/resolver": {
+      "typescript": true,
+      "node": true
+    }
+  },
+  "rules": {
+    "typescript": {
+      "no-empty-function": "warn",
+      "no-inferrable-types": "warn",
+      "no-explicit-any": "warn",
+      "no-unused-vars": "warn",
+      "consistent-type-definitions": "error"
+    },
+    "unicorn": {
+      "prefer-string-method": "off"
+    }
+  }
+}
