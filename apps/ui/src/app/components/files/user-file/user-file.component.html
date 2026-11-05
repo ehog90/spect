@@ -64,36 +64,28 @@
          </div>
 
          <h6 class="uf-subtitle">Kommentszekciónkénti tevékenység</h6>
-         @for (byForum of user.activityByForum | keyvalue; track byForum.key) {
-            @let forum = forumData()[byForum.key];
-            <div class="uf-row">
-               <span class="uf-label">
-                  @if (!forum) {
-                     <span class="badge rounded-pill bg-primary">{{ byForum.key }}</span>
-                  } @else {
-                     <span
-                        class="badge rounded-pill"
-                        regorForumColoring
-                        [class.bg-primary]="!forum.visualData?.foregroundColor"
-                        [bgColor]="forum.visualData?.backgroundColor"
-                        [fgColor]="forum.visualData?.foregroundColor"
-                        [brColor]="forum.visualData?.foregroundColor"
-                     >
-                        <regor-forum-glyph [forumId]="byForum.key" [showFallback]="false" class="mr-1" />
-                        {{ forum.name }}
-                     </span>
-                  }
-               </span>
-               <span class="uf-value uf-value-stack">
-                  @for (entry of byForum.value; track $index) {
-                     <span>
-                        <b>{{ entry.displayName }}</b> ({{ entry.userName }}): {{ entry.count }} komment,
-                        utoljára aktív <b>{{ entry.lastActivity | date: 'yyyy-MM-dd HH:mm' }}</b>
-                     </span>
-                  }
-               </span>
-            </div>
-         }
+         <div class="uf-forum-activity">
+            @for (byForum of user.activityByForum | keyvalue; track byForum.key) {
+               @let forum = forumData()[byForum.key];
+               <div
+                  class="uf-forum-block"
+                  [style.--uf-tint]="forum?.visualData?.backgroundColor"
+                  [style.--uf-fg]="forum?.visualData?.foregroundColor"
+               >
+                  <div class="uf-forum-label">
+                     <regor-forum-glyph [forumId]="byForum.key" [showFallback]="true" />
+                     <span>{{ forum?.name ?? byForum.key }}</span>
+                  </div>
+                  <div class="uf-forum-entries">
+                     @for (entry of byForum.value; track $index) {
+                        <span class="uf-entry-display">{{ entry.displayName }}</span>
+                        <span class="uf-entry-count">{{ entry.count }}&times;</span>
+                        <span class="uf-entry-date">{{ entry.lastActivity | date: 'MM-dd HH:mm' }}</span>
+                     }
+                  </div>
+               </div>
+            }
+         </div>
       </div>
    </details>
 
