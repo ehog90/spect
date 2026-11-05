@@ -126,6 +126,12 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
    public externalDereferer = this.store.selectSignal(GenericState.getExternalDereferer);
    public swipeProgress = signal(0);
    public swipeDirection = signal<'left' | 'right' | null>(null);
+   public swipeActions: SwipeIndicator = {
+      leftLabel: 'Disqus',
+      rightLabel: 'Fájlok',
+      onSwipeLeft: () => this.navigateToComment(),
+      onSwipeRight: () => this.openUserFileDialog(),
+   };
    // TODO: Ugly, refactor this
    public formattedCommentMessage = computed(() => {
       let highlightedMessage = this.comment().commentBody.message.formatted;
