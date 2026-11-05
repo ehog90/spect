@@ -2,11 +2,11 @@
 export const BUILD_INFO = {
   "platform": "darwin",
   "arch": "arm64",
-  "buildDate": "2026-11-05T17:58:53.777Z",
+  "buildDate": "2026-11-05T19:28:40.296Z",
   "gitCommit": {
-    "subject": "Fix stamp-build script to use build-info.mjs",
-    "hash": "bdafb025ffe5d4a6bacc9d5493abddbf7794d9e1",
-    "shortHash": "bdafb025",
-    "time": "2026-11-05T16:36:41+01:00"
+    "subject": "Defer all Firebase API access with lazy injection",
+    "hash": "ee4c792ee16a255abe0af8cf691e6a000fd6d6c9",
+    "shortHash": "ee4c792e",
+    "time": "2026-11-05T18:59:17+01:00"
   }
 } as const;

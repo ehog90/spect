@@ -1,0 +1,190 @@
+@use '../../../../styling/_variables/variables.nontheme' as *;
+
+:host {
+   display: block;
+}
+
+.comment-body {
+   padding: 0.65rem 0.85rem;
+   font-size: 1rem;
+
+   @media (max-width: 575.98px) {
+      font-size: 0.92rem;
+   }
+
+   ::ng-deep p {
+      margin: 0;
+   }
+}
+
+.comment-text {
+   margin: 0;
+}
+
+.comment-media {
+   display: inline-flex;
+   align-items: center;
+   flex-wrap: wrap;
+   gap: 0.35rem;
+   margin-top: 0.5rem;
+   padding: 0.35rem;
+   border-radius: 0.6rem;
+   padding: 0.2rem;
+   border-radius: 999px;
+
+   & > .comment-media-item {
+      cursor: pointer;
+   }
+}
+
+.comment-media-item {
+   display: flex;
+   align-items: center;
+}
+
+.comment-media-link {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   border-radius: 0.5rem;
+   overflow: hidden;
+   transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+   height: $toolbar-height * 1.75;
+   width: $toolbar-height * 1.75;
+   border: 0.18rem solid var(--bs-primary);
+   border-radius: 50%;
+   background-size: cover;
+   background-position: center;
+   text-decoration: none;
+
+   &:hover {
+      transform: scale(1.04);
+   }
+
+   &.youtube {
+      & > fa-icon {
+         font-size: $toolbar-height;
+
+         @media (max-width: 575.98px) {
+            font-size: $toolbar-height * 0.9;
+         }
+      }
+   }
+
+   &.gif {
+      & > div {
+         font-size: $toolbar-height * 0.6;
+         background-color: rgba(0, 0, 0, 0.67);
+         font-weight: 200;
+         border-radius: 50%;
+         height: $toolbar-height * 1.75 * 0.85;
+         width: $toolbar-height * 1.75 * 0.85;
+
+         @media (max-width: 575.98px) {
+            font-size: $toolbar-height * 0.5;
+            height: $toolbar-height * 1.25 * 0.8;
+            width: $toolbar-height * 1.25 * 0.8;
+         }
+      }
+   }
+
+   @media (max-width: 575.98px) {
+      height: $toolbar-height * 1.25;
+      width: $toolbar-height * 1.25;
+   }
+}
+
+.gif-badge {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+}
+
+.comment-media-still {
+   position: absolute;
+   inset: 0;
+}
+
+.still-cover {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+}
+
+.blocked-message {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+
+   > .frown {
+      font-size: 3rem;
+      margin-right: 0.5rem;
+   }
+}
+
+::ng-deep .highlight {
+   border-radius: 0.1rem;
+   font-weight: bold;
+}
+
+::ng-deep code {
+   background-color: rgba(var(--bs-primary-rgb), 0.1);
+   border-radius: 0.1rem;
+   padding-left: 0.3rem;
+   padding-right: 0.3rem;
+}
+
+::ng-deep a.link-badge-wrap,
+::ng-deep a:has(.link-badge) {
+   text-decoration: none;
+}
+
+::ng-deep .link-badge {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.28em;
+   padding: 0.1em 0.45em 0.1em 0.3em;
+   border-radius: 0.4em;
+   background: color-mix(in srgb, currentColor 11%, transparent);
+   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+   font-size: 0.82em;
+   font-weight: 600;
+   vertical-align: middle;
+   line-height: 1.4;
+   transition: background 0.15s ease;
+
+   &:hover {
+      background: color-mix(in srgb, currentColor 18%, transparent);
+   }
+
+   .link-badge-icon {
+      width: 0.9em;
+      height: 0.9em;
+      flex: 0 0 auto;
+   }
+
+   .link-badge-text {
+      text-decoration: none;
+   }
+}
+
+::ng-deep pre {
+   background-color: rgba(var(--bs-primary-rgb), 0.08);
+   border-radius: 0.1rem;
+   padding: 0.3rem;
+}
+
+::ng-deep spoiler {
+   background-color: color-mix(in srgb, var(--regor-forum-fg, var(--bs-primary)) 14%, transparent);
+   border-radius: 0.1rem;
+   padding-left: 0.3rem;
+   padding-right: 0.3rem;
+   color: transparent;
+
+   &:hover,
+   &:active,
+   &:focus {
+      color: var(--regor-forum-fg, var(--bs-primary));
+   }
+}

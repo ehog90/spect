@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, input, model, output, signal, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, computed, input, model, output, signal, inject, ElementRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
@@ -15,6 +15,7 @@ import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { map } from 'rxjs/operators';
+import { CommentGestureService } from './comment-gesture.service';
 
 import { UserFileComponent } from '../files/user-file/user-file.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
@@ -39,7 +40,11 @@ import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 
 import { CommentVotesComponent } from './comment-votes/comment-votes.component';
 import { CommentUserBadgeComponent } from './comment-user-badge/comment-user-badge.component';
+import { CommentHeaderComponent } from './comment-header/comment-header.component';
+import { CommentBodyComponent } from './comment-body/comment-body.component';
+import { CommentActionsComponent } from './comment-actions/comment-actions.component';
 import { StillImageComponent } from '../still-image/still-image.component';
+import { untilDestroyed } from '@ngneat/until-destroy';
 
 function escapeRegExp(value: string): string {
    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -61,30 +66,25 @@ const MENU_POSITIONS: ConnectedPosition[] = [
    selector: 'regor-comment',
    templateUrl: './comment.component.html',
    styleUrls: ['./comment.component.scss'],
+   providers: [CommentGestureService],
    imports: [
       ForumColoringDirective,
-      ForumGlyphComponent,
       FaIconComponent,
-      SvgGlyphComponent,
-      SpeechIconComponent,
-      DisqusIconComponent,
-      CdkMenu,
-      CdkMenuItem,
-      CdkMenuTrigger,
-      SafeHtmlPipe,
-      CommentVotesComponent,
-      CommentUserBadgeComponent,
+      CommentHeaderComponent,
+      CommentBodyComponent,
+      CommentActionsComponent,
       CommonModule,
-      StillImageComponent,
    ],
 })
-export class CommentComponent extends WithUserStatus implements OnInit {
+export class CommentComponent extends WithUserStatus implements OnInit, OnDestroy {
    readonly backendService = inject(BackendService);
    readonly mediaDataService = inject(MediaDataService);
    private readonly essentialDataService = inject(EssentialDataService);
    private readonly router = inject(Router);
    private readonly modalWindowService = inject(ModalWindowService);
    private readonly store = inject(Store);
+   private readonly gestureService = inject(CommentGestureService);
+   private readonly elementRef = inject(ElementRef);
 
    // #region Properties (23)
    public overrideBlocking = input(false);
@@ -269,6 +269,26 @@ export class CommentComponent extends WithUserStatus implements OnInit {
          this.expanded.set(false);
       }
       super.ngOnInit();
+
+      // Setup gesture detection
+      const cardElement = this.elementRef.nativeElement.querySelector('.comment-card');
+      if (cardElement) {
+         this.gestureService.attachToElement(cardElement);
+         this.gestureService
+            .getSwipeEvents()
+            .pipe(untilDestroyed(this))
+            .subscribe((event) => {
+               if (event.direction === 'left') {
+                  this.navigateToComment();
+               } else if (event.direction === 'right') {
+                  this.openUserFileDialog();
+               }
+            });
+      }
+   }
+
+   public ngOnDestroy(): void {
+      this.gestureService.destroy();
    }
 
    public async openFiles() {

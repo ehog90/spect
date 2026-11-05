@@ -1,0 +1,70 @@
+<div class="comment-body" regorForumColoring [fgColor]="forumForeground()">
+   @if (!blocking()) {
+      <div>
+         <div class="comment-text" [innerHtml]="formattedCommentMessage() | safeHtml"></div>
+         @if (comment().unsavedMedia?.length > 0 || comment().images?.length > 0) {
+            <div class="comment-media" regorForumColoring [bgColor]="forumForeground()">
+               @for (media of comment().unsavedMedia; track media) {
+                  <div class="comment-media-item" regorForumColoring [brColor]="forumBackground()">
+                     @if (media.disqusMediaType === '1' || media.disqusMediaType === '2') {
+                        <a
+                           class="comment-media-link"
+                           regorForumColoring
+                           [brColor]="forumBackground()"
+                           [href]="media.resolvedUrl"
+                           target="_blank"
+                           [style.background-image]="'url(' + media.thumbnailUrl + ')'"
+                        ></a>
+                     }
+                     @if (media.disqusMediaType === '3') {
+                        <a
+                           class="youtube comment-media-link"
+                           regorForumColoring
+                           [brColor]="forumBackground()"
+                           [style.background-image]="'url(' + media.thumbnailUrl + ')'"
+                           [href]="media.resolvedUrl"
+                           target="_blank"
+                        >
+                           <fa-icon
+                              [icon]="['fas', 'play']"
+                              regorForumColoring
+                              [fgColor]="forumBackground()"
+                           />
+                        </a>
+                     }
+                  </div>
+               }
+               @for (image of comment().images; track image) {
+                  @let savedImageUrl = getSavedImageUrl(image);
+                  <div class="youtube comment-media-item">
+                     <a
+                        [class.gif]="image.isAnimated"
+                        regorForumColoring
+                        [brColor]="forumBackground()"
+                        [fgColor]="forumBackground()"
+                        class="comment-media-link"
+                        [style.background-image]="
+                           animatedImagesEnabled() || !image.isAnimated ? 'url(' + savedImageUrl + ')' : null
+                        "
+                        (click)="displayMedia(image)"
+                     >
+                        @if (!animatedImagesEnabled() && image.isAnimated) {
+                           <regor-still-image class="comment-media-still still-cover" [src]="savedImageUrl" />
+                        }
+                        @if (image?.isAnimated) {
+                           <div class="gif-badge">GIF</div>
+                        }
+                     </a>
+                  </div>
+               }
+            </div>
+         }
+      </div>
+   } @else {
+      <div regorForumColoring [fgColor]="forumForeground()" class="blocked-message">
+         <div class="frown">
+            <fa-icon [icon]="['fas', 'ban']" />
+         </div>
+      </div>
+   }
+</div>

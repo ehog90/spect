@@ -1,0 +1,151 @@
+<div class="comment-footer">
+   <div class="comment-footer-row">
+      <regor-comment-user-badge
+         [user]="userStatus()"
+         [fallbackName]="comment().commentBody.author.displayName"
+         [time]="comment().commentBody.time"
+         [foreground]="forumForeground()"
+         [blocked]="blocking()"
+      >
+         @if (hasMenu()) {
+            <button
+               class="actions-trigger"
+               type="button"
+               aria-label="Műveletek"
+               [cdkMenuTriggerFor]="actionsMenu"
+               [cdkMenuPosition]="menuPositions"
+            >
+               @if (hasUpvotes()) {
+                  <span class="trigger-votes">
+                     <fa-icon [icon]="['fas', 'thumbs-up']" />{{ upvotes() }}
+                  </span>
+               }
+               @if (hasDownvotes()) {
+                  <span class="trigger-votes">
+                     <fa-icon [icon]="['fas', 'thumbs-down']" />{{ downvotes() }}
+                  </span>
+               }
+               <fa-icon class="trigger-icon" [icon]="['fas', 'ellipsis']" />
+            </button>
+         }
+      </regor-comment-user-badge>
+      <ng-template #actionsMenu>
+         <div
+            class="actions-menu"
+            cdkMenu
+            [style.--menu-bg]="menuColors().bg"
+            [style.--menu-fg]="menuColors().fg"
+         >
+            @if (hasUpvotes() || hasDownvotes()) {
+               <button
+                  class="menu-item"
+                  type="button"
+                  cdkMenuItem
+                  (cdkMenuItemTriggered)="votesToggled.emit()"
+               >
+                  <fa-icon class="menu-icon" [icon]="['fas', 'users']" />
+                  <span class="menu-label">{{
+                     votesVisible() ? 'Szavazók elrejtése' : 'Szavazók'
+                  }}</span>
+                  <span class="menu-meta">
+                     @if (hasUpvotes()) {
+                        <span><fa-icon [icon]="['fas', 'thumbs-up']" /> {{ upvotes() }}</span>
+                     }
+                     @if (hasDownvotes()) {
+                        <span><fa-icon [icon]="['fas', 'thumbs-down']" /> {{ downvotes() }}</span>
+                     }
+                  </span>
+               </button>
+            }
+            @if (!blocking()) {
+               @if (hasUpvotes() || hasDownvotes()) {
+                  <div class="menu-separator" role="separator"></div>
+               }
+               <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="speechRequested.emit()">
+                  <regor-svg-glyph class="menu-icon"><regor-speech-icon /></regor-svg-glyph>
+                  <span class="menu-label">Felolvasás</span>
+               </button>
+               <button
+                  class="menu-item"
+                  type="button"
+                  cdkMenuItem
+                  (cdkMenuItemTriggered)="disqusNavigate.emit()"
+               >
+                  <regor-svg-glyph class="menu-icon"><regor-disqus-icon /></regor-svg-glyph>
+                  <span class="menu-label">Megnyitás Disqus-on</span>
+               </button>
+               <button
+                  class="menu-item"
+                  type="button"
+                  cdkMenuItem
+                  (cdkMenuItemTriggered)="pageNavigate.emit()"
+               >
+                  <fa-icon class="menu-icon" icon="globe" />
+                  <span class="menu-label">Eredeti oldal</span>
+               </button>
+               @if (showActions()) {
+                  <div class="menu-separator" role="separator"></div>
+                  <button
+                     class="menu-item"
+                     type="button"
+                     cdkMenuItem
+                     (cdkMenuItemTriggered)="userFileDialogRequested.emit()"
+                  >
+                     <fa-icon class="menu-icon" icon="file" />
+                     <span class="menu-label">Felhasználói adatlap</span>
+                  </button>
+                  <button
+                     class="menu-item"
+                     type="button"
+                     cdkMenuItem
+                     (cdkMenuItemTriggered)="imagesRequested.emit()"
+                  >
+                     <fa-icon class="menu-icon" icon="images" />
+                     <span class="menu-label">Képek</span>
+                  </button>
+                  @if (userStatus()) {
+                     <button
+                        class="menu-item"
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="heatmapRequested.emit()"
+                     >
+                        <fa-icon class="menu-icon" icon="chess-board" />
+                        <span class="menu-label">Aktivitási hőtérkép</span>
+                     </button>
+                  }
+                  @if (showBtnChronology()) {
+                     <button
+                        class="menu-item"
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="chronologyRequested.emit()"
+                     >
+                        <fa-icon class="menu-icon" icon="comments" />
+                        <span class="menu-label">Szál kronológiája</span>
+                     </button>
+                  }
+                  @if (showBtnHistory()) {
+                     <button
+                        class="menu-item"
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="historyRequested.emit()"
+                     >
+                        <fa-icon class="menu-icon" icon="history" />
+                        <span class="menu-label">Legutóbbi kommentjei</span>
+                     </button>
+                  }
+               }
+            }
+         </div>
+      </ng-template>
+   </div>
+   @if (votesVisible()) {
+      <regor-comment-votes
+         [upvoters]="votesData().upvotes"
+         [downvoters]="votesData().downvotes"
+         [visualData]="visualData()"
+      />
+   }
+</div>

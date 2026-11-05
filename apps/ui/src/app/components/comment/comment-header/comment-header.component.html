@@ -1,0 +1,27 @@
+<div class="comment-header">
+   <div class="text-and-glyphs" regorForumColoring [fgColor]="forumForeground()">
+      <h5 class="title" [class.strike]="watchedForum()?.deactivated">
+         <regor-forum-glyph class="title-glyph" [showFallback]="true" [forumId]="comment().forumId" />
+         <a
+            class="comment-header-text"
+            regorForumColoring
+            [fgColor]="forumForeground()"
+            [href]="discussionUrl()"
+            (click)="$event.stopPropagation()"
+            target="_blank"
+         >
+            {{ comment().threadBody.name }}
+         </a>
+         <a
+            class="arrow-icon"
+            [href]="disqusPageLink()"
+            (click)="$event.stopPropagation()"
+            target="_blank"
+            regorForumColoring
+            [fgColor]="forumForeground()"
+         >
+            <fa-icon icon="external-link-square-alt" />
+         </a>
+      </h5>
+   </div>
+</div>

@@ -14,7 +14,6 @@
    border-radius: 1.3rem;
    overflow: hidden;
    border: 1px solid color-mix(in srgb, var(--comment-fg-resolved) 32%, var(--comment-bg-resolved));
-   // One continuous glass surface: header, body and footer are transparent and share this fill and sheen.
    background-color: var(--comment-bg-resolved);
    background-image:
       radial-gradient(110% 70% at 0% 0%, rgba(255, 255, 255, 0.3), transparent 60%),
@@ -31,8 +30,22 @@
    flex-direction: row;
    justify-content: space-between;
    gap: 0.5rem;
-   padding: 0.55rem 0.95rem;
+   padding: 0;
    cursor: pointer;
+}
+
+.collapsible {
+   display: grid;
+   grid-template-rows: 1fr;
+   transition: grid-template-rows 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   &.collapsible-closed {
+      grid-template-rows: 0fr;
+   }
+}
+
+.collapsible-inner {
+   overflow: hidden;
 }
 
 .comment-body {
@@ -52,438 +65,6 @@
    margin-right: 0.5rem;
 }
 
-.comment-text {
-   margin: 0;
-}
-
-.comment-media {
-   display: inline-flex;
-   align-items: center;
-   flex-wrap: wrap;
-   gap: 0.35rem;
-   margin-top: 0.5rem;
-   padding: 0.35rem;
-   border-radius: 0.6rem;
-}
-
-.comment-media-item {
-   display: flex;
-   align-items: center;
-}
-
-.comment-media-link {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   border-radius: 0.5rem;
-   overflow: hidden;
-   transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
-
-   &:hover {
-      transform: scale(1.04);
-   }
-}
-
-.gif-badge {
-   display: flex;
-   align-items: center;
-   justify-content: center;
-}
-
-.comment-media-still {
-   position: absolute;
-   inset: 0;
-}
-
-.comment-footer {
-   padding: 0.6rem 0.95rem 0.7rem;
-}
-
-.comment-footer-row {
-   display: flex;
-   align-items: center;
-   min-width: 0;
-}
-
-.opaq {
-   opacity: 0.7;
-}
-
-// The single actions button, projected into the user badge; it takes the badge's (glass or forum) text colour.
-.actions-trigger {
-   position: relative;
-   display: inline-flex;
-   align-items: center;
-   gap: 0.45rem;
-   flex: 0 0 auto;
-   height: 2.4rem;
-   min-width: 2.4rem;
-   padding: 0 0.75rem;
-   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-   border-radius: 999px;
-   background: color-mix(in srgb, currentColor 12%, transparent);
-   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-   color: inherit;
-   font: inherit;
-   font-size: 0.82rem;
-   font-weight: 700;
-   line-height: 1;
-   cursor: pointer;
-   -webkit-tap-highlight-color: transparent;
-   transition:
-      background-color 0.2s ease,
-      transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
-
-   // Grows the hit area to a comfortable touch target without changing the visual size.
-   &::after {
-      content: '';
-      position: absolute;
-      inset: -0.3rem;
-   }
-
-   &:hover,
-   &[aria-expanded='true'] {
-      background: color-mix(in srgb, currentColor 22%, transparent);
-   }
-
-   &:active {
-      transform: scale(0.95);
-   }
-
-   &:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 2px;
-   }
-
-   @media (max-width: 575.98px) {
-      gap: 0.35rem;
-      height: 2.2rem;
-      min-width: 2.2rem;
-      padding: 0 0.6rem;
-   }
-}
-
-.trigger-votes {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.3rem;
-   font-variant-numeric: tabular-nums;
-
-   // On the narrowest phones the name gets the room; the counts are still in the menu.
-   @media (max-width: 359.98px) {
-      display: none;
-   }
-}
-
-.trigger-icon {
-   font-size: 1.1rem;
-}
-
-// Rendered in the CDK overlay, but still scoped to this component's styles.
-.actions-menu {
-   // Fallbacks for browsers without relative colour syntax.
-   --menu-surface: #121419;
-   --menu-text: #f3f4f6;
-   --menu-accent: #ffffff;
-
-   display: flex;
-   flex-direction: column;
-   min-width: min(15rem, calc(100vw - 1rem));
-   max-width: min(20rem, calc(100vw - 1rem));
-   padding: 0.35rem;
-   border: 1px solid color-mix(in srgb, var(--menu-text) 14%, transparent);
-   border-radius: 1rem;
-   color: var(--menu-text);
-   background-color: color-mix(in srgb, var(--menu-surface) 95%, transparent);
-   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%);
-   -webkit-backdrop-filter: blur(16px) saturate(150%);
-   backdrop-filter: blur(16px) saturate(150%);
-   box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 1.2rem 2.4rem -1rem rgba(0, 0, 0, 0.8);
-   transform-origin: top right;
-   animation: actions-menu-in 0.14s cubic-bezier(0.2, 0.7, 0.3, 1);
-
-   // A deep shade of the forum colour, clamped dark enough that the near-white text stays readable
-   // whatever the forum palette is; the icons pick up a lightened forum foreground as an accent.
-   @supports (color: oklch(from red l c h)) {
-      --menu-surface: oklch(from var(--menu-bg) min(l, 0.22) min(c, 0.07) h);
-      --menu-text: oklch(from var(--menu-bg) 0.96 min(c, 0.02) h);
-      --menu-accent: oklch(from var(--menu-fg) max(l, 0.82) min(c, 0.14) h);
-   }
-
-   @media (prefers-reduced-motion: reduce) {
-      animation: none;
-   }
-}
-
-@keyframes actions-menu-in {
-   from {
-      opacity: 0;
-      transform: translateY(-0.25rem) scale(0.97);
-   }
-}
-
-.menu-item {
-   display: flex;
-   align-items: center;
-   gap: 0.75rem;
-   width: 100%;
-   min-height: 2.5rem;
-   padding: 0.5rem 0.75rem;
-   border: 0;
-   border-radius: 0.65rem;
-   background: transparent;
-   color: inherit;
-   font: inherit;
-   font-size: 0.92rem;
-   font-weight: 600;
-   line-height: 1.2;
-   text-align: left;
-   cursor: pointer;
-   -webkit-tap-highlight-color: transparent;
-   transition: background-color 0.15s ease;
-
-   &:hover,
-   &:focus-visible {
-      outline: none;
-      background: color-mix(in srgb, var(--menu-text) 10%, transparent);
-   }
-
-   &:active {
-      background: color-mix(in srgb, var(--menu-text) 16%, transparent);
-   }
-
-   // Finger-sized rows on touch devices.
-   @media (pointer: coarse) {
-      min-height: 2.9rem;
-      font-size: 1rem;
-   }
-}
-
-.menu-icon {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   flex: 0 0 1.25rem;
-   width: 1.25rem;
-   font-size: 1rem;
-   color: var(--menu-accent);
-}
-
-.menu-label {
-   flex: 1 1 auto;
-   min-width: 0;
-}
-
-.menu-meta {
-   display: inline-flex;
-   gap: 0.6rem;
-   flex: 0 0 auto;
-   font-size: 0.8rem;
-   font-variant-numeric: tabular-nums;
-   opacity: 0.75;
-}
-
-.menu-separator {
-   height: 1px;
-   margin: 0.3rem 0.5rem;
-   background: color-mix(in srgb, var(--menu-text) 12%, transparent);
-}
-
-div {
-   &.text-and-glyphs {
-      flex: 1 1 auto;
-      overflow: hidden;
-      min-width: 0;
-
-      & > h5 {
-         min-width: 0;
-
-         & > .comment-header-text {
-            display: block;
-            flex: 1 1 auto;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            min-width: 0;
-         }
-      }
-   }
-}
-
-$highlight-border-radius: 0.1rem;
-
-span.fallback-forum {
-   font-weight: 300;
-}
-
-h5.title {
-   display: flex;
-   align-items: center;
-   gap: 0.5rem;
-   margin: 0;
-   cursor: pointer;
-   font-size: 1.05rem;
-   font-weight: 600;
-
-   @media (max-width: 575.98px) {
-      font-size: 0.95rem;
-   }
-
-   ::ng-deep i {
-      padding-right: 0.3rem;
-   }
-}
-
-.title-glyph {
-   flex: 0 0 auto;
-}
-
-.arrow-icon {
-   flex: 0 0 auto;
-   margin-left: 0.35rem;
-   display: inline-flex;
-   align-items: center;
-}
-
-.chevron-primary {
-   color: var(--bs-primary);
-}
-
-:host ::ng-deep .highlight {
-   border-radius: $highlight-border-radius;
-   font-weight: bold;
-}
-
-::ng-deep code {
-   background-color: rgba(var(--bs-primary-rgb), 0.1);
-   border-radius: $highlight-border-radius;
-   padding-left: 0.3rem;
-   padding-right: 0.3rem;
-}
-
-::ng-deep a.link-badge-wrap,
-::ng-deep a:has(.link-badge) {
-   text-decoration: none;
-}
-
-::ng-deep .link-badge {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.28em;
-   padding: 0.1em 0.45em 0.1em 0.3em;
-   border-radius: 0.4em;
-   background: color-mix(in srgb, currentColor 11%, transparent);
-   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-   font-size: 0.82em;
-   font-weight: 600;
-   vertical-align: middle;
-   line-height: 1.4;
-   transition: background 0.15s ease;
-
-   &:hover {
-      background: color-mix(in srgb, currentColor 18%, transparent);
-   }
-
-   .link-badge-icon {
-      width: 0.9em;
-      height: 0.9em;
-      flex: 0 0 auto;
-   }
-
-   .link-badge-text {
-      text-decoration: none;
-   }
-}
-
-::ng-deep pre {
-   background-color: rgba(var(--bs-primary-rgb), 0.08);
-   border-radius: $highlight-border-radius;
-   padding: 0.3rem;
-}
-
-::ng-deep spoiler {
-   background-color: color-mix(in srgb, var(--regor-forum-fg, var(--bs-primary)) 14%, transparent);
-   border-radius: $highlight-border-radius;
-   padding-left: 0.3rem;
-   padding-right: 0.3rem;
-   color: transparent;
-
-   &:hover,
-   &:active,
-   &:focus {
-      color: var(--regor-forum-fg, var(--bs-primary));
-   }
-}
-
-.card-link-active {
-   cursor: pointer;
-}
-
-.blocked-message {
-   display: flex;
-   align-items: center;
-   justify-content: center;
-
-   > .frown {
-      font-size: 3rem;
-      margin-right: 0.5rem;
-   }
-}
-
-.comment-media {
-   padding: 0.2rem;
-   border-radius: 999px;
-
-   & > .comment-media-item {
-      cursor: pointer;
-   }
-}
-
-.comment-media-link {
-   position: relative;
-   height: $toolbar-height * 1.75;
-   width: $toolbar-height * 1.75;
-   border: 0.18rem solid var(--bs-primary);
-   border-radius: 50%;
-   background-size: cover;
-   background-position: center;
-   text-decoration: none;
-
-   &.youtube {
-      & > fa-icon {
-         font-size: $toolbar-height;
-
-         @media (max-width: 575.98px) {
-            font-size: $toolbar-height * 0.9;
-         }
-      }
-   }
-
-   &.gif {
-      & > div {
-         font-size: $toolbar-height * 0.6;
-         background-color: rgba(0, 0, 0, 0.67);
-         font-weight: 200;
-         border-radius: 50%;
-         height: $toolbar-height * 1.75 * 0.85;
-         width: $toolbar-height * 1.75 * 0.85;
-
-         @media (max-width: 575.98px) {
-            font-size: $toolbar-height * 0.5;
-            height: $toolbar-height * 1.25 * 0.8;
-            width: $toolbar-height * 1.25 * 0.8;
-         }
-      }
-   }
-
-   @media (max-width: 575.98px) {
-      height: $toolbar-height * 1.25;
-      width: $toolbar-height * 1.25;
-   }
-}
-
 .chevron {
    cursor: pointer;
    display: inline-flex;
@@ -492,3 +73,17 @@ h5.title {
    margin-left: 0.5rem;
    flex: 0 0 auto;
 }
+
+.chevron-flip {
+   transform: rotate(0deg);
+   transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   &.chevron-flip-collapsed {
+      transform: rotate(180deg);
+   }
+}
+
+.chevron-primary {
+   color: var(--bs-primary);
+}
+
