@@ -25,9 +25,12 @@
               ]
             },
             "optimization": {
+              "scripts": true,
               "styles": {
-                "inlineCritical": false
-              }
+                "inlineCritical": false,
+                "minify": true
+              },
+              "fonts": true
             },
             "allowedCommonJsDependencies": [
               "@firebase/app",
@@ -79,6 +82,10 @@
                 }
               ],
               "outputHashing": "all",
+              "aot": true,
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
