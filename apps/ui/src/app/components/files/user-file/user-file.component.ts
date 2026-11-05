@@ -89,6 +89,7 @@ export class UserFileComponent {
    public readonly customNameDraft = signal<string | null>(null);
    public readonly labelDraft = signal<string | null>(null);
    public readonly recentImages = signal<Media[]>([]);
+   protected readonly skeletonTiles = Array.from<void>({ length: 40 });
    private readonly imageCount = signal(0);
 
    constructor() {

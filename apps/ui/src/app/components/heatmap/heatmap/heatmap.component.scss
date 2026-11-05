@@ -7,10 +7,19 @@
 
 .hm-toolbar {
    display: inline-flex;
+   align-items: center;
    margin-bottom: 0.6rem;
    padding: 0.2rem;
    border-radius: 999px;
    background: rgba(var(--bs-primary-rgb), 0.1);
+}
+
+.hm-toolbar-sep {
+   width: 1px;
+   height: 1rem;
+   background: rgba(var(--bs-primary-rgb), 0.25);
+   margin: 0 0.25rem;
+   flex-shrink: 0;
 }
 
 .hm-toggle {
@@ -142,10 +151,62 @@
    flex-wrap: wrap;
    align-items: center;
    gap: 0.4rem;
-   margin: 0.7rem 0 0.3rem;
+   margin: 0.35rem 0 0.3rem;
+   animation: hm-controls-fade 0.3s ease 0.32s both;
+}
+
+@keyframes hm-controls-fade {
+   from { opacity: 0; }
+   to   { opacity: 1; }
+}
+
+.hm-arrow {
+   display: block;
+   margin: 0.55rem 0 0;
+
+   .hm-arrow-brick {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hm-brick-in 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+   }
+}
+
+@keyframes hm-brick-in {
+   from {
+      opacity: 0;
+      transform: scale(0.15);
+   }
+
+   60% {
+      transform: scale(1.18);
+   }
+
+   to {
+      opacity: 1;
+      transform: scale(1);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-arrow .hm-arrow-brick,
+   .hm-controls {
+      animation: none;
+   }
 }
 
 .hm-empty {
    margin: 0.8rem 0;
    font-weight: 600;
+}
+
+.hm-skeleton-svg {
+   display: block;
+
+   .hm-skeleton-axis {
+      fill: rgba(var(--bs-primary-rgb), 0.05);
+   }
+
+   .hm-skeleton-brick {
+      fill: rgba(var(--bs-primary-rgb), 0.11);
+   }
 }

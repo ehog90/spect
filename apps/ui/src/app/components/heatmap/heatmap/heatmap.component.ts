@@ -79,9 +79,20 @@ export class HeatmapComponent {
    public readonly watchedForums = signal<WatchedForum[]>([]);
    public readonly currentForum = signal<string | null>(null);
    public readonly is3d = signal(false);
+   public readonly showForums = signal(false);
 
    public readonly cells3d = computed(() =>
       this.cells().map(({ count, color, day, hour, label }) => ({ count, color, day, hour, label })),
+   );
+
+   private readonly SKELETON_DAYS = 90;
+   public readonly skeletonDays = computed(() => this.days().length || this.SKELETON_DAYS);
+   public readonly skeletonGridWidth = computed(() => this.gridBlockSize() * this.skeletonDays());
+   public readonly skeletonSvgWidth = computed(
+      () => this.hourAxisSize() + this.skeletonGridWidth() + this.extraPadding() + 55,
+   );
+   public readonly shimmerTo = computed(
+      () => `${this.hourAxisSize() + this.skeletonGridWidth() + 300} 0`,
    );
 
    public readonly activeForums = computed(() => {

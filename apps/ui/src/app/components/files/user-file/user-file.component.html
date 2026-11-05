@@ -1,4 +1,29 @@
-<regor-loading-decorator [streamMonitor]="mainStreamMonitor()" />
+@if (mainStreamMonitor().isActive) {
+   <div class="uf-skeleton">
+      @if (!displayedInDialog()) {
+         <div class="uf-sk-search"></div>
+      }
+      <div class="uf-sk-header">
+         <div class="uf-sk-avatar"></div>
+         <div class="uf-sk-lines">
+            <div class="uf-sk-line" style="width: 58%"></div>
+            <div class="uf-sk-line uf-sk-line-sm" style="width: 37%"></div>
+         </div>
+      </div>
+      <div class="uf-section uf-sk-section">
+         <div class="uf-sk-section-head"></div>
+         <div class="uf-sk-heatmap"></div>
+      </div>
+      <div class="uf-section uf-sk-section">
+         <div class="uf-sk-section-head"></div>
+         <div class="uf-image-grid">
+            @for (_ of skeletonTiles; track $index) {
+               <div class="uf-sk-tile"></div>
+            }
+         </div>
+      </div>
+   </div>
+}
 @if (!mainStreamMonitor().isActive && userStatus(); as user) {
    @if (!displayedInDialog()) {
       <regor-ui-user-search
