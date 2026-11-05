@@ -2,11 +2,11 @@
 export const BUILD_INFO = {
   "platform": "darwin",
   "arch": "arm64",
-  "buildDate": "2026-11-05T19:41:49.721Z",
+  "buildDate": "2026-11-05T19:43:34.310Z",
   "gitCommit": {
-    "subject": "Create reusable swipe directive and overlay component",
-    "hash": "9e4dfdbb19fbbf52c93ab3c4691d021dca688b66",
-    "shortHash": "9e4dfdbb",
-    "time": "2026-11-05T20:38:29+01:00"
+    "subject": "Refactor swipe gestures to use reusable directive and component",
+    "hash": "469c98d8405356ed732816f283625d15ed46612b",
+    "shortHash": "469c98d8",
+    "time": "2026-11-05T20:42:08+01:00"
   }
 } as const;

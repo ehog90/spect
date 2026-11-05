@@ -1,6 +1,6 @@
 import { Directive, ElementRef, EventEmitter, Input, OnInit, OnDestroy, Output, inject } from '@angular/core';
 import { CommentGestureService } from '@components/comment/comment-gesture.service';
-import { untilDestroyed } from '@ngneat/until-destroy';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 export interface SwipeAction {
    direction: 'left' | 'right';
@@ -15,6 +15,7 @@ export interface SwipeIndicator {
    onSwipeRight: () => void;
 }
 
+@UntilDestroy()
 @Directive({
    selector: '[regorSwipeable]',
    standalone: true,
