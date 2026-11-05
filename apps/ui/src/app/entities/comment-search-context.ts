@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/member-ordering */
-import deburr from 'lodash/deburr';
-import uniq from 'lodash/uniq';
+import { deburr, uniq } from '@helpers/array-utils';
 import { encode, decode } from '@frsource/base64';
 
 export type TextSearchLogicalOperator = 'AND' | 'OR';

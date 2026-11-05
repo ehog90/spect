@@ -4,7 +4,7 @@ import { ToggleEnableInactiveForums } from '@app/store/search/search.actions';
 import { SearchState } from '@app/store/search/search.state';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
-import deburr from 'lodash/deburr';
+import { deburr } from '@helpers/array-utils';
 import { UiTypeaheadComponent } from '../typeahead/ui-typeahead.component';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';

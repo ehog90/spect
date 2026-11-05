@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import chunk from 'lodash/chunk';
-import uniq from 'lodash/uniq';
+import { chunk, uniq } from '@helpers/array-utils';
 import { merge, Subject } from 'rxjs';
 import { bufferTime } from 'rxjs/operators';
 

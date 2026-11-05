@@ -6,7 +6,6 @@ import { CommentDataService } from '@services/data/comment-data.service';
 import { MediaDataService } from '@services/data/media-data.service';
 import { Store } from '@ngxs/store';
 import { SettingsState } from '@app/store/settings/settings.state';
-import slice from 'lodash/slice';
 import { RegorModalRef } from '@app/overlays/modal-ref';
 import { ToastService } from '@services/toast.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
@@ -486,9 +485,9 @@ export class MediaModalViewComponent {
    private setSubArrays() {
       const count = 5;
       const upper = this.getIndex(this.index + count + 1, true);
-      this.upperArray = slice(this.images, this.getIndex(this.index + 1, true), upper);
+      this.upperArray = this.images.slice(this.getIndex(this.index + 1, true), upper);
       const lower = this.getIndex(this.index - count, true);
-      this.lowerArray = slice(this.images, lower, this.getIndex(this.index, true));
+      this.lowerArray = this.images.slice(lower, this.getIndex(this.index, true));
    }
 
    // #endregion Private Methods (2)
