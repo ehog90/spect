@@ -15,12 +15,16 @@ import {
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
    CanvasTexture,
+   Color,
    ConeGeometry,
    CylinderGeometry,
    Group,
+   InstancedMesh,
+   Matrix4,
    Mesh,
    MeshBasicMaterial,
    PerspectiveCamera,
+   Quaternion,
    Raycaster,
    Scene,
    Sprite,
@@ -35,7 +39,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TimelineEvent, VotesTimeline } from '@app/types/timeline.type';
 import { DEFAULT_REPLAY_MINUTES, MIN_REPLAY_MINUTES, MAX_REPLAY_MINUTES } from '../interaction-relations';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
-import { computeLayout } from './layout-core';
+import { computeLayout } from '../layout-core';
 
 // ---- Internal types -------------------------------------------------------
 
@@ -81,6 +85,20 @@ type Pulse = {
    sprite: Sprite;
    /** The static edge mesh to brighten then fade (votes). */
    edgeMesh?: Mesh;
+};
+
+/** A directed user→user interaction strand carrying pulsating arrows. */
+type ArrowPair = {
+   /** Absolute event times (ms), ascending — the arrow count follows the cursor. */
+   times: number[];
+   origin: Vector3;
+   axis: Vector3;
+   length: number;
+   quaternion: Quaternion;
+   color: Color;
+   phase: number;
+   /** Events at or before the cursor. */
+   count: number;
 };
 
 // ---- Hot-comment tally entry shown in the panel --------------------------
@@ -174,53 +192,60 @@ type Pulse = {
          }
 
          <div class="g3-top-right">
-            @if (hasData()) {
-               <div class="g3-controls">
-                  <button type="button" class="g3-ctrl-btn" (click)="zoomOut()" title="Kicsinyítés">
-                     <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
-                  </button>
-                  <button type="button" class="g3-ctrl-btn" (click)="zoomIn()" title="Nagyítás">
-                     <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
-                  </button>
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn"
-                     [class.active]="autoRotate()"
-                     (click)="toggleAutoRotate()"
-                     title="Automatikus forgás"
-                  >
-                     <fa-icon [icon]="['fas', 'rotate']" />
-                  </button>
-                  <button
-                     type="button"
-                     class="g3-ctrl-btn"
-                     (click)="toggleFullscreen()"
-                     [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
-                  >
-                     <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
-                  </button>
-               </div>
-               <div class="g3-conn">
-                  <regor-range-selector
-                     [value]="minutes()"
-                     (valueChange)="onMinutesChange($event)"
-                     [min]="minutesMin"
-                     [max]="minutesMax"
-                     [step]="minutesStep"
-                     ariaLabel="Ablak (perc)"
-                     [textTemplateStable]="connStable"
-                     [textTemplateDirty]="connDirty"
-                  />
-                  <ng-template let-value #connStable>
-                     <span class="g3-conn-label">{{ value >= 1440 ? '1 nap' : value + ' perc' }} ablak</span>
-                  </ng-template>
-                  <ng-template let-value #connDirty>
-                     <span class="g3-conn-label g3-conn-dirty"
-                        >{{ value >= 1440 ? '1 nap' : value + ' perc' }} ablak</span
-                     >
-                  </ng-template>
-               </div>
-            }
+            <div class="g3-controls" [class.g3-controls-idle]="!hasData()" [attr.inert]="hasData() ? null : ''">
+               <button type="button" class="g3-ctrl-btn" (click)="zoomOut()" title="Kicsinyítés">
+                  <fa-icon [icon]="['fas', 'magnifying-glass-minus']" />
+               </button>
+               <button type="button" class="g3-ctrl-btn" (click)="zoomIn()" title="Nagyítás">
+                  <fa-icon [icon]="['fas', 'magnifying-glass-plus']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  [class.active]="autoRotate()"
+                  (click)="toggleAutoRotate()"
+                  title="Automatikus forgás"
+               >
+                  <fa-icon [icon]="['fas', 'rotate']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  [class.active]="arrowsOn()"
+                  (click)="toggleArrows()"
+                  [title]="arrowsOn() ? 'Nyilak elrejtése' : 'Pulzáló nyilak megjelenítése'"
+                  [attr.aria-pressed]="arrowsOn()"
+               >
+                  <fa-icon [icon]="['fas', 'right-long']" />
+               </button>
+               <button
+                  type="button"
+                  class="g3-ctrl-btn"
+                  (click)="toggleFullscreen()"
+                  [title]="isFullscreen() ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'"
+               >
+                  <fa-icon [icon]="['fas', isFullscreen() ? 'compress' : 'expand']" />
+               </button>
+            </div>
+            <div class="g3-conn">
+               <regor-range-selector
+                  [value]="minutes()"
+                  (valueChange)="onMinutesChange($event)"
+                  [min]="minutesMin"
+                  [max]="minutesMax"
+                  [step]="minutesStep"
+                  [commitOnRelease]="true"
+                  ariaLabel="Időablak"
+                  [textTemplateStable]="connStable"
+                  [textTemplateDirty]="connDirty"
+               />
+               <ng-template let-value #connStable>
+                  <span class="g3-conn-label">{{ formatWindow(value) }} ablak</span>
+               </ng-template>
+               <ng-template let-value #connDirty>
+                  <span class="g3-conn-label g3-conn-dirty">{{ formatWindow(value) }} ablak</span>
+               </ng-template>
+            </div>
             <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
          </div>
       </div>
@@ -253,6 +278,11 @@ export class ForumInteractionReplay3dComponent {
    private pickables: Pickable[] = [];
    /** Edge meshes keyed by 'voterId_recipientId_up|down'. */
    private edgeMeshes = new Map<string, Mesh>();
+   private arrowMesh?: InstancedMesh;
+   private arrowPairs: ArrowPair[] = [];
+   private arrowsLive = false;
+   private arrowCursorMs = -1;
+   private readonly MAX_ARROWS_PER_PAIR = 5;
    private nodePositions = new Map<string, Vector3>();
    private nodeSprites = new Map<string, Sprite>();
    private nodeBaseScale = new Map<string, number>();
@@ -333,6 +363,7 @@ export class ForumInteractionReplay3dComponent {
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
    protected readonly autoRotate = signal(false);
+   protected readonly arrowsOn = signal(true);
 
    /** Duration of the loaded window in ms; used as slider max. */
    protected windowMs = 0;
@@ -704,6 +735,8 @@ export class ForumInteractionReplay3dComponent {
          }
       });
 
+      this.buildArrows(group);
+
       // Frame camera
       const bound = new Vector3();
       positions.forEach((p) => bound.max(new Vector3(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z))));
@@ -723,6 +756,121 @@ export class ForumInteractionReplay3dComponent {
       });
 
       this.requestRender();
+   }
+
+   // ---- Pulsating interaction arrows ---------------------------------------
+
+   /** Group events into directed strands and allocate one instanced cone pool for all arrows. */
+   private buildArrows(group: Group): void {
+      const strands = new Map<string, ArrowPair>();
+      const records = this.events as (ReplayEventRecord & { edgeKey?: string })[];
+      for (const rec of records) {
+         if (!rec.edgeKey || !rec.fromPos) continue;
+         let pair = strands.get(rec.edgeKey);
+         if (!pair) {
+            const axis = new Vector3().subVectors(rec.toPos, rec.fromPos);
+            const length = axis.length();
+            if (length < 1e-4) continue;
+            axis.divideScalar(length);
+            // Offset each strand sideways so up/down/reply and the reverse direction stay distinguishable.
+            const kind = rec.type === 'reply' ? 2 : rec.voteDir === 1 ? 0 : 1;
+            let side = new Vector3().crossVectors(axis, new Vector3(0, 1, 0));
+            if (side.lengthSq() < 1e-4) side = new Vector3(1, 0, 0);
+            side.normalize().multiplyScalar(0.7 + kind * 0.9);
+            pair = {
+               times: [],
+               origin: rec.fromPos.clone().add(side),
+               axis,
+               length,
+               quaternion: new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), axis),
+               color: new Color(rec.color),
+               phase: Math.random() * Math.PI * 2,
+               count: 0,
+            };
+            strands.set(rec.edgeKey, pair);
+         }
+         pair.times.push(rec.timeMs);
+      }
+
+      this.arrowPairs = Array.from(strands.values());
+      if (this.arrowPairs.length === 0) return;
+
+      const mat = new MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false });
+      const mesh = new InstancedMesh(
+         new ConeGeometry(0.5, 1.4, 8),
+         mat,
+         this.arrowPairs.length * this.MAX_ARROWS_PER_PAIR,
+      );
+      mesh.count = 0;
+      mesh.frustumCulled = false;
+      group.add(mesh);
+      this.arrowMesh = mesh;
+      this.arrowCursorMs = -1;
+   }
+
+   /**
+    * Lay out the arrows for the current cursor. More interactions on a strand
+    * means more arrows, bigger and faster pulses. Returns true while any arrow is visible.
+    */
+   private updateArrows(now: number): boolean {
+      const mesh = this.arrowMesh;
+      if (!mesh) return false;
+      if (!this.arrowsOn()) {
+         mesh.visible = false;
+         return false;
+      }
+      mesh.visible = true;
+
+      const cursorAbs = this._fromMs + this.cursorMs();
+      if (cursorAbs !== this.arrowCursorMs) {
+         this.arrowCursorMs = cursorAbs;
+         for (const pair of this.arrowPairs) {
+            // Upper bound: number of events at or before the cursor.
+            let lo = 0;
+            let hi = pair.times.length;
+            while (lo < hi) {
+               const mid = (lo + hi) >> 1;
+               if (pair.times[mid] <= cursorAbs) lo = mid + 1;
+               else hi = mid;
+            }
+            pair.count = lo;
+         }
+      }
+
+      const t = now / 1000;
+      const matrix = new Matrix4();
+      const position = new Vector3();
+      const scale = new Vector3();
+      let slot = 0;
+      for (const pair of this.arrowPairs) {
+         if (pair.count === 0) continue;
+         const n = Math.min(this.MAX_ARROWS_PER_PAIR, 1 + Math.floor(Math.log2(pair.count)));
+         const size = 1 + 0.2 * (n - 1);
+         const flow = 0.22 + 0.05 * n;
+         for (let i = 0; i < n; i++) {
+            const progress = (t * flow + i / n + pair.phase) % 1;
+            const pulse = 0.78 + 0.22 * Math.sin(t * (3 + n) + pair.phase + i * 1.7);
+            const fade = Math.sin(Math.PI * progress);
+            const s = size * pulse * (0.35 + 0.65 * fade);
+            position.copy(pair.origin).addScaledVector(pair.axis, pair.length * (0.1 + 0.8 * progress));
+            scale.set(s, s, s);
+            matrix.compose(position, pair.quaternion, scale);
+            mesh.setMatrixAt(slot, matrix);
+            mesh.setColorAt(slot, pair.color);
+            slot++;
+         }
+      }
+      mesh.count = slot;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      return slot > 0;
+   }
+
+   public toggleArrows(): void {
+      this.arrowsOn.update((v) => !v);
+      this.arrowsLive = this.updateArrows(performance.now());
+      if (this.arrowsLive) this.startAnimation();
+      else this.requestRender();
    }
 
    private addNodeSprite(group: Group, name: string, position: Vector3, scale: number, ring: string): Sprite {
@@ -942,7 +1090,9 @@ export class ForumInteractionReplay3dComponent {
          this.cursorIndex.set(newIdx);
          this.cursorMs.set(newMs);
       });
-      this.requestRender();
+      // Arrow counts follow the cursor, so refresh them through the render loop.
+      if (this.arrowMesh && this.arrowsOn()) this.startAnimation();
+      else this.requestRender();
    }
 
    // ---- Animation loop -----------------------------------------------------
@@ -957,16 +1107,19 @@ export class ForumInteractionReplay3dComponent {
          }
          this.tickPulses(now);
          this.tickNodeScales();
+         this.arrowsLive = this.updateArrows(now);
          if (this.autoRotate()) this.controls?.update();
          if (this.renderer && this.scene && this.camera) {
             this.renderer.render(this.scene, this.camera);
          }
-         if (this.activePulses.length || this.playing() || this.autoRotate() || this.nodeScalesDirty) {
+         const busy = this.activePulses.length > 0 || this.playing() || this.nodeScalesDirty;
+         // Playback finished and the scene has settled — finalize any recording,
+         // even if autorotate or arrows keep the loop running.
+         if (!busy && this.recording()) this.stopRecording();
+         if (busy || this.autoRotate() || this.arrowsLive) {
             this.animFrame = requestAnimationFrame(loop);
          } else {
             this.animFrame = 0;
-            // Playback finished and the scene has settled — finalize any recording.
-            if (this.recording()) this.stopRecording();
          }
       };
       this.animFrame = requestAnimationFrame(loop);
@@ -1349,6 +1502,19 @@ export class ForumInteractionReplay3dComponent {
       this.minutesChange.emit(value);
    }
 
+   /** Formats a window length in minutes as e.g. "45 perc", "3 óra", "1 nap 6 óra". */
+   protected formatWindow(totalMinutes: number): string {
+      const total = Math.max(0, Math.round(totalMinutes));
+      const days = Math.floor(total / 1440);
+      const hours = Math.floor((total % 1440) / 60);
+      const minutes = total % 60;
+      const parts: string[] = [];
+      if (days > 0) parts.push(`${days} nap`);
+      if (hours > 0) parts.push(`${hours} óra`);
+      if (minutes > 0 || parts.length === 0) parts.push(`${minutes} perc`);
+      return parts.join(' ');
+   }
+
    // ---- Dispose ------------------------------------------------------------
 
    private disposeGraph(): void {
@@ -1361,6 +1527,9 @@ export class ForumInteractionReplay3dComponent {
          this.scene.remove(this.pulseGroup);
       }
       this.graphGroup?.traverse((obj) => {
+         if (obj instanceof InstancedMesh) {
+            obj.dispose();
+         }
          if (obj instanceof Mesh) {
             obj.geometry.dispose();
             (obj.material as MeshBasicMaterial).dispose();
@@ -1373,6 +1542,10 @@ export class ForumInteractionReplay3dComponent {
       this.pulseGroup = undefined;
       this.pickables = [];
       this.edgeMeshes.clear();
+      this.arrowMesh = undefined;
+      this.arrowPairs = [];
+      this.arrowsLive = false;
+      this.arrowCursorMs = -1;
       this.nodePositions.clear();
       this.nodeSprites.clear();
       this.nodeBaseScale.clear();

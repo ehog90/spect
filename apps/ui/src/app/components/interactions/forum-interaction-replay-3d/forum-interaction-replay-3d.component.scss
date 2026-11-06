@@ -185,6 +185,11 @@
    justify-content: flex-end;
    gap: 0.4rem;
    max-width: 100%;
+
+   // Keeps its space while there is no data so the window slider doesn't jump.
+   &.g3-controls-idle {
+      visibility: hidden;
+   }
 }
 
 .g3-ctrl-sep {

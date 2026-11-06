@@ -40,6 +40,7 @@ import {
    DEFAULT_MAX_EDGES,
 } from '../interaction-relations';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
+import { computeLayout } from '../layout-core';
 import { Store } from '@ngxs/store';
 import { VoteState } from '@app/store/vote/vote.state';
 import {
@@ -657,89 +658,32 @@ export class ForumInteractionMesh3dComponent {
       });
    }
 
-   /** Lightweight 3D force-directed layout (Fruchterman–Reingold style). */
+   /** 3D force-directed layout shared with the replay view (see layout-core). */
    private layout(graph: VoteRelationGraph): Map<string, Vector3> {
       const ids = graph.nodeIds;
-      const n = ids.length;
+      const indexOf = new Map<string, number>(ids.map((id, i) => [id, i]));
       // When clique mode is on, upvote edges pull harder so users who vote
-      // each other up collapse into tight clusters (mutual upvotes pull twice).
+      // each other up collapse into tight clusters.
       const cluster = this.clusterCliques();
       const maxUp = cluster ? Math.max(1, ...graph.edges.map((e) => e.up)) : 1;
-      const pos = new Map<string, Vector3>();
-      // Seed on a sphere so the simulation starts spread out and deterministic-ish.
-      ids.forEach((id, i) => {
-         const phi = Math.acos(1 - (2 * (i + 0.5)) / n);
-         const theta = Math.PI * (3 - Math.sqrt(5)) * i;
-         pos.set(
-            id,
-            new Vector3(
-               Math.cos(theta) * Math.sin(phi),
-               Math.cos(phi),
-               Math.sin(theta) * Math.sin(phi),
-            ).multiplyScalar(24),
-         );
-      });
 
-      const k = 14; // ideal edge length
-      // Repulsion is O(n²) per step, so scale the step count down as the graph
-      // grows to keep large layouts (thousands of profiles) from freezing the
-      // tab. Small graphs still get the full, high-quality pass.
-      const iterations = Math.max(50, Math.min(320, Math.round(80000 / Math.max(1, n))));
-      let temp = k * 1.5;
-      const forces = new Map<string, Vector3>(ids.map((id) => [id, new Vector3()]));
-      const delta = new Vector3();
-
-      for (let step = 0; step < iterations; step++) {
-         forces.forEach((f) => f.set(0, 0, 0));
-
-         // Repulsion between every pair.
-         for (let i = 0; i < n; i++) {
-            const a = pos.get(ids[i])!;
-            const fa = forces.get(ids[i])!;
-            for (let j = i + 1; j < n; j++) {
-               const b = pos.get(ids[j])!;
-               delta.subVectors(a, b);
-               let dist = delta.length();
-               if (dist < 0.05) {
-                  delta.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5);
-                  dist = delta.length() || 0.05;
-               }
-               const rep = (k * k) / dist;
-               delta.multiplyScalar(rep / dist);
-               fa.add(delta);
-               forces.get(ids[j])!.sub(delta);
-            }
+      const edgePairs: number[] = [];
+      const weights: number[] = [];
+      for (const edge of graph.edges) {
+         const a = indexOf.get(edge.from);
+         const b = indexOf.get(edge.to);
+         if (a === undefined || b === undefined) {
+            continue;
          }
-
-         // Attraction along edges.
-         for (const edge of graph.edges) {
-            const a = pos.get(edge.from);
-            const b = pos.get(edge.to);
-            if (!a || !b) {
-               continue;
-            }
-            delta.subVectors(a, b);
-            const dist = delta.length() || 0.05;
-            let att = (dist * dist) / k;
-            if (cluster && edge.up > 0) {
-               att *= 1 + 3 * Math.sqrt(edge.up / maxUp);
-            }
-            delta.multiplyScalar(att / dist);
-            forces.get(edge.from)!.sub(delta);
-            forces.get(edge.to)!.add(delta);
-         }
-
-         // Apply with cooling + mild gravity to keep it centred.
-         for (const id of ids) {
-            const p = pos.get(id)!;
-            const f = forces.get(id)!;
-            const len = f.length() || 1;
-            p.addScaledVector(f, Math.min(len, temp) / len);
-            p.addScaledVector(p, -0.012);
-         }
-         temp = Math.max(k * 0.1, temp * 0.985);
+         edgePairs.push(a, b);
+         weights.push(cluster && edge.up > 0 ? 1 + 3 * Math.sqrt(edge.up / maxUp) : 1);
       }
 
+      const { positions } = computeLayout(ids.length, Int32Array.from(edgePairs), Float32Array.from(weights));
+      const pos = new Map<string, Vector3>();
+      ids.forEach((id, i) => {
+         pos.set(id, new Vector3(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]));
+      });
       return pos;
    }
 

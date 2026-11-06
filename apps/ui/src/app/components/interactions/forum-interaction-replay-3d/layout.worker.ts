@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { computeLayout } from './layout-core';
+import { computeLayout } from '../layout-core';
 
 type LayoutRequest = {
    reqId: number;

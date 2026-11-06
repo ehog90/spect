@@ -198,48 +198,6 @@
          </div>
       }
 
-      @if (dataMode() === 'user') {
-         @let data = summary();
-         @if (data && !summaryMonitor().isActive) {
-            <div class="vs-stats">
-               <div class="vs-stat">
-                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Kapott upvote</span>
-                  <span class="vs-stat-value vs-up">{{ data.receivedUpvotes }}</span>
-               </div>
-               <div class="vs-stat">
-                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Kapott downvote</span>
-                  <span class="vs-stat-value vs-down">{{ data.receivedDownvotes }}</span>
-               </div>
-               <div class="vs-stat">
-                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Adott upvote</span>
-                  <span class="vs-stat-value vs-up">{{ data.givenUpvotes }}</span>
-               </div>
-               <div class="vs-stat">
-                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Adott downvote</span>
-                  <span class="vs-stat-value vs-down">{{ data.givenDownvotes }}</span>
-               </div>
-            </div>
-         }
-      } @else {
-         @let rel = forumRelations();
-         @if (rel && !forumMonitor().isActive) {
-            <div class="vs-stats vs-stats-forum">
-               <div class="vs-stat">
-                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Összes upvote</span>
-                  <span class="vs-stat-value vs-up">{{ rel.totalUpvotes }}</span>
-               </div>
-               <div class="vs-stat">
-                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Összes downvote</span>
-                  <span class="vs-stat-value vs-down">{{ rel.totalDownvotes }}</span>
-               </div>
-               <div class="vs-stat">
-                  <span class="vs-stat-label"><fa-icon icon="reply" /> Összes válasz</span>
-                  <span class="vs-stat-value vs-reply">{{ rel.totalReplies }}</span>
-               </div>
-            </div>
-         }
-      }
-
       <div class="vs-viewtoggle">
          @if (dataMode() === 'user') {
             <regor-ui-segmented
@@ -300,6 +258,48 @@
                (daysBackChange)="setDaysBack($event)"
                (daysBackConfirmed)="onRangeChanged()"
             />
+         }
+      }
+
+      @if (dataMode() === 'user') {
+         @let data = summary();
+         @if (data && !summaryMonitor().isActive) {
+            <div class="vs-stats">
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Kapott upvote</span>
+                  <span class="vs-stat-value vs-up">{{ data.receivedUpvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Kapott downvote</span>
+                  <span class="vs-stat-value vs-down">{{ data.receivedDownvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Adott upvote</span>
+                  <span class="vs-stat-value vs-up">{{ data.givenUpvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Adott downvote</span>
+                  <span class="vs-stat-value vs-down">{{ data.givenDownvotes }}</span>
+               </div>
+            </div>
+         }
+      } @else if (forumView() !== 'replay') {
+         @let rel = forumRelations();
+         @if (rel && !forumMonitor().isActive) {
+            <div class="vs-stats vs-stats-forum">
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-up" /> Összes upvote</span>
+                  <span class="vs-stat-value vs-up">{{ rel.totalUpvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="arrow-down" /> Összes downvote</span>
+                  <span class="vs-stat-value vs-down">{{ rel.totalDownvotes }}</span>
+               </div>
+               <div class="vs-stat">
+                  <span class="vs-stat-label"><fa-icon icon="reply" /> Összes válasz</span>
+                  <span class="vs-stat-value vs-reply">{{ rel.totalReplies }}</span>
+               </div>
+            </div>
          }
       }
    </section>
