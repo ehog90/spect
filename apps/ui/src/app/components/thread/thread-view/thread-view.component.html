@@ -126,6 +126,12 @@
                   }
                </span>
             }
+            @if (typing()) {
+               <span class="chron-pill chron-pill--typing" role="status" aria-live="polite">
+                  <span class="chron-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  Valaki gépel…
+               </span>
+            }
             @if (pendingLive().length > 0) {
                @if (fetchingAll()) {
                   <span class="chron-pill chron-pill--pending">

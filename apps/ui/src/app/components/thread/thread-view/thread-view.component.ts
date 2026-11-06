@@ -68,6 +68,8 @@ const MAX_DEPTH_COMPACT = 4;
 const LIVE_BATCH_MS = 300;
 /** How long a live-updated comment keeps its highlight. */
 const FRESH_MS = 4000;
+/** How long a typing tick keeps the indicator up when no comment follows. */
+const TYPING_TTL_MS = 8000;
 
 @Component({
    selector: 'regor-thread-view',
@@ -97,6 +99,7 @@ export class ThreadViewComponent implements OnInit {
    private readonly liveData = inject(LiveDataService);
    private readonly injector = inject(Injector);
    private readonly freshTimers = new Set<ReturnType<typeof setTimeout>>();
+   private typingTimer?: ReturnType<typeof setTimeout>;
    private readonly listHost = viewChild<ElementRef<HTMLElement>>('listHost');
    private readonly haystacks = new Map<string, string>();
    private readonly verticalHaystacks = new Map<string, string>();
@@ -145,6 +148,9 @@ export class ThreadViewComponent implements OnInit {
    });
    /** Live comments that cannot be placed yet: their parent, or the end of the thread, has not been loaded. */
    public readonly pendingLive = signal<Comment[]>([]);
+
+   /** Someone is typing a comment in this thread. Cleared when a comment arrives or after a short timeout. */
+   public readonly typing = signal(false);
    /** Comments that arrived live and were placed into the tree during this visit. */
    public readonly liveAdded = signal(0);
    /** Comments that were just changed live (new, or with a new vote); highlighted for a few seconds. */
@@ -250,6 +256,7 @@ export class ThreadViewComponent implements OnInit {
       this.destroyRef.onDestroy(() => {
          this.cancelRequests();
          this.freshTimers.forEach((timer) => clearTimeout(timer));
+         this.clearTyping();
       });
 
       afterNextRender(() => {
@@ -326,6 +333,7 @@ export class ThreadViewComponent implements OnInit {
          const subscription = untracked(() => this.startLiveStream(threadId));
          onCleanup(() => {
             subscription.unsubscribe();
+            this.clearTyping();
             this.liveData.leaveThread(threadId);
          });
       });
@@ -495,21 +503,42 @@ export class ThreadViewComponent implements OnInit {
    private startLiveStream(threadId: string): Subscription {
       // Only this thread's events are sent to the thread room; the filters stay as a guard for shared subjects.
       void this.liveData.joinThread(threadId).catch(() => undefined);
-      return merge(
-         this.liveData.commentEvents.pipe(
-            filter((comment) => String(comment.threadBody?.threadId) === threadId),
-            map((comment): ThreadLiveItem => ({ kind: 'comment', comment })),
-         ),
-         this.liveData.voteEvents.pipe(
-            filter((vote) => String(vote.threadId) === threadId),
-            map((vote): ThreadLiveItem => ({ kind: 'vote', vote })),
-         ),
-      )
-         .pipe(
-            bufferTime(LIVE_BATCH_MS),
-            filter((batch) => batch.length > 0),
+      const stream = new Subscription();
+      stream.add(
+         merge(
+            this.liveData.commentEvents.pipe(
+               filter((comment) => String(comment.threadBody?.threadId) === threadId),
+               map((comment): ThreadLiveItem => ({ kind: 'comment', comment })),
+            ),
+            this.liveData.voteEvents.pipe(
+               filter((vote) => String(vote.threadId) === threadId),
+               map((vote): ThreadLiveItem => ({ kind: 'vote', vote })),
+            ),
          )
-         .subscribe((batch) => this.applyLive(batch));
+            .pipe(
+               bufferTime(LIVE_BATCH_MS),
+               filter((batch) => batch.length > 0),
+            )
+            .subscribe((batch) => this.applyLive(batch)),
+      );
+      stream.add(
+         this.liveData.tickEvents
+            .pipe(filter((tick) => tick.eventType === 'TYPING' && String(tick.threadId) === threadId))
+            .subscribe(() => this.showTyping()),
+      );
+      return stream;
+   }
+
+   private showTyping() {
+      this.typing.set(true);
+      clearTimeout(this.typingTimer);
+      this.typingTimer = setTimeout(() => this.clearTyping(), TYPING_TTL_MS);
+   }
+
+   private clearTyping() {
+      clearTimeout(this.typingTimer);
+      this.typingTimer = undefined;
+      this.typing.set(false);
    }
 
    private applyLive(batch: ThreadLiveItem[]) {
@@ -527,6 +556,7 @@ export class ThreadViewComponent implements OnInit {
          this.applyLiveVotes(votes);
       }
       if (comments.length > 0) {
+         this.clearTyping();
          this.pendingLive.update((pending) => {
             const merged = new Map(pending.map((comment) => [comment.commentBody.disqusId, comment]));
             comments.forEach((comment) => {
@@ -713,6 +743,7 @@ export class ThreadViewComponent implements OnInit {
       this.pendingLive.set([]);
       this.liveAdded.set(0);
       this.freshKeys.set(new Set());
+      this.clearTyping();
       this.collapsed.set(new Set());
       this.haystacks.clear();
       this.verticalHaystacks.clear();
