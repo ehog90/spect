@@ -219,3 +219,34 @@ socket.on('backfill_progress', (message: BackfillProgressMessage) => {
 - Every client is joined to the `backfill_progress` room automatically when it connects.
 - If a snapshot has already been received, the client gets it immediately on connect.
 - Each later Kafka message is broadcast to the room as a `backfill_progress` event with the same payload.
+
+## Thread subscriptions
+
+A UI that shows a single thread can subscribe to that thread's events instead of filtering the global streams.
+
+```ts
+import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:3000', { path: '/live' });
+
+socket.emit('join-thread', threadId);
+socket.on('comments', (comment: Comment) => {
+  // only comments whose threadBody.threadId equals threadId
+});
+socket.on('regorings', (comment: Comment) => {});
+socket.on('votes', (vote: Vote) => {});
+socket.on('ticks', (tick: TickEvent) => {});
+
+// When the view no longer needs the thread:
+socket.emit('leave-thread', threadId);
+```
+
+- `join-thread` and `leave-thread` take the thread ID as a string. An empty or non-string value is logged and ignored.
+- A socket can join several threads on the same connection. Each thread is a Socket.IO room named `thread:<threadId>`.
+- Events are delivered under the same event names and with the same payloads as the global streams. The thread ID is read from `threadBody.threadId` for `comments` and `regorings`, and from `threadId` for `votes` and `ticks`.
+- Only events published after the join are delivered. Joining does not replay earlier events.
+- `saved_media` events carry no thread ID, so they are never sent to thread rooms. Use the global `saved_media` room instead.
+- `ticks` events with a `null` `threadId` (for example `MEDIA`) are only sent to the global `ticks` room.
+- Thread rooms are additive. A socket that also joins the global room for an event type receives each event once.
+- Socket.IO removes the socket from all rooms when it disconnects, so there is no need to leave on disconnect.
+

@@ -20,9 +20,15 @@ export const LIVE_EVENT_ROOMS = {
 export type LiveEventRoom =
   (typeof LIVE_EVENT_ROOMS)[keyof typeof LIVE_EVENT_ROOMS];
 
+export function threadRoom(threadId: string): string {
+  return `thread:${threadId}`;
+}
+
 export type LiveEventsClientEvents = {
   'join-room': (room: LiveEventRoom) => void;
   'leave-room': (room: LiveEventRoom) => void;
+  'join-thread': (threadId: string) => void;
+  'leave-thread': (threadId: string) => void;
 };
 
 export type LiveEventsServerEvents = {

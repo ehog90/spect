@@ -19,7 +19,7 @@ import type {
   TickEvent,
   Vote,
 } from '../types/live-events.types.js';
-import { LIVE_EVENT_ROOMS } from './live-events.types.js';
+import { LIVE_EVENT_ROOMS, threadRoom } from './live-events.types.js';
 import type {
   LiveEventsClientEvents,
   LiveEventsServerEvents,
@@ -80,8 +80,47 @@ export class LiveEventsGateway
     this.logger.log(`🚪 Client ${client.id} left room: ${room}`);
   }
 
+  @SubscribeMessage('join-thread')
+  joinThread(
+    @ConnectedSocket()
+    client: Socket<LiveEventsClientEvents, LiveEventsServerEvents>,
+    @MessageBody() threadId: string,
+  ): void {
+    if (typeof threadId !== 'string' || threadId === '') {
+      this.logger.warn(
+        `⚠️ Client ${client.id} sent an invalid thread ID to join`,
+      );
+      return;
+    }
+    void client.join(threadRoom(threadId));
+    this.logger.log(`🧵 Client ${client.id} joined thread ${threadId}`);
+  }
+
+  @SubscribeMessage('leave-thread')
+  leaveThread(
+    @ConnectedSocket()
+    client: Socket<LiveEventsClientEvents, LiveEventsServerEvents>,
+    @MessageBody() threadId: string,
+  ): void {
+    if (typeof threadId !== 'string' || threadId === '') {
+      this.logger.warn(
+        `⚠️ Client ${client.id} sent an invalid thread ID to leave`,
+      );
+      return;
+    }
+    void client.leave(threadRoom(threadId));
+    this.logger.log(`🧵 Client ${client.id} left thread ${threadId}`);
+  }
+
   emitComment(comment: Comment): void {
-    this.server.to(LIVE_EVENT_ROOMS.comments).emit('comments', comment);
+    this.server
+      .to(
+        this.targetRooms(
+          LIVE_EVENT_ROOMS.comments,
+          comment.threadBody.threadId,
+        ),
+      )
+      .emit('comments', comment);
     const author = comment.commentBody.author;
     this.logger.log(
       `💬 Emitted comment ${comment.commentBody.disqusId} by ${author.displayName || author.userName || author.userId} in thread ${comment.threadBody.threadId}`,
@@ -96,19 +135,30 @@ export class LiveEventsGateway
   }
 
   emitTick(tick: TickEvent): void {
-    this.server.to(LIVE_EVENT_ROOMS.ticks).emit('ticks', tick);
+    this.server
+      .to(this.targetRooms(LIVE_EVENT_ROOMS.ticks, tick.threadId))
+      .emit('ticks', tick);
     this.logger.log('⏱️ Emitted ticks event');
   }
 
   emitVote(vote: Vote): void {
-    this.server.to(LIVE_EVENT_ROOMS.votes).emit('votes', vote);
+    this.server
+      .to(this.targetRooms(LIVE_EVENT_ROOMS.votes, vote.threadId))
+      .emit('votes', vote);
     this.logger.log(
       `🗳️ Emitted vote ${vote.voteId} by ${vote.voterUserId} for ${vote.recipientUserId} on comment ${vote.commentId}: ${vote.votePrev} -> ${vote.vote}`,
     );
   }
 
   emitRegoring(comment: Comment): void {
-    this.server.to(LIVE_EVENT_ROOMS.regorings).emit('regorings', comment);
+    this.server
+      .to(
+        this.targetRooms(
+          LIVE_EVENT_ROOMS.regorings,
+          comment.threadBody.threadId,
+        ),
+      )
+      .emit('regorings', comment);
     const author = comment.commentBody.author;
     this.logger.log(
       `🔁 Emitted regoring ${comment.commentBody.disqusId} by ${author.displayName || author.userName || author.userId} in thread ${comment.threadBody.threadId}`,
@@ -131,5 +181,10 @@ export class LiveEventsGateway
     this.logger.log(
       `🗂️ Emitted backfill progress ${message.backfillId}: ${message.status} (${message.forumsCompleted}/${message.forumsTotal} forums, ${message.totalComments} comments)`,
     );
+  }
+
+  // One broadcast covers both rooms, so a client joined to each of them still receives the event only once.
+  private targetRooms(room: LiveEventRoom, threadId?: string | null): string[] {
+    return threadId ? [room, threadRoom(threadId)] : [room];
   }
 }
