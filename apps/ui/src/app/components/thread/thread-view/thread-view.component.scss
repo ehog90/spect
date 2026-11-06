@@ -6,7 +6,6 @@
    --chron-line: color-mix(in srgb, var(--bs-primary) 45%, transparent);
    --chron-line-w: 2px;
    --chron-elbow-y: 1.2rem;
-   --chron-more-h: 2rem;
    --chron-edge: color-mix(in srgb, var(--bs-primary) 22%, transparent);
    --chron-glass: color-mix(in srgb, var(--bs-body-bg) 74%, transparent);
 
@@ -19,7 +18,6 @@
    // Keep in sync with COMPACT_QUERY in the component.
    @media (max-width: 575.98px) {
       --chron-step: 0.8rem;
-      --chron-more-h: 2.5rem;
    }
 
    @media (min-width: 1200px) {
@@ -797,72 +795,15 @@ button.chron-pill--pending {
    box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.35);
 }
 
-// "Someone is replying to this comment" line, directly under its card.
-.chron-typing {
-   display: flex;
-   align-items: center;
-   gap: 0.45rem;
-   padding: 0.3rem 0.9rem 0;
-   font-size: 0.76rem;
-   font-weight: 600;
-   color: var(--bs-primary);
-   opacity: 0.85;
-   animation: chron-typing-in 0.25s ease-out;
-}
-
-// Fold/unfold row below a card. With the branch open, its stem leads down to the first reply's connector.
-.chron-more {
-   position: relative;
-   display: flex;
-   align-items: center;
-   width: 100%;
-   height: var(--chron-more-h);
-   margin: 0;
-   padding: 0 0 0 var(--chron-step);
-   border: 0;
-   background: transparent;
-   color: var(--bs-primary);
-   overflow: visible;
-   pointer-events: none;
-
-   &.chron-more--stem::before {
-      content: '';
-      position: absolute;
-      top: -1px;
-      bottom: calc(-0.6rem - 1px);
-      left: calc(var(--chron-step) / 2 - var(--chron-line-w) / 2);
-      width: var(--chron-line-w);
-      background: var(--chron-line);
-   }
-
-   &:disabled .chron-more__pill {
-      cursor: default;
-      opacity: 0.6;
-   }
-}
-
-.chron-more__pill {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.4rem;
-   padding: 0.2rem 0.7rem;
-   border-radius: 999px;
-   border: 1px solid var(--chron-edge);
-   background: rgba(var(--bs-primary-rgb), 0.08);
-   font-size: 0.74rem;
-   font-weight: 700;
-   white-space: nowrap;
-   cursor: pointer;
-   pointer-events: auto;
-   transition: background 0.2s ease;
-
-   .chron-more:hover:not(:disabled) & {
-      background: rgba(var(--bs-primary-rgb), 0.2);
-   }
-
-   @media (max-width: 575.98px) {
-      padding: 0.35rem 0.85rem;
-   }
+// With the branch open, a stem leads from the card down to the first reply's connector.
+.chron-body--stem::after {
+   content: '';
+   position: absolute;
+   top: calc(100% - 0.8rem);
+   bottom: -1px;
+   left: calc(var(--chron-step) / 2 - var(--chron-line-w) / 2);
+   width: var(--chron-line-w);
+   background: var(--chron-line);
 }
 
 // #endregion Tree
@@ -913,7 +854,6 @@ button.chron-pill--pending {
    .chron-live-dot,
    .chron-typing-dots span,
    .chron-pill--typing,
-   .chron-typing,
    .chron-item--fresh .chron-card::after {
       animation: none;
    }

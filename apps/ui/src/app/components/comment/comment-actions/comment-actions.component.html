@@ -8,27 +8,30 @@
          [foreground]="forumForeground()"
          [blocked]="blocking()"
       >
-         @if (hasMenu()) {
-            <button
-               class="actions-trigger"
-               type="button"
-               aria-label="Műveletek"
-               [cdkMenuTriggerFor]="actionsMenu"
-               [cdkMenuPosition]="menuPositions"
-            >
-               @if (hasUpvotes()) {
-                  <span class="trigger-votes">
-                     <fa-icon [icon]="['fas', 'thumbs-up']" />{{ upvotes() }}
-                  </span>
-               }
-               @if (hasDownvotes()) {
-                  <span class="trigger-votes">
-                     <fa-icon [icon]="['fas', 'thumbs-down']" />{{ downvotes() }}
-                  </span>
-               }
-               <fa-icon class="trigger-icon" [icon]="['fas', 'ellipsis']" />
-            </button>
-         }
+         <div class="actions-group">
+            <ng-content />
+            @if (hasMenu()) {
+               <button
+                  class="actions-trigger"
+                  type="button"
+                  aria-label="Műveletek"
+                  [cdkMenuTriggerFor]="actionsMenu"
+                  [cdkMenuPosition]="menuPositions"
+               >
+                  @if (hasUpvotes()) {
+                     <span class="trigger-votes">
+                        <fa-icon [icon]="['fas', 'thumbs-up']" />{{ upvotes() }}
+                     </span>
+                  }
+                  @if (hasDownvotes()) {
+                     <span class="trigger-votes">
+                        <fa-icon [icon]="['fas', 'thumbs-down']" />{{ downvotes() }}
+                     </span>
+                  }
+                  <fa-icon class="trigger-icon" [icon]="['fas', 'ellipsis']" />
+               </button>
+            }
+         </div>
       </regor-comment-user-badge>
       <ng-template #actionsMenu>
          <div

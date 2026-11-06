@@ -44,6 +44,125 @@
    }
 }
 
+// Segments of the actions pill: the pill itself provides the background and rounding.
+.chip {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   gap: 0.3rem;
+   height: 1.7rem;
+   padding: 0 0.55rem;
+   border: 0;
+   background: transparent;
+   color: inherit;
+   font: inherit;
+   font-size: 0.72rem;
+   font-weight: 700;
+   line-height: 1;
+   white-space: nowrap;
+
+   &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 0.4rem;
+      bottom: 0.4rem;
+      right: 0;
+      width: 1px;
+      background: color-mix(in srgb, currentColor 22%, transparent);
+   }
+}
+
+.chip-replies {
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 0.2s ease;
+
+   &:hover:not(:disabled) {
+      background: color-mix(in srgb, currentColor 14%, transparent);
+   }
+
+   &:disabled {
+      cursor: default;
+      opacity: 0.6;
+   }
+
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+   }
+
+   fa-icon {
+      font-size: 0.65rem;
+   }
+
+   @media (max-width: 575.98px) {
+      padding: 0 0.5rem;
+
+      .replies-label {
+         display: none;
+      }
+   }
+}
+
+// The dots only move with transforms, so the chip never changes size while it animates.
+.chip-typing {
+   width: 2.1rem;
+   padding: 0;
+   animation: chip-in 0.25s ease-out;
+}
+
+.typing-dots {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.2rem;
+
+   span {
+      width: 0.3rem;
+      height: 0.3rem;
+      border-radius: 50%;
+      background: currentColor;
+      animation: typing-bounce 1.2s ease-in-out infinite;
+
+      &:nth-child(2) {
+         animation-delay: 0.15s;
+      }
+
+      &:nth-child(3) {
+         animation-delay: 0.3s;
+      }
+   }
+}
+
+@keyframes chip-in {
+   from {
+      opacity: 0;
+      transform: scale(0.8);
+   }
+}
+
+@keyframes typing-bounce {
+   0%,
+   60%,
+   100% {
+      transform: translateY(0);
+      opacity: 0.4;
+   }
+
+   30% {
+      transform: translateY(-0.18rem);
+      opacity: 1;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .chip-typing,
+   .typing-dots span {
+      animation: none;
+   }
+}
+
 .unfold {
    display: flex;
    align-items: center;

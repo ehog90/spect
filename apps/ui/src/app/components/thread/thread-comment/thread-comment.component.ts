@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { SwipeableDirective } from '@app/directives/swipeable.directive';
 import { Comment } from '@app/types/comment.type';
@@ -58,6 +58,12 @@ export class ThreadCommentComponent extends WithUserStatus {
 
    public readonly comment = input.required<Comment>();
    public readonly highlights = input<string[] | null>(null);
+   /** Someone is currently replying to this comment. */
+   public readonly typing = input(false);
+   public readonly replyCount = input(0);
+   public readonly repliesCollapsed = input(false);
+   public readonly repliesDisabled = input(false);
+   public readonly repliesToggled = output();
 
    public readonly animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    private readonly disqusDereferer = this.store.selectSignal(GenericState.getDisqusDereferer);

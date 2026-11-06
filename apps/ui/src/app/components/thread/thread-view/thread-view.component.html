@@ -228,34 +228,21 @@
                      <span class="chron-g chron-g--elbow" [class.chron-g--mid]="!row.isLast"></span>
                   </div>
                }
-               <div class="chron-body">
+               <div class="chron-body" [class.chron-body--stem]="row.replyCount > 0 && !flatMode() && !isCollapsed(row) && row.depth < maxDepth()">
                   <div class="chron-card">
                      @if (cols > 0 && row.depth > cols) {
                         <span class="chron-depth" [title]="row.depth + '. szint'">{{ row.depth }}</span>
                      }
-                     <regor-thread-comment [comment]="row.comment" [highlights]="highlightTerms()" />
+                     <regor-thread-comment
+                        [comment]="row.comment"
+                        [highlights]="highlightTerms()"
+                        [typing]="typingCommentIds().has(row.comment.commentBody.disqusId)"
+                        [replyCount]="flatMode() ? 0 : row.replyCount"
+                        [repliesCollapsed]="isCollapsed(row)"
+                        [repliesDisabled]="normalizedQuery().length > 0"
+                        (repliesToggled)="toggleCollapse(row.key)"
+                     />
                   </div>
-                  @if (typingCommentIds().has(row.comment.commentBody.disqusId)) {
-                     <div class="chron-typing" role="status" aria-live="polite">
-                        <span class="chron-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                        Valaki gépel…
-                     </div>
-                  }
-                  @if (row.replyCount > 0 && !flatMode()) {
-                     <button
-                        type="button"
-                        class="chron-more"
-                        [class.chron-more--stem]="!isCollapsed(row) && row.depth < maxDepth()"
-                        [disabled]="normalizedQuery().length > 0"
-                        [attr.aria-expanded]="!isCollapsed(row)"
-                        (click)="toggleCollapse(row.key)"
-                     >
-                        <span class="chron-more__pill">
-                           <fa-icon [icon]="['fas', isCollapsed(row) ? 'chevron-right' : 'chevron-down']" />
-                           {{ row.replyCount }} válasz{{ isCollapsed(row) ? ' elrejtve' : '' }}
-                        </span>
-                     </button>
-                  }
                </div>
             </div>
          }

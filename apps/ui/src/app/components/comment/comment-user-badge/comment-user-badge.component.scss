@@ -163,6 +163,9 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
       gap: 0.4rem;
    }
 
+   .badge-actions {
+      gap: 0.3rem;
+   }
    // The card is already tinted by the same palette, so the pill drops its own glass, border and shadow.
    .badge-glass {
       text-shadow: none;

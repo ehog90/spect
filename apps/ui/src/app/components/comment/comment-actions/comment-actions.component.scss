@@ -14,6 +14,10 @@
    min-width: 0;
 }
 
+.actions-group {
+   display: contents;
+}
+
 .actions-trigger {
    position: relative;
    display: inline-flex;
@@ -86,19 +90,34 @@
       padding: 0.45rem 0.55rem 0.3rem 0.7rem;
    }
 
+   // The row keeps the trigger's height even without a trigger, so chips appearing in it never move the body.
+   .comment-footer-row {
+      min-height: 1.7rem;
+   }
+
+   // The trigger and any projected segments (reply count, typing) share one pill.
+   .actions-group {
+      display: inline-flex;
+      align-items: stretch;
+      overflow: hidden;
+      border-radius: 999px;
+      background: color-mix(in srgb, currentColor 10%, transparent);
+   }
+
    .actions-trigger {
       gap: 0.3rem;
       height: 1.7rem;
       min-width: 1.7rem;
       padding: 0 0.5rem;
       border: 0;
-      background: color-mix(in srgb, currentColor 10%, transparent);
+      border-radius: 0;
+      background: transparent;
       box-shadow: none;
       font-size: 0.72rem;
 
       &:hover,
       &[aria-expanded='true'] {
-         background: color-mix(in srgb, currentColor 20%, transparent);
+         background: color-mix(in srgb, currentColor 14%, transparent);
       }
    }
 
