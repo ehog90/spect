@@ -63,7 +63,7 @@ const EDGE_ROWS = 2;
 const COMPACT_QUERY = '(max-width: 575.98px)';
 /** Reply levels that get their own indent; deeper replies share the last one and show a level badge. */
 const MAX_DEPTH = 8;
-const MAX_DEPTH_COMPACT = 4;
+const MAX_DEPTH_COMPACT = 5;
 /** Live events are applied in batches, so a busy thread rebuilds the tree a few times a second at most. */
 const LIVE_BATCH_MS = 300;
 /** How long a live-updated comment keeps its highlight. */
@@ -472,6 +472,14 @@ export class ThreadViewComponent implements OnInit {
    /** How many indent columns a row gets: none in flat match mode, otherwise its depth up to the cap. */
    public columnsFor(row: ChronologyRow): number {
       return this.flatMode() ? 0 : Math.min(row.depth, this.maxDepth());
+   }
+
+   /**
+    * Whether the line in the row's connector column runs below the row. Past the cap, that column is shared by every
+    * level from the cap down, so it also continues while any of those ancestors has later siblings.
+    */
+   public connectorContinues(row: ChronologyRow, cols: number): boolean {
+      return !row.isLast || row.trail.slice(cols - 1).some(Boolean);
    }
 
    public toggleOnlyMatches() {

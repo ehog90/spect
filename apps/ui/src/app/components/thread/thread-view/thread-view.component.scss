@@ -671,14 +671,20 @@ button.chron-pill--pending {
 }
 
 // One cell per indent column. Each cell is as tall as the row, so lines join up with the neighbouring rows.
+// The width is explicit: WebKit sizes a flex container from its items' content and ignores the flex-basis of empty
+// cells, which collapses the gutter to nothing on iOS.
 .chron-gutter {
    display: flex;
-   flex: 0 0 auto;
+   flex: 0 0 calc(var(--chron-step) * var(--chron-cols, 0));
+   width: calc(var(--chron-step) * var(--chron-cols, 0));
+   min-width: calc(var(--chron-step) * var(--chron-cols, 0));
 }
 
 .chron-g {
    position: relative;
    flex: 0 0 var(--chron-step);
+   width: var(--chron-step);
+   min-width: var(--chron-step);
 }
 
 // Lines overlap the neighbouring row by 1px: measured row heights are rounded, which would otherwise leave hairline gaps.
@@ -804,6 +810,11 @@ button.chron-pill--pending {
    left: calc(var(--chron-step) / 2 - var(--chron-line-w) / 2);
    width: var(--chron-line-w);
    background: var(--chron-line);
+}
+
+// Past the indent cap, replies share the last column, which sits one step left of the body.
+.chron-body--stem.chron-body--capped::after {
+   left: calc(-1 * var(--chron-step) / 2 - var(--chron-line-w) / 2);
 }
 
 // #endregion Tree

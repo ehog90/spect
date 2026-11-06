@@ -219,16 +219,20 @@
                [class.chron-item--fresh]="freshKeys().has(row.key)"
             >
                @if (cols > 0) {
-                  <div class="chron-gutter" aria-hidden="true">
+                  <div class="chron-gutter" aria-hidden="true" [style.--chron-cols]="cols">
                      @for (continues of row.trail; track $index) {
                         @if ($index < cols - 1) {
                            <span class="chron-g" [class.chron-g--line]="continues"></span>
                         }
                      }
-                     <span class="chron-g chron-g--elbow" [class.chron-g--mid]="!row.isLast"></span>
+                     <span class="chron-g chron-g--elbow" [class.chron-g--mid]="connectorContinues(row, cols)"></span>
                   </div>
                }
-               <div class="chron-body" [class.chron-body--stem]="row.replyCount > 0 && !flatMode() && !isCollapsed(row) && row.depth < maxDepth()">
+               <div
+                  class="chron-body"
+                  [class.chron-body--stem]="row.replyCount > 0 && !flatMode() && !isCollapsed(row)"
+                  [class.chron-body--capped]="row.depth >= maxDepth()"
+               >
                   <div class="chron-card">
                      @if (cols > 0 && row.depth > cols) {
                         <span class="chron-depth" [title]="row.depth + '. szint'">{{ row.depth }}</span>
