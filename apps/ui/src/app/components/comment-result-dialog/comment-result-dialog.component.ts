@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Comment } from '@app/types/comment.type';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { UserHeaderComponent } from '../files/user-header/user-header.component';
+import { UserHeaderComponent } from '../cadre-sheets/user-header/user-header.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../comment/comment.component';
 import { DatePipe } from '@angular/common';

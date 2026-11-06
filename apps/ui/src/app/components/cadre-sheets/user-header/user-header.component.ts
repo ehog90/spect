@@ -26,9 +26,9 @@ import { distinctUntilChanged, of, startWith, switchMap } from 'rxjs';
             <div class="user-header-content">
                <a
                   class="avatar-link"
-                  [routerLink]="['/user-file', user.userId]"
-                  [attr.aria-label]="'Adatlap megnyitása: ' + primaryName()"
-                  title="Adatlap megnyitása"
+                  [routerLink]="['/cadre-sheet', user.userId]"
+                  [attr.aria-label]="                  'Káderlap megnyitása: ' + primaryName()"
+                                    title="Káderlap megnyitása"
                   (click)="headerClick.emit(true)"
                >
                   @if (isDeleted()) {

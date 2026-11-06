@@ -31,9 +31,9 @@ import { UserHeaderComponent } from '../user-header/user-header.component';
 import { UserResultComponent } from '../user-result/user-result.component';
 
 @Component({
-   selector: 'regor-user-file',
-   templateUrl: './user-file.component.html',
-   styleUrl: './user-file.component.scss',
+   selector: 'regor-cadre-sheet',
+   templateUrl: './cadre-sheet.component.html',
+   styleUrl: './cadre-sheet.component.scss',
    imports: [
       LoadingDecoratorComponent,
       UiUserSearchComponent,
@@ -52,7 +52,7 @@ import { UserResultComponent } from '../user-result/user-result.component';
       KeyValuePipe,
    ],
 })
-export class UserFileComponent {
+export class CadreSheetComponent {
    private readonly userManagementService = inject(UserManagementService);
    private readonly backendService = inject(BackendService);
    private readonly mediaDataService = inject(MediaDataService);
@@ -257,7 +257,7 @@ export class UserFileComponent {
    }
 
    public userSelected(user: User) {
-      this.router.navigate(['user-file', user.userId]);
+      this.router.navigate(['cadre-sheet', user.userId]);
    }
 
    private reload() {

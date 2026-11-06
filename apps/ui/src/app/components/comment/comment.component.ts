@@ -16,7 +16,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { map } from 'rxjs/operators';
 
-import { UserFileComponent } from '../files/user-file/user-file.component';
+import { CadreSheetComponent } from '../cadre-sheets/cadre-sheet/cadre-sheet.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
 import { MediaContainerComponent } from '../media/media-container/media-container.component';
 import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
@@ -278,8 +278,8 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       // Cleanup handled by SwipeableDirective
    }
 
-   public async openFiles() {
-      await this.router.navigate(['user-file', this.comment().commentBody.author.userId]);
+   public async openCadreSheet() {
+      await this.router.navigate(['cadre-sheet',  this.comment().commentBody.author.userId]);
    }
 
    public openImages(): void {
@@ -295,14 +295,14 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       mediaContainer.displayView();
    }
 
-   public openUserFileDialog() {
-      this.modalWindowService.showModalWindow<UserFileComponent>(
-         UserFileComponent,
+   public openCadreSheetDialog() {
+      this.modalWindowService.showModalWindow<CadreSheetComponent>(
+         CadreSheetComponent,
          {
             displayedInDialog: true,
             userId: this.comment().commentBody.author.userId,
          },
-         'lg',
+         'side',
          'Felhasználó',
       );
    }

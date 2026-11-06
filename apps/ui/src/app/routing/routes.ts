@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { BackfillPageComponent } from '@components/backfill-page/backfill-page.component';
-import { UserFileComponent } from '@components/files/user-file/user-file.component';
+import { CadreSheetComponent } from '@components/cadre-sheets/cadre-sheet/cadre-sheet.component';
 import { ForumStatComponent } from '@components/forum-stat/forum-stat.component';
 import { LastActiveUsersComponent } from '@components/last-active-users/last-active-users.component';
 import { LatestRegoringsChildComponent } from '@components/latest-regorings-child/latest-regorings-child.component';
@@ -63,7 +63,7 @@ export const routes: Routes = [
       path: 'interactions/:target/:mode/:view',
       loadComponent: () => import('@components/interactions/interactions.component').then(m => m.InteractionsComponent),
    },
-   { path: 'user-file/:userId', component: UserFileComponent },
+   { path: 'cadre-sheet/:userId', component: CadreSheetComponent },
    { path: 'playground', component: PlaygroundComponent },
    { path: 'backfill', component: BackfillPageComponent },
 ];

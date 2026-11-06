@@ -35,7 +35,8 @@
       animation: regor-modal-pop 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
    }
 
-   &--lg &__dialog {
+   &--lg &__dialog,
+   &--side &__dialog {
       max-width: 64rem;
    }
 
@@ -130,6 +131,16 @@ body.regor-modal-open {
    }
 }
 
+@keyframes regor-modal-side {
+   from {
+      transform: translateX(100%);
+   }
+
+   to {
+      transform: none;
+   }
+}
+
 @keyframes regor-modal-sheet {
    from {
       transform: translateY(100%);
@@ -146,7 +157,8 @@ body.regor-modal-open {
       padding: 0;
 
       &__dialog,
-      &--lg &__dialog {
+      &--lg &__dialog,
+      &--side &__dialog {
          max-width: none;
          max-height: 94dvh;
          padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -199,8 +211,41 @@ body.regor-modal-open {
    }
 }
 
+/* Very large screens: `side` modals become a full-height panel floating from the right. */
+@media (min-width: 1200px) {
+   .regor-modal--side {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+      background: rgba(8, 10, 14, calc(0.25 * var(--regor-modal-fade, 1)));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+   }
+
+   // Flush to the top, right and bottom edges: a docked drawer, not a floating card.
+   .regor-modal--side .regor-modal__dialog {
+      width: clamp(44rem, 48vw, 100rem);
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      border-width: 0 0 0 1px;
+      box-shadow: -1.5rem 0 3rem -1rem rgba(0, 0, 0, 0.6);
+      animation: regor-modal-side 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+   }
+
+   .regor-modal--side .regor-modal__bar {
+      padding: 1rem 1.2rem 0.9rem 1.6rem;
+   }
+
+   .regor-modal--side .regor-modal__content {
+      padding: 1.2rem 1.6rem 1.6rem;
+   }
+}
+
 @media (prefers-reduced-motion: reduce) {
-   .regor-modal__dialog {
+   .regor-modal__dialog,
+   .regor-modal--side .regor-modal__dialog {
       animation: none;
    }
 }

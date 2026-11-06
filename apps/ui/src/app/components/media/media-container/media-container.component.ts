@@ -40,7 +40,7 @@ import { Media, SelectableMedia } from '@app/types/media.type';
 import { ImageKind, MediaCursor, MediaDataService } from './../../../services/data/media-data.service';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { UserHeaderComponent } from '../../files/user-header/user-header.component';
+import { UserHeaderComponent } from '../../cadre-sheets/user-header/user-header.component';
 import { MediaItemComponent } from '../media-item/media-item.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiChipComponent } from '../../ui/chip/ui-chip.component';

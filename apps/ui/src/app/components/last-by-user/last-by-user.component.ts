@@ -7,7 +7,7 @@ import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { Subscription } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { UserHeaderComponent } from '../files/user-header/user-header.component';
+import { UserHeaderComponent } from '../cadre-sheets/user-header/user-header.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { CommentComponent } from '../comment/comment.component';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';

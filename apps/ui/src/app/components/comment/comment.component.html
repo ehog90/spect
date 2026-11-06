@@ -6,9 +6,9 @@
    [style.--swipe-progress]="swipeProgress()"
    [regorSwipeable]="{
       leftLabel: 'Disqus',
-      rightLabel: 'Akta',
+      rightLabel: 'Káderlap',
       onSwipeLeft: navigateToComment.bind(this),
-      onSwipeRight: openUserFileDialog.bind(this)
+      onSwipeRight: openCadreSheetDialog.bind(this)
    }"
    (swipeProgress)="onSwipeProgress($event)"
 >
@@ -17,10 +17,10 @@
       [progress]="swipeProgress()"
       [direction]="swipeDirection()"
       leftLabel="Disqus"
-      rightLabel="Akta"
+      rightLabel="Káderlap"
       [accentColor]="forumForeground()"
    >
-      <fa-icon [icon]="['fas', 'briefcase']" swipe-right-icon />
+      <fa-icon [icon]="['fas', 'id-card']" swipe-right-icon />
       <regor-svg-glyph swipe-left-icon><regor-disqus-icon /></regor-svg-glyph>
    </regor-swipe-overlay>
    @if (showHeader()) {
@@ -84,7 +84,7 @@
          (speechRequested)="speech()"
          (disqusNavigate)="navigateToComment()"
          (pageNavigate)="navigateToOriginalPage()"
-         (userFileDialogRequested)="openUserFileDialog()"
+         (cadreSheetDialogRequested)="openCadreSheetDialog()"
          (imagesRequested)="openImages()"
          (heatmapRequested)="displayHeatmap()"
          (chronologyRequested)="displayChronology()"

@@ -10,7 +10,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { Subject } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map, switchMap, tap } from 'rxjs/operators';
-import { UserResultComponent } from '../../files/user-result/user-result.component';
+import { UserResultComponent } from '../../cadre-sheets/user-result/user-result.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 
 @Component({

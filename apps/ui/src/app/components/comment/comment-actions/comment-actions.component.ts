@@ -57,7 +57,7 @@ export class CommentActionsComponent extends WithUserStatus {
    public speechRequested = output();
    public disqusNavigate = output();
    public pageNavigate = output();
-   public userFileDialogRequested = output();
+   public cadreSheetDialogRequested = output();
    public imagesRequested = output();
    public heatmapRequested = output();
    public chronologyRequested = output();

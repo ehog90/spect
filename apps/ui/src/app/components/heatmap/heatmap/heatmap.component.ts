@@ -1,10 +1,23 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+   Component,
+   DestroyRef,
+   ElementRef,
+   computed,
+   effect,
+   inject,
+   input,
+   output,
+   signal,
+   untracked,
+   viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { WatchedForum } from '@app/types/forum.type';
 import { UserActivity, UserDailyActivity } from '@app/types/user.type';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
+import { Virtualizer, elementScroll, observeElementOffset, observeElementRect } from '@tanstack/virtual-core';
 import { format } from 'date-fns/format';
 import { Observable, forkJoin, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
@@ -31,8 +44,6 @@ type HeatmapCell = {
    day: number;
    hour: number;
    count: number;
-   x: number;
-   y: number;
    color: string;
    delay: number;
    label: string;
@@ -44,6 +55,21 @@ type HeatmapColumn = {
    x: number;
    label: string;
    weekend: boolean;
+};
+
+type GridBrick = {
+   key: string;
+   day: number;
+   hour: number;
+   major: boolean;
+   last: boolean;
+};
+
+type SkeletonBrick = {
+   key: string;
+   day: number;
+   hour: number;
+   delay: number;
 };
 
 @Component({
@@ -86,14 +112,44 @@ export class HeatmapComponent {
    );
 
    private readonly SKELETON_DAYS = 90;
+   private readonly SKELETON_WAVE_STEP_MS = 40;
+   private readonly SKELETON_CYCLE_MS = 1600;
+   // Must cover the date header's lean (see .hm-date-axis): labels of columns left of the viewport reach into it.
+   private readonly OVERSCAN_COLUMNS = 8;
+   private readonly INTRO_ANIMATION_MS = 1500;
+   private readonly INITIAL_VISIBLE_COLUMNS = 60;
+
+   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+   private readonly virtualizer = signal<Virtualizer<HTMLElement, Element> | null>(null);
+   private readonly visibleRange = signal({ start: 0, end: this.INITIAL_VISIBLE_COLUMNS });
+   private introTimer?: ReturnType<typeof setTimeout>;
+   public readonly introAnimating = signal(true);
+
+   public readonly isLoading = computed(() => this.streamMonitor().isActive && !this.userActivity());
+   public readonly show3dToggle = computed(
+      () => this.allow3d() && (this.isLoading() || !!this.userActivity()?.allComments),
+   );
+   public readonly showForumToggle = computed(
+      () => this.displayControls() && (this.isLoading() || this.activeForums().length > 0),
+   );
    public readonly skeletonDays = computed(() => this.days().length || this.SKELETON_DAYS);
-   public readonly skeletonGridWidth = computed(() => this.gridBlockSize() * this.skeletonDays());
-   public readonly skeletonSvgWidth = computed(
-      () => this.hourAxisSize() + this.skeletonGridWidth() + this.extraPadding() + 55,
-   );
-   public readonly shimmerTo = computed(
-      () => `${this.hourAxisSize() + this.skeletonGridWidth() + 300} 0`,
-   );
+   public readonly gridDayCount = computed(() => (this.isLoading() ? this.skeletonDays() : this.days().length));
+   public readonly skeletonBricks = computed<SkeletonBrick[]>(() => {
+      const { start, end } = this.visibleRange();
+      const bricks: SkeletonBrick[] = [];
+
+      for (let day = start; day < Math.min(end, this.skeletonDays()); day++) {
+         for (const hour of this.hours) {
+            bricks.push({
+               key: `${day}-${hour}`,
+               day,
+               hour,
+               delay: ((day + hour) * this.SKELETON_WAVE_STEP_MS) % this.SKELETON_CYCLE_MS,
+            });
+         }
+      }
+      return bricks;
+   });
 
    public readonly activeForums = computed(() => {
       const activity = this.userActivity();
@@ -108,35 +164,50 @@ export class HeatmapComponent {
 
    public readonly hourAxisSize = computed(() => (this.displayHourAxis() ? this.gridBlockSize() * 1.5 : 0));
    public readonly dateAxisSize = computed(() =>
-      this.displayDateAxis() ? Math.max(this.gridBlockSize() * 3.3, 70) : 0,
+      this.displayDateAxis() ? Math.max(this.gridBlockSize() * 4, 64) : 0,
    );
    public readonly hours = Array.from({ length: 24 }, (_, hour) => hour);
 
    public readonly days = computed(() => this.userActivity()?.dailyActivity ?? []);
-   public readonly gridWidth = computed(() => this.gridBlockSize() * this.days().length);
-   public readonly gridHeight = computed(() => this.gridBlockSize() * 24);
-   public readonly svgWidth = computed(
-      () => this.hourAxisSize() + this.gridWidth() + this.extraPadding() + 55,
-   );
-   public readonly svgHeight = computed(() => this.dateAxisSize() + this.gridHeight() + this.extraPadding());
-
    public readonly columns = computed<HeatmapColumn[]>(() => {
       const block = this.gridBlockSize();
-      const origin = this.hourAxisSize();
       return this.days().map((day, index) => ({
          index,
-         x: origin + index * block,
+         x: index * block,
          label: format(new Date(day.date), 'yyyy.MM.dd'),
          weekend: day.dayOfWeek === 0 || day.dayOfWeek === 6,
       }));
    });
 
+   // Only the columns inside the horizontal viewport (plus overscan) are rendered; grid placement is explicit,
+   // so skipped columns need no spacers.
+   public readonly visibleColumns = computed(() => {
+      const { start, end } = this.visibleRange();
+      return this.columns().slice(start, end);
+   });
+
+   // Empty bricks under the real cells; they carry the horizontal grid lines (thick every 6th hour, like the y axis).
+   public readonly gridBricks = computed<GridBrick[]>(() => {
+      const { start, end } = this.visibleRange();
+      const bricks: GridBrick[] = [];
+
+      for (let day = start; day < Math.min(end, this.days().length); day++) {
+         for (const hour of this.hours) {
+            bricks.push({
+               key: `${day}-${hour}`,
+               day,
+               hour,
+               major: hour % 6 === 0,
+               last: hour === this.hours.length - 1,
+            });
+         }
+      }
+      return bricks;
+   });
+
    private readonly hueMap = computed(() => this.generateHueMap(this.days()));
 
    public readonly cells = computed<HeatmapCell[]>(() => {
-      const block = this.gridBlockSize();
-      const originX = this.hourAxisSize();
-      const originY = this.dateAxisSize();
       const forumId = this.currentForum();
       const hues = this.hueMap();
       const cells: HeatmapCell[] = [];
@@ -153,8 +224,6 @@ export class HeatmapComponent {
                day: dayIndex,
                hour,
                count,
-               x: originX + dayIndex * block,
-               y: originY + hour * block,
                color: `hsl(${hues[count] ?? 0},100%,50%)`,
                delay: Math.min(dayIndex * 6 + hour * 4, 900),
                label: `${format(time, 'yyyy.MM.dd HH:00')} – ${count} komment`,
@@ -165,7 +234,13 @@ export class HeatmapComponent {
       return cells;
    });
 
+   public readonly visibleCells = computed(() => {
+      const { start, end } = this.visibleRange();
+      return this.cells().filter((cell) => cell.day >= start && cell.day < end);
+   });
+
    constructor() {
+      this.setupVirtualizer();
       toObservable(
          computed(() => ({
             userId: this.userId(),
@@ -187,7 +262,77 @@ export class HeatmapComponent {
             this.currentForum.set(null);
             this.watchedForums.set(watchedForums);
             this.userActivity.set(activity);
+            this.restartIntroAnimation();
          });
+   }
+
+   private setupVirtualizer() {
+      const destroyRef = inject(DestroyRef);
+      destroyRef.onDestroy(() => clearTimeout(this.introTimer));
+
+      effect((onCleanup) => {
+         const element = this.scroller()?.nativeElement;
+         if (!element) {
+            this.virtualizer.set(null);
+            return;
+         }
+         const virtualizer: Virtualizer<HTMLElement, Element> = new Virtualizer<HTMLElement, Element>({
+            count: 0,
+            horizontal: true,
+            overscan: this.OVERSCAN_COLUMNS,
+            estimateSize: () => this.gridBlockSize(),
+            getScrollElement: () => element,
+            observeElementRect,
+            observeElementOffset,
+            scrollToFn: elementScroll,
+            onChange: () => this.syncVisibleRange(virtualizer),
+         });
+         const unmount = virtualizer._didMount();
+         virtualizer._willUpdate();
+         this.virtualizer.set(virtualizer);
+         onCleanup(() => {
+            unmount();
+            this.virtualizer.set(null);
+         });
+      });
+
+      effect(() => {
+         const virtualizer = this.virtualizer();
+         if (!virtualizer) {
+            return;
+         }
+         const block = this.gridBlockSize();
+         virtualizer.setOptions({
+            ...virtualizer.options,
+            count: this.gridDayCount(),
+            estimateSize: () => block,
+            // The plot starts after the hour axis inside the scrolled content.
+            scrollMargin: this.hourAxisSize(),
+         });
+         virtualizer.measure();
+         virtualizer._willUpdate();
+         this.syncVisibleRange(virtualizer);
+      });
+   }
+
+   private syncVisibleRange(virtualizer: Virtualizer<HTMLElement, Element>) {
+      const items = virtualizer.getVirtualItems();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) {
+         return;
+      }
+      const next = { start: first.index, end: last.index + 1 };
+      const current = untracked(() => this.visibleRange());
+      if (next.start !== current.start || next.end !== current.end) {
+         this.visibleRange.set(next);
+      }
+   }
+
+   private restartIntroAnimation() {
+      clearTimeout(this.introTimer);
+      this.introAnimating.set(true);
+      this.introTimer = setTimeout(() => this.introAnimating.set(false), this.INTRO_ANIMATION_MS);
    }
 
    public click3dCell(cell: { day: number; hour: number }) {

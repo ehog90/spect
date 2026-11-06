@@ -10,7 +10,7 @@ import { ModalWindowService } from '@services/modal-window.service';
 import { ProfilePictureDirective } from '../../../directives/profile-picture.directive';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { UiIconButtonComponent } from '../../ui/icon-button/ui-icon-button.component';
-import { UserFileComponent } from '../user-file/user-file.component';
+import { CadreSheetComponent } from '../cadre-sheet/cadre-sheet.component';
 
 @Component({
    selector: 'regor-user-result',
@@ -30,7 +30,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
                />
             }
             <div class="ur-texts">
-               <button type="button" class="ur-name" (click)="openFiles()">
+               <button type="button" class="ur-name"                (click)="openCadreSheet()">
                   {{
                      userStatus()?.customName ||
                         userStatus()?.lastKnownNames?.displayName ||
@@ -61,7 +61,7 @@ import { UserFileComponent } from '../user-file/user-file.component';
                   <regor-ui-icon-button icon="chess-board" ariaLabel="Hőtérkép" (click)="displayHeatmap()" />
                }
                <regor-ui-icon-button icon="images" ariaLabel="Képek" (click)="openImagesDialog()" />
-               <regor-ui-icon-button icon="file" ariaLabel="Akta" (click)="openFiles()" />
+               <regor-ui-icon-button icon="id-card" ariaLabel="Káderlap" (click)="openCadreSheet()" />
             </div>
          </div>
          @if (extraContent()) {
@@ -102,8 +102,8 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       super.ngOnInit();
    }
 
-   public openFiles() {
-      this.router.navigate(['user-file', this.userStatus()?.userId]);
+   public openCadreSheet() {
+      this.router.navigate(['cadre-sheet',  this.userStatus()?.userId]);
    }
 
    public openImagesDialog() {
@@ -116,11 +116,11 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
       mediaContainer.displayView();
    }
 
-   public openUserFileDialog() {
-      this.modalWindowService.showModalWindow<UserFileComponent>(
-         UserFileComponent,
+   public openCadreSheetDialog() {
+      this.modalWindowService.showModalWindow<CadreSheetComponent>(
+         CadreSheetComponent,
          { displayedInDialog: true, userId: this.userId() },
-         'lg',
+         'side',
          'Felhasználó',
       );
    }

@@ -1,21 +1,34 @@
-@if ((allow3d() && userActivity()?.allComments) || (displayControls() && activeForums().length)) {
+@if (show3dToggle() || showForumToggle()) {
    <div class="hm-toolbar" role="group" aria-label="Nézet">
-      @if (allow3d() && userActivity()?.allComments) {
-         <button type="button" class="hm-toggle" [class.hm-toggle-active]="!is3d()" (click)="is3d.set(false)">
+      @if (show3dToggle()) {
+         <button
+            type="button"
+            class="hm-toggle"
+            [class.hm-toggle-active]="!is3d()"
+            [disabled]="isLoading()"
+            (click)="is3d.set(false)"
+         >
             2D
          </button>
-         <button type="button" class="hm-toggle" [class.hm-toggle-active]="is3d()" (click)="is3d.set(true)">
+         <button
+            type="button"
+            class="hm-toggle"
+            [class.hm-toggle-active]="is3d()"
+            [disabled]="isLoading()"
+            (click)="is3d.set(true)"
+         >
             3D
          </button>
       }
-      @if ((allow3d() && userActivity()?.allComments) && (displayControls() && activeForums().length)) {
+      @if (show3dToggle() && showForumToggle()) {
          <span class="hm-toolbar-sep" aria-hidden="true"></span>
       }
-      @if (displayControls() && activeForums().length) {
+      @if (showForumToggle()) {
          <button
             type="button"
             class="hm-toggle"
             [class.hm-toggle-active]="showForums()"
+            [disabled]="isLoading()"
             (click)="showForums.set(!showForums())"
          >
             Fórumok
@@ -27,254 +40,123 @@
 @if (is3d() && allow3d()) {
    <regor-heatmap-3d [cells]="cells3d()" [dayCount]="days().length" (cellClick)="click3dCell($event)" />
 } @else {
-   <div class="hm-scroll" [class.placeholder-animation]="streamMonitor().isActive && !!userActivity()">
-      @if (streamMonitor().isActive && !userActivity()) {
-         <svg
-            class="hm-skeleton-svg"
+   <div #scroller class="hm-scroll">
+      @if (isLoading()) {
+         <div
+            class="hm-chart hm-chart-skeleton"
             aria-hidden="true"
-            [attr.width]="skeletonSvgWidth()"
-            [attr.height]="svgHeight()"
-            [attr.viewBox]="'0 0 ' + skeletonSvgWidth() + ' ' + svgHeight()"
+            [style.--hm-block]="gridBlockSize() + 'px'"
+            [style.--hm-days]="gridDayCount()"
+            [style.--hm-date]="dateAxisSize() + 'px'"
+            [style.--hm-hour]="hourAxisSize() + 'px'"
+            [style.--hm-pad]="extraPadding() + 'px'"
          >
-            <defs>
-               <pattern
-                  id="hm-brick-pat"
-                  x="0"
-                  y="0"
-                  [attr.width]="gridBlockSize()"
-                  [attr.height]="gridBlockSize()"
-                  patternUnits="userSpaceOnUse"
-               >
-                  <rect
-                     class="hm-skeleton-brick"
-                     x="1"
-                     y="1"
-                     [attr.width]="gridBlockSize() - 2"
-                     [attr.height]="gridBlockSize() - 2"
-                     rx="3"
-                  />
-               </pattern>
-               <linearGradient id="hm-shimmer-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
-                  <stop offset="0%" stop-color="transparent" stop-opacity="0" />
-                  <stop offset="25%" stop-color="rgb(218,18,26)" stop-opacity="0.35" />
-                  <stop offset="50%" stop-color="rgb(252,221,9)" stop-opacity="0.35" />
-                  <stop offset="75%" stop-color="rgb(7,137,48)" stop-opacity="0.35" />
-                  <stop offset="100%" stop-color="transparent" stop-opacity="0" />
-                  <animateTransform
-                     attributeName="gradientTransform"
-                     type="translate"
-                     from="-300 0"
-                     [attr.to]="shimmerTo()"
-                     dur="3s"
-                     repeatCount="indefinite"
-                  />
-               </linearGradient>
-            </defs>
             @if (displayDateAxis()) {
-               <rect
-                  class="hm-skeleton-axis"
-                  x="0"
-                  y="0"
-                  [attr.width]="hourAxisSize() + skeletonGridWidth()"
-                  [attr.height]="dateAxisSize()"
-               />
+               <div class="hm-date-axis"></div>
             }
             @if (displayHourAxis()) {
-               <rect
-                  class="hm-skeleton-axis"
-                  x="0"
-                  [attr.y]="dateAxisSize()"
-                  [attr.width]="hourAxisSize()"
-                  [attr.height]="gridHeight()"
-               />
+               <div class="hm-hour-axis"></div>
             }
-            <rect
-               [attr.x]="hourAxisSize()"
-               [attr.y]="dateAxisSize()"
-               [attr.width]="skeletonGridWidth()"
-               [attr.height]="gridHeight()"
-               fill="url(#hm-brick-pat)"
-            />
-            <rect
-               [attr.x]="hourAxisSize()"
-               [attr.y]="dateAxisSize()"
-               [attr.width]="skeletonGridWidth()"
-               [attr.height]="gridHeight()"
-               fill="url(#hm-shimmer-grad)"
-            />
-         </svg>
+            <div class="hm-plot">
+               @for (brick of skeletonBricks(); track brick.key) {
+                  <span
+                     class="hm-skeleton-brick"
+                     [style.grid-column-start]="brick.day + 1"
+                     [style.grid-row-start]="brick.hour + 1"
+                     [style.animation-delay.ms]="brick.delay"
+                  ></span>
+               }
+            </div>
+         </div>
       }
       @if (userActivity()?.allComments) {
-         <svg
-            class="hm-svg"
-            [class.hm-animated]="animations()"
-            [attr.width]="svgWidth()"
-            [attr.height]="svgHeight()"
-            [attr.viewBox]="'0 0 ' + svgWidth() + ' ' + svgHeight()"
-            role="img"
+         <div
+            class="hm-chart"
+            [class.hm-animated]="animations() && introAnimating()"
+            [style.--hm-block]="gridBlockSize() + 'px'"
+            [style.--hm-days]="gridDayCount()"
+            [style.--hm-date]="dateAxisSize() + 'px'"
+            [style.--hm-hour]="hourAxisSize() + 'px'"
+            [style.--hm-pad]="extraPadding() + 'px'"
+            role="region"
             aria-label="Hőtérkép"
          >
-            <!-- Business hours -->
-            <rect
-               class="hm-business"
-               [attr.x]="hourAxisSize()"
-               [attr.y]="dateAxisSize() + gridBlockSize() * 8"
-               [attr.width]="gridWidth()"
-               [attr.height]="gridBlockSize() * 9"
-            />
-
-            <!-- Weekends -->
-            @for (column of columns(); track column.index) {
-               @if (column.weekend) {
-                  <rect
-                     class="hm-weekend"
-                     [attr.x]="column.x"
-                     [attr.y]="dateAxisSize()"
-                     [attr.width]="gridBlockSize()"
-                     [attr.height]="gridHeight()"
-                  />
-               }
-            }
-
-            <!-- Axes -->
             @if (displayDateAxis()) {
-               <rect
-                  class="hm-axis"
-                  x="0"
-                  y="0"
-                  [attr.width]="hourAxisSize() + gridWidth()"
-                  [attr.height]="dateAxisSize()"
-               />
-               @for (column of columns(); track column.index) {
-                  <rect
-                     class="hm-axis-band"
-                     [class.hm-alternate]="column.index % 2 === 0"
-                     [attr.x]="column.x"
-                     y="0"
-                     [attr.width]="gridBlockSize()"
-                     [attr.height]="dateAxisSize()"
-                  />
-                  <text
-                     class="hm-axis-text"
-                     [attr.x]="column.x + gridBlockSize() / 2"
-                     [attr.y]="dateAxisSize() - 6"
-                     [attr.transform]="
-                        'rotate(-90 ' + (column.x + gridBlockSize() / 2) + ' ' + (dateAxisSize() - 6) + ')'
-                     "
-                  >
-                     {{ column.label }}
-                  </text>
-               }
+               <div class="hm-date-axis">
+                  <div class="hm-date-bands" aria-hidden="true">
+                     @for (column of visibleColumns(); track column.index) {
+                        @if (column.index % 2 === 0) {
+                           <span class="hm-date-band" [style.left.px]="column.x"></span>
+                        }
+                     }
+                  </div>
+                  <div class="hm-date-labels" aria-hidden="true">
+                     @for (column of visibleColumns(); track column.index) {
+                        <span
+                           class="hm-axis-text hm-date-label"
+                           [style.left.px]="column.x + gridBlockSize() / 2 + 6"
+                           [style.top.px]="dateAxisSize() - 6"
+                           >{{ column.label }}</span
+                        >
+                     }
+                  </div>
+               </div>
             }
             @if (displayHourAxis()) {
-               <rect
-                  class="hm-axis"
-                  x="0"
-                  [attr.y]="dateAxisSize()"
-                  [attr.width]="hourAxisSize()"
-                  [attr.height]="gridHeight()"
-               />
-               @for (hour of hours; track hour) {
-                  <text
-                     class="hm-axis-text"
-                     class="hm-axis-text hm-hour-text"
-                     [attr.x]="hourAxisSize() / 2"
-                     [attr.y]="dateAxisSize() + gridBlockSize() * hour + gridBlockSize() / 2"
-                  >
-                     {{ hour }}h
-                  </text>
-               }
-            }
-
-            <!-- Grid -->
-            @if (showGridLines()) {
-               @for (hour of hours; track hour) {
-                  <line
-                     class="hm-grid"
-                     [class.hm-grid-major]="hour % 6 === 0"
-                     x1="0"
-                     [attr.y1]="dateAxisSize() + gridBlockSize() * hour"
-                     [attr.x2]="hourAxisSize() + gridWidth()"
-                     [attr.y2]="dateAxisSize() + gridBlockSize() * hour"
-                  />
-               }
-               @for (column of columns(); track column.index) {
-                  <line
-                     class="hm-grid"
-                     [attr.x1]="column.x"
-                     [attr.y1]="dateAxisSize()"
-                     [attr.x2]="column.x"
-                     [attr.y2]="dateAxisSize() + gridHeight()"
-                  />
-               }
-               <rect
-                  class="hm-border"
-                  [attr.x]="hourAxisSize()"
-                  [attr.y]="dateAxisSize()"
-                  [attr.width]="gridWidth()"
-                  [attr.height]="gridHeight()"
-               />
-               <line
-                  class="hm-border"
-                  x1="0"
-                  [attr.y1]="dateAxisSize() + gridHeight()"
-                  [attr.x2]="hourAxisSize()"
-                  [attr.y2]="dateAxisSize() + gridHeight()"
-               />
-            }
-
-            <!-- Entries -->
-            @for (cell of cells(); track cell.key) {
-               <g
-                  class="hm-cell"
-                  role="button"
-                  tabindex="0"
-                  [attr.aria-label]="cell.label"
-                  [style.animation-delay.ms]="cell.delay"
-                  (click)="clickCell(cell)"
-                  (keydown.enter)="clickCell(cell)"
-               >
-                  <title>{{ cell.label }}</title>
-                  <rect
-                     class="hm-cell-rect"
-                     [attr.x]="cell.x + 1"
-                     [attr.y]="cell.y + 1"
-                     [attr.width]="gridBlockSize() - 2"
-                     [attr.height]="gridBlockSize() - 2"
-                     rx="3"
-                     [attr.fill]="cell.color"
-                  />
-                  @if (displayCounts()) {
-                     <text
-                        class="hm-count"
-                        [attr.x]="cell.x + gridBlockSize() / 2"
-                        [attr.y]="cell.y + gridBlockSize() - 4"
-                     >
-                        {{ cell.count }}
-                     </text>
+               <div class="hm-hour-axis" aria-hidden="true">
+                  @for (hour of hours; track hour) {
+                     <span class="hm-axis-text">{{ hour }}h</span>
                   }
-               </g>
+               </div>
             }
-         </svg>
+
+            <div class="hm-plot" [class.hm-plot-grid]="showGridLines()">
+               @if (showGridLines()) {
+                  @for (brick of gridBricks(); track brick.key) {
+                     <span
+                        class="hm-brick"
+                        aria-hidden="true"
+                        [class.hm-brick-major]="brick.major"
+                        [class.hm-brick-last]="brick.last"
+                        [style.grid-column-start]="brick.day + 1"
+                        [style.grid-row-start]="brick.hour + 1"
+                     ></span>
+                  }
+               }
+               <span class="hm-business" aria-hidden="true"></span>
+               @for (column of visibleColumns(); track column.index) {
+                  @if (column.weekend) {
+                     <span
+                        class="hm-weekend"
+                        aria-hidden="true"
+                        [style.grid-column-start]="column.index + 1"
+                     ></span>
+                  }
+               }
+               @for (cell of visibleCells(); track cell.key) {
+                  <button
+                     type="button"
+                     class="hm-cell"
+                     [style.grid-column-start]="cell.day + 1"
+                     [style.grid-row-start]="cell.hour + 1"
+                     [style.background-color]="cell.color"
+                     [style.animation-delay.ms]="cell.delay"
+                     [attr.aria-label]="cell.label"
+                     [attr.title]="cell.label"
+                     (click)="clickCell(cell)"
+                  >
+                     @if (displayCounts()) {
+                        <span class="hm-count">{{ cell.count }}</span>
+                     }
+                  </button>
+               }
+            </div>
+         </div>
       }
    </div>
 }
 
 @if (showForums() && displayControls() && activeForums().length) {
-   <svg class="hm-arrow" width="48" height="28" viewBox="0 0 48 28" aria-hidden="true">
-      <!-- Row 0: R Y G Y R -->
-      <rect class="hm-arrow-brick" style="animation-delay:   0ms" fill="#da121a" x="0"  y="0"  width="8" height="8" rx="2" />
-      <rect class="hm-arrow-brick" style="animation-delay:  55ms" fill="#fcdd09" x="10" y="0"  width="8" height="8" rx="2" />
-      <rect class="hm-arrow-brick" style="animation-delay: 110ms" fill="#078930" x="20" y="0"  width="8" height="8" rx="2" />
-      <rect class="hm-arrow-brick" style="animation-delay: 165ms" fill="#fcdd09" x="30" y="0"  width="8" height="8" rx="2" />
-      <rect class="hm-arrow-brick" style="animation-delay: 220ms" fill="#da121a" x="40" y="0"  width="8" height="8" rx="2" />
-      <!-- Row 1: Y G Y -->
-      <rect class="hm-arrow-brick" style="animation-delay: 275ms" fill="#fcdd09" x="10" y="10" width="8" height="8" rx="2" />
-      <rect class="hm-arrow-brick" style="animation-delay: 330ms" fill="#078930" x="20" y="10" width="8" height="8" rx="2" />
-      <rect class="hm-arrow-brick" style="animation-delay: 385ms" fill="#fcdd09" x="30" y="10" width="8" height="8" rx="2" />
-      <!-- Row 2: G (tip) -->
-      <rect class="hm-arrow-brick" style="animation-delay: 440ms" fill="#078930" x="20" y="20" width="8" height="8" rx="2" />
-   </svg>
    <div class="hm-controls">
       <regor-ui-button [active]="currentForum() === null" (click)="selectForum(null)"
          >Mindenhol</regor-ui-button

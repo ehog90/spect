@@ -85,7 +85,7 @@ export class LastActiveUsersComponent implements OnInit {
    }
 
    public openUser(id: string) {
-      this.router.navigate(['user-file', id]);
+      this.router.navigate(['cadre-sheet', id]);
    }
 
    // #endregion Public Methods (3)

@@ -10,8 +10,11 @@ export type ComponentInputs<T> = {
    [K in keyof T]?: T[K] extends InputSignal<infer V> | ModelSignal<infer V> ? V : T[K];
 };
 
-/** `md` suits forms; `lg` suits wide content such as heatmaps, galleries and user files. */
-export type RegorModalSize = 'md' | 'lg';
+/**
+ * `md` suits forms; `lg` suits wide content such as heatmaps, galleries and user files;
+ * `side` is `lg` that becomes a full-height panel docked to the right on very large screens.
+ */
+export type RegorModalSize = 'md' | 'lg' | 'side';
 
 /**
  * Handle to an open modal (replaces ngx-bootstrap `BsModalRef`).
