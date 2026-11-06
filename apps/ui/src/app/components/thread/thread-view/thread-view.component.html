@@ -144,19 +144,27 @@
 
       <div class="chron-hero__actions">
          @if (originalUrl(); as url) {
-            <a class="chron-action" [href]="url" target="_blank" rel="noopener" title="Eredeti oldal">
+            <a
+               class="chron-action chron-action--compact"
+               [href]="url"
+               target="_blank"
+               rel="noopener"
+               title="Eredeti oldal"
+               aria-label="Eredeti oldal"
+            >
                <fa-icon [icon]="['fas', 'globe']" />
-               <span>Eredeti</span>
+               <span class="chron-action__label">Eredeti</span>
             </a>
          }
          <a
-            class="chron-action"
+            class="chron-action chron-action--compact"
             [href]="'/api/threads/chronology/' + current.threadId + '/txt'"
             download
             title="Letöltés TXT"
+            aria-label="Letöltés TXT"
          >
             <fa-icon [icon]="['fas', 'file-alt']" />
-            <span>TXT</span>
+            <span class="chron-action__label">TXT</span>
          </a>
          @if (nextCursor() !== null) {
             @if (fetchingAll()) {

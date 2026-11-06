@@ -289,6 +289,59 @@
    &.chron-hero--pending {
       grid-template-columns: minmax(0, 1fr);
    }
+
+   // Phones: glyph beside the title, pills and actions use the full card width.
+   @media (max-width: 575.98px) {
+      &:not(.chron-hero--pending) {
+         grid-template-columns: auto minmax(0, 1fr);
+         align-items: start;
+         gap: 0.15rem 0.75rem;
+         padding: 0.9rem 0.9rem 1.05rem;
+         border-radius: 1.25rem;
+
+         .chron-hero__glyph {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+         }
+
+         .chron-hero__main {
+            display: contents;
+         }
+
+         .chron-hero__eyebrow {
+            grid-column: 2;
+            grid-row: 1;
+            align-self: end;
+            margin: 0;
+            font-size: 0.64rem;
+         }
+
+         .chron-hero__title {
+            grid-column: 2;
+            grid-row: 2;
+            font-size: 1.12rem;
+            line-height: 1.2;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 4;
+            line-clamp: 4;
+            overflow: hidden;
+         }
+
+         .chron-hero__meta {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            gap: 0.35rem;
+            margin-top: 0.55rem;
+         }
+
+         .chron-hero__actions {
+            grid-column: 1 / -1;
+            grid-row: 4;
+            margin-top: 0.45rem;
+         }
+      }
+   }
 }
 
 .chron-hero__glyph {
@@ -362,6 +415,12 @@
    font-size: 0.78rem;
    font-weight: 700;
    white-space: nowrap;
+
+   @media (max-width: 575.98px) {
+      gap: 0.3rem;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.72rem;
+   }
 }
 
 .chron-pill__muted {
@@ -401,6 +460,11 @@
    font: inherit;
    font-size: 0.78rem;
    font-weight: 700;
+
+   @media (max-width: 575.98px) {
+      white-space: normal;
+      text-align: left;
+   }
 }
 
 button.chron-pill--pending {
@@ -443,6 +507,7 @@ button.chron-pill--pending {
 }
 
 .chron-action {
+   position: relative;
    display: inline-flex;
    align-items: center;
    gap: 0.45rem;
@@ -484,8 +549,30 @@ button.chron-pill--pending {
    }
 
    @media (max-width: 575.98px) {
+      justify-content: center;
       min-height: 2.75rem;
       padding: 0.5rem 1rem;
+
+      // Secondary actions collapse to round icon buttons; the primary one fills the row.
+      &.chron-action--compact {
+         flex: 0 0 2.75rem;
+         width: 2.75rem;
+         padding: 0;
+
+         .chron-action__label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+         }
+      }
+
+      &.chron-action--primary,
+      &.chron-action--busy {
+         flex: 1 1 auto;
+      }
    }
 }
 
