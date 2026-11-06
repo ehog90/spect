@@ -22,6 +22,8 @@ type LiveServerEvents = {
 type LiveClientEvents = {
    'join-room': (room: LiveRoom) => void;
    'leave-room': (room: LiveRoom) => void;
+   'join-thread': (threadId: string) => void;
+   'leave-thread': (threadId: string) => void;
 };
 
 @Injectable({
@@ -39,6 +41,8 @@ export class LiveDataService {
    private _votesCount = signal(0);
    private _backfillProgress = signal<BackfillProgressMessage | null>(null);
    private activeRooms = new Set<LiveRoom>();
+   /** Threads this client wants events for (via `join-thread`), with the number of consumers per thread. */
+   private threadSubscriptions = new Map<string, number>();
    private socket?: Socket<LiveServerEvents, LiveClientEvents>;
 
    public readonly commentEvents = new Subject<Comment>();
@@ -137,6 +141,38 @@ export class LiveDataService {
       this.stopRoom('ticks');
    }
 
+   /**
+    * Subscribes to the live `comments`, `regorings`, `votes` and `ticks` events of one thread. They arrive through the
+    * same subjects as the global rooms, so consumers still filter by thread ID. Calls are counted per thread: every
+    * `joinThread` needs a matching `leaveThread`.
+    */
+   public async joinThread(threadId: string) {
+      this.threadSubscriptions.set(threadId, (this.threadSubscriptions.get(threadId) ?? 0) + 1);
+      const socket = this.socket ?? this.createSocket();
+      if (!socket.connected) {
+         // The connect handler joins every wanted thread room.
+         await this.waitForConnection(socket);
+      } else if (this.threadSubscriptions.get(threadId) === 1) {
+         socket.emit('join-thread', threadId);
+      }
+   }
+
+   public leaveThread(threadId: string) {
+      const consumers = this.threadSubscriptions.get(threadId);
+      if (consumers === undefined) {
+         return;
+      }
+      if (consumers > 1) {
+         this.threadSubscriptions.set(threadId, consumers - 1);
+         return;
+      }
+      this.threadSubscriptions.delete(threadId);
+      if (this.socket?.connected) {
+         this.socket.emit('leave-thread', threadId);
+      }
+      this.disconnectWhenIdle();
+   }
+
    private async startRoom(room: LiveRoom) {
       this.activeRooms.add(room);
       const socket = this.socket ?? this.createSocket();
@@ -179,7 +215,11 @@ export class LiveDataService {
       if (this.socket?.connected) {
          this.socket.emit('leave-room', room);
       }
-      if (this.activeRooms.size === 0) {
+      this.disconnectWhenIdle();
+   }
+
+   private disconnectWhenIdle() {
+      if (this.activeRooms.size === 0 && this.threadSubscriptions.size === 0) {
          this.socket?.disconnect();
          this.socket = undefined;
          this._connected.set(false);
@@ -194,6 +234,7 @@ export class LiveDataService {
       socket.on('connect', () => {
          this._connected.set(true);
          this.activeRooms.forEach((room) => socket.emit('join-room', room));
+         this.threadSubscriptions.forEach((_, threadId) => socket.emit('join-thread', threadId));
       });
       socket.on('disconnect', () => {
          this._connected.set(false);

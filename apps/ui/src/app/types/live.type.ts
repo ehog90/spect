@@ -8,6 +8,9 @@ export type LiveCommentEvent = {
    event: Comment | Vote;
 };
 
+/** A live event narrowed to the thread being watched. */
+export type ThreadLiveItem = { kind: 'comment'; comment: Comment } | { kind: 'vote'; vote: Vote };
+
 export type TickEvent = {
    readonly eventType: 'COMMENT' | 'TYPING' | 'VOTE' | 'MEDIA';
    readonly voteDirection?: number | null;

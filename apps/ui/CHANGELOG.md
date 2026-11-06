@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-11-06-1
+
+### Added
+
+- Thread cards (`thread-result`) have an "Idővonal" button that opens the chronology page. On phones (below 576px) the card's action buttons are icon-only segments that share the row equally, with the live badge beside them, so the toolbar neither overflows nor wraps.
+- Thread chronology page (`thread-view`) now loads comments in pages and renders them with virtualization.
+  - Paging follows the viewport: the next page is fetched when the visible rows reach the end of the loaded comments. The page size scales with the screen height (20–100 root comments). "Összes betöltése" fetches every remaining page (200 per request) and can be stopped.
+  - Redesigned header with forum glyph, gradient title, age and loaded-count pills, original/TXT links, and a load progress bar.
+  - Floating, glass-style search over the thread's comments (author, name, and message), accent-insensitive. It has previous/next navigation (`Enter` / `Shift+Enter`), `Escape` to clear, and a "csak találatok" filter. On phones it has 44px touch targets and a 16px input font, so iOS does not zoom.
+  - Search covers the loaded comments. While more pages exist, it says so and offers "Keresés az összesben", which fetches the rest.
+  - Live threads: while the thread is in the live-thread set, the page subscribes to that thread only (`join-thread` / `leave-thread` on the `/live` gateway) and streams its comments and votes. It stops when the thread stops being live, and starts when it turns live. Thread subscriptions are counted per thread and re-joined after a reconnect, and the socket is closed when no room or thread is left. A red "Élő" pill with a count of added comments shows the state, and changed comments flash briefly.
+    - A live reply is inserted under its parent (`parentCommentId`) in the order the page already uses. A live root comment (no parent) goes to the top as soon as the first page is loaded, because roots are listed newest first. The order is read from the loaded data, so an oldest-first list also works: there a root waits for the last page, and the "N új hozzászólás betöltésre vár" pill loads it right away. Likes and dislikes update the comment's vote lists in place.
+    - If the parent is not loaded and more pages exist, the page loads everything and then inserts the comment.
+    - Once everything is loaded, a reply whose parent does not exist is shown as a root rather than dropped.
+    - Events are applied in 300 ms batches, and the scroll position is kept when rows are inserted above the viewport.
+  - "Függőleges" search toggle: finds words spelled one letter per line (`P`, `É`, `N`, `Z` on separate lines matches `pénz`). It ignores case, accents and blank lines between the letters, and needs at least two letters in a row. Highlighting is off in this mode.
+
+### Changed
+
+- The chronology request sends a viewport-based `limit` and follows `nextCursor` from the response. The txt export is unchanged.
+- Replies are drawn as a real tree: elbow connectors into each card, with continuation lines for ancestors that have later siblings. Each comment with replies has a fold/unfold toggle ("N válasz"). Indentation is capped (8 levels, 4 on phones) and deeper replies show a level badge, so cards keep a readable width on small screens. Folding is ignored while searching, and "csak a találatok" shows a flat list.
+
 ## 2026-11-04-1
 
 ### Added

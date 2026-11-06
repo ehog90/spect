@@ -18,6 +18,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SvgGlyphComponent } from '../../svg-glyph/svg-glyph.component';
 import { DisqusIconComponent } from '../../icons/disqus-icon/disqus-icon.component';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
 import { ThreadActivityHistogramComponent } from '../thread-activity-histogram/thread-activity-histogram.component';
 import { ThreadTickFlowComponent } from '../thread-tick-flow/thread-tick-flow.component';
@@ -85,13 +86,27 @@ import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.
                   class="thread-action"
                   regorForumColoring
                   [fgColor]="watchedForum()?.visualData?.foregroundColor"
+                  [routerLink]="['/thread-view']"
+                  [queryParams]="{ threadId: thread().threadId }"
+                  (click)="$event.stopPropagation()"
+                  title="Hozzászólás-idővonal"
+                  aria-label="Hozzászólás-idővonal"
+               >
+                  <fa-icon [icon]="['fas', 'timeline']" />
+                  <span class="thread-action-label">Idővonal</span>
+               </a>
+               <a
+                  class="thread-action"
+                  regorForumColoring
+                  [fgColor]="watchedForum()?.visualData?.foregroundColor"
                   [href]="originalUrl()"
                   (click)="$event.stopPropagation()"
                   target="_blank"
                   title="Eredeti oldal"
+                  aria-label="Eredeti oldal"
                >
                   <fa-icon icon="globe" />
-                  <span>Eredeti</span>
+                  <span class="thread-action-label">Eredeti</span>
                </a>
                <a
                   class="thread-action"
@@ -101,9 +116,10 @@ import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.
                   (click)="$event.stopPropagation()"
                   download
                   title="Letöltés TXT"
+                  aria-label="Letöltés TXT"
                >
                   <fa-icon [icon]="['fas', 'file-alt']" />
-                  <span>TXT</span>
+                  <span class="thread-action-label">TXT</span>
                </a>
                <a
                   class="thread-action thread-comments"
@@ -138,6 +154,7 @@ import { SwipeOverlayComponent } from '../../common/swipe-overlay/swipe-overlay.
       DisqusIconComponent,
       DatePipe,
       FormatToNowPipe,
+      RouterLink,
       ThreadActivityHistogramComponent,
       ThreadTickFlowComponent,
       SwipeableDirective,

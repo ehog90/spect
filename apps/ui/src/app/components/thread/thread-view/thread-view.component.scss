@@ -1,0 +1,765 @@
+// Layout constants mirrored from the app shell (app.component.scss / header.component.scss).
+:host {
+   --chron-navbar-h: 4.25rem;
+   --chron-sidebar-w: 0rem;
+   --chron-step: 1.25rem;
+   --chron-line: color-mix(in srgb, var(--bs-primary) 45%, transparent);
+   --chron-line-w: 2px;
+   --chron-elbow-y: 1.7rem;
+   --chron-more-h: 2rem;
+   --chron-edge: color-mix(in srgb, var(--bs-primary) 22%, transparent);
+   --chron-glass: color-mix(in srgb, var(--bs-body-bg) 74%, transparent);
+
+   display: block;
+
+   @media (max-width: 768px) {
+      --chron-navbar-h: 4rem;
+   }
+
+   // Keep in sync with COMPACT_QUERY in the component.
+   @media (max-width: 575.98px) {
+      --chron-step: 0.8rem;
+      --chron-more-h: 2.5rem;
+   }
+
+   @media (min-width: 1200px) {
+      --chron-sidebar-w: 19rem;
+   }
+}
+
+// #region Floating search
+
+// `#content` clips overflow-x, which turns it into a non-scrolling scroll container and breaks `position: sticky`.
+// The dock is therefore fixed and a spacer keeps its resting place free.
+.chron-dock {
+   position: fixed;
+   top: calc(var(--chron-navbar-h) + 0.6rem);
+   left: var(--chron-sidebar-w);
+   right: 0;
+   z-index: 900;
+   display: flex;
+   justify-content: center;
+   padding: 0 0.5rem;
+   pointer-events: none;
+}
+
+.chron-dock-spacer {
+   height: 3.6rem;
+}
+
+.chron-bar {
+   pointer-events: auto;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.2rem 0.5rem;
+   width: min(100%, 42rem);
+   padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+   border-radius: 1.6rem;
+   border: 1px solid var(--chron-edge);
+   background: var(--chron-glass);
+   -webkit-backdrop-filter: blur(18px) saturate(1.5);
+   backdrop-filter: blur(18px) saturate(1.5);
+   box-shadow:
+      0 1rem 2.4rem -1rem rgba(0, 0, 0, 0.6),
+      0 0.15rem 0.5rem rgba(0, 0, 0, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+   color: var(--bs-primary);
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+   &:focus-within {
+      border-color: color-mix(in srgb, var(--bs-primary) 65%, transparent);
+      box-shadow:
+         0 1rem 2.4rem -1rem rgba(0, 0, 0, 0.6),
+         0 0 0 0.22rem rgba(var(--bs-primary-rgb), 0.18),
+         inset 0 1px 0 rgba(255, 255, 255, 0.08);
+   }
+
+   @media (max-width: 575.98px) {
+      width: 100%;
+      padding: 0.3rem 0.35rem 0.3rem 0.8rem;
+   }
+}
+
+.chron-field {
+   display: flex;
+   flex: 1 1 12rem;
+   align-items: center;
+   gap: 0.6rem;
+   min-width: 0;
+   margin: 0;
+}
+
+.chron-field__icon {
+   flex: 0 0 auto;
+   opacity: 0.7;
+}
+
+// Resets the browser's own padding, border, and native clear button so the pill controls the spacing.
+.chron-field__input {
+   flex: 1 1 auto;
+   min-width: 0;
+   height: 2.5rem;
+   margin: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 0;
+   outline: 0;
+   box-shadow: none;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   font-size: 0.95rem;
+   font-weight: 600;
+   -webkit-appearance: none;
+   appearance: none;
+
+   &::placeholder {
+      color: rgba(var(--bs-primary-rgb), 0.5);
+      font-weight: 500;
+   }
+
+   &::-webkit-search-cancel-button,
+   &::-webkit-search-decoration {
+      -webkit-appearance: none;
+      display: none;
+   }
+
+   // 16px stops iOS from zooming the page when the field gets focus.
+   @media (max-width: 575.98px) {
+      font-size: 1rem;
+   }
+}
+
+.chron-nav {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   margin-left: auto;
+
+   @media (max-width: 575.98px) {
+      flex: 1 1 100%;
+      justify-content: space-between;
+      padding: 0 0.2rem 0.15rem 0;
+   }
+}
+
+.chron-nav__count {
+   min-width: 4.5rem;
+   padding: 0 0.3rem;
+   font-size: 0.82rem;
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+   text-align: center;
+   opacity: 0.85;
+}
+
+.chron-nav__buttons {
+   display: flex;
+   align-items: center;
+   gap: 0.2rem;
+}
+
+.chron-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.2rem;
+   height: 2.2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: var(--bs-primary);
+   font-size: 0.85rem;
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   &:hover:not(:disabled) {
+      background: rgba(var(--bs-primary-rgb), 0.22);
+   }
+
+   &:active:not(:disabled) {
+      transform: scale(0.92);
+   }
+
+   &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+   }
+
+   &.chron-btn--on {
+      background: var(--bs-primary);
+      color: var(--bs-dark);
+   }
+
+   &.chron-btn--ghost {
+      background: transparent;
+      opacity: 0.7;
+   }
+
+   // Labelled toggle: a pill on wide screens, icon only on phones where the space is needed for the input.
+   &.chron-btn--toggle {
+      gap: 0.45rem;
+      width: auto;
+      min-width: 2.2rem;
+      padding: 0 0.8rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+
+      @media (max-width: 575.98px) {
+         width: 2.75rem;
+         min-width: 0;
+         padding: 0;
+
+         .chron-btn__label {
+            display: none;
+         }
+      }
+   }
+
+   // 44px touch targets on phones.
+   @media (max-width: 575.98px) {
+      width: 2.75rem;
+      height: 2.75rem;
+      font-size: 0.95rem;
+   }
+}
+
+.chron-hint {
+   flex: 1 1 100%;
+   margin: 0;
+   padding: 0 0.3rem 0.3rem 0;
+   font-size: 0.78rem;
+   opacity: 0.8;
+}
+
+.chron-hint__busy {
+   white-space: nowrap;
+}
+
+.chron-link {
+   padding: 0;
+   border: 0;
+   background: none;
+   color: var(--bs-primary);
+   font: inherit;
+   font-weight: 700;
+   text-decoration: underline;
+   text-underline-offset: 0.15em;
+   cursor: pointer;
+}
+
+// #endregion Floating search
+
+// #region Header
+
+.chron-hero {
+   position: relative;
+   display: grid;
+   grid-template-columns: auto minmax(0, 1fr) auto;
+   align-items: center;
+   gap: 0.9rem 1.2rem;
+   margin-bottom: 1rem;
+   padding: clamp(1rem, 3vw, 1.6rem);
+   overflow: hidden;
+   border-radius: 1.75rem;
+   border: 1px solid var(--chron-edge);
+   color: var(--bs-primary);
+   background:
+      radial-gradient(120% 140% at 0% 0%, rgba(var(--bs-primary-rgb), 0.22), transparent 55%),
+      radial-gradient(90% 120% at 100% 100%, rgba(var(--bs-primary-rgb), 0.1), transparent 60%),
+      color-mix(in srgb, var(--bs-body-bg) 94%, var(--bs-primary));
+   box-shadow:
+      0 1.2rem 2.6rem -1.6rem rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+   @media (max-width: 767.98px) {
+      grid-template-columns: auto minmax(0, 1fr);
+      border-radius: 1.4rem;
+   }
+
+   &.chron-hero--pending {
+      grid-template-columns: minmax(0, 1fr);
+   }
+}
+
+.chron-hero__glyph {
+   display: grid;
+   place-items: center;
+   width: 3.6rem;
+   height: 3.6rem;
+   border-radius: 1.1rem;
+   border: 1px solid var(--chron-edge);
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+   font-size: 1.7rem;
+
+   @media (max-width: 575.98px) {
+      width: 2.9rem;
+      height: 2.9rem;
+      border-radius: 0.9rem;
+      font-size: 1.4rem;
+   }
+}
+
+.chron-hero__main {
+   min-width: 0;
+}
+
+.chron-hero__eyebrow {
+   margin: 0 0 0.25rem;
+   font-size: 0.72rem;
+   font-weight: 800;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+   opacity: 0.65;
+}
+
+.chron-hero__title {
+   margin: 0;
+   font-size: clamp(1.3rem, 3.4vw, 2.1rem);
+   font-weight: 800;
+   line-height: 1.15;
+   letter-spacing: -0.03em;
+   text-wrap: balance;
+   overflow-wrap: anywhere;
+   background: linear-gradient(115deg, var(--bs-primary) 30%, rgba(var(--bs-primary-rgb), 0.6));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
+   color: transparent;
+
+   &.chron-hero__title--muted {
+      font-size: 1.1rem;
+      letter-spacing: 0;
+      opacity: 0.8;
+   }
+}
+
+.chron-hero__meta {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.4rem;
+   margin-top: 0.7rem;
+}
+
+.chron-pill {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.25rem 0.7rem;
+   border-radius: 999px;
+   border: 1px solid var(--chron-edge);
+   background: rgba(var(--bs-primary-rgb), 0.08);
+   font-size: 0.78rem;
+   font-weight: 700;
+   white-space: nowrap;
+}
+
+.chron-pill__muted {
+   opacity: 0.6;
+}
+
+// Same red, pulsing look as the ÉLŐ badge on thread cards.
+.chron-pill--live {
+   border-color: rgba(255, 255, 255, 0.7);
+   background: var(--bs-danger);
+   color: #fff;
+   font-size: 0.72rem;
+   letter-spacing: 0.05em;
+   text-transform: uppercase;
+   box-shadow:
+      0 0 0.6rem color-mix(in srgb, var(--bs-danger) 50%, transparent),
+      0 0 0 2px color-mix(in srgb, var(--bs-danger) 40%, transparent);
+}
+
+.chron-live-dot {
+   width: 0.45rem;
+   height: 0.45rem;
+   border-radius: 50%;
+   background: #fff;
+   animation: chron-live-pulse 1.5s ease-in-out infinite;
+}
+
+.chron-pill__count {
+   padding: 0 0.35rem;
+   border-radius: 999px;
+   background: rgba(0, 0, 0, 0.25);
+   font-variant-numeric: tabular-nums;
+}
+
+.chron-pill--pending {
+   color: var(--bs-primary);
+   font: inherit;
+   font-size: 0.78rem;
+   font-weight: 700;
+}
+
+button.chron-pill--pending {
+   cursor: pointer;
+   transition: background 0.2s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+
+   @media (max-width: 575.98px) {
+      min-height: 2.5rem;
+      padding: 0.35rem 0.9rem;
+   }
+}
+
+@keyframes chron-live-pulse {
+   0%,
+   100% {
+      opacity: 1;
+      transform: scale(1);
+   }
+
+   50% {
+      opacity: 0.4;
+      transform: scale(0.7);
+   }
+}
+
+.chron-hero__actions {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: flex-end;
+   gap: 0.5rem;
+
+   @media (max-width: 767.98px) {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+   }
+}
+
+.chron-action {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.45rem;
+   padding: 0.5rem 0.95rem;
+   border-radius: 999px;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   background: rgba(var(--bs-primary-rgb), 0.07);
+   color: var(--bs-primary);
+   font: inherit;
+   font-size: 0.82rem;
+   font-weight: 700;
+   line-height: 1.2;
+   text-decoration: none;
+   white-space: nowrap;
+   cursor: pointer;
+   transition:
+      background 0.22s ease,
+      transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1),
+      filter 0.22s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.18);
+      color: var(--bs-primary);
+      text-decoration: none;
+      transform: translateY(-1px);
+   }
+
+   &.chron-action--primary {
+      background: var(--bs-primary);
+      border-color: transparent;
+      color: var(--bs-dark);
+      box-shadow: 0 0.35rem 0.9rem -0.3rem rgba(var(--bs-primary-rgb), 0.55);
+
+      &:hover {
+         background: var(--bs-primary);
+         color: var(--bs-dark);
+         filter: brightness(1.08);
+      }
+   }
+
+   @media (max-width: 575.98px) {
+      min-height: 2.75rem;
+      padding: 0.5rem 1rem;
+   }
+}
+
+.chron-hero__progress {
+   position: absolute;
+   left: 0;
+   right: 0;
+   bottom: 0;
+   height: 3px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+
+   span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.5), var(--bs-primary));
+      transition: width 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+   }
+
+   &.chron-hero__progress--done {
+      opacity: 0;
+      transition: opacity 0.6s ease 0.8s;
+   }
+}
+
+// #endregion Header
+
+.chron-list {
+   position: relative;
+   width: 100%;
+}
+
+// #region Tree
+
+.chron-item {
+   position: absolute;
+   top: 0;
+   left: 0;
+   right: 0;
+   display: flex;
+   align-items: stretch;
+}
+
+// One cell per indent column. Each cell is as tall as the row, so lines join up with the neighbouring rows.
+.chron-gutter {
+   display: flex;
+   flex: 0 0 auto;
+}
+
+.chron-g {
+   position: relative;
+   flex: 0 0 var(--chron-step);
+}
+
+// Lines overlap the neighbouring row by 1px: measured row heights are rounded, which would otherwise leave hairline gaps.
+// An ancestor with later siblings keeps its line running past this row.
+.chron-g--line::before {
+   content: '';
+   position: absolute;
+   top: -1px;
+   bottom: -1px;
+   left: calc(50% - var(--chron-line-w) / 2);
+   width: var(--chron-line-w);
+   background: var(--chron-line);
+}
+
+// Connector into this card. The last reply gets a rounded corner (└); replies with later siblings get a square
+// T-junction (├) whose line carries on to the next sibling, so no curve can leave a notch in the line.
+.chron-g--elbow {
+   &::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: calc(50% - var(--chron-line-w) / 2);
+      width: calc(50% + var(--chron-line-w) / 2);
+      height: calc(var(--chron-elbow-y) + 1px);
+      box-sizing: border-box;
+      border-left: var(--chron-line-w) solid var(--chron-line);
+      border-bottom: var(--chron-line-w) solid var(--chron-line);
+      border-bottom-left-radius: 0.8rem;
+   }
+
+   &.chron-g--mid {
+      &::before {
+         border-bottom-left-radius: 0;
+      }
+
+      &::after {
+         content: '';
+         position: absolute;
+         top: calc(var(--chron-elbow-y) - 1px);
+         bottom: -1px;
+         left: calc(50% - var(--chron-line-w) / 2);
+         width: var(--chron-line-w);
+         background: var(--chron-line);
+      }
+   }
+}
+
+.chron-body {
+   position: relative;
+   flex: 1 1 0;
+   min-width: 0;
+   padding-bottom: 0.6rem;
+}
+
+.chron-card {
+   position: relative;
+
+   // The comment component brings its own bottom margin; spacing is handled by `.chron-body` instead.
+   regor-comment {
+      margin-bottom: 0;
+   }
+
+   // Ring drawn above the card, since a shadow on a wrapper would sit behind its opaque background.
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 1.3rem;
+      pointer-events: none;
+      transition: box-shadow 0.25s ease;
+   }
+}
+
+.chron-item--match .chron-card::after {
+   box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb), 0.45);
+}
+
+.chron-item--active .chron-card::after {
+   box-shadow:
+      0 0 0 2px var(--bs-primary),
+      0 0 1.8rem rgba(var(--bs-primary-rgb), 0.5);
+}
+
+// A comment that just arrived or got a vote live. It plays after the match rings, so it wins while it runs.
+.chron-item--fresh .chron-card::after {
+   animation: chron-fresh 4s ease-out forwards;
+}
+
+@keyframes chron-fresh {
+   0% {
+      box-shadow:
+         0 0 0 2px var(--bs-primary),
+         0 0 2.2rem rgba(var(--bs-primary-rgb), 0.8);
+   }
+
+   100% {
+      box-shadow:
+         0 0 0 2px transparent,
+         0 0 0 rgba(var(--bs-primary-rgb), 0);
+   }
+}
+
+// Level badge for replies nested deeper than the visible indent.
+.chron-depth {
+   position: absolute;
+   top: -0.45rem;
+   left: -0.35rem;
+   z-index: 1;
+   display: grid;
+   place-items: center;
+   min-width: 1.35rem;
+   height: 1.35rem;
+   padding: 0 0.3rem;
+   border-radius: 999px;
+   background: var(--bs-primary);
+   color: var(--bs-dark);
+   font-size: 0.68rem;
+   font-weight: 800;
+   box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.35);
+}
+
+// Fold/unfold row below a card. With the branch open, its stem leads down to the first reply's connector.
+.chron-more {
+   position: relative;
+   display: flex;
+   align-items: center;
+   width: 100%;
+   height: var(--chron-more-h);
+   margin: 0;
+   padding: 0 0 0 var(--chron-step);
+   border: 0;
+   background: transparent;
+   color: var(--bs-primary);
+   overflow: visible;
+   pointer-events: none;
+
+   &.chron-more--stem::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      bottom: calc(-0.6rem - 1px);
+      left: calc(var(--chron-step) / 2 - var(--chron-line-w) / 2);
+      width: var(--chron-line-w);
+      background: var(--chron-line);
+   }
+
+   &:disabled .chron-more__pill {
+      cursor: default;
+      opacity: 0.6;
+   }
+}
+
+.chron-more__pill {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.2rem 0.7rem;
+   border-radius: 999px;
+   border: 1px solid var(--chron-edge);
+   background: rgba(var(--bs-primary-rgb), 0.08);
+   font-size: 0.74rem;
+   font-weight: 700;
+   white-space: nowrap;
+   cursor: pointer;
+   pointer-events: auto;
+   transition: background 0.2s ease;
+
+   .chron-more:hover:not(:disabled) & {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+
+   @media (max-width: 575.98px) {
+      padding: 0.35rem 0.85rem;
+   }
+}
+
+// #endregion Tree
+
+.chron-footer {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 0.7rem;
+   padding: 1.2rem 0 2.5rem;
+}
+
+.chron-footer__actions {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: center;
+   gap: 0.5rem;
+}
+
+.chron-status {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.4rem 0.95rem;
+   border-radius: 999px;
+   border: 1px solid var(--chron-edge);
+   background: rgba(var(--bs-primary-rgb), 0.07);
+   color: var(--bs-primary);
+   font-size: 0.82rem;
+   font-weight: 700;
+   text-align: center;
+
+   &.chron-status--error {
+      border-color: rgba(var(--bs-danger-rgb), 0.45);
+      background: rgba(var(--bs-danger-rgb), 0.1);
+      color: var(--bs-danger);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .chron-hero__progress span,
+   .chron-btn,
+   .chron-action,
+   .chron-card::after {
+      transition: none;
+   }
+
+   .chron-live-dot,
+   .chron-item--fresh .chron-card::after {
+      animation: none;
+   }
+}

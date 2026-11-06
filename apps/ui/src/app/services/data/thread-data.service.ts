@@ -20,9 +20,13 @@ export class ThreadDataService {
 
    constructor() {}
 
-   public getThreadCronology(threadId: string): Observable<ChronologyView> {
+   public getThreadCronology(threadId: string, limit = 50, cursor: string | null = null): Observable<ChronologyView> {
+      const params: Record<string, string> = { limit: limit.toString() };
+      if (cursor) {
+         params['cursor'] = cursor;
+      }
       return this.http
-         .get<ChronologyView>(`/api/threads/chronology/${threadId}`)
+         .get<ChronologyView>(`/api/threads/chronology/${threadId}`, { params })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
