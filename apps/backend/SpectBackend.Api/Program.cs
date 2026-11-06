@@ -46,6 +46,8 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidateModelStat
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // Chronology reply trees nest two JSON levels per reply; the default limit of 64 cuts off threads ~30 replies deep.
+        options.JsonSerializerOptions.MaxDepth = 512;
     });
 builder.Services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-06-2
+
+### Fixed
+- `GET /api/threads/chronology/{threadId}` no longer fails mid-response (`ERR_INCOMPLETE_CHUNKED_ENCODING`) for threads with deep reply chains. The JSON serializer's default nesting limit of 64 was hit at roughly 30 reply levels, after the response had started. The MVC `MaxDepth` is now 512, which supports about 250 reply levels.
+
 ## 2026-11-06-1
 
 ### Changed
