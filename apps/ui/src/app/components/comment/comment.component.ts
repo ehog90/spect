@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, computed, input, model, output, signal, i
 import { Router } from '@angular/router';
 import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
-import { LegacyMedia, Media } from '@app/types/media.type';
+import { LegacyMedia, Media, MediaLinkSource } from '@app/types/media.type';
 import { WithUserStatus } from '@app/mixins/with-user-status';
 import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import {
@@ -11,6 +11,7 @@ import {
    getDiscussionUrlWithCommentAnchor,
 } from '@helpers/string.helper';
 import { transformLinksInHtml } from '@helpers/link-badge.helper';
+import { removeMediaUrlsFromHtml } from '@helpers/media-link.helper';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
@@ -129,7 +130,13 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
    public swipeDirection = signal<'left' | 'right' | null>(null);
    // TODO: Ugly, refactor this
    public formattedCommentMessage = computed(() => {
-      let highlightedMessage = this.comment().commentBody.message.formatted;
+      const mediaSources: MediaLinkSource[] = [
+         ...(this.comment().images ?? []).map((image) => ({ url: image.resolvedUrl, name: image.name })),
+         ...(this.comment().unsavedMedia ?? [])
+            .filter((media) => this.isMediaSupported(media))
+            .map((media) => ({ url: media.resolvedUrl, thumbnailUrl: media.thumbnailUrl })),
+      ];
+      let highlightedMessage = removeMediaUrlsFromHtml(this.comment().commentBody.message.formatted, mediaSources);
       const linkStyle = `style="color: ${this.visualData().foregroundColor}; font-weight: bold; text-decoration: underline"`;
       const linkRegexToReplace = new RegExp('<a ', 'gi');
       highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
@@ -145,17 +152,6 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
                );
             }
          }
-      }
-      const mediaUrls = [
-         ...(this.comment().images ?? []).map((image) => image.resolvedUrl),
-         ...(this.comment().unsavedMedia ?? [])
-            .filter((media) => this.isMediaSupported(media))
-            .map((media) => media.resolvedUrl),
-      ];
-      if (mediaUrls.length > 0) {
-         highlightedMessage = highlightedMessage.replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (anchor) =>
-            mediaUrls.some((url) => url && anchor.includes(url)) ? '' : anchor,
-         );
       }
       return transformLinksInHtml(highlightedMessage);
    });

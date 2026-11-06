@@ -45,12 +45,12 @@ import { bufferTime, filter, finalize, map } from 'rxjs/operators';
 import { observeWindowOffset, observeWindowRect, VirtualItem, Virtualizer, windowScroll } from '@tanstack/virtual-core';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
-import { CommentComponent } from '../../comment/comment.component';
+import { ThreadCommentComponent } from '../thread-comment/thread-comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
 import { GenericState } from '../../../store/generic/generic.state';
 
-const ROW_ESTIMATE_PX = 220;
+const ROW_ESTIMATE_PX = 130;
 const OVERSCAN_ROWS = 6;
 const MIN_PAGE_SIZE = 20;
 /** Upper bound of the API's `limit` parameter. */
@@ -78,7 +78,7 @@ const TYPING_TTL_MS = 8000;
    imports: [
       ForumGlyphComponent,
       LoadingDecoratorComponent,
-      CommentComponent,
+      ThreadCommentComponent,
       UiButtonComponent,
       FaIconComponent,
       VirtualRowDirective,
@@ -100,6 +100,7 @@ export class ThreadViewComponent implements OnInit {
    private readonly injector = inject(Injector);
    private readonly freshTimers = new Set<ReturnType<typeof setTimeout>>();
    private typingTimer?: ReturnType<typeof setTimeout>;
+   private readonly commentTypingTimers = new Map<string, ReturnType<typeof setTimeout>>();
    private readonly listHost = viewChild<ElementRef<HTMLElement>>('listHost');
    private readonly haystacks = new Map<string, string>();
    private readonly verticalHaystacks = new Map<string, string>();
@@ -151,6 +152,8 @@ export class ThreadViewComponent implements OnInit {
 
    /** Someone is typing a comment in this thread. Cleared when a comment arrives or after a short timeout. */
    public readonly typing = signal(false);
+   /** Comments that someone is replying to right now, from typing ticks that carry a comment id. */
+   public readonly typingCommentIds = signal<ReadonlySet<string>>(new Set());
    /** Comments that arrived live and were placed into the tree during this visit. */
    public readonly liveAdded = signal(0);
    /** Comments that were just changed live (new, or with a new vote); highlighted for a few seconds. */
@@ -256,7 +259,7 @@ export class ThreadViewComponent implements OnInit {
       this.destroyRef.onDestroy(() => {
          this.cancelRequests();
          this.freshTimers.forEach((timer) => clearTimeout(timer));
-         this.clearTyping();
+         this.resetTyping();
       });
 
       afterNextRender(() => {
@@ -333,7 +336,7 @@ export class ThreadViewComponent implements OnInit {
          const subscription = untracked(() => this.startLiveStream(threadId));
          onCleanup(() => {
             subscription.unsubscribe();
-            this.clearTyping();
+            this.resetTyping();
             this.liveData.leaveThread(threadId);
          });
       });
@@ -524,7 +527,13 @@ export class ThreadViewComponent implements OnInit {
       stream.add(
          this.liveData.tickEvents
             .pipe(filter((tick) => tick.eventType === 'TYPING' && String(tick.threadId) === threadId))
-            .subscribe(() => this.showTyping()),
+            .subscribe((tick) => {
+               if (tick.commentId) {
+                  this.showCommentTyping(String(tick.commentId));
+               } else {
+                  this.showTyping();
+               }
+            }),
       );
       return stream;
    }
@@ -539,6 +548,35 @@ export class ThreadViewComponent implements OnInit {
       clearTimeout(this.typingTimer);
       this.typingTimer = undefined;
       this.typing.set(false);
+   }
+
+   private showCommentTyping(commentId: string) {
+      clearTimeout(this.commentTypingTimers.get(commentId));
+      this.commentTypingTimers.set(
+         commentId,
+         setTimeout(() => this.clearCommentTyping(commentId), TYPING_TTL_MS),
+      );
+      this.typingCommentIds.update((ids) => new Set(ids).add(commentId));
+   }
+
+   private clearCommentTyping(commentId: string) {
+      clearTimeout(this.commentTypingTimers.get(commentId));
+      this.commentTypingTimers.delete(commentId);
+      this.typingCommentIds.update((ids) => {
+         if (!ids.has(commentId)) {
+            return ids;
+         }
+         const next = new Set(ids);
+         next.delete(commentId);
+         return next;
+      });
+   }
+
+   private resetTyping() {
+      this.clearTyping();
+      this.commentTypingTimers.forEach((timer) => clearTimeout(timer));
+      this.commentTypingTimers.clear();
+      this.typingCommentIds.set(new Set());
    }
 
    private applyLive(batch: ThreadLiveItem[]) {
@@ -557,6 +595,11 @@ export class ThreadViewComponent implements OnInit {
       }
       if (comments.length > 0) {
          this.clearTyping();
+         comments.forEach((comment) => {
+            if (comment.parentCommentId) {
+               this.clearCommentTyping(String(comment.parentCommentId));
+            }
+         });
          this.pendingLive.update((pending) => {
             const merged = new Map(pending.map((comment) => [comment.commentBody.disqusId, comment]));
             comments.forEach((comment) => {
@@ -743,7 +786,7 @@ export class ThreadViewComponent implements OnInit {
       this.pendingLive.set([]);
       this.liveAdded.set(0);
       this.freshKeys.set(new Set());
-      this.clearTyping();
+      this.resetTyping();
       this.collapsed.set(new Set());
       this.haystacks.clear();
       this.verticalHaystacks.clear();

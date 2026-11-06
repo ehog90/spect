@@ -1,6 +1,7 @@
 <div class="comment-footer">
    <div class="comment-footer-row">
       <regor-comment-user-badge
+         [compact]="compact()"
          [user]="userStatus()"
          [fallbackName]="comment().commentBody.author.displayName"
          [time]="comment().commentBody.time"

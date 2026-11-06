@@ -12,8 +12,11 @@ import { CommentTimeComponent } from '../comment-time/comment-time.component';
    templateUrl: './comment-user-badge.component.html',
    styleUrls: ['./comment-user-badge.component.scss'],
    imports: [NgStyle, FaIconComponent, CommentTimeComponent, AvatarImageDirective],
+   host: { '[class.compact]': 'compact()' },
 })
 export class CommentUserBadgeComponent {
+   /** Smaller avatar and text, with the name and the time on one line. */
+   public readonly compact = input(false);
    public readonly user = input<User | null | undefined>(null);
    public readonly fallbackName = input('');
    public readonly time = input.required<Date>();

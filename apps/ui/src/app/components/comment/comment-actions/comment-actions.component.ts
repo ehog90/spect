@@ -1,4 +1,4 @@
-import { Component, input, output, computed, inject } from '@angular/core';
+import { Component, input, output, computed, inject, viewChild } from '@angular/core';
 import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
 import { WithUserStatus } from '@app/mixins/with-user-status';
@@ -40,11 +40,16 @@ const MENU_POSITIONS: ConnectedPosition[] = [
       CommentVotesComponent,
       CommentUserBadgeComponent,
    ],
+   host: { '[class.compact]': 'compact()' },
 })
 export class CommentActionsComponent extends WithUserStatus {
    private readonly store = inject(Store);
+   private readonly badge = viewChild(CommentUserBadgeComponent);
 
    public comment = input.required<Comment>();
+   public compact = input(false);
+   /** The commenter's avatar palette, once the badge has read it. */
+   public palette = computed(() => this.badge()?.palette() ?? null);
    public blocking = input(false);
    public votesVisible = input(false);
    public forumForeground = input('');

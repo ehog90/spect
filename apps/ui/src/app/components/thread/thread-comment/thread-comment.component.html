@@ -1,0 +1,56 @@
+<article
+   class="thread-comment"
+   [style.--tc-bg]="visualData().backgroundColor"
+   [style.--tc-fg]="visualData().foregroundColor"
+   [class.swipe-active]="swipeProgress() > 0"
+   [style.--swipe-progress]="swipeProgress()"
+   [regorSwipeable]="swipeConfig"
+   (swipeProgress)="onSwipeProgress($event)"
+>
+   <regor-swipe-overlay
+      [progress]="swipeProgress()"
+      [direction]="swipeDirection()"
+      leftLabel="Disqus"
+      rightLabel="Káderlap"
+      [accentColor]="visualData().foregroundColor"
+   >
+      <fa-icon [icon]="['fas', 'id-card']" swipe-right-icon />
+      <regor-svg-glyph swipe-left-icon><regor-disqus-icon /></regor-svg-glyph>
+   </regor-swipe-overlay>
+   <regor-comment-actions
+      [comment]="comment()"
+      [compact]="true"
+      [blocking]="blocking()"
+      [votesVisible]="votesVisible()"
+      [forumForeground]="visualData().foregroundColor"
+      [visualData]="visualData()"
+      [showActions]="true"
+      [showBtnChronology]="false"
+      (votesToggled)="toggleVotes()"
+      (speechRequested)="speech()"
+      (disqusNavigate)="navigateToComment()"
+      (pageNavigate)="navigateToOriginalPage()"
+      (cadreSheetDialogRequested)="openCadreSheetDialog()"
+      (imagesRequested)="openImages()"
+      (heatmapRequested)="displayHeatmap()"
+      (historyRequested)="displayHistory()"
+   />
+   @if (expanded()) {
+      <regor-comment-body
+         [comment]="comment()"
+         [compact]="true"
+         [forumBackground]="visualData().backgroundColor"
+         [forumForeground]="visualData().foregroundColor"
+         [blocking]="blocking()"
+         [highlights]="highlights()"
+         [animatedImagesEnabled]="animatedImagesEnabled()"
+         (mediaClicked)="displayMedia($event)"
+      />
+   } @else {
+      <button type="button" class="unfold" (click)="expanded.set(true)">
+         <fa-icon icon="water" />
+         <span>Ez a komment túl sok sortörést tartalmaz.</span>
+         <strong>Kibontás</strong>
+      </button>
+   }
+</article>

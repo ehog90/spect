@@ -7,6 +7,13 @@ export type LegacyMedia = {
    title: string;
 };
 
+/** What is known about a displayed picture, used to find the links that point at it in the comment text. */
+export type MediaLinkSource = {
+   url?: string | null;
+   thumbnailUrl?: string | null;
+   name?: string | null;
+};
+
 export type MediaByForum = {
    forum: string;
    savedMediae: Media[];

@@ -233,13 +233,14 @@
                      @if (cols > 0 && row.depth > cols) {
                         <span class="chron-depth" [title]="row.depth + '. szint'">{{ row.depth }}</span>
                      }
-                     <regor-comment
-                        [comment]="row.comment"
-                        [highlights]="highlightTerms()"
-                        [showBtnChronology]="false"
-                        [showHeader]="false"
-                     />
+                     <regor-thread-comment [comment]="row.comment" [highlights]="highlightTerms()" />
                   </div>
+                  @if (typingCommentIds().has(row.comment.commentBody.disqusId)) {
+                     <div class="chron-typing" role="status" aria-live="polite">
+                        <span class="chron-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                        Valaki gépel…
+                     </div>
+                  }
                   @if (row.replyCount > 0 && !flatMode()) {
                      <button
                         type="button"

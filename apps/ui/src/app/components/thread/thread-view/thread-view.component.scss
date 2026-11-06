@@ -5,7 +5,7 @@
    --chron-step: 1.25rem;
    --chron-line: color-mix(in srgb, var(--bs-primary) 45%, transparent);
    --chron-line-w: 2px;
-   --chron-elbow-y: 1.7rem;
+   --chron-elbow-y: 1.2rem;
    --chron-more-h: 2rem;
    --chron-edge: color-mix(in srgb, var(--bs-primary) 22%, transparent);
    --chron-glass: color-mix(in srgb, var(--bs-body-bg) 74%, transparent);
@@ -358,7 +358,7 @@
    @media (max-width: 575.98px) {
       width: 2.9rem;
       height: 2.9rem;
-      border-radius: 0.9rem;
+      border-radius: 1rem;
       font-size: 1.4rem;
    }
 }
@@ -732,23 +732,18 @@ button.chron-pill--pending {
    position: relative;
    flex: 1 1 0;
    min-width: 0;
-   padding-bottom: 0.6rem;
+   padding-bottom: 0.8rem;
 }
 
 .chron-card {
    position: relative;
-
-   // The comment component brings its own bottom margin; spacing is handled by `.chron-body` instead.
-   regor-comment {
-      margin-bottom: 0;
-   }
 
    // Ring drawn above the card, since a shadow on a wrapper would sit behind its opaque background.
    &::after {
       content: '';
       position: absolute;
       inset: 0;
-      border-radius: 1.3rem;
+      border-radius: 1rem;
       pointer-events: none;
       transition: box-shadow 0.25s ease;
    }
@@ -800,6 +795,19 @@ button.chron-pill--pending {
    font-size: 0.68rem;
    font-weight: 800;
    box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.35);
+}
+
+// "Someone is replying to this comment" line, directly under its card.
+.chron-typing {
+   display: flex;
+   align-items: center;
+   gap: 0.45rem;
+   padding: 0.3rem 0.9rem 0;
+   font-size: 0.76rem;
+   font-weight: 600;
+   color: var(--bs-primary);
+   opacity: 0.85;
+   animation: chron-typing-in 0.25s ease-out;
 }
 
 // Fold/unfold row below a card. With the branch open, its stem leads down to the first reply's connector.
@@ -905,6 +913,7 @@ button.chron-pill--pending {
    .chron-live-dot,
    .chron-typing-dots span,
    .chron-pill--typing,
+   .chron-typing,
    .chron-item--fresh .chron-card::after {
       animation: none;
    }

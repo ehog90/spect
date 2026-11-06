@@ -157,3 +157,57 @@ $avatar-size-sm: $toolbar-height * 0.8 * 1.15;
       display: none;
    }
 }
+
+:host(.compact) {
+   .badge {
+      gap: 0.4rem;
+   }
+
+   // The card is already tinted by the same palette, so the pill drops its own glass, border and shadow.
+   .badge-glass {
+      text-shadow: none;
+
+      &::before {
+         border-color: transparent;
+         background: none;
+         box-shadow: none;
+         -webkit-backdrop-filter: none;
+         backdrop-filter: none;
+      }
+   }
+
+   .avatar {
+      width: 1.75rem;
+      height: 1.75rem;
+      // A soft ring instead of a hard coloured outline.
+      border: 0 !important;
+      box-shadow: 0 0 0 0.12rem color-mix(in srgb, currentColor 55%, transparent);
+
+      @media (max-width: 575.98px) {
+         width: 1.6rem;
+         height: 1.6rem;
+      }
+   }
+
+   .meta {
+      flex-direction: row;
+      align-items: baseline;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+   }
+
+   .meta-row.user {
+      flex: 0 1 auto;
+      font-size: 0.84rem;
+      line-height: 1.15;
+
+      @media (max-width: 575.98px) {
+         font-size: 0.8rem;
+      }
+   }
+
+   regor-comment-time {
+      flex: 0 0 auto;
+      font-size: 0.68rem;
+   }
+}

@@ -1,7 +1,8 @@
 import { Component, input, computed, inject, output } from '@angular/core';
 import { Comment } from '@app/types/comment.type';
-import { LegacyMedia, Media } from '@app/types/media.type';
+import { LegacyMedia, Media, MediaLinkSource } from '@app/types/media.type';
 import { transformLinksInHtml } from '@helpers/link-badge.helper';
+import { removeMediaUrlsFromHtml } from '@helpers/media-link.helper';
 import { CommonModule } from '@angular/common';
 import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
 import { StillImageComponent } from '@components/still-image/still-image.component';
@@ -18,6 +19,7 @@ function escapeRegExp(value: string): string {
    templateUrl: './comment-body.component.html',
    styleUrls: ['./comment-body.component.scss'],
    imports: [CommonModule, ForumColoringDirective, StillImageComponent, FaIconComponent, SafeHtmlPipe],
+   host: { '[class.compact]': 'compact()' },
 })
 export class CommentBodyComponent {
    private readonly mediaDataService = inject(MediaDataService);
@@ -27,6 +29,7 @@ export class CommentBodyComponent {
    public blocking = input(false);
    public highlights = input<string[] | null>(null);
    public animatedImagesEnabled = input(false);
+   public compact = input(false);
    public mediaClicked = output<Media>();
 
    public hasExcessiveLineBreaks = computed(() => {
@@ -47,7 +50,13 @@ export class CommentBodyComponent {
    });
 
    public formattedCommentMessage = computed(() => {
-      let highlightedMessage = this.comment().commentBody.message.formatted;
+      const mediaSources: MediaLinkSource[] = [
+         ...(this.comment().images ?? []).map((image) => ({ url: image.resolvedUrl, name: image.name })),
+         ...(this.comment().unsavedMedia ?? [])
+            .filter((media) => this.isMediaSupported(media))
+            .map((media) => ({ url: media.resolvedUrl, thumbnailUrl: media.thumbnailUrl })),
+      ];
+      let highlightedMessage = removeMediaUrlsFromHtml(this.comment().commentBody.message.formatted, mediaSources);
       const linkStyle = `style="color: ${this.forumForeground()}; font-weight: bold; text-decoration: underline"`;
       const linkRegexToReplace = new RegExp('<a ', 'gi');
       highlightedMessage = highlightedMessage.replace(linkRegexToReplace, '<a ' + linkStyle);
@@ -63,17 +72,6 @@ export class CommentBodyComponent {
                );
             }
          }
-      }
-      const mediaUrls = [
-         ...(this.comment().images ?? []).map((image) => image.resolvedUrl),
-         ...(this.comment().unsavedMedia ?? [])
-            .filter((media) => this.isMediaSupported(media))
-            .map((media) => media.resolvedUrl),
-      ];
-      if (mediaUrls.length > 0) {
-         highlightedMessage = highlightedMessage.replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (anchor) =>
-            mediaUrls.some((url) => url && anchor.includes(url)) ? '' : anchor,
-         );
       }
       return transformLinksInHtml(highlightedMessage);
    });

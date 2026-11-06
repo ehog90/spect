@@ -81,6 +81,32 @@
    font-size: 1.1rem;
 }
 
+:host(.compact) {
+   .comment-footer {
+      padding: 0.45rem 0.55rem 0.3rem 0.7rem;
+   }
+
+   .actions-trigger {
+      gap: 0.3rem;
+      height: 1.7rem;
+      min-width: 1.7rem;
+      padding: 0 0.5rem;
+      border: 0;
+      background: color-mix(in srgb, currentColor 10%, transparent);
+      box-shadow: none;
+      font-size: 0.72rem;
+
+      &:hover,
+      &[aria-expanded='true'] {
+         background: color-mix(in srgb, currentColor 20%, transparent);
+      }
+   }
+
+   .trigger-icon {
+      font-size: 0.95rem;
+   }
+}
+
 .actions-menu {
    --menu-surface: #121419;
    --menu-text: #f3f4f6;
