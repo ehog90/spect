@@ -5,7 +5,7 @@
             type="button"
             class="hm-toggle"
             [class.hm-toggle-active]="!is3d()"
-            [disabled]="isLoading()"
+            [disabled]="awaiting()"
             (click)="is3d.set(false)"
          >
             2D
@@ -14,7 +14,7 @@
             type="button"
             class="hm-toggle"
             [class.hm-toggle-active]="is3d()"
-            [disabled]="isLoading()"
+            [disabled]="awaiting()"
             (click)="is3d.set(true)"
          >
             3D
@@ -28,7 +28,7 @@
             type="button"
             class="hm-toggle"
             [class.hm-toggle-active]="showForums()"
-            [disabled]="isLoading()"
+            [disabled]="awaiting()"
             (click)="showForums.set(!showForums())"
          >
             Fórumok
@@ -40,119 +40,130 @@
 @if (is3d() && allow3d()) {
    <regor-heatmap-3d [cells]="cells3d()" [dayCount]="days().length" (cellClick)="click3dCell($event)" />
 } @else {
-   <div #scroller class="hm-scroll">
-      @if (isLoading()) {
-         <div
-            class="hm-chart hm-chart-skeleton"
-            aria-hidden="true"
-            [style.--hm-block]="gridBlockSize() + 'px'"
-            [style.--hm-days]="gridDayCount()"
-            [style.--hm-date]="dateAxisSize() + 'px'"
-            [style.--hm-hour]="hourAxisSize() + 'px'"
-            [style.--hm-pad]="extraPadding() + 'px'"
-         >
-            @if (displayDateAxis()) {
-               <div class="hm-date-axis"></div>
-            }
-            @if (displayHourAxis()) {
-               <div class="hm-hour-axis"></div>
-            }
-            <div class="hm-plot">
-               @for (brick of skeletonBricks(); track brick.key) {
-                  <span
-                     class="hm-skeleton-brick"
-                     [style.grid-column-start]="brick.day + 1"
-                     [style.grid-row-start]="brick.hour + 1"
-                     [style.animation-delay.ms]="brick.delay"
-                  ></span>
+   <div class="hm-card">
+      <div #scroller class="hm-scroll" [style.--hm-reserved]="reservedHeight() + 'px'">
+         @if (isLoading()) {
+            <div
+               class="hm-chart hm-chart-skeleton"
+               aria-hidden="true"
+               [style.--hm-block]="gridBlockSize() + 'px'"
+               [style.--hm-days]="gridDayCount()"
+               [style.--hm-date]="dateAxisSize() + 'px'"
+               [style.--hm-hour]="hourAxisSize() + 'px'"
+               [style.--hm-pad]="extraPadding() + 'px'"
+            >
+               @if (displayDateAxis()) {
+                  <div class="hm-date-axis"></div>
                }
-            </div>
-         </div>
-      }
-      @if (userActivity()?.allComments) {
-         <div
-            class="hm-chart"
-            [class.hm-animated]="animations() && introAnimating()"
-            [style.--hm-block]="gridBlockSize() + 'px'"
-            [style.--hm-days]="gridDayCount()"
-            [style.--hm-date]="dateAxisSize() + 'px'"
-            [style.--hm-hour]="hourAxisSize() + 'px'"
-            [style.--hm-pad]="extraPadding() + 'px'"
-            role="region"
-            aria-label="Hőtérkép"
-         >
-            @if (displayDateAxis()) {
-               <div class="hm-date-axis">
-                  <div class="hm-date-bands" aria-hidden="true">
-                     @for (column of visibleColumns(); track column.index) {
-                        @if (column.index % 2 === 0) {
-                           <span class="hm-date-band" [style.left.px]="column.x"></span>
-                        }
-                     }
-                  </div>
-                  <div class="hm-date-labels" aria-hidden="true">
-                     @for (column of visibleColumns(); track column.index) {
-                        <span
-                           class="hm-axis-text hm-date-label"
-                           [style.left.px]="column.x + gridBlockSize() / 2 + 6"
-                           [style.top.px]="dateAxisSize() - 6"
-                           >{{ column.label }}</span
-                        >
-                     }
-                  </div>
-               </div>
-            }
-            @if (displayHourAxis()) {
-               <div class="hm-hour-axis" aria-hidden="true">
-                  @for (hour of hours; track hour) {
-                     <span class="hm-axis-text">{{ hour }}h</span>
-                  }
-               </div>
-            }
-
-            <div class="hm-plot" [class.hm-plot-grid]="showGridLines()">
-               @if (showGridLines()) {
-                  @for (brick of gridBricks(); track brick.key) {
+               @if (displayHourAxis()) {
+                  <div class="hm-hour-axis"></div>
+               }
+               <div class="hm-plot">
+                  @for (brick of skeletonBricks(); track brick.key) {
                      <span
-                        class="hm-brick"
-                        aria-hidden="true"
-                        [class.hm-brick-major]="brick.major"
-                        [class.hm-brick-last]="brick.last"
+                        class="hm-skeleton-brick"
                         [style.grid-column-start]="brick.day + 1"
                         [style.grid-row-start]="brick.hour + 1"
+                        [style.animation-delay.ms]="brick.delay"
                      ></span>
                   }
-               }
-               <span class="hm-business" aria-hidden="true"></span>
-               @for (column of visibleColumns(); track column.index) {
-                  @if (column.weekend) {
-                     <span
-                        class="hm-weekend"
-                        aria-hidden="true"
-                        [style.grid-column-start]="column.index + 1"
-                     ></span>
-                  }
-               }
-               @for (cell of visibleCells(); track cell.key) {
-                  <button
-                     type="button"
-                     class="hm-cell"
-                     [style.grid-column-start]="cell.day + 1"
-                     [style.grid-row-start]="cell.hour + 1"
-                     [style.background-color]="cell.color"
-                     [style.animation-delay.ms]="cell.delay"
-                     [attr.aria-label]="cell.label"
-                     [attr.title]="cell.label"
-                     (click)="clickCell(cell)"
-                  >
-                     @if (displayCounts()) {
-                        <span class="hm-count">{{ cell.count }}</span>
-                     }
-                  </button>
-               }
+               </div>
             </div>
-         </div>
-      }
+         }
+         @if (userActivity()?.allComments) {
+            <div
+               class="hm-chart"
+               [class.hm-animated]="animations() && introAnimating()"
+               [style.--hm-block]="gridBlockSize() + 'px'"
+               [style.--hm-days]="gridDayCount()"
+               [style.--hm-date]="dateAxisSize() + 'px'"
+               [style.--hm-hour]="hourAxisSize() + 'px'"
+               [style.--hm-pad]="extraPadding() + 'px'"
+               role="region"
+               aria-label="Hőtérkép"
+            >
+               @if (displayDateAxis()) {
+                  <div class="hm-date-axis">
+                     <div class="hm-date-bands" aria-hidden="true">
+                        @for (column of visibleColumns(); track column.index) {
+                           @if (column.index % 2 === 0) {
+                              <span class="hm-date-band" [style.left.px]="column.x"></span>
+                           }
+                        }
+                     </div>
+                     <div class="hm-date-labels" aria-hidden="true">
+                        @for (column of visibleColumns(); track column.index) {
+                           <span
+                              class="hm-axis-text hm-date-label"
+                              [style.left.px]="column.x + gridBlockSize() / 2 + 6"
+                              [style.top.px]="dateAxisSize() - 6"
+                              >{{ column.label }}</span
+                           >
+                        }
+                     </div>
+                  </div>
+               }
+               @if (displayHourAxis()) {
+                  <div class="hm-hour-axis" aria-hidden="true">
+                     @for (hour of hours; track hour) {
+                        <span class="hm-axis-text">{{ hour }}h</span>
+                     }
+                  </div>
+               }
+
+               <div class="hm-plot" [class.hm-plot-grid]="showGridLines()">
+                  @if (showGridLines()) {
+                     @for (brick of gridBricks(); track brick.key) {
+                        <span
+                           class="hm-brick"
+                           aria-hidden="true"
+                           [class.hm-brick-major]="brick.major"
+                           [class.hm-brick-last]="brick.last"
+                           [style.grid-column-start]="brick.day + 1"
+                           [style.grid-row-start]="brick.hour + 1"
+                        ></span>
+                     }
+                  }
+                  <span class="hm-business" aria-hidden="true"></span>
+                  @for (column of visibleColumns(); track column.index) {
+                     @if (column.weekend) {
+                        <span
+                           class="hm-weekend"
+                           aria-hidden="true"
+                           [style.grid-column-start]="column.index + 1"
+                        ></span>
+                     }
+                  }
+                  @for (cell of visibleCells(); track cell.key) {
+                     <button
+                        type="button"
+                        class="hm-cell"
+                        [style.grid-column-start]="cell.day + 1"
+                        [style.grid-row-start]="cell.hour + 1"
+                        [style.background-color]="cell.color"
+                        [style.--hm-cell]="cell.color"
+                        [style.animation-delay.ms]="cell.delay"
+                        [attr.aria-label]="cell.label"
+                        [attr.title]="cell.label"
+                        (click)="clickCell(cell)"
+                     >
+                        @if (displayCounts()) {
+                           <span class="hm-count">{{ cell.count }}</span>
+                        }
+                     </button>
+                  }
+               </div>
+            </div>
+         }
+      </div>
+   </div>
+}
+
+@if (!(is3d() && allow3d()) && (awaiting() || legend())) {
+   <div class="hm-legend" [class.hm-legend-loading]="awaiting()" aria-hidden="true">
+      <span class="hm-legend-value">{{ awaiting() ? '' : legend()?.min }}</span>
+      <span class="hm-legend-bar"></span>
+      <span class="hm-legend-value">{{ awaiting() ? '' : legend()?.max }}</span>
    </div>
 }
 
@@ -171,6 +182,6 @@
    </div>
 }
 
-@if (!streamMonitor().isActive && userActivity()?.allComments === 0) {
+@if (isEmpty()) {
    <p class="hm-empty">Nincs megjeleníthető adat.</p>
 }

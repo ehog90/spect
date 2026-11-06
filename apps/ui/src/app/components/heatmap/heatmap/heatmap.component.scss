@@ -8,8 +8,11 @@
    align-items: center;
    margin-bottom: 0.6rem;
    padding: 0.2rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
    border-radius: 999px;
-   background: rgba(var(--bs-primary-rgb), 0.1);
+   background: rgba(var(--bs-primary-rgb), 0.08);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+   backdrop-filter: blur(8px) saturate(160%);
 }
 
 .hm-toolbar-sep {
@@ -30,12 +33,18 @@
    font-weight: 700;
    cursor: pointer;
    transition:
-      background 0.2s ease,
-      color 0.2s ease;
+      background 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.22s ease;
+
+   &:hover:not(:disabled):not(.hm-toggle-active) {
+      background: rgba(var(--bs-primary-rgb), 0.16);
+   }
 
    &.hm-toggle-active {
-      background: rgba(var(--bs-primary-rgb), 0.9);
+      background: var(--bs-primary);
       color: #14171a;
+      box-shadow: 0 0.3rem 0.8rem -0.3rem rgba(var(--bs-primary-rgb), 0.6);
    }
 
    &:disabled {
@@ -44,12 +53,30 @@
    }
 }
 
+// The card is a separate non-scrolling wrapper so the scrollbar sits inside its padding instead of on the rounded edge.
+.hm-card {
+   padding: 0.7rem 0.8rem 0.55rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   border-radius: 1rem;
+   background-color: rgba(var(--bs-primary-rgb), 0.04);
+   background-image:
+      radial-gradient(90% 70% at 0% 0%, rgba(var(--bs-primary-rgb), 0.1), transparent 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 40%);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0.6rem 1.4rem -0.9rem rgba(0, 0, 0, 0.55);
+}
+
 .hm-scroll {
-   min-height: 4rem;
-   overflow-x: auto;
+   // Fixed height: chart + vertical padding + room for the scrollbar track, so the card never changes size
+   // between the idle, skeleton and loaded states. Content that does not fit is clipped (overflow-y hidden).
+   box-sizing: border-box;
+   height: max(4rem, calc(var(--hm-reserved, 0px) + 0.6rem + 18px));
+   // Always reserve the scrollbar track so the card height is identical while loading and once loaded.
+   overflow-x: scroll;
    overflow-y: hidden;
    -webkit-overflow-scrolling: touch;
-   padding-bottom: 0.3rem;
+   padding: 0.2rem 0 0.4rem;
    scrollbar-width: thin;
    scrollbar-color: rgba(var(--bs-primary-rgb), 0.35) transparent;
 
@@ -96,7 +123,8 @@
    grid-row: 1;
    // Extend the header over the reserved end padding so the last skewed bands and rotated labels stay inside it.
    margin-right: calc(var(--hm-date) * -1);
-   background: rgba(var(--bs-primary-rgb), 0.06);
+   background: linear-gradient(to top, rgba(var(--bs-primary-rgb), 0.1), rgba(var(--bs-primary-rgb), 0.02));
+   border-radius: 0.5rem 0.5rem 0 0;
 }
 
 .hm-date-bands {
@@ -111,7 +139,7 @@
    top: 0;
    bottom: 0;
    width: var(--hm-block);
-   background: rgba(var(--bs-primary-rgb), 0.07);
+   background: rgba(var(--bs-primary-rgb), 0.06);
    transform-origin: bottom left;
    transform: skewX(-45deg);
 }
@@ -136,8 +164,8 @@
    display: grid;
    grid-template-rows: repeat(24, var(--hm-block));
    background-image:
-      linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.5) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.3) 1px, transparent 1px);
+      linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.4) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.16) 1px, transparent 1px);
    background-size:
       100% calc(var(--hm-block) * 6),
       100% var(--hm-block);
@@ -175,57 +203,76 @@
 }
 
 .hm-plot-grid {
-   background-image: linear-gradient(to right, rgba(var(--bs-primary-rgb), 0.12) 1px, transparent 1px);
+   background-image: linear-gradient(to right, rgba(var(--bs-primary-rgb), 0.08) 1px, transparent 1px);
    background-size: var(--hm-block) 100%;
-   box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.2);
+   box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.16);
 }
 
 // Empty bricks under the cells carrying the horizontal hour lines. Same pattern as the hour axis:
 // thin line on every hour, thick line on every 6th (between 5h and 6h, ...), closing line under 23h.
 .hm-brick {
-   box-shadow: inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.3);
+   box-shadow: inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.16);
    pointer-events: none;
 
    &.hm-brick-major {
-      box-shadow: inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.5);
+      box-shadow: inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.4);
    }
 
    &.hm-brick-last {
       box-shadow:
-         inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.3),
-         inset 0 -1px 0 rgba(var(--bs-primary-rgb), 0.5);
+         inset 0 1px 0 rgba(var(--bs-primary-rgb), 0.16),
+         inset 0 -1px 0 rgba(var(--bs-primary-rgb), 0.4);
    }
 }
 
 .hm-business {
    grid-column: 1 / -1;
    grid-row: 9 / 18;
-   background: rgba(var(--bs-primary-rgb), 0.06);
+   background: rgba(var(--bs-primary-rgb), 0.05);
    pointer-events: none;
 }
 
 .hm-weekend {
    grid-row: 1 / -1;
-   background: rgba(0, 0, 0, 0.22);
+   background: repeating-linear-gradient(
+      135deg,
+      rgba(0, 0, 0, 0.2) 0 3px,
+      rgba(0, 0, 0, 0.1) 3px 6px
+   );
    pointer-events: none;
 }
 
 .hm-cell {
+   --hm-cell: var(--bs-primary);
+
+   position: relative;
    display: flex;
    align-items: center;
    justify-content: center;
    margin: 1px;
    padding: 0;
    border: 0;
-   border-radius: 3px;
+   border-radius: 5px;
    color: #14171a;
    cursor: pointer;
    font: inherit;
    outline: none;
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+   transition:
+      transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1),
+      box-shadow 0.18s ease,
+      filter 0.18s ease;
 
    &:hover,
    &:focus-visible {
-      box-shadow: inset 0 0 0 1.5px #fff;
+      z-index: 2;
+      transform: scale(1.35);
+      filter: saturate(1.15) brightness(1.08);
+      box-shadow:
+         inset 0 0 0 1.5px rgba(255, 255, 255, 0.9),
+         0 0.2rem 0.9rem color-mix(in srgb, var(--hm-cell) 75%, transparent);
    }
 }
 
@@ -237,7 +284,8 @@
 }
 
 .hm-animated .hm-cell {
-   animation: hm-pop 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+   // `backwards` (not `both`) so the finished animation does not pin the transform and block the hover scale.
+   animation: hm-pop 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 
 @keyframes hm-pop {
@@ -256,6 +304,75 @@
    .hm-animated .hm-cell {
       animation: none;
    }
+}
+
+.hm-legend {
+   // Block-level flex (not inline-flex): an inline box takes its baseline from the first value, which is empty
+   // while loading, so the line box would grow once the numbers appear.
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   width: max-content;
+   margin: 0.55rem 0 0;
+   padding: 0.25rem 0.8rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.08);
+   font-size: 0.7rem;
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+}
+
+.hm-legend-value {
+   min-width: 2.2rem;
+   min-height: 1.2em;
+   line-height: 1.2;
+   text-align: center;
+}
+
+.hm-legend-loading {
+   .hm-legend-value,
+   .hm-legend-bar {
+      border-radius: 999px;
+      background: rgba(var(--bs-primary-rgb), 0.3);
+      box-shadow: none;
+      animation: hm-legend-shimmer 1.6s ease-in-out infinite;
+   }
+}
+
+@keyframes hm-legend-shimmer {
+   0%,
+   100% {
+      opacity: 0.25;
+   }
+
+   50% {
+      opacity: 0.8;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-legend-loading .hm-legend-value,
+   .hm-legend-loading .hm-legend-bar {
+      animation: none;
+   }
+}
+
+.hm-legend-bar {
+   width: 7rem;
+   height: 0.5rem;
+   border-radius: 999px;
+   background: linear-gradient(
+      to right,
+      hsl(210 85% 56%),
+      hsl(175 85% 56%),
+      hsl(130 85% 56%),
+      hsl(85 85% 56%),
+      hsl(50 85% 56%),
+      hsl(25 85% 56%),
+      hsl(0 85% 56%)
+   );
+   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
 
 .hm-controls {
@@ -284,7 +401,7 @@
 
 .hm-skeleton-brick {
    margin: 1px;
-   border-radius: 3px;
+   border-radius: 5px;
    background: rgba(var(--bs-primary-rgb), 0.3);
    animation: hm-skeleton-pulse 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
 }

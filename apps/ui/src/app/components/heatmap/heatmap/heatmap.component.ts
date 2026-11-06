@@ -126,11 +126,12 @@ export class HeatmapComponent {
    public readonly introAnimating = signal(true);
 
    public readonly isLoading = computed(() => this.streamMonitor().isActive && !this.userActivity());
+   // `awaiting` (not `isLoading`) so the toolbar is already there before the stream turns active.
    public readonly show3dToggle = computed(
-      () => this.allow3d() && (this.isLoading() || !!this.userActivity()?.allComments),
+      () => this.allow3d() && (this.awaiting() || !!this.userActivity()?.allComments),
    );
    public readonly showForumToggle = computed(
-      () => this.displayControls() && (this.isLoading() || this.activeForums().length > 0),
+      () => this.displayControls() && (this.awaiting() || this.activeForums().length > 0),
    );
    public readonly skeletonDays = computed(() => this.days().length || this.SKELETON_DAYS);
    public readonly gridDayCount = computed(() => (this.isLoading() ? this.skeletonDays() : this.days().length));
@@ -167,6 +168,15 @@ export class HeatmapComponent {
       this.displayDateAxis() ? Math.max(this.gridBlockSize() * 4, 64) : 0,
    );
    public readonly hours = Array.from({ length: 24 }, (_, hour) => hour);
+
+   // True from the first render until the activity arrives, including the tick before the stream becomes active.
+   public readonly awaiting = computed(() => !this.userActivity() && !!this.userId());
+   public readonly isEmpty = computed(() => !this.streamMonitor().isActive && this.userActivity()?.allComments === 0);
+   // Chart height (date header + 24 hour rows + bottom padding). Reserved inside the scroller so the idle, skeleton
+   // and loaded states have the same height whatever the scrollbar thickness is.
+   public readonly reservedHeight = computed(() =>
+      this.isEmpty() ? 0 : this.dateAxisSize() + this.hours.length * this.gridBlockSize() + this.extraPadding(),
+   );
 
    public readonly days = computed(() => this.userActivity()?.dailyActivity ?? []);
    public readonly columns = computed<HeatmapColumn[]>(() => {
@@ -207,6 +217,15 @@ export class HeatmapComponent {
 
    private readonly hueMap = computed(() => this.generateHueMap(this.days()));
 
+   public readonly legend = computed(() => {
+      const counts = Object.keys(this.hueMap()).map(Number);
+      if (!counts.length) {
+         return null;
+      }
+      const max = Math.max(...counts);
+      return { min: Math.min(...counts), max: this.fixedColorScale() ? Math.max(max, this.maxValue()) : max };
+   });
+
    public readonly cells = computed<HeatmapCell[]>(() => {
       const forumId = this.currentForum();
       const hues = this.hueMap();
@@ -224,7 +243,7 @@ export class HeatmapComponent {
                day: dayIndex,
                hour,
                count,
-               color: `hsl(${hues[count] ?? 0},100%,50%)`,
+               color: `hsl(${hues[count] ?? 0} 85% 56%)`,
                delay: Math.min(dayIndex * 6 + hour * 4, 900),
                label: `${format(time, 'yyyy.MM.dd HH:00')} – ${count} komment`,
                time,
