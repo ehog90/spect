@@ -73,7 +73,7 @@ namespace SpectBackend.Interfaces
         Task SaveMatchedCommentAsync(CommentWithMatch commentWithMatch);
         Task SaveCommentAsync(Comment comment);
         Task SaveCommentToRegoringsAsync(Comment comment);
-        Task SetRegoringImagesAsync(string disqusId, IEnumerable<MediaWithComments> images);
+        Task SetCommentImagesAsync(string disqusId, IEnumerable<MediaWithComments> images);
         Task PushForumStatAsync(StatisticsEntry statisticsEntry);
         Task<MediaWithComments> AddSavedMediaAsync(CancellationToken cancellationToken, MediaWithComments mediaWithComments,
             Comment comment);

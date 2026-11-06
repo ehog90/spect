@@ -167,10 +167,9 @@ namespace SpectBackend.Services
                 }
             }
 
-            // Regorings are stored before conversion finishes, so link the saved media onto them here.
-            if (savedMediaList.Count > 0 && comment.IsRegorable())
+            if (savedMediaList.Count > 0)
             {
-                await _mongoDao.SetRegoringImagesAsync(comment.CommentBody.DisqusId, savedMediaList);
+                await _mongoDao.SetCommentImagesAsync(comment.CommentBody.DisqusId, savedMediaList);
             }
         }
 

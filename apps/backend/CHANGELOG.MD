@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-06-1
+
+### Changed
+- Converted images are linked onto every saved comment, not only regorings. Each comment's `images` array in `comments-all`, `comments-ttl` and `regorings` holds the same full `MediaWithComments` objects, as regorings did before. The method is now `SetCommentImagesAsync`. Images are written after conversion, so they appear on the comment only once conversion has finished.
+
 ## 2026-11-04-1
 
 ### Added
