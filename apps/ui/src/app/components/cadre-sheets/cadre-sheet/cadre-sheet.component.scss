@@ -33,28 +33,66 @@
 }
 
 .uf-details {
+   interpolate-size: allow-keywords;
+
    > summary {
       margin: 0;
+      padding: 0.2rem 0;
       cursor: pointer;
       list-style: none;
+      user-select: none;
+      border-radius: 0.6rem;
+      transition: opacity 0.2s ease;
 
       &::-webkit-details-marker {
          display: none;
       }
 
-      &::after {
-         margin-left: auto;
-         content: '▾';
-         transition: transform 0.2s ease;
+      &:hover {
+         opacity: 1;
       }
+
+      &:focus-visible {
+         outline: 2px solid rgba(var(--bs-primary-rgb), 0.6);
+         outline-offset: 2px;
+      }
+   }
+
+   // Animates open/close where ::details-content is supported; falls back to instant toggle
+   &::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+         block-size 0.3s ease,
+         opacity 0.3s ease,
+         content-visibility 0.3s allow-discrete;
+   }
+
+   &[open]::details-content {
+      block-size: auto;
+      opacity: 1;
    }
 
    &[open] > summary {
       margin-bottom: 0.7rem;
+   }
+}
 
-      &::after {
-         transform: rotate(180deg);
-      }
+.uf-chevron {
+   flex: 0 0 auto;
+   width: 0.5rem;
+   height: 0.5rem;
+   margin-left: auto;
+   margin-right: 0.25rem;
+   border-right: 2px solid currentColor;
+   border-bottom: 2px solid currentColor;
+   border-radius: 1px;
+   transform: translateY(-25%) rotate(45deg);
+   transition: transform 0.3s ease;
+
+   .uf-details[open] > summary & {
+      transform: translateY(25%) rotate(-135deg);
    }
 }
 
@@ -283,26 +321,32 @@
 
 // ── Shimmer skeleton ────────────────────────────────────────────────────
 
-.uf-skeleton {
+// Each placeholder shimmers on its own, clipped to its own border radius.
+.uf-sk-search,
+.uf-sk-avatar,
+.uf-sk-line,
+.uf-sk-section-head,
+.uf-sk-heatmap,
+.uf-sk-tile {
    position: relative;
    overflow: hidden;
+   isolation: isolate;
 
    &::after {
       content: '';
       position: absolute;
       inset: 0;
-      z-index: 1;
+      border-radius: inherit;
       pointer-events: none;
       background: linear-gradient(
-         to right,
-         transparent 0%,
-         rgba(var(--bs-primary-rgb), 0.12) 40%,
-         rgba(var(--bs-primary-rgb), 0.22) 50%,
-         rgba(var(--bs-primary-rgb), 0.12) 60%,
-         transparent 100%
+         100deg,
+         transparent 20%,
+         rgba(var(--bs-primary-rgb), 0.2) 50%,
+         transparent 80%
       );
-      background-size: 200% 100%;
-      animation: uf-shimmer 1.8s ease-in-out infinite;
+      transform: translateX(-100%);
+      animation: uf-shimmer 1.6s ease-in-out infinite;
+      will-change: transform;
    }
 }
 
@@ -383,12 +427,26 @@
 }
 
 @keyframes uf-shimmer {
-   from { background-position: 200% 0; }
-   to   { background-position: -200% 0; }
+   to {
+      transform: translateX(100%);
+   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-   .uf-skeleton::after {
-      animation: none;
+   .uf-sk-search,
+   .uf-sk-avatar,
+   .uf-sk-line,
+   .uf-sk-section-head,
+   .uf-sk-heatmap,
+   .uf-sk-tile {
+      &::after {
+         animation: none;
+         display: none;
+      }
+   }
+
+   .uf-details::details-content,
+   .uf-chevron {
+      transition: none;
    }
 }
