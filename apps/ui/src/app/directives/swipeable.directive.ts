@@ -28,6 +28,9 @@ export class SwipeableDirective implements OnInit, OnDestroy {
    @Input() regorSwipeable: SwipeIndicator | null = null;
    @Output() swipeProgress = new EventEmitter<{ progress: number; direction: 'left' | 'right' | null }>();
 
+   private isSwipeActive = false;
+   private outsideClickListener: ((event: Event) => void) | null = null;
+
    ngOnInit(): void {
       if (!this.regorSwipeable) return;
 
@@ -50,6 +53,15 @@ export class SwipeableDirective implements OnInit, OnDestroy {
          .getSwipeProgress()
          .pipe(untilDestroyed(this))
          .subscribe((event) => {
+            const wasActive = this.isSwipeActive;
+            this.isSwipeActive = event.progress > 0;
+
+            if (this.isSwipeActive && !wasActive) {
+               this.attachOutsideClearListener();
+            } else if (!this.isSwipeActive && wasActive) {
+               this.detachOutsideClearListener();
+            }
+
             this.swipeProgress.emit({
                progress: event.progress,
                direction: event.direction,
@@ -58,6 +70,7 @@ export class SwipeableDirective implements OnInit, OnDestroy {
    }
 
    ngOnDestroy(): void {
+      this.detachOutsideClearListener();
       this.gestureService.destroy();
    }
 
@@ -68,5 +81,22 @@ export class SwipeableDirective implements OnInit, OnDestroy {
             direction: null,
          });
       }, 300);
+   }
+
+   private attachOutsideClearListener(): void {
+      this.outsideClickListener = (event: Event) => {
+         const target = event.target as Node;
+         if (!this.elementRef.nativeElement.contains(target)) {
+            this.gestureService.resetProgress();
+         }
+      };
+      document.addEventListener('pointerdown', this.outsideClickListener, { capture: true, passive: true });
+   }
+
+   private detachOutsideClearListener(): void {
+      if (this.outsideClickListener) {
+         document.removeEventListener('pointerdown', this.outsideClickListener, true);
+         this.outsideClickListener = null;
+      }
    }
 }

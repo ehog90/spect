@@ -21,7 +21,7 @@ export class CommentGestureService {
    private swipeProgress$ = new Subject<SwipeProgressEvent>();
    private hammer: any = null;
 
-   readonly SWIPE_THRESHOLD = 50;
+   readonly SWIPE_THRESHOLD = 100;
    readonly MAX_SWIPE_DISTANCE = 300;
 
    getSwipeEvents() {
@@ -69,7 +69,7 @@ export class CommentGestureService {
       const distance = Math.abs(e.deltaX);
       const velocity = Math.abs(e.velocityX ?? e.velocity);
 
-      if (distance > this.SWIPE_THRESHOLD || (distance > 30 && velocity > 0.5)) {
+      if (distance > this.SWIPE_THRESHOLD || (distance > 60 && velocity > 0.5)) {
          const direction = e.deltaX > 0 ? 'right' : 'left';
          this.swipe$.next({
             direction: direction as 'left' | 'right',
@@ -88,6 +88,10 @@ export class CommentGestureService {
       this.detachFromElement();
       this.swipe$.complete();
       this.swipeProgress$.complete();
+   }
+
+   resetProgress(): void {
+      this.swipeProgress$.next({ direction: null, progress: 0, deltaX: 0 });
    }
 }
 
