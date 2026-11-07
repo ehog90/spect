@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-07-1
+
+### Removed
+- The `comments-ttl` and `threads-ttl` collections are no longer written or read. All comment and thread reads and writes use `comments-all` and `threads`. `SaveCommentAsync`, `SetCommentImagesAsync` and the vote update no longer write a TTL copy. `SaveThreadAsync`, `UpdateThreadLastPushAsync` and `IncrementThreadStatsAsync` no longer write a TTL copy. `GetRecentCommentsAsync`, `GetLastCommentsForUserAsync` and the comment search read from `comments-all`.
+- `CommentsDataSource` enum. `IMongoDao.SearchCommentsCursored` no longer takes a data-source parameter. The search endpoints run one query on `comments-all` instead of racing a TTL query against a permanent one.
+- `IMongoDao.GetThreadTtlAsync`. `DisqusEnricher.UpdateThreadData` checks for an existing thread with `GetThreadAsync` instead.
+
+### Changed
+- `DisqusEnricher.UpdateThreadData` no longer re-saves a thread once it is in `threads`. Previously, a thread that had expired from `threads-ttl` was re-saved on its next incoming message, which refreshed its metadata. Thread metadata is now written only when the thread is first seen. The stats reset described in the previous `threads.md` known edge can no longer happen.
+
+### Notes
+- Existing documents in `comments-ttl` and `threads-ttl` are not deleted. Drop the collections manually once they are no longer needed.
+- Per-user queries (`GetLastCommentsForUserAsync`, `last-by-user` and `last-by-user-sse`) now scan the full `comments-all` history, and `comments-all` has no index on `comment.author.userId`. The no-time overload returns every comment a user has ever written.
+
 ## 2026-11-06-2
 
 ### Fixed

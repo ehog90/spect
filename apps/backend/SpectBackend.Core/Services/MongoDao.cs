@@ -7,7 +7,6 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using SpectBackend.Constants;
 using SpectBackend.Entities.Disqus;
-using SpectBackend.Entities.Enums;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.RestRequests;
@@ -23,8 +22,7 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
-        private readonly IMongoCollection<Comment> _savedCommentsAll;
-        private readonly IMongoCollection<Comment> _savedCommentsTtl;
+        private readonly IMongoCollection<Comment> _comments;
         private readonly IMongoCollection<MediaWithComments> _savedMedia;
         private readonly IMongoCollection<StatisticsEntry> _statistics;
         private readonly IMongoCollection<FullUserData> _users;
@@ -32,7 +30,6 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<UserForumAcivity> _usersForumActivity;
         private readonly IMongoCollection<WatchedForum> _watchedForums;
         private readonly IMongoCollection<SavedThread> _threads;
-        private readonly IMongoCollection<SavedThread> _threadsTtl;
         private readonly IMongoCollection<BsonDocument> _threadsRaw;
         private volatile bool _threadSearchKeysReady;
         private readonly IMongoCollection<DisqusCredential> _robots;
@@ -59,8 +56,7 @@ namespace SpectBackend.Services
             _regorings = database.GetCollection<Comment>("regorings");
             _statistics = database.GetCollection<StatisticsEntry>("statistics");
             _savedComments = database.GetCollection<CommentWithMatch>("saved-comments");
-            _savedCommentsTtl = database.GetCollection<Comment>("comments-ttl");
-            _savedCommentsAll = database.GetCollection<Comment>("comments-all");
+            _comments = database.GetCollection<Comment>("comments-all");
             _firebaseRegistrations = database.GetCollection<FirebaseRegistration>("firebase-regs");
             _users = database.GetCollection<FullUserData>("users");
             _usersBase = database.GetCollection<UserData>("users");
@@ -68,7 +64,6 @@ namespace SpectBackend.Services
             _savedMedia = database.GetCollection<MediaWithComments>("saved-media-comments");
             _watchedForums = database.GetCollection<WatchedForum>("watched-forums");
             _threads = database.GetCollection<SavedThread>("threads");
-            _threadsTtl = database.GetCollection<SavedThread>("threads-ttl");
             _threadsRaw = database.GetCollection<BsonDocument>("threads");
             _robots = database.GetCollection<DisqusCredential>("robots");
             _votesWithTime = database.GetCollection<TimestampedVote>("votesWithTime");
@@ -100,7 +95,7 @@ namespace SpectBackend.Services
 
             // Chronology pages roots by (time, disqusId) desc within one thread, and $graphLookup walks replies by
             // parent id within that thread. Both are served by this prefix: thread, parent, time, disqusId.
-            _savedCommentsAll.Indexes.CreateOne(new CreateIndexModel<Comment>(
+                        _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys
                     .Ascending(x => x.ThreadBody.ThreadId)
                     .Ascending(x => x.ParentCommentId)
@@ -108,7 +103,7 @@ namespace SpectBackend.Services
                     .Descending(x => x.CommentBody.DisqusId)));
 
             // Time-only index for newest-first sorts and time-range filters on comments-all across all threads.
-            _savedCommentsAll.Indexes.CreateOne(new CreateIndexModel<Comment>(
+                        _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys.Descending(x => x.CommentBody.Time)));
         }
 
@@ -156,7 +151,6 @@ namespace SpectBackend.Services
 
         public async Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
-            CommentsDataSource commentsDataSource,
             CommentSearchTextContains contains,
             ISet<string> userIds,
             ISet<string> forumIds,
@@ -200,8 +194,7 @@ namespace SpectBackend.Services
             if (offset != 0) findOptions.Skip = offset;
             if (batchSize != 0) findOptions.BatchSize = batchSize;
             findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
-            var dataSource = commentsDataSource == CommentsDataSource.TTL ? _savedCommentsTtl : _savedCommentsAll;
-            return await dataSource.FindAsync(filter, findOptions, cancellationToken);
+            return await _comments.FindAsync(filter, findOptions, cancellationToken);
         }
 
         private Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken,
@@ -209,7 +202,7 @@ namespace SpectBackend.Services
         {
             var filter = Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now.Subtract(timeSpan));
             var findOptions = new FindOptions<Comment> { BatchSize = 5 };
-            return _savedCommentsTtl.FindAsync(filter, findOptions, cancellationToken);
+            return _comments.FindAsync(filter, findOptions, cancellationToken);
         }
 
         public IAsyncCursor<Comment> GetAllCommentsMatchesAsync(ISet<string> keywords, bool containsAll = false)
@@ -219,7 +212,7 @@ namespace SpectBackend.Services
             var filter = containsAll
                 ? Builders<Comment>.Filter.And(filterDefinitions)
                 : Builders<Comment>.Filter.Or(filterDefinitions);
-            return _savedCommentsAll
+            return _comments
                 .Find(filter).SortByDescending(x => x.CommentBody.Time).ToCursor();
         }
 
@@ -421,8 +414,7 @@ namespace SpectBackend.Services
             var filter = Builders<Comment>.Filter.Eq(c => c.CommentBody.DisqusId, disqusId);
             var update = Builders<Comment>.Update.Set(c => c.Images, images.ToList());
             await Task.WhenAll(
-                _savedCommentsAll.UpdateOneAsync(filter, update),
-                _savedCommentsTtl.UpdateOneAsync(filter, update),
+                _comments.UpdateOneAsync(filter, update),
                 _regorings.UpdateOneAsync(filter, update));
         }
 
@@ -431,8 +423,7 @@ namespace SpectBackend.Services
         {
             try
             {
-                await _savedCommentsTtl.InsertOneAsync(comment);
-                await _savedCommentsAll.InsertOneAsync(comment);
+                await _comments.InsertOneAsync(comment);
             }
             catch (Exception)
             {
@@ -511,7 +502,7 @@ namespace SpectBackend.Services
                 Builders<Comment>.Filter.Gt(x => x.CommentBody.Time, DateTime.Now - TimeSpan.FromMinutes(10));
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             var options = new FindOptions<Comment> { Sort = sort };
-            var query = await _savedCommentsTtl.FindAsync(timeFilter, options, cancellationToken);
+            var query = await _comments.FindAsync(timeFilter, options, cancellationToken);
             return await query.ToListAsync(cancellationToken);
         }
 
@@ -607,7 +598,7 @@ namespace SpectBackend.Services
                 x => x.CommentBody.Time
             );
             options.Sort = sort;
-            var res = await _savedCommentsAll.FindAsync(query, options, cancellationToken);
+                            var res = await _comments.FindAsync(query, options, cancellationToken);
             return await res.ToListAsync(cancellationToken);
         }
 
@@ -683,9 +674,6 @@ namespace SpectBackend.Services
             savedThread.SearchKeys = ThreadSearchKeys.Build(savedThread.CleanTitle, savedThread.Slug);
             await _threads.ReplaceOneAsync(x => x.ThreadId == savedThread.ThreadId, savedThread,
                 options: new ReplaceOptions { IsUpsert = true });
-
-            await _threadsTtl.ReplaceOneAsync(x => x.ThreadId == savedThread.ThreadId, savedThread,
-                options: new ReplaceOptions { IsUpsert = true });
         }
 
         public async Task UpdateThreadLastPushAsync(string threadId, DateTime lastPush)
@@ -695,7 +683,6 @@ namespace SpectBackend.Services
                 .Set(x => x.LastPush, lastPush)
                 .Inc(x => x.CommentCount, 1);
             await _threads.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
-            await _threadsTtl.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
         }
 
         public async Task IncrementThreadStatsAsync(string threadId, DateTime time, int comments, int votes)
@@ -712,17 +699,11 @@ namespace SpectBackend.Services
             var update = Builders<SavedThread>.Update.Combine(updates);
 
             await _threads.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
-            await _threadsTtl.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = false });
         }
 
         public async Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default)
         {
             return await _threads.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync(cancellationToken);
-        }
-
-        public async Task<SavedThread> GetThreadTtlAsync(string threadId, CancellationToken cancellationToken = default)
-        {
-            return await _threadsTtl.Find(t => t.ThreadId == threadId).FirstOrDefaultAsync(cancellationToken);
         }
 
         // Thread list/search responses never need the per-bucket stats map (it grows by up to 144 entries a
@@ -883,7 +864,7 @@ namespace SpectBackend.Services
             var filterTime =
                 Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from);
             var filterUnion = Builders<Comment>.Filter.And(filterTime, filterId);
-            var result = await _savedCommentsAll.FindAsync(filterUnion, cancellationToken: cancellationToken);
+            var result = await _comments.FindAsync(filterUnion, cancellationToken: cancellationToken);
             return await result.ToListAsync(cancellationToken);
         }
 
@@ -910,7 +891,7 @@ namespace SpectBackend.Services
 
             var graphLookup = new BsonDocument("$graphLookup", new BsonDocument
             {
-                { "from", _savedCommentsAll.CollectionNamespace.CollectionName },
+                { "from", _comments.CollectionNamespace.CollectionName },
                 { "startWith", "$comment.disqusId" },
                 { "connectFromField", "comment.disqusId" },
                 { "connectToField", "p" },
@@ -918,7 +899,7 @@ namespace SpectBackend.Services
                 { "restrictSearchWithMatch", new BsonDocument("thread.threadId", threadId) }
             });
 
-            var roots = await (await _savedCommentsAll.FindAsync(filter,
+            var roots = await (await _comments.FindAsync(filter,
                 new FindOptions<Comment> { Sort = sort, Limit = limit }, cancellationToken))
                 .ToListAsync(cancellationToken);
             if (roots.Count == 0)
@@ -939,7 +920,7 @@ namespace SpectBackend.Services
                 },
                 MongoDB.Bson.Serialization.BsonSerializer.LookupSerializer<CommentChronologyRow>());
 
-            var rows = await (await _savedCommentsAll.AggregateAsync(pipeline, cancellationToken: cancellationToken))
+            var rows = await (await _comments.AggregateAsync(pipeline, cancellationToken: cancellationToken))
                 .ToListAsync(cancellationToken);
 
             var rowsById = rows.GroupBy(x => x.CommentBody.DisqusId).ToDictionary(g => g.Key, g => g.First());
@@ -956,7 +937,7 @@ namespace SpectBackend.Services
                 Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId),
                 Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, from));
 
-            var groups = await _savedCommentsAll.Aggregate()
+            var groups = await _comments.Aggregate()
                 .Match(filter)
                 .Group(x => x.CommentBody.Author.UserId, g => new { UserId = g.Key, Count = g.Count() })
                 .ToListAsync(cancellationToken);
@@ -970,7 +951,7 @@ namespace SpectBackend.Services
             CancellationToken cancellationToken = default)
         {
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
-            return await (await _savedCommentsTtl.FindAsync(x => x.CommentBody.Author.UserId == userId,
+            return await (await _comments.FindAsync(x => x.CommentBody.Author.UserId == userId,
                 new FindOptions<Comment> { Sort = sort }, cancellationToken)).ToListAsync(cancellationToken);
         }
 
@@ -983,7 +964,7 @@ namespace SpectBackend.Services
             var filterForTime = Builders<Comment>.Filter
                 .Gte(x => x.CommentBody.Time, DateTime.Now - timeSpan);
             var filter = Builders<Comment>.Filter.And(filterForTime, filterForUserId);
-            var result = await _savedCommentsTtl.FindAsync(filter, new FindOptions<Comment> { Sort = sort },
+            var result = await _comments.FindAsync(filter, new FindOptions<Comment> { Sort = sort },
                 cancellationToken);
             return await result.ToListAsync(cancellationToken);
         }
@@ -1037,14 +1018,14 @@ namespace SpectBackend.Services
             var options = new FindOptions<Comment>();
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             options.Sort = sort;
-            var res = await _savedCommentsAll.FindAsync(query, options, cancellationToken);
+                        var res = await _comments.FindAsync(query, options, cancellationToken);
             return await res.ToListAsync(cancellationToken);
         }
 
 
         public async Task<Comment> GetCommentAsync(string commentId, CancellationToken cancellationToken = default)
         {
-            return await _savedCommentsAll.Find(x => x.CommentBody.DisqusId == commentId)
+            return await _comments.Find(x => x.CommentBody.DisqusId == commentId)
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
@@ -1072,7 +1053,7 @@ namespace SpectBackend.Services
                 await _votesWithTime.DeleteOneAsync(voteKey);
             }
 
-            var commentQuery = await _savedCommentsAll
+            var commentQuery = await _comments
                 .FindAsync(c => c.CommentBody.DisqusId == vote.CommentId);
             var comment = await commentQuery.FirstOrDefaultAsync();
             if (comment != null)
@@ -1094,8 +1075,7 @@ namespace SpectBackend.Services
                         .AddToSet(c => c.VotesData.Downvotes, vote.VoterUserId);
                 }
 
-                await _savedCommentsAll.UpdateOneAsync(commentFilter, updateVote);
-                await _savedCommentsTtl.UpdateOneAsync(commentFilter, updateVote);
+                await _comments.UpdateOneAsync(commentFilter, updateVote);
                 await _regorings.UpdateOneAsync(commentFilter, updateVote);
             }
         }
@@ -1136,7 +1116,7 @@ namespace SpectBackend.Services
                     }
                 }
             };
-            var query = await _savedCommentsAll.AggregateAsync<Comment>(aggregationPipeline,
+            var query = await _comments.AggregateAsync<Comment>(aggregationPipeline,
                 cancellationToken: cancellationToken);
             return await query.ToListAsync(cancellationToken);
         }
@@ -1230,7 +1210,7 @@ namespace SpectBackend.Services
             };
 
             var aggregation =
-                await _savedCommentsAll.AggregateAsync<TrollInformation>(pipe, cancellationToken: cancellationToken);
+                await _comments.AggregateAsync<TrollInformation>(pipe, cancellationToken: cancellationToken);
             return await aggregation.ToListAsync(cancellationToken);
         }
 
@@ -1309,11 +1289,11 @@ namespace SpectBackend.Services
             var options = new AggregateOptions { AllowDiskUse = true };
 
             async Task<BsonDocument> RunReceivedAsync() =>
-                await (await _savedCommentsAll.AggregateAsync<BsonDocument>(receivedPipeline, options, cancellationToken))
+                await (await _comments.AggregateAsync<BsonDocument>(receivedPipeline, options, cancellationToken))
                     .FirstOrDefaultAsync(cancellationToken);
 
             async Task<List<BsonDocument>> RunGivenAsync() =>
-                await (await _savedCommentsAll.AggregateAsync<BsonDocument>(givenPipeline, options, cancellationToken))
+                await (await _comments.AggregateAsync<BsonDocument>(givenPipeline, options, cancellationToken))
                     .ToListAsync(cancellationToken);
 
             var receivedTask = RunReceivedAsync();
@@ -1465,9 +1445,9 @@ namespace SpectBackend.Services
                 })
             };
 
-            var voteFacet = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(votePipeline,
+            var voteFacet = await (await _comments.AggregateAsync<BsonDocument>(votePipeline,
                 new AggregateOptions { AllowDiskUse = true }, cancellationToken)).FirstOrDefaultAsync(cancellationToken);
-            var replyGroups = await (await _savedCommentsAll.AggregateAsync<BsonDocument>(replyPipeline,
+            var replyGroups = await (await _comments.AggregateAsync<BsonDocument>(replyPipeline,
                 new AggregateOptions { AllowDiskUse = true }, cancellationToken)).ToListAsync(cancellationToken);
 
             var upvotesByVoter = BuildPairMap(FacetField(voteFacet, "up"));
@@ -1513,7 +1493,7 @@ namespace SpectBackend.Services
                     Builders<Comment>.Filter.Eq(c => c.ForumId, forumId));
             }
 
-            var commentDocs = await (await _savedCommentsAll.FindAsync(commentFilter,
+            var commentDocs = await (await _comments.FindAsync(commentFilter,
                     new FindOptions<Comment> { Projection = Builders<Comment>.Projection.Exclude(c => c.Images) },
                     cancellationToken))
                 .ToListAsync(cancellationToken);
@@ -1655,7 +1635,7 @@ namespace SpectBackend.Services
                 Builders<Comment>.Filter.Ne(x => x.ParentCommentId, null));
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             var answersCursor = await
-                _savedCommentsAll.FindAsync(filter, new FindOptions<Comment> { Sort = sort, Limit = limit },
+                _comments.FindAsync(filter, new FindOptions<Comment> { Sort = sort, Limit = limit },
                     cancellationToken);
             var answers = await answersCursor.ToListAsync(cancellationToken);
             var parentIds = answers
@@ -1665,7 +1645,7 @@ namespace SpectBackend.Services
                 .ToList();
             var questions = parentIds.Count == 0
                 ? new List<Comment>()
-                : await _savedCommentsAll.Find(
+                : await _comments.Find(
                         Builders<Comment>.Filter.In(x => x.CommentBody.DisqusId, parentIds))
                     .ToListAsync(cancellationToken);
             var questionsById = questions.ToDictionary(question => question.CommentBody.DisqusId);

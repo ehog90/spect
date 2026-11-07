@@ -17,7 +17,7 @@ namespace SpectBackend.Services
 
         public async Task UpdateThreadData(DisqusThread disqusThread)
         {
-            var alreadySavedThread = await _mongoDao.GetThreadTtlAsync(disqusThread.Id); 
+            var alreadySavedThread = await _mongoDao.GetThreadAsync(disqusThread.Id);
             if (alreadySavedThread == null)
             {
                 var savedThread = disqusThread.ToSavedThread();

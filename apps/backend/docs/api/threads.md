@@ -183,7 +183,7 @@ curl "https://<host>/api/threads/9988776655/stats?hours=6"
 
 - **How counters are written.** The processor increments `st.<bucket>.c` on every incoming
   comment and `st.<bucket>.v` on every cast vote with a single atomic `$inc` update on the thread
-  document (both `threads` and `threads-ttl`). Missing buckets are created by the `$inc`; there is
+  document in `threads`. Missing buckets are created by the `$inc`; there is
   no read-modify-write, so concurrent comments and votes never clobber each other.
 - **Bucket key.** Stored as the UTC window start formatted `yyyy-MM-dd'T'HH:mm'Z'`
   (e.g. `2026-11-01T14:10Z`); the API returns it as a full ISO-8601 datetime.
@@ -199,6 +199,3 @@ curl "https://<host>/api/threads/9988776655/stats?hours=6"
   exist in `threads` (no upsert), mirroring how `commentCount` is maintained.
 - **Growth.** A continuously active thread gains up to 144 buckets per day. The map is excluded
   from every list/search projection so this does not affect those endpoints.
-- **Known edge.** `SaveThreadAsync` replaces the whole thread document when a thread is missing
-  from `threads-ttl`. If the TTL copy expired while `threads` still holds the thread, the replace
-  resets `st` (and `commentCount`) for that thread.

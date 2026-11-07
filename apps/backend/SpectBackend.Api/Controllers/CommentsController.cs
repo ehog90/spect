@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using SpectBackend.Entities.Enums;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
@@ -124,20 +123,9 @@ namespace SpectBackend.Controllers
             HashSet<string> userIds, HashSet<string> forumIds, List<string> texts,
             int limit = 100, int offset = 0)
         {
-            // Kick off both cursor queries in parallel to hide PERMANENT round-trip latency
-            var ttlCursorTask = _mongoDao.SearchCommentsCursored(cancellationToken, CommentsDataSource.TTL, contains,
+            var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, contains,
                 userIds, forumIds, texts, limit, offset);
-            var permanentCursorTask = _mongoDao.SearchCommentsCursored(cancellationToken, CommentsDataSource.PERMANENT, contains,
-                userIds, forumIds, texts, limit, offset);
-
-            var ttlCursor = await ttlCursorTask;
-            var results = await response.EventStream(cancellationToken, ttlCursor, comment => comment);
-
-            if (results < limit)
-            {
-                var permanentCursor = await permanentCursorTask;
-                await response.EventStream(cancellationToken, permanentCursor, comment => comment);
-            }
+            await response.EventStream(cancellationToken, cursor, comment => comment);
         }
     }
 }

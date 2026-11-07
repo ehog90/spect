@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver;
 using SpectBackend.Entities.Disqus;
-using SpectBackend.Entities.Enums;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.RestRequests;
@@ -25,7 +24,6 @@ namespace SpectBackend.Interfaces
 
         Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
-            CommentsDataSource commentsDataSource,
             CommentSearchTextContains contains,
             ISet<string> userIds,
             ISet<string> forumIds,
@@ -116,7 +114,6 @@ namespace SpectBackend.Interfaces
         Task UpdateThreadLastPushAsync(string threadId, DateTime dateTime);
         Task IncrementThreadStatsAsync(string threadId, DateTime time, int comments, int votes);
         Task<SavedThread> GetThreadAsync(string threadId, CancellationToken cancellationToken = default);
-        Task<SavedThread> GetThreadTtlAsync(string threadId, CancellationToken cancellationToken = default);
         Task<List<SavedThread>> SearchThreadAsync(string searchString, int limit = 100,
             CancellationToken cancellationToken = default);
         Task<IAsyncCursor<SavedThread>> SearchThreadCursorAsync(string searchString, int limit = 100,
