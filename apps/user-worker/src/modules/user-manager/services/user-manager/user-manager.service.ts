@@ -99,14 +99,21 @@ export class UserManagerService {
       `🔄 Checking users not updated in the last ${hours} hour(s)...`,
     );
     let cnt = 0;
+    let failed = 0;
     for await (const user of outdatedUsers.cursor()) {
-      const [status, userInfo] = await this.userFetcher.getUserInfo(
-        user.userId,
-      );
-      await this.dao.upsertUser(user.userId, status, userInfo);
-      await this.updateUserInRedisCache(user.userId);
-      ++cnt;
+      try {
+        const [status, userInfo] = await this.userFetcher.getUserInfo(
+          user.userId,
+        );
+        await this.dao.upsertUser(user.userId, status, userInfo);
+        await this.updateUserInRedisCache(user.userId);
+        ++cnt;
+      } catch (error) {
+        // Left untouched so the user stays outdated and is retried on the next run.
+        ++failed;
+        this.logger.warn(`⚠️ Skipped outdated user ${user.userId}: ${error}`);
+      }
     }
-    this.logger.log(`✅ ${cnt} outdated users updated.`);
+    this.logger.log(`✅ ${cnt} outdated users updated, ${failed} skipped.`);
   }
 }

@@ -178,6 +178,22 @@ describe('UserManagerService', () => {
     expect(redisCache.updateUser).toHaveBeenCalledWith('u2', undefined);
   });
 
+  it('skips an outdated user whose fetch fails and keeps going', async () => {
+    dao.getOutdatedUsers.mockReturnValue(
+      outdatedCursor({ userId: 'u1' }, { userId: 'u2' }),
+    );
+    userFetcher.getUserInfo
+      .mockRejectedValueOnce(new Error('Disqus unavailable'))
+      .mockResolvedValueOnce(['ALIVE', { userId: 'x' }]);
+
+    await service.checkOutdatedUsers(6);
+
+    expect(dao.upsertUser).toHaveBeenCalledTimes(1);
+    expect(dao.upsertUser).toHaveBeenCalledWith('u2', 'ALIVE', { userId: 'x' });
+    expect(redisCache.updateUser).toHaveBeenCalledTimes(1);
+    expect(redisCache.updateUser).toHaveBeenCalledWith('u2', undefined);
+  });
+
   it('allows only one outdated users run at a time', async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));
