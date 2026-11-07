@@ -1,4 +1,4 @@
-import { ThreadStat } from '@ehog90/spect-entities/mongo';
+import { ThreadStat } from '@ehog90/spect-entities';
 
 import { hours, minutes } from '../../utils/time';
 

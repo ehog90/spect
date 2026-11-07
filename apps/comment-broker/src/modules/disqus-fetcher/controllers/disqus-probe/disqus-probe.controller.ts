@@ -19,7 +19,7 @@ export class DisqusProbeController {
   public async fetchCopmmentsFromAllWathcedForums(
     @Param('forumId') forumId: string,
     @Query('minutes') minutes: number,
-  ) {
+  ): ReturnType<DisqusFetcherService['getLatestCommentFromForum']> {
     return await this.disqusFetcherService.getLatestCommentFromForum(
       forumId,
       moment().subtract(minutes, 'minutes').toDate(),

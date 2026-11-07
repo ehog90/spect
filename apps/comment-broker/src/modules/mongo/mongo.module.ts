@@ -1,11 +1,11 @@
 import {
   Comment,
-  CommentTtlSchema,
+  CommentSchema,
   Thread,
   ThreadSchema,
   WatchedForum,
   WatchedForumSchema,
-} from '@ehog90/spect-entities/mongo';
+} from '@ehog90/spect-entities';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
@@ -16,7 +16,7 @@ const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
   imports: [
     MongooseModule.forRoot(`mongodb://${mongoUrl}/disqus-finder-dotnet`),
     MongooseModule.forFeature([
-      { name: Comment.name, schema: CommentTtlSchema },
+      { name: Comment.name, schema: CommentSchema },
       { name: WatchedForum.name, schema: WatchedForumSchema },
       { name: Thread.name, schema: ThreadSchema },
     ]),

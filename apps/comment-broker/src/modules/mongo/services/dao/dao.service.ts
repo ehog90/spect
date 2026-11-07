@@ -6,7 +6,7 @@ import {
   ThreadStat,
   WatchedForum,
   WatchedForumDocument,
-} from '@ehog90/spect-entities/mongo';
+} from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -17,7 +17,7 @@ export class DaoService {
     @InjectModel(WatchedForum.name)
     private readonly watchedForumModel: Model<WatchedForumDocument>,
     @InjectModel(Comment.name)
-    private readonly commentsTtlModel: Model<CommentDocument>,
+    private readonly commentsModel: Model<CommentDocument>,
     @InjectModel(Thread.name)
     private readonly threadModel: Model<ThreadDocument>,
   ) {}
@@ -47,7 +47,7 @@ export class DaoService {
   }
 
   public getLatestComments(startsFrom: Date) {
-    return this.commentsTtlModel.aggregate([
+    return this.commentsModel.aggregate([
       {
         $match: {
           'comment.time': { $gt: startsFrom },
@@ -60,7 +60,7 @@ export class DaoService {
   }
 
   public async getSavedComment(commentId): Promise<Partial<CommentDocument>> {
-    return (await this.commentsTtlModel
+    return (await this.commentsModel
       .findOne({
         'comment.disqusId': commentId,
       })
@@ -70,7 +70,7 @@ export class DaoService {
   public async getExistingCommentsFromThese(
     commentIds: string[],
   ): Promise<CommentDocument[]> {
-    return await this.commentsTtlModel
+    return await this.commentsModel
       .find({
         'comment.disqusId': { $in: commentIds },
       })

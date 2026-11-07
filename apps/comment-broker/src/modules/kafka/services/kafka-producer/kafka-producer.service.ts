@@ -2,7 +2,7 @@ import {
   DisqusComment,
   DisqusVote,
   LiveTypingBody,
-} from '@ehog90/spect-entities/disqus';
+} from '@ehog90/spect-entities';
 import {
   Injectable,
   Logger,

@@ -1,4 +1,4 @@
-import { Comment, Thread, WatchedForum } from '@ehog90/spect-entities/mongo';
+import { Comment, Thread, WatchedForum } from '@ehog90/spect-entities';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 

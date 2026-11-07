@@ -1,12 +1,13 @@
-import { DisqusComment, DisqusThread } from '@ehog90/spect-entities/disqus';
 import {
+  DisqusComment,
+  DisqusThread,
   extractRedisKey,
   getAllRedisKeys,
   getRedisKey,
   RedisCachedThread,
   RedisKey,
   searchRedisKeys,
-} from '@ehog90/spect-entities/redis';
+} from '@ehog90/spect-entities';
 import {
   Injectable,
   Logger,
