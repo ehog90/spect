@@ -52,7 +52,8 @@
       <h5 class="uf-section-title">
          <fa-icon icon="chart-line" />Elfogadottság
          @if (user.benchmark?.label; as label) {
-            <span class="badge rounded-pill" regorDisqusReputationStyling [reputation]="label">
+            <span class="badge rounded-pill">
+               <fa-icon icon="star" />
                @if (user.benchmark?.reputation != null) {
                   {{ user.benchmark?.reputation | number: '1.3-3' }}
                }
