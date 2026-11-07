@@ -17,7 +17,9 @@ const ACTIVE_USER_DAYS = 30;
 const DORMANT_USER_DAYS = 180;
 const MID_USER_REFRESH_DAYS = 7;
 const DORMANT_USER_REFRESH_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
+const utcDay = (ref: string) => ({
+  $dateToString: { format: '%Y-%m-%d', date: ref },
+});
 
 @Injectable()
 export class DaoService implements OnModuleInit {
@@ -212,35 +214,52 @@ export class DaoService implements OnModuleInit {
   }
 
   // Runs as one pipeline update, so the history is changed atomically even when replicas save at the same time.
-  // One entry per UTC day: a later save on the same day replaces the earlier entry.
+  // Keeps only the latest entry per UTC day across the whole array, so older duplicate days are compacted on the next save.
   private async appendDailyBenchmark(userId: string, bm: { d: Date }) {
-    const dayStart = new Date(
-      Date.UTC(bm.d.getUTCFullYear(), bm.d.getUTCMonth(), bm.d.getUTCDate()),
-    );
-    const nextDayStart = new Date(dayStart.getTime() + DAY_MS);
-    await this.userModel.updateOne({ userId }, [
-      {
-        $set: {
-          bh: {
-            $concatArrays: [
-              {
-                $filter: {
-                  input: { $ifNull: ['$bh', []] },
-                  as: 'entry',
-                  cond: {
-                    $or: [
-                      { $lt: ['$$entry.d', dayStart] },
-                      { $gte: ['$$entry.d', nextDayStart] },
-                    ],
-                  },
+    const withNewEntry = {
+      $concatArrays: [{ $ifNull: ['$bh', []] }, [{ $literal: bm }]],
+    };
+    await this.userModel.updateOne(
+      { userId },
+      [
+        {
+          $set: {
+            bh: {
+              $filter: {
+                input: withNewEntry,
+                as: 'entry',
+                cond: {
+                  $not: [
+                    {
+                      $anyElementTrue: [
+                        {
+                          $map: {
+                            input: withNewEntry,
+                            as: 'other',
+                            in: {
+                              $and: [
+                                {
+                                  $eq: [
+                                    utcDay('$$other.d'),
+                                    utcDay('$$entry.d'),
+                                  ],
+                                },
+                                { $gt: ['$$other.d', '$$entry.d'] },
+                              ],
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  ],
                 },
               },
-              [{ $literal: bm }],
-            ],
+            },
           },
         },
-      },
-    ], { updatePipeline: true });
+      ],
+      { updatePipeline: true },
+    );
   }
 
   // #endregion Public Methods (6)

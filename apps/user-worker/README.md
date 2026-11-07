@@ -33,7 +33,7 @@ $ npm run start:prod
 
 ## API
 
-API version `2026-11-07-5` (Swagger UI: `http://<host>:6525/docs`). Version history is in [CHANGELOG.md](./CHANGELOG.md).
+API version `2026-11-07-6` (Swagger UI: `http://<host>:6525/docs`). Version history is in [CHANGELOG.md](./CHANGELOG.md).
 
 ### Check outdated users
 

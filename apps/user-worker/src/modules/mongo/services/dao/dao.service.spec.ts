@@ -122,17 +122,52 @@ describe('DaoService', () => {
       expect(options).toEqual({ upsert: true });
     });
 
-    it('appends the benchmark to bh through a pipeline limited to the same UTC day', async () => {
+    it('appends the benchmark to bh and removes earlier entries from the same UTC day', async () => {
       await service.upsertUser('u1', 'ALIVE' as never, disqusUser);
 
       const [filter, pipeline, options] = updateOne.mock.calls[1];
       expect(filter).toEqual({ userId: 'u1' });
       expect(options).toEqual({ updatePipeline: true });
-      const concat = pipeline[0].$set.bh.$concatArrays;
-      expect(concat[0].$filter.cond.$or).toEqual([
-        { $lt: ['$$entry.d', new Date('2026-11-07T00:00:00.000Z')] },
-        { $gte: ['$$entry.d', new Date('2026-11-08T00:00:00.000Z')] },
-      ]);
+      const filterStage = pipeline[0].$set.bh.$filter;
+      expect(filterStage.input.$concatArrays[0]).toEqual({
+        $ifNull: ['$bh', []],
+      });
+      expect(filterStage.cond).toEqual({
+        $not: [
+          {
+            $anyElementTrue: [
+              {
+                $map: {
+                  input: filterStage.input,
+                  as: 'other',
+                  in: {
+                    $and: [
+                      {
+                        $eq: [
+                          {
+                            $dateToString: {
+                              format: '%Y-%m-%d',
+                              date: '$$other.d',
+                            },
+                          },
+                          {
+                            $dateToString: {
+                              format: '%Y-%m-%d',
+                              date: '$$entry.d',
+                            },
+                          },
+                        ],
+                      },
+                      { $gt: ['$$other.d', '$$entry.d'] },
+                    ],
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      });
+      const concat = filterStage.input.$concatArrays;
       expect(concat[1]).toEqual([
         {
           $literal: {
