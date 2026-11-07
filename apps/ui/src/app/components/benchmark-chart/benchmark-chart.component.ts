@@ -1,12 +1,11 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserBenchmark } from '@app/types/user.type';
-import { Theme } from '@app/types/theme.type';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 import * as Highcharts from 'highcharts';
 
-const REPUTATION_COLOR_FALLBACK = '#ffc107';
+const PRIMARY_COLOR_FALLBACK = '#ff9d00';
 const UPVOTES_COLOR = '#4dabf7';
 const COMMENTS_COLOR = '#b197fc';
 
@@ -46,7 +45,7 @@ function escapeHtml(value: string): string {
       .replace(/'/g, '&#39;');
 }
 
-function renderTooltip(hovered: Highcharts.Point, colors: Theme): string {
+function renderTooltip(hovered: Highcharts.Point, textColor: string): string {
    const points = hovered.points ?? [hovered];
    const rows = points
       .filter((point) => point.y != null)
@@ -60,7 +59,7 @@ function renderTooltip(hovered: Highcharts.Point, colors: Theme): string {
       })
       .join('');
 
-   return `<div style="min-width:180px;padding:10px 14px;color:${colors.chartMain};font:600 0.8rem ${FONT_FAMILY}">
+   return `<div style="min-width:180px;padding:10px 14px;color:${textColor};font:600 0.8rem ${FONT_FAMILY}">
    <div style="opacity:0.7;font-size:0.75rem;margin-bottom:6px">${tooltipTimeFormat.format(new Date(hovered.x))}</div>
    ${rows}
 </div>`;
@@ -98,7 +97,8 @@ export class BenchmarkChartComponent {
 
    private createChart(history: UserBenchmark[]): Chart {
       const colors = this.themeService.colors;
-      const mainColor = colors.chartMain || REPUTATION_COLOR_FALLBACK;
+      const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim();
+      const mainColor = primaryColor || PRIMARY_COLOR_FALLBACK;
       const labelStyle = { color: mainColor, fontSize: '12px' };
       const points = history
          .map((entry) => ({ entry, time: Date.parse(entry.at as string) }))
@@ -204,7 +204,7 @@ export class BenchmarkChartComponent {
             backgroundColor: colors.backgroundColor,
             shadow: { color: 'rgba(0, 0, 0, 0.25)', offsetY: 4, width: 16, opacity: 0.15 },
             formatter(this: Highcharts.Point) {
-               return renderTooltip(this, colors);
+               return renderTooltip(this, mainColor);
             },
          },
          plotOptions: {
