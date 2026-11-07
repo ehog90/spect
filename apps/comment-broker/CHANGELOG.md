@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-7.1
+
+### Added
+
+- `UserWorkerModule` (`src/modules/user-worker/`) with `OutdatedUsersCheckService`. A `@Cron` job runs daily at 01:00 and calls `POST {USER_WORKER_URL}/user-manager/check-outdated-users?hours=24` on the user-worker. `202` is logged as started, `409` (a run is already active) is logged as a warning and skipped, and other failures are logged as errors without stopping the process.
+- `USER_WORKER_URL` (default `http://localhost:6525`) sets the user-worker base URL. `OUTDATED_USERS_CRON_TZ` sets the cron timezone (default `Europe/Budapest`).
+
 ## 2026-11-4.3
 
 ### Changed

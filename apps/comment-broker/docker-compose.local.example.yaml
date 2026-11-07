@@ -23,6 +23,7 @@ services:
         - REDIS_HOST=host.docker.internal
         - MONGO_HOST=host.docker.internal
         - KAFKA_BROKERS=host.docker.internal:9094
+        - USER_WORKER_URL=http://host.docker.internal:6525
         - DISQUS_LIVE_USER_AGENT=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36
         - LIVE_STREAM_MAX_THREADS=100
 networks:

@@ -8,6 +8,7 @@ import { MessageBrokerModule } from './modules/message-broker/message-broker.mod
 import { MongoModule } from './modules/mongo/mongo.module';
 import { RedisCacheModule } from './modules/redis-cache/redis-cache.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
+import { UserWorkerModule } from './modules/user-worker/user-worker.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { SchedulerModule } from './modules/scheduler/scheduler.module';
     SchedulerModule,
     MessageBrokerModule,
     EnricherModule,
+    UserWorkerModule,
   ],
   providers: [AppService],
   controllers: [HealthController],
