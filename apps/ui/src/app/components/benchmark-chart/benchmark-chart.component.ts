@@ -1,243 +1,232 @@
-import { Component, OnChanges, SimpleChanges, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserBenchmark } from '@app/types/user.type';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { Theme } from '@app/types/theme.type';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
+import * as Highcharts from 'highcharts';
+
+const REPUTATION_COLOR_FALLBACK = '#ffc107';
+const UPVOTES_COLOR = '#4dabf7';
+const COMMENTS_COLOR = '#b197fc';
+
+const REPUTATION_BANDS = [
+   { from: -999, to: 0.5, color: '220, 53, 69', label: 'Troll' },
+   { from: 0.5, to: 3, color: '77, 171, 247', label: 'Átlagos' },
+   { from: 3, to: 9999, color: '40, 167, 69', label: 'Magas' },
+];
+
+const FONT_FAMILY = 'manrope, sans-serif';
+
+const tooltipTimeFormat = new Intl.DateTimeFormat('hu-HU', {
+   year: 'numeric',
+   month: 'long',
+   day: 'numeric',
+   hour: '2-digit',
+   minute: '2-digit',
+});
+const axisDateFormat = new Intl.DateTimeFormat('hu-HU', { year: '2-digit', month: 'short', day: 'numeric' });
+const reputationFormat = new Intl.NumberFormat('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const countFormat = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
+
+type SeriesKey = 'reputation' | 'likes' | 'posts';
+
+const SERIES_FORMAT: Record<SeriesKey, Intl.NumberFormat> = {
+   reputation: reputationFormat,
+   likes: countFormat,
+   posts: countFormat,
+};
+
+function escapeHtml(value: string): string {
+   return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+}
+
+function renderTooltip(hovered: Highcharts.Point, colors: Theme): string {
+   const points = hovered.points ?? [hovered];
+   const rows = points
+      .filter((point) => point.y != null)
+      .map((point) => {
+         const format = SERIES_FORMAT[point.series.options.id as SeriesKey] ?? countFormat;
+         return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+   <span style="flex:none;width:8px;height:8px;border-radius:50%;background:${escapeHtml(String(point.color))}"></span>
+   <span style="flex:1;min-width:0">${escapeHtml(point.series.name)}</span>
+   <span style="font-variant-numeric:tabular-nums;font-weight:700">${format.format(point.y ?? 0)}</span>
+</div>`;
+      })
+      .join('');
+
+   return `<div style="min-width:180px;padding:10px 14px;color:${colors.chartMain};font:600 0.8rem ${FONT_FAMILY}">
+   <div style="opacity:0.7;font-size:0.75rem;margin-bottom:6px">${tooltipTimeFormat.format(new Date(hovered.x))}</div>
+   ${rows}
+</div>`;
+}
 
 @Component({
    selector: 'regor-benchmark-chart',
-   template: ` <div [chart]="chart()" class="chart-container">ggg</div> `,
-   styleUrls: ['./benchmark-chart.component.scss'],
+   template: `<div
+      [chart]="chart()"
+      class="chart-container"
+      role="img"
+      aria-label="Elfogadottság, upvote-ok és kommentek alakulása az idő függvényében"
+   ></div>`,
+   styleUrl: './benchmark-chart.component.scss',
    imports: [ChartModule],
 })
-@UntilDestroy()
-export class BenchmarkChartComponent implements OnChanges {
-   private themeService = inject(ThemeService);
+export class BenchmarkChartComponent {
+   private readonly themeService = inject(ThemeService);
 
-   // #region Properties (2)
+   public readonly benchmarkHistory = input<UserBenchmark[] | null | undefined>(undefined);
 
-   public readonly benchmarkHistory = input<UserBenchmark[]>(undefined);
+   // Bumped on theme change: colours are read from CSS variables, so the chart has to be rebuilt.
+   private readonly themeTick = signal(0);
 
-   public readonly chart = signal<Chart | undefined>(undefined);
-
-   // #endregion Properties (2)
-
-   // #region Constructors (1)
+   public readonly chart = computed(() => {
+      this.themeTick();
+      return this.createChart(this.benchmarkHistory() ?? []);
+   });
 
    constructor() {
-      this.themeService.themeChanged.pipe(untilDestroyed(this)).subscribe((t) => {
-         this.drawChart();
-      });
+      this.themeService.themeChanged
+         .pipe(takeUntilDestroyed())
+         .subscribe(() => this.themeTick.update((tick) => tick + 1));
    }
 
-   // #endregion Constructors (1)
+   private createChart(history: UserBenchmark[]): Chart {
+      const colors = this.themeService.colors;
+      const mainColor = colors.chartMain || REPUTATION_COLOR_FALLBACK;
+      const labelStyle = { color: mainColor, fontSize: '12px' };
+      const points = history
+         .map((entry) => ({ entry, time: Date.parse(entry.at as string) }))
+         .filter(({ time }) => !Number.isNaN(time))
+         .sort((a, b) => a.time - b.time);
 
-   // #region Public Methods (2)
+      const toData = (pick: (entry: UserBenchmark) => number | undefined): Highcharts.PointOptionsObject[] =>
+         points.map(({ entry, time }, index) => ({
+            x: time,
+            y: pick(entry) ?? null,
+            // Highlight only the newest value; the rest of the line stays clean.
+            marker: index === points.length - 1 ? { enabled: true, radius: 4 } : undefined,
+         }));
 
-   public drawChart() {
-      const chart = new Chart({
+      const lineSeries = (
+         id: SeriesKey,
+         name: string,
+         yAxis: number,
+         color: string,
+         pick: (entry: UserBenchmark) => number | undefined,
+         extra: Omit<Highcharts.SeriesSplineOptions, 'type'> = {},
+      ): Highcharts.SeriesSplineOptions => ({
+         type: 'spline',
+         id,
+         name,
+         yAxis,
+         color,
+         data: toData(pick),
+         ...extra,
+      });
+
+      return new Chart({
          time: {
-            timezoneOffset: new Date().getTimezoneOffset(),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
          },
          chart: {
             backgroundColor: 'transparent',
             animation: false,
-            type: 'line',
+            spacing: [8, 8, 8, 4],
+            style: { fontFamily: FONT_FAMILY },
+            zooming: { type: 'x', pinchType: 'x' },
          },
-         title: {
-            text: '',
+         title: { text: '' },
+         legend: {
+            align: 'left',
+            itemDistance: 16,
+            symbolRadius: 6,
+            itemStyle: { font: `600 0.8rem ${FONT_FAMILY}`, color: mainColor },
+            itemHoverStyle: { color: mainColor },
+            itemHiddenStyle: { color: mainColor, opacity: 0.35 },
+         },
+         xAxis: {
+            type: 'datetime',
+            lineColor: 'transparent',
+            tickLength: 0,
+            gridLineWidth: 0,
+            crosshair: { width: 1, color: 'rgba(128, 128, 128, 0.45)', dashStyle: 'ShortDot' },
+            labels: {
+               style: labelStyle,
+               formatter(this: Highcharts.AxisLabelsFormatterContextObject) {
+                  return axisDateFormat.format(new Date(Number(this.value)));
+               },
+            },
          },
          yAxis: [
             {
-               lineWidth: 1,
-               gridLineColor: 'rgba(255,255,255,.3)',
-               minorGridLineColor: 'rgba(255,255,255,.3)',
+               title: { text: undefined },
                minRange: 0.8,
-               tickColor: this.themeService.colors.chartMain,
-               lineColor: this.themeService.colors.chartMain,
-               title: {
-                  text: 'Elfogadottság',
-                  style: {
-                     color: this.themeService.colors.chartMain,
-                  },
-               },
+               tickLength: 0,
+               lineWidth: 0,
+               gridLineColor: 'rgba(128, 128, 128, 0.16)',
+               gridLineDashStyle: 'Dash',
                labels: {
-                  style: {
-                     color: this.themeService.colors.chartMain,
+                  style: labelStyle,
+                  formatter(this: Highcharts.AxisLabelsFormatterContextObject) {
+                     return reputationFormat.format(Number(this.value));
                   },
                },
-               plotBands: [
-                  {
-                     from: 3,
-                     to: 9999,
-                     color: '#28a745',
-                     label: {
-                        text: 'Magas',
-                        style: {
-                           color: 'white',
-                        },
-                     },
+               plotBands: REPUTATION_BANDS.map(({ from, to, color, label }) => ({
+                  from,
+                  to,
+                  color: `rgba(${color}, 0.08)`,
+                  label: {
+                     text: label,
+                     align: 'right',
+                     x: -6,
+                     y: 14,
+                     style: { color: mainColor, opacity: 0.55, fontSize: '11px', fontWeight: '700' },
                   },
-                  {
-                     from: 0.5,
-                     to: 3,
-                     color: '#007bff',
-                     label: {
-                        text: 'Atlagos',
-                        style: {
-                           color: 'white',
-                        },
-                     },
-                  },
-                  {
-                     from: -999,
-                     to: 0.5,
-                     color: '#dc3545',
-                     label: {
-                        text: 'Troll',
-                        style: {
-                           color: 'white',
-                        },
-                     },
-                  },
-               ],
+               })),
             },
-            {
-               lineWidth: 1,
-               opposite: true,
-               gridLineColor: 'rgba(255,255,255,.3)',
-               minorGridLineColor: 'rgba(255,255,255,.3)',
-               minRange: 100,
-               tickColor: this.themeService.colors.chartMain,
-               lineColor: this.themeService.colors.chartMain,
-               title: {
-                  text: 'Upvote-ok',
-                  style: {
-                     color: this.themeService.colors.chartMain,
-                  },
-               },
-               labels: {
-                  style: {
-                     color: this.themeService.colors.chartMain,
-                  },
-               },
-            },
-            {
-               lineWidth: 1,
-               opposite: true,
-               gridLineColor: 'rgba(255,255,255,.3)',
-               minorGridLineColor: 'rgba(255,255,255,.3)',
-               minRange: 50,
-               tickColor: this.themeService.colors.chartMain,
-               lineColor: this.themeService.colors.chartMain,
-               title: {
-                  text: 'Kommentek',
-                  style: {
-                     color: this.themeService.colors.chartMain,
-                  },
-               },
-               labels: {
-                  style: {
-                     color: this.themeService.colors.chartMain,
-                  },
-               },
-            },
+            // Upvotes and comments only add shape and tooltip values; their own scales would just clutter the chart.
+            { title: { text: undefined }, visible: false, minRange: 100 },
+            { title: { text: undefined }, visible: false, minRange: 50 },
          ],
-         xAxis: {
-            tickColor: this.themeService.colors.chartMain,
-            lineColor: this.themeService.colors.chartMain,
-            minPadding: 0,
-            maxPadding: 0,
-            type: 'datetime',
-            title: {
-               text: 'Idő',
-               style: {
-                  color: this.themeService.colors.chartMain,
-               },
-            },
-            labels: {
-               style: {
-                  color: this.themeService.colors.chartMain,
-               },
-            },
-         },
-         subtitle: {
-            style: {
-               color: this.themeService.colors.chartMain,
-               font: 'bold 12px "Trebuchet MS", Verdana, sans-serif',
-            },
-         },
-
-         legend: {
-            backgroundColor: this.themeService.colors.chartLegendBg,
-            itemStyle: {
-               font: '9pt Trebuchet MS, Verdana, sans-serif',
-               color: this.themeService.colors.chartLegendFg,
-            },
-            itemHoverStyle: {
-               color: this.themeService.colors.chartLegendFg,
+         tooltip: {
+            shared: true,
+            useHTML: true,
+            padding: 0,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: 'rgba(128, 128, 128, 0.25)',
+            backgroundColor: colors.backgroundColor,
+            shadow: { color: 'rgba(0, 0, 0, 0.25)', offsetY: 4, width: 16, opacity: 0.15 },
+            formatter(this: Highcharts.Point) {
+               return renderTooltip(this, colors);
             },
          },
          plotOptions: {
-            line: {
-               lineWidth: 1.5,
-            },
             series: {
                animation: false,
+               lineWidth: 2,
+               marker: { enabled: false, states: { hover: { enabled: true, radius: 3 } } },
+               states: { inactive: { opacity: 0.65 } },
             },
          },
-         credits: {
-            enabled: false,
-         },
-      } as any);
-      const reputation = this.benchmarkHistory().map(
-         (x) => [Date.parse(x.at as string), x.reputation] as any,
-      );
-      const upvotes = this.benchmarkHistory().map((x) => [Date.parse(x.at as string), x.likes] as any);
-      const posts = this.benchmarkHistory().map((x) => [Date.parse(x.at as string), x.posts] as any);
-      chart.addSeries(
-         {
-            name: 'Elfogadottság',
-            color: '#f3f3f3',
-            type: 'line',
-            yAxis: 0,
-            data: reputation,
-         },
-         true,
-         false,
-      );
-      chart.addSeries(
-         {
-            name: 'Upvote-ok',
-            color: '#f3f3f3',
-            type: 'line',
-            dashStyle: 'ShortDot',
-            yAxis: 1,
-            data: upvotes,
-         },
-         true,
-         false,
-      );
-      chart.addSeries(
-         {
-            name: 'Kommentek',
-            color: '#f3f3f3',
-            type: 'line',
-            dashStyle: 'LongDash',
-            yAxis: 2,
-            data: posts,
-         },
-         true,
-         false,
-      );
-      this.chart.set(chart);
+         series: [
+            lineSeries('reputation', 'Elfogadottság', 0, mainColor, (entry) => entry.reputation, {
+               lineWidth: 2.5,
+               zIndex: 3,
+            }),
+            lineSeries('likes', 'Upvote-ok', 1, UPVOTES_COLOR, (entry) => entry.likes, { zIndex: 2 }),
+            lineSeries('posts', 'Kommentek', 2, COMMENTS_COLOR, (entry) => entry.posts, {
+               dashStyle: 'ShortDash',
+               zIndex: 1,
+            }),
+         ],
+         credits: { enabled: false },
+      });
    }
-
-   public ngOnChanges(changes: SimpleChanges): void {
-      if (Object.keys(changes).length === 1 && !!changes.benchmarkHistory) {
-         this.drawChart();
-      }
-   }
-
-   // #endregion Public Methods (2)
 }

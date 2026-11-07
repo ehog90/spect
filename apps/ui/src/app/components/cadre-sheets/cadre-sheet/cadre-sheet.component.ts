@@ -8,6 +8,9 @@ import { Media } from '@app/types/media.type';
 import { User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
 import { HeatmapComponent } from '@components/heatmap/heatmap/heatmap.component';
+import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
+import { DisqusReputationStylingDirective } from '../../../directives/disqus-reputation-styling.directive';
+import { ReputationPipe } from '../../../pipes/reputation.pipe';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
 import { BackendService } from '@services/backend.service';
@@ -41,6 +44,9 @@ import { UserResultComponent } from '../user-result/user-result.component';
       UserHeaderComponent,
       FaIconComponent,
       HeatmapComponent,
+      BenchmarkChartComponent,
+      DisqusReputationStylingDirective,
+      ReputationPipe,
       MediaItemComponent,
       ForumColoringDirective,
       ForumGlyphComponent,

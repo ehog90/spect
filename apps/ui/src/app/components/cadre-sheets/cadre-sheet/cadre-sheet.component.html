@@ -14,6 +14,10 @@
          <div class="uf-sk-section-head"></div>
          <div class="uf-sk-heatmap"></div>
       </div>
+      <div class="uf-section uf-sk-section uf-benchmark">
+         <div class="uf-sk-section-head"></div>
+         <div class="uf-sk-benchmark"></div>
+      </div>
       <div class="uf-section uf-sk-section">
          <div class="uf-sk-section-head"></div>
          <div class="uf-image-grid">
@@ -41,6 +45,25 @@
       @if (labelActivity()) {
          <h6 class="uf-subtitle">Címke hőtérkép</h6>
          <regor-heatmap [userId]="user.userId" [activity]="labelActivity()" [animations]="false" />
+      }
+   </section>
+
+   <section class="uf-section uf-benchmark">
+      <h5 class="uf-section-title">
+         <fa-icon icon="chart-line" />Elfogadottság
+         @if (user.benchmark?.label; as label) {
+            <span class="badge rounded-pill watched" regorDisqusReputationStyling [reputation]="label">
+               @if (user.benchmark?.reputation != null) {
+                  {{ user.benchmark?.reputation | number: '1.3-3' }}
+               }
+               ({{ label | reputation }})
+            </span>
+         }
+      </h5>
+      @if ((user.benchmarkHistory?.length ?? 0) > 1) {
+         <regor-benchmark-chart [benchmarkHistory]="user.benchmarkHistory" />
+      } @else {
+         <p class="uf-benchmark-empty">Még nincs elég adat az elfogadottság alakulásának megjelenítéséhez.</p>
       }
    </section>
 

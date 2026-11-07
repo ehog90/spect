@@ -305,6 +305,28 @@
    }
 }
 
+// Chart, empty state and skeleton share one height so the section never changes size while loading.
+.uf-benchmark {
+   --benchmark-chart-height: 300px;
+
+   .uf-section-title .badge {
+      text-transform: none;
+      letter-spacing: normal;
+   }
+}
+
+.uf-benchmark-empty {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   min-height: var(--benchmark-chart-height);
+   margin: 0;
+   padding: 0 1rem;
+   text-align: center;
+   font-weight: 600;
+   opacity: 0.7;
+}
+
 .uf-image-grid {
    display: grid;
    grid-template-columns: repeat(auto-fill, minmax(2.8rem, 1fr));
@@ -327,6 +349,7 @@
 .uf-sk-line,
 .uf-sk-section-head,
 .uf-sk-heatmap,
+.uf-sk-benchmark,
 .uf-sk-tile {
    position: relative;
    overflow: hidden;
@@ -421,6 +444,12 @@
    background: rgba(var(--bs-primary-rgb), 0.06);
 }
 
+.uf-sk-benchmark {
+   height: var(--benchmark-chart-height);
+   border-radius: 0.5rem;
+   background: rgba(var(--bs-primary-rgb), 0.06);
+}
+
 .uf-sk-tile {
    border-radius: 0.4rem;
    background: rgba(var(--bs-primary-rgb), 0.14);
@@ -438,6 +467,7 @@
    .uf-sk-line,
    .uf-sk-section-head,
    .uf-sk-heatmap,
+   .uf-sk-benchmark,
    .uf-sk-tile {
       &::after {
          animation: none;

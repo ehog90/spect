@@ -1,5 +1,7 @@
-div {
-  &.chart-container {
-    height: 300px;
-  }
+:host {
+   display: block;
+}
+
+.chart-container {
+   height: var(--benchmark-chart-height, 300px);
 }
