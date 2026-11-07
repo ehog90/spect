@@ -12,7 +12,7 @@ import { HeaderComponent } from './components/header/header.component';
 import { SpectLogoComponent } from './components/spect-logo/spect-logo.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
-import { ThemeSelectorComponent } from './components/theme-selector/theme-selector.component';
+import { MenuSection } from '@app/types/menu.type';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
 import { ToastContainerComponent } from './components/toast/toast-container.component';
 import { RouteLoadingIndicatorComponent } from './components/route-loading-indicator/route-loading-indicator.component';
@@ -30,7 +30,6 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
       RouterLink,
       FaIconComponent,
       FormsModule,
-      ThemeSelectorComponent,
       AnnouncementComponent,
       RouterOutlet,
       ToastContainerComponent,
@@ -45,13 +44,40 @@ export class AppComponent implements OnInit {
    private readonly store = inject(Store);
    private readonly firebaseDataService = inject(FirebaseDataService);
 
-   // #region Properties (2)
+   // #region Properties (3)
 
    public readonly firebaseStatus = signal<FirebaseStatus>('UNKNOWN');
+   public readonly menuSections: MenuSection[] = [
+      {
+         title: 'Böngészés',
+         items: [
+            { icon: 'comment-dots', label: 'Említések', link: ['latest', 'all'] },
+            { icon: 'thumbs-up', label: 'Topkommentek', link: ['top-comments'] },
+            { icon: 'images', label: 'Képek', link: ['media-view', 'all'] },
+            { icon: 'comments', label: 'Thread-ek', link: ['threads'] },
+            { icon: 'users', label: 'Aktív felhasználók', link: ['recent-active-users'] },
+         ],
+      },
+      {
+         title: 'Elemzés',
+         items: [
+            { icon: 'people-arrows', label: 'Interakciók', link: ['interactions'] },
+            { icon: 'chart-line', label: 'Statisztikák', link: ['forum-stat', 'all'] },
+         ],
+      },
+      {
+         title: 'Követés',
+         items: [
+            { icon: 'heartbeat', label: 'Élő kommentek', link: ['live-test'] },
+            { icon: 'eye', label: 'Figyelési beállítások', link: ['watch-settings'] },
+            { icon: 'download', label: 'Visszatöltés', link: ['backfill'] },
+         ],
+      },
+   ];
    public searchString = '';
    public readonly sidebarOpen = signal(false);
 
-   // #endregion Properties (2)
+   // #endregion Properties (3)
 
    // #region Constructors (1)
 
@@ -74,6 +100,17 @@ export class AppComponent implements OnInit {
 
    public get searchQueryParamsForUser() {
       return this.searchString ? { s: this.searchString } : { s: '' };
+   }
+
+   public get notificationTitle() {
+      switch (this.firebaseStatus()) {
+         case 'OK':
+            return 'Értesítések aktívak';
+         case 'ERROR':
+            return 'Értesítési hiba';
+         default:
+            return 'Értesítések nincsenek beállítva';
+      }
    }
 
    // #endregion Public Accessors (1)
@@ -123,6 +160,7 @@ export class AppComponent implements OnInit {
    }
 
    public searchInComments() {
+      this.sidebarOpen.set(false);
       this.router.navigate(['comment-search'], {
          queryParams: this.searchQueryParams,
       });
@@ -143,6 +181,14 @@ export class AppComponent implements OnInit {
    public closeSidebar() {
       this.sidebarOpen.set(false);
       this.searchString = '';
+   }
+
+   // eslint-disable-next-line @typescript-eslint/member-ordering
+   @HostListener('document:keydown.escape')
+   public closeSidebarOnEscape() {
+      if (this.sidebarOpen()) {
+         this.sidebarOpen.set(false);
+      }
    }
 
    // eslint-disable-next-line @typescript-eslint/member-ordering

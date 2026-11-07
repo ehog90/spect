@@ -113,6 +113,12 @@ svg.hamburger {
    .hamburger-menu {
       display: none;
    }
+
+   // The sidebar is docked below the header here, so the brand never needs to hide.
+   .app-brand.app-brand-hidden {
+      opacity: 1;
+      pointer-events: auto;
+   }
 }
 
 @media (max-width: 768px) {

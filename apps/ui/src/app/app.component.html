@@ -1,87 +1,29 @@
 <regor-route-loading-indicator />
 <div class="wrapper">
    <regor-header [(sidebarOpen)]="sidebarOpen" (brandClick)="openStartPage()" />
-   <nav id="sidebar" [class.open]="sidebarOpen()">
-      <div class="sidebar-header">
+   <nav id="sidebar" [class.open]="sidebarOpen()" aria-label="Főmenü">
+      <div class="sidebar-top">
          <regor-spect-logo [inverseColor]="true" />
+         <button type="button" class="sidebar-close" (click)="closeSidebar()" aria-label="Menü bezárása">
+            <fa-icon [icon]="['fas', 'xmark']" />
+         </button>
       </div>
-      <div
-         class="sidebar-status"
-         [class.connected]="liveDataService.connected()"
-         [title]="liveDataService.connected() ? 'Élő kapcsolat aktív' : 'Nincs élő kapcsolat'"
-      >
-         <span class="socket-status-dot"></span>
-         <span>{{ liveDataService.connected() ? 'Élő kapcsolat' : 'Kapcsolat szünetel' }}</span>
-      </div>
-      <ul class="app-menu">
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['latest', 'all']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'comment-dots']" /> <span>Említések</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['top-comments']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'thumbs-up']" /> <span>Topkommentek</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['interactions']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'people-arrows']" /> <span>Interakciók</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['forum-stat', 'all']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'chart-line']" /> <span>Statisztikák</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['media-view', 'all']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'images']" /> <span>Képek</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['watch-settings']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'eye']" /> <span>Figyelési beállítások</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['live-test']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'heartbeat']" /> <span>Élő kommentek</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['threads']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'comments']" /> <span>Thread-ek</span>
-            </a>
-         </li>
-         <li>
-            <a
-               [routerLinkActive]="['active']"
-               [routerLink]="['recent-active-users']"
-               (click)="closeSidebar()"
-            >
-               <fa-icon [icon]="['fas', 'comment-dots']" /> <span>Aktív felhasználók</span>
-            </a>
-         </li>
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['backfill']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'download']" /> <span>Visszatöltés</span>
-            </a>
-         </li>
-      </ul>
-      <ul class="app-menu">
-         <p><fa-icon [icon]="['fas', 'search']" /> Keresés</p>
-         <li>
+      <div class="sidebar-scroll">
+         <div class="app-search-block">
             <div class="app-search">
-               <span class="app-search-icon">
-                  <fa-icon [icon]="['fas', 'search']" />
-               </span>
+               <fa-icon class="app-search-icon" [icon]="['fas', 'magnifying-glass']" />
                <input
                   type="text"
                   class="app-search-input"
                   [(ngModel)]="searchString"
                   (keyup.enter)="searchInComments()"
-                  placeholder="Keresés..."
+                  placeholder="Keresés…"
+                  aria-label="Keresés"
+                  inputmode="search"
+                  enterkeyhint="search"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
                />
                @if (searchString) {
                   <button
@@ -90,69 +32,110 @@
                      (click)="clearSearchString()"
                      aria-label="Törlés"
                   >
-                     <fa-icon [icon]="['fas', 'trash']" />
+                     <fa-icon [icon]="['fas', 'xmark']" />
                   </button>
                }
             </div>
-         </li>
-         <li>
-            <a
-               [routerLinkActive]="['active']"
-               [routerLink]="['comment-search']"
-               [queryParams]="searchQueryParams"
-               (click)="closeSidebar()"
+            <div class="app-search-targets">
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="['comment-search']"
+                  [queryParams]="searchQueryParams"
+                  (click)="closeSidebar()"
+               >
+                  <fa-icon [icon]="['fas', 'comments']" /> Kommentek
+               </a>
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="['user-search']"
+                  [queryParams]="searchQueryParamsForUser"
+                  (click)="closeSidebar()"
+               >
+                  <fa-icon [icon]="['fas', 'id-card']" /> Káderlapok
+               </a>
+            </div>
+         </div>
+         @for (section of menuSections; track section.title) {
+            <section class="app-menu">
+               <h2 class="app-menu-title">{{ section.title }}</h2>
+               <ul>
+                  @for (item of section.items; track item.label) {
+                     <li>
+                        <a
+                           class="app-link"
+                           routerLinkActive="active"
+                           ariaCurrentWhenActive="page"
+                           [routerLink]="item.link"
+                           (click)="closeSidebar()"
+                        >
+                           <span class="app-link-icon"><fa-icon [icon]="['fas', item.icon]" /></span>
+                           <span class="app-link-label">{{ item.label }}</span>
+                        </a>
+                     </li>
+                  }
+               </ul>
+            </section>
+         }
+      </div>
+      <div class="sidebar-foot">
+         <a
+            class="app-link"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLink]="['settings']"
+            (click)="closeSidebar()"
+         >
+            <span class="app-link-icon"><fa-icon [icon]="['fas', 'cog']" /></span>
+            <span class="app-link-label">Beállítások</span>
+            <span
+               class="app-link-badge"
+               [class.ok]="firebaseStatus() === 'OK'"
+               [class.error]="firebaseStatus() === 'ERROR'"
+               [title]="notificationTitle"
             >
-               <fa-icon [icon]="['fas', 'comments']" /> <span>Kommentek</span>
-            </a>
-         </li>
-         <li>
-            <a
-               [routerLinkActive]="['active']"
-               [routerLink]="['user-search']"
-               [queryParams]="searchQueryParamsForUser"
-               (click)="closeSidebar()"
+               @switch (firebaseStatus()) {
+                  @case ('OK') {
+                     <fa-icon [icon]="['fas', 'bell']" />
+                  }
+                  @case ('ERROR') {
+                     <fa-icon [icon]="['fas', 'circle-exclamation']" />
+                  }
+                  @default {
+                     <fa-icon [icon]="['fas', 'bell-slash']" />
+                  }
+               }
+            </span>
+         </a>
+         <div class="sidebar-foot-row">
+            <div
+               class="sidebar-status"
+               [class.connected]="liveDataService.connected()"
+               [title]="liveDataService.connected() ? 'Élő kapcsolat aktív' : 'Nincs élő kapcsolat'"
             >
-               <fa-icon [icon]="['fas', 'id-card']" /> <span>Káderlapok</span>
-            </a>
-         </li>
-      </ul>
-      <ul class="app-menu">
-         <li>
-            <a [routerLinkActive]="['active']" [routerLink]="['settings']" (click)="closeSidebar()">
-               <fa-icon [icon]="['fas', 'cog']" />
-               @if (firebaseStatus() === 'OK') {
-                  <fa-icon [icon]="['fas', 'bell']" />
-               }
-               @if (firebaseStatus() === 'EXPIRED' || firebaseStatus() === 'UNKNOWN') {
-                  <fa-icon [icon]="['fas', 'bell-slash']" />
-               }
-               @if (firebaseStatus() === 'ERROR') {
-                  <fa-icon [icon]="['fas', 'times-octagon']" />
-               }
-               <span>Beállítások</span>
-            </a>
-         </li>
-      </ul>
-      <ul class="app-menu">
-         <p><fa-icon [icon]="['fas', 'palette']" /> Témaváltás</p>
-         <li>
-            <div class="app-themes">
-               @for (theme of themeService.unselectedThemes; track theme) {
-                  <regor-theme-selector
-                     [backgroundColor]="theme.backgroundColor"
-                     [foregroundColor]="theme.foregroundColor"
-                     [name]="theme.name"
+               <span class="socket-status-dot"></span>
+               <span>{{ liveDataService.connected() ? 'Élő kapcsolat' : 'Kapcsolat szünetel' }}</span>
+            </div>
+            <div class="theme-toggle" role="group" aria-label="Témaváltás">
+               @for (theme of themeService.allThemes; track theme.name) {
+                  <button
+                     type="button"
+                     [class.active]="themeService.firstActiveStyle.name === theme.name"
+                     [attr.aria-pressed]="themeService.firstActiveStyle.name === theme.name"
+                     [attr.aria-label]="theme.name === 'dark-style' ? 'Sötét téma' : 'Világos téma'"
+                     [title]="theme.name === 'dark-style' ? 'Sötét téma' : 'Világos téma'"
                      (click)="themeService.switchStyle(theme.name)"
-                  />
+                  >
+                     <fa-icon [icon]="['fas', theme.name === 'dark-style' ? 'moon' : 'sun']" />
+                  </button>
                }
             </div>
-         </li>
-      </ul>
+         </div>
+      </div>
    </nav>
    <div id="content">
       <regor-announcement />
       <router-outlet />
    </div>
 </div>
-<div class="overlay" [class.active]="sidebarOpen()" (click)="closeSidebar()"></div>
+<div class="overlay" [class.active]="sidebarOpen()" (click)="closeSidebar()" aria-hidden="true"></div>
 <regor-toast-container />
