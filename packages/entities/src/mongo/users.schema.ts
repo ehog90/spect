@@ -70,6 +70,9 @@ export class User {
   @Prop()
   bm: Benchmark;
 
+  @Prop({ type: [Benchmark] })
+  bh?: Benchmark[];
+
   @Prop()
   names: UserNames;
 
