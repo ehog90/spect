@@ -240,7 +240,7 @@ export class DaoService implements OnModuleInit {
           },
         },
       },
-    ]);
+    ], { updatePipeline: true });
   }
 
   // #endregion Public Methods (6)

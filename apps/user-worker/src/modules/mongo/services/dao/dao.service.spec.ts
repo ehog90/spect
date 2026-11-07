@@ -125,8 +125,9 @@ describe('DaoService', () => {
     it('appends the benchmark to bh through a pipeline limited to the same UTC day', async () => {
       await service.upsertUser('u1', 'ALIVE' as never, disqusUser);
 
-      const [filter, pipeline] = updateOne.mock.calls[1];
+      const [filter, pipeline, options] = updateOne.mock.calls[1];
       expect(filter).toEqual({ userId: 'u1' });
+      expect(options).toEqual({ updatePipeline: true });
       const concat = pipeline[0].$set.bh.$concatArrays;
       expect(concat[0].$filter.cond.$or).toEqual([
         { $lt: ['$$entry.d', new Date('2026-11-07T00:00:00.000Z')] },
