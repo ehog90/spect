@@ -2,6 +2,8 @@ import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
+import { CommentSearchState } from './store/comment-search/comment-search.state';
+import { Store } from '@ngxs/store';
 
 import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
@@ -40,6 +42,7 @@ export class AppComponent implements OnInit {
    readonly themeService = inject(ThemeService);
    readonly liveDataService = inject(LiveDataService);
    private readonly router = inject(Router);
+   private readonly store = inject(Store);
    private readonly firebaseDataService = inject(FirebaseDataService);
 
    // #region Properties (2)
@@ -59,7 +62,14 @@ export class AppComponent implements OnInit {
    // #region Public Accessors (1)
 
    public get searchQueryParams() {
-      return this.searchString ? { s: CommentSearchContext.createSimple(this.searchString).toBase64() } : {};
+      return this.searchString
+         ? {
+              s: CommentSearchContext.createSimple(
+                 this.searchString,
+                 this.store.selectSnapshot(CommentSearchState.getLimit),
+              ).toBase64(),
+           }
+         : {};
    }
 
    public get searchQueryParamsForUser() {

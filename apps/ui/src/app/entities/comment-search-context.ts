@@ -104,10 +104,10 @@ export class CommentSearchContext implements CommentSearchContextData {
       });
    }
 
-   public static createSimple(searchString: string) {
+   public static createSimple(searchString: string, limit = 100) {
       return new CommentSearchContext({
          o: 0,
-         l: 100,
+         l: limit,
          f: [],
          u: [],
          t: [searchString],

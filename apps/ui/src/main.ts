@@ -43,6 +43,7 @@ import { hu } from 'date-fns/locale';
 import { setDefaultOptions } from 'date-fns';
 import { MediaState } from '@app/store/media/media.state';
 import { SearchState } from '@app/store/search/search.state';
+import { CommentSearchState } from '@app/store/comment-search/comment-search.state';
 import { SettingsState } from '@app/store/settings/settings.state';
 setDefaultOptions({ locale: hu });
 
@@ -79,11 +80,23 @@ bootstrapApplication(AppComponent, {
             VoteState,
             MediaState,
             SearchState,
+            CommentSearchState,
             SettingsState,
          ],
          withNgxsReduxDevtoolsPlugin(),
          withNgxsStoragePlugin({
-            keys: ['chart', 'user', 'mainScreen', 'tts', 'generic', 'comment', 'vote', 'media', 'settings'],
+            keys: [
+               'chart',
+               'user',
+               'mainScreen',
+               'tts',
+               'generic',
+               'comment',
+               'vote',
+               'media',
+               'settings',
+               'commentSearch.limit',
+            ],
          }),
       ),
       provideHttpClient(withInterceptorsFromDi()),

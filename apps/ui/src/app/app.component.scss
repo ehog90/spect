@@ -235,7 +235,8 @@ ul.app-menu {
 #content {
   padding: calc(#{$navbar-height} + 1.2rem) $generic-padding $generic-padding;
   width: 100%;
-  overflow-x: hidden;
+  // `clip` (not `hidden`) so #content is not a scroll container, which would break `position: sticky`.
+  overflow-x: clip;
   min-height: 100vh;
   position: absolute;
   top: 0;
