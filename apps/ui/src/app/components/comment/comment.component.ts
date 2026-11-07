@@ -145,7 +145,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
          const highlightStyle = `style="background-color: ${this.visualData().foregroundColor}; color: ${this.visualData().backgroundColor}"`;
          for (const highlight of this.highlights()) {
             if (highlight) {
-               const regexToReplace = new RegExp(`${escapeRegExp(highlight)}(?![^<]*?<\\/a>)`, 'gi');
+               const regexToReplace = new RegExp(`${escapeRegExp(highlight)}(?![^<]*?<\\/a>)(?![^<>]*>)`, 'gi');
                highlightedMessage = highlightedMessage.replace(
                   regexToReplace,
                   '<span class="highlight" ' + highlightStyle + '>$&</span>',

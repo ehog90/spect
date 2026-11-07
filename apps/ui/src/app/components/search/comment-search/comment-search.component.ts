@@ -1,14 +1,38 @@
-import { Component, DestroyRef, HostListener, inject, signal, ChangeDetectorRef } from '@angular/core';
+import {
+   Component,
+   DestroyRef,
+   ElementRef,
+   HostListener,
+   afterNextRender,
+   afterRenderEffect,
+   computed,
+   effect,
+   inject,
+   signal,
+   untracked,
+   viewChild,
+   ChangeDetectorRef,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { VirtualRowDirective } from '@app/directives/virtual-row.directive';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { CommentSearchState } from '@app/store/comment-search/comment-search.state';
 import { SetCommentSearchLimit } from '@app/store/comment-search/comment-search.actions';
 import { Store } from '@ngxs/store';
 import { Comment } from '@app/types/comment.type';
 import { countLines } from '@app/utils/text';
+import { commentSearchText, normalizeSearchText } from '@helpers/chronology.helper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
-import { merge, Subject, Subscription } from 'rxjs';
+import {
+   observeWindowOffset,
+   observeWindowRect,
+   VirtualItem,
+   Virtualizer,
+   windowScroll,
+} from '@tanstack/virtual-core';
+import { fromEvent, merge, Subject, Subscription } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, finalize, map } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -21,6 +45,11 @@ import { RangeSelectorComponent } from '../../range-selector/range-selector.comp
 import { CommentComponent } from '../../comment/comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-segmented.component';
+
+const ROW_ESTIMATE_PX = 190;
+const OVERSCAN_ROWS = 4;
+/** Keeps the top of the list clear of the fixed header and the sticky status bar after a filter change. */
+const LIST_TOP_CLEARANCE_PX = 150;
 
 @UntilDestroy()
 @Component({
@@ -38,6 +67,7 @@ import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-s
       CommentComponent,
       UiButtonComponent,
       UiSegmentedComponent,
+      VirtualRowDirective,
    ],
 })
 export class CommentSearchComponent {
@@ -63,10 +93,39 @@ export class CommentSearchComponent {
 
    // #endregion Properties (6)
 
+   // #region Quick filter
+
+   public readonly filterText = signal('');
+   /** The search terms as they were when the search started, so editing the form does not change the highlights. */
+   private readonly searchedTerms = signal<string[]>([]);
+   private readonly normalizedFilter = computed(() => normalizeSearchText(this.filterText().trim()));
+   private readonly haystacks = new WeakMap<Comment, string>();
+   public readonly filteredResults = computed(() => {
+      const results = this.results() ?? [];
+      const query = this.normalizedFilter();
+      return query ? results.filter((comment) => this.haystack(comment).includes(query)) : results;
+   });
+   public readonly highlightTerms = computed(() => (this.filterText().trim() ? null : this.searchedTerms()));
+
+   // #endregion Quick filter
+
+   // #region Virtualization
+
+   private readonly listHost = viewChild<ElementRef<HTMLElement>>('listHost');
+   private readonly layoutHost = viewChild<ElementRef<HTMLElement>>('layoutHost');
+   public readonly virtualizer = signal<Virtualizer<Window, Element> | null>(null);
+   public readonly virtualItems = signal<VirtualItem[]>([]);
+   public readonly totalSize = signal(0);
+   /** Document offset of the list, which the window virtualizer has to account for. */
+   public readonly scrollMargin = signal(0);
+
+   // #endregion Virtualization
+
    // #region Constructors (1)
 
    constructor() {
       inject(DestroyRef).onDestroy(() => this.cancelSearch());
+      this.setupVirtualizer();
 
       merge(this.activatedRoute.queryParamMap.pipe(map((params) => params.get('s'))), this.searchTriggered$)
          .pipe(
@@ -76,6 +135,8 @@ export class CommentSearchComponent {
          .subscribe((base64searchContext) => {
             this.searchContext = CommentSearchContext.fromBase64(base64searchContext);
             this.searchContext.l = this.store.selectSnapshot(CommentSearchState.getLimit);
+            this.searchedTerms.set([...this.searchContext.t]);
+            this.filterText.set('');
             this.results.set([]);
             this.cdr.markForCheck();
             this.cancelSearch();
@@ -101,6 +162,17 @@ export class CommentSearchComponent {
    public cancelSearch() {
       this.commentSearchSubscription?.unsubscribe();
       this.commentSearchSubscription = null;
+   }
+
+   public onFilterInput(event: Event) {
+      this.filterText.set((event.target as HTMLInputElement).value);
+      if (window.scrollY > this.scrollMargin()) {
+         window.scrollTo({ top: Math.max(0, this.scrollMargin() - LIST_TOP_CLEARANCE_PX) });
+      }
+   }
+
+   public clearFilter() {
+      this.filterText.set('');
    }
 
    public insertEsz() {
@@ -147,5 +219,89 @@ export class CommentSearchComponent {
       const context = CommentSearchContext.create();
       context.l = this.store.selectSnapshot(CommentSearchState.getLimit);
       return context;
+   }
+
+   private haystack(comment: Comment): string {
+      let text = this.haystacks.get(comment);
+      if (text === undefined) {
+         text = commentSearchText(comment);
+         this.haystacks.set(comment, text);
+      }
+      return text;
+   }
+
+   private setupVirtualizer() {
+      const destroyRef = inject(DestroyRef);
+
+      afterNextRender(() => {
+         const virtualizer: Virtualizer<Window, Element> = new Virtualizer<Window, Element>({
+            count: 0,
+            overscan: OVERSCAN_ROWS,
+            estimateSize: () => ROW_ESTIMATE_PX,
+            getScrollElement: () => window,
+            getItemKey: (index) => index,
+            observeElementRect: observeWindowRect,
+            observeElementOffset: observeWindowOffset,
+            scrollToFn: windowScroll,
+            onChange: () => this.syncRange(virtualizer),
+         });
+         const unmount = virtualizer._didMount();
+         virtualizer._willUpdate();
+         this.virtualizer.set(virtualizer);
+
+         // Anything above the list (hero, the stacked filter panel) can change its document offset.
+         const layout = this.layoutHost()?.nativeElement;
+         const observer = layout ? new ResizeObserver(() => this.syncScrollMargin()) : null;
+         if (layout) {
+            observer?.observe(layout);
+         }
+         fromEvent(window, 'resize')
+            .pipe(takeUntilDestroyed(destroyRef))
+            .subscribe(() => this.syncScrollMargin());
+
+         destroyRef.onDestroy(() => {
+            observer?.disconnect();
+            unmount();
+            this.virtualizer.set(null);
+         });
+      });
+
+      afterRenderEffect(() => {
+         void this.listHost();
+         untracked(() => this.syncScrollMargin());
+      });
+
+      effect(() => {
+         const virtualizer = this.virtualizer();
+         if (!virtualizer) {
+            return;
+         }
+         const rows = this.filteredResults();
+         const scrollMargin = this.scrollMargin();
+         virtualizer.setOptions({
+            ...virtualizer.options,
+            count: rows.length,
+            getItemKey: (index: number) => rows[index]?.commentBody?.disqusId ?? index,
+            scrollMargin,
+         });
+         virtualizer._willUpdate();
+         untracked(() => this.syncRange(virtualizer));
+      });
+   }
+
+   private syncRange(virtualizer: Virtualizer<Window, Element>) {
+      this.virtualItems.set(virtualizer.getVirtualItems());
+      this.totalSize.set(virtualizer.getTotalSize());
+   }
+
+   private syncScrollMargin() {
+      const host = this.listHost()?.nativeElement;
+      if (!host) {
+         return;
+      }
+      const margin = Math.round(host.getBoundingClientRect().top + window.scrollY);
+      if (margin !== untracked(() => this.scrollMargin())) {
+         this.scrollMargin.set(margin);
+      }
    }
 }

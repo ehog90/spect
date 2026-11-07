@@ -3,7 +3,7 @@
    <p class="cs-subtitle">Szűrj szövegre, fórumra és felhasználóra egyszerre.</p>
 </header>
 
-<div class="cs-layout">
+<div class="cs-layout" #layoutHost>
    <!-- Filters -->
    <div class="cs-panel" role="search" aria-label="Keresési feltételek">
       <!-- Text -->
@@ -165,6 +165,8 @@
    <section class="cs-results" aria-label="Találatok">
       @let found = results();
       @let total = found?.length ?? 0;
+      @let shown = filteredResults().length;
+      @let filtering = filterText().trim().length > 0;
       @let active = streamMonitor().isActive;
 
       <div class="cs-status" [class.cs-status-active]="active" role="status" aria-live="polite">
@@ -172,7 +174,8 @@
             @if (active) {
                <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
                <span
-                  ><strong class="cs-count">{{ total }}</strong> találat, és még nincs vége&#8230;</span
+                  ><strong class="cs-count">{{ filtering ? shown + ' / ' + total : total }}</strong> találat,
+                  és még nincs vége&#8230;</span
                >
             } @else if (found === null) {
                <fa-icon [icon]="['fas', 'search']" />
@@ -180,6 +183,11 @@
             } @else if (total === 0) {
                <fa-icon [icon]="['fas', 'exclamation-triangle']" />
                <span>Nincs találat.</span>
+            } @else if (filtering) {
+               <fa-icon [icon]="['fas', 'filter']" />
+               <span
+                  ><strong class="cs-count">{{ shown }} / {{ total }}</strong> találat</span
+               >
             } @else if (total >= searchContext.l) {
                <fa-icon [icon]="['fas', 'exclamation-triangle']" />
                <span
@@ -192,6 +200,33 @@
                >
             }
          </div>
+         <label class="cs-filter" [class.cs-filter-disabled]="total === 0">
+            <fa-icon class="cs-filter-icon" [icon]="['fas', 'filter']" />
+            <input
+               type="search"
+               class="cs-filter-input"
+               placeholder="Szűrés a találatok között"
+               aria-label="Szűrés a találatok között"
+               enterkeyhint="search"
+               autocomplete="off"
+               autocapitalize="off"
+               spellcheck="false"
+               [disabled]="total === 0"
+               [value]="filterText()"
+               (input)="onFilterInput($event)"
+               (keydown.escape)="clearFilter()"
+            />
+            @if (filtering) {
+               <button
+                  type="button"
+                  class="cs-filter-clear"
+                  aria-label="Szűrő törlése"
+                  (click)="clearFilter()"
+               >
+                  <fa-icon [icon]="['fas', 'xmark']" />
+               </button>
+            }
+         </label>
          <div class="cs-progress" aria-hidden="true"></div>
       </div>
 
@@ -213,14 +248,36 @@
             <p class="cs-empty-title">Nincs a feltételeknek megfelelő komment</p>
             <p class="cs-empty-text">Próbálj kevesebb feltétellel, vagy válts „Valamelyik” módra.</p>
          </div>
+      } @else if (shown === 0) {
+         <div class="cs-empty">
+            <fa-icon class="cs-empty-icon" [icon]="['fas', 'filter']" />
+            <p class="cs-empty-title">Egy találat sem felel meg a szűrőnek</p>
+            <p class="cs-empty-text">A szűrő a szerzőre és a komment szövegére keres.</p>
+            <button type="button" class="cs-empty-action" (click)="clearFilter()">Szűrő törlése</button>
+         </div>
       }
 
-      @for (comment of found; track comment) {
-         <regor-comment
-            [comment]="comment"
-            [highlights]="searchContext.t"
-            [overrideBlocking]="searchContext.u.includes(comment.commentBody?.author.userId)"
-         />
+      @if (shown > 0) {
+         <div class="cs-list" #listHost [style.height.px]="totalSize()">
+            @for (item of virtualItems(); track item.key) {
+               @let comment = filteredResults()[item.index];
+               @if (comment) {
+                  <div
+                     class="cs-item"
+                     regorVirtualRow
+                     [index]="item.index"
+                     [regorVirtualRowOf]="virtualizer()"
+                     [style.transform]="'translateY(' + (item.start - scrollMargin()) + 'px)'"
+                  >
+                     <regor-comment
+                        [comment]="comment"
+                        [highlights]="highlightTerms()"
+                        [overrideBlocking]="searchContext.u.includes(comment.commentBody?.author.userId)"
+                     />
+                  </div>
+               }
+            }
+         </div>
       }
    </section>
 </div>
