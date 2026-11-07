@@ -1,11 +1,11 @@
-import { User } from '@ehog90/spect-entities/mongo';
 import {
   getAllRedisKeys,
   getRedisKey,
+  ICachedUser,
   RedisKey,
   searchRedisKeys,
-} from '@ehog90/spect-entities/redis';
-import { ICachedUser } from '@ehog90/spect-entities/user';
+  User,
+} from '@ehog90/spect-entities';
 import {
   Injectable,
   Logger,

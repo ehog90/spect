@@ -10,3 +10,4 @@
     * While Redis is unavailable, every replica falls back to the `updated` check. This is correct but makes more Disqus calls.
   * A per-user fetch lock would close the first two points. It is not implemented yet.
 * **2026-11-07-4**: Date handling uses the Temporal API instead of `moment`, and `moment` is removed as a dependency. No endpoint, request, or response changes. A comment whose `time` is not a valid date now throws during the date conversion, where it previously produced `NaN`.
+* **2026-11-07-5**: `@ehog90/spect-entities` is 5.2.0. That version only exports the package root, so all imports use `@ehog90/spect-entities` instead of the `/mongo`, `/user` and `/redis` subpaths. Each successful Disqus fetch sets `bm` to the latest benchmark and appends it to `bh`, which keeps one entry per UTC day: a later save on the same day replaces the earlier entry. The update is a single pipeline write on the document, so replicas don't lose entries.

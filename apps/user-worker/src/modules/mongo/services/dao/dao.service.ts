@@ -1,6 +1,9 @@
-import { DisqusComment } from '@ehog90/spect-entities';
-import { User, UserDocument } from '@ehog90/spect-entities/mongo';
-import { UserStatus } from '@ehog90/spect-entities/user';
+import {
+  DisqusComment,
+  User,
+  UserDocument,
+  UserStatus,
+} from '@ehog90/spect-entities';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { createHash } from 'crypto';
@@ -14,6 +17,7 @@ const ACTIVE_USER_DAYS = 30;
 const DORMANT_USER_DAYS = 180;
 const MID_USER_REFRESH_DAYS = 7;
 const DORMANT_USER_REFRESH_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class DaoService implements OnModuleInit {
@@ -189,10 +193,10 @@ export class DaoService implements OnModuleInit {
             },
           },
           $addToSet: { kw: { $each: [disqusUser.username, disqusUser.name] } },
-          $push: { bh: bm },
         },
         { upsert: true },
       );
+      await this.appendDailyBenchmark(userId, bm);
     } else {
       await this.userModel.updateOne(
         { userId },
@@ -205,6 +209,38 @@ export class DaoService implements OnModuleInit {
         { upsert: true },
       );
     }
+  }
+
+  // Runs as one pipeline update, so the history is changed atomically even when replicas save at the same time.
+  // One entry per UTC day: a later save on the same day replaces the earlier entry.
+  private async appendDailyBenchmark(userId: string, bm: { d: Date }) {
+    const dayStart = new Date(
+      Date.UTC(bm.d.getUTCFullYear(), bm.d.getUTCMonth(), bm.d.getUTCDate()),
+    );
+    const nextDayStart = new Date(dayStart.getTime() + DAY_MS);
+    await this.userModel.updateOne({ userId }, [
+      {
+        $set: {
+          bh: {
+            $concatArrays: [
+              {
+                $filter: {
+                  input: { $ifNull: ['$bh', []] },
+                  as: 'entry',
+                  cond: {
+                    $or: [
+                      { $lt: ['$$entry.d', dayStart] },
+                      { $gte: ['$$entry.d', nextDayStart] },
+                    ],
+                  },
+                },
+              },
+              [{ $literal: bm }],
+            ],
+          },
+        },
+      },
+    ]);
   }
 
   // #endregion Public Methods (6)

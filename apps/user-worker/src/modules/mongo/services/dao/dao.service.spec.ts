@@ -1,20 +1,26 @@
-import { User } from '@ehog90/spect-entities/mongo';
+import { User } from '@ehog90/spect-entities';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DisqusUser } from '../../../disqus-fetcher/entities/user.types';
 import { DaoService } from './dao.service';
 
 describe('DaoService', () => {
   let service: DaoService;
   let aggregate: ReturnType<typeof vi.fn>;
+  let updateOne: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     aggregate = vi.fn();
+    updateOne = vi.fn().mockResolvedValue({});
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DaoService,
-        { provide: getModelToken(User.name), useValue: { aggregate } },
+        {
+          provide: getModelToken(User.name),
+          useValue: { aggregate, updateOne },
+        },
       ],
     }).compile();
 
@@ -76,6 +82,79 @@ describe('DaoService', () => {
       expect(match.$or[0].$and[1]).toEqual(stale(14));
       expect(match.$or[1].$and[1]).toEqual(stale(14));
       expect(match.$or[2].$and[1]).toEqual(stale(30));
+    });
+  });
+
+  describe('upsertUser', () => {
+    const disqusUser = {
+      name: 'Display',
+      username: 'user',
+      about: 'about',
+      joinedAt: '2020-01-01T00:00:00.000Z',
+      reputation: 10,
+      reputationLabel: 'Label',
+      numLikesReceived: 3,
+      numPosts: 4,
+    } as unknown as DisqusUser;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-11-07T15:30:00.000Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('stores the latest benchmark in bm without pushing into the metadata update', async () => {
+      await service.upsertUser('u1', 'ALIVE' as never, disqusUser);
+
+      const [filter, update, options] = updateOne.mock.calls[0];
+      expect(filter).toEqual({ userId: 'u1' });
+      expect(update.$set.bm).toEqual({
+        d: new Date('2026-11-07T15:30:00.000Z'),
+        r: 10,
+        l: 'Label',
+        lc: 3,
+        pc: 4,
+      });
+      expect(update.$push).toBeUndefined();
+      expect(options).toEqual({ upsert: true });
+    });
+
+    it('appends the benchmark to bh through a pipeline limited to the same UTC day', async () => {
+      await service.upsertUser('u1', 'ALIVE' as never, disqusUser);
+
+      const [filter, pipeline] = updateOne.mock.calls[1];
+      expect(filter).toEqual({ userId: 'u1' });
+      const concat = pipeline[0].$set.bh.$concatArrays;
+      expect(concat[0].$filter.cond.$or).toEqual([
+        { $lt: ['$$entry.d', new Date('2026-11-07T00:00:00.000Z')] },
+        { $gte: ['$$entry.d', new Date('2026-11-08T00:00:00.000Z')] },
+      ]);
+      expect(concat[1]).toEqual([
+        {
+          $literal: {
+            d: new Date('2026-11-07T15:30:00.000Z'),
+            r: 10,
+            l: 'Label',
+            lc: 3,
+            pc: 4,
+          },
+        },
+      ]);
+    });
+
+    it('only updates the metadata when Disqus returned no user', async () => {
+      await service.upsertUser('u1', 'DELETED' as never, null as never);
+
+      expect(updateOne).toHaveBeenCalledTimes(1);
+      expect(updateOne.mock.calls[0][1]).toEqual({
+        $set: {
+          status: 'DELETED',
+          updated: new Date('2026-11-07T15:30:00.000Z'),
+        },
+      });
     });
   });
 });

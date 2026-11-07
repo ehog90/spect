@@ -1,4 +1,4 @@
-import { UserStatus } from '@ehog90/spect-entities/user';
+import { UserStatus } from '@ehog90/spect-entities';
 import {
   BadRequestException,
   ConflictException,

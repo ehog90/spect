@@ -1,4 +1,4 @@
-import { UserStatus } from '@ehog90/spect-entities/user';
+import { UserStatus } from '@ehog90/spect-entities';
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
 import { catchError, lastValueFrom, throwError } from 'rxjs';

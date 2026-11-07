@@ -3,7 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { DaoService } from './services/dao/dao.service';
 const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
-import { User, UserSchema } from '@ehog90/spect-entities/mongo';
+import { User, UserSchema } from '@ehog90/spect-entities';
 
 @Module({
   imports: [

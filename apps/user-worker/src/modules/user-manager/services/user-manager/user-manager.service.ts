@@ -1,5 +1,4 @@
-import { DisqusComment } from '@ehog90/spect-entities';
-import { User } from '@ehog90/spect-entities/mongo';
+import { DisqusComment, User } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { debounceTime, Subject, take } from 'rxjs';
 
