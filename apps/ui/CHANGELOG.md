@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-07-1
+
+### Added
+
+- Interaction views (3D mesh and live replay): a "Megjelenítés beállításai" button in the toolbar opens a modal with the secondary options, so the toolbars keep only the primary controls. Each view has its own, independently persisted settings.
+  - View: auto-rotate (both views), clique clustering and mutual love/hate highlighting (mesh), pulsating arrows (replay).
+  - Lines: "Távolság" (the distance between the user badges, i.e. the length of the lines), an overall line-thickness multiplier, and how strongly thickness follows the interaction count (0% uniform, 100% proportional, above that exaggerated). "Alapértelmezések" resets these three for the view. The mesh stretches its cached layout without a new force simulation, and the replay moves nodes, lines and arrows in place, so playback is not interrupted.
+- New persisted `interactionView` NGXS store (localStorage) with separate `mesh` and `replay` slices holding all of the above.
+
+### Changed
+
+- Auto-rotate, clique clustering and the love/hate highlight moved from the `vote` store to `interactionView.mesh`, so these three are reset once to their defaults. The replay's auto-rotate and arrows are now persisted too.
+
 ## 2026-11-06-1
 
 ### Added

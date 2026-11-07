@@ -10,6 +10,7 @@ import {
    input,
    output,
    signal,
+   untracked,
    viewChild,
 } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -40,6 +41,11 @@ import { TimelineEvent, VotesTimeline } from '@app/types/timeline.type';
 import { DEFAULT_REPLAY_MINUTES, MIN_REPLAY_MINUTES, MAX_REPLAY_MINUTES } from '../interaction-relations';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { computeLayout } from '../layout-core';
+import { edgeCountFactor } from '../edge-style';
+import { InteractionViewSettingsComponent } from '../interaction-view-settings/interaction-view-settings.component';
+import { Store } from '@ngxs/store';
+import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
+import { ModalWindowService } from '@services/modal-window.service';
 
 // ---- Internal types -------------------------------------------------------
 
@@ -87,10 +93,22 @@ type Pulse = {
    edgeMesh?: Mesh;
 };
 
+type EdgeSpec = {
+   /** Live node positions (shared with the layout map), so the edge follows distance changes. */
+   from: Vector3;
+   to: Vector3;
+   weight: number;
+   maxWeight: number;
+};
+
 /** A directed user→user interaction strand carrying pulsating arrows. */
 type ArrowPair = {
    /** Absolute event times (ms), ascending — the arrow count follows the cursor. */
    times: number[];
+   /** Live node positions plus the sideways strand offset; origin/length derive from them. */
+   from: Vector3;
+   to: Vector3;
+   side: Vector3;
    origin: Vector3;
    axis: Vector3;
    length: number;
@@ -202,21 +220,10 @@ type ArrowPair = {
                <button
                   type="button"
                   class="g3-ctrl-btn"
-                  [class.active]="autoRotate()"
-                  (click)="toggleAutoRotate()"
-                  title="Automatikus forgás"
+                  (click)="openSettings()"
+                  title="Megjelenítés beállításai"
                >
-                  <fa-icon [icon]="['fas', 'rotate']" />
-               </button>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn"
-                  [class.active]="arrowsOn()"
-                  (click)="toggleArrows()"
-                  [title]="arrowsOn() ? 'Nyilak elrejtése' : 'Pulzáló nyilak megjelenítése'"
-                  [attr.aria-pressed]="arrowsOn()"
-               >
-                  <fa-icon [icon]="['fas', 'right-long']" />
+                  <fa-icon [icon]="['fas', 'sliders']" />
                </button>
                <button
                   type="button"
@@ -256,6 +263,8 @@ type ArrowPair = {
 export class ForumInteractionReplay3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
+   private readonly store = inject(Store);
+   private readonly modalWindowService = inject(ModalWindowService);
 
    public readonly timeline = input<VotesTimeline | null>(null);
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
@@ -278,12 +287,16 @@ export class ForumInteractionReplay3dComponent {
    private pickables: Pickable[] = [];
    /** Edge meshes keyed by 'voterId_recipientId_up|down'. */
    private edgeMeshes = new Map<string, Mesh>();
+   /** Endpoints and weight of each edge mesh, so its shape can be rebuilt when the style changes. */
+   private edgeSpecs = new Map<Mesh, EdgeSpec>();
    private arrowMesh?: InstancedMesh;
    private arrowPairs: ArrowPair[] = [];
    private arrowsLive = false;
    private arrowCursorMs = -1;
    private readonly MAX_ARROWS_PER_PAIR = 5;
    private nodePositions = new Map<string, Vector3>();
+   /** Distance multiplier the current node positions were stretched by. */
+   private appliedDistance = 1;
    private nodeSprites = new Map<string, Sprite>();
    private nodeBaseScale = new Map<string, number>();
    /** Distance to the nearest neighbour per node (from the layout), for sizing. */
@@ -362,8 +375,11 @@ export class ForumInteractionReplay3dComponent {
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
-   protected readonly autoRotate = signal(false);
-   protected readonly arrowsOn = signal(true);
+   private readonly autoRotate = this.store.selectSignal(InteractionViewState.replay('autoRotate'));
+   private readonly arrowsOn = this.store.selectSignal(InteractionViewState.replay('arrowsOn'));
+   private readonly badgeDistance = this.store.selectSignal(InteractionViewState.replay('badgeDistance'));
+   private readonly edgeThickness = this.store.selectSignal(InteractionViewState.replay('edgeThickness'));
+   private readonly countInfluence = this.store.selectSignal(InteractionViewState.replay('countInfluence'));
 
    /** Duration of the loaded window in ms; used as slider max. */
    protected windowMs = 0;
@@ -433,8 +449,45 @@ export class ForumInteractionReplay3dComponent {
          this.timeline();
          this.nameLookup();
          if (this.ready()) {
-            this.rebuild();
+            untracked(() => this.rebuild());
          }
+      });
+
+      effect(() => {
+         const on = this.autoRotate();
+         untracked(() => {
+            if (!this.controls) return;
+            this.controls.autoRotate = on;
+            this.controls.autoRotateSpeed = 1.5;
+            if (on) this.startAnimation();
+         });
+      });
+
+      effect(() => {
+         this.arrowsOn();
+         untracked(() => {
+            if (!this.ready()) return;
+            this.arrowsLive = this.updateArrows(performance.now());
+            if (this.arrowsLive) this.startAnimation();
+            else this.requestRender();
+         });
+      });
+
+      effect(() => {
+         const distance = this.badgeDistance();
+         untracked(() => {
+            if (this.ready()) this.applyDistance(distance);
+         });
+      });
+
+      effect(() => {
+         this.edgeThickness();
+         this.countInfluence();
+         untracked(() => {
+            if (!this.ready()) return;
+            for (const [mesh, spec] of this.edgeSpecs) this.shapeEdge(mesh, spec);
+            this.requestRender();
+         });
       });
 
       this.destroyRef.onDestroy(() => this.dispose());
@@ -622,6 +675,9 @@ export class ForumInteractionReplay3dComponent {
 
       this.hasData.set(true);
       this.nodePositions = positions;
+      // The layout is computed at distance 1; stretch it to the current setting.
+      this.appliedDistance = this.badgeDistance();
+      positions.forEach((p) => p.multiplyScalar(this.appliedDistance));
 
       const group = new Group();
       const pulseGroup = new Group();
@@ -779,6 +835,9 @@ export class ForumInteractionReplay3dComponent {
             side.normalize().multiplyScalar(0.7 + kind * 0.9);
             pair = {
                times: [],
+               from: rec.fromPos,
+               to: rec.toPos,
+               side,
                origin: rec.fromPos.clone().add(side),
                axis,
                length,
@@ -866,11 +925,17 @@ export class ForumInteractionReplay3dComponent {
       return slot > 0;
    }
 
-   public toggleArrows(): void {
-      this.arrowsOn.update((v) => !v);
-      this.arrowsLive = this.updateArrows(performance.now());
-      if (this.arrowsLive) this.startAnimation();
-      else this.requestRender();
+   public openSettings(): void {
+      // Native fullscreen only shows the wrapper element, which would hide the body-level modal.
+      if (this.isFullscreen() && !this.fakeFullscreen() && document.exitFullscreen) {
+         document.exitFullscreen().catch(() => void 0);
+      }
+      this.modalWindowService.showModalWindow<InteractionViewSettingsComponent>(
+         InteractionViewSettingsComponent,
+         { variant: 'replay' },
+         'md',
+         'Megjelenítés beállításai',
+      );
    }
 
    private addNodeSprite(group: Group, name: string, position: Vector3, scale: number, ring: string): Sprite {
@@ -892,24 +957,53 @@ export class ForumInteractionReplay3dComponent {
       weight: number,
       maxWeight: number,
    ): Mesh | null {
-      const dir = new Vector3().subVectors(to, from);
-      const len = dir.length();
-      if (len < 1e-4) return null;
-      const ndir = dir.clone().normalize();
-      const ratio = weight / maxWeight;
-      const r = 0.24 + 0.4 * Math.sqrt(ratio);
-      const geo = new CylinderGeometry(r, r, len, 6, 1, true);
-      const mat = new MeshBasicMaterial({
-         color,
-         transparent: true,
-         opacity: 0,
-         depthWrite: false,
-      });
-      const mesh = new Mesh(geo, mat);
-      mesh.position.copy(from.clone().lerp(to, 0.5));
-      mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), ndir);
+      if (from.distanceTo(to) < 1e-4) return null;
+      const mesh = new Mesh(
+         new CylinderGeometry(1, 1, 1, 6, 1, true),
+         new MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+         }),
+      );
+      mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), to.clone().sub(from).normalize());
+      const spec: EdgeSpec = { from, to, weight, maxWeight };
+      this.edgeSpecs.set(mesh, spec);
+      this.shapeEdge(mesh, spec);
       group.add(mesh);
       return mesh;
+   }
+
+   /** Fits an edge cylinder between its two (live) node positions using the thickness settings. */
+   private shapeEdge(mesh: Mesh, spec: EdgeSpec): void {
+      const radius =
+         (0.24 + 0.4 * edgeCountFactor(spec.weight, spec.maxWeight, this.countInfluence())) *
+         this.edgeThickness();
+      mesh.geometry.dispose();
+      mesh.geometry = new CylinderGeometry(radius, radius, spec.from.distanceTo(spec.to), 6, 1, true);
+      mesh.position.copy(spec.from).lerp(spec.to, 0.5);
+   }
+
+   /**
+    * Stretches the whole layout by `distance` relative to the last applied value, moving the
+    * nodes, lines and arrow strands in place so playback keeps running.
+    */
+   private applyDistance(distance: number): void {
+      if (distance === this.appliedDistance) return;
+      const factor = distance / this.appliedDistance;
+      this.appliedDistance = distance;
+      for (const [id, pos] of this.nodePositions) {
+         pos.multiplyScalar(factor);
+         this.nodeSprites.get(id)?.position.copy(pos);
+      }
+      for (const [mesh, spec] of this.edgeSpecs) this.shapeEdge(mesh, spec);
+      for (const pair of this.arrowPairs) {
+         pair.length = pair.from.distanceTo(pair.to);
+         pair.origin.copy(pair.from).add(pair.side);
+      }
+      if (this.arrowMesh && this.arrowsOn()) this.startAnimation();
+      else this.requestRender();
    }
 
    // ---- Replay: cursor + play/pause ----------------------------------------
@@ -1465,17 +1559,7 @@ export class ForumInteractionReplay3dComponent {
       }
    };
 
-   // ---- Auto-rotate + zoom -------------------------------------------------
-
-   public toggleAutoRotate(): void {
-      const next = !this.autoRotate();
-      if (this.controls) {
-         this.controls.autoRotate = next;
-         this.controls.autoRotateSpeed = 1.5;
-      }
-      this.autoRotate.set(next);
-      if (next) this.startAnimation();
-   }
+   // ---- Zoom --------------------------------------------------------------
 
    public zoomIn(): void {
       const camera = this.camera;
@@ -1542,6 +1626,7 @@ export class ForumInteractionReplay3dComponent {
       this.pulseGroup = undefined;
       this.pickables = [];
       this.edgeMeshes.clear();
+      this.edgeSpecs.clear();
       this.arrowMesh = undefined;
       this.arrowPairs = [];
       this.arrowsLive = false;

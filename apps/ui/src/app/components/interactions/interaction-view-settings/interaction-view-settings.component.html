@@ -1,0 +1,127 @@
+<section class="ivs-section">
+   <h5 class="ivs-section-title">Nézet</h5>
+   <div class="ivs-row">
+      <div class="ivs-label">Kamera</div>
+      <div class="ivs-control">
+         <regor-toggle
+            id="ivs-auto-rotate"
+            [toggleValue]="autoRotate()"
+            labelToggleOn="Automatikus forgás bekapcsolva"
+            labelToggleOff="Automatikus forgás kikapcsolva"
+            (changed)="toggleAutoRotate()"
+         />
+      </div>
+   </div>
+   @if (variant() === 'mesh') {
+      <div class="ivs-row">
+         <div class="ivs-label">Elrendezés</div>
+         <div class="ivs-control">
+            <regor-toggle
+               id="ivs-cluster-cliques"
+               [toggleValue]="clusterCliques()"
+               labelToggleOn="Egymásra szavazók közelebb húzva"
+               labelToggleOff="Egymásra szavazók nincsenek összehúzva"
+               (changed)="toggleClusterCliques()"
+            />
+         </div>
+      </div>
+      <div class="ivs-row">
+         <div class="ivs-label">Kiemelés</div>
+         <div class="ivs-control">
+            <regor-toggle
+               id="ivs-bridge"
+               [toggleValue]="bridgeLovedHated()"
+               labelToggleOn="Kölcsönös fel-/leszavazó párok kiemelve"
+               labelToggleOff="Kölcsönös fel-/leszavazó párok nincsenek kiemelve"
+               (changed)="toggleBridgeLovedHated()"
+            />
+         </div>
+      </div>
+   } @else {
+      <div class="ivs-row">
+         <div class="ivs-label">Nyilak</div>
+         <div class="ivs-control">
+            <regor-toggle
+               id="ivs-arrows"
+               [toggleValue]="arrowsOn()"
+               labelToggleOn="Pulzáló nyilak látszanak"
+               labelToggleOff="Pulzáló nyilak rejtve"
+               (changed)="toggleArrows()"
+            />
+         </div>
+      </div>
+   }
+</section>
+
+<section class="ivs-section">
+   <h5 class="ivs-section-title">Vonalak</h5>
+   <div class="ivs-row">
+      <div class="ivs-label">
+         Távolság
+         <span class="ivs-hint">A profilképek közti távolság, azaz a vonalak hossza</span>
+      </div>
+      <div class="ivs-control">
+         <regor-range-selector
+            [value]="badgeDistance()"
+            (valueChange)="setBadgeDistance($event)"
+            [min]="distanceMin"
+            [max]="distanceMax"
+            [step]="distanceStep"
+            [throttling]="0"
+            [commitOnRelease]="true"
+            ariaLabel="Távolság"
+            [textTemplateStable]="distanceLabel"
+            [textTemplateDirty]="distanceLabel"
+         />
+         <ng-template let-value #distanceLabel>
+            <span class="ivs-value">{{ (value * 100).toFixed(0) }}%</span>
+         </ng-template>
+      </div>
+   </div>
+   <div class="ivs-row">
+      <div class="ivs-label">Vonalvastagság</div>
+      <div class="ivs-control">
+         <regor-range-selector
+            [value]="edgeThickness()"
+            (valueChange)="setEdgeThickness($event)"
+            [min]="thicknessMin"
+            [max]="thicknessMax"
+            [step]="thicknessStep"
+            [throttling]="0"
+            [commitOnRelease]="true"
+            ariaLabel="Vonalvastagság"
+            [textTemplateStable]="thicknessLabel"
+            [textTemplateDirty]="thicknessLabel"
+         />
+         <ng-template let-value #thicknessLabel>
+            <span class="ivs-value">×{{ value.toFixed(2) }}</span>
+         </ng-template>
+      </div>
+   </div>
+   <div class="ivs-row">
+      <div class="ivs-label">
+         Vastagodás az interakciók számával
+         <span class="ivs-hint">0%: egyforma vastag · 100%: arányos · fölötte eltúlzott</span>
+      </div>
+      <div class="ivs-control">
+         <regor-range-selector
+            [value]="countInfluence()"
+            (valueChange)="setCountInfluence($event)"
+            [min]="influenceMin"
+            [max]="influenceMax"
+            [step]="influenceStep"
+            [throttling]="0"
+            [commitOnRelease]="true"
+            ariaLabel="Vastagodás az interakciók számával"
+            [textTemplateStable]="influenceLabel"
+            [textTemplateDirty]="influenceLabel"
+         />
+         <ng-template let-value #influenceLabel>
+            <span class="ivs-value">{{ (value * 100).toFixed(0) }}%</span>
+         </ng-template>
+      </div>
+   </div>
+   <div class="ivs-actions">
+      <regor-ui-button [icon]="['fas', 'rotate-left']" (click)="resetLines()">Alapértelmezések</regor-ui-button>
+   </div>
+</section>

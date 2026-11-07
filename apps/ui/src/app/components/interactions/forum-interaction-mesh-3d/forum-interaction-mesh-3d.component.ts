@@ -10,6 +10,7 @@ import {
    input,
    output,
    signal,
+   untracked,
    viewChild,
 } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -41,14 +42,13 @@ import {
 } from '../interaction-relations';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { computeLayout } from '../layout-core';
+import { edgeCountFactor } from '../edge-style';
+import { InteractionViewSettingsComponent } from '../interaction-view-settings/interaction-view-settings.component';
 import { Store } from '@ngxs/store';
 import { VoteState } from '@app/store/vote/vote.state';
-import {
-   SetVoteAutoRotate,
-   SetVoteClusterCliques,
-   SetVoteBridgeLovedHated,
-   SetVoteGlowCategory,
-} from '@app/store/vote/vote.actions';
+import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
+import { SetVoteGlowCategory } from '@app/store/vote/vote.actions';
+import { ModalWindowService } from '@services/modal-window.service';
 
 type MeshNode = {
    id: string;
@@ -210,32 +210,10 @@ type Edge = {
                <button
                   type="button"
                   class="g3-ctrl-btn"
-                  [class.active]="autoRotate()"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="toggleAutoRotate()"
-                  title="Automatikus forgás"
+                  (click)="openSettings()"
+                  title="Megjelenítés beállításai"
                >
-                  <fa-icon [icon]="['fas', 'rotate']" />
-               </button>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn"
-                  [class.active]="clusterCliques()"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="toggleClusterCliques()"
-                  title="Klikkek összehúzása (egymásra szavazók közelebb)"
-               >
-                  <fa-icon [icon]="['fas', 'user-group']" />
-               </button>
-               <button
-                  type="button"
-                  class="g3-ctrl-btn"
-                  [class.active]="bridgeLovedHated()"
-                  [disabled]="ctrlsDisabled()"
-                  (click)="toggleBridgeLovedHated()"
-                  title="Egymást kölcsönösen fel- (zöld) / leszavazó (piros) párok kiemelése"
-               >
-                  <fa-icon [icon]="['fas', 'heart-crack']" />
+                  <fa-icon [icon]="['fas', 'sliders']" />
                </button>
                <div class="g3-glow-wrap">
                   <button
@@ -348,7 +326,7 @@ export class ForumInteractionMesh3dComponent {
    private readonly zone = inject(NgZone);
    private readonly destroyRef = inject(DestroyRef);
    private readonly store = inject(Store);
-
+   private readonly modalWindowService = inject(ModalWindowService);
    public readonly graph = input<VoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
@@ -378,9 +356,12 @@ export class ForumInteractionMesh3dComponent {
    protected readonly hoverPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
    protected readonly isFullscreen = signal(false);
    protected readonly fakeFullscreen = signal(false);
-   protected readonly autoRotate = signal(this.store.selectSnapshot(VoteState.getAutoRotate));
-   protected readonly clusterCliques = signal(this.store.selectSnapshot(VoteState.getClusterCliques));
-   protected readonly bridgeLovedHated = signal(this.store.selectSnapshot(VoteState.getBridgeLovedHated));
+   protected readonly autoRotate = this.store.selectSignal(InteractionViewState.mesh('autoRotate'));
+   private readonly clusterCliques = this.store.selectSignal(InteractionViewState.mesh('clusterCliques'));
+   private readonly bridgeLovedHated = this.store.selectSignal(InteractionViewState.mesh('bridgeLovedHated'));
+   private readonly badgeDistance = this.store.selectSignal(InteractionViewState.mesh('badgeDistance'));
+   private readonly edgeThickness = this.store.selectSignal(InteractionViewState.mesh('edgeThickness'));
+   private readonly countInfluence = this.store.selectSignal(InteractionViewState.mesh('countInfluence'));
    protected readonly glowCategory = signal<GlowCategory | null>(
       this.store.selectSnapshot(VoteState.getGlowCategory),
    );
@@ -407,6 +388,8 @@ export class ForumInteractionMesh3dComponent {
    private pickables: Pickable[] = [];
    private edges: Edge[] = [];
    private nodePositions = new Map<string, Vector3>();
+   /** Last computed layout, reused when only line styling changes. */
+   private cachedLayout: Map<string, Vector3> | null = null;
    private flyFrame = 0;
    private pointerDownPos = { x: 0, y: 0 };
    private isDragging = false;
@@ -454,8 +437,46 @@ export class ForumInteractionMesh3dComponent {
          this.graph();
          this.nameLookup();
          if (this.ready()) {
-            this.rebuild();
+            // New data always needs a fresh layout; settings are tracked by their own effects.
+            untracked(() => {
+               this.cachedLayout = null;
+               this.rebuild();
+            });
          }
+      });
+
+      effect(() => {
+         const on = this.autoRotate();
+         untracked(() => {
+            if (!this.controls) return;
+            this.controls.autoRotate = on;
+            this.controls.autoRotateSpeed = 1.5;
+            if (on) this.requestRender();
+         });
+      });
+
+      effect(() => {
+         this.clusterCliques();
+         untracked(() => {
+            if (this.ready()) this.rebuild(true);
+         });
+      });
+
+      effect(() => {
+         this.bridgeLovedHated();
+         untracked(() => {
+            if (this.ready() && this.graphGroup) this.updateHighlights();
+         });
+      });
+
+      // Line length and thickness only: the cached layout keeps the nodes in place.
+      effect(() => {
+         this.badgeDistance();
+         this.edgeThickness();
+         this.countInfluence();
+         untracked(() => {
+            if (this.ready()) this.rebuild(true, false);
+         });
       });
 
       this.destroyRef.onDestroy(() => this.dispose());
@@ -506,7 +527,7 @@ export class ForumInteractionMesh3dComponent {
       document.addEventListener('webkitfullscreenchange', this.onFsChange);
    }
 
-   private rebuild(preserveCamera = false): void {
+   private rebuild(preserveCamera = false, relayout = true): void {
       const scene = this.scene;
       const camera = this.camera;
       const controls = this.controls;
@@ -525,8 +546,13 @@ export class ForumInteractionMesh3dComponent {
 
       const nodes = this.buildNodes(graph);
       this.meshNodes = nodes;
-      const positions = this.layout(graph);
-      this.nodePositions = positions;
+      const base = relayout || !this.cachedLayout ? this.layout(graph) : this.cachedLayout;
+      this.cachedLayout = base;
+      // Scaling the settled layout stretches every line without a new force simulation.
+      const spread = this.badgeDistance();
+      const positions = new Map<string, Vector3>();
+      base.forEach((p, id) => positions.set(id, p.clone().multiplyScalar(spread)));
+      this.nodePositions = new Map(positions);
       this.nodeList.set(nodes.map((n) => ({ id: n.id, name: n.name })));
       const maxTotal = Math.max(1, ...nodes.map((n) => n.total));
       const maxWeight = Math.max(1, ...graph.edges.flatMap((e) => [e.up, e.down, e.reply]));
@@ -715,8 +741,8 @@ export class ForumInteractionMesh3dComponent {
       }
       const ndir = dir.clone().normalize();
       const up = new Vector3(0, 1, 0);
-      const ratio = weight / maxWeight;
-      const shaftRadius = 0.01 + 0.1 * Math.sqrt(ratio);
+      const shaftRadius =
+         (0.01 + 0.1 * edgeCountFactor(weight, maxWeight, this.countInfluence())) * this.edgeThickness();
 
       const gap = 1.0;
       const coneHeight = Math.min(len * 0.35, 0.55 + shaftRadius * 1.4);
@@ -988,33 +1014,19 @@ export class ForumInteractionMesh3dComponent {
       }
    };
 
-   // ---- Auto-rotation -----------------------------------------------------
+   // ---- View settings modal -----------------------------------------------
 
-   public toggleAutoRotate(): void {
-      const next = !this.autoRotate();
-      if (this.controls) {
-         this.controls.autoRotate = next;
-         this.controls.autoRotateSpeed = 1.5;
+   public openSettings(): void {
+      // Native fullscreen only shows the wrapper element, which would hide the body-level modal.
+      if (this.isFullscreen() && !this.fakeFullscreen() && document.exitFullscreen) {
+         document.exitFullscreen().catch(() => void 0);
       }
-      this.autoRotate.set(next);
-      this.store.dispatch(new SetVoteAutoRotate(next));
-      if (next) this.requestRender();
-   }
-
-   // ---- Clique clustering -------------------------------------------------
-
-   /** Relayout so mutual upvoters cluster together, keeping the current view. */
-   public toggleClusterCliques(): void {
-      this.clusterCliques.update((v) => !v);
-      this.store.dispatch(new SetVoteClusterCliques(this.clusterCliques()));
-      this.rebuild(true);
-   }
-
-   /** Light only the lines connecting net-loved and net-hated users. */
-   public toggleBridgeLovedHated(): void {
-      this.bridgeLovedHated.update((v) => !v);
-      this.store.dispatch(new SetVoteBridgeLovedHated(this.bridgeLovedHated()));
-      this.updateHighlights();
+      this.modalWindowService.showModalWindow<InteractionViewSettingsComponent>(
+         InteractionViewSettingsComponent,
+         { variant: 'mesh' },
+         'md',
+         'Megjelenítés beállításai',
+      );
    }
 
    // ---- Search + zoom -----------------------------------------------------

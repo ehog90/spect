@@ -30,24 +30,6 @@ export class SetVoteShowReply {
    constructor(public readonly showReply: boolean) {}
 }
 
-export class SetVoteAutoRotate {
-   static readonly type = '[Vote] Set Auto Rotate';
-
-   constructor(public readonly autoRotate: boolean) {}
-}
-
-export class SetVoteClusterCliques {
-   static readonly type = '[Vote] Set Cluster Cliques';
-
-   constructor(public readonly clusterCliques: boolean) {}
-}
-
-export class SetVoteBridgeLovedHated {
-   static readonly type = '[Vote] Set Bridge Loved Hated';
-
-   constructor(public readonly bridgeLovedHated: boolean) {}
-}
-
 export class SetVoteGlowCategory {
    static readonly type = '[Vote] Set Glow Category';
 

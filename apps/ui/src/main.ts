@@ -45,6 +45,7 @@ import { MediaState } from '@app/store/media/media.state';
 import { SearchState } from '@app/store/search/search.state';
 import { CommentSearchState } from '@app/store/comment-search/comment-search.state';
 import { SettingsState } from '@app/store/settings/settings.state';
+import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
 setDefaultOptions({ locale: hu });
 
 if (environment.production) {
@@ -82,6 +83,7 @@ bootstrapApplication(AppComponent, {
             SearchState,
             CommentSearchState,
             SettingsState,
+            InteractionViewState,
          ],
          withNgxsReduxDevtoolsPlugin(),
          withNgxsStoragePlugin({
@@ -95,6 +97,7 @@ bootstrapApplication(AppComponent, {
                'vote',
                'media',
                'settings',
+               'interactionView',
                'commentSearch.limit',
             ],
          }),

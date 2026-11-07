@@ -11,9 +11,6 @@ export type VoteStateModel = {
    showUp: boolean;
    showDown: boolean;
    showReply: boolean;
-   autoRotate: boolean;
-   clusterCliques: boolean;
-   bridgeLovedHated: boolean;
    glowCategory: GlowCategory | null;
    // --- Live replay settings ---
    forumView: ForumView;

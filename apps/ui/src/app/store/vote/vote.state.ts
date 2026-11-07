@@ -15,9 +15,6 @@ import {
       showUp: true,
       showDown: true,
       showReply: true,
-      autoRotate: false,
-      clusterCliques: false,
-      bridgeLovedHated: false,
       glowCategory: null,
       forumView: 'mesh',
       replayMinutes: DEFAULT_REPLAY_MINUTES,
@@ -50,21 +47,6 @@ export class VoteState {
    @Selector([VoteState])
    public static getShowReply(state: VoteStateModel) {
       return state.showReply ?? true;
-   }
-
-   @Selector([VoteState])
-   public static getAutoRotate(state: VoteStateModel) {
-      return state.autoRotate ?? false;
-   }
-
-   @Selector([VoteState])
-   public static getClusterCliques(state: VoteStateModel) {
-      return state.clusterCliques ?? false;
-   }
-
-   @Selector([VoteState])
-   public static getBridgeLovedHated(state: VoteStateModel) {
-      return state.bridgeLovedHated ?? false;
    }
 
    @Selector([VoteState])
@@ -121,30 +103,6 @@ export class VoteState {
       { showReply }: voteActions.SetVoteShowReply,
    ) {
       patchState({ showReply });
-   }
-
-   @Action(voteActions.SetVoteAutoRotate)
-   public setAutoRotate(
-      { patchState }: StateContext<VoteStateModel>,
-      { autoRotate }: voteActions.SetVoteAutoRotate,
-   ) {
-      patchState({ autoRotate });
-   }
-
-   @Action(voteActions.SetVoteClusterCliques)
-   public setClusterCliques(
-      { patchState }: StateContext<VoteStateModel>,
-      { clusterCliques }: voteActions.SetVoteClusterCliques,
-   ) {
-      patchState({ clusterCliques });
-   }
-
-   @Action(voteActions.SetVoteBridgeLovedHated)
-   public setBridgeLovedHated(
-      { patchState }: StateContext<VoteStateModel>,
-      { bridgeLovedHated }: voteActions.SetVoteBridgeLovedHated,
-   ) {
-      patchState({ bridgeLovedHated });
    }
 
    @Action(voteActions.SetVoteGlowCategory)
