@@ -7,13 +7,13 @@ $navbar-height: 4.25rem;
 $ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 $desktop: 1200px;
 
-// Sidebar surfaces are neutral tints so they sit flat on the page background;
-// all text and icons use the primary colour.
-$line: rgba(var(--sb-neutral-rgb), 0.1);
-$surface: rgba(var(--sb-neutral-rgb), 0.06);
-$surface-hover: rgba(var(--sb-neutral-rgb), 0.1);
+// Sidebar surfaces are primary tints so they sit flat on the page background;
+// all text and icons use the primary colour, muted text uses the darker shade.
+$line: rgba(var(--bs-primary-rgb), 0.16);
+$surface: rgba(var(--bs-primary-rgb), 0.08);
+$surface-hover: rgba(var(--bs-primary-rgb), 0.14);
 $text: var(--bs-primary);
-$text-muted: rgba(var(--bs-primary-rgb), 0.6);
+$text-muted: var(--primary-dimmed);
 
 ::ng-deep .sidebar-top > regor-spect-logo svg {
    display: block;
@@ -22,8 +22,6 @@ $text-muted: rgba(var(--bs-primary-rgb), 0.6);
 }
 
 #sidebar {
-   --sb-neutral-rgb: 255, 255, 255;
-
    position: fixed;
    top: 0;
    left: 0;
@@ -49,10 +47,6 @@ $text-muted: rgba(var(--bs-primary-rgb), 0.6);
       visibility: visible;
       transition-delay: 0s;
    }
-}
-
-:host-context(html.light) #sidebar {
-   --sb-neutral-rgb: 0, 0, 0;
 }
 
 .sidebar-top {
@@ -92,7 +86,7 @@ $text-muted: rgba(var(--bs-primary-rgb), 0.6);
    overscroll-behavior: contain;
    padding: 0.5rem 0.75rem 1rem;
    scrollbar-width: thin;
-   scrollbar-color: rgba(var(--sb-neutral-rgb), 0.25) transparent;
+   scrollbar-color: rgba(var(--bs-primary-rgb), 0.3) transparent;
 }
 
 .sidebar-foot {
@@ -131,7 +125,7 @@ $text-muted: rgba(var(--bs-primary-rgb), 0.6);
       width: 0.55rem;
       height: 0.55rem;
       border-radius: 50%;
-      background: rgba(var(--sb-neutral-rgb), 0.3);
+      background: var(--primary-dimmed);
       flex-shrink: 0;
    }
 
@@ -484,7 +478,6 @@ $text-muted: rgba(var(--bs-primary-rgb), 0.6);
       height: calc(100dvh - #{$navbar-height});
       z-index: 1000;
       border-radius: 0;
-      border-right: 1px solid $line;
       box-shadow: none;
       transform: none;
       visibility: visible;
