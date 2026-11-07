@@ -33,13 +33,21 @@ $ npm run start:prod
 
 ## API
 
-API version `2026-11-07-1` (Swagger UI: `http://<host>:6525/docs`).
+API version `2026-11-07-4` (Swagger UI: `http://<host>:6525/docs`). Version history is in [CHANGELOG.md](./CHANGELOG.md).
 
 ### Check outdated users
 
 `POST /user-manager/check-outdated-users?hours=24`
 
-Re-fetches from Disqus every user not updated within `hours` (never-updated users included; `DELETED` users are skipped), saves them, and refreshes their Redis cache entries.
+Re-fetches from Disqus the users whose last update is too old (`DELETED` users are skipped), saves them, and refreshes their Redis cache entries. How old depends on when the user was last seen (`lastSeen`):
+
+| Last seen | Outdated when not updated for |
+|---|---|
+| within 30 days | `hours` |
+| 30–180 days ago | 7 days |
+| over 180 days ago, or never | 30 days |
+
+A tier is never refreshed more often than `hours`. Never-updated users are always included.
 
 * `hours`: optional integer, default `24`, minimum `1`.
 * `202 Accepted`: the run started in the background. Body: `{ "status": "started", "hours": 24 }`.
@@ -54,11 +62,12 @@ From inside the Docker network, the worker is reachable at `http://spect-user-wo
 curl -X POST "http://spect-user-worker:6525/user-manager/check-outdated-users?hours=24"
 ```
 
-#### Changelog
+#### Daily status check on comments
 
-* **2026-11-07-1**: Added `POST /user-manager/check-outdated-users`.
+When a user comments, the worker refreshes the user from Disqus at most once every 24 hours, about 60 seconds after their last comment. Redis marks a fetched user under `user-fetched:{userId}` (24-hour TTL); when the marker is missing or Redis is unavailable, the saved `updated` date decides. The marker is also set by the outdated users check and by `GET /user-manager/update-one-user`.
 
 ## Test
+
 
 ```bash
 # unit tests

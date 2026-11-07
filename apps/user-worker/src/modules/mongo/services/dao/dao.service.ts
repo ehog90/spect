@@ -4,10 +4,17 @@ import { UserStatus } from '@ehog90/spect-entities/user';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { createHash } from 'crypto';
-import moment from 'moment';
 import { Model } from 'mongoose';
 
 import { DisqusUser } from '../../../disqus-fetcher/entities/user.types';
+import { instantToDate } from '../../../../utils/date-utils';
+
+// Users seen within ACTIVE_USER_DAYS follow the requested interval; beyond DORMANT_USER_DAYS they are refreshed monthly.
+const ACTIVE_USER_DAYS = 30;
+const DORMANT_USER_DAYS = 180;
+const MID_USER_REFRESH_DAYS = 7;
+const DORMANT_USER_REFRESH_DAYS = 30;
+
 @Injectable()
 export class DaoService implements OnModuleInit {
   // #region Properties (1)
@@ -47,14 +54,51 @@ export class DaoService implements OnModuleInit {
     ]);
   }
 
+  // Dormant users are refreshed less often; no tier is refreshed more often than `hours`.
   public getOutdatedUsers(hours: number) {
+    const now = Temporal.Now.instant();
+    const staleSince = (intervalHours: number) => ({
+      $or: [
+        { updated: { $exists: false } },
+        {
+          updated: {
+            $lte: instantToDate(
+              now.subtract({ hours: Math.max(hours, intervalHours) }),
+            ),
+          },
+        },
+      ],
+    });
+    const activeSince = instantToDate(
+      now.subtract({ hours: ACTIVE_USER_DAYS * 24 }),
+    );
+    const dormantSince = instantToDate(
+      now.subtract({ hours: DORMANT_USER_DAYS * 24 }),
+    );
+
     return this.userModel.aggregate([
       {
         $match: {
           status: { $ne: 'DELETED' } as any,
           $or: [
-            { updated: { $exists: false } },
-            { updated: { $lte: moment().subtract(hours, 'hours').toDate() } },
+            { $and: [{ lastSeen: { $gte: activeSince } }, staleSince(0)] },
+            {
+              $and: [
+                { lastSeen: { $lt: activeSince, $gte: dormantSince } },
+                staleSince(MID_USER_REFRESH_DAYS * 24),
+              ],
+            },
+            {
+              $and: [
+                {
+                  $or: [
+                    { lastSeen: null },
+                    { lastSeen: { $lt: dormantSince } },
+                  ],
+                },
+                staleSince(DORMANT_USER_REFRESH_DAYS * 24),
+              ],
+            },
           ],
         },
       },
@@ -72,10 +116,11 @@ export class DaoService implements OnModuleInit {
     const userId = comment.commentBody.author.userId;
     const { displayName, userName } = comment.commentBody.author;
     const commentTime = new Date(comment.commentBody.time);
-    const unixTimeMinutes = moment(commentTime)
-      .seconds(0)
-      .milliseconds(0)
-      .unix();
+    const unixTimeMinutes =
+      Temporal.Instant.fromEpochMilliseconds(commentTime.getTime()).round({
+        smallestUnit: 'minute',
+        roundingMode: 'floor',
+      }).epochMilliseconds / 1000;
 
     const names = {
       d: displayName,

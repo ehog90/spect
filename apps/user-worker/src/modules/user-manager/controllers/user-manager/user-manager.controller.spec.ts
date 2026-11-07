@@ -3,25 +3,25 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
-import { DaoService } from '../../../mongo/services/dao/dao.service';
-import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { UserManagerService } from '../../services/user-manager/user-manager.service';
 import { UserManagerController } from './user-manager.controller';
 
 describe('UserManagerController', () => {
   let controller: UserManagerController;
-  let userManager: { startOutdatedUsersCheck: ReturnType<typeof vi.fn> };
+  let userManager: {
+    startOutdatedUsersCheck: ReturnType<typeof vi.fn>;
+    updateOneUser: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     userManager = {
       startOutdatedUsersCheck: vi.fn().mockResolvedValue(true),
+      updateOneUser: vi.fn().mockResolvedValue(undefined),
     };
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserManagerController],
       providers: [
         { provide: UserFetcherService, useValue: {} },
-        { provide: DaoService, useValue: {} },
-        { provide: RedisCacheService, useValue: {} },
         { provide: UserManagerService, useValue: userManager },
       ],
     }).compile();
@@ -31,6 +31,12 @@ describe('UserManagerController', () => {
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('updates one user through the user manager', async () => {
+    await controller.updateOneUser('u1');
+
+    expect(userManager.updateOneUser).toHaveBeenCalledWith('u1');
   });
 
   it('starts an outdated users check for the requested hours', async () => {

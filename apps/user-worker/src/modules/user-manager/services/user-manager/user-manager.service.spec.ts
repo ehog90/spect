@@ -16,6 +16,13 @@ const outdatedCursor = (...users: { userId: string }[]) => ({
   },
 });
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const savedUserUpdated = (userId: string, ageMs: number) => ({
+  userId,
+  status: 'ALIVE',
+  updated: new Date(Date.now() - ageMs),
+});
+
 describe('UserManagerService', () => {
   let service: UserManagerService;
   let userFetcher: { getUserInfo: ReturnType<typeof vi.fn> };
@@ -23,6 +30,8 @@ describe('UserManagerService', () => {
     updateUser: ReturnType<typeof vi.fn>;
     tryAcquireLock: ReturnType<typeof vi.fn>;
     releaseLock: ReturnType<typeof vi.fn>;
+    hasRecentFetch: ReturnType<typeof vi.fn>;
+    markFetched: ReturnType<typeof vi.fn>;
   };
   let dao: {
     getUserSummary: ReturnType<typeof vi.fn>;
@@ -40,6 +49,8 @@ describe('UserManagerService', () => {
       updateUser: vi.fn().mockResolvedValue(undefined),
       tryAcquireLock: vi.fn().mockResolvedValue(true),
       releaseLock: vi.fn().mockResolvedValue(undefined),
+      hasRecentFetch: vi.fn().mockResolvedValue(false),
+      markFetched: vi.fn().mockResolvedValue(undefined),
     };
     dao = {
       getUserSummary: vi.fn().mockResolvedValue(null),
@@ -69,7 +80,7 @@ describe('UserManagerService', () => {
   });
 
   it('records statistics immediately but refreshes the cache once the user goes quiet', async () => {
-    dao.getUserSummary.mockResolvedValue({ userId: 'u1', status: 'ALIVE' });
+    dao.getUserSummary.mockResolvedValue(savedUserUpdated('u1', 0));
 
     await service.handleCommentReceived(makeComment('u1'));
     await vi.advanceTimersByTimeAsync(30_000);
@@ -85,10 +96,9 @@ describe('UserManagerService', () => {
   });
 
   it('debounces each user independently', async () => {
-    dao.getUserSummary.mockImplementation(async (userId: string) => ({
-      userId,
-      status: 'ALIVE',
-    }));
+    dao.getUserSummary.mockImplementation(async (userId: string) =>
+      savedUserUpdated(userId, 0),
+    );
 
     await service.handleCommentReceived(makeComment('u1'));
     await service.handleCommentReceived(makeComment('u2'));
@@ -107,7 +117,7 @@ describe('UserManagerService', () => {
   });
 
   it('starts a new quiet period after a refresh has fired', async () => {
-    dao.getUserSummary.mockResolvedValue({ userId: 'u1', status: 'ALIVE' });
+    dao.getUserSummary.mockResolvedValue(savedUserUpdated('u1', 0));
 
     await service.handleCommentReceived(makeComment('u1'));
     await vi.advanceTimersByTimeAsync(60_000);
@@ -123,6 +133,7 @@ describe('UserManagerService', () => {
 
     expect(userFetcher.getUserInfo).toHaveBeenCalledWith('u1');
     expect(dao.upsertUser).toHaveBeenCalledTimes(1);
+    expect(redisCache.markFetched).toHaveBeenCalledWith('u1', DAY_MS);
     expect(redisCache.updateUser).toHaveBeenCalledWith('u1', undefined);
   });
 
@@ -139,8 +150,8 @@ describe('UserManagerService', () => {
     expect(dao.upsertUser).toHaveBeenCalledTimes(1);
   });
 
-  it('reuses the single user read for an existing user without calling Disqus', async () => {
-    const savedUser = { userId: 'u1', status: 'ALIVE' };
+  it('reuses the single user read for a recently updated user without calling Disqus', async () => {
+    const savedUser = savedUserUpdated('u1', 2 * 60 * 60 * 1000);
     dao.getUserSummary.mockResolvedValueOnce(savedUser);
 
     await service.handleCommentReceived(makeComment('u1'));
@@ -149,11 +160,59 @@ describe('UserManagerService', () => {
     expect(dao.getUserSummary).toHaveBeenCalledTimes(1);
     expect(userFetcher.getUserInfo).not.toHaveBeenCalled();
     expect(dao.upsertUser).not.toHaveBeenCalled();
+    expect(redisCache.markFetched).toHaveBeenCalledWith(
+      'u1',
+      DAY_MS - 2 * 60 * 60 * 1000 - 60_000,
+    );
     expect(redisCache.updateUser).toHaveBeenCalledWith('u1', savedUser);
   });
 
+  it('refetches a user whose last update is older than a day', async () => {
+    dao.getUserSummary.mockResolvedValueOnce(
+      savedUserUpdated('u1', DAY_MS + 1000),
+    );
+
+    await service.handleCommentReceived(makeComment('u1'));
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(userFetcher.getUserInfo).toHaveBeenCalledWith('u1');
+    expect(dao.upsertUser).toHaveBeenCalledTimes(1);
+    expect(redisCache.markFetched).toHaveBeenCalledWith('u1', DAY_MS);
+  });
+
+  it('only refreshes the cache while the Redis marker exists', async () => {
+    redisCache.hasRecentFetch.mockResolvedValue(true);
+
+    await service.handleCommentReceived(makeComment('u1'));
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(dao.getUserSummary).not.toHaveBeenCalled();
+    expect(userFetcher.getUserInfo).not.toHaveBeenCalled();
+    expect(redisCache.markFetched).not.toHaveBeenCalled();
+    expect(redisCache.updateUser).toHaveBeenCalledWith('u1', undefined);
+  });
+
+  it('does not write the marker when the Disqus fetch fails', async () => {
+    userFetcher.getUserInfo.mockRejectedValueOnce(new Error('Disqus down'));
+
+    await service.handleCommentReceived(makeComment('u1'));
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(dao.upsertUser).not.toHaveBeenCalled();
+    expect(redisCache.markFetched).not.toHaveBeenCalled();
+    expect(redisCache.updateUser).not.toHaveBeenCalled();
+  });
+
+  it('updates one user on demand and marks it as fetched', async () => {
+    await service.updateOneUser('u1');
+
+    expect(dao.upsertUser).toHaveBeenCalledWith('u1', 'ok', { userId: 'u' });
+    expect(redisCache.markFetched).toHaveBeenCalledWith('u1', DAY_MS);
+    expect(redisCache.updateUser).toHaveBeenCalledWith('u1', undefined);
+  });
+
   it('schedules a fresh refresh after a failed one', async () => {
-    dao.getUserSummary.mockResolvedValue({ userId: 'u1', status: 'ALIVE' });
+    dao.getUserSummary.mockResolvedValue(savedUserUpdated('u1', 0));
     redisCache.updateUser.mockRejectedValueOnce(new Error('redis down'));
 
     await service.handleCommentReceived(makeComment('u1'));
@@ -175,6 +234,7 @@ describe('UserManagerService', () => {
     expect(dao.getOutdatedUsers).toHaveBeenCalledWith(6);
     expect(userFetcher.getUserInfo).toHaveBeenCalledTimes(2);
     expect(dao.upsertUser).toHaveBeenCalledWith('u1', 'ALIVE', { userId: 'x' });
+    expect(redisCache.markFetched).toHaveBeenCalledTimes(2);
     expect(redisCache.updateUser).toHaveBeenCalledWith('u2', undefined);
   });
 

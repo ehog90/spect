@@ -22,8 +22,6 @@ import {
 
 import { DisqusUser } from '../../../disqus-fetcher/entities/user.types';
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
-import { DaoService } from '../../../mongo/services/dao/dao.service';
-import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { UserManagerService } from '../../services/user-manager/user-manager.service';
 
 @Controller('user-manager')
@@ -33,8 +31,6 @@ export class UserManagerController {
 
   constructor(
     public readonly userFetcher: UserFetcherService,
-    public readonly dao: DaoService,
-    public readonly cache: RedisCacheService,
     private readonly userManager: UserManagerService,
   ) {}
 
@@ -51,9 +47,7 @@ export class UserManagerController {
 
   @Get('update-one-user')
   public async updateOneUser(@Query('userId') userId: string) {
-    const [status, userInfo] = await this.userFetcher.getUserInfo(userId);
-    await this.dao.upsertUser(userId, status, userInfo);
-    await this.cache.updateUser(userId);
+    await this.userManager.updateOneUser(userId);
   }
 
   @Post('check-outdated-users')
@@ -61,14 +55,14 @@ export class UserManagerController {
   @ApiOperation({
     summary: 'Refresh outdated users in the background',
     description:
-      'Re-fetches from Disqus every user not updated within the given number of hours (including never-updated users; DELETED users are skipped), saves them, and updates the Redis cache. Returns immediately. Only one run can be active across all replicas.',
+      'Re-fetches from Disqus the users whose last update is too old (DELETED users are skipped), saves them, and updates the Redis cache. Users seen in the last 30 days are outdated after `hours`; users last seen 30-180 days ago after 7 days; users last seen over 180 days ago (or never) after 30 days. A tier never refreshes more often than `hours`. Returns immediately. Only one run can be active across all replicas.',
   })
   @ApiQuery({
     name: 'hours',
     required: false,
     type: Number,
     description:
-      'Users not updated within this many hours are outdated. Minimum 1.',
+      'Recently seen users not updated within this many hours are outdated. Minimum 1.',
     example: 24,
   })
   @ApiAcceptedResponse({

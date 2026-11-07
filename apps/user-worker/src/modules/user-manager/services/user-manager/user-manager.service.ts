@@ -8,6 +8,7 @@ import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 const USER_REFRESH_DEBOUNCE_MS = 60_000;
+const USER_FETCH_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OUTDATED_USERS_LOCK_KEY = 'lock:user-manager:outdated-users';
 // Only matters if the owning replica dies mid-run; a normal run releases the lock in finally.
 const OUTDATED_USERS_LOCK_TTL_MS = 6 * 60 * 60 * 1000;
@@ -47,16 +48,37 @@ export class UserManagerService {
     pending.next();
   }
 
-  // A single read serves both the existence check and the cache update.
+  // The Redis marker avoids Disqus calls across replicas; without it (miss or Redis down) the saved `updated` date decides.
   private async refreshUser(userId: string) {
-    const savedUser = await this.dao.getUserSummary(userId);
-    // updateUserStatistics upserts stub documents without a status, so a missing status means the user still needs fetching from Disqus.
-    if (savedUser?.status) {
-      await this.updateUserInRedisCache(userId, savedUser);
+    if (await this.redisCacheService.hasRecentFetch(userId)) {
+      await this.updateUserInRedisCache(userId);
       return;
     }
+    const savedUser = await this.dao.getUserSummary(userId);
+    // updateUserStatistics upserts stub documents without `updated`, so those users are fetched too.
+    const ageMs = savedUser?.updated
+      ? Date.now() - new Date(savedUser.updated).getTime()
+      : Infinity;
+    if (ageMs >= USER_FETCH_INTERVAL_MS) {
+      await this.fetchAndStoreUser(userId);
+      return;
+    }
+    await this.redisCacheService.markFetched(
+      userId,
+      USER_FETCH_INTERVAL_MS - Math.max(ageMs, 0),
+    );
+    await this.updateUserInRedisCache(userId, savedUser);
+  }
+
+  public async updateOneUser(userId: string) {
+    await this.fetchAndStoreUser(userId);
+  }
+
+  // The marker is written only after a successful save, so a failed fetch is retried on the next comment.
+  private async fetchAndStoreUser(userId: string) {
     const [status, userInfo] = await this.userFetcher.getUserInfo(userId);
     await this.dao.upsertUser(userId, status, userInfo);
+    await this.redisCacheService.markFetched(userId, USER_FETCH_INTERVAL_MS);
     await this.updateUserInRedisCache(userId);
   }
 
@@ -102,11 +124,7 @@ export class UserManagerService {
     let failed = 0;
     for await (const user of outdatedUsers.cursor()) {
       try {
-        const [status, userInfo] = await this.userFetcher.getUserInfo(
-          user.userId,
-        );
-        await this.dao.upsertUser(user.userId, status, userInfo);
-        await this.updateUserInRedisCache(user.userId);
+        await this.fetchAndStoreUser(user.userId);
         ++cnt;
       } catch (error) {
         // Left untouched so the user stays outdated and is retried on the next run.

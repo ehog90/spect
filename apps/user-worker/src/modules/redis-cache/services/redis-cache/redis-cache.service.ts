@@ -19,6 +19,8 @@ import { mapMongoDocumentToCachedUser } from '../../../../utils/mappers';
 import { tokenizeKeywords } from '../../../../utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 
+const fetchMarkerKey = (userId: string) => `user-fetched:${userId}`;
+
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
   // #region Properties (3)
@@ -130,6 +132,32 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
 
   public async releaseLock(key: string): Promise<void> {
     await this.redisClient.del(key);
+  }
+
+  // A Redis failure reads as "no marker" so callers fall back to the database.
+  public async hasRecentFetch(userId: string): Promise<boolean> {
+    if (!this.isReady()) {
+      return false;
+    }
+    try {
+      return (await this.redisClient.exists(fetchMarkerKey(userId))) === 1;
+    } catch (error) {
+      this.logger.warn(`Could not read fetch marker of ${userId}: ${error}`);
+      return false;
+    }
+  }
+
+  public async markFetched(userId: string, ttlMs: number): Promise<void> {
+    if (!this.isReady() || ttlMs < 1) {
+      return;
+    }
+    try {
+      await this.redisClient.set(fetchMarkerKey(userId), '1', {
+        PX: Math.ceil(ttlMs),
+      });
+    } catch (error) {
+      this.logger.warn(`Could not write fetch marker of ${userId}: ${error}`);
+    }
   }
 
   public isReady(): boolean {
