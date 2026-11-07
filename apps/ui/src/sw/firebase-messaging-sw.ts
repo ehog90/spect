@@ -32,9 +32,9 @@ serviceWorker.addEventListener(
       console.log(event);
       event.notification.close();
       if (event.action === 'showRegoring') {
-         serviceWorker.clients.openWindow('/#/latest/all');
+         serviceWorker.clients.openWindow('/latest/all');
       } else if (event.action === 'showPaste') {
-         serviceWorker.clients.openWindow('/#/pastes');
+         serviceWorker.clients.openWindow('/pastes');
       } else if (event.action === 'openComment') {
          serviceWorker.clients.openWindow(event.notification.data.l);
       }

@@ -17,7 +17,7 @@ import { VoteService } from '@services/data/vote.service';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
 import { CommonModule } from '@angular/common';
-import { withHashLocation, withInMemoryScrolling, provideRouter } from '@angular/router';
+import { withInMemoryScrolling, provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { routes } from '@eouting/routes';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
@@ -26,7 +26,7 @@ import { ChartModule } from 'angular-highcharts';
 import { AngularFireModule } from '@angular/fire/compat';
 import { AngularFireDatabaseModule } from '@angular/fire/compat/database';
 import { AngularFireAuthModule } from '@angular/fire/compat/auth';
-import { NgxsModule } from '@ngxs/store';
+import { provideStore } from '@ngxs/store';
 import { ChartState } from './app/store/chart/chart.state';
 import { UserState } from './app/store/user/user.state';
 import { MainScreenState } from './app/store/main-screen/main-screen.state';
@@ -34,8 +34,8 @@ import { SpeechState } from './app/store/speech/speech.state';
 import { GenericState } from './app/store/generic/generic.state';
 import { CommentState } from './app/store/comment/comment.state';
 import { VoteState } from './app/store/vote/vote.state';
-import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
-import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
+import { withNgxsReduxDevtoolsPlugin } from '@ngxs/devtools-plugin';
+import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { AppComponent } from './app/app.component';
 import { FontAwesomeFasModule } from '@app/font-awesome-fas.module';
 
@@ -50,6 +50,11 @@ if (environment.production) {
    enableProdMode();
 }
 
+// Legacy hash URLs (/#/latest/all) are never sent to the server, so migrate them client-side before the router reads the location.
+if (location.hash.startsWith('#/')) {
+   history.replaceState(history.state, '', location.hash.slice(1));
+}
+
 bootstrapApplication(AppComponent, {
    providers: [
       provideZonelessChangeDetection(),
@@ -62,7 +67,9 @@ bootstrapApplication(AppComponent, {
          BrowserModule,
          FormsModule,
          ChartModule,
-         NgxsModule.forRoot([
+      ),
+      provideStore(
+         [
             ChartState,
             UserState,
             MainScreenState,
@@ -73,14 +80,14 @@ bootstrapApplication(AppComponent, {
             MediaState,
             SearchState,
             SettingsState,
-         ]),
-         NgxsReduxDevtoolsPluginModule.forRoot(),
-         NgxsStoragePluginModule.forRoot({
+         ],
+         withNgxsReduxDevtoolsPlugin(),
+         withNgxsStoragePlugin({
             keys: ['chart', 'user', 'mainScreen', 'tts', 'generic', 'comment', 'vote', 'media', 'settings'],
          }),
       ),
       provideHttpClient(withInterceptorsFromDi()),
-      provideRouter(routes, withHashLocation(), withInMemoryScrolling({ anchorScrolling: 'enabled' })),
+      provideRouter(routes, withInMemoryScrolling({ anchorScrolling: 'enabled' })),
       BackendService,
       UserManagementService,
       UserStatusService,
