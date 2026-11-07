@@ -47,14 +47,14 @@ export class DaoService implements OnModuleInit {
     ]);
   }
 
-  public getOutdatedUsers() {
+  public getOutdatedUsers(hours: number) {
     return this.userModel.aggregate([
       {
         $match: {
           status: { $ne: 'DELETED' } as any,
           $or: [
             { updated: { $exists: false } },
-            { updated: { $lte: moment().subtract(1, 'days').toDate() } },
+            { updated: { $lte: moment().subtract(hours, 'hours').toDate() } },
           ],
         },
       },

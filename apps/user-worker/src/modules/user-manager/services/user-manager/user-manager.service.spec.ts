@@ -10,14 +10,25 @@ import { UserManagerService } from './user-manager.service';
 const makeComment = (userId: string) =>
   ({ commentBody: { author: { userId } } }) as unknown as DisqusComment;
 
+const outdatedCursor = (...users: { userId: string }[]) => ({
+  cursor: async function* () {
+    yield* users;
+  },
+});
+
 describe('UserManagerService', () => {
   let service: UserManagerService;
   let userFetcher: { getUserInfo: ReturnType<typeof vi.fn> };
-  let redisCache: { updateUser: ReturnType<typeof vi.fn> };
+  let redisCache: {
+    updateUser: ReturnType<typeof vi.fn>;
+    tryAcquireLock: ReturnType<typeof vi.fn>;
+    releaseLock: ReturnType<typeof vi.fn>;
+  };
   let dao: {
     getUserSummary: ReturnType<typeof vi.fn>;
     upsertUser: ReturnType<typeof vi.fn>;
     updateUserStatistics: ReturnType<typeof vi.fn>;
+    getOutdatedUsers: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -25,11 +36,16 @@ describe('UserManagerService', () => {
     userFetcher = {
       getUserInfo: vi.fn().mockResolvedValue(['ok', { userId: 'u' }]),
     };
-    redisCache = { updateUser: vi.fn().mockResolvedValue(undefined) };
+    redisCache = {
+      updateUser: vi.fn().mockResolvedValue(undefined),
+      tryAcquireLock: vi.fn().mockResolvedValue(true),
+      releaseLock: vi.fn().mockResolvedValue(undefined),
+    };
     dao = {
       getUserSummary: vi.fn().mockResolvedValue(null),
       upsertUser: vi.fn().mockResolvedValue(undefined),
       updateUserStatistics: vi.fn().mockResolvedValue(undefined),
+      getOutdatedUsers: vi.fn().mockReturnValue(outdatedCursor()),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -146,5 +162,55 @@ describe('UserManagerService', () => {
     await vi.advanceTimersByTimeAsync(60_000);
 
     expect(redisCache.updateUser).toHaveBeenCalledTimes(2);
+  });
+
+  it('refreshes outdated users for the requested hours', async () => {
+    dao.getOutdatedUsers.mockReturnValue(
+      outdatedCursor({ userId: 'u1' }, { userId: 'u2' }),
+    );
+    userFetcher.getUserInfo.mockResolvedValue(['ALIVE', { userId: 'x' }]);
+
+    await service.checkOutdatedUsers(6);
+
+    expect(dao.getOutdatedUsers).toHaveBeenCalledWith(6);
+    expect(userFetcher.getUserInfo).toHaveBeenCalledTimes(2);
+    expect(dao.upsertUser).toHaveBeenCalledWith('u1', 'ALIVE', { userId: 'x' });
+    expect(redisCache.updateUser).toHaveBeenCalledWith('u2', undefined);
+  });
+
+  it('allows only one outdated users run at a time', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    dao.getOutdatedUsers.mockReturnValue({
+      cursor: async function* () {
+        await gate;
+        yield* [];
+      },
+    });
+    redisCache.tryAcquireLock
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+
+    expect(await service.startOutdatedUsersCheck(24)).toBe(true);
+    expect(await service.startOutdatedUsersCheck(24)).toBe(false);
+    expect(redisCache.releaseLock).not.toHaveBeenCalled();
+
+    release();
+    await vi.waitUntil(() => redisCache.releaseLock.mock.calls.length > 0);
+    expect(redisCache.releaseLock).toHaveBeenCalledTimes(1);
+  });
+
+  it('releases the outdated users lock when a run fails', async () => {
+    dao.getOutdatedUsers.mockReturnValue({
+      cursor: async function* () {
+        yield* [];
+        throw new Error('mongo down');
+      },
+    });
+
+    expect(await service.startOutdatedUsersCheck(24)).toBe(true);
+    await vi.waitUntil(() => redisCache.releaseLock.mock.calls.length > 0);
+
+    expect(redisCache.releaseLock).toHaveBeenCalledTimes(1);
   });
 });

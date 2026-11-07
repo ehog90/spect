@@ -120,6 +120,18 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     return userId;
   }
 
+  public async tryAcquireLock(key: string, ttlMs: number): Promise<boolean> {
+    const result = await this.redisClient.set(key, '1', {
+      NX: true,
+      PX: ttlMs,
+    });
+    return result === 'OK';
+  }
+
+  public async releaseLock(key: string): Promise<void> {
+    await this.redisClient.del(key);
+  }
+
   public isReady(): boolean {
     return this.redisClient?.isReady ?? false;
   }

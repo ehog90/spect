@@ -8,6 +8,9 @@ import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 
 const USER_REFRESH_DEBOUNCE_MS = 60_000;
+const OUTDATED_USERS_LOCK_KEY = 'lock:user-manager:outdated-users';
+// Only matters if the owning replica dies mid-run; a normal run releases the lock in finally.
+const OUTDATED_USERS_LOCK_TTL_MS = 6 * 60 * 60 * 1000;
 
 @Injectable()
 export class UserManagerService {
@@ -37,7 +40,7 @@ export class UserManagerService {
         .subscribe(() => {
           this.pendingRefreshes.delete(userId);
           this.refreshUser(userId).catch((error) =>
-            this.logger.error(`Failed to refresh user ${userId}: ${error}`),
+            this.logger.error(`❌ Failed to refresh user ${userId}: ${error}`),
           );
         });
     }
@@ -61,9 +64,40 @@ export class UserManagerService {
     await this.redisCacheService.updateUser(userId, user);
   }
 
-  private async checkOutdatedUsers() {
-    const outdatedUsers = this.dao.getOutdatedUsers();
-    this.logger.log('Checking outdated users...');
+  // Runs in the background so the HTTP trigger returns without waiting for every Disqus fetch.
+  public async startOutdatedUsersCheck(hours: number): Promise<boolean> {
+    const acquired = await this.redisCacheService.tryAcquireLock(
+      OUTDATED_USERS_LOCK_KEY,
+      OUTDATED_USERS_LOCK_TTL_MS,
+    );
+    if (!acquired) {
+      return false;
+    }
+    void this.runOutdatedUsersCheck(hours);
+    return true;
+  }
+
+  private async runOutdatedUsersCheck(hours: number) {
+    try {
+      await this.checkOutdatedUsers(hours);
+    } catch (error) {
+      this.logger.error(`❌ Outdated users check failed: ${error}`);
+    } finally {
+      await this.redisCacheService
+        .releaseLock(OUTDATED_USERS_LOCK_KEY)
+        .catch((error) =>
+          this.logger.error(
+            `❌ Failed to release outdated users lock: ${error}`,
+          ),
+        );
+    }
+  }
+
+  public async checkOutdatedUsers(hours: number) {
+    const outdatedUsers = this.dao.getOutdatedUsers(hours);
+    this.logger.log(
+      `🔄 Checking users not updated in the last ${hours} hour(s)...`,
+    );
     let cnt = 0;
     for await (const user of outdatedUsers.cursor()) {
       const [status, userInfo] = await this.userFetcher.getUserInfo(
@@ -73,6 +107,6 @@ export class UserManagerService {
       await this.updateUserInRedisCache(user.userId);
       ++cnt;
     }
-    this.logger.log(`${cnt} outdated users updated.`);
+    this.logger.log(`✅ ${cnt} outdated users updated.`);
   }
 }

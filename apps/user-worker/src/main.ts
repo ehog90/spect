@@ -8,7 +8,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
   const options = new DocumentBuilder()
     .setTitle('Spect Redis Cache Worker')
-    .setVersion('1.0')
+    .setVersion('2026-11-07-1')
     .build();
   const document = SwaggerModule.createDocument(app, options);
   SwaggerModule.setup('docs', app, document);
