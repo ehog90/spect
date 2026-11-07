@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Thread } from '@app/types/thread.type';
 import { SetThreadSearchLimit } from '@app/store/settings/settings.actions';
 import { SettingsState } from '@app/store/settings/settings.state';
@@ -14,37 +14,75 @@ import { Subscription } from 'rxjs';
 @Component({
    selector: 'regor-threads',
    template: `
-      <h2 class="th-title">Thread-ek</h2>
-      <section class="th-section">
-         <h5 class="th-section-title"><fa-icon icon="list" />Keresés</h5>
-         <regor-ui-thread-search [limit]="threadLimit()" (resultsChanged)="onSearchResults($event)" />
-         <div class="th-limit">
-            <regor-range-selector
-               [min]="5"
-               [max]="50"
-               [step]="5"
-               [throttling]="0"
-               [value]="threadLimit()"
-               (valueChange)="setThreadLimit($event)"
-               [textTemplateStable]="textTemplateStable"
-               [textTemplateDirty]="textTemplateDirty"
-            />
-            <ng-template let-value #textTemplateStable>
-               <span class="text-primary"
-                  >Találatok száma: <b>{{ value }}</b></span
-               >
-            </ng-template>
-            <ng-template let-dirtyValue #textTemplateDirty>
-               <span class="text-secondary"
-                  >Találatok száma: <b>{{ dirtyValue }}</b></span
-               >
-            </ng-template>
+      <header class="th-hero">
+         <div class="th-hero-text">
+            <h2 class="th-title">Thread-ek</h2>
+            <p class="th-subtitle">{{ subtitle() }}</p>
          </div>
-      </section>
-      <div class="th-results">
-         @for (thread of lastThreads(); track thread) {
-            <regor-thread-result [thread]="thread" />
-         }
+         <output class="th-count" aria-label="Megjelenített thread-ek">{{ lastThreads().length }}</output>
+      </header>
+
+      <div class="th-layout">
+         <div class="th-panel" role="search" aria-label="Thread keresése">
+            <section class="th-block">
+               <div class="th-block-head">
+                  <h3 class="th-block-title"><fa-icon icon="search" />Keresés</h3>
+               </div>
+               <regor-ui-thread-search
+                  [limit]="threadLimit()"
+                  (resultsChanged)="onSearchResults($event)"
+                  (loadingChange)="onSearchLoading($event)"
+               />
+               <p class="th-hint">Üres mezőnél a legutóbbi thread-ek látszanak.</p>
+            </section>
+
+            <section class="th-block">
+               <div class="th-block-head">
+                  <h3 class="th-block-title"><fa-icon icon="ruler" />Találatok száma</h3>
+                  <output class="th-value">{{ shownLimit() }}</output>
+               </div>
+               <regor-range-selector
+                  [min]="5"
+                  [max]="50"
+                  [step]="1"
+                  [throttling]="150"
+                  [value]="threadLimit()"
+                  ariaLabel="Találatok száma"
+                  (rangeChangedDirty)="limitDraft.set($event)"
+                  (valueChange)="setThreadLimit($event)"
+               />
+            </section>
+
+            <div class="th-progress" [class.th-progress-active]="busy()" aria-hidden="true"></div>
+         </div>
+
+         <section class="th-results" [class.th-results-busy]="busy() && !searchActive()" aria-live="polite">
+            @for (thread of lastThreads(); track thread.threadId) {
+               <regor-thread-result [thread]="thread" />
+            } @empty {
+               @if (busy()) {
+                  <div class="th-skeletons" aria-hidden="true">
+                     @for (n of skeletonRows; track n) {
+                        <div class="th-skeleton"></div>
+                     }
+                  </div>
+               } @else {
+                  <div class="th-empty">
+                     <fa-icon class="th-empty-icon" [icon]="['fas', searchActive() ? 'frown' : 'comments']" />
+                     <p class="th-empty-title">
+                        {{ searchActive() ? 'Nincs találat' : 'Nincs megjeleníthető thread' }}
+                     </p>
+                     <p class="th-empty-text">
+                        {{
+                           searchActive()
+                              ? 'Próbálj másik kifejezést, vagy növeld a találatok számát.'
+                              : 'Az elmúlt időszakban nem volt aktív thread.'
+                        }}
+                     </p>
+                  </div>
+               }
+            }
+         </section>
       </div>
    `,
    styleUrls: ['./threads.component.scss'],
@@ -57,17 +95,39 @@ export class ThreadsComponent implements OnInit {
    private lastThreadsSub?: Subscription;
 
    public readonly lastThreads = signal<Thread[]>([]);
+   public readonly skeletonRows = [0, 1, 2];
    public streamMonitor = createMonitorSignal();
    public threadLimit = this.store.selectSignal(SettingsState.getThreadSearchLimit);
+
+   /** Slider value while dragging, so the label follows the thumb before it is committed. */
+   public readonly limitDraft = signal<number | null>(null);
+   public readonly shownLimit = computed(() => this.limitDraft() ?? this.threadLimit());
+
+   /** True while the list shows search results rather than the latest threads. */
+   public readonly searchActive = signal(false);
+   public readonly searchLoading = signal(false);
+   public readonly busy = computed(() => this.searchLoading() || this.streamMonitor().isActive);
+   public readonly subtitle = computed(() =>
+      this.searchActive() ? 'Keresési találatok' : 'A legutóbbi 24 óra aktív thread-jei',
+   );
 
    constructor() {}
 
    public setThreadLimit(limit: number) {
+      this.limitDraft.set(null);
       this.store.dispatch(new SetThreadSearchLimit(limit));
    }
 
+   public onSearchLoading(loading: boolean) {
+      this.searchLoading.set(loading);
+      if (loading) {
+         this.cancelLastThreads();
+      }
+   }
+
    public onSearchResults(threads: Thread[] | null) {
-      this.lastThreadsSub?.unsubscribe();
+      this.cancelLastThreads();
+      this.searchActive.set(threads !== null);
       if (threads) {
          this.lastThreads.set(threads);
       } else {
@@ -77,6 +137,13 @@ export class ThreadsComponent implements OnInit {
 
    public ngOnInit() {
       this.loadLastThreads();
+   }
+
+   // The in-flight request is replaced by a newer one (or no longer needed), so stop it.
+   private cancelLastThreads() {
+      this.lastThreadsSub?.unsubscribe();
+      this.lastThreadsSub = undefined;
+      this.streamMonitor.setInactive();
    }
 
    private loadLastThreads() {

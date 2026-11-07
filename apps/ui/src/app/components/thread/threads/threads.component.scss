@@ -1,56 +1,310 @@
+// Keep in sync with `$navbar-height` in app.component.scss (+ a small gap).
+$sticky-top: 4.7rem;
+$two-column: 1200px;
+
 :host {
    display: block;
+   color: var(--bs-primary);
+}
+
+.th-hero {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.75rem;
+   // Same height whatever the subtitle says.
+   min-height: 3.6rem;
+   margin: 0.2rem 0 1rem;
+}
+
+.th-hero-text {
+   min-width: 0;
 }
 
 .th-title {
-   margin: 0.4rem 0 0.8rem;
-   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+   margin: 0;
+   font-size: clamp(1.4rem, 2.8vw, 2rem);
    font-weight: 800;
-   letter-spacing: -0.02em;
-   background: linear-gradient(115deg, var(--bs-primary) 25%, rgba(var(--bs-primary-rgb), 0.55));
+   letter-spacing: -0.03em;
+   line-height: 1.15;
+   background: linear-gradient(115deg, var(--bs-primary) 30%, rgba(var(--bs-primary-rgb), 0.5));
    -webkit-background-clip: text;
    background-clip: text;
    -webkit-text-fill-color: transparent;
    color: transparent;
 }
 
-.th-section {
-   margin-bottom: 0.9rem;
-   padding: 0.9rem 1rem;
-   border-radius: 1.1rem;
-   color: var(--bs-primary);
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
-   background: linear-gradient(
-      160deg,
-      rgba(var(--bs-primary-rgb), 0.07),
-      rgba(var(--bs-primary-rgb), 0.02) 45%,
-      transparent
-   );
-   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+.th-subtitle {
+   margin: 0.25rem 0 0;
+   overflow: hidden;
+   font-size: 0.9rem;
+   font-weight: 500;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   opacity: 0.6;
 }
 
-.th-section-title {
+.th-count {
+   flex: 0 0 auto;
+   min-width: 2.4rem;
+   padding: 0.2rem 0.7rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   font-size: 0.85rem;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   text-align: center;
+}
+
+// #region Layout
+
+.th-layout {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 1rem;
+   align-items: start;
+
+   @media (min-width: $two-column) {
+      grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr);
+      gap: 1.25rem;
+   }
+}
+
+.th-panel {
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   gap: 1.25rem;
+   padding: 1.1rem;
+   overflow: hidden;
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background:
+      linear-gradient(
+         165deg,
+         rgba(var(--bs-primary-rgb), 0.08),
+         rgba(var(--bs-primary-rgb), 0.02) 40%,
+         transparent
+      ),
+      color-mix(in srgb, var(--bs-body-bg) 92%, transparent);
+   box-shadow:
+      0 1.4rem 2.6rem -1.8rem rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+   @media (min-width: 640px) and (max-width: #{$two-column - 0.02px}) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 1.5rem;
+   }
+
+   @media (min-width: $two-column) {
+      position: sticky;
+      top: $sticky-top;
+   }
+}
+
+// #endregion Layout
+
+// #region Panel blocks
+
+.th-block {
+   display: flex;
+   flex-direction: column;
+   gap: 0.7rem;
+   min-width: 0;
+}
+
+.th-block-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.6rem;
+   // Fits the value pill, so the blocks line up whether or not they have one.
+   min-height: 1.7rem;
+}
+
+.th-block-title {
    display: flex;
    align-items: center;
    gap: 0.55rem;
-   margin: 0 0 0.7rem;
-   font-size: 0.82rem;
-   font-weight: 700;
+   margin: 0;
+   font-size: 0.78rem;
+   font-weight: 800;
    text-transform: uppercase;
-   letter-spacing: 0.05em;
+   letter-spacing: 0.06em;
    opacity: 0.75;
 }
 
-.th-limit {
-   margin-top: 0.7rem;
+.th-value {
+   min-width: 4.2ch;
+   padding: 0.15rem 0.7rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
    font-size: 0.85rem;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   text-align: center;
 }
+
+.th-hint {
+   margin: 0;
+   font-size: 0.8rem;
+   font-weight: 500;
+   opacity: 0.55;
+}
+
+// The typeahead is shared; here it gets the same roomy, touch-friendly size as the other search fields.
+.th-panel ::ng-deep {
+   .ui-typeahead {
+      min-height: 2.9rem;
+      padding: 0 0.4rem 0 0.95rem;
+   }
+
+   .ui-typeahead__input {
+      padding: 0.5rem 0;
+      // 16px keeps iOS Safari from zooming the page on focus
+      font-size: 1rem;
+
+      &::placeholder {
+         color: var(--primary-dimmed);
+         opacity: 1;
+      }
+   }
+
+   .ui-typeahead__action {
+      width: 2rem;
+      height: 2rem;
+   }
+}
+
+.th-progress {
+   position: absolute;
+   inset: auto 0 0;
+   height: 3px;
+   overflow: hidden;
+   opacity: 0;
+   transition: opacity 0.2s ease;
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--bs-primary), transparent);
+      animation: th-progress 1.3s ease-in-out infinite;
+   }
+}
+
+.th-progress-active {
+   opacity: 1;
+}
+
+@keyframes th-progress {
+   from {
+      transform: translateX(-100%);
+   }
+
+   to {
+      transform: translateX(250%);
+   }
+}
+
+// #endregion Panel blocks
+
+// #region Results
 
 .th-results {
-   display: flex;
-   flex-direction: column;
+   min-width: 0;
 }
 
-.thread-subpart {
-   border-left-width: 0.1rem !important;
+// Only the pre-search list is replaced wholesale; search results fill in progressively and stay fully opaque.
+.th-results-busy regor-thread-result {
+   opacity: 0.55;
+   transition: opacity 0.2s ease;
+}
+
+.th-skeletons {
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+}
+
+.th-skeleton {
+   height: 11rem;
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.12) 50%, transparent 70%) 0 0 /
+         250% 100%,
+      rgba(var(--bs-primary-rgb), 0.05);
+   animation: th-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes th-shimmer {
+   from {
+      background-position:
+         150% 0,
+         0 0;
+   }
+
+   to {
+      background-position:
+         -100% 0,
+         0 0;
+   }
+}
+
+.th-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   min-height: 16rem;
+   padding: 2rem 1.5rem;
+   border-radius: 1.4rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.28);
+   background: rgba(var(--bs-primary-rgb), 0.03);
+   text-align: center;
+}
+
+.th-empty-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 3.6rem;
+   height: 3.6rem;
+   margin-bottom: 0.9rem;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 1.3rem;
+   opacity: 0.85;
+}
+
+.th-empty-title {
+   margin: 0;
+   font-size: 1.05rem;
+   font-weight: 800;
+}
+
+.th-empty-text {
+   max-width: 26rem;
+   margin: 0.35rem 0 0;
+   font-size: 0.88rem;
+   font-weight: 500;
+   opacity: 0.6;
+}
+
+// #endregion Results
+
+@media (prefers-reduced-motion: reduce) {
+   .th-progress::after,
+   .th-skeleton {
+      animation: none;
+   }
+
+   .th-progress,
+   .th-results-busy regor-thread-result {
+      transition: none;
+   }
 }

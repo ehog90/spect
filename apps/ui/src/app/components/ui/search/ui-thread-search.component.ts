@@ -19,6 +19,7 @@ import { UiTypeaheadComponent } from '../typeahead/ui-typeahead.component';
          [debounceMs]="400"
          [showPanel]="false"
          (resultsChanged)="resultsChanged.emit($event)"
+         (loadingChange)="loadingChange.emit($event)"
       />
       <ng-template #threadTemplate let-model="item">
          <div class="ui-typeahead-match">
@@ -50,6 +51,7 @@ export class UiThreadSearchComponent {
    public readonly placeholder = input('Thread keresése');
    public readonly limit = input(10);
    public readonly resultsChanged = output<Thread[] | null>();
+   public readonly loadingChange = output<boolean>();
 
    public readonly search = (term: string): Observable<Thread[]> =>
       this.threadDataService

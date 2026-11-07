@@ -6,17 +6,19 @@ import {
    TemplateRef,
    ViewEncapsulation,
    computed,
+   effect,
    input,
    model,
    output,
    signal,
+   untracked,
    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { EMPTY, Observable, Subject, concat, defer, of, timer } from 'rxjs';
-import { catchError, debounce, switchMap, tap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 
 export type UiTypeaheadItemContext<T> = {
    $implicit: T;
@@ -134,6 +136,8 @@ export class UiTypeaheadComponent<T = unknown> {
    public readonly keyword = model('');
    public readonly selected = output<T>();
    public readonly resultsChanged = output<T[] | null>();
+   /** Emits whenever a search starts or ends (including being replaced by a newer one). */
+   public readonly loadingChange = output<boolean>();
 
    public readonly activeIndex = signal(0);
    public readonly loading = signal(false);
@@ -157,24 +161,28 @@ export class UiTypeaheadComponent<T = unknown> {
    constructor() {
       this.term$
          .pipe(
-            debounce((term) => (term ? timer(this.debounceMs()) : of(0))),
+            // Switching on every keystroke (not only after the debounce) aborts the search in flight immediately.
             switchMap((term) => {
                if (!term) {
                   return of(null);
                }
-               this.loading.set(true);
-               this.noResults.set(false);
-               let received = false;
-               // Each emission is the full result list so far, so streamed searches fill the panel progressively.
-               // Loading ends only when the search completes (or a newer term replaces it).
-               return concat(
-                  this.search()(term).pipe(
-                     tap(() => (received = true)),
-                     catchError(() => of([] as T[])),
-                  ),
-                  defer(() => {
-                     this.loading.set(false);
-                     return received ? EMPTY : of([] as T[]);
+               return timer(this.debounceMs()).pipe(
+                  switchMap(() => {
+                     this.loading.set(true);
+                     this.noResults.set(false);
+                     let received = false;
+                     // Each emission is the full result list so far, so streamed searches fill the panel progressively.
+                     // Loading ends only when the search completes (or a newer term replaces it).
+                     return concat(
+                        this.search()(term).pipe(
+                           tap(() => (received = true)),
+                           catchError(() => of([] as T[])),
+                        ),
+                        defer(() => {
+                           this.loading.set(false);
+                           return received ? EMPTY : of([] as T[]);
+                        }),
+                     );
                   }),
                );
             }),
@@ -191,6 +199,24 @@ export class UiTypeaheadComponent<T = unknown> {
             this.showResults(visible);
             this.resultsChanged.emit(visible);
          });
+
+      effect(() => this.loadingChange.emit(this.loading()));
+
+      // A different limit changes what the search returns, so run the current term again.
+      let firstLimit = true;
+      effect(() => {
+         this.limit();
+         if (firstLimit) {
+            firstLimit = false;
+            return;
+         }
+         untracked(() => {
+            const term = this.keyword().trim();
+            if (term) {
+               this.term$.next(term);
+            }
+         });
+      });
    }
 
    // #region Public Methods
