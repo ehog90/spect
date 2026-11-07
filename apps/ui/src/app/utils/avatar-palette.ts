@@ -30,6 +30,13 @@ const MIN_TEXT_SHARE = 0.05;
 const MIN_SURFACE_SHARE = 0.1;
 /** Portion of a family's most luminous pixels averaged into its bright shade (skips lone highlights). */
 const BRIGHT_PORTION = 0.4;
+/**
+ * How many times a pixel at the extreme centre/edge is replicated when building the
+ * spatially-weighted pixel lists.  A pixel at normalised distance d contributes
+ * round(ZONE_WEIGHT*(1-d)) copies to the centre list and round(ZONE_WEIGHT*d) to the
+ * edge list, so dominant colours in each zone win the relevant family election.
+ */
+const ZONE_WEIGHT = 4;
 /** The surface starts this deep, and only goes below the hued floor (towards black) as a last resort. */
 const SURFACE_START_LIGHTNESS = 0.16;
 const SURFACE_HUED_FLOOR = 0.05;
@@ -40,23 +47,28 @@ const LIGHTNESS_STEP = 0.01;
  * The text takes the brightest dominant colour of the picture; the surface takes another
  * dominant colour, or a deep shade of the text's own hue. Contrast is then guaranteed by
  * deepening the surface first, so the text colour stays recognisable wherever possible.
+ *
+ * Centre pixels are weighted toward the light colour (the subject of the image usually sits
+ * there) and edge pixels toward the dark/surface colour.
  */
-export function extractAvatarPalette(pixels: Uint8ClampedArray): AvatarPalette | null {
-   const opaque = readOpaquePixels(pixels);
-   if (opaque.length === 0) {
+export function extractAvatarPalette(pixels: Uint8ClampedArray, size: number): AvatarPalette | null {
+   const { center, edge } = readPixelsByZone(pixels, size);
+   if (center.length === 0 && edge.length === 0) {
       return null;
    }
+   const fallbackPixels = center.length > 0 ? center : edge;
 
-   const families = groupByHue(opaque);
+   const centerFamilies = groupByHue(center);
    const textFamily = pickBest(
-      families.filter((family) => family.share >= MIN_TEXT_SHARE),
+      centerFamilies.filter((family) => family.share >= MIN_TEXT_SHARE),
       (family) => 0.5 + relativeLuminance(family.bright) + 0.5 * saturation(family.bright),
    );
    // Greyscale avatars have no colour family; their brightest tones become the text colour.
-   const text = textFamily?.bright ?? brightestShade(opaque);
+   const text = textFamily?.bright ?? brightestShade(fallbackPixels);
 
+   const edgeFamilies = groupByHue(edge);
    const surfaceFamily = pickBest(
-      families.filter((family) => family !== textFamily && family.share >= MIN_SURFACE_SHARE),
+      edgeFamilies.filter((family) => family.share >= MIN_SURFACE_SHARE),
       (family) => 0.25 + saturation(family.average),
    );
    const surfaceBase = surfaceFamily?.average ?? text;
@@ -66,14 +78,27 @@ export function extractAvatarPalette(pixels: Uint8ClampedArray): AvatarPalette |
    return { dark: toCss(resolvedDark), light: toCss(resolvedLight) };
 }
 
-function readOpaquePixels(pixels: Uint8ClampedArray): Rgb[] {
-   const opaque: Rgb[] = [];
-   for (let index = 0; index < pixels.length; index += 4) {
-      if (pixels[index + 3] >= 128) {
-         opaque.push([pixels[index], pixels[index + 1], pixels[index + 2]]);
-      }
+function readPixelsByZone(pixels: Uint8ClampedArray, size: number): { center: Rgb[]; edge: Rgb[] } {
+   const cx = (size - 1) / 2;
+   const cy = (size - 1) / 2;
+   const maxDist = Math.sqrt(cx * cx + cy * cy);
+   const center: Rgb[] = [];
+   const edge: Rgb[] = [];
+
+   for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] < 128) continue;
+      const pixelIndex = i / 4;
+      const x = pixelIndex % size;
+      const y = Math.floor(pixelIndex / size);
+      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2) / maxDist;
+      const rgb: Rgb = [pixels[i], pixels[i + 1], pixels[i + 2]];
+
+      const centerCount = Math.round(ZONE_WEIGHT * (1 - dist));
+      const edgeCount = Math.round(ZONE_WEIGHT * dist);
+      for (let k = 0; k < centerCount; k++) center.push(rgb);
+      for (let k = 0; k < edgeCount; k++) edge.push(rgb);
    }
-   return opaque;
+   return { center, edge };
 }
 
 function groupByHue(opaque: Rgb[]): ColorFamily[] {

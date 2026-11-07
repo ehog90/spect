@@ -35,7 +35,7 @@ export class AvatarPaletteService {
       try {
          context.clearRect(0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
          context.drawImage(image, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
-         return extractAvatarPalette(context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data);
+         return extractAvatarPalette(context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data, SAMPLE_SIZE);
       } catch {
          // A cross-origin image without CORS taints the canvas; fall back to the default styling.
          return null;
