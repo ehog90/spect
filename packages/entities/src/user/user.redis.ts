@@ -1,4 +1,4 @@
-import { UserStatus } from './user.rest';
+import { UserStatus } from './user.rest.js';
 
 export interface ICachedUserBenchmark {
   d: Date;

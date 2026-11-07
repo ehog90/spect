@@ -1,4 +1,4 @@
-import { IUserBasic } from './user.rest';
+import { IUserBasic } from './user.rest.js';
 
 export interface IBulkUserRequest {
   userIds: string[];

@@ -1,6 +1,6 @@
-import { LivePostBody } from './post.live';
-import { DisqusPost } from './post.rest';
-import { DisqusThread } from './thread.rest';
+import { LivePostBody } from './post.live.js';
+import { DisqusPost } from './post.rest.js';
+import { DisqusThread } from './thread.rest.js';
 
 export class DisqusComment {
   public forumId?: string;

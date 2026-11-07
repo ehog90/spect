@@ -1,4 +1,4 @@
-import { RedisKey } from './keys.redis';
+import { RedisKey } from './keys.redis.js';
 
 export function getRedisKey(key: RedisKey, value: string): string {
   return `${key}${value}`;

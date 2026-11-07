@@ -1,6 +1,6 @@
-import { LivePostBody } from './post.live';
-import { LiveTypingBody } from './typing.live';
-import { LiveVoteBody } from './vote.live';
+import { LivePostBody } from './post.live.js';
+import { LiveTypingBody } from './typing.live.js';
+import { LiveVoteBody } from './vote.live.js';
 
 export interface LiveRoot {
   version: number;

@@ -1,4 +1,4 @@
-import { LiveVoteBody } from './vote.live';
+import { LiveVoteBody } from './vote.live.js';
 
 type VoteType = 'UPVOTE' | 'DOWNVOTE' | 'VOTE_REMOVAL';
 type VoteTypeEmoji = '👍' | '👎' | '🖐️';

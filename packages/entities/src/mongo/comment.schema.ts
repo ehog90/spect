@@ -11,10 +11,10 @@ export class CommentBodyEntity {
   time: Date;
 }
 
-@Schema({ collection: 'comments-ttl' })
+@Schema({ collection: 'comments-all' })
 export class Comment {
   @Prop()
   comment: CommentBodyEntity;
 }
 
-export const CommentTtlSchema = SchemaFactory.createForClass(Comment);
+export const CommentSchema = SchemaFactory.createForClass(Comment);

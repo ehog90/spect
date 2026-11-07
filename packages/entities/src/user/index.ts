@@ -1,3 +1,3 @@
-export * from './user.redis';
-export * from './user.rest';
-export * from './user';
+export * from './user.redis.js';
+export * from './user.rest.js';
+export * from './user.js';

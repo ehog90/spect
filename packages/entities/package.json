@@ -2,10 +2,25 @@
   "name": "@ehog90/spect-entities",
   "version": "4.0.0",
   "description": "Entity package for spect.",
+  "main": "./cjs/index.js",
+  "module": "./esm/index.js",
+  "types": "./cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./esm/index.d.ts",
+        "default": "./esm/index.js"
+      },
+      "require": {
+        "types": "./cjs/index.d.ts",
+        "default": "./cjs/index.js"
+      }
+    }
+  },
   "scripts": {
-    "prebuild": "rimraf dist/ *.tgz",
-    "build": "tsc -p tsconfig.json",
-    "postbuild": "copyfiles package.json dist/",
+    "prebuild": "rimraf dist/ --glob *.tgz",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json",
+    "postbuild": "copyfiles package.json dist/ && copyfiles -u 1 \"build-templates/**/package.json\" dist/",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "husky-install": "husky install"
   },

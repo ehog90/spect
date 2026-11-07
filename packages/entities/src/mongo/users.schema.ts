@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { UserStatus } from '../user';
+import { UserStatus } from '../user/index.js';
 
 export type UserDocument = User & Document;
 
