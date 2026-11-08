@@ -1,16 +1,29 @@
-import { Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+   Component,
+   DestroyRef,
+   OnInit,
+   AnimationCallbackEvent,
+   computed,
+   effect,
+   inject,
+   signal,
+   untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WatchedForum } from '@app/types/forum.type';
 import { User } from '@app/types/user.type';
 import { CadreSheetComponent } from '@components/cadre-sheets/cadre-sheet/cadre-sheet.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { chunk, deburr, uniq } from '@helpers/array-utils';
+import { ANIMATION_EASING, ANIMATION_MS, prefersReducedMotion } from '@helpers/motion';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { LiveDataService } from '@services/live-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { SafeHtmlPipe } from '@pipes/safe-html.pipe';
 import { ActiveUserComponent } from '../active-user/active-user.component';
+import { AnimateHeightDirective } from '../../directives/animate-height.directive';
+import { FlipListDirective } from '../../directives/flip-list.directive';
 
 const BULK_USER_CHUNK_SIZE = 20;
 const CLOCK_TICK_MS = 10_000;
@@ -29,20 +42,28 @@ type ForumSection = {
 
 const normalize = (text: string | null | undefined) => deburr((text ?? '').toLowerCase());
 
+const collator = new Intl.Collator('hu', { sensitivity: 'base' });
+
+const displayNameOf = (user: User | null | undefined, userId: string) =>
+   user?.customName || user?.lastKnownNames?.displayName || user?.lastKnownNames?.userName || userId;
+
 const userMatches = (user: User | null | undefined, userId: string, query: string) => {
    if (!user) {
       return userId.toLowerCase() === query;
    }
-   return [user.customName, user.lastKnownNames?.displayName, user.lastKnownNames?.userName, user.userId].some(
-      (text) => normalize(text).includes(query),
-   );
+   return [
+      user.customName,
+      user.lastKnownNames?.displayName,
+      user.lastKnownNames?.userName,
+      user.userId,
+   ].some((text) => normalize(text).includes(query));
 };
 
 @Component({
    selector: 'regor-last-active-users',
    templateUrl: './last-active-users.component.html',
    styleUrl: './last-active-users.component.scss',
-   imports: [ActiveUserComponent, FaIconComponent, SafeHtmlPipe],
+   imports: [ActiveUserComponent, AnimateHeightDirective, FaIconComponent, FlipListDirective, SafeHtmlPipe],
 })
 export class LastActiveUsersComponent implements OnInit {
    private readonly destroyRef = inject(DestroyRef);
@@ -89,7 +110,18 @@ export class LastActiveUsersComponent implements OnInit {
 
       return forums
          .map<ForumSection>((forum) => {
-            const active = activeByForum.get(forum.disqusID) ?? [];
+            const active = (activeByForum.get(forum.disqusID) ?? [])
+               .map((user) => ({ ...user, time: Date.parse(user.lastActiveAt) || 0 }))
+               .sort(
+                  (a, b) =>
+                     b.time - a.time ||
+                     collator.compare(
+                        displayNameOf(users.get(a.userId), a.userId),
+                        displayNameOf(users.get(b.userId), b.userId),
+                     ) ||
+                     a.userId.localeCompare(b.userId),
+               )
+               .map(({ userId, lastActiveAt }) => ({ userId, lastActiveAt }));
             const name = forum.name || forum.disqusID;
             return {
                forumId: forum.disqusID,
@@ -104,7 +136,8 @@ export class LastActiveUsersComponent implements OnInit {
                   : active,
             };
          })
-         .filter((section) => !query || section.users.length > 0);
+         .filter((section) => !query || section.users.length > 0)
+         .sort((a, b) => collator.compare(a.name, b.name) || a.forumId.localeCompare(b.forumId));
    });
 
    public readonly matchedUsers = computed(() =>
@@ -135,6 +168,35 @@ export class LastActiveUsersComponent implements OnInit {
 
    public userOf(userId: string) {
       return this.users().get(userId);
+   }
+
+   public collapseSection(event: AnimationCallbackEvent) {
+      const element = event.target as HTMLElement;
+      if (prefersReducedMotion()) {
+         event.animationComplete();
+         return;
+      }
+      const collapsed = {
+         height: '0px',
+         paddingTop: '0px',
+         paddingBottom: '0px',
+         marginBottom: '0px',
+         borderTopWidth: '0px',
+         borderBottomWidth: '0px',
+         opacity: 0,
+      };
+      element
+         .animate(
+            [
+               { height: `${element.getBoundingClientRect().height}px`, overflow: 'hidden', opacity: 1 },
+               { ...collapsed, overflow: 'hidden' },
+            ],
+            { duration: ANIMATION_MS, easing: ANIMATION_EASING, fill: 'forwards' },
+         )
+         .finished.then(
+            () => event.animationComplete(),
+            () => event.animationComplete(),
+         );
    }
 
    public setQuery(value: string) {

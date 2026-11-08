@@ -18,6 +18,17 @@
    }
 }
 
+@keyframes lau-leave {
+   from {
+      opacity: 1;
+      transform: scale(1);
+   }
+   to {
+      opacity: 0;
+      transform: scale(0.94);
+   }
+}
+
 :host {
    display: block;
    color: var(--bs-primary);
@@ -160,6 +171,7 @@
 }
 
 .lau-forum {
+   box-sizing: border-box;
    margin-bottom: 1rem;
    padding: 0.9rem 1rem 1rem;
    border-radius: 1.25rem;
@@ -171,6 +183,10 @@
       transparent
    );
    box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+}
+
+.lau-section-enter {
+   animation: lau-enter 0.3s ease-out backwards;
 }
 
 .lau-forum-head {
@@ -247,7 +263,15 @@
 }
 
 .lau-tile {
-   animation: lau-enter 0.25s ease-out backwards;
+   // only new tiles animate; moved tiles are handled by the FLIP directive
+   &.lau-enter {
+      animation: lau-enter 0.28s ease-out backwards;
+   }
+
+   &.lau-leave {
+      pointer-events: none;
+      animation: lau-leave 0.2s ease-in forwards;
+   }
 }
 
 .lau-empty,
@@ -304,6 +328,9 @@
 
 @media (prefers-reduced-motion: reduce) {
    .lau-tile,
+   .lau-tile.lau-enter,
+   .lau-tile.lau-leave,
+   .lau-section-enter,
    .lau-skel,
    .lau-search,
    .lau-search-clear {

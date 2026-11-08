@@ -60,7 +60,14 @@
    </section>
 } @else {
    @for (section of sections(); track section.forumId) {
-      <section class="lau-forum" [style.--forum-bg]="section.background" [style.--forum-fg]="section.foreground">
+      <section
+         class="lau-forum"
+         regorAnimateHeight
+         animate.enter="lau-section-enter"
+         [animate.leave]="collapseSection"
+         [style.--forum-bg]="section.background"
+         [style.--forum-fg]="section.foreground"
+      >
          <div class="lau-forum-head">
             <span class="lau-badge">
                <span class="lau-badge-icon">
@@ -77,10 +84,13 @@
             </span>
          </div>
          @if (section.users.length) {
-            <div class="lau-grid">
+            <div class="lau-grid" regorFlipList>
                @for (activeUser of section.users; track activeUser.userId) {
                   <regor-active-user
                      class="lau-tile"
+                     animate.enter="lau-enter"
+                     animate.leave="lau-leave"
+                     [attr.data-flip-id]="activeUser.userId"
                      [userId]="activeUser.userId"
                      [user]="userOf(activeUser.userId)"
                      [lastActiveAt]="activeUser.lastActiveAt"
