@@ -12,7 +12,7 @@ describe('DaoService', () => {
   let updateOne: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    aggregate = vi.fn();
+    aggregate = vi.fn().mockReturnValue({ exec: vi.fn().mockResolvedValue([]) });
     updateOne = vi.fn().mockResolvedValue({});
     const module: TestingModule = await Test.createTestingModule({
       providers: [

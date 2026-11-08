@@ -115,13 +115,13 @@ export class UserManagerService {
   }
 
   public async checkOutdatedUsers(hours: number) {
-    const outdatedUsers = this.dao.getOutdatedUsers(hours);
     this.logger.log(
       `🔄 Checking users not updated in the last ${hours} hour(s)...`,
     );
+    const outdatedUsers = await this.dao.getOutdatedUsers(hours);
     let cnt = 0;
     let failed = 0;
-    for await (const user of outdatedUsers.cursor()) {
+    for (const user of outdatedUsers) {
       try {
         await this.fetchAndStoreUser(user.userId);
         ++cnt;

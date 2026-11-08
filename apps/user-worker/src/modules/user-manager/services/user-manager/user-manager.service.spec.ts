@@ -10,11 +10,8 @@ import { UserManagerService } from './user-manager.service';
 const makeComment = (userId: string) =>
   ({ commentBody: { author: { userId } } }) as unknown as DisqusComment;
 
-const outdatedCursor = (...users: { userId: string }[]) => ({
-  cursor: async function* () {
-    yield* users;
-  },
-});
+const outdatedCursor = (...users: { userId: string }[]) =>
+  Promise.resolve(users);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const savedUserUpdated = (userId: string, ageMs: number) => ({
@@ -257,12 +254,7 @@ describe('UserManagerService', () => {
   it('allows only one outdated users run at a time', async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));
-    dao.getOutdatedUsers.mockReturnValue({
-      cursor: async function* () {
-        await gate;
-        yield* [];
-      },
-    });
+    dao.getOutdatedUsers.mockReturnValue(gate.then(() => []));
     redisCache.tryAcquireLock
       .mockResolvedValueOnce(true)
       .mockResolvedValueOnce(false);
@@ -277,12 +269,7 @@ describe('UserManagerService', () => {
   });
 
   it('releases the outdated users lock when a run fails', async () => {
-    dao.getOutdatedUsers.mockReturnValue({
-      cursor: async function* () {
-        yield* [];
-        throw new Error('mongo down');
-      },
-    });
+    dao.getOutdatedUsers.mockRejectedValueOnce(new Error('mongo down'));
 
     expect(await service.startOutdatedUsersCheck(24)).toBe(true);
     await vi.waitUntil(() => redisCache.releaseLock.mock.calls.length > 0);
