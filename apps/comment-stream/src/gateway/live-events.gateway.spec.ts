@@ -3,6 +3,7 @@ import type {
   BackfillProgressMessage,
   Comment,
   LiveThreadsMessage,
+  RecentActiveUsersMessage,
   TickEvent,
   Vote,
 } from '../types/live-events.types.js';
@@ -112,6 +113,74 @@ describe('LiveEventsGateway backfill progress', () => {
 
     expect(server.to).toHaveBeenCalledWith('backfill_progress');
     expect(roomEmit).toHaveBeenCalledWith('backfill_progress', backfill);
+  });
+});
+
+const recentActiveUsers: RecentActiveUsersMessage = {
+  windowMinutes: 15,
+  forums: [
+    {
+      forumId: 'forum',
+      users: [{ userId: 'u1', lastActiveAt: '2026-11-01T10:00:00Z' }],
+    },
+  ],
+  updatedAt: '2026-11-01T10:00:00Z',
+};
+
+describe('LiveEventsGateway recent active users', () => {
+  let gateway: LiveEventsGateway;
+  let roomEmit: ReturnType<typeof vi.fn>;
+  let server: { to: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    gateway = new LiveEventsGateway();
+    roomEmit = vi.fn();
+    server = { to: vi.fn(() => ({ emit: roomEmit })) };
+    (gateway as unknown as { server: typeof server }).server = server;
+  });
+
+  function fakeClient() {
+    return { id: 'c1', join: vi.fn(async () => {}), emit: vi.fn() };
+  }
+
+  it('sends nothing on join when no state is known yet', () => {
+    const client = fakeClient();
+    gateway.joinRoom(client as never, 'recent_active_users');
+
+    expect(client.join).toHaveBeenCalledWith('recent_active_users');
+    expect(client.emit).not.toHaveBeenCalled();
+  });
+
+  it('sends the last state to a client that joins the room', () => {
+    gateway.emitRecentActiveUsers(recentActiveUsers);
+
+    const client = fakeClient();
+    gateway.joinRoom(client as never, 'recent_active_users');
+
+    expect(client.emit).toHaveBeenCalledTimes(1);
+    expect(client.emit).toHaveBeenCalledWith(
+      'recent_active_users',
+      recentActiveUsers,
+    );
+  });
+
+  it('does not send the state when joining other rooms', () => {
+    gateway.emitRecentActiveUsers(recentActiveUsers);
+
+    const client = fakeClient();
+    gateway.joinRoom(client as never, 'live_threads');
+
+    expect(client.emit).not.toHaveBeenCalled();
+  });
+
+  it('broadcasts updates to the recent_active_users room', () => {
+    gateway.emitRecentActiveUsers(recentActiveUsers);
+
+    expect(server.to).toHaveBeenCalledWith('recent_active_users');
+    expect(roomEmit).toHaveBeenCalledWith(
+      'recent_active_users',
+      recentActiveUsers,
+    );
   });
 });
 

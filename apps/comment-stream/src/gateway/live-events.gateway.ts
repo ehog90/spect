@@ -15,6 +15,7 @@ import type {
   BackfillProgressMessage,
   Comment,
   LiveThreadsMessage,
+  RecentActiveUsersMessage,
   SavedMedia,
   TickEvent,
   Vote,
@@ -36,6 +37,7 @@ export class LiveEventsGateway
   private readonly logger = new Logger(LiveEventsGateway.name);
   private liveThreads: LiveThreadsMessage | null = null;
   private backfillProgress: BackfillProgressMessage | null = null;
+  private recentActiveUsers: RecentActiveUsersMessage | null = null;
 
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;
@@ -68,6 +70,10 @@ export class LiveEventsGateway
   ): void {
     void client.join(room);
     this.logger.log(`🚪 Client ${client.id} joined room: ${room}`);
+    if (room === LIVE_EVENT_ROOMS.recent_active_users && this.recentActiveUsers) {
+      client.emit('recent_active_users', this.recentActiveUsers);
+      this.logger.log(`📡 Sent recent active users state to client ${client.id}`);
+    }
   }
 
   @SubscribeMessage('leave-room')
@@ -180,6 +186,16 @@ export class LiveEventsGateway
       .emit('backfill_progress', message);
     this.logger.log(
       `🗂️ Emitted backfill progress ${message.backfillId}: ${message.status} (${message.forumsCompleted}/${message.forumsTotal} forums, ${message.totalComments} comments)`,
+    );
+  }
+
+  emitRecentActiveUsers(message: RecentActiveUsersMessage): void {
+    this.recentActiveUsers = message;
+    this.server
+      .to(LIVE_EVENT_ROOMS.recent_active_users)
+      .emit('recent_active_users', message);
+    this.logger.log(
+      `👥 Emitted recent active users: ${message.forums.length} forums, ${message.forums.reduce((total, forum) => total + forum.users.length, 0)} users`,
     );
   }
 

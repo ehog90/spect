@@ -2,6 +2,7 @@ import type {
   BackfillProgressMessage,
   Comment,
   LiveThreadsMessage,
+  RecentActiveUsersMessage,
   SavedMedia,
   TickEvent,
   Vote,
@@ -15,6 +16,7 @@ export const LIVE_EVENT_ROOMS = {
   regorings: 'regorings',
   live_threads: 'live_threads',
   backfill_progress: 'backfill_progress',
+  recent_active_users: 'recent_active_users',
 } as const;
 
 export type LiveEventRoom =
@@ -39,4 +41,5 @@ export type LiveEventsServerEvents = {
   regorings: (comment: Comment) => void;
   live_threads: (message: LiveThreadsMessage) => void;
   backfill_progress: (message: BackfillProgressMessage) => void;
+  recent_active_users: (message: RecentActiveUsersMessage) => void;
 };

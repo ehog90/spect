@@ -3,6 +3,7 @@ import { LiveEventsModule } from '../gateway/live-events.module.js';
 import { BackfillProgressConsumerService } from './backfill-progress-consumer.service.js';
 import { CommentConsumerService } from './comment-consumer.service.js';
 import { LiveThreadsConsumerService } from './live-threads-consumer.service.js';
+import { RecentActiveUsersConsumerService } from './recent-active-users-consumer.service.js';
 
 @Module({
   imports: [LiveEventsModule],
@@ -10,6 +11,7 @@ import { LiveThreadsConsumerService } from './live-threads-consumer.service.js';
     CommentConsumerService,
     LiveThreadsConsumerService,
     BackfillProgressConsumerService,
+    RecentActiveUsersConsumerService,
   ],
 })
 export class KafkaModule {}

@@ -220,6 +220,55 @@ socket.on('backfill_progress', (message: BackfillProgressMessage) => {
 - If a snapshot has already been received, the client gets it immediately on connect.
 - Each later Kafka message is broadcast to the room as a `backfill_progress` event with the same payload.
 
+## Recent active users
+
+Kafka topic `recent_active_users` holds the users who recently commented, for every forum, in one message. The message is the whole dataset, so consumers replace their entire state with every message.
+
+The topic uses the fixed key `recent_active_users`, and it must be configured with `cleanup.policy=compact`. A new consumer then always finds the current state as the last message. Consumers should not treat the topic as an event log.
+
+```ts
+type RecentActiveUsersMessage = {
+  // Activity window the snapshot covers, in minutes.
+  windowMinutes: number;
+  // Every forum with at least one active user in the window, sorted by forumId.
+  forums: {
+    forumId: string;
+    // Users of this forum active in the window, sorted by lastActiveAt descending, then userId ascending.
+    users: { userId: string; lastActiveAt: string }[];
+  }[];
+  // ISO 8601 timestamp of when the message was published.
+  updatedAt: string;
+};
+```
+
+### How this service produces the topic
+
+- The service reads the `comments` topic read-only, with its own consumer group (`<KAFKA_CONSUMER_GROUP_ID>-active-users`). It does not write to `comments` and does not commit offsets for the other consumers' groups.
+- Each comment moves its author's latest activity in its forum forward. Live and backfilled comments both count.
+- A publish happens when a comment changes the dataset, debounced to at most one publish per second. A sweep runs every minute. It prunes users who aged out of the window and retries failed publishes.
+- The first sweep after startup always publishes, even if the dataset is empty. Nothing is published until the last state has been read back from the topic, so a restart never publishes a partial state.
+- Comment offsets are committed only after a successful publish.
+- The window is set by `RECENT_ACTIVE_USERS_MINUTES` (default `15`). Other values fall back to the default.
+- Run one instance of this service. The active-user state is held in memory.
+
+### How this service relays the topic
+
+It uses the same snapshot consumer as live threads. Clients receive the state through the `recent_active_users` Socket.IO event described below.
+
+### Socket.IO
+
+Clients must join the room to receive the state:
+
+```ts
+socket.emit('join-room', 'recent_active_users');
+socket.on('recent_active_users', (message: RecentActiveUsersMessage) => {
+  // replace the whole local state with message
+});
+```
+
+- Joining sends the latest state to that client only, if one has been received.
+- Each later Kafka message is broadcast to the `recent_active_users` room as a `recent_active_users` event with the same payload.
+
 ## Thread subscriptions
 
 A UI that shows a single thread can subscribe to that thread's events instead of filtering the global streams.

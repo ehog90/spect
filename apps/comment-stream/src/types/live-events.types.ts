@@ -88,6 +88,22 @@ export type LiveThreadsMessage = {
    updatedAt: string;
 };
 
+export type RecentActiveUser = {
+   userId: string;
+   lastActiveAt: string;
+};
+
+export type RecentActiveUsersForum = {
+   forumId: string;
+   users: RecentActiveUser[];
+};
+
+export type RecentActiveUsersMessage = {
+   windowMinutes: number;
+   forums: RecentActiveUsersForum[];
+   updatedAt: string;
+};
+
 export type BackfillStatus = 'started' | 'in_progress' | 'completed' | 'failed';
 
 export type BackfillForumProgress = {
