@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { AppService } from './app.service';
 import { HealthController } from './health.controller';
+import { ActiveUsersModule } from './modules/active-users/active-users.module';
 import { DisqusFetcherModule } from './modules/disqus-fetcher/disqus-fetcher.module';
 import { EnricherModule } from './modules/enricher/enricher.module';
 import { MessageBrokerModule } from './modules/message-broker/message-broker.module';
@@ -19,6 +20,7 @@ import { UserWorkerModule } from './modules/user-worker/user-worker.module';
     MessageBrokerModule,
     EnricherModule,
     UserWorkerModule,
+    ActiveUsersModule,
   ],
   providers: [AppService],
   controllers: [HealthController],

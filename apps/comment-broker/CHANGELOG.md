@@ -1,5 +1,101 @@
 # Changelog
 
+## 2026-11-8.1
+
+### Added
+
+- Kafka topic `recent_active_users`: the users who recently commented, for every forum, in one message. Each message is the whole dataset, so consumers replace their entire state with every message. The message is published when a new comment changes the dataset (debounced: at most one publish per second per batch of comments), and by a sweep every minute, which publishes it again when users age out of the window. After a broker (re)start, the first sweep publishes the current dataset, even if empty. Failed publishes are retried on the next sweep.
+- `ActiveUsersModule` (`src/modules/active-users/`) with `RecentActiveUsersService` and `NewCommentActiveUsersHandler`. The handler listens to `NewCommentEvent`, so live comments and backfilled comments are both counted.
+- `RECENT_ACTIVE_USERS_MINUTES` sets the activity window in minutes (default `15`). Other values fall back to the default.
+- Internal state (not for consumers): Redis sorted set `AU_ACTIVE_USERS`, member `[forumId, userId]` as JSON, score = latest activity in epoch ms. Activity only moves forward: an older comment never overwrites a newer time.
+
+### Consumer documentation
+
+Topic `recent_active_users` uses the fixed key `recent_active_users`, so every message is the latest state of the whole dataset. The topic must be configured with `cleanup.policy=compact`, so a new consumer always finds the current state as the last message. Consumers should not treat the topic as an event log, and they do not need Redis.
+
+```ts
+type RecentActiveUsersMessage = {
+  // Activity window the snapshot covers, in minutes.
+  windowMinutes: number;
+  // Every forum with at least one active user in the window, sorted by forumId.
+  forums: {
+    forumId: string;
+    // Users of this forum active in the window, sorted by lastActiveAt descending, then userId ascending.
+    users: { userId: string; lastActiveAt: string }[];
+  }[];
+  // ISO 8601 timestamp of when the message was published.
+  updatedAt: string;
+};
+```
+
+JSON Schema (draft 2020-12):
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecentActiveUsersMessage",
+  "type": "object",
+  "required": ["windowMinutes", "forums", "updatedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "windowMinutes": { "type": "number", "exclusiveMinimum": 0 },
+    "forums": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["forumId", "users"],
+        "additionalProperties": false,
+        "properties": {
+          "forumId": { "type": "string" },
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["userId", "lastActiveAt"],
+              "additionalProperties": false,
+              "properties": {
+                "userId": { "type": "string" },
+                "lastActiveAt": { "type": "string", "format": "date-time" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}
+```
+
+Example:
+
+```json
+{
+  "windowMinutes": 15,
+  "forums": [
+    {
+      "forumId": "example-forum",
+      "users": [
+        { "userId": "user-42", "lastActiveAt": "2026-11-08T11:58:10.000Z" },
+        { "userId": "user-7", "lastActiveAt": "2026-11-08T11:50:03.000Z" }
+      ]
+    }
+  ],
+  "updatedAt": "2026-11-08T12:00:01.000Z"
+}
+```
+
+Recommended consumer pattern:
+
+1. Subscribe to `recent_active_users`. A new consumer group reading from the beginning receives the latest message, which is the whole dataset.
+2. On every message, replace the whole stored state with `forums`. A forum missing from the message has no active users. An empty `forums` array means no user is active.
+3. Use `lastActiveAt` for ordering or "active within X minutes" filters; `users` is already sorted.
+4. A user leaves `users` once their latest activity is older than `windowMinutes`. The broker republishes the dataset within about one minute of that, so consumers need no expiry logic of their own.
+
+### Changed
+
+- `docs/consumers.md` lists the `recent_active_users` topic and links to this entry.
+
 ## 2026-11-7.1
 
 ### Added

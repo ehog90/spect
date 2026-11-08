@@ -19,6 +19,7 @@ export enum KafkaTopic {
   TYPING_RAW = 'typing_raw',
   LIVE_THREADS = 'live_threads',
   BACKFILL_PROGRESS = 'backfill_progress',
+  RECENT_ACTIVE_USERS = 'recent_active_users',
 }
 
 // Constant key keeps every snapshot on one partition (ordered) and makes the topic compactable.
@@ -50,6 +51,22 @@ export type BackfillProgressMessage = {
   totalComments: number;
   forums: BackfillProgressForum[];
   error: string | null;
+};
+
+export type RecentActiveUser = {
+  userId: string;
+  lastActiveAt: string;
+};
+
+export type RecentActiveForum = {
+  forumId: string;
+  users: RecentActiveUser[];
+};
+
+export type RecentActiveUsersMessage = {
+  windowMinutes: number;
+  forums: RecentActiveForum[];
+  updatedAt: string;
 };
 
 export type LiveThread = { threadId: string; forumId: string };
@@ -116,6 +133,15 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
     await this.publish(
       KafkaTopic.BACKFILL_PROGRESS,
       BACKFILL_PROGRESS_MESSAGE_KEY,
+      message,
+    );
+  }
+
+  // Fixed key: the whole dataset is one message, so the latest one survives log compaction.
+  public async publishRecentActiveUsers(message: RecentActiveUsersMessage) {
+    await this.publish(
+      KafkaTopic.RECENT_ACTIVE_USERS,
+      'recent_active_users',
       message,
     );
   }

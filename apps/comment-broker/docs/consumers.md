@@ -11,6 +11,7 @@ How other SPECT services consume data produced by the comment broker.
 | `typing_raw`   | Thread ID              | `LiveTypingBody` + `forumId` (JSON)          |
 | `live_threads` | `live_threads` (fixed) | [`LiveThreadsMessage`](#kafka-live_threads) (JSON) |
 | `backfill_progress` | `backfill_progress` (fixed) | [`BackfillProgressMessage`](#backfill-progress) (JSON) |
+| `recent_active_users` | `recent_active_users` (fixed) | [`RecentActiveUsersMessage`](#recent-active-users) (JSON) |
 
 Brokers are configured with `KAFKA_BROKERS`. Topics must exist on the cluster (or topic auto-creation must be enabled).
 
@@ -67,6 +68,12 @@ On the first message after a broker (re)start, `added` contains every live threa
 3. Optionally act on `added` / `removed`.
 
 Because the broker only publishes on changes, a consumer that starts when the broker is already running relies on the compacted last message. Note that a broker restart publishes a fresh snapshot, and a graceful shutdown publishes an empty one.
+
+## Recent active users
+
+The broker tracks the users who recently commented in each forum. Every new comment with an author `userId` and a time inside the window (15 minutes by default, `RECENT_ACTIVE_USERS_MINUTES`) updates the activity of that user. The whole dataset, all forums together, is published as one message to the Kafka topic `recent_active_users` whenever it changes. Consumers only need Kafka; the broker's Redis is internal.
+
+Details of the message, the publish rules and the consumer pattern are in the changelog entry [2026-11-8.1](../CHANGELOG.md#2026-11-81) (`RecentActiveUsersMessage`).
 
 ## Backfill progress
 

@@ -20,6 +20,11 @@ import { days, hours, minutes } from '../../../../utils/time';
 import { wait } from '../../../../utils/wait';
 
 const COMMENT_KEY_BATCH_SIZE = 1000;
+// One sorted set for all forums: member is JSON `[forumId, userId]`, score is the last activity time (epoch ms).
+const ACTIVE_USERS_KEY = 'AU_ACTIVE_USERS';
+
+const activeUserMember = (forumId: string, userId: string) =>
+  JSON.stringify([forumId, userId]);
 
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
@@ -209,6 +214,39 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
       getRedisKey(RedisKey.VOTE, voteId),
     );
     return result != null;
+  }
+
+  // Keeps the latest activity time per user; an older time never overwrites a newer one.
+  public async addActiveUser(
+    forumId: string,
+    userId: string,
+    activeAtMs: number,
+  ) {
+    await this.redisClient.zAdd(
+      ACTIVE_USERS_KEY,
+      { score: activeAtMs, value: activeUserMember(forumId, userId) },
+      { GT: true },
+    );
+  }
+
+  // Drops users active before `sinceMs` and returns the remaining ones across all forums.
+  public async getActiveUsers(
+    sinceMs: number,
+  ): Promise<{ forumId: string; userId: string; activeAtMs: number }[]> {
+    await this.redisClient.zRemRangeByScore(
+      ACTIVE_USERS_KEY,
+      '-inf',
+      `(${sinceMs}`,
+    );
+    const members = await this.redisClient.zRangeByScoreWithScores(
+      ACTIVE_USERS_KEY,
+      sinceMs,
+      '+inf',
+    );
+    return members.map(({ value, score }) => {
+      const [forumId, userId] = JSON.parse(value) as [string, string];
+      return { forumId, userId, activeAtMs: score };
+    });
   }
 
   public isReady(): boolean {
