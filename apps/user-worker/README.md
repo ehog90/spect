@@ -54,7 +54,7 @@ A tier is never refreshed more often than `hours`. Never-updated users are alway
 * `400 Bad Request`: `hours` is missing a valid integer or is below `1`.
 * `409 Conflict`: a run is already active on any replica. The lock is stored in Redis under `lock:user-manager:outdated-users` and is released when the run ends. It expires after 6 hours if the owning replica dies mid-run.
 
-Progress is written to the worker logs (`🔄` start, `✅` completion, `❌` failure).
+Progress is written to the worker logs: `🔄` start with the number of users to process, `📊` progress every 100 processed users (`processed/total`, updated and skipped counts), and `✅` completion with the final counts. `❌` marks a failed run.
 
 From inside the Docker network, the worker is reachable at `http://spect-user-worker:6525`:
 

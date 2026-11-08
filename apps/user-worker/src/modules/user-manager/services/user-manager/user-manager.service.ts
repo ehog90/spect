@@ -11,6 +11,7 @@ const USER_FETCH_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OUTDATED_USERS_LOCK_KEY = 'lock:user-manager:outdated-users';
 // Only matters if the owning replica dies mid-run; a normal run releases the lock in finally.
 const OUTDATED_USERS_LOCK_TTL_MS = 6 * 60 * 60 * 1000;
+const OUTDATED_USERS_PROGRESS_EVERY = 100;
 
 @Injectable()
 export class UserManagerService {
@@ -115,22 +116,31 @@ export class UserManagerService {
   }
 
   public async checkOutdatedUsers(hours: number) {
+    const total = await this.dao.countOutdatedUsers(hours);
     this.logger.log(
-      `🔄 Checking users not updated in the last ${hours} hour(s)...`,
+      `🔄 Checking ${total} users not updated in the last ${hours} hour(s)...`,
     );
     const outdatedUsers = await this.dao.getOutdatedUsers(hours);
-    let cnt = 0;
+    let updated = 0;
     let failed = 0;
     for (const user of outdatedUsers) {
       try {
         await this.fetchAndStoreUser(user.userId);
-        ++cnt;
+        ++updated;
       } catch (error) {
         // Left untouched so the user stays outdated and is retried on the next run.
         ++failed;
         this.logger.warn(`⚠️ Skipped outdated user ${user.userId}: ${error}`);
       }
+      const processed = updated + failed;
+      if (processed % OUTDATED_USERS_PROGRESS_EVERY === 0) {
+        this.logger.log(
+          `📊 Outdated users progress: ${processed}/${total} processed (${updated} updated, ${failed} skipped)`,
+        );
+      }
     }
-    this.logger.log(`✅ ${cnt} outdated users updated, ${failed} skipped.`);
+    this.logger.log(
+      `✅ ${updated} outdated users updated, ${failed} skipped, ${updated + failed}/${total} processed.`,
+    );
   }
 }

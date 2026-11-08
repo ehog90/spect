@@ -1,4 +1,5 @@
 import { DisqusComment } from '@ehog90/spect-entities';
+import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -35,6 +36,7 @@ describe('UserManagerService', () => {
     upsertUser: ReturnType<typeof vi.fn>;
     updateUserStatistics: ReturnType<typeof vi.fn>;
     getOutdatedUsers: ReturnType<typeof vi.fn>;
+    countOutdatedUsers: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -54,6 +56,7 @@ describe('UserManagerService', () => {
       upsertUser: vi.fn().mockResolvedValue(undefined),
       updateUserStatistics: vi.fn().mockResolvedValue(undefined),
       getOutdatedUsers: vi.fn().mockReturnValue(outdatedCursor()),
+      countOutdatedUsers: vi.fn().mockResolvedValue(0),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -249,6 +252,48 @@ describe('UserManagerService', () => {
     expect(dao.upsertUser).toHaveBeenCalledWith('u2', 'ALIVE', { userId: 'x' });
     expect(redisCache.updateUser).toHaveBeenCalledTimes(1);
     expect(redisCache.updateUser).toHaveBeenCalledWith('u2', undefined);
+  });
+
+  it('logs the users to process and the processed count', async () => {
+    const logSpy = vi.spyOn(Logger.prototype, 'log');
+    dao.countOutdatedUsers.mockResolvedValue(2);
+    dao.getOutdatedUsers.mockReturnValue(
+      outdatedCursor({ userId: 'u1' }, { userId: 'u2' }),
+    );
+    userFetcher.getUserInfo
+      .mockRejectedValueOnce(new Error('Disqus unavailable'))
+      .mockResolvedValueOnce(['ALIVE', { userId: 'x' }]);
+
+    await service.checkOutdatedUsers(6);
+
+    expect(dao.countOutdatedUsers).toHaveBeenCalledWith(6);
+    expect(logSpy).toHaveBeenCalledWith(
+      '🔄 Checking 2 users not updated in the last 6 hour(s)...',
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      '✅ 1 outdated users updated, 1 skipped, 2/2 processed.',
+    );
+    logSpy.mockRestore();
+  });
+
+  it('logs progress every 100 processed outdated users', async () => {
+    const logSpy = vi.spyOn(Logger.prototype, 'log');
+    const users = Array.from({ length: 250 }, (_, i) => ({ userId: `u${i}` }));
+    dao.countOutdatedUsers.mockResolvedValue(250);
+    dao.getOutdatedUsers.mockReturnValue(outdatedCursor(...users));
+
+    await service.checkOutdatedUsers(6);
+
+    expect(logSpy).toHaveBeenCalledWith(
+      '📊 Outdated users progress: 100/250 processed (100 updated, 0 skipped)',
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      '📊 Outdated users progress: 200/250 processed (200 updated, 0 skipped)',
+    );
+    expect(logSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('progress: 300/'),
+    );
+    logSpy.mockRestore();
   });
 
   it('allows only one outdated users run at a time', async () => {

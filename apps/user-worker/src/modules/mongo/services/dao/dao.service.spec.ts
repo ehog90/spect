@@ -85,6 +85,35 @@ describe('DaoService', () => {
     });
   });
 
+  describe('countOutdatedUsers', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-11-07T12:00:00.000Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('counts the same users as getOutdatedUsers', async () => {
+      aggregate.mockResolvedValueOnce([{ count: 3 }]);
+
+      await expect(service.countOutdatedUsers(24)).resolves.toBe(3);
+      const [countPipeline] = aggregate.mock.calls.at(-1);
+
+      await service.getOutdatedUsers(24);
+      const [outdatedPipeline] = aggregate.mock.calls.at(-1);
+      expect(countPipeline[0]).toEqual(outdatedPipeline[0]);
+      expect(countPipeline[1]).toEqual({ $count: 'count' });
+    });
+
+    it('returns 0 when no user is outdated', async () => {
+      aggregate.mockResolvedValueOnce([]);
+
+      await expect(service.countOutdatedUsers(24)).resolves.toBe(0);
+    });
+  });
+
   describe('upsertUser', () => {
     const disqusUser = {
       name: 'Display',

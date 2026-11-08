@@ -63,6 +63,23 @@ export class DaoService implements OnModuleInit {
   // Dormant users are refreshed less often; no tier is refreshed more often than `hours`.
   // Returns an array so the caller never holds a long-lived cursor (MongoDB 4.4 times out after 10 min).
   public async getOutdatedUsers(hours: number): Promise<{ userId: string }[]> {
+    return this.userModel
+      .aggregate([
+        { $match: this.outdatedUsersMatch(hours) },
+        { $project: { _id: 0, userId: 1 } },
+      ])
+      .exec();
+  }
+
+  public async countOutdatedUsers(hours: number): Promise<number> {
+    const [result] = await this.userModel.aggregate<{ count: number }>([
+      { $match: this.outdatedUsersMatch(hours) },
+      { $count: 'count' },
+    ]);
+    return result?.count ?? 0;
+  }
+
+  private outdatedUsersMatch(hours: number) {
     const now = Temporal.Now.instant();
     const staleSince = (intervalHours: number) => ({
       $or: [
@@ -83,36 +100,26 @@ export class DaoService implements OnModuleInit {
       now.subtract({ hours: DORMANT_USER_DAYS * 24 }),
     );
 
-    return this.userModel
-      .aggregate([
+    return {
+      status: { $ne: 'DELETED' } as any,
+      $or: [
+        { $and: [{ lastSeen: { $gte: activeSince } }, staleSince(0)] },
         {
-          $match: {
-            status: { $ne: 'DELETED' } as any,
-            $or: [
-              { $and: [{ lastSeen: { $gte: activeSince } }, staleSince(0)] },
-              {
-                $and: [
-                  { lastSeen: { $lt: activeSince, $gte: dormantSince } },
-                  staleSince(MID_USER_REFRESH_DAYS * 24),
-                ],
-              },
-              {
-                $and: [
-                  {
-                    $or: [
-                      { lastSeen: null },
-                      { lastSeen: { $lt: dormantSince } },
-                    ],
-                  },
-                  staleSince(DORMANT_USER_REFRESH_DAYS * 24),
-                ],
-              },
-            ],
-          },
+          $and: [
+            { lastSeen: { $lt: activeSince, $gte: dormantSince } },
+            staleSince(MID_USER_REFRESH_DAYS * 24),
+          ],
         },
-        { $project: { _id: 0, userId: 1 } },
-      ])
-      .exec();
+        {
+          $and: [
+            {
+              $or: [{ lastSeen: null }, { lastSeen: { $lt: dormantSince } }],
+            },
+            staleSince(DORMANT_USER_REFRESH_DAYS * 24),
+          ],
+        },
+      ],
+    };
   }
 
   // Excludes the large, ever-growing histogram, per-forum and benchmark-history fields.
