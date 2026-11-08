@@ -98,7 +98,7 @@ describe('OutdatedUsersCheckService', () => {
 });
 
 describe('OutdatedUsersCheckService cron schedule', () => {
-  it('registers a monthly 13:00 job on the 30th that calls the user-worker', async () => {
+  it('registers a daily 13:00 job that calls the user-worker', async () => {
     const httpPost = vi.fn().mockReturnValue(of({ status: 202, data: {} }));
     const moduleRef = await Test.createTestingModule({
       imports: [ScheduleModule.forRoot()],
@@ -113,7 +113,7 @@ describe('OutdatedUsersCheckService cron schedule', () => {
       .get(SchedulerRegistry)
       .getCronJob('check-outdated-users');
 
-    expect(job.cronTime.source).toBe('0 13 30 * *');
+    expect(job.cronTime.source).toBe('0 13 * * *');
     const nextRunHour = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Europe/Budapest',
       hour: 'numeric',
