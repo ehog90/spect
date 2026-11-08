@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { RecentUserActivity, User } from '@app/types/user.type';
+import { User } from '@app/types/user.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -57,12 +57,6 @@ export class UserDataService {
       return this.serverSentEvents.serverSendEventsFetch(
          `/api/users/bulk-find-users-sse?${searchParams.toString()}`,
       );
-   }
-
-   public getRecentUserActivity(): Observable<RecentUserActivity[]> {
-      return this.http
-         .get<RecentUserActivity[]>(`/api/users/recent-user-activity`)
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public getUserData(

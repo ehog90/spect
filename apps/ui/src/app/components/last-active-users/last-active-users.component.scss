@@ -1,24 +1,313 @@
-
-
-$gap: .3rem;
-
-div.users-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(4rem, 2fr));
-  grid-row-gap: $gap;
-  grid-column-gap: $gap;
-  grid-auto-rows: 1fr;
-
-  &::before {
-    content: "";
-    width: 0;
-    padding-bottom: 100%;
-    grid-row: 1 / 1;
-    grid-column: 1 / 1;
-  }
-  & > *:first-child {
-    grid-row: 1 / 1;
-    grid-column: 1 / 1;
-  }
+@keyframes lau-shimmer {
+   from {
+      background-position: 200% 0;
+   }
+   to {
+      background-position: -200% 0;
+   }
 }
 
+@keyframes lau-enter {
+   from {
+      opacity: 0;
+      transform: scale(0.97);
+   }
+   to {
+      opacity: 1;
+      transform: scale(1);
+   }
+}
+
+:host {
+   display: block;
+   color: var(--bs-primary);
+}
+
+.lau-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-end;
+   justify-content: space-between;
+   gap: 0.8rem 1.5rem;
+   margin: 0.4rem 0 1rem;
+}
+
+.lau-title {
+   margin: 0;
+   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+   font-weight: 800;
+   letter-spacing: -0.02em;
+   background: linear-gradient(115deg, var(--bs-primary) 25%, rgba(var(--bs-primary-rgb), 0.55));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
+   color: transparent;
+}
+
+.lau-subtitle {
+   display: flex;
+   align-items: center;
+   gap: 0.7rem;
+   // fixed height: the text appears after the first snapshot
+   min-height: 1.5rem;
+   margin: 0.2rem 0 0;
+   font-size: 0.82rem;
+   font-variant-numeric: tabular-nums;
+}
+
+.lau-offline {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   font-weight: 700;
+   color: var(--bs-warning);
+}
+
+.lau-offline-dot {
+   width: 0.55rem;
+   height: 0.55rem;
+   border-radius: 50%;
+   background: currentColor;
+}
+
+.lau-window {
+   opacity: 0.7;
+}
+
+.lau-search {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   box-sizing: border-box;
+   flex: 0 1 22rem;
+   height: 2.75rem;
+   margin: 0;
+   padding: 0 0.4rem 0 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.25);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   cursor: text;
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+
+   &:focus-within {
+      border-color: rgba(var(--bs-primary-rgb), 0.6);
+      background: rgba(var(--bs-primary-rgb), 0.08);
+      box-shadow: 0 0 0 0.22rem rgba(var(--bs-primary-rgb), 0.16);
+   }
+
+   &.lau-search-disabled {
+      opacity: 0.6;
+   }
+}
+
+.lau-search-icon {
+   flex: 0 0 auto;
+   opacity: 0.6;
+}
+
+.lau-search-input {
+   flex: 1 1 auto;
+   min-width: 0;
+   padding: 0;
+   border: 0;
+   outline: none;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   font-weight: 600;
+
+   &::placeholder {
+      color: rgba(var(--bs-primary-rgb), 0.5);
+      font-weight: 500;
+   }
+
+   &::-webkit-search-cancel-button {
+      display: none;
+   }
+}
+
+.lau-search-clear {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   width: 2rem;
+   height: 2rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: rgba(var(--bs-primary-rgb), 0.7);
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      opacity 0.2s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.18);
+      color: var(--bs-primary);
+   }
+
+   // keeps its space so the input never resizes
+   &.lau-hidden {
+      opacity: 0;
+      pointer-events: none;
+   }
+}
+
+.lau-forum {
+   margin-bottom: 1rem;
+   padding: 0.9rem 1rem 1rem;
+   border-radius: 1.25rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
+   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+}
+
+.lau-forum-head {
+   display: flex;
+   align-items: center;
+   height: 2.6rem;
+   margin-bottom: 0.7rem;
+}
+
+.lau-badge {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.6rem;
+   max-width: 100%;
+   height: 2.6rem;
+   padding: 0.25rem 0.35rem 0.25rem 0.25rem;
+   border-radius: 999px;
+   border: 1px solid color-mix(in srgb, var(--forum-bg, var(--bs-primary)) 55%, transparent);
+   background: color-mix(in srgb, var(--forum-bg, var(--bs-primary)) 22%, transparent);
+   color: var(--bs-primary);
+   font-weight: 800;
+}
+
+.lau-badge-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   width: 2.1rem;
+   height: 2.1rem;
+   border-radius: 50%;
+   background: var(--forum-bg, rgba(var(--bs-primary-rgb), 0.3));
+   color: var(--forum-fg, var(--bs-dark));
+   box-shadow: 0 0.2rem 0.5rem -0.2rem rgba(0, 0, 0, 0.5);
+
+   svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      fill: currentColor;
+   }
+}
+
+.lau-badge-abbr {
+   font-size: 0.8rem;
+   font-weight: 800;
+   text-transform: uppercase;
+}
+
+.lau-badge-name {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   font-size: 1rem;
+}
+
+.lau-badge-count {
+   flex: 0 0 auto;
+   min-width: 1.9rem;
+   padding: 0.15rem 0.6rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.9);
+   color: var(--bs-dark);
+   font-size: 0.8rem;
+   font-weight: 800;
+   text-align: center;
+   font-variant-numeric: tabular-nums;
+}
+
+.lau-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+   gap: 0.5rem;
+}
+
+.lau-tile {
+   animation: lau-enter 0.25s ease-out backwards;
+}
+
+.lau-empty,
+.lau-no-results {
+   margin: 0;
+   font-size: 0.9rem;
+   opacity: 0.65;
+}
+
+.lau-empty {
+   display: flex;
+   align-items: center;
+   // roughly one tile tall so a forum filling up does not jump
+   min-height: 3.75rem;
+}
+
+.lau-no-results {
+   padding: 2rem 0;
+   text-align: center;
+}
+
+.lau-skel {
+   display: block;
+   border-radius: 1rem;
+   background-image: linear-gradient(
+      100deg,
+      rgba(var(--bs-primary-rgb), 0.06) 30%,
+      rgba(var(--bs-primary-rgb), 0.16) 50%,
+      rgba(var(--bs-primary-rgb), 0.06) 70%
+   );
+   background-size: 200% 100%;
+   animation: lau-shimmer 1.6s linear infinite;
+}
+
+.lau-skel-badge {
+   width: 11rem;
+   height: 2.6rem;
+   border-radius: 999px;
+}
+
+.lau-skel-tile {
+   height: 3.75rem;
+}
+
+@media (max-width: 575.98px) {
+   .lau-search {
+      flex-basis: 100%;
+   }
+
+   .lau-forum {
+      padding: 0.7rem 0.7rem 0.8rem;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .lau-tile,
+   .lau-skel,
+   .lau-search,
+   .lau-search-clear {
+      animation: none;
+      transition: none;
+   }
+}

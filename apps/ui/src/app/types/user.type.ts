@@ -1,14 +1,3 @@
-export type RecentUserActivityUserEntry = {
-   userId: string;
-   lastTime: Date | string;
-   count: number;
-};
-
-export type RecentUserActivity = {
-   forumId: string;
-   activity: RecentUserActivityUserEntry[];
-};
-
 export type UserActivity = {
    userId: string;
    ianaTimeZoneId: string;

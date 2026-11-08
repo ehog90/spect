@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-08-1
+
+### Changed
+
+- "Éppen aktív felhasználók" page redesigned.
+  - Data comes from the `recent_active_users` Socket.IO room (joined on page open, left on close) instead of the `/api/users/recent-user-activity` request, so it updates live. A "Kapcsolódás…" note appears next to the activity window only while the socket is disconnected.
+  - Each forum is a card with a badge that holds the forum icon, name and active-user count. Forums without active users stay as a compact card, so forums appearing or disappearing do not shift the page.
+  - Users are tiles with avatar, name and a "last comment" label ("most", "N perce", "N órája", "N napja") that refreshes every 10 seconds. A green ring marks users active within the last minute. The old per-user comment-count badge is removed, because the snapshot carries no counts.
+  - Inline search over the active users (name, display name, user name; accent-insensitive; `Escape` clears).
+  - Tiles open the cadre sheet in a side modal, as in the comments.
+  - Fixed-size tiles, skeleton placeholders and a reserved search clear button avoid layout shifts while data loads.
+
 ## 2026-11-07-1
 
 ### Added
