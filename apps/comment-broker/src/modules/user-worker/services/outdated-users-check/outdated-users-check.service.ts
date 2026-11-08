@@ -4,7 +4,7 @@ import { Cron } from '@nestjs/schedule';
 import { isAxiosError } from 'axios';
 import { firstValueFrom } from 'rxjs';
 
-const CHECK_OUTDATED_USERS_CRON = '0 10 * * *';
+const CHECK_OUTDATED_USERS_CRON = '0 12 30 * *';
 const CRON_TIME_ZONE = process.env.OUTDATED_USERS_CRON_TZ ?? 'Europe/Budapest';
 const OUTDATED_USERS_HOURS = 24;
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -14,7 +14,7 @@ const DEFAULT_USER_WORKER_URL = 'http://localhost:6525';
 export class OutdatedUsersCheckService {
   private readonly logger = new Logger(OutdatedUsersCheckService.name);
 
-  constructor(private readonly httpService: HttpService) { }
+  constructor(private readonly httpService: HttpService) {}
 
   @Cron(CHECK_OUTDATED_USERS_CRON, {
     name: 'check-outdated-users',
