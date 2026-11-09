@@ -9,7 +9,7 @@
 
 ### Consumer documentation
 
-Topic `check_outdated_users` is a command topic: the comment broker publishes a message at `0,6,12,18` o'clock (UTC+2 by default, `OUTDATED_USERS_CRON_TZ`). The consumer (the user-worker) should process the message by checking and refreshing users whose data has not been updated within the last `hours` hours.
+Topic `check_outdated_users` is a command topic: the comment broker publishes a message at `0:20, 6:20, 12:20, 18:20` o'clock (UTC+2 by default, `OUTDATED_USERS_CRON_TZ`). The consumer (the user-worker) should process the message by checking and refreshing users whose data has not been updated within the last `hours` hours.
 
 **Important – process timeout**: processing a message may take up to 12 hours. If the consumer runs the work inline (inside the poll loop), it must set `max.poll.interval.ms` ≥ 43 200 000 (12 h) on the consumer group; otherwise Kafka will consider the consumer dead and re-deliver the message mid-run. The recommended pattern is to start the work asynchronously (fire-and-forget) in the message handler and acknowledge the message immediately, so `max.poll.interval.ms` can stay at its default.
 
