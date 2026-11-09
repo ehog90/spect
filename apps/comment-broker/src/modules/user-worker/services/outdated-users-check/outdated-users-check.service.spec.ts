@@ -61,7 +61,7 @@ describe('OutdatedUsersCheckService', () => {
 });
 
 describe('OutdatedUsersCheckService cron schedule', () => {
-  it("registers a cron job at 0:35, 6:35, 12:35, and 18:35 o'clock", async () => {
+  it("registers a cron job at 0:00, 6:00, 12:00, and 18:00 o'clock", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [ScheduleModule.forRoot()],
       providers: [
@@ -80,7 +80,7 @@ describe('OutdatedUsersCheckService cron schedule', () => {
       .get(SchedulerRegistry)
       .getCronJob('check-outdated-users');
 
-    expect(job.cronTime.source).toBe('35 0,6,12,18 * * *');
+    expect(job.cronTime.source).toBe('0 0,6,12,18 * * *');
     await moduleRef.close();
   });
 });

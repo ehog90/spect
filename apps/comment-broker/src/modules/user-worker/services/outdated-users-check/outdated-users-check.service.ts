@@ -3,7 +3,7 @@ import { Cron } from '@nestjs/schedule';
 
 import { KafkaProducerService } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 
-const CHECK_OUTDATED_USERS_CRON = '35 0,6,12,18 * * *';
+const CHECK_OUTDATED_USERS_CRON = '0 0,6,12,18 * * *';
 const CRON_TIME_ZONE = process.env.OUTDATED_USERS_CRON_TZ ?? 'Europe/Budapest';
 const OUTDATED_USERS_HOURS = 24;
 
