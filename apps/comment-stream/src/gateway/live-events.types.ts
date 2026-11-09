@@ -6,6 +6,7 @@ import type {
   SavedMedia,
   TickEvent,
   Vote,
+  OutdatedUsersBackfillProgressMessage,
 } from '../types/live-events.types.js';
 
 export const LIVE_EVENT_ROOMS = {
@@ -17,6 +18,7 @@ export const LIVE_EVENT_ROOMS = {
   live_threads: 'live_threads',
   backfill_progress: 'backfill_progress',
   recent_active_users: 'recent_active_users',
+  outdated_users_backfill_progress: 'outdated_users_backfill_progress',
 } as const;
 
 export type LiveEventRoom =
@@ -42,4 +44,5 @@ export type LiveEventsServerEvents = {
   live_threads: (message: LiveThreadsMessage) => void;
   backfill_progress: (message: BackfillProgressMessage) => void;
   recent_active_users: (message: RecentActiveUsersMessage) => void;
+  outdated_users_backfill_progress: (message: OutdatedUsersBackfillProgressMessage) => void;
 };

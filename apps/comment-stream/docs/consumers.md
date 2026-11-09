@@ -299,3 +299,50 @@ socket.emit('leave-thread', threadId);
 - Thread rooms are additive. A socket that also joins the global room for an event type receives each event once.
 - Socket.IO removes the socket from all rooms when it disconnects, so there is no need to leave on disconnect.
 
+## Outdated users backfill progress
+
+Kafka topic `outdated_users_backfill_progress` carries progress updates from the user-worker when it refreshes outdated user data. The fixed message key `outdated_users_backfill_progress` keeps all events on one partition (ordered).
+
+```ts
+type OutdatedUsersBackfillProgressMessage = {
+  // ISO 8601 timestamp of when the check started inside the worker
+  startedAt: string;
+  // 'started'     — emitted once before any user is processed; total is set, processed/updated/failed are 0
+  // 'in_progress' — emitted every 100 processed users
+  // 'completed'   — emitted once after the last user; processed === updated + failed
+  status: 'started' | 'in_progress' | 'completed';
+  // Total number of outdated users found at the start of the run
+  total: number;
+  // Number of users processed so far (updated + failed)
+  processed: number;
+  // Number of users successfully refreshed
+  updated: number;
+  // Number of users whose refresh failed (skipped, retried on the next run)
+  failed: number;
+  // ISO 8601 timestamp of when this message was published
+  updatedAt: string;
+};
+```
+
+### How this service consumes the topic
+
+It uses the same snapshot consumer as live threads and backfill progress: a new consumer group per process start, reading from the beginning of the topic, holding messages back until catch-up completes, and skipping malformed JSON.
+
+### Socket.IO
+
+Use the `outdated_users_backfill_progress` event on the `/live` path:
+
+```ts
+socket.on('outdated_users_backfill_progress', (message: OutdatedUsersBackfillProgressMessage) => {
+  const percentage = message.total > 0 ? Math.round((message.processed / message.total) * 100) : 0;
+  // Display progress: processed / total users
+  // Display stats: updated succeeded, failed retried
+  // Display status: started / in_progress / completed
+});
+```
+
+- Every client is joined to the `outdated_users_backfill_progress` room automatically when it connects.
+- If a snapshot has already been received, the client gets it immediately on connect.
+- Each later Kafka message is broadcast to the room as an `outdated_users_backfill_progress` event with the same payload.
+- Progress is emitted at the start, every 100 users processed, and once more when the run completes.
+

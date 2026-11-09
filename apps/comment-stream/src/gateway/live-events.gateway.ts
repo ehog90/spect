@@ -19,6 +19,7 @@ import type {
   SavedMedia,
   TickEvent,
   Vote,
+  OutdatedUsersBackfillProgressMessage,
 } from '../types/live-events.types.js';
 import { LIVE_EVENT_ROOMS, threadRoom } from './live-events.types.js';
 import type {
@@ -38,6 +39,7 @@ export class LiveEventsGateway
   private liveThreads: LiveThreadsMessage | null = null;
   private backfillProgress: BackfillProgressMessage | null = null;
   private recentActiveUsers: RecentActiveUsersMessage | null = null;
+  private outdatedUsersBackfillProgress: OutdatedUsersBackfillProgressMessage | null = null;
 
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;
@@ -48,11 +50,15 @@ export class LiveEventsGateway
     this.logger.log(`🔌 Client connected: ${client.id}`);
     void client.join(LIVE_EVENT_ROOMS.live_threads);
     void client.join(LIVE_EVENT_ROOMS.backfill_progress);
+    void client.join(LIVE_EVENT_ROOMS.outdated_users_backfill_progress);
     if (this.liveThreads) {
       client.emit('live_threads', this.liveThreads);
     }
     if (this.backfillProgress) {
       client.emit('backfill_progress', this.backfillProgress);
+    }
+    if (this.outdatedUsersBackfillProgress) {
+      client.emit('outdated_users_backfill_progress', this.outdatedUsersBackfillProgress);
     }
   }
 
@@ -196,6 +202,16 @@ export class LiveEventsGateway
       .emit('recent_active_users', message);
     this.logger.log(
       `👥 Emitted recent active users: ${message.forums.length} forums, ${message.forums.reduce((total, forum) => total + forum.users.length, 0)} users`,
+    );
+  }
+
+  emitOutdatedUsersBackfillProgress(message: OutdatedUsersBackfillProgressMessage): void {
+    this.outdatedUsersBackfillProgress = message;
+    this.server
+      .to(LIVE_EVENT_ROOMS.outdated_users_backfill_progress)
+      .emit('outdated_users_backfill_progress', message);
+    this.logger.log(
+      `🔄 Emitted outdated users backfill progress: ${message.status} (${message.processed}/${message.total} users, ${message.updated} updated, ${message.failed} failed)`,
     );
   }
 

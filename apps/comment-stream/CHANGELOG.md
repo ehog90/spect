@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-9-1] - 2026-11-09
+
+### Added
+
+- Kafka consumer for the `outdated_users_backfill_progress` topic: receives progress updates from the user-worker when it refreshes outdated user data.
+- Socket.IO event `outdated_users_backfill_progress` on the `/live` path, in the `outdated_users_backfill_progress` room. Clients are automatically joined when they connect, and receive the latest snapshot immediately. Events are emitted every 100 users processed, and at the start and end of each backfill run.
+- `OutdatedUsersBackfillProgressConsumerService` and related types in `src/types/live-events.types.ts`.
+- Documentation for the Socket.IO consumer in [consumers.md](docs/consumers.md).
+
 ## [2026-11-08-1] - 2026-11-08
 
 ### Added

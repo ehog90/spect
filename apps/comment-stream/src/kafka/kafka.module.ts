@@ -4,6 +4,7 @@ import { BackfillProgressConsumerService } from './backfill-progress-consumer.se
 import { CommentConsumerService } from './comment-consumer.service.js';
 import { LiveThreadsConsumerService } from './live-threads-consumer.service.js';
 import { RecentActiveUsersConsumerService } from './recent-active-users-consumer.service.js';
+import { OutdatedUsersBackfillProgressConsumerService } from './outdated-users-backfill-progress-consumer.service.js';
 
 @Module({
   imports: [LiveEventsModule],
@@ -12,6 +13,7 @@ import { RecentActiveUsersConsumerService } from './recent-active-users-consumer
     LiveThreadsConsumerService,
     BackfillProgressConsumerService,
     RecentActiveUsersConsumerService,
+    OutdatedUsersBackfillProgressConsumerService,
   ],
 })
 export class KafkaModule {}

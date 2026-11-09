@@ -135,3 +135,13 @@ export type TickEvent = {
    readonly mediaPath?: string;
    readonly sourceUrl?: string;
 };
+
+export type OutdatedUsersBackfillProgressMessage = {
+   startedAt: string;
+   status: 'started' | 'in_progress' | 'completed';
+   total: number;
+   processed: number;
+   updated: number;
+   failed: number;
+   updatedAt: string;
+};
