@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-9.5
+
+### Changed
+
+- The outdated users check fetches users from Disqus ten at a time instead of one after another.
+- The outdated users check publishes an `in_progress` message to `outdated_users_backfill_progress` after every processed user, instead of every 100. The messages are published one at a time, in completion order, so `processed` only grows. The 📊 log line is still written every 100 users.
+
 ## 2026-11-9.4
 
 ### Changed

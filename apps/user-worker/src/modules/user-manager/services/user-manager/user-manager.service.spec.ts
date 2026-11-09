@@ -299,6 +299,43 @@ describe('UserManagerService', () => {
     logSpy.mockRestore();
   });
 
+  it('fetches outdated users ten at a time', async () => {
+    const users = Array.from({ length: 12 }, (_, i) => ({ userId: `u${i}` }));
+    dao.getOutdatedUsers.mockReturnValue(outdatedCursor(...users));
+    let inFlight = 0;
+    let maxInFlight = 0;
+    userFetcher.getUserInfo.mockImplementation(async () => {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await Promise.resolve();
+      inFlight--;
+      return ['ALIVE', { userId: 'x' }];
+    });
+
+    await service.checkOutdatedUsers(6);
+
+    expect(userFetcher.getUserInfo).toHaveBeenCalledTimes(12);
+    expect(maxInFlight).toBe(10);
+    expect(dao.upsertUser).toHaveBeenCalledTimes(12);
+  });
+
+  it('publishes progress to Kafka after each processed user, in order', async () => {
+    dao.getOutdatedUsers.mockReturnValue(
+      outdatedCursor({ userId: 'u1' }, { userId: 'u2' }, { userId: 'u3' }),
+    );
+    userFetcher.getUserInfo
+      .mockRejectedValueOnce(new Error('Disqus unavailable'))
+      .mockResolvedValue(['ALIVE', { userId: 'x' }]);
+
+    await service.checkOutdatedUsers(6);
+
+    const progress = progressPublisher.publish.mock.calls
+      .map(([message]) => message)
+      .filter((message) => message.status === 'in_progress');
+    expect(progress.map((message) => message.processed)).toEqual([1, 2, 3]);
+    expect(progress.at(-1)).toMatchObject({ updated: 2, failed: 1 });
+  });
+
   it('runs each outdated users check without a Redis lock', async () => {
     expect(service.startOutdatedUsersCheck(24)).toBeUndefined();
     expect(service.startOutdatedUsersCheck(24)).toBeUndefined();

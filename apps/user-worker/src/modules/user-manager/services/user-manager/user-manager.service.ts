@@ -5,10 +5,14 @@ import { debounceTime, Subject, take } from 'rxjs';
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
-import { BackfillProgressPublisherService } from '../backfill-progress-publisher/backfill-progress-publisher.service';
+import {
+  BackfillProgressPublisherService,
+  OutdatedUsersBackfillProgressMessage,
+} from '../backfill-progress-publisher/backfill-progress-publisher.service';
 
 const USER_REFRESH_DEBOUNCE_MS = 60_000;
 const USER_FETCH_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const OUTDATED_USERS_CONCURRENCY = 10;
 const OUTDATED_USERS_PROGRESS_EVERY = 100;
 
 @Injectable()
@@ -124,30 +128,43 @@ export class UserManagerService {
     const outdatedUsers = await this.dao.getOutdatedUsers(hours);
     let updated = 0;
     let failed = 0;
-    for (const user of outdatedUsers) {
-      try {
-        await this.fetchAndStoreUser(user.userId);
-        ++updated;
-      } catch (error) {
-        // Left untouched so the user stays outdated and is retried on the next run.
-        ++failed;
-        this.logger.warn(`⚠️ Skipped outdated user ${user.userId}: ${error}`);
-      }
+    // Chained so progress messages reach Kafka one at a time, in the order the users finished.
+    let progressQueue: Promise<void> = Promise.resolve();
+    const reportProgress = () => {
       const processed = updated + failed;
+      const progress: OutdatedUsersBackfillProgressMessage = {
+        startedAt,
+        status: 'in_progress',
+        total,
+        processed,
+        updated,
+        failed,
+      };
+      progressQueue = progressQueue.then(() =>
+        this.progressPublisher.publish(progress),
+      );
       if (processed % OUTDATED_USERS_PROGRESS_EVERY === 0) {
         this.logger.log(
           `📊 Outdated users progress: ${processed}/${total} processed (${updated} updated, ${failed} skipped)`,
         );
-        await this.progressPublisher.publish({
-          startedAt,
-          status: 'in_progress',
-          total,
-          processed,
-          updated,
-          failed,
-        });
       }
-    }
+    };
+    await this.runWithConcurrency(
+      outdatedUsers,
+      OUTDATED_USERS_CONCURRENCY,
+      async (user) => {
+        try {
+          await this.fetchAndStoreUser(user.userId);
+          ++updated;
+        } catch (error) {
+          // Left untouched so the user stays outdated and is retried on the next run.
+          ++failed;
+          this.logger.warn(`⚠️ Skipped outdated user ${user.userId}: ${error}`);
+        }
+        reportProgress();
+      },
+    );
+    await progressQueue;
     this.logger.log(
       `✅ ${updated} outdated users updated, ${failed} skipped, ${updated + failed}/${total} processed.`,
     );
@@ -159,5 +176,22 @@ export class UserManagerService {
       updated,
       failed,
     });
+  }
+
+  private async runWithConcurrency<T>(
+    items: T[],
+    concurrency: number,
+    task: (item: T) => Promise<void>,
+  ): Promise<void> {
+    let nextIndex = 0;
+    const worker = async () => {
+      while (nextIndex < items.length) {
+        const item = items[nextIndex++];
+        await task(item);
+      }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, items.length) }, worker),
+    );
   }
 }
