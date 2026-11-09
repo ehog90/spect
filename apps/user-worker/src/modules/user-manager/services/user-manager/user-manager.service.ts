@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto';
+
 import { DisqusComment, User } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { debounceTime, Subject, take } from 'rxjs';
@@ -14,6 +16,9 @@ const USER_REFRESH_DEBOUNCE_MS = 60_000;
 const USER_FETCH_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OUTDATED_USERS_CONCURRENCY = 10;
 const OUTDATED_USERS_PROGRESS_EVERY = 100;
+// Each run backfills a random number of users in this range, to limit the load on the Disqus API.
+const OUTDATED_USERS_RUN_MIN = 10_000;
+const OUTDATED_USERS_RUN_MAX = 20_000;
 
 @Injectable()
 export class UserManagerService {
@@ -113,9 +118,14 @@ export class UserManagerService {
       updated: 0,
       failed: 0,
     });
-    const total = await this.dao.countOutdatedUsers(hours);
+    const available = await this.dao.countOutdatedUsers(hours);
+    const runLimit = randomInt(
+      OUTDATED_USERS_RUN_MIN,
+      OUTDATED_USERS_RUN_MAX + 1,
+    );
+    const total = Math.min(runLimit, available);
     this.logger.log(
-      `🔄 Checking ${total} users not updated in the last ${hours} hour(s)...`,
+      `🔄 Backfilling ${total} of ${available} users not updated in the last ${hours} hour(s)...`,
     );
     await this.progressPublisher.publish({
       startedAt,
@@ -125,7 +135,8 @@ export class UserManagerService {
       updated: 0,
       failed: 0,
     });
-    const outdatedUsers = await this.dao.getOutdatedUsers(hours);
+    const outdatedUsers =
+      total > 0 ? await this.dao.getOutdatedUsers(hours, total) : [];
     let updated = 0;
     let failed = 0;
     // Chained so progress messages reach Kafka one at a time, in the order the users finished.

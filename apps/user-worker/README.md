@@ -53,9 +53,9 @@ A tier is never refreshed more often than `hours`. Never-updated users are alway
 * `202 Accepted`: the run started in the background. Body: `{ "status": "started", "hours": 24 }`.
 * `400 Bad Request`: `hours` is missing a valid integer or is below `1`.
 
-Users are fetched from Disqus ten at a time. Each processed user publishes one progress message to `outdated_users_backfill_progress`, one message at a time, in completion order.
+Each run backfills a random number of users between 10,000 and 20,000 (picked with `crypto.randomInt`), or every outdated user if there are fewer. This limits the load on the Disqus API; the rest is picked up by later runs. Users are fetched from Disqus ten at a time. Each processed user publishes one progress message to `outdated_users_backfill_progress`, one message at a time, in completion order.
 
-Progress is written to the worker logs: `🔄` start with the number of users to process, `📊` progress every 100 processed users (`processed/total`, updated and skipped counts), and `✅` completion with the final counts. `❌` marks a failed run.
+Progress is written to the worker logs: `🔄` start with the number of users to backfill, `📊` progress every 100 processed users (`processed/total`, updated and skipped counts), and `✅` completion with the final counts. `❌` marks a failed run.
 
 From inside the Docker network, the worker is reachable at `http://spect-user-worker:6525`:
 

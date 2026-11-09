@@ -7,7 +7,7 @@ import {
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { createHash } from 'crypto';
-import { Model } from 'mongoose';
+import { Model, PipelineStage } from 'mongoose';
 
 import { DisqusUser } from '../../../disqus-fetcher/entities/user.types';
 import { instantToDate } from '../../../../utils/date-utils';
@@ -85,16 +85,20 @@ export class DaoService implements OnModuleInit {
 
   // Dormant users are refreshed less often; no tier is refreshed more often than `hours`.
   // Returns an array so the caller never holds a long-lived cursor (MongoDB 4.4 times out after 10 min).
-  public async getOutdatedUsers(hours: number): Promise<{ userId: string }[]> {
+  public async getOutdatedUsers(
+    hours: number,
+    limit?: number,
+  ): Promise<{ userId: string }[]> {
     const startedAt = Date.now();
+    const pipeline: PipelineStage[] = [
+      { $match: this.outdatedUsersMatch(hours) },
+      { $project: { _id: 0, userId: 1 } },
+    ];
+    if (limit !== undefined) {
+      pipeline.push({ $limit: limit });
+    }
     const users = await this.userModel
-      .aggregate(
-        [
-          { $match: this.outdatedUsersMatch(hours) },
-          { $project: { _id: 0, userId: 1 } },
-        ],
-        this.outdatedUsersOptions(),
-      )
+      .aggregate(pipeline, this.outdatedUsersOptions())
       .exec();
     this.logger.log(
       `📋 Loaded ${users.length} outdated users in ${Date.now() - startedAt} ms.`,

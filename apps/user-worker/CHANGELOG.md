@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-9.6
+
+### Changed
+
+- Each outdated users run backfills a random number of users between 10,000 and 20,000, picked with `crypto.randomInt`. If fewer users are outdated, all of them are backfilled. This limits the load on the Disqus API. The `total` in the progress messages and the logs is the number of users in the run.
+
 ## 2026-11-9.5
 
 ### Changed

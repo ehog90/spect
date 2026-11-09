@@ -99,6 +99,13 @@ describe('DaoService', () => {
       ]);
     });
 
+    it('caps the returned users when a limit is given', async () => {
+      await service.getOutdatedUsers(24, 500);
+
+      const pipeline = aggregate.mock.calls.at(-1)[0];
+      expect(pipeline.at(-1)).toEqual({ $limit: 500 });
+    });
+
     it('never refreshes a tier more often than the requested hours', () => {
       const match = matchFor(24 * 14);
 
