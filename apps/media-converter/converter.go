@@ -4,7 +4,9 @@ import (
 	"crypto/md5"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -31,9 +33,10 @@ func NewImageConverter(mediaBaseDir string) (*ImageConverter, error) {
 	}
 	for _, dir := range []string{c.fullImagesDir, c.thumbnailsDir} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("create media directory %q: %w", dir, err)
 		}
 	}
+	slog.Info("📁 Media directories ready", "fullImages", c.fullImagesDir, "thumbnails", c.thumbnailsDir)
 	return c, nil
 }
 
@@ -97,6 +100,9 @@ func (c *ImageConverter) savedSize(relativePath, legacyName string) (int64, bool
 func fileSize(path string) (int64, bool) {
 	info, err := os.Stat(path)
 	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			slog.Warn("⚠️ Could not check saved media", "path", path, "error", err)
+		}
 		return 0, false
 	}
 	return info.Size(), true
@@ -131,16 +137,20 @@ func (c *ImageConverter) encode(data []byte, width, height int, animated bool, r
 	}
 
 	for _, target := range []struct {
+		kind string
 		root string
 		data []byte
-	}{{c.fullImagesDir, fullBytes}, {c.thumbnailsDir, thumbBytes}} {
-		if err := os.MkdirAll(filepath.Join(target.root, filepath.Dir(relativePath)), 0o755); err != nil {
-			return 0, err
+	}{{"full-image", c.fullImagesDir, fullBytes}, {"thumbnail", c.thumbnailsDir, thumbBytes}} {
+		path := filepath.Join(target.root, relativePath)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return 0, fmt.Errorf("create %s directory for %q: %w", target.kind, path, err)
 		}
-		if err := os.WriteFile(filepath.Join(target.root, relativePath), target.data, 0o644); err != nil {
-			return 0, err
+		if err := os.WriteFile(path, target.data, 0o644); err != nil {
+			return 0, fmt.Errorf("write %s %q: %w", target.kind, path, err)
 		}
 	}
+	slog.Info("💾 Saved media", "path", relativePath, "animated", animated,
+		"fullBytes", len(fullBytes), "thumbnailBytes", len(thumbBytes))
 	return int64(len(fullBytes)), nil
 }
 
