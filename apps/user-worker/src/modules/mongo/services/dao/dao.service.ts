@@ -17,6 +17,13 @@ const ACTIVE_USER_DAYS = 30;
 const DORMANT_USER_DAYS = 180;
 const MID_USER_REFRESH_DAYS = 7;
 const DORMANT_USER_REFRESH_DAYS = 30;
+// Leads with `updated` so every outdated-users tier gets a tight bound on it; userId makes the projection covered.
+const OUTDATED_USERS_INDEX = {
+  updated: 1,
+  lastSeen: 1,
+  status: 1,
+  userId: 1,
+} as const;
 const utcDay = (ref: string) => ({
   $dateToString: { format: '%Y-%m-%d', date: ref },
 });
@@ -26,6 +33,7 @@ export class DaoService implements OnModuleInit {
   // #region Properties (1)
 
   private readonly logger = new Logger(DaoService.name);
+  private outdatedUsersIndexReady = false;
 
   // #endregion Properties (1)
 
@@ -42,7 +50,22 @@ export class DaoService implements OnModuleInit {
     try {
       await this.userModel.collection.createIndex({ userId: 1 });
     } catch (error) {
-      this.logger.warn(`Could not ensure index on users.userId: ${error}`);
+      this.logger.warn(`⚠️ Could not ensure index on users.userId: ${error}`);
+    }
+    try {
+      const startedAt = Date.now();
+      this.logger.log(
+        '🛠️ Ensuring the outdated users index (may take a while)...',
+      );
+      await this.userModel.collection.createIndex(OUTDATED_USERS_INDEX);
+      this.outdatedUsersIndexReady = true;
+      this.logger.log(
+        `✅ Outdated users index ready in ${Date.now() - startedAt} ms, queries will use it as hint.`,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `⚠️ Could not ensure the outdated users index, queries run without hint: ${error}`,
+      );
     }
   }
 
@@ -63,20 +86,44 @@ export class DaoService implements OnModuleInit {
   // Dormant users are refreshed less often; no tier is refreshed more often than `hours`.
   // Returns an array so the caller never holds a long-lived cursor (MongoDB 4.4 times out after 10 min).
   public async getOutdatedUsers(hours: number): Promise<{ userId: string }[]> {
-    return this.userModel
-      .aggregate([
-        { $match: this.outdatedUsersMatch(hours) },
-        { $project: { _id: 0, userId: 1 } },
-      ])
+    const startedAt = Date.now();
+    const users = await this.userModel
+      .aggregate(
+        [
+          { $match: this.outdatedUsersMatch(hours) },
+          { $project: { _id: 0, userId: 1 } },
+        ],
+        this.outdatedUsersOptions(),
+      )
       .exec();
+    this.logger.log(
+      `📋 Loaded ${users.length} outdated users in ${Date.now() - startedAt} ms.`,
+    );
+    return users;
   }
 
   public async countOutdatedUsers(hours: number): Promise<number> {
-    const [result] = await this.userModel.aggregate<{ count: number }>([
-      { $match: this.outdatedUsersMatch(hours) },
-      { $count: 'count' },
-    ]);
-    return result?.count ?? 0;
+    const startedAt = Date.now();
+    const [result] = await this.userModel.aggregate<{ count: number }>(
+      [{ $match: this.outdatedUsersMatch(hours) }, { $count: 'count' }],
+      this.outdatedUsersOptions(),
+    );
+    const count = result?.count ?? 0;
+    this.logger.log(
+      `🔢 Counted ${count} outdated users in ${Date.now() - startedAt} ms.`,
+    );
+    return count;
+  }
+
+  // The planner otherwise keeps picking the { updated: 1 } index, which needs a document fetch per match.
+  private outdatedUsersOptions() {
+    if (!this.outdatedUsersIndexReady) {
+      this.logger.warn(
+        '⚠️ Outdated users index is not ready, querying without hint.',
+      );
+      return {};
+    }
+    return { hint: OUTDATED_USERS_INDEX };
   }
 
   private outdatedUsersMatch(hours: number) {

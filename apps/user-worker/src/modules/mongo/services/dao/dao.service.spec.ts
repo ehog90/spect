@@ -10,18 +10,20 @@ describe('DaoService', () => {
   let service: DaoService;
   let aggregate: ReturnType<typeof vi.fn>;
   let updateOne: ReturnType<typeof vi.fn>;
+  let createIndex: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     aggregate = vi
       .fn()
       .mockReturnValue({ exec: vi.fn().mockResolvedValue([]) });
     updateOne = vi.fn().mockResolvedValue({});
+    createIndex = vi.fn().mockResolvedValue('index');
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DaoService,
         {
           provide: getModelToken(User.name),
-          useValue: { aggregate, updateOne },
+          useValue: { aggregate, updateOne, collection: { createIndex } },
         },
       ],
     }).compile();
@@ -31,6 +33,31 @@ describe('DaoService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('outdated users index', () => {
+    const outdatedIndex = { updated: 1, lastSeen: 1, status: 1, userId: 1 };
+
+    it('ensures the index and hints both outdated users queries to it', async () => {
+      await service.onModuleInit();
+      expect(createIndex).toHaveBeenCalledWith(outdatedIndex);
+
+      await service.getOutdatedUsers(24);
+      expect(aggregate.mock.calls.at(-1)[1]).toEqual({ hint: outdatedIndex });
+
+      aggregate.mockResolvedValueOnce([]);
+      await service.countOutdatedUsers(24);
+      expect(aggregate.mock.calls.at(-1)[1]).toEqual({ hint: outdatedIndex });
+    });
+
+    it('does not hint an index that could not be created', async () => {
+      createIndex.mockRejectedValueOnce(new Error('userId failed'));
+      createIndex.mockRejectedValueOnce(new Error('boom'));
+      await service.onModuleInit();
+
+      await service.getOutdatedUsers(24);
+      expect(aggregate.mock.calls.at(-1)[1]).toEqual({});
+    });
   });
 
   describe('getOutdatedUsers', () => {
