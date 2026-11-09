@@ -21,6 +21,25 @@ export type BackfillProgressMessage = {
    error: string | null;
 };
 
+/**
+ * Payload of the `outdated_users_backfill_progress` Socket.IO event: progress of the cron-triggered
+ * refresh of outdated user data (not started by a user).
+ */
+export type OutdatedUsersBackfillProgressMessage = {
+   /** ISO 8601 timestamp of when the check started inside the worker. */
+   startedAt: string;
+   status: 'started' | 'in_progress' | 'completed';
+   /** Number of outdated users found at the start of the run. */
+   total: number;
+   /** Users processed so far (updated + failed). */
+   processed: number;
+   updated: number;
+   /** Users whose refresh failed (skipped, retried on the next run). */
+   failed: number;
+   /** ISO 8601 timestamp of when this message was published. */
+   updatedAt: string;
+};
+
 export type BackfillResult = {
    backfilled: ForumAndCount[];
    startTime: string | Date;

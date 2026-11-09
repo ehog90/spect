@@ -10,6 +10,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { BackfillProgressPanelComponent } from '../backfill-progress-panel/backfill-progress-panel.component';
+import { OutdatedUsersBackfillPanelComponent } from '../outdated-users-backfill-panel/outdated-users-backfill-panel.component';
 
 @Component({
    selector: 'regor-backfill-page',
@@ -94,6 +95,16 @@ import { BackfillProgressPanelComponent } from '../backfill-progress-panel/backf
       @if (progress(); as p) {
          <regor-backfill-progress-panel [progress]="p" />
       }
+      @if (outdatedUsersProgress(); as o) {
+         <regor-outdated-users-backfill-panel [progress]="o" />
+      } @else {
+         <section class="bf-section bf-empty">
+            <h5 class="bf-section-title">
+               <fa-icon [icon]="['fas', 'user-clock']" />               Felhasználói adatok visszatöltése
+            </h5>
+                           <p class="bf-empty-text">Jelenleg nincs folyamatban a felhasználói adatok visszatöltése.</p>
+         </section>
+      }
    `,
    styleUrls: ['./backfill-page.component.scss'],
    imports: [
@@ -103,6 +114,7 @@ import { BackfillProgressPanelComponent } from '../backfill-progress-panel/backf
       RangeSelectorComponent,
       UiButtonComponent,
       BackfillProgressPanelComponent,
+      OutdatedUsersBackfillPanelComponent,
    ],
 })
 @UntilDestroy()
@@ -111,6 +123,7 @@ export class BackfillPageComponent {
    private readonly liveDataService = inject(LiveDataService);
 
    public readonly progress = this.liveDataService.backfillProgress;
+   public readonly outdatedUsersProgress = this.liveDataService.outdatedUsersBackfillProgress;
    public readonly running = computed(() => isBackfillRunning(this.progress()));
 
    public streamMonitor = createMonitorSignal();

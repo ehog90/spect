@@ -158,6 +158,12 @@
    }
 }
 
+.bf-empty-text {
+   margin: 0;
+   font-size: 0.85rem;
+   opacity: 0.7;
+}
+
 .bf-range-label {
    color: var(--bs-primary);
    font-weight: 600;

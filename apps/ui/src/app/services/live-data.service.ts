@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { BackfillProgressMessage } from '@app/types/backfill.type';
+import { BackfillProgressMessage, OutdatedUsersBackfillProgressMessage } from '@app/types/backfill.type';
 import { Comment } from '@app/types/comment.type';
 import { TickEvent, LiveThreadsMessage, RecentActiveUsersMessage } from '@app/types/live.type';
 import { Media } from '@app/types/media.type';
@@ -14,6 +14,7 @@ type LiveRoom =
    | 'saved_media'
    | 'regorings'
    | 'backfill_progress'
+   | 'outdated_users_backfill_progress'
    | 'recent_active_users';
 
 type LiveServerEvents = {
@@ -24,6 +25,7 @@ type LiveServerEvents = {
    regorings: (comment: Comment) => void;
    live_threads: (message: LiveThreadsMessage) => void;
    backfill_progress: (message: BackfillProgressMessage) => void;
+   outdated_users_backfill_progress: (message: OutdatedUsersBackfillProgressMessage) => void;
    recent_active_users: (message: RecentActiveUsersMessage) => void;
 };
 
@@ -48,6 +50,7 @@ export class LiveDataService {
    private _upvotesCount = signal(0);
    private _votesCount = signal(0);
    private _backfillProgress = signal<BackfillProgressMessage | null>(null);
+   private _outdatedUsersBackfillProgress = signal<OutdatedUsersBackfillProgressMessage | null>(null);
    private _recentActiveUsers = signal<RecentActiveUsersMessage | null>(null);
    private activeRooms = new Set<LiveRoom>();
    /** Threads this client wants events for (via `join-thread`), with the number of consumers per thread. */
@@ -71,6 +74,11 @@ export class LiveDataService {
    /** Latest backfill progress snapshot, or null if none has been received since connecting. */
    public get backfillProgress() {
       return this._backfillProgress.asReadonly();
+   }
+
+   /** Latest outdated users backfill (cron-triggered) snapshot, or null if none has been received since connecting. */
+   public get outdatedUsersBackfillProgress() {
+      return this._outdatedUsersBackfillProgress.asReadonly();
    }
 
    /** Latest recent active users snapshot, or null if none has been received yet. Kept while reconnecting. */
@@ -141,6 +149,14 @@ export class LiveDataService {
 
    public async stopBackfillProgress() {
       this.stopRoom('backfill_progress');
+   }
+
+   public async startOutdatedUsersBackfillProgress() {
+      await this.startRoom('outdated_users_backfill_progress');
+   }
+
+   public async stopOutdatedUsersBackfillProgress() {
+      this.stopRoom('outdated_users_backfill_progress');
    }
 
    public async startRecentActiveUsers() {
@@ -265,6 +281,7 @@ export class LiveDataService {
          this._connected.set(false);
          this._liveThreadIds.set(new Set());
          this._backfillProgress.set(null);
+         this._outdatedUsersBackfillProgress.set(null);
       });
       socket.on('comments', (comment: Comment) => this.commentEvents.next(comment));
       socket.on('ticks', (tickEvent: TickEvent) => this.handleTick(tickEvent));
@@ -276,6 +293,9 @@ export class LiveDataService {
       );
       socket.on('backfill_progress', (message: BackfillProgressMessage) =>
          this._backfillProgress.set(message),
+      );
+      socket.on('outdated_users_backfill_progress', (message: OutdatedUsersBackfillProgressMessage) =>
+         this._outdatedUsersBackfillProgress.set(message),
       );
       socket.on('recent_active_users', (message: RecentActiveUsersMessage) =>
          this._recentActiveUsers.set(message),

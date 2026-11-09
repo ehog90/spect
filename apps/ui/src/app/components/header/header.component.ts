@@ -1,5 +1,6 @@
 import { Component, model, output } from '@angular/core';
 import { BackfillStatusComponent } from '../backfill-status/backfill-status.component';
+import { OutdatedUsersBackfillStatusComponent } from '../outdated-users-backfill-status/outdated-users-backfill-status.component';
 import { LiveIconFlowComponent } from '../live-icon-flow/live-icon-flow.component';
 import { LiveStatInfoboxComponent } from '../live-stat-infobox/live-stat-infobox.component';
 import { SpectLogoComponent } from '../spect-logo/spect-logo.component';
@@ -19,6 +20,7 @@ import { SpectLogoComponent } from '../spect-logo/spect-logo.component';
             </a>
             <div class="app-navbar-right">
                <regor-backfill-status />
+               <regor-outdated-users-backfill-status />
                <div class="app-live-stats app-live-stats-mobile">
                   <regor-live-stat-infobox />
                </div>
@@ -56,7 +58,13 @@ import { SpectLogoComponent } from '../spect-logo/spect-logo.component';
       </nav>
    `,
    styleUrls: ['./header.component.scss'],
-   imports: [BackfillStatusComponent, LiveIconFlowComponent, LiveStatInfoboxComponent, SpectLogoComponent],
+   imports: [
+      BackfillStatusComponent,
+      OutdatedUsersBackfillStatusComponent,
+      LiveIconFlowComponent,
+      LiveStatInfoboxComponent,
+      SpectLogoComponent,
+   ],
 })
 export class HeaderComponent {
    // #region Properties (2)
