@@ -211,7 +211,7 @@ export class LiveEventsGateway
       .to(LIVE_EVENT_ROOMS.outdated_users_backfill_progress)
       .emit('outdated_users_backfill_progress', message);
     this.logger.log(
-      `🔄 Emitted outdated users backfill progress: ${message.status} (${message.processed}/${message.total} users, ${message.updated} updated, ${message.failed} failed)`,
+      `🔄 Emitted outdated users backfill progress: ${message.status} (${message.processed}/${message.total ?? '?'} users, ${message.updated} updated, ${message.failed} failed)`,
     );
   }
 

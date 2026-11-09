@@ -303,16 +303,19 @@ socket.emit('leave-thread', threadId);
 
 Kafka topic `outdated_users_backfill_progress` carries progress updates from the user-worker when it refreshes outdated user data. The fixed message key `outdated_users_backfill_progress` keeps all events on one partition (ordered).
 
+- `outdated_users_backfill_progress` gains a `counting` status, published before the outdated users count runs. Its `total` is `null` until the count finishes. See the progress message documentation below.
+
 ```ts
 type OutdatedUsersBackfillProgressMessage = {
   // ISO 8601 timestamp of when the check started inside the worker
   startedAt: string;
-  // 'started'     — emitted once before any user is processed; total is set, processed/updated/failed are 0
+  // 'counting'    — emitted once before the outdated users count runs; total is null, processed/updated/failed are 0
+  // 'started'     — emitted once after the count, before any user is processed; total is set, processed/updated/failed are 0
   // 'in_progress' — emitted every 100 processed users
   // 'completed'   — emitted once after the last user; processed === updated + failed
-  status: 'started' | 'in_progress' | 'completed';
-  // Total number of outdated users found at the start of the run
-  total: number;
+  status: 'counting' | 'started' | 'in_progress' | 'completed';
+  // Total number of outdated users found by the count, or null until the count finishes
+  total: number | null;
   // Number of users processed so far (updated + failed)
   processed: number;
   // Number of users successfully refreshed
@@ -334,15 +337,15 @@ Use the `outdated_users_backfill_progress` event on the `/live` path:
 
 ```ts
 socket.on('outdated_users_backfill_progress', (message: OutdatedUsersBackfillProgressMessage) => {
-  const percentage = message.total > 0 ? Math.round((message.processed / message.total) * 100) : 0;
-  // Display progress: processed / total users
+  const percentage = message.total !== null && message.total > 0 ? Math.round((message.processed / message.total) * 100) : 0;
+  // Display progress: processed / total users (total is null while counting)
   // Display stats: updated succeeded, failed retried
-  // Display status: started / in_progress / completed
+  // Display status: counting / started / in_progress / completed
 });
 ```
 
 - Every client is joined to the `outdated_users_backfill_progress` room automatically when it connects.
 - If a snapshot has already been received, the client gets it immediately on connect.
 - Each later Kafka message is broadcast to the room as an `outdated_users_backfill_progress` event with the same payload.
-- Progress is emitted at the start, every 100 users processed, and once more when the run completes.
+- Progress is emitted when counting starts, once the total is known, every 100 users processed, and once more when the run completes.
 

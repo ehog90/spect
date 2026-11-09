@@ -101,6 +101,18 @@ describe('OutdatedUsersBackfillProgressConsumerService', () => {
     expect(emitOutdatedUsersBackfillProgress.mock.calls[0][0].status).toBe('completed');
   });
 
+  it('forwards a counting message whose total is still null', async () => {
+    await startService([{ partition: 0, low: '0', high: '1' }]);
+    await eachMessage({
+      partition: 0,
+      message: kafkaMessage(0, { ...progressMessage('counting', 0, '2026-11-09T06:00:00.000Z'), total: null }),
+    });
+
+    expect(emitOutdatedUsersBackfillProgress).toHaveBeenCalledTimes(1);
+    expect(emitOutdatedUsersBackfillProgress.mock.calls[0][0].status).toBe('counting');
+    expect(emitOutdatedUsersBackfillProgress.mock.calls[0][0].total).toBeNull();
+  });
+
   it('forwards every message once caught up', async () => {
     await startService([{ partition: 0, low: '0', high: '1' }]);
     await eachMessage({

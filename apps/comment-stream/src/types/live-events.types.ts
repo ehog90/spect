@@ -138,8 +138,8 @@ export type TickEvent = {
 
 export type OutdatedUsersBackfillProgressMessage = {
    startedAt: string;
-   status: 'started' | 'in_progress' | 'completed';
-   total: number;
+   status: 'counting' | 'started' | 'in_progress' | 'completed';
+   total: number | null;
    processed: number;
    updated: number;
    failed: number;
