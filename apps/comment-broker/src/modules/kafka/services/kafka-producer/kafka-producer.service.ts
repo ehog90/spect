@@ -20,6 +20,7 @@ export enum KafkaTopic {
   LIVE_THREADS = 'live_threads',
   BACKFILL_PROGRESS = 'backfill_progress',
   RECENT_ACTIVE_USERS = 'recent_active_users',
+  CHECK_OUTDATED_USERS = 'check_outdated_users',
 }
 
 // Constant key keeps every snapshot on one partition (ordered) and makes the topic compactable.
@@ -77,6 +78,13 @@ export type LiveThreadsMessage = {
   removed: string[];
   updatedAt: string;
 };
+
+export type CheckOutdatedUsersMessage = {
+  hours: number;
+  requestedAt: string;
+};
+
+export const CHECK_OUTDATED_USERS_MESSAGE_KEY = 'check_outdated_users';
 
 @Injectable()
 export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
@@ -142,6 +150,15 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
     await this.publish(
       KafkaTopic.RECENT_ACTIVE_USERS,
       'recent_active_users',
+      message,
+    );
+  }
+
+  // Fixed key keeps every command on one partition (ordered) and makes the topic compactable.
+  public async publishCheckOutdatedUsers(message: CheckOutdatedUsersMessage) {
+    await this.publish(
+      KafkaTopic.CHECK_OUTDATED_USERS,
+      CHECK_OUTDATED_USERS_MESSAGE_KEY,
       message,
     );
   }

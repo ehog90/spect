@@ -1,5 +1,61 @@
 # Changelog
 
+## 2026-11-9.1
+
+### Changed
+
+- `OutdatedUsersCheckService` now publishes a Kafka message to the `check_outdated_users` topic instead of sending a REST request to the user-worker. `USER_WORKER_URL` and the `HttpModule` dependency are removed. `KafkaModule` is now imported by `UserWorkerModule`.
+- The fixed message key `check_outdated_users` keeps commands on one partition (ordered) and makes the topic compactable.
+
+### Consumer documentation
+
+Topic `check_outdated_users` is a command topic: the comment broker publishes a message at `0,6,12,18` o'clock (UTC+2 by default, `OUTDATED_USERS_CRON_TZ`). The consumer (the user-worker) should process the message by checking and refreshing users whose data has not been updated within the last `hours` hours.
+
+**Important – process timeout**: processing a message may take up to 12 hours. If the consumer runs the work inline (inside the poll loop), it must set `max.poll.interval.ms` ≥ 43 200 000 (12 h) on the consumer group; otherwise Kafka will consider the consumer dead and re-deliver the message mid-run. The recommended pattern is to start the work asynchronously (fire-and-forget) in the message handler and acknowledge the message immediately, so `max.poll.interval.ms` can stay at its default.
+
+Because every message is the same command, the topic may be configured with `cleanup.policy=compact` so only the most recently published command is retained.
+
+```ts
+type CheckOutdatedUsersMessage = {
+  // Users last updated before this many hours ago should be refreshed.
+  hours: number;
+  // ISO 8601 timestamp of when the broker published the command.
+  requestedAt: string;
+};
+```
+
+JSON Schema (draft 2020-12):
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CheckOutdatedUsersMessage",
+  "type": "object",
+  "required": ["hours", "requestedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "hours": { "type": "number", "exclusiveMinimum": 0 },
+    "requestedAt": { "type": "string", "format": "date-time" }
+  }
+}
+```
+
+Example:
+
+```json
+{
+  "hours": 24,
+  "requestedAt": "2026-11-09T00:00:00.123Z"
+}
+```
+
+Recommended consumer pattern:
+
+1. Subscribe to `check_outdated_users`.
+2. On every message, start the outdated-users check asynchronously (do not block the poll loop).
+3. Acknowledge the message immediately and resume polling. Do not wait for the check to finish before calling `poll` again.
+4. If using a framework that manages offsets automatically, ensure commits happen after acknowledgement, not after processing.
+
 ## 2026-11-8.1
 
 ### Added

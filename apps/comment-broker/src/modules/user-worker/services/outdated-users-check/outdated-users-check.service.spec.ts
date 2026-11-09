@@ -1,110 +1,77 @@
-import { HttpService } from '@nestjs/axios';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ScheduleModule, SchedulerRegistry } from '@nestjs/schedule';
-import { AxiosError, type AxiosResponse } from 'axios';
-import { of, throwError } from 'rxjs';
 import type { Mock } from 'vitest';
 
+import { KafkaProducerService } from '../../../kafka/services/kafka-producer/kafka-producer.service';
 import { OutdatedUsersCheckService } from './outdated-users-check.service';
-
-const axiosError = (status: number) =>
-  new AxiosError('request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
-    status,
-  } as AxiosResponse);
 
 describe('OutdatedUsersCheckService', () => {
   let service: OutdatedUsersCheckService;
-  let httpPost: Mock;
+  let publishCheckOutdatedUsers: Mock;
   let logError: Mock;
-  let logWarn: Mock;
   let logLog: Mock;
-  const originalUserWorkerUrl = process.env.USER_WORKER_URL;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    delete process.env.USER_WORKER_URL;
-    httpPost = vi.fn();
+    publishCheckOutdatedUsers = vi.fn().mockResolvedValue(undefined);
     logLog = vi
       .spyOn(Logger.prototype, 'log')
-      .mockImplementation(() => undefined);
-    logWarn = vi
-      .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => undefined);
     logError = vi
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
     service = new OutdatedUsersCheckService({
-      post: httpPost,
-    } as unknown as HttpService);
+      publishCheckOutdatedUsers,
+    } as unknown as KafkaProducerService);
   });
 
   afterEach(() => {
-    if (originalUserWorkerUrl === undefined) {
-      delete process.env.USER_WORKER_URL;
-    } else {
-      process.env.USER_WORKER_URL = originalUserWorkerUrl;
-    }
     vi.restoreAllMocks();
   });
 
-  it('posts to the user-worker with hours=24', async () => {
-    httpPost.mockReturnValue(
-      of({ status: 202, data: { status: 'started', hours: 24 } }),
-    );
-
+  it('publishes check-outdated-users with hours=24', async () => {
     await service.checkOutdatedUsers();
 
-    expect(httpPost).toHaveBeenCalledTimes(1);
-    expect(httpPost).toHaveBeenCalledWith(
-      'http://localhost:6525/user-manager/check-outdated-users',
-      undefined,
-      expect.objectContaining({ params: { hours: 24 } }),
+    expect(publishCheckOutdatedUsers).toHaveBeenCalledTimes(1);
+    expect(publishCheckOutdatedUsers).toHaveBeenCalledWith(
+      expect.objectContaining({ hours: 24 }),
     );
     expect(logError).not.toHaveBeenCalled();
   });
 
-  it('uses USER_WORKER_URL when it is set', async () => {
-    process.env.USER_WORKER_URL = 'http://spect-user-worker:6525';
-    httpPost.mockReturnValue(of({ status: 202, data: {} }));
-
+  it('includes a requestedAt ISO timestamp in the message', async () => {
+    const before = new Date().toISOString();
     await service.checkOutdatedUsers();
+    const after = new Date().toISOString();
 
-    expect(httpPost).toHaveBeenCalledWith(
-      'http://spect-user-worker:6525/user-manager/check-outdated-users',
-      undefined,
-      expect.anything(),
-    );
+    const message = publishCheckOutdatedUsers.mock.calls[0][0];
+    expect(message.requestedAt >= before).toBe(true);
+    expect(message.requestedAt <= after).toBe(true);
   });
 
-  it('warns instead of failing when a run is already active (409)', async () => {
-    httpPost.mockReturnValue(throwError(() => axiosError(409)));
-
-    await expect(service.checkOutdatedUsers()).resolves.toBeUndefined();
-
-    expect(logWarn).toHaveBeenCalledTimes(1);
-    expect(logError).not.toHaveBeenCalled();
-  });
-
-  it('logs an error for other failures without throwing', async () => {
-    httpPost.mockReturnValue(throwError(() => axiosError(500)));
+  it('logs an error for publish failures without throwing', async () => {
+    publishCheckOutdatedUsers.mockRejectedValue(new Error('broker down'));
 
     await expect(service.checkOutdatedUsers()).resolves.toBeUndefined();
 
     expect(logError).toHaveBeenCalledTimes(1);
-    expect(logWarn).not.toHaveBeenCalled();
     expect(logLog).toHaveBeenCalled();
   });
 });
 
 describe('OutdatedUsersCheckService cron schedule', () => {
   it("registers a cron job at 0, 6, 12, and 18 o'clock", async () => {
-    const httpPost = vi.fn().mockReturnValue(of({ status: 202, data: {} }));
     const moduleRef = await Test.createTestingModule({
       imports: [ScheduleModule.forRoot()],
       providers: [
         OutdatedUsersCheckService,
-        { provide: HttpService, useValue: { post: httpPost } },
+        {
+          provide: KafkaProducerService,
+          useValue: {
+            publishCheckOutdatedUsers: vi.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
     await moduleRef.init();

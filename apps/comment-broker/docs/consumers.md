@@ -12,6 +12,7 @@ How other SPECT services consume data produced by the comment broker.
 | `live_threads` | `live_threads` (fixed) | [`LiveThreadsMessage`](#kafka-live_threads) (JSON) |
 | `backfill_progress` | `backfill_progress` (fixed) | [`BackfillProgressMessage`](#backfill-progress) (JSON) |
 | `recent_active_users` | `recent_active_users` (fixed) | [`RecentActiveUsersMessage`](#recent-active-users) (JSON) |
+| `check_outdated_users` | `check_outdated_users` (fixed) | [`CheckOutdatedUsersMessage`](#check-outdated-users) (JSON) |
 
 Brokers are configured with `KAFKA_BROKERS`. Topics must exist on the cluster (or topic auto-creation must be enabled).
 
@@ -160,3 +161,9 @@ Example (one forum finished, one pending):
 2. Group messages by `backfillId` and replace the stored state with each message.
 3. Show progress as `forumsCompleted / forumsTotal`; the run is over when `status` is `completed` or `failed`.
 4. Use `GET /backfill/status` to check on demand whether a backfill is running before offering to start one.
+
+## Check outdated users
+
+The broker publishes a command to the `check_outdated_users` topic at `0,6,12,18` o'clock every day (timezone `OUTDATED_USERS_CRON_TZ`, default `Europe/Budapest`). The consumer is the user-worker: it refreshes every user whose data has not been updated within the last `hours` hours.
+
+Details, the process-timeout guidance, and the consumer pattern are in the changelog entry [2026-11-9.1](../CHANGELOG.md#2026-11-91) (`CheckOutdatedUsersMessage`).
