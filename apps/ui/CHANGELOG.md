@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-09-1
+
+### Added
+
+- Outdated users backfill progress (the cron-triggered refresh of outdated user data, not started by a user) over the `outdated_users_backfill_progress` Socket.IO room on `/live`. Consumer details: [docs/outdated-users-backfill-progress.md](docs/outdated-users-backfill-progress.md).
+  - Backfill page: a "Felhasználói adatok visszatöltése" panel with status, progress bar, and processed/total, updated, failed and start-time stats. It shows an empty-state message when no run has been received.
+  - Header: a pill (user-clock icon) shows `processed/total` while a run is going and links to `/backfill`.
+  - `LiveDataService` exposes the latest snapshot as `outdatedUsersBackfillProgress`, with `startOutdatedUsersBackfillProgress()` and `stopOutdatedUsersBackfillProgress()`.
+- New `counting` status, published before the outdated users count runs. Its `total` is `null` until the count finishes; the UI shows "Számlálás…" with an indeterminate bar, and `total` is typed `number | null`.
+
 ## 2026-11-08-1
 
 ### Changed

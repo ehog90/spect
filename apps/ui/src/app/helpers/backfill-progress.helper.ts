@@ -10,7 +10,8 @@ export const backfillPercent = (progress: BackfillProgressMessage | null | undef
 
 export const isOutdatedUsersBackfillRunning = (
    progress: OutdatedUsersBackfillProgressMessage | null | undefined,
-): boolean => progress?.status === 'started' || progress?.status === 'in_progress';
+): boolean =>
+   progress?.status === 'counting' || progress?.status === 'started' || progress?.status === 'in_progress';
 
 export const outdatedUsersBackfillPercent = (
    progress: OutdatedUsersBackfillProgressMessage | null | undefined,
@@ -21,5 +22,5 @@ export const outdatedUsersBackfillPercent = (
    if (progress.status === 'completed') {
       return 100;
    }
-   return progress.total > 0 ? Math.min(100, Math.round((progress.processed / progress.total) * 100)) : 0;
+   return progress.total ? Math.min(100, Math.round((progress.processed / progress.total) * 100)) : 0;
 };

@@ -33,6 +33,9 @@ export class OutdatedUsersBackfillStatusComponent implements OnInit {
 
    public readonly label = computed(() => {
       const progress = this.progress();
+      if (progress?.status === 'counting') {
+         return 'Számlálás…';
+      }
       return progress?.total ? `${progress.processed}/${progress.total}` : 'Indítás…';
    });
 

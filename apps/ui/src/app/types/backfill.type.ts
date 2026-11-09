@@ -23,14 +23,15 @@ export type BackfillProgressMessage = {
 
 /**
  * Payload of the `outdated_users_backfill_progress` Socket.IO event: progress of the cron-triggered
- * refresh of outdated user data (not started by a user).
+ * refresh of outdated user data (not started by a user). See docs/outdated-users-backfill-progress.md.
  */
 export type OutdatedUsersBackfillProgressMessage = {
    /** ISO 8601 timestamp of when the check started inside the worker. */
    startedAt: string;
-   status: 'started' | 'in_progress' | 'completed';
-   /** Number of outdated users found at the start of the run. */
-   total: number;
+   /** `total` is null while `counting` and set from `started` onwards. */
+   status: 'counting' | 'started' | 'in_progress' | 'completed';
+   /** Number of outdated users found at the start of the run. Null until the count finishes. */
+   total: number | null;
    /** Users processed so far (updated + failed). */
    processed: number;
    updated: number;

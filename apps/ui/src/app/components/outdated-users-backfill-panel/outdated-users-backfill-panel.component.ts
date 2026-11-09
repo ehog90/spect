@@ -32,13 +32,13 @@ import { OutdatedUsersBackfillProgressMessage } from '@app/types/backfill.type';
          >
             <div
                class="oub-progress-fill"
-               [class.is-indeterminate]="progress().total === 0 && running()"
+               [class.is-indeterminate]="!progress().total && running()"
                [style.width.%]="percent()"
             ></div>
          </div>
          <div class="oub-stats">
             <div class="oub-stat">
-               <span class="oub-stat-value">{{ progress().processed }}/{{ progress().total }}</span>
+               <span class="oub-stat-value">{{ progress().processed }}/{{ progress().total ?? '—' }}</span>
                <span class="oub-stat-label">feldolgozva</span>
             </div>
             <div class="oub-stat">
@@ -65,6 +65,8 @@ export class OutdatedUsersBackfillPanelComponent {
    public readonly percent = computed(() => outdatedUsersBackfillPercent(this.progress()));
    public readonly statusLabel = computed(() => {
       switch (this.progress().status) {
+         case 'counting':
+            return 'Számlálás';
          case 'started':
             return 'Indítás';
          case 'in_progress':
