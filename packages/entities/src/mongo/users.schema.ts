@@ -58,7 +58,7 @@ export class User {
   @Prop()
   joinDate: Date;
 
-  @Prop()
+  @Prop({ required: true })
   updated: Date;
 
   @Prop()
