@@ -122,18 +122,6 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     return userId;
   }
 
-  public async tryAcquireLock(key: string, ttlMs: number): Promise<boolean> {
-    const result = await this.redisClient.set(key, '1', {
-      NX: true,
-      PX: ttlMs,
-    });
-    return result === 'OK';
-  }
-
-  public async releaseLock(key: string): Promise<void> {
-    await this.redisClient.del(key);
-  }
-
   // A Redis failure reads as "no marker" so callers fall back to the database.
   public async hasRecentFetch(userId: string): Promise<boolean> {
     if (!this.isReady()) {

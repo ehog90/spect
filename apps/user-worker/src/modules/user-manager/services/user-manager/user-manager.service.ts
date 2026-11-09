@@ -9,9 +9,6 @@ import { BackfillProgressPublisherService } from '../backfill-progress-publisher
 
 const USER_REFRESH_DEBOUNCE_MS = 60_000;
 const USER_FETCH_INTERVAL_MS = 24 * 60 * 60 * 1000;
-const OUTDATED_USERS_LOCK_KEY = 'lock:user-manager:outdated-users';
-// Only matters if the owning replica dies mid-run; a normal run releases the lock in finally.
-const OUTDATED_USERS_LOCK_TTL_MS = 6 * 60 * 60 * 1000;
 const OUTDATED_USERS_PROGRESS_EVERY = 100;
 
 @Injectable()
@@ -89,16 +86,8 @@ export class UserManagerService {
   }
 
   // Runs in the background so the HTTP trigger returns without waiting for every Disqus fetch.
-  public async startOutdatedUsersCheck(hours: number): Promise<boolean> {
-    const acquired = await this.redisCacheService.tryAcquireLock(
-      OUTDATED_USERS_LOCK_KEY,
-      OUTDATED_USERS_LOCK_TTL_MS,
-    );
-    if (!acquired) {
-      return false;
-    }
+  public startOutdatedUsersCheck(hours: number): void {
     void this.runOutdatedUsersCheck(hours);
-    return true;
   }
 
   private async runOutdatedUsersCheck(hours: number) {
@@ -106,14 +95,6 @@ export class UserManagerService {
       await this.checkOutdatedUsers(hours);
     } catch (error) {
       this.logger.error(`❌ Outdated users check failed: ${error}`);
-    } finally {
-      await this.redisCacheService
-        .releaseLock(OUTDATED_USERS_LOCK_KEY)
-        .catch((error) =>
-          this.logger.error(
-            `❌ Failed to release outdated users lock: ${error}`,
-          ),
-        );
     }
   }
 

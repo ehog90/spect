@@ -27,8 +27,6 @@ describe('UserManagerService', () => {
   let userFetcher: { getUserInfo: ReturnType<typeof vi.fn> };
   let redisCache: {
     updateUser: ReturnType<typeof vi.fn>;
-    tryAcquireLock: ReturnType<typeof vi.fn>;
-    releaseLock: ReturnType<typeof vi.fn>;
     hasRecentFetch: ReturnType<typeof vi.fn>;
     markFetched: ReturnType<typeof vi.fn>;
   };
@@ -48,8 +46,6 @@ describe('UserManagerService', () => {
     };
     redisCache = {
       updateUser: vi.fn().mockResolvedValue(undefined),
-      tryAcquireLock: vi.fn().mockResolvedValue(true),
-      releaseLock: vi.fn().mockResolvedValue(undefined),
       hasRecentFetch: vi.fn().mockResolvedValue(false),
       markFetched: vi.fn().mockResolvedValue(undefined),
     };
@@ -303,29 +299,11 @@ describe('UserManagerService', () => {
     logSpy.mockRestore();
   });
 
-  it('allows only one outdated users run at a time', async () => {
-    let release!: () => void;
-    const gate = new Promise<void>((resolve) => (release = resolve));
-    dao.getOutdatedUsers.mockReturnValue(gate.then(() => []));
-    redisCache.tryAcquireLock
-      .mockResolvedValueOnce(true)
-      .mockResolvedValueOnce(false);
+  it('runs each outdated users check without a Redis lock', async () => {
+    expect(service.startOutdatedUsersCheck(24)).toBeUndefined();
+    expect(service.startOutdatedUsersCheck(24)).toBeUndefined();
 
-    expect(await service.startOutdatedUsersCheck(24)).toBe(true);
-    expect(await service.startOutdatedUsersCheck(24)).toBe(false);
-    expect(redisCache.releaseLock).not.toHaveBeenCalled();
-
-    release();
-    await vi.waitUntil(() => redisCache.releaseLock.mock.calls.length > 0);
-    expect(redisCache.releaseLock).toHaveBeenCalledTimes(1);
-  });
-
-  it('releases the outdated users lock when a run fails', async () => {
-    dao.getOutdatedUsers.mockRejectedValueOnce(new Error('mongo down'));
-
-    expect(await service.startOutdatedUsersCheck(24)).toBe(true);
-    await vi.waitUntil(() => redisCache.releaseLock.mock.calls.length > 0);
-
-    expect(redisCache.releaseLock).toHaveBeenCalledTimes(1);
+    await vi.waitUntil(() => dao.countOutdatedUsers.mock.calls.length === 2);
+    expect(dao.countOutdatedUsers).toHaveBeenCalledTimes(2);
   });
 });

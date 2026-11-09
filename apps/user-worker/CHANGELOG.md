@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-9.2
+
+### Removed
+
+- The Redis lock `lock:user-manager:outdated-users` is removed from the outdated users check. Each `check_outdated_users` message now starts a run unconditionally. A stale lock left by a crashed run used to make every later message a silent no-op, so the consumer appeared to ignore the topic. `RedisCacheService.tryAcquireLock` and `releaseLock` are removed with it.
+
 ## 2026-11-9.1
 
 ### Changed
