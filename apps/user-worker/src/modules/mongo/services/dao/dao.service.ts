@@ -162,10 +162,12 @@ export class DaoService implements OnModuleInit {
     inc[`hs.${unixTimeMinutes}._all`] = 1;
     inc[`${basePathForNames}.c`] = 1;
 
+    // Epoch 0 marks a newly created stub as outdated, so the user is fetched from Disqus on the next refresh.
     await this.userModel.updateOne(
       { userId },
       {
         $set: set,
+        $setOnInsert: { updated: new Date(0) },
         $inc: inc,
         $addToSet: {
           kw: { $each: [displayName, userName] },

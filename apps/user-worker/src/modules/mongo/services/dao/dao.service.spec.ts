@@ -114,6 +114,24 @@ describe('DaoService', () => {
     });
   });
 
+  describe('updateUserStatistics', () => {
+    it('sets updated to Date(0) only when the upsert creates the user', async () => {
+      await service.updateUserStatistics({
+        forumId: 'f1',
+        commentBody: {
+          time: '2026-11-07T15:30:00.000Z',
+          author: { userId: 'u1', displayName: 'Display', userName: 'user' },
+        },
+      } as never);
+
+      const [filter, update, options] = updateOne.mock.calls[0];
+      expect(filter).toEqual({ userId: 'u1' });
+      expect(update.$setOnInsert).toEqual({ updated: new Date(0) });
+      expect(update.$set.updated).toBeUndefined();
+      expect(options).toEqual({ upsert: true });
+    });
+  });
+
   describe('upsertUser', () => {
     const disqusUser = {
       name: 'Display',

@@ -54,7 +54,8 @@ export class UserManagerService {
       return;
     }
     const savedUser = await this.dao.getUserSummary(userId);
-    // updateUserStatistics upserts stub documents without `updated`, so those users are fetched too.
+    // Stubs created by updateUserStatistics have updated = Date(0), so they age past the threshold and are fetched.
+    // Users with no `updated` at all (legacy documents) are also fetched.
     const ageMs = savedUser?.updated
       ? Date.now() - new Date(savedUser.updated).getTime()
       : Infinity;

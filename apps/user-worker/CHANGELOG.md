@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-9.4
+
+### Changed
+
+- Users created from a comment (`updateUserStatistics`) are stored with `updated` set to `new Date(0)` instead of having no `updated` field. Existing users keep their `updated` value. The next outdated users check and comment-triggered refresh treat these users as outdated and fetch them from Disqus.
+
 ## 2026-11-9.3
 
 ### Added
