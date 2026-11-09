@@ -82,16 +82,11 @@ export class DaoService implements OnModuleInit {
   private outdatedUsersMatch(hours: number) {
     const now = Temporal.Now.instant();
     const staleSince = (intervalHours: number) => ({
-      $or: [
-        { updated: { $exists: false } },
-        {
-          updated: {
-            $lte: instantToDate(
-              now.subtract({ hours: Math.max(hours, intervalHours) }),
-            ),
-          },
-        },
-      ],
+      updated: {
+        $lte: instantToDate(
+          now.subtract({ hours: Math.max(hours, intervalHours) }),
+        ),
+      },
     });
     const activeSince = instantToDate(
       now.subtract({ hours: ACTIVE_USER_DAYS * 24 }),
@@ -112,9 +107,7 @@ export class DaoService implements OnModuleInit {
         },
         {
           $and: [
-            {
-              $or: [{ lastSeen: null }, { lastSeen: { $lt: dormantSince } }],
-            },
+            { lastSeen: { $lt: dormantSince } },
             staleSince(DORMANT_USER_REFRESH_DAYS * 24),
           ],
         },
@@ -208,6 +201,7 @@ export class DaoService implements OnModuleInit {
             },
           },
           $addToSet: { kw: { $each: [disqusUser.username, disqusUser.name] } },
+          $setOnInsert: { lastSeen: new Date(0) },
         },
         { upsert: true },
       );
@@ -220,6 +214,7 @@ export class DaoService implements OnModuleInit {
             status,
             updated,
           },
+          $setOnInsert: { lastSeen: new Date(0) },
         },
         { upsert: true },
       );

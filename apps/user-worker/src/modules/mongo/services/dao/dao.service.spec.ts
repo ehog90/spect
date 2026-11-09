@@ -12,7 +12,9 @@ describe('DaoService', () => {
   let updateOne: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    aggregate = vi.fn().mockReturnValue({ exec: vi.fn().mockResolvedValue([]) });
+    aggregate = vi
+      .fn()
+      .mockReturnValue({ exec: vi.fn().mockResolvedValue([]) });
     updateOne = vi.fn().mockResolvedValue({});
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -36,10 +38,7 @@ describe('DaoService', () => {
     const daysAgo = (days: number) =>
       new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
     const stale = (days: number) => ({
-      $or: [
-        { updated: { $exists: false } },
-        { updated: { $lte: daysAgo(days) } },
-      ],
+      updated: { $lte: daysAgo(days) },
     });
     const matchFor = (hours: number) => {
       service.getOutdatedUsers(hours);
@@ -68,10 +67,7 @@ describe('DaoService', () => {
           ],
         },
         {
-          $and: [
-            { $or: [{ lastSeen: null }, { lastSeen: { $lt: daysAgo(180) } }] },
-            stale(30),
-          ],
+          $and: [{ lastSeen: { $lt: daysAgo(180) } }, stale(30)],
         },
       ]);
     });
@@ -169,6 +165,17 @@ describe('DaoService', () => {
       expect(options).toEqual({ upsert: true });
     });
 
+    it('sets lastSeen to Date(0) only when the upsert creates the user', async () => {
+      await service.upsertUser('u1', 'ALIVE' as never, disqusUser);
+      await service.upsertUser('u2', 'DELETED' as never, null);
+
+      for (const call of [0, 2]) {
+        const update = updateOne.mock.calls[call][1];
+        expect(update.$setOnInsert).toEqual({ lastSeen: new Date(0) });
+        expect(update.$set.lastSeen).toBeUndefined();
+      }
+    });
+
     it('appends the benchmark to bh and removes earlier entries from the same UTC day', async () => {
       await service.upsertUser('u1', 'ALIVE' as never, disqusUser);
 
@@ -237,6 +244,7 @@ describe('DaoService', () => {
           status: 'DELETED',
           updated: new Date('2026-11-07T15:30:00.000Z'),
         },
+        $setOnInsert: { lastSeen: new Date(0) },
       });
     });
   });
