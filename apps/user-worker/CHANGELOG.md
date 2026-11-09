@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-9.3
+
+### Added
+
+- `KafkaModule` (global) and `KafkaService` provide the shared Kafka client for the service. `KafkaService.startConsumer` connects, subscribes, and runs a JSON consumer. `KafkaService.createProducer` creates a producer. Both use the same broker list, retry on connect, and kafkajs log mapping.
+
+### Changed
+
+- Each Kafka consumer now uses its own consumer group. The group ID is `KAFKA_CONSUMER_GROUP_ID` (default `spect-user-worker`), with an optional suffix:
+  - Comment subscriber (`comments_raw`): `spect-user-worker` (unchanged, so its committed offsets are kept).
+  - Outdated users consumer (`check_outdated_users`): `spect-user-worker-outdated-users`.
+- Consumers that subscribe to different topics must not share a group. The group leader assigns partitions only for the topics it subscribed to, so a consumer that shared a group with another topic never received any partitions. `KafkaService.startConsumer` throws if a group ID is reused within the same process.
+- The outdated users consumer starts with `fromBeginning: false`. A new group with no committed offset starts at the latest offset, so `check_outdated_users` messages published before the consumer first joined its group are not replayed. The next scheduled message (every 6 hours) triggers the run.
+- Consumers log the partitions assigned on group join. A consumer with no assigned partitions logs a warning, which is the signal that it is not receiving messages.
+- `outdated_users_backfill_progress` gains a `counting` status, published before the outdated users count runs. Its `total` is `null` until the count finishes. See the progress message documentation below.
+
 ## 2026-11-9.2
 
 ### Removed
@@ -15,7 +31,7 @@
 
 ### Consumer documentation — `check_outdated_users`
 
-Topic `check_outdated_users` is a command topic: the comment broker publishes a message at `0,6,12,18` o'clock (UTC+2 by default, `OUTDATED_USERS_CRON_TZ`). The consumer (the user-worker) should process the message by checking and refreshing users whose data has not been updated within the last `hours` hours.
+Topic `check_outdated_users` is a command topic: the comment broker publishes a message at `0,6,12,18` o'clock (UTC+2 by default, `OUTDATED_USERS_CRON_TZ`). The consumer (the user-worker) should process the message by checking and refreshing users whose data has not been updated within the last `hours` hours. In this service the consumer joins group `<KAFKA_CONSUMER_GROUP_ID>-outdated-users` (default `spect-user-worker-outdated-users`), separate from the comment subscriber's group.
 
 **Important – process timeout**: processing a message may take up to 12 hours. If the consumer runs the work inline (inside the poll loop), it must set `max.poll.interval.ms` ≥ 43 200 000 (12 h) on the consumer group; otherwise Kafka will consider the consumer dead and re-deliver the message mid-run. The recommended pattern is to start the work asynchronously (fire-and-forget) in the message handler and acknowledge the message immediately, so `max.poll.interval.ms` can stay at its default.
 
@@ -64,18 +80,19 @@ Recommended consumer pattern:
 
 ### Producer documentation — `outdated_users_backfill_progress`
 
-Topic `outdated_users_backfill_progress` is a progress topic: the user-worker publishes a message at the start of each outdated-users run, every 100 users processed, and once more when the run completes. The fixed message key `outdated_users_backfill_progress` keeps all events on one partition (ordered) and makes the topic compactable—consumers interested only in the latest snapshot can use `cleanup.policy=compact`.
+Topic `outdated_users_backfill_progress` is a progress topic: the user-worker publishes a `counting` message before it counts the outdated users, a `started` message once the total is known, a message every 100 users processed, and a final `completed` message when the run completes. The fixed message key `outdated_users_backfill_progress` keeps all events on one partition (ordered) and makes the topic compactable—consumers interested only in the latest snapshot can use `cleanup.policy=compact`.
 
 ```ts
 type OutdatedUsersBackfillProgressMessage = {
   // ISO 8601 timestamp of when the check started inside the worker.
   startedAt: string;
+  // 'counting'    — emitted once before the outdated users are counted; total is null, processed/updated/failed are 0.
   // 'started'     — emitted once before any user is processed; total is set, processed/updated/failed are 0.
   // 'in_progress' — emitted every 100 processed users.
   // 'completed'   — emitted once after the last user; processed === updated + failed.
-  status: 'started' | 'in_progress' | 'completed';
-  // Total number of outdated users found at the start of the run.
-  total: number;
+  status: 'counting' | 'started' | 'in_progress' | 'completed';
+  // Total number of outdated users found in the run. null while counting.
+  total: number | null;
   // Number of users processed so far (updated + failed).
   processed: number;
   // Number of users successfully refreshed from Disqus.
@@ -96,8 +113,8 @@ JSON Schema (draft 2020-12):
   "additionalProperties": false,
   "properties": {
     "startedAt": { "type": "string", "format": "date-time" },
-    "status": { "type": "string", "enum": ["started", "in_progress", "completed"] },
-    "total": { "type": "integer", "minimum": 0 },
+    "status": { "type": "string", "enum": ["counting", "started", "in_progress", "completed"] },
+    "total": { "type": ["integer", "null"], "minimum": 0 },
     "processed": { "type": "integer", "minimum": 0 },
     "updated": { "type": "integer", "minimum": 0 },
     "failed": { "type": "integer", "minimum": 0 }
@@ -108,6 +125,7 @@ JSON Schema (draft 2020-12):
 Example sequence for a run that processes 250 users (240 updated, 10 failed):
 
 ```json
+{ "startedAt": "2026-11-09T06:00:01.000Z", "status": "counting",    "total": null, "processed":   0, "updated":   0, "failed":  0 }
 { "startedAt": "2026-11-09T06:00:01.000Z", "status": "started",     "total": 250, "processed":   0, "updated":   0, "failed":  0 }
 { "startedAt": "2026-11-09T06:00:01.000Z", "status": "in_progress", "total": 250, "processed": 100, "updated":  95, "failed":  5 }
 { "startedAt": "2026-11-09T06:00:01.000Z", "status": "in_progress", "total": 250, "processed": 200, "updated": 190, "failed": 10 }

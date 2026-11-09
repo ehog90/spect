@@ -100,6 +100,14 @@ export class UserManagerService {
 
   public async checkOutdatedUsers(hours: number) {
     const startedAt = new Date().toISOString();
+    await this.progressPublisher.publish({
+      startedAt,
+      status: 'counting',
+      total: null,
+      processed: 0,
+      updated: 0,
+      failed: 0,
+    });
     const total = await this.dao.countOutdatedUsers(hours);
     this.logger.log(
       `🔄 Checking ${total} users not updated in the last ${hours} hour(s)...`,

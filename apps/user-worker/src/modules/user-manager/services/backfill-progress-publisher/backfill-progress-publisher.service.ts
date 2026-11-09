@@ -8,8 +8,9 @@ const BACKFILL_PROGRESS_KEY = 'outdated_users_backfill_progress';
 
 export type OutdatedUsersBackfillProgressMessage = {
   startedAt: string;
-  status: 'started' | 'in_progress' | 'completed';
-  total: number;
+  status: 'counting' | 'started' | 'in_progress' | 'completed';
+  // null while counting, when the total is not yet known.
+  total: number | null;
   processed: number;
   updated: number;
   failed: number;
