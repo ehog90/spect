@@ -164,6 +164,6 @@ Example (one forum finished, one pending):
 
 ## Check outdated users
 
-The broker publishes a command to the `check_outdated_users` topic at `0:20, 6:20, 12:20, 18:20` o'clock every day (timezone `OUTDATED_USERS_CRON_TZ`, default `Europe/Budapest`). The consumer is the user-worker: it refreshes every user whose data has not been updated within the last `hours` hours.
+The broker publishes a command to the `check_outdated_users` topic at `0:35, 6:35, 12:35, 18:35` o'clock every day (timezone `OUTDATED_USERS_CRON_TZ`, default `Europe/Budapest`). The consumer is the user-worker: it refreshes every user whose data has not been updated within the last `hours` hours.
 
 Details, the process-timeout guidance, and the consumer pattern are in the changelog entry [2026-11-9.1](../CHANGELOG.md#2026-11-91) (`CheckOutdatedUsersMessage`).
