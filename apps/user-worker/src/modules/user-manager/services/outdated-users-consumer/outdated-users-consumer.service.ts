@@ -25,8 +25,10 @@ export class OutdatedUsersConsumerService
   private readonly brokers = (
     process.env.KAFKA_BROKERS ?? 'localhost:9094'
   ).split(',');
-  private readonly groupId =
-    process.env.KAFKA_CONSUMER_GROUP_ID ?? 'spect-user-worker';
+  // Separate from the comment subscriber's group: the group leader only assigns partitions for its own topics, so a shared group starves one of them.
+  private readonly groupId = `${
+    process.env.KAFKA_CONSUMER_GROUP_ID ?? 'spect-user-worker'
+  }-outdated-users`;
   private consumer: Consumer;
 
   constructor(private readonly userManager: UserManagerService) {}
