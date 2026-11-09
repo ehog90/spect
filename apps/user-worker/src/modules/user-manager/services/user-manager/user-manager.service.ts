@@ -5,6 +5,7 @@ import { debounceTime, Subject, take } from 'rxjs';
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
+import { BackfillProgressPublisherService } from '../backfill-progress-publisher/backfill-progress-publisher.service';
 
 const USER_REFRESH_DEBOUNCE_MS = 60_000;
 const USER_FETCH_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -23,6 +24,7 @@ export class UserManagerService {
     private readonly userFetcher: UserFetcherService,
     private readonly redisCacheService: RedisCacheService,
     private readonly dao: DaoService,
+    private readonly progressPublisher: BackfillProgressPublisherService,
   ) {}
 
   public async handleCommentReceived(comment: DisqusComment) {
@@ -116,10 +118,19 @@ export class UserManagerService {
   }
 
   public async checkOutdatedUsers(hours: number) {
+    const startedAt = new Date().toISOString();
     const total = await this.dao.countOutdatedUsers(hours);
     this.logger.log(
       `🔄 Checking ${total} users not updated in the last ${hours} hour(s)...`,
     );
+    await this.progressPublisher.publish({
+      startedAt,
+      status: 'started',
+      total,
+      processed: 0,
+      updated: 0,
+      failed: 0,
+    });
     const outdatedUsers = await this.dao.getOutdatedUsers(hours);
     let updated = 0;
     let failed = 0;
@@ -137,10 +148,26 @@ export class UserManagerService {
         this.logger.log(
           `📊 Outdated users progress: ${processed}/${total} processed (${updated} updated, ${failed} skipped)`,
         );
+        await this.progressPublisher.publish({
+          startedAt,
+          status: 'in_progress',
+          total,
+          processed,
+          updated,
+          failed,
+        });
       }
     }
     this.logger.log(
       `✅ ${updated} outdated users updated, ${failed} skipped, ${updated + failed}/${total} processed.`,
     );
+    await this.progressPublisher.publish({
+      startedAt,
+      status: 'completed',
+      total,
+      processed: updated + failed,
+      updated,
+      failed,
+    });
   }
 }

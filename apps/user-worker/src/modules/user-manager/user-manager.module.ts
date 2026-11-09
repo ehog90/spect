@@ -8,10 +8,17 @@ import { RedisCacheModule } from '../redis-cache/redis-cache.module';
 import { CacheController } from './controllers/cache/cache.controller';
 import { UserManagerController } from './controllers/user-manager/user-manager.controller';
 import { CommentEventHandler } from './handlers/comment.handler';
+import { BackfillProgressPublisherService } from './services/backfill-progress-publisher/backfill-progress-publisher.service';
+import { OutdatedUsersConsumerService } from './services/outdated-users-consumer/outdated-users-consumer.service';
 import { UserManagerService } from './services/user-manager/user-manager.service';
 
 @Module({
-  providers: [UserManagerService, CommentEventHandler],
+  providers: [
+    UserManagerService,
+    CommentEventHandler,
+    BackfillProgressPublisherService,
+    OutdatedUsersConsumerService,
+  ],
   imports: [
     CqrsModule,
     MongoModule,

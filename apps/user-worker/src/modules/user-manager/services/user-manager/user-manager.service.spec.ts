@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
+import { BackfillProgressPublisherService } from '../backfill-progress-publisher/backfill-progress-publisher.service';
 import { UserManagerService } from './user-manager.service';
 
 const makeComment = (userId: string) =>
@@ -38,6 +39,7 @@ describe('UserManagerService', () => {
     getOutdatedUsers: ReturnType<typeof vi.fn>;
     countOutdatedUsers: ReturnType<typeof vi.fn>;
   };
+  let progressPublisher: { publish: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     vi.useFakeTimers();
@@ -58,6 +60,7 @@ describe('UserManagerService', () => {
       getOutdatedUsers: vi.fn().mockReturnValue(outdatedCursor()),
       countOutdatedUsers: vi.fn().mockResolvedValue(0),
     };
+    progressPublisher = { publish: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -65,6 +68,10 @@ describe('UserManagerService', () => {
         { provide: UserFetcherService, useValue: userFetcher },
         { provide: RedisCacheService, useValue: redisCache },
         { provide: DaoService, useValue: dao },
+        {
+          provide: BackfillProgressPublisherService,
+          useValue: progressPublisher,
+        },
       ],
     }).compile();
 
