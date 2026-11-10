@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-10.1
+
+### Changed
+
+- `OutdatedUsersCheckService` now publishes the `check_outdated_users` command once a day at `22:00` o'clock (cron `0 22 * * *`) instead of four times a day at `0:00, 6:00, 12:00, 18:00`. The timezone is still `OUTDATED_USERS_CRON_TZ` (default `Europe/Budapest`).
+
 ## 2026-11-9.1
 
 ### Changed
