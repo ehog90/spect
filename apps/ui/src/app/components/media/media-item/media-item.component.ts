@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, model, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Media } from '@app/types/media.type';
 import { BackendService } from '@services/backend.service';
 import { MediaDataService } from '@services/data/media-data.service';
@@ -79,12 +79,9 @@ import { ShortAgoPipe } from '@pipes/short-ago.pipe';
          }
 
          @if (selectable()) {
-            <div class="tile-check">
+            <div class="tile-check" [class.tile-check-on]="selected()">
                @if (selected()) {
-                  <fa-icon icon="check-square" />
-               }
-               @if (!selected()) {
-                  <fa-icon icon="square" />
+                  <fa-icon icon="check" />
                }
             </div>
             <div class="tile-row tile-bottom tile-bottom-end">
@@ -136,16 +133,16 @@ export class MediaItemComponent {
       };
    });
    public selectable = input(false);
-   public selected = model(false);
+   public selected = input(false);
    public selectedAction = output<boolean>();
 
    // #endregion Properties (9)
 
    // #region Public Methods (1)
 
+   // The parent owns the selection, so a recycled (virtualized) tile always renders the right state.
    public toggleSelection() {
-      this.selected.update((prev) => !prev);
-      this.selectedAction.emit(this.selected());
+      this.selectedAction.emit(!this.selected());
    }
 
    // #endregion Public Methods (1)

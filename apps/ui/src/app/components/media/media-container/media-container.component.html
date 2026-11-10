@@ -33,10 +33,11 @@
          >
             {{ selectableImages ? 'Kiválasztás törlése' : 'Kiválasztás törléshez' }}
          </regor-ui-button>
-         @if (selectableImages && selectedMedia.length > 0) {
-            <regor-ui-button variant="danger" [icon]="['fas', 'trash']" (click)="deleteImages()">
-               {{ selectedMedia.length }} törlése
-            </regor-ui-button>
+         @if (selectableImages) {
+            <span class="media-hint">
+               <fa-icon [icon]="['fas', 'object-group']" />
+               Húzz egy téglalapot a kijelöléshez · Shift: megfordítás · Alt / Ctrl: elvétel · érintőn: nyomd hosszan, majd húzd
+            </span>
          }
          @if (deleteStreamMonitor().isActive) {
             <fa-icon [icon]="['fas', 'spinner']" animation="spin" class="media-spinner" />
@@ -86,11 +87,17 @@
    <div
       #grid
       class="image-grid"
+      [class.image-grid-selecting]="selectableImages"
       [style.grid-template-columns]="'repeat(' + cols + ', minmax(0, 1fr))'"
       [style.gap.px]="gap"
       [style.padding-top.px]="padTop"
       [style.padding-bottom.px]="padBottom"
    >
+      @if (selectableImages) {
+         <svg class="lasso-overlay" aria-hidden="true">
+            <rect #lassoShape class="lasso-shape" x="0" y="0" width="0" height="0" rx="6" />
+         </svg>
+      }
       @for (mediaWithSelecion of visibleMedia; track mediaWithSelecion.media.name; let i = $index) {
          <div
             class="image-grid-cell"
@@ -103,9 +110,10 @@
                [hideType]="!mediaDetailsVisibility() || detailLevel === 'none'"
                [detailLevel]="detailLevel === 'compact' ? 'compact' : 'full'"
                [selectable]="selectableImages"
+               [selected]="mediaWithSelecion.selected"
                [savedMedia]="mediaWithSelecion.media"
                (displayAction)="displayMedia(mediaWithSelecion.media, mediaWithoutSelection)"
-               (selectedAction)="mediaWithSelecion.selected = $event"
+               (selectedAction)="setSelected(mediaWithSelecion, $event)"
             />
          </div>
       }
@@ -120,6 +128,79 @@
 } @else {
    <div class="media-loading media-loading-lg">
       <fa-icon [icon]="['fas', 'spinner']" animation="spin" size="2x" />
+   </div>
+}
+
+@if (selectableImages && selectedMedia.length > 0) {
+   <div class="selection-dock" role="region" aria-label="Kijelölt képek">
+      @if (selectionTrayOpen) {
+         <div class="selection-panel">
+            @for (item of selectedMedia; track item.media.name) {
+               <div class="selection-thumb" [style.background-image]="thumbUrl(item.media)">
+                  <button
+                     type="button"
+                     class="selection-thumb-open"
+                     aria-label="Megnyitás"
+                     (click)="viewSelected(item)"
+                  ></button>
+                  <span class="selection-thumb-badges">
+                     @if (item.media.isAnimated) {
+                        <span class="selection-badge"><fa-icon [icon]="['fas', 'running']" /></span>
+                     }
+                     @if (item.media.commentsCount > 1) {
+                        <span class="selection-badge">{{ item.media.commentsCount }}x</span>
+                     }
+                  </span>
+                  <button
+                     type="button"
+                     class="selection-thumb-remove"
+                     aria-label="Kijelölés elvétele"
+                     (click)="setSelected(item, false)"
+                  >
+                     <fa-icon [icon]="['fas', 'xmark']" />
+                  </button>
+               </div>
+            }
+         </div>
+      }
+      <div class="selection-bar">
+         <button
+            type="button"
+            class="selection-stack"
+            [attr.aria-expanded]="selectionTrayOpen"
+            aria-label="Kijelölt képek megtekintése"
+            (click)="toggleSelectionTray()"
+         >
+            @for (item of stackPreview; track item.media.name; let i = $index) {
+               <span
+                  class="stack-thumb"
+                  [style.background-image]="thumbUrl(item.media)"
+                  [style.--stack-index]="i"
+                  [style.--stack-count]="stackPreview.length"
+               ></span>
+            }
+            <span class="stack-badge stack-badge-count">{{ selectedMedia.length }}</span>
+            @if (selectedOverflow() > 0) {
+               <span class="stack-badge stack-badge-more">+{{ selectedOverflow() }}</span>
+            }
+         </button>
+         <span class="selection-label">{{ selectedMedia.length }} kép kijelölve</span>
+         <regor-ui-button
+            [icon]="['fas', selectionTrayOpen ? 'chevron-down' : 'chevron-up']"
+            (click)="toggleSelectionTray()"
+         >
+            {{ selectionTrayOpen ? 'Elrejtés' : 'Megtekintés' }}
+         </regor-ui-button>
+         <regor-ui-button [icon]="['fas', 'eraser']" (click)="clearSelection()">Elvetés</regor-ui-button>
+         <regor-ui-button
+            variant="danger"
+            [icon]="['fas', 'trash']"
+            [disabled]="deleteStreamMonitor().isActive"
+            (click)="deleteImages()"
+         >
+            {{ selectedMedia.length }} törlése
+         </regor-ui-button>
+      </div>
    </div>
 }
 Dropdown is incorrect.

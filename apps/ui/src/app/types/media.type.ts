@@ -38,3 +38,16 @@ export type SelectableMedia = {
    media: Media;
    selected: boolean;
 };
+
+/** A point in grid-relative pixels, so a lasso stays valid while the page scrolls. */
+export type LassoPoint = {
+   x: number;
+   y: number;
+};
+
+export type LassoRect = {
+   x: number;
+   y: number;
+   width: number;
+   height: number;
+};

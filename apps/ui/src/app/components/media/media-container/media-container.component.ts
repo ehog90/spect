@@ -36,7 +36,7 @@ import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { MediaModalViewComponent } from '../media-modal-view/media-modal-view.component';
 import { WatchedForum } from '@app/types/forum.type';
-import { Media, SelectableMedia } from '@app/types/media.type';
+import { Media, SelectableMedia, LassoPoint, LassoRect } from '@app/types/media.type';
 import { ImageKind, MediaCursor, MediaDataService } from './../../../services/data/media-data.service';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -54,6 +54,27 @@ import { LiveDataService } from '@app/services/live-data.service';
 import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 
 const TILE_SIZE_KEY = 'media.tileSize';
+const LASSO_START_DISTANCE = 6;
+const LASSO_LONG_PRESS_MS = 280;
+const AUTOSCROLL_EDGE = 56;
+const AUTOSCROLL_MAX_SPEED = 22;
+const STACK_PREVIEW_SIZE = 4;
+
+/** A rectangular drag selection. `anchor` is grid-relative, so it stays put while the page scrolls. */
+type LassoSession = {
+   pointerId: number;
+   clientX: number;
+   clientY: number;
+   startX: number;
+   startY: number;
+   anchor: LassoPoint;
+   base: Set<string>;
+   mode: 'add' | 'subtract' | 'invert';
+   active: boolean;
+   armed: boolean;
+   pressTimer?: ReturnType<typeof setTimeout>;
+   lastRect: string;
+};
 
 @Component({
    selector: 'regor-media-container',
@@ -108,6 +129,9 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    public readonly limit = input(250);
    public media: SelectableMedia[] = [];
    public selectableImages = false;
+   public selectedMedia: SelectableMedia[] = [];
+   public stackPreview: SelectableMedia[] = [];
+   public selectionTrayOpen = false;
    public streamMonitor = createMonitorSignal();
    @Input()
    public userId!: string;
@@ -134,6 +158,13 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private destroyed = false;
    private cleanups: (() => void)[] = [];
    private visibleKey = '';
+   private gridCleanups: (() => void)[] = [];
+   private lasso?: LassoSession;
+   private lassoRaf = 0;
+   private suppressClick = false;
+
+   @ViewChild('lassoShape')
+   public lassoShape?: ElementRef<SVGRectElement>;
 
    @ViewChild('grid')
    public set grid(ref: ElementRef<HTMLElement> | undefined) {
@@ -167,10 +198,6 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       this.store.dispatch(new SetMediaDetailsVisibility(!this.mediaDetailsVisibility()));
    }
 
-   public get selectedMedia() {
-      return this.media.filter(filterSelectedMedia);
-   }
-
    public get mediaWithoutSelection(): Media[] {
       return this.media.map(toRawMedia);
    }
@@ -194,6 +221,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
          .subscribe({
             next: () => {
                this.selectableImages = false;
+               this.selectionTrayOpen = false;
                this.displayView();
                this.cdr.markForCheck();
             },
@@ -320,6 +348,51 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
 
    public toggleImageSlection() {
       this.selectableImages = !this.selectableImages;
+      if (!this.selectableImages) {
+         this.selectionTrayOpen = false;
+         this.cancelLasso();
+         this.clearSelection();
+      }
+   }
+
+   public toggleSelectionTray() {
+      this.selectionTrayOpen = !this.selectionTrayOpen;
+   }
+
+   public setSelected(item: SelectableMedia, selected: boolean) {
+      if (item.selected === selected) {
+         return;
+      }
+      item.selected = selected;
+      this.refreshSelection();
+   }
+
+   public clearSelection() {
+      let changed = false;
+      for (const item of this.media) {
+         if (item.selected) {
+            item.selected = false;
+            changed = true;
+         }
+      }
+      if (changed || this.selectedMedia.length > 0) {
+         this.refreshSelection();
+      }
+   }
+
+   public selectedOverflow() {
+      return Math.max(0, this.selectedMedia.length - this.stackPreview.length);
+   }
+
+   public thumbUrl(media: Media) {
+      return `url(${this.mediaDataService.getSavedMediaSrc(media, true)})`;
+   }
+
+   public viewSelected(item: SelectableMedia) {
+      this.displayMedia(
+         item.media,
+         this.selectedMedia.map(toRawMedia),
+      );
    }
 
    public userSelected(user: User) {
@@ -331,12 +404,23 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    // #region Private Methods (3)
 
    private clearMediaItems() {
+      this.cancelLasso();
       this.media = [];
       this.visibleMedia = [];
       this.visibleKey = '';
       this.padTop = 0;
       this.padBottom = 0;
       this.freshMediaNames.clear();
+      this.refreshSelection();
+   }
+
+   private refreshSelection() {
+      this.selectedMedia = this.media.filter(filterSelectedMedia);
+      this.stackPreview = this.selectedMedia.slice(-STACK_PREVIEW_SIZE);
+      if (this.selectedMedia.length === 0) {
+         this.selectionTrayOpen = false;
+      }
+      this.cdr.markForCheck();
    }
 
    private onLiveMedia(media: Media) {
@@ -360,6 +444,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       ];
       // Force a window recompute: a moved item at index 0 leaves the cache key unchanged otherwise.
       this.visibleKey = '';
+      this.refreshSelection();
       this.scheduleUpdate();
       this.cdr.markForCheck();
    }
@@ -436,6 +521,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
             }
          });
          this.resizeObserver.observe(grid);
+         this.registerLassoGestures(grid);
       });
       this.scheduleUpdate();
    }
@@ -445,6 +531,9 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private lastRowH = 0;
 
    private detachGrid() {
+      this.cancelLasso();
+      this.gridCleanups.forEach((fn) => fn());
+      this.gridCleanups = [];
       this.gridCleanup?.();
       this.gridCleanup = undefined;
       this.virtualizer = undefined;
@@ -578,6 +667,211 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
          host.removeEventListener('touchmove', onTouchMove);
          host.removeEventListener('touchend', onTouchEnd);
       });
+   }
+
+   private registerLassoGestures(grid: HTMLElement) {
+      const onDown = (e: PointerEvent) => this.onLassoDown(e, grid);
+      const onMove = (e: PointerEvent) => this.onLassoMove(e, grid);
+      const onEnd = (e: PointerEvent) => this.onLassoEnd(e, grid);
+      const onClick = (e: MouseEvent) => {
+         if (this.suppressClick) {
+            e.stopPropagation();
+            e.preventDefault();
+         }
+      };
+      // After a long press the finger drives the marquee, so the page must not scroll under it.
+      const onTouchMove = (e: TouchEvent) => {
+         if (this.lasso?.armed && e.cancelable) {
+            e.preventDefault();
+         }
+      };
+      grid.addEventListener('pointerdown', onDown);
+      grid.addEventListener('pointermove', onMove);
+      grid.addEventListener('pointerup', onEnd);
+      grid.addEventListener('pointercancel', onEnd);
+      grid.addEventListener('click', onClick, true);
+      grid.addEventListener('touchmove', onTouchMove, { passive: false });
+      this.gridCleanups.push(() => {
+         grid.removeEventListener('pointerdown', onDown);
+         grid.removeEventListener('pointermove', onMove);
+         grid.removeEventListener('pointerup', onEnd);
+         grid.removeEventListener('pointercancel', onEnd);
+         grid.removeEventListener('click', onClick, true);
+         grid.removeEventListener('touchmove', onTouchMove);
+      });
+   }
+
+   private onLassoDown(e: PointerEvent, grid: HTMLElement) {
+      if (!this.selectableImages || !e.isPrimary || e.button !== 0) {
+         return;
+      }
+      const isTouch = e.pointerType === 'touch';
+      const gridRect = grid.getBoundingClientRect();
+      const lasso: LassoSession = {
+         pointerId: e.pointerId,
+         clientX: e.clientX,
+         clientY: e.clientY,
+         startX: e.clientX,
+         startY: e.clientY,
+         anchor: { x: e.clientX - gridRect.left, y: e.clientY - gridRect.top },
+         base: new Set(this.selectedMedia.map(extractMediaName)),
+         mode: e.shiftKey ? 'invert' : e.altKey || e.ctrlKey || e.metaKey ? 'subtract' : 'add',
+         active: false,
+         // Mouse and pen draw right away; touch needs a long press so a swipe still scrolls.
+         armed: !isTouch,
+         lastRect: '',
+      };
+      if (isTouch) {
+         lasso.pressTimer = setTimeout(() => {
+            lasso.armed = true;
+            navigator.vibrate?.(12);
+         }, LASSO_LONG_PRESS_MS);
+      }
+      this.lasso = lasso;
+   }
+
+   private onLassoMove(e: PointerEvent, grid: HTMLElement) {
+      const lasso = this.lasso;
+      if (!lasso || e.pointerId !== lasso.pointerId) {
+         return;
+      }
+      lasso.clientX = e.clientX;
+      lasso.clientY = e.clientY;
+      if (lasso.active) {
+         return;
+      }
+      const moved = Math.hypot(e.clientX - lasso.startX, e.clientY - lasso.startY);
+      if (!lasso.armed) {
+         // Finger moved before the long press finished: this is a scroll, not a selection.
+         if (moved > LASSO_START_DISTANCE * 2) {
+            this.cancelLasso();
+         }
+         return;
+      }
+      if (moved < LASSO_START_DISTANCE) {
+         return;
+      }
+      lasso.active = true;
+      try {
+         grid.setPointerCapture(e.pointerId);
+      } catch {}
+      this.startLassoLoop(grid);
+   }
+
+   private onLassoEnd(e: PointerEvent, grid: HTMLElement) {
+      const lasso = this.lasso;
+      if (!lasso || e.pointerId !== lasso.pointerId) {
+         return;
+      }
+      if (lasso.active) {
+         this.applyLasso(lasso, grid);
+         // The click that follows a drag must not toggle the tile under the pointer.
+         this.suppressClick = true;
+         setTimeout(() => (this.suppressClick = false));
+      }
+      this.cancelLasso();
+   }
+
+   private cancelLasso() {
+      cancelAnimationFrame(this.lassoRaf);
+      this.lassoRaf = 0;
+      const lasso = this.lasso;
+      this.lasso = undefined;
+      clearTimeout(lasso?.pressTimer);
+      this.lassoShape?.nativeElement.setAttribute('width', '0');
+      this.lassoShape?.nativeElement.setAttribute('height', '0');
+      if (lasso?.active) {
+         try {
+            this.gridEl?.releasePointerCapture(lasso.pointerId);
+         } catch {}
+      }
+   }
+
+   private lassoRect(lasso: LassoSession, grid: HTMLElement): LassoRect {
+      const gridRect = grid.getBoundingClientRect();
+      const x = lasso.clientX - gridRect.left;
+      const y = lasso.clientY - gridRect.top;
+      return {
+         x: Math.min(lasso.anchor.x, x),
+         y: Math.min(lasso.anchor.y, y),
+         width: Math.abs(x - lasso.anchor.x),
+         height: Math.abs(y - lasso.anchor.y),
+      };
+   }
+
+   private startLassoLoop(grid: HTMLElement) {
+      const tick = () => {
+         const lasso = this.lasso;
+         if (!lasso?.active) {
+            this.lassoRaf = 0;
+            return;
+         }
+         const delta = this.autoScrollDelta(lasso.clientY);
+         if (delta !== 0) {
+            if (this.scrollerEl) {
+               this.scrollerEl.scrollTop += delta;
+            } else {
+               window.scrollBy(0, delta);
+            }
+         }
+         const rect = this.lassoRect(lasso, grid);
+         const key = `${rect.x}|${rect.y}|${rect.width}|${rect.height}`;
+         if (key !== lasso.lastRect) {
+            lasso.lastRect = key;
+            const shape = this.lassoShape?.nativeElement;
+            shape?.setAttribute('x', String(rect.x));
+            shape?.setAttribute('y', String(rect.y));
+            shape?.setAttribute('width', String(rect.width));
+            shape?.setAttribute('height', String(rect.height));
+            this.applyLasso(lasso, grid);
+         }
+         this.lassoRaf = requestAnimationFrame(tick);
+      };
+      this.lassoRaf = requestAnimationFrame(tick);
+   }
+
+   private autoScrollDelta(clientY: number) {
+      const { top, height } = this.viewport();
+      const fromTop = top + AUTOSCROLL_EDGE - clientY;
+      const fromBottom = clientY - (top + height - AUTOSCROLL_EDGE);
+      if (fromTop > 0) {
+         return -Math.max(1, Math.round(AUTOSCROLL_MAX_SPEED * Math.min(1, fromTop / AUTOSCROLL_EDGE)));
+      }
+      if (fromBottom > 0) {
+         return Math.max(1, Math.round(AUTOSCROLL_MAX_SPEED * Math.min(1, fromBottom / AUTOSCROLL_EDGE)));
+      }
+      return 0;
+   }
+
+   /** Hit-tests every tile by geometry, so rows outside the virtualized window are selected too. */
+   private applyLasso(lasso: LassoSession, grid: HTMLElement) {
+      const bounds = this.lassoRect(lasso, grid);
+      const { cols, rowH, gap } = this.layout(grid.clientWidth, this.tileSize);
+      const cell = rowH - gap;
+      let changed = false;
+      this.media.forEach((item, index) => {
+         const x = (index % cols) * rowH;
+         const y = Math.floor(index / cols) * rowH;
+         const hit =
+            x <= bounds.x + bounds.width &&
+            bounds.x <= x + cell &&
+            y <= bounds.y + bounds.height &&
+            bounds.y <= y + cell;
+         const wasSelected = lasso.base.has(item.media.name);
+         const selected = !hit
+            ? wasSelected
+            : lasso.mode === 'invert'
+              ? !wasSelected
+              : lasso.mode === 'add';
+         if (item.selected !== selected) {
+            item.selected = selected;
+            changed = true;
+         }
+      });
+      if (changed) {
+         this.refreshSelection();
+         this.cdr.detectChanges();
+      }
    }
 
    private hasMedia(name: string) {
