@@ -235,7 +235,7 @@ describe('UserManagerService', () => {
 
     await service.checkOutdatedUsers(6);
 
-    expect(dao.getOutdatedUsers).toHaveBeenCalledWith(6, 2);
+    expect(dao.getOutdatedUsers).toHaveBeenCalledWith(6);
     expect(userFetcher.getUserInfo).toHaveBeenCalledTimes(2);
     expect(dao.upsertUser).toHaveBeenCalledWith('u1', 'ALIVE', { userId: 'x' });
     expect(redisCache.markFetched).toHaveBeenCalledTimes(2);
@@ -273,7 +273,7 @@ describe('UserManagerService', () => {
 
     expect(dao.countOutdatedUsers).toHaveBeenCalledWith(6);
     expect(logSpy).toHaveBeenCalledWith(
-      '🔄 Backfilling 2 of 2 users not updated in the last 6 hour(s)...',
+      '🔄 Backfilling 2 users not updated in the last 6 hour(s)...',
     );
     expect(logSpy).toHaveBeenCalledWith(
       '✅ 1 outdated users updated, 1 skipped, 2/2 processed.',
@@ -281,20 +281,58 @@ describe('UserManagerService', () => {
     logSpy.mockRestore();
   });
 
-  it('backfills a random 10,000-20,000 users per run, capped by the outdated count', async () => {
+  it('backfills every outdated user found, not a random subset', async () => {
     const logSpy = vi.spyOn(Logger.prototype, 'log');
-    dao.countOutdatedUsers.mockResolvedValue(50_000);
-    dao.getOutdatedUsers.mockReturnValue(outdatedCursor());
+    const users = Array.from({ length: 10_001 }, (_, i) => ({
+      userId: `u${i}`,
+    }));
+    dao.countOutdatedUsers.mockResolvedValue(users.length);
+    dao.getOutdatedUsers.mockReturnValue(outdatedCursor(...users));
 
     await service.checkOutdatedUsers(6);
 
-    const limit = dao.getOutdatedUsers.mock.calls[0][1];
-    expect(limit).toBeGreaterThanOrEqual(10_000);
-    expect(limit).toBeLessThanOrEqual(20_000);
+    expect(dao.getOutdatedUsers).toHaveBeenCalledTimes(1);
+    expect(dao.getOutdatedUsers).toHaveBeenCalledWith(6);
+    expect(userFetcher.getUserInfo).toHaveBeenCalledTimes(10_001);
     expect(logSpy).toHaveBeenCalledWith(
-      `🔄 Backfilling ${limit} of 50000 users not updated in the last 6 hour(s)...`,
+      '🔄 Backfilling 10001 users not updated in the last 6 hour(s)...',
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      '✅ 10001 outdated users updated, 0 skipped, 10001/10001 processed.',
     );
     logSpy.mockRestore();
+  });
+
+  it('cancels the running check when a new one starts', async () => {
+    const users = Array.from({ length: 25 }, (_, i) => ({ userId: `u${i}` }));
+    dao.countOutdatedUsers.mockResolvedValue(25);
+    dao.getOutdatedUsers
+      .mockReturnValueOnce(outdatedCursor(...users))
+      .mockReturnValueOnce(outdatedCursor({ userId: 'next' }));
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    userFetcher.getUserInfo.mockImplementation(async () => {
+      await gate;
+      return ['ALIVE', { userId: 'x' }];
+    });
+
+    service.startOutdatedUsersCheck(6);
+    await vi.waitUntil(() => userFetcher.getUserInfo.mock.calls.length === 10);
+    service.startOutdatedUsersCheck(6);
+    release();
+    await vi.waitUntil(() =>
+      progressPublisher.publish.mock.calls.some(
+        ([message]) => message.status === 'completed',
+      ),
+    );
+
+    expect(userFetcher.getUserInfo).toHaveBeenCalledTimes(11);
+    const completed = progressPublisher.publish.mock.calls
+      .map(([message]) => message)
+      .filter((message) => message.status === 'completed');
+    expect(completed).toEqual([
+      expect.objectContaining({ processed: 1, updated: 1 }),
+    ]);
   });
 
   it('logs progress every 100 processed outdated users', async () => {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-10.1
+
+### Changed
+
+- Each outdated users run backfills every outdated user it finds. The random subselection of 10,000 to 20,000 users per run is removed, so `crypto.randomInt` is no longer used. The `total` in the progress messages and the logs is the number of outdated users found by the count.
+- `DaoService.getOutdatedUsers` no longer takes a `limit` argument.
+- A new `check_outdated_users` message cancels the outdated users run in progress. The cancelled run stops fetching users once its in-flight fetches finish, and it publishes no `completed` message. The new run waits for the cancelled one to stop before it starts, so their progress messages never interleave. The `🛑` log line marks a cancelled run.
+
 ## 2026-11-9.6
 
 ### Changed

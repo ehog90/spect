@@ -1,5 +1,3 @@
-import { randomInt } from 'node:crypto';
-
 import { DisqusComment, User } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { debounceTime, Subject, take } from 'rxjs';
@@ -16,15 +14,16 @@ const USER_REFRESH_DEBOUNCE_MS = 60_000;
 const USER_FETCH_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OUTDATED_USERS_CONCURRENCY = 10;
 const OUTDATED_USERS_PROGRESS_EVERY = 100;
-// Each run backfills a random number of users in this range, to limit the load on the Disqus API.
-const OUTDATED_USERS_RUN_MIN = 10_000;
-const OUTDATED_USERS_RUN_MAX = 20_000;
 
 @Injectable()
 export class UserManagerService {
   private readonly logger = new Logger(UserManagerService.name);
   // Each comment restarts its user's quiet-period timer; the entry is removed when the refresh fires.
   private readonly pendingRefreshes = new Map<string, Subject<void>>();
+  private activeOutdatedUsersRun?: {
+    abort: AbortController;
+    finished: Promise<void>;
+  };
 
   constructor(
     private readonly userFetcher: UserFetcherService,
@@ -96,19 +95,38 @@ export class UserManagerService {
   }
 
   // Runs in the background so the HTTP trigger returns without waiting for every Disqus fetch.
+  // A new check cancels the running one. The new run waits for the old one to stop, so their progress messages never interleave.
   public startOutdatedUsersCheck(hours: number): void {
-    void this.runOutdatedUsersCheck(hours);
+    const previous = this.activeOutdatedUsersRun;
+    if (previous) {
+      this.logger.warn(
+        '🛑 New outdated users check received, cancelling the running one.',
+      );
+      previous.abort.abort();
+    }
+    const abort = new AbortController();
+    const finished = (async () => {
+      await previous?.finished;
+      await this.runOutdatedUsersCheck(hours, abort.signal);
+    })();
+    const run = { abort, finished };
+    this.activeOutdatedUsersRun = run;
+    void finished.then(() => {
+      if (this.activeOutdatedUsersRun === run) {
+        this.activeOutdatedUsersRun = undefined;
+      }
+    });
   }
 
-  private async runOutdatedUsersCheck(hours: number) {
+  private async runOutdatedUsersCheck(hours: number, signal: AbortSignal) {
     try {
-      await this.checkOutdatedUsers(hours);
+      await this.checkOutdatedUsers(hours, signal);
     } catch (error) {
       this.logger.error(`❌ Outdated users check failed: ${error}`);
     }
   }
 
-  public async checkOutdatedUsers(hours: number) {
+  public async checkOutdatedUsers(hours: number, signal?: AbortSignal) {
     const startedAt = new Date().toISOString();
     await this.progressPublisher.publish({
       startedAt,
@@ -118,14 +136,13 @@ export class UserManagerService {
       updated: 0,
       failed: 0,
     });
-    const available = await this.dao.countOutdatedUsers(hours);
-    const runLimit = randomInt(
-      OUTDATED_USERS_RUN_MIN,
-      OUTDATED_USERS_RUN_MAX + 1,
-    );
-    const total = Math.min(runLimit, available);
+    const total = await this.dao.countOutdatedUsers(hours);
+    if (signal?.aborted) {
+      this.logger.warn('🛑 Outdated users check cancelled before backfilling.');
+      return;
+    }
     this.logger.log(
-      `🔄 Backfilling ${total} of ${available} users not updated in the last ${hours} hour(s)...`,
+      `🔄 Backfilling ${total} users not updated in the last ${hours} hour(s)...`,
     );
     await this.progressPublisher.publish({
       startedAt,
@@ -136,12 +153,15 @@ export class UserManagerService {
       failed: 0,
     });
     const outdatedUsers =
-      total > 0 ? await this.dao.getOutdatedUsers(hours, total) : [];
+      total > 0 ? await this.dao.getOutdatedUsers(hours) : [];
     let updated = 0;
     let failed = 0;
     // Chained so progress messages reach Kafka one at a time, in the order the users finished.
     let progressQueue: Promise<void> = Promise.resolve();
     const reportProgress = () => {
+      if (signal?.aborted) {
+        return;
+      }
       const processed = updated + failed;
       const progress: OutdatedUsersBackfillProgressMessage = {
         startedAt,
@@ -174,8 +194,15 @@ export class UserManagerService {
         }
         reportProgress();
       },
+      signal,
     );
     await progressQueue;
+    if (signal?.aborted) {
+      this.logger.warn(
+        `🛑 Outdated users check cancelled after ${updated + failed}/${total} processed.`,
+      );
+      return;
+    }
     this.logger.log(
       `✅ ${updated} outdated users updated, ${failed} skipped, ${updated + failed}/${total} processed.`,
     );
@@ -193,10 +220,14 @@ export class UserManagerService {
     items: T[],
     concurrency: number,
     task: (item: T) => Promise<void>,
+    signal?: AbortSignal,
   ): Promise<void> {
     let nextIndex = 0;
     const worker = async () => {
       while (nextIndex < items.length) {
+        if (signal?.aborted) {
+          return;
+        }
         const item = items[nextIndex++];
         await task(item);
       }

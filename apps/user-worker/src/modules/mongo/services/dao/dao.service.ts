@@ -85,18 +85,12 @@ export class DaoService implements OnModuleInit {
 
   // Dormant users are refreshed less often; no tier is refreshed more often than `hours`.
   // Returns an array so the caller never holds a long-lived cursor (MongoDB 4.4 times out after 10 min).
-  public async getOutdatedUsers(
-    hours: number,
-    limit?: number,
-  ): Promise<{ userId: string }[]> {
+  public async getOutdatedUsers(hours: number): Promise<{ userId: string }[]> {
     const startedAt = Date.now();
     const pipeline: PipelineStage[] = [
       { $match: this.outdatedUsersMatch(hours) },
       { $project: { _id: 0, userId: 1 } },
     ];
-    if (limit !== undefined) {
-      pipeline.push({ $limit: limit });
-    }
     const users = await this.userModel
       .aggregate(pipeline, this.outdatedUsersOptions())
       .exec();
