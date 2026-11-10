@@ -4,7 +4,6 @@ import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
 import { LegacyMedia, Media, MediaLinkSource } from '@app/types/media.type';
 import { WithUserStatus } from '@app/mixins/with-user-status';
-import { LastByUserComponent } from '@components/last-by-user/last-by-user.component';
 import {
    dereferLink,
    getDiscussionUrlFromComment,
@@ -221,11 +220,13 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       );
    }
 
-   public displayHistory() {
-      this.modalWindowService.showModalWindow<LastByUserComponent>(
+   public async displayHistory() {
+      // Loaded on demand: LastByUserComponent renders CommentComponent, so a static import here is circular (NG0919).
+      const { LastByUserComponent } = await import('@components/last-by-user/last-by-user.component');
+      this.modalWindowService.showModalWindow(
          LastByUserComponent,
          { userId: this.comment().commentBody.author.userId },
-         'lg',
+         'side',
          'Felhasználó legutóbbi kommentjei',
       );
    }

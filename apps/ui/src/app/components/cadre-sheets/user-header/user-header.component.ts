@@ -59,6 +59,14 @@ import { distinctUntilChanged, of, startWith, switchMap } from 'rxjs';
                </div>
             </div>
          </div>
+      } @else if (userId()) {
+         <div class="user-header-skeleton" aria-hidden="true">
+            <div class="uh-sk-avatar"></div>
+            <div class="uh-sk-lines">
+               <div class="uh-sk-line" style="width: 58%"></div>
+               <div class="uh-sk-line uh-sk-line-sm" style="width: 37%"></div>
+            </div>
+         </div>
       }
    `,
    styleUrl: './user-header.component.scss',

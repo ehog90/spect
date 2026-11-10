@@ -1,0 +1,276 @@
+:host {
+   display: block;
+}
+
+.lbu-section {
+   margin: 0.75rem 0 1rem;
+   padding: 0.9rem 1rem 0.7rem;
+   border-radius: 1.1rem;
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
+   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+}
+
+.lbu-section-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0 0 0.8rem;
+   font-size: 0.82rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.75;
+}
+
+.lbu-filter {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.8rem 1rem;
+   margin-bottom: 0.9rem;
+}
+
+.lbu-count {
+   display: flex;
+   align-items: baseline;
+   gap: 0.5rem;
+   min-width: 0;
+   transition: opacity 0.2s ease;
+}
+
+.lbu-count-value {
+   font-size: 2rem;
+   font-weight: 800;
+   line-height: 1;
+   font-variant-numeric: tabular-nums;
+}
+
+.lbu-count-label {
+   font-size: 0.85rem;
+   font-weight: 600;
+   opacity: 0.7;
+}
+
+// The value is not applied until the slider settles.
+.lbu-count--pending {
+   opacity: 0.6;
+}
+
+.lbu-presets {
+   display: flex;
+   max-width: 100%;
+
+   ::ng-deep .ui-segmented {
+      max-width: 100%;
+   }
+
+   ::ng-deep .ui-segmented-btn {
+      justify-content: center;
+      min-height: 2.2rem;
+      font-variant-numeric: tabular-nums;
+   }
+}
+
+.lbu-slider {
+   padding: 0.2rem 0.1rem 0.1rem;
+
+   ::ng-deep input[type='range'] {
+      height: 0.45rem;
+   }
+}
+
+.lbu-slider-scale {
+   display: flex;
+   justify-content: space-between;
+   margin-top: 0.4rem;
+   font-size: 0.72rem;
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+   opacity: 0.5;
+}
+
+// Phones: stack the readout over full-width presets and give the slider a finger-sized thumb.
+@media (max-width: 575.98px) {
+   .lbu-filter {
+      flex-direction: column;
+      align-items: stretch;
+   }
+
+   .lbu-presets {
+      width: 100%;
+
+      ::ng-deep .ui-segmented {
+         width: 100%;
+      }
+
+      ::ng-deep .ui-segmented-btn {
+         flex: 1 1 0;
+         min-height: 2.75rem;
+         font-size: 0.9rem;
+      }
+   }
+}
+
+@media (pointer: coarse) {
+   .lbu-slider {
+      padding-block: 0.6rem 0.2rem;
+
+      ::ng-deep input[type='range'] {
+         height: 0.55rem;
+         touch-action: pan-y;
+      }
+
+      ::ng-deep input[type='range']::-webkit-slider-thumb {
+         width: 1.8rem;
+         height: 1.8rem;
+      }
+
+      ::ng-deep input[type='range']::-moz-range-thumb {
+         width: 1.8rem;
+         height: 1.8rem;
+      }
+   }
+}
+
+.lbu-list {
+   display: flex;
+   flex-direction: column;
+   gap: 0.8rem;
+
+   regor-comment {
+      margin-bottom: 0;
+   }
+}
+
+// ── Shimmer skeleton ────────────────────────────────────────────────────
+
+.lbu-skeletons {
+   display: flex;
+   flex-direction: column;
+   gap: 0.8rem;
+}
+
+.lbu-skeleton {
+   display: flex;
+   align-items: flex-start;
+   gap: 0.9rem;
+   padding: 1rem 1.1rem;
+   border-radius: 1.2rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+}
+
+.lbu-sk-lines {
+   flex: 1;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+}
+
+// Each placeholder shimmers on its own, clipped to its own border radius.
+.lbu-sk-avatar,
+.lbu-sk-line {
+   position: relative;
+   overflow: hidden;
+   isolation: isolate;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent 20%, rgba(var(--bs-primary-rgb), 0.2) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: lbu-shimmer 1.6s ease-in-out infinite;
+      will-change: transform;
+   }
+}
+
+.lbu-sk-avatar {
+   flex: 0 0 auto;
+   width: 3rem;
+   height: 3rem;
+   border-radius: 50%;
+}
+
+.lbu-sk-line {
+   height: 1rem;
+   border-radius: 0.4rem;
+
+   &.lbu-sk-line-sm {
+      height: 0.8rem;
+      opacity: 0.7;
+   }
+}
+
+@keyframes lbu-shimmer {
+   to {
+      transform: translateX(100%);
+   }
+}
+
+// ── Empty / error state ─────────────────────────────────────────────────
+
+.lbu-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   min-height: 12rem;
+   padding: 2rem 1.5rem;
+   border-radius: 1.4rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.28);
+   background: rgba(var(--bs-primary-rgb), 0.03);
+   text-align: center;
+}
+
+.lbu-empty-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 3.6rem;
+   height: 3.6rem;
+   margin-bottom: 0.9rem;
+   border-radius: 50%;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 1.3rem;
+   opacity: 0.85;
+}
+
+.lbu-empty-title {
+   margin: 0;
+   font-size: 1.05rem;
+   font-weight: 800;
+}
+
+.lbu-empty-action {
+   margin-top: 1rem;
+   padding: 0.45rem 1.1rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: inherit;
+   font-weight: 700;
+   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .lbu-sk-avatar,
+   .lbu-sk-line {
+      &::after {
+         animation: none;
+         display: none;
+      }
+   }
+}

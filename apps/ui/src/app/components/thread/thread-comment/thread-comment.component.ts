@@ -136,7 +136,7 @@ export class ThreadCommentComponent extends WithUserStatus {
       this.modalWindowService.showModalWindow<LastByUserComponent>(
          LastByUserComponent,
          { userId: this.comment().commentBody.author.userId },
-         'lg',
+         'side',
          'Felhasználó legutóbbi kommentjei',
       );
    }
