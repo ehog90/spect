@@ -22,7 +22,6 @@ import { ToastService } from '@services/toast.service';
 import { EMPTY, Observable, forkJoin, merge } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { catchError, distinctUntilChanged, filter, map, scan, switchMap, tap } from 'rxjs/operators';
-import { ForumColoringDirective } from '../../../directives/forum-coloring.directive';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { MediaItemComponent } from '../../media/media-item/media-item.component';
@@ -46,7 +45,6 @@ import { UserResultComponent } from '../user-result/user-result.component';
       BenchmarkChartComponent,
       ReputationPipe,
       MediaItemComponent,
-      ForumColoringDirective,
       ForumGlyphComponent,
       RouterLink,
       FormsModule,

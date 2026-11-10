@@ -16,10 +16,7 @@ import { EssentialDataService } from '@services/data/essential-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { map } from 'rxjs/operators';
 
-import { CadreSheetComponent } from '../cadre-sheets/cadre-sheet/cadre-sheet.component';
 import { HeatmapDialogComponent } from '../heatmap/heatmap-dialog/heatmap-dialog.component';
-import { MediaContainerComponent } from '../media/media-container/media-container.component';
-import { MediaModalViewComponent } from '../media/media-modal-view/media-modal-view.component';
 import { Store } from '@ngxs/store';
 import { SpeechState } from '../../store/speech/speech.state';
 import { commentToSpeech } from '../../utils/speech-safe-text';
@@ -231,8 +228,10 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       );
    }
 
-   public displayMedia(media: Media) {
-      const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
+   public async displayMedia(media: Media) {
+      // Loaded on demand to avoid a circular import with CommentComponent (NG0919).
+      const { MediaModalViewComponent } = await import('@components/media/media-modal-view/media-modal-view.component');
+      const imageDialog = this.modalWindowService.showModalWindow(
          MediaModalViewComponent,
          {},
          'lg',
@@ -279,8 +278,9 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       await this.router.navigate(['cadre-sheet',  this.comment().commentBody.author.userId]);
    }
 
-   public openImages(): void {
-      const mediaContainer = this.modalWindowService.showModalWindow<MediaContainerComponent>(
+   public async openImages(): Promise<void> {
+      const { MediaContainerComponent } = await import('@components/media/media-container/media-container.component');
+      const mediaContainer = this.modalWindowService.showModalWindow(
          MediaContainerComponent,
          {
             displayedInDialog: true,
@@ -292,8 +292,9 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       mediaContainer.displayView();
    }
 
-   public openCadreSheetDialog() {
-      this.modalWindowService.showModalWindow<CadreSheetComponent>(
+   public async openCadreSheetDialog() {
+      const { CadreSheetComponent } = await import('@components/cadre-sheets/cadre-sheet/cadre-sheet.component');
+      this.modalWindowService.showModalWindow(
          CadreSheetComponent,
          {
             displayedInDialog: true,

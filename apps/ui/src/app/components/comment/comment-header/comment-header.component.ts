@@ -1,17 +1,16 @@
 import { Component, input, computed } from '@angular/core';
 import { Comment } from '@app/types/comment.type';
 import { WatchedForum } from '@app/types/forum.type';
-import { dereferLink, getDiscussionUrlFromComment, getDiscussionUrlWithCommentAnchor } from '@helpers/string.helper';
+import { dereferLink, getDiscussionUrlFromComment } from '@helpers/string.helper';
 import { ForumColoringDirective } from '@app/directives/forum-coloring.directive';
 import { ForumGlyphComponent } from '@components/forum-glyph/forum-glyph.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CommonModule } from '@angular/common';
 
 @Component({
    selector: 'regor-comment-header',
    templateUrl: './comment-header.component.html',
    styleUrls: ['./comment-header.component.scss'],
-   imports: [ForumColoringDirective, ForumGlyphComponent, FaIconComponent, CommonModule],
+   imports: [ForumColoringDirective, ForumGlyphComponent, CommonModule],
 })
 export class CommentHeaderComponent {
    public comment = input.required<Comment>();
