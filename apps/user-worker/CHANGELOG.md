@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-10.2
+
+### Changed
+
+- `POST /cache/user` reads all requested users with one Redis `MGET` instead of one `GET` per user. `RedisCacheService.getUser` is replaced by `getUsers`, which returns only the users found, as `[userId, user]` pairs.
+- The cache rebuild (`GET /cache/rebuild/full` and `GET /cache/rebuild/last-hours`) reads users from MongoDB in batches of 500 and writes each batch to Redis in one `MULTI`/`EXEC`, instead of one round-trip per user. `updateUser` uses the same write path. A user whose cache entry can't be built is logged and skipped. If a batch's `EXEC` fails, every user in that batch is skipped and logged.
+
 ## 2026-11-10.1
 
 ### Changed

@@ -20,6 +20,7 @@ import { tokenizeKeywords } from '../../../../utils/string-utils';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
 
 const fetchMarkerKey = (userId: string) => `user-fetched:${userId}`;
+const REBUILD_BATCH_SIZE = 500;
 
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
@@ -46,11 +47,20 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
 
   // #region Public Methods (6)
 
-  public async getUser(userId: string): Promise<[string, ICachedUser]> {
-    const userData = await this.redisClient.get(
-      getRedisKey(RedisKey.USER, userId),
+  public async getUsers(userIds: string[]): Promise<[string, ICachedUser][]> {
+    if (userIds.length === 0) {
+      return [];
+    }
+    const values = await this.redisClient.mGet(
+      userIds.map((userId) => getRedisKey(RedisKey.USER, userId)),
     );
-    return [userId, JSON.parse(userData) as ICachedUser];
+    const users: [string, ICachedUser][] = [];
+    userIds.forEach((userId, index) => {
+      if (values[index] != null) {
+        users.push([userId, JSON.parse(values[index]) as ICachedUser]);
+      }
+    });
+    return users;
   }
 
   public async rebuildCache(hours = 0) {
@@ -59,14 +69,23 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     const usersQuery =
       hours == 0 ? this.dao.getAllUsers() : this.dao.getLastUpdatedUsers(hours);
     let count = 0;
-    for await (const user of usersQuery.cursor()) {
-      await this.processUserData(user);
-      ++count;
-      if (count % 100 === 0) {
-        this.logger.debug(
-          `Cache rebuild in progress: ${count} users processed`,
-        );
+    let pending: User[] = [];
+    const flush = async () => {
+      await this.writeUsersToCache(pending);
+      count += pending.length;
+      pending = [];
+      this.logger.debug(`Cache rebuild in progress: ${count} users processed`);
+    };
+    for await (const user of usersQuery.cursor({
+      batchSize: REBUILD_BATCH_SIZE,
+    })) {
+      pending.push(user);
+      if (pending.length === REBUILD_BATCH_SIZE) {
+        await flush();
       }
+    }
+    if (pending.length > 0) {
+      await flush();
     }
     this.logger.log(
       `Cache updated, user count, users: ${count}, hours: ${hours}`,
@@ -118,7 +137,7 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     if (!userData) {
       return null;
     }
-    await this.processUserData(userData);
+    await this.writeUsersToCache([userData]);
     return userId;
   }
 
@@ -185,26 +204,41 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     this.logger.error(`Redis error: ${error} on ${this.redisUrl}`);
   }
 
-  private async processUserData(user: User) {
+  private async writeUsersToCache(users: User[]) {
+    const batch = this.redisClient.multi();
+    for (const user of users) {
+      try {
+        this.queueUserData(batch, user);
+      } catch (error) {
+        this.logger.error(
+          `Could not prepare cache entry for user ${user.userId}: ${error}`,
+        );
+      }
+    }
+    try {
+      await batch.exec();
+    } catch (error) {
+      this.logger.error(`Redis error: ${error} on ${this.redisUrl}`);
+    }
+  }
+
+  private queueUserData(
+    batch: ReturnType<RedisClientType<any>['multi']>,
+    user: User,
+  ) {
     const keywordSource = user.cn ? [...user.kw, user.cn] : user.kw;
     const keywords = keywordSource
       .map((kw) => tokenizeKeywords(kw))
       .reduce((prev, curr) => [...prev, ...curr], [])
       .filter((kw) => kw.length > 0);
-    try {
-      const userData = mapMongoDocumentToCachedUser(user);
-      const batch = this.redisClient.multi();
-      batch.set(
-        getRedisKey(RedisKey.USER, user.userId),
-        JSON.stringify(userData),
-      );
-      for (const kw of uniq(keywords)) {
-        const keywordRedisKey = getRedisKey(RedisKey.KEYWORD, kw);
-        batch.sAdd(keywordRedisKey, user.userId);
-      }
-      await batch.exec();
-    } catch (error) {
-      this.logger.error(`Redis error: ${error} on ${this.redisUrl}`);
+    const userData = mapMongoDocumentToCachedUser(user);
+    batch.set(
+      getRedisKey(RedisKey.USER, user.userId),
+      JSON.stringify(userData),
+    );
+    for (const kw of uniq(keywords)) {
+      const keywordRedisKey = getRedisKey(RedisKey.KEYWORD, kw);
+      batch.sAdd(keywordRedisKey, user.userId);
     }
   }
 

@@ -46,14 +46,9 @@ export class CacheController {
   public async getUser(
     @Body() request: IBulkUserRequest,
   ): Promise<IBulkUserResponse> {
-    const users = await Promise.all(
-      request.userIds.map(async (id) => this.cacheService.getUser(id)),
-    );
+    const users = await this.cacheService.getUsers(request.userIds);
     return {
-      users: users
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        .filter(([_, user]) => user != null)
-        .map(([id, user]) => mapCachedUserToRestResponse(id, user)),
+      users: users.map(([id, user]) => mapCachedUserToRestResponse(id, user)),
     };
   }
 

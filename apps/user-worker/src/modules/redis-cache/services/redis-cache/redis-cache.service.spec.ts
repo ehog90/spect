@@ -71,4 +71,130 @@ describe('CacheBuilderService', () => {
       expect(client.set).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('cache writes', () => {
+    const makeUser = (i: number) => ({
+      userId: `u${i}`,
+      names: { u: `user${i}`, d: `User ${i}` },
+      kw: [`keyword${i}`],
+      cn: undefined,
+      blocked: false,
+      label: '',
+      about: '',
+      li: [],
+      lastSeen: new Date(),
+      joinDate: new Date(),
+      status: 'ok',
+      updated: new Date(),
+    });
+
+    let batch: {
+      set: ReturnType<typeof vi.fn>;
+      sAdd: ReturnType<typeof vi.fn>;
+      exec: ReturnType<typeof vi.fn>;
+    };
+    let client: { isReady: boolean; multi: ReturnType<typeof vi.fn> };
+    let cursor: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      batch = {
+        set: vi.fn().mockReturnThis(),
+        sAdd: vi.fn().mockReturnThis(),
+        exec: vi.fn().mockResolvedValue([]),
+      };
+      client = { isReady: true, multi: vi.fn(() => batch) };
+      service.redisClient = client as any;
+      cursor = vi.fn();
+      (service as any).dao = {
+        getAllUsers: vi.fn(() => ({ cursor })),
+        getLastUpdatedUsers: vi.fn(() => ({ cursor })),
+      };
+    });
+
+    const streamOf = (users: unknown[]) => {
+      cursor.mockImplementation(async function* () {
+        yield* users;
+      });
+    };
+
+    it('writes users in batches instead of one round-trip per user', async () => {
+      const users = Array.from({ length: 1200 }, (_, i) => makeUser(i));
+      streamOf(users);
+
+      await service.rebuildCache();
+
+      expect(cursor).toHaveBeenCalledWith({ batchSize: 500 });
+      expect(client.multi).toHaveBeenCalledTimes(3);
+      expect(batch.exec).toHaveBeenCalledTimes(3);
+      expect(batch.set).toHaveBeenCalledTimes(1200);
+      expect(batch.sAdd).toHaveBeenCalledTimes(1200);
+      expect(batch.set).toHaveBeenCalledWith(
+        expect.stringContaining('u0'),
+        expect.any(String),
+      );
+    });
+
+    it('flushes a final partial batch and skips empty rebuilds', async () => {
+      streamOf([makeUser(1)]);
+      await service.rebuildCache();
+      expect(batch.exec).toHaveBeenCalledTimes(1);
+
+      batch.exec.mockClear();
+      streamOf([]);
+      await service.rebuildCache();
+      expect(batch.exec).not.toHaveBeenCalled();
+    });
+
+    it('keeps writing the rest of a batch when one user is malformed', async () => {
+      const broken = { ...makeUser(2), kw: undefined };
+      streamOf([makeUser(1), broken, makeUser(3)]);
+
+      await service.rebuildCache();
+
+      expect(batch.set).toHaveBeenCalledTimes(2);
+      expect(batch.exec).toHaveBeenCalledTimes(1);
+    });
+
+    it('writes a single updated user in one batch', async () => {
+      await service.updateUser('u9', makeUser(9) as any);
+
+      expect(batch.set).toHaveBeenCalledTimes(1);
+      expect(batch.exec).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('bulk user lookup', () => {
+    let client: { isReady: boolean; mGet: ReturnType<typeof vi.fn> };
+
+    beforeEach(() => {
+      client = { isReady: true, mGet: vi.fn() };
+      service.redisClient = client as any;
+    });
+
+    it('fetches all users with a single MGET and drops missing ones', async () => {
+      client.mGet.mockResolvedValueOnce([
+        JSON.stringify({ un: 'a' }),
+        null,
+        JSON.stringify({ un: 'c' }),
+      ]);
+
+      const users = await service.getUsers(['a', 'b', 'c']);
+
+      expect(client.mGet).toHaveBeenCalledTimes(1);
+      expect(client.mGet).toHaveBeenCalledWith([
+        expect.stringContaining('a'),
+        expect.stringContaining('b'),
+        expect.stringContaining('c'),
+      ]);
+      expect(users).toEqual([
+        ['a', { un: 'a' }],
+        ['c', { un: 'c' }],
+      ]);
+    });
+
+    it('skips Redis entirely for an empty request', async () => {
+      await expect(service.getUsers([])).resolves.toEqual([]);
+      expect(client.mGet).not.toHaveBeenCalled();
+    });
+  });
 });
