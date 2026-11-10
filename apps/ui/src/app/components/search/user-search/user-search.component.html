@@ -1,54 +1,114 @@
-<h2 class="cs-title">Káderlapok keresése</h2>
+<header class="us-hero">
+   <h2 class="us-title">Káderlapok keresése</h2>
+   <p class="us-subtitle">Keress rá egy felhasználóra, és nyisd meg a káderlapját, hőtérképét vagy képeit.</p>
+</header>
 
-<section class="cs-section">
-   <h5 class="cs-section-title"><fa-icon icon="user" />Felhasználó</h5>
-   <div class="cs-input">
-      <input
-         type="text"
-         class="cs-text"
-         placeholder="Keresés"
-         [(ngModel)]="searchString"
-         (keyup.enter)="search()"
-      />
-      @if (searchString()) {
-         <button type="button" class="cs-icon-btn cs-icon-btn-danger" (click)="clear()" title="Törlés">
-            <fa-icon icon="trash" />
-         </button>
-      }
-      <button type="button" class="cs-icon-btn" (click)="search()" title="Keresés">
-         <fa-icon icon="search" />
-      </button>
-   </div>
-</section>
+<div class="us-layout">
+   <!-- Search -->
+   <div class="us-panel" role="search" aria-label="Keresési feltételek">
+      <section class="us-block">
+         <div class="us-block-head">
+            <h3 class="us-block-title"><fa-icon icon="user" />Felhasználó</h3>
+         </div>
+         <div class="us-input">
+            <fa-icon class="us-input-icon" icon="search" aria-hidden="true" />
+            <input
+               type="search"
+               class="us-input-field"
+               placeholder="Felhasználónév vagy megjelenített név"
+               aria-label="Felhasználó keresése"
+               enterkeyhint="search"
+               autocomplete="off"
+               autocapitalize="off"
+               spellcheck="false"
+               [ngModel]="searchString()"
+               (ngModelChange)="searchString.set($event)"
+               (keydown.enter)="search()"
+            />
+            <button
+               type="button"
+               class="us-icon-btn us-icon-btn-danger"
+               [class.us-icon-btn-hidden]="!searchString()"
+               [disabled]="!searchString()"
+               aria-label="Keresés törlése"
+               title="Törlés"
+               (click)="clear()"
+            >
+               <fa-icon icon="xmark" />
+            </button>
+         </div>
+      </section>
 
-<div class="cs-grid">
-   <div class="cs-results">
-      @let found = results();
-      @if (found === null && !streamMonitor().isActive) {
-         <h5 class="cs-result-status">
-            <fa-icon icon="search" />
-            A keresési eredmények itt jelennek meg.
-         </h5>
-      }
-      @if (!streamMonitor().isActive && found) {
-         @if (found.length === 0) {
-            <h5 class="cs-result-status"><fa-icon icon="exclamation-triangle" /> Nincs találat.</h5>
-         } @else {
-            <h5 class="cs-result-status"><fa-icon icon="users" /> {{ found.length }} találat</h5>
-         }
-      }
-      <regor-loading-decorator [streamMonitor]="streamMonitor()" />
-      @for (result of found; track result.userId) {
-         <regor-user-result [user]="result" [allowRefresh]="true" [extraContent]="false" />
-      }
-   </div>
-
-   @if (lastCheckedUsers()?.length) {
-      <div class="cs-results">
-         <h5 class="cs-result-status"><fa-icon icon="eye" /> Legutolsó megtekintések</h5>
-         @for (user of lastCheckedUsers(); track user.userId) {
-            <regor-user-result [user]="user" [allowRefresh]="true" [extraContent]="false" />
-         }
+      <div class="us-submit">
+         <regor-ui-button variant="primary" size="lg" [icon]="['fas', 'search']" (click)="search()">
+            Keresés
+         </regor-ui-button>
       </div>
-   }
+   </div>
+
+   <!-- Results -->
+   <div class="us-main">
+      <section class="us-results" aria-label="Találatok">
+         @let found = results();
+         @let active = streamMonitor().isActive;
+
+         <div class="us-status" [class.us-status-active]="active" role="status" aria-live="polite">
+            <div class="us-status-text">
+               @if (active) {
+                  <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                  <span>Keresés&#8230;</span>
+               } @else if (found === null) {
+                  <fa-icon [icon]="['fas', 'search']" />
+                  <span>A találatok itt jelennek meg.</span>
+               } @else if (found.length === 0) {
+                  <fa-icon [icon]="['fas', 'exclamation-triangle']" />
+                  <span>Nincs találat.</span>
+               } @else {
+                  <fa-icon [icon]="['fas', 'users']" />
+                  <span
+                     ><strong class="us-count">{{ found.length }}</strong> találat</span
+                  >
+               }
+            </div>
+            <div class="us-progress" aria-hidden="true"></div>
+         </div>
+
+         @if (active) {
+            <div class="us-list" aria-hidden="true">
+               @for (n of skeletonRows; track n) {
+                  <div class="us-skeleton"></div>
+               }
+            </div>
+         } @else if (found === null) {
+            <div class="us-empty">
+               <fa-icon class="us-empty-icon" [icon]="['fas', 'search']" />
+               <p class="us-empty-title">Készen állsz?</p>
+               <p class="us-empty-text">Add meg egy felhasználó nevét, majd indítsd a keresést.</p>
+            </div>
+         } @else if (found.length === 0) {
+            <div class="us-empty">
+               <fa-icon class="us-empty-icon" [icon]="['fas', 'users']" />
+               <p class="us-empty-title">Nincs a keresésnek megfelelő felhasználó</p>
+               <p class="us-empty-text">Próbálj rövidebb részletet, vagy a felhasználónevet add meg.</p>
+            </div>
+         } @else {
+            <div class="us-list">
+               @for (result of found; track result.userId) {
+                  <regor-user-result [user]="result" variant="tile" [allowRefresh]="true" [extraContent]="false" />
+               }
+            </div>
+         }
+      </section>
+
+      @if (lastCheckedUsers()?.length) {
+         <section class="us-results" aria-label="Legutóbbi megtekintések">
+            <h3 class="us-section-title"><fa-icon icon="eye" />Legutóbbi megtekintések</h3>
+            <div class="us-list">
+               @for (user of lastCheckedUsers(); track user.userId) {
+                  <regor-user-result [user]="user" variant="tile" [allowRefresh]="true" [extraContent]="false" />
+               }
+            </div>
+         </section>
+      }
+   </div>
 </div>

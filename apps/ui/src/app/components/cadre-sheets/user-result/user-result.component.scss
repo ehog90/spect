@@ -1,25 +1,80 @@
 :host {
    display: block;
-   margin-bottom: 0.6rem;
+   margin-bottom: 0.4rem;
 }
 
 .ur-card {
+   position: relative;
+   isolation: isolate;
    overflow: hidden;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
    border-radius: 1.1rem;
    color: var(--bs-primary);
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
-   background: linear-gradient(160deg,
-         rgba(var(--bs-primary-rgb), 0.07),
-         rgba(var(--bs-primary-rgb), 0.02) 45%,
-         transparent);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
    box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+   transition:
+      color 0.35s ease,
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+
+   &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      content: '';
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+   }
 
    &.ur-alive {
       border-color: rgba(var(--bs-success-rgb), 0.4);
    }
 
    &.ur-deleted {
-      border-color: rgba(var(--bs-danger-rgb), 0.4);
+      border-color: rgba(var(--bs-danger-rgb), 0.7);
+      color: color-mix(in srgb, var(--bs-danger) 78%, #fff);
+      background:
+         repeating-linear-gradient(
+            135deg,
+            rgba(var(--bs-danger-rgb), 0.1) 0 0.55rem,
+            transparent 0.55rem 1.1rem
+         ),
+         linear-gradient(160deg, rgba(var(--bs-danger-rgb), 0.22), rgba(var(--bs-danger-rgb), 0.08));
+      // An inner ring and glow keep the card's size untouched.
+      box-shadow:
+         inset 0 0 0 1px rgba(var(--bs-danger-rgb), 0.45),
+         inset 0.3rem 0 0 rgb(var(--bs-danger-rgb)),
+         0 0.7rem 1.6rem -1.1rem rgba(var(--bs-danger-rgb), 0.7);
+   }
+
+   // Same glass as the comment badge. Fill and sheen opacities mirror GLASS_FILL_ALPHA / GLASS_SHEEN_ALPHA
+   // in utils/avatar-palette.ts, which the text contrast is computed against.
+   &.ur-tinted {
+      border-color: color-mix(in srgb, var(--ur-light) 45%, transparent);
+      color: var(--ur-light);
+      text-shadow: 0 1px 2px color-mix(in srgb, var(--ur-dark) 80%, transparent);
+      box-shadow:
+         inset 0 1px 0 color-mix(in srgb, var(--ur-light) 40%, transparent),
+         0 0.7rem 1.6rem -1.1rem color-mix(in srgb, var(--ur-dark) 85%, transparent);
+
+      &::before {
+         opacity: 1;
+         background-color: color-mix(in srgb, var(--ur-dark) 90%, transparent);
+         background-image:
+            linear-gradient(135deg, color-mix(in srgb, var(--ur-light) 10%, transparent), transparent 55%),
+            radial-gradient(
+               120% 140% at 100% 100%,
+               color-mix(in srgb, var(--ur-dark) 45%, transparent),
+               transparent 70%
+            );
+      }
    }
 }
 
@@ -27,20 +82,53 @@
    display: flex;
    align-items: center;
    gap: 0.8rem;
-   padding: 0.7rem 0.9rem;
-   transition: opacity 0.2s ease;
-
-   &.ur-loading {
-      opacity: 0.6;
-   }
+   min-height: 5rem;
+   padding: 0.6rem 0.9rem;
 }
 
+// The avatar slot has a fixed size, so loading the picture (or a deleted account) never moves the text.
 .ur-avatar {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
    flex: 0 0 auto;
+   box-sizing: border-box;
    width: 3rem;
    height: 3rem;
+   overflow: hidden;
    border-radius: 50%;
+   background-color: rgba(var(--bs-primary-rgb), 0.12);
+   box-shadow: 0 0 0 0.14rem color-mix(in srgb, currentColor 55%, transparent);
+   transition: box-shadow 0.35s ease;
+}
+
+.ur-alive .ur-avatar {
+   box-shadow: 0 0 0 0.14rem rgb(var(--bs-success-rgb));
+}
+
+.ur-deleted .ur-avatar {
+   box-shadow: 0 0 0 0.14rem rgb(var(--bs-danger-rgb));
+}
+
+.ur-avatar-placeholder,
+.ur-avatar-deleted {
+   font-size: 1.25rem;
+   opacity: 0.7;
+}
+
+.ur-avatar-image {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
    object-fit: cover;
+   opacity: 0;
+   transition: opacity 0.3s ease;
+
+   .ur-avatar-loaded > & {
+      opacity: 1;
+   }
 }
 
 .ur-texts {
@@ -63,28 +151,104 @@
    font: inherit;
    font-size: 1.05rem;
    font-weight: 700;
+   line-height: 1.3;
    text-align: left;
-   white-space: nowrap;
-   overflow: hidden;
-   text-overflow: ellipsis;
+   text-shadow: inherit;
    cursor: pointer;
 
-   &:hover {
+   &:hover .ur-name-text {
       text-decoration: underline;
    }
 
    &:focus-visible {
-      outline: 2px solid var(--bs-primary);
+      outline: 2px solid currentColor;
       outline-offset: 0.2rem;
+      border-radius: 0.3rem;
    }
 }
 
+.ur-name-text {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.ur-name-icon {
+   flex: 0 0 auto;
+   font-size: 0.85em;
+   opacity: 0.85;
+}
+
+.ur-sub {
+   min-height: 1.1rem;
+   overflow: hidden;
+   font-size: 0.8rem;
+   line-height: 1.1rem;
+   opacity: 0.7;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+// Reserved line: forums arriving later do not grow the card.
 .ur-meta {
    display: flex;
    align-items: center;
-   gap: 0.3rem;
+   gap: 0.5rem;
+   min-width: 0;
+   height: 1.3rem;
    font-size: 0.8rem;
-   opacity: 0.7;
+}
+
+.ur-meta-count,
+.ur-forums {
+   opacity: 0.8;
+}
+
+.ur-meta-count {
+   flex: 0 0 auto;
+   white-space: nowrap;
+}
+
+.ur-deleted .ur-name-text {
+   text-decoration: line-through;
+   text-decoration-thickness: 0.1em;
+   text-decoration-color: rgba(var(--bs-danger-rgb), 0.85);
+}
+
+.ur-deleted-badge {
+   display: inline-flex;
+   align-items: center;
+   flex: 0 0 auto;
+   gap: 0.3rem;
+   padding: 0.05rem 0.5rem;
+   border-radius: 999px;
+   background: rgb(var(--bs-danger-rgb));
+   color: #fff;
+   font-size: 0.7rem;
+   font-weight: 800;
+   letter-spacing: 0.08em;
+   text-shadow: none;
+   text-transform: uppercase;
+   opacity: 1;
+}
+
+// A single row of whole icons: those that do not fit wrap into a clipped second row instead of being cut or faded.
+.ur-forums {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   align-content: flex-start;
+   flex: 0 1 auto;
+   gap: 0.3rem;
+   min-width: 0;
+   height: 1.3rem;
+   overflow: hidden;
+   regor-forum-glyph {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+   }
 }
 
 .ur-actions {
@@ -93,14 +257,159 @@
    gap: 0.3rem;
 }
 
+@keyframes ur-shimmer {
+   from {
+      background-position: 200% 0;
+   }
+   to {
+      background-position: -200% 0;
+   }
+}
+
+.ur-skel {
+   background-image: linear-gradient(
+      100deg,
+      rgba(var(--bs-primary-rgb), 0.06) 30%,
+      rgba(var(--bs-primary-rgb), 0.2) 50%,
+      rgba(var(--bs-primary-rgb), 0.06) 70%
+   );
+   background-size: 200% 100%;
+   animation: ur-shimmer 1.6s linear infinite;
+}
+
+.ur-skel-meta {
+   display: block;
+   width: 8rem;
+   height: 0.8rem;
+   border-radius: 999px;
+}
+
+.ur-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.4rem;
+   height: 2.4rem;
+   padding: 0;
+   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+   border-radius: 50%;
+   background: color-mix(in srgb, currentColor 8%, transparent);
+   color: inherit;
+   font-size: 1rem;
+   text-shadow: none;
+   cursor: pointer;
+   transition:
+      background 0.22s ease,
+      border-color 0.22s ease,
+      transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+   &:hover {
+      border-color: color-mix(in srgb, currentColor 65%, transparent);
+      background: color-mix(in srgb, currentColor 22%, transparent);
+      transform: scale(1.08);
+   }
+
+   &:active {
+      transform: scale(0.95);
+   }
+
+   &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 0.15rem;
+   }
+}
+
 .ur-extra {
    padding: 0.7rem 0.9rem;
-   border-top: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+// Grid tile: avatar and name on top, actions on their own row at the bottom.
+:host(.tile) {
+   height: 100%;
+   margin-bottom: 0;
+   animation: ur-enter 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+
+   .ur-card {
+      height: 100%;
+   }
+
+   .ur-main {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+         'avatar texts'
+         'actions actions';
+      align-items: center;
+      gap: 0.6rem 0.8rem;
+      min-height: 8.75rem;
+      padding: 0.8rem 0.9rem;
+   }
+
+   .ur-avatar {
+      grid-area: avatar;
+      width: 3.75rem;
+      height: 3.75rem;
+   }
+
+   .ur-texts {
+      grid-area: texts;
+   }
+
+   .ur-name {
+      font-size: 1.15rem;
+   }
+
+   .ur-actions {
+      grid-area: actions;
+      justify-content: flex-end;
+      padding-top: 0.7rem;
+      border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+   }
+}
+
+@keyframes ur-enter {
+   from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+   }
 }
 
 @media (max-width: 575.98px) {
+   .ur-main {
+      gap: 0.6rem;
+      min-height: 4.6rem;
+      padding: 0.6rem 0.7rem;
+   }
+
    .ur-avatar {
       width: 2.5rem;
       height: 2.5rem;
+   }
+
+   .ur-btn {
+      width: 2.1rem;
+      height: 2.1rem;
+      font-size: 0.9rem;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .ur-skel {
+      animation: none;
+   }
+   :host(.tile) {
+      animation: none;
+   }
+   .ur-card,
+   .ur-card::before,
+   .ur-avatar,
+   .ur-avatar-image,
+   .ur-btn {
+      transition: none;
+   }
+
+   .ur-btn:hover {
+      transform: none;
    }
 }

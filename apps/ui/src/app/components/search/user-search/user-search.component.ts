@@ -9,15 +9,15 @@ import { Store } from '@ngxs/store';
 import { UserDataService } from '@services/data/user-data.service';
 import { Subject } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { filter, map, switchMap, tap } from 'rxjs/operators';
+import { filter, map, switchMap } from 'rxjs/operators';
 import { UserResultComponent } from '../../cadre-sheets/user-result/user-result.component';
-import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
+import { UiButtonComponent } from '../../ui/button/ui-button.component';
 
 @Component({
    selector: 'regor-user-search',
    templateUrl: './user-search.component.html',
    styleUrl: './user-search.component.scss',
-   imports: [FaIconComponent, FormsModule, LoadingDecoratorComponent, UserResultComponent],
+   imports: [FaIconComponent, FormsModule, UiButtonComponent, UserResultComponent],
 })
 export class UserSearchComponent {
    private readonly activatedRoute = inject(ActivatedRoute);
@@ -29,11 +29,11 @@ export class UserSearchComponent {
    public readonly results = signal<UserNameWithId[] | null>(null);
    public readonly searchString = signal('');
    public readonly streamMonitor = createMonitorSignal();
+   public readonly skeletonRows = [0, 1, 2, 3, 4, 5];
 
    constructor() {
       this.searchRequests$
          .pipe(
-            tap(() => this.results.set(null)),
             switchMap((term) =>
                this.userDataService.searchUserCache(term, 10).pipe(monitorSignal(this.streamMonitor)),
             ),
