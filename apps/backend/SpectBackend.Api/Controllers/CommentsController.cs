@@ -45,11 +45,9 @@ namespace SpectBackend.Controllers
             [FromQuery] int limit = 100)
         {
             var response = _httpContextAccessor?.HttpContext?.Response;
-            var userIds = new HashSet<string> {userId};
-            var texts = new List<string> {null};
             response.AddSseHeaders();
-            await SearchComments(cancellationToken, response, CommentSearchTextContains.AND, userIds,
-                new HashSet<string>(), texts, limit);
+            var cursor = await _mongoDao.GetLastCommentsForUserCursorAsync(cancellationToken, userId, limit);
+            await response.EventStream(cancellationToken, cursor, comment => comment);
             await response?.Body.FlushAsync(cancellationToken)!;
         }
 

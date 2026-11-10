@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -233,6 +233,21 @@ namespace SpectBackend.Services
             var options = new FindOptions<Comment> { BatchSize = 1 };
             options.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
             return await _regorings.FindAsync(x => x.CommentBody.Author.UserId == userId, options,
+                cancellationToken);
+        }
+
+        public async Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursorAsync(
+            CancellationToken cancellationToken, string userId, int limit = 100)
+        {
+            var options = new FindOptions<Comment>
+            {
+                BatchSize = 1,
+                Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time),
+                Hint = new BsonDocument("comment.author.userId", 1),
+                AllowDiskUse = true
+            };
+            if (limit != 0) options.Limit = limit;
+            return await _comments.FindAsync(x => x.CommentBody.Author.UserId == userId, options,
                 cancellationToken);
         }
 

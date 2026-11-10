@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-10-1
+
+### Changed
+- `GET /api/comments/last-by-user-sse/{userId}` is a direct query now. It filters `comments-all` on `comment.author.userId`, sorts by `comment.time` descending and applies `limit` (default 100, `0` for no limit). It no longer goes through the general comment search. The emitted comments are the same as before.
+- The query hints the `comments-all` index `{ comment.author.userId: 1 }`, so MongoDB reads only that user's comments and never walks the `{ comment.time: -1 }` index across the whole collection. The query fails if that index is missing. It is not created by the application, so it must exist in every environment. `AllowDiskUse` is set so the sort can spill to disk for users with very large histories.
+- The first comment of the stream now arrives only after MongoDB has read all of that user's comments, because the sort is blocking. Results are still streamed one at a time.
+- New `IMongoDao.GetLastCommentsForUserCursorAsync(cancellationToken, userId, limit)` returns the streaming cursor for that query.
+
 ## 2026-11-07-1
 
 ### Removed
