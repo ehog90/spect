@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-11-1
+
+### Changed
+
+- Cadre sheets ("Káderlap") are tinted from the user's avatar palette, as the user header already was. The sheet, its cards, subcomponents, the heatmap, search, buttons, and the Elfogadottság chart labels follow the palette. Sheets without an avatar palette keep the current theme colours.
+- The modal wrapping a cadre sheet takes the same tint: its frame, title, close button and scrollbar.
+- The cadre sheet is called "Káderlap" (was "Felhasználó" in the modal titles, and "Káderlapok" elsewhere) in the header, search, comment, thread, last-active-users and user-result views.
+- Avatar palettes are cached per user ID (up to 500 users), so a cadre sheet can be tinted before its avatar loads.
+
+### Fixed
+
+- Avatar palette extraction failing in production after one cross-origin avatar had tainted the shared canvas. Each extraction now resets the canvas, so later avatars are still sampled.
+
 ## 2026-11-09-1
 
 ### Added

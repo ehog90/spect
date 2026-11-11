@@ -1,5 +1,16 @@
 import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
-import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import {
+   Component,
+   DestroyRef,
+   ElementRef,
+   afterNextRender,
+   computed,
+   effect,
+   inject,
+   input,
+   signal,
+   viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,6 +18,7 @@ import { WatchedForum } from '@app/types/forum.type';
 import { Media } from '@app/types/media.type';
 import { User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
+import { RegorModalRef } from '@app/overlays/modal-ref';
 import { HeatmapComponent } from '@components/heatmap/heatmap/heatmap.component';
 import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
 import { ReputationPipe } from '../../../pipes/reputation.pipe';
@@ -34,6 +46,13 @@ import { UserResultComponent } from '../user-result/user-result.component';
    selector: 'regor-cadre-sheet',
    templateUrl: './cadre-sheet.component.html',
    styleUrl: './cadre-sheet.component.scss',
+   host: {
+      '[class.sheet-tinted]': 'sheetPalette() !== null',
+      // Overriding the theme primary recolours every nested component (heatmap, search, buttons) that uses it.
+      '[style.--bs-primary]': 'sheetPalette()?.light ?? null',
+      '[style.--bs-primary-rgb]': 'sheetPrimaryRgb()',
+      '[style.--sheet-dark]': 'sheetPalette()?.dark ?? null',
+   },
    imports: [
       UiUserSearchComponent,
       UiButtonComponent,
@@ -70,6 +89,14 @@ export class CadreSheetComponent {
       { initialValue: null },
    );
    private readonly reloadTick = signal(0);
+   private readonly userHeader = viewChild(UserHeaderComponent);
+   /** Null until the avatar has loaded, so the sheet keeps the theme colours until then. */
+   protected readonly sheetPalette = computed(() => this.userHeader()?.palette() ?? null);
+   protected readonly sheetPrimaryRgb = computed(() => {
+      const channels = this.sheetPalette()?.light.match(/\d+/g);
+      return channels && channels.length >= 3 ? channels.slice(0, 3).join(', ') : null;
+   });
+   private readonly modalRef = inject<RegorModalRef | null>(RegorModalRef, { optional: true });
 
    public readonly displayedInDialog = input(false);
    public readonly userId = input<string | null>(null);
@@ -93,6 +120,17 @@ export class CadreSheetComponent {
    private readonly imageCount = signal(0);
 
    constructor() {
+      const modalRef = this.modalRef;
+      if (modalRef) {
+         effect(() => {
+            const palette = this.sheetPalette();
+            const primaryRgb = this.sheetPrimaryRgb();
+            modalRef.tint.set(
+               palette && primaryRgb ? { primary: palette.light, primaryRgb, dark: palette.dark } : null,
+            );
+         });
+      }
+
       toObservable(computed(() => ({ userId: this.currentUserId(), tick: this.reloadTick() })))
          .pipe(
             map(({ userId }) => userId),

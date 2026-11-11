@@ -92,7 +92,8 @@ export class UserHeaderComponent {
       const src = this.avatar()?.src();
       return src ? `url("${src}")` : null;
    });
-   protected readonly palette = computed(() =>
+   /** Null until the avatar has loaded (or for deleted users); the cadre sheet tints itself from it. */
+   readonly palette = computed(() =>
       !this.isDeleted() && this.avatar()?.loaded() ? (this.avatar()?.palette() ?? null) : null,
    );
 

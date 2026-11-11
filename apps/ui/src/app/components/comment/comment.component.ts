@@ -301,7 +301,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
             userId: this.comment().commentBody.author.userId,
          },
          'side',
-         'Felhasználó',
+         'Káderlap',
       );
    }
 

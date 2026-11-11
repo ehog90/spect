@@ -1,5 +1,8 @@
-import { InputSignal, ModelSignal } from '@angular/core';
+import { InputSignal, ModelSignal, signal } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
+
+/** Colours a modal takes from its content: the accent, its RGB channels and the deep surface. */
+export type ModalTint = { primary: string; primaryRgb: string; dark: string };
 
 /**
  * Maps a component's public members to assignable inputs: an InputSignal/ModelSignal key
@@ -23,6 +26,9 @@ export type RegorModalSize = 'md' | 'lg' | 'side';
 export class RegorModalRef<T = unknown> {
    /** The instance of the content component shown in the modal. */
    public content!: T;
+
+   /** Set by content that wants the modal chrome tinted (null keeps the theme colours). */
+   public readonly tint = signal<ModalTint | null>(null);
 
    private readonly closed = new Subject<void>();
    public readonly onClose: Observable<void> = this.closed.asObservable();

@@ -154,8 +154,11 @@ function pickBest(
 }
 
 function brightestShade(pixels: Rgb[]): Rgb {
-   const sorted = [...pixels].sort((a, b) => relativeLuminance(b) - relativeLuminance(a));
-   return averageOf(sorted.slice(0, Math.max(1, Math.ceil(sorted.length * BRIGHT_PORTION))));
+   const ranked = pixels.map((pixel) => ({ pixel, luminance: relativeLuminance(pixel) }));
+   ranked.sort((a, b) => b.luminance - a.luminance);
+   return averageOf(
+      ranked.slice(0, Math.max(1, Math.ceil(ranked.length * BRIGHT_PORTION))).map((entry) => entry.pixel),
+   );
 }
 
 function averageOf(pixels: Rgb[]): Rgb {

@@ -159,7 +159,7 @@ export class UserResultComponent extends WithUserStatus implements OnInit {
          CadreSheetComponent,
          { displayedInDialog: true, userId: this.userId() },
          'side',
-         'Felhasználó',
+         'Káderlap',
       );
    }
 }

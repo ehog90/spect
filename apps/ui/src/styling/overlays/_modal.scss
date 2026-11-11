@@ -40,6 +40,16 @@
       max-width: 64rem;
    }
 
+   &--tinted &__dialog {
+      background:
+         linear-gradient(160deg, rgba(var(--bs-primary-rgb), 0.12), transparent 45%), var(--modal-dark);
+      border-color: rgba(var(--bs-primary-rgb), 0.35);
+   }
+
+   &--tinted &__content {
+      scrollbar-color: rgba(var(--bs-primary-rgb), 0.45) transparent;
+   }
+
    &__bar {
       position: relative;
       flex: 0 0 auto;

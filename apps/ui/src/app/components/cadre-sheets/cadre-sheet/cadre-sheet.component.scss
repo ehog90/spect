@@ -32,6 +32,14 @@
    opacity: 0.75;
 }
 
+/* Avatar-tinted sheet: the dark palette surface backs the whole sheet, and sections are a light wash on it.
+   Text and accents already follow the bright palette colour through the overridden --bs-primary. */
+:host(.sheet-tinted) {
+   border-radius: 1.4rem;
+   scrollbar-color: rgba(var(--bs-primary-rgb), 0.45) transparent;
+   box-shadow: 0 1rem 2rem -1.4rem rgba(0, 0, 0, 0.5);
+}
+
 .uf-details {
    interpolate-size: allow-keywords;
 

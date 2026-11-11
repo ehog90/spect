@@ -38,9 +38,9 @@ export class AvatarImageDirective {
       return this.nearViewport() && userName ? `/avatars/${encodeURIComponent(userName)}.jpg` : null;
    });
    private readonly loadedState = linkedSignal({ source: this.src, computation: () => false });
-   private readonly paletteState = linkedSignal<string | null, AvatarPalette | null>({
-      source: this.src,
-      computation: () => null,
+   private readonly paletteState = linkedSignal<string | null | undefined, AvatarPalette | null>({
+      source: this.userName,
+      computation: (userName) => (userName ? this.paletteService.forUser(userName) : null),
    });
    public readonly loaded = this.loadedState.asReadonly();
    public readonly palette = this.paletteState.asReadonly();
@@ -55,7 +55,12 @@ export class AvatarImageDirective {
    }
 
    protected onLoad(): void {
-      this.paletteState.set(this.paletteService.fromImage(this.image));
+      const palette = this.paletteService.fromImage(this.image);
+      const userName = this.userName();
+      if (userName) {
+         this.paletteService.rememberUser(userName, palette);
+      }
+      this.paletteState.set(palette);
       this.loadedState.set(true);
    }
 }

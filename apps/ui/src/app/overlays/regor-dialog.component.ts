@@ -21,7 +21,15 @@ import { ComponentInputs, RegorModalRef, RegorModalSize } from './modal-ref';
    selector: 'regor-dialog',
    imports: [FaIconComponent],
    template: `
-      <div #backdrop class="regor-modal regor-modal--{{ size }}" (click)="onBackdrop()">
+      <div
+         #backdrop
+         class="regor-modal regor-modal--{{ size }}"
+         [class.regor-modal--tinted]="tint() !== null"
+         [style.--bs-primary]="tint()?.primary ?? null"
+         [style.--bs-primary-rgb]="tint()?.primaryRgb ?? null"
+         [style.--modal-dark]="tint()?.dark ?? null"
+         (click)="onBackdrop()"
+      >
          <div
             #sheet
             class="regor-modal__dialog"
@@ -55,7 +63,8 @@ import { ComponentInputs, RegorModalRef, RegorModalSize } from './modal-ref';
    `,
 })
 export class RegorDialogComponent {
-   private readonly modalRef = inject(RegorModalRef);
+   protected readonly modalRef = inject(RegorModalRef);
+   protected readonly tint = this.modalRef.tint;
    public readonly contentHost = viewChild('contentHost', { read: ViewContainerRef });
 
    private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');

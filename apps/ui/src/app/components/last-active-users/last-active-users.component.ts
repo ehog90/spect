@@ -208,7 +208,7 @@ export class LastActiveUsersComponent implements OnInit {
          CadreSheetComponent,
          { displayedInDialog: true, userId },
          'side',
-         'Felhasználó',
+         'Káderlap',
       );
    }
 

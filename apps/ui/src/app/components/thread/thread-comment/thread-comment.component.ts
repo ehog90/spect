@@ -166,7 +166,7 @@ export class ThreadCommentComponent extends WithUserStatus {
          CadreSheetComponent,
          { displayedInDialog: true, userId: this.comment().commentBody.author.userId },
          'side',
-         'Felhasználó',
+         'Káderlap',
       );
    }
 

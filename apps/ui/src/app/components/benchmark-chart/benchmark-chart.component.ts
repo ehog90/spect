@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserBenchmark } from '@app/types/user.type';
 import { ThemeService } from '@services/theme.service';
@@ -78,14 +78,18 @@ function renderTooltip(hovered: Highcharts.Point, textColor: string): string {
 })
 export class BenchmarkChartComponent {
    private readonly themeService = inject(ThemeService);
+   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
    public readonly benchmarkHistory = input<UserBenchmark[] | null | undefined>(undefined);
+   /** Overrides the theme accent (e.g. an avatar palette); falls back to the inherited --bs-primary. */
+   public readonly accent = input<string | null>(null);
 
    // Bumped on theme change: colours are read from CSS variables, so the chart has to be rebuilt.
    private readonly themeTick = signal(0);
 
    public readonly chart = computed(() => {
       this.themeTick();
+      this.accent();
       return this.createChart(this.benchmarkHistory() ?? []);
    });
 
@@ -97,8 +101,10 @@ export class BenchmarkChartComponent {
 
    private createChart(history: UserBenchmark[]): Chart {
       const colors = this.themeService.colors;
-      const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim();
-      const mainColor = primaryColor || PRIMARY_COLOR_FALLBACK;
+      const inheritedPrimary = getComputedStyle(this.elementRef.nativeElement)
+         .getPropertyValue('--bs-primary')
+         .trim();
+      const mainColor = this.accent() || inheritedPrimary || PRIMARY_COLOR_FALLBACK;
       const labelStyle = { color: mainColor, fontSize: '12px' };
       const points = history
          .map((entry) => ({ entry, time: Date.parse(entry.at as string) }))

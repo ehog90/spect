@@ -62,7 +62,10 @@
          }
       </h5>
       @if ((user.benchmarkHistory?.length ?? 0) > 1) {
-         <regor-benchmark-chart [benchmarkHistory]="user.benchmarkHistory" />
+         <regor-benchmark-chart
+            [benchmarkHistory]="user.benchmarkHistory"
+            [accent]="sheetPalette()?.light ?? null"
+         />
       } @else {
          <p class="uf-benchmark-empty">Még nincs elég adat az elfogadottság alakulásának megjelenítéséhez.</p>
       }
