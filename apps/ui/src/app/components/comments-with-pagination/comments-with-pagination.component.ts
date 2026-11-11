@@ -1,7 +1,6 @@
 import { Component, OnInit, output, input } from '@angular/core';
 import { Comment } from '@app/types/comment.type';
 import { CommentComponent } from '../comment/comment.component';
-import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { createMonitorSignal } from '@rx/stream-monitor';
 @Component({
    selector: 'regor-comments-with-pagination',
@@ -10,7 +9,9 @@ import { createMonitorSignal } from '@rx/stream-monitor';
          <regor-comment animate.enter="regoring-arrival" [comment]="comment" [highlights]="highlights()" />
       }
 
-      <regor-loading-decorator [streamMonitor]="streamMonitor()()" />
+      @if (streamMonitor()().isActive) {
+         <div class="shimmer mb-4" aria-hidden="true"></div>
+      }
       @if (!streamMonitor()().isActive && comments() !== null && comments().length > 0) {
          <div class="card text-white bg-dark mb-4">
             <div class="card-header text-center">
@@ -27,7 +28,7 @@ import { createMonitorSignal } from '@rx/stream-monitor';
       }
    `,
    styleUrls: ['./comments-with-pagination.component.scss'],
-   imports: [CommentComponent, LoadingDecoratorComponent],
+   imports: [CommentComponent],
 })
 export class CommentsWithPaginationComponent implements OnInit {
    // #region Properties (7)

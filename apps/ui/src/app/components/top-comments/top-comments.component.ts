@@ -6,7 +6,6 @@ import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
-import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { CommentComponent } from '../comment/comment.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
@@ -37,15 +36,17 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
          </ng-template>
       </section>
       <div class="tc-results">
-         <regor-loading-decorator [streamMonitor]="streamMonitor()">
+         @if (streamMonitor().isActive) {
+            <div class="shimmer" aria-hidden="true"></div>
+         } @else {
             @for (comment of comments(); track comment) {
                <regor-comment [comment]="comment" />
             }
-         </regor-loading-decorator>
+         }
       </div>
    `,
    styleUrls: ['./top-comments.component.scss'],
-   imports: [RangeSelectorComponent, LoadingDecoratorComponent, CommentComponent, FaIconComponent],
+   imports: [RangeSelectorComponent, CommentComponent, FaIconComponent],
 })
 export class TopCommentsComponent {
    private readonly commentDataService = inject(CommentDataService);

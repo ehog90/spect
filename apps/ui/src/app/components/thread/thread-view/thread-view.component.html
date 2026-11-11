@@ -200,7 +200,9 @@
    </header>
 }
 
-<regor-loading-decorator class="mt-2 mb-2" [streamMonitor]="streamMonitor()" />
+@if (streamMonitor().isActive) {
+   <div class="shimmer mt-2 mb-2" aria-hidden="true"></div>
+}
 
 @if (!streamMonitor().isActive && thread() !== null) {
    <div class="chron-list" #listHost [style.height.px]="totalSize()">

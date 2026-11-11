@@ -9,7 +9,6 @@ import { mergeMap, take } from 'rxjs/operators';
 import { WatchedForumDataService } from './../../services/data/watched-forum-data.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { ToggleComponent } from '../toggle/toggle.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
 import { WatchedForumCardComponent } from './watched-forum-card/watched-forum-card.component';
@@ -40,7 +39,9 @@ type ForumGroup = {
          </regor-ui-button>
       </div>
 
-      <regor-loading-decorator [streamMonitor]="streamMonitor()">
+      @if (streamMonitor().isActive) {
+         <div class="shimmer" aria-hidden="true"></div>
+      } @else {
          @if (loaded() && watchedForums().length === 0) {
             <section class="ws-section">
                <div class="ws-empty">
@@ -82,12 +83,11 @@ type ForumGroup = {
                </div>
             </section>
          }
-      </regor-loading-decorator>
+      }
    `,
    styleUrls: ['./watch-settings.component.scss'],
    imports: [
       FaIconComponent,
-      LoadingDecoratorComponent,
       ToggleComponent,
       UiButtonComponent,
       WatchedForumCardComponent,

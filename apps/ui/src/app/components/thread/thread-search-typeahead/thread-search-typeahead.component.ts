@@ -5,7 +5,6 @@ import { ThreadDataService } from '@services/data/thread-data.service';
 import { Subject, debounceTime, switchMap } from 'rxjs';
 import { MonitorSignal, StreamMonitor, monitorSignal } from '@rx/stream-monitor';
 import { NgClass } from '@angular/common';
-import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 
 @Component({
    selector: 'regor-thread-search-typeahead',
@@ -22,12 +21,14 @@ import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decor
             />
          </div>
          <div class="mt-2 mb-2">
-            <regor-loading-decorator [streamMonitor]="monitor()()" />
+            @if (monitor()().isActive) {
+               <div class="shimmer" style="height: 3rem" aria-hidden="true"></div>
+            }
          </div>
       </div>
    `,
    styleUrls: ['./thread-search-typeahead.component.scss'],
-   imports: [NgClass, LoadingDecoratorComponent],
+   imports: [NgClass],
 })
 @UntilDestroy()
 export class ThreadSearchTypeaheadComponent implements OnInit {

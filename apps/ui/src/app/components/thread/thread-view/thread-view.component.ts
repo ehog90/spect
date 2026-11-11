@@ -44,7 +44,6 @@ import { fromEvent, merge, Subscription } from 'rxjs';
 import { bufferTime, filter, finalize, map } from 'rxjs/operators';
 import { observeWindowOffset, observeWindowRect, VirtualItem, Virtualizer, windowScroll } from '@tanstack/virtual-core';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
-import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { ThreadCommentComponent } from '../thread-comment/thread-comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { FormatToNowPipe } from '../../../pipes/format-to-now.pipe';
@@ -77,7 +76,6 @@ const TYPING_TTL_MS = 8000;
    styleUrls: ['./thread-view.component.scss'],
    imports: [
       ForumGlyphComponent,
-      LoadingDecoratorComponent,
       ThreadCommentComponent,
       UiButtonComponent,
       FaIconComponent,

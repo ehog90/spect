@@ -23,7 +23,6 @@ import { EMPTY, Observable, forkJoin, merge } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { catchError, distinctUntilChanged, filter, map, scan, switchMap, tap } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
-import { LoadingDecoratorComponent } from '../../loading-decorator/loading-decorator.component';
 import { MediaItemComponent } from '../../media/media-item/media-item.component';
 import { MediaModalViewComponent } from '../../media/media-modal-view/media-modal-view.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
@@ -36,7 +35,6 @@ import { UserResultComponent } from '../user-result/user-result.component';
    templateUrl: './cadre-sheet.component.html',
    styleUrl: './cadre-sheet.component.scss',
    imports: [
-      LoadingDecoratorComponent,
       UiUserSearchComponent,
       UiButtonComponent,
       UserHeaderComponent,

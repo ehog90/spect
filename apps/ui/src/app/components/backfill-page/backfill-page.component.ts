@@ -7,7 +7,6 @@ import { HighchartsDataService } from '@services/data/highcharts-data.service';
 import { LiveDataService } from '@services/live-data.service';
 import { catchError, map, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
@@ -82,9 +81,7 @@ import { OutdatedUsersHistoryChartComponent } from '../outdated-users-history-ch
             }
          </div>
          @if (streamMonitor().isActive) {
-            <div class="bf-loader">
-               <regor-loading-decorator [streamMonitor]="streamMonitor()" />
-            </div>
+            <div class="shimmer bf-loader" aria-hidden="true"></div>
          }
          </div>
          <p
@@ -118,7 +115,6 @@ import { OutdatedUsersHistoryChartComponent } from '../outdated-users-history-ch
    `,
    styleUrls: ['./backfill-page.component.scss'],
    imports: [
-      LoadingDecoratorComponent,
       FormsModule,
       FaIconComponent,
       RangeSelectorComponent,

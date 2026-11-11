@@ -34,6 +34,33 @@
    animation-delay: calc(min(var(--tile-index, 0), 40) * 5ms);
 }
 
+// Loading placeholder: add `.shimmer` to an empty block and size it (height/width) where it is used.
+@keyframes shimmer {
+   from {
+      background-position:
+         150% 0,
+         0 0;
+   }
+   to {
+      background-position:
+         -100% 0,
+         0 0;
+   }
+}
+
+.shimmer {
+   display: block;
+   width: 100%;
+   height: 6rem;
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.12) 50%, transparent 70%) 0 0 /
+         250% 100%,
+      rgba(var(--bs-primary-rgb), 0.05);
+   animation: shimmer 1.4s ease-in-out infinite;
+}
+
 // Height auto-animation: wrap the content in `.collapsible-inner` and toggle `.collapsible-closed`.
 .collapsible {
    display: grid;
@@ -62,7 +89,8 @@
 
 @media (prefers-reduced-motion: reduce) {
    .regoring-arrival,
-   .tile-enter {
+   .tile-enter,
+   .shimmer {
       animation: none;
    }
 

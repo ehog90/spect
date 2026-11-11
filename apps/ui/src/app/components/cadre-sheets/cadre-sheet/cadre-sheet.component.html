@@ -198,7 +198,9 @@
 
    <section class="uf-section">
       <h5 class="uf-section-title"><fa-icon icon="tag" />Címke, és társított profilok</h5>
-      <regor-loading-decorator [streamMonitor]="labelStreamMonitor()">
+      @if (labelStreamMonitor().isActive) {
+         <div class="shimmer" aria-hidden="true"></div>
+      } @else {
          <div class="uf-input">
             <span class="uf-input-label">Címke</span>
             <input
@@ -232,6 +234,6 @@
                [showStatsButton]="true"
             />
          }
-      </regor-loading-decorator>
+      }
    </section>
 }
