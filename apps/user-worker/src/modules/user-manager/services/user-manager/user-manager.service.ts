@@ -107,6 +107,7 @@ export class UserManagerService {
     const abort = new AbortController();
     const finished = (async () => {
       await previous?.finished;
+      this.logger.log(`🚀 Starting outdated users check (hours=${hours})`);
       await this.runOutdatedUsersCheck(hours, abort.signal);
     })();
     const run = { abort, finished };
@@ -120,14 +121,18 @@ export class UserManagerService {
 
   private async runOutdatedUsersCheck(hours: number, signal: AbortSignal) {
     try {
+      this.logger.log(`⏱️ Running outdated users check with ${hours}h threshold`);
       await this.checkOutdatedUsers(hours, signal);
     } catch (error) {
-      this.logger.error(`❌ Outdated users check failed: ${error}`);
+      this.logger.error(
+        `❌ Outdated users check failed (hours=${hours}): ${error}`,
+      );
     }
   }
 
   public async checkOutdatedUsers(hours: number, signal?: AbortSignal) {
     const startedAt = new Date().toISOString();
+    this.logger.log(`📊 Backfill started: hours=${hours}, startedAt=${startedAt}`);
     await this.progressPublisher.publish({
       startedAt,
       status: 'counting',
@@ -190,7 +195,9 @@ export class UserManagerService {
         } catch (error) {
           // Left untouched so the user stays outdated and is retried on the next run.
           ++failed;
-          this.logger.warn(`⚠️ Skipped outdated user ${user.userId}: ${error}`);
+          this.logger.warn(
+            `⚠️ Skipped outdated user ${user.userId}: ${error}`,
+          );
         }
         reportProgress();
       },
@@ -204,7 +211,7 @@ export class UserManagerService {
       return;
     }
     this.logger.log(
-      `✅ ${updated} outdated users updated, ${failed} skipped, ${updated + failed}/${total} processed.`,
+      `✅ Backfill completed: ${updated} updated, ${failed} skipped, ${updated + failed}/${total} processed (startedAt=${startedAt})`,
     );
     await this.progressPublisher.publish({
       startedAt,
