@@ -63,8 +63,7 @@
             "assets": [
               "src/assets",
               "src/public",
-              "src/firebase-messaging-sw.js",
-              "src/manifest.json"
+              "src/firebase-messaging-sw.js"
             ],
             "styles": [
               "src/styling/tailwind.css",
