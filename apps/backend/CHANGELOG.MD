@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-11-1
+
+### Added
+- `GET /api/outdated-users-snapshots` lists outdated-user snapshots, newest first (`createdAt` descending). Query parameters, all optional:
+  - `status`: one of `pending`, `in_progress`, `completed`, `failed`. Any other value returns 400.
+  - `jobId`: exact match on the job that created the snapshot.
+  - `limit`: default 50, 1–200. Any other value returns 400.
+  - `offset`: default 0, must be 0 or greater. Returns 400 otherwise.
+  - Response: a JSON array of snapshot objects (see the shape below). An empty array means no snapshot matches.
+- `GET /api/outdated-users-snapshots/{snapshotId}` returns one snapshot. Returns 404 for an unknown `snapshotId`.
+- Snapshot object fields: `snapshotId`, `jobId`, `status`, `createdAt`, `completedAt` (omitted until the job finishes), `checkHours`, `totalUsers`, `processedUsers`, `queryFilters` (omitted when not set), `error` (omitted unless the job failed), `updatedAt`. - The `userIds` list is not part of the response and is never loaded from MongoDB. Use `totalUsers` and `processedUsers` for progress.- The `outdated_users_snapshots` collection gets four indexes at API startup: unique `{ snapshotId: 1 }`, `{ status: 1, createdAt: -1 }`, `{ jobId: 1, status: 1 }` and `{ status: 1, completedAt: 1 }`. All are compatible with MongoDB 4.4.
+- `GET /api/outdated-users-snapshots/highcharts` returns Highcharts-ready series for the same snapshots. Query parameters, all optional: `status` and `jobId` as above, and `limit` (default 50, 1–200, 400 otherwise). It returns the newest `limit` snapshots, ordered by `createdAt` ascending. Response:
+  - `series`: three series, each with `name` and `data`. The series are `Total users`, `Processed users` and `Progress (%)`. `Progress (%)` is `processedUsers / totalUsers * 100`, rounded to one decimal, and is `0` when `totalUsers` is `0`.
+  - Each point in `data` is `{ x, y, snapshotId, status }`. `x` is the snapshot's `createdAt` in epoch milliseconds, for a datetime x-axis. `y` is the metric value. `snapshotId` and `status` can be used in tooltips.
+  - Example: `Highcharts.chart('container', { xAxis: { type: 'datetime' }, series: response.series })`.
+### Notes
+- These endpoints are read-only. Nothing in this repository writes to `outdated_users_snapshots` yet, so the endpoints return empty results until a writer populates the collection.
+
 ## 2026-11-10-1
 
 ### Changed

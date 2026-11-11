@@ -34,6 +34,7 @@ namespace SpectBackend.Services
         private volatile bool _threadSearchKeysReady;
         private readonly IMongoCollection<DisqusCredential> _robots;
         private readonly IMongoCollection<TimestampedVote> _votesWithTime;
+        private readonly IMongoCollection<OutdatedUsersSnapshot> _outdatedUsersSnapshots;
 
         public MongoDao()
         {
@@ -67,6 +68,7 @@ namespace SpectBackend.Services
             _threadsRaw = database.GetCollection<BsonDocument>("threads");
             _robots = database.GetCollection<DisqusCredential>("robots");
             _votesWithTime = database.GetCollection<TimestampedVote>("votesWithTime");
+            _outdatedUsersSnapshots = database.GetCollection<OutdatedUsersSnapshot>("outdated_users_snapshots");
 
             // Uniqueness per (comment, voter) is enforced by the composite _id, so the only secondary index
             // is for the timeline query: "forum == X (optional) AND ts >= cutoff". A compound { f: 1, ts: 1 }
@@ -105,6 +107,18 @@ namespace SpectBackend.Services
             // Time-only index for newest-first sorts and time-range filters on comments-all across all threads.
                         _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys.Descending(x => x.CommentBody.Time)));
+
+                        // Snapshot ids are unique. The compound indexes also serve the single-field lookups by status and jobId,
+                        // so no separate single-field indexes are created for them.
+                        _outdatedUsersSnapshots.Indexes.CreateOne(new CreateIndexModel<OutdatedUsersSnapshot>(
+                            Builders<OutdatedUsersSnapshot>.IndexKeys.Ascending(x => x.SnapshotId),
+                            new CreateIndexOptions { Unique = true }));
+                        _outdatedUsersSnapshots.Indexes.CreateOne(new CreateIndexModel<OutdatedUsersSnapshot>(
+                            Builders<OutdatedUsersSnapshot>.IndexKeys.Ascending(x => x.Status).Descending(x => x.CreatedAt)));
+                        _outdatedUsersSnapshots.Indexes.CreateOne(new CreateIndexModel<OutdatedUsersSnapshot>(
+                            Builders<OutdatedUsersSnapshot>.IndexKeys.Ascending(x => x.JobId).Ascending(x => x.Status)));
+                        _outdatedUsersSnapshots.Indexes.CreateOne(new CreateIndexModel<OutdatedUsersSnapshot>(
+                            Builders<OutdatedUsersSnapshot>.IndexKeys.Ascending(x => x.Status).Ascending(x => x.CompletedAt)));
         }
 
         
@@ -549,6 +563,44 @@ namespace SpectBackend.Services
         public async Task DeleteWatchedForumAsync(string disqusId)
         {
             await _watchedForums.DeleteOneAsync(x => x.DisqusID == disqusId);
+        }
+
+        public async Task<List<OutdatedUsersSnapshot>> GetOutdatedUsersSnapshotsAsync(
+            CancellationToken cancellationToken, string status, string jobId, int limit, int offset)
+        {
+            var filterBuilder = Builders<OutdatedUsersSnapshot>.Filter;
+            var filter = filterBuilder.Empty;
+            if (!string.IsNullOrEmpty(status))
+            {
+                filter &= filterBuilder.Eq(x => x.Status, status);
+            }
+            if (!string.IsNullOrEmpty(jobId))
+            {
+                filter &= filterBuilder.Eq(x => x.JobId, jobId);
+            }
+
+            var options = new FindOptions<OutdatedUsersSnapshot>
+            {
+                Sort = Builders<OutdatedUsersSnapshot>.Sort.Descending(x => x.CreatedAt),
+                Skip = offset,
+                Limit = limit,
+                Projection = Builders<OutdatedUsersSnapshot>.Projection.Exclude("userIds"),
+            };
+            using var cursor = await _outdatedUsersSnapshots.FindAsync(filter, options, cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
+
+        public async Task<OutdatedUsersSnapshot> GetOutdatedUsersSnapshotAsync(CancellationToken cancellationToken,
+            string snapshotId)
+        {
+            var options = new FindOptions<OutdatedUsersSnapshot>
+            {
+                Limit = 1,
+                Projection = Builders<OutdatedUsersSnapshot>.Projection.Exclude("userIds"),
+            };
+            using var cursor = await _outdatedUsersSnapshots.FindAsync(x => x.SnapshotId == snapshotId, options,
+                cancellationToken);
+            return await cursor.FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task DeactivateWatchedForumAsync(string disqusId)

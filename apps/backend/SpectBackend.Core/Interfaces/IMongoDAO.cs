@@ -161,5 +161,10 @@ namespace SpectBackend.Interfaces
         Task<List<FullUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken);
         Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
             CancellationToken cancellationToken, string answerUserId, int limit = 1000);
+
+        Task<List<OutdatedUsersSnapshot>> GetOutdatedUsersSnapshotsAsync(CancellationToken cancellationToken,
+            string status, string jobId, int limit, int offset);
+        Task<OutdatedUsersSnapshot> GetOutdatedUsersSnapshotAsync(CancellationToken cancellationToken,
+            string snapshotId);
     }
 }
