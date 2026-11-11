@@ -150,14 +150,14 @@ export class BackfillProgressDataService implements OnModuleInit {
       }
       return job;
     } catch (error) {
-      this.logger.error(
-        `❌ Failed to mark backfill failed ${jobId}: ${error}`,
-      );
+      this.logger.error(`❌ Failed to mark backfill failed ${jobId}: ${error}`);
       throw error;
     }
   }
 
-  public async markCancelled(jobId: string): Promise<BackfillProgress & Document> {
+  public async markCancelled(
+    jobId: string,
+  ): Promise<BackfillProgress & Document> {
     try {
       this.logger.log(`🛑 Marking backfill cancelled: jobId=${jobId}`);
       const job = await this.backfillProgressModel.findOneAndUpdate(
@@ -171,7 +171,9 @@ export class BackfillProgressDataService implements OnModuleInit {
         { new: true },
       );
       if (!job) {
-        this.logger.warn(`⚠️ Backfill job not found for cancellation: ${jobId}`);
+        this.logger.warn(
+          `⚠️ Backfill job not found for cancellation: ${jobId}`,
+        );
       }
       return job;
     } catch (error) {
@@ -199,14 +201,18 @@ export class BackfillProgressDataService implements OnModuleInit {
   }
 
   public async findRecentByStatus(
-    status: 'counting' | 'started' | 'in_progress' | 'completed' | 'failed' | 'cancelled',
+    status:
+      | 'counting'
+      | 'started'
+      | 'in_progress'
+      | 'completed'
+      | 'failed'
+      | 'cancelled',
     limit: number = 10,
     daysBack: number = 7,
   ): Promise<(BackfillProgress & Document)[]> {
     try {
-      const cutoffDate = new Date(
-        Date.now() - daysBack * 24 * 60 * 60 * 1000,
-      );
+      const cutoffDate = new Date(Date.now() - daysBack * 24 * 60 * 60 * 1000);
       this.logger.debug(
         `🔍 Finding recent backfill jobs: status=${status}, limit=${limit}, daysBack=${daysBack}`,
       );

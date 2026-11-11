@@ -95,14 +95,14 @@ export class OutdatedUsersSnapshotDataService implements OnModuleInit {
       }
       return snapshot;
     } catch (error) {
-      this.logger.error(
-        `❌ Failed to update snapshot ${snapshotId}: ${error}`,
-      );
+      this.logger.error(`❌ Failed to update snapshot ${snapshotId}: ${error}`);
       throw error;
     }
   }
 
-  public async markCompleted(snapshotId: string): Promise<OutdatedUsersSnapshot & Document> {
+  public async markCompleted(
+    snapshotId: string,
+  ): Promise<OutdatedUsersSnapshot & Document> {
     try {
       const snapshot = await this.snapshotModel.findOne({ snapshotId });
       const processed = snapshot?.processedUsers || 0;
@@ -214,17 +214,13 @@ export class OutdatedUsersSnapshotDataService implements OnModuleInit {
   ): Promise<(OutdatedUsersSnapshot & Document) | null> {
     try {
       this.logger.debug(`🔍 Finding snapshot: ${snapshotId}`);
-      const snapshot = await this.snapshotModel
-        .findOne({ snapshotId })
-        .lean();
+      const snapshot = await this.snapshotModel.findOne({ snapshotId }).lean();
       if (!snapshot) {
         this.logger.debug(`⚠️ Snapshot not found: ${snapshotId}`);
       }
       return snapshot as OutdatedUsersSnapshot & Document;
     } catch (error) {
-      this.logger.error(
-        `❌ Failed to find snapshot ${snapshotId}: ${error}`,
-      );
+      this.logger.error(`❌ Failed to find snapshot ${snapshotId}: ${error}`);
       throw error;
     }
   }
@@ -238,9 +234,7 @@ export class OutdatedUsersSnapshotDataService implements OnModuleInit {
         status: { $in: ['completed', 'failed'] },
         completedAt: { $lt: beforeDate },
       });
-      this.logger.log(
-        `✅ Deleted ${result.deletedCount} old snapshots`,
-      );
+      this.logger.log(`✅ Deleted ${result.deletedCount} old snapshots`);
       return result.deletedCount;
     } catch (error) {
       this.logger.error(`❌ Failed to delete old snapshots: ${error}`);

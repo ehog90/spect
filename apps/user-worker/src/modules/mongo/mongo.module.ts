@@ -39,7 +39,3 @@ const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
   ],
 })
 export class MongoModule {}
-
-
-
-

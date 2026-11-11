@@ -20,7 +20,9 @@ export class OutdatedUsersConsumerService implements OnModuleInit {
   ) {}
 
   public async onModuleInit(): Promise<void> {
-    this.logger.log(`🔌 Initializing outdated users consumer on topic: ${OUTDATED_USERS_TOPIC}`);
+    this.logger.log(
+      `🔌 Initializing outdated users consumer on topic: ${OUTDATED_USERS_TOPIC}`,
+    );
     await this.kafka.startConsumer<CheckOutdatedUsersMessage>({
       topic: OUTDATED_USERS_TOPIC,
       groupIdSuffix: 'outdated-users',
