@@ -58,10 +58,10 @@ export class LiveEventsGateway
       client.emit('live_threads', this.liveThreads);
     }
     if (this.isBackfillProgressValid()) {
-      client.emit('backfill_progress', this.backfillProgress);
+      client.emit('backfill_progress', this.backfillProgress!);
     }
     if (this.isOutdatedUsersBackfillProgressValid()) {
-      client.emit('outdated_users_backfill_progress', this.outdatedUsersBackfillProgress);
+      client.emit('outdated_users_backfill_progress', this.outdatedUsersBackfillProgress!);
     }
   }
 
