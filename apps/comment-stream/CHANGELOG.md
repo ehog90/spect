@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-11-1] - 2026-11-11
+
+### Added
+
+- 30-minute TTL (time-to-live) for backfill state messages when distributing to newly connecting clients.
+  - When a client connects, `backfill_progress` and `outdated_users_backfill_progress` states are only sent if they were last updated within the past 30 minutes.
+  - Broadcast events to all connected clients are unaffected and always emit regardless of age.
+  - Timestamps are tracked per state and validated with `isBackfillProgressValid()` and `isOutdatedUsersBackfillProgressValid()` methods.
+  - This prevents stale state from being delivered when backfill operations complete and are idle for extended periods.
+
 ## [2026-11-9-1] - 2026-11-09
 
 ### Added

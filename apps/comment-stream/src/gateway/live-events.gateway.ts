@@ -36,10 +36,13 @@ export class LiveEventsGateway
   implements OnGatewayConnection, OnGatewayDisconnect
 {
   private readonly logger = new Logger(LiveEventsGateway.name);
+  private readonly BACKFILL_STATE_TTL_MS = 30 * 60 * 1000; // 30 minutes
   private liveThreads: LiveThreadsMessage | null = null;
   private backfillProgress: BackfillProgressMessage | null = null;
+  private backfillProgressTimestamp: number | null = null;
   private recentActiveUsers: RecentActiveUsersMessage | null = null;
   private outdatedUsersBackfillProgress: OutdatedUsersBackfillProgressMessage | null = null;
+  private outdatedUsersBackfillProgressTimestamp: number | null = null;
 
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;
@@ -54,10 +57,10 @@ export class LiveEventsGateway
     if (this.liveThreads) {
       client.emit('live_threads', this.liveThreads);
     }
-    if (this.backfillProgress) {
+    if (this.isBackfillProgressValid()) {
       client.emit('backfill_progress', this.backfillProgress);
     }
-    if (this.outdatedUsersBackfillProgress) {
+    if (this.isOutdatedUsersBackfillProgressValid()) {
       client.emit('outdated_users_backfill_progress', this.outdatedUsersBackfillProgress);
     }
   }
@@ -187,6 +190,7 @@ export class LiveEventsGateway
 
   emitBackfillProgress(message: BackfillProgressMessage): void {
     this.backfillProgress = message;
+    this.backfillProgressTimestamp = Date.now();
     this.server
       .to(LIVE_EVENT_ROOMS.backfill_progress)
       .emit('backfill_progress', message);
@@ -207,6 +211,7 @@ export class LiveEventsGateway
 
   emitOutdatedUsersBackfillProgress(message: OutdatedUsersBackfillProgressMessage): void {
     this.outdatedUsersBackfillProgress = message;
+    this.outdatedUsersBackfillProgressTimestamp = Date.now();
     this.server
       .to(LIVE_EVENT_ROOMS.outdated_users_backfill_progress)
       .emit('outdated_users_backfill_progress', message);
@@ -218,5 +223,19 @@ export class LiveEventsGateway
   // One broadcast covers both rooms, so a client joined to each of them still receives the event only once.
   private targetRooms(room: LiveEventRoom, threadId?: string | null): string[] {
     return threadId ? [room, threadRoom(threadId)] : [room];
+  }
+
+  private isBackfillProgressValid(): boolean {
+    if (!this.backfillProgress || this.backfillProgressTimestamp === null) {
+      return false;
+    }
+    return Date.now() - this.backfillProgressTimestamp < this.BACKFILL_STATE_TTL_MS;
+  }
+
+  private isOutdatedUsersBackfillProgressValid(): boolean {
+    if (!this.outdatedUsersBackfillProgress || this.outdatedUsersBackfillProgressTimestamp === null) {
+      return false;
+    }
+    return Date.now() - this.outdatedUsersBackfillProgressTimestamp < this.BACKFILL_STATE_TTL_MS;
   }
 }
