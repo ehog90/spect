@@ -46,3 +46,23 @@ export type BackfillResult = {
    startTime: string | Date;
    endTime: string | Date;
 };
+
+export type OutdatedUsersSnapshotStatus = 'pending' | 'in_progress' | 'completed' | 'failed';
+
+/** Point of a snapshot series. `x` is the snapshot's `createdAt` in epoch milliseconds. */
+export type OutdatedUsersSnapshotPoint = {
+   x: number;
+   y: number;
+   snapshotId: string;
+   status: OutdatedUsersSnapshotStatus;
+};
+
+export type OutdatedUsersSnapshotSeries = {
+   name: string;
+   data: OutdatedUsersSnapshotPoint[];
+};
+
+/** Response of `GET /api/outdated-users-snapshots/highcharts`. */
+export type OutdatedUsersSnapshotHighcharts = {
+   series: OutdatedUsersSnapshotSeries[];
+};

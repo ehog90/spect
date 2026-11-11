@@ -1,8 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { isBackfillRunning } from '@helpers/backfill-progress.helper';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
+import { HighchartsDataService } from '@services/data/highcharts-data.service';
 import { LiveDataService } from '@services/live-data.service';
+import { catchError, map, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { LoadingDecoratorComponent } from '../loading-decorator/loading-decorator.component';
 import { FormsModule } from '@angular/forms';
@@ -11,6 +14,7 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { BackfillProgressPanelComponent } from '../backfill-progress-panel/backfill-progress-panel.component';
 import { OutdatedUsersBackfillPanelComponent } from '../outdated-users-backfill-panel/outdated-users-backfill-panel.component';
+import { OutdatedUsersHistoryChartComponent } from '../outdated-users-history-chart/outdated-users-history-chart.component';
 
 @Component({
    selector: 'regor-backfill-page',
@@ -105,6 +109,12 @@ import { OutdatedUsersBackfillPanelComponent } from '../outdated-users-backfill-
                            <p class="bf-empty-text">Jelenleg nincs folyamatban a felhasználói adatok visszatöltése.</p>
          </section>
       }
+      <section class="bf-section">
+         <h5 class="bf-section-title">
+            <fa-icon [icon]="['fas', 'chart-line']" />Korábbi felhasználói visszatöltések
+         </h5>
+         <regor-outdated-users-history-chart [series]="snapshotSeries()" />
+      </section>
    `,
    styleUrls: ['./backfill-page.component.scss'],
    imports: [
@@ -115,12 +125,22 @@ import { OutdatedUsersBackfillPanelComponent } from '../outdated-users-backfill-
       UiButtonComponent,
       BackfillProgressPanelComponent,
       OutdatedUsersBackfillPanelComponent,
+      OutdatedUsersHistoryChartComponent,
    ],
 })
 @UntilDestroy()
 export class BackfillPageComponent {
    private readonly commentBackfillDataService = inject(CommentBackfillDataService);
    private readonly liveDataService = inject(LiveDataService);
+   private readonly highchartsDataService = inject(HighchartsDataService);
+
+   public readonly snapshotSeries = toSignal(
+      this.highchartsDataService.getOutdatedUsersSnapshotSeries().pipe(
+         map((response) => response.series),
+         catchError(() => of([])),
+      ),
+      { initialValue: null },
+   );
 
    public readonly progress = this.liveDataService.backfillProgress;
    public readonly outdatedUsersProgress = this.liveDataService.outdatedUsersBackfillProgress;
