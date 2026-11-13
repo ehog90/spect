@@ -14,6 +14,9 @@ $font-family-base:
 
 html {
    -webkit-text-size-adjust: 100%;
+   // Reserve the scrollbar track up front so the page width (and the virtualized media grid
+   // columns) don't jump when content grows past the viewport. Also holds while modals lock body scroll.
+   scrollbar-gutter: stable;
 }
 
 body {
