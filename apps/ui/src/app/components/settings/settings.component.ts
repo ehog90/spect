@@ -28,7 +28,6 @@ import {
    ToggleSunTimes,
 } from '../../store/settings/settings.actions';
 import { ToggleComponent } from '../toggle/toggle.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { FormsModule } from '@angular/forms';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
@@ -53,6 +52,7 @@ export class SettingsComponent implements OnInit {
    public lastCommit = signal<Partial<BuildInfo['gitCommit']>>({});
 
    public readonly notificationEnabled = this.store.selectSignal(NotificationState.isEnabled);
+   public readonly notificationError = this.store.selectSignal(NotificationState.getError);
    private readonly notificationStatus = this.store.selectSignal(NotificationState.getStatus);
    private readonly registrationId = this.store.selectSignal(NotificationState.getRegistrationId);
    public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';

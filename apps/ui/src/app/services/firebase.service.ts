@@ -7,6 +7,7 @@ import { getMessaging, isSupported, onRegistered, register } from 'firebase/mess
 import { BehaviorSubject } from 'rxjs';
 
 import { environment } from 'environments/environment';
+import { NotificationFailure, nonRetryableFirebaseErrorCodes } from '@app/helpers/notification-error.helper';
 
 @Injectable({
    providedIn: 'root',
@@ -56,14 +57,29 @@ export class FirebaseService {
 
    // #endregion Private Accessors (1)
 
+   // #region Private Methods (1)
+
+   private async isNotificationSupported(): Promise<boolean> {
+      return typeof Notification !== 'undefined' && this.serviceWorkerAvailable && (await isSupported());
+   }
+
+   // #endregion Private Methods (1)
+
    // #region Public Methods (5)
 
-   public async getFirebasePermissionAndUpdate(): Promise<string | null> {
-      await Notification.requestPermission();
-      const token = await this.requestPermission();
-      if (token) {
-         await this.updateToken(token);
+   public async getFirebasePermissionAndUpdate(): Promise<string> {
+      if (!(await this.isNotificationSupported())) {
+         throw new NotificationFailure('UNSUPPORTED_BROWSER');
       }
+      const permission = await Notification.requestPermission();
+      if (permission === 'denied') {
+         throw new NotificationFailure('PERMISSION_BLOCKED');
+      }
+      if (permission !== 'granted') {
+         throw new NotificationFailure('PERMISSION_DISMISSED');
+      }
+      const token = await this.requestPermission();
+      await this.updateToken(token);
       return token;
    }
 
@@ -83,18 +99,23 @@ export class FirebaseService {
       return Promise.resolve(false);
    }
 
-   public async requestPermission(retry = 3) {
+   public async requestPermission(retry = 3): Promise<string> {
+      let lastError: unknown;
       for (let attempt = 0; attempt < retry; ++attempt) {
          try {
             const fid = await this.registerForMessaging();
             console.log('Firebase Installation ID', fid);
             return fid;
          } catch (err) {
-            console.log('Cannot register for Firebase Messaging', err);
+            lastError = err;
+            console.error('Cannot register for Firebase Messaging', err);
+            const code = (err as { code?: unknown } | null)?.code;
+            if (typeof code === 'string' && nonRetryableFirebaseErrorCodes.includes(code)) {
+               break;
+            }
          }
       }
-      console.log('Cannot register for Firebase Messaging');
-      return null;
+      throw lastError ?? new NotificationFailure('UNKNOWN');
    }
 
    public async unRegisterFirebaseService() {

@@ -15,6 +15,14 @@
          />
       </div>
    </div>
+   @if (notificationError(); as error) {
+      <div class="alert alert-danger set-alert" role="alert">
+         <div>{{ error.message }}</div>
+         @if (error.detail) {
+            <small class="set-meta">{{ error.detail }}</small>
+         }
+      </div>
+   }
 </section>
 
 <section class="set-section">
