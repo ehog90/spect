@@ -92,10 +92,9 @@ export class HeatmapComponent {
    public readonly displayDateAxis = input(true);
    public readonly displayHourAxis = input(true);
    public readonly extraPadding = input(1);
-   public readonly fixedColorScale = input(false);
    public readonly fromUserProfile = input(true);
    public readonly gridBlockSize = input(16);
-   public readonly maxValue = input(120);
+   public readonly maxValue = input(100);
    public readonly showGridLines = input(true);
    public readonly userId = input<string | null>(null);
 
@@ -240,15 +239,9 @@ export class HeatmapComponent {
       return max ? { min, max } : null;
    });
 
-   // Counts at or above this value get the darkest color. `maxValue` is the global threshold: it caps the scale, and
-   // with `fixedColorScale` it also pins the scale to it, so different users' heatmaps stay comparable.
-   public readonly colorMax = computed(() => {
-      const range = this.dataRange();
-      if (!range) {
-         return 1;
-      }
-      return this.fixedColorScale() ? this.maxValue() : Math.min(range.max, this.maxValue());
-   });
+   // The scale is fixed (1 to `maxValue`) on every chart: counts at or above `maxValue` are the reddest, so heatmaps
+   // of different users and periods stay comparable.
+   public readonly colorMax = computed(() => this.maxValue());
 
    public readonly legend = computed(() => {
       const range = this.dataRange();
@@ -256,14 +249,14 @@ export class HeatmapComponent {
          return null;
       }
       const max = this.colorMax();
-      return { min: Math.min(range.min, max), max, capped: range.max > max };
+      return { min: 1, max, capped: range.max > max };
    });
 
    public readonly cells = computed<HeatmapCell[]>(() => {
       const max = this.colorMax();
 
       return this.counts().map(({ day, hour, count }) => {
-         const intensity = heatmapIntensity(count, this.dataRange()?.min ?? 1, max);
+         const intensity = heatmapIntensity(count, 1, max);
          const time = new Date(this.days()[day].date);
          time.setHours(hour);
          return {
