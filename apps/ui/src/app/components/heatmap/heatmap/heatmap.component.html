@@ -139,6 +139,17 @@
                         ></span>
                      }
                   }
+                  @for (column of visibleColumns(); track column.index) {
+                     @if (column.sun; as sun) {
+                        <span
+                           class="hm-daylight"
+                           aria-hidden="true"
+                           [style.grid-column-start]="column.index + 1"
+                           [style.--hm-rise]="sun.rise"
+                           [style.--hm-set]="sun.set"
+                        ></span>
+                     }
+                  }
                   @for (cell of visibleCells(); track cell.key) {
                      <button
                         type="button"

@@ -1,3 +1,5 @@
+import { GeoLocation } from '@app/types/location.type';
+
 export class ToggleAnimatedImages {
    static readonly type = '[Settings] Toggle Animated Images';
 }
@@ -30,4 +32,10 @@ export class ToggleStatBulkToggles {
 
 export class ToggleSunTimes {
    static readonly type = '[Settings] Toggle Sun Times';
+}
+
+export class SetSunLocation {
+   static readonly type = '[Settings] Set Sun Location';
+
+   constructor(public readonly location: GeoLocation) {}
 }

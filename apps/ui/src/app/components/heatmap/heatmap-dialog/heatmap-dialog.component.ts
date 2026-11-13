@@ -5,7 +5,10 @@ import { HeatmapComponent } from '../heatmap/heatmap.component';
 
 @Component({
    selector: 'regor-heatmap-dialog',
-   host: { '[style.--sheet-dark]': 'palette()?.dark ?? null' },
+   host: {
+      '[style.--sheet-dark]': 'palette()?.dark ?? null',
+      '[style.--hm-accent]': 'palette()?.light ?? null',
+   },
    template: `
       <div class="hd-body">
          @if (userData(); as user) {

@@ -1,6 +1,9 @@
-import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { FirebaseEntity } from '@app/types/firebase.type';
+import { NotificationStatus } from '@app/types/notification.type';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
 import { BuildInfoService, type BuildInfo } from '@services/build-info.service';
@@ -21,22 +24,51 @@ import {
 } from '../../store/speech/speech.actions';
 import { GenericState } from '../../store/generic/generic.state';
 import { ToggleDerefererForDisqus, ToggleDerefererForExternal } from '../../store/generic/generic.actions';
-import { SettingsState } from '../../store/settings/settings.state';
+import { SettingsState, DEFAULT_SUN_LOCATION } from '../../store/settings/settings.state';
 import {
+   SetSunLocation,
    ToggleAnimatedImages,
    ToggleStatBulkToggles,
    ToggleSunTimes,
 } from '../../store/settings/settings.actions';
+import { GeoLocation } from '@app/types/location.type';
+import { sunTimes } from '@app/utils/sun-times';
 import { ToggleComponent } from '../toggle/toggle.component';
 import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { FormsModule } from '@angular/forms';
+import { UiAlertComponent } from '../ui/alert/ui-alert.component';
 import { UiButtonComponent } from '../ui/button/ui-button.component';
+import { UiMapPickerComponent } from '../ui/map-picker/ui-map-picker.component';
+
+const clockFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
+
+type NotificationBadge = {
+   label: string;
+   tone: 'neutral' | 'ok' | 'warning' | 'danger';
+   icon: IconProp;
+};
+
+const notificationBadges: Record<NotificationStatus, NotificationBadge> = {
+   UNKNOWN: { label: 'Ellenőrzés…', tone: 'neutral', icon: ['fas', 'bell'] },
+   DISABLED: { label: 'Kikapcsolva', tone: 'neutral', icon: ['fas', 'bell-slash'] },
+   ENABLED: { label: 'Bekapcsolva', tone: 'ok', icon: ['fas', 'bell'] },
+   EXPIRED: { label: 'Lejárt', tone: 'warning', icon: ['fas', 'bell'] },
+   ERROR: { label: 'Hiba', tone: 'danger', icon: ['fas', 'bell-slash'] },
+};
 
 @Component({
    selector: 'regor-settings',
    templateUrl: './settings.component.html',
    styleUrls: ['./settings.component.scss'],
-   imports: [ToggleComponent, RangeSelectorComponent, FormsModule, UiButtonComponent],
+   imports: [
+      FaIconComponent,
+      ToggleComponent,
+      RangeSelectorComponent,
+      FormsModule,
+      UiAlertComponent,
+      UiButtonComponent,
+      UiMapPickerComponent,
+   ],
 })
 export class SettingsComponent implements OnInit {
    private readonly firebaseDataService = inject(FirebaseDataService);
@@ -53,7 +85,10 @@ export class SettingsComponent implements OnInit {
 
    public readonly notificationEnabled = this.store.selectSignal(NotificationState.isEnabled);
    public readonly notificationError = this.store.selectSignal(NotificationState.getError);
-   private readonly notificationStatus = this.store.selectSignal(NotificationState.getStatus);
+   public readonly notificationStatus = this.store.selectSignal(NotificationState.getStatus);
+   public readonly notificationBadge = computed(() => notificationBadges[this.notificationStatus()]);
+   // The toggle stays locked while the notifications are in an error state; the retry button is the way out.
+   public readonly notificationLocked = computed(() => this.notificationStatus() === 'ERROR');
    private readonly registrationId = this.store.selectSignal(NotificationState.getRegistrationId);
    public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';
    public streamMonitor = createMonitorSignal();
@@ -68,6 +103,23 @@ export class SettingsComponent implements OnInit {
    public animatedImagesEnabled = this.store.selectSignal(SettingsState.getAnimatedImagesEnabled);
    public statBulkTogglesEnabled = this.store.selectSignal(SettingsState.getStatBulkTogglesEnabled);
    public sunTimesEnabled = this.store.selectSignal(SettingsState.getSunTimesEnabled);
+   public sunLocation = this.store.selectSignal(SettingsState.getSunLocation);
+   public sunLocationIsDefault = computed(
+      () =>
+         this.sunLocation().lat === DEFAULT_SUN_LOCATION.lat &&
+         this.sunLocation().lon === DEFAULT_SUN_LOCATION.lon,
+   );
+   public sunPreview = computed(() => {
+      const { lat, lon } = this.sunLocation();
+      const noon = new Date();
+      noon.setHours(12, 0, 0, 0);
+      const { sunrise, sunset } = sunTimes(noon, lat, lon);
+      // Inside the polar circles there is no sunrise or sunset on some days.
+      if (Number.isNaN(sunrise.valueOf()) || Number.isNaN(sunset.valueOf())) {
+         return null;
+      }
+      return { sunrise: clockFormat.format(sunrise), sunset: clockFormat.format(sunset) };
+   });
 
    // #endregion Properties (6)
 
@@ -137,6 +189,14 @@ export class SettingsComponent implements OnInit {
       this.store.dispatch(new ToggleSunTimes());
    }
 
+   public setSunLocation(location: GeoLocation) {
+      this.store.dispatch(new SetSunLocation(location));
+   }
+
+   public resetSunLocation() {
+      this.store.dispatch(new SetSunLocation(DEFAULT_SUN_LOCATION));
+   }
+
    public togglePushNotifications() {
       if (this.notificationEnabled()) {
          this.disablePushNotifications();
@@ -159,6 +219,12 @@ export class SettingsComponent implements OnInit {
 
    public enablePushNotifications() {
       this.store.dispatch(new EnableNotifications()).pipe(monitorSignal(this.streamMonitor)).subscribe();
+   }
+
+   public retryPushNotifications() {
+      if (!this.streamMonitor().isActive) {
+         this.enablePushNotifications();
+      }
    }
 
    public ngOnInit() {

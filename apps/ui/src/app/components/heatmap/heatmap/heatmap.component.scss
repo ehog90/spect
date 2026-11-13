@@ -242,6 +242,36 @@
    pointer-events: none;
 }
 
+// Daylight of one day column; --hm-rise and --hm-set are hours since the local midnight. The hours between sunrise
+// and sunset get a solid tint with hard edges, and sunrise and sunset a thin 1px line across the column, so lines of
+// neighbouring days join up. It follows the user's avatar colour (--hm-accent) and falls back to the primary colour.
+.hm-daylight {
+   --hm-sun: var(--hm-accent, var(--bs-primary));
+   --hm-tick: linear-gradient(color-mix(in srgb, var(--hm-sun) 60%, transparent) 0 0);
+   --hm-day: color-mix(in srgb, var(--hm-sun) 20%, transparent);
+
+   grid-row: 1 / -1;
+   background-image:
+      var(--hm-tick), var(--hm-tick),
+      linear-gradient(
+         to bottom,
+         transparent calc(var(--hm-rise) * var(--hm-block)),
+         var(--hm-day) calc(var(--hm-rise) * var(--hm-block)),
+         var(--hm-day) calc(var(--hm-set) * var(--hm-block)),
+         transparent calc(var(--hm-set) * var(--hm-block))
+      );
+   background-size:
+      100% 1px,
+      100% 1px,
+      100% 100%;
+   background-repeat: no-repeat;
+   background-position:
+      0 calc(var(--hm-rise) * var(--hm-block)),
+      0 calc(var(--hm-set) * var(--hm-block)),
+      0 0;
+   pointer-events: none;
+}
+
 .hm-cell {
    --hm-cell: var(--bs-primary);
 

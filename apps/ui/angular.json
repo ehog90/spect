@@ -39,6 +39,7 @@
               "@firebase/auth",
               "@firebase/database",
               "highcharts",
+              "leaflet",
               "lodash",
               "firebase/app",
               "html-entities",
@@ -67,6 +68,7 @@
             ],
             "styles": [
               "src/styling/tailwind.css",
+              "node_modules/leaflet/dist/leaflet.css",
               "src/styling/styles.scss"
             ],
             "scripts": [],

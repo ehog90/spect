@@ -1,197 +1,297 @@
-<h2 class="set-title">Beállítások</h2>
+<header class="set-header">
+   <h2 class="set-title">Beállítások</h2>
+   <p class="set-subtitle">Értesítések, megjelenés és az eszközön tárolt adatok kezelése.</p>
+</header>
 
-<section class="set-section">
-   <h5 class="set-section-title">Firebase-értesítések</h5>
-   <div class="set-row">
-      <div class="set-label">Értesítések kezelése</div>
-      <div class="set-control">
-         <regor-toggle
-            [toggleDisabled]="streamMonitor().isActive"
-            id="push-notif"
-            labelToggleOff="Értesítések kikapcsolva"
-            labelToggleOn="Értesítések bekapcsolva"
-            [toggleValue]="notificationEnabled()"
-            (changed)="togglePushNotifications()"
-         />
-      </div>
-   </div>
-   @if (notificationError(); as error) {
-      <div class="alert alert-danger set-alert" role="alert">
-         <div>{{ error.message }}</div>
-         @if (error.detail) {
-            <small class="set-meta">{{ error.detail }}</small>
-         }
-      </div>
-   }
-</section>
-
-<section class="set-section">
-   <h5 class="set-section-title">Lokálisan tárolt adatok</h5>
-   <div class="set-row">
-      <div class="set-label">Utoljára megtekintett felhasználók</div>
-      <div class="set-control set-control-inline">
-         <regor-ui-button [icon]="['fas', 'trash']" (click)="clearLastCheckedUsers()">
-            Törlés
-         </regor-ui-button>
-         @if (lastCheckedUsers()?.length > 0) {
-            <span class="set-meta">{{ lastCheckedUsers()?.length }} felhasználó</span>
-         }
-      </div>
-   </div>
-</section>
-
-<section class="set-section">
-   <h5 class="set-section-title">Beszéd</h5>
-   <div class="set-row">
-      <div class="set-label">Mit mondjon ki?</div>
-      <div class="set-control set-control-stack">
-         <regor-toggle
-            id="spellAuthor"
-            [toggleValue]="spellAuthor()"
-            labelToggleOn="Komment szerzője kimondva"
-            labelToggleOff="Komment szerzője nincs kimondva"
-            (changed)="toggleSpellAuthor()"
-         />
-         <regor-toggle
-            id="spellCommentTime"
-            [toggleValue]="spellCommentTime()"
-            labelToggleOn="Komment ideje kimondva"
-            labelToggleOff="Komment ideje nincs kimondva"
-            (changed)="toggleSpellCommentTime()"
-         />
-      </div>
-   </div>
-   <div class="set-row">
-      <div class="set-label">Hangmagasság</div>
-      <div class="set-control">
-         <regor-range-selector
-            [min]="0"
-            [max]="2"
-            [step]="0.1"
-            [throttling]="0"
-            [value]="pitch()"
-            (valueChange)="setPitch($event)"
-         />
-         <div class="set-value">{{ pitch() }}</div>
-      </div>
-   </div>
-   <div class="set-row">
-      <div class="set-label">Sebesség</div>
-      <div class="set-control">
-         <regor-range-selector
-            [min]="0.1"
-            [max]="4"
-            [step]="0.1"
-            [throttling]="0"
-            [value]="rate()"
-            (valueChange)="setRate($event)"
-         />
-         <div class="set-value">{{ rate() }}</div>
-      </div>
-   </div>
-   <div class="set-row">
-      <div class="set-label">Tesztelés</div>
-      <div class="set-control set-control-stack">
-         <textarea class="set-textarea" [(ngModel)]="testSpeechValue" rows="2"></textarea>
-         <div>
-            <regor-ui-button variant="primary" (click)="testSpeech()">Teszt</regor-ui-button>
+<div class="set-grid">
+   <section class="set-card set-card-wide" [attr.data-tone]="notificationBadge().tone" aria-labelledby="set-notif">
+      <header class="set-card-head">
+         <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="notificationBadge().icon" /></span>
+         <div class="set-card-heading">
+            <h3 class="set-card-title" id="set-notif">Firebase-értesítések</h3>
+            <p class="set-card-desc">Push értesítések fogadása ezen az eszközön.</p>
+         </div>
+         <span class="set-pill" [attr.data-tone]="notificationBadge().tone">{{ notificationBadge().label }}</span>
+      </header>
+      <div class="set-row">
+         <div class="set-label-block">
+            <div class="set-label">Értesítések kezelése</div>
+            @if (notificationLocked()) {
+               <div class="set-hint">Hiba miatt a kapcsoló le van tiltva. Próbáld újra az alábbi gombbal.</div>
+            }
+         </div>
+         <div class="set-control">
+            <regor-toggle
+               [toggleDisabled]="streamMonitor().isActive || notificationLocked()"
+               id="push-notif"
+               labelToggleOff="Értesítések kikapcsolva"
+               labelToggleOn="Értesítések bekapcsolva"
+               [toggleValue]="notificationEnabled()"
+               (changed)="togglePushNotifications()"
+            />
          </div>
       </div>
-   </div>
-</section>
+      @if (notificationError(); as error) {
+         <regor-ui-alert
+            class="set-alert"
+            [variant]="notificationStatus() === 'EXPIRED' ? 'warning' : 'danger'"
+            [heading]="
+               notificationStatus() === 'EXPIRED'
+                  ? 'Az értesítési regisztráció lejárt'
+                  : 'Hiba az értesítések kezelésekor'
+            "
+         >
+            <span>{{ error.message }}</span>
+            @if (error.detail) {
+               <code class="set-code">{{ error.detail }}</code>
+            }
+            @if (notificationLocked()) {
+               <regor-ui-button
+                  uiAlertActions
+                  [icon]="['fas', 'rotate']"
+                  [disabled]="streamMonitor().isActive"
+                  (click)="retryPushNotifications()"
+               >
+                  Újrapróbálás
+               </regor-ui-button>
+            }
+         </regor-ui-alert>
+      }
+   </section>
 
-<section class="set-section">
-   <h5 class="set-section-title">Média</h5>
-   <div class="set-row">
-      <div class="set-label">Animált képek (GIF/WebP)</div>
-      <div class="set-control">
-         <regor-toggle
-            id="animatedImages"
-            [toggleValue]="animatedImagesEnabled()"
-            labelToggleOn="Animációk engedélyezve"
-            labelToggleOff="Animációk letiltva (állóképek)"
-            (changed)="toggleAnimatedImages()"
-         />
+   <section class="set-card set-card-wide" aria-labelledby="set-sun">
+      <header class="set-card-head">
+         <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'sun']" /></span>
+         <div class="set-card-heading">
+            <h3 class="set-card-title" id="set-sun">Napkelte és napnyugta</h3>
+            <p class="set-card-desc">A diagramokon és a hőtérképen megjelenő nappali sáv helyszíne.</p>
+         </div>
+      </header>
+      <div class="set-row">
+         <div class="set-label-block">
+            <div class="set-label">Megjelenítés</div>
+            <div class="set-hint">Diagramokon és a hőtérkép napjain.</div>
+         </div>
+         <div class="set-control">
+            <regor-toggle
+               id="sunTimes"
+               [toggleValue]="sunTimesEnabled()"
+               labelToggleOn="Napkelte, napnyugta és nappali sáv látszik"
+               labelToggleOff="Napkelte, napnyugta és nappali sáv rejtve"
+               (changed)="toggleSunTimes()"
+            />
+         </div>
       </div>
-   </div>
-</section>
-
-<section class="set-section">
-   <h5 class="set-section-title">Statisztika</h5>
-   <div class="set-row">
-      <div class="set-label">Fórumszűrő gombok</div>
-      <div class="set-control">
-         <regor-toggle
-            id="statBulkToggles"
-            [toggleValue]="statBulkTogglesEnabled()"
-            labelToggleOn="Mind be / Mind ki / Invertálás gombok látszanak"
-            labelToggleOff="Mind be / Mind ki / Invertálás gombok rejtve"
-            (changed)="toggleStatBulkToggles()"
-         />
+      <div class="set-map">
+         <regor-ui-map-picker [location]="sunLocation()" (locationChange)="setSunLocation($event)" />
+         <div class="set-map-foot">
+            <span class="set-chip">
+               <fa-icon [icon]="['fas', 'location-dot']" />
+               {{ sunLocation().lat.toFixed(4) }}, {{ sunLocation().lon.toFixed(4) }}
+            </span>
+            @if (sunPreview(); as preview) {
+               <span class="set-chip set-chip-sunrise"><span aria-hidden="true">▲</span> Ma {{ preview.sunrise }}</span>
+               <span class="set-chip set-chip-sunset"><span aria-hidden="true">▼</span> Ma {{ preview.sunset }}</span>
+            } @else {
+               <span class="set-chip">Ma nincs napkelte / napnyugta ezen a helyen</span>
+            }
+            <span class="set-spacer"></span>
+            <regor-ui-button
+               [icon]="['fas', 'rotate-left']"
+               [disabled]="sunLocationIsDefault()"
+               (click)="resetSunLocation()"
+            >
+               Budapest
+            </regor-ui-button>
+         </div>
+         <p class="set-hint">Kattints a térképre, húzd a jelölőt, vagy használd az aktuális helyzetedet.</p>
       </div>
-   </div>
-   <div class="set-row">
-      <div class="set-label">Napkelte / napnyugta</div>
-      <div class="set-control">
-         <regor-toggle
-            id="sunTimes"
-            [toggleValue]="sunTimesEnabled()"
-            labelToggleOn="Napkelte, napnyugta és nappali sáv látszik"
-            labelToggleOff="Napkelte, napnyugta és nappali sáv rejtve"
-            (changed)="toggleSunTimes()"
-         />
+   </section>
+
+   <section class="set-card" aria-labelledby="set-speech">
+      <header class="set-card-head">
+         <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'volume-high']" /></span>
+         <div class="set-card-heading">
+            <h3 class="set-card-title" id="set-speech">Beszéd</h3>
+            <p class="set-card-desc">A felolvasott kommentek hangja és tartalma.</p>
+         </div>
+      </header>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Mit mondjon ki?</div></div>
+         <div class="set-control set-control-stack">
+            <regor-toggle
+               id="spellAuthor"
+               [toggleValue]="spellAuthor()"
+               labelToggleOn="Komment szerzője kimondva"
+               labelToggleOff="Komment szerzője nincs kimondva"
+               (changed)="toggleSpellAuthor()"
+            />
+            <regor-toggle
+               id="spellCommentTime"
+               [toggleValue]="spellCommentTime()"
+               labelToggleOn="Komment ideje kimondva"
+               labelToggleOff="Komment ideje nincs kimondva"
+               (changed)="toggleSpellCommentTime()"
+            />
+         </div>
       </div>
-   </div>
-</section>
-
-<section class="set-section">
-   <h5 class="set-section-title">Dereferer</h5>
-
-   <div class="set-row">
-      <div class="set-label">Mi legyen dereferálva?</div>
-      <div class="set-control set-control-stack">
-         <regor-toggle
-            id="disqusDereferer"
-            [toggleValue]="disqusDereferer()"
-            labelToggleOn="Disqus linkek dereferálva"
-            labelToggleOff="Disqus linkek nincsenek dereferálva"
-            (changed)="toggleDisqusDereferer()"
-         />
-         <regor-toggle
-            id="externalDereferer"
-            [toggleValue]="externalDereferer()"
-            labelToggleOn="Külső linkek dereferálva"
-            labelToggleOff="Külső linkek nincsenek dereferálva"
-            (changed)="toggleExternalDereferer()"
-         />
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Hangmagasság</div></div>
+         <div class="set-control set-range">
+            <regor-range-selector
+               [min]="0"
+               [max]="2"
+               [step]="0.1"
+               [throttling]="0"
+               [value]="pitch()"
+               (valueChange)="setPitch($event)"
+            />
+            <span class="set-value">{{ pitch() }}</span>
+         </div>
       </div>
-   </div>
-</section>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Sebesség</div></div>
+         <div class="set-control set-range">
+            <regor-range-selector
+               [min]="0.1"
+               [max]="4"
+               [step]="0.1"
+               [throttling]="0"
+               [value]="rate()"
+               (valueChange)="setRate($event)"
+            />
+            <span class="set-value">{{ rate() }}</span>
+         </div>
+      </div>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Tesztelés</div></div>
+         <div class="set-control set-control-stack">
+            <textarea class="set-textarea" [(ngModel)]="testSpeechValue" rows="2"></textarea>
+            <regor-ui-button variant="primary" [icon]="['fas', 'play']" (click)="testSpeech()">
+               Teszt
+            </regor-ui-button>
+         </div>
+      </div>
+   </section>
 
-<section class="set-section">
-   <h5 class="set-section-title">Fejlesztési információk</h5>
-   <div class="set-row">
-      <div class="set-label">Build</div>
-      <div class="set-control set-text">{{ buildVersion() }}</div>
-   </div>
-   <div class="set-row">
-      <div class="set-label">Utolsó commit hash</div>
-      <div class="set-control set-text">{{ lastCommit().hash }}</div>
-   </div>
-   <div class="set-row">
-      <div class="set-label">Utolsó commit leírása</div>
-      <div class="set-control set-text">{{ lastCommit().subject }}</div>
-   </div>
-   <div class="set-row">
-      <div class="set-label">Utolsó commit ideje</div>
-      <div class="set-control set-text">{{ lastCommit().time }}</div>
-   </div>
-</section>
+   <div class="set-column">
+      <section class="set-card" aria-labelledby="set-media">
+         <header class="set-card-head">
+            <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'image']" /></span>
+            <div class="set-card-heading">
+               <h3 class="set-card-title" id="set-media">Média</h3>
+            </div>
+         </header>
+         <div class="set-row">
+            <div class="set-label-block"><div class="set-label">Animált képek (GIF/WebP)</div></div>
+            <div class="set-control">
+               <regor-toggle
+                  id="animatedImages"
+                  [toggleValue]="animatedImagesEnabled()"
+                  labelToggleOn="Animációk engedélyezve"
+                  labelToggleOff="Animációk letiltva (állóképek)"
+                  (changed)="toggleAnimatedImages()"
+               />
+            </div>
+         </div>
+      </section>
 
-<section class="set-section">
-   <h5 class="set-section-title">Egyéb</h5>
-   <div class="set-row">
-      <div class="set-label">Eszköz időzónája (IANA-azonosító)</div>
-      <div class="set-control set-text">{{ ianaTimeZoneId }}</div>
+      <section class="set-card" aria-labelledby="set-stat">
+         <header class="set-card-head">
+            <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'chart-line']" /></span>
+            <div class="set-card-heading">
+               <h3 class="set-card-title" id="set-stat">Statisztika</h3>
+            </div>
+         </header>
+         <div class="set-row">
+            <div class="set-label-block"><div class="set-label">Fórumszűrő gombok</div></div>
+            <div class="set-control">
+               <regor-toggle
+                  id="statBulkToggles"
+                  [toggleValue]="statBulkTogglesEnabled()"
+                  labelToggleOn="Mind be / Mind ki / Invertálás gombok látszanak"
+                  labelToggleOff="Mind be / Mind ki / Invertálás gombok rejtve"
+                  (changed)="toggleStatBulkToggles()"
+               />
+            </div>
+         </div>
+      </section>
+
+      <section class="set-card" aria-labelledby="set-deref">
+         <header class="set-card-head">
+            <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'shield-halved']" /></span>
+            <div class="set-card-heading">
+               <h3 class="set-card-title" id="set-deref">Dereferer</h3>
+               <p class="set-card-desc">Mi legyen dereferálva?</p>
+            </div>
+         </header>
+         <div class="set-row">
+            <div class="set-control set-control-stack">
+               <regor-toggle
+                  id="disqusDereferer"
+                  [toggleValue]="disqusDereferer()"
+                  labelToggleOn="Disqus linkek dereferálva"
+                  labelToggleOff="Disqus linkek nincsenek dereferálva"
+                  (changed)="toggleDisqusDereferer()"
+               />
+               <regor-toggle
+                  id="externalDereferer"
+                  [toggleValue]="externalDereferer()"
+                  labelToggleOn="Külső linkek dereferálva"
+                  labelToggleOff="Külső linkek nincsenek dereferálva"
+                  (changed)="toggleExternalDereferer()"
+               />
+            </div>
+         </div>
+      </section>
    </div>
-</section>
+
+   <section class="set-card" aria-labelledby="set-local">
+      <header class="set-card-head">
+         <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'database']" /></span>
+         <div class="set-card-heading">
+            <h3 class="set-card-title" id="set-local">Lokálisan tárolt adatok</h3>
+         </div>
+      </header>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Utoljára megtekintett felhasználók</div></div>
+         <div class="set-control set-control-inline">
+            <regor-ui-button variant="danger" [icon]="['fas', 'trash']" (click)="clearLastCheckedUsers()">
+               Törlés
+            </regor-ui-button>
+            @if (lastCheckedUsers()?.length > 0) {
+               <span class="set-meta">{{ lastCheckedUsers()?.length }} felhasználó</span>
+            }
+         </div>
+      </div>
+   </section>
+
+   <section class="set-card" aria-labelledby="set-dev">
+      <header class="set-card-head">
+         <span class="set-card-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'code']" /></span>
+         <div class="set-card-heading">
+            <h3 class="set-card-title" id="set-dev">Fejlesztési információk</h3>
+         </div>
+      </header>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Build</div></div>
+         <div class="set-control set-text">{{ buildVersion() }}</div>
+      </div>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Utolsó commit hash</div></div>
+         <div class="set-control set-text set-mono">{{ lastCommit().hash }}</div>
+      </div>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Utolsó commit leírása</div></div>
+         <div class="set-control set-text">{{ lastCommit().subject }}</div>
+      </div>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Utolsó commit ideje</div></div>
+         <div class="set-control set-text">{{ lastCommit().time }}</div>
+      </div>
+      <div class="set-row">
+         <div class="set-label-block"><div class="set-label">Eszköz időzónája (IANA-azonosító)</div></div>
+         <div class="set-control set-text set-mono">{{ ianaTimeZoneId }}</div>
+      </div>
+   </section>
+</div>

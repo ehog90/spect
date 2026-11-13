@@ -12,8 +12,12 @@ import {
    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Store } from '@ngxs/store';
+import { GeoLocation } from '@app/types/location.type';
 import { WatchedForum } from '@app/types/forum.type';
 import { UserActivity, UserDailyActivity } from '@app/types/user.type';
+import { sunTimes } from '@app/utils/sun-times';
+import { SettingsState } from '@app/store/settings/settings.state';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { UserDataService } from '@services/data/user-data.service';
@@ -51,11 +55,19 @@ type HeatmapCell = {
    time: Date;
 };
 
+type HeatmapDaylight = {
+   // Hours since the local midnight of the column's day, 0 to 24.
+   rise: number;
+   set: number;
+   label: string;
+};
+
 type HeatmapColumn = {
    index: number;
    x: number;
    label: string;
    weekend: boolean;
+   sun: HeatmapDaylight | null;
 };
 
 type GridBrick = {
@@ -82,7 +94,11 @@ type SkeletonBrick = {
 export class HeatmapComponent {
    private readonly backendService = inject(BackendService);
    private readonly essentialDataService = inject(EssentialDataService);
+   private readonly store = inject(Store);
    private readonly userDataService = inject(UserDataService);
+
+   private readonly sunTimesEnabled = this.store.selectSignal(SettingsState.getSunTimesEnabled);
+   private readonly sunLocation = this.store.selectSignal(SettingsState.getSunLocation);
 
    public readonly activity = input<UserActivity | null>(null);
    public readonly animations = input(true);
@@ -181,11 +197,14 @@ export class HeatmapComponent {
    public readonly days = computed(() => this.userActivity()?.dailyActivity ?? []);
    public readonly columns = computed<HeatmapColumn[]>(() => {
       const block = this.gridBlockSize();
+      const showSun = this.sunTimesEnabled();
+      const location = this.sunLocation();
       return this.days().map((day, index) => ({
          index,
          x: index * block,
          label: format(new Date(day.date), 'yyyy.MM.dd'),
          weekend: day.dayOfWeek === 0 || day.dayOfWeek === 6,
+         sun: showSun ? this.daylightOf(new Date(day.date), location) : null,
       }));
    });
 
@@ -254,11 +273,13 @@ export class HeatmapComponent {
 
    public readonly cells = computed<HeatmapCell[]>(() => {
       const max = this.colorMax();
+      const columns = this.columns();
 
       return this.counts().map(({ day, hour, count }) => {
          const intensity = heatmapIntensity(count, 1, max);
          const time = new Date(this.days()[day].date);
          time.setHours(hour);
+         const sunLabel = columns[day]?.sun?.label;
          return {
             key: `${day}-${hour}`,
             day,
@@ -266,7 +287,7 @@ export class HeatmapComponent {
             count,
             color: heatmapColor(intensity),
             delay: Math.min(day * 6 + hour * 4, 900),
-            label: `${format(time, 'yyyy.MM.dd HH:00')} – ${count} komment`,
+            label: `${format(time, 'yyyy.MM.dd HH:00')} – ${count} komment${sunLabel ? ` · ${sunLabel}` : ''}`,
             time,
          };
       });
@@ -405,6 +426,26 @@ export class HeatmapComponent {
       return fromUserProfile
          ? this.userDataService.getUserData(userId, true, true, false).pipe(map((x) => x.hourlyStatistics))
          : this.backendService.getUserActivityForHeatmap(userId);
+   }
+
+   private daylightOf(date: Date, location: GeoLocation): HeatmapDaylight | null {
+      const noon = new Date(date);
+      noon.setHours(12, 0, 0, 0);
+      const { sunrise, sunset } = sunTimes(noon, location.lat, location.lon);
+      // Inside the polar circles there is no sunrise or sunset on some days.
+      if (Number.isNaN(sunrise.valueOf()) || Number.isNaN(sunset.valueOf())) {
+         return null;
+      }
+      const midnight = new Date(date);
+      midnight.setHours(0, 0, 0, 0);
+      // The location can be in another time zone than the browser, so the times may spill over the day.
+      const toHour = (time: Date) => Math.min(24, Math.max(0, (time.valueOf() - midnight.valueOf()) / 3_600_000));
+      const rise = toHour(sunrise);
+      const set = toHour(sunset);
+      if (set <= rise) {
+         return null;
+      }
+      return { rise, set, label: `▲ ${format(sunrise, 'HH:mm')} ▼ ${format(sunset, 'HH:mm')}` };
    }
 
    private hourlyCounts(day: UserDailyActivity, forumId: string | null): number[] {

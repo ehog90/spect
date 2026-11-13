@@ -1,9 +1,8 @@
 import * as Highcharts from 'highcharts';
+import { GeoLocation } from '@app/types/location.type';
 import { Theme } from '@app/types/theme.type';
 import { sunTimes } from '@app/utils/sun-times';
 
-// Budapest, since the stats are for a Hungarian forum. Change here to follow another city.
-const LOCATION = { lat: 47.4979, lon: 19.0402 };
 const SUNRISE_COLOR = '#f5a623';
 const SUNSET_COLOR = '#e4572e';
 
@@ -38,8 +37,8 @@ function localDays(fromMs: number, toMs: number): Date[] {
    return days;
 }
 
-function sunTimesOf(day: Date): { sunrise: Date; sunset: Date } {
-   return sunTimes(noonOf(day), LOCATION.lat, LOCATION.lon);
+function sunTimesOf(day: Date, location: GeoLocation): { sunrise: Date; sunset: Date } {
+   return sunTimes(noonOf(day), location.lat, location.lon);
 }
 
 function dayBoundary(day: Date, color: string, text?: string): Highcharts.XAxisPlotLinesOptions {
@@ -94,7 +93,13 @@ function sunMarker(
  * sunrise/sunset markers when `showSun` is set. Longer windows label every nth day and
  * drop the sun clock times so the labels stay readable.
  */
-export function buildTimeBands(fromMs: number, toMs: number, colors: Theme, showSun: boolean): TimeBands {
+export function buildTimeBands(
+   fromMs: number,
+   toMs: number,
+   colors: Theme,
+   showSun: boolean,
+   location: GeoLocation,
+): TimeBands {
    const plotBands: Highcharts.XAxisPlotBandsOptions[] = [];
    const plotLines: Highcharts.XAxisPlotLinesOptions[] = [];
    const dayColor = Highcharts.color(colors.chartMain).setOpacity(0.08).get() as string;
@@ -112,7 +117,11 @@ export function buildTimeBands(fromMs: number, toMs: number, colors: Theme, show
       const label = index % labelStride === 0 ? dayText.format(day) : undefined;
       plotLines.push(dayBoundary(day, boundaryColor, label));
       if (showSun) {
-         const { sunrise, sunset } = sunTimesOf(day);
+         const { sunrise, sunset } = sunTimesOf(day, location);
+         // Inside the polar circles there is no sunrise or sunset on some days.
+         if (Number.isNaN(sunrise.valueOf()) || Number.isNaN(sunset.valueOf())) {
+            return;
+         }
          plotBands.push({
             from: sunrise.valueOf(),
             to: sunset.valueOf(),

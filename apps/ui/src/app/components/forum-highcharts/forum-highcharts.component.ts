@@ -153,6 +153,7 @@ export class ForumHighchartsComponent implements OnInit {
    public readonly skeletonBars = [35, 55, 42, 68, 50, 78, 60, 85, 52, 70, 45, 62];
    public readonly hiddenForumIds = this.store.selectSignal(ChartState.getHiddenForumIds);
    public readonly sunTimesEnabled = this.store.selectSignal(SettingsState.getSunTimesEnabled);
+   public readonly sunLocation = this.store.selectSignal(SettingsState.getSunLocation);
    public readonly hours = input<number>();
    public readonly loading = input(false);
    public readonly originalData = input<HighchartsForumData[]>([]);
@@ -189,6 +190,7 @@ export class ForumHighchartsComponent implements OnInit {
 
       effect(() => {
          this.sunTimesEnabled();
+         this.sunLocation();
          untracked(() => this.refreshTimeBands());
       });
 
@@ -398,7 +400,13 @@ export class ForumHighchartsComponent implements OnInit {
       if (!Number.isFinite(range.min) || !Number.isFinite(range.max)) {
          return;
       }
-      const bands = buildTimeBands(range.min, range.max, this.themeService.colors, showSun);
+      const bands = buildTimeBands(
+         range.min,
+         range.max,
+         this.themeService.colors,
+         showSun,
+         this.store.selectSnapshot(SettingsState.getSunLocation),
+      );
       ref.xAxis[0].update({ plotBands: bands.plotBands, plotLines: bands.plotLines }, false);
       ref.setSubtitle({ text: showSun ? SUBTITLE_WITH_SUN : SUBTITLE_WITHOUT_SUN });
    }

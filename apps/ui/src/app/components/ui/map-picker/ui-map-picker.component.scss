@@ -1,0 +1,75 @@
+regor-ui-map-picker {
+   display: block;
+
+   .mp {
+      position: relative;
+   }
+
+   .mp-map {
+      height: clamp(15rem, 42vh, 24rem);
+      border-radius: 1rem;
+      border: 1px solid rgba(var(--bs-primary-rgb), 0.25);
+      overflow: hidden;
+      // Keeps Leaflet's internal z-indexes from escaping over the page (menus, dialogs).
+      isolation: isolate;
+      cursor: crosshair;
+      background: rgba(var(--bs-primary-rgb), 0.06);
+   }
+
+   .mp-locate {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 0.8rem;
+      border: 1px solid rgba(var(--bs-primary-rgb), 0.4);
+      background: var(--bs-dark);
+      color: var(--bs-primary);
+      cursor: pointer;
+      box-shadow: 0 0.4rem 1rem -0.4rem rgba(0, 0, 0, 0.6);
+      transition:
+         background 0.2s ease,
+         transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+
+      &:hover:not(:disabled) {
+         background: color-mix(in srgb, var(--bs-dark), var(--bs-primary) 16%);
+         transform: translateY(-1px);
+      }
+
+      &:disabled {
+         cursor: progress;
+         opacity: 0.7;
+      }
+   }
+
+   .mp-error {
+      margin-top: 0.6rem;
+   }
+
+   .mp-pin {
+      background: none;
+      border: 0;
+   }
+
+   .mp-pin-dot {
+      display: block;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: #f5a623;
+      box-shadow:
+         0 0 0 4px rgba(245, 166, 35, 0.35),
+         0 0.4rem 0.9rem rgba(0, 0, 0, 0.45);
+   }
+
+   .leaflet-container {
+      font: inherit;
+   }
+}

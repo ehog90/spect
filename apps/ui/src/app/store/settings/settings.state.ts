@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
+import { GeoLocation } from '@app/types/location.type';
 import { SettingsStateModel } from './settings.model';
 import * as settingsActions from './settings.actions';
 
 export const DEFAULT_THREAD_SEARCH_LIMIT = 10;
+// Budapest, since the stats are for a Hungarian forum.
+export const DEFAULT_SUN_LOCATION: GeoLocation = { lat: 47.4979, lon: 19.0402 };
 
 @State<SettingsStateModel>({
    name: 'settings',
@@ -13,6 +16,7 @@ export const DEFAULT_THREAD_SEARCH_LIMIT = 10;
       threadSearchLimit: DEFAULT_THREAD_SEARCH_LIMIT,
       statBulkTogglesEnabled: true,
       sunTimesEnabled: true,
+      sunLocation: DEFAULT_SUN_LOCATION,
    },
 })
 @Injectable()
@@ -28,12 +32,14 @@ export class SettingsState {
    public static getHeaderFlowEnabled(state: SettingsStateModel) {
       return state.headerFlowEnabled;
    }
+   
 
    @Selector([SettingsState])
    public static getThreadSearchLimit(state: SettingsStateModel) {
       // Settings persisted before this key existed have no threadSearchLimit.
       return state.threadSearchLimit ?? DEFAULT_THREAD_SEARCH_LIMIT;
    }
+
 
    @Selector([SettingsState])
    public static getStatBulkTogglesEnabled(state: SettingsStateModel) {
@@ -47,9 +53,23 @@ export class SettingsState {
       return state.sunTimesEnabled ?? true;
    }
 
+   @Selector([SettingsState])
+   public static getSunLocation(state: SettingsStateModel) {
+      // Settings persisted before this key existed have no sunLocation.
+      return state.sunLocation ?? DEFAULT_SUN_LOCATION;
+   }
+
    // #endregion Public Static Methods (1)
 
    // #region Public Methods (2)
+
+   @Action(settingsActions.SetSunLocation)
+   public setSunLocation(
+      { patchState }: StateContext<SettingsStateModel>,
+      { location }: settingsActions.SetSunLocation,
+   ) {
+      patchState({ sunLocation: { lat: location.lat, lon: location.lon } });
+   }
 
    @Action(settingsActions.ToggleStatBulkToggles)
    public toggleStatBulkToggles({ patchState, getState }: StateContext<SettingsStateModel>) {
