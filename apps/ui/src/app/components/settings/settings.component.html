@@ -10,7 +10,7 @@
             id="push-notif"
             labelToggleOff="Értesítések kikapcsolva"
             labelToggleOn="Értesítések bekapcsolva"
-            [toggleValue]="serviceWorkerRegistered()"
+            [toggleValue]="notificationEnabled()"
             (changed)="togglePushNotifications()"
          />
       </div>

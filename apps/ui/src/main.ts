@@ -23,9 +23,6 @@ import { routes } from '@eouting/routes';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { ChartModule } from 'angular-highcharts';
-import { AngularFireModule } from '@angular/fire/compat';
-import { AngularFireDatabaseModule } from '@angular/fire/compat/database';
-import { AngularFireAuthModule } from '@angular/fire/compat/auth';
 import { provideStore } from '@ngxs/store';
 import { ChartState } from './app/store/chart/chart.state';
 import { UserState } from './app/store/user/user.state';
@@ -46,6 +43,7 @@ import { SearchState } from '@app/store/search/search.state';
 import { CommentSearchState } from '@app/store/comment-search/comment-search.state';
 import { SettingsState } from '@app/store/settings/settings.state';
 import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
+import { NotificationState } from '@app/store/notification/notification.state';
 setDefaultOptions({ locale: hu });
 
 if (environment.production) {
@@ -61,9 +59,6 @@ bootstrapApplication(AppComponent, {
    providers: [
       provideZonelessChangeDetection(),
       importProvidersFrom(
-         AngularFireModule.initializeApp(environment.firebase),
-         AngularFireDatabaseModule,
-         AngularFireAuthModule,
          CommonModule,
          FontAwesomeFasModule,
          BrowserModule,
@@ -84,6 +79,7 @@ bootstrapApplication(AppComponent, {
             CommentSearchState,
             SettingsState,
             InteractionViewState,
+            NotificationState,
          ],
          withNgxsReduxDevtoolsPlugin(),
          withNgxsStoragePlugin({

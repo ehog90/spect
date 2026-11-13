@@ -1,11 +1,9 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
-import { FirebaseService } from '@services/firebase.service';
 import { CommentSearchContext } from './entities/comment-search-context';
 import { CommentSearchState } from './store/comment-search/comment-search.state';
 import { Store } from '@ngxs/store';
 
-import { FirebaseDataService } from './services/data/firebase-data.service';
 import { LiveDataService } from './services/live-data.service';
 import { ThemeService } from './services/theme.service';
 import { HeaderComponent } from './components/header/header.component';
@@ -16,8 +14,8 @@ import { MenuSection } from '@app/types/menu.type';
 import { AnnouncementComponent } from './components/announcement/announcement.component';
 import { ToastContainerComponent } from './components/toast/toast-container.component';
 import { RouteLoadingIndicatorComponent } from './components/route-loading-indicator/route-loading-indicator.component';
-
-type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
+import { NotificationState } from './store/notification/notification.state';
+import { RefreshNotificationStatus } from './store/notification/notification.actions';
 
 @Component({
    selector: 'regor-root',
@@ -37,16 +35,14 @@ type FirebaseStatus = 'UNKNOWN' | 'ERROR' | 'EXPIRED' | 'OK';
    ],
 })
 export class AppComponent implements OnInit {
-   private readonly firebaseService = inject(FirebaseService);
    readonly themeService = inject(ThemeService);
    readonly liveDataService = inject(LiveDataService);
    private readonly router = inject(Router);
    private readonly store = inject(Store);
-   private readonly firebaseDataService = inject(FirebaseDataService);
 
    // #region Properties (3)
 
-   public readonly firebaseStatus = signal<FirebaseStatus>('UNKNOWN');
+   public readonly notificationStatus = this.store.selectSignal(NotificationState.getStatus);
    public readonly menuSections: MenuSection[] = [
       {
          title: 'Böngészés',
@@ -103,8 +99,8 @@ export class AppComponent implements OnInit {
    }
 
    public get notificationTitle() {
-      switch (this.firebaseStatus()) {
-         case 'OK':
+      switch (this.notificationStatus()) {
+         case 'ENABLED':
             return 'Értesítések aktívak';
          case 'ERROR':
             return 'Értesítési hiba';
@@ -129,30 +125,9 @@ export class AppComponent implements OnInit {
       }
    }
 
-   public async ngOnInit() {
+   public ngOnInit() {
       this.liveDataService.startTicks();
-      try {
-         const isRegistered = await this.firebaseService.isFirebaseServiceRegistered();
-         if (isRegistered) {
-            const token = await this.firebaseService.getFirebasePermissionAndUpdate();
-            if (!token) {
-               this.firebaseStatus.set('ERROR');
-               return;
-            }
-            this.firebaseDataService.touchFirebaseRegistration(token).subscribe(
-               (result) => this.firebaseStatus.set('OK'),
-               (error) => {
-                  if (error.status === 404) {
-                     this.firebaseStatus.set('EXPIRED');
-                  } else {
-                     this.firebaseStatus.set('ERROR');
-                  }
-               },
-            );
-         }
-      } catch (e) {
-         this.firebaseStatus.set('ERROR');
-      }
+      this.store.dispatch(new RefreshNotificationStatus());
    }
 
    public openStartPage() {

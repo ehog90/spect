@@ -1,33 +1,21 @@
-import { inject, Injectable } from '@angular/core';
-import { AngularFireAuth } from '@angular/fire/compat/auth';
-import { AngularFireDatabase } from '@angular/fire/compat/database';
-import { Injector } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getDatabase, ref, update } from 'firebase/database';
+import { getMessaging, isSupported, onRegistered, register } from 'firebase/messaging';
 
-import { BehaviorSubject, lastValueFrom } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs';
 
 import { environment } from 'environments/environment';
-import { getToken, isSupported, Messaging } from '@angular/fire/messaging';
 
 @Injectable({
    providedIn: 'root',
 })
 export class FirebaseService {
-   private injector = inject(Injector);
-   private db?: AngularFireDatabase;
-   private afAuth?: AngularFireAuth;
-   private messaging?: Messaging;
+   private app?: FirebaseApp;
 
-   private get database() {
-      return (this.db ??= this.injector.get(AngularFireDatabase));
-   }
-
-   private get auth() {
-      return (this.afAuth ??= this.injector.get(AngularFireAuth));
-   }
-
-   private get messagingInstance() {
-      return (this.messaging ??= this.injector.get(Messaging));
+   private get firebaseApp() {
+      return (this.app ??= getApps().length ? getApp() : initializeApp(environment.firebase));
    }
 
    // #region Properties (4)
@@ -47,8 +35,7 @@ export class FirebaseService {
    }
 
    private async checkFirebaseSupport() {
-      const supported = await isSupported();
-      this._isFirebaseSupported = supported;
+      this._isFirebaseSupported = await isSupported();
    }
 
    // #endregion Constructors (1)
@@ -74,7 +61,9 @@ export class FirebaseService {
    public async getFirebasePermissionAndUpdate(): Promise<string | null> {
       await Notification.requestPermission();
       const token = await this.requestPermission();
-      await this.updateToken(token);
+      if (token) {
+         await this.updateToken(token);
+      }
       return token;
    }
 
@@ -97,16 +86,14 @@ export class FirebaseService {
    public async requestPermission(retry = 3) {
       for (let attempt = 0; attempt < retry; ++attempt) {
          try {
-            const currentToken = await getToken(this.messagingInstance, {
-               vapidKey: environment.firebase.vapidKey,
-            });
-            console.log('Firebase Token', currentToken);
-            return currentToken;
+            const fid = await this.registerForMessaging();
+            console.log('Firebase Installation ID', fid);
+            return fid;
          } catch (err) {
-            console.log('Cannot obtain Firebase Token', err);
+            console.log('Cannot register for Firebase Messaging', err);
          }
       }
-      console.log('Cannot obtain Firebase Token');
+      console.log('Cannot register for Firebase Messaging');
       return null;
    }
 
@@ -124,13 +111,29 @@ export class FirebaseService {
    }
 
    public async updateToken(token) {
-      const user = await lastValueFrom(this.auth.authState.pipe(take(1)));
+      const auth = getAuth(this.firebaseApp);
+      await auth.authStateReady();
+      const user = auth.currentUser;
       if (!user) {
          return;
       }
-      const data = { [user.uid]: token };
-      await this.database.object('fcmTokens/').update(data);
+      await update(ref(getDatabase(this.firebaseApp), 'fcmTokens/'), { [user.uid]: token });
    }
 
    // #endregion Public Methods (5)
+
+   // register() reports the Firebase Installation ID through the onRegistered callback rather than returning it
+   private registerForMessaging(): Promise<string> {
+      const messaging = getMessaging(this.firebaseApp);
+      return new Promise<string>((resolve, reject) => {
+         const unsubscribe = onRegistered(messaging, (fid) => {
+            unsubscribe();
+            resolve(fid);
+         });
+         register(messaging, { vapidKey: environment.firebase.vapidKey }).catch((err) => {
+            unsubscribe();
+            reject(err);
+         });
+      });
+   }
 }

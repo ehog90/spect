@@ -89,12 +89,12 @@
             <span class="app-link-label">Beállítások</span>
             <span
                class="app-link-badge"
-               [class.ok]="firebaseStatus() === 'OK'"
-               [class.error]="firebaseStatus() === 'ERROR'"
+               [class.ok]="notificationStatus() === 'ENABLED'"
+               [class.error]="notificationStatus() === 'ERROR'"
                [title]="notificationTitle"
             >
-               @switch (firebaseStatus()) {
-                  @case ('OK') {
+               @switch (notificationStatus()) {
+                  @case ('ENABLED') {
                      <fa-icon [icon]="['fas', 'bell']" />
                   }
                   @case ('ERROR') {

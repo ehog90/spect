@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-13-1
+
+### Changed
+
+- Notification status ("Értesítések") lives in a new NGXS `notification` state (`UNKNOWN`, `DISABLED`, `ENABLED`, `EXPIRED`, `ERROR`). The sidebar bell and the settings toggle both read it, so the bell updates as soon as notifications are enabled.
+- Firebase is used through the modular `firebase` SDK directly. `@angular/fire` and the compat packages are removed.
+- Push registration uses `register`/`onRegistered` (Firebase Installation ID) instead of the deprecated `getToken`. The registration ID sent to the backend is now an FID.
+
+### Fixed
+
+- Enabling notifications failing with `No provider found for Messaging` / `app.auth is not a function`, caused by duplicate `@firebase/app` copies in `node_modules`.
+- A failed registration no longer attempts to write an empty token to the Firebase database.
+
 ## 2026-11-11-1
 
 ### Changed

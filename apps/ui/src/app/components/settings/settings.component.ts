@@ -1,18 +1,17 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 
 import { FirebaseEntity } from '@app/types/firebase.type';
-import { FirebaseService } from '@services/firebase.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
 import { BuildInfoService, type BuildInfo } from '@services/build-info.service';
-import { from, lastValueFrom, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { mergeMap } from 'rxjs/operators';
 
 import { FirebaseDataService } from './../../services/data/firebase-data.service';
 import { Store } from '@ngxs/store';
 import { ClearUsers } from '@app/store/user/user.actions';
 import { UserState } from '@app/store/user/user.state';
+import { NotificationState } from '@app/store/notification/notification.state';
+import { DisableNotifications, EnableNotifications } from '@app/store/notification/notification.actions';
 import { SpeechState } from '../../store/speech/speech.state';
 import {
    SetPitch,
@@ -42,7 +41,6 @@ import { UiButtonComponent } from '../ui/button/ui-button.component';
 })
 export class SettingsComponent implements OnInit {
    private readonly firebaseDataService = inject(FirebaseDataService);
-   readonly firebaseService = inject(FirebaseService);
    private readonly timezoneService = inject(TimezoneService);
    private readonly toastr = inject(ToastService);
    private readonly store = inject(Store);
@@ -52,10 +50,11 @@ export class SettingsComponent implements OnInit {
 
    public buildVersion = signal<string>('');
    public fcmSettings: FirebaseEntity | null;
-   public fcmToken: string | null = null;
    public lastCommit = signal<Partial<BuildInfo['gitCommit']>>({});
 
-   public readonly serviceWorkerRegistered = signal(false);
+   public readonly notificationEnabled = this.store.selectSignal(NotificationState.isEnabled);
+   private readonly notificationStatus = this.store.selectSignal(NotificationState.getStatus);
+   private readonly registrationId = this.store.selectSignal(NotificationState.getRegistrationId);
    public testSpeechValue = 'Dolgozni, termelni, szolgáltatni!';
    public streamMonitor = createMonitorSignal();
 
@@ -74,7 +73,20 @@ export class SettingsComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor() {}
+   constructor() {
+      effect(() => {
+         const registrationId = this.registrationId();
+         const loadSettings = this.notificationStatus() === 'ENABLED' && registrationId;
+         untracked(() => {
+            this.fcmSettings = null;
+            if (loadSettings) {
+               this.firebaseDataService.getFirebaseRegistration(registrationId).subscribe((settings) => {
+                  this.fcmSettings = settings;
+               });
+            }
+         });
+      });
+   }
 
    // #endregion Constructors (1)
 
@@ -126,59 +138,33 @@ export class SettingsComponent implements OnInit {
    }
 
    public togglePushNotifications() {
-      if (this.serviceWorkerRegistered()) {
+      if (this.notificationEnabled()) {
          this.disablePushNotifications();
       } else {
          this.enablePushNotifications();
       }
    }
 
-   public async disablePushNotifications() {
-      if (this.fcmToken != null) {
-         const token = this.fcmToken;
-         this.fcmToken = null;
-         await lastValueFrom(this.firebaseDataService.deleteFirebaseRegistration(token));
-         await this.firebaseService.unRegisterFirebaseService();
-         await this.checkRegistrationStatus();
-         location.reload();
-      }
+   public disablePushNotifications() {
+      this.store
+         .dispatch(new DisableNotifications())
+         .pipe(monitorSignal(this.streamMonitor))
+         .subscribe(() => {
+            // The unregistered service worker is cached by the Firebase SDK, so re-enabling needs a fresh page.
+            if (this.notificationStatus() === 'DISABLED') {
+               location.reload();
+            }
+         });
    }
 
-   public async enablePushNotifications() {
-      const getFcm = from(this.firebaseService.getFirebasePermissionAndUpdate());
-      getFcm
-         .pipe(
-            mergeMap((fcmToken) => {
-               this.fcmToken = fcmToken;
-               return fcmToken
-                  ? this.firebaseDataService.putFirebaseRegistration({
-                       registrationId: fcmToken,
-                       properties: {
-                          notifyRegoring: true,
-                       },
-                    })
-                  : of(null);
-            }),
-            mergeMap((_) => from(this.checkRegistrationStatus())),
-            monitorSignal(this.streamMonitor),
-         )
-         .subscribe();
+   public enablePushNotifications() {
+      this.store.dispatch(new EnableNotifications()).pipe(monitorSignal(this.streamMonitor)).subscribe();
    }
 
-   public async ngOnInit() {
+   public ngOnInit() {
       const buildInfo = this.buildInfoService.getBuildInfo();
       this.buildVersion.set(`${buildInfo.platform}, ${buildInfo.arch}, ${buildInfo.buildDate}`);
       this.lastCommit.set(buildInfo.gitCommit);
-
-      this.serviceWorkerRegistered.set(await this.firebaseService.isFirebaseServiceRegistered());
-      if (this.serviceWorkerRegistered()) {
-         this.fcmToken = await this.firebaseService.getFirebasePermissionAndUpdate();
-         if (this.fcmToken) {
-            this.fcmSettings = await lastValueFrom(
-               this.firebaseDataService.getFirebaseRegistration(this.fcmToken),
-            );
-         }
-      }
    }
 
    public saveNotificationSettings() {
@@ -218,21 +204,4 @@ export class SettingsComponent implements OnInit {
       speechSynthesis.speak(utterance);
    }
    // #endregion Public Methods (8)
-
-   // #region Private Methods (1)
-
-   private async checkRegistrationStatus() {
-      if (this.fcmToken) {
-         this.serviceWorkerRegistered.set(await this.firebaseService.isFirebaseServiceRegistered());
-         if (this.serviceWorkerRegistered()) {
-            this.fcmSettings = await lastValueFrom(
-               this.firebaseDataService.getFirebaseRegistration(this.fcmToken),
-            );
-         } else {
-            this.fcmSettings = null;
-         }
-      }
-   }
-
-   // #endregion Private Methods (1)
 }
