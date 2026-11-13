@@ -84,14 +84,22 @@ Added comprehensive logging to:
 - **BackfillProgressDataService**: Database operations
 - **OutdatedUsersSnapshotDataService**: Database operations
 
-## 🚀 Next Steps for Integration
+## 🚀 Integration Status
 
-1. **Inject services** into UserManagerService
-2. **Create jobs** when backfill starts: `backfillProgressDataService.createJob()`
-3. **Create snapshots** after counting: `outdatedUsersSnapshotDataService.createSnapshot()`
-4. **Update progress** during processing
-5. **Mark completion** with final metrics
-6. **Enable resume** by querying pending snapshots on startup
+Done in [user-manager.service.ts](../../user-manager/services/user-manager/user-manager.service.ts) (`checkOutdatedUsers`):
+1. **Inject services**: both data services are injected into `UserManagerService`
+2. **Create jobs** when backfill starts: `createJob()` with a nanoid `jobId`
+3. **Create snapshots** after counting: `createSnapshot()` with a nanoid `snapshotId` and the user IDs
+4. **Update progress** during processing: `updateProgress()` every 100 users
+5. **Mark completion** with final metrics: `markCompleted()` on the job and snapshot
+6. **Failure and cancellation**: `markFailed()` / `markCancelled()` on the job; snapshots are marked failed on error or cancellation (the snapshot schema has no `cancelled` status)
+
+Open item:
+- **Resume on startup**: `findPendingSnapshots()` is not yet wired into application bootstrap
+
+## 🔑 Identifiers
+
+`jobId` and `snapshotId` are generated with `nanoid` (direct dependency, v3 for CommonJS compatibility).
 
 ## 📈 Index Strategy
 

@@ -1,9 +1,12 @@
 import { DisqusComment, User } from '@ehog90/spect-entities';
 import { Injectable, Logger } from '@nestjs/common';
+import { nanoid } from 'nanoid';
 import { debounceTime, Subject, take } from 'rxjs';
 
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
+import { BackfillProgressDataService } from '../../../mongo/services/backfill-progress-data/backfill-progress-data.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
+import { OutdatedUsersSnapshotDataService } from '../../../mongo/services/outdated-users-snapshot-data/outdated-users-snapshot-data.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import {
   BackfillProgressPublisherService,
@@ -30,6 +33,8 @@ export class UserManagerService {
     private readonly redisCacheService: RedisCacheService,
     private readonly dao: DaoService,
     private readonly progressPublisher: BackfillProgressPublisherService,
+    private readonly backfillProgressDataService: BackfillProgressDataService,
+    private readonly outdatedUsersSnapshotDataService: OutdatedUsersSnapshotDataService,
   ) {}
 
   public async handleCommentReceived(comment: DisqusComment) {
@@ -133,96 +138,182 @@ export class UserManagerService {
   }
 
   public async checkOutdatedUsers(hours: number, signal?: AbortSignal) {
+    const jobId = nanoid();
     const startedAt = new Date().toISOString();
+    let snapshotId: string | undefined;
     this.logger.log(
-      `📊 Backfill started: hours=${hours}, startedAt=${startedAt}`,
+      `📊 Backfill started: jobId=${jobId}, hours=${hours}, startedAt=${startedAt}`,
     );
-    await this.progressPublisher.publish({
-      startedAt,
-      status: 'counting',
-      total: null,
-      processed: 0,
-      updated: 0,
-      failed: 0,
-    });
-    const total = await this.dao.countOutdatedUsers(hours);
-    if (signal?.aborted) {
-      this.logger.warn('🛑 Outdated users check cancelled before backfilling.');
-      return;
-    }
-    this.logger.log(
-      `🔄 Backfilling ${total} users not updated in the last ${hours} hour(s)...`,
-    );
-    await this.progressPublisher.publish({
-      startedAt,
-      status: 'started',
-      total,
-      processed: 0,
-      updated: 0,
-      failed: 0,
-    });
-    const outdatedUsers =
-      total > 0 ? await this.dao.getOutdatedUsers(hours) : [];
-    let updated = 0;
-    let failed = 0;
-    // Chained so progress messages reach Kafka one at a time, in the order the users finished.
-    let progressQueue: Promise<void> = Promise.resolve();
-    const reportProgress = () => {
+    try {
+      await this.backfillProgressDataService.createJob(jobId, hours);
+      await this.progressPublisher.publish({
+        startedAt,
+        status: 'counting',
+        total: null,
+        processed: 0,
+        updated: 0,
+        failed: 0,
+      });
+      const total = await this.dao.countOutdatedUsers(hours);
       if (signal?.aborted) {
+        this.logger.warn(
+          '🛑 Outdated users check cancelled before backfilling.',
+        );
+        await this.backfillProgressDataService.markCancelled(jobId);
         return;
       }
-      const processed = updated + failed;
-      const progress: OutdatedUsersBackfillProgressMessage = {
-        startedAt,
-        status: 'in_progress',
+      this.logger.log(
+        `🔄 Backfilling ${total} users not updated in the last ${hours} hour(s)...`,
+      );
+      await this.backfillProgressDataService.updateProgress(jobId, {
+        status: 'started',
         total,
-        processed,
+      });
+      await this.progressPublisher.publish({
+        startedAt,
+        status: 'started',
+        total,
+        processed: 0,
+        updated: 0,
+        failed: 0,
+      });
+      const outdatedUsers =
+        total > 0 ? await this.dao.getOutdatedUsers(hours) : [];
+      // The snapshot keeps the exact user list of this run, so it can be resumed after a restart.
+      snapshotId = nanoid();
+      await this.outdatedUsersSnapshotDataService.createSnapshot(
+        snapshotId,
+        jobId,
+        outdatedUsers.map((user) => user.userId),
+        hours,
+      );
+      await this.outdatedUsersSnapshotDataService.updateProcessingStatus(
+        snapshotId,
+        0,
+        'in_progress',
+      );
+      let updated = 0;
+      let failed = 0;
+      // Chained so progress messages reach Kafka one at a time, in the order the users finished.
+      let progressQueue: Promise<void> = Promise.resolve();
+      const reportProgress = () => {
+        if (signal?.aborted) {
+          return;
+        }
+        const processed = updated + failed;
+        const progress: OutdatedUsersBackfillProgressMessage = {
+          startedAt,
+          status: 'in_progress',
+          total,
+          processed,
+          updated,
+          failed,
+        };
+        const persistProgress = processed % OUTDATED_USERS_PROGRESS_EVERY === 0;
+        progressQueue = progressQueue.then(async () => {
+          await this.progressPublisher.publish(progress);
+          if (persistProgress) {
+            await this.backfillProgressDataService.updateProgress(jobId, {
+              status: 'in_progress',
+              processed,
+              updated,
+              failed,
+            });
+            await this.outdatedUsersSnapshotDataService.updateProcessingStatus(
+              snapshotId,
+              processed,
+            );
+          }
+        });
+        if (persistProgress) {
+          this.logger.log(
+            `📊 Outdated users progress: ${processed}/${total} processed (${updated} updated, ${failed} skipped)`,
+          );
+        }
+      };
+      await this.runWithConcurrency(
+        outdatedUsers,
+        OUTDATED_USERS_CONCURRENCY,
+        async (user) => {
+          try {
+            await this.fetchAndStoreUser(user.userId);
+            ++updated;
+          } catch (error) {
+            // Left untouched so the user stays outdated and is retried on the next run.
+            ++failed;
+            this.logger.warn(
+              `⚠️ Skipped outdated user ${user.userId}: ${error}`,
+            );
+          }
+          reportProgress();
+        },
+        signal,
+      );
+      await progressQueue;
+      if (signal?.aborted) {
+        this.logger.warn(
+          `🛑 Outdated users check cancelled after ${updated + failed}/${total} processed.`,
+        );
+        await this.recordCancellation(jobId, snapshotId);
+        return;
+      }
+      this.logger.log(
+        `✅ Backfill completed: ${updated} updated, ${failed} skipped, ${updated + failed}/${total} processed (startedAt=${startedAt})`,
+      );
+      await this.backfillProgressDataService.markCompleted(jobId, {
+        processed: updated + failed,
         updated,
         failed,
-      };
-      progressQueue = progressQueue.then(() =>
-        this.progressPublisher.publish(progress),
-      );
-      if (processed % OUTDATED_USERS_PROGRESS_EVERY === 0) {
-        this.logger.log(
-          `📊 Outdated users progress: ${processed}/${total} processed (${updated} updated, ${failed} skipped)`,
-        );
-      }
-    };
-    await this.runWithConcurrency(
-      outdatedUsers,
-      OUTDATED_USERS_CONCURRENCY,
-      async (user) => {
-        try {
-          await this.fetchAndStoreUser(user.userId);
-          ++updated;
-        } catch (error) {
-          // Left untouched so the user stays outdated and is retried on the next run.
-          ++failed;
-          this.logger.warn(`⚠️ Skipped outdated user ${user.userId}: ${error}`);
-        }
-        reportProgress();
-      },
-      signal,
-    );
-    await progressQueue;
-    if (signal?.aborted) {
-      this.logger.warn(
-        `🛑 Outdated users check cancelled after ${updated + failed}/${total} processed.`,
-      );
-      return;
+      });
+      await this.outdatedUsersSnapshotDataService.markCompleted(snapshotId);
+      await this.progressPublisher.publish({
+        startedAt,
+        status: 'completed',
+        total,
+        processed: updated + failed,
+        updated,
+        failed,
+      });
+    } catch (error) {
+      await this.recordFailure(jobId, snapshotId, error);
+      throw error;
     }
-    this.logger.log(
-      `✅ Backfill completed: ${updated} updated, ${failed} skipped, ${updated + failed}/${total} processed (startedAt=${startedAt})`,
-    );
-    await this.progressPublisher.publish({
-      startedAt,
-      status: 'completed',
-      total,
-      processed: updated + failed,
-      updated,
-      failed,
-    });
+  }
+
+  // Snapshots have no cancelled status, so a cancelled run's snapshot is marked failed with the reason.
+  private async recordCancellation(jobId: string, snapshotId?: string) {
+    await this.backfillProgressDataService.markCancelled(jobId);
+    if (snapshotId) {
+      await this.outdatedUsersSnapshotDataService.markFailed(
+        snapshotId,
+        'Cancelled by a newer outdated users check',
+      );
+    }
+  }
+
+  // Logs tracking errors instead of throwing them, so the original backfill error is the one that propagates.
+  private async recordFailure(
+    jobId: string,
+    snapshotId: string | undefined,
+    error: unknown,
+  ) {
+    const message = String(error);
+    await this.backfillProgressDataService
+      .markFailed(jobId, message)
+      .catch((trackingError) =>
+        this.logger.error(
+          `❌ Could not record failure for job ${jobId}: ${trackingError}`,
+        ),
+      );
+    if (snapshotId) {
+      await this.outdatedUsersSnapshotDataService
+        .markFailed(snapshotId, message)
+        .catch((trackingError) =>
+          this.logger.error(
+            `❌ Could not record failure for snapshot ${snapshotId}: ${trackingError}`,
+          ),
+        );
+    }
   }
 
   private async runWithConcurrency<T>(
