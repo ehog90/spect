@@ -11,7 +11,9 @@
             <h3 class="set-card-title" id="set-notif">Firebase-értesítések</h3>
             <p class="set-card-desc">Push értesítések fogadása ezen az eszközön.</p>
          </div>
-         <span class="set-pill" [attr.data-tone]="notificationBadge().tone">{{ notificationBadge().label }}</span>
+         @if (notificationStatus() !== 'ERROR') {
+            <span class="set-pill" [attr.data-tone]="notificationBadge().tone">{{ notificationBadge().label }}</span>
+         }
       </header>
       <div class="set-row">
          <div class="set-label-block">
@@ -48,6 +50,7 @@
             @if (notificationLocked()) {
                <regor-ui-button
                   uiAlertActions
+                  variant="danger"
                   [icon]="['fas', 'rotate']"
                   [disabled]="streamMonitor().isActive"
                   (click)="retryPushNotifications()"
