@@ -7,7 +7,10 @@
    height: clamp(20rem, 60vh, 36rem);
    border-radius: 1rem;
    overflow: hidden;
-   background: var(--bs-body-bg);
+   // The cadre sheet / dialog provide --sheet-dark from the user's avatar; otherwise the theme background is used.
+   background:
+      radial-gradient(90% 70% at 0% 0%, rgba(var(--bs-primary-rgb), 0.18), transparent 65%),
+      var(--sheet-dark, var(--bs-body-bg));
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
 }
 

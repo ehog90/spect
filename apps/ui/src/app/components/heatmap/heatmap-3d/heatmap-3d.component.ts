@@ -15,8 +15,10 @@ import {
    AmbientLight,
    BoxGeometry,
    Color,
+   CanvasTexture,
    DirectionalLight,
    GridHelper,
+   Group,
    InstancedMesh,
    Material,
    MeshStandardMaterial,
@@ -24,6 +26,9 @@ import {
    PerspectiveCamera,
    Raycaster,
    Scene,
+   Sprite,
+   SpriteMaterial,
+   SRGBColorSpace,
    Vector2,
    WebGLRenderer,
 } from 'three';
@@ -39,6 +44,10 @@ export type Heatmap3dCell = {
 };
 
 const MAX_BAR_HEIGHT = 10;
+const MIN_LABEL_SIZE = 0.28;
+const MAX_LABEL_SIZE = 0.8;
+const LABEL_FONT_PX = 64;
+const LABEL_CANVAS_HEIGHT = 80;
 
 @Component({
    selector: 'regor-heatmap-3d',
@@ -49,12 +58,12 @@ const MAX_BAR_HEIGHT = 10;
             <div class="h3-tooltip">{{ cell.label }}</div>
          }
          <div class="h3-scale">
-            <span>Négyzetméret</span>
+            <span>Oszlopméret</span>
             <regor-range-selector
                [value]="squareScale()"
                (rangeChangedDirty)="squareScale.set($event)"
                [min]="0.2"
-               [max]="2"
+               [max]="1"
                [step]="0.05"
             />
          </div>
@@ -70,6 +79,8 @@ export class Heatmap3dComponent {
 
    public readonly cells = input<Heatmap3dCell[]>([]);
    public readonly dayCount = input(0);
+   // Counts at or above this reach the full bar height; same threshold as the color scale.
+   public readonly maxCount = input(1);
 
    public readonly cellClick = output<Heatmap3dCell>();
 
@@ -85,6 +96,9 @@ export class Heatmap3dComponent {
    private controls?: OrbitControls;
    private mesh?: InstancedMesh;
    private grid?: GridHelper;
+   private labels?: Group;
+   private labelTextures: CanvasTexture[] = [];
+   private labelMaterials: SpriteMaterial[] = [];
    private shownCells: Heatmap3dCell[] = [];
    private readonly raycaster = new Raycaster();
    private readonly pointer = new Vector2();
@@ -97,9 +111,10 @@ export class Heatmap3dComponent {
       effect(() => {
          const cells = this.cells();
          const days = this.dayCount();
+         const maxCount = this.maxCount();
          this.squareScale();
          if (this.ready()) {
-            this.rebuild(cells, days);
+            this.rebuild(cells, days, maxCount);
          }
       });
 
@@ -116,8 +131,8 @@ export class Heatmap3dComponent {
          const scene = new Scene();
          const camera = new PerspectiveCamera(45, 1, 0.1, 500);
 
-         scene.add(new AmbientLight(0xffffff, 1.6));
-         const sun = new DirectionalLight(0xffffff, 2.2);
+         scene.add(new AmbientLight(0xffffff, 0.9));
+         const sun = new DirectionalLight(0xffffff, 1.5);
          sun.position.set(-20, 40, 25);
          scene.add(sun);
 
@@ -145,31 +160,22 @@ export class Heatmap3dComponent {
       this.ready.set(true);
    }
 
-   private rebuild(cells: Heatmap3dCell[], days: number) {
+   private rebuild(cells: Heatmap3dCell[], days: number, colorMax: number) {
       const scene = this.scene;
       if (!scene || !this.camera || !this.controls) {
          return;
       }
 
-      if (this.mesh) {
-         scene.remove(this.mesh);
-         this.mesh.geometry.dispose();
-         (this.mesh.material as Material).dispose();
-         this.mesh.dispose();
-         this.mesh = undefined;
-      }
-      if (this.grid) {
-         scene.remove(this.grid);
-         this.grid.geometry.dispose();
-         (this.grid.material as Material).dispose();
-         this.grid = undefined;
-      }
+      this.disposeScene();
 
       this.shownCells = cells;
       const depth = 24;
-      const xs = Math.min(1, 48 / Math.max(days, 1)) * this.squareScale();
+      // Columns fill their whole grid cell by default; the scale only shrinks them around the cell center.
+      const xs = Math.min(1, 48 / Math.max(days, 1));
+      const shrink = this.squareScale();
+      const columnWidth = xs * shrink;
       const width = Math.max(days, 1) * xs;
-      const maxCount = cells.reduce((max, cell) => Math.max(max, cell.count), 1);
+      const heightMax = Math.max(colorMax, 1);
 
       const size = Math.max(width, depth);
       const grid = new GridHelper(size, Math.round(size), 0x667788, 0x2a3038);
@@ -178,32 +184,53 @@ export class Heatmap3dComponent {
       scene.add(grid);
       this.grid = grid;
 
-      const geometry = new BoxGeometry(0.82, 1, 0.82);
+      const geometry = new BoxGeometry(1, 1, 1);
       geometry.translate(0, 0.5, 0);
       const mesh = new InstancedMesh(
          geometry,
-         new MeshStandardMaterial({ roughness: 0.45, metalness: 0.1 }),
+         new MeshStandardMaterial({ roughness: 0.55, metalness: 0 }),
          Math.max(cells.length, 1),
       );
       mesh.count = cells.length;
       mesh.frustumCulled = false;
 
+      const labels = new Group();
+      const labelMaterials = new Map<number, SpriteMaterial>();
       const dummy = new Object3D();
       const color = new Color();
       cells.forEach((cell, index) => {
-         const height = 0.25 + Math.sqrt(cell.count / maxCount) * MAX_BAR_HEIGHT;
-         dummy.position.set((cell.day + 0.5) * xs, 0, cell.hour + 0.5);
-         dummy.scale.set(xs, height, 1);
+         const height = 0.25 + Math.sqrt(Math.min(cell.count, heightMax) / heightMax) * MAX_BAR_HEIGHT;
+         const x = (cell.day + 0.5) * xs;
+         dummy.position.set(x, 0, cell.hour + 0.5);
+         dummy.scale.set(columnWidth, height, shrink);
          dummy.updateMatrix();
          mesh.setMatrixAt(index, dummy.matrix);
          mesh.setColorAt(index, color.setStyle(cell.color));
+
+         const digits = String(cell.count).length;
+         const aspect = digits * 0.62 + 0.3;
+         const labelHeight = Math.min(MAX_LABEL_SIZE, (columnWidth * 0.95) / aspect);
+         if (labelHeight < MIN_LABEL_SIZE) {
+            return;
+         }
+         let material = labelMaterials.get(cell.count);
+         if (!material) {
+            material = this.createLabelMaterial(cell.count);
+            labelMaterials.set(cell.count, material);
+         }
+         const sprite = new Sprite(material);
+         sprite.scale.set(labelHeight * aspect, labelHeight, 1);
+         sprite.position.set(x, height + labelHeight * 0.6, cell.hour + 0.5);
+         labels.add(sprite);
       });
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) {
          mesh.instanceColor.needsUpdate = true;
       }
       scene.add(mesh);
+      scene.add(labels);
       this.mesh = mesh;
+      this.labels = labels;
 
       const vFov = (this.camera.fov * Math.PI) / 180;
       const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(this.camera.aspect, 0.5));
@@ -214,6 +241,62 @@ export class Heatmap3dComponent {
       this.camera.position.set(width / 2, 2 + distance * 0.6, depth / 2 + distance * 0.8);
       this.controls.update();
       this.requestRender();
+   }
+
+   private createLabelMaterial(count: number): SpriteMaterial {
+      const text = String(count);
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      const font = `700 ${LABEL_FONT_PX}px sans-serif`;
+      if (context) {
+         context.font = font;
+         canvas.width = Math.ceil(context.measureText(text).width) + 24;
+         canvas.height = LABEL_CANVAS_HEIGHT;
+         context.font = font;
+         context.textAlign = 'center';
+         context.textBaseline = 'middle';
+         context.lineJoin = 'round';
+         context.lineWidth = 10;
+         context.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+         context.strokeText(text, canvas.width / 2, canvas.height / 2);
+         context.fillStyle = '#14171a';
+         context.fillText(text, canvas.width / 2, canvas.height / 2);
+      }
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      const material = new SpriteMaterial({
+         map: texture,
+         transparent: true,
+         depthWrite: false,
+         toneMapped: false,
+      });
+      this.labelTextures.push(texture);
+      this.labelMaterials.push(material);
+      return material;
+   }
+
+   private disposeScene() {
+      if (this.mesh) {
+         this.scene?.remove(this.mesh);
+         this.mesh.geometry.dispose();
+         (this.mesh.material as Material).dispose();
+         this.mesh.dispose();
+         this.mesh = undefined;
+      }
+      if (this.grid) {
+         this.scene?.remove(this.grid);
+         this.grid.geometry.dispose();
+         (this.grid.material as Material).dispose();
+         this.grid = undefined;
+      }
+      if (this.labels) {
+         this.scene?.remove(this.labels);
+         this.labels = undefined;
+      }
+      this.labelTextures.forEach((texture) => texture.dispose());
+      this.labelMaterials.forEach((material) => material.dispose());
+      this.labelTextures = [];
+      this.labelMaterials = [];
    }
 
    private resize() {
@@ -287,10 +370,7 @@ export class Heatmap3dComponent {
       canvas.removeEventListener('pointerleave', this.onPointerLeave);
       canvas.removeEventListener('click', this.onClick);
       this.controls?.dispose();
-      this.mesh?.geometry.dispose();
-      (this.mesh?.material as Material | undefined)?.dispose();
-      this.grid?.geometry.dispose();
-      (this.grid?.material as Material | undefined)?.dispose();
+      this.disposeScene();
       this.renderer?.dispose();
    }
 }

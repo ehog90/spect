@@ -23,6 +23,7 @@ import { Observable, forkJoin, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { Heatmap3dComponent } from '../heatmap-3d/heatmap-3d.component';
+import { heatmapColor, heatmapIntensity } from '../heatmap-color';
 import { ForumToggleComponent } from '../../forum-toggle/forum-toggle.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 
@@ -215,42 +216,67 @@ export class HeatmapComponent {
       return bricks;
    });
 
-   private readonly hueMap = computed(() => this.generateHueMap(this.days()));
-
-   public readonly legend = computed(() => {
-      const counts = Object.keys(this.hueMap()).map(Number);
-      if (!counts.length) {
-         return null;
-      }
-      const max = Math.max(...counts);
-      return { min: Math.min(...counts), max: this.fixedColorScale() ? Math.max(max, this.maxValue()) : max };
-   });
-
-   public readonly cells = computed<HeatmapCell[]>(() => {
+   private readonly counts = computed(() => {
       const forumId = this.currentForum();
-      const hues = this.hueMap();
-      const cells: HeatmapCell[] = [];
+      const entries: { day: number; hour: number; count: number }[] = [];
 
       this.days().forEach((day, dayIndex) => {
          this.hourlyCounts(day, forumId).forEach((count, hour) => {
-            if (count <= 0) {
-               return;
+            if (count > 0) {
+               entries.push({ day: dayIndex, hour, count });
             }
-            const time = new Date(day.date);
-            time.setHours(hour);
-            cells.push({
-               key: `${dayIndex}-${hour}`,
-               day: dayIndex,
-               hour,
-               count,
-               color: `hsl(${hues[count] ?? 0} 85% 56%)`,
-               delay: Math.min(dayIndex * 6 + hour * 4, 900),
-               label: `${format(time, 'yyyy.MM.dd HH:00')} – ${count} komment`,
-               time,
-            });
          });
       });
-      return cells;
+      return entries;
+   });
+
+   private readonly dataRange = computed(() => {
+      let min = Infinity;
+      let max = 0;
+      for (const { count } of this.counts()) {
+         min = Math.min(min, count);
+         max = Math.max(max, count);
+      }
+      return max ? { min, max } : null;
+   });
+
+   // Counts at or above this value get the darkest color. `maxValue` is the global threshold: it caps the scale, and
+   // with `fixedColorScale` it also pins the scale to it, so different users' heatmaps stay comparable.
+   public readonly colorMax = computed(() => {
+      const range = this.dataRange();
+      if (!range) {
+         return 1;
+      }
+      return this.fixedColorScale() ? this.maxValue() : Math.min(range.max, this.maxValue());
+   });
+
+   public readonly legend = computed(() => {
+      const range = this.dataRange();
+      if (!range) {
+         return null;
+      }
+      const max = this.colorMax();
+      return { min: Math.min(range.min, max), max, capped: range.max > max };
+   });
+
+   public readonly cells = computed<HeatmapCell[]>(() => {
+      const max = this.colorMax();
+
+      return this.counts().map(({ day, hour, count }) => {
+         const intensity = heatmapIntensity(count, this.dataRange()?.min ?? 1, max);
+         const time = new Date(this.days()[day].date);
+         time.setHours(hour);
+         return {
+            key: `${day}-${hour}`,
+            day,
+            hour,
+            count,
+            color: heatmapColor(intensity),
+            delay: Math.min(day * 6 + hour * 4, 900),
+            label: `${format(time, 'yyyy.MM.dd HH:00')} – ${count} komment`,
+            time,
+         };
+      });
    });
 
    public readonly visibleCells = computed(() => {
@@ -390,28 +416,5 @@ export class HeatmapComponent {
 
    private hourlyCounts(day: UserDailyActivity, forumId: string | null): number[] {
       return forumId ? day.hourlyCommentsByForum.map((byForum) => byForum[forumId] || 0) : day.hourlyComments;
-   }
-
-   private generateHueMap(days: UserDailyActivity[]): Record<number, number> {
-      const unique = new Set<number>();
-      days.forEach((day) => day.hourlyComments.forEach((value) => value > 0 && unique.add(value)));
-      const values: number[] = [];
-      unique.forEach((value) => values.push(value));
-      values.sort((a, b) => a - b);
-      if (!values.length) {
-         return {};
-      }
-
-      const fixed = this.fixedColorScale();
-      const rawLogs = values.map((value) => (value === 1 ? 0.5 : Math.log2(value)));
-      const max = fixed ? Math.log2(this.maxValue()) : rawLogs[rawLogs.length - 1];
-      const logs = fixed ? rawLogs.map((log) => Math.min(log, max)) : rawLogs;
-      const range = max - logs[0] || 1;
-
-      const hues: Record<number, number> = {};
-      values.forEach((value, index) => {
-         hues[value] = 210 - Math.round(((logs[index] - logs[0]) / range) * 210);
-      });
-      return hues;
    }
 }

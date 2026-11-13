@@ -38,7 +38,12 @@
 }
 
 @if (is3d() && allow3d()) {
-   <regor-heatmap-3d [cells]="cells3d()" [dayCount]="days().length" (cellClick)="click3dCell($event)" />
+   <regor-heatmap-3d
+      [cells]="cells3d()"
+      [dayCount]="days().length"
+      [maxCount]="colorMax()"
+      (cellClick)="click3dCell($event)"
+   />
 } @else {
    <div class="hm-card">
       <div #scroller class="hm-scroll" [style.--hm-reserved]="reservedHeight() + 'px'">
@@ -141,7 +146,7 @@
                         [style.grid-column-start]="cell.day + 1"
                         [style.grid-row-start]="cell.hour + 1"
                         [style.background-color]="cell.color"
-                        [style.--hm-cell]="cell.color"
+                        [style.--hm-cell]="cell.color"
                         [style.animation-delay.ms]="cell.delay"
                         [attr.aria-label]="cell.label"
                         [attr.title]="cell.label"
@@ -163,7 +168,9 @@
    <div class="hm-legend" [class.hm-legend-loading]="awaiting()" aria-hidden="true">
       <span class="hm-legend-value">{{ awaiting() ? '' : legend()?.min }}</span>
       <span class="hm-legend-bar"></span>
-      <span class="hm-legend-value">{{ awaiting() ? '' : legend()?.max }}</span>
+      <span class="hm-legend-value"
+         >{{ awaiting() ? '' : legend()?.max }}{{ !awaiting() && legend()?.capped ? '+' : '' }}</span
+      >
    </div>
 }
 
