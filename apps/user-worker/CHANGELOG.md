@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-15.1
+
+### Changed
+
+- Upgraded `@ehog90/spect-entities` to 6.0.0, which merges the `BackfillProgress` and `OutdatedUsersSnapshot` schemas into `UserBackfillRun` (collection `user_backfill_runs`). Existing documents are not migrated automatically: rename `outdated_users_snapshots` with `db.outdated_users_snapshots.renameCollection('user_backfill_runs')` and drop `backfill_progress`.
+- `BackfillProgressDataService` and `OutdatedUsersSnapshotDataService` are replaced by `UserBackfillRunDataService`. Each outdated users run is now one document, created before the count and keyed by `snapshotId`. It stores `totalUsers`, the user IDs and the processed, updated and failed counts. A cancelled run is stored with the `cancelled` status instead of `failed`.
+- Service-owned index creation is removed; the schema declares its own indices.
+
 ## 2026-11-10.2
 
 ### Changed

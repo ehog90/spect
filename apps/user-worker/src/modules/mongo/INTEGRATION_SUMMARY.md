@@ -1,114 +1,46 @@
-# Spect-Entities 5.8.0 Integration Summary
+# Backfill Run Tracking (spect-entities 6.0.0)
 
-## 📦 Version Update
-Updated `@ehog90/spect-entities` from `^5.4.0` to `^5.8.0` in [package.json](../package.json)
+`@ehog90/spect-entities` 6.0.0 merged `BackfillProgress` and `OutdatedUsersSnapshot` into a single `UserBackfillRun` schema (collection `user_backfill_runs`). One document tracks one outdated users run.
 
-## 🏗️ MongoDB Entities
+## Schema
 
-Two new MongoDB schemas are now part of the spect-entities 5.8.0 release and have been integrated locally:
+- `snapshotId` (unique): run identifier, used as the key for every update
+- `jobId`: job identifier (not unique)
+- `status`: `counting` → `in_progress` → `completed` | `failed` | `cancelled` (`pending` is also allowed by the schema)
+- `totalUsers` (`null` while counting), `processedUsers`, `updatedUsers`, `failedUsers`: progress metrics
+- `userIds[]`: the exact users of the run, kept so it can be resumed after a restart
+- `createdAt`, `completedAt`, `checkHours`, `queryFilters`, `error`
 
-### 1. **BackfillProgress** Schema
-- **File**: [backfill-progress.schema.ts](backfill-progress.schema.ts)
-- **Tracks**: Overall progress of outdated users refresh jobs
-- **Key Fields**: 
-  - `jobId` (unique): Job identifier
-  - `status`: 'counting' → 'started' → 'in_progress' → 'completed'|'failed'|'cancelled'
-  - `total`, `processed`, `updated`, `failed`: Progress metrics
-  - Timestamps for tracking duration
+The schema declares its own indices, so the data service does not create any.
 
-### 2. **OutdatedUsersSnapshot** Schema
-- **File**: [outdated-users-snapshot.schema.ts](outdated-users-snapshot.schema.ts)
-- **Captures**: Point-in-time snapshots of users needing refresh
-- **Key Fields**:
-  - `snapshotId` (unique): Snapshot identifier
-  - `jobId`: Reference to parent BackfillProgress job
-  - `userIds[]`: Array of user IDs for resume capability
-  - `status`: 'pending' → 'in_progress' → 'completed'|'failed'
-  - `queryFilters`: Optional storage of query criteria
+## UserBackfillRunDataService
 
-## 📊 Data Services with Logging
+[user-backfill-run-data.service.ts](services/user-backfill-run-data/user-backfill-run-data.service.ts), registered and exported by [mongo.module.ts](mongo.module.ts).
 
-Two comprehensive data services manage MongoDB operations:
+- `createRun()`: create the run in `counting` status
+- `markStarted()`: store `totalUsers` and `userIds`, set `in_progress`
+- `updateProgress()`: store the processed, updated and failed counts
+- `markCompleted()` / `markFailed()` / `markCancelled()`: finish the run
+- `findBySnapshotId()`, `findByJobId()`, `findActiveRuns()`: lookups
+- `deleteOldRuns()`: cleanup of finished runs
+- `getStats()`: aggregation by status
 
-### **BackfillProgressDataService**
-- **File**: [backfill-progress-data.service.ts](../services/backfill-progress-data/backfill-progress-data.service.ts)
-- **Methods**:
-  - `createJob()` - Create new backfill job
-  - `updateProgress()` - Update status and metrics
-  - `markCompleted()` - Mark job complete with final counts
-  - `markFailed()` - Mark job failed with error
-  - `markCancelled()` - Mark job cancelled
-  - `findByJobId()` - Direct job lookup
-  - `findRecentByStatus()` - Query recent jobs by status
-  - `findActiveRuns()` - Find incomplete jobs
-  - `getStats()` - Aggregation statistics
+## Usage
 
-**Logging**: Each operation logs at debug (📊), info (✅), warn (⚠️), or error (❌) levels
+[user-manager.service.ts](../user-manager/services/user-manager/user-manager.service.ts) (`checkOutdatedUsers`) generates a `jobId` and a `snapshotId` with `nanoid` and:
 
-### **OutdatedUsersSnapshotDataService**
-- **File**: [outdated-users-snapshot-data.service.ts](../services/outdated-users-snapshot-data/outdated-users-snapshot-data.service.ts)
-- **Methods**:
-  - `createSnapshot()` - Capture snapshot from user list
-  - `updateProcessingStatus()` - Track progress during processing
-  - `markCompleted()` - Complete snapshot
-  - `markFailed()` - Mark snapshot failed
-  - `findPendingSnapshots()` - Resume-on-failure enablement
-  - `findByJobId()` - Cross-reference snapshots to job
-  - `findBySnapshotId()` - Direct snapshot lookup
-  - `deleteOldSnapshots()` - TTL-based cleanup
-  - `getStats()` - Aggregation statistics
+1. creates the run before counting
+2. stores the total and the user IDs once the outdated users are loaded
+3. persists the counts every 100 processed users
+4. marks the run completed, failed or cancelled
 
-**Logging**: Comprehensive logging for observability and debugging
+Open item: resuming unfinished runs on startup is not wired in.
 
-## 🔌 Module Integration
+## Migration
 
-Updated [mongo.module.ts](../mongo.module.ts):
-- Registered both schemas via `MongooseModule.forFeature()`
-- Provided both data services for injection
-- Exported services for use in other modules
+Existing documents are not migrated automatically. Rename `outdated_users_snapshots` and drop `backfill_progress`:
 
-```typescript
-MongooseModule.forFeature([
-  { name: User.name, schema: UserSchema },
-  { name: BackfillProgress.name, schema: BackfillProgressSchema },
-  { name: OutdatedUsersSnapshot.name, schema: OutdatedUsersSnapshotSchema },
-])
+```js
+db.outdated_users_snapshots.renameCollection('user_backfill_runs');
+db.backfill_progress.drop();
 ```
-
-## 🎯 Logging Enhancements
-
-Added comprehensive logging to:
-- **BackfillProgressPublisherService**: Kafka publish events
-- **UserManagerService**: Backfill lifecycle tracking
-- **OutdatedUsersConsumerService**: Consumer initialization
-- **BackfillProgressDataService**: Database operations
-- **OutdatedUsersSnapshotDataService**: Database operations
-
-## 🚀 Integration Status
-
-Done in [user-manager.service.ts](../../user-manager/services/user-manager/user-manager.service.ts) (`checkOutdatedUsers`):
-1. **Inject services**: both data services are injected into `UserManagerService`
-2. **Create jobs** when backfill starts: `createJob()` with a nanoid `jobId`
-3. **Create snapshots** after counting: `createSnapshot()` with a nanoid `snapshotId` and the user IDs
-4. **Update progress** during processing: `updateProgress()` every 100 users
-5. **Mark completion** with final metrics: `markCompleted()` on the job and snapshot
-6. **Failure and cancellation**: `markFailed()` / `markCancelled()` on the job; snapshots are marked failed on error or cancellation (the snapshot schema has no `cancelled` status)
-
-Open item:
-- **Resume on startup**: `findPendingSnapshots()` is not yet wired into application bootstrap
-
-## 🔑 Identifiers
-
-`jobId` and `snapshotId` are generated with `nanoid` (direct dependency, v3 for CommonJS compatibility).
-
-## 📈 Index Strategy
-
-Optimized indices for performance:
-- **BackfillProgress**: 
-  - `{ createdAt: -1, status: 1 }` - Recent jobs by status
-  - `{ status: 1, completedAt: 1 }` - Find incomplete/cleanup
-- **OutdatedUsersSnapshot**:
-  - `{ status: 1, createdAt: -1 }` - Pending snapshots (FIFO)
-  - `{ jobId: 1, status: 1 }` - Job-scoped queries
-  - `{ status: 1, completedAt: 1 }` - Cleanup queries
-

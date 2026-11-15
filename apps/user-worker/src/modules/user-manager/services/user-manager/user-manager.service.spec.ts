@@ -4,9 +4,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';
-import { BackfillProgressDataService } from '../../../mongo/services/backfill-progress-data/backfill-progress-data.service';
 import { DaoService } from '../../../mongo/services/dao/dao.service';
-import { OutdatedUsersSnapshotDataService } from '../../../mongo/services/outdated-users-snapshot-data/outdated-users-snapshot-data.service';
+import { UserBackfillRunDataService } from '../../../mongo/services/user-backfill-run-data/user-backfill-run-data.service';
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
 import { BackfillProgressPublisherService } from '../backfill-progress-publisher/backfill-progress-publisher.service';
 import { UserManagerService } from './user-manager.service';
@@ -40,18 +39,13 @@ describe('UserManagerService', () => {
     countOutdatedUsers: ReturnType<typeof vi.fn>;
   };
   let progressPublisher: { publish: ReturnType<typeof vi.fn> };
-  let backfillProgressData: {
-    createJob: ReturnType<typeof vi.fn>;
+  let backfillRuns: {
+    createRun: ReturnType<typeof vi.fn>;
+    markStarted: ReturnType<typeof vi.fn>;
     updateProgress: ReturnType<typeof vi.fn>;
     markCompleted: ReturnType<typeof vi.fn>;
     markFailed: ReturnType<typeof vi.fn>;
     markCancelled: ReturnType<typeof vi.fn>;
-  };
-  let snapshotData: {
-    createSnapshot: ReturnType<typeof vi.fn>;
-    updateProcessingStatus: ReturnType<typeof vi.fn>;
-    markCompleted: ReturnType<typeof vi.fn>;
-    markFailed: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -72,18 +66,13 @@ describe('UserManagerService', () => {
       countOutdatedUsers: vi.fn().mockResolvedValue(0),
     };
     progressPublisher = { publish: vi.fn().mockResolvedValue(undefined) };
-    backfillProgressData = {
-      createJob: vi.fn().mockResolvedValue(undefined),
+    backfillRuns = {
+      createRun: vi.fn().mockResolvedValue(undefined),
+      markStarted: vi.fn().mockResolvedValue(undefined),
       updateProgress: vi.fn().mockResolvedValue(undefined),
       markCompleted: vi.fn().mockResolvedValue(undefined),
       markFailed: vi.fn().mockResolvedValue(undefined),
       markCancelled: vi.fn().mockResolvedValue(undefined),
-    };
-    snapshotData = {
-      createSnapshot: vi.fn().mockResolvedValue(undefined),
-      updateProcessingStatus: vi.fn().mockResolvedValue(undefined),
-      markCompleted: vi.fn().mockResolvedValue(undefined),
-      markFailed: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -97,12 +86,8 @@ describe('UserManagerService', () => {
           useValue: progressPublisher,
         },
         {
-          provide: BackfillProgressDataService,
-          useValue: backfillProgressData,
-        },
-        {
-          provide: OutdatedUsersSnapshotDataService,
-          useValue: snapshotData,
+          provide: UserBackfillRunDataService,
+          useValue: backfillRuns,
         },
       ],
     }).compile();
@@ -319,7 +304,7 @@ describe('UserManagerService', () => {
     logSpy.mockRestore();
   });
 
-  it('tracks each backfill as a job with a snapshot of its users', async () => {
+  it('tracks each backfill as one run with a snapshot of its users', async () => {
     dao.countOutdatedUsers.mockResolvedValue(2);
     dao.getOutdatedUsers.mockReturnValue(
       outdatedCursor({ userId: 'u1' }, { userId: 'u2' }),
@@ -330,38 +315,24 @@ describe('UserManagerService', () => {
 
     await service.checkOutdatedUsers(6);
 
-    const jobId = backfillProgressData.createJob.mock.calls[0][0];
-    expect(jobId).toMatch(/^[A-Za-z0-9_-]{21}$/);
-    expect(backfillProgressData.createJob).toHaveBeenCalledWith(jobId, 6);
-    expect(backfillProgressData.updateProgress).toHaveBeenCalledWith(jobId, {
-      status: 'started',
-      total: 2,
-    });
-
-    const snapshotId = snapshotData.createSnapshot.mock.calls[0][0];
+    const [snapshotId, jobId] = backfillRuns.createRun.mock.calls[0];
     expect(snapshotId).toMatch(/^[A-Za-z0-9_-]{21}$/);
-    expect(snapshotData.createSnapshot).toHaveBeenCalledWith(
-      snapshotId,
-      jobId,
-      ['u1', 'u2'],
-      6,
-    );
-    expect(snapshotData.updateProcessingStatus).toHaveBeenCalledWith(
-      snapshotId,
-      0,
-      'in_progress',
-    );
-
-    expect(backfillProgressData.markCompleted).toHaveBeenCalledWith(jobId, {
-      processed: 2,
-      updated: 1,
-      failed: 1,
+    expect(jobId).toMatch(/^[A-Za-z0-9_-]{21}$/);
+    expect(backfillRuns.createRun).toHaveBeenCalledWith(snapshotId, jobId, 6);
+    expect(backfillRuns.markStarted).toHaveBeenCalledWith(snapshotId, 2, [
+      'u1',
+      'u2',
+    ]);
+    expect(backfillRuns.markCompleted).toHaveBeenCalledWith(snapshotId, {
+      processedUsers: 2,
+      updatedUsers: 1,
+      failedUsers: 1,
     });
-    expect(snapshotData.markCompleted).toHaveBeenCalledWith(snapshotId);
-    expect(backfillProgressData.markFailed).not.toHaveBeenCalled();
+    expect(backfillRuns.markFailed).not.toHaveBeenCalled();
+    expect(backfillRuns.markCancelled).not.toHaveBeenCalled();
   });
 
-  it('marks the job and snapshot failed when the backfill errors', async () => {
+  it('marks the run failed when the backfill errors', async () => {
     dao.countOutdatedUsers.mockResolvedValue(1);
     dao.getOutdatedUsers.mockReturnValue(outdatedCursor({ userId: 'u1' }));
     dao.getOutdatedUsers.mockImplementationOnce(() => {
@@ -370,16 +341,15 @@ describe('UserManagerService', () => {
 
     await expect(service.checkOutdatedUsers(6)).rejects.toThrow('mongo down');
 
-    const jobId = backfillProgressData.createJob.mock.calls[0][0];
-    expect(backfillProgressData.markFailed).toHaveBeenCalledWith(
-      jobId,
+    const snapshotId = backfillRuns.createRun.mock.calls[0][0];
+    expect(backfillRuns.markFailed).toHaveBeenCalledWith(
+      snapshotId,
       'Error: mongo down',
     );
-    expect(snapshotData.createSnapshot).not.toHaveBeenCalled();
-    expect(snapshotData.markFailed).not.toHaveBeenCalled();
+    expect(backfillRuns.markStarted).not.toHaveBeenCalled();
   });
 
-  it('marks the job cancelled when a run is cancelled before backfilling', async () => {
+  it('marks the run cancelled when a run is cancelled before backfilling', async () => {
     const controller = new AbortController();
     dao.countOutdatedUsers.mockImplementation(async () => {
       controller.abort();
@@ -388,10 +358,10 @@ describe('UserManagerService', () => {
 
     await service.checkOutdatedUsers(6, controller.signal);
 
-    const jobId = backfillProgressData.createJob.mock.calls[0][0];
-    expect(backfillProgressData.markCancelled).toHaveBeenCalledWith(jobId);
+    const snapshotId = backfillRuns.createRun.mock.calls[0][0];
+    expect(backfillRuns.markCancelled).toHaveBeenCalledWith(snapshotId);
     expect(dao.getOutdatedUsers).not.toHaveBeenCalled();
-    expect(snapshotData.createSnapshot).not.toHaveBeenCalled();
+    expect(backfillRuns.markStarted).not.toHaveBeenCalled();
   });
 
   it('backfills every outdated user found, not a random subset', async () => {
