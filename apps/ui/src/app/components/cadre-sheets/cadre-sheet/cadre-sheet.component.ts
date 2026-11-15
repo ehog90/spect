@@ -90,6 +90,12 @@ export class CadreSheetComponent {
    );
    private readonly reloadTick = signal(0);
    private readonly userHeader = viewChild(UserHeaderComponent);
+   private readonly userHeatmap = viewChild<HeatmapComponent>('userHeatmap');
+   // Treated as loading until the heatmap exists, so the selector never flashes in its idle state first.
+   protected readonly heatmapLoading = computed(() => {
+      const heatmap = this.userHeatmap();
+      return !heatmap || (heatmap.awaiting() && !heatmap.streamMonitor().error);
+   });
    /** Null until the avatar has loaded, so the sheet keeps the theme colours until then. */
    protected readonly sheetPalette = computed(() => this.userHeader()?.palette() ?? null);
    protected readonly sheetPrimaryRgb = computed(() => {
@@ -112,6 +118,7 @@ export class CadreSheetComponent {
    public readonly forumData = signal<Record<string, WatchedForum>>({});
    public readonly labelActivity = signal<UserActivity | null>(null);
    public readonly profilesUnderLabel = signal<User[] | null>(null);
+   public readonly heatmapTab = signal<'user' | 'label'>('user');
    public readonly idVisible = signal(false);
    public readonly customNameDraft = signal<string | null>(null);
    public readonly labelDraft = signal<string | null>(null);
@@ -331,6 +338,7 @@ export class CadreSheetComponent {
       this.labelDraft.set(user.label);
       this.labelActivity.set(null);
       this.profilesUnderLabel.set(null);
+      this.heatmapTab.set('user');
       const forums: Record<string, WatchedForum> = {};
       watchedForums.forEach((forum) => (forums[forum.disqusID] = forum));
       this.forumData.set(forums);

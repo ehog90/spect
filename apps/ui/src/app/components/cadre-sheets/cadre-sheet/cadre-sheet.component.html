@@ -12,6 +12,14 @@
       </div>
       <div class="uf-section uf-sk-section">
          <div class="uf-sk-section-head"></div>
+         <div class="uf-tabs uf-tabs-loading" aria-hidden="true">
+            <button type="button" class="uf-tab uf-tab-active" disabled tabindex="-1">
+               <fa-icon icon="user" />Felhasználó
+            </button>
+            <button type="button" class="uf-tab" disabled tabindex="-1">
+               <fa-icon icon="tag" />Címke
+            </button>
+         </div>
          <div class="uf-sk-heatmap"></div>
       </div>
       <div class="uf-section uf-sk-section uf-benchmark">
@@ -41,10 +49,53 @@
 
    <section class="uf-section">
       <h5 class="uf-section-title"><fa-icon icon="fire" />Hőtérkép</h5>
-      <regor-heatmap [userId]="user.userId" [animations]="false" />
-      @if (labelActivity()) {
-         <h6 class="uf-subtitle">Címke hőtérkép</h6>
-         <regor-heatmap [userId]="user.userId" [activity]="labelActivity()" [animations]="false" />
+      <div
+         class="uf-tabs"
+         role="tablist"
+         aria-label="Hőtérkép típusa"
+         [class.uf-tabs-loading]="heatmapLoading()"
+         [attr.aria-busy]="heatmapLoading()"
+      >
+         <button
+            type="button"
+            role="tab"
+            class="uf-tab"
+            [class.uf-tab-active]="heatmapTab() === 'user'"
+            [attr.aria-selected]="heatmapTab() === 'user'"
+            (click)="heatmapTab.set('user')"
+         >
+            <fa-icon icon="user" />
+            Felhasználó
+         </button>
+         <button
+            type="button"
+            role="tab"
+            class="uf-tab"
+            [class.uf-tab-active]="heatmapTab() === 'label'"
+            [attr.aria-selected]="heatmapTab() === 'label'"
+            [disabled]="!user.label"
+            [attr.title]="user.label ? null : 'A felhasználóhoz nincs címke társítva'"
+            (click)="heatmapTab.set('label')"
+         >
+            <fa-icon icon="tag" />
+            @if (user.label; as label) {
+               <span class="uf-tab-label">{{ label }}</span>
+            } @else {
+               Címke
+            }
+         </button>
+      </div>
+      <div class="uf-tab-panel" role="tabpanel" [hidden]="heatmapTab() !== 'user'">
+         <regor-heatmap #userHeatmap [userId]="user.userId" [animations]="false" />
+      </div>
+      @if (user.label) {
+         <div class="uf-tab-panel" role="tabpanel" [hidden]="heatmapTab() !== 'label'">
+            @if (labelActivity(); as activity) {
+               <regor-heatmap [userId]="user.userId" [activity]="activity" [animations]="false" />
+            } @else {
+               <div class="uf-sk-heatmap" aria-hidden="true"></div>
+            }
+         </div>
       }
    </section>
 

@@ -45,7 +45,7 @@
       (cellClick)="click3dCell($event)"
    />
 } @else {
-   <div class="hm-card">
+   <div class="hm-card" [class.hm-card-loading]="isLoading()">
       <div #scroller class="hm-scroll" [style.--hm-reserved]="reservedHeight() + 'px'">
          @if (isLoading()) {
             <div

@@ -67,6 +67,42 @@
       0 0.6rem 1.4rem -0.9rem rgba(0, 0, 0, 0.55);
 }
 
+// Shimmer sweep over the whole card while the activity loads, clipped to the card's rounded corners.
+.hm-card-loading {
+   position: relative;
+   overflow: hidden;
+   isolation: isolate;
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+         100deg,
+         transparent 20%,
+         rgba(var(--bs-primary-rgb), 0.2) 50%,
+         transparent 80%
+      );
+      transform: translateX(-100%);
+      animation: hm-card-shimmer 1.6s ease-in-out infinite;
+      will-change: transform;
+   }
+}
+
+@keyframes hm-card-shimmer {
+   to {
+      transform: translateX(100%);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-card-loading::after {
+      animation: none;
+      display: none;
+   }
+}
+
 .hm-scroll {
    // Fixed height: chart + vertical padding + room for the scrollbar track, so the card never changes size
    // between the idle, skeleton and loaded states. Content that does not fit is clipped (overflow-y hidden).

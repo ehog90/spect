@@ -1,5 +1,9 @@
 :host {
    display: block;
+   --uf-tabs-height: 2.25rem;
+   // Toolbar + card (24 rows of 16px, date axis, scrollbar track) + legend of a loaded heatmap is ~574px; the
+   // floor sits just above it so the loading skeleton, the label placeholder and the loaded heatmap are equally tall.
+   --uf-heatmap-height: 36rem;
 }
 
 .uf-search {
@@ -101,6 +105,103 @@
 
    .uf-details[open] > summary & {
       transform: translateY(25%) rotate(-135deg);
+   }
+}
+
+.uf-tabs {
+   display: inline-flex;
+   align-items: center;
+   box-sizing: border-box;
+   height: var(--uf-tabs-height);
+   margin-bottom: 0.6rem;
+   padding: 0.2rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.08);
+}
+
+.uf-tab {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.25rem 0.9rem;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: inherit;
+   font-size: 0.78rem;
+   font-weight: 700;
+   cursor: pointer;
+   transition:
+      background 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.22s ease;
+
+   &:hover:not(:disabled):not(.uf-tab-active) {
+      background: rgba(var(--bs-primary-rgb), 0.16);
+   }
+
+   &.uf-tab-active {
+      background: var(--bs-primary);
+      color: #14171a;
+      box-shadow: 0 0.3rem 0.8rem -0.3rem rgba(var(--bs-primary-rgb), 0.6);
+   }
+
+   &.uf-tab-active:disabled {
+      opacity: 1;
+      cursor: default;
+   }
+
+   &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+   }
+}
+
+.uf-tab-label {
+   max-width: 12rem;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+// Selector placeholder while the sheet loads: same footprint as the real bar, content hidden, standard skeleton shimmer.
+.uf-tabs-loading {
+   position: relative;
+   overflow: hidden;
+   isolation: isolate;
+   border-color: transparent;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   pointer-events: none;
+
+   .uf-tab {
+      visibility: hidden;
+   }
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+         100deg,
+         transparent 20%,
+         rgba(var(--bs-primary-rgb), 0.2) 50%,
+         transparent 80%
+      );
+      transform: translateX(-100%);
+      animation: uf-shimmer 1.6s ease-in-out infinite;
+      will-change: transform;
+   }
+}
+
+// Same floor as the loading skeleton so switching tabs and loading the label data do not move the content below.
+.uf-tab-panel {
+   min-height: var(--uf-heatmap-height);
+
+   &[hidden] {
+      display: none;
    }
 }
 
@@ -464,7 +565,7 @@
 }
 
 .uf-sk-heatmap {
-   min-height: 32rem;
+   height: var(--uf-heatmap-height);
    border-radius: 0.5rem;
    background: rgba(var(--bs-primary-rgb), 0.06);
 }
@@ -491,6 +592,7 @@
    .uf-sk-avatar,
    .uf-sk-line,
    .uf-sk-section-head,
+   .uf-tabs-loading,
    .uf-sk-heatmap,
    .uf-sk-benchmark,
    .uf-sk-tile {
