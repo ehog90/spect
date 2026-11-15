@@ -1,3 +1,5 @@
+import type { Chart } from 'angular-highcharts';
+
 export enum ChartType {
    Line = 'line',
    Spline = 'spline',
@@ -15,6 +17,16 @@ export type ForumStat = {
 export type ActivityRange = {
    start: Date;
    end: Date;
+};
+
+/** Options accepted by `angular-highcharts`' `Chart`, whose bundled Highcharts typings differ slightly from `highcharts`. */
+export type AngularChartOptions = ConstructorParameters<typeof Chart>[0];
+
+/** One value line of a chart tooltip card. */
+export type ChartTooltipRow = {
+   color: string;
+   label: string;
+   value: string;
 };
 
 export type HighchartsForumData = {

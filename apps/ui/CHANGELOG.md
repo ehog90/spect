@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-15-1
+
+### Changed
+
+- Outdated users history chart follows the `UserBackfillRun` snapshot schema (`user_backfill_runs`). Series are keyed on the `series` field (`UserBackfillSeries`), not the display name. The component is now `UserBackfillRunsChartComponent` (`regor-user-backfill-runs-chart`).
+- New `Run time (sec)` series on its own right axis. Points with a `null` value (total users and progress while a run is counting) are left as gaps.
+- Snapshot status labels include `counting` ("Számlálás") and `cancelled` ("Megszakítva").
+- The run history chart and the cadre sheet benchmark chart ("Elfogadottság") are gradient area charts with a shared look (`area-chart.helper.ts`): faint gridlines, a marker on the newest point, and a card-style tooltip.
+  - Hungarian UI strings: the zoom reset button ("Nagyítás visszaállítása"), month and weekday names, number separators, and the run history series names (previously English from the API).
+  - Phone layout (≤520 px): shorter chart height, centred legend, smaller axis labels, and the run history's two right-hand axes hidden (the tooltip still shows those values). On touch screens only pinching zooms, so a one-finger drag scrubs the tooltip.
+
 ## 2026-11-13-1
 
 ### Changed

@@ -2,11 +2,11 @@
    display: block;
 }
 
-.oubh-chart {
-   height: 280px;
+.ubr-chart {
+   height: clamp(240px, 66vw, 300px);
 }
 
-.oubh-empty {
+.ubr-empty {
    margin: 0;
    font-size: 0.85rem;
    opacity: 0.7;

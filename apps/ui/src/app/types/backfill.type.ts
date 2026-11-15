@@ -47,17 +47,30 @@ export type BackfillResult = {
    endTime: string | Date;
 };
 
-export type OutdatedUsersSnapshotStatus = 'pending' | 'in_progress' | 'completed' | 'failed';
+export type OutdatedUsersSnapshotStatus =
+   | 'pending'
+   | 'counting'
+   | 'in_progress'
+   | 'completed'
+   | 'failed'
+   | 'cancelled';
 
-/** Point of a snapshot series. `x` is the snapshot's `createdAt` in epoch milliseconds. */
+/** Key of a series in the Highcharts response. `name` is only for display. */
+export type UserBackfillSeries = 'TotalUsers' | 'ProcessedUsers' | 'ProgressPercent' | 'RunTimeSec';
+
+/**
+ * Point of a snapshot series. `x` is the snapshot's `createdAt` in epoch milliseconds.
+ * `y` is null when the value is not known yet (e.g. total users while the run is counting).
+ */
 export type OutdatedUsersSnapshotPoint = {
    x: number;
-   y: number;
+   y: number | null;
    snapshotId: string;
    status: OutdatedUsersSnapshotStatus;
 };
 
 export type OutdatedUsersSnapshotSeries = {
+   series: UserBackfillSeries;
    name: string;
    data: OutdatedUsersSnapshotPoint[];
 };

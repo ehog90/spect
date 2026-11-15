@@ -53,8 +53,8 @@ Messages are emitted in this order: `counting` → `started` → `in_progress` (
 
 The backfill page also shows "Korábbi felhasználói visszatöltések", a Highcharts chart of past runs. It is not live: it loads `GET /api/outdated-users-snapshots/highcharts` once when the page opens (`HighchartsDataService.getOutdatedUsersSnapshotSeries()`), and the chart does not refresh while the page stays open.
 
-- Series: `Total users` and `Processed users` on the left axis (counts), `Progress (%)` on a right axis fixed to 0–100.
-- Each point is one snapshot at its `createdAt`. The tooltip shows the snapshot's status and `snapshotId`.
+- Series: `Total users` and `Processed users` on the left axis (counts), `Progress (%)` on a right axis fixed to 0–100, and `Run time (sec)` on a second right axis. Each series carries a `series` key (`UserBackfillSeries`: `TotalUsers`, `ProcessedUsers`, `ProgressPercent`, `RunTimeSec`); the chart keys its styling on that, and `name` is only the display label.
+- Each point is one snapshot at its `createdAt`. `y` is `null` for `Total users` and `Progress (%)` while the run is counting, which leaves a gap. The tooltip shows the snapshot's status and `snapshotId`.
 - While loading, nothing is shown. When there are no points, or the request fails (the error is toasted), it shows "Még nincs korábbi futás.".
 
 ## Source of truth

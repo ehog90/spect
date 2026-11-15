@@ -1,5 +1,12 @@
 import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+   areaSeries,
+   baseAreaChartOptions,
+   formatTooltipTime,
+   renderTooltipCard,
+} from '@app/helpers/area-chart.helper';
+import { AngularChartOptions } from '@app/types/chart.type';
 import { UserBenchmark } from '@app/types/user.type';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
@@ -15,17 +22,10 @@ const REPUTATION_BANDS = [
    { from: 3, to: 9999, color: '40, 167, 69', label: 'Magas' },
 ];
 
-const FONT_FAMILY = 'manrope, sans-serif';
-
-const tooltipTimeFormat = new Intl.DateTimeFormat('hu-HU', {
-   year: 'numeric',
-   month: 'long',
-   day: 'numeric',
-   hour: '2-digit',
-   minute: '2-digit',
+const reputationFormat = new Intl.NumberFormat('hu-HU', {
+   minimumFractionDigits: 3,
+   maximumFractionDigits: 3,
 });
-const axisDateFormat = new Intl.DateTimeFormat('hu-HU', { year: '2-digit', month: 'short', day: 'numeric' });
-const reputationFormat = new Intl.NumberFormat('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const countFormat = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
 
 type SeriesKey = 'reputation' | 'likes' | 'posts';
@@ -36,33 +36,16 @@ const SERIES_FORMAT: Record<SeriesKey, Intl.NumberFormat> = {
    posts: countFormat,
 };
 
-function escapeHtml(value: string): string {
-   return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-}
-
 function renderTooltip(hovered: Highcharts.Point, textColor: string): string {
-   const points = hovered.points ?? [hovered];
-   const rows = points
+   const rows = (hovered.points ?? [hovered])
       .filter((point) => point.y != null)
-      .map((point) => {
-         const format = SERIES_FORMAT[point.series.options.id as SeriesKey] ?? countFormat;
-         return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
-   <span style="flex:none;width:8px;height:8px;border-radius:50%;background:${escapeHtml(String(point.color))}"></span>
-   <span style="flex:1;min-width:0">${escapeHtml(point.series.name)}</span>
-   <span style="font-variant-numeric:tabular-nums;font-weight:700">${format.format(point.y ?? 0)}</span>
-</div>`;
-      })
-      .join('');
+      .map((point) => ({
+         color: String(point.color),
+         label: point.series.name,
+         value: (SERIES_FORMAT[point.series.options.id as SeriesKey] ?? countFormat).format(point.y ?? 0),
+      }));
 
-   return `<div style="min-width:180px;padding:10px 14px;color:${textColor};font:600 0.8rem ${FONT_FAMILY}">
-   <div style="opacity:0.7;font-size:0.75rem;margin-bottom:6px">${tooltipTimeFormat.format(new Date(hovered.x))}</div>
-   ${rows}
-</div>`;
+   return renderTooltipCard(formatTooltipTime(hovered.x), rows, textColor);
 }
 
 @Component({
@@ -105,78 +88,29 @@ export class BenchmarkChartComponent {
          .getPropertyValue('--bs-primary')
          .trim();
       const mainColor = this.accent() || inheritedPrimary || PRIMARY_COLOR_FALLBACK;
-      const labelStyle = { color: mainColor, fontSize: '12px' };
+      const labelStyle = { color: mainColor, fontSize: '11px', opacity: 0.75 };
       const points = history
          .map((entry) => ({ entry, time: Date.parse(entry.at as string) }))
          .filter(({ time }) => !Number.isNaN(time))
          .sort((a, b) => a.time - b.time);
 
       const toData = (pick: (entry: UserBenchmark) => number | undefined): Highcharts.PointOptionsObject[] =>
-         points.map(({ entry, time }, index) => ({
-            x: time,
-            y: pick(entry) ?? null,
-            // Highlight only the newest value; the rest of the line stays clean.
-            marker: index === points.length - 1 ? { enabled: true, radius: 4 } : undefined,
-         }));
+         points.map(({ entry, time }) => ({ x: time, y: pick(entry) ?? null }));
 
-      const lineSeries = (
-         id: SeriesKey,
-         name: string,
-         yAxis: number,
-         color: string,
-         pick: (entry: UserBenchmark) => number | undefined,
-         extra: Omit<Highcharts.SeriesSplineOptions, 'type'> = {},
-      ): Highcharts.SeriesSplineOptions => ({
-         type: 'spline',
-         id,
-         name,
-         yAxis,
-         color,
-         data: toData(pick),
-         ...extra,
+      const base = baseAreaChartOptions(mainColor, colors.backgroundColor, {
+         // Upvotes and comments are shape-only context, so the reputation scale is the only one worth the room.
+         yAxis: [{ labels: { style: { ...labelStyle, fontSize: '10px' } } }],
       });
 
       return new Chart({
-         time: {
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-         },
-         chart: {
-            backgroundColor: 'transparent',
-            animation: false,
-            spacing: [8, 8, 8, 4],
-            style: { fontFamily: FONT_FAMILY },
-            zooming: { type: 'x', pinchType: 'x' },
-         },
-         title: { text: '' },
-         legend: {
-            align: 'left',
-            itemDistance: 16,
-            symbolRadius: 6,
-            itemStyle: { font: `600 0.8rem ${FONT_FAMILY}`, color: mainColor },
-            itemHoverStyle: { color: mainColor },
-            itemHiddenStyle: { color: mainColor, opacity: 0.35 },
-         },
-         xAxis: {
-            type: 'datetime',
-            lineColor: 'transparent',
-            tickLength: 0,
-            gridLineWidth: 0,
-            crosshair: { width: 1, color: 'rgba(128, 128, 128, 0.45)', dashStyle: 'ShortDot' },
-            labels: {
-               style: labelStyle,
-               formatter(this: Highcharts.AxisLabelsFormatterContextObject) {
-                  return axisDateFormat.format(new Date(Number(this.value)));
-               },
-            },
-         },
+         ...base,
          yAxis: [
             {
                title: { text: undefined },
                minRange: 0.8,
                tickLength: 0,
                lineWidth: 0,
-               gridLineColor: 'rgba(128, 128, 128, 0.16)',
-               gridLineDashStyle: 'Dash',
+               gridLineColor: 'rgba(128, 128, 128, 0.12)',
                labels: {
                   style: labelStyle,
                   formatter(this: Highcharts.AxisLabelsFormatterContextObject) {
@@ -186,13 +120,13 @@ export class BenchmarkChartComponent {
                plotBands: REPUTATION_BANDS.map(({ from, to, color, label }) => ({
                   from,
                   to,
-                  color: `rgba(${color}, 0.08)`,
+                  color: `rgba(${color}, 0.06)`,
                   label: {
                      text: label,
                      align: 'right',
                      x: -6,
                      y: 14,
-                     style: { color: mainColor, opacity: 0.55, fontSize: '11px', fontWeight: '700' },
+                     style: { color: mainColor, opacity: 0.5, fontSize: '10px', fontWeight: '700' },
                   },
                })),
             },
@@ -201,38 +135,42 @@ export class BenchmarkChartComponent {
             { title: { text: undefined }, visible: false, minRange: 50 },
          ],
          tooltip: {
-            shared: true,
-            useHTML: true,
-            padding: 0,
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: 'rgba(128, 128, 128, 0.25)',
-            backgroundColor: colors.backgroundColor,
-            shadow: { color: 'rgba(0, 0, 0, 0.25)', offsetY: 4, width: 16, opacity: 0.15 },
+            ...base.tooltip,
             formatter(this: Highcharts.Point) {
                return renderTooltip(this, mainColor);
             },
          },
-         plotOptions: {
-            series: {
-               animation: false,
-               lineWidth: 2,
-               marker: { enabled: false, states: { hover: { enabled: true, radius: 3 } } },
-               states: { inactive: { opacity: 0.65 } },
-            },
-         },
          series: [
-            lineSeries('reputation', 'Elfogadottság', 0, mainColor, (entry) => entry.reputation, {
+            areaSeries({
+               id: 'reputation',
+               name: 'Elfogadottság',
+               yAxis: 0,
+               color: mainColor,
+               fillOpacity: 0.4,
                lineWidth: 2.5,
                zIndex: 3,
+               data: toData((entry) => entry.reputation),
             }),
-            lineSeries('likes', 'Upvote-ok', 1, UPVOTES_COLOR, (entry) => entry.likes, { zIndex: 2 }),
-            lineSeries('posts', 'Kommentek', 2, COMMENTS_COLOR, (entry) => entry.posts, {
+            areaSeries({
+               id: 'likes',
+               name: 'Upvote-ok',
+               yAxis: 1,
+               color: UPVOTES_COLOR,
+               fillOpacity: 0.16,
+               zIndex: 2,
+               data: toData((entry) => entry.likes),
+            }),
+            areaSeries({
+               id: 'posts',
+               name: 'Kommentek',
+               yAxis: 2,
+               color: COMMENTS_COLOR,
+               fillOpacity: 0.12,
                dashStyle: 'ShortDash',
                zIndex: 1,
+               data: toData((entry) => entry.posts),
             }),
          ],
-         credits: { enabled: false },
-      });
+      } as AngularChartOptions);
    }
 }
