@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-15-1
+
+### Changed
+- The outdated-users snapshot schema is now `UserBackfillRun` and is stored in the `user_backfill_runs` collection (previously `outdated_users_snapshots`). The `/api/outdated-users-snapshots` endpoints keep their paths and return the same fields, with these differences:
+  - `status` accepts `pending`, `counting`, `in_progress`, `completed`, `failed` or `cancelled`. Query validation for `status` on both list endpoints uses the same set.
+  - `totalUsers` is `null` while the run is counting. The Highcharts `Total users` and `Progress (%)` points are `null` in that case.
+  - New fields `updatedUsers` and `failedUsers` (both integers, default `0`).
+  - `snapshotId` is required and unique. `jobId` is not unique.
+  - New field `runTimeSec`: seconds from `createdAt` to `completedAt`, rounded to one decimal. It is `null` until the run completes. It is computed on read and not stored.
+  - The Highcharts response adds a `Run time (sec)` series. Each series has a `series` field from the `UserBackfillSeries` enum for clients to key on, and a `name` for display. The enum values are `TotalUsers` (`Total users`), `ProcessedUsers` (`Processed users`), `ProgressPercent` (`Progress (%)`) and `RunTimeSec` (`Run time (sec)`).
+- The `user_backfill_runs` collection gets the same four indexes as before at API startup.
+
+### Migration
+- Existing data is not migrated automatically. Rename the collection with `db.outdated_users_snapshots.renameCollection('user_backfill_runs')` and set `updatedUsers` and `failedUsers` to `0` on documents that lack them. The `backfill_progress` collection is not used by this version and can be dropped.
+- Stop the API before running the migration. An API running this version creates an empty `user_backfill_runs` collection at startup, which the rename then cannot replace.
+
 ## 2026-11-11-1
 
 ### Added

@@ -10,26 +10,27 @@ using SpectBackend.Interfaces;
 namespace SpectBackend.Controllers
 {
     [Route("/api/outdated-users-snapshots")]
-    public class OutdatedUsersSnapshotsController : Controller
+    public class UserBackfillRunsController : Controller
     {
         private readonly IMongoDao _mongoDao;
 
-        public OutdatedUsersSnapshotsController(IMongoDao mongoDao)
+        public UserBackfillRunsController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
         }
 
         [HttpGet("")]
-        public async Task<ActionResult<IEnumerable<OutdatedUsersSnapshot>>> GetSnapshots(
+        public async Task<ActionResult<IEnumerable<UserBackfillRun>>> GetSnapshots(
             CancellationToken cancellationToken,
             [FromQuery] string status = null,
             [FromQuery] string jobId = null,
             [FromQuery] int limit = 50,
             [FromQuery] int offset = 0)
         {
-            if (status != null && !OutdatedUsersSnapshot.ValidStatuses.Contains(status))
+            if (status != null && !UserBackfillRun.ValidStatuses.Contains(status))
             {
-                return new BadRequestObjectResult("status must be one of: pending, in_progress, completed, failed.");
+                return new BadRequestObjectResult(
+                    "status must be one of: pending, counting, in_progress, completed, failed, cancelled.");
             }
             if (limit < 1 || limit > 200)
             {
@@ -46,7 +47,7 @@ namespace SpectBackend.Controllers
         }
 
         [HttpGet("{snapshotId}")]
-        public async Task<ActionResult<OutdatedUsersSnapshot>> GetSnapshot([FromRoute] string snapshotId,
+        public async Task<ActionResult<UserBackfillRun>> GetSnapshot([FromRoute] string snapshotId,
             CancellationToken cancellationToken)
         {
             var result = await _mongoDao.GetOutdatedUsersSnapshotAsync(cancellationToken, snapshotId);
@@ -64,9 +65,10 @@ namespace SpectBackend.Controllers
             [FromQuery] string jobId = null,
             [FromQuery] int limit = 50)
         {
-            if (status != null && !OutdatedUsersSnapshot.ValidStatuses.Contains(status))
+            if (status != null && !UserBackfillRun.ValidStatuses.Contains(status))
             {
-                return new BadRequestObjectResult("status must be one of: pending, in_progress, completed, failed.");
+                return new BadRequestObjectResult(
+                    "status must be one of: pending, counting, in_progress, completed, failed, cancelled.");
             }
             if (limit < 1 || limit > 200)
             {

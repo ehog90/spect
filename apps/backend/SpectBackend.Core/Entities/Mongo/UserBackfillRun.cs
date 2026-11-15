@@ -6,9 +6,10 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace SpectBackend.Entities.Mongo
 {
     [BsonIgnoreExtraElements]
-    public class OutdatedUsersSnapshot
+    public class UserBackfillRun
     {
-        public static readonly string[] ValidStatuses = { "pending", "in_progress", "completed", "failed" };
+        public static readonly string[] ValidStatuses =
+            { "pending", "counting", "in_progress", "completed", "failed", "cancelled" };
 
         [BsonElement("snapshotId")] [Required] public string SnapshotId { get; set; }
 
@@ -23,9 +24,20 @@ namespace SpectBackend.Entities.Mongo
 
         [BsonElement("checkHours")] public double CheckHours { get; set; }
 
-        [BsonElement("totalUsers")] public int TotalUsers { get; set; }
+        // Null while the run is counting users.
+        [BsonElement("totalUsers")] public int? TotalUsers { get; set; }
 
         [BsonElement("processedUsers")] public int ProcessedUsers { get; set; }
+
+        [BsonElement("updatedUsers")] public int UpdatedUsers { get; set; }
+
+        [BsonElement("failedUsers")] public int FailedUsers { get; set; }
+
+        // Null until the run completes. Computed from createdAt and completedAt, so it is not stored.
+        [BsonIgnore]
+        public double? RunTimeSec => CompletedAt.HasValue
+            ? Math.Round((CompletedAt.Value - CreatedAt).TotalSeconds, 1)
+            : null;
 
         [BsonElement("queryFilters")] [BsonIgnoreIfNull]
         public Dictionary<string, object> QueryFilters { get; set; }
