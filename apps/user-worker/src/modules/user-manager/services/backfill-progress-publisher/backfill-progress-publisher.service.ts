@@ -14,6 +14,8 @@ export type OutdatedUsersBackfillProgressMessage = {
   processed: number;
   updated: number;
   failed: number;
+  // 100 when status is 'completed', otherwise undefined
+  finalCompleted?: number;
 };
 
 @Injectable()

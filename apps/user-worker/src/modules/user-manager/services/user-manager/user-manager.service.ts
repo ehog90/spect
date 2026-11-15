@@ -273,6 +273,7 @@ export class UserManagerService {
         processed: updated + failed,
         updated,
         failed,
+        finalCompleted: 100,
       });
     } catch (error) {
       await this.recordFailure(jobId, snapshotId, error);
