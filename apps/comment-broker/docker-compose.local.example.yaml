@@ -27,6 +27,7 @@ services:
         - DISQUS_LIVE_USER_AGENT=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36
         - LIVE_STREAM_MAX_THREADS=100
         - RECENT_ACTIVE_USERS_MINUTES=15
+        - OUTDATED_USERS_CRON=30 11,23 * * *
 networks:
   spect:
     external: true

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-15.1
+
+### Changed
+
+- The `OutdatedUsersCheckService` cron expression is now read from `OUTDATED_USERS_CRON` (default `30 11,23 * * *`). The `check_outdated_users` command is published at `11:30` and `23:30` o'clock instead of once a day at `22:00`. The timezone is still `OUTDATED_USERS_CRON_TZ` (default `Europe/Budapest`).
+
 ## 2026-11-10.1
 
 ### Changed
