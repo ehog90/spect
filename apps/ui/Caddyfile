@@ -1,8 +1,16 @@
 {
     auto_https off
+    # Default grace period is infinite-ish for long-lived streams (WebSocket/SSE
+    # via flush_interval -1), so shutdown hangs until Docker SIGKILLs it.
+    # Must stay below the compose stop_grace_period.
+    grace_period 10s
 }
 
 :5003 {
+    handle /healthz {
+        respond "ok" 200
+    }
+
     encode gzip
 
     @backfill path_regexp backfill ^/api/backfill/?(.*)$
