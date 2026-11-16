@@ -112,8 +112,8 @@ export function renderTooltipCard(
       .map(
          (row) => `<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
    <span style="flex:none;width:8px;height:8px;border-radius:3px;background:${escapeHtml(row.color)}"></span>
-   <span style="flex:1;min-width:0;opacity:0.85">${escapeHtml(row.label)}</span>
-   <span style="font-variant-numeric:tabular-nums;font-weight:700">${escapeHtml(row.value)}</span>
+   <span style="flex:1;min-width:0;opacity:0.85;white-space:normal;overflow-wrap:anywhere">${escapeHtml(row.label)}</span>
+   <span style="flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700">${escapeHtml(row.value)}</span>
 </div>`,
       )
       .join('');
@@ -121,7 +121,9 @@ export function renderTooltipCard(
       ? `<div style="opacity:0.65;font-size:0.72rem;margin-top:8px;padding-top:6px;border-top:1px solid rgba(128,128,128,0.25)">${escapeHtml(footer)}</div>`
       : '';
 
-   return `<div style="min-width:min(200px,60vw);max-width:80vw;padding:10px 14px;color:${textColor};font:600 0.8rem ${CHART_FONT_FAMILY}">
+   // Highcharts measures the label once and gives it a nowrap box; a fixed width (instead of content-sized)
+   // keeps the measurement independent of font fallback, which is what made iOS Safari text spill out of the card.
+   return `<div style="box-sizing:border-box;width:min(240px,calc(100vw - 56px));padding:10px 14px;white-space:normal;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;color:${textColor};font:600 0.8rem ${CHART_FONT_FAMILY}">
    <div style="opacity:0.65;font-size:0.72rem;margin-bottom:6px">${escapeHtml(title)}</div>
    ${rowsHtml}
    ${footerHtml}

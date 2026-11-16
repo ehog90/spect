@@ -108,6 +108,8 @@ function renderTooltip(
          ></div>
       } @else if (series()) {
          <p class="ubr-empty">Még nincs korábbi futás.</p>
+      } @else {
+         <div class="shimmer ubr-loading" role="status" aria-label="Diagram betöltése"></div>
       }
    `,
    styleUrl: './user-backfill-runs-chart.component.scss',
