@@ -208,6 +208,20 @@ namespace SpectBackend.Services
             if (offset != 0) findOptions.Skip = offset;
             if (batchSize != 0) findOptions.BatchSize = batchSize;
             findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            // The unanchored case-insensitive regex can't use an index, so pin the index that bounds the work:
+            // with users, read only their comments via { comment.author.userId: 1 } and sort the (small) match
+            // set; without users, walk { comment.time: -1 } newest-first and stop as soon as `limit` matches
+            // are found, with no blocking sort.
+            if (userIds.Any())
+            {
+                findOptions.Hint = new BsonDocument("comment.author.userId", 1);
+                findOptions.AllowDiskUse = true;
+            }
+            else
+            {
+                findOptions.Hint = new BsonDocument("comment.time", -1);
+            }
+
             return await _comments.FindAsync(filter, findOptions, cancellationToken);
         }
 
@@ -1018,8 +1032,15 @@ namespace SpectBackend.Services
             CancellationToken cancellationToken = default)
         {
             var sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
+            // Without the hint the planner can walk { comment.time: -1 } across the whole collection to avoid the sort.
+            var options = new FindOptions<Comment>
+            {
+                Sort = sort,
+                Hint = new BsonDocument("comment.author.userId", 1),
+                AllowDiskUse = true
+            };
             return await (await _comments.FindAsync(x => x.CommentBody.Author.UserId == userId,
-                new FindOptions<Comment> { Sort = sort }, cancellationToken)).ToListAsync(cancellationToken);
+                options, cancellationToken)).ToListAsync(cancellationToken);
         }
 
         public async Task<List<Comment>> GetLastCommentsForUserAsync(CancellationToken cancellationToken, string userId,

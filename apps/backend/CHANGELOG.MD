@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-16-1
+
+### Changed
+- `GET /api/comments/last-by-user/{userId}` (and `GetLastCommentsForUserAsync(userId)`) now hints `{ comment.author.userId: 1 }` with `AllowDiskUse`, the same as `last-by-user-sse`. MongoDB reads only that user's comments instead of possibly walking `{ comment.time: -1 }` across the collection. Results are unchanged. The query fails if that index is missing.
+- `GET /api/comments/last-by-user-sse/{userId}` already used this hint and is unchanged.
+- The time-windowed overload `GetLastCommentsForUserAsync(cancellationToken, userId, timeSpan)` is not hinted. For short windows the planner can choose the time index, and no index covers both the user and time.
+- `GET /api/comments/search-v2-sse/{contains}` now hints the `comments-all` index it uses, so the query plan no longer depends on the planner's choice. Results are the same as before.
+  - With `userIds`: hints `{ comment.author.userId: 1 }`. MongoDB reads only those users' comments, applies the text and forum filters, then sorts by `comment.time` descending. `AllowDiskUse` is set. The query fails if that index is missing; it is not created by the application.
+  - Without `userIds` (text search only): hints `{ comment.time: -1 }`. MongoDB walks comments newest-first and stops once `limit` matches are found, with no blocking sort.
+
 ## 2026-11-15-1
 
 ### Changed
