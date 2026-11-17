@@ -103,10 +103,18 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   /** Streams the user's whole history, newest first; pass the `before` of the last received comment to continue after it. */
-   public getLastCommentsByUserEventStream(userId: string, before?: string): Observable<Comment> {
-      const query = before ? `?before=${encodeURIComponent(before)}` : '';
-      return this.serverSentEvents.serverSendEventsFetch(`/api/comments/last-by-user-sse/${userId}${query}`);
+   /**
+    * Streams the user's comments of the last `days` days (the backend clamps it to 1-30), newest first; pass the
+    * `before` of the last received comment to continue after it.
+    */
+   public getLastCommentsByUserEventStream(userId: string, days: number, before?: string): Observable<Comment> {
+      const params = new URLSearchParams({ days: days.toString() });
+      if (before) {
+         params.set('before', before);
+      }
+      return this.serverSentEvents.serverSendEventsFetch(
+         `/api/comments/last-by-user-sse/${userId}?${params.toString()}`,
+      );
    }
 
    public getLastRegorings(forumId: string, limit = 0, offset = 0): Observable<Comment[]> {

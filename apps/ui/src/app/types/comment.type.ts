@@ -11,8 +11,6 @@ export type Comment = {
    votesData: VoteData;
    /** Disqus id of the comment this one replies to. Sent with live comments; `null` or absent for root comments. */
    parentCommentId?: string | null;
-   /** Paging cursor of the last-by-user stream: pass it as `before` to continue after this comment. */
-   before?: string;
 };
 
 export type CommentThread = {
