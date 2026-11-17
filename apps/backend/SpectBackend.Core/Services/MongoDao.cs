@@ -267,6 +267,22 @@ namespace SpectBackend.Services
         public async Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursorAsync(
             CancellationToken cancellationToken, string userId, TimeSpan window, ChronologyCursor before = null)
         {
+            var (filter, options) = BuildLastCommentsForUserQuery<Comment>(userId, window, before, null, 1);
+            return await _comments.FindAsync(filter, options, cancellationToken);
+        }
+
+        public async Task<IAsyncCursor<string>> GetLastCommentMessagesForUserCursorAsync(
+            CancellationToken cancellationToken, string userId, TimeSpan window)
+        {
+            var (filter, options) = BuildLastCommentsForUserQuery(userId, window, null,
+                Builders<Comment>.Projection.Expression(x => x.CommentBody.Message.Raw), 1000);
+            return await _comments.FindAsync(filter, options, cancellationToken);
+        }
+
+        private static (FilterDefinition<Comment> Filter, FindOptions<Comment, TProjection> Options)
+            BuildLastCommentsForUserQuery<TProjection>(string userId, TimeSpan window, ChronologyCursor before,
+                ProjectionDefinition<Comment, TProjection> projection, int batchSize)
+        {
             var fb = Builders<Comment>.Filter;
             // comment.time is UTC. The window is always applied so the query stays a bounded range scan.
             FilterDefinition<Comment> filter = fb.And(
@@ -280,15 +296,16 @@ namespace SpectBackend.Services
                         fb.Lt(x => x.CommentBody.DisqusId, before.DisqusId))));
             }
 
-            var options = new FindOptions<Comment>
+            var options = new FindOptions<Comment, TProjection>
             {
-                BatchSize = 1,
+                BatchSize = batchSize,
+                Projection = projection,
                 Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
                     .Descending(x => x.CommentBody.DisqusId),
                 Hint = new BsonDocument("comment.time", -1),
                 AllowDiskUse = true
             };
-            return await _comments.FindAsync(filter, options, cancellationToken);
+            return (filter, options);
         }
 
         public async Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken,

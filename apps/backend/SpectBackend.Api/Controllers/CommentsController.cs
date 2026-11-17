@@ -9,6 +9,7 @@ using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Controllers
 {
@@ -73,6 +74,17 @@ namespace SpectBackend.Controllers
                 TimeSpan.FromDays(days), beforeCursor);
             await response.EventStream(cancellationToken, cursor, comment => comment);
             await response?.Body.FlushAsync(cancellationToken)!;
+        }
+
+        [HttpGet("by-user/{userId}/word-cloud")]
+        public async Task<ActionResult<Dictionary<string, int>>> GetUserWordCloud([FromRoute] string userId,
+            CancellationToken cancellationToken, [FromQuery] int days = 7, [FromQuery] bool hungarianStem = false)
+        {
+            days = Math.Clamp(days, 1, 30);
+            using var cursor = await _mongoDao.GetLastCommentMessagesForUserCursorAsync(cancellationToken, userId,
+                TimeSpan.FromDays(days));
+            var counts = await WordCloudBuilder.CountAsync(cursor, hungarianStem, cancellationToken);
+            return new OkObjectResult(counts);
         }
 
         [HttpGet("recent")]

@@ -37,6 +37,8 @@ namespace SpectBackend.Interfaces
         Task<IAsyncCursor<Comment>> GetRegoringsByUserCursorAsync(CancellationToken cancellationToken, string userId);
         Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursorAsync(CancellationToken cancellationToken,
             string userId, TimeSpan window, ChronologyCursor before = null);
+        Task<IAsyncCursor<string>> GetLastCommentMessagesForUserCursorAsync(CancellationToken cancellationToken,
+            string userId, TimeSpan window);
         Task<List<Comment>> GetRecentCommentsAsync(CancellationToken cancellationToken);
         Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken, TimeSpan timeSpan);
 

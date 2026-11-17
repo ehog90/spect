@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-17-2
+
+### Added
+- `GET /api/comments/by-user/{userId}/word-cloud?days=7&hungarianStem=false` returns a JSON object mapping each word to its count across the user's comments in the last `days` days (UTC, clamped to 1-30, default 7). It uses the same windowed query and `{ comment.time: -1 }` hint as `last-by-user-sse`, projects only `comment.message.raw`, and streams in batches of 1000. Words are lowercased, URLs and HTML entities are removed, and words shorter than 3 letters are skipped. `hungarianStem=true` reduces each word with the Lucene.NET Hungarian light stemmer (`Lucene.Net.Analysis.Common`), so keys are stems. See [`docs/api/comments-word-cloud.md`](docs/api/comments-word-cloud.md).
+
+### Changed
+- `IMongoDao.GetLastCommentsForUserCursorAsync` builds its filter, sort and hint in a shared helper, which the word cloud also uses. Its behaviour is unchanged.
+
 ## 2026-11-17-1
 
 ### Added
