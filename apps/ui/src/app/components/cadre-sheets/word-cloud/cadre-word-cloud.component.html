@@ -2,8 +2,20 @@
    <h5 class="wc-title">
       <fa-icon icon="cloud" />
       Szófelhő
-      <span class="wc-window">elmúlt {{ windowDays }} nap</span>
+      <span class="wc-window">elmúlt {{ draftDays() }} nap</span>
    </h5>
+   <regor-range-selector
+      class="wc-slider"
+      [value]="sliderPosition()"
+      [min]="0"
+      [max]="sliderSteps"
+      [step]="1"
+      [throttling]="0"
+      [commitOnRelease]="true"
+      ariaLabel="Szófelhő időablak napokban"
+      (rangeChangedDirty)="onSliderDirty($event)"
+      (valueChange)="onSliderCommit($event)"
+   />
    @switch (state()) {
       @case ('loaded') {
          @if (cloud(); as layout) {
@@ -31,7 +43,7 @@
                }
             </svg>
          } @else {
-            <p class="wc-empty">Nincs elemezhető komment az elmúlt {{ windowDays }} napban.</p>
+            <p class="wc-empty">Nincs elemezhető komment az elmúlt {{ days() }} napban.</p>
          }
       }
       @case ('error') {

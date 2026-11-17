@@ -1,14 +1,31 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal } from '@angular/core';
+import {
+   Component,
+   DestroyRef,
+   ElementRef,
+   computed,
+   effect,
+   inject,
+   input,
+   linkedSignal,
+   signal,
+} from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import {
+   WORD_CLOUD_DAYS_MAX,
+   WORD_CLOUD_DAYS_MIN,
+   CadreSheetState,
+} from '@app/store/cadre-sheet/cadre-sheet.state';
+import { SetCadreSheetWordCloudDays } from '@app/store/cadre-sheet/cadre-sheet.actions';
 import { WordCount } from '@app/types/word-cloud.type';
+import { RangeSelectorComponent } from '@components/range-selector/range-selector.component';
 import { layoutWordCloud } from '@helpers/word-cloud-layout.helper';
 import { filterWordCounts } from '@helpers/word-cloud.helper';
+import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { from } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-const WINDOW_DAYS = 30;
 const MAX_WORDS = 80;
 const FONT_FAMILY = 'manrope, sans-serif';
 const FONT_WEIGHT = 500;
@@ -16,6 +33,14 @@ const MEASURE_FONT_SIZE = 100;
 const SECTION_PADDING_PX = 40;
 const DEFAULT_WIDTH_PX = 800;
 const WIDTH_STEP_PX = 40;
+// The slider is logarithmic: short windows need fine steps, long ones only coarse ones.
+const SLIDER_STEPS = 1000;
+const SLIDER_SPAN = Math.log(WORD_CLOUD_DAYS_MAX / WORD_CLOUD_DAYS_MIN);
+
+const daysToSlider = (days: number) =>
+   Math.round((Math.log(days / WORD_CLOUD_DAYS_MIN) / SLIDER_SPAN) * SLIDER_STEPS);
+const sliderToDays = (position: number) =>
+   Math.round(WORD_CLOUD_DAYS_MIN * Math.exp((position / SLIDER_STEPS) * SLIDER_SPAN));
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -24,18 +49,25 @@ type LoadState = 'loading' | 'loaded' | 'error';
    selector: 'regor-cadre-word-cloud',
    templateUrl: './cadre-word-cloud.component.html',
    styleUrl: './cadre-word-cloud.component.scss',
-   imports: [FaIconComponent],
+   imports: [FaIconComponent, RangeSelectorComponent],
 })
 export class CadreWordCloudComponent {
    private readonly commentDataService = inject(CommentDataService);
+   private readonly store = inject(Store);
    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
    private readonly document = inject(DOCUMENT);
    private readonly measureContext = this.createMeasureContext();
 
    public readonly userId = input.required<string>();
-   public readonly windowDays = WINDOW_DAYS;
    public readonly fontFamily = FONT_FAMILY;
    public readonly fontWeight = FONT_WEIGHT;
+   public readonly sliderSteps = SLIDER_STEPS;
+
+   /** The saved window; changing it reloads the cloud. */
+   public readonly days = this.store.selectSignal(CadreSheetState.getWordCloudDays);
+   /** The window shown while the slider is being dragged, before it is saved. */
+   public readonly draftDays = linkedSignal(() => this.days());
+   public readonly sliderPosition = computed(() => daysToSlider(this.days()));
 
    public readonly state = signal<LoadState>('loading');
    private readonly words = signal<WordCount[]>([]);
@@ -65,10 +97,11 @@ export class CadreWordCloudComponent {
 
       effect((onCleanup) => {
          const userId = this.userId();
+         const days = this.days();
          this.retryTick();
          this.state.set('loading');
          const subscription = this.commentDataService
-            .getWordCloudByUser(userId, WINDOW_DAYS, true)
+            .getWordCloudByUser(userId, days, true)
             .pipe(
                // The webfont has to be loaded before measuring, otherwise the words are packed with fallback widths.
                switchMap((counts) => from(this.loadFont().then(() => counts))),
@@ -86,6 +119,15 @@ export class CadreWordCloudComponent {
 
    public retry() {
       this.retryTick.update((tick) => tick + 1);
+   }
+
+   public onSliderDirty(position: number) {
+      this.draftDays.set(sliderToDays(position));
+   }
+
+   /** Saves the window once the slider is released, so dragging does not fire a request per step. */
+   public onSliderCommit(position: number) {
+      this.store.dispatch(new SetCadreSheetWordCloudDays(sliderToDays(position)));
    }
 
    private createMeasureContext() {

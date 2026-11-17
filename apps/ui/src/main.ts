@@ -44,6 +44,7 @@ import { CommentSearchState } from '@app/store/comment-search/comment-search.sta
 import { SettingsState } from '@app/store/settings/settings.state';
 import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
 import { NotificationState } from '@app/store/notification/notification.state';
+import { CadreSheetState } from '@app/store/cadre-sheet/cadre-sheet.state';
 setDefaultOptions({ locale: hu });
 
 if (environment.production) {
@@ -80,6 +81,7 @@ bootstrapApplication(AppComponent, {
             SettingsState,
             InteractionViewState,
             NotificationState,
+            CadreSheetState,
          ],
          withNgxsReduxDevtoolsPlugin(),
          withNgxsStoragePlugin({
@@ -94,6 +96,7 @@ bootstrapApplication(AppComponent, {
                'media',
                'settings',
                'interactionView',
+               'cadreSheet',
                'commentSearch.limit',
             ],
          }),
