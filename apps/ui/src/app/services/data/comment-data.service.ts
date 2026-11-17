@@ -59,7 +59,11 @@ export class CommentDataService {
     * Comments the user posted within one local hour. The backend works with whole UTC hours, so an hour of a time zone
     * with a fractional offset spans two requests, which are trimmed to the exact window and merged, newest first.
     */
-   public getCommentsForUserAndHour(userId: string, hourStart: number, forumId?: string): Observable<Comment[]> {
+   public getCommentsForUserAndHour(
+      userId: string,
+      hourStart: number,
+      forumId?: string,
+   ): Observable<Comment[]> {
       const hourMs = 3_600_000;
       const firstSlot = Math.floor(hourStart / hourMs);
       const lastSlot = Math.floor((hourStart + hourMs - 1) / hourMs);
@@ -69,7 +73,10 @@ export class CommentDataService {
          const slotStart = new Date(slot * hourMs);
          requests.push(
             this.http.get<Comment[]>(`/api/comments/by-user/${userId}/hour`, {
-               params: { date: slotStart.toISOString().slice(0, 10), hour: slotStart.getUTCHours().toString() },
+               params: {
+                  date: slotStart.toISOString().slice(0, 10),
+                  hour: slotStart.getUTCHours().toString(),
+               },
             }),
          );
       }
@@ -107,7 +114,11 @@ export class CommentDataService {
     * Streams the user's comments of the last `days` days (the backend clamps it to 1-30), newest first; pass the
     * `before` of the last received comment to continue after it.
     */
-   public getLastCommentsByUserEventStream(userId: string, days: number, before?: string): Observable<Comment> {
+   public getLastCommentsByUserEventStream(
+      userId: string,
+      days: number,
+      before?: string,
+   ): Observable<Comment> {
       const params = new URLSearchParams({ days: days.toString() });
       if (before) {
          params.set('before', before);
@@ -115,6 +126,20 @@ export class CommentDataService {
       return this.serverSentEvents.serverSendEventsFetch(
          `/api/comments/last-by-user-sse/${userId}?${params.toString()}`,
       );
+   }
+
+   /**
+    * Word counts of the user's comments of the last `days` days (the backend clamps it to 1-30). With `stem` the keys
+    * are Hungarian stems instead of the written words. Stop words are not removed by the backend.
+    */
+   public getWordCloudByUser(
+      userId: string,
+      days: number,
+      stem: boolean,
+   ): Observable<Record<string, number>> {
+      return this.http.get<Record<string, number>>(`/api/comments/by-user/${userId}/word-cloud`, {
+         params: { days: days.toString(), hungarianStem: stem.toString() },
+      });
    }
 
    public getLastRegorings(forumId: string, limit = 0, offset = 0): Observable<Comment[]> {

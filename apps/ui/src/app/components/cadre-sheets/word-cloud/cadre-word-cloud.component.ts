@@ -3,10 +3,10 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, input, sig
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { WordCount } from '@app/types/word-cloud.type';
 import { layoutWordCloud } from '@helpers/word-cloud-layout.helper';
-import { countWords } from '@helpers/word-cloud.helper';
+import { filterWordCounts } from '@helpers/word-cloud.helper';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { from } from 'rxjs';
-import { switchMap, toArray } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 
 const WINDOW_DAYS = 30;
 const MAX_WORDS = 80;
@@ -68,20 +68,14 @@ export class CadreWordCloudComponent {
          this.retryTick();
          this.state.set('loading');
          const subscription = this.commentDataService
-            .getLastCommentsByUserEventStream(userId, WINDOW_DAYS)
+            .getWordCloudByUser(userId, WINDOW_DAYS, true)
             .pipe(
-               toArray(),
                // The webfont has to be loaded before measuring, otherwise the words are packed with fallback widths.
-               switchMap((comments) => from(this.loadFont().then(() => comments))),
+               switchMap((counts) => from(this.loadFont().then(() => counts))),
             )
             .subscribe({
-               next: (comments) => {
-                  this.words.set(
-                     countWords(
-                        comments.map((comment) => comment.commentBody.message.raw),
-                        MAX_WORDS,
-                     ),
-                  );
+               next: (counts) => {
+                  this.words.set(filterWordCounts(counts, MAX_WORDS));
                   this.state.set('loaded');
                },
                error: () => this.state.set('error'),

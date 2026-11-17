@@ -4,6 +4,8 @@ import { normalizeSearchText } from '@helpers/chronology.helper';
 /** The most common Hungarian function words, filtered out of word clouds. */
 const HUNGARIAN_STOP_WORDS = [
    'a',
+   'leh',
+   'add',
    'az',
    'és',
    'is',
@@ -279,6 +281,36 @@ const HUNGARIAN_STOP_WORDS = [
    'ellen',
    'ellenére',
    'quot',
+   'amp',
+   'nbsp',
+   'href',
+   'src',
+   'srcset',
+   'alt',
+   'class',
+   'style',
+   'target',
+   'blank',
+   'rel',
+   'noopener',
+   'noreferrer',
+   'nofollow',
+   'width',
+   'height',
+   'title',
+   'data',
+   'span',
+   'div',
+   'img',
+   'iframe',
+   'video',
+   'embed',
+   'frameborder',
+   'allowfullscreen',
+   'https',
+   'http',
+   'www',
+   'com',
    'mondjuk',
    'majd',
    'megint',
@@ -559,31 +591,28 @@ const HUNGARIAN_STOP_WORDS = [
    'nektek',
 ];
 
-const STOP_WORDS = new Set(HUNGARIAN_STOP_WORDS.map(normalizeSearchText));
-const URL_PATTERN = /(?:https?:\/\/|www\.)\S+/giu;
-const HTML_TAG_PATTERN = /<\/?[a-z][^>]*>/giu;
-const WORD_PATTERN = /\p{L}+/gu;
-const MIN_WORD_LENGTH = 3;
+// The backend may return stems instead of words (e.g. `macska` -> `macs`), so a stop word also matches the stems
+// that are up to two letters shorter than itself, but never shorter than four letters.
+const MAX_STEM_CUT = 2;
+const MIN_STEM_LENGTH = 4;
 
-/**
- * Counts how often each word appears in the texts, leaving out URLs, short words and stop words. Stop words are
- * compared accent-insensitively. Returns the most frequent words first.
- */
-export function countWords(texts: string[], limit: number): WordCount[] {
-   const counts = new Map<string, number>();
-   for (const text of texts) {
-      for (const match of text
-         .replace(URL_PATTERN, ' ')
-         .replace(HTML_TAG_PATTERN, ' ')
-         .matchAll(WORD_PATTERN)) {
-         const word = match[0].toLowerCase();
-         if (word.length < MIN_WORD_LENGTH || STOP_WORDS.has(normalizeSearchText(word))) {
-            continue;
-         }
-         counts.set(word, (counts.get(word) ?? 0) + 1);
-      }
-   }
-   return [...counts]
+const STOP_WORDS = new Set(
+   HUNGARIAN_STOP_WORDS.flatMap((word) => {
+      const normalized = normalizeSearchText(word);
+      const shortest = Math.max(
+         normalized.length - MAX_STEM_CUT,
+         Math.min(normalized.length, MIN_STEM_LENGTH),
+      );
+      return Array.from({ length: normalized.length - shortest + 1 }, (_, cut) =>
+         normalized.slice(0, normalized.length - cut),
+      );
+   }),
+);
+
+/** Drops the stop words from the word counts and returns the most frequent remaining words first. */
+export function filterWordCounts(counts: Record<string, number>, limit: number): WordCount[] {
+   return Object.entries(counts)
+      .filter(([word]) => !STOP_WORDS.has(normalizeSearchText(word)))
       .map(([word, count]) => ({ word, count }))
       .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word, 'hu'))
       .slice(0, limit);
