@@ -8,7 +8,6 @@
     <PackageReference Include="Confluent.Kafka" />
     <PackageReference Include="FirebaseAdmin" />
     <PackageReference Include="Generate.Number.Net" />
-    <PackageReference Include="Lucene.Net.Analysis.Common" />
     <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="NCrontab" />
     <PackageReference Include="NodaTime" />

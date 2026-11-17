@@ -49,13 +49,27 @@ namespace SpectBackendTests
         }
 
         [Fact]
-        public async Task HungarianStemmingMergesInflectedFormsAcrossBatches()
+        public async Task HungarianStemmingMergesCommonEndingsAndKeepsAccents()
         {
             var counts = await WordCloudBuilder.CountAsync(
-                new FakeCursor(new[] { "házak" }, new[] { "házakban" }),
+                new FakeCursor(new[] { "házak házakban" }, new[] { "macskának macska kertek kert" }),
                 hungarianStem: true, CancellationToken.None);
 
-            Assert.Equal(2, counts.Values.Single());
+            Assert.Equal(2, counts["ház"]);
+            Assert.Equal(2, counts["macska"]);
+            Assert.Equal(2, counts["kert"]);
+        }
+
+        [Fact]
+        public async Task HungarianStemmingLeavesShortStemsAndUnsuffixedWordsAlone()
+        {
+            var counts = await WordCloudBuilder.CountAsync(
+                new FakeCursor(new[] { "katonák katona macskák macska kas" }),
+                hungarianStem: true, CancellationToken.None);
+
+            Assert.Equal(2, counts["katona"]);
+            Assert.Equal(2, counts["macska"]);
+            Assert.Equal(1, counts["kas"]);
         }
     }
 }
