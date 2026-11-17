@@ -1,0 +1,49 @@
+<section class="wc-section">
+   <h5 class="wc-title">
+      <fa-icon icon="cloud" />
+      Szófelhő
+      <span class="wc-window">elmúlt {{ windowDays }} nap</span>
+   </h5>
+   @switch (state()) {
+      @case ('loaded') {
+         @if (cloud(); as layout) {
+            <svg
+               class="wc-cloud"
+               role="img"
+               aria-label="Szófelhő"
+               [attr.viewBox]="layout.viewBox"
+               [style.font-family]="fontFamily"
+               [style.font-weight]="fontWeight"
+            >
+               @for (word of layout.words; track word.word) {
+                  <text
+                     class="wc-word"
+                     text-anchor="middle"
+                     dominant-baseline="central"
+                     fill="currentColor"
+                     [attr.transform]="'translate(' + word.x + ' ' + word.y + ') rotate(' + word.angle + ')'"
+                     [attr.font-size]="word.fontSize"
+                     [attr.fill-opacity]="word.opacity"
+                  >
+                     <title>{{ word.word }} ({{ word.count }}×)</title>
+                     {{ word.word }}
+                  </text>
+               }
+            </svg>
+         } @else {
+            <p class="wc-empty">Nincs elemezhető komment az elmúlt {{ windowDays }} napban.</p>
+         }
+      }
+      @case ('error') {
+         <div class="wc-empty">
+            <p>Nem sikerült betölteni a szófelhőt.</p>
+            <button type="button" class="wc-retry" (click)="retry()">Újrapróbálás</button>
+         </div>
+      }
+      @default {
+         <div class="wc-placeholder" aria-hidden="true">
+            <div class="wc-placeholder-shimmer"></div>
+         </div>
+      }
+   }
+</section>

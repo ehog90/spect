@@ -41,6 +41,7 @@ import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
 import { UserHeaderComponent } from '../user-header/user-header.component';
 import { UserResultComponent } from '../user-result/user-result.component';
+import { CadreWordCloudComponent } from '../word-cloud/cadre-word-cloud.component';
 
 @Component({
    selector: 'regor-cadre-sheet',
@@ -66,6 +67,7 @@ import { UserResultComponent } from '../user-result/user-result.component';
       RouterLink,
       FormsModule,
       UserResultComponent,
+      CadreWordCloudComponent,
       DecimalPipe,
       DatePipe,
       KeyValuePipe,

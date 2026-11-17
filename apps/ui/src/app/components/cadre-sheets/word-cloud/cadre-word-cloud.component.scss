@@ -1,0 +1,112 @@
+:host {
+   display: block;
+}
+
+.wc-section {
+   margin-bottom: 0.9rem;
+   padding: 0.9rem 1rem;
+   border-radius: 1.1rem;
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
+   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+}
+
+.wc-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0 0 0.7rem;
+   font-size: 0.82rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.75;
+}
+
+.wc-window {
+   margin-left: auto;
+   font-size: 0.72rem;
+   font-weight: 500;
+   text-transform: none;
+   letter-spacing: normal;
+   opacity: 0.8;
+}
+
+// Fixed height shared by the placeholder and the loading state, so the sheet does not jump much when the cloud appears.
+.wc-placeholder {
+   position: relative;
+   height: 26rem;
+   border-radius: 0.9rem;
+   background: rgba(var(--bs-primary-rgb), 0.06);
+   overflow: hidden;
+   isolation: isolate;
+}
+
+.wc-placeholder-shimmer {
+   position: absolute;
+   inset: 0;
+   background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(var(--bs-primary-rgb), 0.2) 50%,
+      transparent 80%
+   );
+   transform: translateX(-100%);
+   animation: wc-shimmer 1.6s ease-in-out infinite;
+   will-change: transform;
+}
+
+.wc-cloud {
+   display: block;
+   width: 100%;
+   height: auto;
+   overflow: visible;
+}
+
+.wc-word {
+   cursor: default;
+   transition: fill-opacity 0.15s ease;
+
+   &:hover {
+      fill-opacity: 1;
+   }
+}
+
+.wc-empty {
+   margin: 0;
+   padding: 2rem 0.5rem;
+   text-align: center;
+   opacity: 0.75;
+}
+
+.wc-retry {
+   margin-top: 0.5rem;
+   padding: 0.3rem 0.9rem;
+   border: 0;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   color: var(--bs-primary);
+   font-weight: 600;
+   cursor: pointer;
+}
+
+@keyframes wc-shimmer {
+   0% {
+      transform: translateX(-100%);
+   }
+   100% {
+      transform: translateX(100%);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .wc-placeholder-shimmer {
+      animation: none;
+   }
+}

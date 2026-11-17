@@ -466,6 +466,7 @@
 .uf-sk-comments,
 .uf-sk-heatmap,
 .uf-sk-benchmark,
+.uf-sk-wordcloud,
 .uf-sk-tile {
    position: relative;
    overflow: hidden;
@@ -568,6 +569,13 @@
 
 .uf-sk-benchmark {
    height: var(--benchmark-chart-height);
+   border-radius: 0.5rem;
+   background: rgba(var(--bs-primary-rgb), 0.06);
+}
+
+// Matches the loaded word cloud section (title, then a fixed-height cloud area).
+.uf-sk-wordcloud {
+   height: 26rem;
    border-radius: 0.5rem;
    background: rgba(var(--bs-primary-rgb), 0.06);
 }

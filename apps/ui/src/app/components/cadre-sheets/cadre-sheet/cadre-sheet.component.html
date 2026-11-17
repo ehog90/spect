@@ -259,4 +259,13 @@
          }
       }
    </section>
+
+   @defer (on viewport) {
+      <regor-cadre-word-cloud [userId]="user.userId" />
+   } @placeholder {
+      <section class="uf-section uf-sk-section" aria-hidden="true">
+         <div class="uf-sk-section-head"></div>
+         <div class="uf-sk-wordcloud"></div>
+      </section>
+   }
 }
