@@ -7,6 +7,7 @@ const HUNGARIAN_STOP_WORDS = [
    'leh',
    'add',
    "blockquote",
+   'spoiler',
    'az',
    'és',
    'is',
