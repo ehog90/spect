@@ -40,6 +40,20 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+        [HttpGet("by-user/{userId}/hour")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetUserCommentsInHour([FromRoute] string userId,
+            [FromQuery] DateTime? date, [FromQuery] int? hour, CancellationToken cancellationToken)
+        {
+            if (date == null || hour is null or < 0 or > 23)
+            {
+                return BadRequest("date (yyyy-MM-dd) and hour (0-23) are required.");
+            }
+
+            var hourStart = DateTime.SpecifyKind(date.Value.Date.AddHours(hour.Value), DateTimeKind.Utc);
+            var result = await _mongoDao.GetUserCommentsInHourAsync(cancellationToken, userId, hourStart);
+            return new OkObjectResult(result);
+        }
+
         [HttpGet("last-by-user-sse/{userId}")]
         public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId,
             [FromQuery] int limit = 100)

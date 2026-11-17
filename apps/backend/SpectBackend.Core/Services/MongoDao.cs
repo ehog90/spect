@@ -1057,6 +1057,25 @@ namespace SpectBackend.Services
             return await result.ToListAsync(cancellationToken);
         }
 
+        public async Task<List<Comment>> GetUserCommentsInHourAsync(CancellationToken cancellationToken,
+            string userId, DateTime hourStartUtc)
+        {
+            // One hour of comments across all users is a small range on { comment.time: -1 }, far smaller than a
+            // heavy user's full history on { comment.author.userId: 1 }. The index also returns newest-first,
+            // so the sort is free.
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, hourStartUtc),
+                Builders<Comment>.Filter.Lt(x => x.CommentBody.Time, hourStartUtc.AddHours(1)),
+                Builders<Comment>.Filter.Eq(x => x.CommentBody.Author.UserId, userId));
+            var options = new FindOptions<Comment>
+            {
+                Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time),
+                Hint = new BsonDocument("comment.time", -1)
+            };
+            using var cursor = await _comments.FindAsync(filter, options, cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
+
         public async Task<List<UserData>> SearchUsersAsync(string keyword, CancellationToken cancellationToken,
             bool ignoreHistoricNames = false,
             int limit = 100)

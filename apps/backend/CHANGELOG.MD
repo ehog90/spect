@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-17-1
+
+### Added
+- `GET /api/comments/by-user/{userId}/hour?date=yyyy-MM-dd&hour=0-23` returns the user's comments posted within one specific hour (UTC), `[hour:00:00, hour+1:00:00)`, newest first, as a JSON array. An empty array means none. Both `date` and `hour` are required; a missing or invalid value returns 400. The query hints `{ comment.time: -1 }`: MongoDB range-scans that hour of comments across all users, filters by `comment.author.userId` and needs no sort. The query fails if that index is missing; the application creates it at startup.
+
 ## 2026-11-16-1
 
 ### Changed
