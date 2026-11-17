@@ -257,6 +257,7 @@ export class HeatmapComponent {
 
    public readonly days = computed(() => this.userActivity()?.dailyActivity ?? []);
    public readonly dayDates = computed(() => this.days().map((day) => new Date(day.date)));
+   public readonly daylights = computed(() => this.columns().map((column) => column.sun));
    public readonly columns = computed<HeatmapColumn[]>(() => {
       const block = this.gridBlockSize();
       const showSun = this.sunTimesEnabled();

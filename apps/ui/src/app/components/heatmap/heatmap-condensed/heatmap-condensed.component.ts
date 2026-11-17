@@ -25,6 +25,13 @@ export type HeatmapCondensedPosition = {
    hour: number;
 };
 
+export type HeatmapCondensedDaylight = {
+   // Hours since the local midnight of the day, 0 to 24.
+   rise: number;
+   set: number;
+   label: string;
+};
+
 const HOURS = 24;
 const GAP_MIN_CELL_PX = 6;
 
@@ -49,6 +56,9 @@ const GAP_MIN_CELL_PX = 6;
          @if (info(); as cell) {
             <span class="hc-dot" [style.background-color]="cell.color"></span>
             <span class="hc-when">{{ cell.when }}</span>
+            @if (cell.sun) {
+               <span class="hc-sun">{{ cell.sun }}</span>
+            }
             <span class="hc-value"
                ><strong>{{ cell.count }}</strong> komment</span
             >
@@ -65,6 +75,8 @@ export class HeatmapCondensedComponent {
 
    public readonly cells = input<HeatmapCondensedCell[]>([]);
    public readonly days = input<Date[]>([]);
+   // Per day; empty or null entries draw no daylight.
+   public readonly daylight = input<(HeatmapCondensedDaylight | null)[]>([]);
 
    public readonly cellClick = output<HeatmapCondensedPosition>();
 
@@ -109,6 +121,7 @@ export class HeatmapCondensedComponent {
          count: cell?.count ?? 0,
          color: cell?.color ?? 'transparent',
          when: format(time, 'yyyy.MM.dd HH:00'),
+         sun: this.daylight()[position.day]?.label ?? null,
       };
    });
 
@@ -215,6 +228,7 @@ export class HeatmapCondensedComponent {
    private draw() {
       const { width, height } = this.size();
       const days = this.days();
+      const daylight = this.daylight();
       const cells = this.cells();
       const selected = this.selected();
       const canvas = this.canvas().nativeElement;
@@ -257,6 +271,25 @@ export class HeatmapCondensedComponent {
       for (const hour of [6, 12, 18]) {
          context.fillRect(0, top(hour), pixelWidth, line);
       }
+
+      // Daylight like in the full view: a tint between sunrise and sunset, thin lines at both. It follows the
+      // avatar colour (--hm-accent) and falls back to the primary colour.
+      const sun = getComputedStyle(canvas).getPropertyValue('--hm-accent').trim() || ink;
+      daylight.forEach((day, index) => {
+         if (!day) {
+            return;
+         }
+         const x = left(index);
+         const columnPixels = Math.max(1, left(index + 1) - x);
+         const rise = Math.round(day.rise * rowHeight);
+         const set = Math.round(day.set * rowHeight);
+         context.fillStyle = sun;
+         context.globalAlpha = 0.2;
+         context.fillRect(x, rise, columnPixels, set - rise);
+         context.globalAlpha = 0.6;
+         context.fillRect(x, rise, columnPixels, line);
+         context.fillRect(x, set, columnPixels, line);
+      });
 
       context.globalAlpha = 1;
       const gapX = columnWidth / ratio >= GAP_MIN_CELL_PX ? line : 0;

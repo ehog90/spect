@@ -58,6 +58,14 @@
    font-weight: 700;
 }
 
+.hc-sun {
+   min-width: 0;
+   overflow: hidden;
+   font-size: 0.72rem;
+   text-overflow: ellipsis;
+   opacity: 0.7;
+}
+
 .hc-value {
    margin-left: auto;
    opacity: 0.9;
