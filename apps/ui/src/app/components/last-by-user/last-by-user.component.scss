@@ -4,7 +4,7 @@
 
 .lbu-section {
    margin: 0.75rem 0 1rem;
-   padding: 0.9rem 1rem 0.7rem;
+   padding: 0.8rem 1rem;
    border-radius: 1.1rem;
    color: var(--bs-primary);
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
@@ -21,7 +21,7 @@
    display: flex;
    align-items: center;
    gap: 0.55rem;
-   margin: 0 0 0.8rem;
+   margin: 0;
    font-size: 0.82rem;
    font-weight: 700;
    text-transform: uppercase;
@@ -29,101 +29,30 @@
    opacity: 0.75;
 }
 
-.lbu-filter {
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   justify-content: space-between;
-   gap: 0.8rem 1rem;
-   margin-bottom: 0.9rem;
-}
-
-.lbu-count {
-   display: flex;
-   align-items: baseline;
-   gap: 0.5rem;
-   min-width: 0;
-   transition: opacity 0.2s ease;
-}
-
-.lbu-count-value {
-   font-size: 2rem;
-   font-weight: 800;
-   line-height: 1;
+// Number of loaded comments; tabular digits so the title row does not jiggle while pages arrive.
+.lbu-loaded {
+   min-width: 2.2rem;
+   margin-left: auto;
+   padding: 0.1rem 0.6rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-size: 0.75rem;
    font-variant-numeric: tabular-nums;
+   letter-spacing: normal;
+   text-align: center;
 }
 
-.lbu-count-label {
-   font-size: 0.85rem;
+// Triggers the next page shortly before it scrolls into view.
+.lbu-sentinel {
+   height: 1px;
+}
+
+.lbu-end {
+   margin: 0.4rem 0 0.8rem;
+   font-size: 0.78rem;
    font-weight: 600;
-   opacity: 0.7;
-}
-
-// The value is not applied until the slider settles.
-.lbu-count--pending {
-   opacity: 0.6;
-}
-
-.lbu-presets {
-   display: flex;
-   max-width: 100%;
-
-   ::ng-deep .ui-segmented {
-      max-width: 100%;
-   }
-
-   ::ng-deep .ui-segmented-btn {
-      justify-content: center;
-      min-height: 2.2rem;
-      font-variant-numeric: tabular-nums;
-   }
-}
-
-.lbu-slider {
-   --rs-track-size: 0.45rem;
-
-   padding: 0.2rem 0.1rem 0.1rem;
-}
-
-.lbu-slider-scale {
-   display: flex;
-   justify-content: space-between;
-   margin-top: 0.4rem;
-   font-size: 0.72rem;
-   font-weight: 600;
-   font-variant-numeric: tabular-nums;
-   opacity: 0.5;
-}
-
-// Phones: stack the readout over full-width presets and give the slider a finger-sized thumb.
-@media (max-width: 575.98px) {
-   .lbu-filter {
-      flex-direction: column;
-      align-items: stretch;
-   }
-
-   .lbu-presets {
-      width: 100%;
-
-      ::ng-deep .ui-segmented {
-         width: 100%;
-      }
-
-      ::ng-deep .ui-segmented-btn {
-         flex: 1 1 0;
-         min-height: 2.75rem;
-         font-size: 0.9rem;
-      }
-   }
-}
-
-@media (pointer: coarse) {
-   .lbu-slider {
-      --rs-track-size: 0.55rem;
-      --rs-thumb-size: 1.8rem;
-
-      padding-block: 0.6rem 0.2rem;
-   }
+   text-align: center;
+   opacity: 0.55;
 }
 
 .lbu-list {
@@ -219,6 +148,22 @@
    border: 1px dashed rgba(var(--bs-primary-rgb), 0.28);
    background: rgba(var(--bs-primary-rgb), 0.03);
    text-align: center;
+
+   // A failed later page: compact, below the comments that did load.
+   &.lbu-empty--inline {
+      min-height: 0;
+      padding: 1rem 1.5rem;
+
+      .lbu-empty-icon {
+         width: 2.6rem;
+         height: 2.6rem;
+         margin-bottom: 0.5rem;
+      }
+
+      .lbu-empty-title {
+         font-size: 0.95rem;
+      }
+   }
 }
 
 .lbu-empty-icon {

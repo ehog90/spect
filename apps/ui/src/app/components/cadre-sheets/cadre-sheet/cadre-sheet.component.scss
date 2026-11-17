@@ -1,9 +1,15 @@
 :host {
    display: block;
-   --uf-tabs-height: 2.25rem;
-   // Toolbar + card (24 rows of 16px, date axis, scrollbar track) + legend of a loaded heatmap is ~574px; the
-   // floor sits just above it so the loading skeleton, the label placeholder and the loaded heatmap are equally tall.
+   // Action bar (one row) + card (24 rows of 16px, date axis, scrollbar track) of a loaded heatmap is ~560px; the
+   // floor sits just above it so the loading skeleton and the loaded heatmap are equally tall. On phones the bar
+   // wraps to three rows, which adds ~7rem.
    --uf-heatmap-height: 36rem;
+   // Height of the last-comments link card, shared with its loading placeholder.
+   --uf-comments-height: 3.6rem;
+
+   @media (max-width: 575.98px) {
+      --uf-heatmap-height: 43rem;
+   }
 }
 
 .uf-search {
@@ -17,10 +23,12 @@
    border-radius: 1.1rem;
    color: var(--bs-primary);
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
-   background: linear-gradient(160deg,
-         rgba(var(--bs-primary-rgb), 0.07),
-         rgba(var(--bs-primary-rgb), 0.02) 45%,
-         transparent);
+   background: linear-gradient(
+      160deg,
+      rgba(var(--bs-primary-rgb), 0.07),
+      rgba(var(--bs-primary-rgb), 0.02) 45%,
+      transparent
+   );
    box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
 }
 
@@ -34,6 +42,79 @@
    text-transform: uppercase;
    letter-spacing: 0.05em;
    opacity: 0.75;
+}
+
+/* One-row link card; its fixed height is shared with the loading skeleton, so nothing moves when the sheet loads. */
+.uf-comments-link {
+   display: flex;
+   align-items: center;
+   gap: 0.8rem;
+   box-sizing: border-box;
+   width: 100%;
+   height: var(--uf-comments-height);
+   padding: 0 0.9rem 0 0.7rem;
+   border: 0;
+   border-radius: 0.8rem;
+   background: rgba(var(--bs-primary-rgb), 0.08);
+   box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.2);
+   color: var(--bs-primary);
+   font: inherit;
+   text-align: left;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition:
+      background 0.2s ease,
+      box-shadow 0.2s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.16);
+      box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.4);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
+.uf-comments-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 auto;
+   width: 2.2rem;
+   height: 2.2rem;
+   border-radius: 0.65rem;
+   background: var(--bs-primary);
+   color: #14171a;
+}
+
+.uf-comments-text {
+   display: flex;
+   flex-direction: column;
+   gap: 0.15rem;
+   flex: 1 1 auto;
+   min-width: 0;
+}
+
+.uf-comments-title {
+   font-size: 0.9rem;
+   font-weight: 700;
+   line-height: 1.2;
+}
+
+.uf-comments-hint {
+   overflow: hidden;
+   font-size: 0.74rem;
+   line-height: 1.2;
+   opacity: 0.7;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+// The shared chevron points down; here it points to the modal that opens.
+.uf-comments-chevron {
+   transform: rotate(-45deg);
 }
 
 /* Avatar-tinted sheet: the dark palette surface backs the whole sheet, and sections are a light wash on it.
@@ -108,101 +189,9 @@
    }
 }
 
-.uf-tabs {
-   display: inline-flex;
-   align-items: center;
-   box-sizing: border-box;
-   height: var(--uf-tabs-height);
-   margin-bottom: 0.6rem;
-   padding: 0.2rem;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
-   border-radius: 999px;
-   background: rgba(var(--bs-primary-rgb), 0.08);
-}
-
-.uf-tab {
-   display: inline-flex;
-   align-items: center;
-   gap: 0.4rem;
-   padding: 0.25rem 0.9rem;
-   border: 0;
-   border-radius: 999px;
-   background: transparent;
-   color: inherit;
-   font-size: 0.78rem;
-   font-weight: 700;
-   cursor: pointer;
-   transition:
-      background 0.22s ease,
-      color 0.22s ease,
-      box-shadow 0.22s ease;
-
-   &:hover:not(:disabled):not(.uf-tab-active) {
-      background: rgba(var(--bs-primary-rgb), 0.16);
-   }
-
-   &.uf-tab-active {
-      background: var(--bs-primary);
-      color: #14171a;
-      box-shadow: 0 0.3rem 0.8rem -0.3rem rgba(var(--bs-primary-rgb), 0.6);
-   }
-
-   &.uf-tab-active:disabled {
-      opacity: 1;
-      cursor: default;
-   }
-
-   &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-   }
-}
-
-.uf-tab-label {
-   max-width: 12rem;
-   overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: nowrap;
-}
-
-// Selector placeholder while the sheet loads: same footprint as the real bar, content hidden, standard skeleton shimmer.
-.uf-tabs-loading {
-   position: relative;
-   overflow: hidden;
-   isolation: isolate;
-   border-color: transparent;
-   background: rgba(var(--bs-primary-rgb), 0.1);
-   pointer-events: none;
-
-   .uf-tab {
-      visibility: hidden;
-   }
-
-   &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(
-         100deg,
-         transparent 20%,
-         rgba(var(--bs-primary-rgb), 0.2) 50%,
-         transparent 80%
-      );
-      transform: translateX(-100%);
-      animation: uf-shimmer 1.6s ease-in-out infinite;
-      will-change: transform;
-   }
-}
-
-// Same floor as the loading skeleton so switching tabs and loading the label data do not move the content below.
-.uf-tab-panel {
+// Same floor as the loading skeleton so the content below does not move when the heatmap loads.
+.uf-heatmap {
    min-height: var(--uf-heatmap-height);
-
-   &[hidden] {
-      display: none;
-   }
 }
 
 .uf-subtitle {
@@ -474,6 +463,7 @@
 .uf-sk-avatar,
 .uf-sk-line,
 .uf-sk-section-head,
+.uf-sk-comments,
 .uf-sk-heatmap,
 .uf-sk-benchmark,
 .uf-sk-tile {
@@ -564,6 +554,12 @@
    background: rgba(var(--bs-primary-rgb), 0.1);
 }
 
+.uf-sk-comments {
+   height: var(--uf-comments-height);
+   border-radius: 0.8rem;
+   background: rgba(var(--bs-primary-rgb), 0.06);
+}
+
 .uf-sk-heatmap {
    height: var(--uf-heatmap-height);
    border-radius: 0.5rem;
@@ -592,7 +588,7 @@
    .uf-sk-avatar,
    .uf-sk-line,
    .uf-sk-section-head,
-   .uf-tabs-loading,
+   .uf-sk-comments,
    .uf-sk-heatmap,
    .uf-sk-benchmark,
    .uf-sk-tile {

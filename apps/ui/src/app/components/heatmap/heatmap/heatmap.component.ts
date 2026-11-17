@@ -20,6 +20,7 @@ import { sunTimes } from '@app/utils/sun-times';
 import { SettingsState } from '@app/store/settings/settings.state';
 import { BackendService } from '@services/backend.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
+import { ModalWindowService } from '@services/modal-window.service';
 import { UserDataService } from '@services/data/user-data.service';
 import { Virtualizer, elementScroll, observeElementOffset, observeElementRect } from '@tanstack/virtual-core';
 import { format } from 'date-fns/format';
@@ -27,6 +28,7 @@ import { Observable, forkJoin, of } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { Heatmap3dComponent } from '../heatmap-3d/heatmap-3d.component';
+import { HeatmapCondensedComponent } from '../heatmap-condensed/heatmap-condensed.component';
 import { heatmapColor, heatmapIntensity } from '../heatmap-color';
 import { ForumToggleComponent } from '../../forum-toggle/forum-toggle.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
@@ -42,6 +44,22 @@ export type HeatMapEntry = {
 export type DayData = {
    dayOfWeek: number;
    index: number;
+};
+
+export type HeatmapView = '2d' | 'condensed' | '3d';
+
+export type HeatmapScope = {
+   id: string;
+   label: string;
+   icon: 'user' | 'tag';
+   disabled?: boolean;
+   title?: string;
+};
+
+type HeatmapViewOption = {
+   id: HeatmapView;
+   label: string;
+   title: string;
 };
 
 type HeatmapCell = {
@@ -89,11 +107,12 @@ type SkeletonBrick = {
    selector: 'regor-heatmap',
    templateUrl: './heatmap.component.html',
    styleUrl: './heatmap.component.scss',
-   imports: [ForumToggleComponent, UiButtonComponent, Heatmap3dComponent],
+   imports: [ForumToggleComponent, UiButtonComponent, Heatmap3dComponent, HeatmapCondensedComponent],
 })
 export class HeatmapComponent {
    private readonly backendService = inject(BackendService);
    private readonly essentialDataService = inject(EssentialDataService);
+   private readonly modalWindowService = inject(ModalWindowService);
    private readonly store = inject(Store);
    private readonly userDataService = inject(UserDataService);
 
@@ -113,6 +132,15 @@ export class HeatmapComponent {
    public readonly maxValue = input(100);
    public readonly showGridLines = input(true);
    public readonly userId = input<string | null>(null);
+   // Open the comments of the clicked hour in a modal window.
+   public readonly openComments = input(true);
+   // Set when the activity is the aggregate of a label's users, so the modal lists the label's comments instead.
+   public readonly commentsLabel = input<string | null>(null);
+   // Optional extra switch at the start of the bar for hosts that show several data sets with one heatmap.
+   public readonly scopes = input<HeatmapScope[]>([]);
+   public readonly scope = input<string | null>(null);
+
+   public readonly scopeChange = output<string>();
 
    public readonly heatmapEntryClick = output<HeatMapEntry>();
 
@@ -120,8 +148,32 @@ export class HeatmapComponent {
    public readonly userActivity = signal<UserActivity | null>(null);
    public readonly watchedForums = signal<WatchedForum[]>([]);
    public readonly currentForum = signal<string | null>(null);
-   public readonly is3d = signal(false);
+   public readonly view = signal<HeatmapView>('2d');
    public readonly showForums = signal(false);
+
+   public readonly viewOptions = computed<HeatmapViewOption[]>(() => {
+      const options: HeatmapViewOption[] = [
+         { id: '2d', label: '2D', title: 'Részletes nézet' },
+         { id: 'condensed', label: 'Kompakt', title: 'Teljes időszak egy képernyőn' },
+      ];
+      return this.allow3d() ? [...options, { id: '3d', label: '3D', title: 'Térbeli nézet' }] : options;
+   });
+   // The 3D view can be switched off after it was selected.
+   public readonly activeView = computed<HeatmapView>(() =>
+      this.view() === '3d' && !this.allow3d() ? '2d' : this.view(),
+   );
+   public readonly activeScopeIndex = computed(() =>
+      Math.max(
+         0,
+         this.scopes().findIndex((item) => item.id === this.scope()),
+      ),
+   );
+   public readonly activeViewIndex = computed(() =>
+      Math.max(
+         0,
+         this.viewOptions().findIndex((option) => option.id === this.activeView()),
+      ),
+   );
 
    public readonly cells3d = computed(() =>
       this.cells().map(({ count, color, day, hour, label }) => ({ count, color, day, hour, label })),
@@ -142,15 +194,20 @@ export class HeatmapComponent {
    public readonly introAnimating = signal(true);
 
    public readonly isLoading = computed(() => this.streamMonitor().isActive && !this.userActivity());
-   // `awaiting` (not `isLoading`) so the toolbar is already there before the stream turns active.
-   public readonly show3dToggle = computed(
-      () => this.allow3d() && (this.awaiting() || !!this.userActivity()?.allComments),
+   // `awaiting` (not `isLoading`) so the action bar is already there before the stream turns active.
+   public readonly showBar = computed(
+      () => this.awaiting() || !!this.userActivity()?.allComments || this.scopes().length > 1,
+   );
+   public readonly showCondensed = computed(
+      () => this.activeView() === 'condensed' && !!this.userActivity()?.allComments,
    );
    public readonly showForumToggle = computed(
       () => this.displayControls() && (this.awaiting() || this.activeForums().length > 0),
    );
    public readonly skeletonDays = computed(() => this.days().length || this.SKELETON_DAYS);
-   public readonly gridDayCount = computed(() => (this.isLoading() ? this.skeletonDays() : this.days().length));
+   public readonly gridDayCount = computed(() =>
+      this.isLoading() ? this.skeletonDays() : this.days().length,
+   );
    public readonly skeletonBricks = computed<SkeletonBrick[]>(() => {
       const { start, end } = this.visibleRange();
       const bricks: SkeletonBrick[] = [];
@@ -187,14 +244,19 @@ export class HeatmapComponent {
 
    // True from the first render until the activity arrives, including the tick before the stream becomes active.
    public readonly awaiting = computed(() => !this.userActivity() && !!this.userId());
-   public readonly isEmpty = computed(() => !this.streamMonitor().isActive && this.userActivity()?.allComments === 0);
+   public readonly isEmpty = computed(
+      () => !this.streamMonitor().isActive && this.userActivity()?.allComments === 0,
+   );
    // Chart height (date header + 24 hour rows + bottom padding). Reserved inside the scroller so the idle, skeleton
    // and loaded states have the same height whatever the scrollbar thickness is.
    public readonly reservedHeight = computed(() =>
-      this.isEmpty() ? 0 : this.dateAxisSize() + this.hours.length * this.gridBlockSize() + this.extraPadding(),
+      this.isEmpty()
+         ? 0
+         : this.dateAxisSize() + this.hours.length * this.gridBlockSize() + this.extraPadding(),
    );
 
    public readonly days = computed(() => this.userActivity()?.dailyActivity ?? []);
+   public readonly dayDates = computed(() => this.days().map((day) => new Date(day.date)));
    public readonly columns = computed<HeatmapColumn[]>(() => {
       const block = this.gridBlockSize();
       const showSun = this.sunTimesEnabled();
@@ -394,7 +456,7 @@ export class HeatmapComponent {
       this.introTimer = setTimeout(() => this.introAnimating.set(false), this.INTRO_ANIMATION_MS);
    }
 
-   public click3dCell(cell: { day: number; hour: number }) {
+   public clickCellAt(cell: { day: number; hour: number }) {
       const match = this.cells().find((c) => c.day === cell.day && c.hour === cell.hour);
       if (match) {
          this.clickCell(match);
@@ -405,14 +467,30 @@ export class HeatmapComponent {
       this.currentForum.set(forumId);
    }
 
-   public clickCell(cell: HeatmapCell) {
+   public async clickCell(cell: HeatmapCell) {
+      const forumId = this.currentForum() ?? undefined;
+      const userId = this.userId() as string;
       this.heatmapEntryClick.emit({
          entry: cell.count,
-         forumId: this.currentForum() ?? undefined,
+         forumId,
          index: cell.hour,
          time: cell.time,
-         userId: this.userId() as string,
+         userId,
       });
+      if (!this.openComments()) {
+         return;
+      }
+      // Loaded on demand: the dialog renders CommentComponent, which opens this heatmap, so a static import is circular.
+      const { CommentResultDialogComponent } =
+         await import('@components/comment-result-dialog/comment-result-dialog.component');
+      const dialog = this.modalWindowService.showModalWindow(
+         CommentResultDialogComponent,
+         {},
+         'md',
+         'Kommentek',
+      );
+      const label = this.commentsLabel();
+      dialog.displayComments(label ?? userId, cell.time.getTime(), label ? 'LABEL' : 'USER', forumId);
    }
 
    private activitySource(
@@ -439,7 +517,8 @@ export class HeatmapComponent {
       const midnight = new Date(date);
       midnight.setHours(0, 0, 0, 0);
       // The location can be in another time zone than the browser, so the times may spill over the day.
-      const toHour = (time: Date) => Math.min(24, Math.max(0, (time.valueOf() - midnight.valueOf()) / 3_600_000));
+      const toHour = (time: Date) =>
+         Math.min(24, Math.max(0, (time.valueOf() - midnight.valueOf()) / 3_600_000));
       const rise = toHour(sunrise);
       const set = toHour(sunset);
       if (set <= rise) {

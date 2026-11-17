@@ -3,53 +3,208 @@
    color: var(--bs-primary);
 }
 
-.hm-toolbar {
+// One bar for every action of the heatmap: view switch, forum filter and colour legend.
+.hm-bar {
+   --hm-bar-h: 2.4rem;
+
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   margin-bottom: 0.6rem;
+   padding: 0.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   border-radius: 1.1rem;
+   background-color: rgba(var(--bs-primary-rgb), 0.06);
+   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%);
+   box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0.6rem 1.4rem -1rem rgba(0, 0, 0, 0.6);
+   backdrop-filter: blur(12px) saturate(160%);
+
+   @media (pointer: coarse) {
+      --hm-bar-h: 2.9rem;
+   }
+}
+
+.hm-bar-main {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+}
+
+.hm-bar-group {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.5rem;
+}
+
+// The chip and legend group wraps below the switches at a fixed basis, so it does not depend on which of them show.
+.hm-bar-group-end {
+   flex: 1 1 14rem;
+}
+
+.hm-seg-label {
+   max-width: 9rem;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+// Segmented switch with a thumb that slides to the active segment.
+.hm-seg {
+   position: relative;
+   display: grid;
+   grid-template-columns: repeat(var(--hm-seg-count, 2), 1fr);
+   flex: none;
+   height: var(--hm-bar-h);
+   padding: 0.2rem;
+   box-sizing: border-box;
+   border-radius: 999px;
+   background: rgba(0, 0, 0, 0.22);
+   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.hm-seg-thumb {
+   position: absolute;
+   top: 0.2rem;
+   bottom: 0.2rem;
+   left: 0.2rem;
+   width: calc((100% - 0.4rem) / var(--hm-seg-count, 2));
+   border-radius: 999px;
+   background: var(--bs-primary);
+   box-shadow: 0 0.3rem 0.8rem -0.3rem rgba(var(--bs-primary-rgb), 0.7);
+   transform: translateX(calc(var(--hm-seg-index, 0) * 100%));
+   transition: transform 0.35s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.hm-seg-item,
+.hm-chip {
    display: inline-flex;
    align-items: center;
-   margin-bottom: 0.6rem;
-   padding: 0.2rem;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
-   border-radius: 999px;
-   background: rgba(var(--bs-primary-rgb), 0.08);
-   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-   backdrop-filter: blur(8px) saturate(160%);
-}
-
-.hm-toolbar-sep {
-   width: 1px;
-   height: 1rem;
-   background: rgba(var(--bs-primary-rgb), 0.25);
-   margin: 0 0.25rem;
-   flex-shrink: 0;
-}
-
-.hm-toggle {
-   padding: 0.25rem 0.9rem;
+   justify-content: center;
+   gap: 0.4rem;
    border: 0;
-   border-radius: 999px;
-   background: transparent;
    color: inherit;
    font-size: 0.78rem;
    font-weight: 700;
+   line-height: 1;
+   white-space: nowrap;
    cursor: pointer;
-   transition:
-      background 0.22s ease,
-      color 0.22s ease,
-      box-shadow 0.22s ease;
-
-   &:hover:not(:disabled):not(.hm-toggle-active) {
-      background: rgba(var(--bs-primary-rgb), 0.16);
-   }
-
-   &.hm-toggle-active {
-      background: var(--bs-primary);
-      color: #14171a;
-      box-shadow: 0 0.3rem 0.8rem -0.3rem rgba(var(--bs-primary-rgb), 0.6);
-   }
+   -webkit-tap-highlight-color: transparent;
 
    &:disabled {
       opacity: 0.45;
       cursor: default;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
+.hm-seg-item {
+   position: relative;
+   z-index: 1;
+   padding: 0 0.95rem;
+   border-radius: 999px;
+   background: transparent;
+   transition: color 0.25s ease;
+
+   &:hover:not(:disabled):not(.hm-seg-active) {
+      color: #fff;
+   }
+
+   &.hm-seg-active {
+      color: #14171a;
+   }
+}
+
+.hm-chip {
+   height: var(--hm-bar-h);
+   padding: 0 1rem;
+   box-sizing: border-box;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.25);
+   transition:
+      background 0.22s ease,
+      box-shadow 0.22s ease;
+
+   &:hover:not(:disabled) {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+
+   &.hm-chip-active {
+      background: rgba(var(--bs-primary-rgb), 0.24);
+      box-shadow:
+         inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.7),
+         0 0 1rem -0.3rem rgba(var(--bs-primary-rgb), 0.6);
+   }
+}
+
+.hm-icon {
+   flex: none;
+   width: 1rem;
+   height: 1rem;
+   fill: none;
+   stroke: currentColor;
+   stroke-width: 1.4;
+   stroke-linecap: round;
+   stroke-linejoin: round;
+}
+
+// Forum filter: unfolds inside the bar, collapsed it takes no space.
+.hm-bar-forums {
+   display: grid;
+   grid-template-rows: 0fr;
+   transition: grid-template-rows 0.3s ease;
+
+   &.hm-bar-forums-open {
+      grid-template-rows: 1fr;
+
+      .hm-forums {
+         opacity: 1;
+      }
+   }
+}
+
+.hm-bar-forums-inner {
+   min-height: 0;
+   overflow: hidden;
+}
+
+.hm-forums {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.4rem;
+   padding: 0.55rem 0.1rem 0.15rem;
+   opacity: 0;
+   transition: opacity 0.25s ease;
+}
+
+@media (max-width: 575.98px) {
+   .hm-bar-group:not(.hm-bar-group-end) {
+      flex: 1 1 100%;
+   }
+
+   .hm-seg {
+      flex: 1 1 100%;
+   }
+
+   .hm-seg-item {
+      padding: 0 0.4rem;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hm-seg-thumb,
+   .hm-bar-forums,
+   .hm-forums {
+      transition: none;
    }
 }
 
@@ -67,8 +222,9 @@
       0 0.6rem 1.4rem -0.9rem rgba(0, 0, 0, 0.55);
 }
 
-// Shimmer sweep over the whole card while the activity loads, clipped to the card's rounded corners.
-.hm-card-loading {
+// Shimmer sweep over the whole card and the action bar while the activity loads, clipped to their rounded corners.
+.hm-card-loading,
+.hm-bar-loading {
    position: relative;
    overflow: hidden;
    isolation: isolate;
@@ -97,22 +253,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-   .hm-card-loading::after {
+   .hm-card-loading::after,
+   .hm-bar-loading::after {
       animation: none;
       display: none;
    }
 }
 
-.hm-scroll {
+.hm-scroll,
+.hm-frame {
    // Fixed height: chart + vertical padding + room for the scrollbar track, so the card never changes size
-   // between the idle, skeleton and loaded states. Content that does not fit is clipped (overflow-y hidden).
+   // between the idle, skeleton, loaded and condensed states. Content that does not fit is clipped (overflow-y hidden).
    box-sizing: border-box;
    height: max(4rem, calc(var(--hm-reserved, 0px) + 0.6rem + 18px));
+   padding: 0.2rem 0 0.4rem;
+}
+
+.hm-scroll {
    // Always reserve the scrollbar track so the card height is identical while loading and once loaded.
    overflow-x: scroll;
    overflow-y: hidden;
    -webkit-overflow-scrolling: touch;
-   padding: 0.2rem 0 0.4rem;
    scrollbar-width: thin;
    scrollbar-color: rgba(var(--bs-primary-rgb), 0.35) transparent;
 
@@ -270,11 +431,7 @@
 
 .hm-weekend {
    grid-row: 1 / -1;
-   background: repeating-linear-gradient(
-      135deg,
-      rgba(0, 0, 0, 0.2) 0 3px,
-      rgba(0, 0, 0, 0.1) 3px 6px
-   );
+   background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.2) 0 3px, rgba(0, 0, 0, 0.1) 3px 6px);
    pointer-events: none;
 }
 
@@ -378,15 +535,27 @@
    display: flex;
    align-items: center;
    gap: 0.55rem;
-   width: max-content;
-   margin: 0.55rem 0 0;
-   padding: 0.25rem 0.8rem;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
-   border-radius: 999px;
-   background: rgba(var(--bs-primary-rgb), 0.08);
+   margin-left: auto;
+   padding: 0 0.5rem;
    font-size: 0.7rem;
    font-weight: 700;
    font-variant-numeric: tabular-nums;
+
+   // The 3D view has its own scale; the slot stays so the bar keeps its size.
+   &.hm-legend-off {
+      visibility: hidden;
+   }
+
+   @media (max-width: 575.98px) {
+      flex: 1 1 auto;
+      padding: 0 0.2rem;
+
+      .hm-legend-bar {
+         flex: 1 1 auto;
+         width: auto;
+         min-width: 3rem;
+      }
+   }
 }
 
 .hm-legend-value {
@@ -441,25 +610,6 @@
    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
 
-.hm-controls {
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   gap: 0.4rem;
-   margin: 0.35rem 0 0.3rem;
-   animation: hm-controls-fade 0.3s ease 0.32s both;
-}
-
-@keyframes hm-controls-fade {
-   from { opacity: 0; }
-   to   { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-   .hm-controls {
-      animation: none;
-   }
-}
 .hm-empty {
    margin: 0.8rem 0;
    font-weight: 600;

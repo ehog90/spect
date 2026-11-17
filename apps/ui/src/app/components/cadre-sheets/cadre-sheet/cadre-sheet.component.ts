@@ -19,7 +19,7 @@ import { Media } from '@app/types/media.type';
 import { User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
 import { RegorModalRef } from '@app/overlays/modal-ref';
-import { HeatmapComponent } from '@components/heatmap/heatmap/heatmap.component';
+import { HeatmapComponent, HeatmapScope } from '@components/heatmap/heatmap/heatmap.component';
 import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
 import { ReputationPipe } from '../../../pipes/reputation.pipe';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -90,11 +90,18 @@ export class CadreSheetComponent {
    );
    private readonly reloadTick = signal(0);
    private readonly userHeader = viewChild(UserHeaderComponent);
-   private readonly userHeatmap = viewChild<HeatmapComponent>('userHeatmap');
-   // Treated as loading until the heatmap exists, so the selector never flashes in its idle state first.
-   protected readonly heatmapLoading = computed(() => {
-      const heatmap = this.userHeatmap();
-      return !heatmap || (heatmap.awaiting() && !heatmap.streamMonitor().error);
+   protected readonly heatmapScopes = computed<HeatmapScope[]>(() => {
+      const label = this.userStatus()?.label;
+      return [
+         { id: 'user', label: 'Felhasználó', icon: 'user' },
+         {
+            id: 'label',
+            label: label ?? 'Címke',
+            icon: 'tag',
+            disabled: !label || !this.labelActivity(),
+            title: label ? undefined : 'A felhasználóhoz nincs címke társítva',
+         },
+      ];
    });
    /** Null until the avatar has loaded, so the sheet keeps the theme colours until then. */
    protected readonly sheetPalette = computed(() => this.userHeader()?.palette() ?? null);
@@ -232,6 +239,21 @@ export class CadreSheetComponent {
          'Kép',
       );
       modal.setMedia(media, this.recentImages());
+   }
+
+   public async openLastComments() {
+      const user = this.userStatus();
+      if (!user) {
+         return;
+      }
+      // Loaded on demand: LastByUserComponent renders CommentComponent, so a static import here is circular (NG0919).
+      const { LastByUserComponent } = await import('@components/last-by-user/last-by-user.component');
+      this.modalWindowService.showModalWindow(
+         LastByUserComponent,
+         { userId: user.userId },
+         'side',
+         'Felhasználó legutóbbi kommentjei',
+      );
    }
 
    public downloadSavedComments() {

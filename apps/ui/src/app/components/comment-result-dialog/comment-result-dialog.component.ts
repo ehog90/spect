@@ -25,6 +25,8 @@ export type CommentsSource = 'USER' | 'LABEL';
       }
       @if (streamMonitor().isActive) {
          <div class="shimmer" aria-hidden="true"></div>
+      } @else if (streamMonitor().error) {
+         <div class="text-primary">Nem sikerült betölteni a kommenteket.</div>
       } @else {
          @if (comments?.length === 0) {
             <div class="text-primary">Nem található komment.</div>
@@ -64,8 +66,10 @@ export class CommentResultDialogComponent {
          source === 'USER'
             ? this.commentDataService.getCommentsForUserAndHour(userIdOrLabel, time, forumId)
             : this.commentDataService.getCommentsForLabelUsersAndHour(userIdOrLabel, time, forumId);
-      backendSource.pipe(monitorSignal(this.streamMonitor)).subscribe((comments) => {
-         this.comments = comments;
+      backendSource.pipe(monitorSignal(this.streamMonitor)).subscribe({
+         next: (comments) => (this.comments = comments),
+         // The failure is already toasted and tracked by the monitor, which drives the error state.
+         error: () => undefined,
       });
    }
    // #endregion Public Methods (1)

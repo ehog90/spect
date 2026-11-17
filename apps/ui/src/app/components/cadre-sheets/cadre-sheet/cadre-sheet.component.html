@@ -12,14 +12,10 @@
       </div>
       <div class="uf-section uf-sk-section">
          <div class="uf-sk-section-head"></div>
-         <div class="uf-tabs uf-tabs-loading" aria-hidden="true">
-            <button type="button" class="uf-tab uf-tab-active" disabled tabindex="-1">
-               <fa-icon icon="user" />Felhasználó
-            </button>
-            <button type="button" class="uf-tab" disabled tabindex="-1">
-               <fa-icon icon="tag" />Címke
-            </button>
-         </div>
+         <div class="uf-sk-comments"></div>
+      </div>
+      <div class="uf-section uf-sk-section">
+         <div class="uf-sk-section-head"></div>
          <div class="uf-sk-heatmap"></div>
       </div>
       <div class="uf-section uf-sk-section uf-benchmark">
@@ -47,56 +43,31 @@
 
    <regor-user-header [userStatus]="user" />
 
+   <section class="uf-section uf-comments">
+      <h5 class="uf-section-title"><fa-icon icon="comments" />Kommentek</h5>
+      <button type="button" class="uf-comments-link" (click)="openLastComments()">
+         <span class="uf-comments-icon" aria-hidden="true"><fa-icon icon="history" /></span>
+         <span class="uf-comments-text">
+            <span class="uf-comments-title">Legutóbbi kommentek</span>
+            <span class="uf-comments-hint">A felhasználó utolsó kommentjeinek böngészése</span>
+         </span>
+         <span class="uf-chevron uf-comments-chevron" aria-hidden="true"></span>
+      </button>
+   </section>
+
    <section class="uf-section">
       <h5 class="uf-section-title"><fa-icon icon="fire" />Hőtérkép</h5>
-      <div
-         class="uf-tabs"
-         role="tablist"
-         aria-label="Hőtérkép típusa"
-         [class.uf-tabs-loading]="heatmapLoading()"
-         [attr.aria-busy]="heatmapLoading()"
-      >
-         <button
-            type="button"
-            role="tab"
-            class="uf-tab"
-            [class.uf-tab-active]="heatmapTab() === 'user'"
-            [attr.aria-selected]="heatmapTab() === 'user'"
-            (click)="heatmapTab.set('user')"
-         >
-            <fa-icon icon="user" />
-            Felhasználó
-         </button>
-         <button
-            type="button"
-            role="tab"
-            class="uf-tab"
-            [class.uf-tab-active]="heatmapTab() === 'label'"
-            [attr.aria-selected]="heatmapTab() === 'label'"
-            [disabled]="!user.label"
-            [attr.title]="user.label ? null : 'A felhasználóhoz nincs címke társítva'"
-            (click)="heatmapTab.set('label')"
-         >
-            <fa-icon icon="tag" />
-            @if (user.label; as label) {
-               <span class="uf-tab-label">{{ label }}</span>
-            } @else {
-               Címke
-            }
-         </button>
+      <div class="uf-heatmap">
+         <regor-heatmap
+            [userId]="user.userId"
+            [activity]="heatmapTab() === 'label' ? labelActivity() : null"
+            [animations]="false"
+            [scopes]="heatmapScopes()"
+            [scope]="heatmapTab()"
+            [commentsLabel]="heatmapTab() === 'label' ? user.label : null"
+            (scopeChange)="heatmapTab.set($event === 'label' ? 'label' : 'user')"
+         />
       </div>
-      <div class="uf-tab-panel" role="tabpanel" [hidden]="heatmapTab() !== 'user'">
-         <regor-heatmap #userHeatmap [userId]="user.userId" [animations]="false" />
-      </div>
-      @if (user.label) {
-         <div class="uf-tab-panel" role="tabpanel" [hidden]="heatmapTab() !== 'label'">
-            @if (labelActivity(); as activity) {
-               <regor-heatmap [userId]="user.userId" [activity]="activity" [animations]="false" />
-            } @else {
-               <div class="uf-sk-heatmap" aria-hidden="true"></div>
-            }
-         </div>
-      }
    </section>
 
    <section class="uf-section uf-benchmark">
@@ -124,9 +95,7 @@
 
    @if (recentImages().length > 0) {
       <section class="uf-section">
-         <h5 class="uf-section-title">
-            <fa-icon icon="images" />Legutolsó képek
-         </h5>
+         <h5 class="uf-section-title"><fa-icon icon="images" />Legutolsó képek</h5>
          <div class="uf-image-grid">
             @for (image of recentImages(); track image.name) {
                <regor-media-item

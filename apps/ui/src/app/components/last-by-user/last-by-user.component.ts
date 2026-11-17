@@ -1,17 +1,26 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+   Component,
+   ElementRef,
+   computed,
+   effect,
+   inject,
+   input,
+   signal,
+   untracked,
+   viewChild,
+} from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Comment } from '@app/types/comment.type';
-import { SetMaxComments } from '@app/store/comment/comment.actions';
-import { CommentState } from '@app/store/comment/comment.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
+import { ViewportObserverService } from '@services/viewport-observer.service';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { UserHeaderComponent } from '../cadre-sheets/user-header/user-header.component';
-import { RangeSelectorComponent } from '../range-selector/range-selector.component';
 import { CommentComponent } from '../comment/comment.component';
-import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
+
+const PAGE_SIZE = 30;
 
 @UntilDestroy()
 @Component({
@@ -22,39 +31,11 @@ import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segm
          <h3 class="lbu-section-title">
             <fa-icon [icon]="['fas', 'history']" />
             Legutóbbi kommentek
+            <span class="lbu-loaded" aria-live="polite">{{ comments().length }}</span>
          </h3>
-         <div class="lbu-filter">
-            <div class="lbu-count" [class.lbu-count--pending]="pendingCount() !== null" aria-live="polite">
-               <span class="lbu-count-value">{{ pendingCount() ?? maxComments() }}</span>
-               <span class="lbu-count-label">legutóbbi komment</span>
-            </div>
-            <regor-ui-segmented
-               class="lbu-presets"
-               ariaLabel="Kommentek száma"
-               [options]="presetOptions"
-               [selected]="selectedPreset()"
-               (selectedChange)="setMaxComments(+$event)"
-            />
-         </div>
-         <div class="lbu-slider">
-            <regor-range-selector
-               ariaLabel="Megjelenített kommentek száma"
-               [value]="maxComments()"
-               (valueChange)="setMaxComments($event)"
-               [min]="minComments"
-               [max]="maxCommentsLimit"
-               [step]="20"
-               (rangeChangedDirty)="pendingCount.set($event)"
-               (rangeChanged)="pendingCount.set(null); loadComments()"
-            />
-            <div class="lbu-slider-scale" aria-hidden="true">
-               <span>{{ minComments }}</span>
-               <span>{{ maxCommentsLimit }}</span>
-            </div>
-         </div>
       </section>
       <div class="lbu-list">
-         @for (comment of comments(); track comment) {
+         @for (comment of comments(); track comment.commentBody.disqusId) {
             <regor-comment [comment]="comment" [showBtnHistory]="false" />
          }
          @if (streamMonitor().isActive) {
@@ -71,76 +52,84 @@ import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segm
                }
             </div>
          } @else if (streamMonitor().error) {
-            <div class="lbu-empty">
+            <div class="lbu-empty" [class.lbu-empty--inline]="comments().length">
                <fa-icon class="lbu-empty-icon" [icon]="['fas', 'triangle-exclamation']" />
                <p class="lbu-empty-title">Nem sikerült betölteni a kommenteket</p>
-               <button type="button" class="lbu-empty-action" (click)="loadComments()">Újrapróbálás</button>
+               <button type="button" class="lbu-empty-action" (click)="loadMore()">Újrapróbálás</button>
             </div>
+         } @else if (!exhausted()) {
+            <div #sentinel class="lbu-sentinel" aria-hidden="true"></div>
          } @else if (!comments().length) {
             <div class="lbu-empty">
                <fa-icon class="lbu-empty-icon" [icon]="['fas', 'comments']" />
                <p class="lbu-empty-title">A felhasználónak nincsenek kommentjei</p>
             </div>
+         } @else {
+            <p class="lbu-end">Ez volt az összes komment</p>
          }
       </div>
    `,
    styleUrls: ['./last-by-user.component.scss'],
-   imports: [
-      UserHeaderComponent,
-      RangeSelectorComponent,
-      CommentComponent,
-      FaIconComponent,
-      UiSegmentedComponent,
-   ],
+   imports: [UserHeaderComponent, CommentComponent, FaIconComponent],
 })
 export class LastByUserComponent {
    private readonly commentDataService = inject(CommentDataService);
-   private readonly store = inject(Store);
+   private readonly viewportObserver = inject(ViewportObserverService);
 
-   // #region Properties (3)
-
-   public comments = signal<Comment[]>([]);
+   public readonly comments = signal<Comment[]>([]);
    public readonly skeletonRows = [0, 1, 2];
-   public streamMonitor = createMonitorSignal();
+   public readonly streamMonitor = createMonitorSignal();
    public readonly userId = input<string>(undefined);
 
-   public readonly minComments = 100;
-   public readonly maxCommentsLimit = 1000;
-   public readonly presetOptions: UiSegmentedOption[] = [100, 300, 500, 1000].map((n) => ({
-      id: String(n),
-      label: String(n),
-   }));
-   /** The slider value while it is being dragged, before it is committed. */
-   public readonly pendingCount = signal<number | null>(null);
+   /** True once the stream delivered fewer comments than a page, i.e. the history is fully loaded. */
+   public readonly exhausted = signal(false);
 
-   public maxComments = this.store.selectSignal(CommentState.getMaxComments);
-   public readonly selectedPreset = computed(() => String(this.pendingCount() ?? this.maxComments()));
+   private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
+   private readonly cursor = computed(() => this.comments().at(-1)?.before);
+   private querySubscription?: Subscription;
 
-   private querySubscription: Subscription;
+   constructor() {
+      effect(() => {
+         this.userId();
+         untracked(() => this.reset());
+      });
 
-   // #endregion Properties (3)
+      // The sentinel is only in the DOM while idle, so every finished page registers a fresh observation.
+      effect((onCleanup) => {
+         const sentinel = this.sentinel()?.nativeElement;
+         if (sentinel) {
+            onCleanup(
+               this.viewportObserver.whenNearViewport(sentinel, () => this.loadMore()) ?? (() => undefined),
+            );
+         }
+      });
+   }
 
-   // #region Constructors (1)
-
-   constructor() {}
-
-   // #endregion Constructors (1)
-
-   // #region Public Methods (1)
-
-   // The range selector emits `rangeChanged` on init, which performs the initial load.
-   public loadComments() {
-      this.comments.set([]);
-      this.querySubscription?.unsubscribe();
+   /** Loads the next page; the stream is closed as soon as the page is full. */
+   public loadMore() {
+      const userId = this.userId();
+      if (!userId || this.exhausted() || this.streamMonitor().isActive) {
+         return;
+      }
+      let received = 0;
       this.querySubscription = this.commentDataService
-         .getLastCommentsByUserEventStream(this.userId(), this.maxComments())
-         .pipe(monitorSignal(this.streamMonitor), untilDestroyed(this))
-         .subscribe((c) => this.comments.update((comments) => [...comments, c]));
+         .getLastCommentsByUserEventStream(userId, this.cursor())
+         .pipe(take(PAGE_SIZE), monitorSignal(this.streamMonitor), untilDestroyed(this))
+         .subscribe({
+            next: (comment) => {
+               received++;
+               this.comments.update((comments) => [...comments, comment]);
+            },
+            // The monitor keeps the error for the retry button.
+            error: () => undefined,
+            complete: () => this.exhausted.set(received < PAGE_SIZE),
+         });
    }
 
-   public setMaxComments(value: number) {
-      this.store.dispatch(new SetMaxComments(value));
+   private reset() {
+      this.querySubscription?.unsubscribe();
+      this.streamMonitor.reset();
+      this.comments.set([]);
+      this.exhausted.set(false);
    }
-
-   // #endregion Public Methods (1)
 }

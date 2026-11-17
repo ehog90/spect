@@ -6,35 +6,21 @@ import { CommentStateModel } from './comment.model';
 @State<CommentStateModel>({
    name: 'comment',
    defaults: {
-      maxComments: 100,
       maxHours: 24,
    },
 })
 @Injectable()
 export class CommentState {
-   // #region Public Static Methods (2)
-
-   @Selector([CommentState])
-   public static getMaxComments(state: CommentStateModel) {
-      return state.maxComments;
-   }
+   // #region Public Static Methods (1)
 
    @Selector([CommentState])
    public static getMaxHours(state: CommentStateModel) {
       return state.maxHours;
    }
 
-   // #endregion Public Static Methods (2)
+   // #endregion Public Static Methods (1)
 
-   // #region Public Methods (2)
-
-   @Action(commentActions.SetMaxComments)
-   public setMaxComments(
-      { patchState }: StateContext<CommentStateModel>,
-      { maxComments }: commentActions.SetMaxComments,
-   ) {
-      patchState({ maxComments });
-   }
+   // #region Public Methods (1)
 
    @Action(commentActions.SetMaxHours)
    public setMaxHours(
@@ -44,5 +30,5 @@ export class CommentState {
       patchState({ maxHours });
    }
 
-   // #endregion Public Methods (2)
+   // #endregion Public Methods (1)
 }

@@ -6,7 +6,8 @@ import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({
    providedIn: 'root',
@@ -54,17 +55,38 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getCommentsForUserAndHour(userId: string, date: number, forumId?: string): Observable<Comment[]> {
-      const ianaTimeZoneId = this.timezoneService.resolveCurrentTimezone();
-      const params = { ianaTimeZoneId } as any;
-      if (forumId) {
-         params.forumId = forumId;
+   /**
+    * Comments the user posted within one local hour. The backend works with whole UTC hours, so an hour of a time zone
+    * with a fractional offset spans two requests, which are trimmed to the exact window and merged, newest first.
+    */
+   public getCommentsForUserAndHour(userId: string, hourStart: number, forumId?: string): Observable<Comment[]> {
+      const hourMs = 3_600_000;
+      const firstSlot = Math.floor(hourStart / hourMs);
+      const lastSlot = Math.floor((hourStart + hourMs - 1) / hourMs);
+      const requests: Observable<Comment[]>[] = [];
+
+      for (let slot = firstSlot; slot <= lastSlot; slot++) {
+         const slotStart = new Date(slot * hourMs);
+         requests.push(
+            this.http.get<Comment[]>(`/api/comments/by-user/${userId}/hour`, {
+               params: { date: slotStart.toISOString().slice(0, 10), hour: slotStart.getUTCHours().toString() },
+            }),
+         );
       }
-      return this.http
-         .get<Comment[]>(`/api/heatmap/user/${userId}/comments/${date}`, {
-            params,
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+      return forkJoin(requests).pipe(
+         map((parts) => {
+            const merged = parts.reverse().flat();
+            const inWindow =
+               requests.length === 1
+                  ? merged
+                  : merged.filter((comment) => {
+                       const time = new Date(comment.commentBody.time).getTime();
+                       return time >= hourStart && time < hourStart + hourMs;
+                    });
+            return forumId ? inWindow.filter((comment) => comment.forumId === forumId) : inWindow;
+         }),
+         defaultHttpErrorHandlingToastr(this.toastr),
+      );
    }
 
    public getLastComments(seconds = 60): Observable<Comment[]> {
@@ -81,10 +103,10 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public getLastCommentsByUserEventStream(userId: string, limit = 100): Observable<Comment> {
-      return this.serverSentEvents.serverSendEventsFetch(
-         `/api/comments/last-by-user-sse/${userId}?limit=${limit}`,
-      );
+   /** Streams the user's whole history, newest first; pass the `before` of the last received comment to continue after it. */
+   public getLastCommentsByUserEventStream(userId: string, before?: string): Observable<Comment> {
+      const query = before ? `?before=${encodeURIComponent(before)}` : '';
+      return this.serverSentEvents.serverSendEventsFetch(`/api/comments/last-by-user-sse/${userId}${query}`);
    }
 
    public getLastRegorings(forumId: string, limit = 0, offset = 0): Observable<Comment[]> {
