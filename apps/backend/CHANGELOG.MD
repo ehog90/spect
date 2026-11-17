@@ -8,8 +8,9 @@
 ## 2026-11-16-1
 
 ### Changed
+- `GET /api/comments/last-by-user-sse/{userId}` streams the user's full history, newest first, with no `limit`. It is paged by keyset: pass `before` (the `before` value from the last comment you received) to continue after it. The client closes the stream when it has enough. The `limit` parameter is removed. The query hints the existing `comments-all` index `{ comment.author.userId: 1 }`, as before, and sorts in memory with `AllowDiskUse`. No index was added. A malformed `before` returns 400.
 - `GET /api/comments/last-by-user/{userId}` (and `GetLastCommentsForUserAsync(userId)`) now hints `{ comment.author.userId: 1 }` with `AllowDiskUse`, the same as `last-by-user-sse`. MongoDB reads only that user's comments instead of possibly walking `{ comment.time: -1 }` across the collection. Results are unchanged. The query fails if that index is missing.
-- `GET /api/comments/last-by-user-sse/{userId}` already used this hint and is unchanged.
+- `GET /api/comments/last-by-user-sse/{userId}` is described under 2026-11-17-1.
 - The time-windowed overload `GetLastCommentsForUserAsync(cancellationToken, userId, timeSpan)` is not hinted. For short windows the planner can choose the time index, and no index covers both the user and time.
 - `GET /api/comments/search-v2-sse/{contains}` now hints the `comments-all` index it uses, so the query plan no longer depends on the planner's choice. Results are the same as before.
   - With `userIds`: hints `{ comment.author.userId: 1 }`. MongoDB reads only those users' comments, applies the text and forum filters, then sorts by `comment.time` descending. `AllowDiskUse` is set. The query fails if that index is missing; it is not created by the application.

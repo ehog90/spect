@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
@@ -56,11 +57,18 @@ namespace SpectBackend.Controllers
 
         [HttpGet("last-by-user-sse/{userId}")]
         public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId,
-            [FromQuery] int limit = 100)
+            [FromQuery] string before = null)
         {
             var response = _httpContextAccessor?.HttpContext?.Response;
+            ChronologyCursor beforeCursor = null;
+            if (!string.IsNullOrEmpty(before) && !ChronologyCursor.TryParse(before, out beforeCursor))
+            {
+                response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
             response.AddSseHeaders();
-            var cursor = await _mongoDao.GetLastCommentsForUserCursorAsync(cancellationToken, userId, limit);
+            var cursor = await _mongoDao.GetLastCommentsForUserCursorAsync(cancellationToken, userId, beforeCursor);
             await response.EventStream(cancellationToken, cursor, comment => comment);
             await response?.Body.FlushAsync(cancellationToken)!;
         }

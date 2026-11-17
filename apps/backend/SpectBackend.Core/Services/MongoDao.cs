@@ -265,18 +265,27 @@ namespace SpectBackend.Services
         }
 
         public async Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursorAsync(
-            CancellationToken cancellationToken, string userId, int limit = 100)
+            CancellationToken cancellationToken, string userId, ChronologyCursor before = null)
         {
+            var fb = Builders<Comment>.Filter;
+            FilterDefinition<Comment> filter = fb.Eq(x => x.CommentBody.Author.UserId, userId);
+            if (before != null)
+            {
+                filter = fb.And(filter, fb.Or(
+                    fb.Lt(x => x.CommentBody.Time, before.Time),
+                    fb.And(fb.Eq(x => x.CommentBody.Time, before.Time),
+                        fb.Lt(x => x.CommentBody.DisqusId, before.DisqusId))));
+            }
+
             var options = new FindOptions<Comment>
             {
                 BatchSize = 1,
-                Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time),
+                Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
+                    .Descending(x => x.CommentBody.DisqusId),
                 Hint = new BsonDocument("comment.author.userId", 1),
                 AllowDiskUse = true
             };
-            if (limit != 0) options.Limit = limit;
-            return await _comments.FindAsync(x => x.CommentBody.Author.UserId == userId, options,
-                cancellationToken);
+            return await _comments.FindAsync(filter, options, cancellationToken);
         }
 
         public async Task<List<StatisticsEntry>> GetForumStatisticsAsync(CancellationToken cancellationToken,
