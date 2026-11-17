@@ -80,7 +80,7 @@ namespace SpectBackend.Controllers
         public async Task<ActionResult<Dictionary<string, int>>> GetUserWordCloud([FromRoute] string userId,
             CancellationToken cancellationToken, [FromQuery] int days = 7, [FromQuery] bool hungarianStem = false)
         {
-            days = Math.Clamp(days, 1, 30);
+            days = Math.Clamp(days, 1, 365);
             using var cursor = await _mongoDao.GetLastCommentMessagesForUserCursorAsync(cancellationToken, userId,
                 TimeSpan.FromDays(days));
             var counts = await WordCloudBuilder.CountAsync(cursor, hungarianStem, cancellationToken);
