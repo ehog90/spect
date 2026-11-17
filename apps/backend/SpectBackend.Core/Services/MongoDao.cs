@@ -265,10 +265,13 @@ namespace SpectBackend.Services
         }
 
         public async Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursorAsync(
-            CancellationToken cancellationToken, string userId, ChronologyCursor before = null)
+            CancellationToken cancellationToken, string userId, TimeSpan window, ChronologyCursor before = null)
         {
             var fb = Builders<Comment>.Filter;
-            FilterDefinition<Comment> filter = fb.Eq(x => x.CommentBody.Author.UserId, userId);
+            // comment.time is UTC. The window is always applied so the query stays a bounded range scan.
+            FilterDefinition<Comment> filter = fb.And(
+                fb.Eq(x => x.CommentBody.Author.UserId, userId),
+                fb.Gte(x => x.CommentBody.Time, DateTime.UtcNow - window));
             if (before != null)
             {
                 filter = fb.And(filter, fb.Or(
@@ -282,7 +285,7 @@ namespace SpectBackend.Services
                 BatchSize = 1,
                 Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
                     .Descending(x => x.CommentBody.DisqusId),
-                Hint = new BsonDocument("comment.author.userId", 1),
+                Hint = new BsonDocument("comment.time", -1),
                 AllowDiskUse = true
             };
             return await _comments.FindAsync(filter, options, cancellationToken);

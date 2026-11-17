@@ -57,7 +57,7 @@ namespace SpectBackend.Controllers
 
         [HttpGet("last-by-user-sse/{userId}")]
         public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId,
-            [FromQuery] string before = null)
+            [FromQuery] string before = null, [FromQuery] int days = 7)
         {
             var response = _httpContextAccessor?.HttpContext?.Response;
             ChronologyCursor beforeCursor = null;
@@ -67,8 +67,10 @@ namespace SpectBackend.Controllers
                 return;
             }
 
+            days = Math.Clamp(days, 1, 30);
             response.AddSseHeaders();
-            var cursor = await _mongoDao.GetLastCommentsForUserCursorAsync(cancellationToken, userId, beforeCursor);
+            var cursor = await _mongoDao.GetLastCommentsForUserCursorAsync(cancellationToken, userId,
+                TimeSpan.FromDays(days), beforeCursor);
             await response.EventStream(cancellationToken, cursor, comment => comment);
             await response?.Body.FlushAsync(cancellationToken)!;
         }

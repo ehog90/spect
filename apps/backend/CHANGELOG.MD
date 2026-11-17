@@ -5,6 +5,9 @@
 ### Added
 - `GET /api/comments/by-user/{userId}/hour?date=yyyy-MM-dd&hour=0-23` returns the user's comments posted within one specific hour (UTC), `[hour:00:00, hour+1:00:00)`, newest first, as a JSON array. An empty array means none. Both `date` and `hour` are required; a missing or invalid value returns 400. The query hints `{ comment.time: -1 }`: MongoDB range-scans that hour of comments across all users, filters by `comment.author.userId` and needs no sort. The query fails if that index is missing; the application creates it at startup.
 
+### Changed
+- `GET /api/comments/last-by-user-sse/{userId}` is always time-windowed now. It returns the user's comments from the last `days` days (optional query parameter, default 7, clamped to 1-30), newest first, paged by keyset with `before` as before. The query filters `comment.time >= now (UTC) - days` and hints `{ comment.time: -1 }`, so MongoDB range-scans the window instead of the user's full history. A malformed `before` still returns 400.
+
 ## 2026-11-16-1
 
 ### Changed
