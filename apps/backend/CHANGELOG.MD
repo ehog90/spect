@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-18-1
+
+### Removed
+- `RedisCacheClient` (the `USER_WORKER_URL` REST client for user search and user data) and its `IRedisCacheClient` registrations in the API and Processor. `UserController` no longer takes it. The `USER_WORKER_URL` and `REDIS_WORKER_URL` variables and the `spect-user-worker` dependency are removed from the API and Processor in `docker-compose.yaml`. The Redis DTOs and the `IsSuccessfulAndHasData` helper are removed with it.
+
 ## 2026-11-17-2
 
 ### Added

@@ -33,11 +33,6 @@ namespace SpectBackend.Extensions
             return response;
         }
 
-        public static bool IsSuccessfulAndHasData<T>(this RestResponse<T> response)
-        {
-            return response.IsSuccessful && response.Data != null;
-        }
-
         public static RestRequest WithTimeout(this RestRequest request, int timeout)
         {
             request.Timeout = TimeSpan.FromSeconds(timeout);

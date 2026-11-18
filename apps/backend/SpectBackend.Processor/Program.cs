@@ -41,7 +41,6 @@ builder.Services.AddSingleton<IFirebaseService, FirebaseService>();
 builder.Services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
 builder.Services.AddSingleton<IDisqusClient, DisqusClient>();
 builder.Services.AddSingleton<IKafkaMessagingService, KafkaMessagingService>();
-builder.Services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
 
 builder.Services.AddSingleton<WorkerHealthState>();
 builder.Services.AddSingleton<ReferenceDataCache>();

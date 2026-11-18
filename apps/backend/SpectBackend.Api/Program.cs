@@ -61,7 +61,6 @@ builder.Services.AddSingleton<IMediaHandlerService, MediaHandlerService>();
 builder.Services.AddSingleton<IDataEnricher, DataEnricher>();
 builder.Services.AddSingleton<IDisqusClient, DisqusClient>();
 builder.Services.AddSingleton<IDisqusWriteService, DisqusWriteService>();
-builder.Services.AddSingleton<IRedisCacheClient, RedisCacheClient>();
 builder.Services.AddSingleton<IKafkaMessagingService, KafkaMessagingService>();
 builder.Services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>();
 builder.Services.AddSwaggerGen(options =>

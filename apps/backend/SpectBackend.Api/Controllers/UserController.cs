@@ -18,12 +18,10 @@ namespace SpectBackend.Controllers
     public class UserController : Controller
     {
         private readonly IMongoDao _mongoDao;
-        private readonly IRedisCacheClient _redisCacheClient;
 
-        public UserController(IMongoDao mongoDao, IRedisCacheClient redisCacheClient)
+        public UserController(IMongoDao mongoDao)
         {
             _mongoDao = mongoDao;
-            _redisCacheClient = redisCacheClient;
         }
 
         private ActionResult<User> MapToObject(FullUserData result, bool includeForumActivity = false,
@@ -171,17 +169,6 @@ namespace SpectBackend.Controllers
             return MapToObject(result);
         }
 
-        [HttpPost("bulk-find-users")]
-        public async Task<ActionResult<IEnumerable<User>>> BulkFindUsers(
-            [FromBody] BulkUserInfoRequest bulkUserInfoRequest)
-        {
-            if (bulkUserInfoRequest?.UserIds == null || !bulkUserInfoRequest.UserIds.Any())
-                return new OkObjectResult(Array.Empty<UserData>());
-
-            var result = await _redisCacheClient.GetUserData(bulkUserInfoRequest.UserIds.ToHashSet());
-            return new OkObjectResult(result);
-        }
-
         [HttpGet("search-users")]
         public async Task<ActionResult<IEnumerable<User>>> SearchUsers(CancellationToken cancellationToken,
             [FromQuery] string keyword, [FromQuery] int limit = 10, [FromQuery] bool ignoreHistoricNames = true)
@@ -234,17 +221,6 @@ namespace SpectBackend.Controllers
         {
             var comments = await _mongoDao.GetRecentCommentsAsync(cancellationToken);
             return comments.GetRecentAciivityEntries();
-        }
-
-        [HttpGet("search-users-cache")]
-        public async Task<List<UserData>> SearchUsersCache([FromQuery] string keyword, [FromQuery] int limit = 10)
-        {
-            var results = await _redisCacheClient.SearchForUsers(keyword?.ToLowerInvariant() ?? "");
-            var users = await _redisCacheClient.GetUserData(results);
-            return users
-                .OrderByDescending(r => r?.LastSeen)
-                .Take(limit)
-                .ToList();
         }
     }
 }
