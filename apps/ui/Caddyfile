@@ -29,8 +29,10 @@
             flush_interval -1
         }
     }
+    
     @userApi path /api/user-data/*
     handle @userApi {
+        uri strip_prefix /api/user-data
         reverse_proxy spect-user-worker:6525 {
             flush_interval -1
         }
