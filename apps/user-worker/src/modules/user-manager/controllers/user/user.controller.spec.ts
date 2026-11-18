@@ -1,18 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { RedisCacheService } from '../../../redis-cache/services/redis-cache/redis-cache.service';
-import { CacheController } from './cache.controller';
+import { UserController } from './user.controller';
 
-describe('CacheController', () => {
-  let controller: CacheController;
+describe('UserController', () => {
+  let controller: UserController;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [CacheController],
+      controllers: [UserController],
       providers: [{ provide: RedisCacheService, useValue: {} }],
     }).compile();
 
-    controller = module.get<CacheController>(CacheController);
+    controller = module.get<UserController>(UserController);
   });
 
   it('should be defined', () => {

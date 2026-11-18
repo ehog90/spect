@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `CacheController` is renamed to `UserController` and mounted at the root path instead of `/cache`. Endpoints move from `/cache/*` to `/*`, for example `POST /cache/user` is now `POST /user`. `GET /cache/search?searchFor=` is now `GET /search?keyword=&limit=`, where `limit` defaults to 10 and returns `IUserBasic[]` sorted by last seen, newest first.
+
 ## 2026-11-15.1
 
 ### Changed
