@@ -2,9 +2,6 @@
 
 ## 2026-11-18-1
 
-### Changed
-- `GET /api/comments/by-user/{userId}/word-cloud` now hints `{ comment.author.userId: 1 }` instead of `{ comment.time: -1 }` and no longer sorts. It reads only the user's comments in the window rather than every comment in the window across all users. Word counts are unchanged. The query fails if that index is missing.
-
 ### Removed
 - `RedisCacheClient` (the `USER_WORKER_URL` REST client for user search and user data) and its `IRedisCacheClient` registrations in the API and Processor. `UserController` no longer takes it. The `USER_WORKER_URL` and `REDIS_WORKER_URL` variables and the `spect-user-worker` dependency are removed from the API and Processor in `docker-compose.yaml`. The Redis DTOs and the `IsSuccessfulAndHasData` helper are removed with it.
 

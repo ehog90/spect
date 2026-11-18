@@ -271,22 +271,12 @@ namespace SpectBackend.Services
             return await _comments.FindAsync(filter, options, cancellationToken);
         }
 
-        public async Task<List<string>> GetCommentMessagesForUserAsync(CancellationToken cancellationToken,
-            string userId, TimeSpan window)
+        public async Task<IAsyncCursor<string>> GetLastCommentMessagesForUserCursorAsync(
+            CancellationToken cancellationToken, string userId, TimeSpan window)
         {
-            var fb = Builders<Comment>.Filter;
-            // comment.time is UTC. The userId hint reads only this user's comments instead of every comment in the
-            // window across all users. Word counts do not depend on order, so there is no sort.
-            var filter = fb.And(
-                fb.Eq(x => x.CommentBody.Author.UserId, userId),
-                fb.Gte(x => x.CommentBody.Time, DateTime.UtcNow - window));
-            var options = new FindOptions<Comment, string>
-            {
-                Projection = Builders<Comment>.Projection.Expression(x => x.CommentBody.Message.Raw),
-                Hint = new BsonDocument("comment.author.userId", 1)
-            };
-            using var cursor = await _comments.FindAsync(filter, options, cancellationToken);
-            return await cursor.ToListAsync(cancellationToken);
+            var (filter, options) = BuildLastCommentsForUserQuery(userId, window, null,
+                Builders<Comment>.Projection.Expression(x => x.CommentBody.Message.Raw), 1000);
+            return await _comments.FindAsync(filter, options, cancellationToken);
         }
 
         private static (FilterDefinition<Comment> Filter, FindOptions<Comment, TProjection> Options)

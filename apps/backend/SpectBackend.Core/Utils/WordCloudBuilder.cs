@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
+using MongoDB.Driver;
 
 namespace SpectBackend.Utils
 {
@@ -32,23 +34,25 @@ namespace SpectBackend.Utils
         private const int MinStemLength = 3;
         private const int MaxSuffixesStripped = 2;
 
-        public static Dictionary<string, int> Count(IEnumerable<string> messages, bool hungarianStem,
-            CancellationToken cancellationToken)
+        public static async Task<Dictionary<string, int>> CountAsync(IAsyncCursor<string> messages,
+            bool hungarianStem, CancellationToken cancellationToken)
         {
             var counts = new Dictionary<string, int>(StringComparer.Ordinal);
 
-            foreach (var message in messages)
+            while (await messages.MoveNextAsync(cancellationToken))
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (string.IsNullOrEmpty(message)) continue;
-
-                foreach (Match match in WordRegex.Matches(NoiseRegex.Replace(message, " ")))
+                foreach (var message in messages.Current)
                 {
-                    var word = match.Value.ToLowerInvariant();
-                    if (word.Length < MinWordLength) continue;
-                    if (hungarianStem) word = StripHungarianSuffixes(word);
+                    if (string.IsNullOrEmpty(message)) continue;
 
-                    counts[word] = counts.GetValueOrDefault(word) + 1;
+                    foreach (Match match in WordRegex.Matches(NoiseRegex.Replace(message, " ")))
+                    {
+                        var word = match.Value.ToLowerInvariant();
+                        if (word.Length < MinWordLength) continue;
+                        if (hungarianStem) word = StripHungarianSuffixes(word);
+
+                        counts[word] = counts.GetValueOrDefault(word) + 1;
+                    }
                 }
             }
 
