@@ -5,7 +5,7 @@ import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 @Injectable({
    providedIn: 'root',
@@ -41,22 +41,6 @@ export class UserDataService {
 
    public blockUserDisqus(userId: string): Observable<User> {
       return this.http.post<User>(`/api/direct-disqus/forum/blocking/${userId}`, {});
-   }
-
-   public getBulkUserInfo(userIds: string[]): Observable<User[]> {
-      return this.http
-         .post<User[]>(`/api/users/bulk-find-users`, {
-            userIds,
-         })
-         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
-   }
-
-   public getBulkUserInfoAsync(userIds: string[]): Observable<User> {
-      const searchParams = new URLSearchParams();
-      userIds.forEach((u) => searchParams.append('u', u));
-      return this.serverSentEvents.serverSendEventsFetch(
-         `/api/users/bulk-find-users-sse?${searchParams.toString()}`,
-      );
    }
 
    public getUserData(
@@ -118,9 +102,19 @@ export class UserDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public getBulkUserInfo(userIds: string[]): Observable<User[]> {
+      return this.http
+         .post<User[]>(`/api/user-data/user`, {
+            userIds,
+         })
+         .pipe(
+            defaultHttpErrorHandlingToastr(this.toastr)
+         );
+   }
+
    public searchUserCache(keyword: string, limit = 100): Observable<User[]> {
       return this.http
-         .get<User[]>('/api/users/search-users-cache', {
+         .get<User[]>('/api/user-data/search', {
             params: {
                keyword,
                limit,
