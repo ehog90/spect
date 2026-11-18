@@ -41,9 +41,9 @@ Example: `GET /api/comments/by-user/abc123/word-cloud?days=14&hungarianStem=true
 
 ## Implementation
 
-The endpoint uses the same filter, sort and index hint as `last-by-user-sse`: `comment.author.userId` and
-`comment.time >= now (UTC) - days`, hinted on `{ comment.time: -1 }`. It reads only `comment.message.raw` and streams
-the results in batches of 1000, so it never holds all comments in memory.
+The endpoint filters on `comment.author.userId` and `comment.time >= now (UTC) - days`, hinted on
+`{ comment.author.userId: 1 }`. It does not sort, since word counts do not depend on order. It reads only
+`comment.message.raw` for the user's comments in the window and counts them in one pass. It does not sort, since word counts do not depend on order.
 
 ### Errors
 
