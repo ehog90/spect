@@ -19,8 +19,9 @@ import {
 import { SetCadreSheetWordCloudDays } from '@app/store/cadre-sheet/cadre-sheet.actions';
 import { WordCount } from '@app/types/word-cloud.type';
 import { RangeSelectorComponent } from '@components/range-selector/range-selector.component';
+import { normalizeSearchText } from '@helpers/chronology.helper';
 import { layoutWordCloud } from '@helpers/word-cloud-layout.helper';
-import { filterWordCounts } from '@helpers/word-cloud.helper';
+import { filterWordCounts, isWordCloudMatch } from '@helpers/word-cloud.helper';
 import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { from } from 'rxjs';
@@ -75,6 +76,18 @@ export class CadreWordCloudComponent {
    // Rounded to steps, so a continuous resize does not re-run the layout on every pixel.
    private readonly hostWidth = signal(DEFAULT_WIDTH_PX);
 
+   public readonly query = signal('');
+   private readonly normalizedQuery = computed(() => normalizeSearchText(this.query().trim()));
+   public readonly hasQuery = computed(() => this.normalizedQuery().length > 0);
+   public readonly matchingWords = computed(() => {
+      const normalizedQuery = this.normalizedQuery();
+      const matches = normalizedQuery
+         ? this.words().filter((word) => isWordCloudMatch(word.word, normalizedQuery))
+         : [];
+      return new Set(matches.map((word) => word.word));
+   });
+   public readonly hitCount = computed(() => this.matchingWords().size);
+
    public readonly cloud = computed(() => {
       const maxWidth = Math.max(this.hostWidth() - SECTION_PADDING_PX, 240);
       return layoutWordCloud(this.words(), {
@@ -119,6 +132,10 @@ export class CadreWordCloudComponent {
 
    public retry() {
       this.retryTick.update((tick) => tick + 1);
+   }
+
+   public onQuery(value: string) {
+      this.query.set(value);
    }
 
    public onSliderDirty(position: number) {

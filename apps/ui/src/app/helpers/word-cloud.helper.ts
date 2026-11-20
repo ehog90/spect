@@ -619,3 +619,8 @@ export function filterWordCounts(counts: Record<string, number>, limit: number):
       .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word, 'hu'))
       .slice(0, limit);
 }
+
+/** Compares against an already normalized query, so diacritics and case do not matter. */
+export function isWordCloudMatch(word: string, normalizedQuery: string): boolean {
+   return normalizedQuery.length > 0 && normalizeSearchText(word).includes(normalizedQuery);
+}

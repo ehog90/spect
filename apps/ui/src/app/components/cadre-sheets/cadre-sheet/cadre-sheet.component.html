@@ -196,8 +196,12 @@
          </regor-ui-button>
       </div>
 
-      <div class="uf-input">
-         <span class="uf-input-label">Egyedi név</span>
+      <div class="uf-field">
+         <div class="uf-field-head">
+            <span class="uf-input-label">Egyedi név</span>
+            <span class="uf-current">{{ user.customName ? 'Beállítva' : 'Nincs beállítva' }}</span>
+         </div>
+         <div class="uf-input">
          <input
             type="text"
             class="uf-text"
@@ -205,46 +209,70 @@
             [(ngModel)]="customNameDraft"
             (keyup.enter)="saveCustomName()"
          />
-         <button type="button" class="uf-icon-btn" (click)="saveCustomName()" title="Mentés">
+         <button
+            type="button"
+            class="uf-icon-btn"
+            (click)="saveCustomName()"
+            [disabled]="!customNameDirty()"
+            title="Mentés"
+         >
             <fa-icon icon="save" />
          </button>
          <button
             type="button"
             class="uf-icon-btn uf-icon-btn-danger"
             (click)="removeCustomName()"
+            [disabled]="!user.customName"
             title="Törlés"
          >
             <fa-icon icon="trash" />
          </button>
+         </div>
       </div>
    </section>
 
    <section class="uf-section">
       <h5 class="uf-section-title"><fa-icon icon="tag" />Címke, és társított profilok</h5>
+      <div class="uf-field">
+         <div class="uf-field-head">
+            <span class="uf-input-label">Címke</span>
+            @if (user.label; as label) {
+               <span class="uf-tag"><fa-icon icon="tag" />{{ label }}</span>
+            } @else {
+               <span class="uf-current">Nincs társítva</span>
+            }
+         </div>
+         <div class="uf-input">
+         <input
+            type="text"
+            class="uf-text"
+            placeholder="Címke hozzáadása"
+            [(ngModel)]="labelDraft"
+            (keyup.enter)="saveLabel()"
+         />
+         <button
+            type="button"
+            class="uf-icon-btn"
+            (click)="saveLabel()"
+            [disabled]="!labelDirty()"
+            title="Mentés"
+         >
+            <fa-icon icon="save" />
+         </button>
+         <button
+            type="button"
+            class="uf-icon-btn uf-icon-btn-danger"
+            (click)="removeLabel()"
+            [disabled]="!user.label"
+            title="Törlés"
+         >
+            <fa-icon icon="trash" />
+         </button>
+         </div>
+      </div>
       @if (labelStreamMonitor().isActive) {
          <div class="shimmer" aria-hidden="true"></div>
       } @else {
-         <div class="uf-input">
-            <span class="uf-input-label">Címke</span>
-            <input
-               type="text"
-               class="uf-text"
-               placeholder="Címke hozzáadása"
-               [(ngModel)]="labelDraft"
-               (keyup.enter)="saveLabel()"
-            />
-            <button type="button" class="uf-icon-btn" (click)="saveLabel()" title="Mentés">
-               <fa-icon icon="save" />
-            </button>
-            <button
-               type="button"
-               class="uf-icon-btn uf-icon-btn-danger"
-               (click)="removeLabel()"
-               title="Törlés"
-            >
-               <fa-icon icon="trash" />
-            </button>
-         </div>
          @let profiles = profilesUnderLabel();
          @if (user.label && profiles?.length === 0) {
             <p class="uf-empty">Nincs másik társított profil a címke mögött.</p>
@@ -259,6 +287,7 @@
          }
       }
    </section>
+
 
    @defer (on viewport) {
       <regor-cadre-word-cloud [userId]="user.userId" />

@@ -31,7 +31,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastService } from '@services/toast.service';
-import { EMPTY, Observable, forkJoin, merge } from 'rxjs';
+import { EMPTY, Observable, Subscription, forkJoin, merge } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { catchError, distinctUntilChanged, filter, map, scan, switchMap, tap } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
@@ -131,9 +131,18 @@ export class CadreSheetComponent {
    public readonly idVisible = signal(false);
    public readonly customNameDraft = signal<string | null>(null);
    public readonly labelDraft = signal<string | null>(null);
+   public readonly customNameDirty = computed(() => {
+      const draft = this.customNameDraft()?.trim() ?? '';
+      return draft.length > 0 && draft !== (this.userStatus()?.customName ?? '');
+   });
+   public readonly labelDirty = computed(() => {
+      const draft = this.labelDraft()?.trim() ?? '';
+      return draft.length > 0 && draft !== (this.userStatus()?.label ?? '');
+   });
    public readonly recentImages = signal<Media[]>([]);
    protected readonly skeletonTiles = Array.from<void>({ length: 40 });
    private readonly imageCount = signal(0);
+   private labelSubscription: Subscription | null = null;
 
    constructor() {
       const modalRef = this.modalRef;
@@ -286,8 +295,8 @@ export class CadreSheetComponent {
 
    public saveCustomName() {
       const user = this.userStatus();
-      const customName = this.customNameDraft();
-      if (!user || !customName) {
+      const customName = this.customNameDraft()?.trim();
+      if (!user || !customName || !this.customNameDirty()) {
          return;
       }
       this.userDataService
@@ -298,20 +307,21 @@ export class CadreSheetComponent {
                `"${customName}" beállítva, mint egyedi név.`,
                user.lastKnownNames.displayName,
             );
+            this.customNameDraft.set(customName);
             this.userStatus.update((current) => current && { ...current, customName });
          });
    }
 
    public saveLabel() {
       const user = this.userStatus();
-      const label = this.labelDraft();
-      if (!user || !label) {
+      const label = this.labelDraft()?.trim();
+      if (!user || !label || !this.labelDirty()) {
          return;
       }
       this.userDataService
          .addLabelToUser(user.userId, label)
          .pipe(takeUntilDestroyed(this.destroyRef))
-         .subscribe(() => this.reload());
+         .subscribe(() => this.applyLabel(user.userId, label));
    }
 
    public removeLabel() {
@@ -322,7 +332,7 @@ export class CadreSheetComponent {
       this.userDataService
          .removeLabelFromUser(user.userId)
          .pipe(takeUntilDestroyed(this.destroyRef))
-         .subscribe(() => this.reload());
+         .subscribe(() => this.applyLabel(user.userId, null));
    }
 
    public userSelected(user: User) {
@@ -342,6 +352,21 @@ export class CadreSheetComponent {
          tap(([watchedForums, user]) => this.apply(watchedForums, user)),
          switchMap(([, user]) => (user.label ? this.loadLabelData(userId, user.label) : EMPTY)),
       );
+   }
+
+   /** Updates the label in place and refreshes only the label-related data, avoiding a full sheet reload. */
+   private applyLabel(userId: string, label: string | null) {
+      this.labelDraft.set(label);
+      this.userStatus.update((current) => current && { ...current, label });
+      this.labelSubscription?.unsubscribe();
+      this.labelActivity.set(null);
+      this.profilesUnderLabel.set(null);
+      this.heatmapTab.set('user');
+      this.labelSubscription = label
+         ? this.loadLabelData(userId, label)
+              .pipe(takeUntilDestroyed(this.destroyRef))
+              .subscribe()
+         : null;
    }
 
    private loadLabelData(userId: string, label: string): Observable<unknown> {

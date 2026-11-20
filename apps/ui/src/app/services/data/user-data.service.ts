@@ -25,18 +25,18 @@ export class UserDataService {
 
    public addCustomNameToUser(userId: string, customName: string): Observable<User> {
       return this.http
-         .put<User>(`/api/users/${userId}/custom-name`, {}, { params: { customName } })
+         .put<User>(`/api/user-data/users/${userId}/custom-name`, {}, { params: { customName } })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public addLabelToUser(userId: string, label: string): Observable<User> {
       return this.http
-         .put<User>(`/api/users/${userId}/label`, {}, { params: { label } })
+         .put<User>(`/api/user-data/users/${userId}/label`, {}, { params: { label } })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public blockUser(userId: string): Observable<User> {
-      return this.http.put<User>(`/api/users/${userId}/block`, {});
+      return this.http.put<User>(`/api/user-data/users/${userId}/block`, {});
    }
 
    public blockUserDisqus(userId: string): Observable<User> {
@@ -68,7 +68,7 @@ export class UserDataService {
       includeBenchmarkHistory = false,
    ): Observable<User[]> {
       return this.http
-         .get<User[]>(`/api/users/labels/${label}/`, {
+         .get<User[]>(`/api/user-data/users/labels/${label}`, {
             params: {
                excludedUserId,
                includeHourlyStat,
@@ -81,13 +81,13 @@ export class UserDataService {
 
    public removeCustomNameFromUser(userId: string): Observable<User> {
       return this.http
-         .delete<User>(`/api/users/${userId}/custom-name`)
+         .delete<User>(`/api/user-data/users/${userId}/custom-name`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
    public removeLabelFromUser(userId: string): Observable<User> {
       return this.http
-         .delete<User>(`/api/users/${userId}/label`)
+         .delete<User>(`/api/user-data/users/${userId}/label`)
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
@@ -124,7 +124,7 @@ export class UserDataService {
    }
 
    public unblockUser(userId: string): Observable<User> {
-      return this.http.delete<User>(`/api/users/${userId}/unblock`, {});
+      return this.http.delete<User>(`/api/user-data/users/${userId}/unblock`, {});
    }
 
    public unblockUserDisqus(userId: string): Observable<User> {
