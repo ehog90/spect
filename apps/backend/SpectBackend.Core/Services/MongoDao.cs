@@ -108,6 +108,13 @@ namespace SpectBackend.Services
                         _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys.Descending(x => x.CommentBody.Time)));
 
+            // Per-user comment history sorted newest-first: equality on the author, then time desc, so the sort is
+            // served by the index instead of an in-memory sort.
+            _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
+                Builders<Comment>.IndexKeys
+                    .Ascending(x => x.CommentBody.Author.UserId)
+                    .Descending(x => x.CommentBody.Time)));
+
                         // Snapshot ids are unique. The compound indexes also serve the single-field lookups by status and jobId,
                         // so no separate single-field indexes are created for them.
                         _userBackfillRuns.Indexes.CreateOne(new CreateIndexModel<UserBackfillRun>(
