@@ -16,6 +16,7 @@ using SpectBackend.Endpoints;
 using SpectBackend.HostedServices;
 using SpectBackend.Interfaces;
 using SpectBackend.Services;
+using SpectBackend.Utils;
 using StackExchange.Redis;
 var credsDir = Environment.GetEnvironmentVariable("CREDENTIALS_DIR") ?? AppContext.BaseDirectory;
 FirebaseApp.Create(new AppOptions
@@ -78,6 +79,7 @@ builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 app.Services.GetRequiredService<IMediaHandlerService>();
+WordCloudBuilder.Preload();
 
 app.UseResponseCompression();
 app.UseDefaultFiles();

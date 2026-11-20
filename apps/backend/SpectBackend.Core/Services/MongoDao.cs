@@ -283,6 +283,8 @@ namespace SpectBackend.Services
         {
             var (filter, options) = BuildLastCommentsForUserQuery(userId, window, null,
                 Builders<Comment>.Projection.Expression(x => x.CommentBody.Message.Raw), 1000);
+            // Equality on the author plus a time range is served by the per-user compound index, not the time-only one.
+            options.Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } };
             return await _comments.FindAsync(filter, options, cancellationToken);
         }
 

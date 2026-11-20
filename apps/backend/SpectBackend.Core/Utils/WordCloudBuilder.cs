@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -34,6 +35,39 @@ namespace SpectBackend.Utils
         private const int MinStemLength = 3;
         private const int MaxSuffixesStripped = 2;
 
+        private const string HungarianStemExceptionsResource = "hungarian-stem-exceptions.txt";
+        private const string HungarianCommonWordsResource = "hungarian-common-words.txt";
+
+        // Loaded once when the type is first used. Exceptions are kept as written instead of being stemmed.
+        private static readonly HashSet<string> HungarianStemExceptions = LoadWordList(HungarianStemExceptionsResource);
+
+        // Common words are never counted. They are matched on the lowercase surface form, before stemming.
+        private static readonly HashSet<string> HungarianCommonWords = LoadWordList(HungarianCommonWordsResource);
+
+        // Static fields are initialized on first access, so the host calls this at startup to read both lists up front.
+        public static void Preload() => _ = HungarianStemExceptions.Count + HungarianCommonWords.Count;
+
+        private static HashSet<string> LoadWordList(string resourceName)
+        {
+            using var stream = typeof(WordCloudBuilder).Assembly.GetManifestResourceStream(resourceName)
+                ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' was not found.");
+            using var reader = new StreamReader(stream);
+
+            var words = new HashSet<string>(StringComparer.Ordinal);
+            while (reader.ReadLine() is { } line)
+            {
+                line = line.Trim();
+                if (line.Length == 0 || line[0] == '#') continue;
+                words.Add(line.ToLowerInvariant());
+            }
+
+            return words;
+        }
+
+        // Batches below this size are counted on the calling thread; the parallel setup costs more than it saves.
+        private const int MinMessagesForParallel = 256;
+
+        // The cursor is read sequentially (it is not thread-safe); each large batch is then counted in parallel chunks.
         public static async Task<Dictionary<string, int>> CountAsync(IAsyncCursor<string> messages,
             bool hungarianStem, CancellationToken cancellationToken)
         {
@@ -41,27 +75,60 @@ namespace SpectBackend.Utils
 
             while (await messages.MoveNextAsync(cancellationToken))
             {
-                foreach (var message in messages.Current)
+                var batch = messages.Current as IList<string> ?? messages.Current.ToList();
+
+                if (batch.Count < MinMessagesForParallel)
                 {
-                    if (string.IsNullOrEmpty(message)) continue;
+                    CountInto(batch, 0, batch.Count, hungarianStem, counts);
+                    continue;
+                }
 
-                    foreach (Match match in WordRegex.Matches(NoiseRegex.Replace(message, " ")))
-                    {
-                        var word = match.Value.ToLowerInvariant();
-                        if (word.Length < MinWordLength) continue;
-                        if (hungarianStem) word = StripHungarianSuffixes(word);
+                var chunkSize = (int)Math.Ceiling(batch.Count / (double)Environment.ProcessorCount);
+                var chunkCount = (batch.Count + chunkSize - 1) / chunkSize;
+                var partials = new Dictionary<string, int>[chunkCount];
 
-                        counts[word] = counts.GetValueOrDefault(word) + 1;
-                    }
+                Parallel.For(0, chunkCount, new ParallelOptions { CancellationToken = cancellationToken }, i =>
+                {
+                    var start = i * chunkSize;
+                    var partial = new Dictionary<string, int>(StringComparer.Ordinal);
+                    CountInto(batch, start, Math.Min(start + chunkSize, batch.Count), hungarianStem, partial);
+                    partials[i] = partial;
+                });
+
+                foreach (var partial in partials)
+                {
+                    foreach (var (word, count) in partial)
+                        counts[word] = counts.GetValueOrDefault(word) + count;
                 }
             }
 
             return counts;
         }
 
+        private static void CountInto(IList<string> messages, int start, int end, bool hungarianStem,
+            Dictionary<string, int> counts)
+        {
+            for (var i = start; i < end; i++)
+            {
+                var message = messages[i];
+                if (string.IsNullOrEmpty(message)) continue;
+
+                foreach (Match match in WordRegex.Matches(NoiseRegex.Replace(message, " ")))
+                {
+                    var word = match.Value.ToLowerInvariant();
+                    if (word.Length < MinWordLength || HungarianCommonWords.Contains(word)) continue;
+                    if (hungarianStem) word = StripHungarianSuffixes(word);
+
+                    counts[word] = counts.GetValueOrDefault(word) + 1;
+                }
+            }
+        }
+
         // Removes up to MaxSuffixesStripped endings, keeping at least MinStemLength letters. Accents are left as written.
         private static string StripHungarianSuffixes(string word)
         {
+            if (HungarianStemExceptions.Contains(word)) return word;
+
             // Plurals of -a nouns lengthen the vowel (katona -> katonák), so the stem gets its -a back.
             if (word.EndsWith("ák", StringComparison.Ordinal) && word.Length - 2 >= MinStemLength)
                 word = word[..^2] + "a";

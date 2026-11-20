@@ -18,4 +18,8 @@
     <PackageReference Include="System.Reactive.Linq" />
     <PackageReference Include="TimeZoneNames" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="StaticData\hungarian-stem-exceptions.txt" LogicalName="hungarian-stem-exceptions.txt" />
+    <EmbeddedResource Include="StaticData\hungarian-common-words.txt" LogicalName="hungarian-common-words.txt" />
+  </ItemGroup>
 </Project>

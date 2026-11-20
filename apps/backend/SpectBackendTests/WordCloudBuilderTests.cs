@@ -61,6 +61,43 @@ namespace SpectBackendTests
         }
 
         [Fact]
+        public async Task LargeBatchIsCountedAcrossParallelChunks()
+        {
+            var messages = Enumerable.Range(0, 1000).Select(i => i % 2 == 0 ? "kert alma" : "kert");
+
+            var counts = await WordCloudBuilder.CountAsync(
+                new FakeCursor(messages), hungarianStem: false, CancellationToken.None);
+
+            Assert.Equal(1000, counts["kert"]);
+            Assert.Equal(500, counts["alma"]);
+        }
+
+        [Fact]
+        public async Task CommonWordsAreExcludedFromCounts()
+        {
+            var counts = await WordCloudBuilder.CountAsync(
+                new FakeCursor(new[] { "hogy minden kert ami kert" }),
+                hungarianStem: false, CancellationToken.None);
+
+            Assert.Equal(2, counts["kert"]);
+            Assert.False(counts.ContainsKey("hogy"));
+            Assert.False(counts.ContainsKey("minden"));
+            Assert.False(counts.ContainsKey("ami"));
+        }
+
+        [Fact]
+        public async Task HungarianStemExceptionsAreCountedAsWritten()
+        {
+            var counts = await WordCloudBuilder.CountAsync(
+                new FakeCursor(new[] { "vonat gyerek telefon" }),
+                hungarianStem: true, CancellationToken.None);
+
+            Assert.Equal(1, counts["vonat"]);
+            Assert.Equal(1, counts["gyerek"]);
+            Assert.Equal(1, counts["telefon"]);
+        }
+
+        [Fact]
         public async Task HungarianStemmingLeavesShortStemsAndUnsuffixedWordsAlone()
         {
             var counts = await WordCloudBuilder.CountAsync(
