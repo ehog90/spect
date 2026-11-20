@@ -10,12 +10,6 @@ namespace SpectBackend.Entities.Intermediate
         public IEnumerable<UserBenchmark> BenchmarkHistory { get; set; }
         public UserActivity HourlyStatistics { get; set; }
 
-
-        public ActivityMetrics CalculateActivityMetrics()
-        {
-            return new ActivityMetrics(HourlyStatistics);
-        }
-
         public static User FromMongoObject(
             FullUserData fullUserData,
             string ianaTimeZoneId = "Europe/Budapest",

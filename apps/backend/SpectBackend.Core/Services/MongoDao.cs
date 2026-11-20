@@ -712,64 +712,10 @@ namespace SpectBackend.Services
             return await res.ToListAsync(cancellationToken);
         }
 
-        public async Task<FullUserData> BlockUserAsync(string userId)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.Blocked, true);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return await _users.Find(filter).FirstOrDefaultAsync();
-        }
-
-        public async Task<FullUserData> UnblockUserAsync(string userId)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.Blocked, false);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return await _users.Find(filter).FirstOrDefaultAsync();
-        }
-
         public async Task<FullUserData> FindUserAsync(string userId, CancellationToken cancellationToken = default)
         {
             var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
             return await _users.Find(filter).FirstOrDefaultAsync(cancellationToken);
-        }
-
-        public async Task<FullUserData> AddLabelToUserAsync(string userId, string label)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.Label, label.ToLowerInvariant());
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return await _users.Find(filter).FirstOrDefaultAsync();
-        }
-
-        public async Task<FullUserData> AddCustomNameToUserAsync(string userId, string customName)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.CustomName, customName);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return await _users.Find(filter).FirstOrDefaultAsync();
-        }
-
-        public async Task<FullUserData> RemoveCustomNameFromUserAsync(string userId)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Unset(x => x.CustomName);
-            await _users.UpdateOneAsync(filter, query);
-            return await _users.Find(filter).FirstOrDefaultAsync();
-        }
-
-        public async Task<FullUserData> RemoveLabelFromUserAsync(string userId)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Unset(x => x.Label);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false });
-            return await _users.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label,
@@ -1103,35 +1049,6 @@ namespace SpectBackend.Services
             };
             using var cursor = await _comments.FindAsync(filter, options, cancellationToken);
             return await cursor.ToListAsync(cancellationToken);
-        }
-
-        public async Task<List<UserData>> SearchUsersAsync(string keyword, CancellationToken cancellationToken,
-            bool ignoreHistoricNames = false,
-            int limit = 100)
-        {
-            FilterDefinition<UserData> query;
-            if (ignoreHistoricNames)
-            {
-                query = Builders<UserData>
-                    .Filter.Or(
-                        Builders<UserData>.Filter.Regex(x => x.LastKnownNames.DisplayName,
-                            new BsonRegularExpression($"/{keyword}/i")),
-                        Builders<UserData>.Filter.Regex(x => x.LastKnownNames.UserName,
-                            new BsonRegularExpression($"/{keyword}/i")),
-                        Builders<UserData>.Filter.Regex(x => x.CustomName,
-                            new BsonRegularExpression($"/{keyword}/i"))
-                    );
-            }
-            else
-            {
-                query = Builders<UserData>
-                    .Filter.Regex(x => x.Keywords, new BsonRegularExpression($"/{keyword}/i"));
-            }
-
-            SortDefinition<UserData> sorting = Builders<UserData>.Sort.Descending(x => x.LastSeen);
-            FindOptions<UserData> options = new FindOptions<UserData> { Limit = limit, Sort = sorting };
-            IAsyncCursor<UserData> results = await _usersBase.FindAsync(query, options, cancellationToken);
-            return await results.ToListAsync(cancellationToken);
         }
 
         public async Task<UserData> GetUserAsync(string userId, CancellationToken cancellationToken = default)

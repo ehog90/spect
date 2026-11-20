@@ -100,16 +100,6 @@ namespace SpectBackend.Interfaces
             DateTime dateTime,
             string forumId = null);
 
-        Task<FullUserData> BlockUserAsync(string userId);
-        Task<FullUserData> UnblockUserAsync(string userId);
-        Task<FullUserData> AddLabelToUserAsync(string userId, string label);
-        Task<FullUserData> AddCustomNameToUserAsync(string userId, string customName);
-        Task<FullUserData> RemoveLabelFromUserAsync(string userId);
-        Task<FullUserData> RemoveCustomNameFromUserAsync(string userId);
-
-        Task<List<UserData>> SearchUsersAsync(string keywords, CancellationToken cancellationToken,
-            bool ignoreHistoricNames = false,
-            int limit = 100);
         Task<FullUserData> FindUserAsync(string userId, CancellationToken cancellationToken = default);
         Task<IEnumerable<FullUserData>> GetUsersUnderLabelAsync(string label,
             CancellationToken cancellationToken = default);

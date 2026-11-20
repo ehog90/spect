@@ -65,47 +65,6 @@ namespace SpectBackend.Controllers
                     includeForumActivity, includeBenchmarkHistory));
         }
 
-        [HttpGet("{userId}/metrics")]
-        public async Task<ActionResult<ActivityMetrics>> GetUserMetrics([FromRoute] string userId,
-            [FromQuery] string ianaTimeZoneId = "Europe/Budapest",
-            CancellationToken cancellationToken = default)
-
-        {
-            var result = await _mongoDao.FindUserAsync(userId, cancellationToken);
-            if (result == null)
-            {
-                return new NotFoundResult();
-            }
-
-            User user = Entities.Intermediate.User.FromMongoObject(result, ianaTimeZoneId, includeHourlyStat: true);
-            return new OkObjectResult(user.CalculateActivityMetrics());
-        }
-
-
-        [HttpPut("{userId}/block")]
-        public async Task<ActionResult<User>> BlockUser([FromRoute] string userId)
-        {
-            if (userId == OwnIds.REGOR_ID)
-            {
-                return BadRequest("Can't change watch/block status for own profile");
-            }
-
-            var result = await _mongoDao.BlockUserAsync(userId);
-            return MapToObject(result);
-        }
-
-        [HttpDelete("{userId}/unblock")]
-        public async Task<ActionResult<User>> UnblockUser([FromRoute] string userId)
-        {
-            if (userId == OwnIds.REGOR_ID)
-            {
-                return BadRequest("Can't change watch/block status for own profile");
-            }
-
-            var result = await _mongoDao.UnblockUserAsync(userId);
-            return MapToObject(result);
-        }
-
         [HttpPut("{userId}/flagbot")]
         public async Task<ActionResult<User>> FlagbotUser([FromRoute] string userId,
             CancellationToken cancellationToken)
@@ -137,74 +96,6 @@ namespace SpectBackend.Controllers
         {
             var result = await _mongoDao.GetFlagbottedUsersAsync(cancellationToken);
             return result.Select(x => MapUserObject(x)).ToList();
-        }
-
-        [HttpPut("{userId}/label")]
-        public async Task<ActionResult<User>> AddLabelToUser([FromRoute] string userId,
-            [FromQuery] string label)
-        {
-            var result = await _mongoDao.AddLabelToUserAsync(userId, label);
-            return MapToObject(result);
-        }
-
-        [HttpPut("{userId}/custom-name")]
-        public async Task<ActionResult<User>> AddCustomNameToUser([FromRoute] string userId,
-            [FromQuery] string customName)
-        {
-            var result = await _mongoDao.AddCustomNameToUserAsync(userId, customName);
-            return MapToObject(result);
-        }
-
-        [HttpDelete("{userId}/custom-name")]
-        public async Task<ActionResult<User>> RemoveCustomNameFromUser([FromRoute] string userId)
-        {
-            var result = await _mongoDao.RemoveCustomNameFromUserAsync(userId);
-            return MapToObject(result);
-        }
-
-        [HttpDelete("{userId}/label")]
-        public async Task<ActionResult<User>> RemoveLabelFromUser([FromRoute] string userId)
-        {
-            var result = await _mongoDao.RemoveLabelFromUserAsync(userId);
-            return MapToObject(result);
-        }
-
-        [HttpGet("search-users")]
-        public async Task<ActionResult<IEnumerable<User>>> SearchUsers(CancellationToken cancellationToken,
-            [FromQuery] string keyword, [FromQuery] int limit = 10, [FromQuery] bool ignoreHistoricNames = true)
-        {
-            limit = limit.ValidateBetween(0, 100);
-            if (string.IsNullOrEmpty(keyword))
-            {
-                return new NoContentResult();
-            }
-
-            var results = await _mongoDao.SearchUsersAsync(keyword, cancellationToken, ignoreHistoricNames);
-            return new OkObjectResult(results.Take(limit)
-                .OrderBy(x => Math.Abs(keyword.Length - x.LastKnownNames.DisplayName.Length))
-                .ThenByDescending(x => x.LastSeen));
-        }
-
-
-        [HttpGet("labels/{label}")]
-        public async Task<ActionResult<IEnumerable<User>>> GetProfilesUnderLabel(
-            [FromRoute] string label,
-            [FromQuery] string excludedUserId = null,
-            [FromQuery] bool includeHourlyStat = false,
-            [FromQuery] bool includeForumActivity = false,
-            [FromQuery] bool includeBenchmarkHistory = false,
-            CancellationToken cancellationToken = default
-        )
-        {
-            var result = await _mongoDao.GetUsersUnderLabelAsync(label.ToLowerInvariant(), cancellationToken);
-            if (excludedUserId != null)
-            {
-                result = result.Where(x => x.UserId != excludedUserId);
-            }
-
-            return new OkObjectResult(result.Select(x => Entities.Intermediate.User.FromMongoObject(x,
-                includeHourlyStat: includeHourlyStat, includeForumActivity: includeForumActivity,
-                includeBenchmarkHistory: includeBenchmarkHistory)));
         }
 
         [HttpPost("bulk-fetch-activities")]
