@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added
+
+- User moderation endpoints, backed by `UserModerationDaoService` and CQRS commands, queries and handlers (`src/modules/user-manager/commands`, `queries`, `handlers/user-moderation`). `UserModerationController` dispatches through `CommandBus` and `QueryBus`, and every write refreshes the user's Redis cache entry via `RefreshUserCacheCommand`. Every route is documented in Swagger (`/docs`). The routes map from the migration spec's old paths to the new ones:
+
+| Old path (migration spec) | New path |
+|---|---|
+| `PUT /api/users/{userId}/label?label=` | `PUT /users/{userId}/label?label=` |
+| `DELETE /api/users/{userId}/label` | `DELETE /users/{userId}/label` |
+| `PUT /api/users/{userId}/custom-name?customName=` | `PUT /users/{userId}/custom-name?customName=` |
+| `DELETE /api/users/{userId}/custom-name` | `DELETE /users/{userId}/custom-name` |
+| `GET /api/users/labels/{label}` | `GET /users/labels/{label}` |
+| `PUT /api/users/{userId}/block` | `PUT /users/{userId}/block` |
+| `DELETE /api/users/{userId}/unblock` | `DELETE /users/{userId}/unblock` |
+
+- Label and custom-name changes refresh the user's Redis cache entry from the re-read document. Block and unblock do too, because the cache holds the blocked flag.
+- The owner's profile (`278741749`) can't be blocked or unblocked. Those requests return `400`.
+- Label and custom-name changes don't remove the old custom name from the keyword search sets. Search can still match the previous value until the user is re-queued.
+- The update and the re-read are separate round trips, so they aren't atomic. A concurrent change between them can show up in the response.
+
 ### Changed
 
 - `CacheController` is renamed to `UserController` and mounted at the root path instead of `/cache`. Endpoints move from `/cache/*` to `/*`, for example `POST /cache/user` is now `POST /user`. `GET /cache/search?searchFor=` is now `GET /search?keyword=&limit=`, where `limit` defaults to 10 and returns `IUserBasic[]` sorted by last seen, newest first.

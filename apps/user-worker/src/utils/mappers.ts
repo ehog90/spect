@@ -1,5 +1,11 @@
 import { ICachedUser, IUserBasic, User } from '@ehog90/spect-entities';
 
+import {
+  UserBenchmarkDto,
+  UserResponseDto,
+} from '../modules/user-manager/dto/user-moderation.dto';
+import { UserSections } from '../modules/mongo/services/user-moderation-dao/user-moderation-dao.service';
+
 export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
   return {
     b: user.blocked,
@@ -22,6 +28,46 @@ export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
       pc: user?.bm?.pc,
     },
   };
+}
+
+function mapBenchmark(bm: User['bm']): UserBenchmarkDto {
+  return {
+    at: bm.d,
+    reputation: bm.r,
+    label: bm.l,
+    likes: bm.lc,
+    posts: bm.pc,
+  };
+}
+
+export function mapUserToModerationResponse(
+  user: User,
+  sections: UserSections = {},
+): UserResponseDto {
+  const response: UserResponseDto = {
+    userId: user.userId,
+    names: { d: user.names?.d, u: user.names?.u },
+    status: user.status,
+    updated: user.updated,
+    blocked: user.blocked ?? false,
+    flagbot: user.flagbot ?? false,
+    label: user.label,
+    cn: user.cn,
+    about: user.about,
+    joinDate: user.joinDate,
+    lastSeen: user.lastSeen,
+    benchmark: user.bm ? mapBenchmark(user.bm) : null,
+  };
+  if (sections.includeHourlyStat) {
+    response.hourlyStatistics = user.hs as object;
+  }
+  if (sections.includeForumActivity) {
+    response.activityByForum = user.abf as object;
+  }
+  if (sections.includeBenchmarkHistory) {
+    response.benchmarkHistory = (user.bh ?? []).map(mapBenchmark);
+  }
+  return response;
 }
 
 export function mapCachedUserToRestResponse(

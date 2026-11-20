@@ -9,6 +9,7 @@ import {
 
 import { DaoService } from './services/dao/dao.service';
 import { UserBackfillRunDataService } from './services/user-backfill-run-data/user-backfill-run-data.service';
+import { UserModerationDaoService } from './services/user-moderation-dao/user-moderation-dao.service';
 
 const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
 
@@ -20,7 +21,7 @@ const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
       { name: UserBackfillRun.name, schema: UserBackfillRunSchema },
     ]),
   ],
-  providers: [DaoService, UserBackfillRunDataService],
-  exports: [DaoService, UserBackfillRunDataService],
+  providers: [DaoService, UserBackfillRunDataService, UserModerationDaoService],
+  exports: [DaoService, UserBackfillRunDataService, UserModerationDaoService],
 })
 export class MongoModule {}

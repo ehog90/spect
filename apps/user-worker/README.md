@@ -67,6 +67,27 @@ curl -X POST "http://spect-user-worker:6525/user-manager/check-outdated-users?ho
 
 When a user comments, the worker refreshes the user from Disqus at most once every 24 hours, about 60 seconds after their last comment. Redis marks a fetched user under `user-fetched:{userId}` (24-hour TTL); when the marker is missing or Redis is unavailable, the saved `updated` date decides. The marker is also set by the outdated users check and by `GET /user-manager/update-one-user`.
 
+### User moderation
+
+Endpoints that change moderation metadata on a user. Each one re-reads the user after the update and returns the `User` object (camelCase). Changing a label or custom name also refreshes the user's Redis cache entry, and so does block and unblock.
+
+| Method | Route | Returns |
+|---|---|---|
+| `PUT` | `/users/{userId}/label?label=` | `User` |
+| `DELETE` | `/users/{userId}/label` | `User` |
+| `PUT` | `/users/{userId}/custom-name?customName=` | `User` |
+| `DELETE` | `/users/{userId}/custom-name` | `User` |
+| `GET` | `/users/labels/{label}` | `User[]` |
+| `PUT` | `/users/{userId}/block` | `User` |
+| `DELETE` | `/users/{userId}/unblock` | `User` |
+
+* A missing user returns `404` with an empty body. Block and unblock on the owner's profile return `400`.
+* A missing `label` or `customName` query parameter returns `400`.
+* `label` is stored lower-case. `customName` is stored as sent.
+* `GET /users/labels/{label}` takes `excludedUserId`, `includeHourlyStat`, `includeForumActivity` and `includeBenchmarkHistory` (all default to `false`). Unknown labels return `200` with `[]`.
+
+The routes were `/api/users/...` in the migration spec. This service mounts them at `/users/...`. See [CHANGELOG.md](./CHANGELOG.md).
+
 ## Test
 
 

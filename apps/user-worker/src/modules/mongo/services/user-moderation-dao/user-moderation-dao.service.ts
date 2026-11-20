@@ -1,0 +1,72 @@
+import { User, UserDocument } from '@ehog90/spect-entities';
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+
+export interface UserSections {
+  includeHourlyStat?: boolean;
+  includeForumActivity?: boolean;
+  includeBenchmarkHistory?: boolean;
+}
+
+// Large stored sections (hs, abf, bh) are excluded unless a caller asks for them.
+function projectionFor(sections: UserSections = {}) {
+  const projection: Record<string, 0> = {};
+  if (!sections.includeHourlyStat) {
+    projection.hs = 0;
+  }
+  if (!sections.includeForumActivity) {
+    projection.abf = 0;
+  }
+  if (!sections.includeBenchmarkHistory) {
+    projection.bh = 0;
+  }
+  return projection;
+}
+
+@Injectable()
+export class UserModerationDaoService {
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+
+  public setLabel(userId: string, label: string): Promise<User | null> {
+    return this.updateAndRead(userId, { $set: { label: label.toLowerCase() } });
+  }
+
+  public clearLabel(userId: string): Promise<User | null> {
+    return this.updateAndRead(userId, { $unset: { label: '' } });
+  }
+
+  public setCustomName(
+    userId: string,
+    customName: string,
+  ): Promise<User | null> {
+    return this.updateAndRead(userId, { $set: { cn: customName } });
+  }
+
+  public clearCustomName(userId: string): Promise<User | null> {
+    return this.updateAndRead(userId, { $unset: { cn: '' } });
+  }
+
+  public setBlocked(userId: string, blocked: boolean): Promise<User | null> {
+    return this.updateAndRead(userId, { $set: { blocked } });
+  }
+
+  // Labels are stored lower-case, so the lookup lower-cases the input too.
+  public findByLabel(
+    label: string,
+    sections: UserSections = {},
+  ): Promise<User[]> {
+    return this.userModel
+      .find({ label: label.toLowerCase() }, projectionFor(sections))
+      .lean<User[]>();
+  }
+
+  // Not atomic: the update and the re-read are two round trips.
+  private async updateAndRead(
+    userId: string,
+    update: Record<string, unknown>,
+  ): Promise<User | null> {
+    await this.userModel.updateOne({ userId }, update, { upsert: false });
+    return this.userModel.findOne({ userId }, projectionFor()).lean<User>();
+  }
+}
