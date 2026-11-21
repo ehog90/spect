@@ -130,7 +130,7 @@ export class CommentDataService {
 
    /**
     * Word counts of the user's comments of the last `days` days. With `stem` the keys are Hungarian stems instead of
-    * the written words. Stop words are not removed by the backend.
+    * the written words.
     */
    public getWordCloudByUser(
       userId: string,

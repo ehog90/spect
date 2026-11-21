@@ -21,7 +21,7 @@ import { WordCount } from '@app/types/word-cloud.type';
 import { RangeSelectorComponent } from '@components/range-selector/range-selector.component';
 import { normalizeSearchText } from '@helpers/chronology.helper';
 import { layoutWordCloud } from '@helpers/word-cloud-layout.helper';
-import { filterWordCounts, isWordCloudMatch } from '@helpers/word-cloud.helper';
+import { isWordCloudMatch, topWordCounts } from '@helpers/word-cloud.helper';
 import { Store } from '@ngxs/store';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { from } from 'rxjs';
@@ -121,7 +121,7 @@ export class CadreWordCloudComponent {
             )
             .subscribe({
                next: (counts) => {
-                  this.words.set(filterWordCounts(counts, MAX_WORDS));
+                  this.words.set(topWordCounts(counts, MAX_WORDS));
                   this.state.set('loaded');
                },
                error: () => this.state.set('error'),

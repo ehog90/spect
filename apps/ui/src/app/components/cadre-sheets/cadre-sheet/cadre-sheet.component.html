@@ -202,31 +202,31 @@
             <span class="uf-current">{{ user.customName ? 'Beállítva' : 'Nincs beállítva' }}</span>
          </div>
          <div class="uf-input">
-         <input
-            type="text"
-            class="uf-text"
-            placeholder="Egyedi név beállítása"
-            [(ngModel)]="customNameDraft"
-            (keyup.enter)="saveCustomName()"
-         />
-         <button
-            type="button"
-            class="uf-icon-btn"
-            (click)="saveCustomName()"
-            [disabled]="!customNameDirty()"
-            title="Mentés"
-         >
-            <fa-icon icon="save" />
-         </button>
-         <button
-            type="button"
-            class="uf-icon-btn uf-icon-btn-danger"
-            (click)="removeCustomName()"
-            [disabled]="!user.customName"
-            title="Törlés"
-         >
-            <fa-icon icon="trash" />
-         </button>
+            <input
+               type="text"
+               class="uf-text"
+               placeholder="Egyedi név beállítása"
+               [(ngModel)]="customNameDraft"
+               (keyup.enter)="saveCustomName()"
+            />
+            <button
+               type="button"
+               class="uf-icon-btn"
+               (click)="saveCustomName()"
+               [disabled]="!customNameDirty()"
+               title="Mentés"
+            >
+               <fa-icon icon="save" />
+            </button>
+            <button
+               type="button"
+               class="uf-icon-btn uf-icon-btn-danger"
+               (click)="removeCustomName()"
+               [disabled]="!user.customName"
+               title="Törlés"
+            >
+               <fa-icon icon="trash" />
+            </button>
          </div>
       </div>
    </section>
@@ -243,31 +243,31 @@
             }
          </div>
          <div class="uf-input">
-         <input
-            type="text"
-            class="uf-text"
-            placeholder="Címke hozzáadása"
-            [(ngModel)]="labelDraft"
-            (keyup.enter)="saveLabel()"
-         />
-         <button
-            type="button"
-            class="uf-icon-btn"
-            (click)="saveLabel()"
-            [disabled]="!labelDirty()"
-            title="Mentés"
-         >
-            <fa-icon icon="save" />
-         </button>
-         <button
-            type="button"
-            class="uf-icon-btn uf-icon-btn-danger"
-            (click)="removeLabel()"
-            [disabled]="!user.label"
-            title="Törlés"
-         >
-            <fa-icon icon="trash" />
-         </button>
+            <input
+               type="text"
+               class="uf-text"
+               placeholder="Címke hozzáadása"
+               [(ngModel)]="labelDraft"
+               (keyup.enter)="saveLabel()"
+            />
+            <button
+               type="button"
+               class="uf-icon-btn"
+               (click)="saveLabel()"
+               [disabled]="!labelDirty()"
+               title="Mentés"
+            >
+               <fa-icon icon="save" />
+            </button>
+            <button
+               type="button"
+               class="uf-icon-btn uf-icon-btn-danger"
+               (click)="removeLabel()"
+               [disabled]="!user.label"
+               title="Törlés"
+            >
+               <fa-icon icon="trash" />
+            </button>
          </div>
       </div>
       @if (labelStreamMonitor().isActive) {
@@ -288,7 +288,6 @@
       }
    </section>
 
-
    @defer (on viewport) {
       <regor-cadre-word-cloud [userId]="user.userId" />
    } @placeholder {
@@ -296,5 +295,25 @@
          <div class="uf-sk-section-head"></div>
          <div class="uf-sk-wordcloud"></div>
       </section>
+   }
+
+   @if (posterEnabled) {
+   <section class="uf-section uf-poster">
+      <h5 class="uf-section-title"><fa-icon icon="download" />Káderlap letöltése</h5>
+      <p class="uf-poster-hint">
+         Nagy felbontású PNG: hőtérkép, elfogadottság, legutóbbi képek és szófelhő az utolsó 30 napról.
+      </p>
+      <regor-ui-button
+         [icon]="isGeneratingPoster() ? undefined : ['fas', 'download']"
+         [disabled]="isGeneratingPoster()"
+         (click)="downloadPoster()"
+      >
+         @if (isGeneratingPoster()) {
+            <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+         }
+         {{ isGeneratingPoster() ? 'Készítés folyamatban…' : 'Kép letöltése' }}
+      </regor-ui-button>
+      <regor-spect-logo #posterLogo class="uf-poster-logo" aria-hidden="true" />
+   </section>
    }
 }
