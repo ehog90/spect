@@ -1,5 +1,5 @@
 @if (showBar()) {
-   <div class="hm-bar" [class.hm-bar-loading]="isLoading()" role="toolbar" aria-label="Hőtérkép beállítások">
+   <div class="hm-bar" role="toolbar" aria-label="Hőtérkép beállítások">
       <div class="hm-bar-main">
          <div class="hm-bar-group">
             @if (scopes().length > 1) {
@@ -148,7 +148,7 @@
       (cellClick)="clickCellAt($event)"
    />
 } @else {
-   <div class="hm-card" [class.hm-card-loading]="isLoading()">
+   <div class="hm-card">
       @if (showCondensed()) {
          <div class="hm-frame" [style.--hm-reserved]="reservedHeight() + 'px'">
             <regor-heatmap-condensed

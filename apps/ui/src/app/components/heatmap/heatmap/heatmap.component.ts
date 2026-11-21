@@ -231,7 +231,7 @@ export class HeatmapComponent {
       if (!activity) {
          return [];
       }
-      return activity.activeForums
+      return (activity.activeForums ?? [])
          .map((active) => watched.find((forum) => forum.disqusID === active.forumId))
          .filter((forum): forum is WatchedForum => !!forum);
    });

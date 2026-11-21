@@ -4,12 +4,10 @@ export type UserActivity = {
    allComments: number;
    dailyActivity: UserDailyActivity[];
    maxCommentCount: number;
-   activeForums: [
-      {
-         forumId: string;
-         commentsCount: number;
-      },
-   ];
+   activeForums?: {
+      forumId: string;
+      commentsCount: number;
+   }[];
 };
 
 export type UserDailyActivity = {
