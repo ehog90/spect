@@ -1,5 +1,6 @@
 # Hungarian words that end in a suffix from WordCloudBuilder but are not inflected.
 # They are counted as written when hungarianStem is enabled. One lowercase word per line; lines starting with # are ignored.
+# A line in the form "word=stem" maps the word to a fixed stem instead (for example autink=auti).
 akkora
 ablak
 amennyiben
@@ -178,3 +179,32 @@ maxim
 kelim
 feltétlen
 végtelen
+auti
+autista
+autink=auti
+széklet
+miniszterelnök
+főnök
+ötlet
+felelet
+tisztelet
+kerület
+terület
+feladat
+állat
+ajánlat
+nyilatkozat
+szövet
+dicséret
+pofon
+egyre
+éppen
+szépen
+különösen
+alapvetően
+tökéletesen
+kelletlen
+valamikor
+nyomban
+lényegében
+barba

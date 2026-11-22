@@ -98,6 +98,17 @@ namespace SpectBackendTests
         }
 
         [Fact]
+        public async Task HungarianStemOverridesMapWordToFixedStem()
+        {
+            var counts = await WordCloudBuilder.CountAsync(
+                new FakeCursor(new[] { "autink" }),
+                hungarianStem: true, CancellationToken.None);
+
+            Assert.Equal(1, counts["auti"]);
+            Assert.False(counts.ContainsKey("aut"));
+        }
+
+        [Fact]
         public async Task HungarianStemmingLeavesShortStemsAndUnsuffixedWordsAlone()
         {
             var counts = await WordCloudBuilder.CountAsync(

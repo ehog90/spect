@@ -41,27 +41,48 @@ namespace SpectBackend.Utils
         // Loaded once when the type is first used. Exceptions are kept as written instead of being stemmed.
         private static readonly HashSet<string> HungarianStemExceptions = LoadWordList(HungarianStemExceptionsResource);
 
+        // Lines in the form "word=stem" map a word to a fixed stem, bypassing suffix stripping.
+        private static readonly Dictionary<string, string> HungarianStemOverrides = LoadStemOverrides(HungarianStemExceptionsResource);
+
         // Common words are never counted. They are matched on the lowercase surface form, before stemming.
         private static readonly HashSet<string> HungarianCommonWords = LoadWordList(HungarianCommonWordsResource);
 
         // Static fields are initialized on first access, so the host calls this at startup to read both lists up front.
         public static void Preload() => _ = HungarianStemExceptions.Count + HungarianCommonWords.Count;
 
-        private static HashSet<string> LoadWordList(string resourceName)
+        private static HashSet<string> LoadWordList(string resourceName) =>
+            new(ReadEntryLines(resourceName).Where(line => !line.Contains('=')).Select(line => line.ToLowerInvariant()),
+                StringComparer.Ordinal);
+
+        private static Dictionary<string, string> LoadStemOverrides(string resourceName)
+        {
+            var overrides = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var line in ReadEntryLines(resourceName))
+            {
+                var parts = line.Split('=', 2);
+                if (parts.Length == 2)
+                    overrides[parts[0].Trim().ToLowerInvariant()] = parts[1].Trim().ToLowerInvariant();
+            }
+
+            return overrides;
+        }
+
+        // Returns the trimmed non-empty lines of an embedded resource, skipping # comments.
+        private static List<string> ReadEntryLines(string resourceName)
         {
             using var stream = typeof(WordCloudBuilder).Assembly.GetManifestResourceStream(resourceName)
                 ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' was not found.");
             using var reader = new StreamReader(stream);
 
-            var words = new HashSet<string>(StringComparer.Ordinal);
+            var lines = new List<string>();
             while (reader.ReadLine() is { } line)
             {
                 line = line.Trim();
                 if (line.Length == 0 || line[0] == '#') continue;
-                words.Add(line.ToLowerInvariant());
+                lines.Add(line);
             }
 
-            return words;
+            return lines;
         }
 
         // Batches below this size are counted on the calling thread; the parallel setup costs more than it saves.
@@ -127,6 +148,7 @@ namespace SpectBackend.Utils
         // Removes up to MaxSuffixesStripped endings, keeping at least MinStemLength letters. Accents are left as written.
         private static string StripHungarianSuffixes(string word)
         {
+            if (HungarianStemOverrides.TryGetValue(word, out var fixedStem)) return fixedStem;
             if (HungarianStemExceptions.Contains(word)) return word;
 
             // Plurals of -a nouns lengthen the vowel (katona -> katonák), so the stem gets its -a back.
