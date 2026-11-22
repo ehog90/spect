@@ -20,9 +20,10 @@ export type CadrePosterInput = {
 
 type PosterSection = { height: number; draw: (ctx: CanvasRenderingContext2D, y: number) => void };
 
-// The layout is designed in logical units and drawn at RENDER_SCALE, so the PNG is 3000px wide.
+// The layout is designed in logical units and drawn at RENDER_SCALE; a taller poster is scaled down to MAX_PNG_HEIGHT.
 const LOGICAL_WIDTH = 1000;
 const RENDER_SCALE = 3;
+const MAX_PNG_HEIGHT = 2500;
 const PAD = 48;
 const CONTENT_WIDTH = LOGICAL_WIDTH - PAD * 2;
 const SECTION_GAP = 56;
@@ -49,7 +50,8 @@ const CHART_HEIGHT = 240;
 const CHART_AXIS_HEIGHT = 40;
 const CHART_LABEL_WIDTH = 80;
 
-const IMAGE_COLUMNS = 4;
+// One row, matching POSTER_IMAGE_COUNT in the cadre sheet component.
+const IMAGE_COLUMNS = 8;
 const IMAGE_GAP = 12;
 
 const CLOUD_MAX_WORDS = 80;
@@ -133,14 +135,15 @@ export async function renderCadrePoster(input: CadrePosterInput): Promise<HTMLCa
    const height =
       sections.reduce((sum, section) => sum + section.height, 0) + SECTION_GAP * (sections.length - 1);
 
+   const scale = Math.min(RENDER_SCALE, MAX_PNG_HEIGHT / height);
    const canvas = document.createElement('canvas');
-   canvas.width = LOGICAL_WIDTH * RENDER_SCALE;
-   canvas.height = Math.ceil(height * RENDER_SCALE);
+   canvas.width = Math.floor(LOGICAL_WIDTH * scale);
+   canvas.height = Math.min(MAX_PNG_HEIGHT, Math.ceil(height * scale));
    const ctx = canvas.getContext('2d');
    if (!ctx) {
       throw new Error('A rajzoló felület nem érhető el.');
    }
-   ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+   ctx.setTransform(scale, 0, 0, scale, 0, 0);
    ctx.fillStyle = input.palette.light;
    ctx.fillRect(0, 0, LOGICAL_WIDTH, height);
 
