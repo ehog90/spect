@@ -35,6 +35,7 @@ const GRID_ALPHA = 0.08;
 
 const HEADER_HEIGHT = PAD + 120 + PAD;
 const AVATAR_SIZE = 120;
+const AVATAR_RING_WIDTH = 4;
 
 const HEATMAP_DAYS = 30;
 const HEATMAP_HOURS = 24;
@@ -220,6 +221,12 @@ function drawHeader(ctx: CanvasRenderingContext2D, input: CadrePosterInput, y: n
       ctx.fillText(input.title.charAt(0).toLocaleUpperCase('hu-HU'), centerX, centerY);
    }
    ctx.restore();
+
+   ctx.beginPath();
+   ctx.arc(centerX, centerY, radius - AVATAR_RING_WIDTH / 2, 0, Math.PI * 2);
+   ctx.lineWidth = AVATAR_RING_WIDTH;
+   ctx.strokeStyle = input.palette.dark;
+   ctx.stroke();
 
    const textX = PAD + AVATAR_SIZE + 36;
    ctx.textAlign = 'left';

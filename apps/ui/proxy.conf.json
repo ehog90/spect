@@ -13,6 +13,11 @@
       "target": "http://localhost:5010",
       "secure": false
    },
+   "/spect-media": {
+      "target": "https://spect.regor",
+      "secure": false,
+      "changeOrigin": true
+   },
    "/avatars": {
       "target": "https://disqus.com",
       "secure": true,

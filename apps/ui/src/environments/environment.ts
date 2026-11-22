@@ -5,7 +5,7 @@
 
 export const environment = {
    production: false,
-   mediaBaseUrl: 'https://spect.regor',
+   mediaBaseUrl: '',
    firebase: {
       apiKey: 'AIzaSyBG4pD7EOyUeKV3o-GYwNydrHH6EvFw8oE',
       authDomain: 'regospy.firebaseapp.com',
