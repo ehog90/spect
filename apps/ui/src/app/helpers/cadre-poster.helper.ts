@@ -1,6 +1,6 @@
 import { UserActivity, UserBenchmark } from '@app/types/user.type';
 import { WordCloudLayout } from '@app/types/word-cloud.type';
-import { heatmapColor, heatmapIntensity } from '@components/heatmap/heatmap-color';
+import { heatmapIntensity } from '@components/heatmap/heatmap-color';
 import { layoutWordCloud } from '@helpers/word-cloud-layout.helper';
 import { topWordCounts } from '@helpers/word-cloud.helper';
 
@@ -28,8 +28,9 @@ const CONTENT_WIDTH = LOGICAL_WIDTH - PAD * 2;
 const SECTION_GAP = 56;
 const TITLE_HEIGHT = 48;
 const FONT_FAMILY = 'manrope, sans-serif';
-const MUTED_TEXT = 'rgba(255, 255, 255, 0.6)';
-const EMPTY_CELL = 'rgba(255, 255, 255, 0.06)';
+const MUTED_ALPHA = 0.45;
+const EMPTY_ALPHA = 0.04;
+const GRID_ALPHA = 0.08;
 
 const HEADER_HEIGHT = PAD + 120 + PAD;
 const AVATAR_SIZE = 120;
@@ -37,9 +38,10 @@ const AVATAR_SIZE = 120;
 const HEATMAP_DAYS = 30;
 const HEATMAP_HOURS = 24;
 const HEATMAP_GAP = 2;
-const HEATMAP_CELL_HEIGHT = 8;
-const HEATMAP_ROW_STEP = 9;
+const HEATMAP_CELL_HEIGHT = 18;
+const HEATMAP_ROW_STEP = 20;
 const HEATMAP_MAX_COUNT = 100;
+const HEATMAP_MIN_ALPHA = 0.2;
 const HEATMAP_GRID_HEIGHT = HEATMAP_HOURS * HEATMAP_ROW_STEP - (HEATMAP_ROW_STEP - HEATMAP_CELL_HEIGHT);
 const HEATMAP_CAPTION_HEIGHT = 40;
 
@@ -62,6 +64,15 @@ const FOOTER_HEIGHT = 40 + LOGO_HEIGHT + 44 + PAD;
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
+/** Translucent shade of a palette colour (hex or `rgb(r g b)`), so the greys follow the poster's text colour. */
+function tint(color: string, alpha: number): string {
+   const hex = color.match(/^#([0-9a-f]{6})$/i)?.[1];
+   const channels = hex
+      ? [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16))
+      : (color.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+   return `rgba(${channels.join(', ')}, ${alpha})`;
+}
+
 export function loadImage(src: string): Promise<HTMLImageElement | null> {
    return new Promise((resolve) => {
       const image = new Image();
@@ -72,13 +83,15 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
    });
 }
 
-/** Copies the logo markup with every path filled in the given colour, because the component styles do not reach a standalone image. */
+/** Copies the logo markup with its paths filled in the given colour; `st1` paths stay unfilled as the component styles do, since those styles do not reach a standalone image. */
 export function serializeLogo(svg: SVGSVGElement, color: string): string {
    const clone = svg.cloneNode(true) as SVGSVGElement;
    clone.setAttribute('xmlns', SVG_NAMESPACE);
    clone.setAttribute('width', String(LOGO_WIDTH * RENDER_SCALE));
    clone.setAttribute('height', String(LOGO_HEIGHT * RENDER_SCALE));
-   clone.querySelectorAll('path').forEach((path) => path.setAttribute('fill', color));
+   clone.querySelectorAll('path').forEach((path) => {
+      path.setAttribute('fill', path.classList.contains('st1') ? 'none' : color);
+   });
    return new XMLSerializer().serializeToString(clone);
 }
 
@@ -128,7 +141,7 @@ export async function renderCadrePoster(input: CadrePosterInput): Promise<HTMLCa
       throw new Error('A rajzoló felület nem érhető el.');
    }
    ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
-   ctx.fillStyle = input.palette.dark;
+   ctx.fillStyle = input.palette.light;
    ctx.fillRect(0, 0, LOGICAL_WIDTH, height);
 
    let y = 0;
@@ -195,9 +208,9 @@ function drawHeader(ctx: CanvasRenderingContext2D, input: CadrePosterInput, y: n
    if (input.avatar) {
       drawCover(ctx, input.avatar, PAD, y + PAD, AVATAR_SIZE, AVATAR_SIZE);
    } else {
-      ctx.fillStyle = input.palette.light;
-      ctx.fillRect(PAD, y + PAD, AVATAR_SIZE, AVATAR_SIZE);
       ctx.fillStyle = input.palette.dark;
+      ctx.fillRect(PAD, y + PAD, AVATAR_SIZE, AVATAR_SIZE);
+      ctx.fillStyle = input.palette.light;
       ctx.font = `600 56px ${FONT_FAMILY}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -208,10 +221,10 @@ function drawHeader(ctx: CanvasRenderingContext2D, input: CadrePosterInput, y: n
    const textX = PAD + AVATAR_SIZE + 36;
    ctx.textAlign = 'left';
    ctx.textBaseline = 'alphabetic';
-   ctx.fillStyle = input.palette.light;
+   ctx.fillStyle = input.palette.dark;
    ctx.font = `700 52px ${FONT_FAMILY}`;
    ctx.fillText(input.title, textX, y + PAD + 60, LOGICAL_WIDTH - PAD - textX);
-   ctx.fillStyle = MUTED_TEXT;
+   ctx.fillStyle = tint(input.palette.dark, MUTED_ALPHA);
    ctx.font = `500 26px ${FONT_FAMILY}`;
    ctx.fillText('Káderlap · utolsó 30 nap', textX, y + PAD + 104);
 }
@@ -223,24 +236,43 @@ function drawHeatmap(
    y: number,
 ) {
    drawTitle(ctx, palette, 'Hőtérkép · utolsó 30 nap', y);
-   const days = activity?.dailyActivity.slice(-HEATMAP_DAYS) ?? [];
+   const days = [...(activity?.dailyActivity ?? [])]
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(-HEATMAP_DAYS);
    const gridTop = y + TITLE_HEIGHT;
    const cellWidth = (CONTENT_WIDTH - (HEATMAP_DAYS - 1) * HEATMAP_GAP) / HEATMAP_DAYS;
+
+   ctx.font = `600 11px ${FONT_FAMILY}`;
+   ctx.textAlign = 'center';
+   ctx.textBaseline = 'middle';
 
    for (let column = 0; column < HEATMAP_DAYS; column++) {
       for (let hour = 0; hour < HEATMAP_HOURS; hour++) {
          const count = days[column]?.hourlyComments[hour] ?? 0;
-         ctx.fillStyle = count > 0 ? heatmapColor(heatmapIntensity(count, 1, HEATMAP_MAX_COUNT)) : EMPTY_CELL;
-         ctx.fillRect(
-            PAD + column * (cellWidth + HEATMAP_GAP),
-            gridTop + hour * HEATMAP_ROW_STEP,
-            cellWidth,
-            HEATMAP_CELL_HEIGHT,
-         );
+         const alpha =
+            count > 0
+               ? HEATMAP_MIN_ALPHA + heatmapIntensity(count, 1, HEATMAP_MAX_COUNT) * (1 - HEATMAP_MIN_ALPHA)
+               : EMPTY_ALPHA;
+         const cellX = PAD + column * (cellWidth + HEATMAP_GAP);
+         const cellY = gridTop + hour * HEATMAP_ROW_STEP;
+         ctx.fillStyle = tint(palette.dark, alpha);
+         ctx.fillRect(cellX, cellY, cellWidth, HEATMAP_CELL_HEIGHT);
+
+         if (count > 0) {
+            ctx.fillStyle = alpha >= 0.55 ? palette.light : palette.dark;
+            ctx.fillText(
+               String(count),
+               cellX + cellWidth / 2,
+               cellY + HEATMAP_CELL_HEIGHT / 2,
+               cellWidth - 4,
+            );
+         }
       }
    }
 
-   ctx.fillStyle = MUTED_TEXT;
+   ctx.textAlign = 'left';
+   ctx.textBaseline = 'alphabetic';
+   ctx.fillStyle = tint(palette.dark, MUTED_ALPHA);
    ctx.font = `400 20px ${FONT_FAMILY}`;
    ctx.fillText(
       'Sorok: órák (0–23), oszlopok: napok, a régebbiektől az újabbak felé',
@@ -266,7 +298,7 @@ function drawBenchmark(
       .sort((a, b) => a.time - b.time);
 
    if (points.length < 2) {
-      ctx.fillStyle = MUTED_TEXT;
+      ctx.fillStyle = tint(palette.dark, MUTED_ALPHA);
       ctx.font = `500 26px ${FONT_FAMILY}`;
       ctx.fillText('Még nincs elég adat az elfogadottság alakulásának megjelenítéséhez.', PAD, gridTop + 40);
       return;
@@ -296,13 +328,13 @@ function drawBenchmark(
    for (let step = 0; step <= 4; step++) {
       const value = low + ((high - low) * step) / 4;
       const lineY = yOf(value);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.strokeStyle = tint(palette.dark, GRID_ALPHA);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(left, lineY);
       ctx.lineTo(right, lineY);
       ctx.stroke();
-      ctx.fillStyle = MUTED_TEXT;
+      ctx.fillStyle = tint(palette.dark, MUTED_ALPHA);
       ctx.fillText(value.toLocaleString('hu-HU', { maximumFractionDigits: 2 }), left - 12, lineY);
    }
 
@@ -320,7 +352,7 @@ function drawBenchmark(
    ctx.lineTo(xOf(firstTime), bottom);
    ctx.closePath();
    ctx.globalAlpha = 0.2;
-   ctx.fillStyle = palette.light;
+   ctx.fillStyle = palette.dark;
    ctx.fill();
    ctx.globalAlpha = 1;
 
@@ -334,12 +366,12 @@ function drawBenchmark(
          ctx.lineTo(pointX, pointY);
       }
    });
-   ctx.strokeStyle = palette.light;
+   ctx.strokeStyle = palette.dark;
    ctx.lineWidth = 4;
    ctx.lineJoin = 'round';
    ctx.stroke();
 
-   ctx.fillStyle = MUTED_TEXT;
+   ctx.fillStyle = tint(palette.dark, MUTED_ALPHA);
    ctx.textBaseline = 'alphabetic';
    ctx.textAlign = 'left';
    ctx.fillText(formatDate(firstTime), left, bottom + 32);
@@ -355,7 +387,7 @@ function drawImages(ctx: CanvasRenderingContext2D, input: CadrePosterInput, y: n
    input.images.forEach((image, index) => {
       const x = PAD + (index % IMAGE_COLUMNS) * (tile + IMAGE_GAP);
       const top = gridTop + Math.floor(index / IMAGE_COLUMNS) * (tile + IMAGE_GAP);
-      ctx.fillStyle = EMPTY_CELL;
+      ctx.fillStyle = tint(input.palette.dark, EMPTY_ALPHA);
       ctx.fillRect(x, top, tile, tile);
       drawCover(ctx, image, x, top, tile, tile);
    });
@@ -373,7 +405,7 @@ function drawWordCloud(
    const scale = CONTENT_WIDTH / viewWidth;
 
    ctx.save();
-   ctx.fillStyle = palette.light;
+   ctx.fillStyle = palette.dark;
    ctx.textAlign = 'center';
    ctx.textBaseline = 'middle';
    for (const word of cloud.words) {
@@ -391,7 +423,7 @@ function drawWordCloud(
 function drawFooter(ctx: CanvasRenderingContext2D, input: CadrePosterInput, y: number) {
    ctx.save();
    ctx.globalAlpha = 0.3;
-   ctx.fillStyle = input.palette.light;
+   ctx.fillStyle = input.palette.dark;
    ctx.fillRect(PAD, y, CONTENT_WIDTH, 2);
    ctx.restore();
 
@@ -399,7 +431,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, input: CadrePosterInput, y: n
    if (input.logo) {
       ctx.drawImage(input.logo, (LOGICAL_WIDTH - LOGO_WIDTH) / 2, logoTop, LOGO_WIDTH, LOGO_HEIGHT);
    }
-   ctx.fillStyle = input.palette.light;
+   ctx.fillStyle = input.palette.dark;
    ctx.font = `500 26px ${FONT_FAMILY}`;
    ctx.textAlign = 'center';
    ctx.textBaseline = 'alphabetic';
@@ -408,7 +440,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, input: CadrePosterInput, y: n
 }
 
 function drawTitle(ctx: CanvasRenderingContext2D, palette: CadrePosterPalette, text: string, y: number) {
-   ctx.fillStyle = palette.light;
+   ctx.fillStyle = palette.dark;
    ctx.font = `600 28px ${FONT_FAMILY}`;
    ctx.textAlign = 'left';
    ctx.textBaseline = 'alphabetic';

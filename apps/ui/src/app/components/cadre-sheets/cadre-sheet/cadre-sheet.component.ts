@@ -309,7 +309,11 @@ export class CadreSheetComponent {
          const wordCloudDays = this.store.selectSnapshot(CadreSheetState.getWordCloudDays);
          const logoSvg = this.posterLogo()?.nativeElement.querySelector('svg');
          const [activity, counts, avatar, images] = await Promise.all([
-            firstValueFrom(this.backendService.getUserActivityForHeatmap(user.userId)),
+            firstValueFrom(
+               this.userDataService
+                  .getUserData(user.userId, true, true, false)
+                  .pipe(map((profile) => profile.hourlyStatistics)),
+            ),
             firstValueFrom(this.commentDataService.getWordCloudByUser(user.userId, wordCloudDays, true)),
             loadImage(`/avatars/${encodeURIComponent(user.lastKnownNames.userName)}.jpg`),
             Promise.all(
@@ -318,7 +322,7 @@ export class CadreSheetComponent {
                   .map((media) => loadImage(this.mediaDataService.getSavedMediaSrc(media, true))),
             ),
          ]);
-         const logo = logoSvg ? await loadSvgImage(serializeLogo(logoSvg, palette.light)) : null;
+         const logo = logoSvg ? await loadSvgImage(serializeLogo(logoSvg, palette.dark)) : null;
          const wordCloud = await buildPosterWordCloud(counts);
          const title = user.customName || user.lastKnownNames.displayName;
          const canvas = await renderCadrePoster({

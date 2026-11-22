@@ -33,23 +33,9 @@
               "fonts": true
             },
             "allowedCommonJsDependencies": [
-              "@firebase/app",
-              "@firebase/util",
-              "@firebase/component",
-              "@firebase/auth",
-              "@firebase/database",
               "highcharts",
               "leaflet",
-              "lodash",
-              "firebase/app",
-              "html-entities",
-              "rfdc",
-              "tough-cookie",
-              "node-fetch",
-              "fetch-cookie",
-              "abort-controller",
-              "ws",
-              "eventsource"
+              "hammerjs"
             ],
             "outputPath": {
               "base": "dist"
