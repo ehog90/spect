@@ -19,6 +19,12 @@ namespace SpectBackend.Services
 {
     public class MongoDao : IMongoDao
     {
+        // Matches the per-user compound index { comment.author.userId: 1, comment.time: -1, comment.disqusId: -1 }.
+        private static readonly BsonDocument UserTimeDisqusIndexHint = new()
+        {
+            { "comment.author.userId", 1 }, { "comment.time", -1 }, { "comment.disqusId", -1 }
+        };
+
         private readonly IMongoCollection<FirebaseRegistration> _firebaseRegistrations;
         private readonly IMongoCollection<Comment> _regorings;
         private readonly IMongoCollection<CommentWithMatch> _savedComments;
@@ -111,12 +117,13 @@ namespace SpectBackend.Services
                         _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys.Descending(x => x.CommentBody.Time)));
 
-            // Per-user comment history sorted newest-first: equality on the author, then time desc, so the sort is
-            // served by the index instead of an in-memory sort.
+            // Per-user comment history sorted newest-first by (time, disqusId): equality on the author, then the same
+            // sort keys, so the sort is served by the index and a limit stops the scan early.
             _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys
                     .Ascending(x => x.CommentBody.Author.UserId)
-                    .Descending(x => x.CommentBody.Time)));
+                    .Descending(x => x.CommentBody.Time)
+                    .Descending(x => x.CommentBody.DisqusId)));
 
             // Single-field author index: the per-user queries hint it by exact key shape, which the compound index above cannot satisfy.
             _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
@@ -237,12 +244,11 @@ namespace SpectBackend.Services
                 .Descending(x => x.CommentBody.DisqusId);
             findOptions.AllowDiskUse = true;
             // The unanchored case-insensitive regex can't use an index, so the hint pins the index that bounds the
-            // scan: with users, { comment.author.userId: 1, comment.time: -1 } reads only their comments; without
-            // users, { comment.time: -1 } reads the time range. The (time, disqusId) sort is done in memory, as in
-            // the per-user stream, because no index covers the tie-breaker.
+            // scan: with users, the per-user index reads only their comments already in (time, disqusId) order;
+            // without users, { comment.time: -1 } reads the time range.
             if (userIds.Any())
             {
-                findOptions.Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } };
+                findOptions.Hint = UserTimeDisqusIndexHint;
             }
             else
             {
@@ -323,8 +329,7 @@ namespace SpectBackend.Services
                 Projection = projection,
                 Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
                     .Descending(x => x.CommentBody.DisqusId),
-                // Equality on the author plus a time range is a bounded seek on the per-user compound index.
-                Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } },
+                Hint = UserTimeDisqusIndexHint,
                 AllowDiskUse = true
             };
             return (filter, options);
@@ -1104,7 +1109,7 @@ namespace SpectBackend.Services
             var options = new FindOptions<Comment>
             {
                 Sort = sort,
-                Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } }
+                Hint = UserTimeDisqusIndexHint
             };
             var result = await _comments.FindAsync(filter, options, cancellationToken);
             return await result.ToListAsync(cancellationToken);
@@ -1122,7 +1127,7 @@ namespace SpectBackend.Services
             var options = new FindOptions<Comment>
             {
                 Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time),
-                Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } }
+                Hint = UserTimeDisqusIndexHint
             };
             using var cursor = await _comments.FindAsync(filter, options, cancellationToken);
             return await cursor.ToListAsync(cancellationToken);

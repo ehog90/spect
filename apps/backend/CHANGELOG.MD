@@ -3,7 +3,8 @@
 ## 2026-11-23-3
 
 ### Changed
-- Per-user queries that filter by both author and time now hint the compound `{ comment.author.userId: 1, comment.time: -1 }` index instead of `{ comment.time: -1 }`, so MongoDB seeks to the user's time range instead of scanning every user's comments in it: `GET /api/comments/last-by-user-sse/{userId}`, `GET /api/comments/by-user/{userId}/hour`, the word cloud, and the time-windowed `GetLastCommentsForUserAsync(cancellationToken, userId, timeSpan)` (previously unhinted). Results are unchanged. These queries fail if the compound index is missing; the application creates it at startup.
+- The per-user compound index on `comments-all` is now `{ comment.author.userId: 1, comment.time: -1, comment.disqusId: -1 }`, created at startup. It serves the `(time, disqusId)` sort of the per-user queries, so MongoDB stops after `limit` matches instead of reading and sorting the user's whole history. The earlier `{ comment.author.userId: 1, comment.time: -1 }` index is no longer created or hinted. It can be dropped on servers where it exists.
+- Per-user queries that filter by author and time hint this index: `GET /api/comments/last-by-user-sse/{userId}`, `GET /api/comments/by-user/{userId}/hour`, the word cloud, the time-windowed `GetLastCommentsForUserAsync(cancellationToken, userId, timeSpan)`, and `GET /api/comments/search-v2-sse/{contains}` with `userIds`. Results are unchanged. These queries fail if the index is missing; the application creates it at startup, but the first build on a large collection can take a long time.
 
 ## 2026-11-23-2
 
