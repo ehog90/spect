@@ -3,7 +3,7 @@
 ## 2026-11-23-1
 
 ### Added
-- `comments-all` single-field indexes `{ comment.author.userId: 1 }` and `{ comment.disqusId: 1 }`, created at startup. The per-user queries hint the first one by exact key shape, and the disqus id lookups use the second. The existing compound and time indexes are unchanged.
+- `comments-all` single-field index `{ comment.author.userId: 1 }`, created at startup. The per-user queries hint it by exact key shape. The existing compound and time indexes are unchanged. The `{ comment.disqusId: 1 }` index already exists on the server with different options, so the code does not manage it.
 - `GET /api/comments/search-v2-sse/{contains}` takes a `before` keyset cursor, the same kind as `last-by-user-sse`. Results are ordered by `comment.time` then `comment.disqusId`, both descending, and a page continues after the cursor of its last comment. A malformed `before` returns 400. See [`docs/api/comments-search-sse.md`](docs/api/comments-search-sse.md).
 - `GET /api/comments/search-v2-sse/{contains}` with `userIds` hints the compound `{ comment.author.userId: 1, comment.time: -1 }` index instead of the single-field one, so MongoDB reads only those users' comments.
 

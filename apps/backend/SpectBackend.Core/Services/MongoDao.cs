@@ -119,10 +119,6 @@ namespace SpectBackend.Services
             _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
                 Builders<Comment>.IndexKeys.Ascending(x => x.CommentBody.Author.UserId)));
 
-            // Lookups by disqus comment id (single comment fetch, vote updates).
-            _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
-                Builders<Comment>.IndexKeys.Ascending(x => x.CommentBody.DisqusId)));
-
                         // Snapshot ids are unique. The compound indexes also serve the single-field lookups by status and jobId,
                         // so no separate single-field indexes are created for them.
                         _userBackfillRuns.Indexes.CreateOne(new CreateIndexModel<UserBackfillRun>(
