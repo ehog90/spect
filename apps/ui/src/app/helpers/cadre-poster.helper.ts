@@ -53,9 +53,11 @@ const FLAG_FONT_FAMILY = 'Twemoji Country Flags';
 const FLAG_FONT_URL = '/fonts/TwemojiCountryFlags.woff2';
 const FLAG_UNICODE_RANGE = 'U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F';
 const FLAG_PATTERN = /[\u{1F1E6}-\u{1F1FF}\u{1F3F4}]/u;
-// Manrope has no emoji glyphs, so the browser falls back to the other families for those characters only: flags come
-// from a flags-only font (Windows has none), the rest from the system emoji font.
-const EMOJI_FAMILIES = `'${FLAG_FONT_FAMILY}', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji'`;
+// On Windows, use the flags-only font and Segoe UI Emoji. On other systems, skip the custom flags font.
+const isWindows = /win32|windows/i.test(navigator.platform || (navigator as any).userAgentData?.platform || '');
+const EMOJI_FAMILIES = isWindows
+   ? `'${FLAG_FONT_FAMILY}', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji'`
+   : `'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji'`;
 const FONT_FAMILY = `manrope, ${EMOJI_FAMILIES}, sans-serif`;
 const BACKGROUND = '#090b0f';
 const EMPTY_CELL = 'rgba(255, 255, 255, 0.05)';
