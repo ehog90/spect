@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-23-1
+
+### Added
+- `comments-all` single-field indexes `{ comment.author.userId: 1 }` and `{ comment.disqusId: 1 }`, created at startup. The per-user queries hint the first one by exact key shape, and the disqus id lookups use the second. The existing compound and time indexes are unchanged.
+- `GET /api/comments/search-v2-sse/{contains}` takes a `before` keyset cursor, the same kind as `last-by-user-sse`. Results are ordered by `comment.time` then `comment.disqusId`, both descending, and a page continues after the cursor of its last comment. A malformed `before` returns 400. See [`docs/api/comments-search-sse.md`](docs/api/comments-search-sse.md).
+- `GET /api/comments/search-v2-sse/{contains}` with `userIds` hints the compound `{ comment.author.userId: 1, comment.time: -1 }` index instead of the single-field one, so MongoDB reads only those users' comments.
+
+### Removed
+- `offset` query parameter on `GET /api/comments/search-v2-sse/{contains}` and `SearchCommentsCursored`. Skip-based paging re-reads the skipped matches on every page. Use `before` instead. Requests that still send `offset` ignore it.
+
 ## 2026-11-18-1
 
 ### Removed

@@ -115,6 +115,14 @@ namespace SpectBackend.Services
                     .Ascending(x => x.CommentBody.Author.UserId)
                     .Descending(x => x.CommentBody.Time)));
 
+            // Single-field author index: the per-user queries hint it by exact key shape, which the compound index above cannot satisfy.
+            _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
+                Builders<Comment>.IndexKeys.Ascending(x => x.CommentBody.Author.UserId)));
+
+            // Lookups by disqus comment id (single comment fetch, vote updates).
+            _comments.Indexes.CreateOne(new CreateIndexModel<Comment>(
+                Builders<Comment>.IndexKeys.Ascending(x => x.CommentBody.DisqusId)));
+
                         // Snapshot ids are unique. The compound indexes also serve the single-field lookups by status and jobId,
                         // so no separate single-field indexes are created for them.
                         _userBackfillRuns.Indexes.CreateOne(new CreateIndexModel<UserBackfillRun>(
@@ -170,6 +178,17 @@ namespace SpectBackend.Services
                     options, cancellationToken);
         }
 
+        private static FilterDefinition<Comment> ApplyChronologyCursor(FilterDefinition<Comment> filter,
+            ChronologyCursor before)
+        {
+            if (before == null) return filter;
+            var fb = Builders<Comment>.Filter;
+            return fb.And(filter, fb.Or(
+                fb.Lt(x => x.CommentBody.Time, before.Time),
+                fb.And(fb.Eq(x => x.CommentBody.Time, before.Time),
+                    fb.Lt(x => x.CommentBody.DisqusId, before.DisqusId))));
+        }
+
         public async Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
             CommentSearchTextContains contains,
@@ -177,7 +196,7 @@ namespace SpectBackend.Services
             ISet<string> forumIds,
             List<string> texts,
             int limit = 100,
-            int offset = 0,
+            ChronologyCursor before = null,
             int batchSize = 1)
         {
             var userSearchFilter = Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds);
@@ -210,19 +229,21 @@ namespace SpectBackend.Services
                 filter = Builders<Comment>.Filter.And(forumFilter, filter);
             }
 
+            if (before != null) filter = ApplyChronologyCursor(filter, before);
+
             var findOptions = new FindOptions<Comment>();
             if (limit != 0) findOptions.Limit = limit;
-            if (offset != 0) findOptions.Skip = offset;
             if (batchSize != 0) findOptions.BatchSize = batchSize;
-            findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time);
-            // The unanchored case-insensitive regex can't use an index, so pin the index that bounds the work:
-            // with users, read only their comments via { comment.author.userId: 1 } and sort the (small) match
-            // set; without users, walk { comment.time: -1 } newest-first and stop as soon as `limit` matches
-            // are found, with no blocking sort.
+            findOptions.Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
+                .Descending(x => x.CommentBody.DisqusId);
+            findOptions.AllowDiskUse = true;
+            // The unanchored case-insensitive regex can't use an index, so the hint pins the index that bounds the
+            // scan: with users, { comment.author.userId: 1, comment.time: -1 } reads only their comments; without
+            // users, { comment.time: -1 } reads the time range. The (time, disqusId) sort is done in memory, as in
+            // the per-user stream, because no index covers the tie-breaker.
             if (userIds.Any())
             {
-                findOptions.Hint = new BsonDocument("comment.author.userId", 1);
-                findOptions.AllowDiskUse = true;
+                findOptions.Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } };
             }
             else
             {
@@ -297,13 +318,7 @@ namespace SpectBackend.Services
             FilterDefinition<Comment> filter = fb.And(
                 fb.Eq(x => x.CommentBody.Author.UserId, userId),
                 fb.Gte(x => x.CommentBody.Time, DateTime.UtcNow - window));
-            if (before != null)
-            {
-                filter = fb.And(filter, fb.Or(
-                    fb.Lt(x => x.CommentBody.Time, before.Time),
-                    fb.And(fb.Eq(x => x.CommentBody.Time, before.Time),
-                        fb.Lt(x => x.CommentBody.DisqusId, before.DisqusId))));
-            }
+            filter = ApplyChronologyCursor(filter, before);
 
             var options = new FindOptions<Comment, TProjection>
             {

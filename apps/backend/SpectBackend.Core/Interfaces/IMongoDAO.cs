@@ -29,7 +29,7 @@ namespace SpectBackend.Interfaces
             ISet<string> forumIds,
             List<string> texts,
             int limit = 100,
-            int offset = 0,
+            ChronologyCursor before = null,
             int batchSize = 1
         );
 

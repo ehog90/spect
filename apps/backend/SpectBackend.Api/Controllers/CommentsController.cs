@@ -100,14 +100,20 @@ namespace SpectBackend.Controllers
         public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] HashSet<string> userIds,
             [FromQuery] HashSet<string> forumIds,
             [FromQuery] List<string> texts,
-            [FromQuery] int limit = 100, [FromQuery] int offset = 0,
+            [FromQuery] int limit = 100, [FromQuery] string before = null,
             [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
         {
             var response = _httpContextAccessor.HttpContext?.Response;
+            ChronologyCursor beforeCursor = null;
+            if (!string.IsNullOrEmpty(before) && !ChronologyCursor.TryParse(before, out beforeCursor))
+            {
+                response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
             response.AddSseHeaders();
             await SearchComments(cancellationToken, response, contains,
-                userIds, forumIds, texts, limit,
-                offset);
+                userIds, forumIds, texts, limit, beforeCursor);
             await response?.Body.FlushAsync(cancellationToken)!;
         }
 
@@ -155,10 +161,10 @@ namespace SpectBackend.Controllers
         private async Task SearchComments(CancellationToken cancellationToken, HttpResponse response,
             CommentSearchTextContains contains,
             HashSet<string> userIds, HashSet<string> forumIds, List<string> texts,
-            int limit = 100, int offset = 0)
+            int limit = 100, ChronologyCursor before = null)
         {
             var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, contains,
-                userIds, forumIds, texts, limit, offset);
+                userIds, forumIds, texts, limit, before);
             await response.EventStream(cancellationToken, cursor, comment => comment);
         }
     }
