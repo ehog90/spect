@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-23-3
+
+### Changed
+- Per-user queries that filter by both author and time now hint the compound `{ comment.author.userId: 1, comment.time: -1 }` index instead of `{ comment.time: -1 }`, so MongoDB seeks to the user's time range instead of scanning every user's comments in it: `GET /api/comments/last-by-user-sse/{userId}`, `GET /api/comments/by-user/{userId}/hour`, the word cloud, and the time-windowed `GetLastCommentsForUserAsync(cancellationToken, userId, timeSpan)` (previously unhinted). Results are unchanged. These queries fail if the compound index is missing; the application creates it at startup.
+
+## 2026-11-23-2
+
+### Added
+- Saved searches: `GET`/`POST /api/saved-searches`, `DELETE /api/saved-searches/{id}` and `POST /api/saved-searches/{id}/uses`, backed by the `saved_searches` collection. Duplicate queries are detected with a unique `queryHash`. See [`docs/api/saved-searches.md`](docs/api/saved-searches.md).
+
+### Deployment
+- Run the `mongosh` setup script in [`docs/api/saved-searches.md`](docs/api/saved-searches.md) once before deploying. The application does not create the collection, its validator or its indexes.
+
 ## 2026-11-23-1
 
 ### Added

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using SpectBackend.Entities.Disqus;
 using SpectBackend.Entities.Intermediate;
@@ -90,6 +91,12 @@ namespace SpectBackend.Interfaces
         Task DeleteWatchedForumAsync(string disqusId);
         Task ActivateWatchedForumAsync(string disqusId);
         Task DeactivateWatchedForumAsync(string disqusId);
+        Task<List<SavedSearch>> GetSavedSearchesAsync(int limit, CancellationToken cancellationToken = default);
+        Task<long> CountSavedSearchesAsync(CancellationToken cancellationToken = default);
+        Task<SavedSearch> GetSavedSearchByQueryHashAsync(string queryHash, CancellationToken cancellationToken = default);
+        Task<bool> TryInsertSavedSearchAsync(SavedSearch savedSearch, CancellationToken cancellationToken = default);
+        Task DeleteSavedSearchAsync(ObjectId id, CancellationToken cancellationToken = default);
+        Task<bool> RecordSavedSearchUseAsync(ObjectId id, DateTime usedAt, CancellationToken cancellationToken = default);
 
         Task<List<Comment>> GetUserCommentsForHourAsync(CancellationToken cancellationToken, ISet<string> userIds,
             DateTime dateTime,

@@ -54,6 +54,7 @@ builder.Services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost"));
 builder.Services.AddSingleton<IMongoDao, MongoDao>();
+builder.Services.AddSingleton<ISavedSearchService, SavedSearchService>();
 builder.Services.AddSingleton<IMediaCache, MediaCache>();
 builder.Services.AddHostedService<MediaCacheWarmer>();
 builder.Services.AddHostedService<ThreadSearchKeyBackfill>();

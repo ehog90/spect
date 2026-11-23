@@ -35,6 +35,7 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<DisqusCredential> _robots;
         private readonly IMongoCollection<TimestampedVote> _votesWithTime;
         private readonly IMongoCollection<UserBackfillRun> _userBackfillRuns;
+        private readonly IMongoCollection<SavedSearch> _savedSearches;
 
         public MongoDao()
         {
@@ -69,7 +70,9 @@ namespace SpectBackend.Services
             _robots = database.GetCollection<DisqusCredential>("robots");
             _votesWithTime = database.GetCollection<TimestampedVote>("votesWithTime");
             _userBackfillRuns = database.GetCollection<UserBackfillRun>("user_backfill_runs");
-
+                        // Collection, validator and indexes (ux_query_hash, ix_last_used_created) come from the mongosh setup
+                        // script in docs/api/saved-searches.md, so they are not created here.
+                        _savedSearches = database.GetCollection<SavedSearch>("saved_searches");
             // Uniqueness per (comment, voter) is enforced by the composite _id, so the only secondary index
             // is for the timeline query: "forum == X (optional) AND ts >= cutoff". A compound { f: 1, ts: 1 }
             // — equality prefix, then the time range — serves the forum-scoped slider (the primary pattern)
@@ -300,8 +303,6 @@ namespace SpectBackend.Services
         {
             var (filter, options) = BuildLastCommentsForUserQuery(userId, window, null,
                 Builders<Comment>.Projection.Expression(x => x.CommentBody.Message.Raw), 1000);
-            // Equality on the author plus a time range is served by the per-user compound index, not the time-only one.
-            options.Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } };
             return await _comments.FindAsync(filter, options, cancellationToken);
         }
 
@@ -322,7 +323,8 @@ namespace SpectBackend.Services
                 Projection = projection,
                 Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time)
                     .Descending(x => x.CommentBody.DisqusId),
-                Hint = new BsonDocument("comment.time", -1),
+                // Equality on the author plus a time range is a bounded seek on the per-user compound index.
+                Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } },
                 AllowDiskUse = true
             };
             return (filter, options);
@@ -678,6 +680,58 @@ namespace SpectBackend.Services
             var filter = Builders<WatchedForum>.Filter.Eq(x => x.DisqusID, disqusId);
             var update = Builders<WatchedForum>.Update.Set(x => x.Deactivated, false);
             await _watchedForums.FindOneAndUpdateAsync(filter, update);
+        }
+
+        // Most recently used first; never-used searches (lastUsedAt null) sort last, newest saved first.
+        public async Task<List<SavedSearch>> GetSavedSearchesAsync(int limit, CancellationToken cancellationToken = default)
+        {
+            return await _savedSearches.Find(FilterDefinition<SavedSearch>.Empty)
+                .Sort(Builders<SavedSearch>.Sort.Descending(x => x.LastUsedAt).Descending(x => x.CreatedAt))
+                .Limit(limit)
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<long> CountSavedSearchesAsync(CancellationToken cancellationToken = default)
+        {
+            return await _savedSearches.CountDocumentsAsync(FilterDefinition<SavedSearch>.Empty,
+                cancellationToken: cancellationToken);
+        }
+
+        public async Task<SavedSearch> GetSavedSearchByQueryHashAsync(string queryHash,
+            CancellationToken cancellationToken = default)
+        {
+            return await _savedSearches.Find(x => x.QueryHash == queryHash).FirstOrDefaultAsync(cancellationToken);
+        }
+
+        // Returns false when a saved search with the same queryHash exists (unique index ux_query_hash).
+        public async Task<bool> TryInsertSavedSearchAsync(SavedSearch savedSearch,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await _savedSearches.InsertOneAsync(savedSearch, cancellationToken: cancellationToken);
+                return true;
+            }
+            catch (MongoWriteException e) when (e.WriteError.Category == ServerErrorCategory.DuplicateKey)
+            {
+                return false;
+            }
+        }
+
+        public async Task DeleteSavedSearchAsync(ObjectId id, CancellationToken cancellationToken = default)
+        {
+            await _savedSearches.DeleteOneAsync(x => x.Id == id, cancellationToken);
+        }
+
+        public async Task<bool> RecordSavedSearchUseAsync(ObjectId id, DateTime usedAt,
+            CancellationToken cancellationToken = default)
+        {
+            var update = Builders<SavedSearch>.Update
+                .Set(x => x.LastUsedAt, usedAt)
+                .Inc(x => x.UseCount, 1);
+            var result = await _savedSearches.UpdateOneAsync(x => x.Id == id, update,
+                cancellationToken: cancellationToken);
+            return result.MatchedCount > 0;
         }
 
         public async Task<List<Comment>> GetUserCommentsForHourAsync(CancellationToken cancellationToken,
@@ -1047,17 +1101,20 @@ namespace SpectBackend.Services
             var filterForTime = Builders<Comment>.Filter
                 .Gte(x => x.CommentBody.Time, DateTime.Now - timeSpan);
             var filter = Builders<Comment>.Filter.And(filterForTime, filterForUserId);
-            var result = await _comments.FindAsync(filter, new FindOptions<Comment> { Sort = sort },
-                cancellationToken);
+            var options = new FindOptions<Comment>
+            {
+                Sort = sort,
+                Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } }
+            };
+            var result = await _comments.FindAsync(filter, options, cancellationToken);
             return await result.ToListAsync(cancellationToken);
         }
 
         public async Task<List<Comment>> GetUserCommentsInHourAsync(CancellationToken cancellationToken,
             string userId, DateTime hourStartUtc)
         {
-            // One hour of comments across all users is a small range on { comment.time: -1 }, far smaller than a
-            // heavy user's full history on { comment.author.userId: 1 }. The index also returns newest-first,
-            // so the sort is free.
+            // Equality on the author plus a one-hour range is a bounded seek on the compound index, which also
+            // returns newest-first, so the sort is free.
             var filter = Builders<Comment>.Filter.And(
                 Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, hourStartUtc),
                 Builders<Comment>.Filter.Lt(x => x.CommentBody.Time, hourStartUtc.AddHours(1)),
@@ -1065,7 +1122,7 @@ namespace SpectBackend.Services
             var options = new FindOptions<Comment>
             {
                 Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time),
-                Hint = new BsonDocument("comment.time", -1)
+                Hint = new BsonDocument { { "comment.author.userId", 1 }, { "comment.time", -1 } }
             };
             using var cursor = await _comments.FindAsync(filter, options, cancellationToken);
             return await cursor.ToListAsync(cancellationToken);
