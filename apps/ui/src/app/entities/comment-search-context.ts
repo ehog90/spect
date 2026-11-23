@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 import { deburr, uniq } from '@helpers/array-utils';
 import { encode, decode } from '@frsource/base64';
+import type { SavedSearchQuery } from '@app/types/search.type';
 
 export type TextSearchLogicalOperator = 'AND' | 'OR';
 
@@ -91,7 +92,7 @@ export class CommentSearchContext implements CommentSearchContextData {
 
    // #endregion Public Accessors (8)
 
-   // #region Public Static Methods (3)
+   // #region Public Static Methods (4)
 
    public static create() {
       return new CommentSearchContext({
@@ -120,9 +121,20 @@ export class CommentSearchContext implements CommentSearchContextData {
       return new CommentSearchContext(obj);
    }
 
-   // #endregion Public Static Methods (3)
+   public static fromSavedQuery(query: SavedSearchQuery, limit = 100): CommentSearchContext {
+      return new CommentSearchContext({
+         o: 0,
+         l: limit,
+         f: [...query.forumIds],
+         u: [...query.userIds],
+         t: [...query.texts],
+         op: query.op,
+      });
+   }
 
-   // #region Public Methods (13)
+   // #endregion Public Static Methods (4)
+
+   // #region Public Methods (14)
 
    public addForum(forumId: string) {
       this.f = uniq([...this.f, forumId]);
@@ -183,6 +195,16 @@ export class CommentSearchContext implements CommentSearchContextData {
       return encode(JSON.stringify(this.toSimpleObject()));
    }
 
+   /** The saveable part of the search, without blank entries. */
+   public toSavedQuery(): SavedSearchQuery {
+      return {
+         texts: uniq(this.t.filter((text) => text.trim())),
+         userIds: uniq(this.u.filter(Boolean)),
+         forumIds: uniq(this.f.filter(Boolean)),
+         op: this.op,
+      };
+   }
+
    public toSimpleObject(): CommentSearchContextData {
       return {
          f: this.f,
@@ -200,5 +222,5 @@ export class CommentSearchContext implements CommentSearchContextData {
       }
    }
 
-   // #endregion Public Methods (13)
+   // #endregion Public Methods (14)
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-23-1
+
+### Added
+
+- Saved searches. The comment search page has a **Mentés** button that saves the texts, users, forums and operator (not the result limit) under a name, and a link to the new **Mentett keresések** page (`/saved-searches`, also in the sidebar). Each card shows the search with user and forum badges; one click on the card runs it, the trash button deletes it. Needs the backend API and MongoDB collection described in `docs/saved-searches.md`.
+
 ## 2026-11-15-1
 
 ### Changed

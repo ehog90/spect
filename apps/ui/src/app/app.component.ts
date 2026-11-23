@@ -65,6 +65,7 @@ export class AppComponent implements OnInit {
          title: 'Követés',
          items: [
             { icon: 'heartbeat', label: 'Élő kommentek', link: ['live-test'] },
+            { icon: 'bookmark', label: 'Mentett keresések', link: ['saved-searches'] },
             { icon: 'eye', label: 'Figyelési beállítások', link: ['watch-settings'] },
             { icon: 'download', label: 'Visszatöltés', link: ['backfill'] },
          ],

@@ -1,0 +1,72 @@
+<header class="ss-hero">
+   <h2 class="ss-title">Mentett keresések</h2>
+   <p class="ss-subtitle">Egy kattintás, és indul a keresés.</p>
+</header>
+
+<div class="ss-toolbar">
+   <span class="ss-count" role="status" aria-live="polite">
+      <fa-icon [icon]="['fas', 'bookmark']" />
+      @if (loaded()) {
+         {{ searches().length }} mentett keresés
+      }
+   </span>
+   <regor-ui-button variant="primary" [icon]="['fas', 'plus']" (click)="newSearch()">Új keresés</regor-ui-button>
+</div>
+
+@if (!loaded() && !failed()) {
+   <div class="ss-grid" aria-hidden="true">
+      @for (n of skeletons; track n) {
+         <div class="ss-skeleton"></div>
+      }
+   </div>
+} @else if (failed()) {
+   <div class="ss-empty">
+      <fa-icon class="ss-empty-icon" [icon]="['fas', 'exclamation-triangle']" />
+      <p class="ss-empty-title">Nem sikerült betölteni a mentett kereséseket</p>
+      <button type="button" class="ss-empty-action" (click)="load()">Újra</button>
+   </div>
+} @else if (searches().length === 0) {
+   <div class="ss-empty">
+      <fa-icon class="ss-empty-icon" [icon]="['fas', 'bookmark']" />
+      <p class="ss-empty-title">Még nincs mentett keresésed</p>
+      <p class="ss-empty-text">A Kommentek keresése oldalon a „Mentés” gombbal tudod elmenteni a feltételeket.</p>
+      <button type="button" class="ss-empty-action" (click)="newSearch()">Keresés indítása</button>
+   </div>
+} @else {
+   <ul class="ss-grid">
+      @for (card of cards(); track card.search.id; let i = $index) {
+         <li class="ss-item" [style.--ss-i]="i < 12 ? i : 12">
+            <article class="ss-card" [class.ss-card-busy]="isDeleting(card.search.id)">
+               <div class="ss-head">
+                  <span class="ss-tile" aria-hidden="true"><fa-icon [icon]="['fas', 'bookmark']" /></span>
+                  <h3 class="ss-name">
+                     <a
+                        class="ss-link"
+                        [routerLink]="['/comment-search']"
+                        [queryParams]="{ s: card.param }"
+                        (click)="markUsed(card.search)"
+                     >
+                        {{ card.search.name }}
+                     </a>
+                  </h3>
+                  <button
+                     type="button"
+                     class="ss-delete"
+                     [disabled]="isDeleting(card.search.id)"
+                     [attr.aria-label]="'Törlés: ' + card.search.name"
+                     title="Törlés"
+                     (click)="remove(card.search)"
+                  >
+                     <fa-icon [icon]="['fas', 'trash']" />
+                  </button>
+               </div>
+               <regor-saved-search-summary [query]="card.search.query" />
+               <div class="ss-meta">
+                  <span class="ss-usage"><fa-icon [icon]="['fas', 'clock']" />{{ card.usage }}</span>
+                  <span class="ss-go" aria-hidden="true">Keresés<fa-icon [icon]="['fas', 'arrow-right']" /></span>
+               </div>
+            </article>
+         </li>
+      }
+   </ul>
+}

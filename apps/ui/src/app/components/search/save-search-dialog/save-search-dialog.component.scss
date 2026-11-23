@@ -1,0 +1,109 @@
+:host {
+   display: block;
+}
+
+.ssd {
+   display: flex;
+   flex-direction: column;
+   color: var(--bs-primary);
+}
+
+.ssd-body {
+   display: flex;
+   flex-direction: column;
+   gap: 1.2rem;
+   padding: 1.1rem 1.4rem 1.3rem;
+
+   @media (max-width: 575.98px) {
+      gap: 1rem;
+      padding: 0.9rem 1rem 1.1rem;
+   }
+}
+
+.ssd-field {
+   display: flex;
+   flex-direction: column;
+   gap: 0.35rem;
+}
+
+.ssd-label {
+   font-size: 0.82rem;
+   font-weight: 600;
+   opacity: 0.8;
+}
+
+.ssd-input {
+   width: 100%;
+   padding: 0.65rem 0.9rem;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.25);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   color: var(--bs-primary);
+   // 16px keeps iOS from zooming into the field.
+   font: inherit;
+   font-size: 1rem;
+   font-weight: 600;
+   transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+
+   &::placeholder {
+      color: var(--bs-primary);
+      opacity: 0.35;
+      font-weight: 400;
+   }
+
+   &:focus {
+      outline: none;
+      border-color: rgba(var(--bs-primary-rgb), 0.6);
+      background: rgba(var(--bs-primary-rgb), 0.08);
+      box-shadow: 0 0 0 0.22rem rgba(var(--bs-primary-rgb), 0.16);
+   }
+}
+
+.ssd-section-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0 0 0.7rem;
+   font-size: 0.78rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   opacity: 0.7;
+}
+
+.ssd-footer {
+   position: sticky;
+   bottom: 0;
+   z-index: 2;
+   display: flex;
+   justify-content: flex-end;
+   gap: 0.6rem;
+   padding: 0.8rem 1.4rem;
+   border-top: 1px solid rgba(var(--bs-primary-rgb), 0.14);
+   background: color-mix(in srgb, var(--bs-body-bg, #14161b) 92%, transparent);
+   -webkit-backdrop-filter: blur(10px);
+   backdrop-filter: blur(10px);
+
+   @media (max-width: 575.98px) {
+      padding: 0.75rem 1rem;
+
+      regor-ui-button {
+         flex: 1 1 0;
+
+         ::ng-deep .ui-btn {
+            width: 100%;
+            justify-content: center;
+            padding-block: 0.65rem;
+         }
+      }
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .ssd-input {
+      transition: none;
+   }
+}

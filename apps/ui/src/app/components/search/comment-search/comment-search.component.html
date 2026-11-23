@@ -1,6 +1,11 @@
 <header class="cs-hero">
-   <h2 class="cs-title">Kommentek keresése</h2>
-   <p class="cs-subtitle">Szűrj szövegre, fórumra és felhasználóra egyszerre.</p>
+   <div class="cs-hero-text">
+      <h2 class="cs-title">Kommentek keresése</h2>
+      <p class="cs-subtitle">Szűrj szövegre, fórumra és felhasználóra egyszerre.</p>
+   </div>
+   <a class="cs-hero-link" routerLink="/saved-searches">
+      <fa-icon [icon]="['fas', 'bookmark']" />Mentett keresések
+   </a>
 </header>
 
 <div class="cs-layout" #layoutHost>
@@ -148,15 +153,27 @@
 
       <!-- Search button -->
       <div class="cs-submit">
-         <regor-ui-button
-            variant="primary"
-            size="lg"
-            [icon]="['fas', 'search']"
-            (click)="search()"
-            [disabled]="!searchContext.validForSearch"
-         >
-            Keresés
-         </regor-ui-button>
+         <div class="cs-submit-row">
+            <regor-ui-button
+               class="cs-search-btn"
+               variant="primary"
+               size="lg"
+               [icon]="['fas', 'search']"
+               (click)="search()"
+               [disabled]="!searchContext.validForSearch"
+            >
+               Keresés
+            </regor-ui-button>
+            <regor-ui-button
+               class="cs-save-btn"
+               size="lg"
+               [icon]="['fas', 'bookmark']"
+               (click)="saveSearch()"
+               [disabled]="!searchContext.validForSearch"
+            >
+               Mentés
+            </regor-ui-button>
+         </div>
          <span class="cs-kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
       </div>
    </div>

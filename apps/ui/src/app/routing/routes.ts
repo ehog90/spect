@@ -10,6 +10,7 @@ import { MainScreenComponent } from '@components/main-screen/main-screen.compone
 import { MediaViewComponent } from '@components/media/media-view/media-view.component';
 import { PlaygroundComponent } from '@components/playground/playground.component';
 import { CommentSearchComponent } from '@components/search/comment-search/comment-search.component';
+import { SavedSearchesComponent } from '@components/search/saved-searches/saved-searches.component';
 import { UserSearchComponent } from '@components/search/user-search/user-search.component';
 import { SettingsComponent } from '@components/settings/settings.component';
 import { ThreadViewComponent } from '@components/thread/thread-view/thread-view.component';
@@ -55,6 +56,7 @@ export const routes: Routes = [
       path: 'user-search',
       component: UserSearchComponent,
    },
+   { path: 'saved-searches', component: SavedSearchesComponent },
    {
       path: 'interactions',
       loadComponent: () => import('@components/interactions/interactions.component').then(m => m.InteractionsComponent),

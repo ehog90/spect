@@ -194,13 +194,19 @@ export class CommentDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
-   public searchCommentsV2EventStream(searchContext: CommentSearchContextData): Observable<Comment> {
+   /**
+    * Streams the comments matching the search, newest first; pass the `before` of the last received comment to
+    * continue after it.
+    */
+   public searchCommentsV2EventStream(searchContext: CommentSearchContextData, before?: string): Observable<Comment> {
       const searchParams = new URLSearchParams();
       searchContext.t.forEach((text) => searchParams.append('texts', text));
       searchContext.u.forEach((userId) => searchParams.append('userIds', userId));
       searchContext.f.forEach((forumId) => searchParams.append('forumIds', forumId));
       searchParams.append('limit', searchContext.l.toString());
-      searchParams.append('offset', searchContext.o.toString());
+      if (before) {
+         searchParams.append('before', before);
+      }
       return this.serverSentEvents.serverSendEventsFetch(
          `/api/comments/search-v2-sse/${searchContext.op}?${searchParams.toString()}`,
       );

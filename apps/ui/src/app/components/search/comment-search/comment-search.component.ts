@@ -14,7 +14,7 @@ import {
    ChangeDetectorRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VirtualRowDirective } from '@app/directives/virtual-row.directive';
 import { CommentSearchContext } from '@app/entities/comment-search-context';
 import { CommentSearchState } from '@app/store/comment-search/comment-search.state';
@@ -25,6 +25,9 @@ import { countLines } from '@app/utils/text';
 import { commentSearchText, normalizeSearchText } from '@helpers/chronology.helper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
+import { SavedSearchDataService } from '@services/data/saved-search-data.service';
+import { ModalWindowService } from '@services/modal-window.service';
+import { ToastService } from '@services/toast.service';
 import {
    observeWindowOffset,
    observeWindowRect,
@@ -34,7 +37,7 @@ import {
 } from '@tanstack/virtual-core';
 import { fromEvent, merge, Subject, Subscription } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
-import { filter, finalize, map } from 'rxjs/operators';
+import { filter, finalize, map, switchMap, take } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
 import { ForumBadgeComponent } from '../../forum-badge/forum-badge.component';
@@ -45,6 +48,7 @@ import { RangeSelectorComponent } from '../../range-selector/range-selector.comp
 import { CommentComponent } from '../../comment/comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-segmented.component';
+import { SaveSearchDialogComponent } from '../save-search-dialog/save-search-dialog.component';
 
 const ROW_ESTIMATE_PX = 190;
 const OVERSCAN_ROWS = 4;
@@ -59,6 +63,7 @@ const LIST_TOP_CLEARANCE_PX = 150;
    imports: [
       FaIconComponent,
       FormsModule,
+      RouterLink,
       ForumBadgeComponent,
       UserBadgeComponent,
       UiUserSearchComponent,
@@ -76,6 +81,9 @@ export class CommentSearchComponent {
    private readonly router = inject(Router);
    private readonly cdr = inject(ChangeDetectorRef);
    private readonly store = inject(Store);
+   private readonly modalWindowService = inject(ModalWindowService);
+   private readonly savedSearchDataService = inject(SavedSearchDataService);
+   private readonly toastService = inject(ToastService);
 
    // #region Properties (6)
 
@@ -186,6 +194,30 @@ export class CommentSearchComponent {
 
    public setOp(op: string) {
       this.searchContext.op = op as 'OR' | 'AND';
+   }
+
+   public saveSearch() {
+      if (!this.searchContext.validForSearch) {
+         return;
+      }
+      const query = this.searchContext.toSavedQuery();
+      const dialog = this.modalWindowService.showModalWindow<SaveSearchDialogComponent>(
+         SaveSearchDialogComponent,
+         { query },
+         'md',
+         'Keresés mentése',
+         false,
+      );
+      dialog.save
+         .pipe(
+            take(1),
+            switchMap((name) => this.savedSearchDataService.saveSearch({ name, query })),
+         )
+         .subscribe(({ search, created }) =>
+            created
+               ? this.toastService.success(`„${search.name}” elmentve.`, 'Mentett keresés')
+               : this.toastService.info(`Ez a keresés már el van mentve: „${search.name}”.`, 'Mentett keresés'),
+         );
    }
 
    public search() {
