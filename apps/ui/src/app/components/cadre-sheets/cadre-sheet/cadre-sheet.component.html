@@ -43,6 +43,8 @@
 
    <regor-user-header [userStatus]="user" />
 
+   <regor-cadre-poster-panel [user]="user" [palette]="sheetPalette()" />
+
    <section class="uf-section uf-comments">
       <h5 class="uf-section-title"><fa-icon icon="comments" />Kommentek</h5>
       <button type="button" class="uf-comments-link" (click)="openLastComments()">
@@ -295,25 +297,5 @@
          <div class="uf-sk-section-head"></div>
          <div class="uf-sk-wordcloud"></div>
       </section>
-   }
-
-   @if (!posterEnabled) {
-   <section class="uf-section uf-poster">
-      <h5 class="uf-section-title"><fa-icon icon="download" />Káderlap letöltése</h5>
-      <p class="uf-poster-hint">
-         Nagy felbontású PNG: hőtérkép, elfogadottság, legutóbbi képek és szófelhő az utolsó 30 napról.
-      </p>
-      <regor-ui-button
-         [icon]="isGeneratingPoster() ? undefined : ['fas', 'download']"
-         [disabled]="isGeneratingPoster()"
-         (click)="downloadPoster()"
-      >
-         @if (isGeneratingPoster()) {
-            <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
-         }
-         {{ isGeneratingPoster() ? 'Készítés folyamatban…' : 'Kép letöltése' }}
-      </regor-ui-button>
-      <regor-spect-logo #posterLogo class="uf-poster-logo" aria-hidden="true" />
-   </section>
    }
 }

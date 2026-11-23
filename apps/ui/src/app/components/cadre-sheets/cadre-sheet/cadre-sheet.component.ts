@@ -18,19 +18,8 @@ import { WatchedForum } from '@app/types/forum.type';
 import { Media } from '@app/types/media.type';
 import { User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
-import { CadreSheetState } from '@app/store/cadre-sheet/cadre-sheet.state';
 import { RegorModalRef } from '@app/overlays/modal-ref';
 import { HeatmapComponent, HeatmapScope } from '@components/heatmap/heatmap/heatmap.component';
-import { SpectLogoComponent } from '@components/spect-logo/spect-logo.component';
-import {
-   CadrePosterPalette,
-   buildPosterWordCloud,
-   canvasToPng,
-   loadImage,
-   loadSvgImage,
-   renderCadrePoster,
-   serializeLogo,
-} from '@helpers/cadre-poster.helper';
 import { BenchmarkChartComponent } from '../../benchmark-chart/benchmark-chart.component';
 import { ReputationPipe } from '../../../pipes/reputation.pipe';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -42,7 +31,7 @@ import { UserDataService } from '@services/data/user-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { UserManagementService } from '@services/user-management.service';
 import { ToastService } from '@services/toast.service';
-import { EMPTY, Observable, Subscription, firstValueFrom, forkJoin, merge } from 'rxjs';
+import { EMPTY, Observable, Subscription, forkJoin, merge } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { catchError, distinctUntilChanged, filter, map, scan, switchMap, tap } from 'rxjs/operators';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
@@ -50,17 +39,10 @@ import { MediaItemComponent } from '../../media/media-item/media-item.component'
 import { MediaModalViewComponent } from '../../media/media-modal-view/media-modal-view.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
-import { CommentDataService } from '@services/data/comment-data.service';
 import { UserHeaderComponent } from '../user-header/user-header.component';
+import { CadrePosterPanelComponent } from '../poster-panel/cadre-poster-panel.component';
 import { UserResultComponent } from '../user-result/user-result.component';
 import { CadreWordCloudComponent } from '../word-cloud/cadre-word-cloud.component';
-
-const POSTER_IMAGE_COUNT = 8;
-
-/** Replaces characters that are not allowed in file names on Windows and macOS. */
-function sanitizeFileName(name: string): string {
-   return name.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'felhasznalo';
-}
 
 @Component({
    selector: 'regor-cadre-sheet',
@@ -87,7 +69,7 @@ function sanitizeFileName(name: string): string {
       FormsModule,
       UserResultComponent,
       CadreWordCloudComponent,
-      SpectLogoComponent,
+      CadrePosterPanelComponent,
       DecimalPipe,
       DatePipe,
       KeyValuePipe,
@@ -96,7 +78,6 @@ function sanitizeFileName(name: string): string {
 export class CadreSheetComponent {
    private readonly userManagementService = inject(UserManagementService);
    private readonly backendService = inject(BackendService);
-   private readonly commentDataService = inject(CommentDataService);
    private readonly mediaDataService = inject(MediaDataService);
    private readonly userDataService = inject(UserDataService);
    private readonly essentialDataService = inject(EssentialDataService);
@@ -113,11 +94,6 @@ export class CadreSheetComponent {
    );
    private readonly reloadTick = signal(0);
    private readonly userHeader = viewChild(UserHeaderComponent);
-   /** Hidden spect logo whose SVG is copied into the downloadable poster. */
-   private readonly posterLogo = viewChild('posterLogo', { read: ElementRef });
-   /** Keep `false` until the poster is ready for release; the download code stays in place. */
-   protected readonly posterEnabled = false;
-   public readonly isGeneratingPoster = signal(false);
    protected readonly heatmapScopes = computed<HeatmapScope[]>(() => {
       const label = this.userStatus()?.label;
       return [
@@ -298,54 +274,6 @@ export class CadreSheetComponent {
       }
    }
 
-   public async downloadPoster() {
-      const user = this.userStatus();
-      if (!user || this.isGeneratingPoster()) {
-         return;
-      }
-      this.isGeneratingPoster.set(true);
-      try {
-         const palette = this.posterPalette();
-         const wordCloudDays = this.store.selectSnapshot(CadreSheetState.getWordCloudDays);
-         const logoSvg = this.posterLogo()?.nativeElement.querySelector('svg');
-         const [activity, counts, avatar, images] = await Promise.all([
-            firstValueFrom(
-               this.userDataService
-                  .getUserData(user.userId, true, true, false)
-                  .pipe(map((profile) => profile.hourlyStatistics)),
-            ),
-            firstValueFrom(this.commentDataService.getWordCloudByUser(user.userId, wordCloudDays, true)),
-            loadImage(`/avatars/${encodeURIComponent(user.lastKnownNames.userName)}.jpg`),
-            Promise.all(
-               this.recentImages()
-                  .slice(0, POSTER_IMAGE_COUNT)
-                  .map((media) => loadImage(this.mediaDataService.getSavedMediaSrc(media, true))),
-            ),
-         ]);
-         const logo = logoSvg ? await loadSvgImage(serializeLogo(logoSvg, palette.dark)) : null;
-         const wordCloud = await buildPosterWordCloud(counts);
-         const title = user.customName || user.lastKnownNames.displayName;
-         const canvas = await renderCadrePoster({
-            title,
-            palette,
-            avatar,
-            activity,
-            benchmarkHistory: user.benchmarkHistory ?? [],
-            images: images.filter((image): image is HTMLImageElement => image !== null),
-            wordCloud,
-            logo,
-            date: new Date().toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }),
-         });
-         const blob = await canvasToPng(canvas);
-         const stamp = new Date().toLocaleDateString('sv-SE');
-         this.saveBlob(blob, `${sanitizeFileName(title)}-kaderlap-${stamp}.png`);
-      } catch {
-         this.toastrService.error('A káderlap képe nem készíthető el.', user.lastKnownNames.displayName);
-      } finally {
-         this.isGeneratingPoster.set(false);
-      }
-   }
-
    public mapUser(user: User): UserNameWithId {
       return { userId: user.userId, ...user.lastKnownNames, customName: user.customName };
    }
@@ -469,25 +397,6 @@ export class CadreSheetComponent {
             userName: user.lastKnownNames.userName,
          }),
       );
-   }
-
-   /** Falls back to the theme colours while the avatar palette is unavailable (no avatar, or it failed to load). */
-   private posterPalette(): CadrePosterPalette {
-      const palette = this.sheetPalette();
-      if (palette) {
-         return palette;
-      }
-      const light = getComputedStyle(this.elementRef.nativeElement).getPropertyValue('--bs-primary').trim();
-      return { dark: '#14171a', light };
-   }
-
-   private saveBlob(blob: Blob, fileName: string) {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url));
    }
 
    private runAction(action: (userId: string) => Observable<unknown>) {

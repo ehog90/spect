@@ -50,7 +50,12 @@
             "assets": [
               "src/assets",
               "src/public",
-              "src/firebase-messaging-sw.js"
+              "src/firebase-messaging-sw.js",
+              {
+                "glob": "TwemojiCountryFlags.woff2",
+                "input": "node_modules/country-flag-emoji-polyfill/dist",
+                "output": "/fonts"
+              }
             ],
             "styles": [
               "src/styling/tailwind.css",

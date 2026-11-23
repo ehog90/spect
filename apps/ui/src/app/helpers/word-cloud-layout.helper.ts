@@ -4,6 +4,10 @@ export type WordCloudLayoutOptions = {
    /** Width of the text in `em` units, i.e. at a font size of 1px. */
    measure: (text: string) => number;
    maxWidth: number;
+   /** When set, the cloud is also shrunk until it fits this height. */
+   maxHeight?: number;
+   /** Horizontal stretch of the placement spiral; higher values give wider, flatter clouds. */
+   spiralAspect?: number;
    minFontSize: number;
    maxFontSize: number;
 };
@@ -36,11 +40,18 @@ export function layoutWordCloud(words: WordCount[], options: WordCloudLayoutOpti
    }
    let scale = 1;
    let layout = packWords(words, options, scale);
-   for (let attempt = 1; attempt < MAX_FIT_ATTEMPTS && layout.width > options.maxWidth * 1.03; attempt++) {
-      scale *= (options.maxWidth / layout.width) * 0.98;
+   for (let attempt = 1; attempt < MAX_FIT_ATTEMPTS && overflow(layout, options) > 1.03; attempt++) {
+      scale *= (1 / overflow(layout, options)) * 0.98;
       layout = packWords(words, options, scale);
    }
    return layout;
+}
+
+/** How many times the layout exceeds the allowed box; 1 or less means it fits. */
+function overflow(layout: WordCloudLayout, options: WordCloudLayoutOptions): number {
+   const horizontal = layout.width / options.maxWidth;
+   const vertical = options.maxHeight ? layout.height / options.maxHeight : 0;
+   return Math.max(horizontal, vertical);
 }
 
 function packWords(words: WordCount[], options: WordCloudLayoutOptions, scale: number): WordCloudLayout {
@@ -58,7 +69,14 @@ function packWords(words: WordCount[], options: WordCloudLayoutOptions, scale: n
       const angle = index === 0 ? 0 : ANGLES[hash(entry.word) % ANGLES.length];
       const width = options.measure(entry.word) * fontSize;
       const height = fontSize * GLYPH_HEIGHT;
-      const spot = findSpot(width, height, angle, hash(entry.word), placements);
+      const spot = findSpot(
+         width,
+         height,
+         angle,
+         hash(entry.word),
+         placements,
+         options.spiralAspect ?? SPIRAL_ASPECT,
+      );
       if (!spot) {
          return;
       }
@@ -98,6 +116,7 @@ function findSpot(
    angle: number,
    seed: number,
    placed: Placement[],
+   spiralAspect: number,
 ): { x: number; y: number; placement: Placement } | null {
    const radians = (angle * Math.PI) / 180;
    const cos = Math.cos(radians);
@@ -111,7 +130,7 @@ function findSpot(
    let t = 0;
    for (let step = 0; step < MAX_SPIRAL_STEPS; step++) {
       const radius = SPIRAL_GROWTH * t;
-      const x = radius * Math.cos(t + phase) * SPIRAL_ASPECT;
+      const x = radius * Math.cos(t + phase) * spiralAspect;
       const y = radius * Math.sin(t + phase);
       const bounds: Bounds = {
          minX: x - halfWidth,
