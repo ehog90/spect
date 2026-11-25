@@ -94,6 +94,23 @@ Endpoints that change moderation metadata on a user. Each one re-reads the user 
 
 The routes were `/api/users/...` in the migration spec. This service mounts them at `/users/...`. See [CHANGELOG.md](./CHANGELOG.md).
 
+### Robots
+
+`/robots` manages the Disqus credentials of the robot accounts, stored in the `robots` collection. The reactor reads this list from MongoDB on its next reload (flagbot change, Redis reconnect, or every 10 minutes), so a robot added or removed here takes effect up to 10 minutes later. Robot changes are not published on Redis.
+
+| Method | Route | Parameters | Returns |
+|---|---|---|---|
+| `GET` | `/robots` | - | `DisqusCredential[]` |
+| `POST` | `/robots` | query: `apiKey`, `accessToken`, `secret`, `notes` | `204` |
+| `DELETE` | `/robots?apiKey=` | query: `apiKey` | `204` |
+
+`DisqusCredential` is `{ apiKey, accessToken, secret, notes }`. `accessToken` is stored in the `at` field.
+
+* All parameters are query parameters. Omitted parameters are stored as `null`, and no `400` is returned.
+* `POST` does not check `apiKey`. Sending the same `apiKey` twice stores two documents, and the reactor reports with that robot twice. `DELETE` removes one document per call, and returns `204` even when no robot matches.
+* The schema's unique index on `apiKey` is removed, and the app does not create the `robots` collection.
+* `GET` returns `accessToken` and `secret` for every robot. `POST` sends them in the query string, so they can appear in proxy and access logs. Restrict `/robots` at the network or gateway level.
+
 ## Test
 
 

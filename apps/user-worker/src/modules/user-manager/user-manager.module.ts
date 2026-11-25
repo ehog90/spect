@@ -14,6 +14,10 @@ import { ClearUserCustomNameHandler } from './handlers/user-moderation/clear-use
 import { ClearUserLabelHandler } from './handlers/user-moderation/clear-user-label.handler';
 import { FindFlagbottedUsersHandler } from './handlers/user-moderation/find-flagbotted-users.handler';
 import { FindUsersByLabelHandler } from './handlers/user-moderation/find-users-by-label.handler';
+import { AddRobotHandler } from './handlers/robot/add-robot.handler';
+import { FindRobotsHandler } from './handlers/robot/find-robots.handler';
+import { RemoveRobotHandler } from './handlers/robot/remove-robot.handler';
+import { RobotController } from './controllers/robot/robot.controller';
 import { SetUserBlockedHandler } from './handlers/user-moderation/set-user-blocked.handler';
 import { SetUserFlagbotHandler } from './handlers/user-moderation/set-user-flagbot.handler';
 import { SetUserCustomNameHandler } from './handlers/user-moderation/set-user-custom-name.handler';
@@ -37,6 +41,9 @@ import { UserManagerService } from './services/user-manager/user-manager.service
     SetUserFlagbotHandler,
     FindUsersByLabelHandler,
     FindFlagbottedUsersHandler,
+    AddRobotHandler,
+    RemoveRobotHandler,
+    FindRobotsHandler,
   ],
   imports: [
     CqrsModule,
@@ -50,6 +57,7 @@ import { UserManagerService } from './services/user-manager/user-manager.service
     UserManagerController,
     UserController,
     UserModerationController,
+    RobotController,
   ],
 })
 export class UserManagerModule {}

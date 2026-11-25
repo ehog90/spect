@@ -22,6 +22,7 @@
 - The update and the re-read are separate round trips, so they aren't atomic. A concurrent change between them can show up in the response.
 - `GET /users/flagbotted` returns only the user IDs of flagged users, as `string[]`.
 - `PUT /users/{userId}/flagbot` and `DELETE /users/{userId}/unflagbot` set and clear the `flagbot` flag and return the `User`. They publish `flagbot:{userId}` or `unflagbot:{userId}` on the Redis channel `spect:flagbot-changed`. The publish is logged, not thrown, so a Redis failure does not fail the request. The owner's profile returns `400`.
+- Robot management at `/robots`: `GET /robots` returns the `DisqusCredential[]` (`apiKey`, `accessToken`, `secret`, `notes`), `POST /robots` takes those as query parameters and returns `204`, and `DELETE /robots?apiKey=` returns `204`. Duplicate `apiKey` values are allowed. Robot changes are not published; the reactor picks them up on its next reload.
 
 ### Changed
 
