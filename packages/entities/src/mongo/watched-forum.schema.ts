@@ -5,7 +5,7 @@ export type WatchedForumDocument = WatchedForum & Document;
 
 @Schema({ collection: 'watched-forums' })
 export class WatchedForum {
-  @Prop()
+  @Prop({ unique: true, index: true })
   disqusId: string;
 
   @Prop()

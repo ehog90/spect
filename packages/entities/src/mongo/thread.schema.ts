@@ -51,3 +51,11 @@ export class ThreadTtl extends Thread {}
 
 export const ThreadSchema = SchemaFactory.createForClass(Thread);
 export const ThreadTtlSchema = SchemaFactory.createForClass(ThreadTtl);
+
+// Synced from the live disqus-finder-dotnet `threads` collection.
+// NOTE: `sk` is indexed on the live collection but is not a declared field.
+ThreadSchema.index({ tId: 1 }, { unique: true });
+ThreadSchema.index({ f: 1 });
+ThreadSchema.index({ t: 1 });
+ThreadSchema.index({ t: -1 });
+ThreadSchema.index({ sk: 1 });

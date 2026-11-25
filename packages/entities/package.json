@@ -1,10 +1,14 @@
 {
   "name": "@ehog90/spect-entities",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "description": "Entity package for spect.",
   "main": "./cjs/index.js",
   "module": "./esm/index.js",
   "types": "./cjs/index.d.ts",
+  "files": [
+    "cjs",
+    "esm"
+  ],
   "exports": {
     ".": {
       "import": {

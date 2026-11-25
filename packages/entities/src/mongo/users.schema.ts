@@ -84,3 +84,20 @@ export class User {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+// Synced from the live disqus-finder-dotnet `users` collection.
+// NOTE: `watched` and `deleted` are indexed on the live collection but are not
+// declared fields on this schema.
+UserSchema.index({ userId: 1 }, { unique: true });
+UserSchema.index({ watched: 1 });
+UserSchema.index({ deleted: 1 });
+UserSchema.index({ updated: 1 });
+UserSchema.index({ 'names.d': 1 });
+UserSchema.index({ 'names.u': 1 });
+UserSchema.index({ label: 1 });
+UserSchema.index({ watched: 1, status: 1 });
+UserSchema.index({ label: 1, status: 1 });
+UserSchema.index({ flagbot: 1 });
+UserSchema.index({ lastSeen: -1 });
+UserSchema.index({ lastSeen: 1, updated: 1, status: 1 });
+UserSchema.index({ updated: 1, lastSeen: 1, status: 1, userId: 1 });

@@ -18,3 +18,20 @@ export class Comment {
 }
 
 export const CommentSchema = SchemaFactory.createForClass(Comment);
+
+// Synced from the live disqus-finder-dotnet `comments-all` collection.
+CommentSchema.index({ 'comment.disqusId': 1 }, { unique: true });
+CommentSchema.index({ 'comment.author.userId': 1 });
+CommentSchema.index({ 'comment.time': -1 });
+CommentSchema.index({
+  'thread.threadId': 1,
+  p: 1,
+  'comment.time': -1,
+  'comment.disqusId': -1,
+});
+CommentSchema.index({ 'comment.author.userId': 1, 'comment.time': -1 });
+CommentSchema.index({
+  'comment.author.userId': 1,
+  'comment.time': -1,
+  'comment.disqusId': -1,
+});
