@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { apiReference } from '@scalar/nestjs-api-reference';
 
 import { AppModule } from './app.module';
 
@@ -11,7 +12,7 @@ async function bootstrap() {
     .setVersion('2026-11-07-1')
     .build();
   const document = SwaggerModule.createDocument(app, options);
-  SwaggerModule.setup('docs', app, document);
+  app.use('/docs', apiReference({ content: document }));
   await app.listen(6525);
 }
 

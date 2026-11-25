@@ -12,6 +12,7 @@
     "sourceMap": true,
     "outDir": "./dist",
     "strict": false,
+    "skipLibCheck": true,
     "incremental": true
   },
   "exclude": ["node_modules", "dist", "**/*.spec.ts", "vitest.config.ts"]

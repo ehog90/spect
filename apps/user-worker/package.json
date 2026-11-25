@@ -29,6 +29,7 @@
     "@nestjs/platform-express": "^12.3.3",
     "@nestjs/schedule": "^12.0.2",
     "@nestjs/swagger": "^12.1.0",
+    "@scalar/nestjs-api-reference": "^1.2.41",
     "axios": "^1.21.0",
     "kafkajs": "^2.2.4",
     "lodash": "^4.17.23",
@@ -36,8 +37,7 @@
     "nanoid": "^3.3.20",
     "redis": "^4.7.0",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2",
-    "swagger-ui-express": "^5.0.1"
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.11",
