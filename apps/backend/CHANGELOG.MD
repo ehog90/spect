@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-25-1
+
+### Added
+- `SpectBackend.Reactor` service (`spect-comment-reactor` in `docker-compose.yaml`). It consumes the `comments` Kafka topic, which the processor publishes after a comment is saved, in its own consumer group (`spect-comment-reactor`). For each comment it reports flagbotted users' comments with every robot, upvotes comments containing a vertical "ész" as the Regor user, and sends the regoring push notification. A failing reaction is logged and does not block the others.
+- The API publishes `flagbot:{userId}` or `unflagbot:{userId}` on the Redis channel `spect:flagbot-changed` after `PUT /api/users/{userId}/flagbot` and `DELETE /api/users/{userId}/unflagbot`. Every reactor replica reloads its flagbotted users and robots on that message, on Redis reconnect, and every 10 minutes. A failed publish does not fail the request.
+- `KAFKA_COMMENTS_MIN_PARTITIONS` on the reactor raises the `comments` topic to at least that many partitions at startup (default `2` in `docker-compose.yaml`, `0` leaves the topic untouched). Reactor replicas share the topic's partitions, so run no more replicas than partitions.
+
+### Changed
+- `SpectBackend.Processor` no longer reports, upvotes or sends push notifications, and no longer needs the Firebase credentials (`CREDENTIALS_DIR`, `/creds`). It still saves regorings and publishes them to the `regorings` topic.
+- `KafkaMessagingService` and the reactor share one set of JSON options (`KafkaJson.Options`).
+
 ## 2026-11-23-3
 
 ### Changed

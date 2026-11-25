@@ -55,7 +55,6 @@ services:
       - spect-broker
     volumes:
       - /regor/spect-images:/dm
-      - /regor/spect-creds:/creds
     restart: unless-stopped
     depends_on:
       spect-redis:
@@ -69,13 +68,56 @@ services:
     environment:
       - ASPNETCORE_URLS=http://+:8080
       - REDIS_HOST=spect-redis
-      - CREDENTIALS_DIR=/creds
       - USER_WORKER_URL=http://spect-user-worker:6525
       - MONGO_HOST=spect-mongo
       - MONGO_PORT=27017
       - MEDIA_BASE_DIR=/dm
       - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
       - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-dotnet-backend}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    init: true
+    stop_grace_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+
+  # Reacts to processed comments (flagbot reports, upvotes, regoring push notifications). Scale with
+  # `deploy.replicas`; replicas share one consumer group, so the "comments" topic needs at least as many
+  # partitions as replicas (KAFKA_COMMENTS_MIN_PARTITIONS raises it at startup).
+  spect-comment-reactor:
+    build:
+      context: ./spect-backend
+      dockerfile: SpectBackend.Reactor/Dockerfile
+    deploy:
+      replicas: 2
+    networks:
+      - spect-db
+      - spect-broker
+    volumes:
+      - /regor/spect-creds:/creds
+    restart: unless-stopped
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
+      spect-redpanda:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - REDIS_HOST=spect-redis
+      - CREDENTIALS_DIR=/creds
+      - MONGO_HOST=spect-mongo
+      - MONGO_PORT=27017
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+      - KAFKA_CONSUMER_GROUP_ID=${REACTOR_GROUP_ID:-spect-comment-reactor}
+      - KAFKA_COMMENTS_MIN_PARTITIONS=${KAFKA_COMMENTS_MIN_PARTITIONS:-2}
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
       interval: 10s

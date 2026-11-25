@@ -21,7 +21,6 @@ public sealed class KafkaConsumerWorker(
     IKafkaMessagingService kafka,
     IMongoDao mongoDao,
     IMediaHandlerService mediaHandlerService,
-    ReferenceDataCache referenceData,
     WorkerHealthState health,
     ILogger<KafkaConsumerWorker> logger) : BackgroundService
 {
@@ -51,7 +50,6 @@ public sealed class KafkaConsumerWorker(
     {
         await Task.Yield();
         await EnsureTopicsExistAsync();
-        await referenceData.InitialLoad.WaitAsync(stoppingToken);
 
         using var consumer = new ConsumerBuilder<byte[], string>(new ConsumerConfig
         {

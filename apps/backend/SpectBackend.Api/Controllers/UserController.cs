@@ -5,12 +5,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using SpectBackend.Constants;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
+using StackExchange.Redis;
 
 namespace SpectBackend.Controllers
 {
@@ -18,10 +20,32 @@ namespace SpectBackend.Controllers
     public class UserController : Controller
     {
         private readonly IMongoDao _mongoDao;
+        private readonly IConnectionMultiplexer _redis;
+        private readonly ILogger<UserController> _logger;
 
-        public UserController(IMongoDao mongoDao)
+        public UserController(IMongoDao mongoDao, IConnectionMultiplexer redis, ILogger<UserController> logger)
         {
             _mongoDao = mongoDao;
+            _redis = redis;
+            _logger = logger;
+        }
+
+        // Tells every reactor replica to reload its flagbotted users. A failed publish must not fail the
+        // request: the change is already stored and the reactors also reload periodically.
+        private async Task PublishFlagbotChangeAsync(string action, string userId)
+        {
+            try
+            {
+                var receivers = await _redis.GetSubscriber()
+                    .PublishAsync(RedisChannel.Literal(RedisChannels.FlagbotChanged), $"{action}:{userId}");
+                _logger.LogInformation("Published {Action} for user {UserId} to {Receivers} subscribers", action,
+                    userId, receivers);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogWarning(exception, "Failed to publish {Action} for user {UserId} on Redis", action,
+                    userId);
+            }
         }
 
         private ActionResult<User> MapToObject(FullUserData result, bool includeForumActivity = false,
@@ -75,6 +99,7 @@ namespace SpectBackend.Controllers
             }
 
             var result = await _mongoDao.FlagbotUserAsync(cancellationToken, userId);
+            await PublishFlagbotChangeAsync("flagbot", userId);
             return MapToObject(result);
         }
 
@@ -88,6 +113,7 @@ namespace SpectBackend.Controllers
             }
 
             var result = await _mongoDao.UnflagbotUserAsync(cancellationToken, userId);
+            await PublishFlagbotChangeAsync("unflagbot", userId);
             return MapToObject(result);
         }
 

@@ -1,4 +1,4 @@
-
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29102.190
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.Core", "SpectBackend.Core\SpectBackend.Core.csproj", "{4AC606EE-415A-4027-815C-7609377D57BC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.Processor", "SpectBackend.Processor\SpectBackend.Processor.csproj", "{9B9A8957-9186-4254-9423-ED4C6C0C15D0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.Reactor", "SpectBackend.Reactor\SpectBackend.Reactor.csproj", "{300D4FDB-605E-4C8E-B585-755B317FA2B8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -83,6 +85,18 @@ Global
 		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|x64.Build.0 = Release|Any CPU
 		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|x86.ActiveCfg = Release|Any CPU
 		{9B9A8957-9186-4254-9423-ED4C6C0C15D0}.Release|x86.Build.0 = Release|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Debug|x64.Build.0 = Debug|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Debug|x86.Build.0 = Debug|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Release|x64.ActiveCfg = Release|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Release|x64.Build.0 = Release|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Release|x86.ActiveCfg = Release|Any CPU
+		{300D4FDB-605E-4C8E-B585-755B317FA2B8}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
