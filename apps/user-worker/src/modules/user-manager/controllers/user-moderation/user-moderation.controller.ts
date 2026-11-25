@@ -31,7 +31,12 @@ import { ClearUserLabelCommand } from '../../commands/clear-user-label.command';
 import { RefreshUserCacheCommand } from '../../commands/refresh-user-cache.command';
 import { SetUserBlockedCommand } from '../../commands/set-user-blocked.command';
 import { SetUserCustomNameCommand } from '../../commands/set-user-custom-name.command';
+import { SetUserFlagbotCommand } from '../../commands/set-user-flagbot.command';
 import { SetUserLabelCommand } from '../../commands/set-user-label.command';
+import {
+  FindFlagbottedUsersQuery,
+  FindFlagbottedUsersResult,
+} from '../../queries/find-flagbotted-users.query';
 import {
   FindUsersByLabelQuery,
   FindUsersByLabelResult,
@@ -165,6 +170,60 @@ export class UserModerationController {
       new FindUsersByLabelQuery(label, sections, excludedUserId),
     );
     return users.map((user) => mapUserToModerationResponse(user, sections));
+  }
+
+  @Put(':userId/flagbot')
+  @ApiOperation({
+    summary: 'Flag a user as a flagbot',
+    description:
+      'Reactor reports every new comment of the user. Publishes spect:flagbot-changed.',
+  })
+  @ApiParam(userIdParam)
+  @ApiOkResponse({ type: UserResponseDto, description: 'flagbot is true' })
+  @ApiBadRequestResponse({
+    description: "Can't change flagbot status for own profile",
+  })
+  @ApiNotFoundResponse({ description: 'User not found (empty body)' })
+  public async flagbotUser(
+    @Param('userId') userId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserResponseDto | undefined> {
+    return this.writeUser(res, new SetUserFlagbotCommand(userId, true));
+  }
+
+  @Delete(':userId/unflagbot')
+  @ApiOperation({
+    summary: 'Clear the flagbot flag of a user',
+    description: 'Publishes spect:flagbot-changed.',
+  })
+  @ApiParam(userIdParam)
+  @ApiOkResponse({ type: UserResponseDto, description: 'flagbot is false' })
+  @ApiBadRequestResponse({
+    description: "Can't change flagbot status for own profile",
+  })
+  @ApiNotFoundResponse({ description: 'User not found (empty body)' })
+  public async unflagbotUser(
+    @Param('userId') userId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserResponseDto | undefined> {
+    return this.writeUser(res, new SetUserFlagbotCommand(userId, false));
+  }
+
+  @Get('flagbotted')
+  @ApiOperation({
+    summary: 'List the user IDs of flagged flagbots',
+    description:
+      'Returns the userId of every user with the flagbot flag set. Empty when none are flagged.',
+  })
+  @ApiOkResponse({
+    schema: { type: 'array', items: { type: 'string' } },
+    description: 'Disqus user ids of flagged users',
+  })
+  public async findFlagbottedUsers(): Promise<string[]> {
+    const userIds: FindFlagbottedUsersResult = await this.queryBus.execute(
+      new FindFlagbottedUsersQuery(),
+    );
+    return userIds;
   }
 
   @Put(':userId/block')

@@ -21,6 +21,7 @@ import { DaoService } from '../../../mongo/services/dao/dao.service';
 
 const fetchMarkerKey = (userId: string) => `user-fetched:${userId}`;
 const REBUILD_BATCH_SIZE = 500;
+const FLAGBOT_CHANGED_CHANNEL = 'spect:flagbot-changed';
 
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
@@ -164,6 +165,19 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
       });
     } catch (error) {
       this.logger.warn(`Could not write fetch marker of ${userId}: ${error}`);
+    }
+  }
+
+  // A failed publish is logged, not thrown: the change is already stored and the reactor also reloads periodically.
+  public async publishFlagbotChange(message: string): Promise<void> {
+    if (!this.isReady()) {
+      this.logger.warn(`Flagbot change not published (Redis down): ${message}`);
+      return;
+    }
+    try {
+      await this.redisClient.publish(FLAGBOT_CHANGED_CHANNEL, message);
+    } catch (error) {
+      this.logger.warn(`Could not publish flagbot change ${message}: ${error}`);
     }
   }
 

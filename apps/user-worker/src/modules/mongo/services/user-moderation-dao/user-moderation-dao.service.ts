@@ -51,6 +51,10 @@ export class UserModerationDaoService {
     return this.updateAndRead(userId, { $set: { blocked } });
   }
 
+  public setFlagbot(userId: string, flagbot: boolean): Promise<User | null> {
+    return this.updateAndRead(userId, { $set: { flagbot } });
+  }
+
   // Labels are stored lower-case, so the lookup lower-cases the input too.
   public findByLabel(
     label: string,
@@ -59,6 +63,13 @@ export class UserModerationDaoService {
     return this.userModel
       .find({ label: label.toLowerCase() }, projectionFor(sections))
       .lean<User[]>();
+  }
+
+  public async findFlagbottedUserIds(): Promise<string[]> {
+    const docs = await this.userModel
+      .find({ flagbot: true }, { userId: 1, _id: 0 })
+      .lean<{ userId: string }[]>();
+    return docs.map((doc) => doc.userId);
   }
 
   // Not atomic: the update and the re-read are two round trips.

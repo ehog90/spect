@@ -12,8 +12,10 @@ import { CommentEventHandler } from './handlers/comment.handler';
 import { RefreshUserCacheHandler } from './handlers/refresh-user-cache.handler';
 import { ClearUserCustomNameHandler } from './handlers/user-moderation/clear-user-custom-name.handler';
 import { ClearUserLabelHandler } from './handlers/user-moderation/clear-user-label.handler';
+import { FindFlagbottedUsersHandler } from './handlers/user-moderation/find-flagbotted-users.handler';
 import { FindUsersByLabelHandler } from './handlers/user-moderation/find-users-by-label.handler';
 import { SetUserBlockedHandler } from './handlers/user-moderation/set-user-blocked.handler';
+import { SetUserFlagbotHandler } from './handlers/user-moderation/set-user-flagbot.handler';
 import { SetUserCustomNameHandler } from './handlers/user-moderation/set-user-custom-name.handler';
 import { SetUserLabelHandler } from './handlers/user-moderation/set-user-label.handler';
 import { BackfillProgressPublisherService } from './services/backfill-progress-publisher/backfill-progress-publisher.service';
@@ -32,7 +34,9 @@ import { UserManagerService } from './services/user-manager/user-manager.service
     SetUserCustomNameHandler,
     ClearUserCustomNameHandler,
     SetUserBlockedHandler,
+    SetUserFlagbotHandler,
     FindUsersByLabelHandler,
+    FindFlagbottedUsersHandler,
   ],
   imports: [
     CqrsModule,

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RefreshUserCacheCommand } from '../../commands/refresh-user-cache.command';
 import { SetUserLabelCommand } from '../../commands/set-user-label.command';
+import { FindFlagbottedUsersQuery } from '../../queries/find-flagbotted-users.query';
 import { FindUsersByLabelQuery } from '../../queries/find-users-by-label.query';
 import { UserModerationController } from './user-moderation.controller';
 
@@ -89,5 +90,17 @@ describe('UserModerationController', () => {
       FindUsersByLabelQuery,
     );
     expect(queryBus.execute.mock.calls[0][0].excludedUserId).toBe('2');
+  });
+
+  it('returns only the flagbotted user ids', async () => {
+    queryBus.execute.mockResolvedValue(['3', '7']);
+
+    const res = await fetch(`${baseUrl}/users/flagbotted`);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(['3', '7']);
+    expect(queryBus.execute.mock.calls[0][0]).toBeInstanceOf(
+      FindFlagbottedUsersQuery,
+    );
   });
 });

@@ -20,6 +20,8 @@
 - The owner's profile (`278741749`) can't be blocked or unblocked. Those requests return `400`.
 - Label and custom-name changes don't remove the old custom name from the keyword search sets. Search can still match the previous value until the user is re-queued.
 - The update and the re-read are separate round trips, so they aren't atomic. A concurrent change between them can show up in the response.
+- `GET /users/flagbotted` returns only the user IDs of flagged users, as `string[]`.
+- `PUT /users/{userId}/flagbot` and `DELETE /users/{userId}/unflagbot` set and clear the `flagbot` flag and return the `User`. They publish `flagbot:{userId}` or `unflagbot:{userId}` on the Redis channel `spect:flagbot-changed`. The publish is logged, not thrown, so a Redis failure does not fail the request. The owner's profile returns `400`.
 
 ### Changed
 

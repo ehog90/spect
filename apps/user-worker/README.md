@@ -78,13 +78,19 @@ Endpoints that change moderation metadata on a user. Each one re-reads the user 
 | `PUT` | `/users/{userId}/custom-name?customName=` | `User` |
 | `DELETE` | `/users/{userId}/custom-name` | `User` |
 | `GET` | `/users/labels/{label}` | `User[]` |
+| `GET` | `/users/flagbotted` | `string[]` (user IDs) |
 | `PUT` | `/users/{userId}/block` | `User` |
 | `DELETE` | `/users/{userId}/unblock` | `User` |
+| `PUT` | `/users/{userId}/flagbot` | `User` |
+| `DELETE` | `/users/{userId}/unflagbot` | `User` |
 
-* A missing user returns `404` with an empty body. Block and unblock on the owner's profile return `400`.
+* A missing user returns `404` with an empty body. Block, unblock, flagbot and unflagbot on the owner's profile return `400`.
 * A missing `label` or `customName` query parameter returns `400`.
 * `label` is stored lower-case. `customName` is stored as sent.
 * `GET /users/labels/{label}` takes `excludedUserId`, `includeHourlyStat`, `includeForumActivity` and `includeBenchmarkHistory` (all default to `false`). Unknown labels return `200` with `[]`.
+* `GET /users/flagbotted` returns only the `userId` of each user whose `flagbot` flag is set, as a JSON array of strings. It returns `200` with `[]` when no user is flagged. It takes no parameters.
+* `PUT /users/{userId}/flagbot` and `DELETE /users/{userId}/unflagbot` set and clear the `flagbot` flag. Both are idempotent and publish `flagbot:{userId}` or `unflagbot:{userId}` on the Redis channel `spect:flagbot-changed`, so the reactor reloads its list. The publish runs even when no user matches the `userId`. A failed publish is logged and does not fail the request. The reactor also reloads every 10 minutes and after a Redis reconnect.
+* Flagbot routes have no authentication. Restrict them at the network or gateway level.
 
 The routes were `/api/users/...` in the migration spec. This service mounts them at `/users/...`. See [CHANGELOG.md](./CHANGELOG.md).
 
