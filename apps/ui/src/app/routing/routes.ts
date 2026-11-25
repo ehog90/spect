@@ -68,4 +68,11 @@ export const routes: Routes = [
    { path: 'cadre-sheet/:userId', component: CadreSheetComponent },
    { path: 'playground', component: PlaygroundComponent },
    { path: 'backfill', component: BackfillPageComponent },
+   {
+      path: 'container-metrics',
+      loadComponent: () =>
+         import('@components/container-metrics/container-metrics-page.component').then(
+            (m) => m.ContainerMetricsPageComponent,
+         ),
+   },
 ];

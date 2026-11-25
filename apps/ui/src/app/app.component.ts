@@ -67,6 +67,7 @@ export class AppComponent implements OnInit {
             { icon: 'bookmark', label: 'Mentett keresések', link: ['saved-searches'] },
             { icon: 'eye', label: 'Figyelési beállítások', link: ['watch-settings'] },
             { icon: 'download', label: 'Visszatöltés', link: ['backfill'] },
+            { icon: 'gauge', label: 'Konténer metrikák', link: ['container-metrics'] },
          ],
       },
    ];

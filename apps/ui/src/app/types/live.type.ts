@@ -41,3 +41,37 @@ export type LiveThreadsMessage = {
    removed: string[];
    updatedAt: string;
 };
+
+/** Payload of the `container_metrics` Socket.IO event: resource usage of one container at one sample time. */
+export type ContainerMetricsMessage = {
+   /** MongoDB ObjectId string. */
+   id: string;
+   /** First 12 characters of the Docker container ID. */
+   containerId: string;
+   /** Container name without the leading "/". */
+   containerName: string;
+   /** com.docker.compose.service label; falls back to containerName for non-Compose containers. */
+   serviceName: string;
+   /** com.docker.compose.container-number parsed to 1-based int; 1 when absent. */
+   replicaIndex: number;
+   /** UTC ISO-8601 timestamp of when this sample was collected. */
+   collectedAt: string;
+   /** Hostname of the spect-container-monitor instance. */
+   collectorHost: string;
+   /** % of total host CPU used by this container across all cores. Can exceed 100 on multi-core hosts. */
+   cpuUsagePercent: number;
+   /** Working-set bytes (usage minus page cache). */
+   memoryUsageBytes: number;
+   /** Container memory limit in bytes; 0 means unlimited / host total. */
+   memoryLimitBytes: number;
+   /** memoryUsageBytes / memoryLimitBytes × 100; 0 when memoryLimitBytes is 0. */
+   memoryUsagePercent: number;
+   /** Cumulative network bytes received since container start. Compute rate by diffing consecutive samples. */
+   networkRxBytes: number;
+   /** Cumulative network bytes transmitted since container start. */
+   networkTxBytes: number;
+   /** Cumulative block bytes read since container start. */
+   blockReadBytes: number;
+   /** Cumulative block bytes written since container start. */
+   blockWriteBytes: number;
+};

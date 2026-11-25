@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { BackfillProgressMessage, OutdatedUsersBackfillProgressMessage } from '@app/types/backfill.type';
 import { Comment } from '@app/types/comment.type';
-import { TickEvent, LiveThreadsMessage, RecentActiveUsersMessage } from '@app/types/live.type';
+import { ContainerMetricsMessage, TickEvent, LiveThreadsMessage, RecentActiveUsersMessage } from '@app/types/live.type';
 import { Media } from '@app/types/media.type';
 import { Vote } from '@app/types/vote.type';
 import { io, type Socket } from 'socket.io-client';
@@ -15,7 +15,8 @@ type LiveRoom =
    | 'regorings'
    | 'backfill_progress'
    | 'outdated_users_backfill_progress'
-   | 'recent_active_users';
+   | 'recent_active_users'
+   | 'container_metrics';
 
 type LiveServerEvents = {
    comments: (comment: Comment) => void;
@@ -27,6 +28,7 @@ type LiveServerEvents = {
    backfill_progress: (message: BackfillProgressMessage) => void;
    outdated_users_backfill_progress: (message: OutdatedUsersBackfillProgressMessage) => void;
    recent_active_users: (message: RecentActiveUsersMessage) => void;
+   container_metrics: (message: ContainerMetricsMessage) => void;
 };
 
 type LiveClientEvents = {
@@ -52,6 +54,7 @@ export class LiveDataService {
    private _backfillProgress = signal<BackfillProgressMessage | null>(null);
    private _outdatedUsersBackfillProgress = signal<OutdatedUsersBackfillProgressMessage | null>(null);
    private _recentActiveUsers = signal<RecentActiveUsersMessage | null>(null);
+   private _containerMetrics = signal<ReadonlyMap<string, ContainerMetricsMessage>>(new Map());
    private activeRooms = new Set<LiveRoom>();
    /** Threads this client wants events for (via `join-thread`), with the number of consumers per thread. */
    private threadSubscriptions = new Map<string, number>();
@@ -84,6 +87,11 @@ export class LiveDataService {
    /** Latest recent active users snapshot, or null if none has been received yet. Kept while reconnecting. */
    public get recentActiveUsers() {
       return this._recentActiveUsers.asReadonly();
+   }
+
+   /** Latest container metrics per `serviceName/replicaIndex` key, or an empty map when the room is not active. */
+   public get containerMetrics() {
+      return this._containerMetrics.asReadonly();
    }
 
    public get connected() {
@@ -165,6 +173,14 @@ export class LiveDataService {
 
    public async stopRecentActiveUsers() {
       this.stopRoom('recent_active_users');
+   }
+
+   public async startContainerMetrics() {
+      await this.startRoom('container_metrics');
+   }
+
+   public async stopContainerMetrics() {
+      this.stopRoom('container_metrics');
    }
 
    public async stopLiveComments() {
@@ -253,6 +269,9 @@ export class LiveDataService {
       if (room === 'recent_active_users') {
          this._recentActiveUsers.set(null);
       }
+      if (room === 'container_metrics') {
+         this._containerMetrics.set(new Map());
+      }
       if (this.socket?.connected) {
          this.socket.emit('leave-room', room);
       }
@@ -282,6 +301,7 @@ export class LiveDataService {
          this._liveThreadIds.set(new Set());
          this._backfillProgress.set(null);
          this._outdatedUsersBackfillProgress.set(null);
+         this._containerMetrics.set(new Map());
       });
       socket.on('comments', (comment: Comment) => this.commentEvents.next(comment));
       socket.on('ticks', (tickEvent: TickEvent) => this.handleTick(tickEvent));
@@ -299,6 +319,13 @@ export class LiveDataService {
       );
       socket.on('recent_active_users', (message: RecentActiveUsersMessage) =>
          this._recentActiveUsers.set(message),
+      );
+      socket.on('container_metrics', (message: ContainerMetricsMessage) =>
+         this._containerMetrics.update((map) => {
+            const next = new Map(map);
+            next.set(`${message.serviceName}/${message.replicaIndex}`, message);
+            return next;
+         }),
       );
       this.socket = socket;
       return socket;

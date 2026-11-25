@@ -1,0 +1,382 @@
+:host {
+   display: block;
+}
+
+// ── Page header ───────────────────────────────────────────────────────────────
+
+.cm-header {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   flex-wrap: wrap;
+   gap: 0.75rem;
+   margin-bottom: 0.4rem;
+}
+
+.cm-title {
+   margin: 0.4rem 0 0.2rem;
+   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+   font-weight: 800;
+   letter-spacing: -0.02em;
+   background: linear-gradient(115deg, var(--bs-primary) 25%, rgba(var(--bs-primary-rgb), 0.55));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
+   color: transparent;
+}
+
+// ── Live pill — mirrors .oub-pill / .bf-status-pill ───────────────────────────
+
+.cm-live-pill {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.3rem 0.75rem;
+   border-radius: 999px;
+   font-size: 0.8rem;
+   font-weight: 700;
+   letter-spacing: 0.02em;
+   color: var(--bs-primary);
+   background: color-mix(in srgb, var(--bs-primary) 14%, transparent);
+   border: 1px solid color-mix(in srgb, var(--bs-primary) 35%, transparent);
+   user-select: none;
+
+   &--on {
+      --cm-live: #198754;
+      color: var(--cm-live);
+      background: color-mix(in srgb, var(--cm-live) 14%, transparent);
+      border-color: color-mix(in srgb, var(--cm-live) 35%, transparent);
+
+      .cm-live-dot {
+         animation: cm-pulse 1.4s ease-in-out infinite;
+      }
+   }
+}
+
+.cm-live-dot {
+   width: 0.5rem;
+   height: 0.5rem;
+   border-radius: 50%;
+   background: currentColor;
+   flex-shrink: 0;
+}
+
+@keyframes cm-pulse {
+   0%, 100% { opacity: 1; transform: scale(1); }
+   50% { opacity: 0.4; transform: scale(0.75); }
+}
+
+// ── Summary stat tiles — mirrors .bf-stats / .oub-stats ──────────────────────
+
+.cm-stats {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 0.5rem;
+   margin-bottom: 0.9rem;
+
+   @media (min-width: 480px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+   }
+}
+
+.cm-stat {
+   --cm-sev: var(--bs-primary);
+   display: flex;
+   flex-direction: column;
+   gap: 0.15rem;
+   padding: 0.65rem 0.75rem;
+   border-radius: 0.9rem;
+   background: rgba(var(--bs-primary-rgb), 0.06);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+
+   &--warn { --cm-sev: #f59e0b; }
+   &--crit { --cm-sev: var(--bs-danger); }
+}
+
+.cm-stat-value {
+   font-size: 1.1rem;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   color: var(--cm-sev);
+}
+
+.cm-stat-label {
+   font-size: 0.72rem;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.6;
+   color: var(--bs-primary);
+}
+
+// ── Charts row — history + pie side by side ───────────────────────────────────
+
+.cm-charts-row {
+   display: grid;
+   grid-template-columns: 1fr;
+   gap: 0.9rem;
+   margin-bottom: 0.9rem;
+
+   @media (min-width: 480px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+// ── Chart section ─────────────────────────────────────────────────────────────
+
+.cm-section--chart {
+   padding-bottom: 0.5rem;
+   margin-bottom: 0;
+}
+
+.cm-chart {
+   margin: 0 -0.25rem;
+}
+
+// ── Subtitle ──────────────────────────────────────────────────────────────────
+
+.cm-subtitle {
+   margin: 0 0 1rem;
+   font-size: 0.8rem;
+   opacity: 0.55;
+   color: var(--bs-primary);
+}
+
+// ── Service section — mirrors .bf-status / .oub-section ───────────────────────
+
+.cm-section {
+   margin-bottom: 0.9rem;
+   padding: 0.9rem 1rem;
+   border-radius: 1.1rem;
+   color: var(--bs-primary);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background:
+      radial-gradient(120% 90% at 100% 0%, rgba(var(--bs-primary-rgb), 0.1), transparent 60%),
+      linear-gradient(160deg, rgba(var(--bs-primary-rgb), 0.07), rgba(var(--bs-primary-rgb), 0.02) 45%, transparent);
+   box-shadow: 0 0.7rem 1.6rem -1.1rem rgba(0, 0, 0, 0.4);
+}
+
+// ── Section title — mirrors .bf-section-title / .oub-title ───────────────────
+
+.cm-section-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0 0 0.75rem;
+   font-size: 0.82rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.75;
+}
+
+.cm-section-badge {
+   padding: 0.1rem 0.5rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   font-size: 0.72rem;
+   font-weight: 800;
+   opacity: 1;
+   letter-spacing: 0;
+}
+
+// ── Replica card grid ─────────────────────────────────────────────────────────
+
+.cm-cards {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+   gap: 0.6rem;
+}
+
+// ── Individual replica card — mirrors .bf-stat / .oub-stat cell style ─────────
+
+.cm-card {
+   --cm-sev: var(--bs-primary);
+
+   padding: 0.75rem 0.85rem;
+   border-radius: 0.9rem;
+   border: 1px solid color-mix(in srgb, var(--cm-sev) 25%, transparent);
+   background:
+      radial-gradient(100% 80% at 100% 0%, color-mix(in srgb, var(--cm-sev) 10%, transparent), transparent 60%),
+      linear-gradient(160deg, color-mix(in srgb, var(--cm-sev) 6%, transparent), transparent 70%);
+
+   &--warn { --cm-sev: #f59e0b; }
+   &--crit { --cm-sev: var(--bs-danger); }
+}
+
+// ── Card header ───────────────────────────────────────────────────────────────
+
+.cm-card-top {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   margin-bottom: 0.65rem;
+}
+
+.cm-replica {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-width: 1.5rem;
+   height: 1.5rem;
+   padding: 0 0.3rem;
+   border-radius: 0.4rem;
+   background: color-mix(in srgb, var(--cm-sev) 14%, transparent);
+   color: var(--cm-sev);
+   font-size: 0.68rem;
+   font-weight: 800;
+   flex-shrink: 0;
+}
+
+.cm-container-id {
+   flex: 1 1 0;
+   font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+   font-size: 0.7rem;
+   color: rgba(var(--bs-primary-rgb), 0.6);
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.cm-age {
+   font-size: 0.68rem;
+   font-weight: 600;
+   color: rgba(var(--bs-primary-rgb), 0.4);
+   flex-shrink: 0;
+   font-variant-numeric: tabular-nums;
+
+   &--stale { color: var(--bs-danger); opacity: 0.8; }
+}
+
+// ── CPU / MEM metric rows ─────────────────────────────────────────────────────
+
+.cm-metric {
+   margin-bottom: 0.5rem;
+}
+
+.cm-metric-head {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 0.5rem;
+   margin-bottom: 0.22rem;
+}
+
+.cm-metric-label {
+   font-size: 0.65rem;
+   font-weight: 700;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: rgba(var(--bs-primary-rgb), 0.5);
+}
+
+.cm-metric-value {
+   --cm-bar: var(--bs-primary);
+   font-size: 0.8rem;
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+   color: var(--cm-bar);
+}
+
+.cm-metric-sub {
+   font-weight: 500;
+   opacity: 0.5;
+   font-size: 0.75em;
+}
+
+// ── Progress bars — mirrors .bf-progress / .oub-progress ─────────────────────
+
+.cm-progress {
+   --cm-bar: var(--bs-primary);
+   height: 0.6rem;
+   overflow: hidden;
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--cm-bar) 14%, transparent);
+}
+
+.cm-progress-fill {
+   position: relative;
+   height: 100%;
+   border-radius: inherit;
+   background: linear-gradient(90deg, color-mix(in srgb, var(--cm-bar) 65%, white), var(--cm-bar));
+   transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+   overflow: hidden;
+
+   &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: translateX(-100%);
+      animation: cm-shine 2.4s ease-in-out infinite;
+   }
+}
+
+@keyframes cm-shine {
+   0% { transform: translateX(-100%); }
+   40%, 100% { transform: translateX(200%); }
+}
+
+// ── I/O stat cells — mirrors .bf-stat / .oub-stat ────────────────────────────
+
+.cm-io-grid {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 0.4rem;
+   margin-top: 0.55rem;
+}
+
+.cm-io-cell {
+   display: flex;
+   flex-direction: column;
+   gap: 0.15rem;
+   padding: 0.4rem 0.5rem;
+   border-radius: 0.6rem;
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.1);
+}
+
+.cm-io-label {
+   display: flex;
+   align-items: center;
+   gap: 0.3rem;
+   font-size: 0.63rem;
+   font-weight: 700;
+   letter-spacing: 0.05em;
+   text-transform: uppercase;
+   color: rgba(var(--bs-primary-rgb), 0.45);
+}
+
+.cm-io-value {
+   font-size: 0.78rem;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   color: var(--bs-primary);
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────────
+
+.cm-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 0.75rem;
+   padding: 4rem 1rem;
+   color: rgba(var(--bs-primary-rgb), 0.3);
+}
+
+.cm-empty-icon {
+   font-size: 2.5rem;
+}
+
+.cm-empty-text {
+   margin: 0;
+   font-size: 0.9rem;
+   font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .cm-live-dot { animation: none !important; }
+   .cm-progress-fill::after { animation: none !important; }
+}
