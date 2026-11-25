@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-25-2
+
+### Added
+- `SpectBackend.ContainerMonitor` service (`spect-container-monitor` in `docker-compose.yaml`). It polls every running Docker container for CPU, memory, network and block I/O metrics via the Tecnativa read-only Docker socket proxy (`spect-docker-proxy`), writes each sample to the `container_metrics` MongoDB collection and publishes it to the `spect-container-metrics` Kafka topic. Collection interval is configurable via `COLLECTION_INTERVAL_SECONDS` (default 30 s).
+- `spect-docker-proxy` service (`tecnativa/docker-socket-proxy`) exposes the Docker daemon read-only (`CONTAINERS: 1`, `POST: 0`) on the isolated `spect-docker` bridge network. Only the container monitor can reach it.
+- `spect-docker` Docker bridge network isolating Docker socket access from the application networks.
+- `container_metrics` MongoDB collection with indexes on `collectedAt` (descending) and `(serviceName, collectedAt)` for time-range and per-service queries.
+- `replicaIndex` (integer) field on each metric document records the 1-based `com.docker.compose.container-number` of the monitored container. Services with multiple replicas produce separate documents per replica, identifiable by `(serviceName, replicaIndex)`. The Kafka message key is `{serviceName}/{replicaIndex}`, keeping all metrics for the same replica on the same partition. See [`docs/api/container-metrics.md`](docs/api/container-metrics.md) for the full consumer reference.
+
 ## 2026-11-25-1
 
 ### Added

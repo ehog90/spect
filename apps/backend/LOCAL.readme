@@ -74,3 +74,30 @@ Remove the containers while keeping MongoDB files and the Kafka named volume:
 ```bash
 docker rm spect-mongo spect-redpanda
 ```
+
+## Container monitor
+
+`spect-container-monitor` polls every running Docker container for CPU, memory, network and block I/O metrics via the **Tecnativa Docker socket proxy** (`spect-docker-proxy`). It runs as a single instance (no replicas). Metrics are written to the `container_metrics` MongoDB collection and published to the `container-metrics` Kafka topic.
+
+### Environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `DOCKER_PROXY_URL` | `http://spect-docker-proxy:2375` | URL of the Tecnativa proxy |
+| `COMPOSE_PROJECT` | `spect` | Scope monitoring to this Compose project name; unset = all host containers |
+| `KAFKA_METRICS_TOPIC` | `spect-container-metrics` | Kafka topic for metric events |
+| `COLLECTION_INTERVAL_SECONDS` | `30` | How often to poll (minimum 5) |
+
+### Kafka message format
+
+Each message is a JSON-serialised `ContainerMetric`. The message **key** is `{serviceName}/{replicaIndex}` (e.g. `spect-api/2`), so all metrics for the same service replica land on the same partition.
+
+### MongoDB collection
+
+Collection `container_metrics` in the `disqus-finder-dotnet` database. Indexed on `collectedAt` (descending) and on `(serviceName, collectedAt)`.
+
+### Replica tracking
+
+For each container the `replicaIndex` field stores the 1-based integer from the `com.docker.compose.container-number` label. Services with multiple replicas produce separate metric documents per replica, identifiable by `(serviceName, replicaIndex)`.
+
+See [`docs/api/container-metrics.md`](docs/api/container-metrics.md) for the full Kafka consumer reference including the JSON payload schema, field semantics, and partitioning behaviour.
