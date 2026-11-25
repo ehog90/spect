@@ -3,6 +3,8 @@ import {
   ApiAcceptedResponse,
   ApiConflictResponse,
   ApiOkResponse,
+  ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 
@@ -19,6 +21,14 @@ export class BackfillController {
 
   @Get('backfill')
   @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary: 'Start a comment backfill for the given number of hours',
+  })
+  @ApiQuery({
+    name: 'hours',
+    description: 'Number of hours to backfill',
+    type: Number,
+  })
   @ApiAcceptedResponse({
     type: BackfillStarted,
     description:
@@ -30,6 +40,7 @@ export class BackfillController {
   }
 
   @Get('status')
+  @ApiOperation({ summary: 'Get the current backfill status' })
   @ApiOkResponse({ type: BackfillCurrentStatus })
   public getStatus(): BackfillCurrentStatus {
     return this.backfillService.getStatus();

@@ -1,9 +1,17 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Connection } from 'mongoose';
 
+import { HealthResponseDto, LiveResponseDto } from './health-response.dto';
 import { RedisCacheService } from './modules/redis-cache/services/redis-cache/redis-cache.service';
 
+@ApiTags('Health')
 @Controller('health')
 export class HealthController {
   constructor(
@@ -12,12 +20,17 @@ export class HealthController {
   ) {}
 
   @Get('live')
-  public live() {
+  @ApiOperation({ summary: 'Liveness probe' })
+  @ApiOkResponse({ type: LiveResponseDto })
+  public live(): LiveResponseDto {
     return { status: 'ok' };
   }
 
   @Get('ready')
-  public ready() {
+  @ApiOperation({ summary: 'Readiness probe — checks Redis and MongoDB connectivity' })
+  @ApiOkResponse({ type: HealthResponseDto })
+  @ApiServiceUnavailableResponse({ type: HealthResponseDto, description: 'One or more dependencies are down' })
+  public ready(): HealthResponseDto {
     const redisReady = this.redisCache.isReady();
     const mongoReady = this.mongoConnection.readyState === 1;
     const status = redisReady && mongoReady ? 'ok' : 'unavailable';
@@ -27,7 +40,7 @@ export class HealthController {
         redis: redisReady ? 'up' : 'down',
         mongo: mongoReady ? 'up' : 'down',
       },
-    };
+    } as HealthResponseDto;
 
     if (status !== 'ok') {
       throw new ServiceUnavailableException(response);
