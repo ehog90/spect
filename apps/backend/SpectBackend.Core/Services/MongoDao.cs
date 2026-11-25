@@ -43,6 +43,11 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<UserBackfillRun> _userBackfillRuns;
         private readonly IMongoCollection<SavedSearch> _savedSearches;
 
+        private static int ReadIntEnv(string name, int defaultValue, int minValue) =>
+            int.TryParse(Environment.GetEnvironmentVariable(name), out var value) && value >= minValue
+                ? value
+                : defaultValue;
+
         public MongoDao()
         {
             var mongoHost = Environment.GetEnvironmentVariable("MONGO_HOST") ?? "localhost";
@@ -53,11 +58,18 @@ namespace SpectBackend.Services
             {
                 mongoPort = parsedMongoPort;
             }
+            // Every mongod connection costs ~1 MB of RAM outside the WiredTiger cache, and each replica of each
+            // service has its own pool, so the driver defaults (max 100, idle 10 min) add up on a small container.
             MongoClientSettings mongoClientSettings = new MongoClientSettings
             {
                 Server = new MongoServerAddress(mongoHost, mongoPort),
                 ConnectTimeout = TimeSpan.FromSeconds(15),
                 WaitQueueTimeout = TimeSpan.FromSeconds(10),
+                ApplicationName = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name ?? "spect",
+                MaxConnectionPoolSize = ReadIntEnv("MONGO_MAX_POOL_SIZE", 20, 1),
+                MinConnectionPoolSize = ReadIntEnv("MONGO_MIN_POOL_SIZE", 0, 0),
+                MaxConnecting = ReadIntEnv("MONGO_MAX_CONNECTING", 2, 1),
+                MaxConnectionIdleTime = TimeSpan.FromSeconds(ReadIntEnv("MONGO_MAX_IDLE_SECONDS", 60, 1)),
             };
             IMongoClient client = new MongoClient(mongoClientSettings);
             var database = client.GetDatabase("disqus-finder-dotnet");
