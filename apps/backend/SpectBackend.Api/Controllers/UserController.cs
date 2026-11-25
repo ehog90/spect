@@ -17,6 +17,7 @@ using SpectBackend.Utils;
 
 namespace SpectBackend.Controllers
 {
+    /// <summary>Provides user profile data and flagbot moderation controls.</summary>
     [Route("/api/users")]
     public class UserController : Controller
     {
@@ -29,6 +30,13 @@ namespace SpectBackend.Controllers
             _userWorker = userWorker;
         }
 
+        /// <summary>Returns enriched user data for a single Disqus user.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="includeHourlyStat">When <c>true</c>, includes hour-of-week activity statistics.</param>
+        /// <param name="includeForumActivity">When <c>true</c>, includes per-forum activity breakdown.</param>
+        /// <param name="includeBenchmarkHistory">When <c>true</c>, includes historical benchmark data.</param>
+        /// <param name="ianaTimeZoneId">IANA timezone for activity localisation (default <c>Europe/Budapest</c>).</param>
+        /// <returns>200 with the user; 404 if not found.</returns>
         [HttpGet("{userId}")]
         public async Task<ActionResult<User>> GetForumStatistics([FromRoute] string userId,
             [FromQuery] bool includeHourlyStat = false,
@@ -49,6 +57,8 @@ namespace SpectBackend.Controllers
                     includeForumActivity, includeBenchmarkHistory));
         }
 
+        /// <summary>Flags a user as a bot suspect in the user worker service.</summary>
+        /// <param name="userId">Disqus user ID to flag.</param>
         [HttpPut("{userId}/flagbot")]
         public async Task<IActionResult> FlagbotUser([FromRoute] string userId,
             CancellationToken cancellationToken)
@@ -63,6 +73,8 @@ namespace SpectBackend.Controllers
             return await response.ToActionResultAsync(cancellationToken);
         }
 
+        /// <summary>Removes the bot-suspect flag for a user.</summary>
+        /// <param name="userId">Disqus user ID to unflag.</param>
         [HttpDelete("{userId}/unflagbot")]
         public async Task<IActionResult> UnflagbotUser([FromRoute] string userId,
             CancellationToken cancellationToken)
@@ -77,6 +89,7 @@ namespace SpectBackend.Controllers
             return await response.ToActionResultAsync(cancellationToken);
         }
 
+        /// <summary>Returns all users currently flagged as bot suspects.</summary>
         [HttpGet("flagbotted")]
         public async Task<IActionResult> GetFlagbottedUsers(CancellationToken cancellationToken)
         {
@@ -84,6 +97,7 @@ namespace SpectBackend.Controllers
             return await response.ToActionResultAsync(cancellationToken);
         }
 
+        /// <summary>Returns per-forum activity summaries for a batch of users in a single request.</summary>
         [HttpPost("bulk-fetch-activities")]
         public async Task<ActionResult<IEnumerable<UserForumAcivity>>> BulkFetchUserActivities(
             [FromBody] BulkUserInfoRequest bulkUserInfoRequest, CancellationToken cancellationToken)
@@ -93,6 +107,7 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+        /// <summary>Returns a compact list of recently active users derived from the latest ingested comments.</summary>
         [HttpGet("recent-user-activity")]
         public async Task<List<RecentUserActivity>> GetRecentUserActivity(CancellationToken cancellationToken)
         {

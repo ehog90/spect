@@ -13,6 +13,7 @@ using SpectBackend.Utils;
 
 namespace SpectBackend.Controllers
 {
+    /// <summary>Retrieves and searches Disqus comments stored in MongoDB, including SSE streaming variants.</summary>
     [Route("/api/comments")]
     public class CommentsController : Controller
     {
@@ -25,6 +26,8 @@ namespace SpectBackend.Controllers
             _httpContextAccessor = httpContextAccessor;
         }
 
+        /// <summary>Returns a single comment by its Disqus ID.</summary>
+        /// <param name="commentId">Disqus comment ID.</param>
         [HttpGet("{commentId}")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetCommentById([FromRoute] string commentId,
             CancellationToken cancellationToken)
@@ -34,6 +37,8 @@ namespace SpectBackend.Controllers
         }
 
 
+        /// <summary>Returns the most recent comments posted by a user.</summary>
+        /// <param name="userId">Disqus user ID.</param>
         [HttpGet("last-by-user/{userId}")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetLastCommentsForUser([FromRoute] string userId,
             CancellationToken cancellationToken)
@@ -42,6 +47,10 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+        /// <summary>Returns all comments posted by a user within a specific calendar hour.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="date">UTC date in <c>yyyy-MM-dd</c> format.</param>
+        /// <param name="hour">UTC hour (0–23).</param>
         [HttpGet("by-user/{userId}/hour")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetUserCommentsInHour([FromRoute] string userId,
             [FromQuery] DateTime? date, [FromQuery] int? hour, CancellationToken cancellationToken)
@@ -56,6 +65,10 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+        /// <summary>Streams a user's recent comments as server-sent events (SSE).</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="before">Opaque cursor returned by a previous call to continue from that position.</param>
+        /// <param name="days">Trailing window in days to fetch (1–30, default 7).</param>
         [HttpGet("last-by-user-sse/{userId}")]
         public async Task GetLastCommentsForUserSse(CancellationToken cancellationToken, [FromRoute] string userId,
             [FromQuery] string before = null, [FromQuery] int days = 7)
@@ -76,6 +89,10 @@ namespace SpectBackend.Controllers
             await response?.Body.FlushAsync(cancellationToken)!;
         }
 
+        /// <summary>Returns a word-frequency map built from a user's recent comment messages.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="days">Trailing window in days (1–365, default 7).</param>
+        /// <param name="hungarianStem">When <c>true</c>, applies Hungarian stemming before counting.</param>
         [HttpGet("by-user/{userId}/word-cloud")]
         public async Task<ActionResult<Dictionary<string, int>>> GetUserWordCloud([FromRoute] string userId,
             CancellationToken cancellationToken, [FromQuery] int days = 7, [FromQuery] bool hungarianStem = false)
@@ -87,6 +104,8 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(counts);
         }
 
+        /// <summary>Returns comments posted across all forums within the last <paramref name="lastSec"/> seconds (max 60).</summary>
+        /// <param name="lastSec">Trailing window in seconds (clamped to 0–60, default 60).</param>
         [HttpGet("recent")]
         public async Task<ActionResult<IEnumerable<Comment>>> GetRecentComments(CancellationToken cancellationToken,
             [FromQuery] int lastSec = 60)
@@ -96,6 +115,13 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+        /// <summary>Streams comment search results as server-sent events (SSE).</summary>
+        /// <param name="contains">Whether matches require <c>AND</c> (all texts) or <c>OR</c> (any text).</param>
+        /// <param name="userIds">Optional set of Disqus user IDs to restrict results to.</param>
+        /// <param name="forumIds">Optional set of forum IDs to restrict results to.</param>
+        /// <param name="texts">List of text fragments to search for.</param>
+        /// <param name="limit">Maximum number of results (default 100).</param>
+        /// <param name="before">Opaque pagination cursor from a previous call.</param>
         [HttpGet("search-v2-sse/{contains}")]
         public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] HashSet<string> userIds,
             [FromQuery] HashSet<string> forumIds,
@@ -117,6 +143,11 @@ namespace SpectBackend.Controllers
             await response?.Body.FlushAsync(cancellationToken)!;
         }
 
+        /// <summary>Returns regorded (re-posted) comments from the trailing window.</summary>
+        /// <param name="days">Trailing window in days (default 14).</param>
+        /// <param name="forumId">Optional forum filter.</param>
+        /// <param name="limit">Maximum number of results; 0 means no limit.</param>
+        /// <param name="offset">Pagination offset.</param>
         [HttpGet("last-regorings")]
         public async Task<IEnumerable<Comment>> GetLastRegorings(CancellationToken cancellationToken,
             [FromQuery] long days = 14, [FromQuery] string forumId = null,
@@ -126,6 +157,7 @@ namespace SpectBackend.Controllers
             return await _mongoDao.GetLatestRegoringsAsync(cancellationToken, timeSpan, forumId, limit, offset);
         }
 
+        /// <summary>Streams regorded comments from the trailing window as server-sent events (SSE).</summary>
         [HttpGet("last-regorings/stream")]
         public async Task GetLastRegoringsStream(CancellationToken cancellationToken,
             [FromQuery] long days = 14, [FromQuery] string forumId = null,
@@ -139,6 +171,8 @@ namespace SpectBackend.Controllers
             await response?.Body.FlushAsync(cancellationToken)!;
         }
 
+        /// <summary>Returns all regorded comments attributed to a specific user.</summary>
+        /// <param name="userId">Disqus user ID.</param>
         [HttpGet("last-regorings/{userId}")]
         public async Task<List<Comment>> GetRegoringsByUserId(CancellationToken cancellationToken,
             [FromRoute] string userId)
@@ -146,6 +180,8 @@ namespace SpectBackend.Controllers
             return await _mongoDao.GetRegoringsByUserAsync(cancellationToken, userId);
         }
 
+        /// <summary>Streams regorded comments for a specific user as server-sent events (SSE).</summary>
+        /// <param name="userId">Disqus user ID.</param>
         [HttpGet("last-regorings/{userId}/stream")]
         public async Task GetRegoringsByUserIdStream(CancellationToken cancellationToken,
             [FromRoute] string userId)

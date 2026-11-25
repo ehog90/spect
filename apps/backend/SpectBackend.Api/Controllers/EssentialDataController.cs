@@ -6,6 +6,7 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Controllers
 {
+    /// <summary>Provides bootstrap data required by the client on startup.</summary>
     [Route("/api/essential")]
     public class EssentialDataController : Controller
     {
@@ -17,6 +18,7 @@ namespace SpectBackend.Controllers
         }
 
 
+        /// <summary>Returns all essential data needed to initialise the application, including the list of watched forums.</summary>
         [HttpGet("all")]
         public async Task<EssentialData> GetEssentialData(CancellationToken cancellationToken)
         {

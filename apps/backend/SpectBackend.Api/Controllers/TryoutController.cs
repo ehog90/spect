@@ -7,6 +7,7 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Controllers
 {
+    /// <summary>Developer-only test endpoints for exercising internal services without real data.</summary>
     [Route("/api/tryout")]
     public class TryoutController : Controller
     {
@@ -17,9 +18,12 @@ namespace SpectBackend.Controllers
         {
             _firebaseService = firebaseService;
         }
-        
-        
 
+
+        /// <summary>Sends a synthetic Firebase push notification to verify the notification pipeline.</summary>
+        /// <param name="message">Notification message text.</param>
+        /// <param name="count">Number of identical notifications to send (default 1).</param>
+        /// <param name="userId">Disqus user ID to attribute the test comment to; defaults to the built-in regor ID.</param>
         [HttpGet("firebase/comment")]
         public async void TestFirebaseComment([FromQuery] string message, [FromQuery] int count = 1, [FromQuery] string userId = null)
         {

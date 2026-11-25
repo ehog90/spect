@@ -9,6 +9,7 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Controllers
 {
+    /// <summary>Tracks user-data backfill job runs, allowing monitoring of outdated-user processing.</summary>
     [Route("/api/outdated-users-snapshots")]
     public class UserBackfillRunsController : Controller
     {
@@ -19,6 +20,11 @@ namespace SpectBackend.Controllers
             _mongoDao = mongoDao;
         }
 
+        /// <summary>Returns a paginated list of backfill run snapshots, optionally filtered by status or job ID.</summary>
+        /// <param name="status">Optional status filter: <c>pending</c>, <c>counting</c>, <c>in_progress</c>, <c>completed</c>, <c>failed</c>, or <c>cancelled</c>.</param>
+        /// <param name="jobId">Optional job ID filter.</param>
+        /// <param name="limit">Page size (1–200, default 50).</param>
+        /// <param name="offset">Pagination offset (default 0).</param>
         [HttpGet("")]
         public async Task<ActionResult<IEnumerable<UserBackfillRun>>> GetSnapshots(
             CancellationToken cancellationToken,
@@ -46,6 +52,9 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+        /// <summary>Returns a single backfill run snapshot by ID.</summary>
+        /// <param name="snapshotId">Backfill run ID.</param>
+        /// <returns>200 with the snapshot; 404 if not found.</returns>
         [HttpGet("{snapshotId}")]
         public async Task<ActionResult<UserBackfillRun>> GetSnapshot([FromRoute] string snapshotId,
             CancellationToken cancellationToken)
@@ -59,6 +68,10 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(result);
         }
 
+        /// <summary>Returns backfill run data formatted for rendering a Highcharts timeline chart.</summary>
+        /// <param name="status">Optional status filter.</param>
+        /// <param name="jobId">Optional job ID filter.</param>
+        /// <param name="limit">Maximum number of snapshots to include (1–200, default 50).</param>
         [HttpGet("highcharts")]
         public async Task<ActionResult<HighchartsOutdatedUsersChart>> GetChart(CancellationToken cancellationToken,
             [FromQuery] string status = null,

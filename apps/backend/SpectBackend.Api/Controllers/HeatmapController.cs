@@ -9,6 +9,7 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Controllers
 {
+    /// <summary>Provides hourly activity data suitable for rendering user and label heatmaps.</summary>
     [Route("/api/heatmap")]
     public class HeatmapController : Controller
     {
@@ -22,6 +23,9 @@ namespace SpectBackend.Controllers
         }
 
 
+        /// <summary>Returns hour-of-week activity data for a single user, suitable for rendering a calendar heatmap.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="ianaTimeZoneId">IANA timezone used to localise activity hours (default <c>Europe/Budapest</c>).</param>
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<UserActivity>> GetUserActivityForHeatmap([FromRoute] string userId,
             CancellationToken cancellationToken, [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
@@ -31,6 +35,10 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(data);
         }
 
+        /// <summary>Returns merged hour-of-week activity data for all users sharing a label.</summary>
+        /// <param name="label">Label name used to group users.</param>
+        /// <param name="ianaTimeZoneId">IANA timezone used to localise activity hours (default <c>Europe/Budapest</c>).</param>
+        /// <returns>200 with merged activity; 404 if no users carry the label.</returns>
         [HttpGet("label/{label}")]
         public async Task<ActionResult<UserActivity>> GetUserActivityForLabel([FromRoute] string label,
             CancellationToken cancellationToken, [FromQuery] string ianaTimeZoneId = "Europe/Budapest")
@@ -58,6 +66,11 @@ namespace SpectBackend.Controllers
             return new NotFoundResult();
         }
 
+        /// <summary>Returns the individual comments a user posted during a specific UTC hour, identified by an epoch timestamp.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="epoch">Unix timestamp in milliseconds identifying the start of the hour.</param>
+        /// <param name="ianaTimeZoneId">IANA timezone used for display (default <c>Europe/Budapest</c>).</param>
+        /// <param name="forumId">Optional forum filter.</param>
         [HttpGet("user/{userId}/comments/{epoch}")]
         public async Task<ActionResult<UserActivity>> GetUserCommentsForHour([FromRoute] string userId,
             [FromRoute] long epoch, CancellationToken cancellationToken,
@@ -71,6 +84,11 @@ namespace SpectBackend.Controllers
             return new OkObjectResult(data);
         }
 
+        /// <summary>Returns the comments posted by all users under a label during a specific UTC hour.</summary>
+        /// <param name="label">Label name used to group users.</param>
+        /// <param name="epoch">Unix timestamp in milliseconds identifying the start of the hour.</param>
+        /// <param name="ianaTimeZoneId">IANA timezone used for display (default <c>Europe/Budapest</c>).</param>
+        /// <param name="forumId">Optional forum filter.</param>
         [HttpGet("label/{label}/comments/{epoch}")]
         public async Task<ActionResult<UserActivity>> GetLabelledUsersCommentsForHour([FromRoute] string label,
             [FromRoute] long epoch, CancellationToken cancellationToken,

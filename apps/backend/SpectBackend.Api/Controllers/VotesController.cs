@@ -8,6 +8,7 @@ using SpectBackend.Interfaces;
 
 namespace SpectBackend.Controllers
 {
+    /// <summary>Provides vote statistics, troll rankings, user vote summaries, engagement relations, and vote timelines.</summary>
     [Route("/api/votes")]
     public class VotesController : Controller
     {
@@ -19,6 +20,9 @@ namespace SpectBackend.Controllers
         }
 
 
+        /// <summary>Returns the most-upvoted comments across all forums over the trailing window.</summary>
+        /// <param name="hours">Trailing window in hours (default 24).</param>
+        /// <param name="limit">Maximum number of results (default 100).</param>
         [HttpGet("most-upvoted")]
         public async Task<List<Comment>> GetVoteStatisticsForComment(CancellationToken cancellationToken,
             [FromQuery] int hours = 24, [FromQuery] int limit = 100)
@@ -26,6 +30,8 @@ namespace SpectBackend.Controllers
             return await _mongoDao.GetMostUpvotedCommentsAsync(cancellationToken, TimeSpan.FromHours(hours), limit);
         }
         
+        /// <summary>Returns users ranked by the number of downvotes their comments received over the trailing window.</summary>
+        /// <param name="hours">Trailing window in hours (default 6).</param>
         [HttpGet("top-trolls")]
         public async Task<List<TrollInformation>> GetTopTrolls(CancellationToken cancellationToken,
             [FromQuery] int hours = 6)

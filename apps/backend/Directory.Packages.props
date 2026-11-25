@@ -17,9 +17,9 @@
     <PackageVersion Include="RestSharp" Version="114.0.0" />
     <PackageVersion Include="RestSharp.Serializers.NewtonsoftJson" Version="114.0.0" />
     <PackageVersion Include="StackExchange.Redis" Version="3.3.1" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.2.1" />
     <PackageVersion Include="Swashbuckle.AspNetCore.Swagger" Version="10.2.3" />
     <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.2.3" />
-    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.2.3" />
     <PackageVersion Include="System.Reactive" Version="7.0.0" />
     <PackageVersion Include="System.Reactive.Linq" Version="6.1.0" />
     <PackageVersion Include="TimeZoneNames" Version="7.0.0" />

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Text.Json.Serialization;
 using System.Threading;
 using AspNetCore.Proxy;
@@ -11,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 using SpectBackend.ActionFilters;
 using SpectBackend.Endpoints;
 using SpectBackend.HostedServices;
@@ -74,6 +76,9 @@ builder.Services.AddSingleton<IDisqusExtractorService, DisqusExtractorService>()
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "Spect API", Version = "v1" });
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    options.IncludeXmlComments(xmlPath);
 });
 builder.Services.AddCors(options =>
 {
@@ -107,10 +112,10 @@ app.UseCors("allowProdSite");
 app.UseSwagger(options => options.RouteTemplate = "api/sw/{documentName}/sw.json");
 new MediaEndpoints().Map(app);
 app.MapControllers();
-app.UseSwaggerUI(options =>
+app.MapScalarApiReference("/docs", options =>
 {
-    options.SwaggerEndpoint("/api/sw/v1/sw.json", "Spect API");
-    options.RoutePrefix = "docs/sw";
+    options.WithTitle("Spect API")
+           .WithOpenApiRoutePattern("/api/sw/v1/sw.json");
 });
 
 app.Run();
