@@ -22,7 +22,7 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { Response } from 'express';
+import { FastifyReply } from 'fastify';
 
 import { mapUserToModerationResponse } from '../../../../utils/mappers';
 import { UserResponseDto } from '../../dto/user-moderation.dto';
@@ -71,7 +71,7 @@ export class UserModerationController {
   public async setLabel(
     @Param('userId') userId: string,
     @Query('label') label: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     if (label === undefined) {
       throw new BadRequestException('Query parameter "label" is required');
@@ -86,7 +86,7 @@ export class UserModerationController {
   @ApiNotFoundResponse({ description: 'User not found (empty body)' })
   public async clearLabel(
     @Param('userId') userId: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new ClearUserLabelCommand(userId));
   }
@@ -108,7 +108,7 @@ export class UserModerationController {
   public async setCustomName(
     @Param('userId') userId: string,
     @Query('customName') customName: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     if (customName === undefined) {
       throw new BadRequestException('Query parameter "customName" is required');
@@ -126,7 +126,7 @@ export class UserModerationController {
   @ApiNotFoundResponse({ description: 'User not found (empty body)' })
   public async clearCustomName(
     @Param('userId') userId: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new ClearUserCustomNameCommand(userId));
   }
@@ -186,7 +186,7 @@ export class UserModerationController {
   @ApiNotFoundResponse({ description: 'User not found (empty body)' })
   public async flagbotUser(
     @Param('userId') userId: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new SetUserFlagbotCommand(userId, true));
   }
@@ -204,7 +204,7 @@ export class UserModerationController {
   @ApiNotFoundResponse({ description: 'User not found (empty body)' })
   public async unflagbotUser(
     @Param('userId') userId: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new SetUserFlagbotCommand(userId, false));
   }
@@ -236,7 +236,7 @@ export class UserModerationController {
   @ApiNotFoundResponse({ description: 'User not found (empty body)' })
   public async blockUser(
     @Param('userId') userId: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new SetUserBlockedCommand(userId, true));
   }
@@ -251,14 +251,13 @@ export class UserModerationController {
   @ApiNotFoundResponse({ description: 'User not found (empty body)' })
   public async unblockUser(
     @Param('userId') userId: string,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new SetUserBlockedCommand(userId, false));
   }
 
-  // Runs the write command, refreshes the user's cache entry, then responds.
   private async writeUser(
-    res: Response,
+    res: FastifyReply,
     command: ICommand,
   ): Promise<UserResponseDto | undefined> {
     const user: User | null = await this.commandBus.execute(command);
@@ -270,13 +269,12 @@ export class UserModerationController {
     return this.respondWithUser(res, user);
   }
 
-  // A missing user gets 404 with an empty body, as the migration spec requires.
   private respondWithUser(
-    res: Response,
+    res: FastifyReply,
     user: User | null,
   ): UserResponseDto | undefined {
     if (!user) {
-      res.status(HttpStatus.NOT_FOUND);
+      res.code(HttpStatus.NOT_FOUND);
       return undefined;
     }
     return mapUserToModerationResponse(user);

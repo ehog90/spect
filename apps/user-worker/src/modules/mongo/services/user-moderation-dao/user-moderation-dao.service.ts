@@ -3,11 +3,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-export interface UserSections {
+export type UserSections = {
   includeHourlyStat?: boolean;
   includeForumActivity?: boolean;
   includeBenchmarkHistory?: boolean;
-}
+};
 
 // Large stored sections (hs, abf, bh) are excluded unless a caller asks for them.
 function projectionFor(sections: UserSections = {}) {
