@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026-11-25.1
 
 ### Added
 
@@ -22,14 +22,6 @@
 - The update and the re-read are separate round trips, so they aren't atomic. A concurrent change between them can show up in the response.
 - `GET /users/flagbotted` returns only the user IDs of flagged users, as `string[]`.
 - `PUT /users/{userId}/flagbot` and `DELETE /users/{userId}/unflagbot` set and clear the `flagbot` flag and return the `User`. They publish `flagbot:{userId}` or `unflagbot:{userId}` on the Redis channel `spect:flagbot-changed`. The publish is logged, not thrown, so a Redis failure does not fail the request. The owner's profile returns `400`.
-### Changed
-
-- `CacheController` is renamed to `UserController` and mounted at the root path instead of `/cache`. Endpoints move from `/cache/*` to `/*`, for example `POST /cache/user` is now `POST /user`. `GET /cache/search?searchFor=` is now `GET /search?keyword=&limit=`, where `limit` defaults to 10 and returns `IUserBasic[]` sorted by last seen, newest first.
-
-## 2026-11-25.1
-
-### Added
-
 - Robot management at `/robots`, backed by `RobotDaoService` and CQRS commands, queries and handlers (`src/modules/user-manager/commands`, `queries`, `handlers/robot`). Every route is documented in Swagger (`/docs`).
   - `GET /robots` returns `DisqusCredential[]` (`apiKey`, `accessToken`, `secret`, `notes`) in storage order. `accessToken` is read from the stored `at` field.
   - `POST /robots?apiKey=&accessToken=&secret=&notes=` returns `204`. Omitted parameters are stored as `null`, and no `400` is returned.
@@ -37,6 +29,10 @@
 - Duplicate `apiKey` values are allowed. The unique index on `apiKey` is removed from the `Robot` schema, and the app does not create the `robots` collection or its indexes.
 - Robot changes are not published on Redis. The reactor reads robots from MongoDB on its next reload, which can take up to 10 minutes.
 - `GET` returns `accessToken` and `secret` for every robot, and `POST` sends them in the query string. Restrict `/robots` at the network or gateway level.
+
+### Changed
+
+- `CacheController` is renamed to `UserController` and mounted at the root path instead of `/cache`. Endpoints move from `/cache/*` to `/*`, for example `POST /cache/user` is now `POST /user`. `GET /cache/search?searchFor=` is now `GET /search?keyword=&limit=`, where `limit` defaults to 10 and returns `IUserBasic[]` sorted by last seen, newest first.
 
 ## 2026-11-15.1
 
