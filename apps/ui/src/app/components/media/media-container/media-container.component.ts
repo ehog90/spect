@@ -233,7 +233,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
          {},
-         'lg',
+         'xl',
          'Média',
          true,
          true,

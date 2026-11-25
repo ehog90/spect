@@ -34,6 +34,12 @@ export type Media = {
    path?: string;
 };
 
+/** Natural pixel size of a loaded picture. */
+export type ImageSize = {
+   width: number;
+   height: number;
+};
+
 export type SelectableMedia = {
    media: Media;
    selected: boolean;

@@ -36,6 +36,7 @@
    }
 
    &--lg &__dialog,
+   &--xl &__dialog,
    &--side &__dialog {
       max-width: 64rem;
    }
@@ -168,6 +169,7 @@ body.regor-modal-open {
 
       &__dialog,
       &--lg &__dialog,
+      &--xl &__dialog,
       &--side &__dialog {
          max-width: none;
          max-height: 94dvh;
@@ -218,6 +220,20 @@ body.regor-modal-open {
       &__dialog--fill {
          height: 94dvh;
       }
+   }
+}
+
+/* Large screens: `xl` modals become a wide, fixed-height workspace so content can lay out in columns. */
+@media (min-width: 1200px) {
+   .regor-modal--xl .regor-modal__dialog {
+      max-width: min(100%, 100rem);
+      height: min(92dvh, 60rem);
+   }
+
+   .regor-modal--xl .regor-modal__content {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
    }
 }
 

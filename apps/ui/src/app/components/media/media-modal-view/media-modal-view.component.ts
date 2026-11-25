@@ -1,6 +1,14 @@
-import { ChangeDetectorRef, Component, ElementRef, signal, inject, viewChild } from '@angular/core';
+import {
+   ChangeDetectorRef,
+   Component,
+   DestroyRef,
+   ElementRef,
+   signal,
+   inject,
+   viewChild,
+} from '@angular/core';
 import { Comment } from '@app/types/comment.type';
-import { Media } from '@app/types/media.type';
+import { ImageSize, Media } from '@app/types/media.type';
 import { BackendService } from '@services/backend.service';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { MediaDataService } from '@services/data/media-data.service';
@@ -37,155 +45,180 @@ const swipeOutMs = 180;
 const swipeInMs = 240;
 const swipeEaseOut = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const swipeEaseIn = 'cubic-bezier(0.4, 0, 1, 1)';
+/** Keep in sync with the large-screen breakpoint of the xl modal. */
+const wideQuery = '(min-width: 1200px)';
+/** A picture is "tall" when fitting it whole would use less than 1/factor of the stage width. */
+const tallImageFactor = 2.5;
 
 @Component({
    selector: 'regor-media-modal-view',
    template: `
-      @if (images.length > 1) {
-         <div class="mv-strip">
-            <div class="mv-previews mv-previews-left">
-               @for (media of lowerArray; track media) {
-                  <regor-media-item
-                     [savedMedia]="media"
-                     (displayAction)="selectMedia(media)"
-                     [hideDetails]="true"
-                  />
-               }
-            </div>
-            <div class="mv-nav">
+      <div class="mv-layout">
+         <div class="mv-main">
+            @if (images.length > 1) {
+               <div class="mv-strip">
+                  <div class="mv-previews mv-previews-left">
+                     @for (media of lowerArray; track media) {
+                        <regor-media-item
+                           [savedMedia]="media"
+                           (displayAction)="selectMedia(media)"
+                           [hideDetails]="true"
+                        />
+                     }
+                  </div>
+                  <div class="mv-nav">
+                     <button
+                        type="button"
+                        class="mv-nav-btn"
+                        aria-label="Előző"
+                        [disabled]="lowerArray.length === 0"
+                        (click)="$event.stopPropagation(); changeIndex(-1)"
+                     >
+                        <fa-icon [icon]="['fas', 'chevron-left']" />
+                     </button>
+                     <button
+                        type="button"
+                        class="mv-nav-btn"
+                        aria-label="Következő"
+                        [disabled]="upperArray.length === 0"
+                        (click)="$event.stopPropagation(); changeIndex(1)"
+                     >
+                        <fa-icon [icon]="['fas', 'chevron-right']" />
+                     </button>
+                  </div>
+                  <div class="mv-previews mv-previews-right">
+                     @for (media of upperArray; track media) {
+                        <regor-media-item
+                           [savedMedia]="media"
+                           (displayAction)="selectMedia(media)"
+                           [hideDetails]="true"
+                        />
+                     }
+                  </div>
+               </div>
+            }
+            <div class="mv-actions" (click)="modalRef.hide()">
+               <button type="button" class="mv-btn" aria-label="Bezárás" (click)="modalRef.hide()">
+                  <fa-icon [icon]="['fas', 'times-circle']" />
+                  <span class="mv-btn-label">Bezárás</span>
+               </button>
+
                <button
                   type="button"
-                  class="mv-nav-btn"
-                  aria-label="Előző"
-                  [disabled]="lowerArray.length === 0"
-                  (click)="$event.stopPropagation(); changeIndex(-1)"
+                  class="mv-btn"
+                  aria-label="Letöltés"
+                  (click)="$event.stopPropagation(); downloadImg()"
                >
-                  <fa-icon [icon]="['fas', 'chevron-left']" />
+                  <fa-icon [icon]="['fas', 'download']" />
+                  <span class="mv-btn-label">Letöltés</span>
                </button>
+
                <button
                   type="button"
-                  class="mv-nav-btn"
-                  aria-label="Következő"
-                  [disabled]="upperArray.length === 0"
-                  (click)="$event.stopPropagation(); changeIndex(1)"
+                  class="mv-btn"
+                  aria-label="Kép URL Másolása"
+                  (click)="
+                     $event.stopPropagation(); cp.copy(); displayCopySuccessMessage(currentMedia?.resolvedUrl)
+                  "
                >
-                  <fa-icon [icon]="['fas', 'chevron-right']" />
+                  <fa-icon [icon]="['fas', 'clipboard']" />
+                  <span class="mv-btn-label">Kép URL Másolása</span>
                </button>
-            </div>
-            <div class="mv-previews mv-previews-right">
-               @for (media of upperArray; track media) {
-                  <regor-media-item
-                     [savedMedia]="media"
-                     (displayAction)="selectMedia(media)"
-                     [hideDetails]="true"
-                  />
-               }
-            </div>
-         </div>
-      }
-      <div class="mv-actions" (click)="modalRef.hide()">
-         <button type="button" class="mv-btn" aria-label="Bezárás" (click)="modalRef.hide()">
-            <fa-icon [icon]="['fas', 'times-circle']" />
-            <span class="mv-btn-label">Bezárás</span>
-         </button>
 
-         <button
-            type="button"
-            class="mv-btn"
-            aria-label="Letöltés"
-            (click)="$event.stopPropagation(); downloadImg()"
-         >
-            <fa-icon [icon]="['fas', 'download']" />
-            <span class="mv-btn-label">Letöltés</span>
-         </button>
-
-         <button
-            type="button"
-            class="mv-btn"
-            aria-label="Kép URL Másolása"
-            (click)="
-               $event.stopPropagation(); cp.copy(); displayCopySuccessMessage(currentMedia?.resolvedUrl)
-            "
-         >
-            <fa-icon [icon]="['fas', 'clipboard']" />
-            <span class="mv-btn-label">Kép URL Másolása</span>
-         </button>
-
-         @if (imageView) {
-            <button
-               type="button"
-               class="mv-btn mv-btn-primary"
-               aria-label="Kommentek"
-               (click)="$event.stopPropagation(); toggleComments()"
-            >
-               <fa-icon [icon]="['fas', 'comments']" />
-               <span class="mv-btn-label">Kommentek</span>
-            </button>
-         }
-         @if (!imageView) {
-            <button
-               type="button"
-               class="mv-btn mv-btn-primary"
-               aria-label="Teljes kép"
-               (click)="$event.stopPropagation(); toggleComments()"
-            >
-               <fa-icon [icon]="['fas', 'image']" />
-               <span class="mv-btn-label">Teljes kép</span>
-            </button>
-         }
-      </div>
-      <div hidden ngxCopyPaste #cp="copy">
-         {{ currentMedia?.resolvedUrl }}
-      </div>
-      <div
-         class="mv-stage"
-         [class.mv-stage-plain]="!imageView"
-         (click)="modalRef.hide()"
-         (touchstart)="onSwipeStart($event)"
-         (touchmove)="onSwipeMove($event)"
-         (touchend)="onSwipeEnd($event)"
-         (touchcancel)="onSwipeEnd($event)"
-      >
-         @if (imageView) {
-            @for (media of pictureList; track media.name) {
-               <div class="mv-picture" #picture>
-                  @if (!animatedImagesEnabled() && media.isAnimated) {
-                     <regor-still-image
-                        class="mv-image still-fill"
-                        [src]="mediaDataService.getSavedMediaSrc(media, false)"
-                        (settled)="imageMonitor.setInactive()"
-                        (click)="$event.stopPropagation()"
-                     />
+               @if (!wide()) {
+                  @if (imageView) {
+                     <button
+                        type="button"
+                        class="mv-btn mv-btn-primary"
+                        aria-label="Kommentek"
+                        (click)="$event.stopPropagation(); toggleComments()"
+                     >
+                        <fa-icon [icon]="['fas', 'comments']" />
+                        <span class="mv-btn-label">Kommentek</span>
+                     </button>
                   } @else {
-                     <img
-                        class="mv-image"
-                        (load)="imageMonitor.setInactive()"
-                        (error)="imageMonitor.setInactive()"
-                        (click)="$event.stopPropagation()"
-                        [src]="mediaDataService.getSavedMediaSrc(media, false)"
-                     />
-                  }
-               </div>
-            }
-            @if (imageMonitor().isActive) {
-               <div class="mv-image-loader">
-                  <div class="mv-spinner" role="status" aria-label="Kép betöltése"></div>
-               </div>
-            }
-         } @else {
-            <div
-               class="mv-comments"
-               [class.mv-loading]="streamMonitor().isActive"
-               (click)="$event.stopPropagation()"
-            >
-               @if (streamMonitor().isActive) {
-                  <div class="mv-spinner" role="status" aria-label="Kommentek betöltése"></div>
-               } @else {
-                  @for (comment of mediaComments; track comment) {
-                     <regor-comment [comment]="comment" />
+                     <button
+                        type="button"
+                        class="mv-btn mv-btn-primary"
+                        aria-label="Teljes kép"
+                        (click)="$event.stopPropagation(); toggleComments()"
+                     >
+                        <fa-icon [icon]="['fas', 'image']" />
+                        <span class="mv-btn-label">Teljes kép</span>
+                     </button>
                   }
                }
             </div>
+            <div hidden ngxCopyPaste #cp="copy">
+               {{ currentMedia?.resolvedUrl }}
+            </div>
+            @if (showImage) {
+               <div
+                  #stage
+                  class="mv-stage"
+                  (click)="modalRef.hide()"
+                  (touchstart)="onSwipeStart($event)"
+                  (touchmove)="onSwipeMove($event)"
+                  (touchend)="onSwipeEnd($event)"
+                  (touchcancel)="onSwipeEnd($event)"
+               >
+                  @for (media of pictureList; track media.name) {
+                     <div class="mv-picture" [class.mv-picture-tall]="tall()" #picture>
+                        @if (!animatedImagesEnabled() && media.isAnimated) {
+                           <regor-still-image
+                              class="mv-image"
+                              [class.still-fill]="!tall()"
+                              [class.still-contain]="tall()"
+                              [style.max-width.px]="tall() ? naturalWidth() : null"
+                              [src]="mediaDataService.getSavedMediaSrc(media, false)"
+                              (settled)="onImageSettled($event)"
+                              (click)="$event.stopPropagation()"
+                           />
+                        } @else {
+                           <img
+                              class="mv-image"
+                              [style.max-width.px]="tall() ? naturalWidth() : null"
+                              (load)="onImageLoad($event)"
+                              (error)="onImageSettled(null)"
+                              (click)="$event.stopPropagation()"
+                              [src]="mediaDataService.getSavedMediaSrc(media, false)"
+                           />
+                        }
+                     </div>
+                  }
+                  @if (imageMonitor().isActive) {
+                     <div class="mv-image-loader">
+                        <div class="mv-spinner" role="status" aria-label="Kép betöltése"></div>
+                     </div>
+                  }
+               </div>
+            }
+         </div>
+         @if (showComments) {
+            <aside class="mv-side" [class.mv-side-split]="wide()">
+               @if (wide()) {
+                  <h3 class="mv-side-title">
+                     <fa-icon [icon]="['fas', 'comments']" />
+                     Kommentek
+                  </h3>
+               }
+               <div
+                  class="mv-comments"
+                  [class.mv-loading]="streamMonitor().isActive || (wide() && !mediaComments.length)"
+               >
+                  @if (streamMonitor().isActive) {
+                     <div class="mv-spinner" role="status" aria-label="Kommentek betöltése"></div>
+                  } @else {
+                     @for (comment of mediaComments; track comment) {
+                        <regor-comment [comment]="comment" />
+                     } @empty {
+                        @if (wide()) {
+                           <p class="mv-empty">Ehhez a képhez még nincs komment.</p>
+                        }
+                     }
+                  }
+               </div>
+            </aside>
          }
       </div>
    `,
@@ -226,17 +259,43 @@ export class MediaModalViewComponent {
    private swipeOffset = 0;
    private swipeBusy = false;
    private readonly picture = viewChild<ElementRef<HTMLElement>>('picture');
+   private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
    public readonly imageMonitor = createMonitorSignal();
+
+   private readonly wideMedia = window.matchMedia(wideQuery);
+   /** Large screens show the picture and its comments side by side. */
+   public readonly wide = signal(this.wideMedia.matches);
+   /** Very tall pictures are shown at the stage's width and scrolled, instead of shrunk to a sliver. */
+   public readonly tall = signal(false);
+   public readonly naturalWidth = signal(0);
 
    // #endregion Properties (7)
 
    // #region Constructors (1)
 
-   constructor() {}
+   constructor() {
+      const onWideChange = (event: MediaQueryListEvent) => {
+         this.wide.set(event.matches);
+         if (event.matches) {
+            this.loadComments();
+         }
+         this.changeDetection.markForCheck();
+      };
+      this.wideMedia.addEventListener('change', onWideChange);
+      inject(DestroyRef).onDestroy(() => this.wideMedia.removeEventListener('change', onWideChange));
+   }
 
    // #endregion Constructors (1)
 
-   // #region Public Accessors (3)
+   // #region Public Accessors (5)
+
+   public get showImage(): boolean {
+      return this.imageView || this.wide();
+   }
+
+   public get showComments(): boolean {
+      return !this.imageView || this.wide();
+   }
 
    public get currentMedia(): Media {
       return this.images[this.index];
@@ -258,9 +317,10 @@ export class MediaModalViewComponent {
       this._index = next;
       this.cancelCommentLoading();
       this.imageMonitor.setActive();
+      this.tall.set(false);
    }
 
-   // #endregion Public Accessors (3)
+   // #endregion Public Accessors (5)
 
    // #region Public Methods (6)
 
@@ -269,6 +329,7 @@ export class MediaModalViewComponent {
       this.index += by;
       this.changeDetection.markForCheck();
       this.setSubArrays();
+      this.loadCommentsIfShown();
    }
 
    public displayCopySuccessMessage(url: string) {
@@ -285,10 +346,27 @@ export class MediaModalViewComponent {
       link.click();
    }
 
+   public onImageLoad(event: Event) {
+      const image = event.target as HTMLImageElement;
+      this.onImageSettled({ width: image.naturalWidth, height: image.naturalHeight });
+   }
+
+   public onImageSettled(size: ImageSize | null) {
+      this.imageMonitor.setInactive();
+      const stage = this.stage()?.nativeElement;
+      if (!size || !size.width || !stage?.clientWidth) {
+         this.tall.set(false);
+         return;
+      }
+      this.naturalWidth.set(size.width);
+      this.tall.set(size.height / size.width > (stage.clientHeight / stage.clientWidth) * tallImageFactor);
+   }
+
    public selectMedia(media: Media) {
       this.index = this.images.findIndex((x) => x.name === media.name);
       this.setSubArrays();
       this.imageView = true;
+      this.loadCommentsIfShown();
    }
 
    public setMedia(currentMedia: Media, allEntries: Media[]) {
@@ -296,6 +374,7 @@ export class MediaModalViewComponent {
       this.imageMonitor.setActive();
       this.index = this.images.findIndex((x) => x.name === currentMedia.name);
       this.setSubArrays();
+      this.loadCommentsIfShown();
       this.changeDetection.markForCheck();
    }
 
@@ -310,7 +389,7 @@ export class MediaModalViewComponent {
    public onSwipeStart(event: TouchEvent) {
       const touch = event.touches.length === 1 ? event.touches[0] : undefined;
       this.swipe =
-         touch && this.imageView && !this.swipeBusy
+         touch && this.showImage && !this.swipeBusy
             ? {
                  x: touch.clientX,
                  y: touch.clientY,
@@ -449,8 +528,17 @@ export class MediaModalViewComponent {
       this.streamMonitor.reset();
    }
 
+   private loadCommentsIfShown() {
+      if (this.showComments && this.currentMedia) {
+         this.loadComments();
+      }
+   }
+
    private loadComments() {
-      const name = this.currentMedia.name;
+      const name = this.currentMedia?.name;
+      if (!name) {
+         return;
+      }
       this.cancelCommentLoading();
 
       const cached = this.commentCache.get(name);

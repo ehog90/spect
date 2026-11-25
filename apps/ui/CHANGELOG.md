@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25-2
+
+### Changed
+
+- Media viewer: on large screens (1200px and up) the modal is a wide workspace with the picture on the left and its comments always visible on the right, so the **Kommentek** / **Teljes kép** toggle is hidden there. Phones and tablets keep the existing layout and toggle. New `xl` modal size (`RegorModalSize`), which behaves like `lg` below 1200px.
+- Media viewer: very tall pictures (less than 40% of the stage width when fitted whole) are shown at the stage's width, never beyond their natural width, and scroll vertically, instead of shrinking to a narrow strip. `regor-still-image` `settled` now emits the natural size (`null` on error).
+
 ## 2026-11-25-1
 
 ### Changed

@@ -234,7 +234,7 @@ export class CommentComponent extends WithUserStatus implements OnInit, OnDestro
       const imageDialog = this.modalWindowService.showModalWindow(
          MediaModalViewComponent,
          {},
-         'lg',
+         'xl',
          'Média',
       );
       imageDialog.setMedia(media, this.comment().images);

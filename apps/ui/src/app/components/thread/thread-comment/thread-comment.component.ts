@@ -145,7 +145,7 @@ export class ThreadCommentComponent extends WithUserStatus {
       const imageDialog = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
          {},
-         'lg',
+         'xl',
          'Média',
       );
       imageDialog.setMedia(media, this.comment().images);

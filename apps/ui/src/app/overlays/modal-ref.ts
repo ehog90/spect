@@ -17,7 +17,7 @@ export type ComponentInputs<T> = {
  * `md` suits forms; `lg` suits wide content such as heatmaps, galleries and user files;
  * `side` is `lg` that becomes a full-height panel docked to the right on very large screens.
  */
-export type RegorModalSize = 'md' | 'lg' | 'side';
+export type RegorModalSize = 'md' | 'lg' | 'xl' | 'side';
 
 /**
  * Handle to an open modal (replaces ngx-bootstrap `BsModalRef`).

@@ -246,7 +246,7 @@ export class CadreSheetComponent {
       const modal = this.modalWindowService.showModalWindow<MediaModalViewComponent>(
          MediaModalViewComponent,
          {},
-         'lg',
+         'xl',
          'Kép',
       );
       modal.setMedia(media, this.recentImages());
