@@ -14,12 +14,19 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
+import { chunk } from 'lodash';
 import { createClient, RedisClientType } from 'redis';
 
 import { days, hours, minutes } from '../../../../utils/time';
 import { wait } from '../../../../utils/wait';
 
 const COMMENT_KEY_BATCH_SIZE = 1000;
+// Keys scanned per SCAN round-trip (a hint, not a hard limit).
+const REDIS_SCAN_COUNT = 1000;
+// Keys per MGET round-trip when reading scanned keys.
+const REDIS_MGET_BATCH_SIZE = 500;
+// Keys per UNLINK round-trip when deleting scanned keys.
+const REDIS_UNLINK_BATCH_SIZE = 1000;
 // One sorted set for all forums: member is JSON `[forumId, userId]`, score is the last activity time (epoch ms).
 const ACTIVE_USERS_KEY = 'AU_ACTIVE_USERS';
 
@@ -176,30 +183,35 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  public async deleteCachedCommentKeys(): Promise<any> {
+  public async deleteCachedCommentKeys(): Promise<string[]> {
     const commentKeys = await this.getCachedCommentKeys();
-    for (const commentKey of commentKeys) {
-      await this.redisClient.del(commentKey);
+    // UNLINK reclaims memory on a background thread; batched to bound round-trips.
+    for (const batch of chunk(commentKeys, REDIS_UNLINK_BATCH_SIZE)) {
+      await this.redisClient.unlink(batch);
     }
+    return commentKeys;
   }
 
   public async getActiveThreads(): Promise<RedisCachedThread[]> {
-    const redisResult = await this.redisClient.keys(
-      getAllRedisKeys(RedisKey.THREAD),
-    );
-    const threads = await Promise.all(
-      redisResult.map(async (res) => {
-        extractRedisKey(RedisKey.THREAD, res);
-        const realId = extractRedisKey(RedisKey.THREAD, res);
-        const forumId = await this.redisClient.get(res);
-        return { forumId, threadId: realId };
-      }),
-    );
+    const keys = await this.scanKeys(getAllRedisKeys(RedisKey.THREAD));
+    const threads: RedisCachedThread[] = [];
+    for (const batch of chunk(keys, REDIS_MGET_BATCH_SIZE)) {
+      const forumIds = await this.redisClient.mGet(batch);
+      batch.forEach((key, index) => {
+        const forumId = forumIds[index];
+        // Dropped if the key expired between SCAN and MGET.
+        if (forumId == null) return;
+        threads.push({
+          forumId,
+          threadId: extractRedisKey(RedisKey.THREAD, key),
+        });
+      });
+    }
     return threads;
   }
 
   public async getCachedCommentKeys(): Promise<string[]> {
-    return await this.redisClient.keys(searchRedisKeys(RedisKey.COMMENT));
+    return await this.scanKeys(searchRedisKeys(RedisKey.COMMENT));
   }
 
   public async isCommentInCache(commentId: string) {
@@ -256,6 +268,18 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
   // #endregion Public Methods (12)
 
   // #region Private Methods (4)
+
+  // Non-blocking cursor scan of the keyspace (unlike KEYS, which blocks the server).
+  private async scanKeys(match: string): Promise<string[]> {
+    const keys: string[] = [];
+    for await (const key of this.redisClient.scanIterator({
+      MATCH: match,
+      COUNT: REDIS_SCAN_COUNT,
+    })) {
+      keys.push(key);
+    }
+    return keys;
+  }
 
   private onRedisConnect() {
     this.logger.log(`Connected to redis: ${this.redisUrl}`);

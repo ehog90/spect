@@ -14,7 +14,12 @@ import { DaoService } from './services/dao/dao.service';
 const mongoUrl = process.env.MONGO_HOST ?? 'localhost';
 @Module({
   imports: [
-    MongooseModule.forRoot(`mongodb://${mongoUrl}/disqus-finder-dotnet`),
+    MongooseModule.forRoot(`mongodb://${mongoUrl}/disqus-finder-dotnet`, {
+      // This service only reads from Mongo; never build/ensure indexes on boot.
+      autoIndex: false,
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+    }),
     MongooseModule.forFeature([
       { name: Comment.name, schema: CommentSchema },
       { name: WatchedForum.name, schema: WatchedForumSchema },
