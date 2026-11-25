@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.1.0
+
+### Features
+
+- New `Robot` schema for the `robots` collection, with a unique `apiKey` field and optional `at`, `notes` and `secret` fields.
+- New exports: `Robot`, `RobotDocument`, `RobotSchema`.
+
 ## 6.0.0
 
 ### Breaking changes
