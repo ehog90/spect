@@ -156,11 +156,6 @@ namespace SpectBackend.Interfaces
             TimeSpan timeSpan);
 
         Task<List<DisqusCredential>> GetAllRobotsAsync(CancellationToken cancellationToken);
-        Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential);
-        Task RemoveRobotAsync(CancellationToken cancellationToken, string apiKey);
-        Task<FullUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId);
-        Task<FullUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId);
-        Task<List<FullUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken);
         Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
             CancellationToken cancellationToken, string answerUserId, int limit = 1000);
 

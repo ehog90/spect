@@ -49,6 +49,12 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     configuration.AbortOnConnectFail = false;
     return ConnectionMultiplexer.Connect(configuration);
 });
+builder.Services.AddHttpClient<IUserWorkerClient, UserWorkerClient>(client =>
+{
+    client.BaseAddress = new Uri(
+        (Environment.GetEnvironmentVariable("USER_WORKER_URL") ?? "http://localhost:6525").TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 builder.Services.AddSingleton<IMongoDao, MongoDao>();
 builder.Services.AddSingleton<IFirebaseService, FirebaseService>();
 builder.Services.AddSingleton<IDisqusClient, DisqusClient>();

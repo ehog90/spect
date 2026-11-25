@@ -1726,42 +1726,6 @@ namespace SpectBackend.Services
             return await findAsync.ToListAsync(cancellationToken);
         }
 
-        public async Task AddRobotAsync(CancellationToken cancellationToken, DisqusCredential credential)
-        {
-            await _robots.InsertOneAsync(credential, new InsertOneOptions(), cancellationToken);
-        }
-
-        public async Task RemoveRobotAsync(CancellationToken cancellationToken, string apiKey)
-        {
-            await _robots.DeleteOneAsync(c => c.ApiKey == apiKey, cancellationToken);
-        }
-
-        public async Task<FullUserData> FlagbotUserAsync(CancellationToken cancellationToken, string userId)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.Flagbot, true);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false }, cancellationToken);
-            return await _users.Find(filter).FirstOrDefaultAsync(cancellationToken);
-        }
-
-        public async Task<FullUserData> UnflagbotUserAsync(CancellationToken cancellationToken, string userId)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.UserId, userId);
-            var query = Builders<FullUserData>.Update
-                .Set(x => x.Flagbot, false);
-            await _users.UpdateOneAsync(filter, query, new UpdateOptions { IsUpsert = false }, cancellationToken);
-            return await _users.Find(filter).FirstOrDefaultAsync(cancellationToken);
-        }
-
-
-        public async Task<List<FullUserData>> GetFlagbottedUsersAsync(CancellationToken cancellationToken)
-        {
-            var filter = Builders<FullUserData>.Filter.Eq(x => x.Flagbot, true);
-            var results = await _users.FindAsync(filter, cancellationToken: cancellationToken);
-            return await results.ToListAsync(cancellationToken);
-        }
-
         public async Task<List<QuestionAndAnswer>> GetCommentsForAnAnsweringUsersAsync(
             CancellationToken cancellationToken, string answerUserId, int limit = 1000)
         {

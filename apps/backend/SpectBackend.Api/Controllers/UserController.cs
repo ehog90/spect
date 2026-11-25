@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using System.Net.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SpectBackend.Constants;
@@ -12,7 +13,7 @@ using SpectBackend.Entities.Mongo;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
-using StackExchange.Redis;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Controllers
 {
@@ -20,53 +21,12 @@ namespace SpectBackend.Controllers
     public class UserController : Controller
     {
         private readonly IMongoDao _mongoDao;
-        private readonly IConnectionMultiplexer _redis;
-        private readonly ILogger<UserController> _logger;
+        private readonly IUserWorkerClient _userWorker;
 
-        public UserController(IMongoDao mongoDao, IConnectionMultiplexer redis, ILogger<UserController> logger)
+        public UserController(IMongoDao mongoDao, IUserWorkerClient userWorker)
         {
             _mongoDao = mongoDao;
-            _redis = redis;
-            _logger = logger;
-        }
-
-        // Tells every reactor replica to reload its flagbotted users. A failed publish must not fail the
-        // request: the change is already stored and the reactors also reload periodically.
-        private async Task PublishFlagbotChangeAsync(string action, string userId)
-        {
-            try
-            {
-                var receivers = await _redis.GetSubscriber()
-                    .PublishAsync(RedisChannel.Literal(RedisChannels.FlagbotChanged), $"{action}:{userId}");
-                _logger.LogInformation("Published {Action} for user {UserId} to {Receivers} subscribers", action,
-                    userId, receivers);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogWarning(exception, "Failed to publish {Action} for user {UserId} on Redis", action,
-                    userId);
-            }
-        }
-
-        private ActionResult<User> MapToObject(FullUserData result, bool includeForumActivity = false,
-            bool includeBenchmarkHistory = false, bool includeHourlyStat = false)
-        {
-            if (result == null)
-            {
-                return new NotFoundResult();
-            }
-
-            return new OkObjectResult(Entities.Intermediate.User.FromMongoObject(result,
-                includeForumActivity: includeForumActivity, includeBenchmarkHistory: includeBenchmarkHistory,
-                includeHourlyStat: includeHourlyStat));
-        }
-
-        private User MapUserObject(FullUserData result, bool includeForumActivity = false,
-            bool includeBenchmarkHistory = false, bool includeHourlyStat = false)
-        {
-            return Entities.Intermediate.User.FromMongoObject(result,
-                includeForumActivity: includeForumActivity, includeBenchmarkHistory: includeBenchmarkHistory,
-                includeHourlyStat: includeHourlyStat);
+            _userWorker = userWorker;
         }
 
         [HttpGet("{userId}")]
@@ -90,7 +50,7 @@ namespace SpectBackend.Controllers
         }
 
         [HttpPut("{userId}/flagbot")]
-        public async Task<ActionResult<User>> FlagbotUser([FromRoute] string userId,
+        public async Task<IActionResult> FlagbotUser([FromRoute] string userId,
             CancellationToken cancellationToken)
         {
             if (userId == OwnIds.REGOR_ID)
@@ -98,13 +58,13 @@ namespace SpectBackend.Controllers
                 return BadRequest("Can't set flagbot for own profile");
             }
 
-            var result = await _mongoDao.FlagbotUserAsync(cancellationToken, userId);
-            await PublishFlagbotChangeAsync("flagbot", userId);
-            return MapToObject(result);
+            using var response = await _userWorker.SendAsync(HttpMethod.Put,
+                $"users/{Uri.EscapeDataString(userId)}/flagbot", cancellationToken);
+            return await response.ToActionResultAsync(cancellationToken);
         }
 
         [HttpDelete("{userId}/unflagbot")]
-        public async Task<ActionResult<User>> UnflagbotUser([FromRoute] string userId,
+        public async Task<IActionResult> UnflagbotUser([FromRoute] string userId,
             CancellationToken cancellationToken)
         {
             if (userId == OwnIds.REGOR_ID)
@@ -112,16 +72,16 @@ namespace SpectBackend.Controllers
                 return BadRequest("Can't unset flagbot for own profile");
             }
 
-            var result = await _mongoDao.UnflagbotUserAsync(cancellationToken, userId);
-            await PublishFlagbotChangeAsync("unflagbot", userId);
-            return MapToObject(result);
+            using var response = await _userWorker.SendAsync(HttpMethod.Delete,
+                $"users/{Uri.EscapeDataString(userId)}/unflagbot", cancellationToken);
+            return await response.ToActionResultAsync(cancellationToken);
         }
 
         [HttpGet("flagbotted")]
-        public async Task<List<User>> GetFlagbottedUsers(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetFlagbottedUsers(CancellationToken cancellationToken)
         {
-            var result = await _mongoDao.GetFlagbottedUsersAsync(cancellationToken);
-            return result.Select(x => MapUserObject(x)).ToList();
+            using var response = await _userWorker.SendAsync(HttpMethod.Get, "users/flagbotted", cancellationToken);
+            return await response.ToActionResultAsync(cancellationToken);
         }
 
         [HttpPost("bulk-fetch-activities")]

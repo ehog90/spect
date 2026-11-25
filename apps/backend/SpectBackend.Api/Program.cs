@@ -54,6 +54,12 @@ builder.Services.AddSingleton<IDisqusEnricher, DisqusEnricher>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost"));
 builder.Services.AddSingleton<IMongoDao, MongoDao>();
+builder.Services.AddHttpClient<IUserWorkerClient, UserWorkerClient>(client =>
+{
+    client.BaseAddress = new Uri(
+        (Environment.GetEnvironmentVariable("USER_WORKER_URL") ?? "http://localhost:6525").TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 builder.Services.AddSingleton<ISavedSearchService, SavedSearchService>();
 builder.Services.AddSingleton<IMediaCache, MediaCache>();
 builder.Services.AddHostedService<MediaCacheWarmer>();

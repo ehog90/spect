@@ -43,53 +43,6 @@ services:
       driver: "json-file"
       options:
         max-size: "15m"
-
-  spect-comment-processor:
-    build:
-      context: ./spect-backend
-      dockerfile: SpectBackend.Processor/Dockerfile
-    deploy:
-      replicas: 2
-    networks:
-      - spect-db
-      - spect-broker
-    volumes:
-      - /regor/spect-images:/dm
-    restart: unless-stopped
-    depends_on:
-      spect-redis:
-        condition: service_healthy
-      spect-mongo:
-        condition: service_healthy
-      spect-user-worker:
-        condition: service_started
-      spect-redpanda:
-        condition: service_healthy
-    environment:
-      - ASPNETCORE_URLS=http://+:8080
-      - REDIS_HOST=spect-redis
-      - USER_WORKER_URL=http://spect-user-worker:6525
-      - MONGO_HOST=spect-mongo
-      - MONGO_PORT=27017
-      - MEDIA_BASE_DIR=/dm
-      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
-      - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-dotnet-backend}
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
-      interval: 10s
-      timeout: 5s
-      start_period: 60s
-      retries: 3
-    init: true
-    stop_grace_period: 40s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "15m"
-
-  # Reacts to processed comments (flagbot reports, upvotes, regoring push notifications). Scale with
-  # `deploy.replicas`; replicas share one consumer group, so the "comments" topic needs at least as many
-  # partitions as replicas (KAFKA_COMMENTS_MIN_PARTITIONS raises it at startup).
   spect-comment-reactor:
     build:
       context: ./spect-backend
@@ -107,6 +60,50 @@ services:
         condition: service_healthy
       spect-mongo:
         condition: service_healthy
+      spect-user-worker:
+        condition: service_started
+      spect-redpanda:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - REDIS_HOST=spect-redis
+      - CREDENTIALS_DIR=/creds
+      - USER_WORKER_URL=http://spect-user-worker:6525
+      - MONGO_HOST=spect-mongo
+      - MONGO_PORT=27017
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
+      - KAFKA_CONSUMER_GROUP_ID=${REACTOR_GROUP_ID:-spect-comment-reactor}
+      - KAFKA_COMMENTS_MIN_PARTITIONS=${KAFKA_COMMENTS_MIN_PARTITIONS:-2}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    init: true
+    stop_grace_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "15m"
+  spect-comment-processor:
+    build:
+      context: ./spect-backend
+      dockerfile: SpectBackend.Processor/Dockerfile
+    deploy:
+      replicas: 2
+    networks:
+      - spect-db
+      - spect-broker
+    volumes:
+      - /regor/spect-images:/dm
+      - /regor/spect-creds:/creds
+    restart: unless-stopped
+    depends_on:
+      spect-redis:
+        condition: service_healthy
+      spect-mongo:
+        condition: service_healthy
       spect-redpanda:
         condition: service_healthy
     environment:
@@ -115,9 +112,9 @@ services:
       - CREDENTIALS_DIR=/creds
       - MONGO_HOST=spect-mongo
       - MONGO_PORT=27017
+      - MEDIA_BASE_DIR=/dm
       - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-spect-redpanda:9092}
-      - KAFKA_CONSUMER_GROUP_ID=${REACTOR_GROUP_ID:-spect-comment-reactor}
-      - KAFKA_COMMENTS_MIN_PARTITIONS=${KAFKA_COMMENTS_MIN_PARTITIONS:-2}
+      - KAFKA_CONSUMER_GROUP_ID=${KAFKA_CONSUMER_GROUP_ID:-spect-dotnet-backend}
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/health/ready"]
       interval: 10s
@@ -210,10 +207,13 @@ services:
       - spect-broker
     restart: unless-stopped
     environment: 
+      - USER_WORKER_URL=http://spect-user-worker:6525
       - REDIS_HOST=spect-redis
       - MONGO_HOST=spect-mongo
       - KAFKA_BROKERS=spect-redpanda:9092
+      - LIVE_STREAM_MAX_THREADS=500
       - DISQUS_LIVE_USER_AGENT=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36
+      - OUTDATED_USERS_CRON=30 11,23 * * *
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:6700/health/ready"]
       interval: 30s
@@ -263,23 +263,18 @@ services:
       networks:
          - spect-ui
       container_name: spect-ui
-      depends_on:
-        spect-api:
-          condition: service_started
-        spect-comment-broker:
-          condition: service_started
       restart: unless-stopped
       healthcheck:
-        test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5003/"]
-        interval: 30s
-        timeout: 5s
+        test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5003/healthz"]
+        interval: 15s
+        timeout: 3s
         retries: 3
         start_period: 10s
       ports:
         - "5003:5003/tcp"
         - "5003:5003/udp"
       volumes:
-         - /regor/spect-images:/spect-media
+         - /regor/spect-images:/spect-media:ro
   spect-mongo:
     container_name: spect-mongo
     image: mongo:4.4.6

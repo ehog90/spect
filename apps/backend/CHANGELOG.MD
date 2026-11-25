@@ -4,12 +4,22 @@
 
 ### Added
 - `SpectBackend.Reactor` service (`spect-comment-reactor` in `docker-compose.yaml`). It consumes the `comments` Kafka topic, which the processor publishes after a comment is saved, in its own consumer group (`spect-comment-reactor`). For each comment it reports flagbotted users' comments with every robot, upvotes comments containing a vertical "ész" as the Regor user, and sends the regoring push notification. A failing reaction is logged and does not block the others.
-- The API publishes `flagbot:{userId}` or `unflagbot:{userId}` on the Redis channel `spect:flagbot-changed` after `PUT /api/users/{userId}/flagbot` and `DELETE /api/users/{userId}/unflagbot`. Every reactor replica reloads its flagbotted users and robots on that message, on Redis reconnect, and every 10 minutes. A failed publish does not fail the request.
+- `SpectBackend.Reactor` service (`spect-comment-reactor` in `docker-compose.yaml`). It consumes the `comments` Kafka topic, which the processor publishes after a comment is saved, in its own consumer group (`spect-comment-reactor`). For each comment it reports flagbotted users' comments with every robot, upvotes comments containing a vertical "ész" as the Regor user, and sends the regoring push notification. A failing reaction is logged and does not block the others.
+- `spect-user-worker` publishes `flagbot:{userId}` or `unflagbot:{userId}` on the Redis channel `spect:flagbot-changed` after `PUT /users/{userId}/flagbot` and `DELETE /users/{userId}/unflagbot`. The API proxies `/api/users/{userId}/flagbot`, `/api/users/{userId}/unflagbot` and `/api/robots` to it. Every reactor replica reloads its flagbotted users and robots on that message, on Redis reconnect, and every 10 minutes. A failed publish does not fail the request.
 - `KAFKA_COMMENTS_MIN_PARTITIONS` on the reactor raises the `comments` topic to at least that many partitions at startup (default `2` in `docker-compose.yaml`, `0` leaves the topic untouched). Reactor replicas share the topic's partitions, so run no more replicas than partitions.
 
 ### Changed
+- The reactor loads flagbotted user IDs from `GET /users/flagbotted` and robots from `GET /robots` on `spect-user-worker` (`USER_WORKER_URL`, `http://spect-user-worker:6525` in `docker-compose.yaml`) instead of MongoDB, and waits for the user worker to be healthy. If a reload fails, it keeps the previous list and retries after 10 seconds. Firebase registrations and watched forums are still read from MongoDB.
+- `GET /api/users/flagbotted` now returns the user worker's response unchanged: `string[]` of user IDs instead of `User[]`. Clients that read user objects from it must be updated.
+- The API's `/api/robots` routes and flagbot routes are forwarded to `spect-user-worker`. The API no longer publishes to Redis and no longer writes the `flagbot` field or `robots` collection itself. `DisqusWriteService` still reads robots from MongoDB.
 - `SpectBackend.Processor` no longer reports, upvotes or sends push notifications, and no longer needs the Firebase credentials (`CREDENTIALS_DIR`, `/creds`). It still saves regorings and publishes them to the `regorings` topic.
 - `KafkaMessagingService` and the reactor share one set of JSON options (`KafkaJson.Options`).
+
+### Deployment
+- `docker-compose.yaml`: the reactor gets `USER_WORKER_URL=http://spect-user-worker:6525` and waits for `spect-user-worker` to start, so it can reach the user worker. The processor no longer has these, and its `spect-user-worker` dependency is removed.
+- `docker-compose.yaml`: `spect-comment-broker` gets `LIVE_STREAM_MAX_THREADS=500`, `OUTDATED_USERS_CRON=30 11,23 * * *` and `USER_WORKER_URL=http://spect-user-worker:6525`.
+- `docker-compose.yaml`: `spect-ui` no longer depends on `spect-api` and `spect-comment-broker`. Its health check calls `/healthz` every 15 seconds with a 3-second timeout, and `/regor/spect-images` is mounted read-only at `/spect-media`.
+
 
 ## 2026-11-23-3
 
