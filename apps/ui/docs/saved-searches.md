@@ -10,9 +10,9 @@ The app has no user accounts, so saved searches are **shared by everyone** who u
 
 | Saved | Not saved |
 | --- | --- |
-| `texts`, `userIds`, `forumIds`, `op` | The result limit (`l`) and the offset (`o`) |
+| `texts`, `userIds`, `forumIds`, `op` | The page size (`l`) and the offset (`o`) |
 
-The limit is a per-device preference (NGXS `CommentSearchState`), and the comment search page already overrides the limit of a URL with it. Saving it would only mislead.
+The search page loads results in pages as you scroll and always uses its own page size (`COMMENT_SEARCH_PAGE_SIZE`), overriding the `l` of a URL. Saving it would only mislead.
 
 Running a saved search is a plain navigation to `/comment-search?s={base64}`, the same URL the search page builds itself (`CommentSearchContext.toBase64()`), so the search page needs no special case and the link can be opened in a new tab.
 

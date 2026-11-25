@@ -40,7 +40,6 @@ import { hu } from 'date-fns/locale';
 import { setDefaultOptions } from 'date-fns';
 import { MediaState } from '@app/store/media/media.state';
 import { SearchState } from '@app/store/search/search.state';
-import { CommentSearchState } from '@app/store/comment-search/comment-search.state';
 import { SettingsState } from '@app/store/settings/settings.state';
 import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
 import { NotificationState } from '@app/store/notification/notification.state';
@@ -77,7 +76,6 @@ bootstrapApplication(AppComponent, {
             VoteState,
             MediaState,
             SearchState,
-            CommentSearchState,
             SettingsState,
             InteractionViewState,
             NotificationState,
@@ -97,7 +95,6 @@ bootstrapApplication(AppComponent, {
                'settings',
                'interactionView',
                'cadreSheet',
-               'commentSearch.limit',
             ],
          }),
       ),

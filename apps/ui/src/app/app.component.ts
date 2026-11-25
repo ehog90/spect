@@ -1,7 +1,6 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { CommentSearchContext } from './entities/comment-search-context';
-import { CommentSearchState } from './store/comment-search/comment-search.state';
 import { Store } from '@ngxs/store';
 
 import { LiveDataService } from './services/live-data.service';
@@ -86,12 +85,7 @@ export class AppComponent implements OnInit {
 
    public get searchQueryParams() {
       return this.searchString
-         ? {
-              s: CommentSearchContext.createSimple(
-                 this.searchString,
-                 this.store.selectSnapshot(CommentSearchState.getLimit),
-              ).toBase64(),
-           }
+         ? { s: CommentSearchContext.createSimple(this.searchString).toBase64() }
          : {};
    }
 

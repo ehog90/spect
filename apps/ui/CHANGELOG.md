@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-25-1
+
+### Changed
+
+- Comment search no longer has a result limit. It loads 50 comments at a time and requests the next page (`before` cursor of the oldest loaded comment) as you scroll near the end of the list, until the server has nothing more. A failed page shows a retry button. The **Keresési limit** slider and the NGXS `commentSearch` state are removed.
+
 ## 2026-11-23-1
 
 ### Added

@@ -16,11 +16,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VirtualRowDirective } from '@app/directives/virtual-row.directive';
-import { CommentSearchContext } from '@app/entities/comment-search-context';
-import { CommentSearchState } from '@app/store/comment-search/comment-search.state';
-import { SetCommentSearchLimit } from '@app/store/comment-search/comment-search.actions';
-import { Store } from '@ngxs/store';
+import { COMMENT_SEARCH_PAGE_SIZE, CommentSearchContext } from '@app/entities/comment-search-context';
 import { Comment } from '@app/types/comment.type';
+import { buildBeforeCursor } from '@app/utils/comment-cursor';
 import { countLines } from '@app/utils/text';
 import { commentSearchText, normalizeSearchText } from '@helpers/chronology.helper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -28,6 +26,7 @@ import { CommentDataService } from '@services/data/comment-data.service';
 import { SavedSearchDataService } from '@services/data/saved-search-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
 import { ToastService } from '@services/toast.service';
+import { ViewportObserverService } from '@services/viewport-observer.service';
 import {
    observeWindowOffset,
    observeWindowRect,
@@ -44,7 +43,6 @@ import { ForumBadgeComponent } from '../../forum-badge/forum-badge.component';
 import { UserBadgeComponent } from '../../user-badge/user-badge.component';
 import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component';
 import { UiForumSearchComponent } from '../../ui/search/ui-forum-search.component';
-import { RangeSelectorComponent } from '../../range-selector/range-selector.component';
 import { CommentComponent } from '../../comment/comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
 import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-segmented.component';
@@ -68,7 +66,6 @@ const LIST_TOP_CLEARANCE_PX = 150;
       UserBadgeComponent,
       UiUserSearchComponent,
       UiForumSearchComponent,
-      RangeSelectorComponent,
       CommentComponent,
       UiButtonComponent,
       UiSegmentedComponent,
@@ -80,7 +77,7 @@ export class CommentSearchComponent {
    private readonly activatedRoute = inject(ActivatedRoute);
    private readonly router = inject(Router);
    private readonly cdr = inject(ChangeDetectorRef);
-   private readonly store = inject(Store);
+   private readonly viewportObserver = inject(ViewportObserverService);
    private readonly modalWindowService = inject(ModalWindowService);
    private readonly savedSearchDataService = inject(SavedSearchDataService);
    private readonly toastService = inject(ToastService);
@@ -90,8 +87,10 @@ export class CommentSearchComponent {
    public commentSearchSubscription: Subscription | null = null;
    public countLines = countLines;
    public readonly results = signal<Comment[] | null>(null);
+   /** True once a page came back short, so there is nothing left to load. */
+   public readonly exhausted = signal(false);
    public readonly skeletonRows = [0, 1, 2];
-   public searchContext = this.createSearchContext();
+   public searchContext = CommentSearchContext.create();
    public searchTriggered$ = new Subject<string>();
    public streamMonitor = createMonitorSignal();
    public readonly opOptions: UiSegmentedOption[] = [
@@ -105,6 +104,7 @@ export class CommentSearchComponent {
 
    public readonly filterText = signal('');
    /** The search terms as they were when the search started, so editing the form does not change the highlights. */
+   private searchedContext = this.searchContext;
    private readonly searchedTerms = signal<string[]>([]);
    private readonly normalizedFilter = computed(() => normalizeSearchText(this.filterText().trim()));
    private readonly haystacks = new WeakMap<Comment, string>();
@@ -116,6 +116,18 @@ export class CommentSearchComponent {
    public readonly highlightTerms = computed(() => (this.filterText().trim() ? null : this.searchedTerms()));
 
    // #endregion Quick filter
+
+   // #region Paging
+
+   /** Only rendered while idle, so every finished page registers a fresh observation. */
+   private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
+   /** Cursor of the oldest loaded comment; the next page continues after it. */
+   private readonly cursor = computed(() => {
+      const last = this.results()?.at(-1);
+      return last ? buildBeforeCursor(last.commentBody.time, last.commentBody.disqusId) : undefined;
+   });
+
+   // #endregion Paging
 
    // #region Virtualization
 
@@ -142,28 +154,60 @@ export class CommentSearchComponent {
          )
          .subscribe((base64searchContext) => {
             this.searchContext = CommentSearchContext.fromBase64(base64searchContext);
-            this.searchContext.l = this.store.selectSnapshot(CommentSearchState.getLimit);
+            this.searchContext.l = COMMENT_SEARCH_PAGE_SIZE;
+            // Later pages must keep using the criteria of this search, not whatever the form is edited to meanwhile.
+            this.searchedContext = CommentSearchContext.fromBase64(this.searchContext.toBase64());
             this.searchedTerms.set([...this.searchContext.t]);
             this.filterText.set('');
+            this.exhausted.set(false);
             this.results.set([]);
             this.cdr.markForCheck();
             this.cancelSearch();
-            this.commentSearchSubscription = this.commentDataService
-               .searchCommentsV2EventStream(this.searchContext)
-               .pipe(
-                  monitorSignal(this.streamMonitor),
-                  finalize(() => this.streamMonitor.setInactive()),
-                  untilDestroyed(this),
-               )
-               .subscribe((result) =>
-                  this.results.update((results) => (results ? [...results, result] : results)),
-               );
+            this.loadMore();
          });
+
+      effect((onCleanup) => {
+         const sentinel = this.sentinel()?.nativeElement;
+         if (sentinel) {
+            onCleanup(
+               this.viewportObserver.whenNearViewport(sentinel, () => this.loadMore()) ?? (() => undefined),
+            );
+         }
+      });
    }
 
    // #endregion Constructors (1)
 
    // #region Public Methods (5)
+
+   /** Loads the next page; the stream is closed as soon as the page is full. */
+   public loadMore() {
+      if (!this.results() || this.exhausted() || this.streamMonitor().isActive) {
+         return;
+      }
+      let received = 0;
+      this.commentSearchSubscription = this.commentDataService
+         .searchCommentsV2EventStream(this.searchedContext, this.cursor())
+         .pipe(
+            take(COMMENT_SEARCH_PAGE_SIZE),
+            monitorSignal(this.streamMonitor),
+            finalize(() => this.streamMonitor.setInactive()),
+            untilDestroyed(this),
+         )
+         .subscribe({
+            next: (result) => {
+               received++;
+               this.results.update((results) => (results ? [...results, result] : results));
+            },
+            // The monitor keeps the error for the retry button.
+            error: () => undefined,
+            complete: () => {
+               if (received < COMMENT_SEARCH_PAGE_SIZE) {
+                  this.exhausted.set(true);
+               }
+            },
+         });
+   }
 
    // Closes the event stream so the server stops working on abandoned queries.
    @HostListener('window:pagehide')
@@ -185,11 +229,6 @@ export class CommentSearchComponent {
 
    public insertEsz() {
       this.searchContext.insertText('É\nS\nZ');
-   }
-
-   public setLimit(limit: number) {
-      this.searchContext.l = limit;
-      this.store.dispatch(new SetCommentSearchLimit(limit));
    }
 
    public setOp(op: string) {
@@ -246,12 +285,6 @@ export class CommentSearchComponent {
    }
 
    // #endregion Public Methods (5)
-
-   private createSearchContext() {
-      const context = CommentSearchContext.create();
-      context.l = this.store.selectSnapshot(CommentSearchState.getLimit);
-      return context;
-   }
 
    private haystack(comment: Comment): string {
       let text = this.haystacks.get(comment);

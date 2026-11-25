@@ -3,6 +3,9 @@ import { deburr, uniq } from '@helpers/array-utils';
 import { encode, decode } from '@frsource/base64';
 import type { SavedSearchQuery } from '@app/types/search.type';
 
+/** Comments requested per page; the search loads the next page as the results are scrolled. */
+export const COMMENT_SEARCH_PAGE_SIZE = 50;
+
 export type TextSearchLogicalOperator = 'AND' | 'OR';
 
 export type CommentSearchContextData = {
@@ -22,7 +25,7 @@ export class CommentSearchContext implements CommentSearchContextData {
    // #region Properties (6)
 
    public f: string[] = [];
-   public l = 100;
+   public l = COMMENT_SEARCH_PAGE_SIZE;
    public op: TextSearchLogicalOperator = 'AND';
    public o = 0;
    public t: string[] = [];
@@ -97,7 +100,7 @@ export class CommentSearchContext implements CommentSearchContextData {
    public static create() {
       return new CommentSearchContext({
          o: 0,
-         l: 100,
+         l: COMMENT_SEARCH_PAGE_SIZE,
          f: [],
          u: [],
          t: [''],
@@ -105,10 +108,10 @@ export class CommentSearchContext implements CommentSearchContextData {
       });
    }
 
-   public static createSimple(searchString: string, limit = 100) {
+   public static createSimple(searchString: string) {
       return new CommentSearchContext({
          o: 0,
-         l: limit,
+         l: COMMENT_SEARCH_PAGE_SIZE,
          f: [],
          u: [],
          t: [searchString],
@@ -121,10 +124,10 @@ export class CommentSearchContext implements CommentSearchContextData {
       return new CommentSearchContext(obj);
    }
 
-   public static fromSavedQuery(query: SavedSearchQuery, limit = 100): CommentSearchContext {
+   public static fromSavedQuery(query: SavedSearchQuery): CommentSearchContext {
       return new CommentSearchContext({
          o: 0,
-         l: limit,
+         l: COMMENT_SEARCH_PAGE_SIZE,
          f: [...query.forumIds],
          u: [...query.userIds],
          t: [...query.texts],
