@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-25-1] - 2026-11-25
+
+### Added
+
+- Kafka consumer for the `spect-container-metrics` topic (overridable via `KAFKA_METRICS_TOPIC`): receives per-container resource metrics published by `spect-container-monitor` every 30 seconds.
+- Socket.IO event `container_metrics` on the `/live` path, in the `container_metrics` room. Clients send `join-room` with `container_metrics` to subscribe. On join, all currently stored container entries are sent immediately (one event per container). Each subsequent Kafka message is broadcast to the room as it arrives.
+- In-memory store in the gateway: `Map<string, ContainerMetricsMessage>` keyed by `serviceName/replicaIndex`. Joining clients receive the full current state; there is no TTL (metrics update continuously).
+- `ContainerMetricsMessage` type in `src/types/live-events.types.ts`, matching the JSON payload from `spect-container-monitor`.
+- `ContainerMetricsConsumerService` in `src/kafka/container-metrics-consumer.service.ts` with per-key catch-up: on startup it reads the topic from the beginning, tracks the latest message per `serviceName/replicaIndex` key across all partitions, and emits the full set once every partition has reached its high watermark.
+- Documentation for the Kafka topic, the message schema, and the Socket.IO consumer in [consumers.md](docs/consumers.md).
+
 ## [2026-11-11-1] - 2026-11-11
 
 ### Added

@@ -14,6 +14,7 @@ import type { Server, Socket } from 'socket.io';
 import type {
   BackfillProgressMessage,
   Comment,
+  ContainerMetricsMessage,
   LiveThreadsMessage,
   RecentActiveUsersMessage,
   SavedMedia,
@@ -43,6 +44,7 @@ export class LiveEventsGateway
   private recentActiveUsers: RecentActiveUsersMessage | null = null;
   private outdatedUsersBackfillProgress: OutdatedUsersBackfillProgressMessage | null = null;
   private outdatedUsersBackfillProgressTimestamp: number | null = null;
+  private readonly containerMetrics = new Map<string, ContainerMetricsMessage>();
 
   @WebSocketServer()
   private server: Server<LiveEventsClientEvents, LiveEventsServerEvents>;
@@ -82,6 +84,12 @@ export class LiveEventsGateway
     if (room === LIVE_EVENT_ROOMS.recent_active_users && this.recentActiveUsers) {
       client.emit('recent_active_users', this.recentActiveUsers);
       this.logger.log(`📡 Sent recent active users state to client ${client.id}`);
+    }
+    if (room === LIVE_EVENT_ROOMS.container_metrics && this.containerMetrics.size > 0) {
+      for (const metrics of this.containerMetrics.values()) {
+        client.emit('container_metrics', metrics);
+      }
+      this.logger.log(`📡 Sent ${this.containerMetrics.size} container metrics entries to client ${client.id}`);
     }
   }
 
@@ -217,6 +225,14 @@ export class LiveEventsGateway
       .emit('outdated_users_backfill_progress', message);
     this.logger.log(
       `🔄 Emitted outdated users backfill progress: ${message.status} (${message.processed}/${message.total ?? '?'} users, ${message.updated} updated, ${message.failed} failed)`,
+    );
+  }
+
+  emitContainerMetrics(message: ContainerMetricsMessage): void {
+    this.containerMetrics.set(`${message.serviceName}/${message.replicaIndex}`, message);
+    this.server.to(LIVE_EVENT_ROOMS.container_metrics).emit('container_metrics', message);
+    this.logger.log(
+      `📊 Emitted container metrics for ${message.serviceName}/${message.replicaIndex}: cpu=${message.cpuUsagePercent.toFixed(1)}% mem=${message.memoryUsagePercent.toFixed(1)}%`,
     );
   }
 

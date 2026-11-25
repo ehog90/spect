@@ -1,6 +1,7 @@
 import type {
   BackfillProgressMessage,
   Comment,
+  ContainerMetricsMessage,
   LiveThreadsMessage,
   RecentActiveUsersMessage,
   SavedMedia,
@@ -19,6 +20,7 @@ export const LIVE_EVENT_ROOMS = {
   backfill_progress: 'backfill_progress',
   recent_active_users: 'recent_active_users',
   outdated_users_backfill_progress: 'outdated_users_backfill_progress',
+  container_metrics: 'container_metrics',
 } as const;
 
 export type LiveEventRoom =
@@ -45,4 +47,5 @@ export type LiveEventsServerEvents = {
   backfill_progress: (message: BackfillProgressMessage) => void;
   recent_active_users: (message: RecentActiveUsersMessage) => void;
   outdated_users_backfill_progress: (message: OutdatedUsersBackfillProgressMessage) => void;
+  container_metrics: (message: ContainerMetricsMessage) => void;
 };

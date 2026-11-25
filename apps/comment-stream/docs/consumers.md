@@ -349,3 +349,83 @@ socket.on('outdated_users_backfill_progress', (message: OutdatedUsersBackfillPro
 - Each later Kafka message is broadcast to the room as an `outdated_users_backfill_progress` event with the same payload.
 - Progress is emitted when counting starts, once the total is known, every 100 users processed, and once more when the run completes.
 
+## Container metrics
+
+Kafka topic `spect-container-metrics` (overridable via `KAFKA_METRICS_TOPIC`) carries resource metrics published by `spect-container-monitor`. One message is published per container per collection cycle (every 30 seconds by default). Each message represents the current resource usage of one container.
+
+The message key is `{serviceName}/{replicaIndex}` (e.g. `spect-api/2`), which routes all messages for a given replica to the same partition. Consumers always see a consistent time series per replica without cross-partition merging.
+
+```ts
+type ContainerMetricsMessage = {
+  // MongoDB ObjectId string
+  id: string;
+  // First 12 characters of the Docker container ID
+  containerId: string;
+  // Container name without the leading "/"
+  containerName: string;
+  // com.docker.compose.service label; falls back to container name for non-Compose containers
+  serviceName: string;
+  // com.docker.compose.container-number parsed to 1-based int; 1 when absent
+  replicaIndex: number;
+  // UTC ISO-8601 timestamp of when this sample was collected
+  collectedAt: string;
+  // Hostname of the spect-container-monitor instance that collected this sample
+  collectorHost: string;
+
+  // % of total host CPU used by this container across all cores.
+  // Values above 100 are possible on multi-core hosts.
+  cpuUsagePercent: number;
+
+  // Working-set bytes (usage minus page cache)
+  memoryUsageBytes: number;
+  // Container memory limit in bytes; 0 means unlimited / host total
+  memoryLimitBytes: number;
+  // memoryUsageBytes / memoryLimitBytes × 100; 0 when memoryLimitBytes is 0
+  memoryUsagePercent: number;
+
+  // Cumulative counters since container start, summed across all interfaces.
+  // Compute rate = (current - previous) / intervalSeconds.
+  networkRxBytes: number;
+  networkTxBytes: number;
+
+  // Cumulative block I/O counters since container start.
+  blockReadBytes: number;
+  blockWriteBytes: number;
+};
+```
+
+### How this service consumes the topic
+
+The consumer reads the topic from the beginning on each process start (new consumer group per start, like all snapshot consumers in this service). On startup it records the high watermark of every partition, holds all messages back, and tracks the latest message per `serviceName/replicaIndex` key. Once every partition has been read up to its high watermark, it emits one `container_metrics` event per container to any connected clients in the room. After catch-up each incoming message is forwarded immediately.
+
+Malformed JSON messages are logged and skipped. Keep the topic compacted (or retention short) so catch-up stays fast.
+
+### Socket.IO
+
+Clients must join the room to receive metrics:
+
+```ts
+import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:3000', { path: '/live' });
+
+socket.emit('join-room', 'container_metrics');
+
+// Build a local map of serviceName/replicaIndex → latest metrics.
+// Each event carries one container's latest sample.
+const metrics = new Map<string, ContainerMetricsMessage>();
+
+socket.on('container_metrics', (message: ContainerMetricsMessage) => {
+  metrics.set(`${message.serviceName}/${message.replicaIndex}`, message);
+});
+```
+
+- Clients send `join-room` with `'container_metrics'` to subscribe.
+- On join, the service emits one `container_metrics` event per container currently in its in-memory store. If no metrics have been received yet, nothing is sent.
+- After join, each new Kafka message is broadcast to the room as a `container_metrics` event with the same payload.
+- Group by `serviceName` and aggregate across `replicaIndex` values to get service-level totals.
+- Network and block I/O fields are **cumulative** counters. Subtract consecutive samples to compute rates:
+  ```ts
+  const rxRate = (current.networkRxBytes - previous.networkRxBytes) / intervalSeconds;
+  ```
+

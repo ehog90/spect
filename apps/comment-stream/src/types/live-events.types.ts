@@ -145,3 +145,21 @@ export type OutdatedUsersBackfillProgressMessage = {
    failed: number;
    updatedAt: string;
 };
+
+export type ContainerMetricsMessage = {
+   id: string;
+   containerId: string;
+   containerName: string;
+   serviceName: string;
+   replicaIndex: number;
+   collectedAt: string;
+   collectorHost: string;
+   cpuUsagePercent: number;
+   memoryUsageBytes: number;
+   memoryLimitBytes: number;
+   memoryUsagePercent: number;
+   networkRxBytes: number;
+   networkTxBytes: number;
+   blockReadBytes: number;
+   blockWriteBytes: number;
+};
