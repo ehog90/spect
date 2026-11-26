@@ -190,8 +190,66 @@ $wide: 1100px;
    }
 }
 
+.cmr-legend-item {
+   display: flex;
+   align-items: stretch;
+   gap: 0.15rem;
+   min-width: 0;
+}
+
+// In the two-column legend, the group and its services take the whole width.
+.cmr-legend-item-group,
+.cmr-legend-item-child {
+   grid-column: 1 / -1;
+}
+
+// Services inside "Egyéb": indented under the group row, with a guide line.
+.cmr-legend-item-child {
+   margin-left: 1.15rem;
+   padding-left: 0.5rem;
+   border-left: 2px solid rgba(var(--bs-primary-rgb), 0.18);
+
+   .cmr-legend-row {
+      min-height: 2.6rem;
+   }
+
+   .cmr-legend-icon {
+      width: 1.6rem;
+      height: 1.6rem;
+      font-size: 0.7rem;
+   }
+}
+
+.cmr-legend-expand {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   // 44px touch target.
+   width: 2.75rem;
+   border: 0;
+   border-radius: 0.8rem;
+   background: transparent;
+   color: inherit;
+   font-size: 0.8rem;
+   cursor: pointer;
+   opacity: 0.75;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.12);
+      opacity: 1;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
+}
+
 .cmr-legend-row {
    --entity: var(--bs-primary);
+   flex: 1 1 auto;
+   min-width: 0;
 
    position: relative;
    display: grid;

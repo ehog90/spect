@@ -31,6 +31,8 @@ import {
 import {
    HISTORY_RANGES,
    METRIC_LABELS,
+   OTHER_ENTITY_ID,
+   OTHER_ENTITY_LABEL,
    addUsage,
    emptyUsage,
    formatChartTick,
@@ -39,7 +41,9 @@ import {
    metricDetail,
    metricValue,
    historyToCycles,
+   otherShade,
 } from '@helpers/container-metrics.helper';
+import { ContainerServiceIconComponent } from './container-service-icon.component';
 import { ContainerMetricsDataService } from '@services/data/container-metrics-data.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 import * as Highcharts from 'highcharts';
@@ -73,7 +77,7 @@ type ChartColors = {
    selector: 'regor-container-resource-panel',
    templateUrl: './container-resource-panel.component.html',
    styleUrls: ['./container-resource-panel.component.scss'],
-   imports: [DecimalPipe, FaIconComponent, ChartModule, UiSegmentedComponent],
+   imports: [DecimalPipe, FaIconComponent, ChartModule, UiSegmentedComponent, ContainerServiceIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContainerResourcePanelComponent {
@@ -91,6 +95,8 @@ export class ContainerResourcePanelComponent {
 
    public readonly metric = signal<ContainerMetricKind>('cpu');
    public readonly hidden = signal<ReadonlySet<string>>(new Set());
+   /** Whether the services inside "Egyéb" are listed in the legend. */
+   public readonly otherExpanded = signal(true);
 
    public readonly metricOptions: UiSegmentedOption[] = [
       { id: 'cpu', label: 'CPU', icon: ['fas', 'microchip'] },
@@ -187,27 +193,59 @@ export class ContainerResourcePanelComponent {
       const kind = this.metric();
       const hidden = this.hidden();
       const usage = this.entityUsage();
-      const rows = this.entities().map((entity) => {
+      const expanded = this.otherExpanded();
+      const items = this.entities().map((entity) => {
          const u = usage.get(entity.id) ?? emptyUsage();
          return { entity, u, value: metricValue(kind, u) };
       });
-      const total = rows.reduce((sum, r) => (hidden.has(r.entity.id) ? sum : sum + (r.value ?? 0)), 0);
+      const total = items.reduce((sum, r) => (hidden.has(r.entity.id) ? sum : sum + (r.value ?? 0)), 0);
 
-      return rows.map(({ entity, u, value }) => {
+      const rowOf = ({ entity, u, value }: (typeof items)[number], level: 0 | 1): ContainerLegendRow => {
          const isHidden = hidden.has(entity.id);
-         const members = entity.members.length > 1 ? ` (${entity.members.join(', ')})` : '';
          return {
             id: entity.id,
             label: entity.label,
             icon: entity.icon,
+            brand: entity.brand,
             color: entity.color,
             value: u.replicas === 0 ? '—' : value === null ? '…' : formatMetric(kind, value),
             detail: u.replicas === 0 ? 'nem jelent' : metricDetail(kind, u),
             share: !isHidden && total > 0 && value !== null ? (value / total) * 100 : null,
             hidden: isHidden,
-            title: `${entity.label}${members}: ${isHidden ? 'megjelenítés' : 'elrejtés'}`,
+            title: `${entity.label}: ${isHidden ? 'megjelenítés' : 'elrejtés'}`,
+            level,
+            expandable: false,
+            expanded: false,
          };
+      };
+
+      const rows = items.filter((r) => r.entity.group === null).map((r) => rowOf(r, 0));
+      const children = items.filter((r) => r.entity.group !== null);
+      if (children.length === 0) return rows;
+
+      // "Egyéb": one row for the sum, then (when open) every service in it.
+      const childRows = children.map((r) => rowOf(r, 1));
+      const known = children.filter((r) => r.value !== null);
+      const sum = known.reduce((acc, r) => acc + (r.value ?? 0), 0);
+      const allHidden = children.every((r) => hidden.has(r.entity.id));
+      const shares = childRows.filter((r) => r.share !== null);
+      rows.push({
+         id: OTHER_ENTITY_ID,
+         label: OTHER_ENTITY_LABEL,
+         icon: 'ellipsis',
+         brand: null,
+         color: otherShade(0, 1, this.dark()),
+         value: known.length > 0 ? formatMetric(kind, sum) : '…',
+         detail: `${children.length} szolgáltatás`,
+         share: shares.length > 0 ? shares.reduce((acc, r) => acc + (r.share ?? 0), 0) : null,
+         hidden: allHidden,
+         title: `${OTHER_ENTITY_LABEL}: ${allHidden ? 'megjelenítés' : 'elrejtés'}`,
+         level: 0,
+         expandable: true,
+         expanded,
       });
+      if (expanded) rows.push(...childRows);
+      return rows;
    });
 
    public readonly total = computed(() => {
@@ -341,10 +379,22 @@ export class ContainerResourcePanelComponent {
       this.metric.set(id as ContainerMetricKind);
    }
 
+   /** The entity ids a legend id stands for: itself, or the services of a group. */
+   private idsOf(id: string): string[] {
+      const members = this.entities().filter((e) => e.group === id);
+      return members.length > 0 ? members.map((e) => e.id) : [id];
+   }
+
+   public toggleExpanded(): void {
+      this.otherExpanded.update((open) => !open);
+   }
+
    public toggle(id: string): void {
+      const ids = this.idsOf(id);
       this.hidden.update((set) => {
          const next = new Set(set);
-         if (!next.delete(id)) next.add(id);
+         if (ids.every((i) => next.has(i))) ids.forEach((i) => next.delete(i));
+         else ids.forEach((i) => next.add(i));
          // Hiding the last visible entity would leave both charts empty; show everything again instead.
          return next.size >= this.entities().length ? new Set() : next;
       });
@@ -356,24 +406,30 @@ export class ContainerResourcePanelComponent {
 
    /** Only this entity stays visible; again on the same one shows everything. */
    public solo(id: string): void {
+      const keep = new Set(this.idsOf(id));
       const others = this.entities()
          .map((e) => e.id)
-         .filter((e) => e !== id);
-      const alreadySolo = others.every((e) => this.hidden().has(e)) && !this.hidden().has(id);
+         .filter((e) => !keep.has(e));
+      const alreadySolo =
+         others.every((e) => this.hidden().has(e)) && [...keep].every((e) => !this.hidden().has(e));
       this.hidden.set(alreadySolo ? new Set() : new Set(others));
    }
 
    public highlight(id: string | null): void {
+      const ids = id === null ? null : new Set(this.idsOf(id));
       const trend = this.trendChart.ref;
       if (trend) {
          for (const series of trend.series) {
-            series.setState(id === null ? '' : series.options.id === id ? 'hover' : 'inactive', true);
+            series.setState(
+               ids === null ? '' : ids.has(String(series.options.id)) ? 'hover' : 'inactive',
+               true,
+            );
          }
       }
       const split = this.splitChart.ref;
       if (split?.series[0]) {
          for (const point of split.series[0].points) {
-            point.setState(id !== null && point.options.id === id ? 'hover' : '');
+            point.setState(ids?.has(String(point.options.id)) ? 'hover' : '');
          }
       }
    }
@@ -442,6 +498,7 @@ export class ContainerResourcePanelComponent {
                   id: entity.id,
                   name: entity.label,
                   color: entity.color,
+                  dashStyle: entity.dash as Highcharts.DashStyleValue,
                   visible: !hidden.has(entity.id),
                   data,
                },
@@ -450,8 +507,20 @@ export class ContainerResourcePanelComponent {
             );
             continue;
          }
-         if (series.color !== entity.color || series.name !== entity.label) {
-            series.update({ type: 'spline', color: entity.color, name: entity.label }, false);
+         if (
+            series.color !== entity.color ||
+            series.name !== entity.label ||
+            (series.options as Highcharts.SeriesSplineOptions).dashStyle !== entity.dash
+         ) {
+            series.update(
+               {
+                  type: 'spline',
+                  color: entity.color,
+                  name: entity.label,
+                  dashStyle: entity.dash as Highcharts.DashStyleValue,
+               },
+               false,
+            );
          }
          if (series.visible === hidden.has(entity.id)) series.setVisible(!hidden.has(entity.id), false);
          series.setData(data, false, false, false);

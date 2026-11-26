@@ -1,7 +1,9 @@
 @let s = service();
 <article class="sc" [attr.aria-label]="s.label">
    <header class="sc-head">
-      <span class="sc-icon" aria-hidden="true"><fa-icon [icon]="['fas', s.icon]" /></span>
+      <span class="sc-icon" aria-hidden="true"
+         ><regor-container-service-icon [icon]="s.icon" [brand]="s.brand"
+      /></span>
       <div class="sc-name">
          <h4 class="sc-label">{{ s.label }}</h4>
          <span class="sc-raw">{{ s.name }}</span>

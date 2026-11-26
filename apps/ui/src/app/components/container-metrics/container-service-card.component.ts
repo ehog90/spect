@@ -9,6 +9,7 @@ import {
    formatRate,
    memorySeverity,
 } from '@helpers/container-metrics.helper';
+import { ContainerServiceIconComponent } from './container-service-icon.component';
 import { ContainerSparklineComponent } from './container-sparkline.component';
 
 /** One Compose service: totals over its reporting replicas, then one compact row per replica. */
@@ -16,7 +17,7 @@ import { ContainerSparklineComponent } from './container-sparkline.component';
    selector: 'regor-container-service-card',
    templateUrl: './container-service-card.component.html',
    styleUrls: ['./container-service-card.component.scss'],
-   imports: [FaIconComponent, ContainerSparklineComponent],
+   imports: [FaIconComponent, ContainerSparklineComponent, ContainerServiceIconComponent],
    changeDetection: ChangeDetectionStrategy.OnPush,
    host: {
       '[style.--entity]': 'service().color',

@@ -21,8 +21,8 @@ import type {
    ServiceView,
 } from '@app/types/container-metrics.type';
 import {
+   OTHER_DASHES,
    OTHER_ENTITY_ID,
-   OTHER_ENTITY_LABEL,
    addUsage,
    cpuSeverity,
    emptyUsage,
@@ -33,6 +33,7 @@ import {
    formatRate,
    historyToCycles,
    memorySeverity,
+   otherShade,
    servicePreset,
    slotColor,
    sparklinePath,
@@ -148,6 +149,7 @@ export class ContainerMetricsPageComponent implements OnInit {
             name,
             label: preset.label,
             icon: preset.icon,
+            brand: preset.brand ?? null,
             color: slotColor(preset.colorSlot, dark),
             charted: preset.colorSlot !== undefined,
             order: preset.colorSlot ?? UNCHARTED_ORDER,
@@ -182,20 +184,30 @@ export class ContainerMetricsPageComponent implements OnInit {
    /** The charted services in palette order, then everything else folded into one "Egyéb" series. */
    public readonly chartEntities = computed<ContainerChartEntity[]>(() => {
       const services = this.services();
-      const entities: ContainerChartEntity[] = services
-         .filter((s) => s.charted)
-         .map((s) => ({ id: s.name, label: s.label, icon: s.icon, color: s.color, members: [s.name] }));
+      const dark = this.dark();
       const rest = services.filter((s) => !s.charted);
-      if (rest.length > 0) {
-         entities.push({
-            id: OTHER_ENTITY_ID,
-            label: rest.length === 1 ? rest[0].label : OTHER_ENTITY_LABEL,
-            icon: rest.length === 1 ? rest[0].icon : 'ellipsis',
-            color: slotColor(undefined, this.dark()),
-            members: rest.map((s) => s.name),
-         });
-      }
-      return entities;
+      // A single uncoloured service stands on its own; several are grouped as "Egyéb" and shown one by one.
+      const grouped = rest.length > 1;
+      const restIndex = new Map(rest.map((s, i) => [s.name, i] as const));
+
+      return services.map((s) => {
+         const index = restIndex.get(s.name);
+         return {
+            id: s.name,
+            label: s.label,
+            icon: s.icon,
+            brand: s.brand,
+            color:
+               index === undefined
+                  ? s.color
+                  : grouped
+                    ? otherShade(index, rest.length, dark)
+                    : slotColor(undefined, dark),
+            members: [s.name],
+            group: index !== undefined && grouped ? OTHER_ENTITY_ID : null,
+            dash: index !== undefined && grouped ? OTHER_DASHES[index % OTHER_DASHES.length] : 'Solid',
+         };
+      });
    });
 
    public readonly summary = computed(() => {

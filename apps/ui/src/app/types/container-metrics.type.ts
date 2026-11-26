@@ -9,10 +9,18 @@ export type ContainerServiceSort = 'default' | 'cpu' | 'memory';
 
 export type ContainerSeverity = 'ok' | 'warn' | 'crit';
 
+/** A brand logo as one SVG path in a 24 × 24 box (the shape of a `simple-icons` icon). */
+export type ContainerBrandGlyph = {
+   title: string;
+   path: string;
+};
+
 /** Display metadata for a known Compose service. */
 export type ContainerServicePreset = {
    label: string;
+   /** FontAwesome icon, used when there is no brand logo. */
    icon: IconName;
+   brand?: ContainerBrandGlyph;
    /** Index into the categorical chart palette; services without one are folded into "Egyéb" in the charts. */
    colorSlot?: number;
 };
@@ -106,6 +114,7 @@ export type ServiceView = {
    name: string;
    label: string;
    icon: IconName;
+   brand: ContainerBrandGlyph | null;
    color: string;
    /** Has its own colour in the charts (otherwise it is part of "Egyéb"). */
    charted: boolean;
@@ -136,15 +145,21 @@ export type ContainerChartEntity = {
    id: string;
    label: string;
    icon: IconName;
+   brand: ContainerBrandGlyph | null;
    color: string;
-   /** Service names folded into this entity. */
+   /** Service names behind this entity (one, since "Egyéb" is shown service by service). */
    members: readonly string[];
+   /** Id of the legend group this entity belongs to ("Egyéb"), if any. */
+   group: string | null;
+   /** Highcharts dash style of its line. */
+   dash: string;
 };
 
 export type ContainerLegendRow = {
    id: string;
    label: string;
    icon: IconName;
+   brand: ContainerBrandGlyph | null;
    color: string;
    value: string;
    detail: string | null;
@@ -152,6 +167,11 @@ export type ContainerLegendRow = {
    share: number | null;
    hidden: boolean;
    title: string;
+   /** 1 for a service inside a group. */
+   level: 0 | 1;
+   /** A group row can be folded open and shut. */
+   expandable: boolean;
+   expanded: boolean;
 };
 
 // #region History

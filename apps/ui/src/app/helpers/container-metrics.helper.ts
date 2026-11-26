@@ -10,26 +10,38 @@ import type {
    ServiceUsage,
    SparklinePath,
 } from '@app/types/container-metrics.type';
+import {
+   siAngular,
+   siApachekafka,
+   siDocker,
+   siDotnet,
+   siGo,
+   siModelcontextprotocol,
+   siMongodb,
+   siRedis,
+   siSocketdotio,
+} from 'simple-icons';
 
 /**
  * Known Compose services. The first eight get their own chart colour (`colorSlot`), in this order; every other
  * service keeps its icon but is folded into "Egyéb" in the charts, so the categorical palette never cycles.
  */
 export const CONTAINER_SERVICE_PRESETS: ReadonlyMap<string, ContainerServicePreset> = new Map([
-   ['spect-api', { label: 'API', icon: 'plug', colorSlot: 0 }],
-   ['spect-ui', { label: 'UI', icon: 'display', colorSlot: 1 }],
-   ['spect-comment-broker', { label: 'Comment broker', icon: 'tower-broadcast', colorSlot: 2 }],
-   ['spect-comment-processor', { label: 'Comment processor', icon: 'gears', colorSlot: 3 }],
-   ['spect-comment-reactor', { label: 'Comment reactor', icon: 'atom', colorSlot: 4 }],
-   ['spect-mongo', { label: 'MongoDB', icon: 'leaf', colorSlot: 5 }],
-   ['spect-user-worker', { label: 'User worker', icon: 'user-gear', colorSlot: 6 }],
-   ['spect-redis', { label: 'Redis', icon: 'cubes-stacked', colorSlot: 7 }],
-   ['spect-comment-stream', { label: 'Comment stream', icon: 'wave-square' }],
-   ['spect-media-converter', { label: 'Media converter', icon: 'photo-film' }],
-   ['spect-redpanda', { label: 'Redpanda', icon: 'paw' }],
-   ['spect-redpanda-console', { label: 'Redpanda console', icon: 'terminal' }],
-   ['spect-docker-proxy', { label: 'Docker proxy', icon: 'shield-halved' }],
-   ['spect-container-monitor', { label: 'Container monitor', icon: 'gauge' }],
+   ['spect-api', { label: 'API', icon: 'plug', brand: siDotnet, colorSlot: 0 }],
+   ['spect-ui', { label: 'Felület', icon: 'display', brand: siAngular, colorSlot: 1 }],
+   ['spect-comment-broker', { label: 'Komment-közvetítő', icon: 'tower-broadcast', colorSlot: 2 }],
+   ['spect-comment-processor', { label: 'Komment-feldolgozó', icon: 'gears', colorSlot: 3 }],
+   ['spect-comment-reactor', { label: 'Komment-reaktor', icon: 'atom', colorSlot: 4 }],
+   ['spect-mongo', { label: 'MongoDB', icon: 'leaf', brand: siMongodb, colorSlot: 5 }],
+   ['spect-user-worker', { label: 'Felhasználó-feldolgozó', icon: 'user-gear', colorSlot: 6 }],
+   ['spect-redis', { label: 'Redis', icon: 'cubes-stacked', brand: siRedis, colorSlot: 7 }],
+   ['spect-comment-stream', { label: 'Socket.IO szerver', icon: 'wave-square', brand: siSocketdotio }],
+   ['spect-media-converter', { label: 'Médiakonvertáló', icon: 'photo-film', brand: siGo }],
+   ['spect-redpanda', { label: 'Redpanda', icon: 'paw', brand: siApachekafka }],
+   ['spect-redpanda-console', { label: 'Redpanda konzol', icon: 'terminal' }],
+   ['spect-docker-proxy', { label: 'Docker proxy', icon: 'shield-halved', brand: siDocker }],
+   ['spect-mcp', { label: 'MCP-szerver', icon: 'robot', brand: siModelcontextprotocol }],
+   ['spect-container-monitor', { label: 'Konténer-figyelő', icon: 'gauge' }],
 ] satisfies [string, ContainerServicePreset][]);
 
 const FALLBACK_ICON = 'cube';
@@ -51,6 +63,29 @@ const PALETTE_LIGHT = [
 const PALETTE_DARK = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
 const OTHER_LIGHT = '#8a8a8a';
 const OTHER_DARK = '#8f8f8f';
+
+/**
+ * Services without a palette slot are told apart by the lightness of one grey and, on lines, by the dash pattern,
+ * never by extra hues: a ninth categorical colour cannot be kept apart from the others.
+ */
+export const OTHER_DASHES = [
+   'Solid',
+   'ShortDash',
+   'Dot',
+   'LongDash',
+   'DashDot',
+   'ShortDot',
+   'LongDashDot',
+] as const;
+
+export function otherShade(index: number, count: number, dark: boolean): string {
+   const [from, to] = dark ? [0.5, 0.82] : [0.36, 0.68];
+   const lightness = count <= 1 ? (from + to) / 2 : from + ((to - from) * index) / (count - 1);
+   const channel = Math.round(lightness * 255)
+      .toString(16)
+      .padStart(2, '0');
+   return `#${channel}${channel}${channel}`;
+}
 
 export const OTHER_ENTITY_ID = '__other__';
 export const OTHER_ENTITY_LABEL = 'Egyéb';

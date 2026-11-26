@@ -10,6 +10,7 @@
 ### Changed
 
 - Container metrics page redesigned after the comment search: status header, six summary tiles with trends, resource panel (CPU / memory / network / disk as a split and a trend, with one clickable legend for both) and one card per service with per-replica meters. Known services have a fixed icon and colour (`CONTAINER_SERVICE_PRESETS`); the others are grouped as "Egyéb" in the charts.
+- Container metrics: services have brand logos where there is one (`simple-icons` is a new dependency: .NET, Angular, MongoDB, Redis, Socket.IO, Kafka, Docker, Go, MCP) and Hungarian names. In the charts, the services without their own colour are no longer lumped together: the legend's **Egyéb** row opens into one row per service, and the donut and trend show them separately in shades of grey (lines also differ by dash pattern).
 - `LiveDataService.containerMetrics` (a signal holding a map) is replaced by the `containerMetricsEvents` stream; the page keeps the state.
 
 ## 2026-11-25-2
