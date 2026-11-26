@@ -1,7 +1,12 @@
 import type {
+   ContainerHistoryPoint,
+   ContainerHistoryRangeOption,
+   ContainerHistoryResponse,
    ContainerMetricKind,
+   ContainerRates,
    ContainerSeverity,
    ContainerServicePreset,
+   MetricsCycle,
    ServiceUsage,
    SparklinePath,
 } from '@app/types/container-metrics.type';
@@ -195,6 +200,138 @@ export function worstSeverity(...levels: ContainerSeverity[]): ContainerSeverity
 }
 
 // #endregion Metrics
+
+// #region Rates and history
+
+/** The cumulative counters of a sample, whether it is a live message or a history bucket. */
+export type ContainerCounters = {
+   networkRxBytes: number;
+   networkTxBytes: number;
+   blockReadBytes: number;
+   blockWriteBytes: number;
+};
+
+/** Byte rates between two samples of the same container; null when they cannot be compared. */
+export function computeRates(
+   prev: ContainerCounters,
+   next: ContainerCounters,
+   dtSec: number,
+): ContainerRates | null {
+   if (dtSec <= 0) return null;
+   const rate = (a: number, b: number) => Math.max(0, (b - a) / dtSec);
+   // A counter that went backwards means the container restarted; the difference is meaningless.
+   if (
+      next.networkRxBytes < prev.networkRxBytes ||
+      next.networkTxBytes < prev.networkTxBytes ||
+      next.blockReadBytes < prev.blockReadBytes ||
+      next.blockWriteBytes < prev.blockWriteBytes
+   ) {
+      return null;
+   }
+   return {
+      netRx: rate(prev.networkRxBytes, next.networkRxBytes),
+      netTx: rate(prev.networkTxBytes, next.networkTxBytes),
+      diskRead: rate(prev.blockReadBytes, next.blockReadBytes),
+      diskWrite: rate(prev.blockWriteBytes, next.blockWriteBytes),
+   };
+}
+
+/** Usage of one replica at one point in time. */
+export function replicaUsageOf(cpu: number, memory: number, rates: ContainerRates | null): ServiceUsage {
+   return {
+      replicas: 1,
+      cpu,
+      memory,
+      netRx: rates?.netRx ?? 0,
+      netTx: rates?.netTx ?? 0,
+      diskRead: rates?.diskRead ?? 0,
+      diskWrite: rates?.diskWrite ?? 0,
+      ratesKnown: rates !== null,
+   };
+}
+
+/** `live` is the last hour, seeded from the history and then kept current from the socket. */
+export const HISTORY_RANGES: readonly ContainerHistoryRangeOption[] = [
+   { id: 'live', label: 'Élő', title: 'az elmúlt órában', hours: 1 },
+   { id: '6h', label: '6 ó', title: 'az elmúlt 6 órában', hours: 6 },
+   { id: '24h', label: '24 ó', title: 'az elmúlt 24 órában', hours: 24 },
+   { id: '3d', label: '3 nap', title: 'az elmúlt 3 napban', hours: 72 },
+   { id: '7d', label: '7 nap', title: 'az elmúlt 7 napban', hours: 168 },
+];
+
+/**
+ * Turns a history response into collection cycles, the shape the live data has: per time, the usage of every
+ * service summed over its replicas. Rates come from consecutive buckets of the same replica, so the first bucket of
+ * a replica (and the first after a restart) has none.
+ */
+export function historyToCycles(history: ContainerHistoryResponse): MetricsCycle[] {
+   const byTime = new Map<number, MetricsCycle>();
+
+   for (const service of history.services) {
+      for (const replica of service.replicas) {
+         let prev: { t: number; point: ContainerHistoryPoint } | null = null;
+         for (const point of replica.points) {
+            const t = Date.parse(point.time);
+            if (!Number.isFinite(t)) continue;
+
+            const rates = prev ? computeRates(prev.point, point, (t - prev.t) / 1000) : null;
+            let cycle = byTime.get(t);
+            if (!cycle) {
+               cycle = { t, services: new Map() };
+               byTime.set(t, cycle);
+            }
+            let usage = cycle.services.get(service.serviceName);
+            if (!usage) {
+               usage = emptyUsage();
+               cycle.services.set(service.serviceName, usage);
+            }
+            addUsage(usage, replicaUsageOf(point.cpuUsagePercent, point.memoryUsageBytes, rates));
+            prev = { t, point };
+         }
+      }
+   }
+
+   return [...byTime.values()].sort((a, b) => a.t - b.t);
+}
+
+// #endregion Rates and history
+
+// #region Chart time
+
+const HOUR_MS = 3_600_000;
+/** From this span on, times on the chart carry a date. */
+export const CHART_DATE_SPAN_MS = 36 * HOUR_MS;
+
+const clockFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
+const clockSecondsFormat = new Intl.DateTimeFormat('hu-HU', {
+   hour: '2-digit',
+   minute: '2-digit',
+   second: '2-digit',
+});
+const dayFormat = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' });
+const dayClockFormat = new Intl.DateTimeFormat('hu-HU', {
+   month: 'short',
+   day: 'numeric',
+   hour: '2-digit',
+   minute: '2-digit',
+});
+
+/** A time in a tooltip or stat: seconds for short spans, a date for long ones. */
+export function formatChartTime(time: number, spanMs: number): string {
+   if (spanMs >= CHART_DATE_SPAN_MS) return dayClockFormat.format(time);
+   return (spanMs <= 2 * HOUR_MS ? clockSecondsFormat : clockFormat).format(time);
+}
+
+/** An x-axis label: the date at local midnight on long spans, the time otherwise. */
+export function formatChartTick(time: number, spanMs: number): string {
+   if (spanMs >= CHART_DATE_SPAN_MS) {
+      const d = new Date(time);
+      if (d.getHours() === 0 && d.getMinutes() === 0) return dayFormat.format(time);
+   }
+   return clockFormat.format(time);
+}
+
+// #endregion Chart time
 
 /**
  * Line and area path data for a sparkline in a `0 0 100 32` viewBox. Null points break the line; fewer than two

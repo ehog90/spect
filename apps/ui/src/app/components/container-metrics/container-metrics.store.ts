@@ -1,14 +1,13 @@
 import { Injectable, signal } from '@angular/core';
 import type {
    ContainerMetricsSnapshot,
-   ContainerRates,
    ContainerSample,
    ContainerState,
    MetricsCycle,
    ServiceUsage,
 } from '@app/types/container-metrics.type';
 import type { ContainerMetricsMessage } from '@app/types/live.type';
-import { addUsage, emptyUsage } from '@helpers/container-metrics.helper';
+import { addUsage, computeRates, emptyUsage, replicaUsageOf } from '@helpers/container-metrics.helper';
 
 const DEFAULT_INTERVAL_MS = 30_000;
 /** History kept for the trend chart, measured back from the newest sample. */
@@ -59,8 +58,29 @@ export class ContainerMetricsStore {
       const history = sameContainer ? [...prev.history.slice(-(SAMPLE_HISTORY - 1)), sample] : [sample];
 
       this.states.set(key, { key, message, ts, rates, history });
-      this.addToCycle(ts, message.serviceName, usageOf(message, rates));
+      this.addToCycle(
+         ts,
+         message.serviceName,
+         replicaUsageOf(message.cpuUsagePercent, message.memoryUsageBytes, rates),
+      );
       this.scheduleFlush();
+   }
+
+   /**
+    * Adds earlier cycles (from the history endpoint) in front of the live ones, so the charts start with the last
+    * hour instead of an empty page. Buckets that overlap the live samples are dropped, as are ones already known.
+    */
+   public seed(cycles: readonly MetricsCycle[], resolutionMs: number): void {
+      let earliestLive = Infinity;
+      for (const t of this.cycles.keys()) earliestLive = Math.min(earliestLive, t);
+
+      let added = false;
+      for (const cycle of cycles) {
+         if (cycle.t + resolutionMs > earliestLive || this.cycles.has(cycle.t)) continue;
+         this.cycles.set(cycle.t, cycle);
+         added = true;
+      }
+      if (added) this.scheduleFlush();
    }
 
    public reset(): void {
@@ -120,43 +140,6 @@ export class ContainerMetricsStore {
          intervalMs: detectInterval(kept),
       });
    }
-}
-
-function computeRates(
-   prev: ContainerMetricsMessage,
-   next: ContainerMetricsMessage,
-   dtSec: number,
-): ContainerRates | null {
-   if (dtSec <= 0) return null;
-   const rate = (a: number, b: number) => Math.max(0, (b - a) / dtSec);
-   // A counter that went backwards means the container restarted under the same ID; the diff is meaningless.
-   if (
-      next.networkRxBytes < prev.networkRxBytes ||
-      next.networkTxBytes < prev.networkTxBytes ||
-      next.blockReadBytes < prev.blockReadBytes ||
-      next.blockWriteBytes < prev.blockWriteBytes
-   ) {
-      return null;
-   }
-   return {
-      netRx: rate(prev.networkRxBytes, next.networkRxBytes),
-      netTx: rate(prev.networkTxBytes, next.networkTxBytes),
-      diskRead: rate(prev.blockReadBytes, next.blockReadBytes),
-      diskWrite: rate(prev.blockWriteBytes, next.blockWriteBytes),
-   };
-}
-
-function usageOf(message: ContainerMetricsMessage, rates: ContainerRates | null): ServiceUsage {
-   return {
-      replicas: 1,
-      cpu: message.cpuUsagePercent,
-      memory: message.memoryUsageBytes,
-      netRx: rates?.netRx ?? 0,
-      netTx: rates?.netTx ?? 0,
-      diskRead: rates?.diskRead ?? 0,
-      diskWrite: rates?.diskWrite ?? 0,
-      ratesKnown: rates !== null,
-   };
 }
 
 /** Median gap between the last few cycles; robust against a missed or delayed cycle. */

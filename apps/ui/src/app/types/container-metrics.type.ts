@@ -153,3 +153,62 @@ export type ContainerLegendRow = {
    hidden: boolean;
    title: string;
 };
+
+// #region History
+
+/** Time window of the trend chart. `live` is the last hour, kept up to date from the socket. */
+export type ContainerHistoryRange = 'live' | '6h' | '24h' | '3d' | '7d';
+
+export type ContainerHistoryRangeOption = {
+   id: ContainerHistoryRange;
+   label: string;
+   /** Heading fragment, e.g. "az elmúlt 6 órában". */
+   title: string;
+   hours: number;
+};
+
+/** One bucket of `GET /api/container-metrics/history`. CPU and memory are averages, the counters cumulative. */
+export type ContainerHistoryPoint = {
+   /** Bucket start, UTC ISO-8601. */
+   time: string;
+   cpuUsagePercent: number;
+   memoryUsageBytes: number;
+   memoryLimitBytes: number;
+   memoryUsagePercent: number;
+   networkRxBytes: number;
+   networkTxBytes: number;
+   blockReadBytes: number;
+   blockWriteBytes: number;
+};
+
+export type ContainerHistoryReplica = {
+   replicaIndex: number;
+   containerName: string;
+   /** Oldest first; buckets without samples are missing. */
+   points: ContainerHistoryPoint[];
+};
+
+export type ContainerHistoryService = {
+   serviceName: string;
+   replicas: ContainerHistoryReplica[];
+};
+
+export type ContainerHistoryResponse = {
+   from: string;
+   to: string;
+   resolutionSeconds: number;
+   services: ContainerHistoryService[];
+};
+
+/** A history response turned into chart cycles. */
+export type LoadedContainerHistory = {
+   range: ContainerHistoryRange;
+   cycles: readonly MetricsCycle[];
+   resolutionMs: number;
+   /** Requested window in epoch ms; the chart shows all of it, even where nothing was stored. */
+   fromMs: number;
+   toMs: number;
+   loadedAt: number;
+};
+
+// #endregion History

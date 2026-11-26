@@ -1,8 +1,10 @@
 import {
    ChangeDetectionStrategy,
    Component,
+   DestroyRef,
    computed,
    effect,
+   inject,
    input,
    signal,
    untracked,
@@ -12,32 +14,48 @@ import { DecimalPipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type {
    ContainerChartEntity,
+   ContainerHistoryRange,
    ContainerLegendRow,
    ContainerMetricKind,
+   LoadedContainerHistory,
    MetricsCycle,
    ServiceUsage,
 } from '@app/types/container-metrics.type';
 import type { AngularChartOptions } from '@app/types/chart.type';
-import { CHART_FONT_FAMILY, HU_CHART_LANG, renderTooltipCard } from '@helpers/area-chart.helper';
 import {
+   CHART_FONT_FAMILY,
+   HU_CHART_LANG,
+   chartZooming,
+   renderTooltipCard,
+} from '@helpers/area-chart.helper';
+import {
+   HISTORY_RANGES,
    METRIC_LABELS,
    addUsage,
    emptyUsage,
+   formatChartTick,
+   formatChartTime,
    formatMetric,
    metricDetail,
    metricValue,
+   historyToCycles,
 } from '@helpers/container-metrics.helper';
+import { ContainerMetricsDataService } from '@services/data/container-metrics-data.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 import * as Highcharts from 'highcharts';
-import { fromEvent } from 'rxjs';
+import { Subscription, fromEvent } from 'rxjs';
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
 
-const timeFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
-const tooltipTimeFormat = new Intl.DateTimeFormat('hu-HU', {
-   hour: '2-digit',
-   minute: '2-digit',
-   second: '2-digit',
-});
+const HOUR_MS = 3_600_000;
+/** A history range that was loaded this recently is shown as is, without asking the server again. */
+const HISTORY_FRESH_MS = 30_000;
+/** While a history range is open, it is reloaded this often (the server caches responses for 15 s). */
+const HISTORY_REFRESH_MS = 60_000;
+/** A gap this many times the sample spacing breaks the lines instead of being bridged. */
+const GAP_FACTOR = 2.5;
+const NO_CYCLES: readonly MetricsCycle[] = [];
+
+type TrendState = 'loading' | 'error' | 'empty' | 'ready';
 
 type ChartColors = {
    text: string;
@@ -47,8 +65,9 @@ type ChartColors = {
 };
 
 /**
- * Split (donut) and trend (lines over the last hour) of one metric across the services, with one HTML legend for
- * both. The legend rows are buttons: clicking hides a service in both charts, hovering highlights it.
+ * Split (donut) and trend (lines over the last hour up to a week) of one metric across the services, with one HTML
+ * legend for both. The legend rows are buttons: clicking hides a service in both charts, hovering highlights it.
+ * Ranges beyond the live hour are loaded from the history endpoint when they are picked.
  */
 @Component({
    selector: 'regor-container-resource-panel',
@@ -61,8 +80,14 @@ export class ContainerResourcePanelComponent {
    public readonly entities = input.required<readonly ContainerChartEntity[]>();
    /** Usage of the reporting replicas, per service name. */
    public readonly current = input.required<ReadonlyMap<string, ServiceUsage>>();
+   /** The live cycles (the last hour, seeded from the history). */
    public readonly cycles = input.required<readonly MetricsCycle[]>();
+   /** Spacing of the live cycles. */
+   public readonly intervalMs = input(30_000);
    public readonly dark = input.required<boolean>();
+
+   private readonly data = inject(ContainerMetricsDataService);
+   private readonly destroyRef = inject(DestroyRef);
 
    public readonly metric = signal<ContainerMetricKind>('cpu');
    public readonly hidden = signal<ReadonlySet<string>>(new Set());
@@ -74,8 +99,83 @@ export class ContainerResourcePanelComponent {
       { id: 'disk', label: 'Lemez', icon: ['fas', 'hard-drive'] },
    ];
 
+   public readonly rangeOptions: UiSegmentedOption[] = HISTORY_RANGES.map(({ id, label }) => ({ id, label }));
+   public readonly range = signal<ContainerHistoryRange>('live');
+   public readonly loading = signal(false);
+   public readonly failed = signal(false);
+
    public readonly splitChart: Chart;
    public readonly trendChart: Chart;
+
+   private readonly loaded = signal<ReadonlyMap<ContainerHistoryRange, LoadedContainerHistory>>(new Map());
+   private request: Subscription | null = null;
+
+   private readonly rangeOption = computed(
+      () => HISTORY_RANGES.find((r) => r.id === this.range()) ?? HISTORY_RANGES[0],
+   );
+   private readonly activeHistory = computed(() => this.loaded().get(this.range()) ?? null);
+
+   /** What the trend chart plots: the live hour, or the loaded history of the picked range. */
+   public readonly trendCycles = computed<readonly MetricsCycle[]>(() =>
+      this.range() === 'live' ? this.cycles() : (this.activeHistory()?.cycles ?? NO_CYCLES),
+   );
+   private readonly stepMs = computed(() =>
+      this.range() === 'live' ? this.intervalMs() : (this.activeHistory()?.resolutionMs ?? this.intervalMs()),
+   );
+   /** Length of the picked range; decides whether times on the chart carry a date. */
+   private readonly spanMs = computed(() => this.rangeOption().hours * HOUR_MS);
+
+   public readonly rangeTitle = computed(() => this.rangeOption().title);
+   public readonly resolutionNote = computed(() =>
+      this.range() === 'live'
+         ? `${resolutionLabel(this.stepMs())} mintavétel`
+         : `${resolutionLabel(this.stepMs())} átlagok`,
+   );
+
+   public readonly trendState = computed<TrendState>(() => {
+      if (this.range() !== 'live' && !this.activeHistory()) return this.failed() ? 'error' : 'loading';
+      return this.trendCycles().length >= 2 ? 'ready' : 'empty';
+   });
+   /** A reload is running behind data that is already shown. */
+   public readonly refreshing = computed(() => this.loading() && this.activeHistory() !== null);
+
+   /** Average, peak and latest of the visible services' total over the plotted range. */
+   public readonly stats = computed(() => {
+      const kind = this.metric();
+      const hidden = this.hidden();
+      const visible = this.entities().filter((e) => !hidden.has(e.id));
+      const span = this.spanMs();
+      let sum = 0;
+      let count = 0;
+      let peak = -1;
+      let peakAt = 0;
+      let last = 0;
+      for (const cycle of this.trendCycles()) {
+         let total = 0;
+         let known = false;
+         for (const entity of visible) {
+            const v = cycleValue(kind, entity.members, cycle);
+            if (v === null) continue;
+            total += v;
+            known = true;
+         }
+         if (!known) continue;
+         sum += total;
+         count++;
+         last = total;
+         if (total > peak) {
+            peak = total;
+            peakAt = cycle.t;
+         }
+      }
+      if (count === 0) return { avg: '—', peak: '—', peakAt: null, last: '—' };
+      return {
+         avg: formatMetric(kind, sum / count),
+         peak: formatMetric(kind, peak),
+         peakAt: formatChartTime(peakAt, span),
+         last: formatMetric(kind, last),
+      };
+   });
 
    /** Current usage per chart entity ("Egyéb" sums its members). */
    private readonly entityUsage = computed(() => {
@@ -127,11 +227,12 @@ export class ContainerResourcePanelComponent {
    });
 
    public readonly metricLabel = computed(() => METRIC_LABELS[this.metric()]);
-   public readonly hasTrend = computed(() => this.cycles().length >= 2);
    public readonly anyHidden = computed(() => this.hidden().size > 0);
 
    private renderQueued = false;
    private renderedKind: ContainerMetricKind | null = null;
+   private renderedRange: ContainerHistoryRange | null = null;
+   private appliedWindow = '';
    private colors: ChartColors = readColors();
 
    constructor() {
@@ -145,7 +246,9 @@ export class ContainerResourcePanelComponent {
       effect(() => {
          this.entities();
          this.entityUsage();
-         this.cycles();
+         this.trendCycles();
+         this.stepMs();
+         this.spanMs();
          this.metric();
          this.hidden();
          untracked(() => this.scheduleRender());
@@ -160,11 +263,77 @@ export class ContainerResourcePanelComponent {
          });
       });
 
-      // A background tab skips the redraws; catch up when it is visible again.
+      // A background tab skips the redraws and reloads; catch up when it is visible again.
       fromEvent(document, 'visibilitychange')
          .pipe(takeUntilDestroyed())
-         .subscribe(() => document.visibilityState === 'visible' && this.scheduleRender());
+         .subscribe(() => {
+            if (document.visibilityState !== 'visible') return;
+            this.load(this.range(), false);
+            this.scheduleRender();
+         });
+
+      const refresh = setInterval(() => {
+         if (document.visibilityState === 'visible') this.load(this.range(), true);
+      }, HISTORY_REFRESH_MS);
+      this.destroyRef.onDestroy(() => {
+         clearInterval(refresh);
+         this.request?.unsubscribe();
+      });
    }
+
+   // #region Range
+
+   public setRange(id: string): void {
+      const range = id as ContainerHistoryRange;
+      if (range === this.range()) return;
+      this.range.set(range);
+      this.load(range, false);
+   }
+
+   public retry(): void {
+      this.load(this.range(), true);
+   }
+
+   /** Loads a history range unless it is `live` or was loaded a moment ago (`force` skips that check). */
+   private load(range: ContainerHistoryRange, force: boolean): void {
+      this.request?.unsubscribe();
+      this.request = null;
+      this.failed.set(false);
+
+      const option = HISTORY_RANGES.find((r) => r.id === range);
+      const cached = this.loaded().get(range);
+      if (
+         range === 'live' ||
+         !option ||
+         (cached && !force && Date.now() - cached.loadedAt < HISTORY_FRESH_MS)
+      ) {
+         this.loading.set(false);
+         return;
+      }
+
+      this.loading.set(true);
+      this.request = this.data.getHistory(option.hours).subscribe({
+         next: (history) => {
+            const to = Date.parse(history.to);
+            const entry: LoadedContainerHistory = {
+               range,
+               cycles: historyToCycles(history),
+               resolutionMs: history.resolutionSeconds * 1000,
+               fromMs: Date.parse(history.from),
+               toMs: to,
+               loadedAt: Date.now(),
+            };
+            this.loaded.update((map) => new Map(map).set(range, entry));
+            this.loading.set(false);
+         },
+         error: () => {
+            this.failed.set(true);
+            this.loading.set(false);
+         },
+      });
+   }
+
+   // #endregion Range
 
    // #region Legend
 
@@ -245,17 +414,25 @@ export class ContainerResourcePanelComponent {
       if (!chart) return;
       const kind = this.metric();
       const hidden = this.hidden();
-      const cycles = this.cycles();
+      const range = this.range();
       const entities = this.entities();
+      const timeline = buildTimeline(this.trendCycles(), this.stepMs() * GAP_FACTOR, this.stepMs());
       const wanted = new Set(entities.map((e) => e.id));
+
+      // A new range starts unzoomed, over its whole window.
+      if (this.renderedRange !== range) {
+         if (this.renderedRange !== null) chart.zoomOut();
+         this.renderedRange = range;
+      }
 
       for (const series of chart.series.slice()) {
          if (!wanted.has(String(series.options.id))) series.remove(false, false);
       }
 
       for (const entity of entities) {
-         const data = cycles.map(
-            (cycle) => [cycle.t, cycleValue(kind, entity.members, cycle)] as [number, number | null],
+         const data = timeline.map(
+            ({ t, cycle }) =>
+               [t, cycle ? cycleValue(kind, entity.members, cycle) : null] as [number, number | null],
          );
          const series = chart.get(entity.id) as Highcharts.Series | undefined;
          if (!series) {
@@ -280,6 +457,14 @@ export class ContainerResourcePanelComponent {
          series.setData(data, false, false, false);
       }
 
+      // History ranges show their whole window, so a week with two hours of data looks like what it is.
+      const history = range === 'live' ? null : this.activeHistory();
+      const window = history ? `${history.fromMs}-${history.toMs}` : '';
+      if (this.appliedWindow !== window) {
+         this.appliedWindow = window;
+         chart.xAxis[0]?.update({ min: history?.fromMs ?? null, max: history?.toMs ?? null }, false);
+      }
+
       // The label formatter reads the current metric; the axis only has to be rebuilt when it changes.
       if (this.renderedKind !== kind) {
          this.renderedKind = kind;
@@ -300,6 +485,7 @@ export class ContainerResourcePanelComponent {
       );
       this.trendChart.ref?.update(
          {
+            chart: { resetZoomButton: resetZoomButton(this.colors) },
             tooltip: { backgroundColor: tooltip },
             xAxis: { labels: { style: label } },
             yAxis: { labels: { style: label }, gridLineColor: grid },
@@ -377,6 +563,7 @@ export class ContainerResourcePanelComponent {
    private trendOptions(): AngularChartOptions {
       const kindNow = () => this.metric();
       const textColor = () => this.colors.text;
+      const spanNow = () => this.spanMs();
       const label = { color: this.colors.text, fontSize: '11px', opacity: 0.75 };
       return {
          chart: {
@@ -384,6 +571,8 @@ export class ContainerResourcePanelComponent {
             animation: false,
             spacing: [10, 6, 6, 2],
             style: { fontFamily: CHART_FONT_FAMILY },
+            zooming: chartZooming(),
+            resetZoomButton: resetZoomButton(this.colors),
          },
          title: { text: '' },
          lang: HU_CHART_LANG,
@@ -399,7 +588,7 @@ export class ContainerResourcePanelComponent {
             labels: {
                style: label,
                formatter(this: Highcharts.AxisLabelsFormatterContextObject) {
-                  return timeFormat.format(Number(this.value));
+                  return formatChartTick(Number(this.value), spanNow());
                },
             },
          },
@@ -433,7 +622,7 @@ export class ContainerResourcePanelComponent {
                points.sort((a, b) => (b.y ?? 0) - (a.y ?? 0));
                const sum = points.reduce((acc, p) => acc + (p.y ?? 0), 0);
                return renderTooltipCard(
-                  tooltipTimeFormat.format(Number(this.x)),
+                  formatChartTime(Number(this.x), spanNow()),
                   points.map((p) => ({
                      color: String(p.color),
                      label: p.series.name,
@@ -487,6 +676,42 @@ function cycleValue(
       }
    }
    return present ? metricValue(kind, total) : null;
+}
+
+/** Cycles in order, with an empty entry in every gap, so the lines break there instead of bridging an outage. */
+function buildTimeline(
+   cycles: readonly MetricsCycle[],
+   maxGapMs: number,
+   stepMs: number,
+): { t: number; cycle: MetricsCycle | null }[] {
+   const timeline: { t: number; cycle: MetricsCycle | null }[] = [];
+   let prev: number | null = null;
+   for (const cycle of cycles) {
+      if (prev !== null && cycle.t - prev > maxGapMs) timeline.push({ t: prev + stepMs, cycle: null });
+      timeline.push({ t: cycle.t, cycle });
+      prev = cycle.t;
+   }
+   return timeline;
+}
+
+/** "30 másodperces", "20,5 perces". */
+function resolutionLabel(ms: number): string {
+   const seconds = Math.round(ms / 1000);
+   if (seconds < 60) return `${seconds} másodperces`;
+   const minutes = seconds / 60;
+   return `${Number.isInteger(minutes) ? minutes : minutes.toFixed(1).replace('.', ',')} perces`;
+}
+
+function resetZoomButton(colors: ChartColors): Highcharts.ChartResetZoomButtonOptions {
+   return {
+      theme: {
+         fill: 'transparent',
+         stroke: colors.text,
+         r: 14,
+         style: { color: colors.text, fontSize: '11px', fontWeight: '600' },
+         states: { hover: { fill: colors.text, style: { color: colors.tooltip } } },
+      },
+   };
 }
 
 function readColors(): ChartColors {

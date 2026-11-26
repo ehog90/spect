@@ -324,15 +324,29 @@ $wide: 1100px;
 .cmr-trend-head {
    display: flex;
    flex-wrap: wrap;
-   align-items: baseline;
+   align-items: center;
    justify-content: space-between;
-   gap: 0.2rem 0.8rem;
-   padding: 0 0.2rem 0.4rem;
+   gap: 0.5rem 0.8rem;
+   padding: 0 0.2rem 0.6rem;
+}
+
+.cmr-trend-heading {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
 }
 
 .cmr-trend-title {
-   font-size: 0.84rem;
+   display: inline-flex;
+   align-items: center;
+   gap: 0.5rem;
+   font-size: 0.9rem;
    font-weight: 800;
+}
+
+.cmr-trend-spin {
+   font-size: 0.75rem;
+   opacity: 0.6;
 }
 
 .cmr-trend-note {
@@ -341,13 +355,99 @@ $wide: 1100px;
    opacity: 0.5;
 }
 
+.cmr-zoom-hint {
+   @media (hover: none) {
+      display: none;
+   }
+}
+
+// Five equal segments across the width on phones, so every range is reachable without scrolling.
+.cmr-range {
+   @media (max-width: 575.98px) {
+      display: flex;
+      width: 100%;
+
+      ::ng-deep .ui-segmented {
+         display: grid;
+         grid-template-columns: repeat(5, minmax(0, 1fr));
+         width: 100%;
+      }
+
+      ::ng-deep .ui-segmented-btn {
+         justify-content: center;
+         padding-inline: 0.2rem;
+         font-size: 0.74rem;
+      }
+   }
+}
+
+.cmr-stats {
+   display: grid;
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+   gap: 0.4rem;
+   margin: 0 0 0.4rem;
+   transition: opacity 0.2s ease;
+}
+
+.cmr-stats-idle {
+   opacity: 0.45;
+}
+
+.cmr-stat {
+   display: flex;
+   flex-direction: column;
+   gap: 0.05rem;
+   min-width: 0;
+   padding: 0.45rem 0.7rem;
+   border-radius: 0.8rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.12);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+
+   dt {
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.55;
+   }
+
+   dd {
+      margin: 0;
+      overflow: hidden;
+      font-size: 0.9rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+   }
+
+   @media (max-width: 575.98px) {
+      padding: 0.4rem 0.55rem;
+
+      dd {
+         font-size: 0.82rem;
+      }
+   }
+}
+
+.cmr-stat-sub {
+   min-height: 0.9rem;
+   overflow: hidden;
+   font-size: 0.62rem;
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+   opacity: 0.55;
+}
+
 .cmr-trend-chart-wrap {
    position: relative;
    flex: 1 1 auto;
    min-height: 15rem;
 
    @media (min-width: 768px) {
-      min-height: 20rem;
+      min-height: 18rem;
    }
 }
 
@@ -356,27 +456,80 @@ $wide: 1100px;
    inset: 0;
 }
 
-.cmr-trend-empty {
+// Loading, error and empty message over the (then empty) chart.
+.cmr-trend-state {
    position: absolute;
    inset: 0.5rem 0.5rem 1.8rem 3rem;
    display: flex;
+   flex-direction: column;
    align-items: center;
    justify-content: center;
    gap: 0.55rem;
+   padding: 0.5rem;
    border: 1px dashed rgba(var(--bs-primary-rgb), 0.25);
    border-radius: 1rem;
    font-size: 0.82rem;
    font-weight: 600;
    text-align: center;
-   opacity: 0.65;
-   pointer-events: none;
+   background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+
+   > span {
+      opacity: 0.7;
+   }
+
+   @media (max-width: 575.98px) {
+      inset: 0.4rem 0.2rem 1.6rem 2.4rem;
+   }
+}
+
+.cmr-trend-loading {
+   border-style: solid;
+   border-color: rgba(var(--bs-primary-rgb), 0.12);
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.1) 50%, transparent 70%) 0 0 /
+         250% 100%,
+      rgba(var(--bs-primary-rgb), 0.04);
+   animation: cmr-shimmer 1.4s ease-in-out infinite;
+}
+
+.cmr-trend-action {
+   padding: 0.4rem 1rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: var(--bs-primary);
+   font-weight: 700;
+   cursor: pointer;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+}
+
+@keyframes cmr-shimmer {
+   from {
+      background-position:
+         150% 0,
+         0 0;
+   }
+
+   to {
+      background-position:
+         -100% 0,
+         0 0;
+   }
 }
 
 // #endregion Trend
 
 @media (prefers-reduced-motion: reduce) {
    .cmr-legend-row,
-   .cmr-legend-bar-fill {
+   .cmr-legend-bar-fill,
+   .cmr-stats {
       transition: none;
+   }
+
+   .cmr-trend-loading {
+      animation: none;
    }
 }

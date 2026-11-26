@@ -31,12 +31,14 @@ import {
    formatInterval,
    formatPercent,
    formatRate,
+   historyToCycles,
    memorySeverity,
    servicePreset,
    slotColor,
    sparklinePath,
    worstSeverity,
 } from '@helpers/container-metrics.helper';
+import { ContainerMetricsDataService } from '@services/data/container-metrics-data.service';
 import { LiveDataService } from '@services/live-data.service';
 import { ThemeService } from '@services/theme.service';
 import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
@@ -72,6 +74,7 @@ const SEVERITY_LABELS: Record<ContainerSeverity, string> = { ok: 'Rendben', warn
 export class ContainerMetricsPageComponent implements OnInit {
    public readonly liveDataService = inject(LiveDataService);
    private readonly store = inject(ContainerMetricsStore);
+   private readonly historyData = inject(ContainerMetricsDataService);
    private readonly themeService = inject(ThemeService);
    private readonly destroyRef = inject(DestroyRef);
 
@@ -92,6 +95,7 @@ export class ContainerMetricsPageComponent implements OnInit {
 
    /** `collectedAt` of the newest collection cycle. */
    public readonly lastSampleAt = computed(() => this.snapshot().cycles.at(-1)?.t ?? null);
+   public readonly intervalMs = computed(() => this.snapshot().intervalMs);
    public readonly intervalLabel = computed(() => formatInterval(this.snapshot().intervalMs));
    public readonly hasData = computed(() => this.snapshot().containers.length > 0);
 
@@ -335,6 +339,16 @@ export class ContainerMetricsPageComponent implements OnInit {
          .pipe(takeUntilDestroyed(this.destroyRef))
          .subscribe((message) => this.store.ingest(message));
       void this.liveDataService.startContainerMetrics();
+
+      // The server only replays the latest sample per container, so the last hour comes from the history. It is a
+      // bonus: without it the charts simply start empty and fill up with the live samples.
+      this.historyData
+         .getHistory(1)
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe({
+            next: (history) => this.store.seed(historyToCycles(history), history.resolutionSeconds * 1000),
+            error: () => undefined,
+         });
 
       const clock = setInterval(() => {
          if (document.visibilityState === 'visible') this.now.set(Date.now());

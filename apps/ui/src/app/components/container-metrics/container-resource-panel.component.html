@@ -76,16 +76,71 @@
 
       <div class="cmr-trend">
          <div class="cmr-trend-head">
-            <span class="cmr-trend-title">{{ metricLabel() }} az elmúlt órában</span>
-            <span class="cmr-trend-note">az oldal megnyitása óta gyűjtve</span>
+            <div class="cmr-trend-heading">
+               <span class="cmr-trend-title">
+                  {{ metricLabel() }} {{ rangeTitle() }}
+                  @if (refreshing()) {
+                     <fa-icon class="cmr-trend-spin" [icon]="['fas', 'spinner']" animation="spin" />
+                  }
+               </span>
+               <span class="cmr-trend-note">
+                  {{ resolutionNote() }}<span class="cmr-zoom-hint"> · húzással nagyíthatsz</span>
+               </span>
+            </div>
+            <regor-ui-segmented
+               class="cmr-range"
+               ariaLabel="Időszak"
+               [options]="rangeOptions"
+               [selected]="range()"
+               (selectedChange)="setRange($event)"
+            />
          </div>
+
+         <dl class="cmr-stats" [class.cmr-stats-idle]="trendState() !== 'ready'">
+            @let st = stats();
+            <div class="cmr-stat">
+               <dt>Átlag</dt>
+               <dd>{{ st.avg }}</dd>
+            </div>
+            <div class="cmr-stat">
+               <dt>Csúcs</dt>
+               <dd>{{ st.peak }}</dd>
+               <span class="cmr-stat-sub">{{ st.peakAt ?? ' ' }}</span>
+            </div>
+            <div class="cmr-stat">
+               <dt>Utolsó</dt>
+               <dd>{{ st.last }}</dd>
+            </div>
+         </dl>
+
          <div class="cmr-trend-chart-wrap">
             <div class="cmr-trend-chart" [chart]="trendChart"></div>
-            @if (!hasTrend()) {
-               <div class="cmr-trend-empty">
-                  <fa-icon [icon]="['fas', 'clock']" />
-                  <span>A görbe a következő mintavétellel indul.</span>
-               </div>
+            @switch (trendState()) {
+               @case ('loading') {
+                  <div class="cmr-trend-state cmr-trend-loading" role="status">
+                     <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                     <span>Előzmények betöltése&#8230;</span>
+                  </div>
+               }
+               @case ('error') {
+                  <div class="cmr-trend-state" role="alert">
+                     <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+                     <span>Nem sikerült betölteni az előzményeket.</span>
+                     <button type="button" class="cmr-trend-action" (click)="retry()">Újrapróbálás</button>
+                  </div>
+               }
+               @case ('empty') {
+                  <div class="cmr-trend-state">
+                     <fa-icon [icon]="['fas', 'clock']" />
+                     <span>
+                        {{
+                           range() === 'live'
+                              ? 'A görbe a következő mintavétellel indul.'
+                              : 'Erre az időszakra nincs mentett adat.'
+                        }}
+                     </span>
+                  </div>
+               }
             }
          </div>
       </div>

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-26-1
+
+### Added
+
+- Container metrics (`/container-metrics`): the trend chart has a range switch (**Élő**, **6 ó**, **24 ó**, **3 nap**, **7 nap**). The ranges beyond the live hour are loaded from `GET /api/container-metrics/history` (needs backend changelog version 2026-11-26-1), refreshed every minute while open, and shown over their whole window, so missing data is visible as empty space. Lines break where the monitor delivered nothing. Above the chart: average, peak (with its time) and latest value of the visible services. Drag to zoom on desktop, pinch on touch screens.
+- The live hour is filled from the same endpoint when the page opens, so the charts and the tile trends no longer start empty.
+
+### Changed
+
+- Container metrics page redesigned after the comment search: status header, six summary tiles with trends, resource panel (CPU / memory / network / disk as a split and a trend, with one clickable legend for both) and one card per service with per-replica meters. Known services have a fixed icon and colour (`CONTAINER_SERVICE_PRESETS`); the others are grouped as "Egyéb" in the charts.
+- `LiveDataService.containerMetrics` (a signal holding a map) is replaced by the `containerMetricsEvents` stream; the page keeps the state.
+
 ## 2026-11-25-2
 
 ### Changed
