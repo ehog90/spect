@@ -42,6 +42,7 @@ namespace SpectBackend.Services
         private readonly IMongoCollection<TimestampedVote> _votesWithTime;
         private readonly IMongoCollection<UserBackfillRun> _userBackfillRuns;
         private readonly IMongoCollection<SavedSearch> _savedSearches;
+        private readonly IMongoCollection<BsonDocument> _containerMetrics;
 
         private static int ReadIntEnv(string name, int defaultValue, int minValue) =>
             int.TryParse(Environment.GetEnvironmentVariable(name), out var value) && value >= minValue
@@ -88,6 +89,8 @@ namespace SpectBackend.Services
             _robots = database.GetCollection<DisqusCredential>("robots");
             _votesWithTime = database.GetCollection<TimestampedVote>("votesWithTime");
             _userBackfillRuns = database.GetCollection<UserBackfillRun>("user_backfill_runs");
+            // Written and indexed (collectedAt desc; serviceName, collectedAt desc) by spect-container-monitor.
+            _containerMetrics = database.GetCollection<BsonDocument>("container_metrics");
                         // Collection, validator and indexes (ux_query_hash, ix_last_used_created) come from the mongosh setup
                         // script in docs/api/saved-searches.md, so they are not created here.
                         _savedSearches = database.GetCollection<SavedSearch>("saved_searches");
@@ -1771,6 +1774,74 @@ namespace SpectBackend.Services
             }
 
             return questionsAndAnswers;
+        }
+
+        public async Task<List<ContainerServiceMetrics>> GetContainerMetricsAsync(DateTime from, DateTime to,
+            int resolutionSeconds, string serviceName, CancellationToken cancellationToken = default)
+        {
+            var bucketMs = resolutionSeconds * 1000L;
+            var filter = new BsonDocument("collectedAt", new BsonDocument { { "$gte", from }, { "$lte", to } });
+            if (!string.IsNullOrEmpty(serviceName))
+            {
+                filter["serviceName"] = serviceName;
+            }
+
+            // Everything runs inside mongod so only one small document per bucket crosses the wire. $match is
+            // served by the collectedAt / (serviceName, collectedAt) indexes, which also provide the $sort order.
+            // Counters are cumulative, so the last sample of a bucket is kept; gauges are averaged.
+            var ms = new BsonDocument("$toLong", "$collectedAt");
+            var pipeline = new[]
+            {
+                new BsonDocument("$match", filter),
+                new BsonDocument("$sort", new BsonDocument("collectedAt", 1)),
+                new BsonDocument("$group", new BsonDocument
+                {
+                    { "_id", new BsonDocument
+                        {
+                            { "s", "$serviceName" }, { "r", "$replicaIndex" },
+                            { "b", new BsonDocument("$subtract", new BsonArray
+                                { ms, new BsonDocument("$mod", new BsonArray { ms, bucketMs }) }) }
+                        } },
+                    { "name", new BsonDocument("$last", "$containerName") },
+                    { "cpu", new BsonDocument("$avg", "$cpuPercent") },
+                    { "mem", new BsonDocument("$avg", "$memUsageBytes") },
+                    { "memLimit", new BsonDocument("$last", "$memLimitBytes") },
+                    { "memPct", new BsonDocument("$avg", "$memPercent") },
+                    { "rx", new BsonDocument("$last", "$netRxBytes") },
+                    { "tx", new BsonDocument("$last", "$netTxBytes") },
+                    { "br", new BsonDocument("$last", "$blkReadBytes") },
+                    { "bw", new BsonDocument("$last", "$blkWriteBytes") }
+                }),
+                new BsonDocument("$sort", new BsonDocument { { "_id.s", 1 }, { "_id.r", 1 }, { "_id.b", 1 } }),
+                new BsonDocument("$group", new BsonDocument
+                {
+                    { "_id", new BsonDocument { { "s", "$_id.s" }, { "r", "$_id.r" } } },
+                    { "name", new BsonDocument("$last", "$name") },
+                    { "points", new BsonDocument("$push", new BsonDocument
+                        {
+                            { "b", "$_id.b" }, { "cpu", "$cpu" }, { "mem", "$mem" }, { "memLimit", "$memLimit" },
+                            { "memPct", "$memPct" }, { "rx", "$rx" }, { "tx", "$tx" }, { "br", "$br" }, { "bw", "$bw" }
+                        }) }
+                }),
+                new BsonDocument("$sort", new BsonDocument { { "_id.s", 1 }, { "_id.r", 1 } })
+            };
+
+            var docs = await _containerMetrics
+                .Aggregate<BsonDocument>(pipeline, new AggregateOptions { AllowDiskUse = true },
+                    cancellationToken)
+                .ToListAsync(cancellationToken);
+
+            return docs
+                .GroupBy(d => d["_id"]["s"].AsString)
+                .Select(g => new ContainerServiceMetrics(g.Key, g.Select(d => new ContainerReplicaSeries(
+                    d["_id"]["r"].ToInt32(),
+                    d["name"].IsBsonNull ? "" : d["name"].AsString,
+                    d["points"].AsBsonArray.Select(p => new ContainerMetricPoint(
+                        DateTime.UnixEpoch.AddMilliseconds(p["b"].ToInt64()),
+                        p["cpu"].ToDouble(), p["mem"].ToInt64(), p["memLimit"].ToInt64(), p["memPct"].ToDouble(),
+                        p["rx"].ToInt64(), p["tx"].ToInt64(), p["br"].ToInt64(), p["bw"].ToInt64())).ToList()))
+                    .ToList()))
+                .ToList();
         }
     }
 }

@@ -98,6 +98,9 @@ namespace SpectBackend.Interfaces
         Task DeleteSavedSearchAsync(ObjectId id, CancellationToken cancellationToken = default);
         Task<bool> RecordSavedSearchUseAsync(ObjectId id, DateTime usedAt, CancellationToken cancellationToken = default);
 
+        Task<List<ContainerServiceMetrics>> GetContainerMetricsAsync(DateTime from, DateTime to, int resolutionSeconds,
+            string serviceName, CancellationToken cancellationToken = default);
+
         Task<List<Comment>> GetUserCommentsForHourAsync(CancellationToken cancellationToken, ISet<string> userIds,
             DateTime dateTime,
             string forumId = null);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-26-1
+
+### Added
+- `GET /api/container-metrics/history?hours=N` returns the last N hours (1-168, default 1) of container metrics collected by `spect-container-monitor`, grouped as `services[] -> replicas[] -> points[]` by `serviceName` and `replicaIndex`. Optional `serviceName` filters to one service; optional `resolutionSeconds` (min 30) sets the bucket size. See [`docs/api/container-metrics-history.md`](docs/api/container-metrics-history.md).
+- The history is down-sampled inside MongoDB (one aggregation, served by the existing `collectedAt` indexes), so each replica returns at most about 500 points by default: gauges (CPU, memory) are averaged per bucket, cumulative counters (network, block I/O) take the last sample of the bucket. Responses are cacheable for 15 s.
+
 ## 2026-11-25-2
 
 ### Added
