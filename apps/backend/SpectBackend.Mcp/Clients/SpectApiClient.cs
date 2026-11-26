@@ -26,6 +26,27 @@ public sealed class SpectApiClient(HttpClient httpClient)
         return await httpClient.GetFromJsonAsync<Dictionary<string, int>>(url, cancellationToken) ?? [];
     }
 
+    public async Task<List<ApiComment>> GetCommentParentsAsync(string commentId, CancellationToken cancellationToken)
+    {
+        var url = $"api/comments/{Uri.EscapeDataString(commentId)}/parents";
+        return await httpClient.GetFromJsonAsync<List<ApiComment>>(url, cancellationToken) ?? [];
+    }
+
+    public async Task<List<ApiComment>> GetCommentRepliesAsync(string commentId, int limit,
+        CancellationToken cancellationToken)
+    {
+        var url = $"api/comments/{Uri.EscapeDataString(commentId)}/replies?limit={limit}";
+        return await httpClient.GetFromJsonAsync<List<ApiComment>>(url, cancellationToken) ?? [];
+    }
+
+    public async Task<List<ApiComment>> GetCommentThreadContextAsync(string commentId, double hours, int limit,
+        CancellationToken cancellationToken)
+    {
+        var url = $"api/comments/{Uri.EscapeDataString(commentId)}/thread-context" +
+                  $"?hours={hours.ToString(System.Globalization.CultureInfo.InvariantCulture)}&limit={limit}";
+        return await httpClient.GetFromJsonAsync<List<ApiComment>>(url, cancellationToken) ?? [];
+    }
+
     private static string RangeQuery(DateTimeOffset from, DateTimeOffset to) =>
         $"from={Uri.EscapeDataString(from.ToUniversalTime().ToString("O"))}" +
         $"&to={Uri.EscapeDataString(to.ToUniversalTime().ToString("O"))}";

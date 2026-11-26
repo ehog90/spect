@@ -70,4 +70,39 @@ public sealed class CommentTools(SpectApiClient spectApi)
             .Select(pair => new WordCount(pair.Key, pair.Value))
             .ToList();
     }
+
+    [McpServerTool(Name = "get_comment_parents"),
+     Description("Get the parent chain of a comment, ordered from the top-level root comment down to its direct parent. Returns an empty list for a top-level comment.")]
+    public async Task<IReadOnlyList<CommentDto>> GetCommentParents(
+        [Description("Disqus comment ID.")] string commentId,
+        CancellationToken cancellationToken = default)
+    {
+        var parents = await spectApi.GetCommentParentsAsync(commentId, cancellationToken);
+        return parents.Select(CommentDto.From).ToList();
+    }
+
+    [McpServerTool(Name = "get_comment_replies"),
+     Description("Get the answer chain below a comment: all replies, nested at any depth, ordered by time.")]
+    public async Task<IReadOnlyList<CommentDto>> GetCommentReplies(
+        [Description("Disqus comment ID.")] string commentId,
+        [Description("Maximum number of replies (1-1000, default 500).")] int limit = 500,
+        CancellationToken cancellationToken = default)
+    {
+        var replies = await spectApi.GetCommentRepliesAsync(commentId, Math.Clamp(limit, 1, 1000),
+            cancellationToken);
+        return replies.Select(CommentDto.From).ToList();
+    }
+
+    [McpServerTool(Name = "get_comment_thread_context"),
+     Description("Get what else was said in the same thread around a comment: comments posted within the given number of hours before and after the comment, ordered by time. Includes the comment itself.")]
+    public async Task<IReadOnlyList<CommentDto>> GetCommentThreadContext(
+        [Description("Disqus comment ID.")] string commentId,
+        [Description("Hours before and after the comment time (0-24, default 1).")] double hours = 1,
+        [Description("Maximum number of comments (1-1000, default 200).")] int limit = 200,
+        CancellationToken cancellationToken = default)
+    {
+        var context = await spectApi.GetCommentThreadContextAsync(commentId, Math.Clamp(hours, 0, 24),
+            Math.Clamp(limit, 1, 1000), cancellationToken);
+        return context.Select(CommentDto.From).ToList();
+    }
 }

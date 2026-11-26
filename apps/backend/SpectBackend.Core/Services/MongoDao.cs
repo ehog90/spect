@@ -1219,6 +1219,34 @@ namespace SpectBackend.Services
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
+        public async Task<List<Comment>> GetRepliesToCommentsAsync(string threadId,
+            IReadOnlyCollection<string> parentCommentIds, int limit, CancellationToken cancellationToken = default)
+        {
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId),
+                Builders<Comment>.Filter.In(x => x.ParentCommentId, parentCommentIds));
+            using var cursor = await _comments.FindAsync(filter, new FindOptions<Comment> { Limit = limit },
+                cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<Comment>> GetThreadCommentsInRangeAsync(string threadId, DateTime fromUtc,
+            DateTime toUtc, int limit, CancellationToken cancellationToken = default)
+        {
+            var filter = Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Eq(x => x.ThreadBody.ThreadId, threadId),
+                Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, fromUtc),
+                Builders<Comment>.Filter.Lte(x => x.CommentBody.Time, toUtc));
+            var options = new FindOptions<Comment>
+            {
+                Sort = Builders<Comment>.Sort.Ascending(x => x.CommentBody.Time)
+                    .Ascending(x => x.CommentBody.DisqusId),
+                Limit = limit
+            };
+            using var cursor = await _comments.FindAsync(filter, options, cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
+
         public async Task AppendVoteAsync(DisqusVote vote)
         {
             // Timed vote state, unique per (comment, voter) via the composite _id: a cast (±1) upserts the
