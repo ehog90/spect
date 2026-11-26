@@ -1,0 +1,382 @@
+// Side-by-side split + trend from this width; stacked below.
+$wide: 1100px;
+
+:host {
+   display: block;
+   min-width: 0;
+}
+
+.cmr {
+   padding: 1rem 1.1rem 1.1rem;
+   border-radius: 1.4rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background:
+      linear-gradient(
+         165deg,
+         rgba(var(--bs-primary-rgb), 0.08),
+         rgba(var(--bs-primary-rgb), 0.02) 40%,
+         transparent
+      ),
+      color-mix(in srgb, var(--bs-body-bg) 92%, transparent);
+   box-shadow:
+      0 1.4rem 2.6rem -1.8rem rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+   @media (max-width: 575.98px) {
+      padding: 0.85rem 0.8rem 0.9rem;
+      border-radius: 1.2rem;
+   }
+}
+
+.cmr-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.6rem 1rem;
+   margin-bottom: 1rem;
+}
+
+.cmr-title {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   margin: 0;
+   font-size: 0.78rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   opacity: 0.75;
+}
+
+// Four equal segments that span the width on phones, so every option is reachable without scrolling.
+.cmr-metric {
+   @media (max-width: 575.98px) {
+      display: flex;
+      width: 100%;
+
+      ::ng-deep .ui-segmented {
+         display: grid;
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+         width: 100%;
+      }
+
+      ::ng-deep .ui-segmented-btn {
+         justify-content: center;
+         padding-inline: 0.3rem;
+         font-size: 0.74rem;
+      }
+   }
+
+   @media (max-width: 380px) {
+      ::ng-deep .ui-segmented-btn span {
+         display: none;
+      }
+   }
+}
+
+.cmr-body {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 1.25rem;
+
+   @media (min-width: $wide) {
+      grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr);
+      gap: 1.5rem;
+   }
+}
+
+// #region Split (donut + legend)
+
+.cmr-split {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+}
+
+.cmr-donut {
+   position: relative;
+   width: min(13rem, 70vw);
+   aspect-ratio: 1;
+   margin: 0 auto 0.9rem;
+}
+
+.cmr-donut-chart {
+   position: absolute;
+   inset: 0;
+}
+
+.cmr-donut-center {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 0.1rem;
+   pointer-events: none;
+   text-align: center;
+}
+
+.cmr-donut-value {
+   font-size: 1.25rem;
+   font-weight: 800;
+   letter-spacing: -0.02em;
+   font-variant-numeric: tabular-nums;
+}
+
+.cmr-donut-label {
+   max-width: 7rem;
+   font-size: 0.66rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   opacity: 0.55;
+}
+
+.cmr-legend-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   min-height: 1.8rem;
+   padding: 0 0.55rem 0.3rem;
+   font-size: 0.66rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   opacity: 0.6;
+}
+
+.cmr-legend-hint {
+   font-weight: 600;
+   text-transform: none;
+   letter-spacing: 0;
+
+   @media (hover: none) {
+      display: none;
+   }
+}
+
+.cmr-legend-reset {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   padding: 0.2rem 0.65rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.2);
+   }
+}
+
+.cmr-legend {
+   display: flex;
+   flex-direction: column;
+   gap: 0.15rem;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+
+   // Two columns where the split sits above the trend and there is room for it.
+   @media (min-width: 640px) and (max-width: #{$wide - 0.02px}) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.6rem;
+   }
+}
+
+.cmr-legend-row {
+   --entity: var(--bs-primary);
+
+   position: relative;
+   display: grid;
+   grid-template-columns: auto minmax(0, 1fr) auto;
+   align-items: center;
+   gap: 0.65rem;
+   width: 100%;
+   // 44px+ touch target.
+   min-height: 2.9rem;
+   padding: 0.35rem 0.55rem 0.5rem;
+   border: 0;
+   border-radius: 0.8rem;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   text-align: left;
+   cursor: pointer;
+   transition:
+      background 0.18s ease,
+      opacity 0.18s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.08);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
+}
+
+.cmr-legend-row-hidden {
+   opacity: 0.42;
+
+   .cmr-legend-icon {
+      background: transparent;
+      border-style: dashed;
+      color: inherit;
+   }
+}
+
+// Icon chip in the service colour: carries identity, so the name and value stay in text colour.
+.cmr-legend-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.85rem;
+   height: 1.85rem;
+   border-radius: 0.6rem;
+   border: 1.5px solid var(--entity);
+   background: color-mix(in srgb, var(--entity) 18%, transparent);
+   color: var(--entity);
+   font-size: 0.78rem;
+}
+
+.cmr-legend-text {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+}
+
+.cmr-legend-name {
+   overflow: hidden;
+   font-size: 0.84rem;
+   font-weight: 700;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+}
+
+.cmr-legend-detail {
+   overflow: hidden;
+   font-size: 0.68rem;
+   font-weight: 600;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+   opacity: 0.55;
+   font-variant-numeric: tabular-nums;
+}
+
+.cmr-legend-figures {
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+   font-variant-numeric: tabular-nums;
+}
+
+.cmr-legend-value {
+   font-size: 0.84rem;
+   font-weight: 800;
+   white-space: nowrap;
+}
+
+.cmr-legend-share {
+   min-height: 0.9rem;
+   font-size: 0.68rem;
+   font-weight: 700;
+   opacity: 0.55;
+}
+
+// Share of the visible total, as a hairline under the row.
+.cmr-legend-bar {
+   position: absolute;
+   right: 0.55rem;
+   bottom: 0.25rem;
+   left: 3.05rem;
+   height: 3px;
+   overflow: hidden;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.08);
+}
+
+.cmr-legend-bar-fill {
+   display: block;
+   height: 100%;
+   border-radius: inherit;
+   background: var(--entity);
+   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// #endregion Split
+
+// #region Trend
+
+.cmr-trend {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+}
+
+.cmr-trend-head {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 0.2rem 0.8rem;
+   padding: 0 0.2rem 0.4rem;
+}
+
+.cmr-trend-title {
+   font-size: 0.84rem;
+   font-weight: 800;
+}
+
+.cmr-trend-note {
+   font-size: 0.7rem;
+   font-weight: 600;
+   opacity: 0.5;
+}
+
+.cmr-trend-chart-wrap {
+   position: relative;
+   flex: 1 1 auto;
+   min-height: 15rem;
+
+   @media (min-width: 768px) {
+      min-height: 20rem;
+   }
+}
+
+.cmr-trend-chart {
+   position: absolute;
+   inset: 0;
+}
+
+.cmr-trend-empty {
+   position: absolute;
+   inset: 0.5rem 0.5rem 1.8rem 3rem;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.55rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.25);
+   border-radius: 1rem;
+   font-size: 0.82rem;
+   font-weight: 600;
+   text-align: center;
+   opacity: 0.65;
+   pointer-events: none;
+}
+
+// #endregion Trend
+
+@media (prefers-reduced-motion: reduce) {
+   .cmr-legend-row,
+   .cmr-legend-bar-fill {
+      transition: none;
+   }
+}

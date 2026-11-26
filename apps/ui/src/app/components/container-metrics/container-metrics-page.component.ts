@@ -1,442 +1,405 @@
-import { Component, DestroyRef, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
+import {
+   ChangeDetectionStrategy,
+   Component,
+   DestroyRef,
+   OnInit,
+   computed,
+   inject,
+   signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { ChartModule, Chart } from 'angular-highcharts';
-import * as Highcharts from 'highcharts';
-import { ContainerMetricsMessage } from '@app/types/live.type';
-import { AngularChartOptions } from '@app/types/chart.type';
+import type {
+   ContainerChartEntity,
+   ContainerKpi,
+   ContainerServiceSort,
+   ContainerSeverity,
+   ContainerState,
+   ContainerTotals,
+   ReplicaView,
+   ServiceUsage,
+   ServiceView,
+} from '@app/types/container-metrics.type';
+import {
+   OTHER_ENTITY_ID,
+   OTHER_ENTITY_LABEL,
+   addUsage,
+   cpuSeverity,
+   emptyUsage,
+   formatAge,
+   formatBytes,
+   formatInterval,
+   formatPercent,
+   formatRate,
+   memorySeverity,
+   servicePreset,
+   slotColor,
+   sparklinePath,
+   worstSeverity,
+} from '@helpers/container-metrics.helper';
 import { LiveDataService } from '@services/live-data.service';
 import { ThemeService } from '@services/theme.service';
+import { UiSegmentedComponent, UiSegmentedOption } from '../ui/segmented/ui-segmented.component';
+import { ContainerMetricsStore } from './container-metrics.store';
+import { ContainerResourcePanelComponent } from './container-resource-panel.component';
+import { ContainerServiceCardComponent } from './container-service-card.component';
+import { ContainerSparklineComponent } from './container-sparkline.component';
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+/** A replica that missed this many collection cycles is shown as inactive and left out of the totals. */
+const INACTIVE_AFTER_CYCLES = 2.5;
+/** No sample for this many cycles means the monitor (or the stream) has stopped. */
+const STALL_AFTER_CYCLES = 3;
+const TREND_CYCLES = 40;
+const REPLICA_TREND_SAMPLES = 30;
+const UNCHARTED_ORDER = 100;
 
-type PrevSample = { rx: number; tx: number; br: number; bw: number; ts: number };
-
-type ContainerRate = {
-   netRxBytesPerSec: number;
-   netTxBytesPerSec: number;
-   blockReadBytesPerSec: number;
-   blockWriteBytesPerSec: number;
-};
-
-type EnrichedContainer = {
-   key: string;
-   m: ContainerMetricsMessage;
-   rates: ContainerRate | null;
-};
-
-type ServiceGroup = {
-   serviceName: string;
-   replicas: EnrichedContainer[];
-};
-
-type Severity = 'ok' | 'warn' | 'crit';
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const SERVICE_COLORS = ['#4dabf7', '#b197fc', '#f59e0b', '#20c997', '#ff6b6b', '#94d82d', '#ff922b', '#ffd43b'];
-
-function serviceColor(name: string): string {
-   let h = 0;
-   for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) | 0;
-   return SERVICE_COLORS[Math.abs(h) % SERVICE_COLORS.length];
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function bytesLabel(bytes: number): string {
-   if (bytes === 0) return '0 B';
-   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-   const i = Math.min(4, Math.floor(Math.log2(bytes) / 10));
-   const v = bytes / (1 << (i * 10));
-   return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
-}
-
-function bpsLabel(bps: number): string {
-   return `${bytesLabel(Math.round(bps))}/s`;
-}
-
-// ── Component ─────────────────────────────────────────────────────────────────
+const SEVERITY_LABELS: Record<ContainerSeverity, string> = { ok: 'Rendben', warn: 'Magas', crit: 'Kritikus' };
 
 @Component({
    selector: 'regor-container-metrics-page',
-   template: `
-      <div class="cm">
-         <div class="cm-header">
-            <h2 class="cm-title">Konténer metrikák</h2>
-            <span class="cm-live-pill" [class.cm-live-pill--on]="liveDataService.connected()">
-               <span class="cm-live-dot"></span>
-               {{ liveDataService.connected() ? 'Élő' : 'Nincs kapcsolat' }}
-            </span>
-         </div>
-
-         @if (serviceGroups().length > 0) {
-            <!-- Summary stat tiles -->
-            <div class="cm-stats">
-               <div class="cm-stat">
-                  <span class="cm-stat-value">{{ summary().containers }}</span>
-                  <span class="cm-stat-label">Konténer</span>
-               </div>
-               <div class="cm-stat">
-                  <span class="cm-stat-value">{{ summary().services }}</span>
-                  <span class="cm-stat-label">Szolgáltatás</span>
-               </div>
-               <div class="cm-stat"
-                  [class.cm-stat--warn]="summary().avgCpu >= 50 && summary().avgCpu < 80"
-                  [class.cm-stat--crit]="summary().avgCpu >= 80"
-               >
-                  <span class="cm-stat-value">{{ summary().avgCpu.toFixed(1) }}%</span>
-                  <span class="cm-stat-label">⌀ CPU</span>
-               </div>
-               <div class="cm-stat">
-                  <span class="cm-stat-value">{{ formatBytes(summary().totalMem) }}</span>
-                  <span class="cm-stat-label">Memória</span>
-               </div>
-            </div>
-
-            <!-- Charts grid: 4 distribution donuts -->
-            <div class="cm-charts-row">
-               <section class="cm-section cm-section--chart">
-                  <h5 class="cm-section-title"><fa-icon [icon]="['fas', 'chart-pie']" />CPU</h5>
-                  <div [chart]="cpuChart" class="cm-chart"></div>
-               </section>
-               <section class="cm-section cm-section--chart">
-                  <h5 class="cm-section-title"><fa-icon [icon]="['fas', 'chart-pie']" />Memória</h5>
-                  <div [chart]="memChart" class="cm-chart"></div>
-               </section>
-               <section class="cm-section cm-section--chart">
-                  <h5 class="cm-section-title"><fa-icon [icon]="['fas', 'chart-pie']" />Hálózat</h5>
-                  <div [chart]="netChart" class="cm-chart"></div>
-               </section>
-               <section class="cm-section cm-section--chart">
-                  <h5 class="cm-section-title"><fa-icon [icon]="['fas', 'chart-pie']" />Lemez I/O</h5>
-                  <div [chart]="blockChart" class="cm-chart"></div>
-               </section>
-            </div>
-
-            <!-- Per-service replica cards -->
-            @for (group of serviceGroups(); track group.serviceName) {
-               <section class="cm-section">
-                  <h5 class="cm-section-title">
-                     <fa-icon [icon]="['fas', 'server']" />
-                     {{ group.serviceName }}
-                     <span class="cm-section-badge">{{ group.replicas.length }} replika</span>
-                  </h5>
-                  <div class="cm-cards">
-                     @for (c of group.replicas; track c.key) {
-                        <div
-                           class="cm-card"
-                           [class.cm-card--warn]="cardSeverity(c) === 'warn'"
-                           [class.cm-card--crit]="cardSeverity(c) === 'crit'"
-                        >
-                           <div class="cm-card-top">
-                              <span class="cm-replica">#{{ c.m.replicaIndex }}</span>
-                              <span class="cm-container-id" [title]="c.m.containerName">{{ c.m.containerId }}</span>
-                              <span class="cm-age" [class.cm-age--stale]="isStale(c.m.collectedAt)">
-                                 {{ ageLabel(c.m.collectedAt) }}
-                              </span>
-                           </div>
-
-                           <div class="cm-metric">
-                              <div class="cm-metric-head">
-                                 <span class="cm-metric-label">CPU</span>
-                                 <span class="cm-metric-value" [style.--cm-bar]="severityColor(cpuSeverity(c.m.cpuUsagePercent))">
-                                    {{ c.m.cpuUsagePercent.toFixed(1) }}%
-                                 </span>
-                              </div>
-                              <div class="cm-progress" [style.--cm-bar]="severityColor(cpuSeverity(c.m.cpuUsagePercent))">
-                                 <div class="cm-progress-fill" [style.width.%]="barWidth(c.m.cpuUsagePercent)"></div>
-                              </div>
-                           </div>
-
-                           <div class="cm-metric">
-                              <div class="cm-metric-head">
-                                 <span class="cm-metric-label">Memória</span>
-                                 <span class="cm-metric-value" [style.--cm-bar]="severityColor(memSeverity(c.m.memoryUsagePercent))">
-                                    {{ formatBytes(c.m.memoryUsageBytes) }}
-                                    @if (c.m.memoryLimitBytes > 0) {
-                                       <span class="cm-metric-sub">/ {{ formatBytes(c.m.memoryLimitBytes) }}</span>
-                                    }
-                                 </span>
-                              </div>
-                              @if (c.m.memoryLimitBytes > 0) {
-                                 <div class="cm-progress" [style.--cm-bar]="severityColor(memSeverity(c.m.memoryUsagePercent))">
-                                    <div class="cm-progress-fill" [style.width.%]="c.m.memoryUsagePercent"></div>
-                                 </div>
-                              }
-                           </div>
-
-                           <div class="cm-io-grid">
-                              <div class="cm-io-cell">
-                                 <span class="cm-io-label"><fa-icon [icon]="['fas', 'arrow-down']" />Háló ↓</span>
-                                 <span class="cm-io-value">{{ c.rates ? formatBps(c.rates.netRxBytesPerSec) : '—' }}</span>
-                              </div>
-                              <div class="cm-io-cell">
-                                 <span class="cm-io-label"><fa-icon [icon]="['fas', 'arrow-up']" />Háló ↑</span>
-                                 <span class="cm-io-value">{{ c.rates ? formatBps(c.rates.netTxBytesPerSec) : '—' }}</span>
-                              </div>
-                              <div class="cm-io-cell">
-                                 <span class="cm-io-label"><fa-icon [icon]="['fas', 'hard-drive']" />Lemez R</span>
-                                 <span class="cm-io-value">{{ c.rates ? formatBps(c.rates.blockReadBytesPerSec) : '—' }}</span>
-                              </div>
-                              <div class="cm-io-cell">
-                                 <span class="cm-io-label"><fa-icon [icon]="['fas', 'hard-drive']" />Lemez Í</span>
-                                 <span class="cm-io-value">{{ c.rates ? formatBps(c.rates.blockWriteBytesPerSec) : '—' }}</span>
-                              </div>
-                           </div>
-                        </div>
-                     }
-                  </div>
-               </section>
-            }
-         } @else if (liveDataService.connected()) {
-            <div class="cm-empty">
-               <fa-icon class="cm-empty-icon" [icon]="['fas', 'server']" />
-               <p class="cm-empty-text">Várakozás az első adatra…</p>
-            </div>
-         } @else {
-            <div class="cm-empty">
-               <fa-icon class="cm-empty-icon" [icon]="['fas', 'circle-exclamation']" />
-               <p class="cm-empty-text">Nincs élő kapcsolat</p>
-            </div>
-         }
-      </div>
-   `,
+   templateUrl: './container-metrics-page.component.html',
    styleUrls: ['./container-metrics-page.component.scss'],
-   imports: [FaIconComponent, ChartModule],
+   imports: [
+      FaIconComponent,
+      UiSegmentedComponent,
+      ContainerResourcePanelComponent,
+      ContainerServiceCardComponent,
+      ContainerSparklineComponent,
+   ],
+   providers: [ContainerMetricsStore],
+   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ContainerMetricsPageComponent implements OnInit, OnDestroy {
+export class ContainerMetricsPageComponent implements OnInit {
    public readonly liveDataService = inject(LiveDataService);
+   private readonly store = inject(ContainerMetricsStore);
    private readonly themeService = inject(ThemeService);
    private readonly destroyRef = inject(DestroyRef);
-   private readonly prevSamples = new Map<string, PrevSample>();
 
-   private readonly _enriched = signal<ReadonlyMap<string, EnrichedContainer>>(new Map());
-   private readonly _themeTick = signal(0);
-   private readonly _now = signal(Date.now());
-   private clockInterval: ReturnType<typeof setInterval> | null = null;
-   public readonly cpuChart: Chart;
-   public readonly memChart: Chart;
-   public readonly netChart: Chart;
-   public readonly blockChart: Chart;
+   public readonly dark = signal(isDarkTheme());
+   /** Wall clock for the "x seconds ago" labels; a 5 s resolution is plenty for a 30 s collection interval. */
+   public readonly now = signal(Date.now());
+   public readonly filterText = signal('');
+   public readonly sort = signal<ContainerServiceSort>('default');
 
-   public readonly serviceGroups = computed<ServiceGroup[]>(() => {
-      const enriched = this._enriched();
-      const groups = new Map<string, ServiceGroup>();
-      for (const c of enriched.values()) {
-         let group = groups.get(c.m.serviceName);
-         if (!group) {
-            group = { serviceName: c.m.serviceName, replicas: [] };
-            groups.set(c.m.serviceName, group);
-         }
-         group.replicas.push(c);
-      }
-      for (const group of groups.values()) {
-         group.replicas.sort((a, b) => a.m.replicaIndex - b.m.replicaIndex);
-      }
-      return [...groups.values()].sort((a, b) => a.serviceName.localeCompare(b.serviceName));
+   public readonly sortOptions: UiSegmentedOption[] = [
+      { id: 'default', label: 'Alap', icon: ['fas', 'layer-group'] },
+      { id: 'cpu', label: 'CPU', icon: ['fas', 'microchip'] },
+      { id: 'memory', label: 'Memória', icon: ['fas', 'memory'] },
+   ];
+
+   private readonly snapshot = this.store.snapshot;
+   public readonly cycles = computed(() => this.snapshot().cycles);
+
+   /** `collectedAt` of the newest collection cycle. */
+   public readonly lastSampleAt = computed(() => this.snapshot().cycles.at(-1)?.t ?? null);
+   public readonly intervalLabel = computed(() => formatInterval(this.snapshot().intervalMs));
+   public readonly hasData = computed(() => this.snapshot().containers.length > 0);
+
+   public readonly stalled = computed(() => {
+      const last = this.lastSampleAt();
+      return last !== null && this.now() - last > this.snapshot().intervalMs * STALL_AFTER_CYCLES;
    });
 
-   public readonly totalContainers = computed(() => this._enriched().size);
+   public readonly lastSampleLabel = computed(() => {
+      const last = this.lastSampleAt();
+      return last === null ? null : formatAge(this.now() - last);
+   });
+
+   public readonly services = computed<ServiceView[]>(() => {
+      const { containers, intervalMs } = this.snapshot();
+      const dark = this.dark();
+      const activeSince = (this.lastSampleAt() ?? 0) - intervalMs * INACTIVE_AFTER_CYCLES;
+
+      const byService = new Map<string, ContainerState[]>();
+      for (const c of containers) {
+         const list = byService.get(c.message.serviceName);
+         if (list) list.push(c);
+         else byService.set(c.message.serviceName, [c]);
+      }
+
+      const views: (ServiceView & { order: number })[] = [];
+      for (const [name, states] of byService) {
+         const preset = servicePreset(name);
+         const replicas: ReplicaView[] = [];
+         const inactiveReplicas: ReplicaView[] = [];
+         const usage = emptyUsage();
+         const totals: ContainerTotals = { netRx: 0, netTx: 0, diskRead: 0, diskWrite: 0 };
+
+         for (const state of states.sort((a, b) => a.message.replicaIndex - b.message.replicaIndex)) {
+            const view = replicaView(state);
+            if (state.ts < activeSince) {
+               inactiveReplicas.push(view);
+               continue;
+            }
+            replicas.push(view);
+            addUsage(usage, replicaUsage(view));
+            totals.netRx += view.totals.netRx;
+            totals.netTx += view.totals.netTx;
+            totals.diskRead += view.totals.diskRead;
+            totals.diskWrite += view.totals.diskWrite;
+         }
+
+         const severity = worstSeverity(...replicas.map((r) => r.severity));
+         views.push({
+            name,
+            label: preset.label,
+            icon: preset.icon,
+            color: slotColor(preset.colorSlot, dark),
+            charted: preset.colorSlot !== undefined,
+            order: preset.colorSlot ?? UNCHARTED_ORDER,
+            replicas,
+            inactiveReplicas,
+            usage,
+            totals,
+            severity,
+            severityLabel: SEVERITY_LABELS[severity],
+            searchText:
+               `${name} ${preset.label} ${states.map((s) => s.message.containerId).join(' ')}`.toLowerCase(),
+         });
+      }
+
+      return views.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'hu'));
+   });
+
+   public readonly visibleServices = computed(() => {
+      const query = this.filterText().trim().toLowerCase();
+      const sort = this.sort();
+      const list = query ? this.services().filter((s) => s.searchText.includes(query)) : [...this.services()];
+      if (sort === 'cpu') list.sort((a, b) => b.usage.cpu - a.usage.cpu);
+      if (sort === 'memory') list.sort((a, b) => b.usage.memory - a.usage.memory);
+      return list;
+   });
+
+   /** Usage of the reporting replicas per service, for the resource panel. */
+   public readonly currentUsage = computed<ReadonlyMap<string, ServiceUsage>>(
+      () => new Map(this.services().map((s) => [s.name, s.usage])),
+   );
+
+   /** The charted services in palette order, then everything else folded into one "Egyéb" series. */
+   public readonly chartEntities = computed<ContainerChartEntity[]>(() => {
+      const services = this.services();
+      const entities: ContainerChartEntity[] = services
+         .filter((s) => s.charted)
+         .map((s) => ({ id: s.name, label: s.label, icon: s.icon, color: s.color, members: [s.name] }));
+      const rest = services.filter((s) => !s.charted);
+      if (rest.length > 0) {
+         entities.push({
+            id: OTHER_ENTITY_ID,
+            label: rest.length === 1 ? rest[0].label : OTHER_ENTITY_LABEL,
+            icon: rest.length === 1 ? rest[0].icon : 'ellipsis',
+            color: slotColor(undefined, this.dark()),
+            members: rest.map((s) => s.name),
+         });
+      }
+      return entities;
+   });
 
    public readonly summary = computed(() => {
-      const all = [...this._enriched().values()];
-      const totalCpu = all.reduce((sum, c) => sum + c.m.cpuUsagePercent, 0);
+      const services = this.services();
+      let running = 0;
+      let inactive = 0;
+      let warn = 0;
+      let crit = 0;
+      let limited = 0;
+      let limitedUsage = 0;
+      let limitTotal = 0;
+      const total = emptyUsage();
+      for (const s of services) {
+         running += s.replicas.length;
+         inactive += s.inactiveReplicas.length;
+         addUsage(total, s.usage);
+         for (const r of s.replicas) {
+            if (r.severity === 'crit') crit++;
+            else if (r.severity === 'warn') warn++;
+            if (r.memoryLimit > 0) {
+               limited++;
+               limitedUsage += r.memory;
+               limitTotal += r.memoryLimit;
+            }
+         }
+      }
+      const top = (pick: (u: ServiceUsage) => number) =>
+         services.reduce<ServiceView | null>(
+            (best, s) => (!best || pick(s.usage) > pick(best.usage) ? s : best),
+            null,
+         );
       return {
-         containers: all.length,
-         services: new Set(all.map((c) => c.m.serviceName)).size,
-         avgCpu: all.length ? totalCpu / all.length : 0,
-         totalMem: all.reduce((sum, c) => sum + c.m.memoryUsageBytes, 0),
+         services: services.filter((s) => s.replicas.length > 0).length,
+         running,
+         inactive,
+         warn,
+         crit,
+         total,
+         limited,
+         limitShare: limitTotal > 0 ? (limitedUsage / limitTotal) * 100 : null,
+         topCpu: top((u) => u.cpu),
+         topMemory: top((u) => u.memory),
       };
    });
 
+   public readonly kpis = computed<ContainerKpi[]>(() => {
+      const s = this.summary();
+      const cycles = this.snapshot().cycles.slice(-TREND_CYCLES);
+      const series = (pick: (u: ServiceUsage) => number, needsRates = false) =>
+         sparklinePath(
+            cycles.map((cycle) => {
+               const sum = emptyUsage();
+               for (const u of cycle.services.values()) addUsage(sum, u);
+               return needsRates && !sum.ratesKnown ? null : pick(sum);
+            }),
+         );
+      const rates = s.total.ratesKnown;
+      const alerts = s.warn + s.crit;
+
+      return [
+         {
+            id: 'cpu',
+            label: 'CPU összesen',
+            icon: 'microchip',
+            value: formatPercent(s.total.cpu),
+            detail: s.topCpu ? `legtöbb: ${s.topCpu.label} · ${formatPercent(s.topCpu.usage.cpu)}` : '—',
+            trend: series((u) => u.cpu),
+            severity: 'ok',
+         },
+         {
+            id: 'memory',
+            label: 'Memória',
+            icon: 'memory',
+            value: formatBytes(s.total.memory),
+            detail:
+               s.limitShare !== null
+                  ? `${formatPercent(s.limitShare)} a limitekből (${s.limited} konténer)`
+                  : s.topMemory
+                    ? `legtöbb: ${s.topMemory.label}`
+                    : '—',
+            trend: series((u) => u.memory),
+            severity: 'ok',
+         },
+         {
+            id: 'network',
+            label: 'Hálózat',
+            icon: 'network-wired',
+            value: rates ? formatRate(s.total.netRx + s.total.netTx) : '…',
+            detail: rates
+               ? `↓ ${formatRate(s.total.netRx)} · ↑ ${formatRate(s.total.netTx)}`
+               : 'a második mintától',
+            trend: series((u) => u.netRx + u.netTx, true),
+            severity: 'ok',
+         },
+         {
+            id: 'disk',
+            label: 'Lemez I/O',
+            icon: 'hard-drive',
+            value: rates ? formatRate(s.total.diskRead + s.total.diskWrite) : '…',
+            detail: rates
+               ? `R ${formatRate(s.total.diskRead)} · W ${formatRate(s.total.diskWrite)}`
+               : 'a második mintától',
+            trend: series((u) => u.diskRead + u.diskWrite, true),
+            severity: 'ok',
+         },
+         {
+            id: 'containers',
+            label: 'Konténerek',
+            icon: 'cubes',
+            value: String(s.running),
+            detail: `${s.services} szolgáltatás${s.inactive > 0 ? ` · ${s.inactive} inaktív` : ''}`,
+            trend: series((u) => u.replicas),
+            severity: 'ok',
+         },
+         {
+            id: 'alerts',
+            label: 'Állapot',
+            icon: s.crit > 0 ? 'circle-exclamation' : alerts > 0 ? 'triangle-exclamation' : 'circle-check',
+            value: alerts === 0 ? 'Rendben' : `${alerts} riasztás`,
+            detail:
+               alerts === 0
+                  ? 'nincs túlterhelt konténer'
+                  : [s.crit > 0 ? `${s.crit} kritikus` : '', s.warn > 0 ? `${s.warn} magas` : '']
+                       .filter(Boolean)
+                       .join(' · '),
+            trend: null,
+            severity: s.crit > 0 ? 'crit' : alerts > 0 ? 'warn' : 'ok',
+         },
+      ];
+   });
+
+   public readonly skeletons = [0, 1, 2, 3];
 
    constructor() {
-      this.cpuChart = this.makePieChart((y) => `${y.toFixed(1)}%`);
-      this.memChart = this.makePieChart((y) => bytesLabel(y));
-      this.netChart = this.makePieChart((y) => bpsLabel(y));
-      this.blockChart = this.makePieChart((y) => bpsLabel(y));
+      this.themeService.themeChanged.pipe(takeUntilDestroyed()).subscribe(() => this.dark.set(isDarkTheme()));
+   }
 
-      effect(() => {
-         const current = this.liveDataService.containerMetrics();
-         const enriched = new Map<string, EnrichedContainer>();
-         for (const [key, m] of current) {
-            const prev = this.prevSamples.get(key);
-            const ts = new Date(m.collectedAt).getTime();
-            let rates: ContainerRate | null = null;
-            if (prev && ts > prev.ts) {
-               const dtSec = (ts - prev.ts) / 1000;
-               rates = {
-                  netRxBytesPerSec: Math.max(0, (m.networkRxBytes - prev.rx) / dtSec),
-                  netTxBytesPerSec: Math.max(0, (m.networkTxBytes - prev.tx) / dtSec),
-                  blockReadBytesPerSec: Math.max(0, (m.blockReadBytes - prev.br) / dtSec),
-                  blockWriteBytesPerSec: Math.max(0, (m.blockWriteBytes - prev.bw) / dtSec),
-               };
-            }
-            this.prevSamples.set(key, {
-               rx: m.networkRxBytes,
-               tx: m.networkTxBytes,
-               br: m.blockReadBytes,
-               bw: m.blockWriteBytes,
-               ts,
-            });
-            enriched.set(key, { key, m, rates });
-         }
-         this._enriched.set(enriched);
+   public ngOnInit(): void {
+      // Subscribe before joining: the server replays the latest sample of every container on join.
+      this.liveDataService.containerMetricsEvents
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe((message) => this.store.ingest(message));
+      void this.liveDataService.startContainerMetrics();
+
+      const clock = setInterval(() => {
+         if (document.visibilityState === 'visible') this.now.set(Date.now());
+      }, 5000);
+
+      this.destroyRef.onDestroy(() => {
+         clearInterval(clock);
+         this.liveDataService.stopContainerMetrics();
+         this.store.destroy();
       });
-
-      effect(() => {
-         const enriched = this._enriched();
-         this._themeTick();
-         const bgColor = this.themeService.colors.backgroundColor;
-         this.applyPieData(this.cpuChart, this.aggregateMetric(enriched, (c) => c.m.cpuUsagePercent), bgColor);
-         this.applyPieData(this.memChart, this.aggregateMetric(enriched, (c) => c.m.memoryUsageBytes), bgColor);
-         this.applyPieData(this.netChart, this.aggregateMetric(enriched, (c) => (c.rates ? c.rates.netRxBytesPerSec + c.rates.netTxBytesPerSec : 0)), bgColor);
-         this.applyPieData(this.blockChart, this.aggregateMetric(enriched, (c) => (c.rates ? c.rates.blockReadBytesPerSec + c.rates.blockWriteBytesPerSec : 0)), bgColor);
-      });
-
-      this.themeService.themeChanged
-         .pipe(takeUntilDestroyed())
-         .subscribe(() => this._themeTick.update((t) => t + 1));
    }
 
-   public async ngOnInit() {
-      this.clockInterval = setInterval(() => this._now.set(Date.now()), 5000);
-      await this.liveDataService.startContainerMetrics();
+   public setSort(id: string): void {
+      this.sort.set(id as ContainerServiceSort);
    }
 
-   public ngOnDestroy() {
-      if (this.clockInterval !== null) clearInterval(this.clockInterval);
-      this.liveDataService.stopContainerMetrics();
+   public onFilterInput(event: Event): void {
+      this.filterText.set((event.target as HTMLInputElement).value);
    }
 
-   // ── View helpers ───────────────────────────────────────────────────────────
-
-   public barWidth(pct: number): number {
-      return Math.min(100, Math.max(0, pct));
+   public clearFilter(): void {
+      this.filterText.set('');
    }
+}
 
-   public ageLabel(isoDate: string): string {
-      const s = Math.floor((this._now() - new Date(isoDate).getTime()) / 1000);
-      if (s <= 0) return 'most';
-      if (s < 60) return `${s} mp`;
-      if (s < 3600) return `${Math.floor(s / 60)} p`;
-      return `${Math.floor(s / 3600)} ó`;
-   }
+function isDarkTheme(): boolean {
+   return !document.documentElement.classList.contains('light');
+}
 
-   public isStale(isoDate: string): boolean {
-      return this._now() - new Date(isoDate).getTime() > 120_000;
-   }
+function replicaView(state: ContainerState): ReplicaView {
+   const m = state.message;
+   const cpuHistory = state.history.slice(-REPLICA_TREND_SAMPLES).map((s) => s.cpu);
+   const memSeverity = m.memoryLimitBytes > 0 ? memorySeverity(m.memoryUsagePercent) : 'ok';
+   return {
+      key: state.key,
+      replicaIndex: m.replicaIndex,
+      containerId: m.containerId,
+      containerName: m.containerName,
+      collectedAt: state.ts,
+      cpu: m.cpuUsagePercent,
+      peakCpu: Math.max(...cpuHistory),
+      memory: m.memoryUsageBytes,
+      memoryLimit: m.memoryLimitBytes,
+      memoryPercent: m.memoryUsagePercent,
+      rates: state.rates,
+      totals: {
+         netRx: m.networkRxBytes,
+         netTx: m.networkTxBytes,
+         diskRead: m.blockReadBytes,
+         diskWrite: m.blockWriteBytes,
+      },
+      cpuTrend: sparklinePath(cpuHistory),
+      severity: worstSeverity(cpuSeverity(m.cpuUsagePercent), memSeverity),
+   };
+}
 
-   public cpuSeverity(pct: number): Severity {
-      if (pct >= 80) return 'crit';
-      if (pct >= 50) return 'warn';
-      return 'ok';
-   }
-
-   public memSeverity(pct: number): Severity {
-      if (pct >= 80) return 'crit';
-      if (pct >= 60) return 'warn';
-      return 'ok';
-   }
-
-   public cardSeverity(c: EnrichedContainer): Severity {
-      if (c.m.cpuUsagePercent >= 80 || c.m.memoryUsagePercent >= 80) return 'crit';
-      if (c.m.cpuUsagePercent >= 50 || c.m.memoryUsagePercent >= 60) return 'warn';
-      return 'ok';
-   }
-
-   public severityColor(s: Severity): string {
-      if (s === 'crit') return 'var(--bs-danger)';
-      if (s === 'warn') return '#f59e0b';
-      return 'var(--bs-success)';
-   }
-
-   public formatBytes(bytes: number): string {
-      return bytesLabel(bytes);
-   }
-
-   public formatBps(bps: number): string {
-      return bpsLabel(bps);
-   }
-
-   // ── Chart helpers ──────────────────────────────────────────────────────────
-
-   private aggregateMetric(
-      enriched: ReadonlyMap<string, EnrichedContainer>,
-      getValue: (c: EnrichedContainer) => number,
-   ): Highcharts.PointOptionsObject[] {
-      const now = Date.now();
-      const serviceMap = new Map<string, number>();
-      for (const c of enriched.values()) {
-         if (now - new Date(c.m.collectedAt).getTime() > 120_000) continue;
-         serviceMap.set(c.m.serviceName, (serviceMap.get(c.m.serviceName) ?? 0) + getValue(c));
-      }
-      const sortedNames = [...serviceMap.keys()].sort();
-      return sortedNames.map((name) => ({
-         name,
-         y: Math.round((serviceMap.get(name) ?? 0) * 100) / 100,
-         color: serviceColor(name),
-      }));
-   }
-
-   private applyPieData(chart: Chart, data: Highcharts.PointOptionsObject[], bgColor: string): void {
-      const ref = chart.ref;
-      if (!ref) return;
-      ref.update({ tooltip: { backgroundColor: bgColor } }, false, false);
-      ref.series[0].setData(data, true, false);
-   }
-
-   private makePieChart(formatValue: (y: number) => string): Chart {
-      return new Chart({
-         chart: {
-            type: 'pie',
-            height: 190,
-            backgroundColor: 'transparent',
-            animation: false,
-            style: { fontFamily: 'manrope, sans-serif' },
-            spacing: [4, 4, 4, 4],
-         },
-         title: { text: '' },
-         lang: { noData: 'Nincs adat', thousandsSep: ' ', decimalPoint: ',' },
-         tooltip: {
-            useHTML: true,
-            padding: 0,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: 'rgba(128,128,128,0.25)',
-            backgroundColor: 'transparent',
-            shadow: { color: 'rgba(0,0,0,0.3)', offsetY: 6, width: 24, opacity: 0.15 },
-            formatter(this: Highcharts.Point) {
-               const textColor =
-                  getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim() || '#ff9d00';
-               const pct = this.percentage?.toFixed(1) ?? '0';
-               const val = formatValue(this.y ?? 0);
-               return `<div style="box-sizing:border-box;padding:8px 12px;font:600 0.78rem manrope,sans-serif;color:${textColor}">
-                  <div style="display:flex;align-items:center;gap:8px">
-                     <span style="flex:none;width:8px;height:8px;border-radius:3px;background:${String(this.color)}"></span>
-                     <span>${String(this.name)}</span>
-                  </div>
-                  <div style="margin-top:5px;font-variant-numeric:tabular-nums">
-                     <span style="font-weight:800">${val}</span>
-                     <span style="opacity:0.6;margin-left:6px">${pct}%</span>
-                  </div>
-               </div>`;
-            },
-         },
-         legend: { enabled: false },
-         plotOptions: {
-            pie: {
-               innerSize: '58%',
-               borderWidth: 0,
-               slicedOffset: 6,
-               dataLabels: { enabled: false },
-               showInLegend: false,
-               states: { hover: { halo: { size: 6 } } },
-            },
-         },
-         series: [{ type: 'pie', name: '', data: [] }],
-         credits: { enabled: false },
-      } as AngularChartOptions);
-   }
+function replicaUsage(r: ReplicaView): ServiceUsage {
+   return {
+      replicas: 1,
+      cpu: r.cpu,
+      memory: r.memory,
+      netRx: r.rates?.netRx ?? 0,
+      netTx: r.rates?.netTx ?? 0,
+      diskRead: r.rates?.diskRead ?? 0,
+      diskWrite: r.rates?.diskWrite ?? 0,
+      ratesKnown: r.rates !== null,
+   };
 }

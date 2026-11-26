@@ -1,0 +1,138 @@
+@let s = service();
+<article class="sc" [attr.aria-label]="s.label">
+   <header class="sc-head">
+      <span class="sc-icon" aria-hidden="true"><fa-icon [icon]="['fas', s.icon]" /></span>
+      <div class="sc-name">
+         <h4 class="sc-label">{{ s.label }}</h4>
+         <span class="sc-raw">{{ s.name }}</span>
+      </div>
+      <div class="sc-badges">
+         @if (s.severity !== 'ok') {
+            <span class="sc-badge sc-badge-sev">
+               <fa-icon
+                  [icon]="['fas', s.severity === 'crit' ? 'circle-exclamation' : 'triangle-exclamation']"
+               />
+               {{ s.severityLabel }}
+            </span>
+         }
+         <span class="sc-badge" [title]="s.replicas.length + ' futó replika'">
+            <fa-icon [icon]="['fas', 'cube']" />{{ s.replicas.length }}
+         </span>
+      </div>
+   </header>
+
+   <dl class="sc-usage">
+      <div class="sc-usage-cell">
+         <dt>CPU</dt>
+         <dd>{{ percent(s.usage.cpu) }}</dd>
+      </div>
+      <div class="sc-usage-cell">
+         <dt>Memória</dt>
+         <dd>{{ bytes(s.usage.memory) }}</dd>
+      </div>
+      <div class="sc-usage-cell">
+         <dt>Hálózat</dt>
+         <dd>
+            @if (s.usage.ratesKnown) {
+               <span title="Fogadott">↓ {{ rate(s.usage.netRx) }}</span>
+               <span class="sc-usage-sub" title="Küldött">↑ {{ rate(s.usage.netTx) }}</span>
+            } @else {
+               <span class="sc-muted">mérés…</span>
+            }
+         </dd>
+      </div>
+      <div class="sc-usage-cell">
+         <dt>Lemez</dt>
+         <dd>
+            @if (s.usage.ratesKnown) {
+               <span title="Olvasás">R {{ rate(s.usage.diskRead) }}</span>
+               <span class="sc-usage-sub" title="Írás">W {{ rate(s.usage.diskWrite) }}</span>
+            } @else {
+               <span class="sc-muted">mérés…</span>
+            }
+         </dd>
+      </div>
+   </dl>
+
+   <ul class="sc-replicas" role="list">
+      @for (r of s.replicas; track r.key) {
+         <li
+            class="sc-replica"
+            [class.sev-warn]="r.severity === 'warn'"
+            [class.sev-crit]="r.severity === 'crit'"
+         >
+            <div class="sc-replica-top">
+               <span class="sc-replica-index">#{{ r.replicaIndex }}</span>
+               <span class="sc-replica-id" [title]="r.containerName">{{ r.containerId }}</span>
+               <span
+                  class="sc-replica-age"
+                  [title]="'Mintavétel: ' + age(now() - r.collectedAt) + ' ezelőtt'"
+               >
+                  <fa-icon [icon]="['fas', 'clock']" />{{ age(now() - r.collectedAt) }}
+               </span>
+            </div>
+
+            <div class="sc-meter" [attr.data-level]="cpuLevel(r.cpu)">
+               <span class="sc-meter-label">CPU</span>
+               <span class="sc-meter-track" aria-hidden="true">
+                  <span class="sc-meter-fill" [style.width.%]="bar(r.cpu)"></span>
+               </span>
+               <span class="sc-meter-value">{{ percent(r.cpu) }}</span>
+               <span class="sc-meter-trend" [title]="'CPU-trend, csúcs: ' + percent(r.peakCpu)">
+                  <regor-container-sparkline [path]="r.cpuTrend" />
+               </span>
+            </div>
+
+            <div class="sc-meter" [attr.data-level]="r.memoryLimit > 0 ? memoryLevel(r.memoryPercent) : 'ok'">
+               <span class="sc-meter-label">MEM</span>
+               <span class="sc-meter-track" aria-hidden="true">
+                  @if (r.memoryLimit > 0) {
+                     <span class="sc-meter-fill" [style.width.%]="bar(r.memoryPercent)"></span>
+                  }
+               </span>
+               <span class="sc-meter-value">{{ bytes(r.memory) }}</span>
+               <span class="sc-meter-limit">
+                  {{
+                     r.memoryLimit > 0
+                        ? percent(r.memoryPercent) + ' / ' + bytes(r.memoryLimit)
+                        : 'nincs limit'
+                  }}
+               </span>
+            </div>
+
+            <div class="sc-io">
+               @if (r.rates) {
+                  <span title="Hálózat: fogadott / küldött">
+                     <fa-icon [icon]="['fas', 'network-wired']" />↓ {{ rate(r.rates.netRx) }} · ↑
+                     {{ rate(r.rates.netTx) }}
+                  </span>
+                  <span title="Lemez: olvasás / írás">
+                     <fa-icon [icon]="['fas', 'hard-drive']" />R {{ rate(r.rates.diskRead) }} · W
+                     {{ rate(r.rates.diskWrite) }}
+                  </span>
+               } @else {
+                  <span class="sc-muted">I/O sebesség a második mintától</span>
+               }
+            </div>
+         </li>
+      } @empty {
+         <li class="sc-none">Nincs futó replika.</li>
+      }
+   </ul>
+
+   <footer class="sc-foot">
+      <span title="Hálózati forgalom a konténerek indulása óta">
+         <fa-icon [icon]="['fas', 'network-wired']" />↓ {{ bytes(s.totals.netRx) }} · ↑
+         {{ bytes(s.totals.netTx) }}
+      </span>
+      <span title="Lemezforgalom a konténerek indulása óta">
+         <fa-icon [icon]="['fas', 'hard-drive']" />R {{ bytes(s.totals.diskRead) }} · W
+         {{ bytes(s.totals.diskWrite) }}
+      </span>
+      @if (s.inactiveReplicas.length > 0) {
+         <span class="sc-inactive" title="Ezek a replikák már nem küldenek adatot">
+            <fa-icon [icon]="['fas', 'power-off']" />{{ s.inactiveReplicas.length }} inaktív
+         </span>
+      }
+   </footer>
+</article>

@@ -1,0 +1,239 @@
+import type {
+   ContainerMetricKind,
+   ContainerSeverity,
+   ContainerServicePreset,
+   ServiceUsage,
+   SparklinePath,
+} from '@app/types/container-metrics.type';
+
+/**
+ * Known Compose services. The first eight get their own chart colour (`colorSlot`), in this order; every other
+ * service keeps its icon but is folded into "Egyéb" in the charts, so the categorical palette never cycles.
+ */
+export const CONTAINER_SERVICE_PRESETS: ReadonlyMap<string, ContainerServicePreset> = new Map([
+   ['spect-api', { label: 'API', icon: 'plug', colorSlot: 0 }],
+   ['spect-ui', { label: 'UI', icon: 'display', colorSlot: 1 }],
+   ['spect-comment-broker', { label: 'Comment broker', icon: 'tower-broadcast', colorSlot: 2 }],
+   ['spect-comment-processor', { label: 'Comment processor', icon: 'gears', colorSlot: 3 }],
+   ['spect-comment-reactor', { label: 'Comment reactor', icon: 'atom', colorSlot: 4 }],
+   ['spect-mongo', { label: 'MongoDB', icon: 'leaf', colorSlot: 5 }],
+   ['spect-user-worker', { label: 'User worker', icon: 'user-gear', colorSlot: 6 }],
+   ['spect-redis', { label: 'Redis', icon: 'cubes-stacked', colorSlot: 7 }],
+   ['spect-comment-stream', { label: 'Comment stream', icon: 'wave-square' }],
+   ['spect-media-converter', { label: 'Media converter', icon: 'photo-film' }],
+   ['spect-redpanda', { label: 'Redpanda', icon: 'paw' }],
+   ['spect-redpanda-console', { label: 'Redpanda console', icon: 'terminal' }],
+   ['spect-docker-proxy', { label: 'Docker proxy', icon: 'shield-halved' }],
+   ['spect-container-monitor', { label: 'Container monitor', icon: 'gauge' }],
+] satisfies [string, ContainerServicePreset][]);
+
+const FALLBACK_ICON = 'cube';
+
+/**
+ * Categorical palette, one step per theme. The order is part of the colour-blind safety (adjacent slots stay apart
+ * for protan/deutan/tritan viewers), so do not reorder; validated against #ffffff (light) and #222222 (dark).
+ */
+const PALETTE_LIGHT = [
+   '#257de0',
+   '#f47230',
+   '#00b894',
+   '#f2a600',
+   '#ee7fac',
+   '#008a17',
+   '#6a4ce2',
+   '#ec4647',
+];
+const PALETTE_DARK = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+const OTHER_LIGHT = '#8a8a8a';
+const OTHER_DARK = '#8f8f8f';
+
+export const OTHER_ENTITY_ID = '__other__';
+export const OTHER_ENTITY_LABEL = 'Egyéb';
+
+export function servicePreset(name: string): ContainerServicePreset {
+   return CONTAINER_SERVICE_PRESETS.get(name) ?? { label: prettifyServiceName(name), icon: FALLBACK_ICON };
+}
+
+/** `spect-foo-bar` → `Foo bar`. */
+function prettifyServiceName(name: string): string {
+   const bare = name
+      .replace(/^spect-/, '')
+      .replace(/[-_]+/g, ' ')
+      .trim();
+   return bare ? bare[0].toUpperCase() + bare.slice(1) : name;
+}
+
+export function slotColor(slot: number | undefined, dark: boolean): string {
+   if (slot === undefined) return dark ? OTHER_DARK : OTHER_LIGHT;
+   return (dark ? PALETTE_DARK : PALETTE_LIGHT)[slot];
+}
+
+// #region Formatting
+
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
+const oneDecimal = new Intl.NumberFormat('hu-HU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const noDecimal = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
+
+export function formatBytes(bytes: number): string {
+   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+   const i = Math.min(BYTE_UNITS.length - 1, Math.floor(Math.log2(bytes) / 10));
+   const value = bytes / 1024 ** i;
+   return `${(value < 10 && i > 0 ? oneDecimal : noDecimal).format(value)} ${BYTE_UNITS[i]}`;
+}
+
+export function formatRate(bytesPerSec: number): string {
+   return `${formatBytes(bytesPerSec)}/s`;
+}
+
+export function formatPercent(value: number): string {
+   return `${(value < 100 ? oneDecimal : noDecimal).format(value)}%`;
+}
+
+export function formatAge(ms: number): string {
+   const s = Math.max(0, Math.floor(ms / 1000));
+   if (s < 5) return 'most';
+   if (s < 60) return `${s} mp`;
+   if (s < 3600) return `${Math.floor(s / 60)} p`;
+   return `${Math.floor(s / 3600)} ó`;
+}
+
+export function formatInterval(ms: number): string {
+   const s = Math.round(ms / 1000);
+   return s < 60 ? `${s} mp` : `${oneDecimal.format(s / 60)} p`;
+}
+
+// #endregion Formatting
+
+// #region Metrics
+
+export const METRIC_LABELS: Record<ContainerMetricKind, string> = {
+   cpu: 'CPU',
+   memory: 'Memória',
+   network: 'Hálózat',
+   disk: 'Lemez I/O',
+};
+
+/** The value a metric charts for one service; null when a rate is not known yet. */
+export function metricValue(kind: ContainerMetricKind, usage: ServiceUsage): number | null {
+   switch (kind) {
+      case 'cpu':
+         return usage.cpu;
+      case 'memory':
+         return usage.memory;
+      case 'network':
+         return usage.ratesKnown ? usage.netRx + usage.netTx : null;
+      case 'disk':
+         return usage.ratesKnown ? usage.diskRead + usage.diskWrite : null;
+   }
+}
+
+export function formatMetric(kind: ContainerMetricKind, value: number): string {
+   switch (kind) {
+      case 'cpu':
+         return formatPercent(value);
+      case 'memory':
+         return formatBytes(value);
+      default:
+         return formatRate(value);
+   }
+}
+
+/** The two halves of a rate metric (in/out, read/write), for the legend detail line. */
+export function metricDetail(kind: ContainerMetricKind, usage: ServiceUsage): string | null {
+   if (!usage.ratesKnown) return kind === 'network' || kind === 'disk' ? 'mérés folyamatban' : null;
+   switch (kind) {
+      case 'network':
+         return `↓ ${formatRate(usage.netRx)} · ↑ ${formatRate(usage.netTx)}`;
+      case 'disk':
+         return `R ${formatRate(usage.diskRead)} · W ${formatRate(usage.diskWrite)}`;
+      default:
+         return usage.replicas > 1 ? `${usage.replicas} replika` : null;
+   }
+}
+
+export function emptyUsage(): ServiceUsage {
+   return {
+      replicas: 0,
+      cpu: 0,
+      memory: 0,
+      netRx: 0,
+      netTx: 0,
+      diskRead: 0,
+      diskWrite: 0,
+      ratesKnown: false,
+   };
+}
+
+export function addUsage(target: ServiceUsage, source: ServiceUsage): void {
+   target.replicas += source.replicas;
+   target.cpu += source.cpu;
+   target.memory += source.memory;
+   target.netRx += source.netRx;
+   target.netTx += source.netTx;
+   target.diskRead += source.diskRead;
+   target.diskWrite += source.diskWrite;
+   target.ratesKnown ||= source.ratesKnown;
+}
+
+/** 100% CPU is one full core (`docker stats` semantics). */
+export function cpuSeverity(percent: number): ContainerSeverity {
+   if (percent >= 80) return 'crit';
+   if (percent >= 50) return 'warn';
+   return 'ok';
+}
+
+export function memorySeverity(percent: number): ContainerSeverity {
+   if (percent >= 85) return 'crit';
+   if (percent >= 65) return 'warn';
+   return 'ok';
+}
+
+export function worstSeverity(...levels: ContainerSeverity[]): ContainerSeverity {
+   if (levels.includes('crit')) return 'crit';
+   if (levels.includes('warn')) return 'warn';
+   return 'ok';
+}
+
+// #endregion Metrics
+
+/**
+ * Line and area path data for a sparkline in a `0 0 100 32` viewBox. Null points break the line; fewer than two
+ * known values give null. `min`/`max` default to the data range (with `floorZero` pinning the bottom to 0).
+ */
+export function sparklinePath(values: readonly (number | null)[], floorZero = true): SparklinePath | null {
+   const known = values.filter((v): v is number => v !== null && Number.isFinite(v));
+   if (known.length < 2) return null;
+
+   const max = Math.max(...known);
+   const min = floorZero ? 0 : Math.min(...known);
+   const span = max - min || 1;
+   const step = 100 / (values.length - 1);
+   const top = 3;
+   const height = 32 - top - 1;
+
+   let line = '';
+   let area = '';
+   let segment: string[] = [];
+   const closeSegment = () => {
+      if (segment.length > 1) {
+         line += `M${segment.join('L')}`;
+         const first = segment[0].split(',')[0];
+         const last = segment[segment.length - 1].split(',')[0];
+         area += `M${first},32L${segment.join('L')}L${last},32Z`;
+      }
+      segment = [];
+   };
+
+   values.forEach((v, i) => {
+      if (v === null || !Number.isFinite(v)) {
+         closeSegment();
+         return;
+      }
+      const x = (i * step).toFixed(2);
+      const y = (top + height - ((v - min) / span) * height).toFixed(2);
+      segment.push(`${x},${y}`);
+   });
+   closeSegment();
+
+   return line ? { line, area } : null;
+}

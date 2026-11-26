@@ -1,0 +1,93 @@
+<section class="cmr" aria-labelledby="cmr-title">
+   <header class="cmr-head">
+      <h3 class="cmr-title" id="cmr-title"><fa-icon [icon]="['fas', 'chart-line']" />Erőforrások</h3>
+      <regor-ui-segmented
+         class="cmr-metric"
+         ariaLabel="Megjelenített metrika"
+         [options]="metricOptions"
+         [selected]="metric()"
+         (selectedChange)="setMetric($event)"
+      />
+   </header>
+
+   <div class="cmr-body">
+      <div class="cmr-split">
+         <div class="cmr-donut">
+            <div class="cmr-donut-chart" [chart]="splitChart"></div>
+            <div class="cmr-donut-center" aria-hidden="true">
+               <span class="cmr-donut-value">{{ total() }}</span>
+               <span class="cmr-donut-label">{{ metricLabel() }} összesen</span>
+            </div>
+         </div>
+
+         <div class="cmr-legend-head">
+            <span>Szolgáltatás</span>
+            @if (anyHidden()) {
+               <button type="button" class="cmr-legend-reset" (click)="showAll()">
+                  <fa-icon [icon]="['fas', 'eye']" />Mind
+               </button>
+            } @else {
+               <span class="cmr-legend-hint">kattints az elrejtéshez</span>
+            }
+         </div>
+         <ul class="cmr-legend" role="list" (mouseleave)="highlight(null)">
+            @for (row of legend(); track row.id) {
+               <li>
+                  <button
+                     type="button"
+                     class="cmr-legend-row"
+                     [class.cmr-legend-row-hidden]="row.hidden"
+                     [style.--entity]="row.color"
+                     [attr.aria-pressed]="!row.hidden"
+                     [title]="row.title"
+                     (click)="toggle(row.id)"
+                     (dblclick)="solo(row.id)"
+                     (mouseenter)="highlight(row.hidden ? null : row.id)"
+                     (focus)="highlight(row.hidden ? null : row.id)"
+                     (blur)="highlight(null)"
+                  >
+                     <span class="cmr-legend-icon"><fa-icon [icon]="['fas', row.icon]" /></span>
+                     <span class="cmr-legend-text">
+                        <span class="cmr-legend-name">{{ row.label }}</span>
+                        @if (row.detail) {
+                           <span class="cmr-legend-detail">{{ row.detail }}</span>
+                        }
+                     </span>
+                     <span class="cmr-legend-figures">
+                        <span class="cmr-legend-value">{{ row.value }}</span>
+                        <span class="cmr-legend-share">
+                           {{
+                              row.share === null
+                                 ? row.hidden
+                                    ? 'rejtve'
+                                    : ''
+                                 : (row.share | number: '1.0-0') + '%'
+                           }}
+                        </span>
+                     </span>
+                     <span class="cmr-legend-bar" aria-hidden="true">
+                        <span class="cmr-legend-bar-fill" [style.width.%]="row.share ?? 0"></span>
+                     </span>
+                  </button>
+               </li>
+            }
+         </ul>
+      </div>
+
+      <div class="cmr-trend">
+         <div class="cmr-trend-head">
+            <span class="cmr-trend-title">{{ metricLabel() }} az elmúlt órában</span>
+            <span class="cmr-trend-note">az oldal megnyitása óta gyűjtve</span>
+         </div>
+         <div class="cmr-trend-chart-wrap">
+            <div class="cmr-trend-chart" [chart]="trendChart"></div>
+            @if (!hasTrend()) {
+               <div class="cmr-trend-empty">
+                  <fa-icon [icon]="['fas', 'clock']" />
+                  <span>A görbe a következő mintavétellel indul.</span>
+               </div>
+            }
+         </div>
+      </div>
+   </div>
+</section>

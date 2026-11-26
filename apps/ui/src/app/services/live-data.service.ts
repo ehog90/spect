@@ -54,13 +54,14 @@ export class LiveDataService {
    private _backfillProgress = signal<BackfillProgressMessage | null>(null);
    private _outdatedUsersBackfillProgress = signal<OutdatedUsersBackfillProgressMessage | null>(null);
    private _recentActiveUsers = signal<RecentActiveUsersMessage | null>(null);
-   private _containerMetrics = signal<ReadonlyMap<string, ContainerMetricsMessage>>(new Map());
    private activeRooms = new Set<LiveRoom>();
    /** Threads this client wants events for (via `join-thread`), with the number of consumers per thread. */
    private threadSubscriptions = new Map<string, number>();
    private socket?: Socket<LiveServerEvents, LiveClientEvents>;
 
    public readonly commentEvents = new Subject<Comment>();
+   /** One sample per container per collection cycle while the `container_metrics` room is active. On joining, the server replays the latest sample of every container. */
+   public readonly containerMetricsEvents = new Subject<ContainerMetricsMessage>();
    public readonly mediaEvents = new Subject<Media>();
    public readonly regoringEvents = new Subject<Comment>();
    public readonly tickEvents = new Subject<TickEvent>();
@@ -87,11 +88,6 @@ export class LiveDataService {
    /** Latest recent active users snapshot, or null if none has been received yet. Kept while reconnecting. */
    public get recentActiveUsers() {
       return this._recentActiveUsers.asReadonly();
-   }
-
-   /** Latest container metrics per `serviceName/replicaIndex` key, or an empty map when the room is not active. */
-   public get containerMetrics() {
-      return this._containerMetrics.asReadonly();
    }
 
    public get connected() {
@@ -269,9 +265,6 @@ export class LiveDataService {
       if (room === 'recent_active_users') {
          this._recentActiveUsers.set(null);
       }
-      if (room === 'container_metrics') {
-         this._containerMetrics.set(new Map());
-      }
       if (this.socket?.connected) {
          this.socket.emit('leave-room', room);
       }
@@ -301,7 +294,6 @@ export class LiveDataService {
          this._liveThreadIds.set(new Set());
          this._backfillProgress.set(null);
          this._outdatedUsersBackfillProgress.set(null);
-         this._containerMetrics.set(new Map());
       });
       socket.on('comments', (comment: Comment) => this.commentEvents.next(comment));
       socket.on('ticks', (tickEvent: TickEvent) => this.handleTick(tickEvent));
@@ -321,11 +313,7 @@ export class LiveDataService {
          this._recentActiveUsers.set(message),
       );
       socket.on('container_metrics', (message: ContainerMetricsMessage) =>
-         this._containerMetrics.update((map) => {
-            const next = new Map(map);
-            next.set(`${message.serviceName}/${message.replicaIndex}`, message);
-            return next;
-         }),
+         this.containerMetricsEvents.next(message),
       );
       this.socket = socket;
       return socket;
