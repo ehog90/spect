@@ -53,6 +53,15 @@ namespace SpectBackend.Interfaces
         Task<List<Comment>> GetUserCommentsInHourAsync(CancellationToken cancellationToken, string userId,
             DateTime hourStartUtc);
 
+        Task<List<Comment>> GetUserCommentsInRangeAsync(CancellationToken cancellationToken, string userId,
+            DateTime fromUtc, DateTime toUtc, int limit);
+
+        Task<long> CountUserCommentsInRangeAsync(CancellationToken cancellationToken, string userId,
+            DateTime fromUtc, DateTime toUtc);
+
+        Task<IAsyncCursor<string>> GetUserCommentMessagesInRangeCursorAsync(CancellationToken cancellationToken,
+            string userId, DateTime fromUtc, DateTime toUtc);
+
         Task<FirebaseRegistration> GetFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
         Task<FirebaseCheckResponse> TouchFirebaseRegistrationAsync(CancellationToken cancellationToken, string regId);
 

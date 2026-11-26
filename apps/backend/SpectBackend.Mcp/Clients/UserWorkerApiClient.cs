@@ -1,0 +1,62 @@
+using System.Globalization;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace SpectBackend.Mcp.Clients;
+
+/// <summary>Client for the spect-user-worker user search and lookup routes (base address from <c>USER_WORKER_URL</c>).</summary>
+public sealed class UserWorkerApiClient(HttpClient httpClient)
+{
+    private static readonly JsonSerializerOptions JsonOptions = JsonSerializerOptions.Web;
+
+    public async Task<List<WorkerUser>> SearchAsync(string keyword, int limit, CancellationToken cancellationToken)
+    {
+        var url = $"search?keyword={Uri.EscapeDataString(keyword)}&limit={limit.ToString(CultureInfo.InvariantCulture)}";
+        using var response = await httpClient.GetAsync(url, cancellationToken);
+        await EnsureSuccessAsync(response, url, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<List<WorkerUser>>(JsonOptions, cancellationToken) ?? [];
+    }
+
+    public async Task<List<WorkerUser>> GetByIdsAsync(IReadOnlyCollection<string> userIds,
+        CancellationToken cancellationToken)
+    {
+        using var response = await httpClient.PostAsJsonAsync("user", new { userIds }, JsonOptions,
+            cancellationToken);
+        await EnsureSuccessAsync(response, "user", cancellationToken);
+        return await response.Content.ReadFromJsonAsync<List<WorkerUser>>(JsonOptions, cancellationToken) ?? [];
+    }
+
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response, string url,
+        CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        throw new InvalidOperationException(
+            $"User worker returned {(int)response.StatusCode} for {url}: {body}");
+    }
+}
+
+/// <summary>The fields of a cached user (<c>IUserBasic</c>) that the MCP tools expose.</summary>
+public sealed class WorkerUser
+{
+    public string UserId { get; set; } = string.Empty;
+    public string? Status { get; set; }
+    public bool Blocked { get; set; }
+    public bool? Flagbot { get; set; }
+    public string? Label { get; set; }
+    public string? CustomName { get; set; }
+    public DateTime? JoinDate { get; set; }
+    public DateTime? LastSeen { get; set; }
+    public List<WorkerUserName> LastKnownNames { get; set; } = [];
+}
+
+public sealed class WorkerUserName
+{
+    public string? DisplayName { get; set; }
+    public string? UserName { get; set; }
+}

@@ -17,6 +17,7 @@ namespace SpectBackend.Controllers
     [Route("/api/comments")]
     public class CommentsController : Controller
     {
+        private static readonly TimeSpan MaxRange = TimeSpan.FromDays(31);
         private readonly IMongoDao _mongoDao;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -100,6 +101,65 @@ namespace SpectBackend.Controllers
             days = Math.Clamp(days, 1, 365);
             using var cursor = await _mongoDao.GetLastCommentMessagesForUserCursorAsync(cancellationToken, userId,
                 TimeSpan.FromDays(days));
+            var counts = await WordCloudBuilder.CountAsync(cursor, hungarianStem, cancellationToken);
+            return new OkObjectResult(counts);
+        }
+
+        /// <summary>Returns a user's comments posted within a UTC time range, newest first.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="from">Inclusive range start (ISO 8601, with offset).</param>
+        /// <param name="to">Exclusive range end (ISO 8601, with offset).</param>
+        /// <param name="limit">Maximum number of comments (1–1000, default 100).</param>
+        [HttpGet("by-user/{userId}/range")]
+        public async Task<ActionResult<IEnumerable<Comment>>> GetUserCommentsInRange([FromRoute] string userId,
+            [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] int limit = 100,
+            CancellationToken cancellationToken = default)
+        {
+            if (!TryGetRange(from, to, out var fromUtc, out var toUtc, out var error))
+            {
+                return BadRequest(error);
+            }
+
+            limit = Math.Clamp(limit, 1, 1000);
+            var result = await _mongoDao.GetUserCommentsInRangeAsync(cancellationToken, userId, fromUtc, toUtc, limit);
+            return new OkObjectResult(result);
+        }
+
+        /// <summary>Returns how many comments a user posted within a UTC time range.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="from">Inclusive range start (ISO 8601, with offset).</param>
+        /// <param name="to">Exclusive range end (ISO 8601, with offset).</param>
+        [HttpGet("by-user/{userId}/count")]
+        public async Task<ActionResult<long>> CountUserCommentsInRange([FromRoute] string userId,
+            [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to,
+            CancellationToken cancellationToken = default)
+        {
+            if (!TryGetRange(from, to, out var fromUtc, out var toUtc, out var error))
+            {
+                return BadRequest(error);
+            }
+
+            var count = await _mongoDao.CountUserCommentsInRangeAsync(cancellationToken, userId, fromUtc, toUtc);
+            return new OkObjectResult(count);
+        }
+
+        /// <summary>Returns a word-frequency map built from a user's comment messages within a UTC time range.</summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="from">Inclusive range start (ISO 8601, with offset).</param>
+        /// <param name="to">Exclusive range end (ISO 8601, with offset).</param>
+        /// <param name="hungarianStem">When <c>true</c>, applies Hungarian stemming before counting.</param>
+        [HttpGet("by-user/{userId}/word-cloud/range")]
+        public async Task<ActionResult<Dictionary<string, int>>> GetUserWordCloudInRange([FromRoute] string userId,
+            [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] bool hungarianStem = false,
+            CancellationToken cancellationToken = default)
+        {
+            if (!TryGetRange(from, to, out var fromUtc, out var toUtc, out var error))
+            {
+                return BadRequest(error);
+            }
+
+            using var cursor = await _mongoDao.GetUserCommentMessagesInRangeCursorAsync(cancellationToken, userId,
+                fromUtc, toUtc);
             var counts = await WordCloudBuilder.CountAsync(cursor, hungarianStem, cancellationToken);
             return new OkObjectResult(counts);
         }
@@ -202,6 +262,35 @@ namespace SpectBackend.Controllers
             var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, contains,
                 userIds, forumIds, texts, limit, before);
             await response.EventStream(cancellationToken, cursor, comment => comment);
+        }
+
+        private static bool TryGetRange(DateTimeOffset? from, DateTimeOffset? to, out DateTime fromUtc,
+            out DateTime toUtc, out string error)
+        {
+            fromUtc = default;
+            toUtc = default;
+            error = null;
+            if (from is not { } fromValue || to is not { } toValue)
+            {
+                error = "from and to (ISO 8601 date-times) are required.";
+                return false;
+            }
+
+            if (fromValue >= toValue)
+            {
+                error = "from must be earlier than to.";
+                return false;
+            }
+
+            if (toValue - fromValue > MaxRange)
+            {
+                error = $"The range must not exceed {MaxRange.TotalDays} days.";
+                return false;
+            }
+
+            fromUtc = fromValue.UtcDateTime;
+            toUtc = toValue.UtcDateTime;
+            return true;
         }
     }
 }

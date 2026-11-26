@@ -1148,6 +1148,46 @@ namespace SpectBackend.Services
             return await cursor.ToListAsync(cancellationToken);
         }
 
+        public async Task<List<Comment>> GetUserCommentsInRangeAsync(CancellationToken cancellationToken,
+            string userId, DateTime fromUtc, DateTime toUtc, int limit)
+        {
+            var options = new FindOptions<Comment>
+            {
+                Sort = Builders<Comment>.Sort.Descending(x => x.CommentBody.Time),
+                Hint = UserTimeDisqusIndexHint,
+                Limit = limit
+            };
+            using var cursor = await _comments.FindAsync(BuildUserRangeFilter(userId, fromUtc, toUtc), options,
+                cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
+        }
+
+        public Task<long> CountUserCommentsInRangeAsync(CancellationToken cancellationToken, string userId,
+            DateTime fromUtc, DateTime toUtc) =>
+            _comments.CountDocumentsAsync(BuildUserRangeFilter(userId, fromUtc, toUtc),
+                new CountOptions { Hint = UserTimeDisqusIndexHint }, cancellationToken);
+
+        public async Task<IAsyncCursor<string>> GetUserCommentMessagesInRangeCursorAsync(
+            CancellationToken cancellationToken, string userId, DateTime fromUtc, DateTime toUtc)
+        {
+            var options = new FindOptions<Comment, string>
+            {
+                BatchSize = 1000,
+                Projection = Builders<Comment>.Projection.Expression(x => x.CommentBody.Message.Raw),
+                Hint = UserTimeDisqusIndexHint,
+                AllowDiskUse = true
+            };
+            return await _comments.FindAsync(BuildUserRangeFilter(userId, fromUtc, toUtc), options,
+                cancellationToken);
+        }
+
+        private static FilterDefinition<Comment> BuildUserRangeFilter(string userId, DateTime fromUtc,
+            DateTime toUtc) =>
+            Builders<Comment>.Filter.And(
+                Builders<Comment>.Filter.Eq(x => x.CommentBody.Author.UserId, userId),
+                Builders<Comment>.Filter.Gte(x => x.CommentBody.Time, fromUtc),
+                Builders<Comment>.Filter.Lt(x => x.CommentBody.Time, toUtc));
+
         public async Task<UserData> GetUserAsync(string userId, CancellationToken cancellationToken = default)
         {
             var query = Builders<UserData>.Filter.Eq(x => x.UserId, userId);
