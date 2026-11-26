@@ -8,7 +8,7 @@ namespace SpectBackend.Mcp.Tools;
 public sealed class UserTools(UserWorkerApiClient userWorker)
 {
     [McpServerTool(Name = "search_users"),
-     Description("Search Disqus users by display name or username. Returns matching users with their IDs. Only cached users are found.")]
+     Description("Search Disqus users by display name or username. Returns matching users with their IDs. The custom name (if set) is returned as the display name in place of the Disqus name. Only cached users are found.")]
     public async Task<IReadOnlyList<UserDetails>> SearchUsers(
         [Description("Text to match against display name or username.")] string keyword,
         [Description("Maximum number of users to return (1-100, default 10).")] int limit = 10,

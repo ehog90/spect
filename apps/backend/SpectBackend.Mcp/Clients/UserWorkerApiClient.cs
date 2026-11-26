@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SpectBackend.Mcp.Clients;
 
@@ -52,6 +53,7 @@ public sealed class WorkerUser
     public string? CustomName { get; set; }
     public DateTime? JoinDate { get; set; }
     public DateTime? LastSeen { get; set; }
+    [JsonConverter(typeof(SingleOrArrayConverter<WorkerUserName>))]
     public List<WorkerUserName> LastKnownNames { get; set; } = [];
 }
 

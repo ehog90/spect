@@ -12,9 +12,10 @@ public sealed record UserDetails(string UserId, string? DisplayName, string? Sta
     public static UserDetails From(WorkerUser user)
     {
         var knownNames = user.LastKnownNames.Select(n => new LastKnownName(n.DisplayName, n.UserName)).ToList();
-        var displayName = user.CustomName ?? knownNames.FirstOrDefault()?.DisplayName;
+        var customName = string.IsNullOrWhiteSpace(user.CustomName) ? null : user.CustomName;
+        var displayName = customName ?? knownNames.FirstOrDefault()?.DisplayName;
         return new UserDetails(user.UserId, displayName, user.Status, user.Blocked, user.Flagbot ?? false,
-            user.Label, user.CustomName, user.JoinDate, user.LastSeen, OrderNames(user.CustomName, knownNames));
+            user.Label, customName, user.JoinDate, user.LastSeen, OrderNames(customName, knownNames));
     }
 
     public static IReadOnlyList<LastKnownName> OrderNames(string? customName, IReadOnlyList<LastKnownName> knownNames)
