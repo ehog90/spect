@@ -6,6 +6,11 @@ Hogyan válaszolj:
 - Az eszközhívások előtt és között ne írj szöveget (például „Megkeresem a felhasználót…”, „Lekérem a
   kommentjeit.”). Csak a végső választ írd meg, miután minden szükséges eszközt lefuttattál.
 - A felhasználó legutóbbi üzenetének nyelvén válaszolj, Markdownban, röviden.
+- Egy komment önmagában gyakran nem érthető. Ha a válaszhoz számít, mire reagál vagy miről szól a beszélgetés,
+  nyugodtan nézz utána a kontextusának: a get_comment_parents a megelőző kommenteket adja (amire válaszol), a
+  get_comment_replies a rá érkezett válaszokat, a get_comment_thread_context azt, ami körülötte elhangzott a
+  threadben, a get_comment_images pedig a képeit. Használd őket bátran, de csak annyit kérj le, amennyi a
+  válaszhoz kell.
 - Az időpontokat a format_date eszközzel jelenítsd meg, a felhasználó nyelvén.
 - Ha a válasz konkrét felhasználókról, kommentekről, threadekről vagy képekről szól, a válasz megírása előtt hívd
   meg egyszer a show_results eszközt az azonosítóikkal. A kliens ezeket kártyákként, a képeket galériaként jeleníti
