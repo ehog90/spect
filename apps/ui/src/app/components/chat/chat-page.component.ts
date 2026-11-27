@@ -137,7 +137,7 @@ export class ChatPageComponent {
          users: [],
          comments: [],
          threads: [],
-         media: [],
+         userImages: [],
          cadreSheets: [],
          wordClouds: [],
          heatmaps: [],
@@ -309,7 +309,7 @@ export class ChatPageComponent {
          message.users.length +
             message.threads.length +
             message.comments.length +
-            message.media.length +
+            message.userImages.length +
             message.cadreSheets.length +
             message.wordClouds.length +
             message.heatmaps.length >
@@ -355,7 +355,7 @@ export class ChatPageComponent {
                users: r.users ?? [],
                comments: r.comments ?? [],
                threads: r.threads ?? [],
-               media: r.media ?? [],
+               userImages: r.userImages ?? [],
                cadreSheets: r.cadreSheets ?? [],
                wordClouds: r.wordClouds ?? [],
                heatmaps: r.heatmaps ?? [],

@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import type { ChatCadreSheet, ChatHeatmap, ChatThread, ChatWordCloud } from '@app/types/chat.type';
+import type {
+   ChatCadreSheet,
+   ChatHeatmap,
+   ChatThread,
+   ChatUserImages,
+   ChatWordCloud,
+} from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
 import type { LegacyMedia, Media } from '@app/types/media.type';
 import type { User } from '@app/types/user.type';
@@ -16,12 +22,11 @@ import { StillImageComponent } from '../still-image/still-image.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { CadreWordCloudComponent } from '../cadre-sheets/word-cloud/cadre-word-cloud.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
+import { ChatUserImagesComponent } from './chat-user-images.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
 /** Comments listed before "még N". */
 const COMMENTS_PREVIEW = 3;
-/** Pictures shown before "még N". */
-const MEDIA_PREVIEW = 12;
 /** The API sends a default date (year 1) when it only knows a thread through a comment. */
 const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
 
@@ -40,6 +45,7 @@ const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
       UserBadgeComponent,
       CadreWordCloudComponent,
       ChatHeatmapComponent,
+      ChatUserImagesComponent,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,7 +53,7 @@ export class ChatEntitiesComponent {
    public readonly users = input<User[]>([]);
    public readonly threads = input<ChatThread[]>([]);
    public readonly comments = input<Comment[]>([]);
-   public readonly media = input<Media[]>([]);
+   public readonly userImages = input<ChatUserImages[]>([]);
    public readonly cadreSheets = input<ChatCadreSheet[]>([]);
    public readonly wordClouds = input<ChatWordCloud[]>([]);
    public readonly heatmaps = input<ChatHeatmap[]>([]);
@@ -58,12 +64,6 @@ export class ChatEntitiesComponent {
    /** Same setting as the regular comments: GIFs stay still unless the user turned animation on. */
    public readonly animatedImages = inject(Store).selectSignal(SettingsState.getAnimatedImagesEnabled);
    public readonly showAllComments = signal(false);
-   public readonly showAllMedia = signal(false);
-
-   public readonly visibleMedia = computed(() =>
-      this.showAllMedia() ? this.media() : this.media().slice(0, MEDIA_PREVIEW),
-   );
-   public readonly hiddenMedia = computed(() => this.media().length - this.visibleMedia().length);
    /** Comments opened into the full comment view. */
    public readonly expanded = signal<ReadonlySet<string>>(new Set());
 
@@ -97,9 +97,15 @@ export class ChatEntitiesComponent {
       return (comment.unsavedMedia ?? []).filter((m) => ['1', '2', '3'].includes(m.disqusMediaType));
    }
 
-   /** One of the answer's pictures in the viewer, paging through all of them. */
-   public openMediaBlock(image: Media): Promise<void> {
-      return this.openViewer(image, this.media());
+   /** A picture of a `userImages` block in the viewer, paging through that block's pictures. */
+   public openBlockImage(event: { image: Media; all: Media[] }): Promise<void> {
+      return this.openViewer(event.image, event.all);
+   }
+
+   /** "Utolsó 5 GIF", "Utolsó 12 kép". */
+   public imagesTitle(block: ChatUserImages): string {
+      const noun = block.imageKind === 'ANIMATED' ? 'GIF' : block.imageKind === 'STATIC' ? 'állókép' : 'kép';
+      return `Utolsó ${block.limit || 12} ${noun}`;
    }
 
    /** The cadre sheet in the side panel, as from a comment's menu. */

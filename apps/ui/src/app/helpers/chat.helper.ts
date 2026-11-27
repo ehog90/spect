@@ -19,7 +19,7 @@ const TOOL_GROUPS: [string[], ToolLabel][] = [
       ['get_comment_parents', 'get_comment_replies', 'get_comment_thread_context'],
       { label: 'A beszélgetés olvasása', icon: 'comments' },
    ],
-   [['get_comment_images', 'get_user_images'], { label: 'Képek megnézése', icon: 'images' }],
+   [['get_comment_images'], { label: 'Képek megnézése', icon: 'images' }],
    [['get_word_cloud'], { label: 'Szavak számlálása', icon: 'cloud' }],
    [
       [
@@ -167,13 +167,15 @@ export function loadChat(): StoredChat | null {
       // An answer that was still streaming when the page closed is gone on the server too.
       const messages = parsed.messages.map((m): ChatMessage => {
          if (m.role !== 'assistant') return m;
-         // Messages saved before the media and cadre sheet blocks existed have neither list.
+         // Messages saved before a block existed lack its list. The old `media` block is dropped: it was
+         // replaced by `userImages`, which the UI loads itself.
+         const { media: _dropped, ...rest } = m as typeof m & { media?: unknown };
          const filled = {
-            ...m,
-            media: m.media ?? [],
-            cadreSheets: m.cadreSheets ?? [],
-            wordClouds: m.wordClouds ?? [],
-            heatmaps: m.heatmaps ?? [],
+            ...rest,
+            userImages: rest.userImages ?? [],
+            cadreSheets: rest.cadreSheets ?? [],
+            wordClouds: rest.wordClouds ?? [],
+            heatmaps: rest.heatmaps ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });

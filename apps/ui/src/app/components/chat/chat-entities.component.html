@@ -133,30 +133,31 @@
       </ul>
    }
 
-   @if (media().length > 0) {
-      <div class="src-gallery" role="list" aria-label="Képek">
-         @for (image of visibleMedia(); track image.name) {
-            @let thumb = thumbnail(image);
+   @for (
+      block of userImages();
+      track block.userId + '|' + block.imageKind + '|' + block.forumId + '|' + block.limit
+   ) {
+      <div class="src-images">
+         <div class="src-cloud-head">
             <button
                type="button"
-               role="listitem"
-               class="src-tile src-tile-lg"
-               [style.background-image]="animatedImages() || !image.isAnimated ? 'url(' + thumb + ')' : null"
-               [attr.aria-label]="'Kép megnyitása' + (image.isAnimated ? ' (GIF)' : '')"
-               (click)="openMediaBlock(image)"
+               class="src-badge-btn"
+               title="Káderlap megnyitása"
+               (click)="openCadreSheet(block.userId)"
             >
-               @if (!animatedImages() && image.isAnimated) {
-                  <regor-still-image class="src-tile-still" [src]="thumb" />
-               }
-               @if (image.isAnimated) {
-                  <span class="src-tile-badge">GIF</span>
-               }
+               <regor-user-badge [userId]="block.userId" [removeEnabled]="false" />
             </button>
-         }
-         @if (hiddenMedia() > 0) {
-            <button type="button" class="src-tile src-tile-lg src-tile-more" (click)="showAllMedia.set(true)">
-               +{{ hiddenMedia() }}
-            </button>
+            <span class="src-block-kind">
+               @if (block.forumId) {
+                  <regor-forum-glyph class="src-glyph" [forumId]="block.forumId" />
+               }
+               <fa-icon [icon]="['fas', 'images']" />{{ imagesTitle(block) }}
+            </span>
+         </div>
+         @defer (on viewport) {
+            <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
+         } @placeholder {
+            <div class="src-images-placeholder" aria-hidden="true"></div>
          }
       </div>
    }

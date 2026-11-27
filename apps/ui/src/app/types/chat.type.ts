@@ -1,6 +1,5 @@
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type { Comment } from '@app/types/comment.type';
-import type { Media } from '@app/types/media.type';
 import type { Thread } from '@app/types/thread.type';
 import type { User } from '@app/types/user.type';
 
@@ -23,8 +22,8 @@ export type ChatResponse = {
    comments: Comment[];
    /** Threads the answer is about, most relevant first. */
    threads: ChatThread[];
-   /** Pictures the answer is about: details only, loaded by `name`, `path` and `version` like the gallery. */
-   media: Media[];
+   /** A user's pictures that were asked for; the UI loads them itself. */
+   userImages: ChatUserImages[];
    /** Users whose cadre sheet (káderlap) was asked for. */
    cadreSheets: ChatCadreSheet[];
    /** Users whose word cloud (szófelhő) was asked for; the UI loads the words itself. */
@@ -42,6 +41,16 @@ export type ChatCadreSheet = {
 export type ChatHeatmap = {
    userId: string | null;
    label: string | null;
+};
+
+/** Parameters of `GET /api/media/by-user/{userId}`. */
+export type ChatUserImages = {
+   userId: string;
+   /** 12 when no number was named. */
+   limit: number;
+   imageKind: 'ALL' | 'STATIC' | 'ANIMATED';
+   /** Null for all forums. */
+   forumId: string | null;
 };
 
 /** Parameters of `GET /api/comments/by-user/{userId}/word-cloud`. */
@@ -95,7 +104,7 @@ export type ChatAssistantMessage = {
    users: User[];
    comments: Comment[];
    threads: ChatThread[];
-   media: Media[];
+   userImages: ChatUserImages[];
    cadreSheets: ChatCadreSheet[];
    wordClouds: ChatWordCloud[];
    heatmaps: ChatHeatmap[];

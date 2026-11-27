@@ -77,6 +77,31 @@
 
 // #endregion Heatmaps
 
+// #region User images
+
+.src-images {
+   display: flex;
+   flex-direction: column;
+   gap: 0.5rem;
+   min-width: 0;
+   padding: 0 0.6rem 0.6rem;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: rgba(var(--bs-primary-rgb), 0.04);
+
+   .src-cloud-head {
+      padding-inline: 0.1rem;
+   }
+}
+
+.src-images-placeholder {
+   height: 6rem;
+   border-radius: 0.75rem;
+   background: rgba(var(--bs-primary-rgb), 0.06);
+}
+
+// #endregion User images
+
 // Several word clouds sit side by side on large screens, one per row on phones.
 .src-clouds {
    display: flex;
@@ -543,30 +568,6 @@
    .src-chevron {
       transform: rotate(180deg);
    }
-}
-
-// The answer's own pictures: a grid of larger tiles.
-.src-gallery {
-   display: grid;
-   grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-   gap: 0.35rem;
-
-   @media (max-width: 575.98px) {
-      grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
-   }
-}
-
-.src-tile.src-tile-lg {
-   width: 100%;
-   height: auto;
-   aspect-ratio: 1;
-   border-radius: 0.75rem;
-}
-
-.src-tile.src-tile-more {
-   color: var(--bs-primary);
-   font-size: 0.9rem;
-   font-weight: 800;
 }
 
 // Small square thumbnails under the text, like the regular comments.
