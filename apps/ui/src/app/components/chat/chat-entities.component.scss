@@ -24,6 +24,59 @@
 
 // #region Word clouds
 
+// #region Heatmaps
+
+// Full width: the heatmap is a wide grid that scrolls sideways on its own.
+.src-heatmap {
+   display: flex;
+   flex-direction: column;
+   gap: 0.5rem;
+   min-width: 0;
+   padding-bottom: 0.6rem;
+   overflow: hidden;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: rgba(var(--bs-primary-rgb), 0.04);
+
+   regor-chat-heatmap {
+      padding: 0 0.6rem;
+   }
+}
+
+.src-label {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.4rem;
+   min-width: 0;
+   padding: 0.2rem 0.7rem;
+   border-radius: 999px;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.2);
+   background: rgba(var(--bs-primary-rgb), 0.08);
+   font-size: 0.78rem;
+   font-weight: 700;
+   overflow-wrap: anywhere;
+
+   fa-icon {
+      font-size: 0.65rem;
+      opacity: 0.7;
+   }
+}
+
+.src-block-kind {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.35rem;
+   margin-left: auto;
+   font-size: 0.62rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.07em;
+   opacity: 0.5;
+}
+
+// #endregion Heatmaps
+
 // Several word clouds sit side by side on large screens, one per row on phones.
 .src-clouds {
    display: flex;
@@ -76,6 +129,7 @@
 .src-cloud-head {
    display: flex;
    align-items: center;
+   gap: 0.6rem;
    min-width: 0;
    padding: 0.55rem 0.7rem 0;
 

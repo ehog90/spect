@@ -31,12 +31,17 @@ $phone: 575.98px;
 
 // Same hero as the other pages (comment search, container metrics).
 .chat-head {
+   // Stays under the navbar while the conversation scrolls, so the title and "Új beszélgetés" are always at hand.
+   position: sticky;
+   top: $navbar-height;
+   z-index: 6;
    display: flex;
-   flex-wrap: wrap;
-   align-items: flex-end;
+   align-items: center;
    justify-content: space-between;
    gap: 0.6rem 1rem;
-   margin: 0.2rem 0 1rem;
+   margin: 0 -0.5rem 0.6rem;
+   padding: 0.4rem 0.5rem 0.7rem;
+   background: linear-gradient(to bottom, var(--bs-body-bg) calc(100% - 0.8rem), transparent);
 }
 
 .chat-head-text {
@@ -80,8 +85,25 @@ $phone: 575.98px;
    cursor: pointer;
    transition: background 0.2s ease;
 
-   &:hover {
+   &:hover:not(:disabled) {
       background: rgba(var(--bs-primary-rgb), 0.18);
+   }
+
+   &:disabled {
+      opacity: 0.45;
+      cursor: default;
+   }
+
+   // Icon only on phones, so the title keeps the row.
+   @media (max-width: $phone) {
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+
+      .chat-new-label {
+         display: none;
+      }
    }
 }
 

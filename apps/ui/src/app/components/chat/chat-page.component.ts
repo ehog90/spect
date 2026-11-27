@@ -62,6 +62,14 @@ export class ChatPageComponent {
    });
    public readonly canSend = computed(() => this.draft().trim().length > 0 && !this.busy());
    public readonly empty = computed(() => this.messages().length === 0);
+   /** The questions asked so far, oldest first, for ↑ / ↓ in the field. */
+   private readonly questions = computed(() =>
+      this.messages()
+         .filter((m): m is ChatUserMessage => m.role === 'user')
+         .map((m) => m.text),
+   );
+   /** Which earlier question the field shows; null when it holds the user's own text. */
+   private recalled: number | null = null;
    /** An answer is on its way but no text has arrived yet. */
    public readonly waiting = computed(() => {
       const last = this.messages().at(-1);
@@ -132,6 +140,7 @@ export class ChatPageComponent {
          media: [],
          cadreSheets: [],
          wordClouds: [],
+         heatmaps: [],
          stopReason: null,
          error: null,
          question,
@@ -140,6 +149,7 @@ export class ChatPageComponent {
       };
       this.messages.update((list) => [...list, user, answer]);
       this.draft.set('');
+      this.recalled = null;
       // The emptied value reaches the field on the next render; measure it then.
       this.afterRender(() => this.resizeInput());
       this.following.set(true);
@@ -186,6 +196,7 @@ export class ChatPageComponent {
       this.conversationId.set(null);
       this.messages.set([]);
       this.draft.set('');
+      this.recalled = null;
       this.afterRender(() => {
          this.resizeInput();
          this.input()?.nativeElement.focus();
@@ -204,15 +215,51 @@ export class ChatPageComponent {
 
    public onInput(event: Event): void {
       this.draft.set((event.target as HTMLTextAreaElement).value);
+      // Editing a recalled question makes it the user's own text.
+      this.recalled = null;
       this.resizeInput();
    }
 
-   /** Enter sends, Shift+Enter breaks the line. On touch keyboards Enter always breaks the line. */
+   /**
+    * Enter sends, Shift+Enter breaks the line; on touch keyboards Enter always breaks the line. ↑ in an empty field
+    * brings back the last question, and further ↑ / ↓ step through the earlier ones, as in other chat apps.
+    */
    public onKeydown(event: KeyboardEvent): void {
-      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+      if (event.isComposing) return;
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+         this.recall(event);
+         return;
+      }
+      if (event.key !== 'Enter' || event.shiftKey) return;
       if (matchMedia('(pointer: coarse)').matches) return;
       event.preventDefault();
       this.send();
+   }
+
+   private recall(event: KeyboardEvent): void {
+      if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+      const questions = this.questions();
+      const showingRecalled = this.recalled !== null && this.draft() === questions[this.recalled];
+      // Only take over the arrows when they would not move the caret inside the user's own text.
+      if (!showingRecalled && this.draft() !== '') return;
+      if (questions.length === 0) return;
+
+      let next: number | null;
+      if (event.key === 'ArrowUp') {
+         next = this.recalled === null ? questions.length - 1 : Math.max(0, this.recalled - 1);
+      } else {
+         if (this.recalled === null) return;
+         next = this.recalled + 1 < questions.length ? this.recalled + 1 : null;
+      }
+
+      event.preventDefault();
+      this.recalled = next;
+      this.draft.set(next === null ? '' : questions[next]);
+      this.afterRender(() => {
+         this.resizeInput();
+         const el = this.input()?.nativeElement;
+         el?.setSelectionRange(el.value.length, el.value.length);
+      });
    }
 
    public jumpToEnd(): void {
@@ -264,7 +311,8 @@ export class ChatPageComponent {
             message.comments.length +
             message.media.length +
             message.cadreSheets.length +
-            message.wordClouds.length >
+            message.wordClouds.length +
+            message.heatmaps.length >
          0
       );
    }
@@ -310,6 +358,7 @@ export class ChatPageComponent {
                media: r.media ?? [],
                cadreSheets: r.cadreSheets ?? [],
                wordClouds: r.wordClouds ?? [],
+               heatmaps: r.heatmaps ?? [],
                stopReason: r.stopReason,
                finishedAt: Date.now(),
             });

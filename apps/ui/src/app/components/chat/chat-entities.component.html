@@ -1,6 +1,31 @@
 <section class="src" aria-label="Források">
    <h4 class="src-title">Források</h4>
 
+   @for (map of heatmaps(); track (map.userId ?? '') + '|' + (map.label ?? '')) {
+      <div class="src-heatmap">
+         <div class="src-cloud-head">
+            @if (map.userId) {
+               <button
+                  type="button"
+                  class="src-badge-btn"
+                  title="Káderlap megnyitása"
+                  (click)="openCadreSheet(map.userId)"
+               >
+                  <regor-user-badge [userId]="map.userId" [removeEnabled]="false" />
+               </button>
+            } @else if (map.label) {
+               <span class="src-label"><fa-icon [icon]="['fas', 'tag']" />{{ map.label }}</span>
+            }
+            <span class="src-block-kind"><fa-icon [icon]="['fas', 'fire']" />Hőtérkép</span>
+         </div>
+         @defer (on viewport) {
+            <regor-chat-heatmap [heatmap]="map" />
+         } @placeholder {
+            <div class="src-cloud-placeholder" aria-hidden="true"></div>
+         }
+      </div>
+   }
+
    @if (wordClouds().length > 0) {
       <div class="src-clouds">
          @for (cloud of wordClouds(); track cloud.userId + '/' + cloud.days + '/' + cloud.hungarianStem) {

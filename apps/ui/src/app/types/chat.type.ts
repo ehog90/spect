@@ -29,11 +29,19 @@ export type ChatResponse = {
    cadreSheets: ChatCadreSheet[];
    /** Users whose word cloud (szófelhő) was asked for; the UI loads the words itself. */
    wordClouds: ChatWordCloud[];
+   /** Activity heatmaps (hőtérkép) asked for; the UI loads the data itself. */
+   heatmaps: ChatHeatmap[];
    stopReason: ChatStopReason;
 };
 
 export type ChatCadreSheet = {
    userId: string;
+};
+
+/** A heatmap of one user, or the aggregate of every user with a label: exactly one of the two is set. */
+export type ChatHeatmap = {
+   userId: string | null;
+   label: string | null;
 };
 
 /** Parameters of `GET /api/comments/by-user/{userId}/word-cloud`. */
@@ -90,6 +98,7 @@ export type ChatAssistantMessage = {
    media: Media[];
    cadreSheets: ChatCadreSheet[];
    wordClouds: ChatWordCloud[];
+   heatmaps: ChatHeatmap[];
    stopReason: ChatStopReason;
    /** Shown when `state` is `error`. */
    error: string | null;

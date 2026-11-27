@@ -4,11 +4,16 @@
          <h2 class="chat-title">Asszisztens</h2>
          <p class="chat-subtitle">Kérdezz a SPECT adatairól, a válasz az élő adatokból készül.</p>
       </div>
-      @if (!empty()) {
-         <button type="button" class="chat-new" (click)="newChat()" title="Új beszélgetés">
-            <fa-icon [icon]="['fas', 'pen-to-square']" /><span class="chat-new-label">Új beszélgetés</span>
-         </button>
-      }
+      <button
+         type="button"
+         class="chat-new"
+         (click)="newChat()"
+         [disabled]="empty()"
+         title="Új beszélgetés"
+         aria-label="Új beszélgetés"
+      >
+         <fa-icon [icon]="['fas', 'pen-to-square']" /><span class="chat-new-label">Új beszélgetés</span>
+      </button>
    </header>
 
    @if (empty()) {
@@ -135,6 +140,7 @@
                               [media]="m.media"
                               [cadreSheets]="m.cadreSheets"
                               [wordClouds]="m.wordClouds"
+                              [heatmaps]="m.heatmaps"
                            />
                         }
                      </div>

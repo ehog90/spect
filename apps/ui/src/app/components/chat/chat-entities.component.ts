@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import type { ChatCadreSheet, ChatThread, ChatWordCloud } from '@app/types/chat.type';
+import type { ChatCadreSheet, ChatHeatmap, ChatThread, ChatWordCloud } from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
 import type { LegacyMedia, Media } from '@app/types/media.type';
 import type { User } from '@app/types/user.type';
@@ -15,6 +15,7 @@ import { SettingsState } from '@app/store/settings/settings.state';
 import { StillImageComponent } from '../still-image/still-image.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { CadreWordCloudComponent } from '../cadre-sheets/word-cloud/cadre-word-cloud.component';
+import { ChatHeatmapComponent } from './chat-heatmap.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
 /** Comments listed before "még N". */
@@ -38,6 +39,7 @@ const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
       StillImageComponent,
       UserBadgeComponent,
       CadreWordCloudComponent,
+      ChatHeatmapComponent,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -48,6 +50,7 @@ export class ChatEntitiesComponent {
    public readonly media = input<Media[]>([]);
    public readonly cadreSheets = input<ChatCadreSheet[]>([]);
    public readonly wordClouds = input<ChatWordCloud[]>([]);
+   public readonly heatmaps = input<ChatHeatmap[]>([]);
 
    private readonly mediaData = inject(MediaDataService);
    private readonly modal = inject(ModalWindowService);

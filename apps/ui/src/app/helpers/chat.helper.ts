@@ -173,6 +173,7 @@ export function loadChat(): StoredChat | null {
             media: m.media ?? [],
             cadreSheets: m.cadreSheets ?? [],
             wordClouds: m.wordClouds ?? [],
+            heatmaps: m.heatmaps ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });
