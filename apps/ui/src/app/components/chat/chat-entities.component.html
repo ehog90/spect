@@ -1,15 +1,63 @@
 <section class="src" aria-label="Források">
    <h4 class="src-title">Források</h4>
 
+   @for (cloud of wordClouds(); track cloud.userId + '/' + cloud.days + '/' + cloud.hungarianStem) {
+      <div class="src-cloud">
+         <div class="src-cloud-head">
+            <button
+               type="button"
+               class="src-badge-btn"
+               title="Káderlap megnyitása"
+               (click)="openCadreSheet(cloud.userId)"
+            >
+               <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
+            </button>
+         </div>
+         <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
+         @defer (on viewport) {
+            <regor-cadre-word-cloud
+               [userId]="cloud.userId"
+               [detached]="true"
+               [initialDays]="cloud.days"
+               [hungarianStem]="cloud.hungarianStem"
+            />
+         } @placeholder {
+            <div class="src-cloud-placeholder" aria-hidden="true"></div>
+         }
+      </div>
+   }
+
+   @if (cadreSheets().length > 0) {
+      <ul class="src-sheets" role="list" aria-label="Káderlapok">
+         @for (sheet of cadreSheets(); track sheet.userId) {
+            <li>
+               <button type="button" class="src-sheet" (click)="openCadreSheet(sheet.userId)">
+                  <span class="src-sheet-icon" aria-hidden="true"
+                     ><fa-icon [icon]="['fas', 'id-card']"
+                  /></span>
+                  <span class="src-sheet-text">
+                     <span class="src-sheet-label">Káderlap</span>
+                     <regor-user-badge [userId]="sheet.userId" [removeEnabled]="false" />
+                  </span>
+                  <span class="src-sheet-open">Megnyitás<fa-icon [icon]="['fas', 'chevron-right']" /></span>
+               </button>
+            </li>
+         }
+      </ul>
+   }
+
    @if (users().length > 0) {
       <ul class="src-users" role="list" aria-label="Felhasználók">
          @for (user of users(); track user.userId) {
             <li>
-               <a
+               <button
+                  type="button"
                   class="src-user"
-                  [routerLink]="['/cadre-sheet', user.userId]"
                   [class.src-user-deleted]="user.status === 'DELETED'"
-                  [title]="user.customName ? user.lastKnownNames?.displayName : ''"
+                  [title]="
+                     (user.customName ? user.lastKnownNames?.displayName + ' · ' : '') + 'Káderlap megnyitása'
+                  "
+                  (click)="openCadreSheet(user.userId)"
                >
                   <span class="src-avatar">
                      @if (user.status !== 'DELETED' && user.lastKnownNames?.userName) {
@@ -24,7 +72,7 @@
                      }
                   </span>
                   <span class="src-user-name">{{ userName(user) }}</span>
-               </a>
+               </button>
             </li>
          }
       </ul>
@@ -56,6 +104,34 @@
       </ul>
    }
 
+   @if (media().length > 0) {
+      <div class="src-gallery" role="list" aria-label="Képek">
+         @for (image of visibleMedia(); track image.name) {
+            @let thumb = thumbnail(image);
+            <button
+               type="button"
+               role="listitem"
+               class="src-tile src-tile-lg"
+               [style.background-image]="animatedImages() || !image.isAnimated ? 'url(' + thumb + ')' : null"
+               [attr.aria-label]="'Kép megnyitása' + (image.isAnimated ? ' (GIF)' : '')"
+               (click)="openMediaBlock(image)"
+            >
+               @if (!animatedImages() && image.isAnimated) {
+                  <regor-still-image class="src-tile-still" [src]="thumb" />
+               }
+               @if (image.isAnimated) {
+                  <span class="src-tile-badge">GIF</span>
+               }
+            </button>
+         }
+         @if (hiddenMedia() > 0) {
+            <button type="button" class="src-tile src-tile-lg src-tile-more" (click)="showAllMedia.set(true)">
+               +{{ hiddenMedia() }}
+            </button>
+         }
+      </div>
+   }
+
    @if (comments().length > 0) {
       <ul class="src-rows" role="list" aria-label="Kommentek">
          @for (comment of visibleComments(); track comment.commentBody.disqusId) {
@@ -64,32 +140,77 @@
             <li class="src-comment" [class.src-comment-open]="open">
                <button
                   type="button"
-                  class="src-row src-comment-head"
+                  class="src-comment-head"
                   [attr.aria-expanded]="open"
+                  [attr.aria-label]="(open ? 'Összecsukás: ' : 'Teljes szöveg: ') + body.author.displayName"
                   (click)="toggle(comment)"
                >
-                  <span class="src-avatar src-avatar-sm">
-                     <img
-                        [regorProfilePicture]="body.author.userName"
-                        pictureTarget="SRC"
-                        loading="lazy"
-                        alt=""
-                     />
-                  </span>
-                  <span class="src-comment-text">
-                     <span class="src-comment-line">
-                        <strong>{{ body.author.displayName }}</strong>
-                        <span class="src-comment-time">{{ body.time | formatToNow }}</span>
+                  <span class="src-comment-line">
+                     <span class="src-avatar src-avatar-sm">
+                        <img
+                           [regorProfilePicture]="body.author.userName"
+                           pictureTarget="SRC"
+                           loading="lazy"
+                           alt=""
+                        />
                      </span>
-                     @if (!open) {
-                        <span class="src-comment-snippet">{{ body.message.raw }}</span>
-                     }
+                     <strong>{{ body.author.displayName }}</strong>
+                     <span class="src-comment-time">{{ body.time | formatToNow }}</span>
+                     <fa-icon class="src-chevron" [icon]="['fas', 'chevron-down']" />
                   </span>
-                  <fa-icon class="src-chevron" [icon]="['fas', open ? 'chevron-up' : 'chevron-down']" />
+                  <span class="src-comment-body">{{ body.message.raw }}</span>
                </button>
+               @let linked = linkedMedia(comment);
+               @if ((comment.images?.length ?? 0) > 0 || linked.length > 0) {
+                  <div class="src-media">
+                     @for (image of comment.images; track image.name) {
+                        @let thumb = thumbnail(image);
+                        <button
+                           type="button"
+                           class="src-tile"
+                           [style.background-image]="
+                              animatedImages() || !image.isAnimated ? 'url(' + thumb + ')' : null
+                           "
+                           [attr.aria-label]="'Kép megnyitása' + (image.isAnimated ? ' (GIF)' : '')"
+                           (click)="openImage(image, comment)"
+                        >
+                           @if (!animatedImages() && image.isAnimated) {
+                              <regor-still-image class="src-tile-still" [src]="thumb" />
+                           }
+                           @if (image.isAnimated) {
+                              <span class="src-tile-badge">GIF</span>
+                           }
+                        </button>
+                     }
+                     @for (media of linked; track media.id) {
+                        <a
+                           class="src-tile"
+                           [href]="media.resolvedUrl"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           [style.background-image]="'url(' + media.thumbnailUrl + ')'"
+                           [attr.aria-label]="
+                              media.disqusMediaType === '3' ? 'Videó megnyitása' : 'Kép megnyitása'
+                           "
+                        >
+                           @if (media.disqusMediaType === '3') {
+                              <span class="src-tile-play"><fa-icon [icon]="['fas', 'play']" /></span>
+                           }
+                        </a>
+                     }
+                  </div>
+               }
                @if (open) {
-                  <div class="src-comment-full">
-                     <regor-comment [comment]="comment" />
+                  <div class="src-comment-foot">
+                     <a
+                        [routerLink]="['/thread-view']"
+                        [queryParams]="{ threadId: comment.threadBody.threadId }"
+                     >
+                        <fa-icon [icon]="['fas', 'newspaper']" />{{ comment.threadBody.name }}
+                     </a>
+                     <a [href]="disqusUrl(comment)" target="_blank" rel="noopener noreferrer">
+                        Disqus<fa-icon [icon]="['fas', 'arrow-up-right-from-square']" />
+                     </a>
                   </div>
                }
             </li>

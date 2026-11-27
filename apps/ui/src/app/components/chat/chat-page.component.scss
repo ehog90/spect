@@ -2,6 +2,13 @@
 $navbar-height: 4.25rem;
 $phone: 575.98px;
 
+// Questions and answers share one text style.
+@mixin message-text {
+   font-size: 0.875rem;
+   font-weight: 600;
+   line-height: 1.5;
+}
+
 // Only the theme's own colours: the primary ink and tints of it, like the rest of the app.
 :host {
    --tint: rgba(var(--bs-primary-rgb), 0.07);
@@ -174,9 +181,7 @@ $phone: 575.98px;
    border-radius: 1.2rem 1.2rem 0.35rem 1.2rem;
    border: 1px solid var(--hairline);
    background: var(--tint-strong);
-   font-size: 0.875rem;
-   font-weight: 600;
-   line-height: 1.45;
+   @include message-text;
    white-space: pre-wrap;
    overflow-wrap: anywhere;
 }
@@ -215,12 +220,36 @@ $phone: 575.98px;
    }
 }
 
-.msg-body {
+.msg-col {
    display: flex;
    flex: 1 1 auto;
    flex-direction: column;
-   gap: 0.8rem;
+   align-items: flex-start;
+   gap: 0.35rem;
    min-width: 0;
+}
+
+// The answer bubble: left-aligned, a lighter tint than the question, sized to its content up to the full width.
+.msg-body {
+   display: flex;
+   flex-direction: column;
+   gap: 0.75rem;
+   box-sizing: border-box;
+   max-width: 100%;
+   min-width: 0;
+   padding: 0.75rem 1rem;
+   border-radius: 0.35rem 1.2rem 1.2rem 1.2rem;
+   border: 1px solid var(--hairline);
+   background: var(--tint);
+
+   @media (max-width: $phone) {
+      padding: 0.65rem 0.85rem;
+   }
+}
+
+// With sources (or a long answer) the bubble takes the whole width, so the cards line up.
+.msg-body:has(regor-chat-entities) {
+   width: 100%;
 }
 
 // #region Tool steps
@@ -230,7 +259,7 @@ $phone: 575.98px;
    max-width: 100%;
    border-radius: 1rem;
    border: 1px solid var(--hairline);
-   background: var(--tint);
+   background: color-mix(in srgb, var(--bs-body-bg) 60%, transparent);
 
    summary {
       display: flex;
@@ -314,18 +343,13 @@ $phone: 575.98px;
 
 // #endregion Tool steps
 
-// One quiet status line while the answer is on its way: a thin ring, the quip, and the current step under it.
+// While the answer is on its way: a thin ring, the quip, and the current step under it, inside the bubble.
 .msg-waiting {
    display: flex;
    align-items: center;
    gap: 0.75rem;
-   align-self: flex-start;
-   max-width: 100%;
-   min-height: 2.75rem;
-   padding: 0.55rem 1rem 0.55rem 0.75rem;
-   border-radius: 1rem;
-   border: 1px solid var(--hairline);
-   background: var(--tint);
+   min-width: 0;
+   min-height: 1.9rem;
 }
 
 .msg-spinner {
@@ -387,9 +411,8 @@ $phone: 575.98px;
 // #region Markdown
 
 .msg-md {
+   @include message-text;
    min-width: 0;
-   font-size: 0.875rem;
-   line-height: 1.6;
    overflow-wrap: anywhere;
 
    ::ng-deep {
@@ -617,7 +640,7 @@ $phone: 575.98px;
    display: flex;
    align-items: center;
    gap: 0.5rem;
-   margin-top: -0.3rem;
+   padding-left: 0.2rem;
 }
 
 .msg-action {

@@ -1,5 +1,6 @@
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type { Comment } from '@app/types/comment.type';
+import type { Media } from '@app/types/media.type';
 import type { Thread } from '@app/types/thread.type';
 import type { User } from '@app/types/user.type';
 
@@ -22,7 +23,25 @@ export type ChatResponse = {
    comments: Comment[];
    /** Threads the answer is about, most relevant first. */
    threads: ChatThread[];
+   /** Pictures the answer is about: details only, loaded by `name`, `path` and `version` like the gallery. */
+   media: Media[];
+   /** Users whose cadre sheet (káderlap) was asked for. */
+   cadreSheets: ChatCadreSheet[];
+   /** Users whose word cloud (szófelhő) was asked for; the UI loads the words itself. */
+   wordClouds: ChatWordCloud[];
    stopReason: ChatStopReason;
+};
+
+export type ChatCadreSheet = {
+   userId: string;
+};
+
+/** Parameters of `GET /api/comments/by-user/{userId}/word-cloud`. */
+export type ChatWordCloud = {
+   userId: string;
+   /** Null when no period was named; the cadre sheet's window is used then. */
+   days: number | null;
+   hungarianStem: boolean;
 };
 
 export type ChatToolStatus = 'started' | 'succeeded' | 'failed';
@@ -68,6 +87,9 @@ export type ChatAssistantMessage = {
    users: User[];
    comments: Comment[];
    threads: ChatThread[];
+   media: Media[];
+   cadreSheets: ChatCadreSheet[];
+   wordClouds: ChatWordCloud[];
    stopReason: ChatStopReason;
    /** Shown when `state` is `error`. */
    error: string | null;

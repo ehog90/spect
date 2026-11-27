@@ -129,6 +129,9 @@ export class ChatPageComponent {
          users: [],
          comments: [],
          threads: [],
+         media: [],
+         cadreSheets: [],
+         wordClouds: [],
          stopReason: null,
          error: null,
          question,
@@ -251,7 +254,15 @@ export class ChatPageComponent {
    }
 
    public hasEntities(message: ChatAssistantMessage): boolean {
-      return message.users.length + message.threads.length + message.comments.length > 0;
+      return (
+         message.users.length +
+            message.threads.length +
+            message.comments.length +
+            message.media.length +
+            message.cadreSheets.length +
+            message.wordClouds.length >
+         0
+      );
    }
 
    // #endregion View helpers
@@ -292,6 +303,9 @@ export class ChatPageComponent {
                users: r.users ?? [],
                comments: r.comments ?? [],
                threads: r.threads ?? [],
+               media: r.media ?? [],
+               cadreSheets: r.cadreSheets ?? [],
+               wordClouds: r.wordClouds ?? [],
                stopReason: r.stopReason,
                finishedAt: Date.now(),
             });

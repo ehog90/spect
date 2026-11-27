@@ -22,6 +22,193 @@
    opacity: 0.5;
 }
 
+// #region Word clouds
+
+.src-cloud {
+   display: flex;
+   flex-direction: column;
+   gap: 0.4rem;
+   min-width: 0;
+   overflow: hidden;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: rgba(var(--bs-primary-rgb), 0.04);
+
+   // The cadre sheet's section is a card of its own; inside the chat its frame would double up.
+   ::ng-deep .wc-section {
+      margin: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+   }
+}
+
+.src-cloud-head {
+   display: flex;
+   align-items: center;
+   min-width: 0;
+   padding: 0.55rem 0.7rem 0;
+
+   regor-user-badge {
+      max-width: 100%;
+   }
+}
+
+.src-cloud-placeholder {
+   height: 14rem;
+   margin: 0 0.7rem 0.7rem;
+   border-radius: 0.8rem;
+   background:
+      linear-gradient(100deg, transparent 30%, rgba(var(--bs-primary-rgb), 0.1) 50%, transparent 70%) 0 0 /
+         250% 100%,
+      rgba(var(--bs-primary-rgb), 0.05);
+   animation: src-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes src-shimmer {
+   from {
+      background-position:
+         150% 0,
+         0 0;
+   }
+
+   to {
+      background-position:
+         -100% 0,
+         0 0;
+   }
+}
+
+// #endregion Word clouds
+
+// #region Cadre sheets
+
+.src-sheets {
+   display: flex;
+   flex-direction: column;
+   gap: 0.4rem;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+// The whole card opens the cadre sheet in the side panel.
+.src-sheet {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   box-sizing: border-box;
+   width: 100%;
+   min-width: 0;
+   padding: 0.5rem 0.75rem 0.5rem 0.6rem;
+   border-radius: 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   color: var(--bs-primary);
+   font: inherit;
+   text-align: left;
+   // The global button style is `nowrap`.
+   white-space: normal;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+
+   &:hover {
+      border-color: rgba(var(--bs-primary-rgb), 0.35);
+      background: rgba(var(--bs-primary-rgb), 0.11);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+}
+
+.src-sheet-icon {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 2.1rem;
+   height: 2.1rem;
+   border-radius: 0.7rem;
+   background: rgba(var(--bs-primary-rgb), 0.13);
+   font-size: 0.85rem;
+}
+
+.src-sheet-text {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 0.15rem;
+   min-width: 0;
+
+   regor-user-badge {
+      max-width: 100%;
+   }
+}
+
+.src-sheet-label {
+   font-size: 0.62rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.07em;
+   opacity: 0.55;
+}
+
+.src-sheet-open {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.4rem;
+   font-size: 0.74rem;
+   font-weight: 700;
+   opacity: 0.65;
+
+   fa-icon {
+      font-size: 0.6rem;
+   }
+
+   @media (max-width: 575.98px) {
+      font-size: 0;
+      gap: 0;
+
+      fa-icon {
+         font-size: 0.7rem;
+      }
+   }
+}
+
+// A user badge that opens the cadre sheet (word cloud header).
+.src-badge-btn {
+   display: inline-flex;
+   max-width: 100%;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: none;
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+
+   &:hover {
+      opacity: 0.8;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+
+   regor-user-badge {
+      max-width: 100%;
+   }
+}
+
+// #endregion Cadre sheets
+
 // #region Users
 
 .src-users {
@@ -40,6 +227,8 @@
 
 .src-user {
    display: inline-flex;
+   font-family: inherit;
+   cursor: pointer;
    align-items: center;
    gap: 0.4rem;
    max-width: 100%;
@@ -183,25 +372,44 @@
    }
 }
 
+// A comment is just its text: author line on top, the text clamped to two lines, all of it when opened.
 .src-comment-head {
-   align-items: flex-start;
-}
-
-.src-comment-text {
    display: flex;
-   flex: 1 1 auto;
    flex-direction: column;
-   gap: 0.1rem;
+   gap: 0.35rem;
+   box-sizing: border-box;
+   width: 100%;
    min-width: 0;
+   padding: 0.6rem 0.8rem 0.65rem;
+   border: 0;
+   background: transparent;
+   color: var(--bs-primary);
+   font: inherit;
+   text-align: left;
+   // The global button style is `nowrap`.
+   white-space: normal;
+   cursor: pointer;
+   transition: background 0.15s ease;
+
+   &:hover {
+      background: rgba(var(--bs-primary-rgb), 0.05);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+   }
 }
 
 .src-comment-line {
    display: flex;
-   align-items: baseline;
-   gap: 0.5rem;
+   align-items: center;
+   gap: 0.45rem;
    min-width: 0;
+   font-size: 0.78rem;
 
    strong {
+      min-width: 0;
       overflow: hidden;
       font-weight: 750;
       white-space: nowrap;
@@ -216,34 +424,173 @@
    opacity: 0.5;
 }
 
-.src-comment-snippet {
+.src-chevron {
+   flex: 0 0 auto;
+   margin-left: auto;
+   font-size: 0.58rem;
+   opacity: 0.4;
+   transition: transform 0.2s ease;
+}
+
+.src-comment-body {
    display: -webkit-box;
    overflow: hidden;
-   font-size: 0.78rem;
-   line-height: 1.4;
+   padding-left: 0.75rem;
+   border-left: 2px solid rgba(var(--bs-primary-rgb), 0.2);
+   font-size: 0.82rem;
+   font-weight: 500;
+   line-height: 1.55;
+   white-space: pre-line;
    overflow-wrap: anywhere;
-   opacity: 0.75;
+   opacity: 0.85;
    -webkit-line-clamp: 2;
    -webkit-box-orient: vertical;
 }
 
-.src-chevron {
-   flex: 0 0 auto;
-   margin-top: 0.2rem;
-   font-size: 0.6rem;
-   opacity: 0.45;
-}
-
 .src-comment-open {
-   background: rgba(var(--bs-primary-rgb), 0.04);
+   background: rgba(var(--bs-primary-rgb), 0.035);
+
+   .src-comment-body {
+      display: block;
+      opacity: 1;
+      -webkit-line-clamp: unset;
+   }
+
+   .src-chevron {
+      transform: rotate(180deg);
+   }
 }
 
-.src-comment-full {
-   min-width: 0;
-   padding: 0 0.5rem 0.5rem;
+// The answer's own pictures: a grid of larger tiles.
+.src-gallery {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+   gap: 0.35rem;
 
-   regor-comment {
-      margin-bottom: 0;
+   @media (max-width: 575.98px) {
+      grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+   }
+}
+
+.src-tile.src-tile-lg {
+   width: 100%;
+   height: auto;
+   aspect-ratio: 1;
+   border-radius: 0.75rem;
+}
+
+.src-tile.src-tile-more {
+   color: var(--bs-primary);
+   font-size: 0.9rem;
+   font-weight: 800;
+}
+
+// Small square thumbnails under the text, like the regular comments.
+.src-media {
+   --tile: 3.5rem;
+
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.35rem;
+   padding: 0 0.8rem 0.65rem 1.55rem;
+
+   @media (max-width: 575.98px) {
+      --tile: 3.1rem;
+   }
+}
+
+.src-tile {
+   position: relative;
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: var(--tile);
+   height: var(--tile);
+   overflow: hidden;
+   padding: 0;
+   border-radius: 0.6rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.25);
+   background-color: rgba(var(--bs-primary-rgb), 0.1);
+   background-position: center;
+   background-size: cover;
+   color: #fff;
+   cursor: pointer;
+   transition:
+      border-color 0.15s ease,
+      transform 0.15s ease;
+
+   &:hover,
+   &:focus-visible {
+      border-color: var(--bs-primary);
+      transform: scale(1.04);
+      outline: none;
+   }
+}
+
+.src-tile-still {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+}
+
+.src-tile-badge {
+   position: absolute;
+   left: 0.2rem;
+   bottom: 0.2rem;
+   z-index: 1;
+   padding: 0 0.3rem;
+   border-radius: 999px;
+   background: rgba(0, 0, 0, 0.65);
+   font-size: 0.55rem;
+   font-weight: 700;
+   letter-spacing: 0.04em;
+   line-height: 1.4;
+}
+
+.src-tile-play {
+   z-index: 1;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.5rem;
+   height: 1.5rem;
+   padding-left: 0.1rem;
+   border-radius: 50%;
+   background: rgba(0, 0, 0, 0.6);
+   font-size: 0.6rem;
+}
+
+.src-comment-foot {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.25rem 1rem;
+   padding: 0 0.8rem 0.65rem 1.55rem;
+   font-size: 0.72rem;
+   font-weight: 650;
+
+   a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+      max-width: 100%;
+      color: inherit;
+      text-decoration: none;
+      opacity: 0.6;
+
+      &:hover {
+         text-decoration: underline;
+         text-underline-offset: 0.2em;
+         opacity: 1;
+      }
+   }
+
+   fa-icon {
+      flex: 0 0 auto;
+      font-size: 0.62rem;
    }
 }
 
@@ -270,8 +617,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+   .src-cloud-placeholder {
+      animation: none;
+   }
+
    .src-user,
-   .src-row {
+   .src-sheet,
+   .src-row,
+   .src-comment-head,
+   .src-chevron,
+   .src-tile {
       transition: none;
+   }
+
+   .src-tile:hover,
+   .src-tile:focus-visible {
+      transform: none;
    }
 }

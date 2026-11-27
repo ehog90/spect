@@ -13,7 +13,7 @@
 
    @if (empty()) {
       <section class="chat-welcome" aria-label="Üdvözlés">
-         <h3 class="chat-welcome-title">Miben segíthetek?</h3>
+         <h3 class="chat-welcome-title">Én mindenhez IS értek.</h3>
          <p class="chat-welcome-text">
             Felhasználókat, kommenteket, thread-eket és aktivitást keresek neked. Kérdezz bátran magyarul.
          </p>
@@ -33,103 +33,111 @@
                   <span class="msg-avatar" aria-hidden="true">
                      <fa-icon [icon]="['fas', 'wand-magic-sparkles']" />
                   </span>
-                  <div class="msg-body">
-                     @let pending = m.state === 'streaming' && !m.text;
-                     @if (pending) {
-                        @let current = toolSteps.at(-1);
-                        <div class="msg-waiting" role="status">
-                           <span class="msg-spinner" aria-hidden="true"></span>
-                           <span class="msg-waiting-text">
-                              @if (quip(); as q) {
-                                 <!-- A new element per quip, so its fade-in plays every time. -->
-                                 @for (text of [q]; track text) {
-                                    <span class="msg-quip">{{ text }}</span>
-                                 }
-                              } @else {
-                                 <span class="msg-quip">Dolgozom&#8230;</span>
-                              }
-                              @if (current) {
-                                 <span class="msg-waiting-step">
-                                    <fa-icon [icon]="['fas', current.icon]" />{{ current.label }}
-                                    @if (toolSteps.length > 1) {
-                                       <span class="msg-waiting-count">· {{ toolSteps.length }}. lépés</span>
+                  <div class="msg-col">
+                     <div class="msg-body">
+                        @let pending = m.state === 'streaming' && !m.text;
+                        @if (pending) {
+                           @let current = toolSteps.at(-1);
+                           <div class="msg-waiting" role="status">
+                              <span class="msg-spinner" aria-hidden="true"></span>
+                              <span class="msg-waiting-text">
+                                 @if (quip(); as q) {
+                                    <!-- A new element per quip, so its fade-in plays every time. -->
+                                    @for (text of [q]; track text) {
+                                       <span class="msg-quip">{{ text }}</span>
                                     }
-                                 </span>
-                              }
-                           </span>
-                        </div>
-                     } @else if (toolSteps.length > 0) {
-                        <details class="msg-steps">
-                           <summary>
-                              <span>
-                                 <fa-icon [icon]="['fas', 'list-check']" />{{ toolSteps.length }} lépés
-                                 @if (duration(m); as d) {
-                                    · {{ d }}
+                                 } @else {
+                                    <span class="msg-quip">Dolgozom&#8230;</span>
                                  }
-                              </span>
-                              <fa-icon class="msg-steps-chevron" [icon]="['fas', 'chevron-down']" />
-                           </summary>
-                           <ul class="msg-step-list" role="list">
-                              @for (step of toolSteps; track step.label) {
-                                 <li class="msg-step" [attr.data-status]="step.status">
-                                    <span class="msg-step-icon">
-                                       @switch (step.status) {
-                                          @case ('running') {
-                                             <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
-                                          }
-                                          @case ('failed') {
-                                             <fa-icon [icon]="['fas', 'circle-xmark']" />
-                                          }
-                                          @default {
-                                             <fa-icon [icon]="['fas', step.icon]" />
-                                          }
+                                 @if (current) {
+                                    <span class="msg-waiting-step">
+                                       <fa-icon [icon]="['fas', current.icon]" />{{ current.label }}
+                                       @if (toolSteps.length > 1) {
+                                          <span class="msg-waiting-count"
+                                             >· {{ toolSteps.length }}. lépés</span
+                                          >
                                        }
                                     </span>
-                                    <span>{{ step.label }}</span>
-                                    @if (step.count > 1) {
-                                       <span class="msg-step-count">×{{ step.count }}</span>
+                                 }
+                              </span>
+                           </div>
+                        } @else if (toolSteps.length > 0) {
+                           <details class="msg-steps">
+                              <summary>
+                                 <span>
+                                    <fa-icon [icon]="['fas', 'list-check']" />{{ toolSteps.length }} lépés
+                                    @if (duration(m); as d) {
+                                       · {{ d }}
                                     }
-                                 </li>
-                              }
-                           </ul>
-                        </details>
-                     }
+                                 </span>
+                                 <fa-icon class="msg-steps-chevron" [icon]="['fas', 'chevron-down']" />
+                              </summary>
+                              <ul class="msg-step-list" role="list">
+                                 @for (step of toolSteps; track step.label) {
+                                    <li class="msg-step" [attr.data-status]="step.status">
+                                       <span class="msg-step-icon">
+                                          @switch (step.status) {
+                                             @case ('running') {
+                                                <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                                             }
+                                             @case ('failed') {
+                                                <fa-icon [icon]="['fas', 'circle-xmark']" />
+                                             }
+                                             @default {
+                                                <fa-icon [icon]="['fas', step.icon]" />
+                                             }
+                                          }
+                                       </span>
+                                       <span>{{ step.label }}</span>
+                                       @if (step.count > 1) {
+                                          <span class="msg-step-count">×{{ step.count }}</span>
+                                       }
+                                    </li>
+                                 }
+                              </ul>
+                           </details>
+                        }
 
-                     @if (m.text) {
-                        <div class="msg-md" [innerHTML]="m.text | chatMarkdown"></div>
-                     }
+                        @if (m.text) {
+                           <div class="msg-md" [innerHTML]="m.text | chatMarkdown"></div>
+                        }
 
-                     @if (notice) {
-                        <p class="msg-notice"><fa-icon [icon]="['fas', notice.icon]" />{{ notice.text }}</p>
-                     }
+                        @if (notice) {
+                           <p class="msg-notice">
+                              <fa-icon [icon]="['fas', notice.icon]" />{{ notice.text }}
+                           </p>
+                        }
 
-                     @if (m.state === 'error') {
-                        <div class="msg-error" role="alert">
-                           <fa-icon [icon]="['fas', 'triangle-exclamation']" />
-                           <span>{{ m.error }}</span>
-                           <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
-                              <fa-icon [icon]="['fas', 'rotate-right']" />Újra
-                           </button>
-                        </div>
-                     }
+                        @if (m.state === 'error') {
+                           <div class="msg-error" role="alert">
+                              <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+                              <span>{{ m.error }}</span>
+                              <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
+                                 <fa-icon [icon]="['fas', 'rotate-right']" />Újra
+                              </button>
+                           </div>
+                        }
 
-                     @if (m.state === 'cancelled') {
-                        <div class="msg-cancelled">
-                           <fa-icon [icon]="['fas', 'circle-stop']" /><span>Leállítva</span>
-                           <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
-                              <fa-icon [icon]="['fas', 'rotate-right']" />Újra
-                           </button>
-                        </div>
-                     }
+                        @if (m.state === 'cancelled') {
+                           <div class="msg-cancelled">
+                              <fa-icon [icon]="['fas', 'circle-stop']" /><span>Leállítva</span>
+                              <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
+                                 <fa-icon [icon]="['fas', 'rotate-right']" />Újra
+                              </button>
+                           </div>
+                        }
 
-                     @if (m.state === 'done' && hasEntities(m)) {
-                        <regor-chat-entities
-                           [users]="m.users"
-                           [threads]="m.threads"
-                           [comments]="m.comments"
-                        />
-                     }
-
+                        @if (m.state === 'done' && hasEntities(m)) {
+                           <regor-chat-entities
+                              [users]="m.users"
+                              [threads]="m.threads"
+                              [comments]="m.comments"
+                              [media]="m.media"
+                              [cadreSheets]="m.cadreSheets"
+                              [wordClouds]="m.wordClouds"
+                           />
+                        }
+                     </div>
                      @if (m.state === 'done' && m.text) {
                         <div class="msg-actions">
                            <button

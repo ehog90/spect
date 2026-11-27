@@ -19,13 +19,20 @@ const TOOL_GROUPS: [string[], ToolLabel][] = [
       ['get_comment_parents', 'get_comment_replies', 'get_comment_thread_context'],
       { label: 'A beszélgetés olvasása', icon: 'comments' },
    ],
-   [['get_comment_images'], { label: 'Képek megnézése', icon: 'images' }],
+   [['get_comment_images', 'get_user_images'], { label: 'Képek megnézése', icon: 'images' }],
    [['get_word_cloud'], { label: 'Szavak számlálása', icon: 'cloud' }],
    [
-      ['get_last_threads', 'get_threads_today', 'search_threads', 'get_thread_comments', 'get_thread_stats'],
+      [
+         'get_last_threads',
+         'get_threads_today',
+         'search_threads',
+         'get_forum_threads',
+         'get_thread_comments',
+         'get_thread_stats',
+      ],
       { label: 'Thread-ek átnézése', icon: 'newspaper' },
    ],
-   [['get_last_regorings', 'get_user_regorings'], { label: 'Regoringok keresése', icon: 'fire' }],
+   [['get_last_regorings', 'get_user_regorings'], { label: 'Regorozások keresése', icon: 'fire' }],
    [
       ['get_recent_user_activity', 'get_watched_forum', 'get_watched_forums'],
       { label: 'Aktivitás ellenőrzése', icon: 'chart-column' },
@@ -158,9 +165,17 @@ export function loadChat(): StoredChat | null {
       const parsed = JSON.parse(raw) as StoredChat;
       if (parsed?.version !== 1 || !Array.isArray(parsed.messages)) return null;
       // An answer that was still streaming when the page closed is gone on the server too.
-      const messages = parsed.messages.map((m): ChatMessage =>
-         m.role === 'assistant' && m.state === 'streaming' ? { ...m, state: 'cancelled' } : m,
-      );
+      const messages = parsed.messages.map((m): ChatMessage => {
+         if (m.role !== 'assistant') return m;
+         // Messages saved before the media and cadre sheet blocks existed have neither list.
+         const filled = {
+            ...m,
+            media: m.media ?? [],
+            cadreSheets: m.cadreSheets ?? [],
+            wordClouds: m.wordClouds ?? [],
+         };
+         return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
+      });
       return { version: 1, conversationId: parsed.conversationId ?? null, messages };
    } catch {
       return null;
