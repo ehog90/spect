@@ -34,6 +34,21 @@
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
    background: rgba(var(--bs-primary-rgb), 0.04);
 
+   // On large screens the block stays a compact card instead of spanning the full-width answer.
+   @media (min-width: 768px) {
+      max-width: 500px;
+      max-height: 400px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(var(--bs-primary-rgb), 0.35) transparent;
+
+      // Scroll instead of squeezing the header and the cloud.
+      > * {
+         flex-shrink: 0;
+      }
+   }
+
    // The cadre sheet's section is a card of its own; inside the chat its frame would double up.
    ::ng-deep .wc-section {
       margin: 0;

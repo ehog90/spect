@@ -13,6 +13,7 @@ import type {
 import {
    siAngular,
    siApachekafka,
+   siClaude,
    siDocker,
    siDotnet,
    siGo,
@@ -41,6 +42,7 @@ export const CONTAINER_SERVICE_PRESETS: ReadonlyMap<string, ContainerServicePres
    ['spect-redpanda-console', { label: 'Redpanda konzol', icon: 'terminal' }],
    ['spect-docker-proxy', { label: 'Docker proxy', icon: 'shield-halved', brand: siDocker }],
    ['spect-mcp', { label: 'MCP-szerver', icon: 'robot', brand: siModelcontextprotocol }],
+   ['spect-chat', { label: 'AI chatbot', icon: 'comment-dots', brand: siClaude }],
    ['spect-container-monitor', { label: 'Konténer-figyelő', icon: 'gauge' }],
 ] satisfies [string, ContainerServicePreset][]);
 

@@ -174,12 +174,20 @@ $wide: 1100px;
    }
 }
 
+// About eight rows (2.9rem + the gap each), then the list scrolls, so the panel does not grow with every service.
+$legend-visible-rows: 8;
+
 .cmr-legend {
    display: flex;
    flex-direction: column;
    gap: 0.15rem;
+   max-height: calc(#{$legend-visible-rows} * 3.05rem);
    margin: 0;
-   padding: 0;
+   padding: 0 0.2rem 0 0;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+   scrollbar-width: thin;
+   scrollbar-color: rgba(var(--bs-primary-rgb), 0.35) transparent;
    list-style: none;
 
    // Two columns where the split sits above the trend and there is room for it.
