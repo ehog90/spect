@@ -496,7 +496,8 @@ services:
         - SPECT_API_URL=http://spect-api:5010
         # Claude through the Bifrost gateway: the virtual key is sent as "Authorization: Bearer".
         # Do not also set ANTHROPIC_API_KEY (not even empty): it takes priority over the auth token.
-        - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com}
+        # Bifrost serves the Anthropic API under /anthropic; without that path requests fail with 405.
+        - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com/anthropic}
         - ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-***REMOVED***}
         # Bifrost routes to Bedrock, so the model needs the Bedrock ID.
         - CHAT_MODEL=${CHAT_MODEL:-us.anthropic.claude-sonnet-5-5}
