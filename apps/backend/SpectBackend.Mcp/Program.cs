@@ -42,6 +42,7 @@ builder.Services.AddMcpServer(options =>
             "Thread tools (get_last_threads, search_threads, get_thread_comments, ...) work with thread IDs, which are the ThreadId of returned threads and comments. " +
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
             "Use get_recent_user_activity for the most recently active users. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. " +
+            "Use search_comments to find comments by text and/or author, and get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords). " +
             "Comments with ImageCount above zero have pictures; get_comment_images returns their thumbnails only. " +
             "When a user has a custom name it takes priority and must be used as the user's name; the Disqus display name is not a former name. " +
             "Time windows are limited to 31 days; pass either lastHours or from/to, not both. Timestamps are ISO 8601.";

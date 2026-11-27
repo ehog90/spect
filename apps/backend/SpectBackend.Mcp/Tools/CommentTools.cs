@@ -112,4 +112,44 @@ public sealed class CommentTools(SpectApiClient spectApi)
             Math.Clamp(limit, 1, 1000), cancellationToken);
         return context.Select(CommentDto.From).ToList();
     }
+
+    [McpServerTool(Name = "search_comments", UseStructuredContent = true, Title = "Search comments by content and user",
+         ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Search all saved comments by text and/or author, newest first. Give at least one of texts or userIds. Texts are matched case-insensitively as plain text anywhere in the comment; they are not regular expressions. Results are paged: pass the returned NextCursor as before for older comments. Searching by text without userIds scans the archive and can be slow, so prefer adding userIds or forumIds when known.")]
+    public async Task<CommentSearchPage> SearchComments(
+        [Description("Texts to look for in the comment body, for example [\"budget\", \"tax\"]. Omit to search by author only.")] string[]? texts = null,
+        [Description("When several texts are given: true (default) requires a comment to contain all of them, false requires any of them.")] bool matchAll = true,
+        [Description("Only return comments of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
+        [Description("Only return comments of these Disqus forum IDs.")] string[]? forumIds = null,
+        [Description("Maximum number of comments per page (1-100, default 20).")] int limit = 20,
+        [Description("NextCursor of the previous page. Omit for the first page.")] string? before = null,
+        CancellationToken cancellationToken = default)
+    {
+        var textList = Clean(texts);
+        var userList = Clean(userIds);
+        if (textList.Count == 0 && userList.Count == 0)
+        {
+            throw new ArgumentException("Give at least one of texts or userIds.");
+        }
+
+        if (textList.Count > 10)
+        {
+            throw new ArgumentException("At most 10 texts are allowed.");
+        }
+
+        // The API matches texts as regular expressions between slashes; escape them to search for plain text.
+        var patterns = textList
+            .Select(text => System.Text.RegularExpressions.Regex.Escape(text).Replace("/", "\\/"))
+            .ToList();
+        var take = Math.Clamp(limit, 1, 100);
+        var comments = await spectApi.SearchCommentsAsync(patterns, matchAll, userList, Clean(forumIds), take,
+            before, cancellationToken);
+        var last = comments.Count == take ? comments[^1].CommentBody : null;
+        var nextCursor = last?.DisqusId is null ? null : SearchCursor.Encode(last.Time, last.DisqusId);
+        return new CommentSearchPage(comments.Select(CommentDto.From).ToList(), nextCursor);
+    }
+
+    private static List<string> Clean(string[]? values) =>
+        (values ?? []).Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value.Trim())
+        .Distinct(StringComparer.Ordinal).ToList();
 }

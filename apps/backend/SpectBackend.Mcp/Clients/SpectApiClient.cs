@@ -6,7 +6,7 @@ namespace SpectBackend.Mcp.Clients;
 public sealed class SpectApiClient(HttpClient httpClient)
 {
     // Reply trees nest two JSON levels per reply; the API itself serializes with a MaxDepth of 512.
-    private static readonly JsonSerializerOptions ChronologyJsonOptions =
+    private static readonly JsonSerializerOptions ApiJsonOptions =
         new(JsonSerializerDefaults.Web) { MaxDepth = 512 };
 
     public async Task<List<ApiComment>> GetCommentsInRangeAsync(string userId, DateTimeOffset from,
@@ -111,6 +111,72 @@ public sealed class SpectApiClient(HttpClient httpClient)
     public Task<ApiWatchedForum?> GetWatchedForumAsync(string disqusId, CancellationToken cancellationToken) =>
         GetOrNullAsync<ApiWatchedForum>($"api/watched-forums/{Uri.EscapeDataString(disqusId)}", cancellationToken);
 
+    public async Task<List<ApiComment>> GetLastRegoringsAsync(int days, string? forumId, int limit, int offset,
+        CancellationToken cancellationToken)
+    {
+        var url = $"api/comments/last-regorings?days={days}&limit={limit}&offset={offset}";
+        if (!string.IsNullOrWhiteSpace(forumId))
+        {
+            url += $"&forumId={Uri.EscapeDataString(forumId)}";
+        }
+
+        return await httpClient.GetFromJsonAsync<List<ApiComment>>(url, cancellationToken) ?? [];
+    }
+
+    // The API returns all regorings of a user, so the stream is read only until enough comments arrived.
+    public Task<List<ApiComment>> GetUserRegoringsAsync(string userId, int limit, CancellationToken cancellationToken) =>
+        ReadCommentStreamAsync($"api/comments/last-regorings/{Uri.EscapeDataString(userId)}/stream", limit,
+            cancellationToken);
+
+    public Task<List<ApiComment>> SearchCommentsAsync(IReadOnlyCollection<string> texts, bool matchAll,
+        IReadOnlyCollection<string> userIds, IReadOnlyCollection<string> forumIds, int limit, string? before,
+        CancellationToken cancellationToken)
+    {
+        var query = new List<string> { $"limit={limit}" };
+        query.AddRange(texts.Select(text => $"texts={Uri.EscapeDataString(text)}"));
+        query.AddRange(userIds.Select(userId => $"userIds={Uri.EscapeDataString(userId)}"));
+        query.AddRange(forumIds.Select(forumId => $"forumIds={Uri.EscapeDataString(forumId)}"));
+        if (!string.IsNullOrEmpty(before))
+        {
+            query.Add($"before={Uri.EscapeDataString(before)}");
+        }
+
+        var url = $"api/comments/search-v2-sse/{(matchAll ? "AND" : "OR")}?{string.Join('&', query)}";
+        return ReadCommentStreamAsync(url, limit, cancellationToken);
+    }
+
+    private async Task<List<ApiComment>> ReadCommentStreamAsync(string url, int max,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        {
+            throw new ArgumentException("The API rejected the request; check the cursor and the filters.");
+        }
+
+        response.EnsureSuccessStatusCode();
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var reader = new StreamReader(stream);
+        var comments = new List<ApiComment>();
+        while (comments.Count < max && await reader.ReadLineAsync(cancellationToken) is { } line)
+        {
+            if (!line.StartsWith("data:", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var comment = JsonSerializer.Deserialize<ApiComment>(line.AsSpan("data:".Length), ApiJsonOptions);
+            if (comment is not null)
+            {
+                comments.Add(comment);
+            }
+        }
+
+        return comments;
+    }
+
     private static string SearchQuery(string? search) =>
         string.IsNullOrWhiteSpace(search) ? string.Empty : $"&search={Uri.EscapeDataString(search)}";
 
@@ -128,7 +194,7 @@ public sealed class SpectApiClient(HttpClient httpClient)
         }
 
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<T>(ChronologyJsonOptions, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<T>(ApiJsonOptions, cancellationToken);
     }
 }
 
