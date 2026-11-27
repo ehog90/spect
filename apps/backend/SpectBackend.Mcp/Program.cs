@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ModelContextProtocol;
 using SpectBackend.Mcp.Clients;
 using SpectBackend.Mcp.Media;
 
@@ -24,6 +27,13 @@ builder.Services.AddHttpClient<UserWorkerApiClient>(client =>
 
 builder.Services.AddSingleton(MediaThumbnailStore.FromEnvironment());
 
+// The SDK omits null properties by default, but the generated output schemas list every record property as
+// required, so nulls must be written explicitly for clients to validate the results.
+var toolSerializerOptions = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+{
+    DefaultIgnoreCondition = JsonIgnoreCondition.Never
+};
+
 builder.Services.AddMcpServer(options =>
     {
         options.ServerInstructions =
@@ -37,7 +47,7 @@ builder.Services.AddMcpServer(options =>
             "Time windows are limited to 31 days; pass either lastHours or from/to, not both. Timestamps are ISO 8601.";
     })
     .WithHttpTransport(options => options.Stateless = true)
-    .WithToolsFromAssembly()
+    .WithToolsFromAssembly(serializerOptions: toolSerializerOptions)
     .WithPromptsFromAssembly();
 
 var app = builder.Build();
