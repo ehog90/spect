@@ -75,6 +75,16 @@
    opacity: 0.5;
 }
 
+// As tall as the heatmap itself (see ChatHeatmapComponent), so the answer does not jump when it loads.
+.src-cloud-placeholder.src-heatmap-placeholder {
+   height: 36rem;
+   margin-inline: 0.6rem;
+
+   @media (max-width: 575.98px) {
+      height: 43rem;
+   }
+}
+
 // #endregion Heatmaps
 
 // #region User images

@@ -1,27 +1,18 @@
 <div class="chat" [class.chat-empty]="empty()">
-   <header class="chat-head">
-      <div class="chat-head-text">
-         <h2 class="chat-title">Asszisztens</h2>
-         <p class="chat-subtitle">Kérdezz a SPECT adatairól, a válasz az élő adatokból készül.</p>
-      </div>
-      <button
-         type="button"
-         class="chat-new"
-         (click)="newChat()"
-         [disabled]="empty()"
-         title="Új beszélgetés"
-         aria-label="Új beszélgetés"
-      >
-         <fa-icon [icon]="['fas', 'pen-to-square']" /><span class="chat-new-label">Új beszélgetés</span>
-      </button>
-   </header>
-
    @if (empty()) {
       <section class="chat-welcome" aria-label="Üdvözlés">
          <h3 class="chat-welcome-title">Én mindenhez IS értek.</h3>
          <p class="chat-welcome-text">
             Felhasználókat, kommenteket, thread-eket és aktivitást keresek neked. Kérdezz bátran magyarul.
          </p>
+         <figure class="chat-facts">
+            <blockquote class="chat-facts-quote">
+               @for (fact of facts(); track fact) {
+                  <p>{{ fact }}</p>
+               }
+            </blockquote>
+            <figcaption class="chat-facts-cite">Ez ténymegállapítás.</figcaption>
+         </figure>
       </section>
    } @else {
       <ol class="chat-log" role="log" aria-live="polite" aria-label="Beszélgetés">
@@ -168,6 +159,17 @@
    }
 
    <div class="composer-dock">
+      <!-- Floats above the composer's right end, so it is always at hand without a header. -->
+      <button
+         type="button"
+         class="chat-new"
+         (click)="newChat()"
+         [disabled]="empty()"
+         title="Új beszélgetés"
+         aria-label="Új beszélgetés"
+      >
+         <fa-icon [icon]="['fas', 'pen-to-square']" />
+      </button>
       @if (!following() && !empty()) {
          <button type="button" class="chat-jump" (click)="jumpToEnd()" aria-label="Ugrás a legújabbra">
             <fa-icon [icon]="['fas', 'arrow-down']" />
@@ -178,7 +180,7 @@
             #input
             class="composer-input"
             rows="1"
-            placeholder="Kérdezz bármit a kommentekről, felhasználókról…"
+            [placeholder]="placeholder()"
             aria-label="Üzenet"
             enterkeyhint="send"
             autocomplete="off"
@@ -209,7 +211,7 @@
          }
       </form>
       <p class="composer-hint">
-         Az asszisztens tévedhet, de regornak mindig igaza van.<span class="composer-kbd">
+         A SPECT.AI tévedhet, de Regornak mindig igaza van.<span class="composer-kbd">
             · <kbd>Enter</kbd> küldés, <kbd>Shift</kbd>+<kbd>Enter</kbd> új sor</span
          >
       </p>

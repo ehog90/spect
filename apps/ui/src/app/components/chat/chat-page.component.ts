@@ -20,7 +20,7 @@ import type {
    ChatToolStep,
    ChatUserMessage,
 } from '@app/types/chat.type';
-import { CHAT_WAITING_QUIPS, loadChat, nextQuip, saveChat, toolSteps } from '@helpers/chat.helper';
+import { CHAT_WAITING_QUIPS, loadChat, nextQuip, pickFacts, saveChat, toolSteps } from '@helpers/chat.helper';
 import { ChatDataService } from '@services/data/chat-data.service';
 import { Subscription, fromEvent } from 'rxjs';
 import { ChatEntitiesComponent } from './chat-entities.component';
@@ -30,6 +30,8 @@ import { ChatMarkdownPipe } from './chat-markdown.pipe';
 const FOLLOW_THRESHOLD = 160;
 const MAX_INPUT_ROWS = 8;
 const QUIP_INTERVAL_MS = 3500;
+const NARROW_QUERY = '(max-width: 575.98px)';
+const WELCOME_FACTS = 3;
 
 const timeFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
 
@@ -62,6 +64,13 @@ export class ChatPageComponent {
    });
    public readonly canSend = computed(() => this.draft().trim().length > 0 && !this.busy());
    public readonly empty = computed(() => this.messages().length === 0);
+   /** A new pick each time the welcome screen opens (page load or "Új beszélgetés"). */
+   public readonly facts = signal(pickFacts(WELCOME_FACTS));
+   /** Phones get a short placeholder: the long one wraps to two lines in the one-line field. */
+   private readonly narrow = signal(matchMedia(NARROW_QUERY).matches);
+   public readonly placeholder = computed(() =>
+      this.narrow() ? 'Kérdezz bármit…' : 'Kérdezz bármit a kommentekről, felhasználókról…',
+   );
    /** The questions asked so far, oldest first, for ↑ / ↓ in the field. */
    private readonly questions = computed(() =>
       this.messages()
@@ -117,7 +126,15 @@ export class ChatPageComponent {
          if (this.frame !== null) cancelAnimationFrame(this.frame);
       });
 
-      afterNextRender(() => this.scrollToEnd('instant'));
+      const narrowQuery = matchMedia(NARROW_QUERY);
+      fromEvent<MediaQueryListEvent>(narrowQuery, 'change')
+         .pipe(takeUntilDestroyed())
+         .subscribe((event) => this.narrow.set(event.matches));
+
+      afterNextRender(() => {
+         this.resizeInput();
+         this.scrollToEnd('instant');
+      });
    }
 
    // #region Actions
@@ -197,6 +214,7 @@ export class ChatPageComponent {
       this.messages.set([]);
       this.draft.set('');
       this.recalled = null;
+      this.facts.set(pickFacts(WELCOME_FACTS));
       this.afterRender(() => {
          this.resizeInput();
          this.input()?.nativeElement.focus();

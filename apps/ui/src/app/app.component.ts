@@ -58,7 +58,7 @@ export class AppComponent implements OnInit {
          items: [
             { icon: 'people-arrows', label: 'Interakciók', link: ['interactions'] },
             { icon: 'chart-line', label: 'Statisztikák', link: ['forum-stat', 'all'] },
-            { icon: 'wand-magic-sparkles', label: 'Asszisztens', link: ['chat'] },
+            { icon: 'wand-magic-sparkles', label: 'SPECT.AI', link: ['chat'] },
          ],
       },
       {

@@ -24,90 +24,13 @@ $phone: 575.98px;
    display: flex;
    flex-direction: column;
    width: 100%;
-   min-height: calc(100dvh - #{$navbar-height} - 2.4rem);
+   // Fills the screen below the navbar, so the composer sits at the bottom even when the chat is short.
+   // `vh` for browsers without the dynamic units; `svh` (smallest viewport, iOS toolbars shown) keeps the composer
+   // above Safari's bottom bar; `dvh` follows the toolbars where supported.
+   min-height: calc(100vh - #{$navbar-height} - 1.7rem);
+   min-height: calc(100svh - #{$navbar-height} - 1.7rem);
+   min-height: calc(100dvh - #{$navbar-height} - 1.7rem);
 }
-
-// #region Header
-
-// Same hero as the other pages (comment search, container metrics).
-.chat-head {
-   // Stays under the navbar while the conversation scrolls, so the title and "Új beszélgetés" are always at hand.
-   position: sticky;
-   top: $navbar-height;
-   z-index: 6;
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 0.6rem 1rem;
-   margin: 0 -0.5rem 0.6rem;
-   padding: 0.4rem 0.5rem 0.7rem;
-   background: linear-gradient(to bottom, var(--bs-body-bg) calc(100% - 0.8rem), transparent);
-}
-
-.chat-head-text {
-   min-width: 0;
-}
-
-.chat-title {
-   margin: 0;
-   font-size: clamp(1.4rem, 2.8vw, 2rem);
-   font-weight: 800;
-   letter-spacing: -0.03em;
-   line-height: 1.15;
-   background: linear-gradient(115deg, var(--bs-primary) 30%, rgba(var(--bs-primary-rgb), 0.5));
-   -webkit-background-clip: text;
-   background-clip: text;
-   -webkit-text-fill-color: transparent;
-   color: transparent;
-}
-
-.chat-subtitle {
-   margin: 0.25rem 0 0;
-   font-size: 0.9rem;
-   font-weight: 500;
-   opacity: 0.6;
-}
-
-// Same pill as the comment search's header link.
-.chat-new {
-   display: inline-flex;
-   flex: 0 0 auto;
-   align-items: center;
-   gap: 0.5rem;
-   min-height: 2.5rem;
-   padding: 0.45rem 0.95rem;
-   border-radius: 999px;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.3);
-   background: rgba(var(--bs-primary-rgb), 0.07);
-   color: inherit;
-   font-size: 0.82rem;
-   font-weight: 700;
-   cursor: pointer;
-   transition: background 0.2s ease;
-
-   &:hover:not(:disabled) {
-      background: rgba(var(--bs-primary-rgb), 0.18);
-   }
-
-   &:disabled {
-      opacity: 0.45;
-      cursor: default;
-   }
-
-   // Icon only on phones, so the title keeps the row.
-   @media (max-width: $phone) {
-      justify-content: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      padding: 0;
-
-      .chat-new-label {
-         display: none;
-      }
-   }
-}
-
-// #endregion Header
 
 // #region Welcome
 
@@ -117,13 +40,14 @@ $phone: 575.98px;
    flex-direction: column;
    align-items: center;
    justify-content: center;
-   padding: 1.5rem 0 2rem;
+   // The bottom padding keeps the floating "Új beszélgetés" button clear of the facts card.
+   padding: 1.5rem 0 3.6rem;
    text-align: center;
 
    // On phones the greeting sits low, right above the composer.
    @media (max-width: $phone) {
       justify-content: flex-end;
-      padding: 0.5rem 0 0.8rem;
+      padding: 0.5rem 0 3.4rem;
    }
 }
 
@@ -144,6 +68,94 @@ $phone: 575.98px;
    @media (max-width: $phone) {
       margin-bottom: 1rem;
       font-size: 0.84rem;
+   }
+}
+
+// Regor's Wall Street years as a centered quote: a large quotation mark, the facts, then the attribution.
+.chat-facts {
+   position: relative;
+   box-sizing: border-box;
+   width: 100%;
+   max-width: 32rem;
+   margin: 0 auto;
+   padding: 1.6rem 1.5rem 1.1rem;
+   text-align: center;
+
+   // The opening quotation mark, large and faint behind the first line.
+   &::before {
+      content: '\201E';
+      position: absolute;
+      top: -1.6rem;
+      left: 50%;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 4.5rem;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.18;
+      transform: translateX(-50%);
+      pointer-events: none;
+   }
+
+   @media (max-width: $phone) {
+      padding: 1.4rem 0.5rem 0.9rem;
+   }
+}
+
+.chat-facts-quote {
+   display: flex;
+   flex-direction: column;
+   gap: 0.6rem;
+   margin: 0;
+   padding: 0;
+   border: 0;
+
+   p {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.5;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      animation: fact-in 0.4s ease-out both;
+
+      &:nth-child(2) {
+         animation-delay: 0.1s;
+      }
+
+      &:nth-child(3) {
+         animation-delay: 0.2s;
+      }
+
+      @media (max-width: $phone) {
+         font-size: 0.88rem;
+      }
+   }
+}
+
+@keyframes fact-in {
+   from {
+      opacity: 0;
+      transform: translateY(4px);
+   }
+}
+
+// The attribution: a short rule, then the verdict.
+.chat-facts-cite {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.7rem;
+   margin-top: 1rem;
+   font-size: 0.8rem;
+   font-weight: 800;
+   letter-spacing: 0.02em;
+
+   &::before {
+      content: '';
+      width: 1.6rem;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.4;
    }
 }
 
@@ -711,6 +723,47 @@ $phone: 575.98px;
    }
 }
 
+// New conversation: a round button floating above the composer's right end. It moves with the docked composer,
+// so it never covers the field or the send button, and the safe area is handled by the dock.
+.chat-new {
+   position: absolute;
+   top: -3.1rem;
+   right: 0.5rem;
+   z-index: 1;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 2.75rem;
+   height: 2.75rem;
+   padding: 0;
+   border-radius: 50%;
+   border: 1px solid var(--hairline);
+   background: var(--raised);
+   color: var(--bs-primary);
+   font-size: 0.9rem;
+   box-shadow: 0 0.6rem 1.4rem -0.8rem rgba(0, 0, 0, 0.6);
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      opacity 0.2s ease;
+
+   &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--bs-body-bg) 82%, var(--bs-primary));
+   }
+
+   // Always shown; faded while there is no conversation to clear.
+   &:disabled {
+      opacity: 0.4;
+      box-shadow: none;
+      cursor: default;
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+}
+
 .chat-jump {
    position: absolute;
    top: -2.7rem;
@@ -767,7 +820,10 @@ $phone: 575.98px;
    scrollbar-width: thin;
 
    &::placeholder {
+      overflow: hidden;
       color: rgba(var(--bs-primary-rgb), 0.5);
+      white-space: nowrap;
+      text-overflow: ellipsis;
    }
 
    // 16px stops iOS from zooming the page when the field gets focus.
@@ -845,6 +901,7 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
    .msg,
+   .chat-facts-quote p,
    .msg-streaming .msg-avatar,
    .msg-quip {
       animation: none;

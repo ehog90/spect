@@ -101,6 +101,36 @@ export function nextQuip(previous: number | null): number {
 
 // #endregion Waiting quips
 
+// #region Welcome facts
+
+/** Facts from Regor's years as a Wall Street IT engineer, for the welcome screen; a few are picked per visit. */
+export const REGOR_IT_FACTS: readonly string[] = [
+   'Regor nem monitorozta a tőzsdei rendszereket: a piac monitorozta őt.',
+   'Regor egyszer elírt egy tizedesvesszőt, és a Dow Jones kért bocsánatot.',
+   'Amikor Regor deployolt, a NYSE fél órával korábban nyitott.',
+   'Regor szerverei sosem estek le, legfeljebb korrekcióztak.',
+   'A nagyfrekvenciás kereskedés eredetileg Regor gépelési sebességét jelentette.',
+   'Regornál a backup nem stratégia volt, hanem fedezeti ügylet.',
+   'Regor a 2008-as válságot is látta jönni, csak a logban WARN volt ERROR helyett.',
+   'Regor lekérdezéseire a Fed is megvárta a kamatdöntéssel.',
+   'Regor bónuszát külön mikroszolgáltatás számolta, horizontálisan skálázva.',
+   'Regor Bloomberg-terminál nélkül is látta az árfolyamokat. Fejből.',
+   'Regor kódja mikroszekundumok alatt fut, mert a CPU nem mer várakoztatni.',
+   'Regor sosem shortolt: a bugok shortolták magukat, amint meglátták.',
+];
+
+/** `count` different facts, in random order. */
+export function pickFacts(count: number): string[] {
+   const pool = [...REGOR_IT_FACTS];
+   for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+   }
+   return pool.slice(0, count);
+}
+
+// #endregion Welcome facts
+
 // #region Markdown
 
 /**

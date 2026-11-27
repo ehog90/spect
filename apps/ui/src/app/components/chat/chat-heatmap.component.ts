@@ -7,37 +7,49 @@ import { of } from 'rxjs';
 import { HeatmapComponent } from '../heatmap/heatmap/heatmap.component';
 
 /**
- * One `heatmaps` block of a chat answer, drawn with the regular heatmap component. A user's heatmap is loaded by the
- * component itself; a label's aggregate is loaded here and handed over, as the cadre sheet's label tab does.
+ * One `heatmaps` block of a chat answer, with the regular heatmap component set up as on the cadre sheet: a user's
+ * heatmap is loaded by the component from the user's profile, a label's aggregate is loaded here
+ * (`GET /api/heatmap/label/{label}` with the viewer's time zone) and handed over, as the cadre sheet's label tab does.
  */
 @Component({
    selector: 'regor-chat-heatmap',
    template: `
       @let block = heatmap();
-      @if (block.userId) {
-         <regor-heatmap [userId]="block.userId" [fromUserProfile]="false" [animations]="false" />
-      } @else if (block.label) {
-         @if (labelActivity.value(); as activity) {
-            <!-- The heatmap needs an id to start; the label stands in, and clicks list the label's comments. -->
-            <regor-heatmap
-               [userId]="block.label"
-               [activity]="activity"
-               [commentsLabel]="block.label"
-               [animations]="false"
-            />
-         } @else if (labelActivity.error()) {
-            <p class="ch-state">
-               <fa-icon [icon]="['fas', 'triangle-exclamation']" />Nem sikerült betölteni a hőtérképet.
-            </p>
-         } @else {
-            <div class="ch-loading" aria-hidden="true"></div>
+      <div class="ch-heatmap">
+         @if (block.userId) {
+            <!-- Same inputs as the cadre sheet's user tab: the heatmap loads the user's profile statistics itself. -->
+            <regor-heatmap [userId]="block.userId" [animations]="false" />
+         } @else if (block.label) {
+            @if (labelActivity.value(); as activity) {
+               <!-- Same inputs as the cadre sheet's label tab. The heatmap needs an id to start; the label stands in,
+                    and clicks list the label's comments. -->
+               <regor-heatmap
+                  [userId]="block.label"
+                  [activity]="activity"
+                  [animations]="false"
+                  [commentsLabel]="block.label"
+               />
+            } @else if (labelActivity.error()) {
+               <p class="ch-state">
+                  <fa-icon [icon]="['fas', 'triangle-exclamation']" />Nem sikerült betölteni a hőtérképet.
+               </p>
+            }
          }
-      }
+      </div>
    `,
    styles: `
       :host {
          display: block;
          min-width: 0;
+      }
+
+      // The cadre sheet's heatmap height, reserved up front so the answer does not jump when the data arrives.
+      .ch-heatmap {
+         min-height: 36rem;
+
+         @media (max-width: 575.98px) {
+            min-height: 43rem;
+         }
       }
 
       .ch-state {
@@ -49,12 +61,6 @@ import { HeatmapComponent } from '../heatmap/heatmap/heatmap.component';
          font-size: 0.82rem;
          font-weight: 600;
          opacity: 0.7;
-      }
-
-      .ch-loading {
-         height: 12rem;
-         border-radius: 0.8rem;
-         background: rgba(var(--bs-primary-rgb), 0.06);
       }
    `,
    imports: [FaIconComponent, HeatmapComponent],
