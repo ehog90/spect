@@ -21,9 +21,20 @@ builder.Services.AddHttpClient<UserWorkerApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-builder.Services.AddMcpServer()
+builder.Services.AddMcpServer(options =>
+    {
+        options.ServerInstructions =
+            "Read-only access to SPECT, a Disqus comment archive. " +
+            "Tools need Disqus user IDs: use search_users to turn a name into an ID, and take comment IDs from the DisqusId of returned comments. " +
+            "Thread tools (get_last_threads, search_threads, get_thread_comments, ...) work with thread IDs, which are the ThreadId of returned threads and comments. " +
+            "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
+            "Use get_recent_user_activity for the most recently active users. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. " +
+            "When a user has a custom name it takes priority and must be used as the user's name; the Disqus display name is not a former name. " +
+            "Time windows are limited to 31 days; pass either lastHours or from/to, not both. Timestamps are ISO 8601.";
+    })
     .WithHttpTransport(options => options.Stateless = true)
-    .WithToolsFromAssembly();
+    .WithToolsFromAssembly()
+    .WithPromptsFromAssembly();
 
 var app = builder.Build();
 app.MapMcp("/mcp");

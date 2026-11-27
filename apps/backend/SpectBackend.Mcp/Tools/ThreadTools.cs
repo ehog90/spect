@@ -1,0 +1,80 @@
+using System.ComponentModel;
+using ModelContextProtocol.Server;
+using SpectBackend.Mcp.Clients;
+
+namespace SpectBackend.Mcp.Tools;
+
+[McpServerToolType]
+public sealed class ThreadTools(SpectApiClient spectApi)
+{
+    [McpServerTool(Name = "get_last_threads", UseStructuredContent = true, Title = "Get last threads", ReadOnly = true, Idempotent = true,
+         Destructive = false, OpenWorld = false),
+     Description("Get the threads that received comments within the last hours (at most 7 days), optionally filtered by a title/slug text. Defaults to the last 24 hours.")]
+    public async Task<IReadOnlyList<ThreadDto>> GetLastThreads(
+        [Description("Look back this many hours from now (1-168, default 24).")] int hours = 24,
+        [Description("Optional text to match against the thread title or slug.")] string? search = null,
+        [Description("Maximum number of threads (1-100, default 20).")] int limit = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var threads = await spectApi.GetLastThreadsAsync(Math.Clamp(hours, 1, 168), search,
+            Math.Clamp(limit, 1, 100), cancellationToken);
+        return threads.Select(ThreadDto.From).ToList();
+    }
+
+    [McpServerTool(Name = "get_threads_today", UseStructuredContent = true, Title = "Get threads active today", ReadOnly = true,
+         Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Get the threads that received comments today (since 00:00 UTC), optionally filtered by a title/slug text.")]
+    public async Task<IReadOnlyList<ThreadDto>> GetThreadsToday(
+        [Description("Optional text to match against the thread title or slug.")] string? search = null,
+        [Description("Maximum number of threads (1-100, default 20).")] int limit = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var threads = await spectApi.GetThreadsTodayAsync(search, Math.Clamp(limit, 1, 100), cancellationToken);
+        return threads.Select(ThreadDto.From).ToList();
+    }
+
+    [McpServerTool(Name = "search_threads", UseStructuredContent = true, Title = "Search threads by title", ReadOnly = true, Idempotent = true,
+         Destructive = false, OpenWorld = false),
+     Description("Search all saved threads, regardless of age, by title or slug text. Use get_last_threads with search instead to limit the search to recently active threads.")]
+    public async Task<IReadOnlyList<ThreadDto>> SearchThreads(
+        [Description("Text to match against the thread title or slug.")] string searchString,
+        [Description("Maximum number of threads (1-100, default 20).")] int limit = 20,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+        {
+            throw new ArgumentException("searchString must not be empty.");
+        }
+
+        var threads = await spectApi.SearchThreadsAsync(searchString, Math.Clamp(limit, 1, 100), cancellationToken);
+        return threads.Select(ThreadDto.From).ToList();
+    }
+
+    [McpServerTool(Name = "get_thread_stats", UseStructuredContent = true, Title = "Get thread activity", ReadOnly = true, Idempotent = true,
+         Destructive = false, OpenWorld = false),
+     Description("Get the activity of a thread over time as 10-minute windows with comment and vote counts, oldest first. Windows without activity are omitted. Fails when the thread does not exist.")]
+    public async Task<IReadOnlyList<ThreadActivityPoint>> GetThreadStats(
+        [Description("Disqus thread ID (the ThreadId of a thread or comment returned by another tool).")] string threadId,
+        [Description("Look back this many hours from now (1-168, default 24).")] int hours = 24,
+        CancellationToken cancellationToken = default)
+    {
+        var points = await spectApi.GetThreadStatsAsync(threadId, Math.Clamp(hours, 1, 168), cancellationToken)
+                     ?? throw new ArgumentException($"No thread with ID {threadId}.");
+        return points.Select(p => new ThreadActivityPoint(p.Bucket, p.Comments, p.Votes)).ToList();
+    }
+
+    [McpServerTool(Name = "get_thread_comments", UseStructuredContent = true, Title = "Get thread comments", ReadOnly = true,
+         Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Get the comments of a thread page by page, newest top-level comments first, with every reply nested under its parent (flattened depth-first, see Depth and ParentDisqusId). The first page also lists all participants. Pass the returned NextCursor to fetch the next page. Fails when the thread does not exist.")]
+    public async Task<ThreadCommentsPage> GetThreadComments(
+        [Description("Disqus thread ID (the ThreadId of a thread or comment returned by another tool).")] string threadId,
+        [Description("Number of top-level comments per page, replies not counted (1-200, default 50).")] int limit = 50,
+        [Description("NextCursor of the previous page. Omit for the first page.")] string? cursor = null,
+        CancellationToken cancellationToken = default)
+    {
+        var view = await spectApi.GetThreadChronologyAsync(threadId, Math.Clamp(limit, 1, 200), cursor,
+                       cancellationToken)
+                   ?? throw new ArgumentException($"No thread with ID {threadId}.");
+        return ThreadCommentsPage.From(view);
+    }
+}

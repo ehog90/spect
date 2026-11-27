@@ -1,9 +1,14 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace SpectBackend.Mcp.Clients;
 
 public sealed class SpectApiClient(HttpClient httpClient)
 {
+    // Reply trees nest two JSON levels per reply; the API itself serializes with a MaxDepth of 512.
+    private static readonly JsonSerializerOptions ChronologyJsonOptions =
+        new(JsonSerializerDefaults.Web) { MaxDepth = 512 };
+
     public async Task<List<ApiComment>> GetCommentsInRangeAsync(string userId, DateTimeOffset from,
         DateTimeOffset to, int limit, CancellationToken cancellationToken)
     {
@@ -50,6 +55,77 @@ public sealed class SpectApiClient(HttpClient httpClient)
     private static string RangeQuery(DateTimeOffset from, DateTimeOffset to) =>
         $"from={Uri.EscapeDataString(from.ToUniversalTime().ToString("O"))}" +
         $"&to={Uri.EscapeDataString(to.ToUniversalTime().ToString("O"))}";
+
+    public async Task<List<ApiSavedThread>> GetLastThreadsAsync(int hours, string? search, int limit,
+        CancellationToken cancellationToken)
+    {
+        var url = $"api/threads?hours={hours}&limit={limit}{SearchQuery(search)}";
+        return await httpClient.GetFromJsonAsync<List<ApiSavedThread>>(url, cancellationToken) ?? [];
+    }
+
+    public async Task<List<ApiSavedThread>> GetThreadsTodayAsync(string? search, int limit,
+        CancellationToken cancellationToken)
+    {
+        var url = $"api/threads/today?limit={limit}{SearchQuery(search)}";
+        return await httpClient.GetFromJsonAsync<List<ApiSavedThread>>(url, cancellationToken) ?? [];
+    }
+
+    public async Task<List<ApiSavedThread>> SearchThreadsAsync(string searchString, int limit,
+        CancellationToken cancellationToken)
+    {
+        var url = $"api/threads/search?searchString={Uri.EscapeDataString(searchString)}&limit={limit}";
+        return await httpClient.GetFromJsonAsync<List<ApiSavedThread>>(url, cancellationToken) ?? [];
+    }
+
+    /// <summary>Returns null when the thread does not exist.</summary>
+    public Task<List<ApiThreadStatPoint>?> GetThreadStatsAsync(string threadId, int hours,
+        CancellationToken cancellationToken) =>
+        GetOrNullAsync<List<ApiThreadStatPoint>>(
+            $"api/threads/{Uri.EscapeDataString(threadId)}/stats?hours={hours}", cancellationToken);
+
+    /// <summary>Returns null when the thread does not exist.</summary>
+    public Task<ApiChronologyView?> GetThreadChronologyAsync(string threadId, int limit, string? cursor,
+        CancellationToken cancellationToken)
+    {
+        var url = $"api/threads/chronology/{Uri.EscapeDataString(threadId)}?limit={limit}";
+        if (!string.IsNullOrEmpty(cursor))
+        {
+            url += $"&cursor={Uri.EscapeDataString(cursor)}";
+        }
+
+        return GetOrNullAsync<ApiChronologyView>(url, cancellationToken);
+    }
+
+    public async Task<List<ApiRecentUserActivity>> GetRecentUserActivityAsync(CancellationToken cancellationToken) =>
+        await httpClient.GetFromJsonAsync<List<ApiRecentUserActivity>>("api/users/recent-user-activity",
+            cancellationToken) ?? [];
+
+    public async Task<List<ApiWatchedForum>> GetWatchedForumsAsync(CancellationToken cancellationToken) =>
+        await httpClient.GetFromJsonAsync<List<ApiWatchedForum>>("api/watched-forums", cancellationToken) ?? [];
+
+    /// <summary>Returns null when the forum is not watched.</summary>
+    public Task<ApiWatchedForum?> GetWatchedForumAsync(string disqusId, CancellationToken cancellationToken) =>
+        GetOrNullAsync<ApiWatchedForum>($"api/watched-forums/{Uri.EscapeDataString(disqusId)}", cancellationToken);
+
+    private static string SearchQuery(string? search) =>
+        string.IsNullOrWhiteSpace(search) ? string.Empty : $"&search={Uri.EscapeDataString(search)}";
+
+    private async Task<T?> GetOrNullAsync<T>(string url, CancellationToken cancellationToken) where T : class
+    {
+        using var response = await httpClient.GetAsync(url, cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        {
+            throw new ArgumentException(await response.Content.ReadAsStringAsync(cancellationToken));
+        }
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<T>(ChronologyJsonOptions, cancellationToken);
+    }
 }
 
 public sealed class ApiComment
@@ -64,6 +140,14 @@ public sealed class ApiCommentBody
     public string? DisqusId { get; set; }
     public DateTime Time { get; set; }
     public ApiMessageBody? Message { get; set; }
+    public ApiAuthorBody? Author { get; set; }
+}
+
+public sealed class ApiAuthorBody
+{
+    public string? UserId { get; set; }
+    public string? DisplayName { get; set; }
+    public string? UserName { get; set; }
 }
 
 public sealed class ApiMessageBody
@@ -73,6 +157,61 @@ public sealed class ApiMessageBody
 
 public sealed class ApiThreadBody
 {
+    public string? ThreadId { get; set; }
     public string? Name { get; set; }
     public string? Link { get; set; }
+}
+
+public sealed class ApiSavedThread
+{
+    public string? ThreadId { get; set; }
+    public string? CleanTitle { get; set; }
+    public string? Title { get; set; }
+    public string? Link { get; set; }
+    public string? Slug { get; set; }
+    public string? ForumId { get; set; }
+    public DateTime Created { get; set; }
+    public DateTime LastPush { get; set; }
+    public int CommentCount { get; set; }
+}
+
+public sealed class ApiThreadStatPoint
+{
+    public DateTime Bucket { get; set; }
+    public int Comments { get; set; }
+    public int Votes { get; set; }
+}
+
+public sealed class ApiChronologyView
+{
+    public List<ApiChronologyNode> Chronology { get; set; } = [];
+    public ApiSavedThread? Thread { get; set; }
+    public Dictionary<string, int>? ParticipatedUsers { get; set; }
+    public string? NextCursor { get; set; }
+}
+
+public sealed class ApiChronologyNode
+{
+    public ApiComment? Comment { get; set; }
+    public List<ApiChronologyNode> Children { get; set; } = [];
+}
+
+public sealed class ApiWatchedForum
+{
+    public string? DisqusId { get; set; }
+    public string? Name { get; set; }
+    public bool Deactivated { get; set; }
+}
+
+public sealed class ApiRecentUserActivity
+{
+    public string? ForumId { get; set; }
+    public List<ApiRecentUserActivityEntry> Activity { get; set; } = [];
+}
+
+public sealed class ApiRecentUserActivityEntry
+{
+    public string? UserId { get; set; }
+    public DateTime LastTime { get; set; }
+    public int Count { get; set; }
 }

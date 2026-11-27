@@ -3,13 +3,6 @@ using SpectBackend.Mcp.Clients;
 
 namespace SpectBackend.Mcp.Tools;
 
-[Description("A name a Disqus user has been known by.")]
-public sealed record LastKnownName(
-    [property: Description("Display name shown on Disqus. For the custom name entry this is the custom name itself, which takes priority over the Disqus names.")]
-    string? DisplayName,
-    [property: Description("Disqus username (handle). Null for the custom name entry or when unknown.")]
-    string? UserName);
-
 [Description("Details of a Disqus user from the user cache. If CustomName is set, it is the name to use for the user; the Disqus display name is not a former name, just the name Disqus reports, and must not be preferred over CustomName.")]
 public sealed record UserDetails(
     [property: Description("Disqus user ID.")]
@@ -55,41 +48,3 @@ public sealed record UserDetails(
         return names;
     }
 }
-
-[Description("Number of comments a user posted in a time window.")]
-public sealed record CommentCount(
-    [property: Description("Disqus user ID the comments were counted for.")]
-    string UserId,
-    [property: Description("Start of the counted window (inclusive), ISO 8601 with offset.")]
-    DateTimeOffset From,
-    [property: Description("End of the counted window (exclusive), ISO 8601 with offset.")]
-    DateTimeOffset To,
-    [property: Description("Number of comments the user posted within the window.")]
-    long Count);
-
-[Description("A Disqus comment together with the thread it was posted in.")]
-public sealed record CommentDto(
-    [property: Description("Disqus comment ID. Use it with the comment tools (parents, replies, thread context).")]
-    string? DisqusId,
-    [property: Description("When the comment was posted, ISO 8601.")]
-    DateTime Time,
-    [property: Description("ID of the Disqus forum (site) the comment belongs to.")]
-    string? ForumId,
-    [property: Description("Title of the thread the comment was posted in.")]
-    string? ThreadName,
-    [property: Description("URL of the thread the comment was posted in.")]
-    string? ThreadLink,
-    [property: Description("Raw comment text as written by the user.")]
-    string? Message)
-{
-    public static CommentDto From(ApiComment comment) => new(comment.CommentBody?.DisqusId,
-        comment.CommentBody?.Time ?? default, comment.ForumId, comment.ThreadBody?.Name, comment.ThreadBody?.Link,
-        comment.CommentBody?.Message?.Raw);
-}
-
-[Description("How often a word occurs in a user's comments.")]
-public sealed record WordCount(
-    [property: Description("The word, stemmed when Hungarian stemming was requested.")]
-    string Word,
-    [property: Description("Number of occurrences of the word in the analysed comments.")]
-    int Count);
