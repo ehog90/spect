@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-27-1
+
+### Added
+
+- **Asszisztens** (`/chat`, in the sidebar under *Elemzés*): a chat that answers questions about the SPECT data through `POST /api/chat` (the `spect-chat` service). The answer streams in as Markdown (raw HTML in it is shown as text, remote images are not loaded), with a status line while it is on its way (the current tool step and a rotating quip), and the users, threads and comments it is about as compact sources below it (a comment opens into the full comment view). Follow-ups keep the conversation; **Új beszélgetés** starts over and deletes the old one on the server. Answers can be stopped, and failed ones sent again. The conversation is kept in `localStorage`, so it survives a reload. `marked` is a new dependency.
+- Caddy and the dev proxy route `/api/chat` to `spect-chat` (port 5040) ahead of the general `/api` route.
+
 ## 2026-11-26-1
 
 ### Added

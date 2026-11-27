@@ -5,6 +5,10 @@
       "changeOrigin": true,
       "ws": true
    },
+   "/api/chat": {
+      "target": "http://localhost:5040",
+      "secure": false
+   },
    "/api": {
       "target": "http://localhost:5010",
       "secure": false

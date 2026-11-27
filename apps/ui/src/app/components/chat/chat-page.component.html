@@ -1,0 +1,203 @@
+<div class="chat" [class.chat-empty]="empty()">
+   <header class="chat-head">
+      <div class="chat-head-text">
+         <h2 class="chat-title">Asszisztens</h2>
+         <p class="chat-subtitle">Kérdezz a SPECT adatairól, a válasz az élő adatokból készül.</p>
+      </div>
+      @if (!empty()) {
+         <button type="button" class="chat-new" (click)="newChat()" title="Új beszélgetés">
+            <fa-icon [icon]="['fas', 'pen-to-square']" /><span class="chat-new-label">Új beszélgetés</span>
+         </button>
+      }
+   </header>
+
+   @if (empty()) {
+      <section class="chat-welcome" aria-label="Üdvözlés">
+         <h3 class="chat-welcome-title">Miben segíthetek?</h3>
+         <p class="chat-welcome-text">
+            Felhasználókat, kommenteket, thread-eket és aktivitást keresek neked. Kérdezz bátran magyarul.
+         </p>
+      </section>
+   } @else {
+      <ol class="chat-log" role="log" aria-live="polite" aria-label="Beszélgetés">
+         @for (m of messages(); track m.id) {
+            @if (m.role === 'user') {
+               <li class="msg msg-user">
+                  <div class="msg-bubble">{{ m.text }}</div>
+                  <span class="msg-time">{{ time(m.sentAt) }}</span>
+               </li>
+            } @else {
+               @let toolSteps = steps(m);
+               @let notice = stopNotice(m);
+               <li class="msg msg-ai" [class.msg-streaming]="m.state === 'streaming'">
+                  <span class="msg-avatar" aria-hidden="true">
+                     <fa-icon [icon]="['fas', 'wand-magic-sparkles']" />
+                  </span>
+                  <div class="msg-body">
+                     @let pending = m.state === 'streaming' && !m.text;
+                     @if (pending) {
+                        @let current = toolSteps.at(-1);
+                        <div class="msg-waiting" role="status">
+                           <span class="msg-spinner" aria-hidden="true"></span>
+                           <span class="msg-waiting-text">
+                              @if (quip(); as q) {
+                                 <!-- A new element per quip, so its fade-in plays every time. -->
+                                 @for (text of [q]; track text) {
+                                    <span class="msg-quip">{{ text }}</span>
+                                 }
+                              } @else {
+                                 <span class="msg-quip">Dolgozom&#8230;</span>
+                              }
+                              @if (current) {
+                                 <span class="msg-waiting-step">
+                                    <fa-icon [icon]="['fas', current.icon]" />{{ current.label }}
+                                    @if (toolSteps.length > 1) {
+                                       <span class="msg-waiting-count">· {{ toolSteps.length }}. lépés</span>
+                                    }
+                                 </span>
+                              }
+                           </span>
+                        </div>
+                     } @else if (toolSteps.length > 0) {
+                        <details class="msg-steps">
+                           <summary>
+                              <span>
+                                 <fa-icon [icon]="['fas', 'list-check']" />{{ toolSteps.length }} lépés
+                                 @if (duration(m); as d) {
+                                    · {{ d }}
+                                 }
+                              </span>
+                              <fa-icon class="msg-steps-chevron" [icon]="['fas', 'chevron-down']" />
+                           </summary>
+                           <ul class="msg-step-list" role="list">
+                              @for (step of toolSteps; track step.label) {
+                                 <li class="msg-step" [attr.data-status]="step.status">
+                                    <span class="msg-step-icon">
+                                       @switch (step.status) {
+                                          @case ('running') {
+                                             <fa-icon [icon]="['fas', 'spinner']" animation="spin" />
+                                          }
+                                          @case ('failed') {
+                                             <fa-icon [icon]="['fas', 'circle-xmark']" />
+                                          }
+                                          @default {
+                                             <fa-icon [icon]="['fas', step.icon]" />
+                                          }
+                                       }
+                                    </span>
+                                    <span>{{ step.label }}</span>
+                                    @if (step.count > 1) {
+                                       <span class="msg-step-count">×{{ step.count }}</span>
+                                    }
+                                 </li>
+                              }
+                           </ul>
+                        </details>
+                     }
+
+                     @if (m.text) {
+                        <div class="msg-md" [innerHTML]="m.text | chatMarkdown"></div>
+                     }
+
+                     @if (notice) {
+                        <p class="msg-notice"><fa-icon [icon]="['fas', notice.icon]" />{{ notice.text }}</p>
+                     }
+
+                     @if (m.state === 'error') {
+                        <div class="msg-error" role="alert">
+                           <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+                           <span>{{ m.error }}</span>
+                           <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
+                              <fa-icon [icon]="['fas', 'rotate-right']" />Újra
+                           </button>
+                        </div>
+                     }
+
+                     @if (m.state === 'cancelled') {
+                        <div class="msg-cancelled">
+                           <fa-icon [icon]="['fas', 'circle-stop']" /><span>Leállítva</span>
+                           <button type="button" class="msg-retry" (click)="retry(m)" [disabled]="busy()">
+                              <fa-icon [icon]="['fas', 'rotate-right']" />Újra
+                           </button>
+                        </div>
+                     }
+
+                     @if (m.state === 'done' && hasEntities(m)) {
+                        <regor-chat-entities
+                           [users]="m.users"
+                           [threads]="m.threads"
+                           [comments]="m.comments"
+                        />
+                     }
+
+                     @if (m.state === 'done' && m.text) {
+                        <div class="msg-actions">
+                           <button
+                              type="button"
+                              class="msg-action"
+                              (click)="copy(m)"
+                              [attr.aria-label]="copiedId() === m.id ? 'Kimásolva' : 'Válasz másolása'"
+                              [title]="copiedId() === m.id ? 'Kimásolva' : 'Másolás'"
+                           >
+                              <fa-icon [icon]="['fas', copiedId() === m.id ? 'check' : 'copy']" />
+                           </button>
+                           @if (m.finishedAt) {
+                              <span class="msg-time">{{ time(m.finishedAt) }}</span>
+                           }
+                        </div>
+                     }
+                  </div>
+               </li>
+            }
+         }
+      </ol>
+   }
+
+   <div class="composer-dock">
+      @if (!following() && !empty()) {
+         <button type="button" class="chat-jump" (click)="jumpToEnd()" aria-label="Ugrás a legújabbra">
+            <fa-icon [icon]="['fas', 'arrow-down']" />
+         </button>
+      }
+      <form class="composer" (submit)="$event.preventDefault(); send()">
+         <textarea
+            #input
+            class="composer-input"
+            rows="1"
+            placeholder="Kérdezz bármit a kommentekről, felhasználókról…"
+            aria-label="Üzenet"
+            enterkeyhint="send"
+            autocomplete="off"
+            [value]="draft()"
+            (input)="onInput($event)"
+            (keydown)="onKeydown($event)"
+         ></textarea>
+         @if (busy()) {
+            <button
+               type="button"
+               class="composer-btn composer-stop"
+               (click)="stop()"
+               aria-label="Leállítás"
+               title="Leállítás"
+            >
+               <fa-icon [icon]="['fas', 'stop']" />
+            </button>
+         } @else {
+            <button
+               type="submit"
+               class="composer-btn"
+               [disabled]="!canSend()"
+               aria-label="Küldés"
+               title="Küldés"
+            >
+               <fa-icon [icon]="['fas', 'arrow-up']" />
+            </button>
+         }
+      </form>
+      <p class="composer-hint">
+         Az asszisztens tévedhet, de regornak mindig igaza van.<span class="composer-kbd">
+            · <kbd>Enter</kbd> küldés, <kbd>Shift</kbd>+<kbd>Enter</kbd> új sor</span
+         >
+      </p>
+   </div>
+</div>

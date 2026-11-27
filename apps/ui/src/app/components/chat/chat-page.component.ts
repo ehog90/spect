@@ -1,0 +1,371 @@
+import {
+   ChangeDetectionStrategy,
+   Component,
+   DestroyRef,
+   ElementRef,
+   Injector,
+   afterNextRender,
+   computed,
+   effect,
+   inject,
+   signal,
+   viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import type {
+   ChatAssistantMessage,
+   ChatEvent,
+   ChatMessage,
+   ChatToolStep,
+   ChatUserMessage,
+} from '@app/types/chat.type';
+import { CHAT_WAITING_QUIPS, loadChat, nextQuip, saveChat, toolSteps } from '@helpers/chat.helper';
+import { ChatDataService } from '@services/data/chat-data.service';
+import { Subscription, fromEvent } from 'rxjs';
+import { ChatEntitiesComponent } from './chat-entities.component';
+import { ChatMarkdownPipe } from './chat-markdown.pipe';
+
+/** Distance from the bottom (px) within which new text keeps the view pinned to the end. */
+const FOLLOW_THRESHOLD = 160;
+const MAX_INPUT_ROWS = 8;
+const QUIP_INTERVAL_MS = 3500;
+
+const timeFormat = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit' });
+
+type StopNotice = { icon: 'scissors' | 'hand' | 'filter'; text: string };
+
+@Component({
+   selector: 'regor-chat-page',
+   templateUrl: './chat-page.component.html',
+   styleUrls: ['./chat-page.component.scss'],
+   imports: [FaIconComponent, ChatEntitiesComponent, ChatMarkdownPipe],
+   changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ChatPageComponent {
+   private readonly chat = inject(ChatDataService);
+   private readonly injector = inject(Injector);
+   private readonly destroyRef = inject(DestroyRef);
+
+   private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
+
+   public readonly messages = signal<ChatMessage[]>([]);
+   public readonly draft = signal('');
+   public readonly conversationId = signal<string | null>(null);
+   /** False when the reader scrolled up; new text then no longer drags the view down. */
+   public readonly following = signal(true);
+   public readonly copiedId = signal<string | null>(null);
+
+   public readonly busy = computed(() => {
+      const last = this.messages().at(-1);
+      return last?.role === 'assistant' && last.state === 'streaming';
+   });
+   public readonly canSend = computed(() => this.draft().trim().length > 0 && !this.busy());
+   public readonly empty = computed(() => this.messages().length === 0);
+   /** An answer is on its way but no text has arrived yet. */
+   public readonly waiting = computed(() => {
+      const last = this.messages().at(-1);
+      return last?.role === 'assistant' && last.state === 'streaming' && !last.text;
+   });
+   private readonly quipIndex = signal<number | null>(null);
+   public readonly quip = computed(() => {
+      const index = this.quipIndex();
+      return index === null ? null : CHAT_WAITING_QUIPS[index];
+   });
+
+   private turn: Subscription | null = null;
+   private quipTimer: ReturnType<typeof setInterval> | null = null;
+   /** Text deltas wait here and are applied once per frame: re-rendering Markdown per token would stutter. */
+   private pendingText = '';
+   private frame: number | null = null;
+
+   constructor() {
+      const stored = loadChat();
+      if (stored) {
+         this.messages.set(stored.messages);
+         this.conversationId.set(stored.conversationId);
+      }
+
+      effect(() => saveChat(this.conversationId(), this.messages()));
+
+      fromEvent(window, 'scroll', { passive: true })
+         .pipe(takeUntilDestroyed())
+         .subscribe(() => this.following.set(this.nearBottom()));
+
+      // A new quip right away, then another every few seconds until the first words arrive.
+      effect(() => {
+         if (this.waiting()) {
+            if (this.quipTimer !== null) return;
+            this.quipIndex.set(nextQuip(null));
+            this.quipTimer = setInterval(() => this.quipIndex.update((i) => nextQuip(i)), QUIP_INTERVAL_MS);
+         } else {
+            this.stopQuips();
+         }
+      });
+
+      this.destroyRef.onDestroy(() => {
+         this.stopQuips();
+         this.turn?.unsubscribe();
+         if (this.frame !== null) cancelAnimationFrame(this.frame);
+      });
+
+      afterNextRender(() => this.scrollToEnd('instant'));
+   }
+
+   // #region Actions
+
+   public send(text = this.draft()): void {
+      const question = text.trim();
+      if (!question || this.busy()) return;
+
+      const now = Date.now();
+      const user: ChatUserMessage = { id: newId(), role: 'user', text: question, sentAt: now };
+      const answer: ChatAssistantMessage = {
+         id: newId(),
+         role: 'assistant',
+         state: 'streaming',
+         text: '',
+         tools: [],
+         users: [],
+         comments: [],
+         threads: [],
+         stopReason: null,
+         error: null,
+         question,
+         startedAt: now,
+         finishedAt: null,
+      };
+      this.messages.update((list) => [...list, user, answer]);
+      this.draft.set('');
+      this.resizeInput();
+      this.following.set(true);
+      this.afterRender(() => this.scrollToEnd('smooth'));
+
+      this.turn = this.chat.send(question, this.conversationId()).subscribe({
+         next: (event) => this.apply(answer.id, event),
+         error: (error: Error) => {
+            this.flushText(answer.id);
+            this.patch(answer.id, { state: 'error', error: error.message, finishedAt: Date.now() });
+            this.turn = null;
+         },
+         complete: () => {
+            this.turn = null;
+         },
+      });
+   }
+
+   public stop(): void {
+      const last = this.messages().at(-1);
+      this.turn?.unsubscribe();
+      this.turn = null;
+      if (last?.role === 'assistant' && last.state === 'streaming') {
+         this.flushText(last.id);
+         this.patch(last.id, { state: 'cancelled', finishedAt: Date.now() });
+      }
+   }
+
+   /** Sends the question of a failed or stopped answer again. The server kept nothing from that turn. */
+   public retry(message: ChatAssistantMessage): void {
+      if (this.busy()) return;
+      this.messages.update((list) => {
+         const index = list.findIndex((m) => m.id === message.id);
+         // Drop the failed answer and its question; `send` adds them back.
+         return index > 0 ? list.slice(0, index - 1) : list;
+      });
+      this.send(message.question);
+   }
+
+   public newChat(): void {
+      this.stop();
+      const id = this.conversationId();
+      if (id) this.chat.forget(id);
+      this.conversationId.set(null);
+      this.messages.set([]);
+      this.draft.set('');
+      this.afterRender(() => this.input()?.nativeElement.focus());
+   }
+
+   public async copy(message: ChatAssistantMessage): Promise<void> {
+      try {
+         await navigator.clipboard.writeText(message.text);
+         this.copiedId.set(message.id);
+         setTimeout(() => this.copiedId.update((id) => (id === message.id ? null : id)), 1600);
+      } catch {
+         // Clipboard blocked (insecure origin or permission); nothing useful to tell the user.
+      }
+   }
+
+   public onInput(event: Event): void {
+      this.draft.set((event.target as HTMLTextAreaElement).value);
+      this.resizeInput();
+   }
+
+   /** Enter sends, Shift+Enter breaks the line. On touch keyboards Enter always breaks the line. */
+   public onKeydown(event: KeyboardEvent): void {
+      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+      if (matchMedia('(pointer: coarse)').matches) return;
+      event.preventDefault();
+      this.send();
+   }
+
+   public jumpToEnd(): void {
+      this.following.set(true);
+      this.scrollToEnd('smooth');
+   }
+
+   // #endregion Actions
+
+   // #region View helpers
+
+   public steps(message: ChatAssistantMessage): ChatToolStep[] {
+      return toolSteps(message.tools);
+   }
+
+   public time(value: number): string {
+      return timeFormat.format(value);
+   }
+
+   public duration(message: ChatAssistantMessage): string | null {
+      if (!message.finishedAt) return null;
+      const seconds = (message.finishedAt - message.startedAt) / 1000;
+      return seconds < 10 ? `${seconds.toFixed(1).replace('.', ',')} mp` : `${Math.round(seconds)} mp`;
+   }
+
+   public stopNotice(message: ChatAssistantMessage): StopNotice | null {
+      switch (message.stopReason) {
+         case 'max_tokens':
+            return {
+               icon: 'scissors',
+               text: 'A válasz elérte a hosszkorlátot, ezért lehet, hogy félbemaradt.',
+            };
+         case 'refusal':
+            return { icon: 'hand', text: 'Erre a kérésre nem tudok válaszolni.' };
+         case 'tool_use':
+            return {
+               icon: 'filter',
+               text: 'Túl sok lépést igényelt volna. Próbáld szűkebben megfogalmazni.',
+            };
+         default:
+            return null;
+      }
+   }
+
+   public hasEntities(message: ChatAssistantMessage): boolean {
+      return message.users.length + message.threads.length + message.comments.length > 0;
+   }
+
+   // #endregion View helpers
+
+   // #region Stream handling
+
+   private apply(id: string, event: ChatEvent): void {
+      switch (event.type) {
+         case 'conversation':
+            this.conversationId.set(event.conversationId);
+            break;
+         case 'tool':
+            this.update(id, (m) => {
+               const index = m.tools.findIndex((t) => t.id === event.id);
+               const run = { id: event.id, name: event.name, status: event.status };
+               const tools =
+                  index === -1 ? [...m.tools, run] : m.tools.map((t, i) => (i === index ? run : t));
+               return { ...m, tools };
+            });
+            break;
+         case 'text':
+            this.pendingText += event.delta;
+            this.frame ??= requestAnimationFrame(() => {
+               this.frame = null;
+               this.flushText(id);
+            });
+            break;
+         case 'done': {
+            if (this.frame !== null) cancelAnimationFrame(this.frame);
+            this.frame = null;
+            this.pendingText = '';
+            const r = event.response;
+            this.conversationId.set(r.conversationId);
+            this.patch(id, {
+               state: 'done',
+               // The full text equals the joined deltas; take it as the final word.
+               text: r.text,
+               users: r.users ?? [],
+               comments: r.comments ?? [],
+               threads: r.threads ?? [],
+               stopReason: r.stopReason,
+               finishedAt: Date.now(),
+            });
+            this.followAfterRender();
+            break;
+         }
+      }
+   }
+
+   private flushText(id: string): void {
+      if (!this.pendingText) return;
+      const chunk = this.pendingText;
+      this.pendingText = '';
+      this.update(id, (m) => ({ ...m, text: m.text + chunk }));
+      this.followAfterRender();
+   }
+
+   private patch(id: string, changes: Partial<ChatAssistantMessage>): void {
+      this.update(id, (m) => ({ ...m, ...changes }));
+   }
+
+   private update(id: string, change: (message: ChatAssistantMessage) => ChatAssistantMessage): void {
+      this.messages.update((list) =>
+         list.map((m) => (m.id === id && m.role === 'assistant' ? change(m) : m)),
+      );
+   }
+
+   // #endregion Stream handling
+
+   private stopQuips(): void {
+      if (this.quipTimer !== null) {
+         clearInterval(this.quipTimer);
+         this.quipTimer = null;
+      }
+      this.quipIndex.set(null);
+   }
+
+   // #region Layout
+
+   private followAfterRender(): void {
+      if (this.following()) this.afterRender(() => this.scrollToEnd('instant'));
+   }
+
+   private afterRender(fn: () => void): void {
+      afterNextRender(fn, { injector: this.injector });
+   }
+
+   private nearBottom(): boolean {
+      const doc = document.documentElement;
+      return window.innerHeight + window.scrollY >= doc.scrollHeight - FOLLOW_THRESHOLD;
+   }
+
+   private scrollToEnd(behavior: ScrollBehavior): void {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+         top: document.documentElement.scrollHeight,
+         behavior: reduced ? 'instant' : behavior,
+      });
+   }
+
+   /** The field grows with its text up to a few lines, then scrolls. */
+   private resizeInput(): void {
+      const el = this.input()?.nativeElement;
+      if (!el) return;
+      el.style.height = 'auto';
+      const line = parseFloat(getComputedStyle(el).lineHeight) || 22;
+      el.style.height = `${Math.min(el.scrollHeight, line * MAX_INPUT_ROWS)}px`;
+   }
+
+   // #endregion Layout
+}
+
+function newId(): string {
+   return typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}

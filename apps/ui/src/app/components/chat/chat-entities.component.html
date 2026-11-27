@@ -1,0 +1,104 @@
+<section class="src" aria-label="Források">
+   <h4 class="src-title">Források</h4>
+
+   @if (users().length > 0) {
+      <ul class="src-users" role="list" aria-label="Felhasználók">
+         @for (user of users(); track user.userId) {
+            <li>
+               <a
+                  class="src-user"
+                  [routerLink]="['/cadre-sheet', user.userId]"
+                  [class.src-user-deleted]="user.status === 'DELETED'"
+                  [title]="user.customName ? user.lastKnownNames?.displayName : ''"
+               >
+                  <span class="src-avatar">
+                     @if (user.status !== 'DELETED' && user.lastKnownNames?.userName) {
+                        <img
+                           [regorProfilePicture]="user.lastKnownNames.userName"
+                           pictureTarget="SRC"
+                           loading="lazy"
+                           alt=""
+                        />
+                     } @else {
+                        <fa-icon [icon]="['fas', user.status === 'DELETED' ? 'trash' : 'user']" />
+                     }
+                  </span>
+                  <span class="src-user-name">{{ userName(user) }}</span>
+               </a>
+            </li>
+         }
+      </ul>
+   }
+
+   @if (threads().length > 0) {
+      <ul class="src-rows" role="list" aria-label="Thread-ek">
+         @for (thread of threads(); track thread.threadId) {
+            @let last = knownDate(thread.lastPush);
+            <li>
+               <a
+                  class="src-row"
+                  [routerLink]="['/thread-view']"
+                  [queryParams]="{ threadId: thread.threadId }"
+               >
+                  <regor-forum-glyph class="src-glyph" [forumId]="thread.forumId" />
+                  <span class="src-row-title">{{ thread.cleanTitle || thread.title }}</span>
+                  <span class="src-row-meta">
+                     @if (thread.commentCount > 0) {
+                        <span><fa-icon [icon]="['fas', 'comments']" />{{ thread.commentCount }}</span>
+                     }
+                     @if (last) {
+                        <span class="src-hide-phone">{{ last | formatToNow }}</span>
+                     }
+                  </span>
+               </a>
+            </li>
+         }
+      </ul>
+   }
+
+   @if (comments().length > 0) {
+      <ul class="src-rows" role="list" aria-label="Kommentek">
+         @for (comment of visibleComments(); track comment.commentBody.disqusId) {
+            @let body = comment.commentBody;
+            @let open = isExpanded(comment);
+            <li class="src-comment" [class.src-comment-open]="open">
+               <button
+                  type="button"
+                  class="src-row src-comment-head"
+                  [attr.aria-expanded]="open"
+                  (click)="toggle(comment)"
+               >
+                  <span class="src-avatar src-avatar-sm">
+                     <img
+                        [regorProfilePicture]="body.author.userName"
+                        pictureTarget="SRC"
+                        loading="lazy"
+                        alt=""
+                     />
+                  </span>
+                  <span class="src-comment-text">
+                     <span class="src-comment-line">
+                        <strong>{{ body.author.displayName }}</strong>
+                        <span class="src-comment-time">{{ body.time | formatToNow }}</span>
+                     </span>
+                     @if (!open) {
+                        <span class="src-comment-snippet">{{ body.message.raw }}</span>
+                     }
+                  </span>
+                  <fa-icon class="src-chevron" [icon]="['fas', open ? 'chevron-up' : 'chevron-down']" />
+               </button>
+               @if (open) {
+                  <div class="src-comment-full">
+                     <regor-comment [comment]="comment" />
+                  </div>
+               }
+            </li>
+         }
+      </ul>
+      @if (hiddenComments() > 0) {
+         <button type="button" class="src-more" (click)="showAllComments.set(true)">
+            még {{ hiddenComments() }} komment
+         </button>
+      }
+   }
+</section>

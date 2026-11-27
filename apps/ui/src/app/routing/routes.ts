@@ -69,6 +69,10 @@ export const routes: Routes = [
    { path: 'playground', component: PlaygroundComponent },
    { path: 'backfill', component: BackfillPageComponent },
    {
+      path: 'chat',
+      loadComponent: () => import('@components/chat/chat-page.component').then((m) => m.ChatPageComponent),
+   },
+   {
       path: 'container-metrics',
       loadComponent: () =>
          import('@components/container-metrics/container-metrics-page.component').then(

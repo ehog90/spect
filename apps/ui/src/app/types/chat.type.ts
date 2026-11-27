@@ -1,0 +1,87 @@
+import type { IconName } from '@fortawesome/fontawesome-svg-core';
+import type { Comment } from '@app/types/comment.type';
+import type { Thread } from '@app/types/thread.type';
+import type { User } from '@app/types/user.type';
+
+/** Why an answer ended; `end_turn` is a normal, complete answer. Other values may come later. */
+export type ChatStopReason = 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
+
+/** A thread as the chat returns it: the usual `Thread` plus the time of its last comment. */
+export type ChatThread = Thread & {
+   lastPush: Date | string;
+};
+
+/** Body of `POST /api/chat` in JSON mode, and the payload of the `done` event. */
+export type ChatResponse = {
+   conversationId: string;
+   /** The answer as Markdown. */
+   text: string;
+   /** Users the answer is about, most relevant first. */
+   users: User[];
+   /** Comments the answer is about, most relevant first. */
+   comments: Comment[];
+   /** Threads the answer is about, most relevant first. */
+   threads: ChatThread[];
+   stopReason: ChatStopReason;
+};
+
+export type ChatToolStatus = 'started' | 'succeeded' | 'failed';
+
+/** One event of the streamed answer. */
+export type ChatEvent =
+   | { type: 'conversation'; conversationId: string }
+   | { type: 'tool'; id: string; name: string; status: ChatToolStatus }
+   | { type: 'text'; delta: string }
+   | { type: 'done'; response: ChatResponse };
+
+/** One tool run of an answer, as far as the stream has told. */
+export type ChatToolRun = {
+   id: string;
+   name: string;
+   status: ChatToolStatus;
+};
+
+/** Tool runs that share a progress label, shown as one step. */
+export type ChatToolStep = {
+   label: string;
+   icon: IconName;
+   status: 'running' | 'done' | 'failed';
+   count: number;
+};
+
+export type ChatAnswerState = 'streaming' | 'done' | 'error' | 'cancelled';
+
+export type ChatUserMessage = {
+   id: string;
+   role: 'user';
+   text: string;
+   sentAt: number;
+};
+
+export type ChatAssistantMessage = {
+   id: string;
+   role: 'assistant';
+   state: ChatAnswerState;
+   /** Markdown; grows while the answer streams. */
+   text: string;
+   tools: ChatToolRun[];
+   users: User[];
+   comments: Comment[];
+   threads: ChatThread[];
+   stopReason: ChatStopReason;
+   /** Shown when `state` is `error`. */
+   error: string | null;
+   /** The question this answers, to send it again after an error. */
+   question: string;
+   startedAt: number;
+   finishedAt: number | null;
+};
+
+export type ChatMessage = ChatUserMessage | ChatAssistantMessage;
+
+/** What survives a page reload: the conversation and its messages. */
+export type StoredChat = {
+   version: 1;
+   conversationId: string | null;
+   messages: ChatMessage[];
+};
