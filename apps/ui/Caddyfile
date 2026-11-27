@@ -38,6 +38,15 @@
         }
     }
 
+    # Chat API (Claude + the MCP server). Must stay above the catch-all /api/* handler below.
+    # flush_interval -1 so a streamed answer reaches the browser as it is produced.
+    @chat path /api/chat /api/chat/*
+    handle @chat {
+        reverse_proxy spect-chat:5040 {
+            flush_interval -1
+        }
+    }
+
     @api path /api/*
     handle @api {
         reverse_proxy spect-api:5010 {
