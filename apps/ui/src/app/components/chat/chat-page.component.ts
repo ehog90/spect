@@ -157,6 +157,7 @@ export class ChatPageComponent {
          userImages: [],
          cadreSheets: [],
          wordClouds: [],
+         slidingWordClouds: [],
          heatmaps: [],
          stopReason: null,
          error: null,
@@ -330,6 +331,7 @@ export class ChatPageComponent {
             message.userImages.length +
             message.cadreSheets.length +
             message.wordClouds.length +
+            message.slidingWordClouds.length +
             message.heatmaps.length >
          0
       );
@@ -376,6 +378,7 @@ export class ChatPageComponent {
                userImages: r.userImages ?? [],
                cadreSheets: r.cadreSheets ?? [],
                wordClouds: r.wordClouds ?? [],
+               slidingWordClouds: r.slidingWordClouds ?? [],
                heatmaps: r.heatmaps ?? [],
                stopReason: r.stopReason,
                finishedAt: Date.now(),

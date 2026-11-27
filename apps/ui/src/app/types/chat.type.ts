@@ -28,6 +28,8 @@ export type ChatResponse = {
    cadreSheets: ChatCadreSheet[];
    /** Users whose word cloud (szófelhő) was asked for; the UI loads the words itself. */
    wordClouds: ChatWordCloud[];
+   /** Sliding-window word clouds asked for; the UI loads the words and the daily diffs itself. */
+   slidingWordClouds: ChatSlidingWordCloud[];
    /** Activity heatmaps (hőtérkép) asked for; the UI loads the data itself. */
    heatmaps: ChatHeatmap[];
    stopReason: ChatStopReason;
@@ -58,6 +60,16 @@ export type ChatWordCloud = {
    userId: string;
    /** Null when no period was named; the cadre sheet's window is used then. */
    days: number | null;
+   hungarianStem: boolean;
+};
+
+/** Parameters of `GET /api/comments/by-user/{userId}/word-cloud/sliding`. */
+export type ChatSlidingWordCloud = {
+   userId: string;
+   /** Window length in days; null when no period was named (the API's default, 5). */
+   days: number | null;
+   /** How far back the window may slide; null for the most the API allows (365 - days). */
+   maxOffsetDays: number | null;
    hungarianStem: boolean;
 };
 
@@ -107,6 +119,7 @@ export type ChatAssistantMessage = {
    userImages: ChatUserImages[];
    cadreSheets: ChatCadreSheet[];
    wordClouds: ChatWordCloud[];
+   slidingWordClouds: ChatSlidingWordCloud[];
    heatmaps: ChatHeatmap[];
    stopReason: ChatStopReason;
    /** Shown when `state` is `error`. */

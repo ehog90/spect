@@ -10,6 +10,11 @@ export type WordCloudLayoutOptions = {
    spiralAspect?: number;
    minFontSize: number;
    maxFontSize: number;
+   /**
+    * Where the words were in the previous frame. A word is put back to its old spot when that is still free, so an
+    * animated cloud moves only the words that have to move instead of reshuffling everything.
+    */
+   anchors?: ReadonlyMap<string, { x: number; y: number }>;
 };
 
 type Circle = { x: number; y: number; r: number };
@@ -76,6 +81,7 @@ function packWords(words: WordCount[], options: WordCloudLayoutOptions, scale: n
          hash(entry.word),
          placements,
          options.spiralAspect ?? SPIRAL_ASPECT,
+         options.anchors?.get(entry.word),
       );
       if (!spot) {
          return;
@@ -117,6 +123,7 @@ function findSpot(
    seed: number,
    placed: Placement[],
    spiralAspect: number,
+   anchor?: { x: number; y: number },
 ): { x: number; y: number; placement: Placement } | null {
    const radians = (angle * Math.PI) / 180;
    const cos = Math.cos(radians);
@@ -126,25 +133,34 @@ function findSpot(
    const phase = (seed % 628) / 100;
    const radiusOfCircle = height / 2 + PADDING;
    const offsets = circleOffsets(width, height, radiusOfCircle);
-
-   let t = 0;
-   for (let step = 0; step < MAX_SPIRAL_STEPS; step++) {
-      const radius = SPIRAL_GROWTH * t;
-      const x = radius * Math.cos(t + phase) * spiralAspect;
-      const y = radius * Math.sin(t + phase);
+   const tryAt = (x: number, y: number) => {
       const bounds: Bounds = {
          minX: x - halfWidth,
          maxX: x + halfWidth,
          minY: y - halfHeight,
          maxY: y + halfHeight,
       };
-      if (!collides(bounds, x, y, offsets, radiusOfCircle, cos, sin, placed)) {
-         const circles = offsets.map((offset) => ({
-            x: x + offset * cos,
-            y: y + offset * sin,
-            r: radiusOfCircle,
-         }));
-         return { x, y, placement: { bounds, circles } };
+      if (collides(bounds, x, y, offsets, radiusOfCircle, cos, sin, placed)) {
+         return null;
+      }
+      const circles = offsets.map((offset) => ({
+         x: x + offset * cos,
+         y: y + offset * sin,
+         r: radiusOfCircle,
+      }));
+      return { x, y, placement: { bounds, circles } };
+   };
+
+   const kept = anchor ? tryAt(anchor.x, anchor.y) : null;
+   if (kept) {
+      return kept;
+   }
+   let t = 0;
+   for (let step = 0; step < MAX_SPIRAL_STEPS; step++) {
+      const radius = SPIRAL_GROWTH * t;
+      const spot = tryAt(radius * Math.cos(t + phase) * spiralAspect, radius * Math.sin(t + phase));
+      if (spot) {
+         return spot;
       }
       t += SPIRAL_ARC_STEP / Math.max(radius, SPIRAL_ARC_STEP);
    }

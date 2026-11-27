@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { CommentSearchContextData } from '@app/entities/comment-search-context';
 import { Comment, CommentWithPastes } from '@app/types/comment.type';
+import { SlidingWordCloud } from '@app/types/word-cloud.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -140,6 +141,23 @@ export class CommentDataService {
       return this.http.get<Record<string, number>>(`/api/comments/by-user/${userId}/word-cloud`, {
          params: { days: days.toString(), hungarianStem: stem.toString() },
       });
+   }
+
+   /**
+    * The cloud of the last `days` days plus one diff per day the window can slide back, up to `maxOffsetDays`
+    * (the most the API allows when null).
+    */
+   public getSlidingWordCloudByUser(
+      userId: string,
+      days: number,
+      maxOffsetDays: number | null,
+      stem: boolean,
+   ): Observable<SlidingWordCloud> {
+      const params: Record<string, string> = { days: days.toString(), hungarianStem: stem.toString() };
+      if (maxOffsetDays !== null) {
+         params['maxOffsetDays'] = maxOffsetDays.toString();
+      }
+      return this.http.get<SlidingWordCloud>(`/api/comments/by-user/${userId}/word-cloud/sliding`, { params });
    }
 
    public getLastRegorings(forumId: string, limit = 0, offset = 0): Observable<Comment[]> {

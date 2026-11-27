@@ -26,7 +26,7 @@
       </div>
    }
 
-   @if (wordClouds().length > 0) {
+   @if (wordClouds().length + slidingWordClouds().length > 0) {
       <div class="src-clouds">
          @for (cloud of wordClouds(); track cloud.userId + '/' + cloud.days + '/' + cloud.hungarianStem) {
             <div class="src-cloud">
@@ -46,6 +46,33 @@
                      [userId]="cloud.userId"
                      [detached]="true"
                      [initialDays]="cloud.days"
+                     [hungarianStem]="cloud.hungarianStem"
+                  />
+               } @placeholder {
+                  <div class="src-cloud-placeholder" aria-hidden="true"></div>
+               }
+            </div>
+         }
+         @for (
+            cloud of slidingWordClouds();
+            track cloud.userId + '/' + cloud.days + '/' + cloud.maxOffsetDays + '/' + cloud.hungarianStem
+         ) {
+            <div class="src-cloud">
+               <div class="src-cloud-head">
+                  <button
+                     type="button"
+                     class="src-badge-btn"
+                     title="Káderlap megnyitása"
+                     (click)="openCadreSheet(cloud.userId)"
+                  >
+                     <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
+                  </button>
+               </div>
+               @defer (on viewport) {
+                  <regor-sliding-word-cloud
+                     [userId]="cloud.userId"
+                     [days]="cloud.days"
+                     [maxOffsetDays]="cloud.maxOffsetDays"
                      [hungarianStem]="cloud.hungarianStem"
                   />
                } @placeholder {

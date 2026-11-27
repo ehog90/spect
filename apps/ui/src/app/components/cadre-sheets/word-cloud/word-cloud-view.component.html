@@ -1,0 +1,54 @@
+@if (!fontReady()) {
+   <div class="wc-placeholder" aria-hidden="true">
+      <div class="wc-placeholder-shimmer"></div>
+   </div>
+} @else if (cloud(); as layout) {
+   <div class="wc-search-row">
+      <input
+         #queryInput
+         type="search"
+         class="wc-search"
+         placeholder="Keresés a szófelhőben…"
+         aria-label="Keresés a szófelhőben"
+         [value]="query()"
+         (input)="onQuery(queryInput.value)"
+      />
+      @if (hasQuery()) {
+         <span class="wc-hits" aria-live="polite">
+            {{ hitCount() ? hitCount() + ' találat' : 'Nincs találat' }}
+         </span>
+      }
+   </div>
+   <svg
+      class="wc-cloud"
+      role="img"
+      aria-label="Szófelhő"
+      [attr.viewBox]="viewBox()"
+      [style.font-family]="fontFamily"
+      [style.font-weight]="fontWeight"
+   >
+      @for (word of layout.words; track word.word) {
+         <!-- Positioned with the CSS translate / rotate properties, so moves can be transitioned and the
+              enter / leave animations can scale the word around its own center. -->
+         <text
+            class="wc-word"
+            animate.enter="wc-word-enter"
+            animate.leave="wc-word-leave"
+            [class.is-hit]="matchingWords().has(word.word)"
+            [class.is-dim]="hasQuery() && !matchingWords().has(word.word)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="currentColor"
+            [style.translate]="word.x + 'px ' + word.y + 'px'"
+            [style.rotate]="word.angle + 'deg'"
+            [style.font-size.px]="word.fontSize"
+            [style.--wc-opacity]="word.opacity"
+         >
+            <title>{{ word.word }} ({{ word.count }}×)</title>
+            {{ word.word }}
+         </text>
+      }
+   </svg>
+} @else {
+   <p class="wc-empty">{{ emptyText() }}</p>
+}

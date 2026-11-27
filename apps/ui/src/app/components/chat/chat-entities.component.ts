@@ -6,6 +6,7 @@ import type {
    ChatHeatmap,
    ChatThread,
    ChatUserImages,
+   ChatSlidingWordCloud,
    ChatWordCloud,
 } from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
@@ -21,6 +22,7 @@ import { SettingsState } from '@app/store/settings/settings.state';
 import { StillImageComponent } from '../still-image/still-image.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { CadreWordCloudComponent } from '../cadre-sheets/word-cloud/cadre-word-cloud.component';
+import { SlidingWordCloudComponent } from '../cadre-sheets/word-cloud/sliding-word-cloud.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
 import { ChatUserImagesComponent } from './chat-user-images.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
@@ -44,6 +46,7 @@ const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
       StillImageComponent,
       UserBadgeComponent,
       CadreWordCloudComponent,
+      SlidingWordCloudComponent,
       ChatHeatmapComponent,
       ChatUserImagesComponent,
    ],
@@ -56,6 +59,7 @@ export class ChatEntitiesComponent {
    public readonly userImages = input<ChatUserImages[]>([]);
    public readonly cadreSheets = input<ChatCadreSheet[]>([]);
    public readonly wordClouds = input<ChatWordCloud[]>([]);
+   public readonly slidingWordClouds = input<ChatSlidingWordCloud[]>([]);
    public readonly heatmaps = input<ChatHeatmap[]>([]);
 
    private readonly mediaData = inject(MediaDataService);

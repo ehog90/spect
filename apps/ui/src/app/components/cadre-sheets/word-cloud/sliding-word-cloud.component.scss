@@ -1,0 +1,64 @@
+@use 'word-cloud-frame';
+
+:host {
+   display: block;
+}
+
+.swc-offset {
+   opacity: 0.75;
+}
+
+.swc-controls {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   margin: 0 0 0.7rem;
+}
+
+.swc-slider {
+   flex: 1;
+   min-width: 0;
+}
+
+.swc-play,
+.swc-speed {
+   flex: none;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   border: 0;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.14);
+   color: var(--bs-primary);
+   font-weight: 600;
+   cursor: pointer;
+   transition: background-color 0.15s ease;
+
+   &:hover:not(:disabled) {
+      background: rgba(var(--bs-primary-rgb), 0.24);
+   }
+
+   &:focus-visible {
+      outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+      outline-offset: 2px;
+   }
+
+   &:disabled {
+      opacity: 0.4;
+      cursor: default;
+   }
+}
+
+.swc-play {
+   width: 2rem;
+   height: 2rem;
+   font-size: 0.8rem;
+}
+
+.swc-speed {
+   min-width: 2.4rem;
+   height: 1.7rem;
+   padding: 0 0.5rem;
+   font-size: 0.72rem;
+   font-variant-numeric: tabular-nums;
+}

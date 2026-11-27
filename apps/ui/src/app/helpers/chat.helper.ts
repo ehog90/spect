@@ -205,6 +205,7 @@ export function loadChat(): StoredChat | null {
             userImages: rest.userImages ?? [],
             cadreSheets: rest.cadreSheets ?? [],
             wordClouds: rest.wordClouds ?? [],
+            slidingWordClouds: rest.slidingWordClouds ?? [],
             heatmaps: rest.heatmaps ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
