@@ -472,6 +472,54 @@ services:
         options:
           max-size: "5m"
 
+  # Chat API (Claude + the MCP server): POST http://localhost:5040/api/chat
+  spect-chat:
+    build:
+        context: ./spect-backend
+        dockerfile: SpectBackend.Chat/Dockerfile
+    ports:
+        - 5040:5040
+    networks:
+        - spect-ui
+    volumes:
+        # Edit the prompt and restart the container to apply it, no rebuild needed.
+        - ./spect-backend/SpectBackend.Chat/system-prompt.md:/app/system-prompt.md:ro
+    restart: unless-stopped
+    depends_on:
+        spect-mcp:
+          condition: service_started
+        spect-api:
+          condition: service_started
+    environment:
+        - ASPNETCORE_URLS=http://+:5040
+        - MCP_URL=http://spect-mcp:5030/mcp
+        - SPECT_API_URL=http://spect-api:5010
+        # Claude through the Bifrost gateway: the virtual key is sent as "Authorization: Bearer".
+        # Do not also set ANTHROPIC_API_KEY (not even empty): it takes priority over the auth token.
+        - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com}
+        - ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-***REMOVED***}
+        # Bifrost routes to Bedrock, so the model needs the Bedrock ID.
+        - CHAT_MODEL=${CHAT_MODEL:-us.anthropic.claude-sonnet-5-5}
+        # Output token limit per model call, thinking included.
+        - CHAT_MAX_TOKENS=${CHAT_MAX_TOKENS:-8000}
+        # low | medium | high | xhigh | max
+        - CHAT_EFFORT=${CHAT_EFFORT:-low}
+        - CHAT_SYSTEM_PROMPT_FILE=/app/system-prompt.md
+        # Server-side refusal fallback (beta); set to false if the gateway rejects it.
+        - CHAT_SERVER_FALLBACK=${CHAT_SERVER_FALLBACK:-true}
+    healthcheck:
+        test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5040/health/ready"]
+        interval: 30s
+        timeout: 5s
+        start_period: 30s
+        retries: 3
+    init: true
+    stop_grace_period: 20s
+    logging:
+        driver: "json-file"
+        options:
+          max-size: "5m"
+
 networks:
     spect-db:
         name: spect-db

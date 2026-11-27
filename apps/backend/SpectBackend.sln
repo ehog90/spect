@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.ContainerMonit
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.Mcp", "SpectBackend.Mcp\SpectBackend.Mcp.csproj", "{6999E2F2-53A9-4580-B71D-715CECB76837}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectBackend.Chat", "SpectBackend.Chat\SpectBackend.Chat.csproj", "{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -125,6 +127,18 @@ Global
 		{6999E2F2-53A9-4580-B71D-715CECB76837}.Release|x64.Build.0 = Release|Any CPU
 		{6999E2F2-53A9-4580-B71D-715CECB76837}.Release|x86.ActiveCfg = Release|Any CPU
 		{6999E2F2-53A9-4580-B71D-715CECB76837}.Release|x86.Build.0 = Release|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Debug|x64.Build.0 = Debug|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Debug|x86.Build.0 = Debug|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Release|x64.ActiveCfg = Release|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Release|x64.Build.0 = Release|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Release|x86.ActiveCfg = Release|Any CPU
+		{5DA2ACD9-ECF7-43BA-A651-06EAD6B12B1A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
