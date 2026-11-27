@@ -19,4 +19,6 @@ public sealed record ThreadCommentDto(
     [property: Description("Disqus username (handle) of the author.")]
     string? AuthorUserName,
     [property: Description("Raw comment text as written by the user.")]
-    string? Message);
+    string? Message,
+    [property: Description("Number of saved images attached to the comment. When above zero, get_comment_images returns their thumbnails.")]
+    int ImageCount);

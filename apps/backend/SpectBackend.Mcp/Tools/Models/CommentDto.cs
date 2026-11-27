@@ -17,10 +17,20 @@ public sealed record CommentDto(
     string? ThreadName,
     [property: Description("URL of the thread the comment was posted in.")]
     string? ThreadLink,
+    [property: Description("Disqus user ID of the comment's author. Use get_user_details for the user's custom name, which takes priority over the Disqus display name.")]
+    string? AuthorUserId,
+    [property: Description("Disqus display name the author had when posting. A custom name of the user (see get_user_details) takes priority over it; it is not a former name.")]
+    string? AuthorDisplayName,
+    [property: Description("Disqus username (handle) of the author.")]
+    string? AuthorUserName,
     [property: Description("Raw comment text as written by the user.")]
-    string? Message)
+    string? Message,
+    [property: Description("Number of saved images attached to the comment. When above zero, get_comment_images returns their thumbnails.")]
+    int ImageCount)
 {
     public static CommentDto From(ApiComment comment) => new(comment.CommentBody?.DisqusId,
         comment.CommentBody?.Time ?? default, comment.ForumId, comment.ThreadBody?.ThreadId,
-        comment.ThreadBody?.Name, comment.ThreadBody?.Link, comment.CommentBody?.Message?.Raw);
+        comment.ThreadBody?.Name, comment.ThreadBody?.Link, comment.CommentBody?.Author?.UserId,
+        comment.CommentBody?.Author?.DisplayName, comment.CommentBody?.Author?.UserName,
+        comment.CommentBody?.Message?.Raw, comment.Images?.Count ?? 0);
 }

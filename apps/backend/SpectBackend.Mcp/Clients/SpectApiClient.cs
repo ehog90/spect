@@ -96,6 +96,10 @@ public sealed class SpectApiClient(HttpClient httpClient)
         return GetOrNullAsync<ApiChronologyView>(url, cancellationToken);
     }
 
+    /// <summary>Returns null when the comment does not exist.</summary>
+    public Task<ApiComment?> GetCommentAsync(string commentId, CancellationToken cancellationToken) =>
+        GetOrNullAsync<ApiComment>($"api/comments/{Uri.EscapeDataString(commentId)}", cancellationToken);
+
     public async Task<List<ApiRecentUserActivity>> GetRecentUserActivityAsync(CancellationToken cancellationToken) =>
         await httpClient.GetFromJsonAsync<List<ApiRecentUserActivity>>("api/users/recent-user-activity",
             cancellationToken) ?? [];
@@ -133,6 +137,15 @@ public sealed class ApiComment
     public string? ForumId { get; set; }
     public ApiCommentBody? CommentBody { get; set; }
     public ApiThreadBody? ThreadBody { get; set; }
+    public List<ApiSavedMedia>? Images { get; set; }
+}
+
+public sealed class ApiSavedMedia
+{
+    public string? Name { get; set; }
+    public string? Path { get; set; }
+    public float? Version { get; set; }
+    public bool IsAnimated { get; set; }
 }
 
 public sealed class ApiCommentBody

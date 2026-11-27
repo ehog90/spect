@@ -35,7 +35,8 @@ public sealed record ThreadCommentsPage(
     {
         var body = node.Comment?.CommentBody;
         output.Add(new ThreadCommentDto(body?.DisqusId, parentId, depth, body?.Time ?? default,
-            body?.Author?.UserId, body?.Author?.DisplayName, body?.Author?.UserName, body?.Message?.Raw));
+            body?.Author?.UserId, body?.Author?.DisplayName, body?.Author?.UserName, body?.Message?.Raw,
+            node.Comment?.Images?.Count ?? 0));
         foreach (var child in node.Children)
         {
             Flatten(child, body?.DisqusId, depth + 1, output);
