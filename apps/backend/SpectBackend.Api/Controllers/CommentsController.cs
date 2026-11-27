@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -164,6 +165,60 @@ namespace SpectBackend.Controllers
                 fromUtc, toUtc);
             var counts = await WordCloudBuilder.CountAsync(cursor, hungarianStem, cancellationToken);
             return new OkObjectResult(counts);
+        }
+
+        /// <summary>
+        /// Sliding-window word cloud: the cloud of the trailing <paramref name="days"/> days (including today, UTC)
+        /// plus one per-day diff for every step the window slides back in time. The window slides back one day at a
+        /// time: <c>delta = words(day entering the window) − words(day leaving it)</c>. One DB pass covers it all.
+        /// </summary>
+        /// <param name="userId">Disqus user ID.</param>
+        /// <param name="days">Window length in days (1–365, default 5).</param>
+        /// <param name="maxOffsetDays">How far back the window may slide (0 to 365 − days; default and cap: 365 − days).</param>
+        /// <param name="hungarianStem">When <c>true</c>, applies Hungarian stemming before counting.</param>
+        [HttpGet("by-user/{userId}/word-cloud/sliding")]
+        public async Task<ActionResult<SlidingWordCloud>> GetUserSlidingWordCloud([FromRoute] string userId,
+            [FromQuery] int days = 5, [FromQuery] int? maxOffsetDays = null, [FromQuery] bool hungarianStem = false,
+            CancellationToken cancellationToken = default)
+        {
+            const int maxHistoryDays = 365;
+            if (days < 1 || days > maxHistoryDays)
+            {
+                return BadRequest($"days must be between 1 and {maxHistoryDays}.");
+            }
+
+            var maxAllowedOffset = maxHistoryDays - days;
+            var maxOffset = maxOffsetDays ?? maxAllowedOffset;
+            if (maxOffset < 0 || maxOffset > maxAllowedOffset)
+            {
+                return BadRequest($"maxOffsetDays must be between 0 and {maxAllowedOffset} for days={days}.");
+            }
+
+            // The window ends at the start of tomorrow (UTC) so today is included; day 0 is today.
+            var endUtc = DateTime.UtcNow.Date.AddDays(1);
+            var totalDays = days + maxOffset;
+            using var cursor = await _mongoDao.GetUserCommentTimesAndMessagesInRangeCursorAsync(cancellationToken,
+                userId, endUtc.AddDays(-totalDays), endUtc);
+            var perDay = await WordCloudBuilder.CountPerDayAsync(cursor, endUtc, totalDays, hungarianStem,
+                cancellationToken);
+
+            var initial = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var i = 0; i < days; i++)
+            {
+                foreach (var (word, count) in perDay[i])
+                {
+                    initial[word] = initial.GetValueOrDefault(word) + count;
+                }
+            }
+
+            // Sliding from offset k to k+1 drops day k and takes in day k+days.
+            var steps = new List<SlidingWordCloudStep>(maxOffset);
+            for (var k = 0; k < maxOffset; k++)
+            {
+                steps.Add(new SlidingWordCloudStep(k + 1, WordCloudBuilder.Diff(perDay[k + days], perDay[k])));
+            }
+
+            return new OkObjectResult(new SlidingWordCloud(endUtc, days, initial, steps));
         }
 
         /// <summary>Returns the ancestors of a comment, ordered from the top-level root down to its direct parent.</summary>

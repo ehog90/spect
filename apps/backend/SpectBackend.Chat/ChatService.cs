@@ -126,7 +126,7 @@ public sealed class ChatService(
             conversation.LastUsed = DateTimeOffset.UtcNow;
             return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, selection.UserImages,
                 cadreSheets,
-                selection.WordClouds, selection.Heatmaps, stopReason);
+                selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, stopReason);
         }
         catch
         {
@@ -211,6 +211,7 @@ public sealed class ChatService(
                     ReadIds(toolUse.Input, "cadreSheetUserIds"));
                 selection.AddUserImages(ReadUserImages(toolUse.Input));
                 selection.AddWordClouds(ReadWordClouds(toolUse.Input));
+                selection.AddSlidingWordClouds(ReadSlidingWordClouds(toolUse.Input));
                 selection.AddHeatmaps(ReadHeatmaps(toolUse.Input));
             }
 
@@ -357,6 +358,38 @@ public sealed class ChatService(
         }
     }
 
+    private static IEnumerable<SlidingWordCloudBlock> ReadSlidingWordClouds(
+        IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("slidingWordClouds", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (var item in value.EnumerateArray().Take(10))
+        {
+            if (item.ValueKind != JsonValueKind.Object ||
+                !item.TryGetProperty("userId", out var userId) ||
+                userId.ValueKind is not (JsonValueKind.String or JsonValueKind.Number) ||
+                userId.ToString().Trim() is not { Length: > 0 } id)
+            {
+                continue;
+            }
+
+            int? days = item.TryGetProperty("days", out var daysValue) && daysValue.TryGetInt32(out var parsedDays)
+                ? Math.Clamp(parsedDays, 1, 365)
+                : null;
+            // The API allows days + maxOffsetDays <= 365, so the offset is capped by the window actually used.
+            int? maxOffset = item.TryGetProperty("maxOffsetDays", out var offsetValue) &&
+                             offsetValue.TryGetInt32(out var parsedOffset)
+                ? Math.Clamp(parsedOffset, 0, 365 - (days ?? 5))
+                : null;
+            var stem = !item.TryGetProperty("hungarianStem", out var stemValue) ||
+                       stemValue.ValueKind != JsonValueKind.False;
+            yield return new SlidingWordCloudBlock(id, days, maxOffset, stem);
+        }
+    }
+
     private const int DefaultUserImagesLimit = 12;
 
     private static IEnumerable<UserImagesBlock> ReadUserImages(IReadOnlyDictionary<string, JsonElement> input)
@@ -422,7 +455,8 @@ public sealed class ChatService(
     /// </summary>
     private static readonly IReadOnlySet<string> ClientSideTools = new HashSet<string>(StringComparer.Ordinal)
     {
-        "get_word_cloud"
+        "get_word_cloud",
+        "get_word_cloud_window"
     };
 
     private static BetaTool ShowResultsTool { get; } = new()
@@ -482,6 +516,29 @@ public sealed class ChatService(
                         {
                             ["userId"] = new { type = "string", description = "Disqus user ID. Find it with search_users when only a name is known." },
                             ["days"] = new { type = "integer", minimum = 1, maximum = 365, description = "Look back this many days from now. Omit when the user did not name a period; the client then uses its default." },
+                            ["hungarianStem"] = new { type = "boolean", description = "Merge inflected Hungarian word forms (default true). Set false only when the user asks for exact word forms." }
+                        },
+                        required = new[] { "userId" },
+                        additionalProperties = false
+                    }
+                },
+                ["slidingWordClouds"] = new
+                {
+                    type = "array",
+                    maxItems = 10,
+                    description =
+                        "Sliding-window word clouds (csúszóablakos szófelhő) the user asked for: a cloud of the " +
+                        "last few days that the user can slide back in time, up to a year. Use it instead of " +
+                        "wordClouds when the user wants to slide, scroll or compare the cloud over time. The " +
+                        "client loads and shows it; you do not see the words, so do not describe them.",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new Dictionary<string, object>
+                        {
+                            ["userId"] = new { type = "string", description = "Disqus user ID. Find it with search_users when only a name is known." },
+                            ["days"] = new { type = "integer", minimum = 1, maximum = 365, description = "Window length in days. Omit when the user named none; the client then uses 5." },
+                            ["maxOffsetDays"] = new { type = "integer", minimum = 0, maximum = 364, description = "How many days back the window may slide (days + maxOffsetDays is at most 365). Omit for the most possible." },
                             ["hungarianStem"] = new { type = "boolean", description = "Merge inflected Hungarian word forms (default true). Set false only when the user asks for exact word forms." }
                         },
                         required = new[] { "userId" },

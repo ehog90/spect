@@ -127,6 +127,8 @@ export type ChatResponse = {
    cadreSheets: CadreSheetBlock[];
    /** Word clouds the user asked for. Build and show each one, the chat does not compute them. */
    wordClouds: WordCloudBlock[];
+   /** Sliding-window word clouds the user asked for. Load and show each one, the chat does not compute them. */
+   slidingWordClouds: SlidingWordCloudBlock[];
    /** Activity heatmaps the user asked for. Load and show each one, the chat does not load them. */
    heatmaps: HeatmapBlock[];
    /** Why the answer ended. See the table below. */
@@ -160,6 +162,21 @@ export type WordCloudBlock = {
    hungarianStem: boolean;
 };
 
+/**
+ * Parameters of `GET /api/comments/by-user/{userId}/word-cloud/sliding`: the cloud of the last `days` days, which the
+ * user can slide back in time. See `comments-word-cloud-sliding.md`.
+ */
+export type SlidingWordCloudBlock = {
+   /** Disqus user ID. */
+   userId: string;
+   /** Window length in days (1-365). `null` when the user named none: use the UI's default (5). */
+   days: number | null;
+   /** How far back the window may slide (`maxOffsetDays`). `null`: the most the API allows (365 - days). */
+   maxOffsetDays: number | null;
+   /** Merge inflected Hungarian word forms. `true` unless the user asked for exact word forms. */
+   hungarianStem: boolean;
+};
+
 /** A heatmap of one user, or the merged heatmap of every user with a label. Exactly one field is set. */
 export type HeatmapBlock =
    | { userId: string; label: null }
@@ -168,7 +185,7 @@ export type HeatmapBlock =
 
 - **`text`** is Markdown: headings, lists, bold and tables. Render it as Markdown, and sanitise the HTML, because the
   text can quote comment content. It is in the language of the user's message.
-- **`users`, `comments`, `threads`, `userImages`, `cadreSheets`, `wordClouds`, `heatmaps`** are the blocks Claude chose to show next to its answer.
+- **`users`, `comments`, `threads`, `userImages`, `cadreSheets`, `wordClouds`, `slidingWordClouds`, `heatmaps`** are the blocks Claude chose to show next to its answer.
   They use the existing UI types, so render them with the existing components, below or beside the text. The text
   refers to them by name or title and does not repeat their details. Every list can be empty, for example when the
   answer is a count or a general summary; a turn without blocks returns empty arrays, never `null`.

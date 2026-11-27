@@ -31,6 +31,15 @@ public sealed class SpectApiClient(HttpClient httpClient)
         return await httpClient.GetFromJsonAsync<Dictionary<string, int>>(url, cancellationToken) ?? [];
     }
 
+    public async Task<ApiSlidingWordCloud> GetSlidingWordCloudAsync(string userId, int days, int maxOffsetDays,
+        bool hungarianStem, CancellationToken cancellationToken)
+    {
+        var url = $"api/comments/by-user/{Uri.EscapeDataString(userId)}/word-cloud/sliding?days={days}" +
+                  $"&maxOffsetDays={maxOffsetDays}&hungarianStem={hungarianStem.ToString().ToLowerInvariant()}";
+        return await httpClient.GetFromJsonAsync<ApiSlidingWordCloud>(url, ApiJsonOptions, cancellationToken)
+               ?? new ApiSlidingWordCloud();
+    }
+
     public async Task<List<ApiComment>> GetCommentParentsAsync(string commentId, CancellationToken cancellationToken)
     {
         var url = $"api/comments/{Uri.EscapeDataString(commentId)}/parents";
@@ -209,6 +218,18 @@ public sealed class SpectApiClient(HttpClient httpClient)
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<T>(ApiJsonOptions, cancellationToken);
     }
+}
+
+public sealed class ApiSlidingWordCloud
+{
+    public Dictionary<string, int> Words { get; set; } = [];
+    public List<ApiSlidingWordCloudStep> Steps { get; set; } = [];
+}
+
+public sealed class ApiSlidingWordCloudStep
+{
+    public int OffsetDays { get; set; }
+    public Dictionary<string, int> Delta { get; set; } = [];
 }
 
 public sealed class ApiComment

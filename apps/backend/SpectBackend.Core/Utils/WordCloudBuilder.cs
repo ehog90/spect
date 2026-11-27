@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver;
+using SpectBackend.Entities.Intermediate;
 
 namespace SpectBackend.Utils
 {
@@ -124,6 +125,56 @@ namespace SpectBackend.Utils
             }
 
             return counts;
+        }
+
+        /// <summary>
+        /// Counts words per day in a single pass. Index 0 is the day ending at <paramref name="endUtc"/> (exclusive),
+        /// index 1 the day before it, and so on. Comments outside the <paramref name="dayCount"/> days are ignored.
+        /// </summary>
+        public static async Task<Dictionary<string, int>[]> CountPerDayAsync(IAsyncCursor<CommentTimeMessage> comments,
+            DateTime endUtc, int dayCount, bool hungarianStem, CancellationToken cancellationToken)
+        {
+            var days = new Dictionary<string, int>[dayCount];
+            for (var i = 0; i < dayCount; i++) days[i] = new Dictionary<string, int>(StringComparer.Ordinal);
+
+            while (await comments.MoveNextAsync(cancellationToken))
+            {
+                // Each day owns its dictionary, so groups can be counted in parallel without locking.
+                var groups = comments.Current
+                    .Where(c => c.Time < endUtc)
+                    .Select(c => (Index: (int)(((endUtc - c.Time).Ticks - 1) / TimeSpan.TicksPerDay), Message: c.Raw))
+                    .Where(x => x.Index < dayCount)
+                    .GroupBy(x => x.Index)
+                    .ToList();
+
+                void CountGroup(IGrouping<int, (int Index, string Message)> g)
+                {
+                    var messages = g.Select(x => x.Message).ToList();
+                    CountInto(messages, 0, messages.Count, hungarianStem, days[g.Key]);
+                }
+
+                if (groups.Sum(g => g.Count()) < MinMessagesForParallel)
+                    foreach (var g in groups) CountGroup(g);
+                else
+                    Parallel.ForEach(groups, new ParallelOptions { CancellationToken = cancellationToken },
+                        CountGroup);
+            }
+
+            return days;
+        }
+
+        /// <summary>Returns <c>added − removed</c> per word, leaving out words whose count is unchanged.</summary>
+        public static Dictionary<string, int> Diff(Dictionary<string, int> added, Dictionary<string, int> removed)
+        {
+            var delta = new Dictionary<string, int>(added, StringComparer.Ordinal);
+            foreach (var (word, count) in removed)
+            {
+                var value = delta.GetValueOrDefault(word) - count;
+                if (value == 0) delta.Remove(word);
+                else delta[word] = value;
+            }
+
+            return delta;
         }
 
         private static void CountInto(IList<string> messages, int start, int end, bool hungarianStem,

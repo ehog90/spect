@@ -1202,6 +1202,26 @@ namespace SpectBackend.Services
                 cancellationToken);
         }
 
+        // One bounded seek on the user+time index with no sort: the caller buckets by day itself, so ordering is
+        // irrelevant and the whole year is read in a single pass with only time and text fetched.
+        public async Task<IAsyncCursor<CommentTimeMessage>> GetUserCommentTimesAndMessagesInRangeCursorAsync(
+            CancellationToken cancellationToken, string userId, DateTime fromUtc, DateTime toUtc)
+        {
+            var options = new FindOptions<Comment, CommentTimeMessage>
+            {
+                BatchSize = 2000,
+                Projection = Builders<Comment>.Projection.Expression(x => new CommentTimeMessage
+                {
+                    Time = x.CommentBody.Time,
+                    Raw = x.CommentBody.Message.Raw
+                }),
+                Hint = UserTimeDisqusIndexHint,
+                AllowDiskUse = true
+            };
+            return await _comments.FindAsync(BuildUserRangeFilter(userId, fromUtc, toUtc), options,
+                cancellationToken);
+        }
+
         private static FilterDefinition<Comment> BuildUserRangeFilter(string userId, DateTime fromUtc,
             DateTime toUtc) =>
             Builders<Comment>.Filter.And(

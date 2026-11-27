@@ -75,6 +75,44 @@ public sealed class CommentTools(SpectApiClient spectApi)
             .ToList();
     }
 
+    [McpServerTool(Name = "get_word_cloud_window", UseStructuredContent = true, Title = "Get sliding-window word cloud", ReadOnly = true, Idempotent = true,
+         Destructive = false, OpenWorld = false),
+     Description("Get the most frequent words in a user's comments in a window of a given number of days, optionally slid back in time (for example the 5 days that ended 30 days ago). The window may reach at most 365 days into the past (days + offsetDays <= 365). Sorted by frequency (ties alphabetical). Days are whole UTC days and today counts as the newest day.")]
+    public async Task<IReadOnlyList<WordCount>> GetWordCloudWindow(
+        [Description("Disqus user ID. Use search_users to find it when only a name is known.")] string userId,
+        [Description("Window length in days (1-365, default 5).")] int days = 5,
+        [Description("How many days the end of the window is moved back from today (0 = the latest days; days + offsetDays must not exceed 365).")] int offsetDays = 0,
+        [Description("Reduce words to their Hungarian stem before counting, so inflected forms are merged (default false).")] bool hungarianStem = false,
+        [Description("Number of words to return (1-1000, default 100).")] int top = 100,
+        CancellationToken cancellationToken = default)
+    {
+        if (days is < 1 or > 365)
+            throw new ArgumentException("days must be between 1 and 365.");
+        if (offsetDays < 0 || days + offsetDays > 365)
+            throw new ArgumentException($"offsetDays must be between 0 and {365 - days} for days={days}.");
+
+        var cloud = await spectApi.GetSlidingWordCloudAsync(userId, days, offsetDays, hungarianStem, cancellationToken);
+
+        // Slide the latest window back by applying the per-day diffs up to the requested offset.
+        var counts = new Dictionary<string, int>(cloud.Words, StringComparer.Ordinal);
+        foreach (var step in cloud.Steps.Where(step => step.OffsetDays <= offsetDays))
+        {
+            foreach (var (word, delta) in step.Delta)
+            {
+                var value = counts.GetValueOrDefault(word) + delta;
+                if (value <= 0) counts.Remove(word);
+                else counts[word] = value;
+            }
+        }
+
+        return counts
+            .OrderByDescending(pair => pair.Value)
+            .ThenBy(pair => pair.Key, StringComparer.Ordinal)
+            .Take(Math.Clamp(top, 1, 1000))
+            .Select(pair => new WordCount(pair.Key, pair.Value))
+            .ToList();
+    }
+
     [McpServerTool(Name = "get_comment_parents", UseStructuredContent = true, Title = "Get comment parents", ReadOnly = true, Idempotent = true,
          Destructive = false, OpenWorld = false),
      Description("Get the parent chain of a comment, ordered from the top-level root comment down to its direct parent. Returns an empty list for a top-level comment.")]

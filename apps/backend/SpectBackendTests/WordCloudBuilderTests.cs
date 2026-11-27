@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver;
+using SpectBackend.Entities.Intermediate;
 using SpectBackend.Utils;
 using Xunit;
 
@@ -32,6 +33,63 @@ namespace SpectBackendTests
             public void Dispose()
             {
             }
+        }
+
+        private sealed class FakeTimeCursor : IAsyncCursor<CommentTimeMessage>
+        {
+            private readonly Queue<IEnumerable<CommentTimeMessage>> _batches;
+
+            public FakeTimeCursor(params IEnumerable<CommentTimeMessage>[] batches) =>
+                _batches = new Queue<IEnumerable<CommentTimeMessage>>(batches);
+
+            public IEnumerable<CommentTimeMessage> Current { get; private set; } = Array.Empty<CommentTimeMessage>();
+
+            public bool MoveNext(CancellationToken cancellationToken)
+            {
+                if (_batches.Count == 0) return false;
+                Current = _batches.Dequeue();
+                return true;
+            }
+
+            public Task<bool> MoveNextAsync(CancellationToken cancellationToken) =>
+                Task.FromResult(MoveNext(cancellationToken));
+
+            public void Dispose()
+            {
+            }
+        }
+
+        [Fact]
+        public async Task CountPerDayBucketsByDayAndDiffGivesSlidingStep()
+        {
+            var end = new DateTime(2026, 11, 28, 0, 0, 0, DateTimeKind.Utc);
+            var cursor = new FakeTimeCursor(new[]
+            {
+                new CommentTimeMessage { Time = end.AddHours(-1), Raw = "kutya kutya" },          // day 0
+                new CommentTimeMessage { Time = end.AddDays(-1), Raw = "ebéd" },                   // day 0 (start is inclusive)
+                new CommentTimeMessage { Time = end.AddDays(-1).AddTicks(-1), Raw = "macska" },    // day 1 (last tick)
+                new CommentTimeMessage { Time = end.AddDays(-2).AddTicks(-1), Raw = "kutya" },     // day 2 (last tick)
+                new CommentTimeMessage { Time = end.AddDays(-2).AddHours(-1), Raw = "madár" },     // day 2
+                new CommentTimeMessage { Time = end.AddDays(-9), Raw = "kívül" },                  // outside
+                new CommentTimeMessage { Time = end, Raw = "jövő" }                                // exclusive end
+            });
+
+            var perDay = await WordCloudBuilder.CountPerDayAsync(cursor, end, 3, false, CancellationToken.None);
+
+            Assert.Equal(2, perDay[0]["kutya"]);
+            Assert.Equal(1, perDay[0]["ebéd"]);
+            Assert.Equal(1, perDay[1]["macska"]);
+            Assert.Equal(1, perDay[2]["kutya"]);
+            Assert.Equal(1, perDay[2]["madár"]);
+            Assert.DoesNotContain("kívül", perDay.SelectMany(d => d.Keys));
+            Assert.DoesNotContain("jövő", perDay.SelectMany(d => d.Keys));
+
+            // Window of 2 days at offset 0 = days 0,1; sliding back one day drops day 0 and adds day 2.
+            var delta = WordCloudBuilder.Diff(perDay[2], perDay[0]);
+            Assert.Equal(-1, delta["kutya"]);
+            Assert.Equal(1, delta["madár"]);
+            Assert.Equal(-1, delta["ebéd"]);
+            Assert.Equal(3, delta.Count);
         }
 
         [Fact]

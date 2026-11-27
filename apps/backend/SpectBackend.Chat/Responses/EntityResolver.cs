@@ -112,6 +112,20 @@ public sealed class EntitySelection
         }
     }
 
+    private readonly List<SlidingWordCloudBlock> _slidingWordClouds = [];
+
+    /// <summary>Sliding-window word clouds the client builds itself, one per user (a later request replaces the earlier).</summary>
+    public IReadOnlyList<SlidingWordCloudBlock> SlidingWordClouds => _slidingWordClouds;
+
+    public void AddSlidingWordClouds(IEnumerable<SlidingWordCloudBlock> wordClouds)
+    {
+        foreach (var wordCloud in wordClouds)
+        {
+            _slidingWordClouds.RemoveAll(existing => existing.UserId == wordCloud.UserId);
+            _slidingWordClouds.Add(wordCloud);
+        }
+    }
+
     private readonly List<UserImagesBlock> _userImages = [];
 
     /// <summary>Picture lists the client loads itself, one per user (a later request for a user replaces the earlier).</summary>
