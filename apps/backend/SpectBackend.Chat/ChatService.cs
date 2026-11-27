@@ -120,12 +120,13 @@ public sealed class ChatService(
                 text.Append(refusalNote);
             }
 
-            var (users, comments, threads, media) =
+            var (users, comments, threads) =
                 await entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
             conversation.LastUsed = DateTimeOffset.UtcNow;
-            return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, media, cadreSheets,
-                selection.WordClouds, stopReason);
+            return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, selection.UserImages,
+                cadreSheets,
+                selection.WordClouds, selection.Heatmaps, stopReason);
         }
         catch
         {
@@ -206,9 +207,11 @@ public sealed class ChatService(
             lock (selection)
             {
                 selection.Add(ReadIds(toolUse.Input, "userIds"), ReadIds(toolUse.Input, "commentIds"),
-                    ReadIds(toolUse.Input, "threadIds"), ReadIds(toolUse.Input, "mediaNames"),
+                    ReadIds(toolUse.Input, "threadIds"),
                     ReadIds(toolUse.Input, "cadreSheetUserIds"));
+                selection.AddUserImages(ReadUserImages(toolUse.Input));
                 selection.AddWordClouds(ReadWordClouds(toolUse.Input));
+                selection.AddHeatmaps(ReadHeatmaps(toolUse.Input));
             }
 
             return new BetaToolResultBlockParam
@@ -354,6 +357,65 @@ public sealed class ChatService(
         }
     }
 
+    private const int DefaultUserImagesLimit = 12;
+
+    private static IEnumerable<UserImagesBlock> ReadUserImages(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("userImages", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (var item in value.EnumerateArray().Take(10))
+        {
+            if (item.ValueKind != JsonValueKind.Object || ReadText(item, "userId") is not { } userId)
+            {
+                continue;
+            }
+
+            var limit = item.TryGetProperty("limit", out var limitValue) && limitValue.TryGetInt32(out var parsed)
+                ? Math.Clamp(parsed, 1, 200)
+                : DefaultUserImagesLimit;
+            var kind = ReadText(item, "kind")?.ToLowerInvariant() switch
+            {
+                "static" => "STATIC",
+                "animated" => "ANIMATED",
+                _ => "ALL"
+            };
+            yield return new UserImagesBlock(userId, limit, kind, ReadText(item, "forumId"));
+        }
+    }
+
+    private static IEnumerable<HeatmapBlock> ReadHeatmaps(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("heatmaps", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (var item in value.EnumerateArray().Take(10))
+        {
+            if (item.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var userId = ReadText(item, "userId");
+            var label = ReadText(item, "label");
+            // Exactly one of the two: a user's heatmap or a label's merged heatmap.
+            if ((userId is null) != (label is null))
+            {
+                yield return new HeatmapBlock(userId, label);
+            }
+        }
+    }
+
+    private static string? ReadText(JsonElement item, string name) =>
+        item.TryGetProperty(name, out var value) && value.ValueKind is JsonValueKind.String or JsonValueKind.Number &&
+        value.ToString().Trim() is { Length: > 0 } text
+            ? text
+            : null;
+
     /// <summary>
     /// MCP tools Claude does not get, because the client does that work: for a word cloud the chat returns a
     /// <see cref="WordCloudBlock"/> and the UI builds the cloud itself.
@@ -367,14 +429,13 @@ public sealed class ChatService(
     {
         Name = ShowResultsToolName,
         Description =
-            "Attach users, comments, threads, pictures, cadre sheets and word clouds to your answer. The client " +
-            "shows each one next to your text with all its details (names, status, comment text and images, thread " +
-            "title and link), and shows pictures as a gallery. It is the only way to show the user a picture: the " +
-            "pictures of get_user_images cannot be seen by you, but the client loads them by media name. The " +
-            "client also builds cadre sheets and word clouds itself from the parameters you give. Call it once, " +
-            "just before writing your final answer, with the IDs of the entities your answer is about, most " +
-            "relevant first. Skip it when the answer is not about specific users, comments, threads or pictures " +
-            "and no cadre sheet or word cloud was asked for.",
+            "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
+            "and heatmaps the user asked for. The client shows users, comments and threads next to your text with " +
+            "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
+            "user pictures, cadre sheets, word clouds and heatmaps itself from the parameters you give; you do not " +
+            "see them. Call it once, just before writing your final answer, with the IDs of the entities your " +
+            "answer is about, most relevant first. Skip it when the answer is not about specific users, comments " +
+            "or threads and none of the others was asked for.",
         InputSchema = InputSchema.FromRawUnchecked(new Dictionary<string, JsonElement>
         {
             ["type"] = JsonSerializer.SerializeToElement("object"),
@@ -383,7 +444,27 @@ public sealed class ChatService(
                 ["userIds"] = IdArray("Disqus user IDs (UserId / AuthorUserId)."),
                 ["commentIds"] = IdArray("Disqus comment IDs (DisqusId of comments)."),
                 ["threadIds"] = IdArray("Disqus thread IDs (ThreadId)."),
-                ["mediaNames"] = IdArray("Picture media names (Name of get_user_images results)."),
+                ["userImages"] = new
+                {
+                    type = "array",
+                    maxItems = 10,
+                    description =
+                        "A user's last pictures (képek: images and GIFs they posted), one entry per user the user " +
+                        "asked about. The client loads and shows them; you do not see them, so do not describe them.",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new Dictionary<string, object>
+                        {
+                            ["userId"] = new { type = "string", description = "Disqus user ID. Find it with search_users when only a name is known." },
+                            ["limit"] = new { type = "integer", minimum = 1, maximum = 200, description = $"How many of the last pictures. Omit when the user named no number; the default is {DefaultUserImagesLimit}." },
+                            ["kind"] = new { type = "string", @enum = new[] { "all", "static", "animated" }, description = "all (default), static (still images only) or animated (GIFs only)." },
+                            ["forumId"] = new { type = "string", description = "Only pictures posted in this Disqus forum ID. Omit for all forums." }
+                        },
+                        required = new[] { "userId" },
+                        additionalProperties = false
+                    }
+                },
                 ["cadreSheetUserIds"] = IdArray(
                     "Disqus user IDs whose cadre sheet (káderlap: the user's full profile page) the user asked " +
                     "for. The client opens it. Find the ID with search_users first when only a name is known."),
@@ -404,6 +485,26 @@ public sealed class ChatService(
                             ["hungarianStem"] = new { type = "boolean", description = "Merge inflected Hungarian word forms (default true). Set false only when the user asks for exact word forms." }
                         },
                         required = new[] { "userId" },
+                        additionalProperties = false
+                    }
+                },
+                ["heatmaps"] = new
+                {
+                    type = "array",
+                    maxItems = 10,
+                    description =
+                        "Activity heatmaps (hőtérkép: when someone comments, by hour of the week) the user asked " +
+                        "for. Give exactly one of userId (a user's heatmap) or label (the merged heatmap of all " +
+                        "users with that label, the Label of get_user_details). The client loads and shows it; you " +
+                        "do not see the data, so do not describe it.",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new Dictionary<string, object>
+                        {
+                            ["userId"] = new { type = "string", description = "Disqus user ID. Find it with search_users when only a name is known." },
+                            ["label"] = new { type = "string", description = "User label, exactly as get_user_details returns it." }
+                        },
                         additionalProperties = false
                     }
                 }

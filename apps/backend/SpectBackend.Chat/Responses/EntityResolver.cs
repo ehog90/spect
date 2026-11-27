@@ -20,7 +20,7 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
         MaxDepth = 512
     };
 
-    public async Task<(List<User> Users, List<Comment> Comments, List<SavedThread> Threads, List<BasicMediaInfo> Media)>
+    public async Task<(List<User> Users, List<Comment> Comments, List<SavedThread> Threads)>
         ResolveAsync(EntitySelection selection, KnownEntities known, CancellationToken cancellationToken)
     {
         var users = FetchAllAsync<User>(selection.UserIds, id => $"api/users/{Uri.EscapeDataString(id)}",
@@ -28,16 +28,13 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
         var comments = FetchAllAsync<Comment>(selection.CommentIds,
             id => $"api/comments/{Uri.EscapeDataString(id)}", cancellationToken);
         List<SavedThread> threads;
-        List<BasicMediaInfo> media;
         lock (known)
         {
             threads = selection.ThreadIds.Select(id => known.Threads.GetValueOrDefault(id))
                 .OfType<SavedThread>().ToList();
-            media = selection.MediaNames.Select(name => known.Media.GetValueOrDefault(name))
-                .OfType<BasicMediaInfo>().ToList();
         }
 
-        return (await users, await comments, threads, media);
+        return (await users, await comments, threads);
     }
 
     private async Task<List<T>> FetchAllAsync<T>(IReadOnlyList<string> ids, Func<string, string> url,
@@ -85,22 +82,19 @@ public sealed class EntitySelection
     private readonly List<string> _userIds = [];
     private readonly List<string> _commentIds = [];
     private readonly List<string> _threadIds = [];
-    private readonly List<string> _mediaNames = [];
     private readonly List<string> _cadreSheetUserIds = [];
 
     public IReadOnlyList<string> UserIds => _userIds;
     public IReadOnlyList<string> CommentIds => _commentIds;
     public IReadOnlyList<string> ThreadIds => _threadIds;
-    public IReadOnlyList<string> MediaNames => _mediaNames;
     public IReadOnlyList<string> CadreSheetUserIds => _cadreSheetUserIds;
 
     public void Add(IEnumerable<string> userIds, IEnumerable<string> commentIds, IEnumerable<string> threadIds,
-        IEnumerable<string> mediaNames, IEnumerable<string> cadreSheetUserIds)
+        IEnumerable<string> cadreSheetUserIds)
     {
         AddDistinct(_userIds, userIds);
         AddDistinct(_commentIds, commentIds);
         AddDistinct(_threadIds, threadIds);
-        AddDistinct(_mediaNames, mediaNames);
         AddDistinct(_cadreSheetUserIds, cadreSheetUserIds);
     }
 
@@ -115,6 +109,36 @@ public sealed class EntitySelection
         {
             _wordClouds.RemoveAll(existing => existing.UserId == wordCloud.UserId);
             _wordClouds.Add(wordCloud);
+        }
+    }
+
+    private readonly List<UserImagesBlock> _userImages = [];
+
+    /// <summary>Picture lists the client loads itself, one per user (a later request for a user replaces the earlier).</summary>
+    public IReadOnlyList<UserImagesBlock> UserImages => _userImages;
+
+    public void AddUserImages(IEnumerable<UserImagesBlock> userImages)
+    {
+        foreach (var block in userImages)
+        {
+            _userImages.RemoveAll(existing => existing.UserId == block.UserId);
+            _userImages.Add(block);
+        }
+    }
+
+    private readonly List<HeatmapBlock> _heatmaps = [];
+
+    /// <summary>Heatmaps the client loads itself, each user or label once.</summary>
+    public IReadOnlyList<HeatmapBlock> Heatmaps => _heatmaps;
+
+    public void AddHeatmaps(IEnumerable<HeatmapBlock> heatmaps)
+    {
+        foreach (var heatmap in heatmaps)
+        {
+            if (!_heatmaps.Contains(heatmap))
+            {
+                _heatmaps.Add(heatmap);
+            }
         }
     }
 

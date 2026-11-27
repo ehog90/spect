@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-27-2
+
+### Added
+- Chat `heatmaps` blocks (`{ userId, label }`, exactly one of the two set) are returned when the user asks for an activity heatmap (hőtérkép) of a user or of every user with a label. The chat does not load the data: the UI loads `GET /api/heatmap/user/{userId}` or `GET /api/heatmap/label/{label}` with the viewer's `ianaTimeZoneId` and renders it with the existing heatmap component. `ChatResponse.heatmaps` is an empty array when no heatmap was asked for. See [`docs/api/chat.md`](docs/api/chat.md#chatresponse).
+- Chat `userImages` blocks (`{ userId, limit, imageKind, forumId }`) are returned when the user asks for someone's pictures, for example "Mutasd Jinks utolsó 5 GIF-jét". The chat does not load the pictures: the UI calls `GET /api/media/by-user/{userId}` with these query parameters (`MediaDataService.getSavedMediaByUserId`) and shows the returned `Media[]` as the media gallery does. `limit` is 12 when the user named no number, `imageKind` is `ALL`, `STATIC` or `ANIMATED`, and `forumId` is `null` for all forums.
+
+### Changed
+- "Who is …?" questions in the chat ("Kicsoda Mr.Jinks?") look the user up and return their cadre sheet: a `cadreSheets` block and the user in `users`, with a short introduction in `text`. When the name matches several users, the chat asks back.
+- The chat's system prompt lets Claude look up a comment's context (parents, replies, surrounding thread comments, images) when it matters for the answer.
+
+### Removed
+- **Breaking:** the chat's `media` block (`Media[]`, added in 2026-11-27-1) is replaced by `userImages`. Clients that read `ChatResponse.media` must read `userImages` and load the pictures themselves.
+- The `get_user_images` MCP tool. The chat no longer loads a user's pictures. `get_comment_images` and the `images` of comments are unchanged.
+
 ## 2026-11-27-1
 
 ### Added

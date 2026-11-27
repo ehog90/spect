@@ -1,10 +1,10 @@
 # Chat — Claude over the SPECT data
 
 `POST /api/chat` answers a question about SPECT data in natural language. Claude looks the data up with the SPECT
-MCP tools. The answer comes back as Markdown text, plus blocks for the users, comments, threads and pictures it refers
-to, in the same shapes the rest of the API returns, and cadre sheet and word cloud blocks when the user asked for
-one. The UI builds cadre sheets and word clouds itself from the parameters in the block. The answer can stream token by token as Server-Sent Events, or come back as one
-JSON response.
+MCP tools. The answer comes back as Markdown text, plus blocks for the users, comments and threads it refers to, in
+the same shapes the rest of the API returns, and user picture, cadre sheet, word cloud and heatmap blocks when the
+user asked for one. The UI loads pictures, cadre sheets, word clouds and heatmaps itself from the parameters in the
+block. The answer can stream token by token as Server-Sent Events, or come back as one JSON response.
 
 The endpoint is served by the `spect-chat` service (port `5040`), not by `spect-api`. See [Routing](#routing).
 
@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"media":[…],"cadreSheets":[…],"wordClouds":[…],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"stopReason":"end_turn"}
 
 ```
 
@@ -86,7 +86,6 @@ These are the tool names that can appear in `tool` events, with suggested progre
 | `get_user_comments`, `get_last_comments`, `get_comment_count`, `search_comments` | Searching comments |
 | `get_comment_parents`, `get_comment_replies`, `get_comment_thread_context` | Reading the discussion |
 | `get_comment_images` | Looking at images |
-| `get_user_images` | Looking up pictures |
 | `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
 | `get_last_regorings`, `get_user_regorings` | Looking up regorozások |
 | `get_recent_user_activity`, `get_watched_forum`, `get_watched_forums` | Checking activity |
@@ -109,7 +108,6 @@ same object as the payload of the `done` event.
 
 ```ts
 import { Comment } from '@app/types/comment.type';
-import { Media } from '@app/types/media.type';
 import { Thread } from '@app/types/thread.type';
 import { User } from '@app/types/user.type';
 
@@ -123,14 +121,28 @@ export type ChatResponse = {
    comments: Comment[];
    /** Threads the answer is about, most relevant first. */
    threads: Thread[];
-   /** Pictures to show, most relevant first. Only the details: the UI loads the images itself. */
-   media: Media[];
+   /** User pictures the user asked for. Load and show each list, the chat does not load them. */
+   userImages: UserImagesBlock[];
    /** Cadre sheets the user asked for. Open or embed the cadre sheet of each user. */
    cadreSheets: CadreSheetBlock[];
    /** Word clouds the user asked for. Build and show each one, the chat does not compute them. */
    wordClouds: WordCloudBlock[];
+   /** Activity heatmaps the user asked for. Load and show each one, the chat does not load them. */
+   heatmaps: HeatmapBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
+};
+
+/** Query of `GET /api/media/by-user/{userId}`: a user's last `limit` pictures. */
+export type UserImagesBlock = {
+   /** Disqus user ID. */
+   userId: string;
+   /** How many of the last pictures (1-200). 12 when the user named no number. */
+   limit: number;
+   /** The `imageKind` query parameter. */
+   imageKind: 'ALL' | 'STATIC' | 'ANIMATED';
+   /** The `forumId` query parameter. `null` for all forums (send `ALL` or leave it out). */
+   forumId: string | null;
 };
 
 export type CadreSheetBlock = {
@@ -147,11 +159,16 @@ export type WordCloudBlock = {
    /** Merge inflected Hungarian word forms. `true` unless the user asked for exact word forms. */
    hungarianStem: boolean;
 };
+
+/** A heatmap of one user, or the merged heatmap of every user with a label. Exactly one field is set. */
+export type HeatmapBlock =
+   | { userId: string; label: null }
+   | { userId: null; label: string };
 ```
 
 - **`text`** is Markdown: headings, lists, bold and tables. Render it as Markdown, and sanitise the HTML, because the
   text can quote comment content. It is in the language of the user's message.
-- **`users`, `comments`, `threads`, `media`, `cadreSheets`, `wordClouds`** are the blocks Claude chose to show next to its answer.
+- **`users`, `comments`, `threads`, `userImages`, `cadreSheets`, `wordClouds`, `heatmaps`** are the blocks Claude chose to show next to its answer.
   They use the existing UI types, so render them with the existing components, below or beside the text. The text
   refers to them by name or title and does not repeat their details. Every list can be empty, for example when the
   answer is a count or a general summary; a turn without blocks returns empty arrays, never `null`.
@@ -161,11 +178,13 @@ export type WordCloudBlock = {
   - `threads` match the `Thread` type, with `lastPush` added. `signedLink` and `message` are always `null`.
     `created`, `lastPush` and `commentCount` are empty (default date, `0`) when the thread was only seen as the
     thread of a comment.
-  - `media` are the same objects `GET /api/media/by-user/{userId}` returns (the `Media` type). The chat never sends
-    image data: load and show each picture from its `name`, `path` and `version` exactly as the media gallery does,
-    for example as a thumbnail grid that opens the full picture. Claude cannot see these pictures, so the text only
-    describes their details (when and where they were posted), not their content. Pictures come from the
-    `get_user_images` tool, so `media` is filled when the user asks for someone's pictures.
+  - `userImages` are filled when the user asks for someone's pictures, for example "Mutasd Kovács Péter utolsó 5
+    GIF-jét". The chat does not load the pictures: call
+    `GET /api/media/by-user/{userId}?limit={limit}&imageKind={imageKind}&forumId={forumId ?? 'ALL'}` (the
+    `MediaDataService.getSavedMediaByUserId(userId, imageKind, forumId ?? 'ALL', limit)`) and show the returned
+    `Media[]` as the media gallery does. Claude
+    does not see the pictures, so the text only says whose pictures are shown. There is at most one block per user.
+    Comment pictures are unchanged: they are still in each comment's `images`.
   - `cadreSheets` are filled when the user asks for someone's cadre sheet (káderlap), for example "Mutasd Kovács
     Péter káderlapját". Each block only carries the `userId`: show that user's cadre sheet, for example by opening
     `/cadre-sheet/{userId}` or embedding the cadre sheet component. When a name matches several users, Claude asks
@@ -176,6 +195,16 @@ export type WordCloudBlock = {
     sheet word cloud makes, and render them with the same component. When `days` is `null`, use the component's
     default window. The text only says whose word cloud is shown and for which period, never which words are in it.
     There is at most one block per user.
+  - `heatmaps` are filled when the user asks for an activity heatmap (hőtérkép), for example "Mutasd Kovács Péter
+    hőtérképét" or "Mutasd a troll címkés felhasználók hőtérképét". The chat does not load the data. With `userId`,
+    load `GET /api/heatmap/user/{userId}` (the `getUserActivityForHeatmap` call of the cadre sheet); with `label`,
+    load `GET /api/heatmap/label/{label}` (`getAggregatedHeatmapForLabel`, which returns `404` when no user has the
+    label). Send the viewer's `ianaTimeZoneId`, as those calls do, and render it with the existing heatmap component.
+    The text only says whose heatmap is shown.
+- **"Who is …?" questions** ("Kicsoda Mr.Jinks?", "Ki az a Jinks?") return the person's cadre sheet: a
+  `cadreSheets` block with their `userId` and the same user in `users`, plus a short introduction in `text` (name,
+  label, member since, last seen). Show the cadre sheet as for an explicit cadre sheet request. When the name
+  matches several users, Claude asks back and sends no block.
 - **`stopReason`**:
 
   | Value        | Meaning |
@@ -335,12 +364,18 @@ this.chat.send(question, conversationId).subscribe({
             break;
          case 'done':
             answer = event.response.text;
-            // render event.response.users / comments / threads as cards, media as a picture grid
+            // render event.response.users / comments / threads as cards
+            for (const images of event.response.userImages) {
+               // for example: GET /api/media/by-user/{images.userId}?limit=…&imageKind=…, shown as a picture grid
+            }
             for (const sheet of event.response.cadreSheets) {
                // for example: this.router.navigate(['/cadre-sheet', sheet.userId]), or show a "Open cadre sheet" button
             }
             for (const cloud of event.response.wordClouds) {
                // for example: getWordCloudByUser(cloud.userId, cloud.days ?? defaultDays, cloud.hungarianStem)
+            }
+            for (const heatmap of event.response.heatmaps) {
+               // heatmap.userId ? getUserActivityForHeatmap(heatmap.userId) : getAggregatedHeatmapForLabel(heatmap.label!)
             }
             break;
       }

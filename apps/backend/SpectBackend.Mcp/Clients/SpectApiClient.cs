@@ -136,15 +136,6 @@ public sealed class SpectApiClient(HttpClient httpClient)
         return await httpClient.GetFromJsonAsync<List<ApiSavedThread>>(url, cancellationToken) ?? [];
     }
 
-    /// <summary>A user's saved pictures, newest first (<c>GET /api/media/by-user/{userId}</c>).</summary>
-    public async Task<List<ApiMediaInfo>> GetUserMediaAsync(string userId, string imageKind, string? forumId,
-        int limit, CancellationToken cancellationToken)
-    {
-        var url = $"api/media/by-user/{Uri.EscapeDataString(userId)}?limit={limit}&imageKind={imageKind}" +
-                  $"&forumId={Uri.EscapeDataString(string.IsNullOrWhiteSpace(forumId) ? "ALL" : forumId)}";
-        return await httpClient.GetFromJsonAsync<List<ApiMediaInfo>>(url, cancellationToken) ?? [];
-    }
-
     // The API returns all regorings of a user, so the stream is read only until enough comments arrived.
     public Task<List<ApiComment>> GetUserRegoringsAsync(string userId, int limit, CancellationToken cancellationToken) =>
         ReadCommentStreamAsync($"api/comments/last-regorings/{Uri.EscapeDataString(userId)}/stream", limit,
@@ -234,23 +225,6 @@ public sealed class ApiSavedMedia
     public string? Path { get; set; }
     public float? Version { get; set; }
     public bool IsAnimated { get; set; }
-}
-
-/// <summary>A saved picture as the media list routes return it (<c>BasicMediaInfo</c>).</summary>
-public sealed class ApiMediaInfo
-{
-    public string? Name { get; set; }
-    public string? AuthorId { get; set; }
-    public bool IsAnimated { get; set; }
-    public DateTime LastTime { get; set; }
-    public string? ResolvedUrl { get; set; }
-    public string? LastForum { get; set; }
-    public int CommentsCount { get; set; }
-    public long Size { get; set; }
-    public string? LastUserId { get; set; }
-    public string? LastUserName { get; set; }
-    public float? Version { get; set; }
-    public string? Path { get; set; }
 }
 
 public sealed class ApiCommentBody

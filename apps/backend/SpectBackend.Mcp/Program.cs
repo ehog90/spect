@@ -44,7 +44,7 @@ builder.Services.AddMcpServer(options =>
             "Use get_recent_user_activity for the most recently active users. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. " +
             "Use search_comments to find comments by text and/or author, and get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords). " +
             "Comments with ImageCount above zero have pictures; get_comment_images returns their thumbnails only. " +
-            "get_user_images lists the pictures a user posted most recently (details only, no image data), and get_forum_threads the newest threads of one forum. " +
+            "get_forum_threads returns the newest threads of one forum. " +
             "When a user has a custom name it takes priority and must be used as the user's name; the Disqus display name is not a former name. " +
             "Time windows are limited to 31 days; pass either lastHours or from/to, not both. Timestamps are ISO 8601; use format_date to show them to the user in the language of the prompt.";
     })
