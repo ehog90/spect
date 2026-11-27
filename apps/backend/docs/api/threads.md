@@ -179,6 +179,48 @@ curl "https://<host>/api/threads/9988776655/stats?hours=6"
 
 ---
 
+## `GET /api/threads/by-forum/{forumId}`
+
+The newest threads of one forum, regardless of age, ordered by `created` descending. Returns a JSON array of
+[Thread objects](#thread-object).
+
+### Route & query parameters
+
+| Name      | In    | Type           | Required | Default | Description |
+|-----------|-------|----------------|----------|---------|-------------|
+| `forumId` | route | string         | yes      | —       | Disqus forum ID (short name), the `disqusId` of a watched forum. |
+| `limit`   | query | integer        | no       | `20`    | Maximum number of threads, 1–200. |
+| `before`  | query | datetime (UTC) | no       | —       | Only threads created before this time. For the next page, pass the `created` of the last thread you received. |
+
+### Responses
+
+| Status | When |
+|--------|------|
+| `200 OK` | The threads, newest first. Empty array when the forum has no threads, or no more before `before`. |
+| `400 Bad Request` | `limit` is outside 1–200, or `before` is not a valid date-time. |
+
+A page with fewer than `limit` threads is the last one.
+
+### Example
+
+```
+GET /api/threads/by-forum/exampleforum?limit=2
+```
+
+```json
+[
+  { "threadId": "9988776655", "cleanTitle": "Newest article", "created": "2026-11-27T08:00:00Z", "forumId": "exampleforum", "lastPush": "2026-11-27T09:00:00Z", "commentCount": 12, "...": "..." },
+  { "threadId": "9988776600", "cleanTitle": "Previous article", "created": "2026-11-26T17:30:00Z", "forumId": "exampleforum", "lastPush": "2026-11-27T07:45:00Z", "commentCount": 85, "...": "..." }
+]
+```
+
+Next page: `GET /api/threads/by-forum/exampleforum?limit=2&before=2026-11-26T17:30:00Z`
+
+The query uses the existing `created` index: MongoDB reads threads newest-first and keeps those of the forum, so a
+forum with few threads among many newer threads of other forums is slower to page through.
+
+---
+
 ## Semantics & caveats
 
 - **How counters are written.** The processor increments `st.<bucket>.c` on every incoming

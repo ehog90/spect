@@ -33,6 +33,29 @@ public sealed class ThreadTools(SpectApiClient spectApi)
         return threads.Select(ThreadDto.From).ToList();
     }
 
+    [McpServerTool(Name = "get_forum_threads", UseStructuredContent = true, Title = "Get last threads of a forum",
+         ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Get the newest threads of one forum, regardless of age, newest first by creation time. Use get_watched_forums to find a forum ID from its name. For older threads pass the Created of the last returned thread as before.")]
+    public async Task<IReadOnlyList<ThreadDto>> GetForumThreads(
+        [Description("Disqus forum ID (short name), the DisqusId of get_watched_forums.")] string forumId,
+        [Description("Maximum number of threads (1-100, default 20).")] int limit = 20,
+        [Description("Only threads created before this time, ISO 8601. Omit for the newest threads.")] string? before = null,
+        CancellationToken cancellationToken = default)
+    {
+        DateTimeOffset? cutoff = null;
+        if (!string.IsNullOrWhiteSpace(before))
+        {
+            cutoff = DateTimeOffset.TryParse(before, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed)
+                ? parsed
+                : throw new ArgumentException("before must be an ISO 8601 date-time.");
+        }
+
+        var threads = await spectApi.GetForumThreadsAsync(forumId, Math.Clamp(limit, 1, 100), cutoff,
+            cancellationToken);
+        return threads.Select(ThreadDto.From).ToList();
+    }
+
     [McpServerTool(Name = "search_threads", UseStructuredContent = true, Title = "Search threads by title", ReadOnly = true, Idempotent = true,
          Destructive = false, OpenWorld = false),
      Description("Search all saved threads, regardless of age, by title or slug text. Use get_last_threads with search instead to limit the search to recently active threads.")]

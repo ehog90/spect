@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-27-1
+
+### Added
+- `SpectBackend.Chat` service (`spect-chat` in `docker-compose.yaml`, port `5040`). `POST /api/chat` answers a question about SPECT data with Claude, which looks the data up with the SPECT MCP tools. The answer streams as Server-Sent Events (`conversation`, `text`, `tool`, then `done` or `error`) with `Accept: text/event-stream`, or comes back as one JSON `ChatResponse`. `DELETE /api/chat/{conversationId}` forgets a conversation. See [`docs/api/chat.md`](docs/api/chat.md).
+- `ChatResponse` returns the Markdown `text` and these blocks, in the shapes the UI already uses: `users` (`User`, as `GET /api/users/{userId}`), `comments` (`Comment`, as `GET /api/comments/{commentId}`), `threads` (`Thread`), `media` (`Media`, as `GET /api/media/by-user/{userId}`), `cadreSheets` (`{ userId }`) and `wordClouds` (`{ userId, days, hungarianStem }`). Every list is an array, empty when there is nothing to show.
+- `media` blocks carry picture details only, never image data: the UI loads the pictures by `name`, `path` and `version` as the media gallery does.
+- `cadreSheets` blocks are returned when the user asks for someone's cadre sheet (káderlap); the UI shows the cadre sheet of each `userId`, as `/cadre-sheet/{userId}`.
+- `wordClouds` blocks (`{ userId, days, hungarianStem }`) are returned when the user asks for someone's word cloud (szófelhő). The chat does not compute it and Claude no longer gets the `get_word_cloud` tool: the UI loads the words from `GET /api/comments/by-user/{userId}/word-cloud` with these parameters and renders them as the cadre sheet does. `days` is `null` when the user named no period.
+- Chat answers in Hungarian call regorings "regorozás", cadre sheets "káderlap" and word clouds "szófelhő".
+- `text` events carry only the answer. Progress notes Claude writes before tool calls are not streamed and are not part of `ChatResponse.text`. A short answer (up to 400 characters) arrives in one `text` event when it is complete; a longer one streams.
+- `GET /api/threads/by-forum/{forumId}` returns the newest threads of one forum by `created` descending, with `limit` (1-200, default 20) and a `before` cursor for paging. It uses the existing `created` index; no index is added. See [`docs/api/threads.md`](docs/api/threads.md#get-apithreadsby-forumforumid).
+- MCP tools `get_user_images` (a user's most recently posted pictures, details only, filterable by kind and forum) and `get_forum_threads` (the newest threads of a forum). The chat uses them for the `media` and `threads` blocks.
+
+### Deployment
+- `docker-compose.yaml`: new `spect-chat` service. It reaches Claude through the Bifrost gateway (`ANTHROPIC_BASE_URL`, which must end in `/anthropic`, and `ANTHROPIC_AUTH_TOKEN`), and is configured with `CHAT_MODEL`, `CHAT_MAX_TOKENS`, `CHAT_EFFORT`, `CHAT_SERVER_FALLBACK` and the mounted `system-prompt.md`.
+- `spect-ui` must route `/api/chat` to `spect-chat:5040` before its general `/api/*` route, with `flush_interval -1` so answers stream. See the Routing section of [`docs/api/chat.md`](docs/api/chat.md#routing).
+
 ## 2026-11-26-1
 
 ### Added

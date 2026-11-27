@@ -58,6 +58,12 @@ builder.Services.AddTransient<ChatService>();
 
 var app = builder.Build();
 
+// The Claude endpoint is the first thing to check when calls fail (for example 405 from a gateway root URL).
+var chatOptions = app.Services.GetRequiredService<ChatOptions>();
+app.Logger.LogInformation("Claude endpoint {BaseUrl}, model {Model}, max tokens {MaxTokens}, effort {Effort}",
+    Environment.GetEnvironmentVariable("ANTHROPIC_BASE_URL") ?? "https://api.anthropic.com (default)",
+    chatOptions.Model, chatOptions.MaxTokens, chatOptions.Effort);
+
 // Streams the answer as server-sent events (conversation, text, tool, then done or error) when the client accepts
 // text/event-stream; otherwise waits and returns the ChatResponse as JSON.
 app.MapPost("/api/chat", async (ChatRequest request, HttpContext context, ChatService chat,

@@ -1,8 +1,9 @@
 # Chat — Claude over the SPECT data
 
 `POST /api/chat` answers a question about SPECT data in natural language. Claude looks the data up with the SPECT
-MCP tools. The answer comes back as Markdown text, plus the users, comments and threads it refers to, in the same
-shapes the rest of the API returns. The answer can stream token by token as Server-Sent Events, or come back as one
+MCP tools. The answer comes back as Markdown text, plus blocks for the users, comments, threads and pictures it refers
+to, in the same shapes the rest of the API returns, and cadre sheet and word cloud blocks when the user asked for
+one. The UI builds cadre sheets and word clouds itself from the parameters in the block. The answer can stream token by token as Server-Sent Events, or come back as one
 JSON response.
 
 The endpoint is served by the `spect-chat` service (port `5040`), not by `spect-api`. See [Routing](#routing).
@@ -55,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"media":[…],"cadreSheets":[…],"wordClouds":[…],"stopReason":"end_turn"}
 
 ```
 
@@ -63,7 +64,7 @@ data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet ír
 |----------------|---------|------|
 | `conversation` | `{ conversationId: string }` | Always first. Store this ID and send it with the next message. |
 | `tool`         | `{ id: string, name: string, status: "started" \| "succeeded" \| "failed" }` | Each time Claude runs a tool. A tool sends `started`, then `succeeded` or `failed`, matched by `id`. Several tools can run at the same time. Use these events to show progress, for example "Searching users…". A failed tool does not fail the answer: Claude sees the error and carries on. |
-| `text`         | `{ delta: string }` | A piece of the answer. Append the deltas in order to build the Markdown text. |
+| `text`         | `{ delta: string }` | A piece of the answer. Append the deltas in order to build the Markdown text. Only the answer is sent: Claude's progress notes before tool calls ("Megkeresem a felhasználót…") never are. So the first `text` event arrives once Claude has started the answer itself: a short answer (up to 400 characters) arrives in one event at the end, a longer one streams from then on. Show the `tool` events as progress until then. |
 | `done`         | [`ChatResponse`](#chatresponse) | Last event of a successful answer. Its `text` is the full answer, the same as all deltas joined, so you can replace the streamed text with it. |
 | `error`        | `{ message: string }` | Last event when the turn failed. `message` can be shown to the user. Nothing from this turn is kept, so the user can send the same message again. |
 
@@ -85,14 +86,15 @@ These are the tool names that can appear in `tool` events, with suggested progre
 | `get_user_comments`, `get_last_comments`, `get_comment_count`, `search_comments` | Searching comments |
 | `get_comment_parents`, `get_comment_replies`, `get_comment_thread_context` | Reading the discussion |
 | `get_comment_images` | Looking at images |
-| `get_word_cloud` | Counting words |
-| `get_last_threads`, `get_threads_today`, `search_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
-| `get_last_regorings`, `get_user_regorings` | Looking up regorings |
+| `get_user_images` | Looking up pictures |
+| `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
+| `get_last_regorings`, `get_user_regorings` | Looking up regorozások |
 | `get_recent_user_activity`, `get_watched_forum`, `get_watched_forums` | Checking activity |
 | `format_date` | Formatting dates |
 
 New tools can be added to the MCP server at any time, so fall back to a generic label ("Working…") for names not in
-this table. The internal `show_results` tool never appears in `tool` events.
+this table. The internal `show_results` tool never appears in `tool` events, and neither does `get_word_cloud`:
+the chat does not compute word clouds, it returns a [word cloud block](#chatresponse) instead.
 
 ---
 
@@ -107,6 +109,7 @@ same object as the payload of the `done` event.
 
 ```ts
 import { Comment } from '@app/types/comment.type';
+import { Media } from '@app/types/media.type';
 import { Thread } from '@app/types/thread.type';
 import { User } from '@app/types/user.type';
 
@@ -120,23 +123,59 @@ export type ChatResponse = {
    comments: Comment[];
    /** Threads the answer is about, most relevant first. */
    threads: Thread[];
+   /** Pictures to show, most relevant first. Only the details: the UI loads the images itself. */
+   media: Media[];
+   /** Cadre sheets the user asked for. Open or embed the cadre sheet of each user. */
+   cadreSheets: CadreSheetBlock[];
+   /** Word clouds the user asked for. Build and show each one, the chat does not compute them. */
+   wordClouds: WordCloudBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
+};
+
+export type CadreSheetBlock = {
+   /** Disqus user ID, as in the `/cadre-sheet/:userId` route. */
+   userId: string;
+};
+
+/** Parameters of `GET /api/comments/by-user/{userId}/word-cloud`. */
+export type WordCloudBlock = {
+   /** Disqus user ID. */
+   userId: string;
+   /** Look-back window in days (1-365). `null` when the user named no period: use the UI's default. */
+   days: number | null;
+   /** Merge inflected Hungarian word forms. `true` unless the user asked for exact word forms. */
+   hungarianStem: boolean;
 };
 ```
 
 - **`text`** is Markdown: headings, lists, bold and tables. Render it as Markdown, and sanitise the HTML, because the
   text can quote comment content. It is in the language of the user's message.
-- **`users`, `comments`, `threads`** are the entities Claude chose to show next to its answer. They use the existing
-  UI types, so render them with the existing user, comment and thread components, as cards below or beside the
-  text. The text refers to them by name or title and does not repeat their details. All three lists can be empty,
-  for example when the answer is a count or a general summary.
+- **`users`, `comments`, `threads`, `media`, `cadreSheets`, `wordClouds`** are the blocks Claude chose to show next to its answer.
+  They use the existing UI types, so render them with the existing components, below or beside the text. The text
+  refers to them by name or title and does not repeat their details. Every list can be empty, for example when the
+  answer is a count or a general summary; a turn without blocks returns empty arrays, never `null`.
   - `users` are the same objects `GET /api/users/{userId}` returns, without `hourlyStatistics`,
     `activityByForum` and `benchmarkHistory` (those are `null`).
   - `comments` are the same objects `GET /api/comments/{commentId}` returns, including `images` and `votesData`.
   - `threads` match the `Thread` type, with `lastPush` added. `signedLink` and `message` are always `null`.
     `created`, `lastPush` and `commentCount` are empty (default date, `0`) when the thread was only seen as the
     thread of a comment.
+  - `media` are the same objects `GET /api/media/by-user/{userId}` returns (the `Media` type). The chat never sends
+    image data: load and show each picture from its `name`, `path` and `version` exactly as the media gallery does,
+    for example as a thumbnail grid that opens the full picture. Claude cannot see these pictures, so the text only
+    describes their details (when and where they were posted), not their content. Pictures come from the
+    `get_user_images` tool, so `media` is filled when the user asks for someone's pictures.
+  - `cadreSheets` are filled when the user asks for someone's cadre sheet (káderlap), for example "Mutasd Kovács
+    Péter káderlapját". Each block only carries the `userId`: show that user's cadre sheet, for example by opening
+    `/cadre-sheet/{userId}` or embedding the cadre sheet component. When a name matches several users, Claude asks
+    back instead of sending a block. Usually there is one block; show each when there are more.
+  - `wordClouds` are filled when the user asks for someone's word cloud (szófelhő), for example "Mutasd Kovács Péter
+    szófelhőjét az elmúlt két hétből". The chat does not count the words: load them with
+    `GET /api/comments/by-user/{userId}/word-cloud?days={days}&hungarianStem={hungarianStem}`, the call the cadre
+    sheet word cloud makes, and render them with the same component. When `days` is `null`, use the component's
+    default window. The text only says whose word cloud is shown and for which period, never which words are in it.
+    There is at most one block per user.
 - **`stopReason`**:
 
   | Value        | Meaning |
@@ -296,7 +335,13 @@ this.chat.send(question, conversationId).subscribe({
             break;
          case 'done':
             answer = event.response.text;
-            // render event.response.users / comments / threads as cards
+            // render event.response.users / comments / threads as cards, media as a picture grid
+            for (const sheet of event.response.cadreSheets) {
+               // for example: this.router.navigate(['/cadre-sheet', sheet.userId]), or show a "Open cadre sheet" button
+            }
+            for (const cloud of event.response.wordClouds) {
+               // for example: getWordCloudByUser(cloud.userId, cloud.days ?? defaultDays, cloud.hungarianStem)
+            }
             break;
       }
    },

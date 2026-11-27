@@ -84,6 +84,25 @@ namespace SpectBackend.Controllers
             }
         }
 
+        /// <summary>Returns the newest threads of one forum, by creation time descending.</summary>
+        /// <param name="forumId">Disqus forum ID (short name).</param>
+        /// <param name="limit">Maximum number of results (1–200, default 20).</param>
+        /// <param name="before">Only threads created before this time; pass the <c>created</c> of the last thread of the previous page.</param>
+        /// <returns>200 with the threads (empty when the forum has none); 400 when <paramref name="limit"/> is out of range.</returns>
+        [HttpGet("by-forum/{forumId}")]
+        public async Task<ActionResult<IEnumerable<SavedThread>>> GetLastThreadsOfForum([FromRoute] string forumId,
+            CancellationToken cancellationToken, [FromQuery] int limit = 20, [FromQuery] DateTime? before = null)
+        {
+            if (limit is < 1 or > 200)
+            {
+                return new BadRequestResult();
+            }
+
+            var result = await _mongoDao.GetLastThreadsOfForumAsync(forumId, limit,
+                before?.ToUniversalTime(), cancellationToken);
+            return new OkObjectResult(result);
+        }
+
         /// <summary>Returns threads that received comments today (UTC), optionally filtered by title/slug.</summary>
         /// <param name="search">Optional title/slug filter.</param>
         /// <param name="limit">Maximum number of results (default 100).</param>

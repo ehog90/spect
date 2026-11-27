@@ -20,19 +20,24 @@ public sealed class EntityResolver(HttpClient spectApi, ILogger<EntityResolver> 
         MaxDepth = 512
     };
 
-    public async Task<(List<User> Users, List<Comment> Comments, List<SavedThread> Threads)> ResolveAsync(
-        EntitySelection selection, IReadOnlyDictionary<string, SavedThread> knownThreads,
-        CancellationToken cancellationToken)
+    public async Task<(List<User> Users, List<Comment> Comments, List<SavedThread> Threads, List<BasicMediaInfo> Media)>
+        ResolveAsync(EntitySelection selection, KnownEntities known, CancellationToken cancellationToken)
     {
         var users = FetchAllAsync<User>(selection.UserIds, id => $"api/users/{Uri.EscapeDataString(id)}",
             cancellationToken);
         var comments = FetchAllAsync<Comment>(selection.CommentIds,
             id => $"api/comments/{Uri.EscapeDataString(id)}", cancellationToken);
-        var threads = selection.ThreadIds
-            .Select(id => knownThreads.GetValueOrDefault(id))
-            .OfType<SavedThread>()
-            .ToList();
-        return (await users, await comments, threads);
+        List<SavedThread> threads;
+        List<BasicMediaInfo> media;
+        lock (known)
+        {
+            threads = selection.ThreadIds.Select(id => known.Threads.GetValueOrDefault(id))
+                .OfType<SavedThread>().ToList();
+            media = selection.MediaNames.Select(name => known.Media.GetValueOrDefault(name))
+                .OfType<BasicMediaInfo>().ToList();
+        }
+
+        return (await users, await comments, threads, media);
     }
 
     private async Task<List<T>> FetchAllAsync<T>(IReadOnlyList<string> ids, Func<string, string> url,
@@ -80,16 +85,37 @@ public sealed class EntitySelection
     private readonly List<string> _userIds = [];
     private readonly List<string> _commentIds = [];
     private readonly List<string> _threadIds = [];
+    private readonly List<string> _mediaNames = [];
+    private readonly List<string> _cadreSheetUserIds = [];
 
     public IReadOnlyList<string> UserIds => _userIds;
     public IReadOnlyList<string> CommentIds => _commentIds;
     public IReadOnlyList<string> ThreadIds => _threadIds;
+    public IReadOnlyList<string> MediaNames => _mediaNames;
+    public IReadOnlyList<string> CadreSheetUserIds => _cadreSheetUserIds;
 
-    public void Add(IEnumerable<string> userIds, IEnumerable<string> commentIds, IEnumerable<string> threadIds)
+    public void Add(IEnumerable<string> userIds, IEnumerable<string> commentIds, IEnumerable<string> threadIds,
+        IEnumerable<string> mediaNames, IEnumerable<string> cadreSheetUserIds)
     {
         AddDistinct(_userIds, userIds);
         AddDistinct(_commentIds, commentIds);
         AddDistinct(_threadIds, threadIds);
+        AddDistinct(_mediaNames, mediaNames);
+        AddDistinct(_cadreSheetUserIds, cadreSheetUserIds);
+    }
+
+    private readonly List<WordCloudBlock> _wordClouds = [];
+
+    /// <summary>Word clouds the client builds itself, one per user (a later request for a user replaces the earlier).</summary>
+    public IReadOnlyList<WordCloudBlock> WordClouds => _wordClouds;
+
+    public void AddWordClouds(IEnumerable<WordCloudBlock> wordClouds)
+    {
+        foreach (var wordCloud in wordClouds)
+        {
+            _wordClouds.RemoveAll(existing => existing.UserId == wordCloud.UserId);
+            _wordClouds.Add(wordCloud);
+        }
     }
 
     private static void AddDistinct(List<string> target, IEnumerable<string> values)

@@ -14,8 +14,8 @@ public sealed class Conversation(string id)
 
     public List<BetaMessageParam> Messages { get; } = [];
 
-    /// <summary>Threads seen in tool results, by thread ID (see <see cref="Responses.ThreadExtractor"/>).</summary>
-    public Dictionary<string, SavedThread> KnownThreads { get; } = new(StringComparer.Ordinal);
+    /// <summary>Threads and pictures seen in tool results (see <see cref="Responses.EntityExtractor"/>).</summary>
+    public Responses.KnownEntities Known { get; } = new();
 
     public DateTimeOffset LastUsed { get; set; } = DateTimeOffset.UtcNow;
 }

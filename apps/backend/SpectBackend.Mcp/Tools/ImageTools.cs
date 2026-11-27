@@ -49,4 +49,26 @@ public sealed class ImageTools(SpectApiClient spectApi, MediaThumbnailStore thum
 
         return new CallToolResult { Content = content };
     }
+
+    [McpServerTool(Name = "get_user_images", UseStructuredContent = true, Title = "Get user's last pictures",
+         ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Get the pictures (images and GIFs) a user posted most recently, newest first. Returns the picture details only, not the pictures: you cannot see them, but a client can load and show them by Name and Path. Use get_comment_images to look at the pictures of a comment. Returns an empty list when the user has no saved pictures.")]
+    public async Task<IReadOnlyList<MediaDto>> GetUserImages(
+        [Description("Disqus user ID. Use search_users to find it when only a name is known.")] string userId,
+        [Description("Maximum number of pictures (1-50, default 12).")] int limit = 12,
+        [Description("Which pictures: all (default), static (still images) or animated (GIFs).")] string kind = "all",
+        [Description("Only pictures posted in this Disqus forum ID. Omit for all forums.")] string? forumId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var imageKind = kind.Trim().ToLowerInvariant() switch
+        {
+            "all" or "" => "ALL",
+            "static" => "STATIC",
+            "animated" => "ANIMATED",
+            _ => throw new ArgumentException("kind must be all, static or animated.")
+        };
+        var media = await spectApi.GetUserMediaAsync(userId, imageKind, forumId, Math.Clamp(limit, 1, 50),
+            cancellationToken);
+        return media.Select(MediaDto.From).ToList();
+    }
 }

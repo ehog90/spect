@@ -37,7 +37,7 @@ public sealed class ChatService(
         try
         {
             await emit(ChatEvents.Conversation, new ChatEvents.ConversationEvent(conversation.Id));
-            var (mcpTools, instructions) = await mcp.GetToolsAsync(cancellationToken);
+            var (mcpTools, instructions) = await mcp.GetToolsAsync(ClientSideTools, cancellationToken);
             List<BetaToolUnion> tools = [.. mcpTools, ShowResultsTool];
             List<BetaTextBlockParam> system = [new() { Text = SystemPrompt(options.SystemPrompt, instructions) }];
 
@@ -59,9 +59,7 @@ public sealed class ChatService(
                     OutputConfig = BetaOutputConfig.FromRawUnchecked(new Dictionary<string, JsonElement>
                     {
                         ["effort"] = JsonSerializer.SerializeToElement(options.Effort)
-                    }),
-                    // Caches tools + system prompt + history up to the last message.
-                    CacheControl = new BetaCacheControlEphemeral()
+                    })
                 };
                 if (options.ServerFallback)
                 {
@@ -73,7 +71,8 @@ public sealed class ChatService(
                     };
                 }
 
-                var message = await StreamAsync(parameters, text, emit, cancellationToken);
+                var streamed = new StreamedText();
+                var message = await StreamAsync(parameters, streamed, emit, cancellationToken);
 
                 conversation.Messages.Add(new BetaAssistantMessageParam
                 {
@@ -82,6 +81,13 @@ public sealed class ChatService(
                 stopReason = message.StopReason?.Raw();
                 if (stopReason != "tool_use")
                 {
+                    // The answer: send what was held back, and keep only this call's text.
+                    if (streamed.Held.Length > 0)
+                    {
+                        await emit(ChatEvents.Text, new ChatEvents.TextEvent(streamed.Held.ToString()));
+                    }
+
+                    text.Clear().Append(streamed.All);
                     break;
                 }
 
@@ -114,10 +120,12 @@ public sealed class ChatService(
                 text.Append(refusalNote);
             }
 
-            var (users, comments, threads) =
-                await entityResolver.ResolveAsync(selection, conversation.KnownThreads, cancellationToken);
+            var (users, comments, threads, media) =
+                await entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
+            var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
             conversation.LastUsed = DateTimeOffset.UtcNow;
-            return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, stopReason);
+            return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, media, cadreSheets,
+                selection.WordClouds, stopReason);
         }
         catch
         {
@@ -132,28 +140,62 @@ public sealed class ChatService(
         }
     }
 
-    private Task<BetaMessage> StreamAsync(MessageCreateParams parameters, StringBuilder text, EmitEvent emit,
+    private Task<BetaMessage> StreamAsync(MessageCreateParams parameters, StreamedText streamed, EmitEvent emit,
         CancellationToken cancellationToken) =>
-        // The SDK builds the final message; text deltas are forwarded to the client on the way through.
-        ForwardText(anthropic.Beta.Messages.CreateStreaming(parameters, cancellationToken), text, emit).Aggregate();
+        // The SDK builds the final message; answer text is forwarded to the client on the way through.
+        ForwardText(anthropic.Beta.Messages.CreateStreaming(parameters, cancellationToken), streamed, emit).Aggregate();
 
+    /// <summary>
+    /// Text Claude writes before a tool call ("Megkeresem a felhasználót…") is progress narration, not the answer,
+    /// so it is never sent. Text is held back until it is clearly the answer: once it is longer than
+    /// <see cref="StreamedText.HoldLimit"/>, it streams live; a shorter answer is sent when the call ends. When a
+    /// tool call starts, the held text is dropped and nothing more of that call is sent.
+    /// </summary>
     private static async IAsyncEnumerable<BetaRawMessageStreamEvent> ForwardText(
-        IAsyncEnumerable<BetaRawMessageStreamEvent> stream, StringBuilder text, EmitEvent emit)
+        IAsyncEnumerable<BetaRawMessageStreamEvent> stream, StreamedText streamed, EmitEvent emit)
     {
-        var separate = text.Length > 0;
         await foreach (var streamEvent in stream)
         {
-            if (streamEvent.TryPickContentBlockDelta(out var blockDelta) &&
-                blockDelta.Delta.TryPickText(out var textDelta))
+            if (streamEvent.TryPickContentBlockStart(out var blockStart) &&
+                blockStart.ContentBlock.TryPickBetaToolUse(out _))
             {
-                var delta = separate ? "\n\n" + textDelta.Text : textDelta.Text;
-                separate = false;
-                text.Append(delta);
-                await emit(ChatEvents.Text, new ChatEvents.TextEvent(delta));
+                streamed.ToolCall = true;
+                streamed.Held.Clear();
+            }
+            else if (!streamed.ToolCall && streamEvent.TryPickContentBlockDelta(out var blockDelta) &&
+                     blockDelta.Delta.TryPickText(out var textDelta))
+            {
+                streamed.All.Append(textDelta.Text);
+                if (streamed.Live)
+                {
+                    await emit(ChatEvents.Text, new ChatEvents.TextEvent(textDelta.Text));
+                }
+                else
+                {
+                    streamed.Held.Append(textDelta.Text);
+                    if (streamed.Held.Length > StreamedText.HoldLimit)
+                    {
+                        streamed.Live = true;
+                        await emit(ChatEvents.Text, new ChatEvents.TextEvent(streamed.Held.ToString()));
+                        streamed.Held.Clear();
+                    }
+                }
             }
 
             yield return streamEvent;
         }
+    }
+
+    /// <summary>Text of one model call, and how much of it has been sent to the client.</summary>
+    private sealed class StreamedText
+    {
+        /// <summary>Progress narration is a sentence or two; text longer than this is treated as the answer.</summary>
+        public const int HoldLimit = 400;
+
+        public StringBuilder All { get; } = new();
+        public StringBuilder Held { get; } = new();
+        public bool Live { get; set; }
+        public bool ToolCall { get; set; }
     }
 
     private async Task<BetaToolResultBlockParam> RunToolAsync(BetaToolUseBlock toolUse, Conversation conversation,
@@ -164,7 +206,9 @@ public sealed class ChatService(
             lock (selection)
             {
                 selection.Add(ReadIds(toolUse.Input, "userIds"), ReadIds(toolUse.Input, "commentIds"),
-                    ReadIds(toolUse.Input, "threadIds"));
+                    ReadIds(toolUse.Input, "threadIds"), ReadIds(toolUse.Input, "mediaNames"),
+                    ReadIds(toolUse.Input, "cadreSheetUserIds"));
+                selection.AddWordClouds(ReadWordClouds(toolUse.Input));
             }
 
             return new BetaToolResultBlockParam
@@ -180,9 +224,9 @@ public sealed class ChatService(
             var result = await mcp.CallAsync(toolUse.Name, toolUse.Input, cancellationToken);
             if (result.IsError != true && result.StructuredContent is { } structured)
             {
-                lock (conversation.KnownThreads)
+                lock (conversation.Known)
                 {
-                    ThreadExtractor.Collect(structured, conversation.KnownThreads);
+                    EntityExtractor.Collect(structured, conversation.Known);
                 }
             }
 
@@ -284,14 +328,53 @@ public sealed class ChatService(
                 .Take(50)
             : [];
 
+    private static IEnumerable<WordCloudBlock> ReadWordClouds(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("wordClouds", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (var item in value.EnumerateArray().Take(10))
+        {
+            if (item.ValueKind != JsonValueKind.Object ||
+                !item.TryGetProperty("userId", out var userId) ||
+                userId.ValueKind is not (JsonValueKind.String or JsonValueKind.Number) ||
+                userId.ToString().Trim() is not { Length: > 0 } id)
+            {
+                continue;
+            }
+
+            int? days = item.TryGetProperty("days", out var daysValue) && daysValue.TryGetInt32(out var parsedDays)
+                ? Math.Clamp(parsedDays, 1, 365)
+                : null;
+            var stem = !item.TryGetProperty("hungarianStem", out var stemValue) ||
+                       stemValue.ValueKind != JsonValueKind.False;
+            yield return new WordCloudBlock(id, days, stem);
+        }
+    }
+
+    /// <summary>
+    /// MCP tools Claude does not get, because the client does that work: for a word cloud the chat returns a
+    /// <see cref="WordCloudBlock"/> and the UI builds the cloud itself.
+    /// </summary>
+    private static readonly IReadOnlySet<string> ClientSideTools = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "get_word_cloud"
+    };
+
     private static BetaTool ShowResultsTool { get; } = new()
     {
         Name = ShowResultsToolName,
         Description =
-            "Attach users, comments and threads to your answer. The client shows each one as a card next to your " +
-            "text, with all its details (names, status, comment text and images, thread title and link). Call it " +
-            "once, just before writing your final answer, with the IDs of the entities your answer is about, " +
-            "most relevant first. Skip it when the answer is not about specific users, comments or threads.",
+            "Attach users, comments, threads, pictures, cadre sheets and word clouds to your answer. The client " +
+            "shows each one next to your text with all its details (names, status, comment text and images, thread " +
+            "title and link), and shows pictures as a gallery. It is the only way to show the user a picture: the " +
+            "pictures of get_user_images cannot be seen by you, but the client loads them by media name. The " +
+            "client also builds cadre sheets and word clouds itself from the parameters you give. Call it once, " +
+            "just before writing your final answer, with the IDs of the entities your answer is about, most " +
+            "relevant first. Skip it when the answer is not about specific users, comments, threads or pictures " +
+            "and no cadre sheet or word cloud was asked for.",
         InputSchema = InputSchema.FromRawUnchecked(new Dictionary<string, JsonElement>
         {
             ["type"] = JsonSerializer.SerializeToElement("object"),
@@ -299,7 +382,31 @@ public sealed class ChatService(
             {
                 ["userIds"] = IdArray("Disqus user IDs (UserId / AuthorUserId)."),
                 ["commentIds"] = IdArray("Disqus comment IDs (DisqusId of comments)."),
-                ["threadIds"] = IdArray("Disqus thread IDs (ThreadId).")
+                ["threadIds"] = IdArray("Disqus thread IDs (ThreadId)."),
+                ["mediaNames"] = IdArray("Picture media names (Name of get_user_images results)."),
+                ["cadreSheetUserIds"] = IdArray(
+                    "Disqus user IDs whose cadre sheet (káderlap: the user's full profile page) the user asked " +
+                    "for. The client opens it. Find the ID with search_users first when only a name is known."),
+                ["wordClouds"] = new
+                {
+                    type = "array",
+                    maxItems = 10,
+                    description =
+                        "Word clouds (szófelhő) the user asked for, one per user. The client builds and shows the " +
+                        "cloud from these parameters; you do not see the words, so do not describe them.",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new Dictionary<string, object>
+                        {
+                            ["userId"] = new { type = "string", description = "Disqus user ID. Find it with search_users when only a name is known." },
+                            ["days"] = new { type = "integer", minimum = 1, maximum = 365, description = "Look back this many days from now. Omit when the user did not name a period; the client then uses its default." },
+                            ["hungarianStem"] = new { type = "boolean", description = "Merge inflected Hungarian word forms (default true). Set false only when the user asks for exact word forms." }
+                        },
+                        required = new[] { "userId" },
+                        additionalProperties = false
+                    }
+                }
             }),
             ["additionalProperties"] = JsonSerializer.SerializeToElement(false)
         })

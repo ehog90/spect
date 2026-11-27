@@ -14,18 +14,23 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
     private readonly SemaphoreSlim _connectLock = new(1, 1);
     private readonly ILogger _logger = loggerFactory.CreateLogger<SpectMcpTools>();
     private McpClient? _client;
-    private IReadOnlyList<BetaToolUnion> _definitions = [];
+    private IReadOnlyList<(string Name, BetaToolUnion Definition)> _definitions = [];
     private string? _instructions;
 
     /// <summary>MCP server endpoint, from <c>MCP_URL</c> (default <c>http://localhost:5030/mcp</c>).</summary>
     private Uri Endpoint => new(configuration["MCP_URL"] ?? "http://localhost:5030/mcp");
 
     /// <summary>Connects on first use and returns the tool definitions and the server's instructions.</summary>
+    /// <param name="exclude">Names of MCP tools Claude must not get, because the client does that work itself.</param>
     public async Task<(IReadOnlyList<BetaToolUnion> Tools, string? Instructions)> GetToolsAsync(
-        CancellationToken cancellationToken)
+        IReadOnlySet<string> exclude, CancellationToken cancellationToken)
     {
         await EnsureConnectedAsync(cancellationToken);
-        return (_definitions, _instructions);
+        var tools = _definitions
+            .Where(tool => !exclude.Contains(tool.Name))
+            .Select(tool => tool.Definition)
+            .ToList();
+        return (tools, _instructions);
     }
 
     /// <summary>Runs a tool on the MCP server. A failed call is returned as a result with <c>IsError</c> set.</summary>
@@ -81,7 +86,9 @@ public sealed class SpectMcpTools(IConfiguration configuration, ILoggerFactory l
             }, loggerFactory, cancellationToken);
 
             var tools = await client.ListToolsAsync(cancellationToken: cancellationToken);
-            _definitions = tools.Select(tool => (BetaToolUnion)ToDefinition(tool.ProtocolTool)).ToList();
+            _definitions = tools
+                .Select(tool => (tool.ProtocolTool.Name, (BetaToolUnion)ToDefinition(tool.ProtocolTool)))
+                .ToList();
             _instructions = client.ServerInstructions;
             _client = client;
             _logger.LogInformation("Connected to MCP server {Endpoint} with {Count} tools", Endpoint, tools.Count);

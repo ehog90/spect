@@ -1006,6 +1006,27 @@ namespace SpectBackend.Services
         }
 
 
+        // No dedicated index: the existing { Created: -1 } index walks threads newest-first and the forum
+        // filter is applied along the way, so the query stops after `limit` matches.
+        public async Task<List<SavedThread>> GetLastThreadsOfForumAsync(string forumId, int limit, DateTime? before,
+            CancellationToken cancellationToken = default)
+        {
+            var filter = Builders<SavedThread>.Filter.Eq(x => x.ForumId, forumId);
+            if (before is { } cutoff)
+            {
+                filter &= Builders<SavedThread>.Filter.Lt(x => x.Created, cutoff);
+            }
+
+            var findOptions = new FindOptions<SavedThread>
+            {
+                Sort = Builders<SavedThread>.Sort.Descending(x => x.Created),
+                Limit = limit,
+                Projection = ThreadListProjection
+            };
+            using var result = await _threads.FindAsync(filter, findOptions, cancellationToken);
+            return await result.ToListAsync(cancellationToken);
+        }
+
         public async Task<List<Comment>> GetCommentsForThreadAsync(string threadId, DateTime from,
             CancellationToken cancellationToken = default)
         {
