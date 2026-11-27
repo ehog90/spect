@@ -140,7 +140,8 @@ export class ChatPageComponent {
       };
       this.messages.update((list) => [...list, user, answer]);
       this.draft.set('');
-      this.resizeInput();
+      // The emptied value reaches the field on the next render; measure it then.
+      this.afterRender(() => this.resizeInput());
       this.following.set(true);
       this.afterRender(() => this.scrollToEnd('smooth'));
 
@@ -185,7 +186,10 @@ export class ChatPageComponent {
       this.conversationId.set(null);
       this.messages.set([]);
       this.draft.set('');
-      this.afterRender(() => this.input()?.nativeElement.focus());
+      this.afterRender(() => {
+         this.resizeInput();
+         this.input()?.nativeElement.focus();
+      });
    }
 
    public async copy(message: ChatAssistantMessage): Promise<void> {
@@ -366,13 +370,24 @@ export class ChatPageComponent {
       });
    }
 
-   /** The field grows with its text up to a few lines, then scrolls. */
+   /**
+    * The field grows with its text up to a few lines, then scrolls. The scrollbar is only switched on past that
+    * limit: the line height is fractional and `scrollHeight` is rounded, which otherwise leaves a sub-pixel overflow
+    * that Windows' classic scrollbars show on every line.
+    */
    private resizeInput(): void {
       const el = this.input()?.nativeElement;
       if (!el) return;
+      const style = getComputedStyle(el);
+      const line = parseFloat(style.lineHeight) || 22;
+      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const max = Math.ceil(line * MAX_INPUT_ROWS + padding);
+
+      el.style.overflowY = 'hidden';
       el.style.height = 'auto';
-      const line = parseFloat(getComputedStyle(el).lineHeight) || 22;
-      el.style.height = `${Math.min(el.scrollHeight, line * MAX_INPUT_ROWS)}px`;
+      const content = Math.ceil(el.scrollHeight);
+      el.style.height = `${Math.min(content, max)}px`;
+      el.style.overflowY = content > max ? 'auto' : 'hidden';
    }
 
    // #endregion Layout
