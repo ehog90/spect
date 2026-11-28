@@ -2,7 +2,7 @@
    display: block;
 }
 
-.thread-comment {
+.compact-comment {
    --tc-bg-resolved: var(--tc-bg, #1c1f27);
    --tc-fg-resolved: var(--tc-fg, #ffffff);
    --swipe-progress: 0;
@@ -19,9 +19,7 @@
       transparent 60%
    );
    // Lifted off the page by neutral shadows only: a tight contact shadow and a soft ambient one.
-   --tc-elevation:
-      0 1px 2px rgba(0, 0, 0, 0.45),
-      0 0.5rem 1.1rem -0.2rem rgba(0, 0, 0, 0.5);
+   --tc-elevation: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0.5rem 1.1rem -0.2rem rgba(0, 0, 0, 0.5);
    box-shadow: var(--tc-elevation);
    transition:
       background-color 0.35s ease,

@@ -84,6 +84,8 @@ export class SlidingWordCloudComponent {
 
    public readonly playing = signal(false);
    public readonly speeds = SPEEDS;
+   /** Same as the loading placeholder (26rem), so the cloud keeps one height while it plays or slides. */
+   public readonly cloudHeight = 416;
    public readonly speedIndex = signal(0);
    public readonly moveMs = computed(() =>
       this.playing() ? Math.round(SPEEDS[this.speedIndex()].stepMs * PLAY_MOVE_OVERLAP) : WORD_CLOUD_MOVE_MS,

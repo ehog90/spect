@@ -34,13 +34,13 @@ function hasExcessiveLineBreaks(raw: string): boolean {
 }
 
 /**
- * Slim comment card for the thread view. It is tinted by the commenter's avatar palette (like the
+ * Slim comment card shared by the thread view (chronology) and the chat. It is tinted by the commenter's avatar palette (like the
  * user badge) instead of the forum colours, and keeps the swipe gestures of the regular comment.
  */
 @Component({
-   selector: 'regor-thread-comment',
-   templateUrl: './thread-comment.component.html',
-   styleUrls: ['./thread-comment.component.scss'],
+   selector: 'regor-compact-comment',
+   templateUrl: './compact-comment.component.html',
+   styleUrls: ['./compact-comment.component.scss'],
    imports: [
       CommentActionsComponent,
       CommentBodyComponent,
@@ -51,7 +51,7 @@ function hasExcessiveLineBreaks(raw: string): boolean {
       FaIconComponent,
    ],
 })
-export class ThreadCommentComponent extends WithUserStatus {
+export class CompactCommentComponent extends WithUserStatus {
    private readonly modalWindowService = inject(ModalWindowService);
    private readonly store = inject(Store);
    private readonly actions = viewChild(CommentActionsComponent);
@@ -74,7 +74,9 @@ export class ThreadCommentComponent extends WithUserStatus {
    public readonly swipeProgress = signal(0);
    public readonly swipeDirection = signal<'left' | 'right' | null>(null);
    /** Comments with a wall of line breaks start folded; the notice unfolds them. */
-   public readonly tooManyLineBreaks = computed(() => hasExcessiveLineBreaks(this.comment().commentBody.message.raw));
+   public readonly tooManyLineBreaks = computed(() =>
+      hasExcessiveLineBreaks(this.comment().commentBody.message.raw),
+   );
    public readonly expanded = linkedSignal(() => !this.tooManyLineBreaks());
    private readonly theme = this.store.selectSignal(GenericState.getTheme);
    /** Used while the avatar yields no colours (not loaded, unreadable, blocked or deleted user). */

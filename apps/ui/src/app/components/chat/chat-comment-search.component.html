@@ -1,0 +1,129 @@
+<section class="ccs" [class.ccs-live]="state() === 'streaming'" aria-label="Komment találatok">
+   <header class="ccs-head">
+      <span class="ccs-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'magnifying-glass']" /></span>
+      <div class="ccs-heading">
+         <span class="ccs-title">Kommentek</span>
+         <span class="ccs-status" aria-live="polite">
+            @switch (state()) {
+               @case ('streaming') {
+                  <span class="ccs-pulse" aria-hidden="true"></span>Keresés…
+                  @if (comments().length > 0) {
+                     <span class="ccs-count">{{ comments().length }}</span>
+                  }
+               }
+               @case ('done') {
+                  @if (comments().length === 0) {
+                     Nincs találat
+                  } @else {
+                     <span class="ccs-count">{{ comments().length }}</span>
+                     {{ capped() ? 'legfrissebb találat' : 'találat' }}
+                  }
+               }
+               @case ('error') {
+                  Hiba a keresésben
+               }
+            }
+         </span>
+      </div>
+      @if (searchPageParams(); as params) {
+         <a
+            class="ccs-open"
+            [routerLink]="['/comment-search']"
+            [queryParams]="params"
+            title="Megnyitás a keresőben"
+         >
+            <span class="ccs-open-text">Keresőben</span>
+            <fa-icon [icon]="['fas', 'arrow-up-right-from-square']" />
+         </a>
+      }
+   </header>
+
+   <!-- The query itself: what was searched for, so the list can be read against it. -->
+   <dl class="ccs-query">
+      @if (texts().length > 0) {
+         <div class="ccs-facet">
+            <dt><fa-icon [icon]="['fas', 'quote-left']" /><span class="ccs-sr">Kulcsszavak</span></dt>
+            <dd class="ccs-terms">
+               @for (text of texts(); track text; let last = $last) {
+                  <span class="ccs-term">{{ text }}</span>
+                  @if (!last) {
+                     <span class="ccs-op" [class.ccs-op-or]="search().contains === 'OR'">{{
+                        operatorLabel()
+                     }}</span>
+                  }
+               }
+            </dd>
+         </div>
+      }
+      @if (userIds().length > 0) {
+         <div class="ccs-facet">
+            <dt><fa-icon [icon]="['fas', 'user']" /><span class="ccs-sr">Szerzők</span></dt>
+            <dd>
+               @for (userId of userIds(); track userId) {
+                  <button
+                     type="button"
+                     class="ccs-user"
+                     title="Káderlap megnyitása"
+                     (click)="userOpened.emit(userId)"
+                  >
+                     <regor-user-badge [userId]="userId" [removeEnabled]="false" />
+                  </button>
+               }
+            </dd>
+         </div>
+      }
+      @if (forumIds().length > 0) {
+         <div class="ccs-facet">
+            <dt><fa-icon [icon]="['fas', 'layer-group']" /><span class="ccs-sr">Fórumok</span></dt>
+            <dd>
+               @for (forumId of forumIds(); track forumId) {
+                  <span class="ccs-chip">
+                     <regor-forum-glyph class="ccs-glyph" [forumId]="forumId" [showFallback]="false" />
+                     {{ forumName()(forumId) }}
+                  </span>
+               }
+            </dd>
+         </div>
+      }
+      <div class="ccs-facet ccs-facet-limit">
+         <dt><fa-icon [icon]="['fas', 'list-ol']" /><span class="ccs-sr">Legfeljebb</span></dt>
+         <dd>
+            <span class="ccs-chip ccs-chip-quiet">max. {{ limit() }}</span>
+         </dd>
+      </div>
+   </dl>
+
+   @if (comments().length > 0) {
+      <ul class="ccs-list" role="list">
+         @for (comment of visible(); track comment.commentBody.disqusId) {
+            <li animate.enter="ccs-enter">
+               <regor-compact-comment [comment]="comment" [highlights]="highlights()" />
+            </li>
+         }
+      </ul>
+   } @else if (state() === 'streaming') {
+      <div class="ccs-list" aria-hidden="true">
+         @for (n of skeletons; track n) {
+            <div class="ccs-skeleton"></div>
+         }
+      </div>
+   } @else if (state() === 'done') {
+      <p class="ccs-empty">
+         <fa-icon [icon]="['fas', 'comment-slash']" />Ezekkel a feltételekkel nincs komment.
+      </p>
+   }
+
+   @if (state() === 'error') {
+      <p class="ccs-empty ccs-error">
+         <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+         {{ comments().length > 0 ? 'A keresés megszakadt.' : 'Nem sikerült betölteni a kommenteket.' }}
+         <button type="button" class="ccs-btn" (click)="retry()">Újra</button>
+      </p>
+   }
+
+   @if (hidden() > 0) {
+      <button type="button" class="ccs-btn ccs-more" (click)="showAll.set(true)">
+         <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} komment
+      </button>
+   }
+</section>

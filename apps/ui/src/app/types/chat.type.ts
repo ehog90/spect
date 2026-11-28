@@ -32,7 +32,23 @@ export type ChatResponse = {
    slidingWordClouds: ChatSlidingWordCloud[];
    /** Activity heatmaps (hőtérkép) asked for; the UI loads the data itself. */
    heatmaps: ChatHeatmap[];
+   /** Comment lists asked for (show, list); the UI streams the comments itself. */
+   commentSearches: ChatCommentSearch[];
    stopReason: ChatStopReason;
+};
+
+/**
+ * Parameters of `GET /api/comments/search-v2-sse/{contains}`: a user's or a forum's last comments, a user's comments
+ * in a forum, or the comments containing keywords. Every filter may be empty, but not all of them.
+ */
+export type ChatCommentSearch = {
+   /** How the keywords combine. */
+   contains: 'AND' | 'OR';
+   /** Plain keywords; the endpoint matches regular expressions, so the UI escapes them. */
+   texts: string[];
+   userIds: string[];
+   forumIds: string[];
+   limit: number;
 };
 
 export type ChatCadreSheet = {
@@ -121,6 +137,7 @@ export type ChatAssistantMessage = {
    wordClouds: ChatWordCloud[];
    slidingWordClouds: ChatSlidingWordCloud[];
    heatmaps: ChatHeatmap[];
+   commentSearches: ChatCommentSearch[];
    stopReason: ChatStopReason;
    /** Shown when `state` is `error`. */
    error: string | null;

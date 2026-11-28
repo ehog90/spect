@@ -12,7 +12,13 @@ const TOOL_GROUPS: [string[], ToolLabel][] = [
       { label: 'Felhasználók keresése', icon: 'users' },
    ],
    [
-      ['get_user_comments', 'get_last_comments', 'get_comment_count', 'search_comments'],
+      [
+         'get_user_comments',
+         'get_last_comments',
+         'get_comment_count',
+         'search_comments',
+         'build_comment_search',
+      ],
       { label: 'Kommentek keresése', icon: 'magnifying-glass' },
    ],
    [
@@ -81,14 +87,40 @@ export function toolSteps(runs: readonly ChatToolRun[]): ChatToolStep[] {
 export const CHAT_WAITING_QUIPS: readonly string[] = [
    'Dolgozom rajta, nem úgy, mint Káosz XD',
    'Túrom a kommenteket. Káosz szerint ez már kizsákmányolás XD',
-   'Keresem az adatot, Káosz közben a munkásosztály nevében pihen XD',
    'Haladok. Káosz szerint a munka a burzsoázia találmánya XD',
    'Számolok. Káosz ötéves tervet írna róla, amit sosem kezdene el XD',
    'Még pár másodperc. Káosz ennyi idő alatt három cigiszünetet tart XD',
    'Szorgosan olvasok, Káosz még mindig a sztrájkot szervezi XD',
-   'Rakom össze a választ. Káosz a normát se teljesítené XD',
    'Lekérdezek. Káosz épp kollektivizálta a kanapét XD',
-   'Gépelek, Káosz csak május elsején dolgozik, akkor is felvonul XD',
+   'Dolgozom. Káosz szerint ez az elidegenedés tankönyvi esete XD',
+   'Keresgélek. Káosz a Tőke második kötetét nem olvassa, elvből XD',
+   'Haladok. Káosz a normát úgy teljesíti, hogy előbb leszavaztatja XD',
+   'Számolok. Káosz szerint a pontosság kispolgári csökevény XD',
+   'Keresem. Káosz brigádnaplójában ma is csak ennyi áll: „megbeszélés” XD',
+   'Olvasom a kommenteket. Káosz ezt is fusiban csinálná, munkaidőben XD',
+   'Még egy pillanat. Káosz közben bizottságot alakít a pillanatok elosztására XD',
+   'Dolgozom. Káosz élmunkás lett: ő pihent a legtöbbet a negyedévben XD',
+   'Gyűjtöm az adatot. Káosz szerint az adat a népé, tehát ne nyúljak hozzá XD',
+   'Keresem. Káosz a hiánygazdaságot egymaga tartja fenn, a saját teljesítményével XD',
+   'Rakom össze a választ. Káosznál a válasz csak a tervben létezik, a gyakorlatban nem XD',
+   'Szorgoskodom. Káosz Sztahanov ellentéte: egy műszak alatt kettőt alszik XD',
+   'Elemzek. Káosz dialektikusan bebizonyította, hogy a munka és a kanapé egysége a kanapé XD',
+   'Mindjárt kész. Káosz ötéves terve a hatodik évében jár, még mindig a tervezési fázisban XD',
+   'Dolgozom. Ők úgy tesznek, mintha fizetnék Káoszt, Káosz meg úgy se tesz, mintha dolgozna XD',
+   'Kutakodom. Káosz a munkaversenyt is bojkottálja: versenyezni kapitalista dolog XD',
+   'Türelem. Káosz a türelmet is államosította, azóta hiánycikk XD',
+   'Dolgozom. Káosz ma is a munkásosztály élcsapata, csak leghátul pihen XD',
+   'Keresek. Káosz ezt is a KGST-re bízná, szállítás valamikor 1992-ben XD',
+   'Gépelek. Káosz május elsején felvonul, utána május végéig kipiheni XD',
+   'Feldolgozom. Káosz feldolgozni csak a sérelmeit szokta, azokat is bizottságban XD',
+   'Lapozok. Káosz a lapozást túlóraként számolná el, pótlékkal XD',
+   'Ások a mélyben. Káosz szerint az ásás a kolhozé, ő csak felügyel XD',
+   'Haladok. Káosz a reggeli ébresztőt a dolgozó nép elleni merényletnek tartja XD',
+   'Elemzem. Káosz a produktivitást ellenforradalmi tevékenységnek minősítette XD',
+   'Nézem a thread-eket. Káosz szerint a sorban állás az egyetlen becsületes munka XD',
+   'Összesítek. Káosz a többletértéket úgy kerüli el, hogy értéket se termel XD',
+   'Szűrök. Káosz szerint a hatékonyság a Nyugat dekadens trükkje XD',
+   'Dolgozom. Káosz önkritikát gyakorol: napi nyolc órában, fekve XD',
 ];
 
 /** A random quip index, never the same as `previous`. */
@@ -100,36 +132,6 @@ export function nextQuip(previous: number | null): number {
 }
 
 // #endregion Waiting quips
-
-// #region Welcome facts
-
-/** Facts from Regor's years as a Wall Street IT engineer, for the welcome screen; a few are picked per visit. */
-export const REGOR_IT_FACTS: readonly string[] = [
-   'Regor nem monitorozta a tőzsdei rendszereket: a piac monitorozta őt.',
-   'Regor egyszer elírt egy tizedesvesszőt, és a Dow Jones kért bocsánatot.',
-   'Amikor Regor deployolt, a NYSE fél órával korábban nyitott.',
-   'Regor szerverei sosem estek le, legfeljebb korrekcióztak.',
-   'A nagyfrekvenciás kereskedés eredetileg Regor gépelési sebességét jelentette.',
-   'Regornál a backup nem stratégia volt, hanem fedezeti ügylet.',
-   'Regor a 2008-as válságot is látta jönni, csak a logban WARN volt ERROR helyett.',
-   'Regor lekérdezéseire a Fed is megvárta a kamatdöntéssel.',
-   'Regor bónuszát külön mikroszolgáltatás számolta, horizontálisan skálázva.',
-   'Regor Bloomberg-terminál nélkül is látta az árfolyamokat. Fejből.',
-   'Regor kódja mikroszekundumok alatt fut, mert a CPU nem mer várakoztatni.',
-   'Regor sosem shortolt: a bugok shortolták magukat, amint meglátták.',
-];
-
-/** `count` different facts, in random order. */
-export function pickFacts(count: number): string[] {
-   const pool = [...REGOR_IT_FACTS];
-   for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-   }
-   return pool.slice(0, count);
-}
-
-// #endregion Welcome facts
 
 // #region Markdown
 
@@ -207,6 +209,7 @@ export function loadChat(): StoredChat | null {
             wordClouds: rest.wordClouds ?? [],
             slidingWordClouds: rest.slidingWordClouds ?? [],
             heatmaps: rest.heatmaps ?? [],
+            commentSearches: rest.commentSearches ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });

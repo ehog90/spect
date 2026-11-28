@@ -16,9 +16,131 @@ $phone: 575.98px;
    --hairline: rgba(var(--bs-primary-rgb), 0.16);
    --raised: color-mix(in srgb, var(--bs-body-bg) 94%, var(--bs-primary));
 
+   // Own stacking context, so the backdrop (z-index -1) sits behind the chat but above the page's background.
+   position: relative;
+   isolation: isolate;
    display: block;
    color: var(--bs-primary);
 }
+
+// #region Frog
+
+// The frogs are single-colour drawings; as masks they take the theme's ink, in light and dark alike. The chat uses the
+// SPECT.AI frog everywhere: the answers' avatar, the greeting and the backdrop.
+@mixin frog-mask($file: 'regorfrog_ai.svg') {
+   mask: url('/assets/#{$file}') center / contain no-repeat;
+}
+
+.frog {
+   @include frog-mask;
+
+   display: block;
+   width: 100%;
+   height: 100%;
+   background: currentColor;
+}
+
+// Takes no room: a viewport-tall sticky layer pulled up by its own height, so it stays put while the chat scrolls
+// (unlike `background-attachment: fixed`, which iOS ignores) and is clipped to the chat's column, not the sidebar.
+.chat-backdrop {
+   position: sticky;
+   top: $navbar-height;
+   z-index: -1;
+   height: calc(100vh - #{$navbar-height});
+   height: calc(100svh - #{$navbar-height});
+   margin-bottom: calc(-100vh + #{$navbar-height});
+   margin-bottom: calc(-100svh + #{$navbar-height});
+   overflow: hidden;
+   pointer-events: none;
+   contain: strict;
+}
+
+// A slow, breathing halo behind the frog.
+.chat-backdrop-glow {
+   position: absolute;
+   top: 50%;
+   left: 50%;
+   width: min(110vmin, 60rem);
+   aspect-ratio: 1;
+   background: radial-gradient(closest-side, rgba(var(--bs-primary-rgb), 0.07), transparent 70%);
+   translate: -50% -50%;
+   animation: frog-glow 9s ease-in-out infinite;
+}
+
+// The frog itself, barely there: a gradient through the mask, fading out at the bottom, drifting a little.
+.chat-backdrop-frog {
+   @include frog-mask;
+
+   position: absolute;
+   top: 50%;
+   left: 50%;
+   width: min(68vmin, 34rem);
+   aspect-ratio: 1141 / 1140;
+   background: linear-gradient(
+      170deg,
+      rgba(var(--bs-primary-rgb), 0.08),
+      rgba(var(--bs-primary-rgb), 0.035) 55%,
+      rgba(var(--bs-primary-rgb), 0) 95%
+   );
+   translate: -50% -50%;
+   animation: frog-drift 14s ease-in-out infinite;
+}
+
+// While the chat is talking, the frog steps further back so the answers stay easy to read.
+.chat-backdrop:not(.chat-backdrop-empty) .chat-backdrop-frog {
+   opacity: 0.6;
+}
+
+// Phones: the greeting and the answers take the whole width, so the frog sits higher, narrower and fainter, clear of
+// the composer at the bottom.
+@media (max-width: $phone) {
+   .chat-backdrop-frog {
+      top: 40%;
+      width: 82vw;
+   }
+
+   .chat-backdrop-glow {
+      top: 40%;
+      width: 130vw;
+   }
+
+   .chat-backdrop:not(.chat-backdrop-empty) .chat-backdrop-frog {
+      opacity: 0.45;
+   }
+}
+
+@keyframes frog-drift {
+   0%,
+   100% {
+      transform: translateY(0) rotate(-1.5deg);
+   }
+
+   50% {
+      transform: translateY(-1.2rem) rotate(1.5deg);
+   }
+}
+
+@keyframes frog-glow {
+   0%,
+   100% {
+      opacity: 0.7;
+      scale: 0.92;
+   }
+
+   50% {
+      opacity: 1;
+      scale: 1.05;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .chat-backdrop-frog,
+   .chat-backdrop-glow {
+      animation: none;
+   }
+}
+
+// #endregion Frog
 
 .chat {
    display: flex;
@@ -51,6 +173,34 @@ $phone: 575.98px;
    }
 }
 
+// The frog above the greeting, in full ink.
+.chat-welcome-frog {
+   @include frog-mask;
+
+   width: clamp(4.5rem, 14vw, 6.5rem);
+   aspect-ratio: 1141 / 1140;
+   margin-bottom: 0.9rem;
+   background: var(--bs-primary);
+   animation: frog-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+
+   @media (max-width: $phone) {
+      width: 4rem;
+      margin-bottom: 0.6rem;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      animation: none;
+   }
+}
+
+@keyframes frog-in {
+   from {
+      opacity: 0;
+      scale: 0.7;
+      translate: 0 0.6rem;
+   }
+}
+
 .chat-welcome-title {
    margin: 0;
    font-size: clamp(1.4rem, 4.5vw, 2.2rem);
@@ -71,86 +221,19 @@ $phone: 575.98px;
    }
 }
 
-// Regor's Wall Street years as a centered quote: a large quotation mark, the facts, then the attribution.
-.chat-facts {
-   position: relative;
-   box-sizing: border-box;
-   width: 100%;
-   max-width: 32rem;
-   margin: 0 auto;
-   padding: 1.6rem 1.5rem 1.1rem;
-   text-align: center;
-
-   // The opening quotation mark, large and faint behind the first line.
-   &::before {
-      content: '\201E';
-      position: absolute;
-      top: -1.6rem;
-      left: 50%;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 4.5rem;
-      font-weight: 700;
-      line-height: 1;
-      opacity: 0.18;
-      transform: translateX(-50%);
-      pointer-events: none;
-   }
-
-   @media (max-width: $phone) {
-      padding: 1.4rem 0.5rem 0.9rem;
-   }
-}
-
-.chat-facts-quote {
-   display: flex;
-   flex-direction: column;
-   gap: 0.6rem;
-   margin: 0;
-   padding: 0;
-   border: 0;
-
-   p {
-      margin: 0;
-      font-size: 0.95rem;
-      font-weight: 600;
-      line-height: 1.5;
-      text-wrap: balance;
-      overflow-wrap: anywhere;
-      animation: fact-in 0.4s ease-out both;
-
-      &:nth-child(2) {
-         animation-delay: 0.1s;
-      }
-
-      &:nth-child(3) {
-         animation-delay: 0.2s;
-      }
-
-      @media (max-width: $phone) {
-         font-size: 0.88rem;
-      }
-   }
-}
-
-@keyframes fact-in {
-   from {
-      opacity: 0;
-      transform: translateY(4px);
-   }
-}
-
-// The attribution: a short rule, then the verdict.
-.chat-facts-cite {
+// The verdict under the greeting: a short rule, then the line itself.
+.chat-verdict {
    display: flex;
    align-items: center;
    justify-content: center;
    gap: 0.7rem;
-   margin-top: 1rem;
+   margin: 0;
    font-size: 0.8rem;
    font-weight: 800;
    letter-spacing: 0.02em;
 
-   &::before {
+   &::before,
+   &::after {
       content: '';
       width: 1.6rem;
       height: 1px;
@@ -230,13 +313,10 @@ $phone: 575.98px;
    flex: 0 0 auto;
    align-items: center;
    justify-content: center;
-   border-radius: 50%;
-   border: 1px solid var(--hairline);
-   background: var(--tint-strong);
-   width: 2rem;
-   height: 2rem;
-   margin-top: 0.1rem;
-   font-size: 0.72rem;
+   // Just the frog, no disc behind it.
+   width: 2.75rem;
+   height: 2.75rem;
+   margin-top: -0.2rem;
 
    // Phones give the whole width to the answer.
    @media (max-width: $phone) {
@@ -377,13 +457,21 @@ $phone: 575.98px;
 
 // #endregion Tool steps
 
-// While the answer is on its way: a thin ring, the quip, and the current step under it, inside the bubble.
+// While the answer is on its way: a thin ring, the quip, and the current step under it, inside the bubble. Its box is
+// fixed while tools run and quips change: a set width, two lines for the quip (three on phones) and one for the step,
+// so the bubble neither grows nor jumps.
 .msg-waiting {
    display: flex;
    align-items: center;
    gap: 0.75rem;
+   box-sizing: border-box;
+   width: 28rem;
+   max-width: 100%;
    min-width: 0;
-   min-height: 1.9rem;
+
+   @media (max-width: $phone) {
+      width: 100vw;
+   }
 }
 
 .msg-spinner {
@@ -405,17 +493,31 @@ $phone: 575.98px;
 
 .msg-waiting-text {
    display: flex;
+   flex: 1 1 auto;
    flex-direction: column;
    gap: 0.1rem;
    min-width: 0;
 }
 
+// The quips wrap inside a fixed two-line slot (three on phones), clamped if one ever runs longer.
 .msg-quip {
+   --quip-lines: 2;
+
+   display: -webkit-box;
+   height: calc(var(--quip-lines) * 1.35em);
+   overflow: hidden;
    font-size: 0.84rem;
    font-weight: 600;
    line-height: 1.35;
    overflow-wrap: anywhere;
+   text-wrap: pretty;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: var(--quip-lines);
    animation: quip-in 0.4s ease-out;
+
+   @media (max-width: $phone) {
+      --quip-lines: 3;
+   }
 }
 
 @keyframes quip-in {
@@ -425,20 +527,33 @@ $phone: 575.98px;
 }
 
 .msg-waiting-step {
-   display: inline-flex;
+   display: flex;
    align-items: center;
    gap: 0.4rem;
    min-width: 0;
+   height: 1.2rem;
    font-size: 0.72rem;
    font-weight: 600;
+   white-space: nowrap;
    opacity: 0.55;
 
    fa-icon {
+      flex: 0 0 auto;
+      width: 0.8rem;
       font-size: 0.65rem;
+      text-align: center;
    }
 }
 
+// One line: a long label is cut, never wrapped onto a second one.
+.msg-waiting-label {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
 .msg-waiting-count {
+   flex: 0 0 auto;
    font-variant-numeric: tabular-nums;
 }
 
@@ -901,7 +1016,6 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
    .msg,
-   .chat-facts-quote p,
    .msg-streaming .msg-avatar,
    .msg-quip {
       animation: none;

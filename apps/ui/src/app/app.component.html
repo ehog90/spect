@@ -9,6 +9,15 @@
          </button>
       </div>
       <div class="sidebar-scroll">
+         <a
+            class="app-ai"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLink]="['chat']"
+            (click)="closeSidebar()"
+         >
+            <span class="app-ai-title">SPECT.AI</span>
+         </a>
          <div class="app-search-block">
             <div class="app-search">
                <fa-icon class="app-search-icon" [icon]="['fas', 'magnifying-glass']" />

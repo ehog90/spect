@@ -11,6 +11,32 @@
    overflow: visible;
 }
 
+// With a fixed height, the cloud takes what the search row leaves, and the loading and empty states fill the same box.
+:host(.wc-fixed-height) {
+   display: flex;
+   flex-direction: column;
+   height: var(--wc-fixed-height, var(--wc-height));
+
+   .wc-search-row {
+      flex: none;
+   }
+
+   .wc-cloud {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+   }
+
+   .wc-placeholder,
+   .wc-empty {
+      flex: 1;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+   }
+}
+
 .wc-search-row {
    display: flex;
    align-items: center;
@@ -91,7 +117,9 @@ $move: var(--wc-move-ms, 550ms) var(--wc-move-easing, cubic-bezier(0.33, 1, 0.68
 
 @media (prefers-reduced-motion: reduce) {
    .wc-word {
-      transition: fill-opacity 0.15s ease, fill 0.15s ease;
+      transition:
+         fill-opacity 0.15s ease,
+         fill 0.15s ease;
    }
 
    .wc-word-enter,

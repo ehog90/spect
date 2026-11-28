@@ -1,18 +1,17 @@
+<!-- Regor's AI frog, faint behind the conversation; it stays in view while the chat scrolls. -->
+<div class="chat-backdrop" [class.chat-backdrop-empty]="empty()" aria-hidden="true">
+   <span class="chat-backdrop-glow"></span>
+   <span class="chat-backdrop-frog"></span>
+</div>
 <div class="chat" [class.chat-empty]="empty()">
    @if (empty()) {
       <section class="chat-welcome" aria-label="Üdvözlés">
+         <span class="chat-welcome-frog" aria-hidden="true"></span>
          <h3 class="chat-welcome-title">Én mindenhez IS értek.</h3>
          <p class="chat-welcome-text">
             Felhasználókat, kommenteket, thread-eket és aktivitást keresek neked. Kérdezz bátran magyarul.
          </p>
-         <figure class="chat-facts">
-            <blockquote class="chat-facts-quote">
-               @for (fact of facts(); track fact) {
-                  <p>{{ fact }}</p>
-               }
-            </blockquote>
-            <figcaption class="chat-facts-cite">Ez ténymegállapítás.</figcaption>
-         </figure>
+         <p class="chat-verdict">Ez ténymegállapítás.</p>
       </section>
    } @else {
       <ol class="chat-log" role="log" aria-live="polite" aria-label="Beszélgetés">
@@ -27,7 +26,7 @@
                @let notice = stopNotice(m);
                <li class="msg msg-ai" [class.msg-streaming]="m.state === 'streaming'">
                   <span class="msg-avatar" aria-hidden="true">
-                     <fa-icon [icon]="['fas', 'wand-magic-sparkles']" />
+                     <span class="frog"></span>
                   </span>
                   <div class="msg-col">
                      <div class="msg-body">
@@ -45,16 +44,21 @@
                                  } @else {
                                     <span class="msg-quip">Dolgozom&#8230;</span>
                                  }
-                                 @if (current) {
-                                    <span class="msg-waiting-step">
-                                       <fa-icon [icon]="['fas', current.icon]" />{{ current.label }}
+                                 <!-- Always there, so the bubble does not grow when the first tool starts. -->
+                                 <span class="msg-waiting-step">
+                                    @if (current) {
+                                       <fa-icon [icon]="['fas', current.icon]" />
+                                       <span class="msg-waiting-label">{{ current.label }}</span>
                                        @if (toolSteps.length > 1) {
                                           <span class="msg-waiting-count"
                                              >· {{ toolSteps.length }}. lépés</span
                                           >
                                        }
-                                    </span>
-                                 }
+                                    } @else {
+                                       <fa-icon [icon]="['fas', 'hourglass-half']" />
+                                       <span class="msg-waiting-label">Gondolkodom</span>
+                                    }
+                                 </span>
                               </span>
                            </div>
                         } @else if (toolSteps.length > 0) {
@@ -133,6 +137,7 @@
                               [wordClouds]="m.wordClouds"
                               [slidingWordClouds]="m.slidingWordClouds"
                               [heatmaps]="m.heatmaps"
+                              [commentSearches]="m.commentSearches"
                            />
                         }
                      </div>

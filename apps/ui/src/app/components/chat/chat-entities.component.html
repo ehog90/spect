@@ -1,27 +1,31 @@
 <section class="src" aria-label="Források">
    <h4 class="src-title">Források</h4>
 
-   @for (map of heatmaps(); track (map.userId ?? '') + '|' + (map.label ?? '')) {
-      <div class="src-heatmap">
-         <div class="src-cloud-head">
-            @if (map.userId) {
-               <button
-                  type="button"
-                  class="src-badge-btn"
-                  title="Káderlap megnyitása"
-                  (click)="openCadreSheet(map.userId)"
-               >
-                  <regor-user-badge [userId]="map.userId" [removeEnabled]="false" />
-               </button>
-            } @else if (map.label) {
-               <span class="src-label"><fa-icon [icon]="['fas', 'tag']" />{{ map.label }}</span>
-            }
-            <span class="src-block-kind"><fa-icon [icon]="['fas', 'fire']" />Hőtérkép</span>
-         </div>
-         @defer (on viewport) {
-            <regor-chat-heatmap [heatmap]="map" />
-         } @placeholder {
-            <div class="src-cloud-placeholder src-heatmap-placeholder" aria-hidden="true"></div>
+   @if (heatmaps().length > 0) {
+      <div class="src-heatmaps">
+         @for (map of heatmaps(); track (map.userId ?? '') + '|' + (map.label ?? '')) {
+            <div class="src-heatmap">
+               <div class="src-cloud-head">
+                  @if (map.userId) {
+                     <button
+                        type="button"
+                        class="src-badge-btn"
+                        title="Káderlap megnyitása"
+                        (click)="openCadreSheet(map.userId)"
+                     >
+                        <regor-user-badge [userId]="map.userId" [removeEnabled]="false" />
+                     </button>
+                  } @else if (map.label) {
+                     <span class="src-label"><fa-icon [icon]="['fas', 'tag']" />{{ map.label }}</span>
+                  }
+                  <span class="src-block-kind"><fa-icon [icon]="['fas', 'fire']" />Hőtérkép</span>
+               </div>
+               @defer (on viewport) {
+                  <regor-chat-heatmap [heatmap]="map" />
+               } @placeholder {
+                  <div class="src-cloud-placeholder src-heatmap-placeholder" aria-hidden="true"></div>
+               }
+            </div>
          }
       </div>
    }
@@ -39,6 +43,7 @@
                   >
                      <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
                   </button>
+                  <span class="src-block-kind"><fa-icon [icon]="['fas', 'cloud']" />Szófelhő</span>
                </div>
                <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
                @defer (on viewport) {
@@ -49,7 +54,7 @@
                      [hungarianStem]="cloud.hungarianStem"
                   />
                } @placeholder {
-                  <div class="src-cloud-placeholder" aria-hidden="true"></div>
+                  <div class="src-cloud-placeholder src-cloud-placeholder-cloud" aria-hidden="true"></div>
                }
             </div>
          }
@@ -67,6 +72,7 @@
                   >
                      <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
                   </button>
+                  <span class="src-block-kind"><fa-icon [icon]="['fas', 'cloud']" />Szófelhő</span>
                </div>
                @defer (on viewport) {
                   <regor-sliding-word-cloud
@@ -76,7 +82,7 @@
                      [hungarianStem]="cloud.hungarianStem"
                   />
                } @placeholder {
-                  <div class="src-cloud-placeholder" aria-hidden="true"></div>
+                  <div class="src-cloud-placeholder src-cloud-placeholder-cloud" aria-hidden="true"></div>
                }
             </div>
          }
@@ -189,87 +195,26 @@
       </div>
    }
 
+   @for (
+      search of commentSearches();
+      track search.contains +
+         '|' +
+         search.texts.join(',') +
+         '|' +
+         search.userIds.join(',') +
+         '|' +
+         search.forumIds.join(',') +
+         '|' +
+         search.limit
+   ) {
+      <regor-chat-comment-search [search]="search" (userOpened)="openCadreSheet($event)" />
+   }
+
    @if (comments().length > 0) {
-      <ul class="src-rows" role="list" aria-label="Kommentek">
+      <ul class="src-comments" role="list" aria-label="Kommentek">
          @for (comment of visibleComments(); track comment.commentBody.disqusId) {
-            @let body = comment.commentBody;
-            @let open = isExpanded(comment);
-            <li class="src-comment" [class.src-comment-open]="open">
-               <button
-                  type="button"
-                  class="src-comment-head"
-                  [attr.aria-expanded]="open"
-                  [attr.aria-label]="(open ? 'Összecsukás: ' : 'Teljes szöveg: ') + body.author.displayName"
-                  (click)="toggle(comment)"
-               >
-                  <span class="src-comment-line">
-                     <span class="src-avatar src-avatar-sm">
-                        <img
-                           [regorProfilePicture]="body.author.userName"
-                           pictureTarget="SRC"
-                           loading="lazy"
-                           alt=""
-                        />
-                     </span>
-                     <strong>{{ body.author.displayName }}</strong>
-                     <span class="src-comment-time">{{ body.time | formatToNow }}</span>
-                     <fa-icon class="src-chevron" [icon]="['fas', 'chevron-down']" />
-                  </span>
-                  <span class="src-comment-body">{{ body.message.raw }}</span>
-               </button>
-               @let linked = linkedMedia(comment);
-               @if ((comment.images?.length ?? 0) > 0 || linked.length > 0) {
-                  <div class="src-media">
-                     @for (image of comment.images; track image.name) {
-                        @let thumb = thumbnail(image);
-                        <button
-                           type="button"
-                           class="src-tile"
-                           [style.background-image]="
-                              animatedImages() || !image.isAnimated ? 'url(' + thumb + ')' : null
-                           "
-                           [attr.aria-label]="'Kép megnyitása' + (image.isAnimated ? ' (GIF)' : '')"
-                           (click)="openImage(image, comment)"
-                        >
-                           @if (!animatedImages() && image.isAnimated) {
-                              <regor-still-image class="src-tile-still" [src]="thumb" />
-                           }
-                           @if (image.isAnimated) {
-                              <span class="src-tile-badge">GIF</span>
-                           }
-                        </button>
-                     }
-                     @for (media of linked; track media.id) {
-                        <a
-                           class="src-tile"
-                           [href]="media.resolvedUrl"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           [style.background-image]="'url(' + media.thumbnailUrl + ')'"
-                           [attr.aria-label]="
-                              media.disqusMediaType === '3' ? 'Videó megnyitása' : 'Kép megnyitása'
-                           "
-                        >
-                           @if (media.disqusMediaType === '3') {
-                              <span class="src-tile-play"><fa-icon [icon]="['fas', 'play']" /></span>
-                           }
-                        </a>
-                     }
-                  </div>
-               }
-               @if (open) {
-                  <div class="src-comment-foot">
-                     <a
-                        [routerLink]="['/thread-view']"
-                        [queryParams]="{ threadId: comment.threadBody.threadId }"
-                     >
-                        <fa-icon [icon]="['fas', 'newspaper']" />{{ comment.threadBody.name }}
-                     </a>
-                     <a [href]="disqusUrl(comment)" target="_blank" rel="noopener noreferrer">
-                        Disqus<fa-icon [icon]="['fas', 'arrow-up-right-from-square']" />
-                     </a>
-                  </div>
-               }
+            <li>
+               <regor-compact-comment [comment]="comment" />
             </li>
          }
       </ul>

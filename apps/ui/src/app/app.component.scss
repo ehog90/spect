@@ -172,9 +172,81 @@ $text-muted: var(--primary-dimmed);
 
    &:focus-within {
       border-color: rgba(var(--bs-primary-rgb), 0.7);
+      background: $surface-hover;
       box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
       color: var(--bs-primary);
    }
+}
+
+// Featured SPECT.AI entry: same size as a menu row, set apart by a thin
+// primary outline and a filled icon tile rather than by colour or shadow.
+.app-ai {
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   min-height: 2.75rem;
+   margin: 0.25rem 0 0.6rem;
+   padding: 0.3rem 0.6rem 0.3rem 0.9rem;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.45);
+   border-radius: 0.95rem;
+   color: $text;
+   transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
+
+   &:hover {
+      text-decoration: none;
+   }
+
+   &:active {
+      background: $surface-hover;
+   }
+
+   &.active {
+      background: $surface;
+      border-color: var(--bs-primary);
+   }
+
+   // The SPECT.AI frog in the background: large, faint and cropped by the right edge, coming forward on hover.
+   &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -0.9rem;
+      z-index: -1;
+      width: 4.6rem;
+      aspect-ratio: 1141 / 1140;
+      background: linear-gradient(200deg, var(--bs-primary), transparent 85%);
+      mask: url('/assets/regorfrog_ai.svg') center / contain no-repeat;
+      opacity: 0.22;
+      transform: translateY(-50%) rotate(-12deg);
+      transition:
+         opacity 0.3s ease,
+         transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      pointer-events: none;
+   }
+
+   &:hover::after,
+   &.active::after {
+      opacity: 0.38;
+      transform: translateY(-50%) rotate(-4deg) scale(1.06);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      &::after {
+         transition: opacity 0.3s ease;
+      }
+   }
+}
+
+.app-ai-title {
+   flex: 1 1 auto;
+   font-size: 0.95rem;
+   font-weight: 800;
+   letter-spacing: 0.08em;
 }
 
 .app-search-icon {
@@ -388,6 +460,14 @@ $text-muted: var(--primary-dimmed);
    outline-offset: 2px;
 }
 
+// The search pill draws its own focus ring via :focus-within; the bare input
+// must not add a second, rectangular outline inside it.
+#sidebar .app-search-input:focus,
+#sidebar .app-search-input:focus-visible {
+   outline: none;
+   box-shadow: none;
+}
+
 .overlay {
    position: fixed;
    inset: 0;
@@ -433,6 +513,10 @@ $text-muted: var(--primary-dimmed);
 
    .sidebar-close:hover {
       background: $surface-hover;
+   }
+
+   .app-ai:not(.active):hover {
+      background: $surface;
    }
 
    .theme-toggle button:not(.active):hover {

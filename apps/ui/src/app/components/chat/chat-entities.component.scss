@@ -5,6 +5,7 @@
 
 // Quiet, compact sources: a hairline above, small rows, no card stack.
 .src {
+   container: src / inline-size;
    display: flex;
    flex-direction: column;
    gap: 0.5rem;
@@ -26,8 +27,22 @@
 
 // #region Heatmaps
 
-// Full width: the heatmap is a wide grid that scrolls sideways on its own.
-.src-heatmap {
+// Heatmaps and word clouds share one breakpoint: one per row, two columns once the answer is wide enough for two 30rem
+// columns. Measured on the answer (`.src`), not the screen, so a narrower chat column stays in one.
+.src-heatmaps,
+.src-clouds {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 0.5rem;
+   min-width: 0;
+
+   @container src (min-width: 60.5rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+.src-heatmap,
+.src-cloud {
    display: flex;
    flex-direction: column;
    gap: 0.5rem;
@@ -38,7 +53,9 @@
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
    background: rgba(var(--bs-primary-rgb), 0.04);
 
-   regor-chat-heatmap {
+   regor-chat-heatmap,
+   regor-cadre-word-cloud,
+   regor-sliding-word-cloud {
       padding: 0 0.6rem;
    }
 }
@@ -85,6 +102,12 @@
    }
 }
 
+// About as tall as the loaded cloud (period, slider, search and the drawing), inset like the heatmap's.
+.src-cloud-placeholder.src-cloud-placeholder-cloud {
+   height: calc(var(--src-cloud-h, 14rem) + 6rem);
+   margin: 0 0.6rem;
+}
+
 // #endregion Heatmaps
 
 // #region User images
@@ -112,52 +135,53 @@
 
 // #endregion User images
 
-// Several word clouds sit side by side on large screens, one per row on phones.
-.src-clouds {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.5rem;
-   min-width: 0;
-}
-
+// A word cloud card is a heatmap card (see above) with the cloud's own sizing on top.
 .src-cloud {
-   display: flex;
-   flex: 1 1 100%;
-   flex-direction: column;
-   gap: 0.4rem;
-   min-width: 0;
-   // Never scrolls: the cloud is drawn small enough to fit (see `.wc-cloud` below).
-   overflow: hidden;
-   border-radius: 0.9rem;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
-   background: rgba(var(--bs-primary-rgb), 0.04);
+   // The drawing's height follows the column's width, so wider columns draw bigger words. Every cloud of a row gets
+   // the same height, and the sliding cloud keeps it while it plays. Never scrolls: the cloud is drawn to fit.
+   --src-cloud-h: clamp(14rem, 55cqi, 36rem);
 
-   // On large screens a compact card of at most 500 × 400 px instead of the full-width answer.
-   @media (min-width: 768px) {
-      flex: 1 1 20rem;
-      max-width: 500px;
-      max-height: 400px;
+   container-type: inline-size;
 
-      // Header, title, slider and search take about 180 px of the 400; the drawing gets the rest, scaled down
-      // with its proportions kept (the SVG keeps its aspect ratio inside a capped box).
-      ::ng-deep {
-         .wc-cloud {
-            max-height: 200px;
-         }
+   ::ng-deep {
+      // The cadre sheet's cloud keeps its proportions inside the box.
+      .wc-cloud {
+         height: var(--src-cloud-h);
+      }
 
-         // The loading state is as tall as the drawing will be, so the card does not jump.
-         .wc-placeholder {
-            height: 200px;
-         }
+      // The sliding cloud has a fixed height: the drawing plus its search row (46 px, see WordCloudViewComponent).
+      regor-sliding-word-cloud {
+         --wc-fixed-height: calc(var(--src-cloud-h) + 46px);
+      }
+
+      // The loading state is as tall as the drawing will be, so the card does not jump.
+      .wc-placeholder {
+         height: var(--src-cloud-h);
       }
    }
 
    // The cadre sheet's section is a card of its own; inside the chat its frame would double up.
    ::ng-deep .wc-section {
       margin: 0;
+      padding: 0;
       border: 0;
       background: none;
       box-shadow: none;
+   }
+
+   // The card's header already says "Szófelhő"; only the period (and the slide offset) stays from the inner title.
+   ::ng-deep .wc-title {
+      gap: 0;
+      font-size: 0;
+
+      > fa-icon {
+         display: none;
+      }
+
+      .wc-window {
+         margin-left: 0;
+         font-size: 0.72rem;
+      }
    }
 }
 
@@ -174,7 +198,7 @@
 }
 
 .src-cloud-placeholder {
-   height: 14rem;
+   height: var(--src-cloud-h, 14rem);
    margin: 0 0.7rem 0.7rem;
    border-radius: 0.8rem;
    background:
@@ -401,11 +425,6 @@
    }
 }
 
-.src-avatar-sm {
-   width: 1.4rem;
-   height: 1.4rem;
-}
-
 // #endregion Users
 
 // #region Rows (threads and comments)
@@ -491,205 +510,22 @@
    }
 }
 
-// A comment is just its text: author line on top, the text clamped to two lines, all of it when opened.
-.src-comment-head {
+// #endregion Rows
+
+// Comments are stacked as the chronology's cards, one under the other.
+.src-comments {
    display: flex;
    flex-direction: column;
-   gap: 0.35rem;
-   box-sizing: border-box;
-   width: 100%;
+   gap: 0.6rem;
    min-width: 0;
-   padding: 0.6rem 0.8rem 0.65rem;
-   border: 0;
-   background: transparent;
-   color: var(--bs-primary);
-   font: inherit;
-   text-align: left;
-   // The global button style is `nowrap`.
-   white-space: normal;
-   cursor: pointer;
-   transition: background 0.15s ease;
-
-   &:hover {
-      background: rgba(var(--bs-primary-rgb), 0.05);
-   }
-
-   &:focus-visible {
-      outline: 2px solid var(--bs-primary);
-      outline-offset: -2px;
-   }
-}
-
-.src-comment-line {
-   display: flex;
-   align-items: center;
-   gap: 0.45rem;
-   min-width: 0;
-   font-size: 0.78rem;
-
-   strong {
-      min-width: 0;
-      overflow: hidden;
-      font-weight: 750;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-   }
-}
-
-.src-comment-time {
-   flex: 0 0 auto;
-   font-size: 0.68rem;
-   font-weight: 600;
-   opacity: 0.5;
-}
-
-.src-chevron {
-   flex: 0 0 auto;
-   margin-left: auto;
-   font-size: 0.58rem;
-   opacity: 0.4;
-   transition: transform 0.2s ease;
-}
-
-.src-comment-body {
-   display: -webkit-box;
-   overflow: hidden;
-   padding-left: 0.75rem;
-   border-left: 2px solid rgba(var(--bs-primary-rgb), 0.2);
-   font-size: 0.82rem;
-   font-weight: 500;
-   line-height: 1.55;
-   white-space: pre-line;
-   overflow-wrap: anywhere;
-   opacity: 0.85;
-   -webkit-line-clamp: 2;
-   -webkit-box-orient: vertical;
-}
-
-.src-comment-open {
-   background: rgba(var(--bs-primary-rgb), 0.035);
-
-   .src-comment-body {
-      display: block;
-      opacity: 1;
-      -webkit-line-clamp: unset;
-   }
-
-   .src-chevron {
-      transform: rotate(180deg);
-   }
-}
-
-// Small square thumbnails under the text, like the regular comments.
-.src-media {
-   --tile: 3.5rem;
-
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.35rem;
-   padding: 0 0.8rem 0.65rem 1.55rem;
-
-   @media (max-width: 575.98px) {
-      --tile: 3.1rem;
-   }
-}
-
-.src-tile {
-   position: relative;
-   display: inline-flex;
-   flex: 0 0 auto;
-   align-items: center;
-   justify-content: center;
-   width: var(--tile);
-   height: var(--tile);
-   overflow: hidden;
+   margin: 0;
    padding: 0;
-   border-radius: 0.6rem;
-   border: 1px solid rgba(var(--bs-primary-rgb), 0.25);
-   background-color: rgba(var(--bs-primary-rgb), 0.1);
-   background-position: center;
-   background-size: cover;
-   color: #fff;
-   cursor: pointer;
-   transition:
-      border-color 0.15s ease,
-      transform 0.15s ease;
+   list-style: none;
 
-   &:hover,
-   &:focus-visible {
-      border-color: var(--bs-primary);
-      transform: scale(1.04);
-      outline: none;
-   }
-}
-
-.src-tile-still {
-   position: absolute;
-   inset: 0;
-   width: 100%;
-   height: 100%;
-   object-fit: cover;
-}
-
-.src-tile-badge {
-   position: absolute;
-   left: 0.2rem;
-   bottom: 0.2rem;
-   z-index: 1;
-   padding: 0 0.3rem;
-   border-radius: 999px;
-   background: rgba(0, 0, 0, 0.65);
-   font-size: 0.55rem;
-   font-weight: 700;
-   letter-spacing: 0.04em;
-   line-height: 1.4;
-}
-
-.src-tile-play {
-   z-index: 1;
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   width: 1.5rem;
-   height: 1.5rem;
-   padding-left: 0.1rem;
-   border-radius: 50%;
-   background: rgba(0, 0, 0, 0.6);
-   font-size: 0.6rem;
-}
-
-.src-comment-foot {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.25rem 1rem;
-   padding: 0 0.8rem 0.65rem 1.55rem;
-   font-size: 0.72rem;
-   font-weight: 650;
-
-   a {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
+   > li {
       min-width: 0;
-      max-width: 100%;
-      color: inherit;
-      text-decoration: none;
-      opacity: 0.6;
-
-      &:hover {
-         text-decoration: underline;
-         text-underline-offset: 0.2em;
-         opacity: 1;
-      }
-   }
-
-   fa-icon {
-      flex: 0 0 auto;
-      font-size: 0.62rem;
    }
 }
-
-// #endregion Rows
 
 .src-more {
    align-self: flex-start;
@@ -718,15 +554,7 @@
 
    .src-user,
    .src-sheet,
-   .src-row,
-   .src-comment-head,
-   .src-chevron,
-   .src-tile {
+   .src-row {
       transition: none;
-   }
-
-   .src-tile:hover,
-   .src-tile:focus-visible {
-      transform: none;
    }
 }

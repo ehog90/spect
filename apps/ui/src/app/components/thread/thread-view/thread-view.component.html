@@ -239,7 +239,7 @@
                      @if (cols > 0 && row.depth > cols) {
                         <span class="chron-depth" [title]="row.depth + '. szint'">{{ row.depth }}</span>
                      }
-                     <regor-thread-comment
+                     <regor-compact-comment
                         [comment]="row.comment"
                         [highlights]="highlightTerms()"
                         [typing]="typingCommentIds().has(row.comment.commentBody.disqusId)"

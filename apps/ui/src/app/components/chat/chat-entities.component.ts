@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type {
    ChatCadreSheet,
+   ChatCommentSearch,
    ChatHeatmap,
    ChatThread,
    ChatUserImages,
@@ -10,19 +11,16 @@ import type {
    ChatWordCloud,
 } from '@app/types/chat.type';
 import type { Comment } from '@app/types/comment.type';
-import type { LegacyMedia, Media } from '@app/types/media.type';
+import type { Media } from '@app/types/media.type';
 import type { User } from '@app/types/user.type';
 import { ProfilePictureDirective } from '@app/directives/profile-picture.directive';
 import { FormatToNowPipe } from '@app/pipes/format-to-now.pipe';
-import { getDiscussionUrlWithCommentAnchor } from '@helpers/string.helper';
-import { Store } from '@ngxs/store';
-import { MediaDataService } from '@services/data/media-data.service';
 import { ModalWindowService } from '@services/modal-window.service';
-import { SettingsState } from '@app/store/settings/settings.state';
-import { StillImageComponent } from '../still-image/still-image.component';
+import { CompactCommentComponent } from '../common/compact-comment/compact-comment.component';
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { CadreWordCloudComponent } from '../cadre-sheets/word-cloud/cadre-word-cloud.component';
 import { SlidingWordCloudComponent } from '../cadre-sheets/word-cloud/sliding-word-cloud.component';
+import { ChatCommentSearchComponent } from './chat-comment-search.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
 import { ChatUserImagesComponent } from './chat-user-images.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
@@ -43,11 +41,12 @@ const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
       ProfilePictureDirective,
       FormatToNowPipe,
       ForumGlyphComponent,
-      StillImageComponent,
+      CompactCommentComponent,
       UserBadgeComponent,
       CadreWordCloudComponent,
       SlidingWordCloudComponent,
       ChatHeatmapComponent,
+      ChatCommentSearchComponent,
       ChatUserImagesComponent,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,15 +60,11 @@ export class ChatEntitiesComponent {
    public readonly wordClouds = input<ChatWordCloud[]>([]);
    public readonly slidingWordClouds = input<ChatSlidingWordCloud[]>([]);
    public readonly heatmaps = input<ChatHeatmap[]>([]);
+   public readonly commentSearches = input<ChatCommentSearch[]>([]);
 
-   private readonly mediaData = inject(MediaDataService);
    private readonly modal = inject(ModalWindowService);
 
-   /** Same setting as the regular comments: GIFs stay still unless the user turned animation on. */
-   public readonly animatedImages = inject(Store).selectSignal(SettingsState.getAnimatedImagesEnabled);
    public readonly showAllComments = signal(false);
-   /** Comments opened into the full comment view. */
-   public readonly expanded = signal<ReadonlySet<string>>(new Set());
 
    public readonly visibleComments = computed(() =>
       this.showAllComments() ? this.comments() : this.comments().slice(0, COMMENTS_PREVIEW),
@@ -85,20 +80,6 @@ export class ChatEntitiesComponent {
       if (!value) return null;
       const date = new Date(value);
       return date.getTime() > KNOWN_DATE_FROM ? date : null;
-   }
-
-   /** The comment on Disqus, scrolled to it. */
-   public disqusUrl(comment: Comment): string {
-      return getDiscussionUrlWithCommentAnchor(comment);
-   }
-
-   public thumbnail(image: Media): string {
-      return this.mediaData.getSavedMediaSrc(image, true);
-   }
-
-   /** Disqus media the backend has not saved yet: pictures (1, 2) and videos (3); the rest has no thumbnail. */
-   public linkedMedia(comment: Comment): LegacyMedia[] {
-      return (comment.unsavedMedia ?? []).filter((m) => ['1', '2', '3'].includes(m.disqusMediaType));
    }
 
    /** A picture of a `userImages` block in the viewer, paging through that block's pictures. */
@@ -124,29 +105,11 @@ export class ChatEntitiesComponent {
       );
    }
 
-   /** The picture viewer, the same one the regular comments open. */
-   public openImage(image: Media, comment: Comment): Promise<void> {
-      return this.openViewer(image, comment.images ?? []);
-   }
-
    private async openViewer(image: Media, all: Media[]): Promise<void> {
       // Loaded on demand, as in CommentComponent, so the viewer is fetched only when a picture is opened.
       const { MediaModalViewComponent } =
          await import('@components/media/media-modal-view/media-modal-view.component');
       const dialog = this.modal.showModalWindow(MediaModalViewComponent, {}, 'xl', 'Média');
       dialog.setMedia(image, all);
-   }
-
-   public isExpanded(comment: Comment): boolean {
-      return this.expanded().has(comment.commentBody.disqusId);
-   }
-
-   public toggle(comment: Comment): void {
-      const id = comment.commentBody.disqusId;
-      this.expanded.update((set) => {
-         const next = new Set(set);
-         if (!next.delete(id)) next.add(id);
-         return next;
-      });
    }
 }
