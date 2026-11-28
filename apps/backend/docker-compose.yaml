@@ -494,19 +494,23 @@ services:
         - ASPNETCORE_URLS=http://+:5040
         - MCP_URL=http://spect-mcp:5030/mcp
         - SPECT_API_URL=http://spect-api:5010
-        # Claude through the Bifrost gateway: the virtual key is sent as "Authorization: Bearer".
-        # Do not also set ANTHROPIC_API_KEY (not even empty): it takes priority over the auth token.
-        # Bifrost serves the Anthropic API under /anthropic; without that path requests fail with 405.
-        - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com/anthropic}
-        - ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-***REMOVED***}
-        # Bifrost routes to Bedrock, so the model needs the Bedrock ID.
-        - CHAT_MODEL=${CHAT_MODEL:-us.anthropic.claude-sonnet-5-5}
+        # Claude API directly, with the API key from the host environment (or .env).
+        - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-***REMOVED***}
+        - CHAT_MODEL=${CHAT_MODEL:-claude-haiku-5-5}
+        # Claude through the Bifrost gateway (Bedrock) instead: comment out the two lines above and uncomment these.
+        # The virtual key is sent as "Authorization: Bearer"; do not also set ANTHROPIC_API_KEY (not even empty):
+        # it takes priority over the auth token. Bifrost serves the Anthropic API under /anthropic; without that
+        # path requests fail with 405. Bifrost routes to Bedrock, so the model needs the Bedrock ID.
+        # - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://bifrost.lab49cloud.com/anthropic}
+        # - ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-***REMOVED***}
+        # - CHAT_MODEL=${CHAT_MODEL:-us.anthropic.claude-haiku-5-5}
         # Output token limit per model call, thinking included.
         - CHAT_MAX_TOKENS=${CHAT_MAX_TOKENS:-8000}
-        # low | medium | high | xhigh | max
-        - CHAT_EFFORT=${CHAT_EFFORT:-low}
+        # low | medium | high | xhigh | max. Claude Haiku 5.5 at low tends to skip lookups in tool-heavy chats.
+        - CHAT_EFFORT=${CHAT_EFFORT:-medium}
         - CHAT_SYSTEM_PROMPT_FILE=/app/system-prompt.md
-        # Server-side refusal fallback (beta); set to false if the gateway rejects it.
+        # Server-side refusal fallback (beta); set to false if the gateway rejects it. Always off for Claude Haiku
+        # models, which have no server-side fallback.
         - CHAT_SERVER_FALLBACK=${CHAT_SERVER_FALLBACK:-true}
     healthcheck:
         test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5040/health/ready"]

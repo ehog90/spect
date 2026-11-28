@@ -8,10 +8,10 @@ namespace SpectBackend.Chat;
 public sealed class ChatOptions(IConfiguration configuration)
 {
     /// <summary>
-    /// Model ID, from <c>CHAT_MODEL</c>. Defaults to <c>claude-opus-5-5</c> (Claude API); behind a Bedrock-backed
-    /// gateway such as Bifrost use the Bedrock ID, for example <c>us.anthropic.claude-opus-5-5</c>.
+    /// Model ID, from <c>CHAT_MODEL</c>. Defaults to <c>claude-haiku-5-5</c> (Claude API); behind a Bedrock-backed
+    /// gateway such as Bifrost use the Bedrock ID, for example <c>us.anthropic.claude-haiku-5-5</c>.
     /// </summary>
-    public string Model { get; } = configuration["CHAT_MODEL"] is { Length: > 0 } model ? model : "claude-opus-5-5";
+    public string Model { get; } = configuration["CHAT_MODEL"] is { Length: > 0 } model ? model : "claude-haiku-5-5";
 
     /// <summary>Output token limit of one model call (thinking included), from <c>CHAT_MAX_TOKENS</c>. Default 64000.</summary>
     public int MaxTokens { get; } = int.TryParse(configuration["CHAT_MAX_TOKENS"], out var maxTokens) && maxTokens > 0
@@ -27,8 +27,14 @@ public sealed class ChatOptions(IConfiguration configuration)
     /// </summary>
     public string SystemPrompt { get; } = ReadSystemPrompt(configuration);
 
-    /// <summary>Use the API's server-side refusal fallback, from <c>CHAT_SERVER_FALLBACK</c> (default <c>true</c>).</summary>
-    public bool ServerFallback { get; } = !bool.TryParse(configuration["CHAT_SERVER_FALLBACK"], out var fallback) || fallback;
+    /// <summary>
+    /// Use the API's server-side refusal fallback, from <c>CHAT_SERVER_FALLBACK</c> (default <c>true</c>). Always off
+    /// for Claude Haiku models: they have no server-side fallback (a fallback model list is rejected with a 400).
+    /// </summary>
+    public bool ServerFallback => _serverFallback && !Model.Contains("haiku", StringComparison.OrdinalIgnoreCase);
+
+    private readonly bool _serverFallback =
+        !bool.TryParse(configuration["CHAT_SERVER_FALLBACK"], out var fallback) || fallback;
 
     private static string ReadSystemPrompt(IConfiguration configuration)
     {

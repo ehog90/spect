@@ -38,24 +38,40 @@ public sealed class ChatService(
         {
             await emit(ChatEvents.Conversation, new ChatEvents.ConversationEvent(conversation.Id));
             var (mcpTools, instructions) = await mcp.GetToolsAsync(ClientSideTools, cancellationToken);
+            // Prompt cache, breakpoint 1: tools render before system, so this marker caches tools + system. Both are
+            // identical for every user and conversation, so they get the 1-hour TTL to survive quiet periods.
             List<BetaToolUnion> tools = [.. mcpTools, ShowResultsTool];
-            List<BetaTextBlockParam> system = [new() { Text = SystemPrompt(options.SystemPrompt, instructions) }];
+            List<BetaTextBlockParam> system =
+            [
+                new()
+                {
+                    Text = SystemPrompt(options.SystemPrompt, instructions),
+                    CacheControl = new BetaCacheControlEphemeral { Ttl = Ttl.Ttl1h }
+                }
+            ];
 
-            conversation.Messages.Add(new BetaUserMessageParam { Content = request.Message });
             var selection = new EntitySelection();
             var text = new StringBuilder();
             string? stopReason = null;
+            // The user turn to send next: the question first, then the results of each round of tool calls.
+            List<BetaContentBlockParam> pending = [new BetaTextBlockParam { Text = request.Message }];
 
             for (var call = 0; call < MaxModelCalls; call++)
             {
+                conversation.Messages.Add(new BetaUserMessageParam { Content = pending });
                 var parameters = new MessageCreateParams
                 {
                     Model = options.Model,
                     MaxTokens = options.MaxTokens,
                     System = system,
                     Tools = tools,
-                    Messages = [.. conversation.Messages],
-                    // Thinking is always on for Claude Opus 5.5; effort is the depth control.
+                    // Prompt cache, breakpoint 2: the last block of the newest user turn, so each call reads the
+                    // whole conversation so far from the cache. The marker is only on the copy sent, never in the
+                    // stored history: old markers would pile up past the 4-breakpoint limit, and the history must
+                    // stay byte-identical for the cache and for the thinking blocks in it.
+                    Messages = [.. conversation.Messages.SkipLast(1), WithCacheBreakpoint(pending)],
+                    // Thinking is adaptive by default on current models; effort is the depth control. Keep it
+                    // constant within a conversation: changing it invalidates the cached messages.
                     OutputConfig = BetaOutputConfig.FromRawUnchecked(new Dictionary<string, JsonElement>
                     {
                         ["effort"] = JsonSerializer.SerializeToElement(options.Effort)
@@ -73,6 +89,11 @@ public sealed class ChatService(
 
                 var streamed = new StreamedText();
                 var message = await StreamAsync(parameters, streamed, emit, cancellationToken);
+                logger.LogInformation(
+                    "Model call {Call} of conversation {Conversation}: {Input} input, {CacheRead} cache read, " +
+                    "{CacheWrite} cache write, {Output} output tokens, stop {StopReason}",
+                    call + 1, conversation.Id, message.Usage.InputTokens, message.Usage.CacheReadInputTokens,
+                    message.Usage.CacheCreationInputTokens, message.Usage.OutputTokens, message.StopReason?.Raw());
 
                 conversation.Messages.Add(new BetaAssistantMessageParam
                 {
@@ -98,10 +119,7 @@ public sealed class ChatService(
                 // All results of one assistant message go back in a single user message.
                 var results = await Task.WhenAll(toolUses.Select(toolUse =>
                     RunToolAsync(toolUse, conversation, selection, emit, cancellationToken)));
-                conversation.Messages.Add(new BetaUserMessageParam
-                {
-                    Content = results.Select(result => (BetaContentBlockParam)result).ToList()
-                });
+                pending = results.Select(result => (BetaContentBlockParam)result).ToList();
             }
 
             if (stopReason == "tool_use")
@@ -218,7 +236,7 @@ public sealed class ChatService(
             return new BetaToolResultBlockParam
             {
                 ToolUseID = toolUse.ID,
-                Content = "Attached. The client shows them as cards next to your answer; now write the answer."
+                Content = "Attached. Now write the answer."
             };
         }
 
@@ -285,6 +303,19 @@ public sealed class ChatService(
         }
 
         return content;
+    }
+
+    /// <summary>A copy of a user turn with a 5-minute cache breakpoint on its last block.</summary>
+    private static BetaUserMessageParam WithCacheBreakpoint(List<BetaContentBlockParam> content)
+    {
+        var cacheControl = new BetaCacheControlEphemeral();
+        var last = content[^1];
+        BetaContentBlockParam marked = last.TryPickToolResult(out var toolResult)
+            ? toolResult with { CacheControl = cacheControl }
+            : last.TryPickText(out var text)
+                ? text with { CacheControl = cacheControl }
+                : last;
+        return new BetaUserMessageParam { Content = new List<BetaContentBlockParam>([.. content.SkipLast(1), marked]) };
     }
 
     /// <summary>Response blocks cannot be sent back as-is; rebuild each as its request counterpart.</summary>
@@ -467,9 +498,10 @@ public sealed class ChatService(
             "and heatmaps the user asked for. The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
             "user pictures, cadre sheets, word clouds and heatmaps itself from the parameters you give; you do not " +
-            "see them. Call it once, just before writing your final answer, with the IDs of the entities your " +
-            "answer is about, most relevant first. Skip it when the answer is not about specific users, comments " +
-            "or threads and none of the others was asked for.",
+            "see them. Call it once, when you know all the IDs, with the IDs of the entities your answer is about, " +
+            "most relevant first; when you can, call it in the same step as your last other tool calls (for " +
+            "example format_date), then write the final answer. Skip it when the answer is not about specific " +
+            "users, comments or threads and none of the others was asked for.",
         InputSchema = InputSchema.FromRawUnchecked(new Dictionary<string, JsonElement>
         {
             ["type"] = JsonSerializer.SerializeToElement("object"),

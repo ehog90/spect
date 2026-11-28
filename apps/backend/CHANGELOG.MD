@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-28-1
+
+### Changed
+- The chat runs on Claude Haiku 5.5 by default (`CHAT_MODEL` default `claude-haiku-5-5`) at `medium` effort (`CHAT_EFFORT`).
+- The chat caches its prompt: the tools and system prompt with a 1-hour TTL, and the conversation so far with a 5-minute TTL, so each model call re-reads only the new messages. Every model call logs its input, cache read, cache write and output tokens.
+- The chat's system prompt asks Claude to make independent tool calls in parallel, not to repeat lookups, and to call `format_date` and `show_results` in the same step, so answers need fewer model calls.
+
+### Deployment
+- `CHAT_SERVER_FALLBACK` is ignored for Claude Haiku models, which have no server-side refusal fallback.
+- `docker-compose.yaml`: `spect-chat` calls the Claude API directly with `ANTHROPIC_API_KEY` from the host environment (or `.env`). The Bifrost gateway settings are kept as comments; to go back, uncomment them, use the Bedrock model ID `us.anthropic.claude-haiku-5-5` and remove `ANTHROPIC_API_KEY`.
+
 ## 2026-11-27-2
 
 ### Added
