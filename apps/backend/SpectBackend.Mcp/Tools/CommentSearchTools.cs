@@ -18,7 +18,7 @@ public sealed class CommentSearchTools(IServiceProvider services)
                  "Give at least one of texts, userIds or forumIds. Texts are plain keywords, matched case-insensitively anywhere in the comment. " +
                  "Results are always newest first. Returns the normalised query, and with process true also the matching comments.")]
     public async Task<CommentSearchQuery> BuildCommentSearch(
-        [Description("Keywords to look for in the comment text, for example [\"budget\", \"tax\"]. Omit to list comments by author and/or forum only.")] string[]? texts = null,
+        [Description("Keywords to look for in the comment text, for example [\"budget\", \"tax\"]. Each is matched case-insensitively as a fragment anywhere in the text, so word stems match their inflected forms. When the user asks for comments about a topic (for example \"autistázó kommentek\"), expand the topic yourself into up to 10 stems and related words (for example [\"autis\", \"autiz\", \"aspergeres\", \"spektrum\"]) with matchAll false, without loading any comments. Avoid fragments so short or general that they match unrelated words. Omit to list comments by author and/or forum only.")] string[]? texts = null,
         [Description("When several texts are given: true (default) is AND, a comment must contain all of them; false is OR, any of them.")] bool matchAll = true,
         [Description("Only comments of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
         [Description("Only comments of these Disqus forum IDs (DisqusId of get_watched_forums).")] string[]? forumIds = null,

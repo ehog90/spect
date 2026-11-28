@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-28-5
+
+### Changed
+- When the user asks for comments about a topic without asking Claude to examine them ("Keresd meg Jinks 5 utolsó autistázó kommentjét"), Claude expands the topic itself into up to 10 keyword stems and related words (for example `autis`, `autiz`, `aspergeres`, `spektrum`), and returns them in the `commentSearches` block with `contains: "OR"` and the user, forum and `limit` asked for. It loads no comments for this. The chat's system prompt and the `texts` description of `build_comment_search` say so.
+
 ## 2026-11-28-4
 
 ### Fixed
