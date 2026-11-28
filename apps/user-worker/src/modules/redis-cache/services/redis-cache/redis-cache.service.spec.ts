@@ -91,6 +91,7 @@ describe('CacheBuilderService', () => {
     let batch: {
       set: ReturnType<typeof vi.fn>;
       sAdd: ReturnType<typeof vi.fn>;
+      zAdd: ReturnType<typeof vi.fn>;
       exec: ReturnType<typeof vi.fn>;
     };
     let client: { isReady: boolean; multi: ReturnType<typeof vi.fn> };
@@ -100,6 +101,7 @@ describe('CacheBuilderService', () => {
       batch = {
         set: vi.fn().mockReturnThis(),
         sAdd: vi.fn().mockReturnThis(),
+        zAdd: vi.fn().mockReturnThis(),
         exec: vi.fn().mockResolvedValue([]),
       };
       client = { isReady: true, multi: vi.fn(() => batch) };
@@ -160,6 +162,64 @@ describe('CacheBuilderService', () => {
 
       expect(batch.set).toHaveBeenCalledTimes(1);
       expect(batch.exec).toHaveBeenCalledTimes(1);
+    });
+
+    it('indexes lastSeen in the activity sorted set', async () => {
+      const user = { ...makeUser(4), lastSeen: new Date(1_700_000_000_000) };
+      await service.updateUser('u4', user as any);
+
+      expect(batch.zAdd).toHaveBeenCalledWith('user-last-seen', {
+        score: 1_700_000_000_000,
+        value: 'u4',
+      });
+
+      batch.zAdd.mockClear();
+      await service.updateUser('u5', { ...makeUser(5), lastSeen: null } as any);
+      expect(batch.zAdd).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('user search', () => {
+    let client: {
+      isReady: boolean;
+      keys: ReturnType<typeof vi.fn>;
+      sMembers: ReturnType<typeof vi.fn>;
+      zmScore: ReturnType<typeof vi.fn>;
+    };
+
+    beforeEach(() => {
+      client = {
+        isReady: true,
+        keys: vi.fn(),
+        sMembers: vi.fn(),
+        zmScore: vi.fn(),
+      };
+      service.redisClient = client as any;
+    });
+
+    it('ranks by matched keyword count, then by most recent activity', async () => {
+      client.keys.mockResolvedValueOnce(['K.john', 'K.johnny']);
+      client.sMembers.mockImplementation(async (key: string) =>
+        key === 'K.john' ? ['old', 'new', 'both', 'unknown'] : ['both'],
+      );
+      client.zmScore.mockImplementation(async (_key: string, ids: string[]) =>
+        ids.map((id) => ({ old: 100, new: 300, both: 50 })[id] ?? null),
+      );
+
+      const { userIds } = await service.searchForUsers('john');
+
+      expect(userIds).toEqual(['both', 'new', 'old', 'unknown']);
+      expect(client.zmScore).toHaveBeenCalledTimes(1);
+    });
+
+    it('skips the activity lookup when nothing matches', async () => {
+      client.keys.mockResolvedValueOnce([]);
+
+      await expect(service.searchForUsers('nobody')).resolves.toEqual({
+        userIds: [],
+        keys: [],
+      });
+      expect(client.zmScore).not.toHaveBeenCalled();
     });
   });
 

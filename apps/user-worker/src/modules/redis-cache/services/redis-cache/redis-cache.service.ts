@@ -12,7 +12,7 @@ import {
   OnApplicationShutdown,
   OnModuleInit,
 } from '@nestjs/common';
-import { orderBy, toPairs, uniq } from 'lodash';
+import { uniq } from 'lodash';
 import { createClient, RedisClientType } from 'redis';
 
 import { mapMongoDocumentToCachedUser } from '../../../../utils/mappers';
@@ -22,6 +22,8 @@ import { DaoService } from '../../../mongo/services/dao/dao.service';
 const fetchMarkerKey = (userId: string) => `user-fetched:${userId}`;
 const REBUILD_BATCH_SIZE = 500;
 const FLAGBOT_CHANGED_CHANNEL = 'spect:flagbot-changed';
+// Sorted set of userId -> lastSeen (epoch ms), used to rank search results by recent activity.
+const LAST_SEEN_KEY = 'user-last-seen';
 
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
@@ -111,26 +113,39 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     searchString: string,
   ): Promise<{ keys: string[]; userIds: string[] }> {
     const keys = await this.searchForKeys(searchString);
-    const userIds = [];
-    const keysCount = {};
-    for (const key of keys) {
-      const usersForKey = await this.redisClient.sMembers(key);
-      userIds.push(...usersForKey);
-      for (const userKey of usersForKey) {
-        if (keysCount[userKey]) {
-          keysCount[userKey] = keysCount[userKey] + 1;
-        } else {
-          keysCount[userKey] = 1;
-        }
+    // Commands issued in the same tick are pipelined by node-redis: one round-trip.
+    const membersPerKey = await Promise.all(
+      keys.map((key) => this.redisClient.sMembers(key)),
+    );
+    const keysCount = new Map<string, number>();
+    for (const usersForKey of membersPerKey) {
+      for (const userId of usersForKey) {
+        keysCount.set(userId, (keysCount.get(userId) ?? 0) + 1);
       }
     }
-    const pairs = toPairs(keysCount);
-    const orderedPairs = orderBy(pairs, ['1'], ['desc']);
+    const userIds = [...keysCount.keys()];
+    const lastSeen = await this.getLastSeenScores(userIds);
+    const ordered = userIds
+      .map((userId, index) => ({
+        userId,
+        count: keysCount.get(userId),
+        lastSeen: lastSeen[index],
+      }))
+      .sort((a, b) => b.count - a.count || b.lastSeen - a.lastSeen);
 
     return {
-      userIds: orderedPairs.map((x) => x[0]),
+      userIds: ordered.map((x) => x.userId),
       keys,
     };
+  }
+
+  // Users missing from the index (e.g. before the first full rebuild) score 0, so they rank last among equal matches.
+  private async getLastSeenScores(userIds: string[]): Promise<number[]> {
+    if (userIds.length === 0) {
+      return [];
+    }
+    const scores = await this.redisClient.zmScore(LAST_SEEN_KEY, userIds);
+    return scores.map((score) => score ?? 0);
   }
 
   public async updateUser(userId: string, user?: User): Promise<string | null> {
@@ -203,6 +218,7 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
         await this.redisClient.del(key);
       }
     }
+    await this.redisClient.del(LAST_SEEN_KEY);
     this.logger.log('Wipe Users and Keywords Cache - Finished');
   }
 
@@ -250,6 +266,10 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
       getRedisKey(RedisKey.USER, user.userId),
       JSON.stringify(userData),
     );
+    const lastSeen = user.lastSeen ? new Date(user.lastSeen).getTime() : NaN;
+    if (!Number.isNaN(lastSeen)) {
+      batch.zAdd(LAST_SEEN_KEY, { score: lastSeen, value: user.userId });
+    }
     for (const kw of uniq(keywords)) {
       const keywordRedisKey = getRedisKey(RedisKey.KEYWORD, kw);
       batch.sAdd(keywordRedisKey, user.userId);

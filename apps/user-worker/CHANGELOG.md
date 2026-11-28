@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `GET /search` now picks the most recently active matching users first. Users are still ranked by how many search keywords they match, and ties are broken by `lastSeen`. Before this change, ties were broken in arbitrary order, so a one-word search returned random matches. The response format and its `lastSeen` sorting stay the same. Each cache write also stores the user's `lastSeen` in the `user-last-seen` sorted set, and the search reads it with a single `ZMSCORE` call (Redis 6.2 or later). The keyword lookups now go to Redis in one pipelined round-trip instead of one at a time. Run a full rebuild (`GET /rebuild/full`) once after deploying. Until then, users missing from the set rank last among equal matches.
+
 ## 2026-11-25.1
 
 ### Added
