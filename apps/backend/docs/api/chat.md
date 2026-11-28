@@ -83,18 +83,20 @@ These are the tool names that can appear in `tool` events, with suggested progre
 | `name` | Label |
 |--------|-------|
 | `search_users`, `get_user_details`, `get_user_last_names` | Looking up users |
-| `get_user_comments`, `get_last_comments`, `get_comment_count`, `search_comments` | Searching comments |
+| `get_comment_count` | Counting comments |
 | `get_comment_parents`, `get_comment_replies`, `get_comment_thread_context` | Reading the discussion |
 | `get_comment_images` | Looking at images |
 | `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
 | `get_last_regorings`, `get_user_regorings` | Looking up regorozások |
 | `get_recent_user_activity`, `get_watched_forum`, `get_watched_forums` | Checking activity |
-| `build_comment_search` | Preparing the comment search |
+| `build_comment_search` | Preparing the comment search (or, when Claude processes comments, searching comments) |
 | `format_date` | Formatting dates |
 
 New tools can be added to the MCP server at any time, so fall back to a generic label ("Working…") for names not in
-this table. The internal `show_results` tool never appears in `tool` events, and neither does `get_word_cloud`:
-the chat does not compute word clouds, it returns a [word cloud block](#chatresponse) instead.
+this table. The internal `show_results` tool never appears in `tool` events, and neither do `get_word_cloud`,
+`search_comments`, `get_last_comments` and `get_user_comments`: the chat does not compute word clouds, it returns a
+[word cloud block](#chatresponse), and it lists comments only through `build_comment_search`, which returns a
+[comment search block](#chatresponse).
 
 ---
 
@@ -249,10 +251,11 @@ export type CommentSearchBlock = {
     `before`. `texts` are plain keywords, while the endpoint matches each text as a regular expression, so escape
     them (for example `text.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')`) to match them literally. The text only says
     what is shown (whose comments, which forum, which keywords), never what the comments say.
-- **Processing comments only on request.** Claude reads comments itself (and attaches them as `comments`) only when
-  the user explicitly asks it to work with their content: summarise, analyse, judge, quote, or answer from them
-  ("Foglald össze Kovács Péter utolsó kommentjeit", "Miről írt ma Kovács Péter?"). Otherwise a request for comments
-  returns a `commentSearches` block, and `comments` stays empty.
+- **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
+  returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
+  them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,
+  quote, find their context, or answer from them ("Foglald össze Kovács Péter utolsó kommentjeit", "Keresd meg ennek
+  a kontextusát", "Miről írt ma Kovács Péter?"). Such a turn has no `commentSearches` block for that search.
 - **"Who is …?" questions** ("Kicsoda Mr.Jinks?", "Ki az a Jinks?") return the person's cadre sheet: a
   `cadreSheets` block with their `userId` and the same user in `users`, plus a short introduction in `text` (name,
   label, member since, last seen). Show the cadre sheet as for an explicit cadre sheet request. When the name

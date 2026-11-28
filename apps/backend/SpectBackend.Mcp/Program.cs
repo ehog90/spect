@@ -42,8 +42,8 @@ builder.Services.AddMcpServer(options =>
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
             "Use get_recent_user_activity for the most recently active users. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. " +
             "Use search_comments to find comments by text and/or author, and get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords). " +
-            "To show comments to the user (a user's or a forum's last comments, or a keyword search with AND/OR) without processing them, use build_comment_search: it returns only the query and the client loads the comments. " +
-            "Read comments yourself (search_comments, get_last_comments, get_user_comments) only when the user explicitly asks you to summarise, analyse or quote them. " +
+            "To show comments to the user (a user's or a forum's last comments, or a keyword search with AND/OR), use build_comment_search: by default it returns only the query and the client loads the comments. " +
+            "Set its process flag, or read comments with search_comments, get_last_comments or get_user_comments, only when the user explicitly asks you to summarise, analyse, quote or find the context of comments. " +
             "Comments with ImageCount above zero have pictures; get_comment_images returns their thumbnails only. " +
             "get_forum_threads returns the newest threads of one forum. " +
             "When a user has a custom name it takes priority and must be used as the user's name; the Disqus display name is not a former name. " +

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-28-3
+
+### Changed
+- The chat no longer gives Claude the MCP tools `search_comments`, `get_last_comments` and `get_user_comments`, so it can reach comments only through `build_comment_search`. Without `process`, that tool returns only the query, which becomes a `commentSearches` block, and the UI builds the list. Before, Claude often read and processed comments although the user only asked to see them.
+- MCP `build_comment_search` has a `process` flag (default `false`). Claude sets it only when the user explicitly asks it to work with the comments' content: review them ("nézd át"), say what they are about ("miről szólnak"), summarise, analyse, quote, find their context, or answer from them. Then the tool also returns the matching comments (`comments`, null otherwise), and the chat sends no `commentSearches` block for that search.
+- The chat's system prompt says that "mutasd", "listázd" and "keress" requests only ask for the block, and lets Claude look up a comment's context (parents, replies, thread context) only when the user asks for it or for a processing that needs it.
+
 ## 2026-11-28-2
 
 ### Added

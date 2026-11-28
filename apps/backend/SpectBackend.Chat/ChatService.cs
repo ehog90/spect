@@ -249,7 +249,7 @@ public sealed class ChatService(
         try
         {
             var result = await mcp.CallAsync(toolUse.Name, toolUse.Input, cancellationToken);
-            if (result.IsError != true && toolUse.Name == BuildCommentSearchToolName)
+            if (result.IsError != true && toolUse.Name == BuildCommentSearchToolName && !IsTrue(toolUse.Input, "process"))
             {
                 // The query goes to the client as a block; Claude never sees the comments.
                 var search = result.StructuredContent is { } query ? ReadCommentSearch(query) : null;
@@ -509,6 +509,9 @@ public sealed class ChatService(
         }
     }
 
+    private static bool IsTrue(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+        input.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.True;
+
     /// <summary>Reads the <c>CommentSearchQuery</c> of <c>build_comment_search</c>; null when it is not one.</summary>
     private static CommentSearchBlock? ReadCommentSearch(JsonElement query)
     {
@@ -572,12 +575,17 @@ public sealed class ChatService(
 
     /// <summary>
     /// MCP tools Claude does not get, because the client does that work: for a word cloud the chat returns a
-    /// <see cref="WordCloudBlock"/> and the UI builds the cloud itself.
+    /// <see cref="WordCloudBlock"/> and the UI builds the cloud itself. Comments are listed and searched only through
+    /// <c>build_comment_search</c>, which returns a <see cref="CommentSearchBlock"/> unless Claude sets
+    /// <c>process</c> because the user asked it to work with the comments.
     /// </summary>
     private static readonly IReadOnlySet<string> ClientSideTools = new HashSet<string>(StringComparer.Ordinal)
     {
         "get_word_cloud",
-        "get_word_cloud_window"
+        "get_word_cloud_window",
+        "search_comments",
+        "get_last_comments",
+        "get_user_comments"
     };
 
     private static BetaTool ShowResultsTool { get; } = new()
