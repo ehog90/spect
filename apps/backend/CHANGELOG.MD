@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-28-4
+
+### Fixed
+- Chat requests to show comments ("keresd meg Mamitron utolsó 5 kommentjét") failed and fell back to an error message. `build_comment_search` lived in the MCP tool class that needs MongoDB, so even building a query opened the database, and timed out when the database could not be reached. Without `process`, the chat now builds the `commentSearches` block itself from Claude's parameters and does not call the MCP server at all. On the MCP server the tool moved to its own class, which opens the database only when `process` is `true`.
+
+### Deployment
+- Recreate `spect-mcp` with the current `docker-compose.yaml` (`docker compose up -d --build spect-mcp`): it needs the `spect-db` network and `MONGO_HOST=spect-mongo` (since 2026-11-28-2). Without them every database tool, and `build_comment_search` with `process`, times out after 30 seconds.
+
 ## 2026-11-28-3
 
 ### Changed

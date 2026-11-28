@@ -246,39 +246,40 @@ public sealed class ChatService(
         }
 
         await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "started"));
-        try
+        if (toolUse.Name == BuildCommentSearchToolName && !IsTrue(toolUse.Input, "process"))
         {
-            var result = await mcp.CallAsync(toolUse.Name, toolUse.Input, cancellationToken);
-            if (result.IsError != true && toolUse.Name == BuildCommentSearchToolName && !IsTrue(toolUse.Input, "process"))
+            // Only the query goes to the client, as a block: built here from Claude's parameters without calling the
+            // MCP server, so it never depends on the database. Claude does not see the comments.
+            var search = ReadCommentSearch(toolUse.Input);
+            await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
+                search is null ? "failed" : "succeeded"));
+            if (search is null)
             {
-                // The query goes to the client as a block; Claude never sees the comments.
-                var search = result.StructuredContent is { } query ? ReadCommentSearch(query) : null;
-                await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
-                    search is null ? "failed" : "succeeded"));
-                if (search is null)
-                {
-                    return new BetaToolResultBlockParam
-                    {
-                        ToolUseID = toolUse.ID,
-                        Content = "The search could not be built.",
-                        IsError = true
-                    };
-                }
-
-                lock (selection)
-                {
-                    selection.AddCommentSearch(search);
-                }
-
                 return new BetaToolResultBlockParam
                 {
                     ToolUseID = toolUse.ID,
-                    Content =
-                        $"Attached: the client runs this search and shows the comments ({DescribeSearch(search)}). " +
-                        "You do not see the comments, so do not describe them; say briefly what is shown."
+                    Content = "Give at least one of texts, userIds or forumIds (at most 10 texts).",
+                    IsError = true
                 };
             }
 
+            lock (selection)
+            {
+                selection.AddCommentSearch(search);
+            }
+
+            return new BetaToolResultBlockParam
+            {
+                ToolUseID = toolUse.ID,
+                Content =
+                    $"Attached: the client runs this search and shows the comments ({DescribeSearch(search)}). " +
+                    "You do not see the comments, so do not describe them; say in one sentence what is shown."
+            };
+        }
+
+        try
+        {
+            var result = await mcp.CallAsync(toolUse.Name, toolUse.Input, cancellationToken);
             if (result.IsError != true && result.StructuredContent is { } structured)
             {
                 lock (conversation.Known)
@@ -512,37 +513,39 @@ public sealed class ChatService(
     private static bool IsTrue(IReadOnlyDictionary<string, JsonElement> input, string name) =>
         input.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.True;
 
-    /// <summary>Reads the <c>CommentSearchQuery</c> of <c>build_comment_search</c>; null when it is not one.</summary>
-    private static CommentSearchBlock? ReadCommentSearch(JsonElement query)
+    /// <summary>
+    /// Builds the block from the <c>build_comment_search</c> arguments Claude gave, normalised as the MCP tool does
+    /// (trimmed, distinct, at most 10 texts, limit 1-100, default 20). Null when no criterion is given.
+    /// </summary>
+    private static CommentSearchBlock? ReadCommentSearch(IReadOnlyDictionary<string, JsonElement> input)
     {
-        if (query.ValueKind != JsonValueKind.Object)
-        {
-            return null;
-        }
-
-        JsonElement? Property(string name) => query.EnumerateObject()
-            .Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
-            .Select(property => (JsonElement?)property.Value)
-            .FirstOrDefault();
-
-        List<string> List(string name) => Property(name) is { ValueKind: JsonValueKind.Array } array
+        List<string> List(string name) => input.TryGetValue(name, out var array) &&
+                                          array.ValueKind == JsonValueKind.Array
             ? array.EnumerateArray()
                 .Where(item => item.ValueKind is JsonValueKind.String or JsonValueKind.Number)
                 .Select(item => item.ToString().Trim())
                 .Where(item => item.Length > 0)
+                .Distinct(StringComparer.Ordinal)
                 .Take(20)
                 .ToList()
             : [];
 
-        var contains = Property("contains") is { ValueKind: JsonValueKind.String } value &&
-                       string.Equals(value.GetString(), "OR", StringComparison.OrdinalIgnoreCase)
+        var texts = List("texts");
+        var userIds = List("userIds");
+        var forumIds = List("forumIds");
+        if (texts.Count + userIds.Count + forumIds.Count == 0 || texts.Count > 10)
+        {
+            return null;
+        }
+
+        // matchAll defaults to true (AND), as in the MCP tool.
+        var contains = input.TryGetValue("matchAll", out var matchAll) && matchAll.ValueKind == JsonValueKind.False
             ? "OR"
             : "AND";
-        var limit = Property("limit") is { } limitValue && limitValue.TryGetInt32(out var parsed)
+        var limit = input.TryGetValue("limit", out var limitValue) && limitValue.TryGetInt32(out var parsed)
             ? Math.Clamp(parsed, 1, 100)
             : 20;
-        var search = new CommentSearchBlock(contains, List("texts"), List("userIds"), List("forumIds"), limit);
-        return search.Texts.Count + search.UserIds.Count + search.ForumIds.Count == 0 ? null : search;
+        return new CommentSearchBlock(contains, texts, userIds, forumIds, limit);
     }
 
     private static string DescribeSearch(CommentSearchBlock search)
