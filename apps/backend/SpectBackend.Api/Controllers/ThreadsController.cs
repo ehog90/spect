@@ -164,29 +164,8 @@ namespace SpectBackend.Controllers
                 return new BadRequestObjectResult("cursor is invalid.");
             }
 
-            var result = await _mongoDao.GetThreadAsync(threadId, cancellationToken);
-            if (result == null)
-            {
-                return new NotFoundResult();
-            }
-
-            // Fetch one extra root to learn whether another page exists without a separate count query.
-            var rows = await _mongoDao.GetChronologyRootsAsync(threadId, result.Created, after, limit + 1,
-                cancellationToken);
-            var hasMore = rows.Count > limit;
-            var page = rows.Take(limit).ToList();
-
-            var participatedUsers = after == null
-                ? await _mongoDao.GetParticipatedUsersAsync(threadId, result.Created, cancellationToken)
-                : null;
-
-            return new CommentChronologyView
-            {
-                Chronology = CommentChronology.BuildPage(page),
-                Thread = result,
-                ParticipatedUsers = participatedUsers,
-                NextCursor = hasMore ? ChronologyCursor.From(page[^1].CommentBody).Encode() : null
-            };
+            var view = await _mongoDao.GetChronologyPageAsync(threadId, limit, after, cancellationToken);
+            return view == null ? new NotFoundResult() : view;
         }
 
         /// <summary>Downloads the full thread as a plain-text file with indented reply trees, intended for use as AI context.</summary>

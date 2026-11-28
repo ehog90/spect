@@ -446,17 +446,19 @@ services:
         - 5030:5030
     networks:
         - spect-ui
+        - spect-db
     volumes:
         - /regor/spect-images:/dm:ro
     restart: unless-stopped
     depends_on:
-        spect-api:
+        spect-mongo:
           condition: service_started
         spect-user-worker:
           condition: service_started
     environment:
         - ASPNETCORE_URLS=http://+:5030
-        - SPECT_API_URL=http://spect-api:5010
+        - MONGO_HOST=spect-mongo
+        - MONGO_PORT=27017
         - USER_WORKER_URL=http://spect-user-worker:6525
         - MEDIA_BASE_DIR=/dm
     healthcheck:

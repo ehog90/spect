@@ -1,11 +1,14 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Entities.Intermediate;
+using SpectBackend.Entities.RestRequests;
+using SpectBackend.Extensions;
+using SpectBackend.Interfaces;
 
 namespace SpectBackend.Mcp.Tools;
 
 [McpServerToolType]
-public sealed class CommentTools(SpectApiClient spectApi)
+public sealed class CommentTools(IMongoDao mongoDao)
 {
     [McpServerTool(Name = "get_comment_count", UseStructuredContent = true, Title = "Get comment count", ReadOnly = true, Idempotent = true,
          Destructive = false, OpenWorld = false),
@@ -18,13 +21,14 @@ public sealed class CommentTools(SpectApiClient spectApi)
         CancellationToken cancellationToken = default)
     {
         var (start, end) = TimeRange.Resolve(lastHours, from, to);
-        var count = await spectApi.CountCommentsInRangeAsync(userId, start, end, cancellationToken);
+        var count = await mongoDao.CountUserCommentsInRangeAsync(cancellationToken, userId, start.UtcDateTime,
+            end.UtcDateTime);
         return new CommentCount(userId, start, end, count);
     }
 
     [McpServerTool(Name = "get_user_comments", UseStructuredContent = true, Title = "Get user comments in a time window", ReadOnly = true,
          Idempotent = true, Destructive = false, OpenWorld = false),
-     Description("Get the comments a user posted in a time window (at most 31 days), newest first. Use either lastHours (for example 5) or from/to, not both. Defaults to the last 24 hours. Each comment has a DisqusId usable with the comment tools.")]
+     Description("Get the comments a user posted in a time window (at most 31 days), newest first. Use either lastHours (for example 5) or from/to, not both. Defaults to the last 24 hours. Each comment has a DisqusId usable with the comment tools. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
     public async Task<IReadOnlyList<CommentDto>> GetUserComments(
         [Description("Disqus user ID. Use search_users to find it when only a name is known.")] string userId,
         [Description("Look back this many hours from now (greater than 0, at most 744). Cannot be combined with from or to.")] double? lastHours = null,
@@ -34,22 +38,22 @@ public sealed class CommentTools(SpectApiClient spectApi)
         CancellationToken cancellationToken = default)
     {
         var (start, end) = TimeRange.Resolve(lastHours, from, to);
-        var comments = await spectApi.GetCommentsInRangeAsync(userId, start, end,
-            Math.Clamp(limit, 1, 1000), cancellationToken);
+        var comments = await mongoDao.GetUserCommentsInRangeAsync(cancellationToken, userId, start.UtcDateTime,
+            end.UtcDateTime, Math.Clamp(limit, 1, 1000));
         return comments.Select(CommentDto.From).ToList();
     }
 
     [McpServerTool(Name = "get_last_comments", UseStructuredContent = true, Title = "Get last comments", ReadOnly = true, Idempotent = true,
          Destructive = false, OpenWorld = false),
-     Description("Get a user's most recent comments, newest first. Searches the last 31 days only, so a user with no comments in that period returns an empty list.")]
+     Description("Get a user's most recent comments, newest first. Searches the last 31 days only, so a user with no comments in that period returns an empty list. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
     public async Task<IReadOnlyList<CommentDto>> GetLastComments(
         [Description("Disqus user ID. Use search_users to find it when only a name is known.")] string userId,
         [Description("Maximum number of comments (1-100, default 20).")] int limit = 20,
         CancellationToken cancellationToken = default)
     {
-        var end = DateTimeOffset.UtcNow;
-        var comments = await spectApi.GetCommentsInRangeAsync(userId, end.AddDays(-31), end,
-            Math.Clamp(limit, 1, 100), cancellationToken);
+        var end = DateTime.UtcNow;
+        var comments = await mongoDao.GetUserCommentsInRangeAsync(cancellationToken, userId, end.AddDays(-31), end,
+            Math.Clamp(limit, 1, 100));
         return comments.Select(CommentDto.From).ToList();
     }
 
@@ -66,7 +70,8 @@ public sealed class CommentTools(SpectApiClient spectApi)
         CancellationToken cancellationToken = default)
     {
         var (start, end) = TimeRange.Resolve(lastHours, from, to);
-        var counts = await spectApi.GetWordCloudInRangeAsync(userId, start, end, hungarianStem, cancellationToken);
+        var counts = await mongoDao.GetUserWordCloudInRangeAsync(userId, start.UtcDateTime, end.UtcDateTime,
+            hungarianStem, cancellationToken);
         return counts
             .OrderByDescending(pair => pair.Value)
             .ThenBy(pair => pair.Key, StringComparer.Ordinal)
@@ -91,7 +96,8 @@ public sealed class CommentTools(SpectApiClient spectApi)
         if (offsetDays < 0 || days + offsetDays > 365)
             throw new ArgumentException($"offsetDays must be between 0 and {365 - days} for days={days}.");
 
-        var cloud = await spectApi.GetSlidingWordCloudAsync(userId, days, offsetDays, hungarianStem, cancellationToken);
+        var cloud = await mongoDao.GetUserSlidingWordCloudAsync(userId, days, offsetDays, hungarianStem,
+            cancellationToken);
 
         // Slide the latest window back by applying the per-day diffs up to the requested offset.
         var counts = new Dictionary<string, int>(cloud.Words, StringComparer.Ordinal);
@@ -120,7 +126,8 @@ public sealed class CommentTools(SpectApiClient spectApi)
         [Description("Disqus comment ID (the DisqusId of a comment returned by another tool).")] string commentId,
         CancellationToken cancellationToken = default)
     {
-        var parents = await spectApi.GetCommentParentsAsync(commentId, cancellationToken);
+        var parents = await mongoDao.GetCommentParentsAsync(commentId, cancellationToken)
+                      ?? throw new ArgumentException($"No comment with ID {commentId}.");
         return parents.Select(CommentDto.From).ToList();
     }
 
@@ -132,8 +139,9 @@ public sealed class CommentTools(SpectApiClient spectApi)
         [Description("Maximum number of replies (1-1000, default 500).")] int limit = 500,
         CancellationToken cancellationToken = default)
     {
-        var replies = await spectApi.GetCommentRepliesAsync(commentId, Math.Clamp(limit, 1, 1000),
-            cancellationToken);
+        var replies = await mongoDao.GetCommentRepliesAsync(commentId, Math.Clamp(limit, 1, 1000),
+                          cancellationToken)
+                      ?? throw new ArgumentException($"No comment with ID {commentId}.");
         return replies.Select(CommentDto.From).ToList();
     }
 
@@ -146,14 +154,16 @@ public sealed class CommentTools(SpectApiClient spectApi)
         [Description("Maximum number of comments (1-1000, default 200).")] int limit = 200,
         CancellationToken cancellationToken = default)
     {
-        var context = await spectApi.GetCommentThreadContextAsync(commentId, Math.Clamp(hours, 0, 24),
-            Math.Clamp(limit, 1, 1000), cancellationToken);
+        var context = await mongoDao.GetCommentThreadContextAsync(commentId,
+                          TimeSpan.FromHours(Math.Clamp(hours, 0, 24)), Math.Clamp(limit, 1, 1000),
+                          cancellationToken)
+                      ?? throw new ArgumentException($"No comment with ID {commentId}.");
         return context.Select(CommentDto.From).ToList();
     }
 
     [McpServerTool(Name = "search_comments", UseStructuredContent = true, Title = "Search comments by content and user",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
-     Description("Search all saved comments by text and/or author, newest first. Give at least one of texts or userIds. Texts are matched case-insensitively as plain text anywhere in the comment; they are not regular expressions. Results are paged: pass the returned NextCursor as before for older comments. Searching by text without userIds scans the archive and can be slow, so prefer adding userIds or forumIds when known.")]
+     Description("Search all saved comments by text, author and/or forum, newest first, and return them to you. Give at least one of texts, userIds or forumIds. Texts are matched case-insensitively as plain text anywhere in the comment; they are not regular expressions. Results are paged: pass the returned NextCursor as before for older comments. Searching by text without userIds scans the archive and can be slow, so prefer adding userIds or forumIds when known. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
     public async Task<CommentSearchPage> SearchComments(
         [Description("Texts to look for in the comment body, for example [\"budget\", \"tax\"]. Omit to search by author only.")] string[]? texts = null,
         [Description("When several texts are given: true (default) requires a comment to contain all of them, false requires any of them.")] bool matchAll = true,
@@ -163,11 +173,55 @@ public sealed class CommentTools(SpectApiClient spectApi)
         [Description("NextCursor of the previous page. Omit for the first page.")] string? before = null,
         CancellationToken cancellationToken = default)
     {
+        var (textList, userList, forumList) = CleanQuery(texts, userIds, forumIds);
+
+        ChronologyCursor? beforeCursor = null;
+        if (!string.IsNullOrEmpty(before) && !ChronologyCursor.TryParse(before, out beforeCursor))
+        {
+            throw new ArgumentException("before is invalid; pass the NextCursor of the previous page.");
+        }
+
+        var patterns = textList.Select(ToPattern).ToList();
+        var take = Math.Clamp(limit, 1, 100);
+        var comments = await mongoDao.SearchCommentsCursored(cancellationToken,
+                matchAll ? CommentSearchTextContains.AND : CommentSearchTextContains.OR,
+                userList.ToHashSet(StringComparer.Ordinal), forumList.ToHashSet(StringComparer.Ordinal),
+                patterns, take, beforeCursor, batchSize: take)
+            .TakeAsync(take, cancellationToken);
+        var last = comments.Count == take ? comments[^1].CommentBody : null;
+        var nextCursor = last?.DisqusId is null ? null : ChronologyCursor.From(last).Encode();
+        return new CommentSearchPage(comments.Select(CommentDto.From).ToList(), nextCursor);
+    }
+
+    [McpServerTool(Name = "build_comment_search", UseStructuredContent = true, Title = "Build a comment search for the client",
+         ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Build a comment search that the client runs and shows to the user; no comments are loaded and you do not see them. " +
+                 "Use it whenever the user wants to see or list comments without asking you to process them: " +
+                 "a user's last comments (userIds only), the last comments of a forum (forumIds only), of a user in a forum (both), " +
+                 "or comments containing keywords (texts, with matchAll as the AND/OR operator), optionally narrowed by author and forum. " +
+                 "Give at least one of texts, userIds or forumIds. Texts are plain keywords, matched case-insensitively anywhere in the comment. " +
+                 "Results are always newest first. Returns the normalised query.")]
+    public CommentSearchQuery BuildCommentSearch(
+        [Description("Keywords to look for in the comment text, for example [\"budget\", \"tax\"]. Omit to list comments by author and/or forum only.")] string[]? texts = null,
+        [Description("When several texts are given: true (default) is AND, a comment must contain all of them; false is OR, any of them.")] bool matchAll = true,
+        [Description("Only comments of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
+        [Description("Only comments of these Disqus forum IDs (DisqusId of get_watched_forums).")] string[]? forumIds = null,
+        [Description("How many comments the client shows per page (1-100, default 20). Use the number the user asked for, if any.")] int limit = 20)
+    {
+        var (textList, userList, forumList) = CleanQuery(texts, userIds, forumIds);
+        var contains = matchAll ? nameof(CommentSearchTextContains.AND) : nameof(CommentSearchTextContains.OR);
+        return new CommentSearchQuery(contains, textList, userList, forumList, Math.Clamp(limit, 1, 100));
+    }
+
+    private static (List<string> Texts, List<string> UserIds, List<string> ForumIds) CleanQuery(string[]? texts,
+        string[]? userIds, string[]? forumIds)
+    {
         var textList = Clean(texts);
         var userList = Clean(userIds);
-        if (textList.Count == 0 && userList.Count == 0)
+        var forumList = Clean(forumIds);
+        if (textList.Count == 0 && userList.Count == 0 && forumList.Count == 0)
         {
-            throw new ArgumentException("Give at least one of texts or userIds.");
+            throw new ArgumentException("Give at least one of texts, userIds or forumIds.");
         }
 
         if (textList.Count > 10)
@@ -175,17 +229,12 @@ public sealed class CommentTools(SpectApiClient spectApi)
             throw new ArgumentException("At most 10 texts are allowed.");
         }
 
-        // The API matches texts as regular expressions between slashes; escape them to search for plain text.
-        var patterns = textList
-            .Select(text => System.Text.RegularExpressions.Regex.Escape(text).Replace("/", "\\/"))
-            .ToList();
-        var take = Math.Clamp(limit, 1, 100);
-        var comments = await spectApi.SearchCommentsAsync(patterns, matchAll, userList, Clean(forumIds), take,
-            before, cancellationToken);
-        var last = comments.Count == take ? comments[^1].CommentBody : null;
-        var nextCursor = last?.DisqusId is null ? null : SearchCursor.Encode(last.Time, last.DisqusId);
-        return new CommentSearchPage(comments.Select(CommentDto.From).ToList(), nextCursor);
+        return (textList, userList, forumList);
     }
+
+    // The DAO matches texts as regular expressions between slashes; escape them to search for plain text.
+    private static string ToPattern(string text) =>
+        System.Text.RegularExpressions.Regex.Escape(text).Replace("/", "\\/");
 
     private static List<string> Clean(string[]? values) =>
         (values ?? []).Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value.Trim())

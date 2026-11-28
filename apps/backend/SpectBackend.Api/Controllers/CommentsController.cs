@@ -20,7 +20,6 @@ namespace SpectBackend.Controllers
     {
         private static readonly TimeSpan MaxRange = TimeSpan.FromDays(31);
         private const double MaxContextHours = 24;
-        private const int MaxCommentDepth = 100;
         private readonly IMongoDao _mongoDao;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -161,9 +160,8 @@ namespace SpectBackend.Controllers
                 return BadRequest(error);
             }
 
-            using var cursor = await _mongoDao.GetUserCommentMessagesInRangeCursorAsync(cancellationToken, userId,
-                fromUtc, toUtc);
-            var counts = await WordCloudBuilder.CountAsync(cursor, hungarianStem, cancellationToken);
+            var counts = await _mongoDao.GetUserWordCloudInRangeAsync(userId, fromUtc, toUtc, hungarianStem,
+                cancellationToken);
             return new OkObjectResult(counts);
         }
 
@@ -194,31 +192,9 @@ namespace SpectBackend.Controllers
                 return BadRequest($"maxOffsetDays must be between 0 and {maxAllowedOffset} for days={days}.");
             }
 
-            // The window ends at the start of tomorrow (UTC) so today is included; day 0 is today.
-            var endUtc = DateTime.UtcNow.Date.AddDays(1);
-            var totalDays = days + maxOffset;
-            using var cursor = await _mongoDao.GetUserCommentTimesAndMessagesInRangeCursorAsync(cancellationToken,
-                userId, endUtc.AddDays(-totalDays), endUtc);
-            var perDay = await WordCloudBuilder.CountPerDayAsync(cursor, endUtc, totalDays, hungarianStem,
+            var cloud = await _mongoDao.GetUserSlidingWordCloudAsync(userId, days, maxOffset, hungarianStem,
                 cancellationToken);
-
-            var initial = new Dictionary<string, int>(StringComparer.Ordinal);
-            for (var i = 0; i < days; i++)
-            {
-                foreach (var (word, count) in perDay[i])
-                {
-                    initial[word] = initial.GetValueOrDefault(word) + count;
-                }
-            }
-
-            // Sliding from offset k to k+1 drops day k and takes in day k+days.
-            var steps = new List<SlidingWordCloudStep>(maxOffset);
-            for (var k = 0; k < maxOffset; k++)
-            {
-                steps.Add(new SlidingWordCloudStep(k + 1, WordCloudBuilder.Diff(perDay[k + days], perDay[k])));
-            }
-
-            return new OkObjectResult(new SlidingWordCloud(endUtc, days, initial, steps));
+            return new OkObjectResult(cloud);
         }
 
         /// <summary>Returns the ancestors of a comment, ordered from the top-level root down to its direct parent.</summary>
@@ -227,29 +203,8 @@ namespace SpectBackend.Controllers
         public async Task<ActionResult<IEnumerable<Comment>>> GetCommentParents([FromRoute] string commentId,
             CancellationToken cancellationToken = default)
         {
-            var comment = await _mongoDao.GetCommentAsync(commentId, cancellationToken);
-            if (comment is null)
-            {
-                return NotFound();
-            }
-
-            var parents = new List<Comment>();
-            var visited = new HashSet<string> { commentId };
-            var parentId = comment.ParentCommentId;
-            while (!string.IsNullOrEmpty(parentId) && parents.Count < MaxCommentDepth && visited.Add(parentId))
-            {
-                var parent = await _mongoDao.GetCommentAsync(parentId, cancellationToken);
-                if (parent is null)
-                {
-                    break;
-                }
-
-                parents.Add(parent);
-                parentId = parent.ParentCommentId;
-            }
-
-            parents.Reverse();
-            return new OkObjectResult(parents);
+            var parents = await _mongoDao.GetCommentParentsAsync(commentId, cancellationToken);
+            return parents is null ? NotFound() : new OkObjectResult(parents);
         }
 
         /// <summary>Returns every reply below a comment (the answer chain), ordered by time.</summary>
@@ -259,40 +214,9 @@ namespace SpectBackend.Controllers
         public async Task<ActionResult<IEnumerable<Comment>>> GetCommentReplies([FromRoute] string commentId,
             [FromQuery] int limit = 500, CancellationToken cancellationToken = default)
         {
-            var comment = await _mongoDao.GetCommentAsync(commentId, cancellationToken);
-            if (comment is null)
-            {
-                return NotFound();
-            }
-
-            limit = Math.Clamp(limit, 1, 1000);
-            var replies = new List<Comment>();
-            var threadId = comment.ThreadBody?.ThreadId;
-            if (string.IsNullOrEmpty(threadId))
-            {
-                return new OkObjectResult(replies);
-            }
-
-            var visited = new HashSet<string> { commentId };
-            var frontier = new List<string> { commentId };
-            for (var depth = 0; depth < MaxCommentDepth && frontier.Count > 0 && replies.Count < limit; depth++)
-            {
-                var found = await _mongoDao.GetRepliesToCommentsAsync(threadId, frontier, limit - replies.Count,
-                    cancellationToken);
-                frontier = new List<string>();
-                foreach (var reply in found)
-                {
-                    var replyId = reply.CommentBody.DisqusId;
-                    if (visited.Add(replyId))
-                    {
-                        replies.Add(reply);
-                        frontier.Add(replyId);
-                    }
-                }
-            }
-
-            replies.Sort((a, b) => a.CommentBody.Time.CompareTo(b.CommentBody.Time));
-            return new OkObjectResult(replies);
+            var replies = await _mongoDao.GetCommentRepliesAsync(commentId, Math.Clamp(limit, 1, 1000),
+                cancellationToken);
+            return replies is null ? NotFound() : new OkObjectResult(replies);
         }
 
         /// <summary>Returns comments from the same thread posted within ±<paramref name="hours"/> of a comment, ordered by time.</summary>
@@ -303,23 +227,10 @@ namespace SpectBackend.Controllers
         public async Task<ActionResult<IEnumerable<Comment>>> GetCommentThreadContext([FromRoute] string commentId,
             [FromQuery] double hours = 1, [FromQuery] int limit = 200, CancellationToken cancellationToken = default)
         {
-            var comment = await _mongoDao.GetCommentAsync(commentId, cancellationToken);
-            if (comment is null)
-            {
-                return NotFound();
-            }
-
-            var threadId = comment.ThreadBody?.ThreadId;
-            if (string.IsNullOrEmpty(threadId))
-            {
-                return new OkObjectResult(new List<Comment>());
-            }
-
             var window = TimeSpan.FromHours(Math.Clamp(hours, 0, MaxContextHours));
-            var time = comment.CommentBody.Time;
-            var context = await _mongoDao.GetThreadCommentsInRangeAsync(threadId, time - window, time + window,
+            var context = await _mongoDao.GetCommentThreadContextAsync(commentId, window,
                 Math.Clamp(limit, 1, 1000), cancellationToken);
-            return new OkObjectResult(context);
+            return context is null ? NotFound() : new OkObjectResult(context);
         }
 
         /// <summary>Returns comments posted across all forums within the last <paramref name="lastSec"/> seconds (max 60).</summary>

@@ -7,6 +7,7 @@ using ModelContextProtocol.Protocol;
 using SpectBackend.Chat.Conversations;
 using SpectBackend.Chat.Mcp;
 using SpectBackend.Chat.Responses;
+using SpectBackend.Chat.Responses.Blocks;
 
 namespace SpectBackend.Chat;
 
@@ -27,6 +28,9 @@ public sealed class ChatService(
 {
     private const int MaxModelCalls = 25;
     private const string ShowResultsToolName = "show_results";
+
+    /// <summary>MCP tool that only builds a comment search; its result becomes a <see cref="CommentSearchBlock"/>.</summary>
+    private const string BuildCommentSearchToolName = "build_comment_search";
 
     public async Task<ChatResponse> RunTurnAsync(ChatRequest request, EmitEvent emit,
         CancellationToken cancellationToken)
@@ -144,7 +148,8 @@ public sealed class ChatService(
             conversation.LastUsed = DateTimeOffset.UtcNow;
             return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, selection.UserImages,
                 cadreSheets,
-                selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, stopReason);
+                selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
+                stopReason);
         }
         catch
         {
@@ -244,6 +249,36 @@ public sealed class ChatService(
         try
         {
             var result = await mcp.CallAsync(toolUse.Name, toolUse.Input, cancellationToken);
+            if (result.IsError != true && toolUse.Name == BuildCommentSearchToolName)
+            {
+                // The query goes to the client as a block; Claude never sees the comments.
+                var search = result.StructuredContent is { } query ? ReadCommentSearch(query) : null;
+                await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
+                    search is null ? "failed" : "succeeded"));
+                if (search is null)
+                {
+                    return new BetaToolResultBlockParam
+                    {
+                        ToolUseID = toolUse.ID,
+                        Content = "The search could not be built.",
+                        IsError = true
+                    };
+                }
+
+                lock (selection)
+                {
+                    selection.AddCommentSearch(search);
+                }
+
+                return new BetaToolResultBlockParam
+                {
+                    ToolUseID = toolUse.ID,
+                    Content =
+                        $"Attached: the client runs this search and shows the comments ({DescribeSearch(search)}). " +
+                        "You do not see the comments, so do not describe them; say briefly what is shown."
+                };
+            }
+
             if (result.IsError != true && result.StructuredContent is { } structured)
             {
                 lock (conversation.Known)
@@ -474,6 +509,61 @@ public sealed class ChatService(
         }
     }
 
+    /// <summary>Reads the <c>CommentSearchQuery</c> of <c>build_comment_search</c>; null when it is not one.</summary>
+    private static CommentSearchBlock? ReadCommentSearch(JsonElement query)
+    {
+        if (query.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        JsonElement? Property(string name) => query.EnumerateObject()
+            .Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            .Select(property => (JsonElement?)property.Value)
+            .FirstOrDefault();
+
+        List<string> List(string name) => Property(name) is { ValueKind: JsonValueKind.Array } array
+            ? array.EnumerateArray()
+                .Where(item => item.ValueKind is JsonValueKind.String or JsonValueKind.Number)
+                .Select(item => item.ToString().Trim())
+                .Where(item => item.Length > 0)
+                .Take(20)
+                .ToList()
+            : [];
+
+        var contains = Property("contains") is { ValueKind: JsonValueKind.String } value &&
+                       string.Equals(value.GetString(), "OR", StringComparison.OrdinalIgnoreCase)
+            ? "OR"
+            : "AND";
+        var limit = Property("limit") is { } limitValue && limitValue.TryGetInt32(out var parsed)
+            ? Math.Clamp(parsed, 1, 100)
+            : 20;
+        var search = new CommentSearchBlock(contains, List("texts"), List("userIds"), List("forumIds"), limit);
+        return search.Texts.Count + search.UserIds.Count + search.ForumIds.Count == 0 ? null : search;
+    }
+
+    private static string DescribeSearch(CommentSearchBlock search)
+    {
+        List<string> parts = [];
+        if (search.Texts.Count > 0)
+        {
+            parts.Add($"texts {string.Join($" {search.Contains} ", search.Texts.Select(text => $"\"{text}\""))}");
+        }
+
+        if (search.UserIds.Count > 0)
+        {
+            parts.Add($"users {string.Join(", ", search.UserIds)}");
+        }
+
+        if (search.ForumIds.Count > 0)
+        {
+            parts.Add($"forums {string.Join(", ", search.ForumIds)}");
+        }
+
+        parts.Add($"newest {search.Limit} first");
+        return string.Join("; ", parts);
+    }
+
     private static string? ReadText(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind is JsonValueKind.String or JsonValueKind.Number &&
         value.ToString().Trim() is { Length: > 0 } text
@@ -495,7 +585,8 @@ public sealed class ChatService(
         Name = ShowResultsToolName,
         Description =
             "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
-            "and heatmaps the user asked for. The client shows users, comments and threads next to your text with " +
+            "and heatmaps the user asked for. (Comment lists and searches are not attached here: use " +
+            BuildCommentSearchToolName + " for them.) The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
             "user pictures, cadre sheets, word clouds and heatmaps itself from the parameters you give; you do not " +
             "see them. Call it once, when you know all the IDs, with the IDs of the entities your answer is about, " +

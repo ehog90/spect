@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Mcp.Tools;
 
@@ -12,5 +12,5 @@ public sealed record WatchedForumDto(
     [property: Description("True when ingestion is paused for the forum, so no new comments are collected. False while it is actively ingested.")]
     bool Deactivated)
 {
-    public static WatchedForumDto From(ApiWatchedForum forum) => new(forum.DisqusId, forum.Name, forum.Deactivated);
+    public static WatchedForumDto From(WatchedForum forum) => new(forum.DisqusID, forum.Name, forum.Deactivated);
 }

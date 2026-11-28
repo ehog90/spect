@@ -1,11 +1,12 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Extensions;
+using SpectBackend.Interfaces;
 
 namespace SpectBackend.Mcp.Tools;
 
 [McpServerToolType]
-public sealed class ActivityTools(SpectApiClient spectApi)
+public sealed class ActivityTools(IMongoDao mongoDao)
 {
     [McpServerTool(Name = "get_recent_user_activity", UseStructuredContent = true, Title = "Get recently active users",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
@@ -15,7 +16,7 @@ public sealed class ActivityTools(SpectApiClient spectApi)
         [Description("Maximum number of users per forum (1-200, default 20).")] int limit = 20,
         CancellationToken cancellationToken = default)
     {
-        var activity = await spectApi.GetRecentUserActivityAsync(cancellationToken);
+        var activity = (await mongoDao.GetRecentCommentsAsync(cancellationToken)).GetRecentAciivityEntries();
         var take = Math.Clamp(limit, 1, 200);
         return activity
             .Where(a => string.IsNullOrWhiteSpace(forumId) ||

@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Mcp.Tools;
 
@@ -22,7 +22,7 @@ public sealed record ThreadDto(
     [property: Description("Total number of comments saved for the thread.")]
     int CommentCount)
 {
-    public static ThreadDto From(ApiSavedThread thread) => new(thread.ThreadId,
+    public static ThreadDto From(SavedThread thread) => new(thread.ThreadId,
         string.IsNullOrWhiteSpace(thread.CleanTitle) ? thread.Title : thread.CleanTitle, thread.Link,
         thread.ForumId, thread.Slug, thread.Created, thread.LastPush, thread.CommentCount);
 }

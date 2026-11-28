@@ -21,7 +21,8 @@ Related: [`comments-last-by-user-sse.md`](comments-last-by-user-sse.md) (same cu
 | `limit`    | integer | no       | `100`   | Maximum number of comments in the stream. `0` means no limit. |
 | `before`   | string  | no       | —       | Keyset cursor. Pass the cursor of the last comment you received to continue after it. Omit it to start from the newest match. See [Building a `before` cursor](#building-a-before-cursor). |
 
-At least one of `userIds` or `texts` is required.
+At least one of `userIds`, `texts` or `forumIds` is required. With `forumIds` only, the stream lists the newest
+comments of those forums (release `2026-11-28-2`).
 
 Example: `GET /api/comments/search-v2-sse/AND?userIds=abc123&texts=refund&limit=50`
 

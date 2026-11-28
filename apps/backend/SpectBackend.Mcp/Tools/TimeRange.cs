@@ -4,7 +4,7 @@ namespace SpectBackend.Mcp.Tools;
 
 internal static class TimeRange
 {
-    // Matches the 31-day cap enforced by SpectBackend.Api.
+    // Same 31-day cap as the range endpoints of SpectBackend.Api.
     private static readonly TimeSpan MaxWindow = TimeSpan.FromDays(31);
 
     public static (DateTimeOffset From, DateTimeOffset To) Resolve(double? lastHours, string? from, string? to)

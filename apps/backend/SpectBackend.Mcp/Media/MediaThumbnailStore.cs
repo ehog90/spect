@@ -1,4 +1,4 @@
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Mcp.Media;
 
@@ -11,7 +11,7 @@ public sealed class MediaThumbnailStore(string mediaBaseDir)
         new(Environment.GetEnvironmentVariable("MEDIA_BASE_DIR") ?? "/dm");
 
     /// <summary>Returns null when the thumbnail file does not exist.</summary>
-    public async Task<Thumbnail?> ReadAsync(ApiSavedMedia media, CancellationToken cancellationToken)
+    public async Task<Thumbnail?> ReadAsync(MediaWithComments media, CancellationToken cancellationToken)
     {
         // Media saved before versioning (no Version) has a JPEG thumbnail named after the media; current media
         // keeps a WebP thumbnail under the same relative path as the full image.

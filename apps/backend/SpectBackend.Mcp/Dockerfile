@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.23-amd64 as build
 WORKDIR /app
 COPY Directory.*.props ./
+COPY SpectBackend.Core/ SpectBackend.Core/
 COPY SpectBackend.Mcp/ SpectBackend.Mcp/
 RUN dotnet publish SpectBackend.Mcp/SpectBackend.Mcp.csproj -o /app/spect-mcp
 

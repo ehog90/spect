@@ -1,11 +1,13 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Entities.Intermediate;
+using SpectBackend.Extensions;
+using SpectBackend.Interfaces;
 
 namespace SpectBackend.Mcp.Tools;
 
 [McpServerToolType]
-public sealed class ThreadTools(SpectApiClient spectApi)
+public sealed class ThreadTools(IMongoDao mongoDao)
 {
     [McpServerTool(Name = "get_last_threads", UseStructuredContent = true, Title = "Get last threads", ReadOnly = true, Idempotent = true,
          Destructive = false, OpenWorld = false),
@@ -16,8 +18,11 @@ public sealed class ThreadTools(SpectApiClient spectApi)
         [Description("Maximum number of threads (1-100, default 20).")] int limit = 20,
         CancellationToken cancellationToken = default)
     {
-        var threads = await spectApi.GetLastThreadsAsync(Math.Clamp(hours, 1, 168), search,
-            Math.Clamp(limit, 1, 100), cancellationToken);
+        var window = TimeSpan.FromHours(Math.Clamp(hours, 1, 168));
+        var take = Math.Clamp(limit, 1, 100);
+        var threads = string.IsNullOrWhiteSpace(search)
+            ? await mongoDao.GetLastThreadsAsync(cancellationToken, window, take)
+            : await mongoDao.GetLastThreadsFilteredAsync(cancellationToken, window, search, take);
         return threads.Select(ThreadDto.From).ToList();
     }
 
@@ -29,7 +34,10 @@ public sealed class ThreadTools(SpectApiClient spectApi)
         [Description("Maximum number of threads (1-100, default 20).")] int limit = 20,
         CancellationToken cancellationToken = default)
     {
-        var threads = await spectApi.GetThreadsTodayAsync(search, Math.Clamp(limit, 1, 100), cancellationToken);
+        var take = Math.Clamp(limit, 1, 100);
+        var threads = string.IsNullOrWhiteSpace(search)
+            ? await mongoDao.GetLastThreadsTodayAsync(cancellationToken, take)
+            : await mongoDao.GetLastThreadsTodayFilteredAsync(cancellationToken, search, take);
         return threads.Select(ThreadDto.From).ToList();
     }
 
@@ -51,8 +59,8 @@ public sealed class ThreadTools(SpectApiClient spectApi)
                 : throw new ArgumentException("before must be an ISO 8601 date-time.");
         }
 
-        var threads = await spectApi.GetForumThreadsAsync(forumId, Math.Clamp(limit, 1, 100), cutoff,
-            cancellationToken);
+        var threads = await mongoDao.GetLastThreadsOfForumAsync(forumId, Math.Clamp(limit, 1, 100),
+            cutoff?.UtcDateTime, cancellationToken);
         return threads.Select(ThreadDto.From).ToList();
     }
 
@@ -69,7 +77,7 @@ public sealed class ThreadTools(SpectApiClient spectApi)
             throw new ArgumentException("searchString must not be empty.");
         }
 
-        var threads = await spectApi.SearchThreadsAsync(searchString, Math.Clamp(limit, 1, 100), cancellationToken);
+        var threads = await mongoDao.SearchThreadAsync(searchString, Math.Clamp(limit, 1, 100), cancellationToken);
         return threads.Select(ThreadDto.From).ToList();
     }
 
@@ -81,8 +89,9 @@ public sealed class ThreadTools(SpectApiClient spectApi)
         [Description("Look back this many hours from now (1-168, default 24).")] int hours = 24,
         CancellationToken cancellationToken = default)
     {
-        var points = await spectApi.GetThreadStatsAsync(threadId, Math.Clamp(hours, 1, 168), cancellationToken)
+        var thread = await mongoDao.GetThreadAsync(threadId, cancellationToken)
                      ?? throw new ArgumentException($"No thread with ID {threadId}.");
+        var points = thread.GetStatPoints(DateTime.UtcNow.AddHours(-Math.Clamp(hours, 1, 168)));
         return points.Select(p => new ThreadActivityPoint(p.Bucket, p.Comments, p.Votes)).ToList();
     }
 
@@ -95,7 +104,13 @@ public sealed class ThreadTools(SpectApiClient spectApi)
         [Description("NextCursor of the previous page. Omit for the first page.")] string? cursor = null,
         CancellationToken cancellationToken = default)
     {
-        var view = await spectApi.GetThreadChronologyAsync(threadId, Math.Clamp(limit, 1, 200), cursor,
+        ChronologyCursor? after = null;
+        if (!string.IsNullOrEmpty(cursor) && !ChronologyCursor.TryParse(cursor, out after))
+        {
+            throw new ArgumentException("cursor is invalid; pass the NextCursor of the previous page.");
+        }
+
+        var view = await mongoDao.GetChronologyPageAsync(threadId, Math.Clamp(limit, 1, 200), after,
                        cancellationToken)
                    ?? throw new ArgumentException($"No thread with ID {threadId}.");
         return ThreadCommentsPage.From(view);

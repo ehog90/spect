@@ -13,4 +13,8 @@
     <PackageReference Include="ModelContextProtocol.AspNetCore" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SpectBackend.Core\SpectBackend.Core.csproj" />
+  </ItemGroup>
+
 </Project>

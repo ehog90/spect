@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Mcp.Tools;
 
@@ -28,9 +28,9 @@ public sealed record CommentDto(
     [property: Description("Number of saved images attached to the comment. When above zero, get_comment_images returns their thumbnails.")]
     int ImageCount)
 {
-    public static CommentDto From(ApiComment comment) => new(comment.CommentBody?.DisqusId,
+    public static CommentDto From(Comment comment) => new(comment.CommentBody?.DisqusId,
         comment.CommentBody?.Time ?? default, comment.ForumId, comment.ThreadBody?.ThreadId,
         comment.ThreadBody?.Name, comment.ThreadBody?.Link, comment.CommentBody?.Author?.UserId,
         comment.CommentBody?.Author?.DisplayName, comment.CommentBody?.Author?.UserName,
-        comment.CommentBody?.Message?.Raw, comment.Images?.Count ?? 0);
+        comment.CommentBody?.Message?.Raw, comment.Images?.Count() ?? 0);
 }

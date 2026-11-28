@@ -1,11 +1,12 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Extensions;
+using SpectBackend.Interfaces;
 
 namespace SpectBackend.Mcp.Tools;
 
 [McpServerToolType]
-public sealed class RegoringTools(SpectApiClient spectApi)
+public sealed class RegoringTools(IMongoDao mongoDao)
 {
     private const string RegoringDefinition =
         "Regorings are comments that mention the watched regor keywords; Spect saves them separately from the other comments.";
@@ -20,8 +21,9 @@ public sealed class RegoringTools(SpectApiClient spectApi)
         [Description("Number of newest comments to skip, for paging (default 0).")] int offset = 0,
         CancellationToken cancellationToken = default)
     {
-        var comments = await spectApi.GetLastRegoringsAsync(Math.Clamp(days, 1, 365), forumId,
-            Math.Clamp(limit, 1, 200), Math.Max(offset, 0), cancellationToken);
+        var comments = await mongoDao.GetLatestRegoringsAsync(cancellationToken,
+            TimeSpan.FromDays(Math.Clamp(days, 1, 365)), string.IsNullOrWhiteSpace(forumId) ? null : forumId,
+            Math.Clamp(limit, 1, 200), Math.Max(offset, 0));
         return comments.Select(CommentDto.From).ToList();
     }
 
@@ -33,7 +35,9 @@ public sealed class RegoringTools(SpectApiClient spectApi)
         [Description("Maximum number of comments (1-200, default 50).")] int limit = 50,
         CancellationToken cancellationToken = default)
     {
-        var comments = await spectApi.GetUserRegoringsAsync(userId, Math.Clamp(limit, 1, 200), cancellationToken);
+        // The DAO cursor covers all regorings of the user; only the first page is read.
+        var comments = await mongoDao.GetRegoringsByUserCursorAsync(cancellationToken, userId)
+            .TakeAsync(Math.Clamp(limit, 1, 200), cancellationToken);
         return comments.Select(CommentDto.From).ToList();
     }
 }

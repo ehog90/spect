@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-28-2
+
+### Added
+- Chat `commentSearches` blocks (`{ contains, texts, userIds, forumIds, limit }`) are returned when the user wants to see comments: a user's last comments, a forum's last comments, a user's comments in a forum, or comments containing keywords with an `AND`/`OR` operator. The chat does not load the comments: the UI runs `GET /api/comments/search-v2-sse/{contains}` with these parameters and shows the stream. `texts` are plain keywords; the UI escapes them, because the endpoint matches regular expressions. `ChatResponse.commentSearches` is an empty array when no comments were asked for. See [`docs/api/chat.md`](docs/api/chat.md#chatresponse).
+- MCP tool `build_comment_search`: validates and normalises a comment search (keywords, AND/OR, authors, forums, limit) and returns only the query, never comments. The chat turns its result into a `commentSearches` block.
+- `GET /api/comments/search-v2-sse/{contains}` accepts `forumIds` alone, and then streams the newest comments of those forums. Before, `userIds` or `texts` was required and a forum-only search failed. The existing `comment.time` index serves it. The MCP `search_comments` tool accepts `forumIds` alone too.
+
+### Changed
+- The chat processes comments only when the user explicitly asks for it (summarise, analyse, quote, or answer from their content, for example "Miről írt ma Jinks?"). A request to show or list comments returns a `commentSearches` block, and `comments` stays empty. The MCP tools `search_comments`, `get_last_comments` and `get_user_comments`, the MCP server instructions and the chat's system prompt say so.
+- `SpectBackend.Mcp` reads MongoDB through the shared `IMongoDao` (`MongoDao` of `SpectBackend.Core`) and maps the shared Core entities (`Comment`, `SavedThread`, `WatchedForum`, `CommentChronologyView`, `MediaWithComments`). It no longer calls the Spect API over REST. The user tools still call `spect-user-worker`.
+- The comment tree, chronology page and word cloud queries the API controllers built themselves moved to `MongoDaoExtensions` in `SpectBackend.Core`, so the API and the MCP server share them. API responses are unchanged.
+
+### Deployment
+- `docker-compose.yaml`: `spect-mcp` joins the `spect-db` network, gets `MONGO_HOST` / `MONGO_PORT`, and depends on `spect-mongo` instead of `spect-api`. `SPECT_API_URL` is removed from it. Its image now builds `SpectBackend.Core` too. `spect-mcp` ensures the same MongoDB indexes as `spect-api` when the database is first used.
+
 ## 2026-11-28-1
 
 ### Changed

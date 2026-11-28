@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Entities.Mongo;
 
 namespace SpectBackend.Mcp.Tools;
 
@@ -10,7 +10,7 @@ public sealed record ForumUserActivity(
     [property: Description("Users who recently commented in the forum, most recently active first.")]
     IReadOnlyList<RecentActiveUser> Users)
 {
-    public static ForumUserActivity From(ApiRecentUserActivity activity) => new(activity.ForumId,
+    public static ForumUserActivity From(RecentUserActivity activity) => new(activity.ForumId,
         activity.Activity
             .OrderByDescending(entry => entry.LastTime)
             .Select(entry => new RecentActiveUser(entry.UserId, entry.LastTime, entry.Count))

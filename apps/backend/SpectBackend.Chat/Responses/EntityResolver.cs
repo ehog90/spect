@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SpectBackend.Chat.Responses.Blocks;
 using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.Mongo;
 
@@ -153,6 +154,19 @@ public sealed class EntitySelection
             {
                 _heatmaps.Add(heatmap);
             }
+        }
+    }
+
+    private readonly List<CommentSearchBlock> _commentSearches = [];
+
+    /// <summary>Comment searches the client runs itself, each query once.</summary>
+    public IReadOnlyList<CommentSearchBlock> CommentSearches => _commentSearches;
+
+    public void AddCommentSearch(CommentSearchBlock search)
+    {
+        if (_commentSearches.Count < 10 && !_commentSearches.Any(search.SameQuery))
+        {
+            _commentSearches.Add(search);
         }
     }
 

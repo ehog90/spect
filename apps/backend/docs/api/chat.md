@@ -2,9 +2,9 @@
 
 `POST /api/chat` answers a question about SPECT data in natural language. Claude looks the data up with the SPECT
 MCP tools. The answer comes back as Markdown text, plus blocks for the users, comments and threads it refers to, in
-the same shapes the rest of the API returns, and user picture, cadre sheet, word cloud and heatmap blocks when the
-user asked for one. The UI loads pictures, cadre sheets, word clouds and heatmaps itself from the parameters in the
-block. The answer can stream token by token as Server-Sent Events, or come back as one JSON response.
+the same shapes the rest of the API returns, and user picture, cadre sheet, word cloud, heatmap and comment search
+blocks when the user asked for one. The UI loads pictures, cadre sheets, word clouds, heatmaps and comment lists
+itself from the parameters in the block. The answer can stream token by token as Server-Sent Events, or come back as one JSON response.
 
 The endpoint is served by the `spect-chat` service (port `5040`), not by `spect-api`. See [Routing](#routing).
 
@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"stopReason":"end_turn"}
 
 ```
 
@@ -89,6 +89,7 @@ These are the tool names that can appear in `tool` events, with suggested progre
 | `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
 | `get_last_regorings`, `get_user_regorings` | Looking up regorozások |
 | `get_recent_user_activity`, `get_watched_forum`, `get_watched_forums` | Checking activity |
+| `build_comment_search` | Preparing the comment search |
 | `format_date` | Formatting dates |
 
 New tools can be added to the MCP server at any time, so fall back to a generic label ("Working…") for names not in
@@ -131,6 +132,8 @@ export type ChatResponse = {
    slidingWordClouds: SlidingWordCloudBlock[];
    /** Activity heatmaps the user asked for. Load and show each one, the chat does not load them. */
    heatmaps: HeatmapBlock[];
+   /** Comment lists and searches the user asked for. Run each search and show the comments, the chat does not load them. */
+   commentSearches: CommentSearchBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
 };
@@ -181,11 +184,30 @@ export type SlidingWordCloudBlock = {
 export type HeatmapBlock =
    | { userId: string; label: null }
    | { userId: null; label: string };
+
+/**
+ * Parameters of `GET /api/comments/search-v2-sse/{contains}`: a comment search, newest first. "Last comments" of a
+ * user or a forum are a search by author or forum only. At least one of `texts`, `userIds` and `forumIds` is non-empty.
+ * See `comments-search-sse.md`.
+ */
+export type CommentSearchBlock = {
+   /** The `contains` route parameter: `AND` (every text must match) or `OR` (any text may match). */
+   contains: 'AND' | 'OR';
+   /** Plain keywords, as the user said them. Empty when listing by author and/or forum only. */
+   texts: string[];
+   /** Disqus user IDs of the authors (`userIds`). Empty for any author. */
+   userIds: string[];
+   /** Disqus forum IDs (`forumIds`). Empty for all forums. */
+   forumIds: string[];
+   /** Comments per page (`limit`), 1-100. 20 when the user named no number. */
+   limit: number;
+};
 ```
 
 - **`text`** is Markdown: headings, lists, bold and tables. Render it as Markdown, and sanitise the HTML, because the
   text can quote comment content. It is in the language of the user's message.
-- **`users`, `comments`, `threads`, `userImages`, `cadreSheets`, `wordClouds`, `slidingWordClouds`, `heatmaps`** are the blocks Claude chose to show next to its answer.
+- **`users`, `comments`, `threads`, `userImages`, `cadreSheets`, `wordClouds`, `slidingWordClouds`, `heatmaps`,
+  `commentSearches`** are the blocks Claude chose to show next to its answer.
   They use the existing UI types, so render them with the existing components, below or beside the text. The text
   refers to them by name or title and does not repeat their details. Every list can be empty, for example when the
   answer is a count or a general summary; a turn without blocks returns empty arrays, never `null`.
@@ -218,6 +240,19 @@ export type HeatmapBlock =
     load `GET /api/heatmap/label/{label}` (`getAggregatedHeatmapForLabel`, which returns `404` when no user has the
     label). Send the viewer's `ianaTimeZoneId`, as those calls do, and render it with the existing heatmap component.
     The text only says whose heatmap is shown.
+  - `commentSearches` are filled when the user wants to see comments without asking Claude to process them: a
+    user's last comments ("Mutasd Kovács Péter utolsó 10 kommentjét"), a forum's last comments, a user's comments in
+    a forum, or comments containing keywords with an AND/OR operator ("Keress kommenteket, amikben benne van az adó
+    és a költségvetés"). The chat does not load the comments: open
+    `GET /api/comments/search-v2-sse/{contains}` with `texts`, `userIds` and `forumIds` repeated per value and
+    `limit`, as the comment search page does, and show the stream with the comment components; page further with
+    `before`. `texts` are plain keywords, while the endpoint matches each text as a regular expression, so escape
+    them (for example `text.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')`) to match them literally. The text only says
+    what is shown (whose comments, which forum, which keywords), never what the comments say.
+- **Processing comments only on request.** Claude reads comments itself (and attaches them as `comments`) only when
+  the user explicitly asks it to work with their content: summarise, analyse, judge, quote, or answer from them
+  ("Foglald össze Kovács Péter utolsó kommentjeit", "Miről írt ma Kovács Péter?"). Otherwise a request for comments
+  returns a `commentSearches` block, and `comments` stays empty.
 - **"Who is …?" questions** ("Kicsoda Mr.Jinks?", "Ki az a Jinks?") return the person's cadre sheet: a
   `cadreSheets` block with their `userId` and the same user in `users`, plus a short introduction in `text` (name,
   label, member since, last seen). Show the cadre sheet as for an explicit cadre sheet request. When the name

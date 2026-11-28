@@ -1,13 +1,13 @@
 using System.ComponentModel;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using SpectBackend.Mcp.Clients;
+using SpectBackend.Interfaces;
 using SpectBackend.Mcp.Media;
 
 namespace SpectBackend.Mcp.Tools;
 
 [McpServerToolType]
-public sealed class ImageTools(SpectApiClient spectApi, MediaThumbnailStore thumbnails)
+public sealed class ImageTools(IMongoDao mongoDao, MediaThumbnailStore thumbnails)
 {
     private const int MaxImages = 10;
 
@@ -18,9 +18,9 @@ public sealed class ImageTools(SpectApiClient spectApi, MediaThumbnailStore thum
         [Description("Disqus comment ID (the DisqusId of a comment returned by another tool).")] string commentId,
         CancellationToken cancellationToken = default)
     {
-        var comment = await spectApi.GetCommentAsync(commentId, cancellationToken)
+        var comment = await mongoDao.GetCommentAsync(commentId, cancellationToken)
                       ?? throw new ArgumentException($"No comment with ID {commentId}.");
-        var images = comment.Images ?? [];
+        var images = comment.Images?.ToList() ?? [];
         var content = new List<ContentBlock>();
         if (images.Count == 0)
         {
