@@ -255,7 +255,8 @@ namespace SpectBackend.Controllers
         /// <c>{"and":[…]}</c> or <c>{"or":[…]}</c>, nested freely, for example
         /// <c>{"and":[{"or":[{"contains":"adó"},{"contains":"járulék"}]},{"not":{"contains":"nyugdíj"}}]}</c>. A single term is
         /// a complete query. Terms are plain text. It is validated and normalised before the database is queried.
-        /// Cannot be combined with <paramref name="texts"/>.
+        /// Cannot be combined with <paramref name="texts"/>. An empty query (<c>{}</c>, <c>null</c>) is no text
+        /// condition. Without any condition the endpoint streams the newest comments of all forums.
         /// </param>
         /// <param name="limit">Maximum number of results (default 100).</param>
         /// <param name="before">Opaque pagination cursor from a previous call.</param>
@@ -275,12 +276,11 @@ namespace SpectBackend.Controllers
                 return;
             }
 
+            // No condition at all lists the newest comments of all forums.
             CommentTextQuery textQuery = null;
             var error = !string.IsNullOrWhiteSpace(query)
                 ? ValidateQuery(query, texts, userIds, forumIds, out textQuery)
-                : texts.Count == 0 && userIds.Count == 0 && forumIds.Count == 0
-                    ? "Give at least one of query, texts, userIds or forumIds."
-                    : null;
+                : null;
             if (error != null)
             {
                 response.StatusCode = StatusCodes.Status400BadRequest;
@@ -355,16 +355,14 @@ namespace SpectBackend.Controllers
             await response.EventStream(cancellationToken, cursor, comment => comment);
         }
 
-        /// <summary>Reads, validates and normalises the JSON <paramref name="query"/>; returns the reason it is rejected, or null.</summary>
+        /// <summary>
+        /// Reads, validates and normalises the JSON <paramref name="query"/>; returns the reason it is rejected, or
+        /// null. An empty query (<c>{}</c>, <c>null</c>, an empty <c>and</c> / <c>or</c>) is no text condition.
+        /// </summary>
         private static string ValidateQuery(string query, List<string> texts, HashSet<string> userIds,
             HashSet<string> forumIds, out CommentTextQuery textQuery)
         {
             textQuery = null;
-            if (texts.Count > 0)
-            {
-                return "Use either texts or query, not both.";
-            }
-
             CommentTextQueryNode node;
             try
             {
@@ -373,6 +371,16 @@ namespace SpectBackend.Controllers
             catch (JsonException)
             {
                 return "query must be a JSON object: {\"contains\":\"…\"}, {\"not\":…}, {\"and\":[…]} or {\"or\":[…]}.";
+            }
+
+            if (CommentTextQuery.IsEmpty(node))
+            {
+                return null;
+            }
+
+            if (texts.Count > 0)
+            {
+                return "Use either texts or query, not both.";
             }
 
             return CommentTextQuery.TryCreateForSearch(node, userIds.Count > 0 || forumIds.Count > 0,

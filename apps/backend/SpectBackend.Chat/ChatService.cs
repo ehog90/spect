@@ -557,6 +557,7 @@ public sealed class ChatService(
                 return null;
             }
 
+            // An empty query ({} or an empty and / or) is no text condition.
             if (!CommentTextQuery.TryCreateForSearch(node, userIds.Count > 0 || forumIds.Count > 0, out textQuery,
                     out error))
             {
@@ -564,11 +565,7 @@ public sealed class ChatService(
             }
         }
 
-        if (textQuery is null && userIds.Count == 0 && forumIds.Count == 0)
-        {
-            error = "Give at least one of query, userIds or forumIds.";
-            return null;
-        }
+        // Without any criterion the client lists the newest comments of all forums.
 
         var limit = input.TryGetValue("limit", out var limitValue) && limitValue.TryGetInt32(out var parsed)
             ? Math.Clamp(parsed, 1, 100)
@@ -592,6 +589,11 @@ public sealed class ChatService(
         if (search.ForumIds.Count > 0)
         {
             parts.Add($"forums {string.Join(", ", search.ForumIds)}");
+        }
+
+        if (parts.Count == 0)
+        {
+            parts.Add("all forums, no text condition");
         }
 
         parts.Add($"newest {search.Limit} first");

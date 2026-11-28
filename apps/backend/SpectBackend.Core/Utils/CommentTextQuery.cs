@@ -106,12 +106,31 @@ namespace SpectBackend.Utils
         }
 
         /// <summary>
-        /// <see cref="TryCreate"/> for a search: also rejects a query of exclusions only (<see cref="IsAnchored"/>
-        /// false) unless the search is narrowed to authors or forums.
+        /// True when <paramref name="node"/> sets no condition at all: <c>null</c>, <c>{}</c>, <c>{ "and": [] }</c> or
+        /// <c>{ "or": [] }</c>. A search treats it as "no text condition". Only the top level counts: an empty node
+        /// inside another node is still an error.
+        /// </summary>
+        public static bool IsEmpty(CommentTextQueryNode node) =>
+            node is null || node.Contains is null && node.Not is null &&
+            (node.And is null || node.And.Count == 0) && (node.Or is null || node.Or.Count == 0) &&
+            !(node.And is not null && node.Or is not null);
+
+        /// <summary>
+        /// <see cref="TryCreate"/> for a search. An empty query (<see cref="IsEmpty"/>) is valid and gives a null
+        /// <paramref name="query"/>: no text condition, so the search lists the newest comments (of the given
+        /// authors and forums, or of all forums). A query of exclusions only (<see cref="IsAnchored"/> false) is
+        /// rejected unless the search is narrowed to authors or forums.
         /// </summary>
         public static bool TryCreateForSearch(CommentTextQueryNode node, bool hasAuthorsOrForums,
             out CommentTextQuery query, out string error)
         {
+            if (IsEmpty(node))
+            {
+                query = null;
+                error = null;
+                return true;
+            }
+
             if (!TryCreate(node, out query, out error))
             {
                 return false;

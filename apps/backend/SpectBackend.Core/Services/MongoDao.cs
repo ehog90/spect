@@ -254,14 +254,11 @@ namespace SpectBackend.Services
             {
                 filter = Builders<Comment>.Filter.And(userSearchFilter, textFilter);
             }
-            else if (forumIds.Any())
-            {
-                // Forum only: the newest comments of the forums (the forum filter is added below).
-                filter = Builders<Comment>.Filter.Empty;
-            }
             else
             {
-                throw new Exception("Invalid filter");
+                // No text and no author: the newest comments, of the given forums (filter added below) or of all
+                // forums. The { comment.time: -1 } hint walks newest-first and the limit stops the scan early.
+                filter = Builders<Comment>.Filter.Empty;
             }
 
             if (forumIds.Any())

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-28-7
+
+Incremental to 2026-11-28-6.
+
+### Changed
+- `GET /api/comments/search-v2-sse` without any criterion (no `query`, `texts`, `userIds` or `forumIds`) streams the newest comments of all forums. Before, it failed: `500` up to 2026-11-28-5, `400` in 2026-11-28-6. It walks the `comment.time` index newest-first and `limit` stops it, so it stays cheap.
+- An empty `query` at the top level (`{}`, `null`, `{ "and": [] }`, `{ "or": [] }`) means no text condition, so only the author and forum filters (if any) apply. Before, it was a `400`. An empty node inside another node is still an error, and a query of exclusions only still needs `userIds` or `forumIds`.
+- MCP `build_comment_search` and `search_comments` accept no criterion at all and an empty `query`, with the same meaning.
+- Chat: "Mutasd a legutóbbi kommenteket" returns a `commentSearches` block without criteria: `{ "query": null, "userIds": [], "forumIds": [], "limit": 20 }`. The system prompt tells Claude to send no made-up text condition for it.
+
+### UI
+- A `commentSearches` block, or a search, may have no criteria at all: run it as is (`GET /api/comments/search-v2-sse?limit=…`) and show the newest comments of all forums.
+- The query builder modal may be saved empty: send no `query` (or `{}`), not an error.
+
 ## 2026-11-28-6
 
 ### Added

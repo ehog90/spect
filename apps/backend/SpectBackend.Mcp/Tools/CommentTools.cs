@@ -164,7 +164,7 @@ public sealed class CommentTools(IMongoDao mongoDao)
 
     [McpServerTool(Name = "search_comments", UseStructuredContent = true, Title = "Search comments by content and user",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
-     Description("Search all saved comments by text, author and/or forum, newest first, and return them to you. Give at least one of query, texts, userIds or forumIds. " +
+     Description("Search all saved comments by text, author and/or forum, newest first, and return them to you. All criteria are optional; without any, the newest comments of all forums are returned. " +
                  CommentSearchTools.QuerySyntax + " " +
                  "texts is the simple form: a list of plain texts combined with matchAll; use either query or texts. Results are paged: pass the returned NextCursor as before for older comments. Searching by text without userIds scans the archive and can be slow, so prefer adding userIds or forumIds when known. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
     public async Task<CommentSearchPage> SearchComments(
@@ -198,6 +198,7 @@ public sealed class CommentTools(IMongoDao mongoDao)
     /// <summary>
     /// Normalises the search criteria before the database is queried: the text expression (or the older
     /// <paramref name="texts"/> list) becomes a <see cref="CommentTextQuery"/>, and IDs are trimmed and made distinct.
+    /// An empty query and no other criterion is valid: the search lists the newest comments of all forums.
     /// </summary>
     internal static (CommentTextQuery? Query, List<string> UserIds, List<string> ForumIds) ResolveCriteria(
         CommentTextQueryNode? query, string[]? texts, bool matchAll, string[]? userIds, string[]? forumIds)
@@ -208,7 +209,7 @@ public sealed class CommentTools(IMongoDao mongoDao)
         var hasScope = userList.Count > 0 || forumList.Count > 0;
         CommentTextQuery? textQuery = null;
         string? error = null;
-        if (query is not null)
+        if (!CommentTextQuery.IsEmpty(query))
         {
             if (textList.Count > 0)
             {
@@ -225,11 +226,6 @@ public sealed class CommentTools(IMongoDao mongoDao)
         if (error is not null)
         {
             throw new ArgumentException(error);
-        }
-
-        if (textQuery is null && !hasScope)
-        {
-            throw new ArgumentException("Give at least one of query, userIds or forumIds.");
         }
 
         return (textQuery, userList, forumList);

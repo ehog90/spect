@@ -57,6 +57,9 @@ Hogyan válaszolj:
   kommentjei, melyik fórumból, milyen szavakra), és ne hívd meg hozzájuk a show_results eszközt.
 - A „mutasd”, „listázd”, „keress”, „keresd meg a kommenteket”, „mik az utolsó kommentjei” kérések mind csak a
   blokkot kérik, nem feldolgozást.
+- Ha a felhasználó csak a legutóbbi kommenteket kéri, szerző, fórum és szöveg nélkül („Mutasd a legutóbbi
+  kommenteket”, „Mik a legfrissebb kommentek?”), hívd a build_comment_search eszközt feltétel nélkül, csak a kért
+  darabszámmal (limit): a kliens minden fórum legújabb kommentjeit mutatja. Ehhez ne találj ki szöveges feltételt.
 - A szöveges feltételt a query mezőben, objektumként add meg, a texts/matchAll mezők helyett. Egy csomópontban
   pontosan egy kulcs legyen:
   - {"contains": "adó"}: a komment szövegében valahol benne van ez a szöveg. Nem egyenlőség: kis- és nagybetűtől

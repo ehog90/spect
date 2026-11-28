@@ -189,7 +189,8 @@ export type HeatmapBlock =
 
 /**
  * Parameters of `GET /api/comments/search-v2-sse`: a comment search, newest first. "Last comments" of a user or a
- * forum are a search by author or forum only. At least one of `query`, `userIds` and `forumIds` is set.
+ * forum are a search by author or forum only. All criteria may be empty: then the block asks for the newest
+ * comments of all forums ("Mutasd a legutóbbi kommenteket").
  * See `comments-search-sse.md`.
  */
 export type CommentSearchBlock = {

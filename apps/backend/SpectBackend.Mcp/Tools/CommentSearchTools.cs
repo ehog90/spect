@@ -27,13 +27,13 @@ public sealed class CommentSearchTools(IServiceProvider services)
      Description("Build a comment search that the client runs and shows to the user. By default (process false) no comments are loaded and you do not see them. " +
                  "Use it for every request about comments: showing, listing or searching them (\"mutasd\", \"listázd\", \"keress\"), " +
                  "a user's last comments (userIds only), the last comments of a forum (forumIds only), of a user in a forum (both), " +
-                 "or comments by their text (query), optionally narrowed by author and forum. Give at least one of query, userIds or forumIds. " +
+                 "or comments by their text (query), optionally narrowed by author and forum. All criteria are optional: without any (\"mutasd a legutóbbi kommenteket\"), the client lists the newest comments of all forums. " +
                  QuerySyntax + " " +
                  "When the user asks for comments about a topic (for example \"autistázó kommentek\"), build the query yourself from several stems and related words in an or " +
                  "(for example {\"or\":[{\"contains\":\"autis\"},{\"contains\":\"autiz\"},{\"contains\":\"asperger\"}]}), without loading any comments; avoid terms so short or general that they match unrelated words. " +
                  "Results are always newest first. Returns the normalised query, and with process true also the matching comments.")]
     public async Task<CommentSearchQuery> BuildCommentSearch(
-        [Description("Text query object (contains / not / and / or), see the tool description. Omit to list comments by author and/or forum only.")] CommentTextQueryNode? query = null,
+        [Description("Text query object (contains / not / and / or), see the tool description. Omit it (or pass {}) to list comments by author and/or forum only, or the newest comments of all forums.")] CommentTextQueryNode? query = null,
         [Description("Only comments of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
         [Description("Only comments of these Disqus forum IDs (DisqusId of get_watched_forums).")] string[]? forumIds = null,
         [Description("How many comments the client shows per page (1-100, default 20). Use the number the user asked for, if any.")] int limit = 20,

@@ -154,6 +154,32 @@ namespace SpectBackendTests
             Assert.Equal("NOT \"autó\"", query.Description);
         }
 
+        public static IEnumerable<object[]> Empty()
+        {
+            yield return [null];
+            yield return [new CommentTextQueryNode()];
+            yield return [CommentTextQueryNode.ForAnd([])];
+            yield return [CommentTextQueryNode.ForOr([])];
+        }
+
+        [Theory]
+        [MemberData(nameof(Empty))]
+        public void Empty_query_is_no_text_condition_for_a_search(CommentTextQueryNode node)
+        {
+            Assert.True(CommentTextQuery.IsEmpty(node));
+            Assert.True(CommentTextQuery.TryCreateForSearch(node, hasAuthorsOrForums: false, out var query, out var error));
+            Assert.Null(query);
+            Assert.Null(error);
+        }
+
+        [Fact]
+        public void Only_the_top_level_may_be_empty()
+        {
+            Assert.False(CommentTextQuery.IsEmpty(And(T("adó"), new CommentTextQueryNode())));
+            Assert.False(CommentTextQuery.TryCreateForSearch(And(T("adó"), new CommentTextQueryNode()), false, out _, out _));
+            Assert.False(CommentTextQuery.IsEmpty(new CommentTextQueryNode { And = [], Or = [] }));
+        }
+
         [Fact]
         public void Builds_from_plain_texts()
         {

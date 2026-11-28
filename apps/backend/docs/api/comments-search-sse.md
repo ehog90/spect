@@ -22,8 +22,10 @@ Related: [`comments-last-by-user-sse.md`](comments-last-by-user-sse.md) (same cu
 | `limit`    | integer | no       | `100`   | Maximum number of comments in the stream. `0` means no limit. |
 | `before`   | string  | no       | —       | Keyset cursor. Pass the cursor of the last comment you received to continue after it. Omit it to start from the newest match. See [Building a `before` cursor](#building-a-before-cursor). |
 
-At least one of `userIds`, `texts`, `query` or `forumIds` is required. With `forumIds` only, the stream lists the newest
-comments of those forums (release `2026-11-28-2`).
+Every criterion is optional. With `forumIds` only, the stream lists the newest comments of those forums (release
+`2026-11-28-2`). Without any criterion, it lists the newest comments of all forums (release `2026-11-28-7`); the
+`comment.time` index serves it newest-first and `limit` stops the scan. An empty `query` (`{}`, `null`,
+`{ "and": [] }` or `{ "or": [] }`) counts as no text condition.
 
 Example: `GET /api/comments/search-v2-sse/AND?userIds=abc123&texts=refund&limit=50`
 
@@ -38,7 +40,8 @@ Example: `GET /api/comments/search-v2-sse/AND?userIds=abc123&texts=refund&limit=
 | `{ "and": [node, …] }` | every node matches. |
 | `{ "or": [node, …] }` | at least one node matches. |
 
-Nodes nest freely. A single `{ "contains": "…" }` is a complete query.
+Nodes nest freely. A single `{ "contains": "…" }` is a complete query. Only at the top level, an empty query (`{}`,
+`null`, `{ "and": [] }`, `{ "or": [] }`) means no text condition; an empty node inside another one is an error.
 
 ```ts
 export type CommentTextQuery =
@@ -101,7 +104,6 @@ data: {"commentBody":{"time":"2026-11-15T18:40:51Z","disqusId":"disqus-118", "..
 |--------|------|
 | `400 Bad Request` | `before` is present but is not a valid cursor. |
 | `400 Bad Request` | `query` is not a valid text query object, breaks a limit above, is combined with `texts`, or only excludes texts without `userIds` / `forumIds`. The body is a plain-text explanation, for example `query.and[1] must have exactly one of contains, not, and, or.` |
-| `400 Bad Request` | None of `query`, `texts`, `userIds` and `forumIds` is given. |
 
 ## Paging
 
