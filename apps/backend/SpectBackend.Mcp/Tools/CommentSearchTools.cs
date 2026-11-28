@@ -9,17 +9,31 @@ namespace SpectBackend.Mcp.Tools;
 [McpServerToolType]
 public sealed class CommentSearchTools(IServiceProvider services)
 {
+    /// <summary>How the text query object works; shared by the comment search tools.</summary>
+    internal const string QuerySyntax =
+        "The text query is an object with exactly one of: contains (a plain text that must appear anywhere in the " +
+        "comment, case-insensitively, also inside a longer word, so a word stem matches its inflected forms; it is " +
+        "not an exact match and never a regular expression), not (a node the comment must not match), and (nodes it must all match), or (nodes of which it " +
+        "must match at least one). Nodes nest freely. A single contains is a complete query: {\"contains\":\"adó\"}. " +
+        "Examples: comments with adó or járulék but without nyugdíj: " +
+        "{\"and\":[{\"or\":[{\"contains\":\"adó\"},{\"contains\":\"járulék\"}]},{\"not\":{\"contains\":\"nyugdíj\"}}]}. " +
+        "A query of exclusions only (for example {\"not\":{\"contains\":\"autó\"}}) needs userIds or forumIds. " +
+        "At most 20 different terms, nested at most 6 levels; each term has 2-100 characters. " +
+        "The query is validated and normalised (lower-case terms, NOT pushed down to the terms, nested groups " +
+        "flattened, duplicates removed) before the database is queried.";
+
     [McpServerTool(Name = "build_comment_search", UseStructuredContent = true, Title = "Build a comment search for the client",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
      Description("Build a comment search that the client runs and shows to the user. By default (process false) no comments are loaded and you do not see them. " +
                  "Use it for every request about comments: showing, listing or searching them (\"mutasd\", \"listázd\", \"keress\"), " +
                  "a user's last comments (userIds only), the last comments of a forum (forumIds only), of a user in a forum (both), " +
-                 "or comments containing keywords (texts, with matchAll as the AND/OR operator), optionally narrowed by author and forum. " +
-                 "Give at least one of texts, userIds or forumIds. Texts are plain keywords, matched case-insensitively anywhere in the comment. " +
+                 "or comments by their text (query), optionally narrowed by author and forum. Give at least one of query, userIds or forumIds. " +
+                 QuerySyntax + " " +
+                 "When the user asks for comments about a topic (for example \"autistázó kommentek\"), build the query yourself from several stems and related words in an or " +
+                 "(for example {\"or\":[{\"contains\":\"autis\"},{\"contains\":\"autiz\"},{\"contains\":\"asperger\"}]}), without loading any comments; avoid terms so short or general that they match unrelated words. " +
                  "Results are always newest first. Returns the normalised query, and with process true also the matching comments.")]
     public async Task<CommentSearchQuery> BuildCommentSearch(
-        [Description("Keywords to look for in the comment text, for example [\"budget\", \"tax\"]. Each is matched case-insensitively as a fragment anywhere in the text, so word stems match their inflected forms. When the user asks for comments about a topic (for example \"autistázó kommentek\"), expand the topic yourself into up to 10 stems and related words (for example [\"autis\", \"autiz\", \"aspergeres\", \"spektrum\"]) with matchAll false, without loading any comments. Avoid fragments so short or general that they match unrelated words. Omit to list comments by author and/or forum only.")] string[]? texts = null,
-        [Description("When several texts are given: true (default) is AND, a comment must contain all of them; false is OR, any of them.")] bool matchAll = true,
+        [Description("Text query object (contains / not / and / or), see the tool description. Omit to list comments by author and/or forum only.")] CommentTextQueryNode? query = null,
         [Description("Only comments of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
         [Description("Only comments of these Disqus forum IDs (DisqusId of get_watched_forums).")] string[]? forumIds = null,
         [Description("How many comments the client shows per page (1-100, default 20). Use the number the user asked for, if any.")] int limit = 20,
@@ -29,21 +43,21 @@ public sealed class CommentSearchTools(IServiceProvider services)
         bool process = false,
         CancellationToken cancellationToken = default)
     {
-        var (textList, userList, forumList) = CommentTools.CleanQuery(texts, userIds, forumIds);
-        var matchMode = matchAll ? CommentSearchTextContains.AND : CommentSearchTextContains.OR;
+        var (textQuery, userList, forumList) =
+            CommentTools.ResolveCriteria(query, texts: null, matchAll: true, userIds, forumIds);
         var take = Math.Clamp(limit, 1, 100);
         IReadOnlyList<CommentDto>? comments = null;
         if (process)
         {
             // Resolved only here, so building a query never needs the database.
             var mongoDao = services.GetRequiredService<IMongoDao>();
-            var found = await mongoDao.SearchCommentsCursored(cancellationToken, matchMode,
+            var found = await mongoDao.SearchCommentsCursored(cancellationToken, CommentSearchTextContains.AND,
                     userList.ToHashSet(StringComparer.Ordinal), forumList.ToHashSet(StringComparer.Ordinal),
-                    textList.Select(CommentTools.ToPattern).ToList(), take, batchSize: take)
+                    [], take, batchSize: take, textQuery: textQuery)
                 .TakeAsync(take, cancellationToken);
             comments = found.Select(CommentDto.From).ToList();
         }
 
-        return new CommentSearchQuery(matchMode.ToString(), textList, userList, forumList, take, comments);
+        return new CommentSearchQuery(textQuery?.Normalized, userList, forumList, take, comments);
     }
 }

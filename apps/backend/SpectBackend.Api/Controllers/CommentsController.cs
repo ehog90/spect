@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -245,18 +246,26 @@ namespace SpectBackend.Controllers
         }
 
         /// <summary>Streams comment search results as server-sent events (SSE).</summary>
-        /// <param name="contains">Whether matches require <c>AND</c> (all texts) or <c>OR</c> (any text).</param>
+        /// <param name="contains">Whether matches require <c>AND</c> (all texts) or <c>OR</c> (any text). Optional; only applies to <paramref name="texts"/>.</param>
         /// <param name="userIds">Optional set of Disqus user IDs to restrict results to.</param>
         /// <param name="forumIds">Optional set of forum IDs to restrict results to.</param>
-        /// <param name="texts">List of text fragments to search for.</param>
+        /// <param name="texts">List of text fragments to search for, as regular expressions.</param>
+        /// <param name="query">
+        /// Boolean text query as a URL-encoded JSON object: <c>{"contains":"adó"}</c>, <c>{"not":…}</c>,
+        /// <c>{"and":[…]}</c> or <c>{"or":[…]}</c>, nested freely, for example
+        /// <c>{"and":[{"or":[{"contains":"adó"},{"contains":"járulék"}]},{"not":{"contains":"nyugdíj"}}]}</c>. A single term is
+        /// a complete query. Terms are plain text. It is validated and normalised before the database is queried.
+        /// Cannot be combined with <paramref name="texts"/>.
+        /// </param>
         /// <param name="limit">Maximum number of results (default 100).</param>
         /// <param name="before">Opaque pagination cursor from a previous call.</param>
-        [HttpGet("search-v2-sse/{contains}")]
+        [HttpGet("search-v2-sse/{contains?}")]
         public async Task SearchCommentsV2Sse(CancellationToken cancellationToken, [FromQuery] HashSet<string> userIds,
             [FromQuery] HashSet<string> forumIds,
             [FromQuery] List<string> texts,
             [FromQuery] int limit = 100, [FromQuery] string before = null,
-            [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND)
+            [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND,
+            [FromQuery] string query = null)
         {
             var response = _httpContextAccessor.HttpContext?.Response;
             ChronologyCursor beforeCursor = null;
@@ -266,9 +275,22 @@ namespace SpectBackend.Controllers
                 return;
             }
 
+            CommentTextQuery textQuery = null;
+            var error = !string.IsNullOrWhiteSpace(query)
+                ? ValidateQuery(query, texts, userIds, forumIds, out textQuery)
+                : texts.Count == 0 && userIds.Count == 0 && forumIds.Count == 0
+                    ? "Give at least one of query, texts, userIds or forumIds."
+                    : null;
+            if (error != null)
+            {
+                response.StatusCode = StatusCodes.Status400BadRequest;
+                await response.WriteAsync(error, cancellationToken);
+                return;
+            }
+
             response.AddSseHeaders();
             await SearchComments(cancellationToken, response, contains,
-                userIds, forumIds, texts, limit, beforeCursor);
+                userIds, forumIds, texts, limit, beforeCursor, textQuery);
             await response?.Body.FlushAsync(cancellationToken)!;
         }
 
@@ -326,11 +348,37 @@ namespace SpectBackend.Controllers
         private async Task SearchComments(CancellationToken cancellationToken, HttpResponse response,
             CommentSearchTextContains contains,
             HashSet<string> userIds, HashSet<string> forumIds, List<string> texts,
-            int limit = 100, ChronologyCursor before = null)
+            int limit = 100, ChronologyCursor before = null, CommentTextQuery textQuery = null)
         {
             var cursor = await _mongoDao.SearchCommentsCursored(cancellationToken, contains,
-                userIds, forumIds, texts, limit, before);
+                userIds, forumIds, texts, limit, before, textQuery: textQuery);
             await response.EventStream(cancellationToken, cursor, comment => comment);
+        }
+
+        /// <summary>Reads, validates and normalises the JSON <paramref name="query"/>; returns the reason it is rejected, or null.</summary>
+        private static string ValidateQuery(string query, List<string> texts, HashSet<string> userIds,
+            HashSet<string> forumIds, out CommentTextQuery textQuery)
+        {
+            textQuery = null;
+            if (texts.Count > 0)
+            {
+                return "Use either texts or query, not both.";
+            }
+
+            CommentTextQueryNode node;
+            try
+            {
+                node = JsonSerializer.Deserialize<CommentTextQueryNode>(query);
+            }
+            catch (JsonException)
+            {
+                return "query must be a JSON object: {\"contains\":\"…\"}, {\"not\":…}, {\"and\":[…]} or {\"or\":[…]}.";
+            }
+
+            return CommentTextQuery.TryCreateForSearch(node, userIds.Count > 0 || forumIds.Count > 0,
+                out textQuery, out var error)
+                ? null
+                : error;
         }
 
         private static bool TryGetRange(DateTimeOffset? from, DateTimeOffset? to, out DateTime fromUtc,

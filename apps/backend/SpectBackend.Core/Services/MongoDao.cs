@@ -218,24 +218,39 @@ namespace SpectBackend.Services
             List<string> texts,
             int limit = 100,
             ChronologyCursor before = null,
-            int batchSize = 1)
+            int batchSize = 1,
+            CommentTextQuery textQuery = null)
         {
             var userSearchFilter = Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds);
             var textSearchFilters = texts.Select(text =>
                 Builders<Comment>.Filter.Regex(y => y.CommentBody.Message.Raw, $"/{text}/is"));
-            var textFilter = contains == CommentSearchTextContains.AND
-                ? Builders<Comment>.Filter.And(textSearchFilters)
-                : Builders<Comment>.Filter.Or(textSearchFilters);
+            FilterDefinition<Comment> textFilter = null;
+            if (texts.Any())
+            {
+                textFilter = contains == CommentSearchTextContains.AND
+                    ? Builders<Comment>.Filter.And(textSearchFilters)
+                    : Builders<Comment>.Filter.Or(textSearchFilters);
+            }
+
+            // The query is validated and normalised by CommentTextQuery.TryCreate before it gets here.
+            if (textQuery != null)
+            {
+                textFilter = textFilter == null
+                    ? textQuery.ToFilter()
+                    : Builders<Comment>.Filter.And(textFilter, textQuery.ToFilter());
+            }
+
+            var hasText = textFilter != null;
             FilterDefinition<Comment> filter;
-            if (!texts.Any() && userIds.Any())
+            if (!hasText && userIds.Any())
             {
                 filter = userSearchFilter;
             }
-            else if (texts.Any() && !userIds.Any())
+            else if (hasText && !userIds.Any())
             {
                 filter = textFilter;
             }
-            else if (texts.Any() && userIds.Any())
+            else if (hasText && userIds.Any())
             {
                 filter = Builders<Comment>.Filter.And(userSearchFilter, textFilter);
             }

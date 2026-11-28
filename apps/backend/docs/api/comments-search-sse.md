@@ -1,6 +1,6 @@
 # Comment search — SSE stream
 
-`GET /api/comments/search-v2-sse/{contains}` streams the comments that match a search, newest first, as
+`GET /api/comments/search-v2-sse/{contains}` (or `GET /api/comments/search-v2-sse`) streams the comments that match a search, newest first, as
 Server-Sent Events. Each comment is one event. Paging is keyset-based: pass the cursor of the last comment you received
 as `before` to continue after it.
 
@@ -14,17 +14,67 @@ Related: [`comments-last-by-user-sse.md`](comments-last-by-user-sse.md) (same cu
 
 | Name       | Type    | Required | Default | Description |
 |------------|---------|----------|---------|-------------|
-| `contains` | string  | no       | `AND`   | How the `texts` are combined: `AND` (all must match) or `OR` (any may match). |
+| `contains` | string  | no       | `AND`   | Route segment, optional. How the `texts` are combined: `AND` (all must match) or `OR` (any may match). Ignored with `query`. |
 | `userIds`  | string[] | no     | —       | Repeat the parameter to restrict to these authors, e.g. `userIds=a&userIds=b`. |
 | `forumIds` | string[] | no     | —       | Repeat the parameter to restrict to these forums. |
-| `texts`    | string[] | no     | —       | Repeat the parameter for each search term. Matching is a case-insensitive regular expression on the message. |
+| `texts`    | string[] | no     | —       | Simple search. Repeat the parameter for each search term. Matching is a case-insensitive regular expression on the message. Cannot be combined with `query`. |
+| `query`    | string (JSON) | no | —       | Compound search: a [text query object](#text-query-object) as URL-encoded JSON, for example `query=%7B%22contains%22%3A%22ad%C3%B3%22%7D` for `{"contains":"adó"}`. Cannot be combined with `texts`. Release `2026-11-28-6`. |
 | `limit`    | integer | no       | `100`   | Maximum number of comments in the stream. `0` means no limit. |
 | `before`   | string  | no       | —       | Keyset cursor. Pass the cursor of the last comment you received to continue after it. Omit it to start from the newest match. See [Building a `before` cursor](#building-a-before-cursor). |
 
-At least one of `userIds`, `texts` or `forumIds` is required. With `forumIds` only, the stream lists the newest
+At least one of `userIds`, `texts`, `query` or `forumIds` is required. With `forumIds` only, the stream lists the newest
 comments of those forums (release `2026-11-28-2`).
 
 Example: `GET /api/comments/search-v2-sse/AND?userIds=abc123&texts=refund&limit=50`
+
+### Text query object
+
+`query` describes any boolean condition on the comment text. Every node has **exactly one** of these keys:
+
+| Node | Matches a comment when |
+|------|------------------------|
+| `{ "contains": "adó" }` | the text appears **anywhere** in the message, case-insensitively, also inside a longer word (`adó` matches "Adóemelés", "adót"). It is containment, not equality, and the text is plain text, never a regular expression. |
+| `{ "not": node }` | the node does not match. `{ "not": { "contains": "nyugdíj" } }`: the message does not contain "nyugdíj". |
+| `{ "and": [node, …] }` | every node matches. |
+| `{ "or": [node, …] }` | at least one node matches. |
+
+Nodes nest freely. A single `{ "contains": "…" }` is a complete query.
+
+```ts
+export type CommentTextQuery =
+   | { contains: string }
+   | { not: CommentTextQuery }
+   | { and: CommentTextQuery[] }
+   | { or: CommentTextQuery[] };
+```
+
+Example: comments that mention "adó" or "járulék" but not "nyugdíj":
+
+```json
+{ "and": [ { "or": [ { "contains": "adó" }, { "contains": "járulék" } ] }, { "not": { "contains": "nyugdíj" } } ] }
+```
+
+```ts
+const query = { and: [{ or: [{ contains: 'adó' }, { contains: 'járulék' }] }, { not: { contains: 'nyugdíj' } }] };
+const params = new URLSearchParams({ query: JSON.stringify(query), limit: '50' });
+userIds.forEach(id => params.append('userIds', id));
+fetch(`/api/comments/search-v2-sse?${params}`);
+```
+
+**Validation and normalisation.** The server validates and normalises the query before it queries the database, so
+equal conditions run the same database query:
+
+- Texts are trimmed, inner whitespace is collapsed and they are lower-cased (matching is case-insensitive anyway).
+  Every text must have 2-100 characters.
+- `not` is pushed down to the texts (De Morgan): `not(and(a, b))` becomes `or(not a, not b)`, `not(or(a, b))`
+  becomes `and(not a, not b)`, `not(not a)` becomes `a`.
+- Nested `and` in `and` and `or` in `or` are flattened, repeated nodes are removed, and a group of one node becomes
+  that node.
+- `and(a, not a)` can never match: it is dropped from an `or`, and the query is rejected when nothing is left.
+  `or(a, not a)` matches everything and is rejected.
+- Limits: at most 20 different texts, 100 nodes and 6 levels of nesting.
+- A query of exclusions only (for example `{ "not": { "contains": "autó" } }`, or an `or` with a `not` branch) would
+  scan the whole archive, so it needs `userIds` or `forumIds`.
 
 ## Response
 
@@ -50,6 +100,8 @@ data: {"commentBody":{"time":"2026-11-15T18:40:51Z","disqusId":"disqus-118", "..
 | Status | When |
 |--------|------|
 | `400 Bad Request` | `before` is present but is not a valid cursor. |
+| `400 Bad Request` | `query` is not a valid text query object, breaks a limit above, is combined with `texts`, or only excludes texts without `userIds` / `forumIds`. The body is a plain-text explanation, for example `query.and[1] must have exactly one of contains, not, and, or.` |
+| `400 Bad Request` | None of `query`, `texts`, `userIds` and `forumIds` is given. |
 
 ## Paging
 

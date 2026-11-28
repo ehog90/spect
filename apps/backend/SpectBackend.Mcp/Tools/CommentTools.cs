@@ -4,6 +4,7 @@ using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Mcp.Tools;
 
@@ -163,9 +164,12 @@ public sealed class CommentTools(IMongoDao mongoDao)
 
     [McpServerTool(Name = "search_comments", UseStructuredContent = true, Title = "Search comments by content and user",
          ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
-     Description("Search all saved comments by text, author and/or forum, newest first, and return them to you. Give at least one of texts, userIds or forumIds. Texts are matched case-insensitively as plain text anywhere in the comment; they are not regular expressions. Results are paged: pass the returned NextCursor as before for older comments. Searching by text without userIds scans the archive and can be slow, so prefer adding userIds or forumIds when known. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
+     Description("Search all saved comments by text, author and/or forum, newest first, and return them to you. Give at least one of query, texts, userIds or forumIds. " +
+                 CommentSearchTools.QuerySyntax + " " +
+                 "texts is the simple form: a list of plain texts combined with matchAll; use either query or texts. Results are paged: pass the returned NextCursor as before for older comments. Searching by text without userIds scans the archive and can be slow, so prefer adding userIds or forumIds when known. Only use it when the user explicitly asks you to read, summarise, analyse or quote the comments; to just show comments to the user (for example \"show X's last comments\"), use build_comment_search instead, which lets the client load them.")]
     public async Task<CommentSearchPage> SearchComments(
-        [Description("Texts to look for in the comment body, for example [\"budget\", \"tax\"]. Omit to search by author only.")] string[]? texts = null,
+        [Description("Boolean text query object, see the tool description.")] CommentTextQueryNode? query = null,
+        [Description("Simple form instead of query: plain texts to look for in the comment body, for example [\"budget\", \"tax\"]. Omit to search by author only.")] string[]? texts = null,
         [Description("When several texts are given: true (default) requires a comment to contain all of them, false requires any of them.")] bool matchAll = true,
         [Description("Only return comments of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
         [Description("Only return comments of these Disqus forum IDs.")] string[]? forumIds = null,
@@ -173,7 +177,7 @@ public sealed class CommentTools(IMongoDao mongoDao)
         [Description("NextCursor of the previous page. Omit for the first page.")] string? before = null,
         CancellationToken cancellationToken = default)
     {
-        var (textList, userList, forumList) = CleanQuery(texts, userIds, forumIds);
+        var (textQuery, userList, forumList) = ResolveCriteria(query, texts, matchAll, userIds, forumIds);
 
         ChronologyCursor? beforeCursor = null;
         if (!string.IsNullOrEmpty(before) && !ChronologyCursor.TryParse(before, out beforeCursor))
@@ -181,40 +185,55 @@ public sealed class CommentTools(IMongoDao mongoDao)
             throw new ArgumentException("before is invalid; pass the NextCursor of the previous page.");
         }
 
-        var patterns = textList.Select(ToPattern).ToList();
         var take = Math.Clamp(limit, 1, 100);
-        var comments = await mongoDao.SearchCommentsCursored(cancellationToken,
-                matchAll ? CommentSearchTextContains.AND : CommentSearchTextContains.OR,
+        var comments = await mongoDao.SearchCommentsCursored(cancellationToken, CommentSearchTextContains.AND,
                 userList.ToHashSet(StringComparer.Ordinal), forumList.ToHashSet(StringComparer.Ordinal),
-                patterns, take, beforeCursor, batchSize: take)
+                [], take, beforeCursor, batchSize: take, textQuery: textQuery)
             .TakeAsync(take, cancellationToken);
         var last = comments.Count == take ? comments[^1].CommentBody : null;
         var nextCursor = last?.DisqusId is null ? null : ChronologyCursor.From(last).Encode();
         return new CommentSearchPage(comments.Select(CommentDto.From).ToList(), nextCursor);
     }
 
-    internal static (List<string> Texts, List<string> UserIds, List<string> ForumIds) CleanQuery(string[]? texts,
-        string[]? userIds, string[]? forumIds)
+    /// <summary>
+    /// Normalises the search criteria before the database is queried: the text expression (or the older
+    /// <paramref name="texts"/> list) becomes a <see cref="CommentTextQuery"/>, and IDs are trimmed and made distinct.
+    /// </summary>
+    internal static (CommentTextQuery? Query, List<string> UserIds, List<string> ForumIds) ResolveCriteria(
+        CommentTextQueryNode? query, string[]? texts, bool matchAll, string[]? userIds, string[]? forumIds)
     {
         var textList = Clean(texts);
         var userList = Clean(userIds);
         var forumList = Clean(forumIds);
-        if (textList.Count == 0 && userList.Count == 0 && forumList.Count == 0)
+        var hasScope = userList.Count > 0 || forumList.Count > 0;
+        CommentTextQuery? textQuery = null;
+        string? error = null;
+        if (query is not null)
         {
-            throw new ArgumentException("Give at least one of texts, userIds or forumIds.");
+            if (textList.Count > 0)
+            {
+                throw new ArgumentException("Use either query or texts, not both.");
+            }
+
+            CommentTextQuery.TryCreateForSearch(query, hasScope, out textQuery, out error);
+        }
+        else if (textList.Count > 0)
+        {
+            CommentTextQuery.TryFromTexts(textList, matchAll, out textQuery, out error);
         }
 
-        if (textList.Count > 10)
+        if (error is not null)
         {
-            throw new ArgumentException("At most 10 texts are allowed.");
+            throw new ArgumentException(error);
         }
 
-        return (textList, userList, forumList);
+        if (textQuery is null && !hasScope)
+        {
+            throw new ArgumentException("Give at least one of query, userIds or forumIds.");
+        }
+
+        return (textQuery, userList, forumList);
     }
-
-    // The DAO matches texts as regular expressions between slashes; escape them to search for plain text.
-    internal static string ToPattern(string text) =>
-        System.Text.RegularExpressions.Regex.Escape(text).Replace("/", "\\/");
 
     private static List<string> Clean(string[]? values) =>
         (values ?? []).Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value.Trim())

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-11-28-6
+
+### Added
+- Compound comment search: `GET /api/comments/search-v2-sse` takes `query`, a text query object as URL-encoded JSON. Each node has exactly one key: `{ "contains": "adó" }` (the text appears anywhere in the comment, case-insensitively, also inside a longer word; it is containment, not equality, and never a regular expression), `{ "not": node }`, `{ "and": [nodes] }` or `{ "or": [nodes] }`, nested freely. A single `contains` is a complete query. Example, "adó or járulék, but not nyugdíj": `{ "and": [ { "or": [ { "contains": "adó" }, { "contains": "járulék" } ] }, { "not": { "contains": "nyugdíj" } } ] }`. See [`docs/api/comments-search-sse.md`](docs/api/comments-search-sse.md#text-query-object).
+- The query is validated and normalised before the database is queried (in `CommentTextQuery`, `SpectBackend.Core`): texts trimmed and lower-cased, `not` pushed down to the texts, nested groups flattened, duplicates removed, contradictions rejected. Limits: 20 different texts, 100 nodes, 6 levels, 2-100 characters per text. A query of exclusions only needs `userIds` or `forumIds`. An invalid query returns `400` with a plain-text reason that names the node, for example `query.and[1] must have exactly one of contains, not, and, or.`
+- The `{contains}` route segment of `search-v2-sse` is optional. `texts` + `contains` work as before, but cannot be combined with `query`.
+- The MCP tool `search_comments` takes the same `query` object, next to `texts`.
+
+### Changed
+- **Breaking:** the chat's `commentSearches` block is `{ query, userIds, forumIds, limit }`. `query` is the normalised text query object, or `null` when only authors or forums are listed; `contains` and `texts` are removed. Send it as `query=JSON.stringify(block.query)`.
+- **Breaking:** the MCP tool `build_comment_search` takes `query` (the text query object) instead of `texts` and `matchAll`, and returns the normalised object in `query`.
+- The chat's system prompt and the MCP tool descriptions and server instructions explain the query object to Claude: `contains` is containment, not equality; "és" is `and`, "vagy" and a topic's synonyms are `or`, "nincs benne" / "nélkül" is `not`. The chat validates Claude's query with the same rules and tells Claude what to fix when it is invalid.
+
+### UI
+- **Simple search keeps the textbox.** When the query is one `contains`, or one `and` / `or` of `contains` nodes only (no `not`, no nesting), show it in the existing comment search textbox: the texts as keywords, plus the AND/OR switch. When the user searches from the textbox, send it as `query` too, `{ "contains": t }` for one keyword or `{ "and" | "or": [ { "contains": t }, … ] }` for several, so keywords no longer need regular expression escaping.
+- **Compound search gets a modal query builder.** Next to the textbox, add an "Összetett keresés" button that opens a modal to build any query. When the query does not fit the textbox (it has a `not` or nested groups), for example from a chat block, show a short read-only summary instead of the textbox (`(adó VAGY járulék) ÉS NEM nyugdíj`), and open the modal to edit it. In the modal:
+  - The root is a group. A group has an **ÉS / VAGY** switch (`and` / `or`) and a list of rows.
+  - A condition row has a **tartalmazza / nem tartalmazza** select (`{ "contains": t }` / `{ "not": { "contains": t } }`) and a text input. Say in the hint that the text may appear anywhere, also inside a word, so "auti" also finds "autista".
+  - A row can be a nested group (**+ Csoport**), up to 6 levels deep. A whole group can be negated (**NEM** toggle on the group, `{ "not": group }`). Rows and groups can be deleted.
+  - Show a live, human-readable preview of the query, and validate before saving: every text 2-100 characters, at most 20 different texts, no empty group, and a query of exclusions only only together with a selected user or forum. Still show the server's `400` reason if it rejects the query.
+  - Saving builds the `CommentTextQuery` object and runs the search with it. A group with one row may be saved as that row; the server normalises anyway.
+- Open chat `commentSearches` blocks in the same search UI: textbox for a simple query, the summary and the modal for a compound one, so the user can change the search Claude built.
+
 ## 2026-11-28-5
 
 ### Changed

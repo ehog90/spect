@@ -42,7 +42,8 @@ builder.Services.AddMcpServer(options =>
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
             "Use get_recent_user_activity for the most recently active users. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. " +
             "Use search_comments to find comments by text and/or author, and get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords). " +
-            "To show comments to the user (a user's or a forum's last comments, or a keyword search with AND/OR), use build_comment_search: by default it returns only the query and the client loads the comments. " +
+            "To show comments to the user (a user's or a forum's last comments, or comments that do or do not contain texts), use build_comment_search: by default it returns only the query and the client loads the comments. " +
+            "Text conditions are a query object: {\"contains\":\"text\"} (the text appears anywhere in the comment, case-insensitively, also inside a longer word; not an exact match), {\"not\":node}, {\"and\":[nodes]}, {\"or\":[nodes]}, nested freely; a single contains is a complete query. The server validates and normalises it before the database is queried. " +
             "Set its process flag, or read comments with search_comments, get_last_comments or get_user_comments, only when the user explicitly asks you to summarise, analyse, quote or find the context of comments. " +
             "Comments with ImageCount above zero have pictures; get_comment_images returns their thumbnails only. " +
             "get_forum_threads returns the newest threads of one forum. " +

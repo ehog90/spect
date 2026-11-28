@@ -188,15 +188,16 @@ export type HeatmapBlock =
    | { userId: null; label: string };
 
 /**
- * Parameters of `GET /api/comments/search-v2-sse/{contains}`: a comment search, newest first. "Last comments" of a
- * user or a forum are a search by author or forum only. At least one of `texts`, `userIds` and `forumIds` is non-empty.
+ * Parameters of `GET /api/comments/search-v2-sse`: a comment search, newest first. "Last comments" of a user or a
+ * forum are a search by author or forum only. At least one of `query`, `userIds` and `forumIds` is set.
  * See `comments-search-sse.md`.
  */
 export type CommentSearchBlock = {
-   /** The `contains` route parameter: `AND` (every text must match) or `OR` (any text may match). */
-   contains: 'AND' | 'OR';
-   /** Plain keywords, as the user said them. Empty when listing by author and/or forum only. */
-   texts: string[];
+   /**
+    * The normalised text condition, sent as the `query` parameter (`JSON.stringify(query)`). `null` when listing by
+    * author and/or forum only. See "Text query object" in `comments-search-sse.md`.
+    */
+   query: CommentTextQuery | null;
    /** Disqus user IDs of the authors (`userIds`). Empty for any author. */
    userIds: string[];
    /** Disqus forum IDs (`forumIds`). Empty for all forums. */
@@ -204,6 +205,13 @@ export type CommentSearchBlock = {
    /** Comments per page (`limit`), 1-100. 20 when the user named no number. */
    limit: number;
 };
+
+/** `contains`: the text appears anywhere in the comment (case-insensitive, also inside a word); not equality. */
+export type CommentTextQuery =
+   | { contains: string }
+   | { not: CommentTextQuery }
+   | { and: CommentTextQuery[] }
+   | { or: CommentTextQuery[] };
 ```
 
 - **`text`** is Markdown: headings, lists, bold and tables. Render it as Markdown, and sanitise the HTML, because the
@@ -244,13 +252,14 @@ export type CommentSearchBlock = {
     The text only says whose heatmap is shown.
   - `commentSearches` are filled when the user wants to see comments without asking Claude to process them: a
     user's last comments ("Mutasd Kovács Péter utolsó 10 kommentjét"), a forum's last comments, a user's comments in
-    a forum, or comments containing keywords with an AND/OR operator ("Keress kommenteket, amikben benne van az adó
-    és a költségvetés"). The chat does not load the comments: open
-    `GET /api/comments/search-v2-sse/{contains}` with `texts`, `userIds` and `forumIds` repeated per value and
-    `limit`, as the comment search page does, and show the stream with the comment components; page further with
-    `before`. `texts` are plain keywords, while the endpoint matches each text as a regular expression, so escape
-    them (for example `text.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')`) to match them literally. The text only says
-    what is shown (whose comments, which forum, which keywords), never what the comments say.
+    a forum, or comments that do or do not contain texts, with any AND / OR / NOT combination ("Keress kommenteket,
+    amikben benne van az adó, de a nyugdíj nem", "Keresd meg Jinks 5 utolsó autistázó kommentjét"). For a topic,
+    Claude expands it into stems and synonyms in an `or`. The chat does not load the comments: open
+    `GET /api/comments/search-v2-sse` with `query` (`JSON.stringify(block.query)`, left out when `null`), `userIds`
+    and `forumIds` repeated per value and `limit`, and show the stream with the comment components; page further
+    with `before`. The query is already normalised and its texts are plain text, so send it as it is. Show it in the
+    comment search UI too (textbox or query builder, see the changelog of `2026-11-28-6`), so the user can change it.
+    The text only says what is shown (whose comments, which forum, which texts), never what the comments say.
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

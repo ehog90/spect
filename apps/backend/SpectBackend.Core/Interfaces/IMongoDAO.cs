@@ -31,7 +31,8 @@ namespace SpectBackend.Interfaces
             List<string> texts,
             int limit = 100,
             ChronologyCursor before = null,
-            int batchSize = 1
+            int batchSize = 1,
+            SpectBackend.Utils.CommentTextQuery textQuery = null
         );
 
         Task<List<Comment>> GetRegoringsByUserAsync(CancellationToken cancellationToken, string userId);

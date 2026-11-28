@@ -1,13 +1,12 @@
 using System.ComponentModel;
+using SpectBackend.Entities.RestRequests;
 
 namespace SpectBackend.Mcp.Tools;
 
 [Description("A comment search for the client to run. It holds the query, and the matching comments only when process was requested.")]
 public sealed record CommentSearchQuery(
-    [property: Description("How the texts are combined: AND (a comment must contain all of them) or OR (any of them).")]
-    string Contains,
-    [property: Description("Keywords to look for in the comment text, as plain text. Empty when searching by author or forum only.")]
-    IReadOnlyList<string> Texts,
+    [property: Description("The normalised text query object (contains / not / and / or). Null when listing by author and/or forum only.")]
+    CommentTextQueryNode? Query,
     [property: Description("Only comments of these Disqus user IDs. Empty for any author.")]
     IReadOnlyList<string> UserIds,
     [property: Description("Only comments of these Disqus forum IDs. Empty for all forums.")]

@@ -8,6 +8,8 @@ using SpectBackend.Chat.Conversations;
 using SpectBackend.Chat.Mcp;
 using SpectBackend.Chat.Responses;
 using SpectBackend.Chat.Responses.Blocks;
+using SpectBackend.Entities.RestRequests;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Chat;
 
@@ -250,15 +252,16 @@ public sealed class ChatService(
         {
             // Only the query goes to the client, as a block: built here from Claude's parameters without calling the
             // MCP server, so it never depends on the database. Claude does not see the comments.
-            var search = ReadCommentSearch(toolUse.Input);
+            var search = ReadCommentSearch(toolUse.Input, out var searchError);
             await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
                 search is null ? "failed" : "succeeded"));
             if (search is null)
             {
+                // Claude sees why, so it can fix the query and call again.
                 return new BetaToolResultBlockParam
                 {
                     ToolUseID = toolUse.ID,
-                    Content = "Give at least one of texts, userIds or forumIds (at most 10 texts).",
+                    Content = $"The search was not built: {searchError}",
                     IsError = true
                 };
             }
@@ -514,10 +517,12 @@ public sealed class ChatService(
         input.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.True;
 
     /// <summary>
-    /// Builds the block from the <c>build_comment_search</c> arguments Claude gave, normalised as the MCP tool does
-    /// (trimmed, distinct, at most 10 texts, limit 1-100, default 20). Null when no criterion is given.
+    /// Builds the block from the <c>build_comment_search</c> arguments Claude gave, validated and normalised with the
+    /// same <see cref="CommentTextQuery"/> rules as the MCP server and the API (IDs trimmed and distinct, limit
+    /// 1-100, default 20). Null, with <paramref name="error"/>, when the arguments are invalid.
     /// </summary>
-    private static CommentSearchBlock? ReadCommentSearch(IReadOnlyDictionary<string, JsonElement> input)
+    private static CommentSearchBlock? ReadCommentSearch(IReadOnlyDictionary<string, JsonElement> input,
+        out string? error)
     {
         List<string> List(string name) => input.TryGetValue(name, out var array) &&
                                           array.ValueKind == JsonValueKind.Array
@@ -530,30 +535,53 @@ public sealed class ChatService(
                 .ToList()
             : [];
 
-        var texts = List("texts");
         var userIds = List("userIds");
         var forumIds = List("forumIds");
-        if (texts.Count + userIds.Count + forumIds.Count == 0 || texts.Count > 10)
+        CommentTextQuery? textQuery = null;
+        error = null;
+        if (input.TryGetValue("query", out var queryValue) && queryValue.ValueKind != JsonValueKind.Null)
         {
+            CommentTextQueryNode? node;
+            try
+            {
+                node = queryValue.Deserialize<CommentTextQueryNode>();
+            }
+            catch (JsonException)
+            {
+                node = null;
+            }
+
+            if (node is null)
+            {
+                error = "query must be an object with exactly one of contains, not, and, or.";
+                return null;
+            }
+
+            if (!CommentTextQuery.TryCreateForSearch(node, userIds.Count > 0 || forumIds.Count > 0, out textQuery,
+                    out error))
+            {
+                return null;
+            }
+        }
+
+        if (textQuery is null && userIds.Count == 0 && forumIds.Count == 0)
+        {
+            error = "Give at least one of query, userIds or forumIds.";
             return null;
         }
 
-        // matchAll defaults to true (AND), as in the MCP tool.
-        var contains = input.TryGetValue("matchAll", out var matchAll) && matchAll.ValueKind == JsonValueKind.False
-            ? "OR"
-            : "AND";
         var limit = input.TryGetValue("limit", out var limitValue) && limitValue.TryGetInt32(out var parsed)
             ? Math.Clamp(parsed, 1, 100)
             : 20;
-        return new CommentSearchBlock(contains, texts, userIds, forumIds, limit);
+        return new CommentSearchBlock(textQuery?.Normalized, userIds, forumIds, limit);
     }
 
     private static string DescribeSearch(CommentSearchBlock search)
     {
         List<string> parts = [];
-        if (search.Texts.Count > 0)
+        if (search.Query is not null && CommentTextQuery.TryCreate(search.Query, out var query, out _))
         {
-            parts.Add($"texts {string.Join($" {search.Contains} ", search.Texts.Select(text => $"\"{text}\""))}");
+            parts.Add($"text {query.Description}");
         }
 
         if (search.UserIds.Count > 0)
