@@ -164,6 +164,41 @@ $two-column: 1400px;
    gap: 0.6rem;
 }
 
+// A compound query, read-only: it is edited in the modal.
+.cs-compound {
+   display: flex;
+   align-items: flex-start;
+   gap: 0.6rem;
+   width: 100%;
+   padding: 0.7rem 0.9rem;
+   border-radius: 0.9rem;
+   border: 1px dashed rgba(var(--bs-primary-rgb), 0.35);
+   background: rgba(var(--bs-primary-rgb), 0.05);
+   color: var(--bs-primary);
+   font: inherit;
+   font-weight: 600;
+   text-align: left;
+   cursor: pointer;
+
+   fa-icon {
+      margin-top: 0.15rem;
+      opacity: 0.6;
+   }
+
+   &:hover {
+      border-style: solid;
+      background: rgba(var(--bs-primary-rgb), 0.08);
+   }
+}
+
+.cs-compound-text {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.3rem;
+   min-width: 0;
+}
+
 .cs-hint {
    margin: 0;
    font-size: 0.8rem;

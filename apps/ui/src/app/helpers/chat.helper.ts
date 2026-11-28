@@ -1,5 +1,12 @@
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
-import type { ChatMessage, ChatToolRun, ChatToolStep, StoredChat } from '@app/types/chat.type';
+import type {
+   ChatCommentSearch,
+   ChatMessage,
+   ChatToolRun,
+   ChatToolStep,
+   StoredChat,
+} from '@app/types/chat.type';
+import { simpleQuery } from '@helpers/comment-query.helper';
 import { Marked, type Tokens } from 'marked';
 
 // #region Tool progress
@@ -209,7 +216,7 @@ export function loadChat(): StoredChat | null {
             wordClouds: rest.wordClouds ?? [],
             slidingWordClouds: rest.slidingWordClouds ?? [],
             heatmaps: rest.heatmaps ?? [],
-            commentSearches: rest.commentSearches ?? [],
+            commentSearches: (rest.commentSearches ?? []).map(migrateCommentSearch),
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });
@@ -217,6 +224,20 @@ export function loadChat(): StoredChat | null {
    } catch {
       return null;
    }
+}
+
+type LegacyCommentSearch = Partial<ChatCommentSearch> & { contains?: 'AND' | 'OR'; texts?: string[] };
+
+/** Blocks saved before the text query object had `texts` and `contains`; they become the same simple query. */
+function migrateCommentSearch(search: LegacyCommentSearch): ChatCommentSearch {
+   const { contains, texts, ...rest } = search;
+   return {
+      query:
+         rest.query !== undefined ? rest.query : simpleQuery(texts ?? [], contains === 'OR' ? 'OR' : 'AND'),
+      userIds: rest.userIds ?? [],
+      forumIds: rest.forumIds ?? [],
+      limit: rest.limit ?? 0,
+   };
 }
 
 export function saveChat(conversationId: string | null, messages: readonly ChatMessage[]): void {

@@ -75,3 +75,13 @@ export type ChronologyRow = {
    /** Number of replies below this comment, at any depth. */
    replyCount: number;
 };
+
+/**
+ * The text part of `GET /api/comments/search-v2-sse` (`query`, URL-encoded JSON). Each node has exactly one key:
+ * `contains` is case-insensitive containment, also inside a longer word (never a regular expression).
+ */
+export type CommentTextQuery =
+   | { contains: string }
+   | { not: CommentTextQuery }
+   | { and: CommentTextQuery[] }
+   | { or: CommentTextQuery[] };

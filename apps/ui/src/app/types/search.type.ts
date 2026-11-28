@@ -44,3 +44,24 @@ export type MentionToken = {
    token: string;
    tokenKind: 'CONTAINS' | 'WORD';
 };
+
+export type QueryBuilderOperator = 'and' | 'or';
+
+/** A row of the compound search modal: `{ contains }`, or `{ not: { contains } }` when negated. */
+export type QueryBuilderCondition = {
+   kind: 'condition';
+   id: number;
+   negated: boolean;
+   text: string;
+};
+
+/** A group of the compound search modal: `{ and | or: rows }`, wrapped in `{ not }` when negated. */
+export type QueryBuilderGroup = {
+   kind: 'group';
+   id: number;
+   negated: boolean;
+   op: QueryBuilderOperator;
+   rows: QueryBuilderRow[];
+};
+
+export type QueryBuilderRow = QueryBuilderCondition | QueryBuilderGroup;

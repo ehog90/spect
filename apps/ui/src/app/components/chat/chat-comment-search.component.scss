@@ -151,6 +151,51 @@
    }
 }
 
+// Stops the stream; it closes the search on the server too.
+.ccs-stop {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.4rem;
+   height: 1.9rem;
+   padding: 0 0.75rem;
+   border-radius: 999px;
+   border: 1px solid var(--ccs-line);
+   background: rgba(var(--bs-primary-rgb), 0.06);
+   color: inherit;
+   font: inherit;
+   font-size: 0.74rem;
+   font-weight: 700;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+
+   fa-icon {
+      font-size: 0.62rem;
+   }
+
+   &:hover {
+      border-color: rgba(var(--bs-primary-rgb), 0.35);
+      background: rgba(var(--bs-primary-rgb), 0.12);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+
+   @media (max-width: 575.98px) {
+      width: 1.9rem;
+      padding: 0;
+      justify-content: center;
+
+      .ccs-open-text {
+         display: none;
+      }
+   }
+}
+
 // #endregion Header
 
 // #region Query
@@ -175,8 +220,10 @@
    dt {
       display: inline-flex;
       flex: 0 0 auto;
+      align-items: center;
+      gap: 0.3rem;
       font-size: 0.66rem;
-      opacity: 0.5;
+      opacity: 0.55;
    }
 
    dd {
@@ -187,6 +234,13 @@
       min-width: 0;
       margin: 0;
    }
+}
+
+.ccs-label {
+   font-size: 0.66rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
 }
 
 .ccs-facet-limit {
@@ -200,46 +254,6 @@
    overflow: hidden;
    clip-path: inset(50%);
    white-space: nowrap;
-}
-
-// Keywords read as quoted terms, joined by the operator.
-.ccs-term {
-   display: inline-flex;
-   align-items: center;
-   min-width: 0;
-   max-width: 100%;
-   padding: 0.15rem 0.6rem;
-   border-radius: 0.5rem;
-   background: var(--bs-primary);
-   color: var(--bs-body-bg);
-   font-size: 0.78rem;
-   font-weight: 750;
-   overflow-wrap: anywhere;
-
-   &::before {
-      content: '„';
-      opacity: 0.6;
-   }
-
-   &::after {
-      content: '”';
-      opacity: 0.6;
-   }
-}
-
-.ccs-op {
-   padding: 0.05rem 0.4rem;
-   border-radius: 999px;
-   border: 1px dashed rgba(var(--bs-primary-rgb), 0.4);
-   font-size: 0.6rem;
-   font-weight: 800;
-   text-transform: uppercase;
-   letter-spacing: 0.08em;
-   opacity: 0.8;
-
-   &.ccs-op-or {
-      border-style: dotted;
-   }
 }
 
 .ccs-chip {
@@ -427,6 +441,7 @@
    }
 
    .ccs-open,
+   .ccs-stop,
    .ccs-btn {
       transition: none;
    }

@@ -21,6 +21,7 @@ import { Comment } from '@app/types/comment.type';
 import { buildBeforeCursor } from '@app/utils/comment-cursor';
 import { countLines } from '@app/utils/text';
 import { commentSearchText, normalizeSearchText } from '@helpers/chronology.helper';
+import { positiveTexts } from '@helpers/comment-query.helper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CommentDataService } from '@services/data/comment-data.service';
 import { SavedSearchDataService } from '@services/data/saved-search-data.service';
@@ -45,8 +46,9 @@ import { UiUserSearchComponent } from '../../ui/search/ui-user-search.component'
 import { UiForumSearchComponent } from '../../ui/search/ui-forum-search.component';
 import { CommentComponent } from '../../comment/comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
-import { UiSegmentedComponent, UiSegmentedOption } from '../../ui/segmented/ui-segmented.component';
 import { SaveSearchDialogComponent } from '../save-search-dialog/save-search-dialog.component';
+import { CommentQueryBuilderComponent } from '../comment-query-builder/comment-query-builder.component';
+import { CommentQueryViewComponent } from '../comment-query-view/comment-query-view.component';
 
 const ROW_ESTIMATE_PX = 190;
 const OVERSCAN_ROWS = 4;
@@ -68,8 +70,8 @@ const LIST_TOP_CLEARANCE_PX = 150;
       UiForumSearchComponent,
       CommentComponent,
       UiButtonComponent,
-      UiSegmentedComponent,
       VirtualRowDirective,
+      CommentQueryViewComponent,
    ],
 })
 export class CommentSearchComponent {
@@ -90,13 +92,11 @@ export class CommentSearchComponent {
    /** True once a page came back short, so there is nothing left to load. */
    public readonly exhausted = signal(false);
    public readonly skeletonRows = [0, 1, 2];
+   /** The server's plain-text `400` reason when it rejected the search. */
+   public readonly rejection = signal<string | null>(null);
    public searchContext = CommentSearchContext.create();
    public searchTriggered$ = new Subject<string>();
    public streamMonitor = createMonitorSignal();
-   public readonly opOptions: UiSegmentedOption[] = [
-      { id: 'OR', label: 'Valamelyik', icon: ['fas', 'chevron-down'] },
-      { id: 'AND', label: 'Mindegyik', icon: ['fas', 'chevron-up'] },
-   ];
 
    // #endregion Properties (6)
 
@@ -157,7 +157,8 @@ export class CommentSearchComponent {
             this.searchContext.l = COMMENT_SEARCH_PAGE_SIZE;
             // Later pages must keep using the criteria of this search, not whatever the form is edited to meanwhile.
             this.searchedContext = CommentSearchContext.fromBase64(this.searchContext.toBase64());
-            this.searchedTerms.set([...this.searchContext.t]);
+            this.searchedTerms.set(positiveTexts(this.searchContext.textQuery()));
+            this.rejection.set(null);
             this.filterText.set('');
             this.exhausted.set(false);
             this.results.set([]);
@@ -199,8 +200,13 @@ export class CommentSearchComponent {
                received++;
                this.results.update((results) => (results ? [...results, result] : results));
             },
-            // The monitor keeps the error for the retry button.
-            error: () => undefined,
+            // The monitor keeps the error for the retry button; a rejected query also gets the server's reason.
+            error: () => {
+               const context = this.searchedContext;
+               void this.commentDataService.searchCommentsV2FailureReason(context).then((reason) => {
+                  if (context === this.searchedContext) this.rejection.set(reason);
+               });
+            },
             complete: () => {
                if (received < COMMENT_SEARCH_PAGE_SIZE) {
                   this.exhausted.set(true);
@@ -231,12 +237,33 @@ export class CommentSearchComponent {
       this.searchContext.insertText('É\nS\nZ');
    }
 
-   public setOp(op: string) {
-      this.searchContext.op = op as 'OR' | 'AND';
+   /** Opens the compound search modal with the current text query; saving runs the search with the built query. */
+   public openQueryBuilder() {
+      const dialog = this.modalWindowService.showModalWindow<CommentQueryBuilderComponent>(
+         CommentQueryBuilderComponent,
+         {
+            query: this.searchContext.textQuery(),
+            userIds: this.searchContext.u.filter(Boolean),
+            forumIds: this.searchContext.f.filter(Boolean),
+         },
+         'lg',
+         'Összetett keresés',
+         false,
+      );
+      dialog.save.pipe(take(1)).subscribe((query) => {
+         this.searchContext.setQuery(query);
+         this.cdr.markForCheck();
+         this.search();
+      });
+   }
+
+   /** Drops the compound query and goes back to the textbox. */
+   public clearCompound() {
+      this.searchContext.setQuery(null);
    }
 
    public saveSearch() {
-      if (!this.searchContext.validForSearch) {
+      if (!this.searchContext.saveable) {
          return;
       }
       const query = this.searchContext.toSavedQuery();

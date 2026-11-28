@@ -62,6 +62,11 @@ export class ChatEntitiesComponent {
    public readonly heatmaps = input<ChatHeatmap[]>([]);
    public readonly commentSearches = input<ChatCommentSearch[]>([]);
 
+   /** Identity of a search block: the same query is the same block, so its stream is not restarted. */
+   public searchKey(search: ChatCommentSearch): string {
+      return JSON.stringify([search.query, search.userIds, search.forumIds, search.limit]);
+   }
+
    private readonly modal = inject(ModalWindowService);
 
    public readonly showAllComments = signal(false);

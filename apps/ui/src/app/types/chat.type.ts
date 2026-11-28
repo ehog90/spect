@@ -1,5 +1,5 @@
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
-import type { Comment } from '@app/types/comment.type';
+import type { Comment, CommentTextQuery } from '@app/types/comment.type';
 import type { Thread } from '@app/types/thread.type';
 import type { User } from '@app/types/user.type';
 
@@ -38,14 +38,12 @@ export type ChatResponse = {
 };
 
 /**
- * Parameters of `GET /api/comments/search-v2-sse/{contains}`: a user's or a forum's last comments, a user's comments
- * in a forum, or the comments containing keywords. Every filter may be empty, but not all of them.
+ * Parameters of `GET /api/comments/search-v2-sse`: a user's or a forum's last comments, a user's comments in a forum,
+ * or the comments matching a text query. Every filter may be empty, but not all of them.
  */
 export type ChatCommentSearch = {
-   /** How the keywords combine. */
-   contains: 'AND' | 'OR';
-   /** Plain keywords; the endpoint matches regular expressions, so the UI escapes them. */
-   texts: string[];
+   /** The normalised text query, or `null` when only authors or forums are listed. */
+   query: CommentTextQuery | null;
    userIds: string[];
    forumIds: string[];
    limit: number;

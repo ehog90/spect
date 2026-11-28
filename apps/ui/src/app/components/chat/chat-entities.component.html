@@ -195,18 +195,7 @@
       </div>
    }
 
-   @for (
-      search of commentSearches();
-      track search.contains +
-         '|' +
-         search.texts.join(',') +
-         '|' +
-         search.userIds.join(',') +
-         '|' +
-         search.forumIds.join(',') +
-         '|' +
-         search.limit
-   ) {
+   @for (search of commentSearches(); track searchKey(search)) {
       <regor-chat-comment-search [search]="search" (userOpened)="openCadreSheet($event)" />
    }
 

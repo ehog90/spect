@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { CommentSearchContextData } from '@app/entities/comment-search-context';
 import { Comment, CommentWithPastes } from '@app/types/comment.type';
 import { SlidingWordCloud } from '@app/types/word-cloud.type';
+import { simpleQuery } from '@helpers/comment-query.helper';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -217,18 +218,43 @@ export class CommentDataService {
     * continue after it.
     */
    public searchCommentsV2EventStream(searchContext: CommentSearchContextData, before?: string): Observable<Comment> {
+      return this.serverSentEvents.serverSendEventsFetch(this.searchV2Url(searchContext, before));
+   }
+
+   /**
+    * Why the server rejects the search, as its plain-text `400` reason; `null` when it does not (the stream is closed as
+    * soon as the headers arrive). An `EventSource` cannot read the response of a failed request, so this asks again.
+    */
+   public async searchCommentsV2FailureReason(searchContext: CommentSearchContextData): Promise<string | null> {
+      const abort = new AbortController();
+      try {
+         const response = await fetch(this.searchV2Url(searchContext), {
+            signal: abort.signal,
+            headers: { Accept: 'text/event-stream' },
+         });
+         if (response.status !== 400) return null;
+         return (await response.text()).trim() || null;
+      } catch {
+         return null;
+      } finally {
+         abort.abort();
+      }
+   }
+
+   // #endregion Public Methods (11)
+
+   private searchV2Url(searchContext: CommentSearchContextData, before?: string): string {
       const searchParams = new URLSearchParams();
-      searchContext.t.forEach((text) => searchParams.append('texts', text));
-      searchContext.u.forEach((userId) => searchParams.append('userIds', userId));
-      searchContext.f.forEach((forumId) => searchParams.append('forumIds', forumId));
+      const query = searchContext.q ?? simpleQuery(searchContext.t, searchContext.op);
+      if (query) {
+         searchParams.append('query', JSON.stringify(query));
+      }
+      searchContext.u.filter(Boolean).forEach((userId) => searchParams.append('userIds', userId));
+      searchContext.f.filter(Boolean).forEach((forumId) => searchParams.append('forumIds', forumId));
       searchParams.append('limit', searchContext.l.toString());
       if (before) {
          searchParams.append('before', before);
       }
-      return this.serverSentEvents.serverSendEventsFetch(
-         `/api/comments/search-v2-sse/${searchContext.op}?${searchParams.toString()}`,
-      );
+      return `/api/comments/search-v2-sse?${searchParams.toString()}`;
    }
-
-   // #endregion Public Methods (11)
 }
