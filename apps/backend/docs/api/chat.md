@@ -78,26 +78,8 @@ To cancel a running answer, abort the `fetch`. The server stops working on it an
 
 ### Tool names
 
-These are the tool names that can appear in `tool` events, with suggested progress labels:
-
-| `name` | Label |
-|--------|-------|
-| `search_users`, `get_user_details`, `get_user_last_names` | Looking up users |
-| `get_comment_count` | Counting comments |
-| `get_comment_parents`, `get_comment_replies`, `get_comment_thread_context` | Reading the discussion |
-| `get_comment_images` | Looking at images |
-| `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
-| `search_forums` | Looking up a forum by name (active forums only) |
-| `build_regoring_search` | Showing regorozások: returns the `regoringSearches` block (with `process`, Claude reads them) |
-| `get_recent_user_activity`, `get_watched_forum`, `get_watched_forums` | Checking activity |
-| `build_comment_search` | Preparing the comment search (or, when Claude processes comments, searching comments) |
-| `format_date` | Formatting dates |
-
-New tools can be added to the MCP server at any time, so fall back to a generic label ("Working…") for names not in
-this table. The internal `show_results` tool never appears in `tool` events, and neither do `get_word_cloud`,
-`search_comments`, `get_last_comments` and `get_user_comments`: the chat does not compute word clouds, it returns a
-[word cloud block](#chatresponse), and it lists comments only through `build_comment_search`, which returns a
-[comment search block](#chatresponse).
+The names that can appear in `tool` events, their suggested progress labels and the special cases are listed in
+[`chat-tool-events.md`](chat-tool-events.md).
 
 ---
 
