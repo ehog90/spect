@@ -23,6 +23,8 @@ namespace SpectBackend.Entities.Intermediate
             user.Status = fullUserData.Status;
             user.Updated = fullUserData.Updated;
             user.Blocked = fullUserData.Blocked;
+            user.DisqusBlocked = fullUserData.DisqusBlocked;
+            user.Li = fullUserData.Li;
             user.Flagbot = fullUserData.Flagbot;
             user.Benchmark = fullUserData.Benchmark;
             user.Label = fullUserData.Label;

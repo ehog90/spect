@@ -18,6 +18,19 @@ namespace SpectBackend.Entities.Mongo
     }
 
     [BsonIgnoreExtraElements]
+    public class UserBlock
+    {
+        [BsonElement("type")]
+        [BsonRepresentation(BsonType.String)]
+        public UserBlockType Type { get; set; }
+
+        [BsonElement("since")] public DateTime Since { get; set; }
+
+        /// <summary>Expiry of the block; <c>null</c> for an indefinite (MEGA) block.</summary>
+        [BsonElement("until")] public DateTime? Until { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
     public class Names
     {
         [BsonElement("d")] public string DisplayName { get; set; }
@@ -47,6 +60,16 @@ namespace SpectBackend.Entities.Mongo
     public class UserData : MinimalUserData
     {
         [BsonElement("blocked")] public bool Blocked { get; set; }
+
+        /// <summary>Active tiered Disqus block, or <c>null</c> when the user is not blocked.</summary>
+        [BsonElement("disqusBlocked")]
+        [BsonIgnoreIfNull]
+        public UserBlock DisqusBlocked { get; set; }
+
+        [BsonElement("li")]
+        [BsonIgnoreIfNull]
+        public double? Li { get; set; }
+
         [BsonElement("flagbot")] public bool Flagbot { get; set; }
         [BsonElement("label")] public string Label { get; set; }
         [BsonElement("cn")] public string CustomName { get; set; }
