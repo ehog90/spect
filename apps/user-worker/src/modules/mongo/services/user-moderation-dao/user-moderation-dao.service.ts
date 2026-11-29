@@ -1,7 +1,12 @@
-import { User, UserDocument } from '@ehog90/spect-entities';
+import { User, UserBlockType, UserDocument } from '@ehog90/spect-entities';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+
+import type {
+  DisqusBlock,
+  UserDisqusBlock,
+} from '@spect-user-worker/types/user.type';
 
 export type UserSections = {
   includeHourlyStat?: boolean;
@@ -72,6 +77,66 @@ export class UserModerationDaoService {
 
   public setFlagbot(userId: string, flagbot: boolean): Promise<User | null> {
     return this.updateAndRead(userId, { $set: { flagbot } });
+  }
+
+  // Replaces any existing Disqus block, so re-blocking restarts the period.
+  public setDisqusBlock(
+    userId: string,
+    block: DisqusBlock,
+  ): Promise<User | null> {
+    return this.updateAndRead(userId, { $set: { disqusBlocked: block } });
+  }
+
+  public clearDisqusBlock(userId: string): Promise<User | null> {
+    return this.updateAndRead(userId, { $unset: { disqusBlocked: '' } });
+  }
+
+  // Atomic: clears the block only while it is still expired at `now`. Returns null when nothing was cleared
+  // (already unblocked, re-blocked with a later expiry, or turned into MEGA), so concurrent callers can't double-unblock.
+  public clearExpiredDisqusBlock(
+    userId: string,
+    now: Date,
+  ): Promise<User | null> {
+    return this.userModel
+      .findOneAndUpdate(
+        { userId, 'disqusBlocked.until': { $ne: null, $lte: now } },
+        { $unset: { disqusBlocked: '' } },
+        { returnDocument: 'after', projection: projectionFor(), upsert: false },
+      )
+      .lean<User>();
+  }
+
+  public async findDisqusBlock(
+    userId: string,
+  ): Promise<UserDisqusBlock | null> {
+    const doc = await this.userModel
+      .findOne({ userId }, { userId: 1, disqusBlocked: 1, _id: 0 })
+      .lean<{ userId: string; disqusBlocked?: DisqusBlock | null }>();
+    return doc?.disqusBlocked
+      ? { userId: doc.userId, disqusBlocked: doc.disqusBlocked }
+      : null;
+  }
+
+  public findDisqusBlockedUsers(
+    type?: UserBlockType,
+  ): Promise<UserDisqusBlock[]> {
+    return this.userModel
+      .find(
+        { 'disqusBlocked.type': type ?? { $exists: true } },
+        { userId: 1, disqusBlocked: 1, _id: 0 },
+      )
+      .sort({ 'disqusBlocked.since': -1 })
+      .lean<UserDisqusBlock[]>();
+  }
+
+  // Every block that will expire (MEGA has no expiry), for re-seeding the Redis expiry schedule.
+  public findExpiringDisqusBlocks(): Promise<UserDisqusBlock[]> {
+    return this.userModel
+      .find(
+        { 'disqusBlocked.until': { $ne: null } },
+        { userId: 1, disqusBlocked: 1, _id: 0 },
+      )
+      .lean<UserDisqusBlock[]>();
   }
 
   // Labels are stored lower-case, so the lookup lower-cases the input too.

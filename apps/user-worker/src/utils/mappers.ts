@@ -1,13 +1,17 @@
 import { ICachedUser, IUserBasic, User } from '@ehog90/spect-entities';
 
+import type { DisqusBlock } from '@spect-user-worker/types/user.type';
 import {
   UserBenchmarkDto,
   UserResponseDto,
 } from '../modules/user-manager/dto/user-moderation.dto';
 import { UserSections } from '../modules/mongo/services/user-moderation-dao/user-moderation-dao.service';
 
-// ICachedUser extended with the other names of the user (`on`).
-export type CachedUser = ICachedUser & { on?: string[] };
+// ICachedUser extended with the other names (`on`) and the Disqus block (`db`) of the user.
+export type CachedUser = ICachedUser & {
+  on?: string[];
+  db?: DisqusBlock | null;
+};
 
 export function mapMongoDocumentToCachedUser(user: User): CachedUser {
   return {
@@ -24,6 +28,7 @@ export function mapMongoDocumentToCachedUser(user: User): CachedUser {
     s: user.status,
     u: user.updated,
     f: user.flagbot,
+    db: user.disqusBlocked ?? null,
     bm: {
       d: user?.bm?.d,
       r: user?.bm?.r,
@@ -55,6 +60,7 @@ export function mapUserToModerationResponse(
     updated: user.updated,
     blocked: user.blocked ?? false,
     flagbot: user.flagbot ?? false,
+    disqusBlocked: user.disqusBlocked ?? null,
     label: user.label,
     cn: user.cn,
     otherNames: user.otherNames,
@@ -77,7 +83,7 @@ export function mapUserToModerationResponse(
 
 export function mapCachedUserToRestResponse(
   userId: string,
-  user: ICachedUser,
+  user: CachedUser,
 ): IUserBasic {
   return {
     userId,
@@ -94,6 +100,7 @@ export function mapCachedUserToRestResponse(
     status: user.s,
     updated: user.u,
     flagbot: user.f,
+    disqusBlocked: user.db ?? null,
     lifeIndex: user.li,
     benchmark: {
       at: user.bm.d,

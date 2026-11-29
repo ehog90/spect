@@ -1,4 +1,4 @@
-import { User } from '@ehog90/spect-entities';
+import { User, USER_BLOCK_TYPES } from '@ehog90/spect-entities';
 import {
   BadRequestException,
   Body,
@@ -26,11 +26,23 @@ import {
 } from '@nestjs/swagger';
 import { FastifyReply } from 'fastify';
 
+import { parseBlockType } from '../../../../utils/disqus-block-utils';
 import { mapUserToModerationResponse } from '../../../../utils/mappers';
 import {
   AddUserOtherNameDto,
+  UserDisqusBlockResponseDto,
   UserResponseDto,
 } from '../../dto/user-moderation.dto';
+import { RemoveUserDisqusBlockCommand } from '../../commands/remove-user-disqus-block.command';
+import { SetUserDisqusBlockCommand } from '../../commands/set-user-disqus-block.command';
+import {
+  FindDisqusBlockedUsersQuery,
+  FindDisqusBlockedUsersResult,
+} from '../../queries/find-disqus-blocked-users.query';
+import {
+  FindUserDisqusBlockQuery,
+  FindUserDisqusBlockResult,
+} from '../../queries/find-user-disqus-block.query';
 import { AddUserOtherNameCommand } from '../../commands/add-user-other-name.command';
 import { RemoveUserOtherNameCommand } from '../../commands/remove-user-other-name.command';
 import { ClearUserCustomNameCommand } from '../../commands/clear-user-custom-name.command';
@@ -48,6 +60,13 @@ import {
   FindUsersByLabelQuery,
   FindUsersByLabelResult,
 } from '../../queries/find-users-by-label.query';
+
+const blockTypeQuery = {
+  name: 'type',
+  enum: USER_BLOCK_TYPES,
+  description:
+    'SMALL = 1 day, MEDIUM = 1 week, LARGE = 1 month, MEGA = indefinite (case-insensitive)',
+};
 
 const userIdParam = {
   name: 'userId',
@@ -300,6 +319,100 @@ export class UserModerationController {
     @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new SetUserBlockedCommand(userId, false));
+  }
+
+  @Put(':userId/disqus-block')
+  @ApiOperation({
+    summary: 'Disqus-block a user',
+    description:
+      'Creates or replaces the Disqus block; re-blocking restarts the period. SMALL, MEDIUM and LARGE are lifted automatically on expiry, by exactly one replica. Publishes spect:disqus-block-changed.',
+  })
+  @ApiParam(userIdParam)
+  @ApiQuery({ ...blockTypeQuery, required: true })
+  @ApiOkResponse({ type: UserResponseDto })
+  @ApiBadRequestResponse({
+    description: 'type is missing or unknown, or the user is the owner',
+  })
+  @ApiNotFoundResponse({ description: 'User not found (empty body)' })
+  public async disqusBlockUser(
+    @Param('userId') userId: string,
+    @Query('type') type: string,
+    @Res({ passthrough: true }) res: FastifyReply,
+  ): Promise<UserResponseDto | undefined> {
+    const blockType = parseBlockType(type);
+    if (!blockType) {
+      throw new BadRequestException(
+        `Query parameter "type" must be one of ${USER_BLOCK_TYPES.join(', ')}`,
+      );
+    }
+    return this.writeUser(
+      res,
+      new SetUserDisqusBlockCommand(userId, blockType),
+    );
+  }
+
+  @Delete(':userId/disqus-block')
+  @ApiOperation({
+    summary: 'Lift the Disqus block of a user',
+    description:
+      'Also cancels the scheduled expiry. Publishes spect:disqus-block-changed.',
+  })
+  @ApiParam(userIdParam)
+  @ApiOkResponse({
+    type: UserResponseDto,
+    description: 'disqusBlocked is null',
+  })
+  @ApiBadRequestResponse({ description: "Can't Disqus-unblock own profile" })
+  @ApiNotFoundResponse({ description: 'User not found (empty body)' })
+  public async disqusUnblockUser(
+    @Param('userId') userId: string,
+    @Res({ passthrough: true }) res: FastifyReply,
+  ): Promise<UserResponseDto | undefined> {
+    return this.writeUser(res, new RemoveUserDisqusBlockCommand(userId));
+  }
+
+  @Get(':userId/disqus-block')
+  @ApiOperation({ summary: 'Get the Disqus block of a user' })
+  @ApiParam(userIdParam)
+  @ApiOkResponse({ type: UserDisqusBlockResponseDto })
+  @ApiNotFoundResponse({
+    description: 'User not found or not Disqus-blocked (empty body)',
+  })
+  public async findUserDisqusBlock(
+    @Param('userId') userId: string,
+    @Res({ passthrough: true }) res: FastifyReply,
+  ): Promise<UserDisqusBlockResponseDto | undefined> {
+    const block: FindUserDisqusBlockResult = await this.queryBus.execute(
+      new FindUserDisqusBlockQuery(userId),
+    );
+    if (!block) {
+      res.code(HttpStatus.NOT_FOUND);
+      return undefined;
+    }
+    return block;
+  }
+
+  @Get('disqus-blocked')
+  @ApiOperation({
+    summary: 'List Disqus-blocked users',
+    description: 'Newest block first. Optionally filtered by block type.',
+  })
+  @ApiQuery({ ...blockTypeQuery, required: false })
+  @ApiOkResponse({ type: [UserDisqusBlockResponseDto] })
+  @ApiBadRequestResponse({ description: 'type is unknown' })
+  public async findDisqusBlockedUsers(
+    @Query('type') type: string | undefined,
+  ): Promise<UserDisqusBlockResponseDto[]> {
+    const blockType = type === undefined ? undefined : parseBlockType(type);
+    if (type !== undefined && !blockType) {
+      throw new BadRequestException(
+        `Query parameter "type" must be one of ${USER_BLOCK_TYPES.join(', ')}`,
+      );
+    }
+    const blocks: FindDisqusBlockedUsersResult = await this.queryBus.execute(
+      new FindDisqusBlockedUsersQuery(blockType),
+    );
+    return blocks;
   }
 
   private async writeUser(

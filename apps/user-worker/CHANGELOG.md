@@ -4,6 +4,12 @@
 
 ### Added
 
+- Disqus blocks (`disqusBlocked`, spect-entities 6.6.0): `SMALL` = 1 day, `MEDIUM` = 1 week, `LARGE` = 1 month, `MEGA` = indefinite. Backed by CQRS commands, queries and handlers (`handlers/disqus-block`).
+  - `PUT /users/{userId}/disqus-block?type=` creates or replaces the block (case-insensitive type; re-blocking restarts the period). `DELETE /users/{userId}/disqus-block` lifts it. Both return the `User`, refresh the Redis cache entry and publish `disqus-block:{userId}:{type}` / `disqus-unblock:{userId}` on `spect:disqus-block-changed`. The owner's profile returns `400`.
+  - `GET /users/{userId}/disqus-block` returns `{ userId, disqusBlocked }` or `404`. `GET /users/disqus-blocked?type=` lists blocked users, newest first.
+  - Expiries are stored in the Redis sorted set `disqus-block-expiry` (score = expiry, epoch ms). Every replica polls it every 10 s and claims due entries with an atomic Lua script, so each expiry goes to exactly one replica. The unblock is a conditional MongoDB update (`disqusBlocked.until <= now`), so a stale or duplicate claim can't unblock a re-blocked user. Failed expiries are retried after 60 s.
+  - At startup and hourly, one replica (lock `disqus-block-expiry:reconcile-lock`) re-adds missing expiries from MongoDB. This query has no index on `disqusBlocked.until`.
+  - `disqusBlocked` is returned by the moderation endpoints, stored in the Redis user entry as `db`, and returned by `GET /search` and `POST /user`.
 - `otherNames` on users. `PUT /users/{userId}/other-names` (JSON body `{ "name": "..." }`) adds a name and ignores duplicates case-insensitively. `DELETE /users/{userId}/other-names?name=` removes it, also case-insensitively. `otherNames` is returned by the moderation endpoints and stored in the Redis user entry as `on`.
 
 ### Changed

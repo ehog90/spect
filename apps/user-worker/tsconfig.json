@@ -13,7 +13,10 @@
     "outDir": "./dist",
     "strict": false,
     "skipLibCheck": true,
-    "incremental": true
+    "incremental": true,
+    "paths": {
+      "@spect-user-worker/types/*": ["./src/app/types/*"]
+    }
   },
   "exclude": ["node_modules", "dist", "**/*.spec.ts", "vitest.config.ts"]
 }

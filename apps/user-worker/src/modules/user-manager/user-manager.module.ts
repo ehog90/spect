@@ -9,6 +9,11 @@ import { UserManagerController } from './controllers/user-manager/user-manager.c
 import { UserController } from './controllers/user/user.controller';
 import { UserModerationController } from './controllers/user-moderation/user-moderation.controller';
 import { CommentEventHandler } from './handlers/comment.handler';
+import { ExpireUserDisqusBlockHandler } from './handlers/disqus-block/expire-user-disqus-block.handler';
+import { FindDisqusBlockedUsersHandler } from './handlers/disqus-block/find-disqus-blocked-users.handler';
+import { FindUserDisqusBlockHandler } from './handlers/disqus-block/find-user-disqus-block.handler';
+import { RemoveUserDisqusBlockHandler } from './handlers/disqus-block/remove-user-disqus-block.handler';
+import { SetUserDisqusBlockHandler } from './handlers/disqus-block/set-user-disqus-block.handler';
 import { RefreshUserCacheHandler } from './handlers/refresh-user-cache.handler';
 import { AddUserOtherNameHandler } from './handlers/user-moderation/add-user-other-name.handler';
 import { RemoveUserOtherNameHandler } from './handlers/user-moderation/remove-user-other-name.handler';
@@ -24,6 +29,7 @@ import { SetUserBlockedHandler } from './handlers/user-moderation/set-user-block
 import { SetUserFlagbotHandler } from './handlers/user-moderation/set-user-flagbot.handler';
 import { SetUserCustomNameHandler } from './handlers/user-moderation/set-user-custom-name.handler';
 import { SetUserLabelHandler } from './handlers/user-moderation/set-user-label.handler';
+import { DisqusBlockExpiryWatcherService } from './services/disqus-block-expiry-watcher/disqus-block-expiry-watcher.service';
 import { BackfillProgressPublisherService } from './services/backfill-progress-publisher/backfill-progress-publisher.service';
 import { OutdatedUsersConsumerService } from './services/outdated-users-consumer/outdated-users-consumer.service';
 import { UserManagerService } from './services/user-manager/user-manager.service';
@@ -48,6 +54,12 @@ import { UserManagerService } from './services/user-manager/user-manager.service
     AddRobotHandler,
     RemoveRobotHandler,
     FindRobotsHandler,
+    SetUserDisqusBlockHandler,
+    RemoveUserDisqusBlockHandler,
+    ExpireUserDisqusBlockHandler,
+    FindUserDisqusBlockHandler,
+    FindDisqusBlockedUsersHandler,
+    DisqusBlockExpiryWatcherService,
   ],
   imports: [
     CqrsModule,
