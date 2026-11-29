@@ -23,6 +23,7 @@ import { CompactCommentComponent } from '../common/compact-comment/compact-comme
 import { UserBadgeComponent } from '../user-badge/user-badge.component';
 import { CadreWordCloudComponent } from '../cadre-sheets/word-cloud/cadre-word-cloud.component';
 import { SlidingWordCloudComponent } from '../cadre-sheets/word-cloud/sliding-word-cloud.component';
+import { ChatCollapseDirective } from './chat-collapse.directive';
 import { ChatCommentSearchComponent } from './chat-comment-search.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
 import { ChatUserImagesComponent } from './chat-user-images.component';
@@ -33,6 +34,9 @@ import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 const COMMENTS_PREVIEW = 3;
 /** The API sends a default date (year 1) when it only knows a thread through a comment. */
 const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
+
+/** Makes the ids of the collapsible bodies unique across answers. */
+let nextInstance = 0;
 
 /** The users, threads and comments an answer is about: compact sources under the text. */
 @Component({
@@ -53,6 +57,7 @@ const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
       ChatCommentSearchComponent,
       ChatUserImagesComponent,
       ForumRelations3dComponent,
+      ChatCollapseDirective,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -75,7 +80,9 @@ export class ChatEntitiesComponent {
    }
 
    private readonly modal = inject(ModalWindowService);
-   private readonly watchedForums = toSignal(inject(EssentialDataService).getWatchedForums(), { initialValue: [] });
+   private readonly watchedForums = toSignal(inject(EssentialDataService).getWatchedForums(), {
+      initialValue: [],
+   });
 
    /** Name of a forum by its id; the id itself until the forums are loaded or when it is unknown. */
    public readonly forumName = computed(() => {
@@ -84,6 +91,49 @@ export class ChatEntitiesComponent {
    });
 
    public readonly showAllComments = signal(false);
+
+   // #region Collapsing
+
+   /** The whole list under "Források". */
+   public readonly sectionOpen = signal(true);
+   /** Cards folded by the user, by their key (`heatmap-0`, `cloud-1`, …). Cards start open. */
+   private readonly closed = signal<ReadonlySet<string>>(new Set());
+   private readonly instance = nextInstance++;
+
+   /** Every source under the title, shown next to it so a folded list still says how much it holds. */
+   public readonly sourceCount = computed(
+      () =>
+         this.users().length +
+         this.threads().length +
+         this.comments().length +
+         this.userImages().length +
+         this.cadreSheets().length +
+         this.wordClouds().length +
+         this.slidingWordClouds().length +
+         this.heatmaps().length +
+         this.commentSearches().length +
+         this.regoringSearches().length +
+         this.forumActivities().length,
+   );
+
+   public isOpen(key: string): boolean {
+      return !this.closed().has(key);
+   }
+
+   public toggle(key: string): void {
+      this.closed.update((keys) => {
+         const next = new Set(keys);
+         if (!next.delete(key)) next.add(key);
+         return next;
+      });
+   }
+
+   /** For `aria-controls`: the toggle names the body it folds. */
+   public bodyId(key: string): string {
+      return `src-${this.instance}-${key}`;
+   }
+
+   // #endregion Collapsing
 
    public readonly visibleComments = computed(() =>
       this.showAllComments() ? this.comments() : this.comments().slice(0, COMMENTS_PREVIEW),

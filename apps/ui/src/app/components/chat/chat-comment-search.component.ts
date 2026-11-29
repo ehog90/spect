@@ -21,6 +21,7 @@ import { CommentSearchContext, type CommentSearchContextData } from '@app/entiti
 import { CommentDataService, REGORING_SEARCH } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import type { Subscription } from 'rxjs';
+import { ChatCollapseDirective } from './chat-collapse.directive';
 import { CompactCommentComponent } from '../common/compact-comment/compact-comment.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 import { CommentQueryViewComponent } from '../search/comment-query-view/comment-query-view.component';
@@ -31,6 +32,8 @@ const PREVIEW = 5;
 /** Used when the block names no limit. */
 const DEFAULT_LIMIT = 20;
 const SKELETONS = [0, 1, 2];
+/** Makes the ids of the collapsible bodies unique. */
+let nextInstance = 0;
 
 export type ChatSearchKind = 'comments' | 'regorings';
 
@@ -53,6 +56,7 @@ type SearchState = 'streaming' | 'done' | 'cancelled' | 'error';
       ForumGlyphComponent,
       UserBadgeComponent,
       CommentQueryViewComponent,
+      ChatCollapseDirective,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -69,6 +73,9 @@ export class ChatCommentSearchComponent {
    public readonly state = signal<SearchState>('streaming');
    public readonly comments = signal<Comment[]>([]);
    public readonly showAll = signal(false);
+   /** Folded, only the header shows; the stream keeps running and the status keeps counting. */
+   public readonly open = signal(true);
+   public readonly bodyId = `ccs-body-${nextInstance++}`;
    /** The server's plain-text `400` reason when it rejected the query. */
    public readonly rejection = signal<string | null>(null);
    public readonly skeletons = SKELETONS;

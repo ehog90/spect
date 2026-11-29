@@ -1,244 +1,374 @@
 <section class="src" aria-label="Források">
-   <h4 class="src-title">Források</h4>
+   <!-- The whole list folds away under its title; each card below folds on its own too. -->
+   <h4 class="src-heading">
+      <button
+         type="button"
+         class="src-toggle src-title"
+         [attr.aria-expanded]="sectionOpen()"
+         [attr.aria-controls]="bodyId('all')"
+         [title]="sectionOpen() ? 'Források összecsukása' : 'Források kinyitása'"
+         (click)="sectionOpen.set(!sectionOpen())"
+      >
+         Források<span class="src-title-count">{{ sourceCount() }}</span>
+         <span class="collapse-chevron" aria-hidden="true"><fa-icon [icon]="['fas', 'chevron-down']" /></span>
+      </button>
+   </h4>
+   <div [regorChatCollapse]="sectionOpen()" [id]="bodyId('all')">
+      <div class="src-all">
+         @if (heatmaps().length > 0) {
+            <div class="src-heatmaps">
+               @for (map of heatmaps(); track (map.userId ?? '') + '|' + (map.label ?? '')) {
+                  @let key = 'heatmap-' + $index;
+                  <div class="src-heatmap">
+                     <div class="src-cloud-head">
+                        @if (map.userId) {
+                           <button
+                              type="button"
+                              class="src-badge-btn"
+                              title="Káderlap megnyitása"
+                              (click)="openCadreSheet(map.userId)"
+                           >
+                              <regor-user-badge [userId]="map.userId" [removeEnabled]="false" />
+                           </button>
+                        } @else if (map.label) {
+                           <span class="src-label"><fa-icon [icon]="['fas', 'tag']" />{{ map.label }}</span>
+                        }
+                        <button
+                           type="button"
+                           class="src-toggle"
+                           [attr.aria-expanded]="isOpen(key)"
+                           [attr.aria-controls]="bodyId(key)"
+                           [title]="isOpen(key) ? 'Összecsukás' : 'Kinyitás'"
+                           (click)="toggle(key)"
+                        >
+                           <span class="src-block-kind"><fa-icon [icon]="['fas', 'fire']" />Hőtérkép</span>
+                           <span class="collapse-chevron" aria-hidden="true"
+                              ><fa-icon [icon]="['fas', 'chevron-down']"
+                           /></span>
+                        </button>
+                     </div>
+                     <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
+                        <div>
+                           @defer (on viewport) {
+                              <regor-chat-heatmap [heatmap]="map" />
+                           } @placeholder {
+                              <div
+                                 class="src-cloud-placeholder src-heatmap-placeholder"
+                                 aria-hidden="true"
+                              ></div>
+                           }
+                        </div>
+                     </div>
+                  </div>
+               }
+            </div>
+         }
 
-   @if (heatmaps().length > 0) {
-      <div class="src-heatmaps">
-         @for (map of heatmaps(); track (map.userId ?? '') + '|' + (map.label ?? '')) {
-            <div class="src-heatmap">
-               <div class="src-cloud-head">
-                  @if (map.userId) {
+         @if (wordClouds().length + slidingWordClouds().length > 0) {
+            <div class="src-clouds">
+               @for (
+                  cloud of wordClouds();
+                  track cloud.userId + '/' + cloud.days + '/' + cloud.hungarianStem
+               ) {
+                  @let key = 'cloud-' + $index;
+                  <div class="src-cloud">
+                     <div class="src-cloud-head">
+                        <button
+                           type="button"
+                           class="src-badge-btn"
+                           title="Káderlap megnyitása"
+                           (click)="openCadreSheet(cloud.userId)"
+                        >
+                           <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
+                        </button>
+                        <button
+                           type="button"
+                           class="src-toggle"
+                           [attr.aria-expanded]="isOpen(key)"
+                           [attr.aria-controls]="bodyId(key)"
+                           [title]="isOpen(key) ? 'Összecsukás' : 'Kinyitás'"
+                           (click)="toggle(key)"
+                        >
+                           <span class="src-block-kind"><fa-icon [icon]="['fas', 'cloud']" />Szófelhő</span>
+                           <span class="collapse-chevron" aria-hidden="true"
+                              ><fa-icon [icon]="['fas', 'chevron-down']"
+                           /></span>
+                        </button>
+                     </div>
+                     <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
+                        <div>
+                           <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
+                           @defer (on viewport) {
+                              <regor-cadre-word-cloud
+                                 [userId]="cloud.userId"
+                                 [detached]="true"
+                                 [initialDays]="cloud.days"
+                                 [hungarianStem]="cloud.hungarianStem"
+                              />
+                           } @placeholder {
+                              <div
+                                 class="src-cloud-placeholder src-cloud-placeholder-cloud"
+                                 aria-hidden="true"
+                              ></div>
+                           }
+                        </div>
+                     </div>
+                  </div>
+               }
+               @for (
+                  cloud of slidingWordClouds();
+                  track cloud.userId +
+                     '/' +
+                     cloud.days +
+                     '/' +
+                     cloud.maxOffsetDays +
+                     '/' +
+                     cloud.hungarianStem
+               ) {
+                  @let key = 'sliding-' + $index;
+                  <div class="src-cloud">
+                     <div class="src-cloud-head">
+                        <button
+                           type="button"
+                           class="src-badge-btn"
+                           title="Káderlap megnyitása"
+                           (click)="openCadreSheet(cloud.userId)"
+                        >
+                           <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
+                        </button>
+                        <button
+                           type="button"
+                           class="src-toggle"
+                           [attr.aria-expanded]="isOpen(key)"
+                           [attr.aria-controls]="bodyId(key)"
+                           [title]="isOpen(key) ? 'Összecsukás' : 'Kinyitás'"
+                           (click)="toggle(key)"
+                        >
+                           <span class="src-block-kind"><fa-icon [icon]="['fas', 'cloud']" />Szófelhő</span>
+                           <span class="collapse-chevron" aria-hidden="true"
+                              ><fa-icon [icon]="['fas', 'chevron-down']"
+                           /></span>
+                        </button>
+                     </div>
+                     <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
+                        <div>
+                           @defer (on viewport) {
+                              <regor-sliding-word-cloud
+                                 [userId]="cloud.userId"
+                                 [days]="cloud.days"
+                                 [maxOffsetDays]="cloud.maxOffsetDays"
+                                 [hungarianStem]="cloud.hungarianStem"
+                              />
+                           } @placeholder {
+                              <div
+                                 class="src-cloud-placeholder src-cloud-placeholder-cloud"
+                                 aria-hidden="true"
+                              ></div>
+                           }
+                        </div>
+                     </div>
+                  </div>
+               }
+            </div>
+         }
+
+         @if (cadreSheets().length > 0) {
+            <ul class="src-sheets" role="list" aria-label="Káderlapok">
+               @for (sheet of cadreSheets(); track sheet.userId) {
+                  <li>
+                     <button type="button" class="src-sheet" (click)="openCadreSheet(sheet.userId)">
+                        <span class="src-sheet-icon" aria-hidden="true"
+                           ><fa-icon [icon]="['fas', 'id-card']"
+                        /></span>
+                        <span class="src-sheet-text">
+                           <span class="src-sheet-label">Káderlap</span>
+                           <regor-user-badge [userId]="sheet.userId" [removeEnabled]="false" />
+                        </span>
+                        <span class="src-sheet-open"
+                           >Megnyitás<fa-icon [icon]="['fas', 'chevron-right']"
+                        /></span>
+                     </button>
+                  </li>
+               }
+            </ul>
+         }
+
+         @if (users().length > 0) {
+            <ul class="src-users" role="list" aria-label="Felhasználók">
+               @for (user of users(); track user.userId) {
+                  <li>
                      <button
                         type="button"
-                        class="src-badge-btn"
-                        title="Káderlap megnyitása"
-                        (click)="openCadreSheet(map.userId)"
+                        class="src-user"
+                        [class.src-user-deleted]="user.status === 'DELETED'"
+                        [title]="
+                           (user.customName ? user.lastKnownNames?.displayName + ' · ' : '') +
+                           'Káderlap megnyitása'
+                        "
+                        (click)="openCadreSheet(user.userId)"
                      >
-                        <regor-user-badge [userId]="map.userId" [removeEnabled]="false" />
+                        <span class="src-avatar">
+                           @if (user.status !== 'DELETED' && user.lastKnownNames?.userName) {
+                              <img
+                                 [regorProfilePicture]="user.lastKnownNames.userName"
+                                 pictureTarget="SRC"
+                                 loading="lazy"
+                                 alt=""
+                              />
+                           } @else {
+                              <fa-icon [icon]="['fas', user.status === 'DELETED' ? 'trash' : 'user']" />
+                           }
+                        </span>
+                        <span class="src-user-name">{{ userName(user) }}</span>
                      </button>
-                  } @else if (map.label) {
-                     <span class="src-label"><fa-icon [icon]="['fas', 'tag']" />{{ map.label }}</span>
-                  }
-                  <span class="src-block-kind"><fa-icon [icon]="['fas', 'fire']" />Hőtérkép</span>
-               </div>
-               @defer (on viewport) {
-                  <regor-chat-heatmap [heatmap]="map" />
-               } @placeholder {
-                  <div class="src-cloud-placeholder src-heatmap-placeholder" aria-hidden="true"></div>
+                  </li>
                }
-            </div>
+            </ul>
          }
-      </div>
-   }
 
-   @if (wordClouds().length + slidingWordClouds().length > 0) {
-      <div class="src-clouds">
-         @for (cloud of wordClouds(); track cloud.userId + '/' + cloud.days + '/' + cloud.hungarianStem) {
-            <div class="src-cloud">
-               <div class="src-cloud-head">
-                  <button
-                     type="button"
-                     class="src-badge-btn"
-                     title="Káderlap megnyitása"
-                     (click)="openCadreSheet(cloud.userId)"
-                  >
-                     <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
-                  </button>
-                  <span class="src-block-kind"><fa-icon [icon]="['fas', 'cloud']" />Szófelhő</span>
-               </div>
-               <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
-               @defer (on viewport) {
-                  <regor-cadre-word-cloud
-                     [userId]="cloud.userId"
-                     [detached]="true"
-                     [initialDays]="cloud.days"
-                     [hungarianStem]="cloud.hungarianStem"
-                  />
-               } @placeholder {
-                  <div class="src-cloud-placeholder src-cloud-placeholder-cloud" aria-hidden="true"></div>
+         @if (threads().length > 0) {
+            <ul class="src-rows" role="list" aria-label="Thread-ek">
+               @for (thread of threads(); track thread.threadId) {
+                  @let last = knownDate(thread.lastPush);
+                  <li>
+                     <a
+                        class="src-row"
+                        [routerLink]="['/thread-view']"
+                        [queryParams]="{ threadId: thread.threadId }"
+                     >
+                        <regor-forum-glyph class="src-glyph" [forumId]="thread.forumId" />
+                        <span class="src-row-title">{{ thread.cleanTitle || thread.title }}</span>
+                        <span class="src-row-meta">
+                           @if (thread.commentCount > 0) {
+                              <span><fa-icon [icon]="['fas', 'comments']" />{{ thread.commentCount }}</span>
+                           }
+                           @if (last) {
+                              <span class="src-hide-phone">{{ last | formatToNow }}</span>
+                           }
+                        </span>
+                     </a>
+                  </li>
                }
-            </div>
+            </ul>
          }
+
          @for (
-            cloud of slidingWordClouds();
-            track cloud.userId + '/' + cloud.days + '/' + cloud.maxOffsetDays + '/' + cloud.hungarianStem
+            block of userImages();
+            track block.userId + '|' + block.imageKind + '|' + block.forumId + '|' + block.limit
          ) {
-            <div class="src-cloud">
+            @let key = 'images-' + $index;
+            <div class="src-images">
                <div class="src-cloud-head">
                   <button
                      type="button"
                      class="src-badge-btn"
                      title="Káderlap megnyitása"
-                     (click)="openCadreSheet(cloud.userId)"
+                     (click)="openCadreSheet(block.userId)"
                   >
-                     <regor-user-badge [userId]="cloud.userId" [removeEnabled]="false" />
+                     <regor-user-badge [userId]="block.userId" [removeEnabled]="false" />
                   </button>
-                  <span class="src-block-kind"><fa-icon [icon]="['fas', 'cloud']" />Szófelhő</span>
-               </div>
-               @defer (on viewport) {
-                  <regor-sliding-word-cloud
-                     [userId]="cloud.userId"
-                     [days]="cloud.days"
-                     [maxOffsetDays]="cloud.maxOffsetDays"
-                     [hungarianStem]="cloud.hungarianStem"
-                  />
-               } @placeholder {
-                  <div class="src-cloud-placeholder src-cloud-placeholder-cloud" aria-hidden="true"></div>
-               }
-            </div>
-         }
-      </div>
-   }
-
-   @if (cadreSheets().length > 0) {
-      <ul class="src-sheets" role="list" aria-label="Káderlapok">
-         @for (sheet of cadreSheets(); track sheet.userId) {
-            <li>
-               <button type="button" class="src-sheet" (click)="openCadreSheet(sheet.userId)">
-                  <span class="src-sheet-icon" aria-hidden="true"
-                     ><fa-icon [icon]="['fas', 'id-card']"
-                  /></span>
-                  <span class="src-sheet-text">
-                     <span class="src-sheet-label">Káderlap</span>
-                     <regor-user-badge [userId]="sheet.userId" [removeEnabled]="false" />
-                  </span>
-                  <span class="src-sheet-open">Megnyitás<fa-icon [icon]="['fas', 'chevron-right']" /></span>
-               </button>
-            </li>
-         }
-      </ul>
-   }
-
-   @if (users().length > 0) {
-      <ul class="src-users" role="list" aria-label="Felhasználók">
-         @for (user of users(); track user.userId) {
-            <li>
-               <button
-                  type="button"
-                  class="src-user"
-                  [class.src-user-deleted]="user.status === 'DELETED'"
-                  [title]="
-                     (user.customName ? user.lastKnownNames?.displayName + ' · ' : '') + 'Káderlap megnyitása'
-                  "
-                  (click)="openCadreSheet(user.userId)"
-               >
-                  <span class="src-avatar">
-                     @if (user.status !== 'DELETED' && user.lastKnownNames?.userName) {
-                        <img
-                           [regorProfilePicture]="user.lastKnownNames.userName"
-                           pictureTarget="SRC"
-                           loading="lazy"
-                           alt=""
-                        />
-                     } @else {
-                        <fa-icon [icon]="['fas', user.status === 'DELETED' ? 'trash' : 'user']" />
-                     }
-                  </span>
-                  <span class="src-user-name">{{ userName(user) }}</span>
-               </button>
-            </li>
-         }
-      </ul>
-   }
-
-   @if (threads().length > 0) {
-      <ul class="src-rows" role="list" aria-label="Thread-ek">
-         @for (thread of threads(); track thread.threadId) {
-            @let last = knownDate(thread.lastPush);
-            <li>
-               <a
-                  class="src-row"
-                  [routerLink]="['/thread-view']"
-                  [queryParams]="{ threadId: thread.threadId }"
-               >
-                  <regor-forum-glyph class="src-glyph" [forumId]="thread.forumId" />
-                  <span class="src-row-title">{{ thread.cleanTitle || thread.title }}</span>
-                  <span class="src-row-meta">
-                     @if (thread.commentCount > 0) {
-                        <span><fa-icon [icon]="['fas', 'comments']" />{{ thread.commentCount }}</span>
-                     }
-                     @if (last) {
-                        <span class="src-hide-phone">{{ last | formatToNow }}</span>
-                     }
-                  </span>
-               </a>
-            </li>
-         }
-      </ul>
-   }
-
-   @for (
-      block of userImages();
-      track block.userId + '|' + block.imageKind + '|' + block.forumId + '|' + block.limit
-   ) {
-      <div class="src-images">
-         <div class="src-cloud-head">
-            <button
-               type="button"
-               class="src-badge-btn"
-               title="Káderlap megnyitása"
-               (click)="openCadreSheet(block.userId)"
-            >
-               <regor-user-badge [userId]="block.userId" [removeEnabled]="false" />
-            </button>
-            <span class="src-block-kind">
-               @if (block.forumId) {
-                  <regor-forum-glyph class="src-glyph" [forumId]="block.forumId" />
-               }
-               <fa-icon [icon]="['fas', 'images']" />{{ imagesTitle(block) }}
-            </span>
-         </div>
-         @defer (on viewport) {
-            <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
-         } @placeholder {
-            <div class="src-images-placeholder" aria-hidden="true"></div>
-         }
-      </div>
-   }
-
-   @for (search of commentSearches(); track searchKey(search)) {
-      <regor-chat-comment-search [search]="search" (userOpened)="openCadreSheet($event)" />
-   }
-
-   @for (search of regoringSearches(); track searchKey(search)) {
-      <regor-chat-comment-search kind="regorings" [search]="search" (userOpened)="openCadreSheet($event)" />
-   }
-
-   @if (forumActivities().length > 0) {
-      <div class="src-heatmaps">
-         @for (activity of forumActivities(); track activity.forumId + '/' + activity.days) {
-            <div class="src-forum-activity">
-               <div class="src-cloud-head">
-                  <span class="src-label">
-                     <regor-forum-glyph [forumId]="activity.forumId" [showFallback]="false" />{{
-                        forumName()(activity.forumId)
-                     }}
-                  </span>
-                  <span class="src-block-kind"
-                     ><fa-icon [icon]="['fas', 'diagram-project']" />Fórum-aktivitás · {{ activity.days }} nap</span
+                  <button
+                     type="button"
+                     class="src-toggle"
+                     [attr.aria-expanded]="isOpen(key)"
+                     [attr.aria-controls]="bodyId(key)"
+                     [title]="isOpen(key) ? 'Összecsukás' : 'Kinyitás'"
+                     (click)="toggle(key)"
                   >
+                     <span class="src-block-kind">
+                        @if (block.forumId) {
+                           <regor-forum-glyph class="src-glyph" [forumId]="block.forumId" />
+                        }
+                        <fa-icon [icon]="['fas', 'images']" />{{ imagesTitle(block) }}
+                     </span>
+                     <span class="collapse-chevron" aria-hidden="true"
+                        ><fa-icon [icon]="['fas', 'chevron-down']"
+                     /></span>
+                  </button>
                </div>
-               @defer (on viewport) {
-                  <regor-forum-relations-3d [forumId]="activity.forumId" [daysBack]="activity.days" />
-               } @placeholder {
-                  <div class="src-cloud-placeholder" aria-hidden="true"></div>
+               <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
+                  <div>
+                     @defer (on viewport) {
+                        <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
+                     } @placeholder {
+                        <div class="src-images-placeholder" aria-hidden="true"></div>
+                     }
+                  </div>
+               </div>
+            </div>
+         }
+
+         @for (search of commentSearches(); track searchKey(search)) {
+            <regor-chat-comment-search [search]="search" (userOpened)="openCadreSheet($event)" />
+         }
+
+         @for (search of regoringSearches(); track searchKey(search)) {
+            <regor-chat-comment-search
+               kind="regorings"
+               [search]="search"
+               (userOpened)="openCadreSheet($event)"
+            />
+         }
+
+         @if (forumActivities().length > 0) {
+            <div class="src-heatmaps">
+               @for (activity of forumActivities(); track activity.forumId + '/' + activity.days) {
+                  @let key = 'activity-' + $index;
+                  <div class="src-forum-activity">
+                     <div class="src-cloud-head">
+                        <span class="src-label">
+                           <regor-forum-glyph [forumId]="activity.forumId" [showFallback]="false" />{{
+                              forumName()(activity.forumId)
+                           }}
+                        </span>
+                        <button
+                           type="button"
+                           class="src-toggle"
+                           [attr.aria-expanded]="isOpen(key)"
+                           [attr.aria-controls]="bodyId(key)"
+                           [title]="isOpen(key) ? 'Összecsukás' : 'Kinyitás'"
+                           (click)="toggle(key)"
+                        >
+                           <span class="src-block-kind"
+                              ><fa-icon [icon]="['fas', 'diagram-project']" />Fórum-aktivitás ·
+                              {{ activity.days }} nap</span
+                           >
+                           <span class="collapse-chevron" aria-hidden="true"
+                              ><fa-icon [icon]="['fas', 'chevron-down']"
+                           /></span>
+                        </button>
+                     </div>
+                     <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
+                        <div>
+                           @defer (on viewport) {
+                              <regor-forum-relations-3d
+                                 [forumId]="activity.forumId"
+                                 [daysBack]="activity.days"
+                              />
+                           } @placeholder {
+                              <div class="src-cloud-placeholder" aria-hidden="true"></div>
+                           }
+                        </div>
+                     </div>
+                  </div>
                }
             </div>
          }
-      </div>
-   }
 
-   @if (comments().length > 0) {
-      <ul class="src-comments" role="list" aria-label="Kommentek">
-         @for (comment of visibleComments(); track comment.commentBody.disqusId) {
-            <li>
-               <regor-compact-comment [comment]="comment" />
-            </li>
+         @if (comments().length > 0) {
+            <ul class="src-comments" role="list" aria-label="Kommentek">
+               @for (comment of visibleComments(); track comment.commentBody.disqusId) {
+                  <li>
+                     <regor-compact-comment [comment]="comment" />
+                  </li>
+               }
+            </ul>
+            @if (hiddenComments() > 0) {
+               <button type="button" class="src-more" (click)="showAllComments.set(true)">
+                  még {{ hiddenComments() }} komment
+               </button>
+            }
          }
-      </ul>
-      @if (hiddenComments() > 0) {
-         <button type="button" class="src-more" (click)="showAllComments.set(true)">
-            még {{ hiddenComments() }} komment
-         </button>
-      }
-   }
+      </div>
+   </div>
 </section>

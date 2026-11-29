@@ -1,3 +1,5 @@
+@use 'chat-collapse' as *;
+
 :host {
    display: block;
    min-width: 0;
@@ -5,6 +7,8 @@
 
 // Quiet, compact sources: a hairline above, small rows, no card stack.
 .src {
+   --collapse-gap: 0.5rem;
+
    container: src / inline-size;
    display: flex;
    flex-direction: column;
@@ -14,14 +18,61 @@
    border-top: 1px solid rgba(var(--bs-primary-rgb), 0.12);
 }
 
-.src-title {
+// #region Collapsing
+
+.collapse-body {
+   @include collapse-body;
+}
+
+// Everything under the title, in the section's own rhythm.
+.src-all {
+   display: flex;
+   flex-direction: column;
+   gap: 0.5rem;
+   min-width: 0;
+}
+
+.src-heading {
+   display: flex;
    margin: 0;
+}
+
+// "Források" with the number of sources and a chevron: folds the whole list.
+.src-title {
+   @include collapse-toggle;
+
+   margin: -0.3rem auto -0.3rem -0.55rem;
    font-size: 0.66rem;
    font-weight: 800;
    text-transform: uppercase;
    letter-spacing: 0.07em;
-   opacity: 0.5;
+   opacity: 0.6;
+
+   &:hover,
+   &:focus-visible {
+      opacity: 1;
+   }
 }
+
+.src-title-count {
+   margin-left: -0.15rem;
+   padding: 0.05rem 0.4rem;
+   border-radius: 999px;
+   background: rgba(var(--bs-primary-rgb), 0.12);
+   font-variant-numeric: tabular-nums;
+   letter-spacing: 0;
+}
+
+// A card's kind label ("Hőtérkép", "Szófelhő", …) and its chevron, at the right end of the card's header.
+.src-toggle:not(.src-title) {
+   @include collapse-toggle;
+
+   .src-block-kind {
+      margin-left: 0;
+   }
+}
+
+// #endregion Collapsing
 
 // #region Word clouds
 
@@ -44,6 +95,8 @@
 .src-heatmap,
 .src-forum-activity,
 .src-cloud {
+   --collapse-gap: 0.5rem;
+
    display: flex;
    flex-direction: column;
    gap: 0.5rem;
@@ -115,6 +168,8 @@
 // #region User images
 
 .src-images {
+   --collapse-gap: 0.5rem;
+
    display: flex;
    flex-direction: column;
    gap: 0.5rem;

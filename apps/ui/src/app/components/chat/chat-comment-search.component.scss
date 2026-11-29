@@ -1,3 +1,5 @@
+@use 'chat-collapse' as *;
+
 :host {
    display: block;
    min-width: 0;
@@ -6,6 +8,7 @@
 // A glassy card in the chat's tint, with a hairline that lights up while the comments stream in.
 .ccs {
    --ccs-line: rgba(var(--bs-primary-rgb), 0.16);
+   --collapse-gap: 0.7rem;
 
    position: relative;
    display: flex;
@@ -48,6 +51,38 @@
       animation: ccs-sweep 1.8s linear infinite;
    }
 }
+
+// #region Collapsing
+
+.collapse-body {
+   @include collapse-body;
+}
+
+.ccs-body {
+   display: flex;
+   flex-direction: column;
+   gap: 0.7rem;
+   min-width: 0;
+}
+
+// Icon, title, status and chevron as one button, filling the header up to the stop and search-page buttons.
+.ccs-toggle {
+   @include collapse-toggle;
+
+   flex: 1 1 auto;
+   gap: 0.6rem;
+   min-width: 0;
+   margin: -0.3rem 0 -0.3rem -0.3rem;
+   padding: 0.3rem;
+   border-radius: 0.9rem;
+   text-align: left;
+
+   .collapse-chevron {
+      margin-left: auto;
+   }
+}
+
+// #endregion Collapsing
 
 // #region Header
 

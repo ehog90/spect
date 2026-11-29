@@ -1,42 +1,53 @@
 <section class="ccs" [class.ccs-live]="state() === 'streaming'" [attr.aria-label]="labels().aria">
    <header class="ccs-head">
-      <span class="ccs-icon" aria-hidden="true">
-         @if (kind() === 'regorings') {
-            <span class="ccs-frog"></span>
-         } @else {
-            <fa-icon [icon]="['fas', 'magnifying-glass']" />
-         }
-      </span>
-      <div class="ccs-heading">
-         <span class="ccs-title">{{ labels().title }}</span>
-         <span class="ccs-status" aria-live="polite">
-            @switch (state()) {
-               @case ('streaming') {
-                  <span class="ccs-pulse" aria-hidden="true"></span>Keresés…
-                  @if (comments().length > 0) {
-                     <span class="ccs-count">{{ comments().length }}</span>
-                  }
-               }
-               @case ('done') {
-                  @if (comments().length === 0) {
-                     Nincs találat
-                  } @else {
-                     <span class="ccs-count">{{ comments().length }}</span>
-                     {{ capped() ? 'legfrissebb találat' : 'találat' }}
-                  }
-               }
-               @case ('cancelled') {
-                  Megállítva
-                  @if (comments().length > 0) {
-                     · <span class="ccs-count">{{ comments().length }}</span> találat
-                  }
-               }
-               @case ('error') {
-                  {{ rejection() ? 'Hibás keresés' : 'Hiba a keresésben' }}
-               }
+      <!-- The icon, the title and the status fold the card: a closed card still shows how the search is doing. -->
+      <button
+         type="button"
+         class="ccs-toggle"
+         [attr.aria-expanded]="open()"
+         [attr.aria-controls]="bodyId"
+         [title]="open() ? 'Összecsukás' : 'Kinyitás'"
+         (click)="open.set(!open())"
+      >
+         <span class="ccs-icon" aria-hidden="true">
+            @if (kind() === 'regorings') {
+               <span class="ccs-frog"></span>
+            } @else {
+               <fa-icon [icon]="['fas', 'magnifying-glass']" />
             }
          </span>
-      </div>
+         <span class="ccs-heading">
+            <span class="ccs-title">{{ labels().title }}</span>
+            <span class="ccs-status" aria-live="polite">
+               @switch (state()) {
+                  @case ('streaming') {
+                     <span class="ccs-pulse" aria-hidden="true"></span>Keresés…
+                     @if (comments().length > 0) {
+                        <span class="ccs-count">{{ comments().length }}</span>
+                     }
+                  }
+                  @case ('done') {
+                     @if (comments().length === 0) {
+                        Nincs találat
+                     } @else {
+                        <span class="ccs-count">{{ comments().length }}</span>
+                        {{ capped() ? 'legfrissebb találat' : 'találat' }}
+                     }
+                  }
+                  @case ('cancelled') {
+                     Megállítva
+                     @if (comments().length > 0) {
+                        · <span class="ccs-count">{{ comments().length }}</span> találat
+                     }
+                  }
+                  @case ('error') {
+                     {{ rejection() ? 'Hibás keresés' : 'Hiba a keresésben' }}
+                  }
+               }
+            </span>
+         </span>
+         <span class="collapse-chevron" aria-hidden="true"><fa-icon [icon]="['fas', 'chevron-down']" /></span>
+      </button>
       @if (state() === 'streaming') {
          <button type="button" class="ccs-stop" title="Keresés leállítása" (click)="stop()">
             <fa-icon [icon]="['fas', 'stop']" />
@@ -56,118 +67,126 @@
       }
    </header>
 
-   <!-- The query itself: what was searched for, so the list can be read against it. -->
-   <dl class="ccs-query">
-      @if (query(); as textQuery) {
-         <div class="ccs-facet">
-            <dt><fa-icon [icon]="['fas', 'quote-left']" /><span class="ccs-label">Rákeresett</span></dt>
-            <dd class="ccs-terms">
-               <regor-comment-query-view [query]="textQuery" />
-            </dd>
-         </div>
-      }
-      @if (userIds().length > 0) {
-         <div class="ccs-facet">
-            <dt><fa-icon [icon]="['fas', 'user']" /><span class="ccs-label">Szerző</span></dt>
-            <dd>
-               @for (userId of userIds(); track userId) {
-                  <button
-                     type="button"
-                     class="ccs-user"
-                     title="Káderlap megnyitása"
-                     (click)="userOpened.emit(userId)"
-                  >
-                     <regor-user-badge [userId]="userId" [removeEnabled]="false" />
+   <div [regorChatCollapse]="open()" [id]="bodyId">
+      <div class="ccs-body">
+         <!-- The query itself: what was searched for, so the list can be read against it. -->
+         <dl class="ccs-query">
+            @if (query(); as textQuery) {
+               <div class="ccs-facet">
+                  <dt><fa-icon [icon]="['fas', 'quote-left']" /><span class="ccs-label">Rákeresett</span></dt>
+                  <dd class="ccs-terms">
+                     <regor-comment-query-view [query]="textQuery" />
+                  </dd>
+               </div>
+            }
+            @if (userIds().length > 0) {
+               <div class="ccs-facet">
+                  <dt><fa-icon [icon]="['fas', 'user']" /><span class="ccs-label">Szerző</span></dt>
+                  <dd>
+                     @for (userId of userIds(); track userId) {
+                        <button
+                           type="button"
+                           class="ccs-user"
+                           title="Káderlap megnyitása"
+                           (click)="userOpened.emit(userId)"
+                        >
+                           <regor-user-badge [userId]="userId" [removeEnabled]="false" />
+                        </button>
+                     }
+                  </dd>
+               </div>
+            }
+            @if (forumIds().length > 0) {
+               <div class="ccs-facet">
+                  <dt><fa-icon [icon]="['fas', 'layer-group']" /><span class="ccs-label">Fórum</span></dt>
+                  <dd>
+                     @for (forumId of forumIds(); track forumId) {
+                        <span class="ccs-chip">
+                           <regor-forum-glyph class="ccs-glyph" [forumId]="forumId" [showFallback]="false" />
+                           {{ forumName()(forumId) }}
+                        </span>
+                     }
+                  </dd>
+               </div>
+            }
+            @if (unfiltered()) {
+               <div class="ccs-facet">
+                  <dt><fa-icon [icon]="['fas', 'clock']" /><span class="ccs-label">Rákeresett</span></dt>
+                  <dd>
+                     <span class="ccs-chip"
+                        >Legfrissebb {{ labels().title.toLowerCase() }}, minden fórumból</span
+                     >
+                  </dd>
+               </div>
+            }
+            <div class="ccs-facet ccs-facet-limit">
+               <dt><fa-icon [icon]="['fas', 'list-ol']" /><span class="ccs-sr">Legfeljebb</span></dt>
+               <dd>
+                  <span class="ccs-chip ccs-chip-quiet">max. {{ limit() }}</span>
+               </dd>
+            </div>
+         </dl>
+
+         @if (comments().length > 0) {
+            <ul class="ccs-list" role="list">
+               @for (comment of visible(); track comment.commentBody.disqusId) {
+                  <li animate.enter="ccs-enter">
+                     <regor-compact-comment [comment]="comment" [highlights]="highlights()" />
+                  </li>
+               }
+            </ul>
+         } @else if (state() === 'streaming') {
+            <div class="ccs-list" aria-hidden="true">
+               @for (n of skeletons; track n) {
+                  <div class="ccs-skeleton"></div>
+               }
+            </div>
+         } @else if (state() === 'done') {
+            <p class="ccs-empty">
+               @if (kind() === 'regorings') {
+                  <span class="ccs-frog ccs-frog-inline"></span>
+               } @else {
+                  <fa-icon [icon]="['fas', 'comment-slash']" />
+               }
+               Ezekkel a feltételekkel nincs {{ labels().empty }}.
+            </p>
+         }
+
+         @if (state() === 'cancelled') {
+            <p class="ccs-empty">
+               <fa-icon [icon]="['fas', 'circle-pause']" />
+               {{
+                  comments().length > 0
+                     ? 'A keresést leállítottad.'
+                     : 'A keresést leállítottad, mielőtt találat jött volna.'
+               }}
+               <button type="button" class="ccs-btn" (click)="resume()">
+                  <fa-icon [icon]="['fas', 'play']" />Folytatás
+               </button>
+            </p>
+         }
+
+         @if (state() === 'error') {
+            <p class="ccs-empty ccs-error">
+               <fa-icon [icon]="['fas', 'triangle-exclamation']" />
+               @if (rejection(); as reason) {
+                  A szerver elutasította a keresést: {{ reason }}
+               } @else {
+                  {{
+                     comments().length > 0 ? 'A keresés megszakadt.' : 'Nem sikerült betölteni a találatokat.'
+                  }}
+                  <button type="button" class="ccs-btn" (click)="comments().length > 0 ? resume() : retry()">
+                     {{ comments().length > 0 ? 'Folytatás' : 'Újra' }}
                   </button>
                }
-            </dd>
-         </div>
-      }
-      @if (forumIds().length > 0) {
-         <div class="ccs-facet">
-            <dt><fa-icon [icon]="['fas', 'layer-group']" /><span class="ccs-label">Fórum</span></dt>
-            <dd>
-               @for (forumId of forumIds(); track forumId) {
-                  <span class="ccs-chip">
-                     <regor-forum-glyph class="ccs-glyph" [forumId]="forumId" [showFallback]="false" />
-                     {{ forumName()(forumId) }}
-                  </span>
-               }
-            </dd>
-         </div>
-      }
-      @if (unfiltered()) {
-         <div class="ccs-facet">
-            <dt><fa-icon [icon]="['fas', 'clock']" /><span class="ccs-label">Rákeresett</span></dt>
-            <dd>
-               <span class="ccs-chip">Legfrissebb {{ labels().title.toLowerCase() }}, minden fórumból</span>
-            </dd>
-         </div>
-      }
-      <div class="ccs-facet ccs-facet-limit">
-         <dt><fa-icon [icon]="['fas', 'list-ol']" /><span class="ccs-sr">Legfeljebb</span></dt>
-         <dd>
-            <span class="ccs-chip ccs-chip-quiet">max. {{ limit() }}</span>
-         </dd>
-      </div>
-   </dl>
-
-   @if (comments().length > 0) {
-      <ul class="ccs-list" role="list">
-         @for (comment of visible(); track comment.commentBody.disqusId) {
-            <li animate.enter="ccs-enter">
-               <regor-compact-comment [comment]="comment" [highlights]="highlights()" />
-            </li>
+            </p>
          }
-      </ul>
-   } @else if (state() === 'streaming') {
-      <div class="ccs-list" aria-hidden="true">
-         @for (n of skeletons; track n) {
-            <div class="ccs-skeleton"></div>
-         }
-      </div>
-   } @else if (state() === 'done') {
-      <p class="ccs-empty">
-         @if (kind() === 'regorings') {
-            <span class="ccs-frog ccs-frog-inline"></span>
-         } @else {
-            <fa-icon [icon]="['fas', 'comment-slash']" />
-         }
-         Ezekkel a feltételekkel nincs {{ labels().empty }}.
-      </p>
-   }
 
-   @if (state() === 'cancelled') {
-      <p class="ccs-empty">
-         <fa-icon [icon]="['fas', 'circle-pause']" />
-         {{
-            comments().length > 0
-               ? 'A keresést leállítottad.'
-               : 'A keresést leállítottad, mielőtt találat jött volna.'
-         }}
-         <button type="button" class="ccs-btn" (click)="resume()">
-            <fa-icon [icon]="['fas', 'play']" />Folytatás
-         </button>
-      </p>
-   }
-
-   @if (state() === 'error') {
-      <p class="ccs-empty ccs-error">
-         <fa-icon [icon]="['fas', 'triangle-exclamation']" />
-         @if (rejection(); as reason) {
-            A szerver elutasította a keresést: {{ reason }}
-         } @else {
-            {{ comments().length > 0 ? 'A keresés megszakadt.' : 'Nem sikerült betölteni a találatokat.' }}
-            <button type="button" class="ccs-btn" (click)="comments().length > 0 ? resume() : retry()">
-               {{ comments().length > 0 ? 'Folytatás' : 'Újra' }}
+         @if (hidden() > 0) {
+            <button type="button" class="ccs-btn ccs-more" (click)="showAll.set(true)">
+               <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} {{ labels().noun }}
             </button>
          }
-      </p>
-   }
-
-   @if (hidden() > 0) {
-      <button type="button" class="ccs-btn ccs-more" (click)="showAll.set(true)">
-         <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} {{ labels().noun }}
-      </button>
-   }
+      </div>
+   </div>
 </section>
