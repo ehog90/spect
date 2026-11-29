@@ -52,7 +52,8 @@ export type ChatToolEvent = {
 | `build_comment_search` | Preparing the comment search | See [search tools](#search-tools). |
 | `build_regoring_search` | Preparing the regoring search | See [search tools](#search-tools). |
 | `format_date` | Formatting dates | |
-| `start_user_backfill` | Starting the backfill | Only starts the run, so `succeeded` follows at once. A new run cancels the running one. |
+| `start_user_backfill` | Starting the user backfill | Only starts the run, so `succeeded` follows at once. A new run cancels the running one. |
+| `start_comment_backfill` | Starting the comment backfill | Only starts the run, so `succeeded` follows at once. `failed` when a comment backfill is already running. |
 
 New tools can be added to the MCP server at any time. Show a generic label ("Working…") for a name that is not in the
 table.

@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"stopReason":"end_turn"}
 
 ```
 
@@ -122,6 +122,8 @@ export type ChatResponse = {
    regoringSearches: RegoringSearchBlock[];
    /** Forum activity graphs the user asked to draw. Load and draw each one, the chat does not load them. */
    forumActivities: ForumActivityBlock[];
+   /** At most one: the user asked for a backfill without saying which. Ask them, then send the answer. */
+   backfillChoices: BackfillChoiceBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
 };
@@ -206,6 +208,18 @@ export type ForumActivityBlock = {
 };
 
 /**
+ * The user asked for a backfill ("Indíts backfillt 12 órára") without saying whether comments or users. Nothing was
+ * started: show the options, ask for the hours too when `hours` is `null`, and send the choice as the next message of
+ * the same conversation. Claude then starts that backfill.
+ */
+export type BackfillChoiceBlock = {
+   /** The hours the user named (1-8760). `null` when none was named: ask for it as well. */
+   hours: number | null;
+   /** `comments`: the comment backfill of the broker; `users`: the user data backfill of the user worker. */
+   options: ('comments' | 'users')[];
+};
+
+/**
  * Parameters of `GET /api/comments/search-regorings-sse`, which takes the same parameters as `search-v2-sse` over the
  * regorings (comments that mention the regor keywords). Same fields and rules as `CommentSearchBlock`; all criteria
  * may be empty ("Mutasd a legutóbbi regorozásokat").
@@ -274,6 +288,13 @@ export type CommentTextQuery =
     `query`, `userIds`, `forumIds` and `limit`, exactly as for `commentSearches`, and show the stream with the
     comment components. The chat does not load the regorozások.
     The text only says what is shown (whose comments, which forum, which texts), never what the comments say.
+  - `backfillChoices` holds one block when the user asks for a backfill without saying which kind ("Indíts
+    backfillt", "Backfill 12 órára"). Nothing has been started. Show the two options (for example as buttons:
+    Kommentek / Felhasználók), and an hours input when `hours` is `null`. Send the choice as the next message in the
+    same conversation, for example `Komment backfill 12 órára` or `Felhasználói backfill 12 órára`; Claude then calls
+    `start_comment_backfill` or `start_user_backfill`. When the user names the kind, no block is sent and Claude
+    starts that backfill at once. Both tools only start the run; the text says it started, not that it finished.
+    The full UI flow is in [`chat-backfill.md`](chat-backfill.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

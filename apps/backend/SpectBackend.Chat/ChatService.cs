@@ -156,7 +156,7 @@ public sealed class ChatService(
             return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, selection.UserImages,
                 cadreSheets,
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
-                selection.RegoringSearches, selection.ForumActivities,
+                selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
                 stopReason);
         }
         catch
@@ -245,6 +245,7 @@ public sealed class ChatService(
                 selection.AddSlidingWordClouds(ReadSlidingWordClouds(toolUse.Input));
                 selection.AddHeatmaps(ReadHeatmaps(toolUse.Input));
                 selection.AddForumActivities(ReadForumActivities(toolUse.Input));
+                selection.SetBackfillChoice(ReadBackfillChoice(toolUse.Input));
             }
 
             return new BetaToolResultBlockParam
@@ -528,6 +529,22 @@ public sealed class ChatService(
         }
     }
 
+    private const int MaxBackfillHours = 8760;
+
+    /// <summary>The <c>backfillChoice</c> object of <c>show_results</c>; null when it was not given.</summary>
+    private static BackfillChoiceBlock? ReadBackfillChoice(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("backfillChoice", out var value) || value.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        int? hours = value.TryGetProperty("hours", out var hoursValue) && hoursValue.TryGetInt32(out var parsed)
+            ? Math.Clamp(parsed, 1, MaxBackfillHours)
+            : null;
+        return new BackfillChoiceBlock(hours, BackfillChoiceBlock.AllOptions);
+    }
+
     private static IEnumerable<HeatmapBlock> ReadHeatmaps(IReadOnlyDictionary<string, JsonElement> input)
     {
         if (!input.TryGetValue("heatmaps", out var value) || value.ValueKind != JsonValueKind.Array)
@@ -664,7 +681,7 @@ public sealed class ChatService(
         Name = ShowResultsToolName,
         Description =
             "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
-            "heatmaps and forum activity graphs the user asked for. (Comment lists and searches are not attached here: use " +
+            "heatmaps and forum activity graphs the user asked for, and the backfill choice. (Comment lists and searches are not attached here: use " +
             BuildCommentSearchToolName + " for them, and " + BuildRegoringSearchToolName + " for regorings.) The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
             "user pictures, cadre sheets, word clouds, heatmaps and forum activity graphs itself from the parameters you give; you do not " +
@@ -786,6 +803,20 @@ public sealed class ChatService(
                         },
                         additionalProperties = false
                     }
+                },
+                ["backfillChoice"] = new
+                {
+                    type = "object",
+                    description =
+                        "Ask the user which backfill to start (comments or users), when they asked for a backfill " +
+                        "without saying which. The client shows the choice and sends the answer as the next message; " +
+                        "nothing is started now. Do not use it when the kind is clear: then call " +
+                        "start_comment_backfill or start_user_backfill.",
+                    properties = new Dictionary<string, object>
+                    {
+                        ["hours"] = new { type = "integer", minimum = 1, maximum = MaxBackfillHours, description = "The hours the user named. Omit when none was named; the client then asks for it too." }
+                    },
+                    additionalProperties = false
                 }
             }),
             ["additionalProperties"] = JsonSerializer.SerializeToElement(false)

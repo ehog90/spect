@@ -197,6 +197,22 @@ public sealed class EntitySelection
         }
     }
 
+    private readonly List<BackfillChoiceBlock> _backfillChoices = [];
+
+    /// <summary>The backfill choice the client asks the user about; at most one (a later request replaces it).</summary>
+    public IReadOnlyList<BackfillChoiceBlock> BackfillChoices => _backfillChoices;
+
+    public void SetBackfillChoice(BackfillChoiceBlock? choice)
+    {
+        if (choice is null)
+        {
+            return;
+        }
+
+        _backfillChoices.Clear();
+        _backfillChoices.Add(choice);
+    }
+
     private static void AddDistinct(List<string> target, IEnumerable<string> values)
     {
         foreach (var value in values.Select(v => v.Trim()).Where(v => v.Length > 0))
