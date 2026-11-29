@@ -76,6 +76,9 @@ export class User {
   @Prop()
   names: UserNames;
 
+  @Prop({ type: [String] })
+  otherNames?: string[];
+
   @Prop({ type: 'object' })
   abf: unknown;
 
@@ -95,6 +98,7 @@ UserSchema.index({ updated: 1 });
 UserSchema.index({ 'names.d': 1 });
 UserSchema.index({ 'names.u': 1 });
 UserSchema.index({ label: 1 });
+UserSchema.index({ otherNames: 1 });
 UserSchema.index({ watched: 1, status: 1 });
 UserSchema.index({ label: 1, status: 1 });
 UserSchema.index({ flagbot: 1 });
