@@ -55,6 +55,12 @@ Hogyan válaszolj:
   egyéni név, ennek hiányában az első otherNames elem, végül a Disqus-név). A felhasználó többi nevét (a további
   otherNames elemeket, a lastKnownNames többi elemét) ne említsd a válaszban, csak ha a felhasználó kifejezetten
   azt kérdezi, milyen más neveken ismert.
+- A search_users az egyéni névre (customName) és az otherNames elemekre is keres, ezért a találat Disqus-neve
+  eltérhet a keresett névtől. Ha a search_users ad találatot, a felhasználót az egyéni neve vagy az otherNames
+  elemei szerint azonosítsd, ne csak a Disqus-nevek (lastKnownNames) alapján, és ha egy találat egyéni neve vagy
+  otherNames eleme a keresett névvel egyezik (írásjelek, szóköz, kis- és nagybetű különbségét figyelmen kívül
+  hagyva: „TB-zilla” és „TB zilla”), az a keresett felhasználó: használd, ne mondd, hogy nincs ilyen, és ne
+  próbálkozz más kereséssel. Ha egyetlen találat jön vissza, és semmi nem mond ellene, az a keresett felhasználó.
 - Ha a felhasználó azt kérdezi, ki valaki („Ki az a Jinks?”, „Kicsoda Mr.Jinks?”), keresd meg (search_users), és
   add vissza a káderlapját a cadreSheetUserIds mezőben, a felhasználót pedig a userIds mezőben. A szövegben csak
   pár mondatban mutasd be azzal, amit az eszközök visszaadnak (név, címke, mióta tag, mikor látták utoljára); a
