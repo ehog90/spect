@@ -3,7 +3,7 @@
    <span class="chat-backdrop-glow"></span>
    <span class="chat-backdrop-frog"></span>
 </div>
-<div class="chat" [class.chat-empty]="empty()">
+<div class="chat" [class.chat-empty]="empty()" [class.chat-keyboard]="keyboardOpen()">
    <!-- Pinned to the top left, under the navbar, so it is always at hand. -->
    <button
       type="button"
@@ -183,6 +183,8 @@
             <fa-icon [icon]="['fas', 'arrow-down']" />
          </button>
       }
+      <!-- The buttons cancel their mousedown so the field keeps focus: on a phone the keyboard stays up after
+           sending, as in chat apps, instead of closing and reopening with the next question. -->
       <form class="composer" (submit)="$event.preventDefault(); send()">
          <textarea
             #input
@@ -200,6 +202,7 @@
             <button
                type="button"
                class="composer-btn composer-stop"
+               (mousedown)="$event.preventDefault()"
                (click)="stop()"
                aria-label="Leállítás"
                title="Leállítás"
@@ -210,6 +213,7 @@
             <button
                type="submit"
                class="composer-btn"
+               (mousedown)="$event.preventDefault()"
                [disabled]="!canSend()"
                aria-label="Küldés"
                title="Küldés"

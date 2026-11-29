@@ -50,11 +50,14 @@ $phone: 575.98px;
    z-index: -1;
    height: calc(100vh - #{$navbar-height});
    height: calc(100svh - #{$navbar-height});
+   // The visible area (above the on-screen keyboard, see `VisualViewportService`), so the frog stays centred in it.
+   height: calc(var(--vv-height, 100svh) - #{$navbar-height});
    // Starts at the very top of the page's scroll area (cancelling `#content`'s top padding), so it ends exactly at
    // the bottom of the screen instead of hanging over it and making an empty chat scrollable.
    margin-top: -$content-padding-top;
    margin-bottom: calc(-100vh + #{$navbar-height} + #{$content-padding-top});
    margin-bottom: calc(-100svh + #{$navbar-height} + #{$content-padding-top});
+   margin-bottom: calc(-1 * var(--vv-height, 100svh) + #{$navbar-height} + #{$content-padding-top});
    overflow: hidden;
    pointer-events: none;
    contain: strict;
@@ -157,6 +160,8 @@ $phone: 575.98px;
    min-height: calc(100vh - #{$navbar-height} - 1.7rem);
    min-height: calc(100svh - #{$navbar-height} - 1.7rem);
    min-height: calc(100dvh - #{$navbar-height} - 1.7rem);
+   // What is really visible: iOS does not shrink `dvh` for the on-screen keyboard (`VisualViewportService`).
+   min-height: calc(var(--vv-height, 100dvh) - #{$navbar-height} - 1.7rem);
 }
 
 // #region Welcome
@@ -245,6 +250,27 @@ $phone: 575.98px;
       height: 1px;
       background: currentColor;
       opacity: 0.4;
+   }
+}
+
+// The on-screen keyboard leaves a phone a strip of a few hundred pixels: the greeting keeps its title and verdict only,
+// so it fits above the composer instead of being cut off.
+.chat-keyboard .chat-welcome {
+   @media (max-width: $phone) {
+      padding-bottom: 5.5rem;
+   }
+}
+
+.chat-keyboard .chat-welcome-frog,
+.chat-keyboard .chat-welcome-text {
+   @media (max-width: $phone) {
+      display: none;
+   }
+}
+
+.chat-keyboard .chat-verdict {
+   @media (max-width: $phone) {
+      margin-top: 0.5rem;
    }
 }
 
@@ -843,6 +869,7 @@ $phone: 575.98px;
    margin-bottom: -0.5rem;
    min-height: calc(100vh - #{$navbar-height} - 1.2rem);
    min-height: calc(100dvh - #{$navbar-height} - 1.2rem);
+   min-height: calc(var(--vv-height, 100dvh) - #{$navbar-height} - 1.2rem);
 }
 
 // Where the sidebar is a drawer (no desktop column beside the chat), the empty chat's composer is pinned to the bottom
@@ -851,8 +878,12 @@ $phone: 575.98px;
    @media (max-width: 1199.98px) {
       position: fixed;
       right: 0;
-      bottom: 0;
       left: 0;
+      // At the bottom of the visible area, so it rides on top of the on-screen keyboard: iOS keeps fixed elements
+      // in the full-height layout viewport, where `bottom: 0` is behind the keyboard. `100%` is that layout
+      // viewport, so the offset is the part of it hidden below the visible area. (Anchored by `bottom`: a box whose
+      // `top` sits at the screen's bottom edge gets no room, and its contents spill out of it.)
+      bottom: calc(100% - var(--vv-top, 0px) - var(--vv-height, 100%));
       margin: 0;
       padding-right: 1rem;
       padding-left: 1rem;

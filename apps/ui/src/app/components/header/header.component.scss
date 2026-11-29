@@ -49,6 +49,8 @@ $wide: 1600px;
 .app-header {
    position: fixed;
    inset: 0 0 auto;
+   // Follows the visible area: when iOS pans the page to show a focused field, the header stays on screen.
+   top: var(--vv-top, 0px);
    z-index: 9999;
    height: $header-height;
    color: var(--header-fg);

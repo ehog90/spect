@@ -29,7 +29,6 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
 
 #sidebar {
    position: fixed;
-   top: 0;
    left: 0;
    z-index: 9999;
    display: flex;
@@ -37,7 +36,9 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
    width: $sidebar-width;
    max-width: 88vw;
    height: 100vh;
-   height: 100dvh;
+   // Above the on-screen keyboard while its search field is focused (`VisualViewportService`).
+   top: var(--vv-top, 0px);
+   height: var(--vv-height, 100dvh);
    color: $text;
    background: var(--bs-body-bg);
    border-radius: 0 1.4rem 1.4rem 0;
@@ -495,10 +496,14 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
 // (and iOS's scroll indicator) starts under the header instead of running behind it.
 #content {
    position: fixed;
-   top: $navbar-height;
    right: 0;
    bottom: 0;
    left: 0;
+   // Sized to the visible area, not the whole screen: iOS keeps the layout viewport full height when the keyboard
+   // opens, so `bottom: 0` would end behind the keyboard. `--vv-*` come from `VisualViewportService`; without them
+   // the height is invalid and `top` + `bottom` apply as before.
+   top: calc(var(--vv-top, 0px) + #{$navbar-height});
+   height: calc(var(--vv-height, 100dvh) - #{$navbar-height});
    // Side gutter: on screens with a mouse the scrollbar (often an overlay one on macOS) gets clear room from the
    // content; phones keep the narrow edge. Pages that run edge to edge (the chat composer) use the variable too.
    --content-gutter: #{$generic-padding};
@@ -564,7 +569,8 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
    }
 
    @media (max-width: 768px) {
-      top: $navbar-height-compact;
+      top: calc(var(--vv-top, 0px) + #{$navbar-height-compact});
+      height: calc(var(--vv-height, 100dvh) - #{$navbar-height-compact});
    }
 }
 
@@ -634,9 +640,9 @@ $scrollbar-thumb-active: rgba(var(--bs-primary-rgb), 0.65);
 
 @media (min-width: $desktop) {
    #sidebar {
-      top: $navbar-height;
+      top: calc(var(--vv-top, 0px) + #{$navbar-height});
       height: calc(100vh - #{$navbar-height});
-      height: calc(100dvh - #{$navbar-height});
+      height: calc(var(--vv-height, 100dvh) - #{$navbar-height});
       z-index: 1000;
       border-radius: 0;
       box-shadow: none;

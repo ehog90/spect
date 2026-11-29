@@ -4,6 +4,7 @@ import { CdkScrollable } from '@angular/cdk/scrolling';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { AppScrollService } from '@services/app-scroll.service';
+import { VisualViewportService } from '@services/visual-viewport.service';
 import { CommentSearchContext } from './entities/comment-search-context';
 import { Store } from '@ngxs/store';
 
@@ -85,6 +86,9 @@ export class AppComponent implements OnInit {
    // #region Constructors (1)
 
    constructor() {
+      // Started with the shell: it lays the header, sidebar and `#content` out above the on-screen keyboard.
+      inject(VisualViewportService);
+
       // The page scrolls inside `#content`, and the keyboard (arrows, Page Up/Down, Space) only scrolls a container
       // that holds focus. So after each navigation, focus lands in the content unless the user is somewhere useful.
       this.router.events

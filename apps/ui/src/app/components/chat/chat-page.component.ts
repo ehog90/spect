@@ -24,6 +24,7 @@ import { CHAT_WAITING_QUIPS, loadChat, nextQuip, saveChat } from '@helpers/chat.
 import { applyToolEvent, toolSteps } from '@helpers/chat-tool.helper';
 import { AppScrollService } from '@services/app-scroll.service';
 import { ChatDataService } from '@services/data/chat-data.service';
+import { VisualViewportService } from '@services/visual-viewport.service';
 import { Subscription, fromEvent } from 'rxjs';
 import { ChatEntitiesComponent } from './chat-entities.component';
 import { ChatMarkdownPipe } from './chat-markdown.pipe';
@@ -31,6 +32,10 @@ import { ChatMarkdownPipe } from './chat-markdown.pipe';
 /** Distance from the bottom (px) within which new text keeps the view pinned to the end. */
 const FOLLOW_THRESHOLD = 160;
 const MAX_INPUT_ROWS = 8;
+/** With the on-screen keyboard up a phone shows little of the chat; the field leaves room for the answer. */
+const MAX_INPUT_ROWS_KEYBOARD = 4;
+/** A drag over the conversation longer than this (px) puts the on-screen keyboard away, as in chat apps. */
+const DISMISS_DRAG = 12;
 const QUIP_INTERVAL_MS = 3500;
 const NARROW_QUERY = '(max-width: 575.98px)';
 
@@ -50,6 +55,10 @@ export class ChatPageComponent {
    private readonly injector = inject(Injector);
    private readonly destroyRef = inject(DestroyRef);
    private readonly appScroll = inject(AppScrollService);
+   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+   /** The on-screen keyboard is up: the layout gets compact and the field shorter. */
+   public readonly keyboardOpen = inject(VisualViewportService).keyboardOpen;
 
    private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
 
@@ -134,9 +143,17 @@ export class ChatPageComponent {
          .pipe(takeUntilDestroyed())
          .subscribe((event) => this.narrow.set(event.matches));
 
+      // The keyboard changes how tall the field may grow.
+      effect(() => {
+         this.keyboardOpen();
+         this.afterRender(() => this.resizeInput());
+      });
+
       afterNextRender(() => {
          this.resizeInput();
          this.scrollToEnd('instant');
+         this.keepEndInViewOnResize();
+         this.dismissKeyboardOnDrag();
       });
    }
 
@@ -424,6 +441,40 @@ export class ChatPageComponent {
 
    // #region Layout
 
+   /**
+    * When the visible area shrinks (the keyboard opens, the field grows, the phone turns) the newest message stays
+    * at the bottom, right above the composer, instead of slipping behind it. `following` still holds the state from
+    * before the resize, since a resize alone does not fire a scroll event.
+    */
+   private keepEndInViewOnResize(): void {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => {
+         if (this.following() && !this.empty()) this.scrollToEnd('instant');
+      });
+      observer.observe(this.appScroll.element);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+   }
+
+   /** Dragging the conversation while typing puts the keyboard away, like native chat apps do. */
+   private dismissKeyboardOnDrag(): void {
+      const el = this.host.nativeElement;
+      let startY: number | null = null;
+      fromEvent<TouchEvent>(el, 'touchstart', { passive: true })
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe((event) => {
+            const onLog = (event.target as Element | null)?.closest('.chat-log');
+            startY = onLog && this.keyboardOpen() ? event.touches[0].clientY : null;
+         });
+      fromEvent<TouchEvent>(el, 'touchmove', { passive: true })
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe((event) => {
+            if (startY === null || Math.abs(event.touches[0].clientY - startY) < DISMISS_DRAG) return;
+            startY = null;
+            const input = this.input()?.nativeElement;
+            if (input && document.activeElement === input) input.blur();
+         });
+   }
+
    private followAfterRender(): void {
       if (this.following()) this.afterRender(() => this.scrollToEnd('instant'));
    }
@@ -455,7 +506,8 @@ export class ChatPageComponent {
       const style = getComputedStyle(el);
       const line = parseFloat(style.lineHeight) || 22;
       const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      const max = Math.ceil(line * MAX_INPUT_ROWS + padding);
+      const rows = this.keyboardOpen() ? MAX_INPUT_ROWS_KEYBOARD : MAX_INPUT_ROWS;
+      const max = Math.ceil(line * rows + padding);
 
       el.style.overflowY = 'hidden';
       el.style.height = 'auto';
