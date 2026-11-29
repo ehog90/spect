@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-29-2
+
+Incremental to 2026-11-29-1.
+
+### Added
+- Chat: a `forumActivities` array in the answer (and the `done` event): `{ "forumId": "preshaz-1", "days": 3 }`, for "Rajzold ki a Présház aktivitását" and "Vizualizáld a fórum aktivitását". `days` is a whole number of days, 1-7 (1 when the user named none). The chat does not load the data.
+- MCP `search_forums`: finds the active watched forums by name or Disqus ID, ignoring case and accents (`présház` and `preshaz` both find Présház, `preshaz-1`). Forums whose ingestion is paused (`Deactivated`) are left out. Without a name it lists all active forums.
+
+- MCP users (`search_users`, `get_user_details`, `get_user_last_names`) have a new `otherNames` field, a string array read from the `otherNames` of the user worker response (`null` when the worker sends none: the field may be missing).
+
+### Changed
+- A user's name is now taken from the custom name first, then from `otherNames` (the first one), and last from the names Disqus reports. `displayName` and the order of `lastKnownNames` follow this: custom name, other names, Disqus names, without repeating a name. The tool descriptions and server instructions tell Claude the same. Claude refers to a user only by that one name and does not mention the other names, unless asked for them (system prompt and MCP instructions).
+- **Breaking (chat):** `ChatResponse` has the new `forumActivities` field.
+
+### UI
+- For each `forumActivities` block, call `GET /api/votes/forum-relations?forumId={forumId}&daysBack={days}` ([`docs/api/votes-forum-relations.md`](docs/api/votes-forum-relations.md)) and draw it with the existing forum relations graph.
+
 ## 2026-11-29-1
 
 Incremental to 2026-11-28-7.

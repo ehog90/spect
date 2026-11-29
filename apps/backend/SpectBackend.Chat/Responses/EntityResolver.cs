@@ -170,6 +170,20 @@ public sealed class EntitySelection
         }
     }
 
+    private readonly List<ForumActivityBlock> _forumActivities = [];
+
+    /// <summary>Forum activity graphs the client loads itself, one per forum (a later request replaces the earlier).</summary>
+    public IReadOnlyList<ForumActivityBlock> ForumActivities => _forumActivities;
+
+    public void AddForumActivities(IEnumerable<ForumActivityBlock> activities)
+    {
+        foreach (var activity in activities)
+        {
+            _forumActivities.RemoveAll(existing => existing.ForumId == activity.ForumId);
+            _forumActivities.Add(activity);
+        }
+    }
+
     private readonly List<RegoringSearchBlock> _regoringSearches = [];
 
     /// <summary>Regoring searches the client runs itself, each query once.</summary>

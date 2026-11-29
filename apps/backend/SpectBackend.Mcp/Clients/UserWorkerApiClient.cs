@@ -51,6 +51,9 @@ public sealed class WorkerUser
     public bool? Flagbot { get; set; }
     public string? Label { get; set; }
     public string? CustomName { get; set; }
+    /// <summary>Other names the user goes by (<c>otherNames</c>), absent for most users; used after the custom name and before the Disqus names.</summary>
+    [JsonConverter(typeof(SingleOrArrayConverter<string>))]
+    public List<string>? OtherNames { get; set; }
     public DateTime? JoinDate { get; set; }
     public DateTime? LastSeen { get; set; }
     [JsonConverter(typeof(SingleOrArrayConverter<WorkerUserName>))]

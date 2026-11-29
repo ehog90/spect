@@ -42,13 +42,13 @@ builder.Services.AddMcpServer(options =>
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
             "Use get_recent_user_activity for the most recently active users. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. " +
             "Use search_comments to find comments by text and/or author, and search_regorings, get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords; search_regorings takes the same query object). " +
-            "To show regorings to the user, use build_regoring_search: like build_comment_search, by default it returns only the query and the client loads the regorings. " +
+            "To find the ID of an active forum from its name (for example Présház, preshaz-1), use search_forums. To show regorings to the user, use build_regoring_search: like build_comment_search, by default it returns only the query and the client loads the regorings. " +
             "To show comments to the user (a user's or a forum's last comments, or comments that do or do not contain texts), use build_comment_search: by default it returns only the query and the client loads the comments. " +
             "Text conditions are a query object: {\"contains\":\"text\"} (the text appears anywhere in the comment, case-insensitively, also inside a longer word; not an exact match), {\"not\":node}, {\"and\":[nodes]}, {\"or\":[nodes]}, nested freely; a single contains is a complete query. The server validates and normalises it before the database is queried. " +
             "Set its process flag, or read comments with search_comments, get_last_comments or get_user_comments, only when the user explicitly asks you to summarise, analyse, quote or find the context of comments. " +
             "Comments with ImageCount above zero have pictures; get_comment_images returns their thumbnails only. " +
             "get_forum_threads returns the newest threads of one forum. " +
-            "When a user has a custom name it takes priority and must be used as the user's name; the Disqus display name is not a former name. " +
+            "A user's name is, in this order: the custom name, the first of the other names (otherNames), then the Disqus display name, which is not a former name. Refer to a user only by that one name and never mention the user's other names, unless the user explicitly asks what other names the user has. " +
             "Time windows are limited to 31 days; pass either lastHours or from/to, not both. Timestamps are ISO 8601; use format_date to show them to the user in the language of the prompt.";
     })
     .WithHttpTransport(options => options.Stateless = true)

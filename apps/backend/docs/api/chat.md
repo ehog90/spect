@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"stopReason":"end_turn"}
 
 ```
 
@@ -87,6 +87,7 @@ These are the tool names that can appear in `tool` events, with suggested progre
 | `get_comment_parents`, `get_comment_replies`, `get_comment_thread_context` | Reading the discussion |
 | `get_comment_images` | Looking at images |
 | `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
+| `search_forums` | Looking up a forum by name (active forums only) |
 | `build_regoring_search` | Showing regorozások: returns the `regoringSearches` block (with `process`, Claude reads them) |
 | `get_recent_user_activity`, `get_watched_forum`, `get_watched_forums` | Checking activity |
 | `build_comment_search` | Preparing the comment search (or, when Claude processes comments, searching comments) |
@@ -137,6 +138,8 @@ export type ChatResponse = {
    /** Comment lists and searches the user asked for. Run each search and show the comments, the chat does not load them. */
    commentSearches: CommentSearchBlock[];
    regoringSearches: RegoringSearchBlock[];
+   /** Forum activity graphs the user asked to draw. Load and draw each one, the chat does not load them. */
+   forumActivities: ForumActivityBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
 };
@@ -209,6 +212,18 @@ export type CommentSearchBlock = {
 };
 
 /**
+ * The activity graph of a forum: the votes and replies between its users over the last whole days. Load
+ * `GET /api/votes/forum-relations?forumId={forumId}&daysBack={days}` (see `votes-forum-relations.md`) and draw it
+ * with the existing forum relations graph.
+ */
+export type ForumActivityBlock = {
+   /** Disqus forum ID of an active forum, for example `preshaz-1`. */
+   forumId: string;
+   /** Whole days back from now, 1-7. 1 when the user named no period. */
+   days: number;
+};
+
+/**
  * Parameters of `GET /api/comments/search-regorings-sse`, which takes the same parameters as `search-v2-sse` over the
  * regorings (comments that mention the regor keywords). Same fields and rules as `CommentSearchBlock`; all criteria
  * may be empty ("Mutasd a legutóbbi regorozásokat").
@@ -268,6 +283,10 @@ export type CommentTextQuery =
     and `forumIds` repeated per value and `limit`, and show the stream with the comment components; page further
     with `before`. The query is already normalised and its texts are plain text, so send it as it is. Show it in the
     comment search UI too (textbox or query builder, see the changelog of `2026-11-28-6`), so the user can change it.
+  - `forumActivities` are filled when the user asks to draw or visualise a forum's activity ("Rajzold ki a Présház
+    aktivitását az elmúlt 3 napra"). Claude finds the forum with `search_forums` and gives `forumId` and `days`
+    (whole days, 1-7; 1 when none was named). Load `GET /api/votes/forum-relations?forumId={forumId}&daysBack={days}`
+    and draw it with the forum relations graph; the text only says which forum and period is shown.
   - `regoringSearches` are the same for regorozások ("Mutasd a legutóbbi regorozásokat", "Mutasd Jinks regorozásait",
     "Keress regorozásokat, amikben szerepel az adó"): open `GET /api/comments/search-regorings-sse` with the block's
     `query`, `userIds`, `forumIds` and `limit`, exactly as for `commentSearches`, and show the stream with the

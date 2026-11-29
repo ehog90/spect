@@ -35,6 +35,8 @@ public sealed class ChatService(
     private const string BuildCommentSearchToolName = "build_comment_search";
 
     /// <summary>MCP tool that only builds a regoring search; its result becomes a <see cref="RegoringSearchBlock"/>.</summary>
+    private const int MaxForumActivityDays = 7;
+
     private const string BuildRegoringSearchToolName = "build_regoring_search";
 
     public async Task<ChatResponse> RunTurnAsync(ChatRequest request, EmitEvent emit,
@@ -154,7 +156,7 @@ public sealed class ChatService(
             return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, selection.UserImages,
                 cadreSheets,
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
-                selection.RegoringSearches,
+                selection.RegoringSearches, selection.ForumActivities,
                 stopReason);
         }
         catch
@@ -242,6 +244,7 @@ public sealed class ChatService(
                 selection.AddWordClouds(ReadWordClouds(toolUse.Input));
                 selection.AddSlidingWordClouds(ReadSlidingWordClouds(toolUse.Input));
                 selection.AddHeatmaps(ReadHeatmaps(toolUse.Input));
+                selection.AddForumActivities(ReadForumActivities(toolUse.Input));
             }
 
             return new BetaToolResultBlockParam
@@ -503,6 +506,28 @@ public sealed class ChatService(
         }
     }
 
+    private static IEnumerable<ForumActivityBlock> ReadForumActivities(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("forumActivities", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (var item in value.EnumerateArray().Take(10))
+        {
+            if (item.ValueKind != JsonValueKind.Object || ReadText(item, "forumId") is not { } forumId)
+            {
+                continue;
+            }
+
+            // Whole days, at most a week; one day when none is given.
+            var days = item.TryGetProperty("days", out var daysValue) && daysValue.TryGetInt32(out var parsed)
+                ? Math.Clamp(parsed, 1, MaxForumActivityDays)
+                : 1;
+            yield return new ForumActivityBlock(forumId, days);
+        }
+    }
+
     private static IEnumerable<HeatmapBlock> ReadHeatmaps(IReadOnlyDictionary<string, JsonElement> input)
     {
         if (!input.TryGetValue("heatmaps", out var value) || value.ValueKind != JsonValueKind.Array)
@@ -639,10 +664,10 @@ public sealed class ChatService(
         Name = ShowResultsToolName,
         Description =
             "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
-            "and heatmaps the user asked for. (Comment lists and searches are not attached here: use " +
+            "heatmaps and forum activity graphs the user asked for. (Comment lists and searches are not attached here: use " +
             BuildCommentSearchToolName + " for them, and " + BuildRegoringSearchToolName + " for regorings.) The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
-            "user pictures, cadre sheets, word clouds and heatmaps itself from the parameters you give; you do not " +
+            "user pictures, cadre sheets, word clouds, heatmaps and forum activity graphs itself from the parameters you give; you do not " +
             "see them. Call it once, when you know all the IDs, with the IDs of the entities your answer is about, " +
             "most relevant first; when you can, call it in the same step as your last other tool calls (for " +
             "example format_date), then write the final answer. Skip it when the answer is not about specific " +
@@ -719,6 +744,26 @@ public sealed class ChatService(
                             ["hungarianStem"] = new { type = "boolean", description = "Merge inflected Hungarian word forms (default true). Set false only when the user asks for exact word forms." }
                         },
                         required = new[] { "userId" },
+                        additionalProperties = false
+                    }
+                },
+                ["forumActivities"] = new
+                {
+                    type = "array",
+                    maxItems = 10,
+                    description =
+                        "Forum activity graphs (a fórum aktivitási gráfja: who voted for and replied to whom in the forum over the last days) " +
+                        "the user asked to draw or visualise, one per forum. The client loads and draws the graph " +
+                        "from these parameters; you do not see the data, so do not describe it.",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new Dictionary<string, object>
+                        {
+                            ["forumId"] = new { type = "string", description = "Disqus forum ID of an active forum, for example preshaz-1. Find it with search_forums when only a name is known." },
+                            ["days"] = new { type = "integer", minimum = 1, maximum = MaxForumActivityDays, description = "Whole days back from now (1-7). Omit when the user named no period; the client then shows 1 day." }
+                        },
+                        required = new[] { "forumId" },
                         additionalProperties = false
                     }
                 },
