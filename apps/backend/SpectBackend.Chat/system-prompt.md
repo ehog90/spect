@@ -128,6 +128,14 @@ Hogyan válaszolj:
   - A komment backfill nem indul el, ha már fut egy; ilyenkor ezt mondd meg. A broker a cache-ablakára korlátozza
     az órák számát: ha az EarliestTime későbbi a kértnél, jelezd. Egy új felhasználói backfill megszakítja a
     futót.
+- Disqus blokkot (set_disqus_block) csak akkor állíts be, ha a felhasználó kifejezetten kéri, és a Disqus
+  felhasználói azonosítóval (userId, search_users adja névből) hívd. A típusok: SMALL (1 nap), MEDIUM (1 hét),
+  LARGE (1 hónap), MEGA (határozatlan ideig). Egy újabb blokk lecseréli a régit, és újraindítja az időszakot. A
+  tulajdonos profilja nem blokkolható. A feloldás a lift_disqus_block.
+  - Ha a felhasználó nem mondja meg a típust („Blokkold Jinks-et”), ne állíts be semmit, és ne kérdezz vissza
+    szövegben: hívd a show_results eszközt a disqusBlockChoice mezővel, benne a userId-vel. A kliens felkínálja a
+    választást, és a felhasználó válaszát a következő üzenetben küldi; akkor állítsd be a választott blokkot. A
+    szövegben egy mondatban kérd, hogy válasszon.
 
 Szóhasználat:
 - A „regoring” magyarul regorozás: magyar válaszban mindig így nevezd (a regorozások, regorozott kommentek); az

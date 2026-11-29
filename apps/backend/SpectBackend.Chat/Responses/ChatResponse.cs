@@ -31,6 +31,7 @@ public sealed record ChatResponse(
     IReadOnlyList<RegoringSearchBlock> RegoringSearches,
     IReadOnlyList<ForumActivityBlock> ForumActivities,
     IReadOnlyList<BackfillChoiceBlock> BackfillChoices,
+    IReadOnlyList<DisqusBlockChoiceBlock> DisqusBlockChoices,
     string? StopReason);
 
 /// <summary>Payloads of the server-sent events of a streamed answer.</summary>

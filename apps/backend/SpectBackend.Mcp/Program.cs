@@ -48,6 +48,7 @@ builder.Services.AddMcpServer(options =>
         options.ServerInstructions =
             "Read-only access to SPECT, a Disqus comment archive. " +
             "The exceptions are start_user_backfill and start_comment_backfill, which start a user data or a comment backfill; call them only when the user explicitly asks for that kind of backfill. " +
+            "set_disqus_block and lift_disqus_block block and unblock a user on Disqus; call them only when the user explicitly asks, and call set_disqus_block only when the user said the block type (SMALL = 1 day, MEDIUM = 1 week, LARGE = 1 month, MEGA = indefinite). " +
             "Tools need Disqus user IDs: use search_users to turn a name into an ID, and take comment IDs from the DisqusId of returned comments. " +
             "Thread tools (get_last_threads, search_threads, get_thread_comments, ...) work with thread IDs, which are the ThreadId of returned threads and comments. " +
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +

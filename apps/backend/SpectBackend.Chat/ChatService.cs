@@ -157,6 +157,7 @@ public sealed class ChatService(
                 cadreSheets,
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
                 selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
+                selection.DisqusBlockChoices,
                 stopReason);
         }
         catch
@@ -246,6 +247,7 @@ public sealed class ChatService(
                 selection.AddHeatmaps(ReadHeatmaps(toolUse.Input));
                 selection.AddForumActivities(ReadForumActivities(toolUse.Input));
                 selection.SetBackfillChoice(ReadBackfillChoice(toolUse.Input));
+                selection.SetDisqusBlockChoice(ReadDisqusBlockChoice(toolUse.Input));
             }
 
             return new BetaToolResultBlockParam
@@ -545,6 +547,19 @@ public sealed class ChatService(
         return new BackfillChoiceBlock(hours, BackfillChoiceBlock.AllOptions);
     }
 
+    /// <summary>The <c>disqusBlockChoice</c> object of <c>show_results</c>; null when it was not given or has no user ID.</summary>
+    private static DisqusBlockChoiceBlock? ReadDisqusBlockChoice(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        if (!input.TryGetValue("disqusBlockChoice", out var value) || value.ValueKind != JsonValueKind.Object
+            || !value.TryGetProperty("userId", out var userIdValue) || userIdValue.ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        var userId = userIdValue.GetString()?.Trim();
+        return string.IsNullOrEmpty(userId) ? null : new DisqusBlockChoiceBlock(userId, DisqusBlockChoiceBlock.AllOptions);
+    }
+
     private static IEnumerable<HeatmapBlock> ReadHeatmaps(IReadOnlyDictionary<string, JsonElement> input)
     {
         if (!input.TryGetValue("heatmaps", out var value) || value.ValueKind != JsonValueKind.Array)
@@ -681,7 +696,7 @@ public sealed class ChatService(
         Name = ShowResultsToolName,
         Description =
             "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
-            "heatmaps and forum activity graphs the user asked for, and the backfill choice. (Comment lists and searches are not attached here: use " +
+            "heatmaps and forum activity graphs the user asked for, and the backfill and Disqus block choices. (Comment lists and searches are not attached here: use " +
             BuildCommentSearchToolName + " for them, and " + BuildRegoringSearchToolName + " for regorings.) The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
             "user pictures, cadre sheets, word clouds, heatmaps and forum activity graphs itself from the parameters you give; you do not " +
@@ -816,6 +831,21 @@ public sealed class ChatService(
                     {
                         ["hours"] = new { type = "integer", minimum = 1, maximum = MaxBackfillHours, description = "The hours the user named. Omit when none was named; the client then asks for it too." }
                     },
+                    additionalProperties = false
+                },
+                ["disqusBlockChoice"] = new
+                {
+                    type = "object",
+                    description =
+                        "Ask the user which Disqus block type to apply to a user, when they asked to block the user " +
+                        "without saying the type (SMALL = 1 day, MEDIUM = 1 week, LARGE = 1 month, MEGA = indefinite). " +
+                        "The client shows the choice and sends the answer as the next message; nothing is blocked now. " +
+                        "Do not use it when the type is clear: then call set_disqus_block.",
+                    properties = new Dictionary<string, object>
+                    {
+                        ["userId"] = new { type = "string", description = "Disqus user ID of the user to block." }
+                    },
+                    required = new[] { "userId" },
                     additionalProperties = false
                 }
             }),

@@ -28,6 +28,30 @@ public sealed class UserWorkerApiClient(HttpClient httpClient)
         return await response.Content.ReadFromJsonAsync<List<WorkerUser>>(JsonOptions, cancellationToken) ?? [];
     }
 
+    /// <summary>Creates or replaces the Disqus block of a user (<c>PUT /users/{userId}/disqus-block</c>); returns the updated user.</summary>
+    public Task<JsonElement> SetDisqusBlockAsync(string userId, string type, CancellationToken cancellationToken) =>
+        SendDisqusBlockAsync(HttpMethod.Put,
+            $"users/{Uri.EscapeDataString(userId)}/disqus-block?type={Uri.EscapeDataString(type)}", cancellationToken);
+
+    /// <summary>Lifts the Disqus block of a user (<c>DELETE /users/{userId}/disqus-block</c>); returns the updated user.</summary>
+    public Task<JsonElement> LiftDisqusBlockAsync(string userId, CancellationToken cancellationToken) =>
+        SendDisqusBlockAsync(HttpMethod.Delete, $"users/{Uri.EscapeDataString(userId)}/disqus-block", cancellationToken);
+
+    private async Task<JsonElement> SendDisqusBlockAsync(HttpMethod method, string url, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(method, url);
+        using var response = await httpClient.SendAsync(request, cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        {
+            var detail = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new InvalidOperationException(
+                $"The Disqus block was refused (the owner's profile cannot be blocked, or the type is invalid): {detail}");
+        }
+
+        await EnsureSuccessAsync(response, url, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, cancellationToken);
+    }
+
     private static async Task EnsureSuccessAsync(HttpResponseMessage response, string url,
         CancellationToken cancellationToken)
     {

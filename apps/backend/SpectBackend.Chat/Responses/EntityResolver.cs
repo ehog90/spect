@@ -213,6 +213,22 @@ public sealed class EntitySelection
         _backfillChoices.Add(choice);
     }
 
+    private readonly List<DisqusBlockChoiceBlock> _disqusBlockChoices = [];
+
+    /// <summary>The Disqus block choice the client asks the user about; at most one (a later request replaces it).</summary>
+    public IReadOnlyList<DisqusBlockChoiceBlock> DisqusBlockChoices => _disqusBlockChoices;
+
+    public void SetDisqusBlockChoice(DisqusBlockChoiceBlock? choice)
+    {
+        if (choice is null)
+        {
+            return;
+        }
+
+        _disqusBlockChoices.Clear();
+        _disqusBlockChoices.Add(choice);
+    }
+
     private static void AddDistinct(List<string> target, IEnumerable<string> values)
     {
         foreach (var value in values.Select(v => v.Trim()).Where(v => v.Length > 0))

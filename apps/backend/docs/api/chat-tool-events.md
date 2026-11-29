@@ -54,6 +54,8 @@ export type ChatToolEvent = {
 | `format_date` | Formatting dates | |
 | `start_user_backfill` | Starting the user backfill | Only starts the run, so `succeeded` follows at once. A new run cancels the running one. |
 | `start_comment_backfill` | Starting the comment backfill | Only starts the run, so `succeeded` follows at once. `failed` when a comment backfill is already running. |
+| `set_disqus_block` | Blocking the user on Disqus | `failed` for the owner's profile. Re-blocking restarts the period. |
+| `lift_disqus_block` | Lifting the Disqus block | |
 
 New tools can be added to the MCP server at any time. Show a generic label ("Working…") for a name that is not in the
 table.

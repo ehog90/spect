@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"stopReason":"end_turn"}
 
 ```
 
@@ -124,6 +124,8 @@ export type ChatResponse = {
    forumActivities: ForumActivityBlock[];
    /** At most one: the user asked for a backfill without saying which. Ask them, then send the answer. */
    backfillChoices: BackfillChoiceBlock[];
+   /** At most one: the user asked to block a user on Disqus without saying the type. Ask them, then send the answer. */
+   disqusBlockChoices: DisqusBlockChoiceBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
 };
@@ -220,6 +222,17 @@ export type BackfillChoiceBlock = {
 };
 
 /**
+ * The user asked to block a user on Disqus without saying the type. Nothing was blocked: show the options and send the
+ * choice as the next message of the same conversation. Claude then calls `set_disqus_block`.
+ */
+export type DisqusBlockChoiceBlock = {
+   /** Disqus user ID of the user to block. */
+   userId: string;
+   /** `SMALL` = 1 day, `MEDIUM` = 1 week, `LARGE` = 1 month, `MEGA` = indefinite. */
+   options: ('SMALL' | 'MEDIUM' | 'LARGE' | 'MEGA')[];
+};
+
+/**
  * Parameters of `GET /api/comments/search-regorings-sse`, which takes the same parameters as `search-v2-sse` over the
  * regorings (comments that mention the regor keywords). Same fields and rules as `CommentSearchBlock`; all criteria
  * may be empty ("Mutasd a legutóbbi regorozásokat").
@@ -295,6 +308,10 @@ export type CommentTextQuery =
     `start_comment_backfill` or `start_user_backfill`. When the user names the kind, no block is sent and Claude
     starts that backfill at once. Both tools only start the run; the text says it started, not that it finished.
     The full UI flow is in [`chat-backfill.md`](chat-backfill.md).
+  - `disqusBlockChoices` holds one block when the user asks to block a user on Disqus without saying the type
+    ("Blokkold Jinks-et"). Nothing has been blocked. Show the four types as buttons and send the choice as the next
+    message in the same conversation. When the user names the type, no block is sent and Claude blocks at once.
+    The full UI flow is in [`chat-disqus-block.md`](chat-disqus-block.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,
