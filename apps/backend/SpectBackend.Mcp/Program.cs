@@ -26,6 +26,9 @@ builder.Services.AddHttpClient<UserWorkerApiClient>(client =>
 
 builder.Services.AddSingleton(MediaThumbnailStore.FromEnvironment());
 
+// Producer for start_user_backfill (KAFKA_BOOTSTRAP_SERVERS environment variable).
+builder.Services.AddSingleton<IKafkaMessagingService, KafkaMessagingService>();
+
 // The SDK omits null properties by default, but the generated output schemas list every record property as
 // required, so nulls must be written explicitly for clients to validate the results.
 var toolSerializerOptions = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
@@ -37,6 +40,7 @@ builder.Services.AddMcpServer(options =>
     {
         options.ServerInstructions =
             "Read-only access to SPECT, a Disqus comment archive. " +
+            "The one exception is start_user_backfill, which starts a user data backfill; call it only when the user explicitly asks for one. " +
             "Tools need Disqus user IDs: use search_users to turn a name into an ID, and take comment IDs from the DisqusId of returned comments. " +
             "Thread tools (get_last_threads, search_threads, get_thread_comments, ...) work with thread IDs, which are the ThreadId of returned threads and comments. " +
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +

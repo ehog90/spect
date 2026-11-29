@@ -24,16 +24,18 @@ namespace SpectBackend.Services
             _logger.LogInformation("Kafka producer configured for {KafkaBootstrapServers}", bootstrapServers);
         }
 
-        public async Task PublishAsync<T>(string topic, T message)
+        public async Task<bool> PublishAsync<T>(string topic, T message)
         {
             try
             {
                 var json = JsonSerializer.Serialize(message, KafkaJson.Options);
                 await _producer.ProduceAsync(topic, new Message<Null, string> { Value = json });
+                return true;
             }
             catch (Exception exception)
             {
                 _logger.LogError(exception, "Failed to publish message to Kafka topic {KafkaTopic}", topic);
+                return false;
             }
         }
 
