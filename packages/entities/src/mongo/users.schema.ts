@@ -61,9 +61,12 @@ export class User {
   @Prop()
   label?: string;
 
-  /** Active block, or absent/null when the user is not blocked. */
+  @Prop()
+  blocked?: boolean;
+
+  /** Active tiered Disqus block, or absent/null when not blocked. */
   @Prop({ type: UserBlock, default: undefined })
-  blocked?: UserBlock | null;
+  disqusBlocked?: UserBlock | null;
 
   @Prop()
   lastSeen: Date;
@@ -118,7 +121,7 @@ UserSchema.index({ flagbot: 1 });
 UserSchema.index({ lastSeen: -1 });
 UserSchema.index({ lastSeen: 1, updated: 1, status: 1 });
 UserSchema.index({ updated: 1, lastSeen: 1, status: 1, userId: 1 });
-// Periodic expiry check: `{ 'blocked.until': { $lte: now } }`.
-// Sparse: unblocked users (no `blocked` subdocument) are not indexed.
-UserSchema.index({ 'blocked.until': 1 }, { sparse: true });
-UserSchema.index({ 'blocked.type': 1 }, { sparse: true });
+// Periodic expiry check: `{ 'disqusBlocked.until': { $lte: now } }`.
+// Sparse: users without a `disqusBlocked` subdocument are not indexed.
+UserSchema.index({ 'disqusBlocked.until': 1 }, { sparse: true });
+UserSchema.index({ 'disqusBlocked.type': 1 }, { sparse: true });

@@ -55,8 +55,8 @@ export interface IUserBenchmark {
 export interface IUserBasic {
   userId: string;
   blocked: boolean;
-  /** Details of the active block, if any. */
-  block?: IUserBlock | null;
+  /** Active tiered Disqus block, if any. */
+  disqusBlocked?: IUserBlock | null;
   lastKnownNames: IUserName;
   label: null | string;
   customName: null | string;
