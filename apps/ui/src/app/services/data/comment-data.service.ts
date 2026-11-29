@@ -11,6 +11,9 @@ import { ToastService } from '@services/toast.service';
 import { Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
 
+const COMMENT_SEARCH = '/api/comments/search-v2-sse';
+export const REGORING_SEARCH = '/api/comments/search-regorings-sse';
+
 @Injectable({
    providedIn: 'root',
 })
@@ -221,14 +224,22 @@ export class CommentDataService {
       return this.serverSentEvents.serverSendEventsFetch(this.searchV2Url(searchContext, before));
    }
 
+   /** The same search over the regorings (`search-regorings-sse`); no criterion streams the newest of all forums. */
+   public searchRegoringsEventStream(searchContext: CommentSearchContextData, before?: string): Observable<Comment> {
+      return this.serverSentEvents.serverSendEventsFetch(this.searchV2Url(searchContext, before, REGORING_SEARCH));
+   }
+
    /**
     * Why the server rejects the search, as its plain-text `400` reason; `null` when it does not (the stream is closed as
     * soon as the headers arrive). An `EventSource` cannot read the response of a failed request, so this asks again.
     */
-   public async searchCommentsV2FailureReason(searchContext: CommentSearchContextData): Promise<string | null> {
+   public async searchCommentsV2FailureReason(
+      searchContext: CommentSearchContextData,
+      endpoint: string = COMMENT_SEARCH,
+   ): Promise<string | null> {
       const abort = new AbortController();
       try {
-         const response = await fetch(this.searchV2Url(searchContext), {
+         const response = await fetch(this.searchV2Url(searchContext, undefined, endpoint), {
             signal: abort.signal,
             headers: { Accept: 'text/event-stream' },
          });
@@ -243,7 +254,11 @@ export class CommentDataService {
 
    // #endregion Public Methods (11)
 
-   private searchV2Url(searchContext: CommentSearchContextData, before?: string): string {
+   private searchV2Url(
+      searchContext: CommentSearchContextData,
+      before?: string,
+      endpoint: string = COMMENT_SEARCH,
+   ): string {
       const searchParams = new URLSearchParams();
       const query = searchContext.q ?? simpleQuery(searchContext.t, searchContext.op);
       if (query) {
@@ -255,6 +270,6 @@ export class CommentDataService {
       if (before) {
          searchParams.append('before', before);
       }
-      return `/api/comments/search-v2-sse?${searchParams.toString()}`;
+      return `${endpoint}?${searchParams.toString()}`;
    }
 }

@@ -46,7 +46,11 @@ import { edgeCountFactor } from '../edge-style';
 import { InteractionViewSettingsComponent } from '../interaction-view-settings/interaction-view-settings.component';
 import { Store } from '@ngxs/store';
 import { VoteState } from '@app/store/vote/vote.state';
-import { InteractionViewState } from '@app/store/interaction-view/interaction-view.state';
+import {
+   COUNT_INFLUENCE_MAX,
+   EDGE_THICKNESS_MAX,
+   InteractionViewState,
+} from '@app/store/interaction-view/interaction-view.state';
 import { SetVoteGlowCategory } from '@app/store/vote/vote.actions';
 import { ModalWindowService } from '@services/modal-window.service';
 
@@ -87,7 +91,7 @@ type Edge = {
 @Component({
    selector: 'regor-forum-interaction-mesh-3d',
    template: `
-      <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" #wrap>
+      <div class="g3-wrap" [class.g3-fakescreen]="fakeFullscreen()" [class.g3-minimal]="minimal()" #wrap>
          <canvas #canvas class="g3-canvas"></canvas>
 
          @if (!hasData() && !loading()) {
@@ -114,7 +118,7 @@ type Edge = {
             </div>
          }
 
-         @if (hasData()) {
+         @if (hasData() && !minimal()) {
             <div class="g3-legend">
                <span><i class="g3-dot g3-up"></i> Upvote</span>
                <span><i class="g3-dot g3-down"></i> Downvote</span>
@@ -156,6 +160,7 @@ type Edge = {
             }
          </div>
 
+         @if (!minimal()) {
          <div class="g3-top-right">
             <div class="g3-controls">
                <button
@@ -317,6 +322,7 @@ type Edge = {
             </div>
             <span class="g3-hint">Húzás: forgat · Csíp: zoom</span>
          </div>
+         }
       </div>
    `,
    styleUrl: './forum-interaction-mesh-3d.component.scss',
@@ -330,6 +336,8 @@ export class ForumInteractionMesh3dComponent {
    public readonly graph = input<VoteRelationGraph>({ edges: [], nodeIds: [], weightById: {} });
    public readonly nameLookup = input<Record<string, { name: string; userName: string }>>({});
    public readonly loading = input(false);
+   /** Compact embedding: only the search box stays; toolbar, range sliders, legend and hint are hidden. */
+   public readonly minimal = input(false);
 
    /** Max relations/profiles to draw; two-way bound + persisted by the parent. */
    public readonly connectionLimit = input<number>(DEFAULT_MAX_EDGES);
@@ -360,8 +368,13 @@ export class ForumInteractionMesh3dComponent {
    private readonly clusterCliques = this.store.selectSignal(InteractionViewState.mesh('clusterCliques'));
    private readonly bridgeLovedHated = this.store.selectSignal(InteractionViewState.mesh('bridgeLovedHated'));
    private readonly badgeDistance = this.store.selectSignal(InteractionViewState.mesh('badgeDistance'));
-   private readonly edgeThickness = this.store.selectSignal(InteractionViewState.mesh('edgeThickness'));
-   private readonly countInfluence = this.store.selectSignal(InteractionViewState.mesh('countInfluence'));
+   private readonly storedEdgeThickness = this.store.selectSignal(InteractionViewState.mesh('edgeThickness'));
+   private readonly storedCountInfluence = this.store.selectSignal(InteractionViewState.mesh('countInfluence'));
+   /** The minimal (embedded) mode ignores the saved view settings: thickest lines, strongest count scaling. */
+   private readonly edgeThickness = computed(() => (this.minimal() ? EDGE_THICKNESS_MAX : this.storedEdgeThickness()));
+   private readonly countInfluence = computed(() =>
+      this.minimal() ? COUNT_INFLUENCE_MAX : this.storedCountInfluence(),
+   );
    protected readonly glowCategory = signal<GlowCategory | null>(
       this.store.selectSnapshot(VoteState.getGlowCategory),
    );

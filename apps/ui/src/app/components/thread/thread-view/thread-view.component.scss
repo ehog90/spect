@@ -27,8 +27,7 @@
 
 // #region Floating search
 
-// `#content` clips overflow-x, which turns it into a non-scrolling scroll container and breaks `position: sticky`.
-// The dock is therefore fixed and a spacer keeps its resting place free.
+// The dock is fixed to the screen (below the header, beside the sidebar) and a spacer keeps its resting place free.
 .chron-dock {
    position: fixed;
    top: calc(var(--chron-navbar-h) + 0.6rem);

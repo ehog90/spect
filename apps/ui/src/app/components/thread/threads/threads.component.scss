@@ -1,5 +1,5 @@
-// Keep in sync with `$navbar-height` in app.component.scss (+ a small gap).
-$sticky-top: 4.7rem;
+// The page scrolls inside `#content` (below the header), so this is just the gap under the header.
+$sticky-top: 0.45rem;
 $two-column: 1200px;
 
 :host {

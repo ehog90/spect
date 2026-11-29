@@ -1,0 +1,82 @@
+import type { IconName } from '@fortawesome/fontawesome-svg-core';
+import type { ChatToolEvent, ChatToolRun, ChatToolStep } from '@app/types/chat.type';
+
+/**
+ * Everything about the `tool` events of a streamed chat answer in one place: the label of each tool, how events fold
+ * into the runs of a message, and how the runs merge into the steps the UI shows.
+ */
+
+type ToolLabel = { label: string; icon: IconName };
+
+/**
+ * Tools with a progress label, grouped by label. Tools that never reach the UI (`show_results`, the word cloud,
+ * comment and regoring list tools: their results arrive as blocks of the `done` event) are not listed.
+ */
+const TOOL_GROUPS: [string[], ToolLabel][] = [
+   [
+      ['search_users', 'get_user_details', 'get_user_last_names'],
+      { label: 'Felhasználók keresése', icon: 'users' },
+   ],
+   [['search_forums', 'get_watched_forums', 'get_watched_forum'], { label: 'Fórumok keresése', icon: 'landmark' }],
+   [['get_recent_user_activity'], { label: 'Aktivitás ellenőrzése', icon: 'chart-column' }],
+   [['get_comment_count'], { label: 'Kommentek számolása', icon: 'hashtag' }],
+   [
+      ['get_comment_parents', 'get_comment_replies', 'get_comment_thread_context'],
+      { label: 'A beszélgetés olvasása', icon: 'comments' },
+   ],
+   [['get_comment_images'], { label: 'Képek megnézése', icon: 'images' }],
+   [
+      [
+         'get_last_threads',
+         'get_threads_today',
+         'search_threads',
+         'get_forum_threads',
+         'get_thread_comments',
+         'get_thread_stats',
+      ],
+      { label: 'Thread-ek átnézése', icon: 'newspaper' },
+   ],
+   [['build_comment_search'], { label: 'Kommentkeresés előkészítése', icon: 'magnifying-glass' }],
+   [['build_regoring_search'], { label: 'Regorozás-keresés előkészítése', icon: 'fire' }],
+   [['format_date'], { label: 'Dátumok formázása', icon: 'calendar' }],
+];
+
+const TOOL_LABELS = new Map<string, ToolLabel>(
+   TOOL_GROUPS.flatMap(([names, label]) => names.map((name) => [name, label] as const)),
+);
+
+/** The MCP server can get new tools at any time; those show a generic label. */
+const FALLBACK_TOOL: ToolLabel = { label: 'Dolgozom rajta', icon: 'gears' };
+
+export function toolLabel(name: string): ToolLabel {
+   return TOOL_LABELS.get(name) ?? FALLBACK_TOOL;
+}
+
+/** Folds a `tool` event into the runs of a message: a new `id` is a new run, a known one updates its status. */
+export function applyToolEvent(runs: readonly ChatToolRun[], event: ChatToolEvent): ChatToolRun[] {
+   const run: ChatToolRun = { id: event.id, name: event.name, status: event.status };
+   const index = runs.findIndex((r) => r.id === event.id);
+   return index === -1 ? [...runs, run] : runs.map((r, i) => (i === index ? run : r));
+}
+
+/** Tool runs merged by label, in the order they first started. */
+export function toolSteps(runs: readonly ChatToolRun[]): ChatToolStep[] {
+   const steps = new Map<string, ChatToolStep & { running: number; failed: number }>();
+   for (const run of runs) {
+      const { label, icon } = toolLabel(run.name);
+      let step = steps.get(label);
+      if (!step) {
+         step = { label, icon, status: 'done', count: 0, running: 0, failed: 0 };
+         steps.set(label, step);
+      }
+      step.count++;
+      if (run.status === 'started') step.running++;
+      if (run.status === 'failed') step.failed++;
+   }
+   return [...steps.values()].map(({ running, failed, ...step }) => ({
+      ...step,
+      // A failed tool does not fail the answer (Claude sees the error and carries on), so it only counts as failed
+      // when nothing else in the step worked.
+      status: running > 0 ? 'running' : failed === step.count ? 'failed' : 'done',
+   }));
+}

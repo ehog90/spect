@@ -446,3 +446,20 @@
       transition: none;
    }
 }
+
+// The regorfrog drawing is single-colour: as a mask it takes the text colour in light and dark alike.
+.ccs-frog {
+   display: block;
+   width: 1.3rem;
+   height: 1.3rem;
+   background: currentColor;
+   mask: url('/assets/regorfrog.svg') center / contain no-repeat;
+}
+
+.ccs-frog-inline {
+   display: inline-block;
+   width: 1.1rem;
+   height: 1.1rem;
+   margin-right: 0.4rem;
+   vertical-align: -0.2em;
+}

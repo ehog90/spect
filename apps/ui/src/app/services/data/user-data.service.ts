@@ -29,6 +29,18 @@ export class UserDataService {
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
    }
 
+   public addOtherNameToUser(userId: string, name: string): Observable<User> {
+      return this.http
+         .put<User>(`/api/user-data/users/${userId}/other-names`, { name })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
+   public removeOtherNameFromUser(userId: string, name: string): Observable<User> {
+      return this.http
+         .delete<User>(`/api/user-data/users/${userId}/other-names`, { params: { name } })
+         .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
    public addLabelToUser(userId: string, label: string): Observable<User> {
       return this.http
          .put<User>(`/api/user-data/users/${userId}/label`, {}, { params: { label } })

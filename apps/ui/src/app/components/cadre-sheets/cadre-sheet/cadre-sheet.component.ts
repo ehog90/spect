@@ -133,6 +133,8 @@ export class CadreSheetComponent {
    public readonly idVisible = signal(false);
    public readonly customNameDraft = signal<string | null>(null);
    public readonly labelDraft = signal<string | null>(null);
+   public readonly otherNameDraft = signal<string>('');
+
    public readonly customNameDirty = computed(() => {
       const draft = this.customNameDraft()?.trim() ?? '';
       return draft.length > 0 && draft !== (this.userStatus()?.customName ?? '');
@@ -293,6 +295,52 @@ export class CadreSheetComponent {
          });
    }
 
+   public addOtherName() {
+      const user = this.userStatus();
+      const name = this.otherNameDraft().trim();
+      if (!user || !name) {
+         return;
+      }
+      this.userDataService
+         .addOtherNameToUser(user.userId, name)
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe((updated) => {
+            this.otherNameDraft.set('');
+            this.userStatus.update(
+               (current) =>
+                  current && {
+                     ...current,
+                     otherNames:
+                        updated?.otherNames ??
+                        ((current.otherNames ?? []).some((n) => n.toLowerCase() === name.toLowerCase())
+                           ? current.otherNames
+                           : [...(current.otherNames ?? []), name]),
+                  },
+            );
+         });
+   }
+
+   public removeOtherName(name: string) {
+      const user = this.userStatus();
+      if (!user) {
+         return;
+      }
+      this.userDataService
+         .removeOtherNameFromUser(user.userId, name)
+         .pipe(takeUntilDestroyed(this.destroyRef))
+         .subscribe((updated) => {
+            this.userStatus.update(
+               (current) =>
+                  current && {
+                     ...current,
+                     otherNames:
+                        updated?.otherNames ??
+                        (current.otherNames ?? []).filter((n) => n.toLowerCase() !== name.toLowerCase()),
+                  },
+            );
+         });
+   }
+
    public saveCustomName() {
       const user = this.userStatus();
       const customName = this.customNameDraft()?.trim();
@@ -382,6 +430,7 @@ export class CadreSheetComponent {
    private apply(watchedForums: WatchedForum[], user: User) {
       this.userStatus.set(user);
       this.customNameDraft.set(user.customName);
+      this.otherNameDraft.set('');
       this.labelDraft.set(user.label);
       this.labelActivity.set(null);
       this.profilesUnderLabel.set(null);

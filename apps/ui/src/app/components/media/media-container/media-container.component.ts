@@ -16,6 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { User } from '@app/types/user.type';
 import { ModalWindowService } from '@services/modal-window.service';
+import { AppScrollService } from '@services/app-scroll.service';
 import {
    extractMediaName,
    filterSelectedMedia,
@@ -100,6 +101,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
    private store = inject(Store);
    private router = inject(Router);
    private destroyRef = inject(DestroyRef);
+   private appScroll = inject(AppScrollService);
 
    // #region Properties (12)
 
@@ -265,7 +267,7 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
                this.loadMore();
             }
          },
-         { rootMargin: '400px' },
+         { root: this.appScroll.observerRoot, rootMargin: '400px' },
       );
       this.observeSentinel();
       this.liveDataService.mediaEvents
@@ -466,14 +468,16 @@ export class MediaContainerComponent implements OnChanges, OnInit, OnDestroy {
       return { gap, cols, rowH: cell + gap };
    }
 
+   /** The closest scrolling ancestor (e.g. a dialog body), else the app shell's page scroller. */
    private findScroller(el: HTMLElement): HTMLElement | null {
-      for (let p = el.parentElement; p; p = p.parentElement) {
+      const page = this.appScroll.element;
+      for (let p = el.parentElement; p && p !== page; p = p.parentElement) {
          const overflowY = getComputedStyle(p).overflowY;
          if ((overflowY === 'auto' || overflowY === 'scroll') && p.scrollHeight > p.clientHeight) {
             return p;
          }
       }
-      return null;
+      return page.contains(el) ? this.appScroll.observerRoot : null;
    }
 
    private viewport() {

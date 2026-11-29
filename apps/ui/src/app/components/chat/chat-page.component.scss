@@ -1,5 +1,7 @@
-// Keep in sync with `$navbar-height` in app.component.scss.
+// Keep in sync with `$navbar-height` in app.component.scss. The page scrolls inside `#content`, which starts below
+// the header, so sticky offsets are measured from there; heights still subtract the header from the viewport.
 $navbar-height: 4.25rem;
+$content-padding-top: 1.2rem; // `#content`'s top padding in app.component.scss
 $phone: 575.98px;
 
 // Questions and answers share one text style.
@@ -44,12 +46,15 @@ $phone: 575.98px;
 // (unlike `background-attachment: fixed`, which iOS ignores) and is clipped to the chat's column, not the sidebar.
 .chat-backdrop {
    position: sticky;
-   top: $navbar-height;
+   top: 0;
    z-index: -1;
    height: calc(100vh - #{$navbar-height});
    height: calc(100svh - #{$navbar-height});
-   margin-bottom: calc(-100vh + #{$navbar-height});
-   margin-bottom: calc(-100svh + #{$navbar-height});
+   // Starts at the very top of the page's scroll area (cancelling `#content`'s top padding), so it ends exactly at
+   // the bottom of the screen instead of hanging over it and making an empty chat scrollable.
+   margin-top: -$content-padding-top;
+   margin-bottom: calc(-100vh + #{$navbar-height} + #{$content-padding-top});
+   margin-bottom: calc(-100svh + #{$navbar-height} + #{$content-padding-top});
    overflow: hidden;
    pointer-events: none;
    contain: strict;
@@ -169,7 +174,8 @@ $phone: 575.98px;
    // On phones the greeting sits low, right above the composer.
    @media (max-width: $phone) {
       justify-content: flex-end;
-      padding: 0.5rem 0 3.4rem;
+      // The composer is fixed to the screen bottom, so leave room for it.
+      padding: 0.5rem 0 6.5rem;
    }
 }
 
@@ -824,27 +830,51 @@ $phone: 575.98px;
    flex-direction: column;
    align-items: stretch;
    gap: 0.4rem;
-   margin: 0 -0.5rem;
-   padding: 0.6rem 0.5rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+   margin: 0 calc(-1 * var(--content-gutter, 0.5rem));
+   padding: 0.6rem var(--content-gutter, 0.5rem) calc(0.6rem + env(safe-area-inset-bottom, 0px));
    // Plain page background, faded at the top so the log does not end in a hard line.
    background: linear-gradient(to bottom, transparent, var(--bs-body-bg) 1.2rem);
 }
 
 // On wide screens the welcome composer sits right under the greeting.
+// Empty chat: the dock sits flush with the bottom of the screen (the page's own bottom padding is cancelled), also on
+// iPhone where `dvh` follows the toolbars.
+.chat-empty {
+   margin-bottom: -0.5rem;
+   min-height: calc(100vh - #{$navbar-height} - 1.2rem);
+   min-height: calc(100dvh - #{$navbar-height} - 1.2rem);
+}
+
+// Where the sidebar is a drawer (no desktop column beside the chat), the empty chat's composer is pinned to the bottom
+// of the screen itself, whatever the page's height does.
 .chat-empty .composer-dock {
-   @media (min-width: 576px) {
+   @media (max-width: 1199.98px) {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      margin: 0;
+      padding-right: 1rem;
+      padding-left: 1rem;
+   }
+}
+
+.chat-empty .composer-dock {
+   @media (min-width: 576px) and (min-width: 1200px) {
       position: relative;
       background: none;
    }
 }
 
-// New conversation: a round button floating above the composer's right end. It moves with the docked composer,
-// so it never covers the field or the send button, and the safe area is handled by the dock.
+// New conversation: a round button pinned to the top left, under the navbar.
 .chat-new {
-   position: absolute;
-   top: -3.1rem;
-   right: 0.5rem;
-   z-index: 1;
+   position: sticky;
+   top: 0.5rem;
+   z-index: 6;
+   align-self: flex-start;
+   flex: none;
+   // Takes no room, so the content starts at the top as before.
+   margin-bottom: -2.75rem;
    display: inline-flex;
    align-items: center;
    justify-content: center;
@@ -1031,4 +1061,11 @@ kbd {
    .msg-steps-chevron {
       transition: none;
    }
+}
+
+// Empty chat: no page scrollbar, the composer stays put at the bottom.
+::ng-deep html:has(regor-chat-page .chat-empty),
+::ng-deep body:has(regor-chat-page .chat-empty) {
+   overflow: hidden;
+   overscroll-behavior: none;
 }

@@ -356,6 +356,14 @@
    pointer-events: none;
 }
 
+.g3-wrap.g3-minimal {
+   height: clamp(20rem, 55vh, 34rem);
+
+   .g3-search-wrap {
+      width: min(16rem, calc(100% - 1.4rem));
+   }
+}
+
 .g3-wrap.g3-fakescreen {
    position: fixed;
    inset: 0;

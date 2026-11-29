@@ -1,92 +1,10 @@
-import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type {
    ChatCommentSearch,
    ChatMessage,
-   ChatToolRun,
-   ChatToolStep,
    StoredChat,
 } from '@app/types/chat.type';
 import { simpleQuery } from '@helpers/comment-query.helper';
 import { Marked, type Tokens } from 'marked';
-
-// #region Tool progress
-
-type ToolLabel = { label: string; icon: IconName };
-
-const TOOL_GROUPS: [string[], ToolLabel][] = [
-   [
-      ['search_users', 'get_user_details', 'get_user_last_names'],
-      { label: 'Felhasználók keresése', icon: 'users' },
-   ],
-   [
-      [
-         'get_user_comments',
-         'get_last_comments',
-         'get_comment_count',
-         'search_comments',
-         'build_comment_search',
-      ],
-      { label: 'Kommentek keresése', icon: 'magnifying-glass' },
-   ],
-   [
-      ['get_comment_parents', 'get_comment_replies', 'get_comment_thread_context'],
-      { label: 'A beszélgetés olvasása', icon: 'comments' },
-   ],
-   [['get_comment_images'], { label: 'Képek megnézése', icon: 'images' }],
-   [['get_word_cloud'], { label: 'Szavak számlálása', icon: 'cloud' }],
-   [
-      [
-         'get_last_threads',
-         'get_threads_today',
-         'search_threads',
-         'get_forum_threads',
-         'get_thread_comments',
-         'get_thread_stats',
-      ],
-      { label: 'Thread-ek átnézése', icon: 'newspaper' },
-   ],
-   [['get_last_regorings', 'get_user_regorings'], { label: 'Regorozások keresése', icon: 'fire' }],
-   [
-      ['get_recent_user_activity', 'get_watched_forum', 'get_watched_forums'],
-      { label: 'Aktivitás ellenőrzése', icon: 'chart-column' },
-   ],
-   [['format_date'], { label: 'Dátumok formázása', icon: 'calendar' }],
-];
-
-const TOOL_LABELS = new Map<string, ToolLabel>(
-   TOOL_GROUPS.flatMap(([names, label]) => names.map((name) => [name, label] as const)),
-);
-
-/** The MCP server can get new tools at any time; those show a generic label. */
-const FALLBACK_TOOL: ToolLabel = { label: 'Dolgozom rajta', icon: 'gears' };
-
-export function toolLabel(name: string): ToolLabel {
-   return TOOL_LABELS.get(name) ?? FALLBACK_TOOL;
-}
-
-/** Tool runs merged by label, in the order they first started. */
-export function toolSteps(runs: readonly ChatToolRun[]): ChatToolStep[] {
-   const steps = new Map<string, ChatToolStep & { running: number; failed: number }>();
-   for (const run of runs) {
-      const { label, icon } = toolLabel(run.name);
-      let step = steps.get(label);
-      if (!step) {
-         step = { label, icon, status: 'done', count: 0, running: 0, failed: 0 };
-         steps.set(label, step);
-      }
-      step.count++;
-      if (run.status === 'started') step.running++;
-      if (run.status === 'failed') step.failed++;
-   }
-   return [...steps.values()].map(({ running, failed, ...step }) => ({
-      ...step,
-      // A failed tool does not fail the answer (Claude sees the error and carries on), so it only counts as failed
-      // when nothing else in the step worked.
-      status: running > 0 ? 'running' : failed === step.count ? 'failed' : 'done',
-   }));
-}
-
-// #endregion Tool progress
 
 // #region Waiting quips
 
@@ -217,6 +135,8 @@ export function loadChat(): StoredChat | null {
             slidingWordClouds: rest.slidingWordClouds ?? [],
             heatmaps: rest.heatmaps ?? [],
             commentSearches: (rest.commentSearches ?? []).map(migrateCommentSearch),
+            regoringSearches: rest.regoringSearches ?? [],
+            forumActivities: rest.forumActivities ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });

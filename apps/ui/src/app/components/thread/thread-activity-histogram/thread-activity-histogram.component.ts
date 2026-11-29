@@ -20,6 +20,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { ThreadDataService } from '@services/data/thread-data.service';
 import { LiveDataService } from '@services/live-data.service';
+import { AppScrollService } from '@services/app-scroll.service';
 import { format } from 'date-fns';
 import { Subject, interval } from 'rxjs';
 import { debounceTime, filter, switchMap } from 'rxjs/operators';
@@ -261,6 +262,7 @@ export class ThreadActivityHistogramComponent {
    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
    private readonly liveDataService = inject(LiveDataService);
    private readonly threadDataService = inject(ThreadDataService);
+   private readonly appScroll = inject(AppScrollService);
 
    readonly plotRef = viewChild.required<ElementRef<HTMLDivElement>>('plot');
    private readonly overlay = viewChild(CdkConnectedOverlay);
@@ -580,7 +582,7 @@ export class ThreadActivityHistogramComponent {
                intersection.disconnect();
             }
          },
-         { rootMargin: '300px' },
+         { root: this.appScroll.observerRoot, rootMargin: '300px' },
       );
       intersection.observe(this.host.nativeElement);
 

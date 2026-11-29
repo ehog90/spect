@@ -18,7 +18,7 @@ import { buildBeforeCursor } from '@app/utils/comment-cursor';
 import { positiveTexts } from '@helpers/comment-query.helper';
 import type { Comment } from '@app/types/comment.type';
 import { CommentSearchContext, type CommentSearchContextData } from '@app/entities/comment-search-context';
-import { CommentDataService } from '@services/data/comment-data.service';
+import { CommentDataService, REGORING_SEARCH } from '@services/data/comment-data.service';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import type { Subscription } from 'rxjs';
 import { CompactCommentComponent } from '../common/compact-comment/compact-comment.component';
@@ -32,12 +32,14 @@ const PREVIEW = 5;
 const DEFAULT_LIMIT = 20;
 const SKELETONS = [0, 1, 2];
 
+export type ChatSearchKind = 'comments' | 'regorings';
+
 /** `cancelled`: the user stopped the stream; it can be continued from the last comment. */
 type SearchState = 'streaming' | 'done' | 'cancelled' | 'error';
 
 /**
- * A `commentSearches` block: the query it runs (text query, authors, forums, limit) on top, and the matching comments
- * streamed from `GET /api/comments/search-v2-sse`, stacked as the chronology's cards. The stream can be stopped, which
+ * A `commentSearches` or `regoringSearches` block (`kind`): the query it runs (text query, authors, forums, limit) on top, and the matching comments
+ * streamed from `GET /api/comments/search-v2-sse` (or `search-regorings-sse`), stacked as the chronology's cards. The stream can be stopped, which
  * closes it on the server too, and continued later.
  */
 @Component({
@@ -59,6 +61,8 @@ export class ChatCommentSearchComponent {
    private readonly forums = toSignal(inject(EssentialDataService).getWatchedForums(), { initialValue: [] });
 
    public readonly search = input.required<ChatCommentSearch>();
+   /** Regorings have the same block but no search page. */
+   public readonly kind = input<ChatSearchKind>('comments');
    /** A user badge was clicked: open that user's cadre sheet. */
    public readonly userOpened = output<string>();
 
@@ -68,6 +72,23 @@ export class ChatCommentSearchComponent {
    /** The server's plain-text `400` reason when it rejected the query. */
    public readonly rejection = signal<string | null>(null);
    public readonly skeletons = SKELETONS;
+
+   /** Hungarian nouns of the block: "Kommentek" / "Regorozások". */
+   public readonly labels = computed(() =>
+      this.kind() === 'regorings'
+         ? {
+              title: 'Regorozások',
+              aria: 'Regorozás találatok',
+              noun: 'regorozás',
+              empty: 'regorozás',
+           }
+         : {
+              title: 'Kommentek',
+              aria: 'Komment találatok',
+              noun: 'komment',
+              empty: 'komment',
+           },
+   );
 
    public readonly query = computed(() => this.search().query ?? null);
    public readonly userIds = computed(() => this.search().userIds ?? []);
@@ -90,6 +111,7 @@ export class ChatCommentSearchComponent {
    public readonly capped = computed(() => this.state() === 'done' && this.comments().length >= this.limit());
    /** Opens the same search in the search page: the textbox for a simple query, the summary and modal otherwise. */
    public readonly searchPageParams = computed(() => {
+      if (this.kind() === 'regorings') return null;
       const context = CommentSearchContext.fromQuery(
          this.query(),
          this.userIds(),
@@ -153,23 +175,29 @@ export class ChatCommentSearchComponent {
       this.rejection.set(null);
       this.state.set('streaming');
       const before = last ? buildBeforeCursor(last.commentBody.time, last.commentBody.disqusId) : undefined;
-      this.subscription = this.commentData
-         .searchCommentsV2EventStream({ ...context, l: remaining }, before)
-         .subscribe({
-            next: (comment) => {
-               const list = this.comments();
-               // The stream may close with the limit reached; anything past it is not shown.
-               if (list.length < context.l) this.comments.set([...list, comment]);
-            },
-            error: () => {
-               this.state.set('error');
-               if (this.comments().length === 0) {
-                  void this.commentData.searchCommentsV2FailureReason(context).then((reason) => {
+      const regorings = this.kind() === 'regorings';
+      const request = { ...context, l: remaining };
+      this.subscription = (
+         regorings
+            ? this.commentData.searchRegoringsEventStream(request, before)
+            : this.commentData.searchCommentsV2EventStream(request, before)
+      ).subscribe({
+         next: (comment) => {
+            const list = this.comments();
+            // The stream may close with the limit reached; anything past it is not shown.
+            if (list.length < context.l) this.comments.set([...list, comment]);
+         },
+         error: () => {
+            this.state.set('error');
+            if (this.comments().length === 0) {
+               void this.commentData
+                  .searchCommentsV2FailureReason(context, regorings ? REGORING_SEARCH : undefined)
+                  .then((reason) => {
                      if (this.state() === 'error' && context === this.context()) this.rejection.set(reason);
                   });
-               }
-            },
-            complete: () => this.state.set('done'),
-         });
+            }
+         },
+         complete: () => this.state.set('done'),
+      });
    }
 }

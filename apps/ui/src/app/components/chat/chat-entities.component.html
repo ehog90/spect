@@ -199,6 +199,34 @@
       <regor-chat-comment-search [search]="search" (userOpened)="openCadreSheet($event)" />
    }
 
+   @for (search of regoringSearches(); track searchKey(search)) {
+      <regor-chat-comment-search kind="regorings" [search]="search" (userOpened)="openCadreSheet($event)" />
+   }
+
+   @if (forumActivities().length > 0) {
+      <div class="src-heatmaps">
+         @for (activity of forumActivities(); track activity.forumId + '/' + activity.days) {
+            <div class="src-forum-activity">
+               <div class="src-cloud-head">
+                  <span class="src-label">
+                     <regor-forum-glyph [forumId]="activity.forumId" [showFallback]="false" />{{
+                        forumName()(activity.forumId)
+                     }}
+                  </span>
+                  <span class="src-block-kind"
+                     ><fa-icon [icon]="['fas', 'diagram-project']" />Fórum-aktivitás · {{ activity.days }} nap</span
+                  >
+               </div>
+               @defer (on viewport) {
+                  <regor-forum-relations-3d [forumId]="activity.forumId" [daysBack]="activity.days" />
+               } @placeholder {
+                  <div class="src-cloud-placeholder" aria-hidden="true"></div>
+               }
+            </div>
+         }
+      </div>
+   }
+
    @if (comments().length > 0) {
       <ul class="src-comments" role="list" aria-label="Kommentek">
          @for (comment of visibleComments(); track comment.commentBody.disqusId) {

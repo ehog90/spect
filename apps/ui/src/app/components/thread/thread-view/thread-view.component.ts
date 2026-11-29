@@ -42,7 +42,8 @@ import { LiveDataService } from '@services/live-data.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 import { fromEvent, merge, Subscription } from 'rxjs';
 import { bufferTime, filter, finalize, map } from 'rxjs/operators';
-import { observeWindowOffset, observeWindowRect, VirtualItem, Virtualizer, windowScroll } from '@tanstack/virtual-core';
+import { elementScroll, observeElementOffset, observeElementRect, VirtualItem, Virtualizer } from '@tanstack/virtual-core';
+import { AppScrollService } from '@services/app-scroll.service';
 import { ForumGlyphComponent } from '../../forum-glyph/forum-glyph.component';
 import { CompactCommentComponent } from '@components/common/compact-comment/compact-comment.component';
 import { UiButtonComponent } from '../../ui/button/ui-button.component';
@@ -96,6 +97,7 @@ export class ThreadViewComponent implements OnInit {
    private readonly store = inject(Store);
    private readonly liveData = inject(LiveDataService);
    private readonly injector = inject(Injector);
+   private readonly appScroll = inject(AppScrollService);
    private readonly freshTimers = new Set<ReturnType<typeof setTimeout>>();
    private typingTimer?: ReturnType<typeof setTimeout>;
    private readonly commentTypingTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -242,7 +244,7 @@ export class ThreadViewComponent implements OnInit {
 
    // #region Virtualization
 
-   public readonly virtualizer = signal<Virtualizer<Window, Element> | null>(null);
+   public readonly virtualizer = signal<Virtualizer<HTMLElement, Element> | null>(null);
    public readonly virtualItems = signal<VirtualItem[]>([]);
    public readonly totalSize = signal(0);
    /** Document offset of the list, which the window virtualizer has to account for. */
@@ -261,15 +263,15 @@ export class ThreadViewComponent implements OnInit {
       });
 
       afterNextRender(() => {
-         const virtualizer: Virtualizer<Window, Element> = new Virtualizer<Window, Element>({
+         const virtualizer: Virtualizer<HTMLElement, Element> = new Virtualizer<HTMLElement, Element>({
             count: 0,
             overscan: OVERSCAN_ROWS,
             estimateSize: () => ROW_ESTIMATE_PX,
-            getScrollElement: () => window,
+            getScrollElement: () => this.appScroll.element,
             getItemKey: (index) => index,
-            observeElementRect: observeWindowRect,
-            observeElementOffset: observeWindowOffset,
-            scrollToFn: windowScroll,
+            observeElementRect,
+            observeElementOffset,
+            scrollToFn: elementScroll,
             onChange: () => this.syncRange(virtualizer),
          });
          const unmount = virtualizer._didMount();
@@ -696,7 +698,7 @@ export class ThreadViewComponent implements OnInit {
    /** Keeps what the user is reading in place when rows are inserted above it. At the top of the list nothing is held. */
    private keepScrollPosition(update: () => void) {
       const virtualizer = this.virtualizer();
-      const scrollY = window.scrollY;
+      const scrollY = this.appScroll.scrollTop;
       const firstVisible =
          virtualizer && scrollY > this.scrollMargin()
             ? virtualizer.getVirtualItems().find((item) => item.end > scrollY)
@@ -716,7 +718,7 @@ export class ThreadViewComponent implements OnInit {
             virtualizer.getVirtualItems();
             const start = virtualizer.measurementsCache[index]?.start;
             if (start !== undefined && Math.abs(start - anchor.start) > 1) {
-               window.scrollBy(0, start - anchor.start);
+               this.appScroll.scrollBy(start - anchor.start);
             }
          },
          { injector: this.injector },
@@ -751,7 +753,7 @@ export class ThreadViewComponent implements OnInit {
       return text;
    }
 
-   private syncRange(virtualizer: Virtualizer<Window, Element>) {
+   private syncRange(virtualizer: Virtualizer<HTMLElement, Element>) {
       const items = virtualizer.getVirtualItems();
       this.virtualItems.set(items);
       this.totalSize.set(virtualizer.getTotalSize());
@@ -761,7 +763,7 @@ export class ThreadViewComponent implements OnInit {
 
    /** Page size scales with how many rows the screen shows, within the API's limits. */
    private viewportPageSize(): number {
-      const rowsPerViewport = Math.ceil(window.innerHeight / ROW_ESTIMATE_PX);
+      const rowsPerViewport = Math.ceil(this.appScroll.viewportHeight / ROW_ESTIMATE_PX);
       return Math.min(MAX_PAGE_SIZE, Math.max(MIN_PAGE_SIZE, rowsPerViewport * PAGE_VIEWPORTS));
    }
 
@@ -770,7 +772,7 @@ export class ThreadViewComponent implements OnInit {
       if (!host) {
          return;
       }
-      const margin = Math.round(host.getBoundingClientRect().top + window.scrollY);
+      const margin = Math.round(this.appScroll.offsetTop(host));
       if (margin !== untracked(() => this.scrollMargin())) {
          this.scrollMargin.set(margin);
       }

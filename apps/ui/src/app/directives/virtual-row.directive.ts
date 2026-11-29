@@ -12,7 +12,7 @@ export class VirtualRowDirective {
    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
    public readonly index = input.required<number>();
-   public readonly virtualizer = input<Virtualizer<Window, Element> | null>(null, {
+   public readonly virtualizer = input<Virtualizer<HTMLElement, Element> | null>(null, {
       alias: 'regorVirtualRowOf',
    });
 

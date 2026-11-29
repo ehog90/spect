@@ -4,6 +4,17 @@
    <span class="chat-backdrop-frog"></span>
 </div>
 <div class="chat" [class.chat-empty]="empty()">
+   <!-- Pinned to the top left, under the navbar, so it is always at hand. -->
+   <button
+      type="button"
+      class="chat-new"
+      (click)="newChat()"
+      [disabled]="empty()"
+      title="Új beszélgetés"
+      aria-label="Új beszélgetés"
+   >
+      <fa-icon [icon]="['fas', 'pen-to-square']" />
+   </button>
    @if (empty()) {
       <section class="chat-welcome" aria-label="Üdvözlés">
          <span class="chat-welcome-frog" aria-hidden="true"></span>
@@ -138,6 +149,8 @@
                               [slidingWordClouds]="m.slidingWordClouds"
                               [heatmaps]="m.heatmaps"
                               [commentSearches]="m.commentSearches"
+                              [regoringSearches]="m.regoringSearches"
+                              [forumActivities]="m.forumActivities"
                            />
                         }
                      </div>
@@ -165,17 +178,6 @@
    }
 
    <div class="composer-dock">
-      <!-- Floats above the composer's right end, so it is always at hand without a header. -->
-      <button
-         type="button"
-         class="chat-new"
-         (click)="newChat()"
-         [disabled]="empty()"
-         title="Új beszélgetés"
-         aria-label="Új beszélgetés"
-      >
-         <fa-icon [icon]="['fas', 'pen-to-square']" />
-      </button>
       @if (!following() && !empty()) {
          <button type="button" class="chat-jump" (click)="jumpToEnd()" aria-label="Ugrás a legújabbra">
             <fa-icon [icon]="['fas', 'arrow-down']" />

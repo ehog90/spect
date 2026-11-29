@@ -1,6 +1,6 @@
 <regor-route-loading-indicator />
 <div class="wrapper">
-   <regor-header [(sidebarOpen)]="sidebarOpen" (brandClick)="openStartPage()" />
+   <regor-header [(sidebarOpen)]="sidebarOpen" />
    <nav id="sidebar" [class.open]="sidebarOpen()" aria-label="Főmenü">
       <div class="sidebar-top">
          <regor-spect-logo [inverseColor]="true" />
@@ -141,10 +141,10 @@
          </div>
       </div>
    </nav>
-   <div id="content">
+   <main id="content" tabindex="-1" cdkScrollable>
       <regor-announcement />
       <router-outlet />
-   </div>
+   </main>
 </div>
 <div class="overlay" [class.active]="sidebarOpen()" (click)="closeSidebar()" aria-hidden="true"></div>
 <regor-toast-container />

@@ -28,12 +28,13 @@ import { SavedSearchDataService } from '@services/data/saved-search-data.service
 import { ModalWindowService } from '@services/modal-window.service';
 import { ToastService } from '@services/toast.service';
 import { ViewportObserverService } from '@services/viewport-observer.service';
+import { AppScrollService } from '@services/app-scroll.service';
 import {
-   observeWindowOffset,
-   observeWindowRect,
+   elementScroll,
+   observeElementOffset,
+   observeElementRect,
    VirtualItem,
    Virtualizer,
-   windowScroll,
 } from '@tanstack/virtual-core';
 import { fromEvent, merge, Subject, Subscription } from 'rxjs';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
@@ -83,6 +84,7 @@ export class CommentSearchComponent {
    private readonly modalWindowService = inject(ModalWindowService);
    private readonly savedSearchDataService = inject(SavedSearchDataService);
    private readonly toastService = inject(ToastService);
+   private readonly appScroll = inject(AppScrollService);
 
    // #region Properties (6)
 
@@ -133,7 +135,7 @@ export class CommentSearchComponent {
 
    private readonly listHost = viewChild<ElementRef<HTMLElement>>('listHost');
    private readonly layoutHost = viewChild<ElementRef<HTMLElement>>('layoutHost');
-   public readonly virtualizer = signal<Virtualizer<Window, Element> | null>(null);
+   public readonly virtualizer = signal<Virtualizer<HTMLElement, Element> | null>(null);
    public readonly virtualItems = signal<VirtualItem[]>([]);
    public readonly totalSize = signal(0);
    /** Document offset of the list, which the window virtualizer has to account for. */
@@ -224,8 +226,8 @@ export class CommentSearchComponent {
 
    public onFilterInput(event: Event) {
       this.filterText.set((event.target as HTMLInputElement).value);
-      if (window.scrollY > this.scrollMargin()) {
-         window.scrollTo({ top: Math.max(0, this.scrollMargin() - LIST_TOP_CLEARANCE_PX) });
+      if (this.appScroll.scrollTop > this.scrollMargin()) {
+         this.appScroll.scrollTo({ top: Math.max(0, this.scrollMargin() - LIST_TOP_CLEARANCE_PX) });
       }
    }
 
@@ -326,15 +328,15 @@ export class CommentSearchComponent {
       const destroyRef = inject(DestroyRef);
 
       afterNextRender(() => {
-         const virtualizer: Virtualizer<Window, Element> = new Virtualizer<Window, Element>({
+         const virtualizer: Virtualizer<HTMLElement, Element> = new Virtualizer<HTMLElement, Element>({
             count: 0,
             overscan: OVERSCAN_ROWS,
             estimateSize: () => ROW_ESTIMATE_PX,
-            getScrollElement: () => window,
+            getScrollElement: () => this.appScroll.element,
             getItemKey: (index) => index,
-            observeElementRect: observeWindowRect,
-            observeElementOffset: observeWindowOffset,
-            scrollToFn: windowScroll,
+            observeElementRect,
+            observeElementOffset,
+            scrollToFn: elementScroll,
             onChange: () => this.syncRange(virtualizer),
          });
          const unmount = virtualizer._didMount();
@@ -381,7 +383,7 @@ export class CommentSearchComponent {
       });
    }
 
-   private syncRange(virtualizer: Virtualizer<Window, Element>) {
+   private syncRange(virtualizer: Virtualizer<HTMLElement, Element>) {
       this.virtualItems.set(virtualizer.getVirtualItems());
       this.totalSize.set(virtualizer.getTotalSize());
    }
@@ -391,7 +393,7 @@ export class CommentSearchComponent {
       if (!host) {
          return;
       }
-      const margin = Math.round(host.getBoundingClientRect().top + window.scrollY);
+      const margin = Math.round(this.appScroll.offsetTop(host));
       if (margin !== untracked(() => this.scrollMargin())) {
          this.scrollMargin.set(margin);
       }

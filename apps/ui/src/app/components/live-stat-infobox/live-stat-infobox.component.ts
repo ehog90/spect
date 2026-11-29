@@ -2,35 +2,34 @@ import { Component, Signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TickEvent } from '@app/types/live.type';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { concat, filter, map, of, switchMap, timer } from 'rxjs';
 import { LiveDataService } from './../../services/live-data.service';
 
 const FLASH_TIMEOUT_MS = 200;
 
+type LiveStat = {
+   readonly label: string;
+   readonly icon: IconProp;
+   readonly count: Signal<number>;
+   readonly incoming: Signal<boolean>;
+};
+
 @Component({
    selector: 'regor-live-stat-infobox',
    template: `
-      <div class="ls-panel">
-         <span class="ls-title">Megnyitás óta</span>
-         <div class="ls-stats">
-            <span [class.incoming]="commentsIncoming()" class="ls-stat" title="Kommentek">
-               <fa-icon icon="comments" class="ls-ico" />
-               <b>{{ liveDataService.commentsCount() }}</b>
-            </span>
-            <span [class.incoming]="upvotesIncoming()" class="ls-stat" title="Upvote-ok">
-               <fa-icon icon="thumbs-up" class="ls-ico" />
-               <b>{{ liveDataService.upvotesCount() }}</b>
-            </span>
-            <span [class.incoming]="downvotesIncoming()" class="ls-stat" title="Downvote-ok">
-               <fa-icon icon="thumbs-down" class="ls-ico" />
-               <b>{{ liveDataService.downvotesCount() }}</b>
-            </span>
-            <span [class.incoming]="typingsIncoming()" class="ls-stat" title="Gépelések">
-               <fa-icon icon="keyboard" class="ls-ico" />
-               <b>{{ liveDataService.typingsCount() }}</b>
-            </span>
-         </div>
-      </div>
+      <section class="ls-panel" aria-labelledby="ls-title">
+         <span class="ls-title" id="ls-title">Megnyitás óta</span>
+         <ul class="ls-stats">
+            @for (stat of stats; track stat.label) {
+               <li class="ls-stat" [class.incoming]="stat.incoming()" [title]="stat.label">
+                  <fa-icon [icon]="stat.icon" class="ls-ico" />
+                  <b>{{ stat.count() }}</b>
+                  <span class="ls-sr-only">{{ stat.label }}</span>
+               </li>
+            }
+         </ul>
+      </section>
    `,
    styleUrls: ['./live-stat-infobox.component.scss'],
    imports: [FaIconComponent],
@@ -38,7 +37,7 @@ const FLASH_TIMEOUT_MS = 200;
 export class LiveStatInfoboxComponent {
    liveDataService = inject(LiveDataService);
 
-   // #region Properties (4)
+   // #region Properties (5)
 
    public readonly commentsIncoming = this.flashOn((tick) => tick.eventType === 'COMMENT');
    public readonly downvotesIncoming = this.flashOn(
@@ -49,7 +48,34 @@ export class LiveStatInfoboxComponent {
       (tick) => tick.eventType === 'VOTE' && tick.voteDirection === 1,
    );
 
-   // #endregion Properties (4)
+   public readonly stats: readonly LiveStat[] = [
+      {
+         label: 'Kommentek',
+         icon: 'comments',
+         count: this.liveDataService.commentsCount,
+         incoming: this.commentsIncoming,
+      },
+      {
+         label: 'Upvote-ok',
+         icon: 'thumbs-up',
+         count: this.liveDataService.upvotesCount,
+         incoming: this.upvotesIncoming,
+      },
+      {
+         label: 'Downvote-ok',
+         icon: 'thumbs-down',
+         count: this.liveDataService.downvotesCount,
+         incoming: this.downvotesIncoming,
+      },
+      {
+         label: 'Gépelések',
+         icon: 'keyboard',
+         count: this.liveDataService.typingsCount,
+         incoming: this.typingsIncoming,
+      },
+   ];
+
+   // #endregion Properties (5)
 
    // #region Constructors (1)
 

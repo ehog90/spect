@@ -231,6 +231,44 @@
             </button>
          </div>
       </div>
+
+      <div class="uf-field">
+         <div class="uf-field-head">
+            <span class="uf-input-label">Egyéb nevek</span>
+            <span class="uf-current">{{ user.otherNames?.length ?? 0 }} db</span>
+         </div>
+         @if (user.otherNames?.length) {
+            <div class="uf-chips">
+               @for (name of user.otherNames; track name) {
+                  <span class="uf-chip">
+                     {{ name }}
+                     <button type="button" class="uf-chip-remove" (click)="removeOtherName(name)" title="Törlés">
+                        <fa-icon icon="trash" />
+                     </button>
+                  </span>
+               }
+            </div>
+         }
+         <div class="uf-input">
+            <input
+               type="text"
+               class="uf-text"
+               placeholder="Egyéb név hozzáadása"
+               [ngModel]="otherNameDraft()"
+               (ngModelChange)="otherNameDraft.set($event)"
+               (keyup.enter)="addOtherName()"
+            />
+            <button
+               type="button"
+               class="uf-icon-btn"
+               (click)="addOtherName()"
+               [disabled]="!otherNameDraft().trim()"
+               title="Hozzáadás"
+            >
+               <fa-icon icon="save" />
+            </button>
+         </div>
+      </div>
    </section>
 
    <section class="uf-section">

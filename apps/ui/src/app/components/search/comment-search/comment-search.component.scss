@@ -1,5 +1,5 @@
-// Keep in sync with `$navbar-height` in app.component.scss (+ a small gap).
-$sticky-top: 4.7rem;
+// The page scrolls inside `#content` (below the header), so this is just the gap under the header.
+$sticky-top: 0.45rem;
 $two-column: 1400px;
 
 :host {
@@ -104,7 +104,7 @@ $two-column: 1400px;
    @media (min-width: $two-column) {
       position: sticky;
       top: $sticky-top;
-      max-height: calc(100dvh - #{$sticky-top} - 1rem);
+      max-height: calc(100dvh - 4.25rem - #{$sticky-top} - 1rem); // header + gap + breathing room
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;

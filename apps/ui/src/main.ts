@@ -16,7 +16,8 @@ import { MediaDataService } from './app/services/data/media-data.service';
 import { VoteService } from '@services/data/vote.service';
 import { FirebaseService } from '@services/firebase.service';
 import { CommentBackfillDataService } from '@services/data/comment-backfill-data.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, ViewportScroller } from '@angular/common';
+import { AppViewportScroller } from '@services/app-scroll.service';
 import { withInMemoryScrolling, provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { routes } from '@eouting/routes';
@@ -100,6 +101,7 @@ bootstrapApplication(AppComponent, {
       ),
       provideHttpClient(withInterceptorsFromDi()),
       provideRouter(routes, withInMemoryScrolling({ anchorScrolling: 'enabled' })),
+      { provide: ViewportScroller, useClass: AppViewportScroller },
       BackendService,
       UserManagementService,
       UserStatusService,

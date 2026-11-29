@@ -1,8 +1,14 @@
-<section class="ccs" [class.ccs-live]="state() === 'streaming'" aria-label="Komment találatok">
+<section class="ccs" [class.ccs-live]="state() === 'streaming'" [attr.aria-label]="labels().aria">
    <header class="ccs-head">
-      <span class="ccs-icon" aria-hidden="true"><fa-icon [icon]="['fas', 'magnifying-glass']" /></span>
+      <span class="ccs-icon" aria-hidden="true">
+         @if (kind() === 'regorings') {
+            <span class="ccs-frog"></span>
+         } @else {
+            <fa-icon [icon]="['fas', 'magnifying-glass']" />
+         }
+      </span>
       <div class="ccs-heading">
-         <span class="ccs-title">Kommentek</span>
+         <span class="ccs-title">{{ labels().title }}</span>
          <span class="ccs-status" aria-live="polite">
             @switch (state()) {
                @case ('streaming') {
@@ -93,7 +99,9 @@
       @if (unfiltered()) {
          <div class="ccs-facet">
             <dt><fa-icon [icon]="['fas', 'clock']" /><span class="ccs-label">Rákeresett</span></dt>
-            <dd><span class="ccs-chip">Legfrissebb kommentek, minden fórumból</span></dd>
+            <dd>
+               <span class="ccs-chip">Legfrissebb {{ labels().title.toLowerCase() }}, minden fórumból</span>
+            </dd>
          </div>
       }
       <div class="ccs-facet ccs-facet-limit">
@@ -120,7 +128,12 @@
       </div>
    } @else if (state() === 'done') {
       <p class="ccs-empty">
-         <fa-icon [icon]="['fas', 'comment-slash']" />Ezekkel a feltételekkel nincs komment.
+         @if (kind() === 'regorings') {
+            <span class="ccs-frog ccs-frog-inline"></span>
+         } @else {
+            <fa-icon [icon]="['fas', 'comment-slash']" />
+         }
+         Ezekkel a feltételekkel nincs {{ labels().empty }}.
       </p>
    }
 
@@ -144,7 +157,7 @@
          @if (rejection(); as reason) {
             A szerver elutasította a keresést: {{ reason }}
          } @else {
-            {{ comments().length > 0 ? 'A keresés megszakadt.' : 'Nem sikerült betölteni a kommenteket.' }}
+            {{ comments().length > 0 ? 'A keresés megszakadt.' : 'Nem sikerült betölteni a találatokat.' }}
             <button type="button" class="ccs-btn" (click)="comments().length > 0 ? resume() : retry()">
                {{ comments().length > 0 ? 'Folytatás' : 'Újra' }}
             </button>
@@ -154,7 +167,7 @@
 
    @if (hidden() > 0) {
       <button type="button" class="ccs-btn ccs-more" (click)="showAll.set(true)">
-         <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} komment
+         <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} {{ labels().noun }}
       </button>
    }
 </section>

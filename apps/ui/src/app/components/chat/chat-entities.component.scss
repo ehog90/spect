@@ -42,6 +42,7 @@
 }
 
 .src-heatmap,
+.src-forum-activity,
 .src-cloud {
    display: flex;
    flex-direction: column;
@@ -53,6 +54,7 @@
    border: 1px solid rgba(var(--bs-primary-rgb), 0.16);
    background: rgba(var(--bs-primary-rgb), 0.04);
 
+   regor-forum-relations-3d,
    regor-chat-heatmap,
    regor-cadre-word-cloud,
    regor-sliding-word-cloud {

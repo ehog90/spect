@@ -1,5 +1,9 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { AppScrollService } from '@services/app-scroll.service';
 import { CommentSearchContext } from './entities/comment-search-context';
 import { Store } from '@ngxs/store';
 
@@ -31,6 +35,7 @@ import { RefreshNotificationStatus } from './store/notification/notification.act
       RouterOutlet,
       ToastContainerComponent,
       RouteLoadingIndicatorComponent,
+      CdkScrollable,
    ],
 })
 export class AppComponent implements OnInit {
@@ -38,6 +43,7 @@ export class AppComponent implements OnInit {
    readonly liveDataService = inject(LiveDataService);
    private readonly router = inject(Router);
    private readonly store = inject(Store);
+   private readonly appScroll = inject(AppScrollService);
 
    // #region Properties (3)
 
@@ -78,7 +84,16 @@ export class AppComponent implements OnInit {
 
    // #region Constructors (1)
 
-   constructor() {}
+   constructor() {
+      // The page scrolls inside `#content`, and the keyboard (arrows, Page Up/Down, Space) only scrolls a container
+      // that holds focus. So after each navigation, focus lands in the content unless the user is somewhere useful.
+      this.router.events
+         .pipe(
+            filter((event) => event instanceof NavigationEnd),
+            takeUntilDestroyed(),
+         )
+         .subscribe(() => this.focusContentIfIdle());
+   }
 
    // #endregion Constructors (1)
 
@@ -107,7 +122,7 @@ export class AppComponent implements OnInit {
 
    // #endregion Public Accessors (1)
 
-   // #region Public Methods (8)
+   // #region Public Methods (7)
 
    public clearSearchString() {
       this.searchString = null;
@@ -124,10 +139,6 @@ export class AppComponent implements OnInit {
    public ngOnInit() {
       this.liveDataService.startTicks();
       this.store.dispatch(new RefreshNotificationStatus());
-   }
-
-   public openStartPage() {
-      this.router.navigate(['']);
    }
 
    public searchInComments() {
@@ -168,5 +179,17 @@ export class AppComponent implements OnInit {
       this.handleVisibilityChanges();
    }
 
-   // #endregion Public Methods (8)
+   // #endregion Public Methods (7)
+
+   // #region Private Methods (1)
+
+   private focusContentIfIdle() {
+      const active = document.activeElement;
+      const idle = !active || active === document.body || !!active.closest('#sidebar, regor-header');
+      if (idle) {
+         this.appScroll.element.focus({ preventScroll: true });
+      }
+   }
+
+   // #endregion Private Methods (1)
 }

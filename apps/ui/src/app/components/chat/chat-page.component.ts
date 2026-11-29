@@ -20,7 +20,9 @@ import type {
    ChatToolStep,
    ChatUserMessage,
 } from '@app/types/chat.type';
-import { CHAT_WAITING_QUIPS, loadChat, nextQuip, saveChat, toolSteps } from '@helpers/chat.helper';
+import { CHAT_WAITING_QUIPS, loadChat, nextQuip, saveChat } from '@helpers/chat.helper';
+import { applyToolEvent, toolSteps } from '@helpers/chat-tool.helper';
+import { AppScrollService } from '@services/app-scroll.service';
 import { ChatDataService } from '@services/data/chat-data.service';
 import { Subscription, fromEvent } from 'rxjs';
 import { ChatEntitiesComponent } from './chat-entities.component';
@@ -47,6 +49,7 @@ export class ChatPageComponent {
    private readonly chat = inject(ChatDataService);
    private readonly injector = inject(Injector);
    private readonly destroyRef = inject(DestroyRef);
+   private readonly appScroll = inject(AppScrollService);
 
    private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
 
@@ -103,7 +106,9 @@ export class ChatPageComponent {
 
       effect(() => saveChat(this.conversationId(), this.messages()));
 
-      fromEvent(window, 'scroll', { passive: true })
+      // `#content` (the page's scroll container) exists before routed pages are created.
+      this.appScroll
+         .scroll$()
          .pipe(takeUntilDestroyed())
          .subscribe(() => this.following.set(this.nearBottom()));
 
@@ -158,6 +163,8 @@ export class ChatPageComponent {
          slidingWordClouds: [],
          heatmaps: [],
          commentSearches: [],
+         regoringSearches: [],
+         forumActivities: [],
          stopReason: null,
          error: null,
          question,
@@ -331,7 +338,9 @@ export class ChatPageComponent {
             message.wordClouds.length +
             message.slidingWordClouds.length +
             message.heatmaps.length +
-            message.commentSearches.length >
+            message.commentSearches.length +
+            message.regoringSearches.length +
+            message.forumActivities.length >
          0
       );
    }
@@ -346,13 +355,7 @@ export class ChatPageComponent {
             this.conversationId.set(event.conversationId);
             break;
          case 'tool':
-            this.update(id, (m) => {
-               const index = m.tools.findIndex((t) => t.id === event.id);
-               const run = { id: event.id, name: event.name, status: event.status };
-               const tools =
-                  index === -1 ? [...m.tools, run] : m.tools.map((t, i) => (i === index ? run : t));
-               return { ...m, tools };
-            });
+            this.update(id, (m) => ({ ...m, tools: applyToolEvent(m.tools, event) }));
             break;
          case 'text':
             this.pendingText += event.delta;
@@ -380,6 +383,8 @@ export class ChatPageComponent {
                slidingWordClouds: r.slidingWordClouds ?? [],
                heatmaps: r.heatmaps ?? [],
                commentSearches: r.commentSearches ?? [],
+               regoringSearches: r.regoringSearches ?? [],
+               forumActivities: r.forumActivities ?? [],
                stopReason: r.stopReason,
                finishedAt: Date.now(),
             });
@@ -428,14 +433,13 @@ export class ChatPageComponent {
    }
 
    private nearBottom(): boolean {
-      const doc = document.documentElement;
-      return window.innerHeight + window.scrollY >= doc.scrollHeight - FOLLOW_THRESHOLD;
+      return this.appScroll.isNearBottom(FOLLOW_THRESHOLD);
    }
 
    private scrollToEnd(behavior: ScrollBehavior): void {
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({
-         top: document.documentElement.scrollHeight,
+      this.appScroll.scrollTo({
+         top: this.appScroll.element.scrollHeight,
          behavior: reduced ? 'instant' : behavior,
       });
    }

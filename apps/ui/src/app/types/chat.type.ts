@@ -34,12 +34,17 @@ export type ChatResponse = {
    heatmaps: ChatHeatmap[];
    /** Comment lists asked for (show, list); the UI streams the comments itself. */
    commentSearches: ChatCommentSearch[];
+   /** Regoring lists asked for; the UI streams them itself, as for `commentSearches`. */
+   regoringSearches: ChatCommentSearch[];
+   /** Forum relation graphs asked for (`GET /api/votes/forum-relations`); drawn with the 3D mesh. */
+   forumActivities: ChatForumActivity[];
    stopReason: ChatStopReason;
 };
 
 /**
  * Parameters of `GET /api/comments/search-v2-sse`: a user's or a forum's last comments, a user's comments in a forum,
- * or the comments matching a text query. Every filter may be empty, but not all of them.
+ * or the comments matching a text query. Every filter may be empty, but not all of them. A `regoringSearches` block
+ * has the same shape, for `GET /api/comments/search-regorings-sse`.
  */
 export type ChatCommentSearch = {
    /** The normalised text query, or `null` when only authors or forums are listed. */
@@ -57,6 +62,12 @@ export type ChatCadreSheet = {
 export type ChatHeatmap = {
    userId: string | null;
    label: string | null;
+};
+
+/** Parameters of `GET /api/votes/forum-relations`. */
+export type ChatForumActivity = {
+   forumId: string;
+   days: number;
 };
 
 /** Parameters of `GET /api/media/by-user/{userId}`. */
@@ -89,19 +100,24 @@ export type ChatSlidingWordCloud = {
 
 export type ChatToolStatus = 'started' | 'succeeded' | 'failed';
 
+/** The `tool` event: a tool Claude runs started, succeeded or failed. */
+export type ChatToolEvent = {
+   /** Identifies one tool call: `started` and `succeeded` / `failed` of the same call share it. */
+   id: string;
+   /** The tool Claude runs; `toolLabel` turns it into a progress label. */
+   name: string;
+   status: ChatToolStatus;
+};
+
 /** One event of the streamed answer. */
 export type ChatEvent =
    | { type: 'conversation'; conversationId: string }
-   | { type: 'tool'; id: string; name: string; status: ChatToolStatus }
+   | ({ type: 'tool' } & ChatToolEvent)
    | { type: 'text'; delta: string }
    | { type: 'done'; response: ChatResponse };
 
 /** One tool run of an answer, as far as the stream has told. */
-export type ChatToolRun = {
-   id: string;
-   name: string;
-   status: ChatToolStatus;
-};
+export type ChatToolRun = ChatToolEvent;
 
 /** Tool runs that share a progress label, shown as one step. */
 export type ChatToolStep = {
@@ -136,6 +152,8 @@ export type ChatAssistantMessage = {
    slidingWordClouds: ChatSlidingWordCloud[];
    heatmaps: ChatHeatmap[];
    commentSearches: ChatCommentSearch[];
+   regoringSearches: ChatCommentSearch[];
+   forumActivities: ChatForumActivity[];
    stopReason: ChatStopReason;
    /** Shown when `state` is `error`. */
    error: string | null;

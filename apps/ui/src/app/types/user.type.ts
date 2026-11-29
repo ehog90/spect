@@ -56,6 +56,7 @@ export type User = {
    lastKnownNames: UserName;
    label: null | string;
    customName: null | string;
+   otherNames?: string[] | null;
    about: null | string;
    joinDate: Date | string;
    lastSeen: Date | string;

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { ChatEvent, ChatResponse } from '@app/types/chat.type';
+import type { ChatEvent, ChatResponse, ChatToolStatus } from '@app/types/chat.type';
 import { Observable } from 'rxjs';
 
 const CHAT_URL = '/api/chat';
@@ -32,7 +32,7 @@ export class ChatDataService {
                      type: 'tool',
                      id: String(payload['id']),
                      name: String(payload['name']),
-                     status: payload['status'] as 'started' | 'succeeded' | 'failed',
+                     status: payload['status'] as ChatToolStatus,
                   });
                   break;
                case 'text':

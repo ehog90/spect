@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { EssentialDataService } from '@services/data/essential-data.service';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type {
    ChatCadreSheet,
    ChatCommentSearch,
+   ChatForumActivity,
    ChatHeatmap,
    ChatThread,
    ChatUserImages,
@@ -23,6 +26,7 @@ import { SlidingWordCloudComponent } from '../cadre-sheets/word-cloud/sliding-wo
 import { ChatCommentSearchComponent } from './chat-comment-search.component';
 import { ChatHeatmapComponent } from './chat-heatmap.component';
 import { ChatUserImagesComponent } from './chat-user-images.component';
+import { ForumRelations3dComponent } from '../interactions/forum-relations-3d/forum-relations-3d.component';
 import { ForumGlyphComponent } from '../forum-glyph/forum-glyph.component';
 
 /** Comments listed before "még N". */
@@ -48,6 +52,7 @@ const KNOWN_DATE_FROM = Date.UTC(2000, 0, 1);
       ChatHeatmapComponent,
       ChatCommentSearchComponent,
       ChatUserImagesComponent,
+      ForumRelations3dComponent,
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -61,6 +66,8 @@ export class ChatEntitiesComponent {
    public readonly slidingWordClouds = input<ChatSlidingWordCloud[]>([]);
    public readonly heatmaps = input<ChatHeatmap[]>([]);
    public readonly commentSearches = input<ChatCommentSearch[]>([]);
+   public readonly regoringSearches = input<ChatCommentSearch[]>([]);
+   public readonly forumActivities = input<ChatForumActivity[]>([]);
 
    /** Identity of a search block: the same query is the same block, so its stream is not restarted. */
    public searchKey(search: ChatCommentSearch): string {
@@ -68,6 +75,13 @@ export class ChatEntitiesComponent {
    }
 
    private readonly modal = inject(ModalWindowService);
+   private readonly watchedForums = toSignal(inject(EssentialDataService).getWatchedForums(), { initialValue: [] });
+
+   /** Name of a forum by its id; the id itself until the forums are loaded or when it is unknown. */
+   public readonly forumName = computed(() => {
+      const names = new Map(this.watchedForums().map((forum) => [forum.disqusID, forum.name]));
+      return (forumId: string) => names.get(forumId) || forumId;
+   });
 
    public readonly showAllComments = signal(false);
 
