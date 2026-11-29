@@ -1,12 +1,6 @@
 import { UserStatus } from '@ehog90/spect-entities';
-import {
-  Controller,
-  Get,
-  Query,
-} from '@nestjs/common';
-import {
-  ApiTags,
-} from '@nestjs/swagger';
+import { Controller, Get, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 
 import { DisqusUser } from '../../../disqus-fetcher/entities/user.types';
 import { UserFetcherService } from '../../../disqus-fetcher/services/user-fetcher/user-fetcher.service';

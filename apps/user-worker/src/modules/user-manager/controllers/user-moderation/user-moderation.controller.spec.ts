@@ -1,5 +1,8 @@
-import { INestApplication } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +14,7 @@ import { FindUsersByLabelQuery } from '../../queries/find-users-by-label.query';
 import { UserModerationController } from './user-moderation.controller';
 
 describe('UserModerationController', () => {
-  let app: INestApplication;
+  let app: NestFastifyApplication;
   let baseUrl: string;
   const commandBus = { execute: vi.fn() };
   const queryBus = { execute: vi.fn() };
@@ -24,8 +27,11 @@ describe('UserModerationController', () => {
         { provide: QueryBus, useValue: queryBus },
       ],
     }).compile();
-    app = moduleRef.createNestApplication({ logger: false });
-    await app.listen(0);
+    app = moduleRef.createNestApplication<NestFastifyApplication>(
+      new FastifyAdapter(),
+      { logger: false },
+    );
+    await app.listen(0, '127.0.0.1');
     const { port } = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${port}`;
   });

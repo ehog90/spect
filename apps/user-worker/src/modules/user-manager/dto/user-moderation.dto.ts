@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+export class AddUserOtherNameDto {
+  @ApiProperty({
+    description: 'Name to add; duplicates are ignored case-insensitively',
+  })
+  name: string;
+}
+
 export class UserNamesDto {
   @ApiProperty({ description: 'Last known display name' })
   d: string;
@@ -49,6 +56,12 @@ export class UserResponseDto {
 
   @ApiPropertyOptional({ description: 'Custom display name' })
   cn?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Other known names of the user',
+  })
+  otherNames?: string[];
 
   @ApiProperty()
   about: string;

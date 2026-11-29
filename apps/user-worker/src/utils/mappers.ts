@@ -6,7 +6,10 @@ import {
 } from '../modules/user-manager/dto/user-moderation.dto';
 import { UserSections } from '../modules/mongo/services/user-moderation-dao/user-moderation-dao.service';
 
-export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
+// ICachedUser extended with the other names of the user (`on`).
+export type CachedUser = ICachedUser & { on?: string[] };
+
+export function mapMongoDocumentToCachedUser(user: User): CachedUser {
   return {
     b: user.blocked,
     un: user.names.u,
@@ -14,6 +17,7 @@ export function mapMongoDocumentToCachedUser(user: User): ICachedUser {
     l: user.label,
     a: user.about,
     cn: user.cn,
+    on: user.otherNames,
     li: user.li,
     ls: user.lastSeen,
     jd: user.joinDate,
@@ -53,6 +57,7 @@ export function mapUserToModerationResponse(
     flagbot: user.flagbot ?? false,
     label: user.label,
     cn: user.cn,
+    otherNames: user.otherNames,
     about: user.about,
     joinDate: user.joinDate,
     lastSeen: user.lastSeen,

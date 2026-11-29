@@ -10,6 +10,8 @@ import { UserController } from './controllers/user/user.controller';
 import { UserModerationController } from './controllers/user-moderation/user-moderation.controller';
 import { CommentEventHandler } from './handlers/comment.handler';
 import { RefreshUserCacheHandler } from './handlers/refresh-user-cache.handler';
+import { AddUserOtherNameHandler } from './handlers/user-moderation/add-user-other-name.handler';
+import { RemoveUserOtherNameHandler } from './handlers/user-moderation/remove-user-other-name.handler';
 import { ClearUserCustomNameHandler } from './handlers/user-moderation/clear-user-custom-name.handler';
 import { ClearUserLabelHandler } from './handlers/user-moderation/clear-user-label.handler';
 import { FindFlagbottedUsersHandler } from './handlers/user-moderation/find-flagbotted-users.handler';
@@ -37,6 +39,8 @@ import { UserManagerService } from './services/user-manager/user-manager.service
     ClearUserLabelHandler,
     SetUserCustomNameHandler,
     ClearUserCustomNameHandler,
+    AddUserOtherNameHandler,
+    RemoveUserOtherNameHandler,
     SetUserBlockedHandler,
     SetUserFlagbotHandler,
     FindUsersByLabelHandler,

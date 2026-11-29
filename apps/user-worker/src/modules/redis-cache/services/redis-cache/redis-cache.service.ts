@@ -24,6 +24,9 @@ const REBUILD_BATCH_SIZE = 500;
 const FLAGBOT_CHANGED_CHANNEL = 'spect:flagbot-changed';
 // Sorted set of userId -> lastSeen (epoch ms), used to rank search results by recent activity.
 const LAST_SEEN_KEY = 'user-last-seen';
+// Keyword indexes of the higher-priority name sources; same layout as RedisKey.KEYWORD ("K.<token>").
+const CUSTOM_NAME_KEYWORD_PREFIX = 'CN.';
+const OTHER_NAME_KEYWORD_PREFIX = 'ON.';
 
 @Injectable()
 export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
@@ -109,10 +112,17 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     return uniq(keys);
   }
 
+  // Ranking: custom name match, then other names match, then display name / username (keyword) match.
+  // Within a tier: more matched keywords first, then most recent activity.
   public async searchForUsers(
     searchString: string,
   ): Promise<{ keys: string[]; userIds: string[] }> {
     const keys = await this.searchForKeys(searchString);
+    const tokens = tokenizeKeywords(searchString);
+    const [customNameUsers, otherNameUsers] = await Promise.all([
+      this.findUsersByKeywordPrefix(CUSTOM_NAME_KEYWORD_PREFIX, tokens),
+      this.findUsersByKeywordPrefix(OTHER_NAME_KEYWORD_PREFIX, tokens),
+    ]);
     // Commands issued in the same tick are pipelined by node-redis: one round-trip.
     const membersPerKey = await Promise.all(
       keys.map((key) => this.redisClient.sMembers(key)),
@@ -125,18 +135,38 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     }
     const userIds = [...keysCount.keys()];
     const lastSeen = await this.getLastSeenScores(userIds);
+    const tierOf = (userId: string) =>
+      customNameUsers.has(userId) ? 1 : otherNameUsers.has(userId) ? 2 : 3;
     const ordered = userIds
       .map((userId, index) => ({
         userId,
+        tier: tierOf(userId),
         count: keysCount.get(userId),
         lastSeen: lastSeen[index],
       }))
-      .sort((a, b) => b.count - a.count || b.lastSeen - a.lastSeen);
+      .sort(
+        (a, b) =>
+          a.tier - b.tier || b.count - a.count || b.lastSeen - a.lastSeen,
+      );
 
     return {
       userIds: ordered.map((x) => x.userId),
       keys,
     };
+  }
+
+  private async findUsersByKeywordPrefix(
+    prefix: string,
+    tokens: string[],
+  ): Promise<Set<string>> {
+    const keyGroups = await Promise.all(
+      tokens.map((token) => this.redisClient.keys(`${prefix}${token}*`)),
+    );
+    const keys = uniq(keyGroups.flat());
+    const members = await Promise.all(
+      keys.map((key) => this.redisClient.sMembers(key)),
+    );
+    return new Set(members.flat());
   }
 
   // Users missing from the index (e.g. before the first full rebuild) score 0, so they rank last among equal matches.
@@ -211,6 +241,8 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     const toRemove = [
       getAllRedisKeys(RedisKey.USER),
       getAllRedisKeys(RedisKey.KEYWORD),
+      `${CUSTOM_NAME_KEYWORD_PREFIX}*`,
+      `${OTHER_NAME_KEYWORD_PREFIX}*`,
     ];
     for (const keysToRemove of toRemove) {
       const keys = await this.redisClient.keys(keysToRemove);
@@ -256,11 +288,19 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     batch: ReturnType<RedisClientType<any>['multi']>,
     user: User,
   ) {
-    const keywordSource = user.cn ? [...user.kw, user.cn] : user.kw;
-    const keywords = keywordSource
-      .map((kw) => tokenizeKeywords(kw))
-      .reduce((prev, curr) => [...prev, ...curr], [])
-      .filter((kw) => kw.length > 0);
+    const tokensOf = (names: string[]) =>
+      uniq(
+        names
+          .flatMap((name) => tokenizeKeywords(name))
+          .filter((kw) => kw.length > 0),
+      );
+    const customNameTokens = tokensOf(user.cn ? [user.cn] : []);
+    const otherNameTokens = tokensOf(user.otherNames ?? []);
+    const keywords = tokensOf([
+      ...user.kw,
+      ...(user.cn ? [user.cn] : []),
+      ...(user.otherNames ?? []),
+    ]);
     const userData = mapMongoDocumentToCachedUser(user);
     batch.set(
       getRedisKey(RedisKey.USER, user.userId),
@@ -270,9 +310,15 @@ export class RedisCacheService implements OnModuleInit, OnApplicationShutdown {
     if (!Number.isNaN(lastSeen)) {
       batch.zAdd(LAST_SEEN_KEY, { score: lastSeen, value: user.userId });
     }
-    for (const kw of uniq(keywords)) {
+    for (const kw of keywords) {
       const keywordRedisKey = getRedisKey(RedisKey.KEYWORD, kw);
       batch.sAdd(keywordRedisKey, user.userId);
+    }
+    for (const kw of customNameTokens) {
+      batch.sAdd(`${CUSTOM_NAME_KEYWORD_PREFIX}${kw}`, user.userId);
+    }
+    for (const kw of otherNameTokens) {
+      batch.sAdd(`${OTHER_NAME_KEYWORD_PREFIX}${kw}`, user.userId);
     }
   }
 

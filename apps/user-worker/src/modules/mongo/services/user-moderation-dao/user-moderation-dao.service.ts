@@ -47,6 +47,25 @@ export class UserModerationDaoService {
     return this.updateAndRead(userId, { $unset: { cn: '' } });
   }
 
+  // Case-insensitive de-dupe: the filter only matches when no existing name equals it ignoring case.
+  public addOtherName(userId: string, otherName: string): Promise<User | null> {
+    return this.updateAndRead(
+      userId,
+      { $push: { otherNames: otherName } },
+      { otherNames: { $not: exactCaseInsensitive(otherName) } },
+    );
+  }
+
+  // Removes every stored variant that equals the name ignoring case.
+  public removeOtherName(
+    userId: string,
+    otherName: string,
+  ): Promise<User | null> {
+    return this.updateAndRead(userId, {
+      $pull: { otherNames: exactCaseInsensitive(otherName) },
+    });
+  }
+
   public setBlocked(userId: string, blocked: boolean): Promise<User | null> {
     return this.updateAndRead(userId, { $set: { blocked } });
   }
@@ -76,8 +95,15 @@ export class UserModerationDaoService {
   private async updateAndRead(
     userId: string,
     update: Record<string, unknown>,
+    extraFilter: Record<string, unknown> = {},
   ): Promise<User | null> {
-    await this.userModel.updateOne({ userId }, update, { upsert: false });
+    await this.userModel.updateOne({ userId, ...extraFilter }, update, {
+      upsert: false,
+    });
     return this.userModel.findOne({ userId }, projectionFor()).lean<User>();
   }
+}
+
+function exactCaseInsensitive(value: string): RegExp {
+  return new RegExp(`^${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
 }

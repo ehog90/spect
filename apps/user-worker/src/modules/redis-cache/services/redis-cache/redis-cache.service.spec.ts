@@ -212,6 +212,25 @@ describe('CacheBuilderService', () => {
       expect(client.zmScore).toHaveBeenCalledTimes(1);
     });
 
+    it('ranks custom name matches before other names, then the rest', async () => {
+      client.keys.mockImplementation(async (pattern: string) =>
+        pattern.startsWith('K.') ? ['K.john'] : [pattern.replace('*', '')],
+      );
+      client.sMembers.mockImplementation(async (key: string) => {
+        if (key === 'K.john') return ['plain', 'other', 'custom'];
+        if (key === 'CN.john') return ['custom'];
+        if (key === 'ON.john') return ['other'];
+        return [];
+      });
+      client.zmScore.mockImplementation(async (_key: string, ids: string[]) =>
+        ids.map((id) => ({ plain: 900, other: 500, custom: 100 })[id] ?? null),
+      );
+
+      const { userIds } = await service.searchForUsers('john');
+
+      expect(userIds).toEqual(['custom', 'other', 'plain']);
+    });
+
     it('skips the activity lookup when nothing matches', async () => {
       client.keys.mockResolvedValueOnce([]);
 

@@ -1,6 +1,7 @@
 import { User } from '@ehog90/spect-entities';
 import {
   BadRequestException,
+  Body,
   Controller,
   DefaultValuePipe,
   Delete,
@@ -15,6 +16,7 @@ import {
 import { CommandBus, ICommand, QueryBus } from '@nestjs/cqrs';
 import {
   ApiBadRequestResponse,
+  ApiBody,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -25,7 +27,12 @@ import {
 import { FastifyReply } from 'fastify';
 
 import { mapUserToModerationResponse } from '../../../../utils/mappers';
-import { UserResponseDto } from '../../dto/user-moderation.dto';
+import {
+  AddUserOtherNameDto,
+  UserResponseDto,
+} from '../../dto/user-moderation.dto';
+import { AddUserOtherNameCommand } from '../../commands/add-user-other-name.command';
+import { RemoveUserOtherNameCommand } from '../../commands/remove-user-other-name.command';
 import { ClearUserCustomNameCommand } from '../../commands/clear-user-custom-name.command';
 import { ClearUserLabelCommand } from '../../commands/clear-user-label.command';
 import { RefreshUserCacheCommand } from '../../commands/refresh-user-cache.command';
@@ -129,6 +136,45 @@ export class UserModerationController {
     @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<UserResponseDto | undefined> {
     return this.writeUser(res, new ClearUserCustomNameCommand(userId));
+  }
+
+  @Put(':userId/other-names')
+  @ApiOperation({
+    summary: 'Add an other name to a user',
+    description: 'Adding a name that is already present is a no-op.',
+  })
+  @ApiParam(userIdParam)
+  @ApiBody({ type: AddUserOtherNameDto })
+  @ApiOkResponse({ type: UserResponseDto })
+  @ApiBadRequestResponse({ description: 'name is missing from the body' })
+  @ApiNotFoundResponse({ description: 'User not found (empty body)' })
+  public async addOtherName(
+    @Param('userId') userId: string,
+    @Body() body: AddUserOtherNameDto,
+    @Res({ passthrough: true }) res: FastifyReply,
+  ): Promise<UserResponseDto | undefined> {
+    if (typeof body?.name !== 'string' || !body.name) {
+      throw new BadRequestException('Body field "name" is required');
+    }
+    return this.writeUser(res, new AddUserOtherNameCommand(userId, body.name));
+  }
+
+  @Delete(':userId/other-names')
+  @ApiOperation({ summary: 'Remove an other name from a user' })
+  @ApiParam(userIdParam)
+  @ApiQuery({ name: 'name', required: true, type: String })
+  @ApiOkResponse({ type: UserResponseDto })
+  @ApiBadRequestResponse({ description: 'name query parameter is missing' })
+  @ApiNotFoundResponse({ description: 'User not found (empty body)' })
+  public async removeOtherName(
+    @Param('userId') userId: string,
+    @Query('name') name: string,
+    @Res({ passthrough: true }) res: FastifyReply,
+  ): Promise<UserResponseDto | undefined> {
+    if (!name) {
+      throw new BadRequestException('Query parameter "name" is required');
+    }
+    return this.writeUser(res, new RemoveUserOtherNameCommand(userId, name));
   }
 
   @Get('labels/:label')

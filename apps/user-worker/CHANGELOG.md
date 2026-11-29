@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- `otherNames` on users. `PUT /users/{userId}/other-names` (JSON body `{ "name": "..." }`) adds a name and ignores duplicates case-insensitively. `DELETE /users/{userId}/other-names?name=` removes it, also case-insensitively. `otherNames` is returned by the moderation endpoints and stored in the Redis user entry as `on`.
+
 ### Changed
 
+- `GET /search` ranks by match source first: custom name matches, then other names matches, then display name / username matches. Within a source, the keyword count and `lastSeen` ordering below still apply. Two new keyword indexes (`CN.<token>`, `ON.<token>`) are written with each cache entry. Run a full rebuild (`GET /rebuild/full`) after deploying; until then, existing users rank as display name / username matches.
 - `GET /search` now picks the most recently active matching users first. Users are still ranked by how many search keywords they match, and ties are broken by `lastSeen`. Before this change, ties were broken in arbitrary order, so a one-word search returned random matches. The response format and its `lastSeen` sorting stay the same. Each cache write also stores the user's `lastSeen` in the `user-last-seen` sorted set, and the search reads it with a single `ZMSCORE` call (Redis 6.2 or later). The keyword lookups now go to Redis in one pipelined round-trip instead of one at a time. Run a full rebuild (`GET /rebuild/full`) once after deploying. Until then, users missing from the set rank last among equal matches.
 
 ## 2026-11-25.1
