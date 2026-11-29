@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { UserStatus } from '../user/index.js';
+import { USER_BLOCK_TYPES, UserBlockType, UserStatus } from '../user/index.js';
 
 export type UserDocument = User & Document;
 
@@ -19,6 +19,18 @@ export class Benchmark {
 
   @Prop()
   pc: number;
+}
+
+export class UserBlock {
+  @Prop({ type: String, required: true, enum: USER_BLOCK_TYPES })
+  type: UserBlockType;
+
+  @Prop({ type: Date, required: true })
+  since: Date;
+
+  /** Expiry of the block; `null` for an indefinite (MEGA) block. */
+  @Prop({ type: Date, default: null })
+  until: Date | null;
 }
 
 export class UserNames {
@@ -49,8 +61,9 @@ export class User {
   @Prop()
   label?: string;
 
-  @Prop()
-  blocked?: boolean;
+  /** Active block, or absent/null when the user is not blocked. */
+  @Prop({ type: UserBlock, default: undefined })
+  blocked?: UserBlock | null;
 
   @Prop()
   lastSeen: Date;
@@ -105,3 +118,7 @@ UserSchema.index({ flagbot: 1 });
 UserSchema.index({ lastSeen: -1 });
 UserSchema.index({ lastSeen: 1, updated: 1, status: 1 });
 UserSchema.index({ updated: 1, lastSeen: 1, status: 1, userId: 1 });
+// Periodic expiry check: `{ 'blocked.until': { $lte: now } }`.
+// Sparse: unblocked users (no `blocked` subdocument) are not indexed.
+UserSchema.index({ 'blocked.until': 1 }, { sparse: true });
+UserSchema.index({ 'blocked.type': 1 }, { sparse: true });
