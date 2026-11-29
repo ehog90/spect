@@ -58,7 +58,11 @@
                                  <!-- Always there, so the bubble does not grow when the first tool starts. -->
                                  <span class="msg-waiting-step">
                                     @if (current) {
-                                       <fa-icon [icon]="['fas', current.icon]" />
+                                       @if (current.icon === 'regorfrog') {
+                                          <span class="tool-frog" aria-hidden="true"></span>
+                                       } @else {
+                                          <fa-icon [icon]="['fas', current.icon]" />
+                                       }
                                        <span class="msg-waiting-label">{{ current.label }}</span>
                                        @if (toolSteps.length > 1) {
                                           <span class="msg-waiting-count"
@@ -95,7 +99,11 @@
                                                 <fa-icon [icon]="['fas', 'circle-xmark']" />
                                              }
                                              @default {
-                                                <fa-icon [icon]="['fas', step.icon]" />
+                                                @if (step.icon === 'regorfrog') {
+                                                   <span class="tool-frog" aria-hidden="true"></span>
+                                                } @else {
+                                                   <fa-icon [icon]="['fas', step.icon]" />
+                                                }
                                              }
                                           }
                                        </span>
@@ -136,6 +144,17 @@
                                  <fa-icon [icon]="['fas', 'rotate-right']" />Újra
                               </button>
                            </div>
+                        }
+
+                        @if (m.state === 'done') {
+                           @for (block of m.backfillChoices; track $index) {
+                              <!-- Only the newest message can still be answered: a choice is sent as the next message. -->
+                              <regor-chat-backfill-choice
+                                 [block]="block"
+                                 [disabled]="!$last || busy()"
+                                 (chosen)="send($event)"
+                              />
+                           }
                         }
 
                         @if (m.state === 'done' && hasEntities(m)) {

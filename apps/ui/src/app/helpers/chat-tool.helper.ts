@@ -6,38 +6,36 @@ import type { ChatToolEvent, ChatToolRun, ChatToolStep } from '@app/types/chat.t
  * into the runs of a message, and how the runs merge into the steps the UI shows.
  */
 
-type ToolLabel = { label: string; icon: IconName };
+/** `regorfrog` is the frog drawing (a CSS mask), not a Font Awesome icon. */
+type ToolLabel = { label: string; icon: IconName | 'regorfrog' };
 
 /**
  * Tools with a progress label, grouped by label. Tools that never reach the UI (`show_results`, the word cloud,
  * comment and regoring list tools: their results arrive as blocks of the `done` event) are not listed.
  */
 const TOOL_GROUPS: [string[], ToolLabel][] = [
-   [
-      ['search_users', 'get_user_details', 'get_user_last_names'],
-      { label: 'Felhasználók keresése', icon: 'users' },
-   ],
-   [['search_forums', 'get_watched_forums', 'get_watched_forum'], { label: 'Fórumok keresése', icon: 'landmark' }],
+   [['search_users'], { label: 'Felhasználók keresése', icon: 'users' }],
+   [['get_user_details'], { label: 'Felhasználó adatainak lekérése', icon: 'user' }],
+   [['get_user_last_names'], { label: 'Korábbi nevek lekérése', icon: 'id-card' }],
+   [['search_forums'], { label: 'Fórumok keresése', icon: 'landmark' }],
+   [['get_watched_forums'], { label: 'Figyelt fórumok lekérése', icon: 'eye' }],
+   [['get_watched_forum'], { label: 'Figyelt fórum lekérése', icon: 'eye' }],
    [['get_recent_user_activity'], { label: 'Aktivitás ellenőrzése', icon: 'chart-column' }],
    [['get_comment_count'], { label: 'Kommentek számolása', icon: 'hashtag' }],
-   [
-      ['get_comment_parents', 'get_comment_replies', 'get_comment_thread_context'],
-      { label: 'A beszélgetés olvasása', icon: 'comments' },
-   ],
+   [['get_comment_parents'], { label: 'Előzmény kommentek olvasása', icon: 'comments' }],
+   [['get_comment_replies'], { label: 'Válaszok olvasása', icon: 'reply' }],
+   [['get_comment_thread_context'], { label: 'A beszélgetés olvasása', icon: 'comments' }],
    [['get_comment_images'], { label: 'Képek megnézése', icon: 'images' }],
-   [
-      [
-         'get_last_threads',
-         'get_threads_today',
-         'search_threads',
-         'get_forum_threads',
-         'get_thread_comments',
-         'get_thread_stats',
-      ],
-      { label: 'Thread-ek átnézése', icon: 'newspaper' },
-   ],
+   [['get_last_threads'], { label: 'Legutóbbi thread-ek átnézése', icon: 'newspaper' }],
+   [['get_threads_today'], { label: 'Mai thread-ek átnézése', icon: 'newspaper' }],
+   [['search_threads'], { label: 'Thread-ek keresése', icon: 'magnifying-glass' }],
+   [['get_forum_threads'], { label: 'A fórum thread-jeinek átnézése', icon: 'newspaper' }],
+   [['get_thread_comments'], { label: 'Thread kommentjeinek olvasása', icon: 'comments' }],
+   [['get_thread_stats'], { label: 'Thread statisztika lekérése', icon: 'chart-column' }],
    [['build_comment_search'], { label: 'Kommentkeresés előkészítése', icon: 'magnifying-glass' }],
-   [['build_regoring_search'], { label: 'Regorozás-keresés előkészítése', icon: 'fire' }],
+   [['build_regoring_search'], { label: 'Regorozás-keresés előkészítése', icon: 'regorfrog' }],
+   [['start_comment_backfill'], { label: 'Komment backfill indítása', icon: 'rotate' }],
+   [['start_user_backfill'], { label: 'Felhasználói backfill indítása', icon: 'rotate' }],
    [['format_date'], { label: 'Dátumok formázása', icon: 'calendar' }],
 ];
 

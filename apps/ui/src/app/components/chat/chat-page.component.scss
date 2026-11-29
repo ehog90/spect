@@ -42,6 +42,17 @@ $phone: 575.98px;
    background: currentColor;
 }
 
+// The plain regorfrog as a tool's icon: sized like a Font Awesome icon, in the text colour.
+.tool-frog {
+   @include frog-mask('regorfrog.svg');
+
+   display: inline-block;
+   width: 1.1em;
+   height: 1.1em;
+   background: currentColor;
+   vertical-align: -0.2em;
+}
+
 // Takes no room: a viewport-tall sticky layer pulled up by its own height, so it stays put while the chat scrolls
 // (unlike `background-attachment: fixed`, which iOS ignores) and is clipped to the chat's column, not the sidebar.
 .chat-backdrop {

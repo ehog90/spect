@@ -38,7 +38,19 @@ export type ChatResponse = {
    regoringSearches: ChatCommentSearch[];
    /** Forum relation graphs asked for (`GET /api/votes/forum-relations`); drawn with the 3D mesh. */
    forumActivities: ChatForumActivity[];
+   /** At most one block. Empty when there is nothing to choose. */
+   backfillChoices: BackfillChoiceBlock[];
    stopReason: ChatStopReason;
+};
+
+export type BackfillKind = 'comments' | 'users';
+
+/** The user has to choose which backfill to start; the UI sends the choice back as the next message. */
+export type BackfillChoiceBlock = {
+   /** The hours the user named (1-8760); `null` when none was named: ask for it as well. */
+   hours: number | null;
+   /** The kinds to offer, currently always both. */
+   options: BackfillKind[];
 };
 
 /**
@@ -122,7 +134,8 @@ export type ChatToolRun = ChatToolEvent;
 /** Tool runs that share a progress label, shown as one step. */
 export type ChatToolStep = {
    label: string;
-   icon: IconName;
+   /** A Font Awesome icon, or `regorfrog` for the frog drawing. */
+   icon: IconName | 'regorfrog';
    status: 'running' | 'done' | 'failed';
    count: number;
 };
@@ -154,6 +167,7 @@ export type ChatAssistantMessage = {
    commentSearches: ChatCommentSearch[];
    regoringSearches: ChatCommentSearch[];
    forumActivities: ChatForumActivity[];
+   backfillChoices: BackfillChoiceBlock[];
    stopReason: ChatStopReason;
    /** Shown when `state` is `error`. */
    error: string | null;
