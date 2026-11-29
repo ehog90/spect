@@ -456,6 +456,8 @@ services:
           condition: service_started
         spect-user-worker:
           condition: service_started
+        spect-comment-broker:
+          condition: service_started
         spect-redpanda:
           condition: service_healthy
     environment:
@@ -464,6 +466,7 @@ services:
         - MONGO_HOST=spect-mongo
         - MONGO_PORT=27017
         - USER_WORKER_URL=http://spect-user-worker:6525
+        - COMMENT_BROKER_URL=http://spect-comment-broker:6700
         - MEDIA_BASE_DIR=/dm
     healthcheck:
         test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5030/health/ready"]

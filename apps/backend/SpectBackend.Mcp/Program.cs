@@ -24,6 +24,13 @@ builder.Services.AddHttpClient<UserWorkerApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
+var commentBrokerUrl = Environment.GetEnvironmentVariable("COMMENT_BROKER_URL") ?? "http://localhost:6700";
+builder.Services.AddHttpClient<CommentBrokerApiClient>(client =>
+{
+    client.BaseAddress = new Uri(commentBrokerUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
 builder.Services.AddSingleton(MediaThumbnailStore.FromEnvironment());
 
 // Producer for start_user_backfill (KAFKA_BOOTSTRAP_SERVERS environment variable).
@@ -40,7 +47,7 @@ builder.Services.AddMcpServer(options =>
     {
         options.ServerInstructions =
             "Read-only access to SPECT, a Disqus comment archive. " +
-            "The one exception is start_user_backfill, which starts a user data backfill; call it only when the user explicitly asks for one. " +
+            "The exceptions are start_user_backfill and start_comment_backfill, which start a user data or a comment backfill; call them only when the user explicitly asks for that kind of backfill. " +
             "Tools need Disqus user IDs: use search_users to turn a name into an ID, and take comment IDs from the DisqusId of returned comments. " +
             "Thread tools (get_last_threads, search_threads, get_thread_comments, ...) work with thread IDs, which are the ThreadId of returned threads and comments. " +
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
