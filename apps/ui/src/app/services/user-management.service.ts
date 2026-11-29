@@ -3,7 +3,7 @@ import { ToastService } from '@services/toast.service';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 
-import { User } from '@app/types/user.type';
+import { DisqusBlockType, User } from '@app/types/user.type';
 import { BackendService } from './backend.service';
 import { UserDataService } from './data/user-data.service';
 
@@ -35,8 +35,8 @@ export class UserManagementService {
       );
    }
 
-   public blockUserDisqus(userId: string): Observable<User> {
-      return this.userDataService.blockUserDisqus(userId).pipe(
+   public setDisqusBlock(userId: string, type: DisqusBlockType): Observable<User> {
+      return this.userDataService.setDisqusBlock(userId, type).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás sikertelen!');
             return throwError(error);
@@ -57,8 +57,8 @@ export class UserManagementService {
       );
    }
 
-   public unblockUserDisqus(userId: string): Observable<User> {
-      return this.userDataService.unblockUserDisqus(userId).pipe(
+   public removeDisqusBlock(userId: string): Observable<User> {
+      return this.userDataService.removeDisqusBlock(userId).pipe(
          catchError((error) => {
             this.toastr.error(this.formatError(error), 'Blokkolás feloldása sikertelen!');
             return throwError(error);

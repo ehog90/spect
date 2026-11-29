@@ -168,6 +168,34 @@
    </details>
 
    <section class="uf-section">
+      <h5 class="uf-section-title"><fa-icon icon="ban" />Disqus blokk</h5>
+      <p class="uf-current uf-block-status">
+         @if (user.disqusBlocked; as block) {
+            Blokkolva ({{ disqusBlockLabel(block.type) }})
+            @if (block.until) {
+               – lejár: {{ block.until | date: 'yyyy-MM-dd HH:mm' }}
+            } @else {
+               – határozatlan ideig
+            }
+         } @else {
+            Nincs blokkolva
+         }
+      </p>
+      <div class="uf-actions">
+         @for (option of disqusBlockOptions; track option.type) {
+            <regor-ui-button [icon]="['fas', 'ban']" (click)="setDisqusBlock(option.type)">
+               {{ option.label }}
+            </regor-ui-button>
+         }
+         @if (user.disqusBlocked) {
+            <regor-ui-button [icon]="['fas', 'unlock']" (click)="removeDisqusBlock()">
+               Disqus blokk levétele
+            </regor-ui-button>
+         }
+      </div>
+   </section>
+
+   <section class="uf-section">
       <h5 class="uf-section-title"><fa-icon icon="tools" />Műveletek</h5>
       <div class="uf-actions">
          @if (user.blocked) {
@@ -177,10 +205,6 @@
          } @else {
             <regor-ui-button [icon]="['fas', 'ban']" (click)="blockUser()">Spect blokk</regor-ui-button>
          }
-         <regor-ui-button [icon]="['fas', 'ban']" (click)="blockUserDisqus()">Disqus blokk</regor-ui-button>
-         <regor-ui-button [icon]="['fas', 'unlock']" (click)="unblockUserDisqus()">
-            Disqus blokk levétele
-         </regor-ui-button>
          @if (user.flagbot) {
             <regor-ui-button [icon]="['fas', 'flag']" (click)="unflagbotUser()"
                >Flagbotok levétele</regor-ui-button

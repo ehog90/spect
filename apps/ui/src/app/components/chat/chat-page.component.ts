@@ -27,6 +27,7 @@ import { ChatDataService } from '@services/data/chat-data.service';
 import { VisualViewportService } from '@services/visual-viewport.service';
 import { Subscription, fromEvent } from 'rxjs';
 import { ChatBackfillChoiceComponent } from './chat-backfill-choice.component';
+import { ChatDisqusBlockChoiceComponent } from './chat-disqus-block-choice.component';
 import { ChatEntitiesComponent } from './chat-entities.component';
 import { ChatMarkdownPipe } from './chat-markdown.pipe';
 
@@ -48,7 +49,7 @@ type StopNotice = { icon: 'scissors' | 'hand' | 'filter'; text: string };
    selector: 'regor-chat-page',
    templateUrl: './chat-page.component.html',
    styleUrls: ['./chat-page.component.scss'],
-   imports: [FaIconComponent, ChatBackfillChoiceComponent, ChatEntitiesComponent, ChatMarkdownPipe],
+   imports: [FaIconComponent, ChatBackfillChoiceComponent, ChatDisqusBlockChoiceComponent, ChatEntitiesComponent, ChatMarkdownPipe],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatPageComponent {
@@ -184,6 +185,7 @@ export class ChatPageComponent {
          regoringSearches: [],
          forumActivities: [],
          backfillChoices: [],
+         disqusBlockChoices: [],
          stopReason: null,
          error: null,
          question,
@@ -405,6 +407,7 @@ export class ChatPageComponent {
                regoringSearches: r.regoringSearches ?? [],
                forumActivities: r.forumActivities ?? [],
                backfillChoices: r.backfillChoices ?? [],
+               disqusBlockChoices: r.disqusBlockChoices ?? [],
                stopReason: r.stopReason,
                finishedAt: Date.now(),
             });

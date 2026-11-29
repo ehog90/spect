@@ -47,12 +47,22 @@ export type ActivityByForum = {
    displayName: string;
 };
 
+export type DisqusBlockType = 'SMALL' | 'MEDIUM' | 'LARGE' | 'MEGA';
+
+export type DisqusBlock = {
+   type: DisqusBlockType;
+   since?: Date | string | null;
+   /** Absent for the indefinite (MEGA) block. */
+   until?: Date | string | null;
+};
+
 export type User = {
    activityByForum: { [key: string]: ActivityByForum[] };
    benchmarkHistory: UserBenchmark[];
    hourlyStatistics: UserActivity;
    userId: string;
    blocked: boolean;
+   disqusBlocked?: DisqusBlock | null;
    lastKnownNames: UserName;
    label: null | string;
    customName: null | string;

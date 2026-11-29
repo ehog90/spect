@@ -7,22 +7,22 @@ export class ViewportObserverService {
    private readonly callbacks = new Map<Element, () => void>();
    // The root is the page's scroll container: with the viewport as root, `rootMargin` would not reach past
    // `#content`'s clipping edge, so nothing below the fold would be picked up early.
-   private readonly observer =
-      typeof IntersectionObserver === 'undefined'
-         ? null
-         : new IntersectionObserver((entries) => this.handle(entries), {
-              root: inject(AppScrollService).observerRoot,
-              rootMargin: '300px 0px',
-           });
+   private readonly scrollRoot = inject(AppScrollService).observerRoot;
+   private readonly observer = this.createObserver(this.scrollRoot);
+   // Elements outside the scroller (modals, overlays) never intersect it, so they are tracked against the viewport.
+   private readonly viewportObserver = this.scrollRoot ? this.createObserver(null) : this.observer;
+   private readonly observers = new Map<Element, IntersectionObserver>();
 
    /** Returns a function that cancels the pending observation, or nothing if the callback already ran. */
    public whenNearViewport(element: Element, callback: () => void): (() => void) | undefined {
-      if (!this.observer) {
+      const observer = this.scrollRoot && !this.scrollRoot.contains(element) ? this.viewportObserver : this.observer;
+      if (!observer) {
          callback();
          return undefined;
       }
       this.callbacks.set(element, callback);
-      this.observer.observe(element);
+      this.observers.set(element, observer);
+      observer.observe(element);
       return () => this.release(element);
    }
 
@@ -39,6 +39,13 @@ export class ViewportObserverService {
 
    private release(element: Element): void {
       this.callbacks.delete(element);
-      this.observer?.unobserve(element);
+      this.observers.get(element)?.unobserve(element);
+      this.observers.delete(element);
+   }
+
+   private createObserver(root: HTMLElement | null): IntersectionObserver | null {
+      return typeof IntersectionObserver === 'undefined'
+         ? null
+         : new IntersectionObserver((entries) => this.handle(entries), { root, rootMargin: '300px 0px' });
    }
 }

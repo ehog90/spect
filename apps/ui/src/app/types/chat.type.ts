@@ -1,7 +1,7 @@
 import type { IconName } from '@fortawesome/fontawesome-svg-core';
 import type { Comment, CommentTextQuery } from '@app/types/comment.type';
 import type { Thread } from '@app/types/thread.type';
-import type { User } from '@app/types/user.type';
+import type { DisqusBlockType, User } from '@app/types/user.type';
 
 /** Why an answer ended; `end_turn` is a normal, complete answer. Other values may come later. */
 export type ChatStopReason = 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
@@ -40,7 +40,17 @@ export type ChatResponse = {
    forumActivities: ChatForumActivity[];
    /** At most one block. Empty when there is nothing to choose. */
    backfillChoices: BackfillChoiceBlock[];
+   /** At most one block. Empty when there is nothing to choose. */
+   disqusBlockChoices: DisqusBlockChoiceBlock[];
    stopReason: ChatStopReason;
+};
+
+/** The user has to choose how long to block a user on Disqus; the UI sends the choice back as the next message. */
+export type DisqusBlockChoiceBlock = {
+   /** Disqus user ID of the user to block. */
+   userId: string;
+   /** The types to offer, currently always all four, in this order. */
+   options: DisqusBlockType[];
 };
 
 export type BackfillKind = 'comments' | 'users';
@@ -168,6 +178,7 @@ export type ChatAssistantMessage = {
    regoringSearches: ChatCommentSearch[];
    forumActivities: ChatForumActivity[];
    backfillChoices: BackfillChoiceBlock[];
+   disqusBlockChoices: DisqusBlockChoiceBlock[];
    stopReason: ChatStopReason;
    /** Shown when `state` is `error`. */
    error: string | null;

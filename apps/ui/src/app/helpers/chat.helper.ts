@@ -138,6 +138,7 @@ export function loadChat(): StoredChat | null {
             regoringSearches: rest.regoringSearches ?? [],
             forumActivities: rest.forumActivities ?? [],
             backfillChoices: rest.backfillChoices ?? [],
+            disqusBlockChoices: rest.disqusBlockChoices ?? [],
          };
          return filled.state === 'streaming' ? { ...filled, state: 'cancelled' } : filled;
       });

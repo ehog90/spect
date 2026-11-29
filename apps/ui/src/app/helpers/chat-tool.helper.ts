@@ -36,6 +36,8 @@ const TOOL_GROUPS: [string[], ToolLabel][] = [
    [['build_regoring_search'], { label: 'Regorozás-keresés előkészítése', icon: 'regorfrog' }],
    [['start_comment_backfill'], { label: 'Komment backfill indítása', icon: 'rotate' }],
    [['start_user_backfill'], { label: 'Felhasználói backfill indítása', icon: 'rotate' }],
+   [['set_disqus_block'], { label: 'Felhasználó blokkolása Disqus-on', icon: 'ban' }],
+   [['lift_disqus_block'], { label: 'Disqus blokk levétele', icon: 'unlock' }],
    [['format_date'], { label: 'Dátumok formázása', icon: 'calendar' }],
 ];
 

@@ -16,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { WatchedForum } from '@app/types/forum.type';
 import { Media } from '@app/types/media.type';
-import { User, UserActivity, UserNameWithId } from '@app/types/user.type';
+import { DisqusBlockType, User, UserActivity, UserNameWithId } from '@app/types/user.type';
 import { AddUser } from '@app/store/user/user.actions';
 import { RegorModalRef } from '@app/overlays/modal-ref';
 import { HeatmapComponent, HeatmapScope } from '@components/heatmap/heatmap/heatmap.component';
@@ -122,6 +122,17 @@ export class CadreSheetComponent {
       this.displayedInDialog() ? this.userId() : this.routeUserId(),
    );
 
+   protected readonly disqusBlockOptions: { type: DisqusBlockType; label: string }[] = [
+      { type: 'SMALL', label: 'Kisblokk' },
+      { type: 'MEDIUM', label: 'Középblokk' },
+      { type: 'LARGE', label: 'Nagyblokk' },
+      { type: 'MEGA', label: 'Megablokk' },
+   ];
+
+   protected disqusBlockLabel(type: DisqusBlockType): string {
+      return this.disqusBlockOptions.find((option) => option.type === type)?.label ?? type;
+   }
+
    public readonly mainStreamMonitor = createMonitorSignal();
    public readonly labelStreamMonitor = createMonitorSignal();
 
@@ -224,16 +235,16 @@ export class CadreSheetComponent {
       this.runAction((id) => this.userManagementService.blockUser(id));
    }
 
-   public blockUserDisqus() {
-      this.runAction((id) => this.userManagementService.blockUserDisqus(id));
+   public setDisqusBlock(type: DisqusBlockType) {
+      this.runAction((id) => this.userManagementService.setDisqusBlock(id, type));
    }
 
    public unblockUser() {
       this.runAction((id) => this.userManagementService.unblockUser(id));
    }
 
-   public unblockUserDisqus() {
-      this.runAction((id) => this.userManagementService.unblockUserDisqus(id));
+   public removeDisqusBlock() {
+      this.runAction((id) => this.userManagementService.removeDisqusBlock(id));
    }
 
    public flagbotUser() {

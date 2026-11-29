@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { User } from '@app/types/user.type';
+import { DisqusBlockType, User } from '@app/types/user.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ServerSentEventsService } from '@services/server-sent-events.service';
 import { TimezoneService } from '@services/timezone.service';
@@ -51,8 +51,8 @@ export class UserDataService {
       return this.http.put<User>(`/api/user-data/users/${userId}/block`, {});
    }
 
-   public blockUserDisqus(userId: string): Observable<User> {
-      return this.http.post<User>(`/api/direct-disqus/forum/blocking/${userId}`, {});
+   public setDisqusBlock(userId: string, type: DisqusBlockType): Observable<User> {
+      return this.http.put<User>(`/api/user-data/users/${userId}/disqus-block`, {}, { params: { type } });
    }
 
    public getUserData(
@@ -139,8 +139,8 @@ export class UserDataService {
       return this.http.delete<User>(`/api/user-data/users/${userId}/unblock`, {});
    }
 
-   public unblockUserDisqus(userId: string): Observable<User> {
-      return this.http.delete<User>(`/api/direct-disqus/forum/blocking/${userId}`, {});
+   public removeDisqusBlock(userId: string): Observable<User> {
+      return this.http.delete<User>(`/api/user-data/users/${userId}/disqus-block`);
    }
 
    public unwatchUser(userId: string): Observable<User> {

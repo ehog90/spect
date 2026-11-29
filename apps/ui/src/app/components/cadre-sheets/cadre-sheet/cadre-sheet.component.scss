@@ -353,6 +353,10 @@
    opacity: 0.6;
 }
 
+.uf-block-status {
+   margin: 0 0 0.75rem;
+}
+
 .uf-tag {
    display: inline-flex;
    align-items: center;
@@ -658,29 +662,45 @@
 .uf-chips {
    display: flex;
    flex-wrap: wrap;
-   gap: 6px;
-   margin-bottom: 8px;
+   gap: 0.4rem;
+   margin-top: 0.35rem;
 }
 
 .uf-chip {
    display: inline-flex;
    align-items: center;
-   gap: 6px;
-   padding: 2px 8px;
+   gap: 0.35rem;
+   padding: 0.2rem 0.3rem 0.2rem 0.7rem;
    border-radius: 999px;
-   font-size: 0.85rem;
-   border: 1px solid currentColor;
+   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+   background: rgba(var(--bs-primary-rgb), 0.1);
+   color: var(--bs-primary);
+   font-size: 0.8rem;
+   font-weight: 600;
 }
 
 .uf-chip-remove {
-   background: none;
-   border: 0;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.4rem;
+   height: 1.4rem;
    padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
    color: inherit;
+   font-size: 0.7rem;
    cursor: pointer;
-   opacity: 0.7;
+   opacity: 0.6;
+   transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      opacity 0.2s ease;
 
    &:hover {
       opacity: 1;
+      background: rgba(var(--bs-danger-rgb), 0.2);
+      color: var(--bs-danger);
    }
 }
