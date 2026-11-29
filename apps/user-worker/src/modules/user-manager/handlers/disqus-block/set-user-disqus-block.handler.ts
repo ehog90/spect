@@ -4,6 +4,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
 import type { DisqusBlock } from '@spect-user-worker/types/user.type';
 import { describeDisqusBlock } from '../../../../utils/disqus-block-utils';
+import { UserBlockerService } from '../../../disqus-fetcher/services/user-blocker/user-blocker.service';
 import { UserModerationDaoService } from '../../../mongo/services/user-moderation-dao/user-moderation-dao.service';
 import { DisqusBlockExpiryStoreService } from '../../../redis-cache/services/disqus-block-expiry-store/disqus-block-expiry-store.service';
 import { SetUserDisqusBlockCommand } from '../../commands/set-user-disqus-block.command';
@@ -21,6 +22,7 @@ export class SetUserDisqusBlockHandler implements ICommandHandler<
   constructor(
     private readonly dao: UserModerationDaoService,
     private readonly expiryStore: DisqusBlockExpiryStoreService,
+    private readonly userBlocker: UserBlockerService,
   ) {}
 
   async execute({
@@ -31,6 +33,8 @@ export class SetUserDisqusBlockHandler implements ICommandHandler<
       this.logger.warn(`🚫 Refused to Disqus-block the owner's profile`);
       throw new BadRequestException("Can't Disqus-block own profile");
     }
+    // Disqus first: if it fails, nothing is stored and the caller sees the error.
+    await this.userBlocker.blockUser(userId);
     const since = new Date();
     const block: DisqusBlock = {
       type,

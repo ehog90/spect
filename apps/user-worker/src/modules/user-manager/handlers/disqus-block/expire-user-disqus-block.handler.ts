@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
 import { describeDisqusBlock } from '../../../../utils/disqus-block-utils';
+import { UserBlockerService } from '../../../disqus-fetcher/services/user-blocker/user-blocker.service';
 import { UserModerationDaoService } from '../../../mongo/services/user-moderation-dao/user-moderation-dao.service';
 import { DisqusBlockExpiryStoreService } from '../../../redis-cache/services/disqus-block-expiry-store/disqus-block-expiry-store.service';
 import { ExpireUserDisqusBlockCommand } from '../../commands/expire-user-disqus-block.command';
@@ -19,6 +20,7 @@ export class ExpireUserDisqusBlockHandler implements ICommandHandler<
     private readonly dao: UserModerationDaoService,
     private readonly expiryStore: DisqusBlockExpiryStoreService,
     private readonly commandBus: CommandBus,
+    private readonly userBlocker: UserBlockerService,
   ) {}
 
   // Returns the unblocked user, or null when there was nothing to unblock.
@@ -26,6 +28,12 @@ export class ExpireUserDisqusBlockHandler implements ICommandHandler<
     userId,
   }: ExpireUserDisqusBlockCommand): Promise<User | null> {
     const now = new Date();
+    const due = await this.dao.findDisqusBlock(userId);
+    const until = due?.disqusBlocked.until;
+    if (until && new Date(until) <= now) {
+      // Throws on failure, so the watcher retries the expiry later.
+      await this.userBlocker.unblockUser(userId);
+    }
     const user = await this.dao.clearExpiredDisqusBlock(userId, now);
     if (user) {
       this.logger.log(
