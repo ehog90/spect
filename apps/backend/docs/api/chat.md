@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"stopReason":"end_turn"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"stopReason":"end_turn"}
 
 ```
 
@@ -87,7 +87,7 @@ These are the tool names that can appear in `tool` events, with suggested progre
 | `get_comment_parents`, `get_comment_replies`, `get_comment_thread_context` | Reading the discussion |
 | `get_comment_images` | Looking at images |
 | `get_last_threads`, `get_threads_today`, `search_threads`, `get_forum_threads`, `get_thread_comments`, `get_thread_stats` | Looking at threads |
-| `get_last_regorings`, `get_user_regorings` | Looking up regorozások |
+| `build_regoring_search` | Showing regorozások: returns the `regoringSearches` block (with `process`, Claude reads them) |
 | `get_recent_user_activity`, `get_watched_forum`, `get_watched_forums` | Checking activity |
 | `build_comment_search` | Preparing the comment search (or, when Claude processes comments, searching comments) |
 | `format_date` | Formatting dates |
@@ -136,6 +136,7 @@ export type ChatResponse = {
    heatmaps: HeatmapBlock[];
    /** Comment lists and searches the user asked for. Run each search and show the comments, the chat does not load them. */
    commentSearches: CommentSearchBlock[];
+   regoringSearches: RegoringSearchBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
 };
@@ -207,6 +208,13 @@ export type CommentSearchBlock = {
    limit: number;
 };
 
+/**
+ * Parameters of `GET /api/comments/search-regorings-sse`, which takes the same parameters as `search-v2-sse` over the
+ * regorings (comments that mention the regor keywords). Same fields and rules as `CommentSearchBlock`; all criteria
+ * may be empty ("Mutasd a legutóbbi regorozásokat").
+ */
+export type RegoringSearchBlock = CommentSearchBlock;
+
 /** `contains`: the text appears anywhere in the comment (case-insensitive, also inside a word); not equality. */
 export type CommentTextQuery =
    | { contains: string }
@@ -260,6 +268,10 @@ export type CommentTextQuery =
     and `forumIds` repeated per value and `limit`, and show the stream with the comment components; page further
     with `before`. The query is already normalised and its texts are plain text, so send it as it is. Show it in the
     comment search UI too (textbox or query builder, see the changelog of `2026-11-28-6`), so the user can change it.
+  - `regoringSearches` are the same for regorozások ("Mutasd a legutóbbi regorozásokat", "Mutasd Jinks regorozásait",
+    "Keress regorozásokat, amikben szerepel az adó"): open `GET /api/comments/search-regorings-sse` with the block's
+    `query`, `userIds`, `forumIds` and `limit`, exactly as for `commentSearches`, and show the stream with the
+    comment components. The chat does not load the regorozások.
     The text only says what is shown (whose comments, which forum, which texts), never what the comments say.
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach

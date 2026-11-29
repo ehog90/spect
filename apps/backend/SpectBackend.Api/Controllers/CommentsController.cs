@@ -294,6 +294,56 @@ namespace SpectBackend.Controllers
             await response?.Body.FlushAsync(cancellationToken)!;
         }
 
+        /// <summary>Streams regoring search results as server-sent events (SSE). Same parameters and rules as <c>search-v2-sse</c>, over the regorings.</summary>
+        /// <param name="contains">Whether matches require <c>AND</c> (all texts) or <c>OR</c> (any text). Optional; only applies to <paramref name="texts"/>.</param>
+        /// <param name="userIds">Optional set of Disqus user IDs to restrict results to.</param>
+        /// <param name="forumIds">Optional set of forum IDs to restrict results to.</param>
+        /// <param name="texts">List of text fragments to search for, as regular expressions.</param>
+        /// <param name="query">
+        /// Boolean text query as a URL-encoded JSON object: <c>{"contains":"adó"}</c>, <c>{"not":…}</c>,
+        /// <c>{"and":[…]}</c> or <c>{"or":[…]}</c>, nested freely, for example
+        /// <c>{"and":[{"or":[{"contains":"adó"},{"contains":"járulék"}]},{"not":{"contains":"nyugdíj"}}]}</c>. A single term is
+        /// a complete query. Terms are plain text. It is validated and normalised before the database is queried.
+        /// Cannot be combined with <paramref name="texts"/>. An empty query (<c>{}</c>, <c>null</c>) is no text
+        /// condition. Without any condition the endpoint streams the newest regorings of all forums.
+        /// </param>
+        /// <param name="limit">Maximum number of results (default 100).</param>
+        /// <param name="before">Opaque pagination cursor from a previous call.</param>
+        [HttpGet("search-regorings-sse/{contains?}")]
+        public async Task SearchRegoringsSse(CancellationToken cancellationToken, [FromQuery] HashSet<string> userIds,
+            [FromQuery] HashSet<string> forumIds,
+            [FromQuery] List<string> texts,
+            [FromQuery] int limit = 100, [FromQuery] string before = null,
+            [FromRoute] CommentSearchTextContains contains = CommentSearchTextContains.AND,
+            [FromQuery] string query = null)
+        {
+            var response = _httpContextAccessor.HttpContext?.Response;
+            ChronologyCursor beforeCursor = null;
+            if (!string.IsNullOrEmpty(before) && !ChronologyCursor.TryParse(before, out beforeCursor))
+            {
+                response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            // No condition at all lists the newest comments of all forums.
+            CommentTextQuery textQuery = null;
+            var error = !string.IsNullOrWhiteSpace(query)
+                ? ValidateQuery(query, texts, userIds, forumIds, out textQuery)
+                : null;
+            if (error != null)
+            {
+                response.StatusCode = StatusCodes.Status400BadRequest;
+                await response.WriteAsync(error, cancellationToken);
+                return;
+            }
+
+            response.AddSseHeaders();
+            var cursor = await _mongoDao.SearchRegoringsCursored(cancellationToken, contains,
+                userIds, forumIds, texts, limit, beforeCursor, textQuery: textQuery);
+            await response.EventStream(cancellationToken, cursor, comment => comment);
+            await response?.Body.FlushAsync(cancellationToken)!;
+        }
+
         /// <summary>Returns regorded (re-posted) comments from the trailing window.</summary>
         /// <param name="days">Trailing window in days (default 14).</param>
         /// <param name="forumId">Optional forum filter.</param>
@@ -363,28 +413,9 @@ namespace SpectBackend.Controllers
             HashSet<string> forumIds, out CommentTextQuery textQuery)
         {
             textQuery = null;
-            CommentTextQueryNode node;
-            try
-            {
-                node = JsonSerializer.Deserialize<CommentTextQueryNode>(query);
-            }
-            catch (JsonException)
-            {
-                return "query must be a JSON object: {\"contains\":\"…\"}, {\"not\":…}, {\"and\":[…]} or {\"or\":[…]}.";
-            }
-
-            if (CommentTextQuery.IsEmpty(node))
-            {
-                return null;
-            }
-
-            if (texts.Count > 0)
-            {
-                return "Use either texts or query, not both.";
-            }
-
-            return CommentTextQuery.TryCreateForSearch(node, userIds.Count > 0 || forumIds.Count > 0,
-                out textQuery, out var error)
+            return CommentSearchCriteria.TryParseQuery(query, out var node, out var error) &&
+                   CommentSearchCriteria.TryResolveQuery(node, texts.Count > 0,
+                       userIds.Count > 0 || forumIds.Count > 0, out textQuery, out error)
                 ? null
                 : error;
         }

@@ -60,4 +60,38 @@ public sealed class CommentSearchTools(IServiceProvider services)
 
         return new CommentSearchQuery(textQuery?.Normalized, userList, forumList, take, comments);
     }
+
+    [McpServerTool(Name = "build_regoring_search", UseStructuredContent = true, Title = "Build a regoring search for the client",
+         ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
+     Description("Build a regoring search that the client runs and shows to the user. Regorings are comments that mention the watched regor keywords; Spect saves them separately. " +
+                 "By default (process false) no regorings are loaded and you do not see them. " +
+                 "Use it for every request about regorings: showing, listing or searching them, a user's regorings (userIds only), the regorings of a forum (forumIds only), or regorings by their text (query). " +
+                 "All criteria are optional: without any, the client lists the newest regorings of all forums. " +
+                 QuerySyntax + " " +
+                 "Results are always newest first. Returns the normalised query, and with process true also the matching regorings.")]
+    public async Task<CommentSearchQuery> BuildRegoringSearch(
+        [Description("Text query object (contains / not / and / or), see the tool description. Omit it (or pass {}) to list regorings by author and/or forum only, or the newest regorings of all forums.")] CommentTextQueryNode? query = null,
+        [Description("Only regorings of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
+        [Description("Only regorings of these Disqus forum IDs (DisqusId of get_watched_forums).")] string[]? forumIds = null,
+        [Description("How many regorings the client shows per page (1-100, default 20). Use the number the user asked for, if any.")] int limit = 20,
+        [Description("Leave false. Set true only when the user explicitly asks you to work with the content of the regorings (review, summarise, analyse, quote them). Showing, listing or searching them is never a reason to set it. When true, the matching regorings are returned to you.")]
+        bool process = false,
+        CancellationToken cancellationToken = default)
+    {
+        var (textQuery, userList, forumList) =
+            CommentTools.ResolveCriteria(query, texts: null, matchAll: true, userIds, forumIds);
+        var take = Math.Clamp(limit, 1, 100);
+        IReadOnlyList<CommentDto>? regorings = null;
+        if (process)
+        {
+            var mongoDao = services.GetRequiredService<IMongoDao>();
+            var found = await mongoDao.SearchRegoringsCursored(cancellationToken, CommentSearchTextContains.AND,
+                    userList.ToHashSet(StringComparer.Ordinal), forumList.ToHashSet(StringComparer.Ordinal),
+                    [], take, batchSize: take, textQuery: textQuery)
+                .TakeAsync(take, cancellationToken);
+            regorings = found.Select(CommentDto.From).ToList();
+        }
+
+        return new CommentSearchQuery(textQuery?.Normalized, userList, forumList, take, regorings);
+    }
 }

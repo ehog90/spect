@@ -14,7 +14,7 @@ public sealed record ChatRequest(string? ConversationId, string Message);
 /// shapes the Spect API returns them (<see cref="User"/> from <c>/api/users/{id}</c>, <see cref="Comment"/> from
 /// <c>/api/comments/{id}</c>, <see cref="SavedThread"/> as in <c>/api/threads</c>), so clients can render them with
 /// their existing components, and blocks with the parameters of what the client loads itself (pictures, cadre
-/// sheets, word clouds, heatmaps, comment searches).
+/// sheets, word clouds, heatmaps, comment and regoring searches).
 /// </summary>
 public sealed record ChatResponse(
     string ConversationId,
@@ -28,6 +28,7 @@ public sealed record ChatResponse(
     IReadOnlyList<SlidingWordCloudBlock> SlidingWordClouds,
     IReadOnlyList<HeatmapBlock> Heatmaps,
     IReadOnlyList<CommentSearchBlock> CommentSearches,
+    IReadOnlyList<RegoringSearchBlock> RegoringSearches,
     string? StopReason);
 
 /// <summary>Payloads of the server-sent events of a streamed answer.</summary>

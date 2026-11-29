@@ -203,35 +203,13 @@ public sealed class CommentTools(IMongoDao mongoDao)
     internal static (CommentTextQuery? Query, List<string> UserIds, List<string> ForumIds) ResolveCriteria(
         CommentTextQueryNode? query, string[]? texts, bool matchAll, string[]? userIds, string[]? forumIds)
     {
-        var textList = Clean(texts);
-        var userList = Clean(userIds);
-        var forumList = Clean(forumIds);
-        var hasScope = userList.Count > 0 || forumList.Count > 0;
-        CommentTextQuery? textQuery = null;
-        string? error = null;
-        if (!CommentTextQuery.IsEmpty(query))
-        {
-            if (textList.Count > 0)
-            {
-                throw new ArgumentException("Use either query or texts, not both.");
-            }
-
-            CommentTextQuery.TryCreateForSearch(query, hasScope, out textQuery, out error);
-        }
-        else if (textList.Count > 0)
-        {
-            CommentTextQuery.TryFromTexts(textList, matchAll, out textQuery, out error);
-        }
-
-        if (error is not null)
+        // The rules are shared with the REST API and the chat, for comments and regorings alike.
+        if (!CommentSearchCriteria.TryResolve(query, texts, matchAll, userIds, forumIds, out var resolved,
+                out var error))
         {
             throw new ArgumentException(error);
         }
 
-        return (textQuery, userList, forumList);
+        return (resolved!.TextQuery, resolved.UserIds, resolved.ForumIds);
     }
-
-    private static List<string> Clean(string[]? values) =>
-        (values ?? []).Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value.Trim())
-        .Distinct(StringComparer.Ordinal).ToList();
 }

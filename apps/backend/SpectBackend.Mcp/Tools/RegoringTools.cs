@@ -1,7 +1,10 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
+using SpectBackend.Entities.Intermediate;
+using SpectBackend.Entities.RestRequests;
 using SpectBackend.Extensions;
 using SpectBackend.Interfaces;
+using SpectBackend.Utils;
 
 namespace SpectBackend.Mcp.Tools;
 
@@ -39,5 +42,38 @@ public sealed class RegoringTools(IMongoDao mongoDao)
         var comments = await mongoDao.GetRegoringsByUserCursorAsync(cancellationToken, userId)
             .TakeAsync(Math.Clamp(limit, 1, 200), cancellationToken);
         return comments.Select(CommentDto.From).ToList();
+    }
+
+    [McpServerTool(Name = "search_regorings", UseStructuredContent = true, Title = "Search regorings by content and user",
+         ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false),
+     Description(RegoringDefinition + " Search all saved regorings by text, author and/or forum, newest first, and return them to you. All criteria are optional; without any, the newest regorings of all forums are returned. " +
+                 CommentSearchTools.QuerySyntax + " " +
+                 "texts is the simple form: a list of plain texts combined with matchAll; use either query or texts. Results are paged: pass the returned NextCursor as before for older regorings. Only use it when the user explicitly asks you to read, summarise, analyse or quote the regorings; to just show them to the user, use build_regoring_search instead, which lets the client load them.")]
+    public async Task<CommentSearchPage> SearchRegorings(
+        [Description("Boolean text query object, see the tool description.")] CommentTextQueryNode? query = null,
+        [Description("Simple form instead of query: plain texts to look for in the regoring body. Omit to search by author and/or forum only.")] string[]? texts = null,
+        [Description("When several texts are given: true (default) requires all of them, false any of them.")] bool matchAll = true,
+        [Description("Only return regorings of these Disqus user IDs. Use search_users to find an ID from a name.")] string[]? userIds = null,
+        [Description("Only return regorings of these Disqus forum IDs.")] string[]? forumIds = null,
+        [Description("Maximum number of regorings per page (1-100, default 20).")] int limit = 20,
+        [Description("NextCursor of the previous page. Omit for the first page.")] string? before = null,
+        CancellationToken cancellationToken = default)
+    {
+        var (textQuery, userList, forumList) = CommentTools.ResolveCriteria(query, texts, matchAll, userIds, forumIds);
+
+        ChronologyCursor? beforeCursor = null;
+        if (!string.IsNullOrEmpty(before) && !ChronologyCursor.TryParse(before, out beforeCursor))
+        {
+            throw new ArgumentException("before is invalid; pass the NextCursor of the previous page.");
+        }
+
+        var take = Math.Clamp(limit, 1, 100);
+        var regorings = await mongoDao.SearchRegoringsCursored(cancellationToken, CommentSearchTextContains.AND,
+                userList.ToHashSet(StringComparer.Ordinal), forumList.ToHashSet(StringComparer.Ordinal),
+                [], take, beforeCursor, batchSize: take, textQuery: textQuery)
+            .TakeAsync(take, cancellationToken);
+        var last = regorings.Count == take ? regorings[^1].CommentBody : null;
+        var nextCursor = last?.DisqusId is null ? null : ChronologyCursor.From(last).Encode();
+        return new CommentSearchPage(regorings.Select(CommentDto.From).ToList(), nextCursor);
     }
 }

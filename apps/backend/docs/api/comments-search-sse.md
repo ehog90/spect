@@ -174,3 +174,14 @@ Use the cursor only as the `before` value of this endpoint. Do not parse it.
   Reconnect from the top to see newer comments.
 - Skip-based paging (`offset`) is not supported. Pages are read by cursor only.
 - Searching by `texts` alone scans the whole time range, so narrow with `userIds` or `forumIds` when you can.
+
+---
+
+## Regoring search
+
+`GET /api/comments/search-regorings-sse/{contains?}` streams regorings (comments that mention the regor keywords,
+saved separately from the other comments) with the same parameters, text query object, validation, paging
+(`before`) and event format as `search-v2-sse`. Every criterion is optional: without any, it streams the newest
+regorings of all forums. Release `2026-11-29-1`. The MCP tools `search_regorings` and `build_regoring_search` and the
+chat's `regoringSearches` block use the same rules; the REST API, the MCP server and the chat share them in
+`CommentSearchCriteria` (`SpectBackend.Core`).

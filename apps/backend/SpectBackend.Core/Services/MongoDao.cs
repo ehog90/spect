@@ -210,7 +210,7 @@ namespace SpectBackend.Services
                     fb.Lt(x => x.CommentBody.DisqusId, before.DisqusId))));
         }
 
-        public async Task<IAsyncCursor<Comment>> SearchCommentsCursored(
+        public Task<IAsyncCursor<Comment>> SearchCommentsCursored(
             CancellationToken cancellationToken,
             CommentSearchTextContains contains,
             ISet<string> userIds,
@@ -219,7 +219,36 @@ namespace SpectBackend.Services
             int limit = 100,
             ChronologyCursor before = null,
             int batchSize = 1,
-            CommentTextQuery textQuery = null)
+            CommentTextQuery textQuery = null) =>
+            SearchCursored(_comments, true, cancellationToken, contains, userIds, forumIds, texts, limit, before,
+                batchSize, textQuery);
+
+        // Regorings are comments in their own collection, so the search is the same; only the index hints differ.
+        public Task<IAsyncCursor<Comment>> SearchRegoringsCursored(
+            CancellationToken cancellationToken,
+            CommentSearchTextContains contains,
+            ISet<string> userIds,
+            ISet<string> forumIds,
+            List<string> texts,
+            int limit = 100,
+            ChronologyCursor before = null,
+            int batchSize = 1,
+            CommentTextQuery textQuery = null) =>
+            SearchCursored(_regorings, false, cancellationToken, contains, userIds, forumIds, texts, limit, before,
+                batchSize, textQuery);
+
+        private async Task<IAsyncCursor<Comment>> SearchCursored(
+            IMongoCollection<Comment> collection,
+            bool useCommentIndexes,
+            CancellationToken cancellationToken,
+            CommentSearchTextContains contains,
+            ISet<string> userIds,
+            ISet<string> forumIds,
+            List<string> texts,
+            int limit,
+            ChronologyCursor before,
+            int batchSize,
+            CommentTextQuery textQuery)
         {
             var userSearchFilter = Builders<Comment>.Filter.In(x => x.CommentBody.Author.UserId, userIds);
             var textSearchFilters = texts.Select(text =>
@@ -278,16 +307,13 @@ namespace SpectBackend.Services
             // The unanchored case-insensitive regex can't use an index, so the hint pins the index that bounds the
             // scan: with users, the per-user index reads only their comments already in (time, disqusId) order;
             // without users, { comment.time: -1 } reads the time range.
-            if (userIds.Any())
+            // The regorings collection is small and has no such indexes, so it gets no hint.
+            if (useCommentIndexes)
             {
-                findOptions.Hint = UserTimeDisqusIndexHint;
-            }
-            else
-            {
-                findOptions.Hint = new BsonDocument("comment.time", -1);
+                findOptions.Hint = userIds.Any() ? UserTimeDisqusIndexHint : new BsonDocument("comment.time", -1);
             }
 
-            return await _comments.FindAsync(filter, findOptions, cancellationToken);
+            return await collection.FindAsync(filter, findOptions, cancellationToken);
         }
 
         private Task<IAsyncCursor<Comment>> GetAllCommentsCursoredAsync(CancellationToken cancellationToken,

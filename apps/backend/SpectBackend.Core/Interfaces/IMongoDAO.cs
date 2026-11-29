@@ -35,6 +35,19 @@ namespace SpectBackend.Interfaces
             SpectBackend.Utils.CommentTextQuery textQuery = null
         );
 
+        /// <summary>The same search as <see cref="SearchCommentsCursored"/>, over the regorings collection.</summary>
+        Task<IAsyncCursor<Comment>> SearchRegoringsCursored(
+            CancellationToken cancellationToken,
+            CommentSearchTextContains contains,
+            ISet<string> userIds,
+            ISet<string> forumIds,
+            List<string> texts,
+            int limit = 100,
+            ChronologyCursor before = null,
+            int batchSize = 1,
+            SpectBackend.Utils.CommentTextQuery textQuery = null
+        );
+
         Task<List<Comment>> GetRegoringsByUserAsync(CancellationToken cancellationToken, string userId);
         Task<IAsyncCursor<Comment>> GetRegoringsByUserCursorAsync(CancellationToken cancellationToken, string userId);
         Task<IAsyncCursor<Comment>> GetLastCommentsForUserCursorAsync(CancellationToken cancellationToken,

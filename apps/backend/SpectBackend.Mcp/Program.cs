@@ -41,7 +41,8 @@ builder.Services.AddMcpServer(options =>
             "Thread tools (get_last_threads, search_threads, get_thread_comments, ...) work with thread IDs, which are the ThreadId of returned threads and comments. " +
             "Forum IDs (ForumId of comments and threads) can be resolved to names with get_watched_forums. " +
             "Use get_recent_user_activity for the most recently active users. The prompts last_active_users and last_active_threads give ready-made workflows for activity reports. " +
-            "Use search_comments to find comments by text and/or author, and get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords). " +
+            "Use search_comments to find comments by text and/or author, and search_regorings, get_last_regorings / get_user_regorings for regorings (comments mentioning the regor keywords; search_regorings takes the same query object). " +
+            "To show regorings to the user, use build_regoring_search: like build_comment_search, by default it returns only the query and the client loads the regorings. " +
             "To show comments to the user (a user's or a forum's last comments, or comments that do or do not contain texts), use build_comment_search: by default it returns only the query and the client loads the comments. " +
             "Text conditions are a query object: {\"contains\":\"text\"} (the text appears anywhere in the comment, case-insensitively, also inside a longer word; not an exact match), {\"not\":node}, {\"and\":[nodes]}, {\"or\":[nodes]}, nested freely; a single contains is a complete query. The server validates and normalises it before the database is queried. " +
             "Set its process flag, or read comments with search_comments, get_last_comments or get_user_comments, only when the user explicitly asks you to summarise, analyse, quote or find the context of comments. " +

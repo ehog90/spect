@@ -34,6 +34,9 @@ public sealed class ChatService(
     /// <summary>MCP tool that only builds a comment search; its result becomes a <see cref="CommentSearchBlock"/>.</summary>
     private const string BuildCommentSearchToolName = "build_comment_search";
 
+    /// <summary>MCP tool that only builds a regoring search; its result becomes a <see cref="RegoringSearchBlock"/>.</summary>
+    private const string BuildRegoringSearchToolName = "build_regoring_search";
+
     public async Task<ChatResponse> RunTurnAsync(ChatRequest request, EmitEvent emit,
         CancellationToken cancellationToken)
     {
@@ -151,6 +154,7 @@ public sealed class ChatService(
             return new ChatResponse(conversation.Id, text.ToString(), users, comments, threads, selection.UserImages,
                 cadreSheets,
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
+                selection.RegoringSearches,
                 stopReason);
         }
         catch
@@ -248,11 +252,13 @@ public sealed class ChatService(
         }
 
         await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name, "started"));
-        if (toolUse.Name == BuildCommentSearchToolName && !IsTrue(toolUse.Input, "process"))
+        if (toolUse.Name is BuildCommentSearchToolName or BuildRegoringSearchToolName &&
+            !IsTrue(toolUse.Input, "process"))
         {
+            var forRegorings = toolUse.Name == BuildRegoringSearchToolName;
             // Only the query goes to the client, as a block: built here from Claude's parameters without calling the
             // MCP server, so it never depends on the database. Claude does not see the comments.
-            var search = ReadCommentSearch(toolUse.Input, out var searchError);
+            var search = ReadSearchCriteria(toolUse.Input, out var searchError);
             await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
                 search is null ? "failed" : "succeeded"));
             if (search is null)
@@ -268,15 +274,23 @@ public sealed class ChatService(
 
             lock (selection)
             {
-                selection.AddCommentSearch(search);
+                if (forRegorings)
+                {
+                    selection.AddRegoringSearch(
+                        new RegoringSearchBlock(search.Query, search.UserIds, search.ForumIds, search.Limit));
+                }
+                else
+                {
+                    selection.AddCommentSearch(search);
+                }
             }
 
             return new BetaToolResultBlockParam
             {
                 ToolUseID = toolUse.ID,
                 Content =
-                    $"Attached: the client runs this search and shows the comments ({DescribeSearch(search)}). " +
-                    "You do not see the comments, so do not describe them; say in one sentence what is shown."
+                    $"Attached: the client runs this search and shows the {(forRegorings ? "regorings" : "comments")} ({DescribeSearch(search)}). " +
+                    $"You do not see the {(forRegorings ? "regorings" : "comments")}, so do not describe them; say in one sentence what is shown."
             };
         }
 
@@ -517,22 +531,18 @@ public sealed class ChatService(
         input.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.True;
 
     /// <summary>
-    /// Builds the block from the <c>build_comment_search</c> arguments Claude gave, validated and normalised with the
+    /// Builds the block from the <c>build_comment_search</c> or <c>build_regoring_search</c> arguments Claude gave, validated and normalised with the
     /// same <see cref="CommentTextQuery"/> rules as the MCP server and the API (IDs trimmed and distinct, limit
     /// 1-100, default 20). Null, with <paramref name="error"/>, when the arguments are invalid.
     /// </summary>
-    private static CommentSearchBlock? ReadCommentSearch(IReadOnlyDictionary<string, JsonElement> input,
+    private static CommentSearchBlock? ReadSearchCriteria(IReadOnlyDictionary<string, JsonElement> input,
         out string? error)
     {
         List<string> List(string name) => input.TryGetValue(name, out var array) &&
                                           array.ValueKind == JsonValueKind.Array
-            ? array.EnumerateArray()
+            ? CommentSearchCriteria.CleanIds(array.EnumerateArray()
                 .Where(item => item.ValueKind is JsonValueKind.String or JsonValueKind.Number)
-                .Select(item => item.ToString().Trim())
-                .Where(item => item.Length > 0)
-                .Distinct(StringComparer.Ordinal)
-                .Take(20)
-                .ToList()
+                .Select(item => item.ToString()), max: 20)
             : [];
 
         var userIds = List("userIds");
@@ -557,9 +567,9 @@ public sealed class ChatService(
                 return null;
             }
 
-            // An empty query ({} or an empty and / or) is no text condition.
-            if (!CommentTextQuery.TryCreateForSearch(node, userIds.Count > 0 || forumIds.Count > 0, out textQuery,
-                    out error))
+            // The same rules as the API and the MCP server; an empty query ({} or an empty and / or) is no condition.
+            if (!CommentSearchCriteria.TryResolveQuery(node, otherTextsGiven: false,
+                    userIds.Count > 0 || forumIds.Count > 0, out textQuery, out error))
             {
                 return null;
             }
@@ -618,7 +628,10 @@ public sealed class ChatService(
         "get_word_cloud_window",
         "search_comments",
         "get_last_comments",
-        "get_user_comments"
+        "get_user_comments",
+        "search_regorings",
+        "get_last_regorings",
+        "get_user_regorings"
     };
 
     private static BetaTool ShowResultsTool { get; } = new()
@@ -627,7 +640,7 @@ public sealed class ChatService(
         Description =
             "Attach users, comments and threads to your answer, and the user pictures, cadre sheets, word clouds " +
             "and heatmaps the user asked for. (Comment lists and searches are not attached here: use " +
-            BuildCommentSearchToolName + " for them.) The client shows users, comments and threads next to your text with " +
+            BuildCommentSearchToolName + " for them, and " + BuildRegoringSearchToolName + " for regorings.) The client shows users, comments and threads next to your text with " +
             "all their details (names, status, comment text and images, thread title and link). It loads and shows " +
             "user pictures, cadre sheets, word clouds and heatmaps itself from the parameters you give; you do not " +
             "see them. Call it once, when you know all the IDs, with the IDs of the entities your answer is about, " +

@@ -170,6 +170,19 @@ public sealed class EntitySelection
         }
     }
 
+    private readonly List<RegoringSearchBlock> _regoringSearches = [];
+
+    /// <summary>Regoring searches the client runs itself, each query once.</summary>
+    public IReadOnlyList<RegoringSearchBlock> RegoringSearches => _regoringSearches;
+
+    public void AddRegoringSearch(RegoringSearchBlock search)
+    {
+        if (_regoringSearches.Count < 10 && !_regoringSearches.Any(search.SameQuery))
+        {
+            _regoringSearches.Add(search);
+        }
+    }
+
     private static void AddDistinct(List<string> target, IEnumerable<string> values)
     {
         foreach (var value in values.Select(v => v.Trim()).Where(v => v.Length > 0))

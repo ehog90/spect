@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-29-1
+
+Incremental to 2026-11-28-7.
+
+### Added
+- `GET /api/comments/search-regorings-sse/{contains?}`: the search of `search-v2-sse` (`query` text query object, `texts`, `userIds`, `forumIds`, `limit`, `before`) over the regorings. No criterion streams the newest regorings of all forums. See [`docs/api/comments-search-sse.md`](docs/api/comments-search-sse.md#regoring-search).
+- MCP `search_regorings` (paged, same `query` / `texts` / `userIds` / `forumIds` / `before` as `search_comments`) and `build_regoring_search` (same as `build_comment_search`, for regorings).
+- Chat: a `regoringSearches` array in the answer (and the `done` event), the regoring counterpart of `commentSearches`: `{ "query": …, "userIds": [], "forumIds": [], "limit": 20 }`. Claude returns it for "Mutasd a legutóbbi regorozásokat" and similar requests, without loading the regorings; the system prompt explains it. `search_regorings`, `get_last_regorings` and `get_user_regorings` are no longer given to Claude, as for comments; to read regorings it calls `build_regoring_search` with `process: true`.
+
+### Changed
+- The search criteria rules (IDs trimmed and distinct, `query` JSON parsing, validation and normalisation, empty query, `query` + `texts` conflict) live in one class, `CommentSearchCriteria` in `SpectBackend.Core`, used by the REST API, the MCP server and the chat, for comments and regorings alike. Behaviour for comments is unchanged.
+- **Breaking (chat):** `ChatResponse` has the new `regoringSearches` field.
+
+### UI
+- Open a `regoringSearches` block in the regorings view with `GET /api/comments/search-regorings-sse` and the block's parameters, as for `commentSearches`; the same textbox / query builder applies.
+
 ## 2026-11-28-7
 
 Incremental to 2026-11-28-6.
@@ -230,7 +246,8 @@ Incremental to 2026-11-28-6.
   - `offset`: default 0, must be 0 or greater. Returns 400 otherwise.
   - Response: a JSON array of snapshot objects (see the shape below). An empty array means no snapshot matches.
 - `GET /api/outdated-users-snapshots/{snapshotId}` returns one snapshot. Returns 404 for an unknown `snapshotId`.
-- Snapshot object fields: `snapshotId`, `jobId`, `status`, `createdAt`, `completedAt` (omitted until the job finishes), `checkHours`, `totalUsers`, `processedUsers`, `queryFilters` (omitted when not set), `error` (omitted unless the job failed), `updatedAt`. - The `userIds` list is not part of the response and is never loaded from MongoDB. Use `totalUsers` and `processedUsers` for progress.- The `outdated_users_snapshots` collection gets four indexes at API startup: unique `{ snapshotId: 1 }`, `{ status: 1, createdAt: -1 }`, `{ jobId: 1, status: 1 }` and `{ status: 1, completedAt: 1 }`. All are compatible with MongoDB 4.4.
+- Snapshot object fields: `snapshotId`, `jobId`, `status`, `createdAt`, `completedAt` (omitted until the job finishes), `checkHours`, `totalUsers`, `processedUsers`, `queryFilters` (omitted when not set), `error` (omitted unless the job failed), `updatedAt`.
+ - The `userIds` list is not part of the response and is never loaded from MongoDB. Use `totalUsers` and `processedUsers` for progress.- The `outdated_users_snapshots` collection gets four indexes at API startup: unique `{ snapshotId: 1 }`, `{ status: 1, createdAt: -1 }`, `{ jobId: 1, status: 1 }` and `{ status: 1, completedAt: 1 }`. All are compatible with MongoDB 4.4.
 - `GET /api/outdated-users-snapshots/highcharts` returns Highcharts-ready series for the same snapshots. Query parameters, all optional: `status` and `jobId` as above, and `limit` (default 50, 1–200, 400 otherwise). It returns the newest `limit` snapshots, ordered by `createdAt` ascending. Response:
   - `series`: three series, each with `name` and `data`. The series are `Total users`, `Processed users` and `Progress (%)`. `Progress (%)` is `processedUsers / totalUsers * 100`, rounded to one decimal, and is `0` when `totalUsers` is `0`.
   - Each point in `data` is `{ x, y, snapshotId, status }`. `x` is the snapshot's `createdAt` in epoch milliseconds, for a datetime x-axis. `y` is the metric value. `snapshotId` and `status` can be used in tooltips.
