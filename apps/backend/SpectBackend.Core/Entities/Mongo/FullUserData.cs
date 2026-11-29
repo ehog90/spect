@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
@@ -49,6 +50,12 @@ namespace SpectBackend.Entities.Mongo
         [BsonElement("flagbot")] public bool Flagbot { get; set; }
         [BsonElement("label")] public string Label { get; set; }
         [BsonElement("cn")] public string CustomName { get; set; }
+
+        /// <summary>Other names the user goes by. Optional: absent from most users, and then left out of the response.</summary>
+        [BsonElement("otherNames")]
+        [BsonIgnoreIfNull]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string> OtherNames { get; set; }
         [BsonElement("about")] public string About { get; set; }
         [BsonElement("joinDate")] public DateTime JoinDate { get; set; }
         [BsonElement("lastSeen")] public DateTime LastSeen { get; set; }

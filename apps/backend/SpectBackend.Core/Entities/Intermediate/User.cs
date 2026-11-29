@@ -30,6 +30,7 @@ namespace SpectBackend.Entities.Intermediate
             user.JoinDate = fullUserData.JoinDate;
             user.LastSeen = fullUserData.LastSeen;
             user.CustomName = fullUserData.CustomName;
+            user.OtherNames = fullUserData.OtherNames;
             if (includeForumActivity && fullUserData.ActivityByForum != null)
             {
                 user.ActivityByForum = fullUserData.ActivityByForum.Aggregate(

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29-3
+
+Incremental to 2026-11-29-2.
+
+### Added
+- `User` (`GET /api/users/{id}`, the chat's `users`, and the other places that return a user) has an optional `otherNames` string array, read from the `otherNames` field of the user document. It is left out when the user has none. Use it as the name after `customName` and before the Disqus names (`lastKnownNames`).
+
 ## 2026-11-29-2
 
 Incremental to 2026-11-29-1.
