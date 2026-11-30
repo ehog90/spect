@@ -186,6 +186,14 @@ namespace SpectBackend.Interfaces
         Task<UserVoteSummary> GetUserVoteSummaryAsync(CancellationToken cancellationToken, string userId,
             TimeSpan timeSpan);
 
+        /// <summary>
+        /// A cursor over the votes <paramref name="userId"/> cast on comments posted in [from, to), newest comment
+        /// first, projected to <see cref="CastVote"/>. <paramref name="upvotes"/>: true = only upvotes, false = only
+        /// downvotes, null = both.
+        /// </summary>
+        Task<IAsyncCursor<CastVote>> GetVotesCastByUserCursorAsync(string userId, DateTime fromUtc, DateTime toUtc,
+            bool? upvotes, CancellationToken cancellationToken = default);
+
         Task<ForumEngagementRelations> GetForumEngagementRelationsAsync(CancellationToken cancellationToken,
             string forumId, TimeSpan timeSpan);
 
