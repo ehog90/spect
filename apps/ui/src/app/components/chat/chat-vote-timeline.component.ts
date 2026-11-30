@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { baseAreaChartOptions, renderTooltipCard } from '@app/helpers/area-chart.helper';
 import type { AngularChartOptions } from '@app/types/chart.type';
-import type { VoteBucket } from '@app/types/chat.type';
+import type { VoteBucket } from '@app/types/vote.type';
 import { ThemeService } from '@services/theme.service';
 import { Chart, ChartModule } from 'angular-highcharts';
 import * as Highcharts from 'highcharts';

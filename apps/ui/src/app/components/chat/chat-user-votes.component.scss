@@ -12,6 +12,7 @@
    --cuv-down: #e5484d;
    --collapse-gap: 0.7rem;
 
+   container: cuv / inline-size;
    display: flex;
    flex-direction: column;
    gap: 0.7rem;
@@ -116,6 +117,65 @@
    font-weight: 650;
 }
 
+// Reloads the votes; sits at the end of the header like the comment search's buttons.
+.cuv-refresh {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 0.4rem;
+   height: 1.9rem;
+   padding: 0 0.75rem;
+   border-radius: 999px;
+   border: 1px solid var(--cuv-line);
+   background: rgba(var(--bs-primary-rgb), 0.06);
+   color: inherit;
+   font: inherit;
+   font-size: 0.74rem;
+   font-weight: 700;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+
+   fa-icon {
+      font-size: 0.62rem;
+   }
+
+   &:hover:not(:disabled) {
+      border-color: rgba(var(--bs-primary-rgb), 0.35);
+      background: rgba(var(--bs-primary-rgb), 0.12);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 1px;
+   }
+
+   &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+   }
+
+   @media (max-width: 575.98px) {
+      width: 1.9rem;
+      padding: 0;
+      justify-content: center;
+
+      .cuv-refresh-text {
+         display: none;
+      }
+   }
+}
+
+.cuv-loading {
+   height: 14rem;
+   border-radius: 1rem;
+}
+
+.cuv-error {
+   flex-wrap: wrap;
+}
+
 .cuv-hint {
    display: flex;
    flex-wrap: wrap;
@@ -180,16 +240,67 @@
    opacity: 0.7;
 }
 
-.cuv-stat-minor {
-   flex: 0 1 5.5rem;
-   color: var(--bs-primary);
+// #endregion Totals
 
-   .cuv-stat-value {
-      font-size: 1.1rem;
+// #region Faces
+
+.cuv-faces {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.5rem 0.7rem;
+   min-width: 0;
+}
+
+// Overlapping profile pictures, each ringed in the card's surface so they stay apart.
+.cuv-face-stack {
+   display: inline-flex;
+   align-items: center;
+   padding-left: 0.4rem;
+}
+
+.cuv-face {
+   --cv-size: 2rem;
+   --cv-ring: 0 0 0 2px var(--bs-body-bg);
+
+   display: inline-flex;
+   margin-left: -0.4rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: none;
+   cursor: pointer;
+   transition: transform 0.15s ease;
+
+   &:hover,
+   &:focus-visible {
+      position: relative;
+      z-index: 1;
+      transform: translateY(-2px) scale(1.08);
+   }
+
+   &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
    }
 }
 
-// #endregion Totals
+.cuv-faces-text {
+   font-size: 0.78rem;
+   font-weight: 600;
+   opacity: 0.8;
+
+   strong {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+   }
+}
+
+// #endregion Faces
 
 // #region Sections
 
@@ -534,3 +645,93 @@ button.cuv-bar-row {
 }
 
 // #endregion Comments
+
+// #region Layout
+
+.cuv-top,
+.cuv-overview {
+   display: flex;
+   flex-direction: column;
+   gap: 0.7rem;
+   min-width: 0;
+}
+
+// Authors, forums and threads: one column on narrow cards, side by side on wide ones.
+.cuv-lists {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 0.9rem 1.4rem;
+   align-items: start;
+   min-width: 0;
+}
+
+// A wide card: totals and faces in a side column next to the timeline; the lists in two columns.
+@container cuv (min-width: 46rem) {
+   .cuv-top {
+      display: grid;
+      grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+   }
+
+   .cuv-overview {
+      justify-content: center;
+   }
+
+   .cuv-stats {
+      flex-direction: column;
+   }
+
+   .cuv-stat {
+      flex: 0 0 auto;
+   }
+
+   .cuv-lists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+
+   // Twenty authors in one column would be the tallest part of the card.
+   .cuv-lists > .cuv-authors:only-child {
+      grid-column: 1 / -1;
+
+      .cuv-bars {
+         display: grid;
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         column-gap: 1.4rem;
+      }
+   }
+
+   // Columns, not a grid: each column stacks its cards under one another, so a short comment leaves no hole next to
+   // a long one. The list reads down the first column, then the next.
+   .cuv-comments {
+      display: block;
+      columns: 2;
+      column-gap: 1rem;
+
+      > li {
+         break-inside: avoid;
+         margin-bottom: 0.6rem;
+      }
+   }
+}
+
+// A very wide card: three list columns and three comment columns.
+@container cuv (min-width: 76rem) {
+   .cuv-top {
+      grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
+   }
+
+   .cuv-lists {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+
+   .cuv-lists > .cuv-authors:only-child .cuv-bars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+
+   .cuv-comments {
+      columns: 3;
+   }
+}
+
+// #endregion Layout

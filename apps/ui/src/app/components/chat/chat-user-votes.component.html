@@ -26,6 +26,17 @@
          </span>
          <span class="collapse-chevron" aria-hidden="true"><fa-icon [icon]="['fas', 'chevron-down']" /></span>
       </button>
+      <button
+         type="button"
+         class="cuv-refresh"
+         title="Frissítés"
+         aria-label="Frissítés"
+         [disabled]="loading()"
+         (click)="refresh()"
+      >
+         <fa-icon [icon]="['fas', 'rotate']" [animation]="loading() ? 'spin' : undefined" />
+         <span class="cuv-refresh-text">Frissítés</span>
+      </button>
    </header>
 
    <div [regorChatCollapse]="open()" [id]="bodyId">
@@ -34,243 +45,292 @@
             <fa-icon [icon]="['fas', 'circle-info']" />A kommentek írási ideje alapján · {{ range() }}
          </p>
 
-         @if (total() === 0) {
-            <p class="cuv-empty">
-               <fa-icon [icon]="['fas', 'box-open']" />Nincs szavazat ebben az időszakban
+         @if (data(); as v) {
+            @if (total() === 0) {
+               <p class="cuv-empty">
+                  <fa-icon [icon]="['fas', 'box-open']" />Nincs szavazat ebben az időszakban
+               </p>
+            } @else {
+               <!-- Totals and the timeline: side by side on wide cards, stacked on narrow ones. -->
+               <div class="cuv-top">
+                  <div class="cuv-overview">
+                     <div class="cuv-stats">
+                        @if (showUp()) {
+                           <div class="cuv-stat cuv-up">
+                              <span class="cuv-stat-value"
+                                 ><span aria-hidden="true">▲</span>{{ v.upvotes }}</span
+                              >
+                              <span class="cuv-stat-label">upvote</span>
+                           </div>
+                        }
+                        @if (showDown()) {
+                           <div class="cuv-stat cuv-down">
+                              <span class="cuv-stat-value"
+                                 ><span aria-hidden="true">▼</span>{{ v.downvotes }}</span
+                              >
+                              <span class="cuv-stat-label">downvote</span>
+                           </div>
+                        }
+                     </div>
+                     <!-- The faces voted on most, with the number of different authors. -->
+                     <div class="cuv-faces">
+                        @if (topFaces().length > 0) {
+                           <span class="cuv-face-stack">
+                              @for (author of topFaces(); track author.authorUserId) {
+                                 <button
+                                    type="button"
+                                    class="cuv-face"
+                                    title="Káderlap megnyitása"
+                                    (click)="userOpened.emit(author.authorUserId)"
+                                 >
+                                    <regor-chat-voter
+                                       [userId]="author.authorUserId"
+                                       [fallback]="author.authorDisplayName"
+                                       [showName]="false"
+                                    />
+                                 </button>
+                              }
+                           </span>
+                        }
+                        <span class="cuv-faces-text"
+                           ><strong>{{ v.authorCount }}</strong> szerzőre szavazott</span
+                        >
+                     </div>
+                  </div>
+
+                  <!-- Timeline: upvotes above the axis, downvotes below. -->
+                  @if (v.timeline.length > 0) {
+                     <figure class="cuv-section cuv-timeline">
+                        <figcaption class="cuv-section-title">
+                           {{ v.bucketHours === 1 ? 'Óránként' : 'Naponta' }}
+                        </figcaption>
+                        <div class="cuv-chart">
+                           @defer (on viewport) {
+                              <regor-chat-vote-timeline
+                                 [timeline]="v.timeline"
+                                 [bucketHours]="v.bucketHours"
+                                 [showUp]="showUp()"
+                                 [showDown]="showDown()"
+                              />
+                           } @placeholder {
+                              <div class="cuv-chart-placeholder" aria-hidden="true"></div>
+                           }
+                        </div>
+                     </figure>
+                  }
+               </div>
+
+               <div class="cuv-lists">
+                  <!-- Authors voted on most -->
+                  @if (v.authors.length > 0) {
+                     <div class="cuv-section cuv-authors">
+                        <h5 class="cuv-section-title">Akikre szavazott</h5>
+                        <ul class="cuv-bars" role="list">
+                           @for (author of v.authors; track author.authorUserId) {
+                              <li>
+                                 <button
+                                    type="button"
+                                    class="cuv-bar-row"
+                                    title="Káderlap megnyitása"
+                                    (click)="userOpened.emit(author.authorUserId)"
+                                 >
+                                    <regor-chat-voter
+                                       class="cuv-bar-name"
+                                       [userId]="author.authorUserId"
+                                       [fallback]="author.authorDisplayName"
+                                    />
+                                    <span class="cuv-bar-track" aria-hidden="true">
+                                       <span
+                                          class="cuv-bar-fill cuv-bar-up"
+                                          [style.width.%]="percent(author.upvotes, authorMax())"
+                                       ></span>
+                                       <span
+                                          class="cuv-bar-fill cuv-bar-down"
+                                          [style.width.%]="percent(author.downvotes, authorMax())"
+                                       ></span>
+                                    </span>
+                                    <span class="cuv-bar-counts">
+                                       @if (showUp()) {
+                                          <span class="cuv-up">▲ {{ author.upvotes }}</span>
+                                       }
+                                       @if (showDown()) {
+                                          <span class="cuv-down">▼ {{ author.downvotes }}</span>
+                                       }
+                                    </span>
+                                 </button>
+                              </li>
+                           }
+                        </ul>
+                        @if (moreAuthors() > 0) {
+                           <p class="cuv-more-note">+ {{ moreAuthors() }} további</p>
+                        }
+                     </div>
+                  }
+
+                  <!-- Forums, only when there is more than one -->
+                  @if (v.forums.length > 1) {
+                     <div class="cuv-section">
+                        <h5 class="cuv-section-title">Fórumok</h5>
+                        <ul class="cuv-bars" role="list">
+                           @for (forum of v.forums; track forum.forumId) {
+                              <li class="cuv-bar-row">
+                                 <span class="cuv-bar-name">
+                                    <regor-forum-glyph
+                                       class="cuv-glyph"
+                                       [forumId]="forum.forumId"
+                                       [showFallback]="false"
+                                    />{{ forumName()(forum.forumId) }}
+                                 </span>
+                                 <span class="cuv-bar-track" aria-hidden="true">
+                                    <span
+                                       class="cuv-bar-fill cuv-bar-up"
+                                       [style.width.%]="percent(forum.upvotes, forumMax())"
+                                    ></span>
+                                    <span
+                                       class="cuv-bar-fill cuv-bar-down"
+                                       [style.width.%]="percent(forum.downvotes, forumMax())"
+                                    ></span>
+                                 </span>
+                                 <span class="cuv-bar-counts">
+                                    @if (showUp()) {
+                                       <span class="cuv-up">▲ {{ forum.upvotes }}</span>
+                                    }
+                                    @if (showDown()) {
+                                       <span class="cuv-down">▼ {{ forum.downvotes }}</span>
+                                    }
+                                 </span>
+                              </li>
+                           }
+                        </ul>
+                     </div>
+                  }
+
+                  <!-- Threads voted in most -->
+                  @if (v.threads.length > 0) {
+                     <div class="cuv-section">
+                        <h5 class="cuv-section-title">Thread-ek</h5>
+                        <ul class="cuv-threads" role="list">
+                           @for (thread of v.threads; track thread.threadId) {
+                              <li>
+                                 <a
+                                    class="cuv-thread"
+                                    [routerLink]="['/thread-view']"
+                                    [queryParams]="{ threadId: thread.threadId }"
+                                 >
+                                    @if (thread.forumId) {
+                                       <regor-forum-glyph class="cuv-glyph" [forumId]="thread.forumId" />
+                                    }
+                                    <span class="cuv-thread-title">{{
+                                       thread.threadName || thread.threadId
+                                    }}</span>
+                                    <span class="cuv-bar-counts">
+                                       @if (showUp()) {
+                                          <span class="cuv-up">▲ {{ thread.upvotes }}</span>
+                                       }
+                                       @if (showDown()) {
+                                          <span class="cuv-down">▼ {{ thread.downvotes }}</span>
+                                       }
+                                    </span>
+                                 </a>
+                                 @if (thread.threadLink) {
+                                    <a
+                                       class="cuv-thread-ext"
+                                       [href]="thread.threadLink"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       title="Eredeti oldal"
+                                       aria-label="Eredeti oldal"
+                                    >
+                                       <fa-icon [icon]="['fas', 'arrow-up-right-from-square']" />
+                                    </a>
+                                 }
+                              </li>
+                           }
+                        </ul>
+                     </div>
+                  }
+               </div>
+
+               <!-- Voted comments -->
+               @if (v.comments.length > 0) {
+                  <div class="cuv-section">
+                     <div class="cuv-section-head">
+                        <h5 class="cuv-section-title">Szavazott kommentek</h5>
+                        @if (v.vote === 'all') {
+                           <div class="cuv-filter" role="group" aria-label="Szűrés">
+                              <button
+                                 type="button"
+                                 [class.cuv-filter-on]="filter() === 'all'"
+                                 [attr.aria-pressed]="filter() === 'all'"
+                                 (click)="setFilter('all')"
+                              >
+                                 Mind
+                              </button>
+                              <button
+                                 type="button"
+                                 [class.cuv-filter-on]="filter() === 'up'"
+                                 [attr.aria-pressed]="filter() === 'up'"
+                                 (click)="setFilter('up')"
+                              >
+                                 ▲ Upvote
+                              </button>
+                              <button
+                                 type="button"
+                                 [class.cuv-filter-on]="filter() === 'down'"
+                                 [attr.aria-pressed]="filter() === 'down'"
+                                 (click)="setFilter('down')"
+                              >
+                                 ▼ Downvote
+                              </button>
+                           </div>
+                        }
+                     </div>
+                     @if (visible().length > 0) {
+                        <ul class="cuv-comments" role="list">
+                           @for (item of visible(); track item.comment.commentBody.disqusId) {
+                              <li
+                                 [class.cuv-comment-up]="item.vote === 'up'"
+                                 [class.cuv-comment-down]="item.vote === 'down'"
+                              >
+                                 <span class="cuv-comment-mark">{{
+                                    item.vote === 'up' ? '▲ Upvote' : '▼ Downvote'
+                                 }}</span>
+                                 <regor-compact-comment [comment]="item.comment" />
+                              </li>
+                           }
+                        </ul>
+                     } @else {
+                        <p class="cuv-empty">Ebben a szűrésben nincs komment.</p>
+                     }
+                     @if (hidden() > 0) {
+                        <button type="button" class="cuv-btn" (click)="showAll.set(true)">
+                           <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} komment
+                        </button>
+                     }
+                     @if (v.commentsTruncated) {
+                        <p class="cuv-more-note">
+                           Az utolsó {{ v.comments.length }} látható az összesen {{ total() }} szavazott
+                           kommentből.
+                           @if (!canLoadMore()) {
+                              Többért kérdezz rá rövidebb időszakra.
+                           }
+                        </p>
+                        @if (canLoadMore()) {
+                           <button type="button" class="cuv-btn" (click)="loadMore()">
+                              <fa-icon [icon]="['fas', 'plus']" />Több (legfeljebb 200)
+                           </button>
+                        }
+                     }
+                  </div>
+               }
+            }
+         } @else if (failure(); as reason) {
+            <p class="cuv-empty cuv-error">
+               <fa-icon [icon]="['fas', 'triangle-exclamation']" />{{ reason }}
+               <button type="button" class="cuv-btn" (click)="refresh()">Újra</button>
             </p>
          } @else {
-            <!-- Totals -->
-            <div class="cuv-stats">
-               @if (showUp()) {
-                  <div class="cuv-stat cuv-up">
-                     <span class="cuv-stat-value"><span aria-hidden="true">▲</span>{{ block().upvotes }}</span>
-                     <span class="cuv-stat-label">upvote</span>
-                  </div>
-               }
-               @if (showDown()) {
-                  <div class="cuv-stat cuv-down">
-                     <span class="cuv-stat-value"><span aria-hidden="true">▼</span>{{ block().downvotes }}</span>
-                     <span class="cuv-stat-label">downvote</span>
-                  </div>
-               }
-               <div class="cuv-stat cuv-stat-minor">
-                  <span class="cuv-stat-value">{{ block().authorCount }}</span>
-                  <span class="cuv-stat-label">szerző</span>
-               </div>
-            </div>
-
-            <!-- Timeline: upvotes above the axis, downvotes below. -->
-            @if (block().timeline.length > 0) {
-               <figure class="cuv-section">
-                  <figcaption class="cuv-section-title">
-                     {{ block().bucketHours === 1 ? 'Óránként' : 'Naponta' }}
-                  </figcaption>
-                  <div class="cuv-chart">
-                     @defer (on viewport) {
-                        <regor-chat-vote-timeline
-                           [timeline]="block().timeline"
-                           [bucketHours]="block().bucketHours"
-                           [showUp]="showUp()"
-                           [showDown]="showDown()"
-                        />
-                     } @placeholder {
-                        <div class="cuv-chart-placeholder" aria-hidden="true"></div>
-                     }
-                  </div>
-               </figure>
-            }
-
-            <!-- Authors voted on most -->
-            @if (block().authors.length > 0) {
-               <div class="cuv-section">
-                  <h5 class="cuv-section-title">Akikre szavazott</h5>
-                  <ul class="cuv-bars" role="list">
-                     @for (author of block().authors; track author.authorUserId) {
-                        <li>
-                           <button
-                              type="button"
-                              class="cuv-bar-row"
-                              title="Káderlap megnyitása"
-                              (click)="userOpened.emit(author.authorUserId)"
-                           >
-                              <span class="cuv-bar-name"
-                                 ><regor-chat-voter-name
-                                    [userId]="author.authorUserId"
-                                    [fallback]="author.authorDisplayName"
-                              /></span>
-                              <span class="cuv-bar-track" aria-hidden="true">
-                                 <span
-                                    class="cuv-bar-fill cuv-bar-up"
-                                    [style.width.%]="percent(author.upvotes, authorMax())"
-                                 ></span>
-                                 <span
-                                    class="cuv-bar-fill cuv-bar-down"
-                                    [style.width.%]="percent(author.downvotes, authorMax())"
-                                 ></span>
-                              </span>
-                              <span class="cuv-bar-counts">
-                                 @if (showUp()) {
-                                    <span class="cuv-up">▲ {{ author.upvotes }}</span>
-                                 }
-                                 @if (showDown()) {
-                                    <span class="cuv-down">▼ {{ author.downvotes }}</span>
-                                 }
-                              </span>
-                           </button>
-                        </li>
-                     }
-                  </ul>
-                  @if (moreAuthors() > 0) {
-                     <p class="cuv-more-note">+ {{ moreAuthors() }} további</p>
-                  }
-               </div>
-            }
-
-            <!-- Forums, only when there is more than one -->
-            @if (block().forums.length > 1) {
-               <div class="cuv-section">
-                  <h5 class="cuv-section-title">Fórumok</h5>
-                  <ul class="cuv-bars" role="list">
-                     @for (forum of block().forums; track forum.forumId) {
-                        <li class="cuv-bar-row">
-                           <span class="cuv-bar-name">
-                              <regor-forum-glyph
-                                 class="cuv-glyph"
-                                 [forumId]="forum.forumId"
-                                 [showFallback]="false"
-                              />{{ forumName()(forum.forumId) }}
-                           </span>
-                           <span class="cuv-bar-track" aria-hidden="true">
-                              <span
-                                 class="cuv-bar-fill cuv-bar-up"
-                                 [style.width.%]="percent(forum.upvotes, forumMax())"
-                              ></span>
-                              <span
-                                 class="cuv-bar-fill cuv-bar-down"
-                                 [style.width.%]="percent(forum.downvotes, forumMax())"
-                              ></span>
-                           </span>
-                           <span class="cuv-bar-counts">
-                              @if (showUp()) {
-                                 <span class="cuv-up">▲ {{ forum.upvotes }}</span>
-                              }
-                              @if (showDown()) {
-                                 <span class="cuv-down">▼ {{ forum.downvotes }}</span>
-                              }
-                           </span>
-                        </li>
-                     }
-                  </ul>
-               </div>
-            }
-
-            <!-- Threads voted in most -->
-            @if (block().threads.length > 0) {
-               <div class="cuv-section">
-                  <h5 class="cuv-section-title">Thread-ek</h5>
-                  <ul class="cuv-threads" role="list">
-                     @for (thread of block().threads; track thread.threadId) {
-                        <li>
-                           <a
-                              class="cuv-thread"
-                              [routerLink]="['/thread-view']"
-                              [queryParams]="{ threadId: thread.threadId }"
-                           >
-                              @if (thread.forumId) {
-                                 <regor-forum-glyph class="cuv-glyph" [forumId]="thread.forumId" />
-                              }
-                              <span class="cuv-thread-title">{{ thread.threadName || thread.threadId }}</span>
-                              <span class="cuv-bar-counts">
-                                 @if (showUp()) {
-                                    <span class="cuv-up">▲ {{ thread.upvotes }}</span>
-                                 }
-                                 @if (showDown()) {
-                                    <span class="cuv-down">▼ {{ thread.downvotes }}</span>
-                                 }
-                              </span>
-                           </a>
-                           @if (thread.threadLink) {
-                              <a
-                                 class="cuv-thread-ext"
-                                 [href]="thread.threadLink"
-                                 target="_blank"
-                                 rel="noopener noreferrer"
-                                 title="Eredeti oldal"
-                                 aria-label="Eredeti oldal"
-                              >
-                                 <fa-icon [icon]="['fas', 'arrow-up-right-from-square']" />
-                              </a>
-                           }
-                        </li>
-                     }
-                  </ul>
-               </div>
-            }
-
-            <!-- Voted comments -->
-            @if (block().comments.length > 0) {
-               <div class="cuv-section">
-                  <div class="cuv-section-head">
-                     <h5 class="cuv-section-title">Szavazott kommentek</h5>
-                     @if (block().vote === 'all') {
-                        <div class="cuv-filter" role="group" aria-label="Szűrés">
-                           <button
-                              type="button"
-                              [class.cuv-filter-on]="filter() === 'all'"
-                              [attr.aria-pressed]="filter() === 'all'"
-                              (click)="setFilter('all')"
-                           >
-                              Mind
-                           </button>
-                           <button
-                              type="button"
-                              [class.cuv-filter-on]="filter() === 'up'"
-                              [attr.aria-pressed]="filter() === 'up'"
-                              (click)="setFilter('up')"
-                           >
-                              ▲ Upvote
-                           </button>
-                           <button
-                              type="button"
-                              [class.cuv-filter-on]="filter() === 'down'"
-                              [attr.aria-pressed]="filter() === 'down'"
-                              (click)="setFilter('down')"
-                           >
-                              ▼ Downvote
-                           </button>
-                        </div>
-                     }
-                  </div>
-                  @if (visible().length > 0) {
-                     <ul class="cuv-comments" role="list">
-                        @for (item of visible(); track item.comment.commentBody.disqusId) {
-                           <li
-                              [class.cuv-comment-up]="item.vote === 'up'"
-                              [class.cuv-comment-down]="item.vote === 'down'"
-                           >
-                              <span class="cuv-comment-mark">{{
-                                 item.vote === 'up' ? '▲ Upvote' : '▼ Downvote'
-                              }}</span>
-                              <regor-compact-comment [comment]="item.comment" />
-                           </li>
-                        }
-                     </ul>
-                  } @else {
-                     <p class="cuv-empty">Ebben a szűrésben nincs komment.</p>
-                  }
-                  @if (hidden() > 0) {
-                     <button type="button" class="cuv-btn" (click)="showAll.set(true)">
-                        <fa-icon [icon]="['fas', 'chevron-down']" />még {{ hidden() }} komment
-                     </button>
-                  }
-                  @if (block().commentsTruncated) {
-                     <p class="cuv-more-note">
-                        Az utolsó {{ block().comments.length }} látható az összesen {{ total() }} szavazott
-                        kommentből. Többért kérdezz rá rövidebb időszakra.
-                     </p>
-                  }
-               </div>
-            }
+            <div class="shimmer cuv-loading" role="status" aria-label="Szavazatok betöltése"></div>
          }
       </div>
    </div>

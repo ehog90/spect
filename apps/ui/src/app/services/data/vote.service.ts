@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { VotesTimeline } from '@app/types/timeline.type';
-import { ForumVoteRelations, UserVoteSummary, VotesForComment } from '@app/types/vote.type';
+import {
+   ForumVoteRelations,
+   UserVotes,
+   UserVotesQuery,
+   UserVoteSummary,
+   VotesForComment,
+} from '@app/types/vote.type';
 import { defaultHttpErrorHandlingToastr } from '@rx/toastr-http-error-handler';
 import { ToastService } from '@services/toast.service';
 import { Observable } from 'rxjs';
@@ -62,5 +68,13 @@ export class VoteService {
       return this.http
          .get<VotesTimeline>('/api/votes/timeline', { params: params as any })
          .pipe(defaultHttpErrorHandlingToastr(this.toastr));
+   }
+
+   /**
+    * What a user voted on in a window of comment post times: statistics and the newest voted comments. Errors are
+    * left to the caller, as the chat card shows them inline.
+    */
+   public getUserVotes(query: UserVotesQuery): Observable<UserVotes> {
+      return this.http.get<UserVotes>('/api/votes/user-votes', { params: { ...query } });
    }
 }
