@@ -2,53 +2,65 @@
    <div class="wc-placeholder" aria-hidden="true">
       <div class="wc-placeholder-shimmer"></div>
    </div>
-} @else if (cloud(); as layout) {
-   <div class="wc-search-row">
-      <input
-         #queryInput
-         type="search"
-         class="wc-search"
-         placeholder="Keresés a szófelhőben…"
-         aria-label="Keresés a szófelhőben"
-         [value]="query()"
-         (input)="onQuery(queryInput.value)"
-      />
-      @if (hasQuery()) {
-         <span class="wc-hits" aria-live="polite">
-            {{ hitCount() ? hitCount() + ' találat' : 'Nincs találat' }}
-         </span>
+} @else {
+   @if (hasWords()) {
+      <div class="wc-search-row">
+         <input
+            #queryInput
+            type="search"
+            class="wc-search"
+            [placeholder]="mode() === 'chart' ? 'Keresés a diagramon…' : 'Keresés a szófelhőben…'"
+            aria-label="Keresés a szavak között"
+            [value]="query()"
+            (input)="onQuery(queryInput.value)"
+         />
+         @if (hasQuery()) {
+            <span class="wc-hits" aria-live="polite">
+               {{ hitCount() ? hitCount() + ' találat' : 'Nincs találat' }}
+            </span>
+         }
+         <div class="wc-modes" role="group" aria-label="Megjelenítés">
+            <button
+               type="button"
+               class="wc-mode"
+               title="Szófelhő"
+               aria-label="Szófelhő"
+               [class.is-active]="mode() === 'cloud'"
+               [attr.aria-pressed]="mode() === 'cloud'"
+               (click)="setMode('cloud')"
+            >
+               <fa-icon icon="cloud" />
+            </button>
+            <button
+               type="button"
+               class="wc-mode"
+               title="Diagram"
+               aria-label="Diagram"
+               [class.is-active]="mode() === 'chart'"
+               [attr.aria-pressed]="mode() === 'chart'"
+               (click)="setMode('chart')"
+            >
+               <fa-icon icon="chart-bar" />
+            </button>
+         </div>
+      </div>
+   }
+   <!-- Kept while empty, so the words can animate out of and back into the canvas. -->
+   <div
+      #stage
+      class="wc-cloud"
+      [class.is-empty]="!hasWords()"
+      (pointermove)="onPointerMove($event)"
+      (pointerleave)="clearHover()"
+   >
+      <canvas #canvas class="wc-canvas" role="img" [attr.aria-label]="ariaLabel()"></canvas>
+      @if (hovered(); as hit) {
+         <div class="wc-tooltip" [style.left.px]="hit.x" [style.top.px]="hit.y">
+            {{ hit.word }} <span class="wc-tooltip-count">{{ hit.count }}×</span>
+         </div>
       }
    </div>
-   <svg
-      class="wc-cloud"
-      role="img"
-      aria-label="Szófelhő"
-      [attr.viewBox]="viewBox()"
-      [style.font-family]="fontFamily"
-      [style.font-weight]="fontWeight"
-   >
-      @for (word of layout.words; track word.word) {
-         <!-- Positioned with the CSS translate / rotate properties, so moves can be transitioned and the
-              enter / leave animations can scale the word around its own center. -->
-         <text
-            class="wc-word"
-            animate.enter="wc-word-enter"
-            animate.leave="wc-word-leave"
-            [class.is-hit]="matchingWords().has(word.word)"
-            [class.is-dim]="hasQuery() && !matchingWords().has(word.word)"
-            text-anchor="middle"
-            dominant-baseline="central"
-            fill="currentColor"
-            [style.translate]="word.x + 'px ' + word.y + 'px'"
-            [style.rotate]="word.angle + 'deg'"
-            [style.font-size.px]="word.fontSize"
-            [style.--wc-opacity]="word.opacity"
-         >
-            <title>{{ word.word }} ({{ word.count }}×)</title>
-            {{ word.word }}
-         </text>
-      }
-   </svg>
-} @else {
-   <p class="wc-empty">{{ emptyText() }}</p>
+   @if (!hasWords()) {
+      <p class="wc-empty">{{ emptyText() }}</p>
+   }
 }

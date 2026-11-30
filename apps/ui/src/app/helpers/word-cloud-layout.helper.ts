@@ -81,7 +81,8 @@ function packWords(words: WordCount[], options: WordCloudLayoutOptions, scale: n
          hash(entry.word),
          placements,
          options.spiralAspect ?? SPIRAL_ASPECT,
-         options.anchors?.get(entry.word),
+         // The most frequent word always takes the center; the others keep their old spot when it is still free.
+         index === 0 ? undefined : options.anchors?.get(entry.word),
       );
       if (!spot) {
          return;

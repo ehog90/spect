@@ -11,6 +11,9 @@ export type PlacedWord = WordCount & {
    opacity: number;
 };
 
+/** How a word cloud view draws its words: packed into a cloud, or as bars ranked by count. */
+export type WordCloudMode = 'cloud' | 'chart';
+
 export type WordCloudLayout = {
    words: PlacedWord[];
    viewBox: string;
