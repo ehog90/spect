@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Anthropic;
 using Anthropic.Models.Beta;
 using Anthropic.Models.Beta.Messages;
@@ -8,6 +9,7 @@ using SpectBackend.Chat.Conversations;
 using SpectBackend.Chat.Mcp;
 using SpectBackend.Chat.Responses;
 using SpectBackend.Chat.Responses.Blocks;
+using SpectBackend.Entities.Intermediate;
 using SpectBackend.Entities.RestRequests;
 using SpectBackend.Utils;
 
@@ -39,6 +41,44 @@ public sealed class ChatService(
     private const int MaxForumActivityDays = 7;
 
     private const string BuildRegoringSearchToolName = "build_regoring_search";
+
+    /// <summary>MCP tool whose result also becomes a <see cref="UserVotesBlock"/>.</summary>
+    private const string GetUserVotesToolName = "get_user_votes";
+
+    private static UserVotesCast? ReadUserVotes(JsonElement? structured)
+    {
+        if (structured is not { ValueKind: JsonValueKind.Object } value)
+        {
+            return null;
+        }
+
+        try
+        {
+            return value.Deserialize<UserVotesCast>(JsonSerializerOptions.Web) is { UserId: not null } votes
+                ? votes with { Comments = votes.Comments ?? [] }
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The <c>get_user_votes</c> result without the comment list, and what the client shows.</summary>
+    private static string DescribeUserVotes(JsonElement structured, UserVotesCast votes)
+    {
+        var statistics = JsonNode.Parse(structured.GetRawText()) as JsonObject ?? new JsonObject();
+        foreach (var key in statistics.Select(pair => pair.Key)
+                     .Where(key => string.Equals(key, "comments", StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            statistics.Remove(key);
+        }
+
+        return statistics.ToJsonString() + "\n\n" +
+               $"Attached: the client shows these statistics and the {votes.Comments.Count} voted comments " +
+               $"(newest first{(votes.CommentsTruncated ? ", not all of them" : "")}). You do not see the comments, " +
+               "so do not describe their content; answer from the statistics.";
+    }
 
     public async Task<ChatResponse> RunTurnAsync(ChatRequest request, EmitEvent emit,
         CancellationToken cancellationToken)
@@ -157,6 +197,8 @@ public sealed class ChatService(
 
             var (users, comments, threads) =
                 await entityResolver.ResolveAsync(selection, conversation.Known, cancellationToken);
+            var userVotes = await Task.WhenAll(selection.UserVotes.Select(votes =>
+                entityResolver.ResolveUserVotesAsync(votes, cancellationToken)));
             var cadreSheets = selection.CadreSheetUserIds.Select(userId => new CadreSheetBlock(userId)).ToList();
             if (summaryTask is not null)
             {
@@ -170,6 +212,7 @@ public sealed class ChatService(
                 selection.WordClouds, selection.SlidingWordClouds, selection.Heatmaps, selection.CommentSearches,
                 selection.RegoringSearches, selection.ForumActivities, selection.BackfillChoices,
                 selection.DisqusBlockChoices,
+                userVotes,
                 stopReason, conversation.Summary);
             await SaveTurnAsync(conversation, request.Message, response, historyLength, startedAt);
             return response;
@@ -348,6 +391,22 @@ public sealed class ChatService(
 
             await emit(ChatEvents.ToolCall, new ChatEvents.ToolCallEvent(toolUse.ID, toolUse.Name,
                 result.IsError == true ? "failed" : "succeeded"));
+            if (toolUse.Name == GetUserVotesToolName && result.IsError != true &&
+                ReadUserVotes(result.StructuredContent) is { } votes)
+            {
+                lock (selection)
+                {
+                    selection.AddUserVotes(votes);
+                }
+
+                // The client shows the statistics and the comments; Claude gets the statistics only.
+                return new BetaToolResultBlockParam
+                {
+                    ToolUseID = toolUse.ID,
+                    Content = DescribeUserVotes(result.StructuredContent!.Value, votes)
+                };
+            }
+
             return new BetaToolResultBlockParam
             {
                 ToolUseID = toolUse.ID,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30-2
+
+Incremental to 2026-11-30-1.
+
+### Added
+- MCP `get_user_votes`: what a user upvoted and/or downvoted (`vote`: `all`, `up`, `down`) on comments posted in a window (`lastHours` or `from`/`to`, at most 31 days). It returns totals, the top authors, forums and threads, a timeline (hourly up to 48 hours, daily above that), and the voted comment IDs (`limit`, default 50, at most 200). It runs one aggregation over `comments-all` on the `comment.time` index with a minimal projection, read with a cursor and reduced into the counters.
+- Chat: a `userVotes` array in the answer (and the `done` event), for "Mit upvote-olt Jinks az elmúlt 5 órában?". It holds the statistics and the voted comments as full `Comment` objects, each with its `vote` (`up` / `down`), so the UI loads nothing. Claude sees only the statistics. Type and suggested UI: [`docs/api/chat-user-votes.md`](docs/api/chat-user-votes.md).
+
 ## 2026-11-30-1
 
 Incremental to 2026-11-29-3.

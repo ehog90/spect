@@ -1516,6 +1516,52 @@ namespace SpectBackend.Services
             return await aggregation.ToListAsync(cancellationToken);
         }
 
+        // The comment.time index bounds the scan to the comments posted in the window and serves the newest-first
+        // sort, so the cursor streams without an in-memory sort. votes.up / votes.down are not indexed, so the voter
+        // condition is checked on each comment of the window; the projection keeps only the few fields the reduce needs.
+        public Task<IAsyncCursor<CastVote>> GetVotesCastByUserCursorAsync(string userId, DateTime fromUtc,
+            DateTime toUtc, bool? upvotes, CancellationToken cancellationToken = default)
+        {
+            var voter = new BsonArray();
+            if (upvotes != false) voter.Add(new BsonDocument("votes.up", userId));
+            if (upvotes != true) voter.Add(new BsonDocument("votes.down", userId));
+
+            var pipeline = new[]
+            {
+                new BsonDocument("$match", new BsonDocument
+                {
+                    { "comment.time", new BsonDocument { { "$gte", fromUtc }, { "$lt", toUtc } } },
+                    { "$or", voter }
+                }),
+                new BsonDocument("$sort", new BsonDocument("comment.time", -1)),
+                new BsonDocument("$project", new BsonDocument
+                {
+                    { "_id", 0 },
+                    { "id", "$comment.disqusId" },
+                    { "t", "$comment.time" },
+                    { "f", "$forum" },
+                    { "th", "$thread.threadId" },
+                    { "tn", "$thread.name" },
+                    { "tl", "$thread.link" },
+                    { "a", "$comment.author.userId" },
+                    { "an", "$comment.author.displayName" },
+                    {
+                        "up", new BsonDocument("$in", new BsonArray
+                        {
+                            userId, new BsonDocument("$ifNull", new BsonArray { "$votes.up", new BsonArray() })
+                        })
+                    }
+                })
+            };
+
+            return _comments.AggregateAsync<CastVote>(pipeline, new AggregateOptions
+            {
+                BatchSize = 1000,
+                AllowDiskUse = true,
+                Hint = new BsonDocument("comment.time", -1)
+            }, cancellationToken);
+        }
+
         public async Task<UserVoteSummary> GetUserVoteSummaryAsync(CancellationToken cancellationToken, string userId,
             TimeSpan timeSpan)
         {

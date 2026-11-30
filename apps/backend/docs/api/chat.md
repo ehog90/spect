@@ -56,7 +56,7 @@ event: text
 data: {"delta":"három kommentet írt…"}
 
 event: done
-data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
+data: {"conversationId":"0aa1…","text":"Kovács Péter ma három kommentet írt…","users":[…],"comments":[…],"threads":[…],"userImages":[…],"cadreSheets":[…],"wordClouds":[…],"heatmaps":[…],"commentSearches":[…],"regoringSearches":[…],"forumActivities":[…],"backfillChoices":[],"disqusBlockChoices":[],"userVotes":[],"stopReason":"end_turn","summary":"Kovács Péter mai kommentjei"}
 
 ```
 
@@ -126,6 +126,8 @@ export type ChatResponse = {
    backfillChoices: BackfillChoiceBlock[];
    /** At most one: the user asked to block a user on Disqus without saying the type. Ask them, then send the answer. */
    disqusBlockChoices: DisqusBlockChoiceBlock[];
+   /** What a user upvoted / downvoted in a period: statistics and the voted comments. See `chat-user-votes.md`. */
+   userVotes: UserVotesBlock[];
    /** Why the answer ended. See the table below. */
    stopReason: 'end_turn' | 'max_tokens' | 'refusal' | 'tool_use' | string | null;
    /** Short summary of the conversation's first prompt, the title it is listed under. Same in every answer of the conversation. */
@@ -314,6 +316,11 @@ export type CommentTextQuery =
     ("Blokkold Jinks-et"). Nothing has been blocked. Show the four types as buttons and send the choice as the next
     message in the same conversation. When the user names the type, no block is sent and Claude blocks at once.
     The full UI flow is in [`chat-disqus-block.md`](chat-disqus-block.md).
+  - `userVotes` are filled when the user asks what someone upvoted or downvoted in a period ("Mit upvote-olt Jinks
+    az elmúlt 5 órában?", "Kiket downvote-olt Jinks az elmúlt 3 napban?"). Unlike the other blocks, it carries the
+    data itself: the vote statistics (totals, top authors, forums, threads, timeline) and the voted comments as full
+    `Comment` objects with the vote. Nothing has to be loaded. The text summarises the numbers only. The type and the
+    UI are in [`chat-user-votes.md`](chat-user-votes.md).
 - **Processing comments only on request.** By default every request for comments ("mutasd", "listázd", "keress")
   returns only a `commentSearches` block, and `comments` stays empty. Claude reads comments itself, and may attach
   them as `comments`, only when the user explicitly asks it to work with their content: summarise, analyse, judge,

@@ -195,6 +195,23 @@ namespace SpectBackend.Extensions
             return new SlidingWordCloud(endUtc, days, initial, steps);
         }
 
+        /// <summary>
+        /// Folds every document of a cursor into <paramref name="seed"/> batch by batch, then disposes the cursor. Only
+        /// the current batch and the accumulator are held in memory.
+        /// </summary>
+        public static async Task<TAccumulate> ReduceAsync<T, TAccumulate>(this Task<IAsyncCursor<T>> cursorTask,
+            TAccumulate seed, Func<TAccumulate, T, TAccumulate> reducer, CancellationToken cancellationToken = default)
+        {
+            using var cursor = await cursorTask;
+            var accumulator = seed;
+            while (await cursor.MoveNextAsync(cancellationToken))
+            {
+                accumulator = cursor.Current.Aggregate(accumulator, reducer);
+            }
+
+            return accumulator;
+        }
+
         /// <summary>Reads at most <paramref name="max"/> documents from a cursor and disposes it.</summary>
         public static async Task<List<T>> TakeAsync<T>(this Task<IAsyncCursor<T>> cursorTask, int max,
             CancellationToken cancellationToken = default)
