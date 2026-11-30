@@ -425,7 +425,7 @@ export class ChatPageComponent {
       this.followAfterRender();
    }
 
-   private patch(id: string, changes: Partial<ChatAssistantMessage>): void {
+   public patch(id: string, changes: Partial<ChatAssistantMessage>): void {
       this.update(id, (m) => ({ ...m, ...changes }));
    }
 

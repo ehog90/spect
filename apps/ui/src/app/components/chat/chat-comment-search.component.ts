@@ -6,6 +6,7 @@ import {
    effect,
    inject,
    input,
+   model,
    output,
    signal,
    untracked,
@@ -37,8 +38,8 @@ let nextInstance = 0;
 
 export type ChatSearchKind = 'comments' | 'regorings';
 
-/** `cancelled`: the user stopped the stream; it can be continued from the last comment. */
-type SearchState = 'streaming' | 'done' | 'cancelled' | 'error';
+/** `idle`: folded since the start, nothing fetched yet. `cancelled`: the user stopped the stream; it can be continued from the last comment. */
+type SearchState = 'idle' | 'streaming' | 'done' | 'cancelled' | 'error';
 
 /**
  * A `commentSearches` or `regoringSearches` block (`kind`): the query it runs (text query, authors, forums, limit) on top, and the matching comments
@@ -70,11 +71,11 @@ export class ChatCommentSearchComponent {
    /** A user badge was clicked: open that user's cadre sheet. */
    public readonly userOpened = output<string>();
 
-   public readonly state = signal<SearchState>('streaming');
+   public readonly state = signal<SearchState>('idle');
    public readonly comments = signal<Comment[]>([]);
    public readonly showAll = signal(false);
-   /** Folded, only the header shows; the stream keeps running and the status keeps counting. */
-   public readonly open = signal(true);
+   /** Folded, only the header shows; a stream that runs keeps going. A search folded from the start waits until opened. */
+   public readonly open = model(true);
    public readonly bodyId = `ccs-body-${nextInstance++}`;
    /** The server's plain-text `400` reason when it rejected the query. */
    public readonly rejection = signal<string | null>(null);
@@ -141,11 +142,18 @@ export class ChatCommentSearchComponent {
       o: 0,
    }));
    private subscription: Subscription | null = null;
+   /** The context the stream was last started for; null before the first start. */
+   private started: CommentSearchContextData | null = null;
 
    constructor() {
       effect(() => {
          const context = this.context();
-         untracked(() => this.run(context, false));
+         const open = this.open();
+         untracked(() => {
+            if (!open && !this.started) return;
+            if (context === this.started) return;
+            this.run(context, false);
+         });
       });
       inject(DestroyRef).onDestroy(() => this.subscription?.unsubscribe());
    }
@@ -169,6 +177,7 @@ export class ChatCommentSearchComponent {
 
    private run(context: CommentSearchContextData, resume: boolean): void {
       this.subscription?.unsubscribe();
+      this.started = context;
       const last = resume ? this.comments().at(-1) : undefined;
       if (!last) {
          this.comments.set([]);

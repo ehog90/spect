@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+   ChangeDetectionStrategy,
+   Component,
+   OnInit,
+   computed,
+   inject,
+   input,
+   linkedSignal,
+   output,
+   signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EssentialDataService } from '@services/data/essential-data.service';
 import { RouterLink } from '@angular/router';
@@ -61,7 +71,7 @@ let nextInstance = 0;
    ],
    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatEntitiesComponent {
+export class ChatEntitiesComponent implements OnInit {
    public readonly users = input<User[]>([]);
    public readonly threads = input<ChatThread[]>([]);
    public readonly comments = input<Comment[]>([]);
@@ -73,6 +83,10 @@ export class ChatEntitiesComponent {
    public readonly commentSearches = input<ChatCommentSearch[]>([]);
    public readonly regoringSearches = input<ChatCommentSearch[]>([]);
    public readonly forumActivities = input<ChatForumActivity[]>([]);
+   /** Keys of the folded parts (`all` is the whole list), as saved with the message. */
+   public readonly closedKeys = input<readonly string[]>([]);
+   /** The folded parts changed; the owner stores them. */
+   public readonly closedChange = output<string[]>();
 
    /** Identity of a search block: the same query is the same block, so its stream is not restarted. */
    public searchKey(search: ChatCommentSearch): string {
@@ -94,11 +108,19 @@ export class ChatEntitiesComponent {
 
    // #region Collapsing
 
-   /** The whole list under "Források". */
-   public readonly sectionOpen = signal(true);
-   /** Cards folded by the user, by their key (`heatmap-0`, `cloud-1`, …). Cards start open. */
-   private readonly closed = signal<ReadonlySet<string>>(new Set());
+   /** The whole list under "Források" is the key `all`. */
+   public readonly sectionOpen = computed(() => !this.closed().has('all'));
+   /** Parts folded by the user, by their key (`heatmap-0`, `cloud-1`, …). Parts start open. */
+   private readonly closed = linkedSignal<ReadonlySet<string>>(() => new Set(this.closedKeys()));
+   /** Parts that were opened at some point: their content has loaded and stays, also when folded again. */
+   private readonly loaded = signal<ReadonlySet<string>>(new Set());
+   /** The list was open at some point; until then nothing inside it loads. */
+   private readonly sectionSeen = signal(false);
    private readonly instance = nextInstance++;
+
+   public ngOnInit(): void {
+      if (this.sectionOpen()) this.sectionSeen.set(true);
+   }
 
    /** Every source under the title, shown next to it so a folded list still says how much it holds. */
    public readonly sourceCount = computed(
@@ -121,11 +143,25 @@ export class ChatEntitiesComponent {
    }
 
    public toggle(key: string): void {
+      this.setOpen(key, !this.isOpen(key));
+   }
+
+   public setOpen(key: string, open: boolean): void {
+      if (open === this.isOpen(key)) return;
+      if (key === 'all') this.sectionSeen.set(true);
+      else this.loaded.update((keys) => new Set(keys).add(key));
       this.closed.update((keys) => {
          const next = new Set(keys);
-         if (!next.delete(key)) next.add(key);
+         if (open) next.delete(key);
+         else next.add(key);
          return next;
       });
+      this.closedChange.emit([...this.closed()]);
+   }
+
+   /** Folded parts do not fetch anything until they are opened. */
+   public active(key: string): boolean {
+      return this.loaded().has(key) || (this.sectionSeen() && this.isOpen(key));
    }
 
    /** For `aria-controls`: the toggle names the body it folds. */

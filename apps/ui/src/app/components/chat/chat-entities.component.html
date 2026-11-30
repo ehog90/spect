@@ -7,7 +7,7 @@
          [attr.aria-expanded]="sectionOpen()"
          [attr.aria-controls]="bodyId('all')"
          [title]="sectionOpen() ? 'Források összecsukása' : 'Források kinyitása'"
-         (click)="sectionOpen.set(!sectionOpen())"
+         (click)="toggle('all')"
       >
          Források<span class="src-title-count">{{ sourceCount() }}</span>
          <span class="collapse-chevron" aria-hidden="true"><fa-icon [icon]="['fas', 'chevron-down']" /></span>
@@ -60,7 +60,9 @@
                         @for (tick of [refreshTick(key)]; track tick) {
                            <div>
                               @defer (on viewport) {
+@if (active(key)) {
                                  <regor-chat-heatmap [heatmap]="map" />
+}
                               } @placeholder {
                                  <div
                                     class="src-cloud-placeholder src-heatmap-placeholder"
@@ -120,12 +122,14 @@
                            <div>
                               <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
                               @defer (on viewport) {
+@if (active(key)) {
                                  <regor-cadre-word-cloud
                                     [userId]="cloud.userId"
                                     [detached]="true"
                                     [initialDays]="cloud.days"
                                     [hungarianStem]="cloud.hungarianStem"
                                  />
+}
                               } @placeholder {
                                  <div
                                     class="src-cloud-placeholder src-cloud-placeholder-cloud"
@@ -185,12 +189,14 @@
                         @for (tick of [refreshTick(key)]; track tick) {
                            <div>
                               @defer (on viewport) {
+@if (active(key)) {
                                  <regor-sliding-word-cloud
                                     [userId]="cloud.userId"
                                     [days]="cloud.days"
                                     [maxOffsetDays]="cloud.maxOffsetDays"
                                     [hungarianStem]="cloud.hungarianStem"
                                  />
+}
                               } @placeholder {
                                  <div
                                     class="src-cloud-placeholder src-cloud-placeholder-cloud"
@@ -332,7 +338,9 @@
                   @for (tick of [refreshTick(key)]; track tick) {
                      <div>
                         @defer (on viewport) {
+@if (active(key)) {
                            <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
+}
                         } @placeholder {
                            <div class="src-images-placeholder" aria-hidden="true"></div>
                         }
@@ -343,13 +351,22 @@
          }
 
          @for (search of commentSearches(); track searchKey(search)) {
-            <regor-chat-comment-search [search]="search" (userOpened)="openCadreSheet($event)" />
+            @let key = 'search-' + $index;
+            <regor-chat-comment-search
+               [search]="search"
+               [open]="isOpen(key)"
+               (openChange)="setOpen(key, $event)"
+               (userOpened)="openCadreSheet($event)"
+            />
          }
 
          @for (search of regoringSearches(); track searchKey(search)) {
+            @let key = 'regoring-' + $index;
             <regor-chat-comment-search
                kind="regorings"
                [search]="search"
+               [open]="isOpen(key)"
+               (openChange)="setOpen(key, $event)"
                (userOpened)="openCadreSheet($event)"
             />
          }
@@ -395,10 +412,12 @@
                         @for (tick of [refreshTick(key)]; track tick) {
                            <div>
                               @defer (on viewport) {
+@if (active(key)) {
                                  <regor-forum-relations-3d
                                     [forumId]="activity.forumId"
                                     [daysBack]="activity.days"
                                  />
+}
                               } @placeholder {
                                  <div class="src-cloud-placeholder" aria-hidden="true"></div>
                               }

@@ -180,6 +180,8 @@ export type ChatAssistantMessage = {
    backfillChoices: BackfillChoiceBlock[];
    disqusBlockChoices: DisqusBlockChoiceBlock[];
    stopReason: ChatStopReason;
+   /** Keys of the folded source parts (`all` is the whole list); absent in older messages. */
+   collapsed?: string[];
    /** Shown when `state` is `error`. */
    error: string | null;
    /** The question this answers, to send it again after an error. */

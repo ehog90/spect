@@ -177,6 +177,8 @@
                               [commentSearches]="m.commentSearches"
                               [regoringSearches]="m.regoringSearches"
                               [forumActivities]="m.forumActivities"
+                              [closedKeys]="m.collapsed ?? []"
+                              (closedChange)="patch(m.id, { collapsed: $event })"
                            />
                         }
                      </div>
