@@ -54,6 +54,10 @@
             <span class="ccs-open-text">Leállítás</span>
          </button>
       }
+      <button type="button" class="ccs-stop" title="Keresés újrafuttatása" (click)="retry()">
+         <fa-icon [icon]="['fas', 'rotate']" />
+         <span class="ccs-open-text">Frissítés</span>
+      </button>
       @if (searchPageParams(); as params) {
          <a
             class="ccs-open"

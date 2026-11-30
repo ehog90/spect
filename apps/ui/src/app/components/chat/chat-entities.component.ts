@@ -135,6 +135,21 @@ export class ChatEntitiesComponent {
 
    // #endregion Collapsing
 
+   // #region Refreshing
+
+   /** How often a card was refreshed, by its key; a changed number recreates the card's content, which reloads it. */
+   private readonly refreshes = signal<Readonly<Record<string, number>>>({});
+
+   public refreshTick(key: string): number {
+      return this.refreshes()[key] ?? 0;
+   }
+
+   public refresh(key: string): void {
+      this.refreshes.update((ticks) => ({ ...ticks, [key]: (ticks[key] ?? 0) + 1 }));
+   }
+
+   // #endregion Refreshing
+
    public readonly visibleComments = computed(() =>
       this.showAllComments() ? this.comments() : this.comments().slice(0, COMMENTS_PREVIEW),
    );

@@ -46,18 +46,29 @@
                               ><fa-icon [icon]="['fas', 'chevron-down']"
                            /></span>
                         </button>
+                        <button
+                           type="button"
+                           class="src-refresh"
+                           title="Frissítés"
+                           aria-label="Frissítés"
+                           (click)="refresh(key)"
+                        >
+                           <fa-icon [icon]="['fas', 'rotate']" />
+                        </button>
                      </div>
                      <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
-                        <div>
-                           @defer (on viewport) {
-                              <regor-chat-heatmap [heatmap]="map" />
-                           } @placeholder {
-                              <div
-                                 class="src-cloud-placeholder src-heatmap-placeholder"
-                                 aria-hidden="true"
-                              ></div>
-                           }
-                        </div>
+                        @for (tick of [refreshTick(key)]; track tick) {
+                           <div>
+                              @defer (on viewport) {
+                                 <regor-chat-heatmap [heatmap]="map" />
+                              } @placeholder {
+                                 <div
+                                    class="src-cloud-placeholder src-heatmap-placeholder"
+                                    aria-hidden="true"
+                                 ></div>
+                              }
+                           </div>
+                        }
                      </div>
                   </div>
                }
@@ -94,24 +105,35 @@
                               ><fa-icon [icon]="['fas', 'chevron-down']"
                            /></span>
                         </button>
+                        <button
+                           type="button"
+                           class="src-refresh"
+                           title="Frissítés"
+                           aria-label="Frissítés"
+                           (click)="refresh(key)"
+                        >
+                           <fa-icon [icon]="['fas', 'rotate']" />
+                        </button>
                      </div>
                      <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
-                        <div>
-                           <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
-                           @defer (on viewport) {
-                              <regor-cadre-word-cloud
-                                 [userId]="cloud.userId"
-                                 [detached]="true"
-                                 [initialDays]="cloud.days"
-                                 [hungarianStem]="cloud.hungarianStem"
-                              />
-                           } @placeholder {
-                              <div
-                                 class="src-cloud-placeholder src-cloud-placeholder-cloud"
-                                 aria-hidden="true"
-                              ></div>
-                           }
-                        </div>
+                        @for (tick of [refreshTick(key)]; track tick) {
+                           <div>
+                              <!-- Rendered only when scrolled into view, as on the cadre sheet. -->
+                              @defer (on viewport) {
+                                 <regor-cadre-word-cloud
+                                    [userId]="cloud.userId"
+                                    [detached]="true"
+                                    [initialDays]="cloud.days"
+                                    [hungarianStem]="cloud.hungarianStem"
+                                 />
+                              } @placeholder {
+                                 <div
+                                    class="src-cloud-placeholder src-cloud-placeholder-cloud"
+                                    aria-hidden="true"
+                                 ></div>
+                              }
+                           </div>
+                        }
                      </div>
                   </div>
                }
@@ -149,23 +171,34 @@
                               ><fa-icon [icon]="['fas', 'chevron-down']"
                            /></span>
                         </button>
+                        <button
+                           type="button"
+                           class="src-refresh"
+                           title="Frissítés"
+                           aria-label="Frissítés"
+                           (click)="refresh(key)"
+                        >
+                           <fa-icon [icon]="['fas', 'rotate']" />
+                        </button>
                      </div>
                      <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
-                        <div>
-                           @defer (on viewport) {
-                              <regor-sliding-word-cloud
-                                 [userId]="cloud.userId"
-                                 [days]="cloud.days"
-                                 [maxOffsetDays]="cloud.maxOffsetDays"
-                                 [hungarianStem]="cloud.hungarianStem"
-                              />
-                           } @placeholder {
-                              <div
-                                 class="src-cloud-placeholder src-cloud-placeholder-cloud"
-                                 aria-hidden="true"
-                              ></div>
-                           }
-                        </div>
+                        @for (tick of [refreshTick(key)]; track tick) {
+                           <div>
+                              @defer (on viewport) {
+                                 <regor-sliding-word-cloud
+                                    [userId]="cloud.userId"
+                                    [days]="cloud.days"
+                                    [maxOffsetDays]="cloud.maxOffsetDays"
+                                    [hungarianStem]="cloud.hungarianStem"
+                                 />
+                              } @placeholder {
+                                 <div
+                                    class="src-cloud-placeholder src-cloud-placeholder-cloud"
+                                    aria-hidden="true"
+                                 ></div>
+                              }
+                           </div>
+                        }
                      </div>
                   </div>
                }
@@ -285,15 +318,26 @@
                         ><fa-icon [icon]="['fas', 'chevron-down']"
                      /></span>
                   </button>
+                  <button
+                     type="button"
+                     class="src-refresh"
+                     title="Frissítés"
+                     aria-label="Frissítés"
+                     (click)="refresh(key)"
+                  >
+                     <fa-icon [icon]="['fas', 'rotate']" />
+                  </button>
                </div>
                <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
-                  <div>
-                     @defer (on viewport) {
-                        <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
-                     } @placeholder {
-                        <div class="src-images-placeholder" aria-hidden="true"></div>
-                     }
-                  </div>
+                  @for (tick of [refreshTick(key)]; track tick) {
+                     <div>
+                        @defer (on viewport) {
+                           <regor-chat-user-images [block]="block" (open)="openBlockImage($event)" />
+                        } @placeholder {
+                           <div class="src-images-placeholder" aria-hidden="true"></div>
+                        }
+                     </div>
+                  }
                </div>
             </div>
          }
@@ -337,18 +381,29 @@
                               ><fa-icon [icon]="['fas', 'chevron-down']"
                            /></span>
                         </button>
+                        <button
+                           type="button"
+                           class="src-refresh"
+                           title="Frissítés"
+                           aria-label="Frissítés"
+                           (click)="refresh(key)"
+                        >
+                           <fa-icon [icon]="['fas', 'rotate']" />
+                        </button>
                      </div>
                      <div [regorChatCollapse]="isOpen(key)" [id]="bodyId(key)">
-                        <div>
-                           @defer (on viewport) {
-                              <regor-forum-relations-3d
-                                 [forumId]="activity.forumId"
-                                 [daysBack]="activity.days"
-                              />
-                           } @placeholder {
-                              <div class="src-cloud-placeholder" aria-hidden="true"></div>
-                           }
-                        </div>
+                        @for (tick of [refreshTick(key)]; track tick) {
+                           <div>
+                              @defer (on viewport) {
+                                 <regor-forum-relations-3d
+                                    [forumId]="activity.forumId"
+                                    [daysBack]="activity.days"
+                                 />
+                              } @placeholder {
+                                 <div class="src-cloud-placeholder" aria-hidden="true"></div>
+                              }
+                           </div>
+                        }
                      </div>
                   </div>
                }

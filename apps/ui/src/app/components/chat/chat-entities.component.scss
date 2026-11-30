@@ -74,6 +74,38 @@
 
 // #endregion Collapsing
 
+// Reloads a card's data; sits next to the fold toggle in the card's head.
+.src-refresh {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
+   width: 1.9rem;
+   height: 1.9rem;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: inherit;
+   font-size: 0.78rem;
+   opacity: 0.6;
+   cursor: pointer;
+   transition:
+      background 0.15s ease,
+      opacity 0.15s ease;
+
+   &:hover,
+   &:focus-visible {
+      background: rgba(var(--bs-primary-rgb), 0.12);
+      opacity: 1;
+      outline: none;
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      transition: none;
+   }
+}
+
 // #region Word clouds
 
 // #region Heatmaps

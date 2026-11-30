@@ -1,17 +1,14 @@
 # syntax=docker/dockerfile:1
 
-FROM node:26.10-alpine3.23 AS builder
+FROM node:26.13-alpine3.24 AS builder
 
 WORKDIR /app
-RUN apk add --no-cache git
 COPY package.json package-lock.json ./
 RUN LEFTHOOK=0 npm ci
 COPY --exclude=.git --exclude=Caddyfile . .
 RUN npm run build
-COPY .git .git
-RUN npm run stamp-build
 
-FROM caddy:2.11.8-alpine
+FROM caddy:2.11.9-debian13-fips
 
 RUN apk add --no-cache wget
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
@@ -6,7 +6,6 @@ import { FirebaseEntity } from '@app/types/firebase.type';
 import { NotificationStatus } from '@app/types/notification.type';
 import { TimezoneService } from '@services/timezone.service';
 import { ToastService } from '@services/toast.service';
-import { BuildInfoService, type BuildInfo } from '@services/build-info.service';
 import { createMonitorSignal, monitorSignal } from '@rx/stream-monitor';
 
 import { FirebaseDataService } from './../../services/data/firebase-data.service';
@@ -70,18 +69,15 @@ const notificationBadges: Record<NotificationStatus, NotificationBadge> = {
       UiMapPickerComponent,
    ],
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent {
    private readonly firebaseDataService = inject(FirebaseDataService);
    private readonly timezoneService = inject(TimezoneService);
    private readonly toastr = inject(ToastService);
    private readonly store = inject(Store);
-   private readonly buildInfoService = inject(BuildInfoService);
 
    // #region Properties (6)
 
-   public buildVersion = signal<string>('');
    public fcmSettings: FirebaseEntity | null;
-   public lastCommit = signal<Partial<BuildInfo['gitCommit']>>({});
 
    public readonly notificationEnabled = this.store.selectSignal(NotificationState.isEnabled);
    public readonly notificationError = this.store.selectSignal(NotificationState.getError);
@@ -225,12 +221,6 @@ export class SettingsComponent implements OnInit {
       if (!this.streamMonitor().isActive) {
          this.enablePushNotifications();
       }
-   }
-
-   public ngOnInit() {
-      const buildInfo = this.buildInfoService.getBuildInfo();
-      this.buildVersion.set(`${buildInfo.platform}, ${buildInfo.arch}, ${buildInfo.buildDate}`);
-      this.lastCommit.set(buildInfo.gitCommit);
    }
 
    public saveNotificationSettings() {
